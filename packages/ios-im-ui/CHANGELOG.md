@@ -25,7 +25,7 @@
 - `SearchPanelView` 新增 `layout: .inline / .page` 与 `autofocus:`：一行类型筛选签 + 时间胶囊菜单（`ActionMenuView`）取代类型网格与搜索键，300 ms 去抖，无可搜内容不发请求。`SearchResultsView` 记录行显示首个命中前后的摘录（命中前 24 字、约 128 字、两端「…」、两行），读屏保留全文。
 - `CommentThreadView` 新增 `maxLines:`（缺省 3，展开 / 收起）与 `focusCommentId:` / `focusLabel:`（定位并播报评论）；`MomentCardView` 新增 `commentMaxLines:`、`focusCommentId:`、`focusCommentLabel:`。
 
-- 通讯录对齐 Vue kit（`flare-social-examples/docs/web-parity/baseline-03-directory-me.md`）：
+- 通讯录对齐 Vue kit（`flare-im-examples/docs/web-parity/baseline-03-directory-me.md`）：
   - `FlarePromptOptions` 新增 `label`、`hint`（字段标签与提示）和 `retryText`（提交失败后确认键改用的文案），参数在 `submit` 之前，缺省为 nil。
   - `FriendRequest` 新增 `userId`（对方的用户 id，缺省 nil）；`NewFriendRequestsView` 新增 `pending`（按申请 id 的 `FlareFriendRequestAnswer`：处理中的那个键转圈、两个键都禁用，别的行照常可点）、`errors`（行下 danger 横幅）、`retryLabel` / `onRetry`、`empty`（整块替换空态）；头像 44 → 40。`GroupListView` 头像 44 → 40。
   - `ContactListView` 新增 `selection` / `selectionLabel` / `removeSelectionLabel`：可选列表顶部的已选芯片条（24 头像 + 名字 + ✕，最宽 180，点了取消选择；筛选不影响芯片）。

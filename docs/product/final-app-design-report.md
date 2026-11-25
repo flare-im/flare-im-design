@@ -145,7 +145,7 @@ Nothing in this section was run in Round 5: each step needs credentials, a devic
 ### C. Build and release infrastructure
 
 9. **Linux CI visual baselines**: generate `website/tests/visual/vue/baselines/linux` and the application-visual baselines (`flare-social-web-app/tests/app-visual/baselines/linux`) on the canonical CI image, review them once, and keep them beside the macOS sets. macOS baselines must never be copied to Linux.
-10. **SDK fix S14** (`plans/round5/sdk-s14-mention-spans.md` holds the defect chain, the proposed `ParsedMentions.spans` change and five core unit tests): after the core change, rebuild the web wasm package (`flare-social-sdk/bindings/wasm/pkg`) and the native FFI libraries, then repeat step 1's mention check on all five apps.
+10. **SDK fix S14** (`plans/round5/sdk-s14-mention-spans.md` holds the defect chain, the proposed `ParsedMentions.spans` change and five core unit tests): after the core change, rebuild the web wasm package (`flare-im-sdk/bindings/wasm/pkg`) and the native FFI libraries, then repeat step 1's mention check on all five apps.
 11. **SDK gaps S15 (poll selection mode), S16 (a named reconnect on the Swift wrapper — downgraded in Round 5: the op is reachable through the generic dispatch and the iOS app now uses it), S17 (`has_more` on `message.list`), S20 (pinned list and pin events), S21 (web presence)**: owner decisions; the apps hide or degrade what cannot work today.
 
 ### D. What Round 5 did verify

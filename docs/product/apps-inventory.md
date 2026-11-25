@@ -1,6 +1,6 @@
 # Social example apps inventory
 
-- Scope: the 5 social example apps under `flare-social-sdk/examples/apps`: web (golden app), iOS (second reference app), Tauri, Flutter and Android (parity apps).
+- Scope: the 5 social example apps under `flare-im-sdk/examples/apps`: web (golden app), iOS (second reference app), Tauri, Flutter and Android (parity apps).
 - Date: 2026-09-14. Evidence is a snapshot taken before the compile-blocked files were edited later that day; file:line references follow that snapshot.
 - Method: per-app code audits (screens, local components, escape hatches, SDK mapping, actions, overlays, 135-feature grading, UX, tests), real compile runs against the current `flare-im-design` working tree, and a usage census of the 149 catalog components.
 - Build status at audit time: web `vue-tsc` 2 errors and a blank page; Tauri `vue-tsc` 5 errors; Flutter `flutter analyze` 7 errors; Android `compileDebugKotlin` 22 errors; iOS `xcodebuild` fails. No app compiles against the current kit.
@@ -21,9 +21,9 @@
 | `kit-ios:` | `flare-im-design/packages/ios-im-ui/Sources/FlareIMUI/` |
 | `kit-flutter:` | `flare-im-design/packages/flutter-im-ui/lib/` |
 | `kit-android:` | `flare-im-design/packages/android-im-ui/src/main/kotlin/com/flare/im/ui/` |
-| `sfui:` | `flare-social-sdk/packages/flare-social-vue-ui/src/` |
+| `sfui:` | `flare-im-sdk/packages/flare-social-vue-ui/src/` |
 
-- App folders without a prefix (for example `flare-social-tauri-app/src-tauri/`) are relative to `flare-social-sdk/examples/apps/`.
+- App folders without a prefix (for example `flare-social-tauri-app/src-tauri/`) are relative to `flare-im-sdk/examples/apps/`.
 - Classes: G = GENERIC_IM_UI (another IM app would reuse it, belongs in the kit), A = APP_BUSINESS (product flow or IA, legit), H = HOST_ADAPTER (SDK or platform glue, legit).
 - Features: C / P / M / NS = COMPLETE / PARTIAL / MISSING / NOT_SUPPORTED over the same 135-item checklist. Grades describe code paths as if the compile errors were fixed.
 - "(removed)" marks a kit symbol deleted in the 2.0.0-rc.1 working tree that the app still references.

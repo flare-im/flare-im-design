@@ -258,7 +258,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 - **宿主请求**用各端 Kit 已有组件：提示条、确认框（危险操作用危险按钮）、标题、外链确认（只收 https，D-13）、剪贴板；`ui.navigate`、`ui.close`、`ui.resize` 交给容器。每个请求只回答一次。
 - **手势**由宿主记录（5 秒内的触摸或按键），随请求交给引擎；`host.capability` 和 `clipboard.write` 没有手势时引擎回 `gesture_required`。
 - **文案**：Vue `pluginBundle.*`，原生三端 `pluginBundle*` 与 `pluginBridgeError*`，桥错误码中英各一套，四端同义。
-- 包怎么写、怎么审核与下发，见 flare-plugin-devkit 的 Web 包说明和知识库「插件客户端免重装上线」。
+- 包怎么写、怎么审核与下发，见 flare-im-plugin-sdk 的 Web 包说明和知识库「插件客户端免重装上线」。
 
 ## Web 包宿主 `FlarePluginBundleHost`（L3，设计 8.4 到 8.6）
 

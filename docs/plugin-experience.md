@@ -2,7 +2,7 @@
 
 本文是四类插件体验（音视频通话、红包、钱包、实名认证）的唯一设计来源。Web、Tauri、iOS、Android、Flutter 五个应用的 PC 与手机形态都按本文实现，界面全部放在设计库 `flare-im-design` 的四个包里（`packages/vue-im-ui`、`packages/flutter-im-ui`、`packages/ios-im-ui`、`packages/android-im-ui`），应用只做路由、SDK 回调和数据映射。
 
-- 现状清单与截图：`flare-social-examples/docs/plugin-experience/inventory.md`（截图在同目录 `shots/web/`）。本文的问题编号引用那份清单：G 渲染器通用、W 钱包、R 红包、C 通话、N 实名、P 平台与应用。
+- 现状清单与截图：`flare-im-examples/docs/plugin-experience/inventory.md`（截图在同目录 `shots/web/`）。本文的问题编号引用那份清单：G 渲染器通用、W 钱包、R 红包、C 通话、N 实名、P 平台与应用。
 - 复用规则：`docs/ui-component-reuse-policy.md`。图标：`docs/ICON-LIBRARY.md`（Vue 用 Lucide，Flutter 与 Compose 用 Material，iOS 用 SF Symbols；只写语义名）。
 - 组件契约：`spec/components.json`；token：`tokens/tokens.json`。
 
@@ -829,7 +829,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - P1 红包：`RedPacketComposer.kt` 加弧（新增 `RedPacketArch`）与 `errorField`；`RedPacketOpenSheet.kt` 加 `reviewOnError`；`RedPacketDetail.kt` 改中性页头 + 弧（删 :232-246 扇形）、补 `nowMs`、「已存入」行。
 - P1 `FlarePaymentConfirmation.kt` 订单号折叠、`insufficient`；`FlareDocumentSlot`（新）；`FlareDocumentCapture.kt` 取景框。
 
-### 10.7 插件清单（`flare-plugins-commercial`、`flare-plugin-call`）
+### 10.7 插件清单（`flare-im-plugins-commercial`、`flare-im-plugin-call`）
 
 - P0 钱包：`flare.wallet.page.openings` `/status` 加 `values`（带 tone）；`flare.wallet.page.result` `/state` 补全取值（含 `prepared`）并改用 `result` 块（P1）；首页「待确认操作」动作加 `hiddenWhen`（无待确认单时隐藏）。
 - P0 红包：`flare.redpacket.page.sent` / `received` 的 `/status` 加 `values`；确认页改 `presentation.renderer: "redPacket.review"`（P1）。
@@ -837,7 +837,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - P1 钱包首页、单个钱包页的去向补 `group`（R2.1）：常用 = 交易记录、收款方式、转账、兑换、冻结、收款码、资金限制、账单；记录与设置 = 充值记录、提现记录、充值与提现记录、开户进度、支付密码、设为默认。
 - P1 动作可选 `icon` 语义名（钱包列表行图标：交易记录 `clock`、收款方式 `card`、支付密码 `lock`、充值记录 `add`、提现记录 `download`、收款码 `qr`、转账 `send`、兑换 `refresh`、冻结 `lock`、资金限制 `info`、开户进度 `clock`）——只用现有 111 个名字。
 
-### 10.8 应用（`flare-social-examples/apps/*`）
+### 10.8 应用（`flare-im-examples/apps/*`）
 
 - P0 iOS `PluginPageScreen.swift`：出栈回到本页时刷新（:526 只清 `next`）；动作成功压栈时记下发起页供「完成」弹回；监听 kit 的 `onRefresh(reason)`。
 - P0 iOS `ChatView.swift:660-668`：打开会话时预取「+」面板菜单。

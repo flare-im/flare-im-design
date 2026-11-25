@@ -42,7 +42,7 @@ Final detail fixtures passed incremental Flutter and native checks after the con
 
 The initial full wallet integration run had 63 passes and 17 failures. A process-restart timeout passed on a later rerun; other failures concern signed RPC fixture feature declarations, a default-limit expectation and existing funding permission expectations. The full 80-test run is not claimed as green. Focused query and lifecycle checks above passed after the final migration change.
 
-Commands, exact failing case names and unchanged-source evidence are in the [wallet backend validation report](../../flare-plugins-commercial/plugins/wallet/server/docs/user-record-query-validation.md). No clean-baseline full-suite run was performed; unchanged-source evidence is not represented as such a run.
+Commands, exact failing case names and unchanged-source evidence are in the [wallet backend validation report](../../flare-im-plugins-commercial/plugins/wallet/server/docs/user-record-query-validation.md). No clean-baseline full-suite run was performed; unchanged-source evidence is not represented as such a run.
 
 The repository-wide public API check still reports four unrelated unregistered Vue exports and an existing `FlareConnectionNotice` registry/export mismatch. Full specification validation reports 29 other signature differences (message/group/call/admin/media surfaces); it reports no PluginPage or Tag drift. These are not represented as passing release gates.
 

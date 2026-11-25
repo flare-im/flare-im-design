@@ -33,8 +33,8 @@ const catalogNames = new Set(spec.components.map((component) => component.name))
 
 const exampleRoots = [
   join(root, "examples"),
-  join(root, "../flare-core-examples/apps"),
-  join(root, "../flare-core-examples/shared"),
+  join(root, "../flare-im-core-examples/apps"),
+  join(root, "../flare-im-core-examples/shared"),
 ].filter(existsSync);
 
 /** The nearest package.json above a file, so an example is judged against the kit it actually consumes. */

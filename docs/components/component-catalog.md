@@ -2,14 +2,14 @@
 
 Date: 2026-09-14, after Round 4 of the reference-app program. Scope: the 149 components in `spec/components.json` on four platforms, judged by who actually uses them.
 
-Current locations (2026-11-11): Social apps and their shared checks are in `flare-social-examples/apps`; Core apps are in `flare-core-examples/apps` and shared workbench code is in `flare-core-examples/shared`. The counts and source paths below remain the dated audit snapshot; the directory move does not recertify them.
+Current locations (2026-11-11): Social apps and their shared checks are in `flare-im-examples/apps`; Core apps are in `flare-im-core-examples/apps` and shared workbench code is in `flare-im-core-examples/shared`. The counts and source paths below remain the dated audit snapshot; the directory move does not recertify them.
 
 This page answers, for every public component: what it is for, who uses it today, and what happens to it. Component contracts, props and live previews stay on the website component pages; this page is the consumption record behind the brief "every public component has a real consumer".
 
 ## 1. How consumers were counted
 
-- **Reference apps:** a component counts as used by an app when the app source references its platform symbol: web and Tauri (Vue symbol or tag), Flutter, iOS and Android (Compose symbol with a kit import). Five apps under `flare-social-server/flare-social-sdk/examples/apps`.
-- **Core examples:** the same scan over `flare-core-sdk/examples` (web, Electron, Tauri, uni-app, Flutter, iOS, Android). They prove the core contract; they count as consumers here.
+- **Reference apps:** a component counts as used by an app when the app source references its platform symbol: web and Tauri (Vue symbol or tag), Flutter, iOS and Android (Compose symbol with a kit import). Five apps under `flare-im-server/flare-im-sdk/examples/apps`.
+- **Core examples:** the same scan over `flare-im-core-sdk/examples` (web, Electron, Tauri, uni-app, Flutter, iOS, Android). They prove the core contract; they count as consumers here.
 - **Kit composition:** Vue kit files that import the component's source file. A part rendered by a composite the apps use has a real consumer through that composite.
 - **Limits:** symbol scans do not see dynamic registration, and composition is read from the Vue kit, which is the contract reference; native composition can differ. Friction IDs come from `docs/product/design-system-friction.md`.
 

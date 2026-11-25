@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reference applications are this kit's real consumers. The five flare-social apps
-// (sibling checkout ../flare-social-examples/apps) compose the public kit
+// (sibling checkout ../flare-im-examples/apps) compose the public kit
 // and nothing else, so a public rename or removal they have not migrated off breaks them —
 // and nothing in this repository imports them. On 2026-09-14 all five failed to compile
 // against the kit after removals that the migration record had declared consumer-free.
@@ -18,7 +18,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const appsRoot = resolve(root, process.env.FLARE_REFERENCE_APPS ?? "../flare-social-examples/apps");
+const appsRoot = resolve(root, process.env.FLARE_REFERENCE_APPS ?? "../flare-im-examples/apps");
 if (!existsSync(appsRoot)) {
   console.log(`reference app consumers skipped: no sibling checkout at ${relative(root, appsRoot)}`);
   process.exit(0);
@@ -160,7 +160,7 @@ vueApp("flare-social-tauri-app");
 composeApp("flare-social-android-app");
 flutterApp("flare-social-flutter-app");
 iosApp("flare-social-ios-app");
-const coreAppsRoot = resolve(root, process.env.FLARE_CORE_REFERENCE_APPS ?? "../flare-core-examples/apps");
+const coreAppsRoot = resolve(root, process.env.FLARE_CORE_REFERENCE_APPS ?? "../flare-im-core-examples/apps");
 if (existsSync(join(coreAppsRoot, "flare-core-ios-app"))) iosApp("flare-core-ios-app", coreAppsRoot);
 
 if (errors.length) {

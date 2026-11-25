@@ -324,7 +324,7 @@
     ]
   },
   "jpegStripped": {
-    "$comment": "Whether bytes are a JPEG with nothing but image data before its scan: an APP0 JFIF header, an APP2 ICC profile, the APP14 Adobe segment, tables and the frame header, 0xFF fill bytes allowed. Exif or XMP (APP1), MPF, IPTC, comments, any other segment, a truncated header or no scan is not stripped. The engine refuses a document photo that is not a stripped JPEG (flare-core-sdk-engine jpeg_is_stripped); the kits check their own output with the same rule. strip: what a kit's own encoder output becomes when the segments outside that list are removed (Apple encoders write Exif and IPTC segments of their own).",
+    "$comment": "Whether bytes are a JPEG with nothing but image data before its scan: an APP0 JFIF header, an APP2 ICC profile, the APP14 Adobe segment, tables and the frame header, 0xFF fill bytes allowed. Exif or XMP (APP1), MPF, IPTC, comments, any other segment, a truncated header or no scan is not stripped. The engine refuses a document photo that is not a stripped JPEG (flare-im-core-engine jpeg_is_stripped); the kits check their own output with the same rule. strip: what a kit's own encoder output becomes when the segments outside that list are removed (Apple encoders write Exif and IPTC segments of their own).",
     "cases": [
       {
         "hex": "FFD8FFE000104A46494600010100000100010000FFDB0004AAAAFFC0000500AAAAFFC4000400AAFFDA0002FFD9",
