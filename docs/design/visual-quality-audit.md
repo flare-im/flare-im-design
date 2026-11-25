@@ -1,6 +1,6 @@
 # Visual Quality Audit: Round 5
 
-Date: 2026-09-15, with the final pass on 2026-09-16. Scope: the five flare-social reference apps composed from this kit, reviewed as products (hierarchy, states, responsive behaviour, dark mode, accessibility), and the kit changes that followed. Mode: IN-SYSTEM. Every value named below is an existing token or a component token added through the kit (`--flare-component-*`).
+Date: 2026-09-15, with the final pass on 2026-09-16. Scope: the five flare-im reference apps composed from this kit, reviewed as products (hierarchy, states, responsive behaviour, dark mode, accessibility), and the kit changes that followed. Mode: IN-SYSTEM. Every value named below is an existing token or a component token added through the kit (`--flare-component-*`).
 
 ## Method
 
@@ -65,7 +65,7 @@ Severity follows the program rule: P0 blocks the task or is inaccessible, P1 is 
 
 ### Pass 8b (final review on the application-visual set, 2026-09-16)
 
-The final pass reviewed the app as twelve baseline screenshots of the running application (`flare-social-web-app/tests/app-visual/baselines/darwin`), not review captures: inbox, group chat, dark group chat, search, group members, settings, image preview, empty, error, tablet chat, phone chat and dark phone inbox.
+The final pass reviewed the app as twelve baseline screenshots of the running application (`flare-im-web-app/tests/app-visual/baselines/darwin`), not review captures: inbox, group chat, dark group chat, search, group members, settings, image preview, empty, error, tablet chat, phone chat and dark phone inbox.
 
 | Finding | Severity | Resolution |
 |---|---|---|

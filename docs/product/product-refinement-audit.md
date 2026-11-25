@@ -1,10 +1,10 @@
 # Product Refinement Audit
 
-Date: 2026-09-15. Round 5 of the reference-app program, phase 1 (audit). Scope: the five flare-social reference apps and the four kits of flare-im-design, judged as complete IM products rather than as component consumers.
+Date: 2026-09-15. Round 5 of the reference-app program, phase 1 (audit). Scope: the five flare-im reference apps and the four kits of flare-im-design, judged as complete IM products rather than as component consumers.
 
 Evidence:
 
-- **Running golden app.** The web app runs unchanged on an in-memory fixture core that replaces the wasm social core at its module boundary (`flare-social-web-app/tests/app-visual`; no app source changes, no backend, no sign-in). 29 review captures at 1440, 1280, 1024, 834, 768, 600, 390 and 320 px, light and dark, seven data scenarios (default, empty, error, offline, send failure, long content, 1000 conversations). Regenerate with `CAPTURE_DIR=<dir> npx playwright test -c tests/app-visual/playwright.config.ts review-capture`. Fixture data is for review only; it is not evidence that a feature works against the real core.
+- **Running golden app.** The web app runs unchanged on an in-memory fixture core that replaces the wasm social core at its module boundary (`flare-im-web-app/tests/app-visual`; no app source changes, no backend, no sign-in). 29 review captures at 1440, 1280, 1024, 834, 768, 600, 390 and 320 px, light and dark, seven data scenarios (default, empty, error, offline, send failure, long content, 1000 conversations). Regenerate with `CAPTURE_DIR=<dir> npx playwright test -c tests/app-visual/playwright.config.ts review-capture`. Fixture data is for review only; it is not evidence that a feature works against the real core.
 - **Static audits** of every screen in the five apps (`screen-inventory.md`), the icon systems of four kits and five apps (`../design/icon-inventory.md`), and integration friction per app (section 6).
 - **Prior state.** Rounds 0 to 4 (`final-app-design-report.md`): 150 components, 37 gates, all P0 and P1 friction entries of those rounds fixed, 23 P2 open.
 

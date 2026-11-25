@@ -1,4 +1,4 @@
-package com.flare.im.example
+package com.flare.im.core.example
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

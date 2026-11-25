@@ -73,7 +73,7 @@ This screen attaches no forward, pin or multi-select listener, so those controls
 
 ## Vue: forward, multi-select, pin and download
 
-The web app wires the rest of the menu this way (`flare-social-web-app` `ChatArea.vue` and `social/store.ts`):
+The web app wires the rest of the menu this way (`flare-im-web-app` `ChatArea.vue` and `social/store.ts`):
 
 - **Forward** (`@forward`) opens `FlareForwardPicker` (embedded in a `FlareFormSheet`) over existing conversations. A merged forward is one `message_builder.create_forward` with `merge: true` and every source; forwarding each message sends one `create_forward` per source and target, because the core rejects several sources with `merge: false`. Then `message.send`. Failed targets stay selected with a toast; sent ones are not sent again.
 - **Multi-select** (`@multi-select`, `@toggle-select`) sets `multi-select-mode` and shows `FlareMessageBatchToolbar` with select all, forward each, forward merged and delete; delete confirms first. Escape, the platform back and the first press of a kit back control (ConversationHeader, FlareScreen) leave selection — the toolbar owns those while it is mounted with `@exit`, so the host wires nothing but `@exit`. Select controls are named checkboxes.
@@ -83,7 +83,7 @@ The web app wires the rest of the menu this way (`flare-social-web-app` `ChatAre
 ## Native: the core's availability, the kit sheet, your wiring
 
 ```kotlin
-// Android (flare-social-android-app ChatScreen.kt)
+// Android (flare-im-android-app ChatScreen.kt)
 private val unwiredMessageActions = setOf("reply", "resend", "multiSelect", "mark", "pin", "pinSelf", "unpin", "preview", "save", "edit")
 
 onMessageLongPress = { msg -> scope.launch { actionTarget = msg to session.actionAvailability(msg) } },

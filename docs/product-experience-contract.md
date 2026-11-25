@@ -66,7 +66,7 @@ Vue 保持原生搜索输入与结果按钮语义：
 
 检查内容包括：长中英文、emoji、空态、加载、失败、离线、重试、键盘、触控、筛选、焦点恢复、跨断点、草稿与选择保留、消息上下文定位。截图不能证明消息真实投递、权限正确或完整无障碍合规；fixture、真实服务和原生验证分别记录。
 
-Social Web 的本轮任务与证据入口：`flare-im-examples/apps/flare-social-web-app/docs/product-experience-upgrade-2026-11-17.md`。后续每批继续记录问题、实现、回归及未验证项，不以接入组件库或构建成功代替体验验收。
+Social Web 的本轮任务与证据入口：`flare-im-examples/apps/flare-im-web-app/docs/product-experience-upgrade-2026-11-17.md`。后续每批继续记录问题、实现、回归及未验证项，不以接入组件库或构建成功代替体验验收。
 
 
 ## 录音权限与中断恢复（Web 本批契约）

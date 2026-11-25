@@ -81,7 +81,7 @@ inventory 里 Vue < 70 行且 example 零使用的 46 个中，属于真正片�
 | D18 AdaptiveWorkbench ↔ AppLayout | REMOVE → AppLayout | DONE（四端，Round 10 B4 / FR-140） |
 | N1 DesktopWorkbench ↔ DesktopAppShell | MERGE → DesktopAppShell | DONE（Vue + Flutter；命令集 7 个） |
 | N2 useViewport ↔ useFlareAdaptive | MERGE | DEFERRED → P0-8（随 D15） |
-| K1 QRCard / RedPacketCard / FriendListContainer | KEEP | DONE（flare-social 五端在用） |
+| K1 QRCard / RedPacketCard / FriendListContainer | KEEP | DONE（flare-im 五端在用） |
 
 组件计数 159 → 147（第一波，−13 +WorkspaceFrame）→ 149（第二波 +EmojiStickerPicker +ComposerMediaPreview）。dead-components 门禁首轮结果：Vue 285/285 源文件可达；Flutter / iOS / Compose 各删除或私有化 3–4 个零消费者符号；网站 5 个孤儿 demo 删除；第二波后只余 Flutter `ComposerInlineTextField` 挂在 D16（P0-5）。
 

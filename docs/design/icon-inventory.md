@@ -1,6 +1,6 @@
 # Icon Inventory
 
-Date: 2026-09-15 (Round 5). Scope: the semantic icon registry of the four kits (Vue, Flutter, SwiftUI, Compose), every place the kits and the five flare-social reference apps draw an icon, and the decision for each name.
+Date: 2026-09-15 (Round 5). Scope: the semantic icon registry of the four kits (Vue, Flutter, SwiftUI, Compose), every place the kits and the five flare-im reference apps draw an icon, and the decision for each name.
 
 Method: read-only audits of the kit sources and app sources with file:line evidence and commands for every count (kept with the Round 5 audit record). Related: `icon-coverage.md` (IM concepts against the registry), `icon-guidelines.md` (rules), `../ICON-LIBRARY.md` (how to use the registry on each platform).
 
@@ -137,7 +137,7 @@ The token scale is `icon-size-sm` 16, `md` 20, `lg` 24, `xl` 32 on every platfor
 | Compose kit | `ContactDetail.kt:98` | ★ | starred badge | `star` |
 | Compose kit | `EmojiPicker.kt:135` | 🙂 | emoji category fallback | category label |
 | Compose kit | `EmojiStickerViews.kt:185` | … | loading placeholder | progress indicator with a label |
-| Android app | `FlareSocialApp.kt:289` | ← | back to sign in | kit `back` glyph |
+| Android app | `FlareIMApp.kt:289` | ← | back to sign in | kit `back` glyph |
 
 Emoji inside message content, reaction sets and emoji pickers are content, not control icons, and stay.
 

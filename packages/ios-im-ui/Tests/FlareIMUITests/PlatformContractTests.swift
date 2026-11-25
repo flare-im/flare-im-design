@@ -23,7 +23,7 @@ final class PlatformContractTests: XCTestCase {
             case .denied: throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadNoPermissionError)
             case .timeout:
                 while true { try await Task.sleep(nanoseconds: 5_000_000) }
-            case .failed: throw NSError(domain: "FlareImApp", code: 1, userInfo: [NSLocalizedDescriptionKey: "native surface crashed"])
+            case .failed: throw NSError(domain: "FlareImCoreApp", code: 1, userInfo: [NSLocalizedDescriptionKey: "native surface crashed"])
             }
         }
         func pickFiles(_ options: FlarePickFilesOptions) async -> FlarePlatformResult<[FlarePickedFile]> {

@@ -1,6 +1,6 @@
 # Composition Proof: the Golden Reference App
 
-Date: 2026-09-14, after Round 4; re-measured 2026-09-16, after Round 5. Subject: `flare-im-server/flare-im-sdk/examples/apps/flare-social-web-app`, the golden reference app (see `golden-app.md`).
+Date: 2026-09-14, after Round 4; re-measured 2026-09-16, after Round 5. Subject: `flare-im-server/flare-im-sdk/examples/apps/flare-im-web-app`, the golden reference app (see `golden-app.md`).
 
 ## Claim
 
@@ -88,8 +88,8 @@ None of these draws a row, bubble, menu, sheet, dialog, toast or control.
 
 | Import | Kind | Verdict |
 |---|---|---|
-| `flare-social-typescript-sdk`, `flare-social-typescript-sdk/web`, the WASM package | SDK | Expected: data and operations |
-| `flare-social-vue-ui` | Report reason list and validation (`REPORT_REASON_ITEMS`, `validateReportDraft`, `REPORT_DESCRIPTION_MAX`) | Allowed: domain data only. Its UI components are not used (friction log Appendix B, item 17). |
+| `flare-im-typescript-sdk`, `flare-im-typescript-sdk/web`, the WASM package | SDK | Expected: data and operations |
+| `flare-im-vue-ui` | Report reason list and validation (`REPORT_REASON_ITEMS`, `validateReportDraft`, `REPORT_DESCRIPTION_MAX`) | Allowed: domain data only. Its UI components are not used (friction log Appendix B, item 17). |
 | `vue`, `vue-router` | Framework | Expected |
 
 ## Limits of the proof

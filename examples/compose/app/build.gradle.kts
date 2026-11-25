@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.flare.im.example"
+    namespace = "com.flare.im.core.example"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.flare.im.example"
+        applicationId = "com.flare.im.core.example"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

@@ -20,13 +20,13 @@ Decision values: **Use** an existing name; **ADD** a name, because a kit or app 
 | Group | IM concept | Registry today | Drawn today (evidence) | Decision |
 |---|---|---|---|---|
 | Navigation | `home` | - | no: no home destination in any kit default nav or app | Not added: no home destination |
-| Navigation | `messages` | as `chats` | yes: tabs: flutter-app base_shell.dart:268, ios-app MainShell.swift:19, android-app FlareSocialApp.kt:568; kit defaults application_composition.dart:114, ApplicationComposition.swift:124, ApplicationComposition.kt:90 | Use `chats` |
-| Navigation | `contacts` | - (`people` nearest) | yes: tabs: base_shell.dart:280, MainShell.swift:21, FlareSocialApp.kt:571; kit defaults application_composition.dart:120, ApplicationComposition.swift:125, ApplicationComposition.kt:91 | Use `people` |
+| Navigation | `messages` | as `chats` | yes: tabs: flutter-app base_shell.dart:268, ios-app MainShell.swift:19, android-app FlareIMApp.kt:568; kit defaults application_composition.dart:114, ApplicationComposition.swift:124, ApplicationComposition.kt:90 | Use `chats` |
+| Navigation | `contacts` | - (`people` nearest) | yes: tabs: base_shell.dart:280, MainShell.swift:21, FlareIMApp.kt:571; kit defaults application_composition.dart:120, ApplicationComposition.swift:125, ApplicationComposition.kt:91 | Use `people` |
 | Navigation | `groups` | - | yes: flutter-app tab base_shell.dart:292; kit contact-nav defaults application_composition.dart:141, ApplicationComposition.swift:131, ApplicationComposition.kt:97; ContactViews.swift:296 | ADD `group` |
 | Navigation | `search` | exact | yes: flare_search_bar.dart:74, GeneralViews.swift:83, SearchBar.kt:84 | Use `search` |
 | Navigation | `notifications` | as `notification` | yes: flare_conversation_action_sheet.dart:220 (unmute), PermissionPromptView.swift:53 | Use `notification` |
 | Navigation | `settings` | exact | yes: flare_profile_panel.dart:60, ProfileViews.swift:26, ProfilePanel.kt:129 | Use `settings` |
-| Navigation | `profile` | as `person` | yes: kit default nav application_composition.dart:126, ApplicationComposition.swift:126, ApplicationComposition.kt:92; apps MainShell.swift:23, FlareSocialApp.kt:573 | Use `person` |
+| Navigation | `profile` | as `person` | yes: kit default nav application_composition.dart:126, ApplicationComposition.swift:126, ApplicationComposition.kt:92; apps MainShell.swift:23, FlareIMApp.kt:573 | Use `person` |
 | Navigation | `back` | exact | yes: flare_screen.dart:101, FlareScreen.swift:58, FlareScreen.kt:72 | Use `back` |
 | Navigation | `forward` | exact (message forward) | no (as navigation): no forward navigation control; the registry name is used for message forwarding | Use `forward` (message forwarding; no forward navigation) |
 | Navigation | `close` | exact | yes: flare_forward_picker.dart:130, ForwardPickerView.swift:49, ForwardPicker.kt:99 | Use `close` |
@@ -127,7 +127,7 @@ Decision values: **Use** an existing name; **ADD** a name, because a kit or app 
 | Status | `error` | exact | yes: flare_toast.dart:300, ToastView.swift:43, Toast.kt:80 | Use `error` |
 | Status | `loading` | - | yes: toast loading flare_toast.dart:316, ToastView.swift:52, Toast.kt:82 | A progress primitive per kit, not an icon name |
 | Status | `sync` | - | yes: flare_conversation_details.dart:131, ConversationDetailsView.swift:191, ConversationDetails.kt:101 | Use `refresh` |
-| Status | `offline` | - | no glyph: status banners are text (apps FlareSocialRootView.swift:57) | Banner text, not an icon |
+| Status | `offline` | - | no glyph: status banners are text (apps FlareIMRootView.swift:57) | Banner text, not an icon |
 | Status | `reconnecting` | - | no glyph: same | Banner text, not an icon |
 | Security | `lock` | exact | yes: flare_group_permission_matrix.dart:368, GroupPermissionMatrixView.swift:297, GroupPermissionMatrix.kt:271 | Use `lock` |
 | Security | `unlock` | - | no: no unlock control | Not added |

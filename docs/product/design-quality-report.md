@@ -1,6 +1,6 @@
 # Design Quality Report
 
-Date: 2026-09-16, end of Round 5 of the reference-app program. Scope: this kit on four platforms and the five flare-social reference apps.
+Date: 2026-09-16, end of Round 5 of the reference-app program. Scope: this kit on four platforms and the five flare-im reference apps.
 
 This report measures quality from three angles:
 

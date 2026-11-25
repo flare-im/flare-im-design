@@ -36,7 +36,7 @@ const roots = {
 
 const forbiddenGeneralDependencies = {
   vue: [/@flare-im\/sdk/, /shared\/contracts\/message-lifecycle/, /components\/messages\//],
-  flutter: [/flare_im_sdk/, /models\/message_(?:data|lifecycle)/, /components\/flare_message_/],
+  flutter: [/flare_im_core_sdk/, /models\/message_(?:data|lifecycle)/, /components\/flare_message_/],
   compose: [/com\.flare\.im\.sdk/, /FlareMessageLifecycle/, /MessageBubble\(/],
   ios: [/import FlareIMCore/, /FlareMessageLifecycle/, /MessageBubbleView/],
 };

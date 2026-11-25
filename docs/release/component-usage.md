@@ -404,5 +404,5 @@
 ## 说明
 
 - 『使用』按文件级引用统计，含通过组合组件的间接使用（kit 内部列）；网站 demo 不算消费者。
-- example 零使用不等于无价值：Call/Moments 等的消费者在 flare-social（不在本次 5 个 example 内），但 2.0 定稿前每个 KEEP 组件必须有一个真实消费者或降为 BETA。
+- example 零使用不等于无价值：Call/Moments 等的消费者在 flare-im（不在本次 5 个 example 内），但 2.0 定稿前每个 KEEP 组件必须有一个真实消费者或降为 BETA。
 - Tauri 示例的 UI 与 Web 共用 examples/shared/vue-reference，因此 web 列即两者。

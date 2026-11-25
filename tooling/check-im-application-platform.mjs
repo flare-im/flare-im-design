@@ -96,7 +96,7 @@ const requiredSymbols = {
   compose: ["FlareIMHostAdapter", "FlareNavigationIntent", "resolveMessageActionExtensions", "FlareContentRegistry"],
   swiftUI: ["FlareIMHostAdapter", "FlareNavigationIntent", "resolveMessageActionExtensions", "FlareContentRegistry"],
 };
-const forbidden = /@flare-im\/sdk|flare_im_sdk|com\.flare\.im\.sdk|import FlareIMCore|vue-router|androidx\.navigation|NavigationStack\s*\{|Navigator\.(?:of|push)/;
+const forbidden = /@flare-im\/sdk|flare_im_core_sdk|com\.flare\.im\.sdk|import FlareIMCore|vue-router|androidx\.navigation|NavigationStack\s*\{|Navigator\.(?:of|push)/;
 
 for (const [target, paths] of Object.entries(sources)) {
   let joined = "";

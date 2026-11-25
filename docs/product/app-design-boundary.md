@@ -1,6 +1,6 @@
 # App and Design System Boundary
 
-Date: 2026-09-14, with Round 5 additions on 2026-09-15. Scope: this kit (Vue, Flutter, SwiftUI, Compose) and the five flare-social reference apps. Evidence: the friction log (`design-system-friction.md`), the golden app record (`golden-app.md`), the Round 5 product audit (`product-refinement-audit.md`) and the fixes made in Rounds 0 to 5 of the reference-app program.
+Date: 2026-09-14, with Round 5 additions on 2026-09-15. Scope: this kit (Vue, Flutter, SwiftUI, Compose) and the five flare-im reference apps. Evidence: the friction log (`design-system-friction.md`), the golden app record (`golden-app.md`), the Round 5 product audit (`product-refinement-audit.md`) and the fixes made in Rounds 0 to 5 of the reference-app program.
 
 ## 1. The rule
 
@@ -12,7 +12,7 @@ Apps own data, orchestration, routes and product decisions. The kit owns every r
 |---|---|---|---|
 | IM behaviour: send, sync, ordering, message action rules, reaction snapshots | Core SDK | Ops such as `message.action_availability`, `message.add_reaction`, `conversation.set_pinned` | The Android app now asks the core which actions a message allows instead of hard-coding "recall on my messages". |
 | Mapping core JSON to kit models | App, once per app | One mapper per app: status, identity, content, reactions | Tauri mapped proto status 4 (failed) to "read"; the native apps showed every message as sent and read media from keys the core never emits. All fixed in the mapper, not in components. |
-| Routes, navigation state, deep links | App | Route state in the shell, web router | Android route state stays in `FlareSocialApp.kt`; the kit only honours system back for the surfaces it draws. |
+| Routes, navigation state, deep links | App | Route state in the shell, web router | Android route state stays in `FlareIMApp.kt`; the kit only honours system back for the surfaces it draws. |
 | Page composition | App | Which kit components a screen places, and in what layout | `ChatArea.vue` composes header, timeline and composer; it holds no generic markup. |
 | Generic IM UI: rows, bubbles, timeline, composer, header, member rows, sheets, menus | Kit | Components with props, events and slots | Web conversation rows now come from `FlareConversationList`; no app renders its own row. |
 | Interaction model: which controls appear | Kit | A control whose intent nobody handles is not offered | Vue `MessageList` masks menu, toolbar and reaction pills by the host's listeners; native callbacks are nullable and a null callback draws no control. |

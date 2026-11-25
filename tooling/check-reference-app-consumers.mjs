@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Reference applications are this kit's real consumers. The five flare-social apps
+// Reference applications are this kit's real consumers. The five flare-im apps
 // (sibling checkout ../flare-im-examples/apps) compose the public kit
 // and nothing else, so a public rename or removal they have not migrated off breaks them —
 // and nothing in this repository imports them. On 2026-09-14 all five failed to compile
@@ -155,11 +155,11 @@ function iosApp(name, sourceRoot = appsRoot) {
   summary.push(`${name}: ${files} Swift files free of ${removedIos.size} removed symbols and legacy FlareStrings initializers`);
 }
 
-vueApp("flare-social-web-app");
-vueApp("flare-social-tauri-app");
-composeApp("flare-social-android-app");
-flutterApp("flare-social-flutter-app");
-iosApp("flare-social-ios-app");
+vueApp("flare-im-web-app");
+vueApp("flare-im-tauri-app");
+composeApp("flare-im-android-app");
+flutterApp("flare-im-flutter-app");
+iosApp("flare-im-ios-app");
 const coreAppsRoot = resolve(root, process.env.FLARE_CORE_REFERENCE_APPS ?? "../flare-im-core-examples/apps");
 if (existsSync(join(coreAppsRoot, "flare-core-ios-app"))) iosApp("flare-core-ios-app", coreAppsRoot);
 

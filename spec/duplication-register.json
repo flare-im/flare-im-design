@@ -347,7 +347,7 @@
         "StickerPanel"
       ],
       "decision": "REFACTOR",
-      "into": "the combined picker is registered as EmojiStickerPicker on four platforms (Vue symbol FlareEmojiStickerPicker); EmojiPicker / StickerPanel stay as the data-driven pickers (flare-social android uses EmojiPicker for reactions)",
+      "into": "the combined picker is registered as EmojiStickerPicker on four platforms (Vue symbol FlareEmojiStickerPicker); EmojiPicker / StickerPanel stay as the data-driven pickers (flare-im android uses EmojiPicker for reactions)",
       "state": "DONE",
       "removed": {
         "vue": [
@@ -640,7 +640,7 @@
       "into": "unchanged",
       "state": "DONE",
       "resolvedBy": "P0-4",
-      "rationale": "Real consumers outside the kit: flare-social web/tauri/flutter/ios/android apps use QRCard and FriendListContainer; RedPacketCard is a business message body reachable through MessageContentView."
+      "rationale": "Real consumers outside the kit: flare-im web/tauri/flutter/ios/android apps use QRCard and FriendListContainer; RedPacketCard is a business message body reachable through MessageContentView."
     }
   ]
 }

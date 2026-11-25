@@ -1,6 +1,6 @@
 # Recipe: Build the Conversation List
 
-The inbox is the app's home: every conversation, newest first, with unread counts, and one tap into a chat. This recipe is the golden reference app's list (`flare-social-web-app/src/components/ConversationPane.vue`), trimmed.
+The inbox is the app's home: every conversation, newest first, with unread counts, and one tap into a chat. This recipe is the golden reference app's list (`flare-im-web-app/src/components/ConversationPane.vue`), trimmed.
 
 ## Components
 

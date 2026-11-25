@@ -58,7 +58,7 @@ const MAP = {
   ThumbsUpOutline: ["ThumbsUp"], TimeOutline: ["Clock"], TrashOutline: ["Trash"], VideocamOffOutline: ["VideoOff"],
   VideocamOutline: ["Video"], VolumeHighOutline: ["Volume2"], VolumeMuteOutline: ["VolumeX"],
   WarningOutline: ["TriangleAlert"],
-  // Extra ionicons used by consumer apps (e.g. flare-social-tauri-app's im-shared)
+  // Extra ionicons used by consumer apps (e.g. flare-im-tauri-app's im-shared)
   // that redirect their @vicons imports here — kept so the shim covers them too.
   AlertCircle: ["CircleAlert", true], CropOutline: ["Crop"], DocumentAttachOutline: ["Paperclip"],
   Flame: ["Flame", true], FlameOutline: ["Flame"], MailOutline: ["Mail"], NavigateOutline: ["Navigation"],

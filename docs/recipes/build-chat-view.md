@@ -1,6 +1,6 @@
 # Recipe: Build the Chat View
 
-One conversation: a header that says who you are talking to, the timeline, and the composer at the bottom. This recipe follows the golden reference app (`flare-social-web-app/src/components/ChatArea.vue`); the composer has its own recipe (`build-chat-composer.md`).
+One conversation: a header that says who you are talking to, the timeline, and the composer at the bottom. This recipe follows the golden reference app (`flare-im-web-app/src/components/ChatArea.vue`); the composer has its own recipe (`build-chat-composer.md`).
 
 ## Components
 

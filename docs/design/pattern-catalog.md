@@ -1,6 +1,6 @@
 # IM Interaction Pattern Catalog
 
-Date: 2026-09-15 (Round 5). Scope: interaction patterns that every Flare IM surface follows, on four kits, as used by the five flare-social reference apps. Layout regions (workbench, chat workspace, search workspace) are defined in `docs/composition-patterns.md` and `spec/composition-patterns.json`; this page covers behaviour.
+Date: 2026-09-15 (Round 5). Scope: interaction patterns that every Flare IM surface follows, on four kits, as used by the five flare-im reference apps. Layout regions (workbench, chat workspace, search workspace) are defined in `docs/composition-patterns.md` and `spec/composition-patterns.json`; this page covers behaviour.
 
 Each pattern names the problem, the rules, the kit API on each platform, the states it must cover, and where a reference app uses it. The "Replaces" line records the defect that made the pattern necessary.
 
@@ -165,7 +165,7 @@ Every presenter keeps the same queue, durations, close control and polite announ
 
 **API.** `activePane` on `AppLayout` inside the destination, and the depth a destination reports to hide the phone tab bar (§34; `IMAppKit`'s own `activePane` and `hideMobileNavigation` were removed in Round 9); `showBack` and `onBack` on `ConversationHeader`; `onBack` on Compose `FlareScreen` and `FlareGroupDetail`, which register system back when the platform declares `nativeBack`. Vue: `useFlareNativeBack(active, onBack)`, used by ConversationHeader, FlareScreen, FlareResponsiveLayout, FlareBottomSheet and the sheets built on it, the message action sheet, image and video previews, the merged-forward drawer, FlareDangerConfirm and the media send preview; `createWebPlatformAdapter({ historyBack: true })` implements `onNativeBack` with one marked history entry.
 
-**Used by.** Web `MainView.vue` and `App.vue` (history back), kit `examples/vue`, Android `FlareSocialApp.kt`.
+**Used by.** Web `MainView.vue` and `App.vue` (history back), kit `examples/vue`, Android `FlareIMApp.kt`.
 
 ## 11. Time that stays readable
 

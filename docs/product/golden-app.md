@@ -1,14 +1,14 @@
 # Golden Reference Application
 
-Date: 2026-09-14. Scope: the five flare-social example apps under `flare-im-server/flare-im-sdk/examples/apps` and this kit.
+Date: 2026-09-14. Scope: the five flare-im example apps under `flare-im-server/flare-im-sdk/examples/apps` and this kit.
 
 ## Decision
 
 | Role | App | Platform / kit package |
 |---|---|---|
-| Golden reference | `flare-social-web-app` | Browser, Vue 3, `@flare-im/vue-ui`, social core compiled to WASM |
-| Second reference | `flare-social-ios-app` | SwiftUI, `FlareIMUI`, C FFI |
-| Parity | `flare-social-tauri-app` (desktop, shares the Vue kit), `flare-social-flutter-app`, `flare-social-android-app` | Tauri + Vue, Flutter, Compose |
+| Golden reference | `flare-im-web-app` | Browser, Vue 3, `@flare-im/vue-ui`, social core compiled to WASM |
+| Second reference | `flare-im-ios-app` | SwiftUI, `FlareIMUI`, C FFI |
+| Parity | `flare-im-tauri-app` (desktop, shares the Vue kit), `flare-im-flutter-app`, `flare-im-android-app` | Tauri + Vue, Flutter, Compose |
 
 The kit's release criteria keep their own Golden Reference, `flare-core-web-app` (core IM contract, live SDK gate `web-live-sdk`). That app proves the core contract; this one proves product-shaped composition, social features included. Both are Vue.
 
@@ -144,8 +144,8 @@ From the monorepo root:
 
 ```bash
 node flare-im-design/tooling/check-reference-app-consumers.mjs
-npm --prefix flare-im-server/flare-im-sdk/examples/apps/flare-social-web-app run typecheck
-npm --prefix flare-im-server/flare-im-sdk/examples/apps/flare-social-web-app test
+npm --prefix flare-im-server/flare-im-sdk/examples/apps/flare-im-web-app run typecheck
+npm --prefix flare-im-server/flare-im-sdk/examples/apps/flare-im-web-app test
 ```
 
 Browser pass after sign-in: 390, 768, 1024, 1440 in light and dark; keyboard walk of conversation switch, message menu, composer send and dialog close.
@@ -161,7 +161,7 @@ Golden app changes in this round, each checked with `vue-tsc` (0 errors), the ap
 | Phone layout | DESIGN_SYSTEM | List and detail declared twice | `activePane` (P1-5) |
 | Message mapping | APP | Edit, reply, attributes and upload state dropped | Passed through (P1-3) |
 | In-conversation search | APP (P1) | Jumps passed a server id that the timeline never matches, so every jump failed after paging history | Result ids use `resolveMessageId` (FR-069) |
-| Report form | APP (P1) | Bespoke modal from `flare-social-vue-ui` with no focus handling | `ReportSheet.vue` composed from kit form components; harness-checked at 1440 light and 390 dark, including submit gating, payload and Escape (FR-068) |
+| Report form | APP (P1) | Bespoke modal from `flare-im-vue-ui` with no focus handling | `ReportSheet.vue` composed from kit form components; harness-checked at 1440 light and 390 dark, including submit gating, payload and Escape (FR-068) |
 | Contacts and moments confirmations | APP | Screen-held `FlareDangerConfirm` state; failures closed the dialog silently | `useFlareConfirm` with actions that throw, so failures stay in the dialog with retry |
 | Global search placement | DESIGN_SYSTEM (P0) | Overlay content became a grid item inside the navigation column | Overlay layer over the shell; harness-checked at desktop and 390 px (FR-070) |
 

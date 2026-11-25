@@ -42,8 +42,8 @@ export function checkConversationOwnership(sdk) {
     ['../flare-im-core-examples/shared/vue-reference/workbench/app/components/ConversationListPanel.vue', ['FlareConversationList', '@flare-im/vue-ui/components']],
     ['../flare-im-core-examples/shared/vue-reference/workbench/app/components/FlareConversationsPanel.vue', ['<ConversationListPanel']],
     ['../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/conversation_item/conversation_item.dart', ['FlareConversationRow(', 'FlareConversationActionSheet(', 'FlareConversationSwipeAction(']],
-    ['../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/ConversationList/ConversationListView.swift', ['FlareIMUI.ConversationRowView(', 'FlareIMUI.ConversationActionSheetView(']],
-    ['../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/conversationlist/ConversationListView.kt', ['com.flare.im.ui.ConversationRow(', 'com.flare.im.ui.ConversationActionSheet(']],
+    ['../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/ConversationList/ConversationListView.swift', ['FlareIMUI.ConversationRowView(', 'FlareIMUI.ConversationActionSheetView(']],
+    ['../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/messaging/conversationlist/ConversationListView.kt', ['com.flare.im.ui.ConversationRow(', 'com.flare.im.ui.ConversationActionSheet(']],
   ];
   const errors = [];
   for (const [file, required] of targets) {

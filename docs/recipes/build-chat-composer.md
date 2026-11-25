@@ -1,6 +1,6 @@
 # Recipe: Build the Chat Composer
 
-The composer writes and sends: text, replies, edits, emoji and stickers, attachments and voice. This recipe follows the golden reference app (`flare-social-web-app/src/components/ChatArea.vue`), with the Flutter reference (`flare-social-flutter-app/lib/screens/chat_screen.dart`) for sends that report their result.
+The composer writes and sends: text, replies, edits, emoji and stickers, attachments and voice. This recipe follows the golden reference app (`flare-im-web-app/src/components/ChatArea.vue`), with the Flutter reference (`flare-im-flutter-app/lib/screens/chat_screen.dart`) for sends that report their result.
 
 ## Components
 

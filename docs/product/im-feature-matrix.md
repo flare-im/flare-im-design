@@ -6,9 +6,9 @@
 
 **Sources.** The read-only audits of 2026-09-14 (`audit-sdk.md`, `audit-kit-vue.md`, `audit-web.md`, `audit-tauri.md`, `audit-flutter.md`, `audit-native.md`), and the Round 5 re-grade: five read-only passes (Web and the Vue kit, Tauri, iOS and the SwiftUI kit, Flutter, Android) that checked every cell of their column against the working tree and the core and social op contracts. Where those disagreed with a self-assessment, source decided.
 
-**Reference apps.** Golden: Web (`flare-social-web-app`). Second reference: iOS (`flare-social-ios-app`). Tauri (`flare-social-tauri-app`), Flutter (`flare-social-flutter-app`) and Android (`flare-social-android-app`) are parity apps. Their columns never change Result.
+**Reference apps.** Golden: Web (`flare-im-web-app`). Second reference: iOS (`flare-im-ios-app`). Tauri (`flare-im-tauri-app`), Flutter (`flare-im-flutter-app`) and Android (`flare-im-android-app`) are parity apps. Their columns never change Result.
 
-**Build state (Round 8 · B3, round closed).** All five apps build against the kit working tree, as verified this round: web and Tauri `vue-tsc` 0 errors, Flutter `flutter analyze` 0 issues, iOS `swift build --target FlareSocialApp` (the library target — the executable links the Rust FFI archive, which is cross-compiled for the simulator only and cannot link on macOS, as the app's README says), Android `:app:compileDebugKotlin` and `:app:compileDebugAndroidTestKotlin`. The simulator `xcodebuild` and the Gradle instrumented runs are External Validation Steps on this machine. App tests: web 80 unit and 58 application specs (including 12 application-visual baselines and 3 performance probes), Flutter 122, Android instrumented tests compiled (no emulator on this machine), iOS 26 logic checks in a harness outside the app repository (it was 52 until B8 moved the locate scenarios into the kit, where they are one shared table answered by four platforms instead of one app's rules), Tauri none. Kit tests: Vue 987, Flutter 1207, SwiftUI 513, Compose 378. Social SDK packages: TypeScript 69, Flutter 40, Apple 15. Server (`flare-im-core`, Round 8): `cargo check --workspace` clean, `flare-signaling-gateway` 56 and `flare-im-service-kit` 32 lib tests pass; `flare-im-arch-tests` has one **pre-existing** failure (`production_env_vars_are_registered`, seven undocumented env vars in files Round 8 did not touch).
+**Build state (Round 8 · B3, round closed).** All five apps build against the kit working tree, as verified this round: web and Tauri `vue-tsc` 0 errors, Flutter `flutter analyze` 0 issues, iOS `swift build --target FlareIMApp` (the library target — the executable links the Rust FFI archive, which is cross-compiled for the simulator only and cannot link on macOS, as the app's README says), Android `:app:compileDebugKotlin` and `:app:compileDebugAndroidTestKotlin`. The simulator `xcodebuild` and the Gradle instrumented runs are External Validation Steps on this machine. App tests: web 80 unit and 58 application specs (including 12 application-visual baselines and 3 performance probes), Flutter 122, Android instrumented tests compiled (no emulator on this machine), iOS 26 logic checks in a harness outside the app repository (it was 52 until B8 moved the locate scenarios into the kit, where they are one shared table answered by four platforms instead of one app's rules), Tauri none. Kit tests: Vue 987, Flutter 1207, SwiftUI 513, Compose 378. Social SDK packages: TypeScript 69, Flutter 40, Apple 15. Server (`flare-im-core`, Round 8): `cargo check --workspace` clean, `flare-signaling-gateway` 56 and `flare-im-service-kit` 32 lib tests pass; `flare-im-arch-tests` has one **pre-existing** failure (`production_env_vars_are_registered`, seven undocumented env vars in files Round 8 did not touch).
 
 
 **How this re-grade was made.** Every app column was re-checked against the code, not against the earlier grades: an app cell is C only when a user can reach the control and it calls an op that exists in the core or social contract, with a request shape that matches the op and a visible outcome on failure. Local fake data and canned payloads grade at most P. The web fixture core (`tests/app-visual`) replaces the SDK in tests only: it proves wiring, never server behaviour. A feature wired in the app but blocked by a core or server gap grades P with the gap named (S-numbers are in `product-refinement-audit.md` section 7). The Design System column is the weaker of the Vue kit and the SwiftUI kit, both re-graded feature by feature; Flutter and Compose kit gaps appear in notes. Nothing here was verified against a backend: signed-in checks are in the final report's External Validation Steps.
@@ -43,7 +43,7 @@ Result is the weakest status among the SDK, Design System, Web and iOS columns, 
 
 ### Blocking layer rule
 
-Blocking layer names the layers that keep Result below C, lowest first: SERVER, SDK, PLATFORM, DESIGN_SYSTEM, APP. Every listed layer has a defect of its own. A higher layer is left out when its gap only follows from a lower one: apps cannot show a mention count that the SDK and server never provide, so Mention unread is blocked by SERVER and SDK, not APP. SERVER is used where `audit-sdk.md` traces the gap to `flare-im-core` or `flare-social`. `—` means Result is C.
+Blocking layer names the layers that keep Result below C, lowest first: SERVER, SDK, PLATFORM, DESIGN_SYSTEM, APP. Every listed layer has a defect of its own. A higher layer is left out when its gap only follows from a lower one: apps cannot show a mention count that the SDK and server never provide, so Mention unread is blocked by SERVER and SDK, not APP. SERVER is used where `audit-sdk.md` traces the gap to `flare-im-core` or `flare-im`. `—` means Result is C.
 
 ### Citation prefixes
 
@@ -54,11 +54,11 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | `kit-ios:` | `flare-im-design/packages/ios-im-ui/Sources/FlareIMUI/` (added for iOS kit evidence) |
 | `kit-flutter:` | `flare-im-design/packages/flutter-im-ui/lib/` |
 | `kit-compose:` | `flare-im-design/packages/android-im-ui/src/main/kotlin/com/flare/im/ui/` |
-| `web:` | `flare-social-web-app/src/` |
-| `tauri:` | `flare-social-tauri-app/src/` |
-| `flutter:` | `flare-social-flutter-app/lib/` |
-| `ios:` | `flare-social-ios-app/Sources/FlareSocialApp/` |
-| `android:` | `flare-social-android-app/app/src/main/kotlin/com/flare/social/app/` |
+| `web:` | `flare-im-web-app/src/` |
+| `tauri:` | `flare-im-tauri-app/src/` |
+| `flutter:` | `flare-im-flutter-app/lib/` |
+| `ios:` | `flare-im-ios-app/Sources/FlareIMApp/` |
+| `android:` | `flare-im-android-app/app/src/main/kotlin/com/flare/im/app/` |
 
 ## Feature matrix
 

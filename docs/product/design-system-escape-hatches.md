@@ -1,6 +1,6 @@
 # Design System Escape Hatches
 
-Date: 2026-09-14, measured after Round 4 of the reference-app program. Scope: the five flare-social reference apps and this kit.
+Date: 2026-09-14, measured after Round 4 of the reference-app program. Scope: the five flare-im reference apps and this kit.
 
 An escape hatch is any place an app reaches around the kit's public contract to get a result it needs. Examples: styling kit internals, reading kit markup, casting past a type, owning a presenter the kit should own, or putting product UI in a system dialog. A hatch is evidence of a kit gap or an app defect. Every hatch listed here has an owner and, where the kit is at fault, a friction entry in `design-system-friction.md`.
 
@@ -42,7 +42,7 @@ Before counts are each app's committed HEAD (the state before this program's edi
 | Destructive steps without confirmation | 8 | 0 | fixed (Round 1) | Recall, delete, clear, block, remove friend, leave, dissolve and remove member now confirm through `useFlareConfirm`. |
 | Menu flag table to hide unhandled actions | 14 flags | 0 | fixed (Round 1) | Replaced by the listener mask. |
 | Duplicated pane markup for phone | 2 blocks | 0 | fixed (Round 2) | Replaced by `activePane`. |
-| Report dialog from a non-kit UI package (`flare-social-vue-ui`) | 1 | 0 | fixed (Round 2) | `ReportSheet.vue` composes `FlareFormSheet`, `FlareRadioGroup` and `FlareTextarea` (FR-068). |
+| Report dialog from a non-kit UI package (`flare-im-vue-ui`) | 1 | 0 | fixed (Round 2) | `ReportSheet.vue` composes `FlareFormSheet`, `FlareRadioGroup` and `FlareTextarea` (FR-068). |
 | Direct `FlareDangerConfirm` with screen-held state | 2 files | 0 | fixed (Round 2) | Contacts (cancel request, unblock) and moments (delete) now use `useFlareConfirm`; their store calls throw so failures show in the dialog. |
 | Checkbox rows rebuilt for the create-group picker | 1 | 0 | fixed (Round 3) | Selectable `FlareContactList` (FR-029). |
 | A button standing in for the inbox search field | 1 | 0 | fixed (Round 3) | `FlareSearchBar` read-only entry (FR-027). |

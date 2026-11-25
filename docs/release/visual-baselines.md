@@ -100,7 +100,7 @@ Compose 有基线（明暗两套加 200% 大字号），但它是 instrumented �
 
 ## 6. 应用级视觉：Golden App（Round 5 新增）
 
-组件基线证明组件契约，应用基线证明整体组合。第五轮给 golden app（`flare-social-web-app`）加了一层：
+组件基线证明组件契约，应用基线证明整体组合。第五轮给 golden app（`flare-im-web-app`）加了一层：
 
 - 位置：**应用仓库**里 `tests/app-visual/baselines/<platform>/`（12 张：收件箱、群聊、暗色群聊、搜索、群成员、设置、图片预览、空态、错误态、平板、手机、手机暗色）。跑在测试专用的内存夹具核心上，不连后端、不登录。
 - 命令：`npx playwright test -c tests/app-visual/playwright.config.ts application-visual.spec.ts`，更新用 `--update-snapshots`。

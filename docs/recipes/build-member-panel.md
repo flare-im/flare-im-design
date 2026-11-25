@@ -1,6 +1,6 @@
 # Recipe: Build the Group Member Panel
 
-Group details: name, announcement, your nickname and notification settings, members and their roles, join requests, invites, leaving the group. The kit's `GroupDetail` owns the whole surface; the app supplies the model and performs each intent. This recipe follows the golden reference app (`flare-social-web-app/src/components/GroupDetailPanel.vue`).
+Group details: name, announcement, your nickname and notification settings, members and their roles, join requests, invites, leaving the group. The kit's `GroupDetail` owns the whole surface; the app supplies the model and performs each intent. This recipe follows the golden reference app (`flare-im-web-app/src/components/GroupDetailPanel.vue`).
 
 ## Components
 

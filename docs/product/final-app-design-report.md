@@ -1,6 +1,6 @@
 # Final Report: Reference Apps and flare-im-design
 
-Date: 2026-09-16, end of Round 5. Scope: the kit on four platforms (`@flare-im/vue-ui`, `flare_im_ui`, `FlareIMUI`, `com.flare.im.ui`) and the five flare-social reference apps (web, Tauri, Flutter, iOS, Android).
+Date: 2026-09-16, end of Round 5. Scope: the kit on four platforms (`@flare-im/vue-ui`, `flare_im_ui`, `FlareIMUI`, `com.flare.im.ui`) and the five flare-im reference apps (web, Tauri, Flutter, iOS, Android).
 
 ## Verdict
 
@@ -101,7 +101,7 @@ Two numbers deserve a footnote rather than a cheer. **Catalog coverage did not m
 
 Nothing in this section was run in Round 5: each step needs credentials, a device, a server or a person, none of which this program uses. Each names who can run it, the procedure, and what counts as a pass.
 
-### A. Signed-in flows (two test accounts on a disposable Flare Social stack, tenant id "0")
+### A. Signed-in flows (two test accounts on a disposable Flare IM stack, tenant id "0")
 
 1. **Web app against a real backend** (`npm run dev` with the test stack's gateway and IM URLs).
    - Sign in as A. Pass: the inbox loads; no endpoint, id or token text appears anywhere.
@@ -144,7 +144,7 @@ Nothing in this section was run in Round 5: each step needs credentials, a devic
 
 ### C. Build and release infrastructure
 
-9. **Linux CI visual baselines**: generate `website/tests/visual/vue/baselines/linux` and the application-visual baselines (`flare-social-web-app/tests/app-visual/baselines/linux`) on the canonical CI image, review them once, and keep them beside the macOS sets. macOS baselines must never be copied to Linux.
+9. **Linux CI visual baselines**: generate `website/tests/visual/vue/baselines/linux` and the application-visual baselines (`flare-im-web-app/tests/app-visual/baselines/linux`) on the canonical CI image, review them once, and keep them beside the macOS sets. macOS baselines must never be copied to Linux.
 10. **SDK fix S14** (`plans/round5/sdk-s14-mention-spans.md` holds the defect chain, the proposed `ParsedMentions.spans` change and five core unit tests): after the core change, rebuild the web wasm package (`flare-im-sdk/bindings/wasm/pkg`) and the native FFI libraries, then repeat step 1's mention check on all five apps.
 11. **SDK gaps S15 (poll selection mode), S16 (a named reconnect on the Swift wrapper — downgraded in Round 5: the op is reachable through the generic dispatch and the iOS app now uses it), S17 (`has_more` on `message.list`), S20 (pinned list and pin events), S21 (web presence)**: owner decisions; the apps hide or degrade what cannot work today.
 

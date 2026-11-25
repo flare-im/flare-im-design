@@ -1,8 +1,8 @@
 # Screen Inventory
 
-Date: 2026-09-15 (Round 5 audit). Scope: every screen, pane, sheet, dialog, menu and full-page state a user can reach in the five flare-social reference apps.
+Date: 2026-09-15 (Round 5 audit). Scope: every screen, pane, sheet, dialog, menu and full-page state a user can reach in the five flare-im reference apps.
 
-Method: read-only static audits of each app's working tree and the kit components it composes (nothing built or run for this inventory), cross-checked for the web golden app against the running app on the application-visual fixture core (`flare-social-web-app/tests/app-visual`, captures in the Round 5 audit). All five app repos carry uncommitted work from Rounds 0 to 4, so file:line references describe this snapshot and drift as files change. Findings marked "likely" have a certain code path but an unobserved runtime effect.
+Method: read-only static audits of each app's working tree and the kit components it composes (nothing built or run for this inventory), cross-checked for the web golden app against the running app on the application-visual fixture core (`flare-im-web-app/tests/app-visual`, captures in the Round 5 audit). All five app repos carry uncommitted work from Rounds 0 to 4, so file:line references describe this snapshot and drift as files change. Findings marked "likely" have a certain code path but an unobserved runtime effect.
 
 Ranked problems and the plan that follows from them are in `product-refinement-audit.md`; this document is the evidence base.
 
@@ -63,18 +63,18 @@ Verified at build and unit level; nothing here was run signed in (the signed-in 
 
 | Prefix | Path |
 |---|---|
-| `W:` | `flare-im-server/flare-im-sdk/examples/apps/flare-social-web-app/src/` |
-| `T:` | `flare-im-server/flare-im-sdk/examples/apps/flare-social-tauri-app/src/` |
+| `W:` | `flare-im-server/flare-im-sdk/examples/apps/flare-im-web-app/src/` |
+| `T:` | `flare-im-server/flare-im-sdk/examples/apps/flare-im-tauri-app/src/` |
 | `K:` | `flare-im-design/packages/vue-im-ui/src/` |
-| `SDK:` | `flare-im-server/flare-im-sdk/packages/flare-social-typescript-sdk/src/` |
+| `SDK:` | `flare-im-server/flare-im-sdk/packages/flare-im-typescript-sdk/src/` |
 | `TB:` | `flare-im-server/flare-im-sdk/bindings/tauri/src/` |
-| `fl/` | `flare-im-server/flare-im-sdk/examples/apps/flare-social-flutter-app/lib/` |
-| `ios/` | `flare-im-server/flare-im-sdk/examples/apps/flare-social-ios-app/Sources/FlareSocialApp/` |
-| `and/` | `flare-im-server/flare-im-sdk/examples/apps/flare-social-android-app/app/src/main/kotlin/com/flare/social/app/` |
+| `fl/` | `flare-im-server/flare-im-sdk/examples/apps/flare-im-flutter-app/lib/` |
+| `ios/` | `flare-im-server/flare-im-sdk/examples/apps/flare-im-ios-app/Sources/FlareIMApp/` |
+| `and/` | `flare-im-server/flare-im-sdk/examples/apps/flare-im-android-app/app/src/main/kotlin/com/flare/im/app/` |
 | `kfl/` | `flare-im-design/packages/flutter-im-ui/lib/src/` |
 | `kios/` | `flare-im-design/packages/ios-im-ui/Sources/FlareIMUI/` |
 | `kand/` | `flare-im-design/packages/android-im-ui/src/main/kotlin/com/flare/im/ui/` |
-| `sdkfl/` | `flare-im-server/flare-im-sdk/packages/flare-social-flutter-sdk/lib/src/` |
+| `sdkfl/` | `flare-im-server/flare-im-sdk/packages/flare-im-flutter-sdk/lib/src/` |
 | `soc/` | `flare-im-server/flare-im-sdk/src/` |
 | `core/` | `flare-im-core-sdk/` |
 | `fcore/` | `flare-im-transport/src/` |
@@ -92,7 +92,7 @@ States: L = loading, E = empty, Err = error with retry, Off = offline, Perm = pe
 | Kit components rendered in templates | 45 (44 in `spec/components.json` + UiProvider) | 66 (63 in catalog + UiProvider, ImagePreview, VideoPreview) |
 | Screens / panes / sheets / states inventoried | 67 | 54 |
 
-## Web (golden app): flare-social-web-app
+## Web (golden app): flare-im-web-app
 
 ### Navigation model
 
@@ -142,7 +142,7 @@ States: L = loading, E = empty, Err = error with retry, Off = offline, Perm = pe
 | W22 Chat details: group | Header details / identity (ChatArea.vue:140-146) → MainView.vue:134-141, 283-290 | Desktop: 300px third column when it "fits", else overlay. Tablet: overlay. Phone: full page with back | Screen, GroupDetail (+ sheets W37-W43), AnnouncementReadBar, Button, DangerConfirm | W:components/GroupDetailPanel.vue (202 LOC); CSS 200-202 (1) | L ✗ blank while loading (K:components/contacts/FlareGroupDetail.vue:288-296); E ✓ "group unavailable", which is also what a load error shows, no retry (W:social/directory.ts:416-418); Err ✗ most writes swallowed (directory.ts:464-474); Perm ✓ manager-only sections (FlareGroupDetail.vue:109-127); Off: G | No title, only a back arrow. Redundant 发消息 inside the chat's own details (GroupDetailPanel.vue:158; FlareGroupDetail.vue:70-71, 322-324). After leaving, the left group's chat stays open with a live composer (MainView.vue:288). Tablet overlay has no scrim or outside-click close (FlareAppLayout.vue:134-145). |
 | W23 Chat details: 1:1 contact | Header details (ChatArea.vue:140) → MainView.vue:291-296 | As W22 | Screen, ContactDetail, FormSheet, Input, StatusBanner, Button, DangerConfirm | W:components/ContactDetailPanel.vue (143 LOC); CSS 140-143 (2) | L ✗; E ✗; Err ✓ remark/star (72, 80, 107), ✗ block/remove (see W35); Off: G | Reads a contacts cache that only the Contacts tab loads (ContactDetailPanel.vue:33; W:social/directory.ts:96-107; MainView.vue:215-223). Until Contacts is visited, the name is the raw user id with no avatar. Strangers still get 备注, 星标 and 删除好友. Disabled 语音/视频 buttons (109). 发消息 reopens the same chat. |
 | W24 Global search overlay | Tap list search bar (ConversationPane.vue:60) → MainView.vue:300-301 | Covers the whole shell including the rail at every width (K:components/layout/FlareAppLayout.vue:148) | Screen, SearchBar, Button, SearchResults, EmptyState | W:components/GlobalSearch.vue (86 LOC); CSS 70-86 (15); query directory.ts:846-917 | L ✓ bar spinner (52); E ✓ idle (66) + kit no-results (K:components/general/FlareSearchResults.vue:72); Err ✗ every source `.catch(() => [])` plus an outer catch that clears (directory.ts:857-859, 906-908), so outages read as "no results"; Off ✗ | Full takeover on desktop; kit CommandPalette is unused (K:components/index.ts:179). Results capped at 8/8/12 with no "more". Contacts means friends only (searchContacts), whereas Tauri searches all users. On phone, a failed open lands in the W10 trap (MainView.vue:188-195). |
-| W25 Report form sheet | 举报 in message menu (ChatArea.vue:196-207), contact detail (ContactDetailPanel.vue:122-130), group footer (GroupDetailPanel.vue:187-195), moment (MomentsTab.vue:211-219) → MainView.vue:303-315 | Phone: sheet. Wider: dialog ≤480px | FormSheet, FormField, RadioGroup, Textarea | W:components/ReportSheet.vue (103 LOC); CSS 95-103 (7); reasons from flare-social-vue-ui (15, 38); W:social/report.ts | L ✓ busy; Err ✓ generic + 429 copy (report.ts:44-47); success toast ✓ (43) | Target label falls back to raw ids (ContactDetailPanel.vue:126; GroupDetailPanel.vue:191). Entry styles differ: menu item, text link under content, footer link. |
+| W25 Report form sheet | 举报 in message menu (ChatArea.vue:196-207), contact detail (ContactDetailPanel.vue:122-130), group footer (GroupDetailPanel.vue:187-195), moment (MomentsTab.vue:211-219) → MainView.vue:303-315 | Phone: sheet. Wider: dialog ≤480px | FormSheet, FormField, RadioGroup, Textarea | W:components/ReportSheet.vue (103 LOC); CSS 95-103 (7); reasons from flare-im-vue-ui (15, 38); W:social/report.ts | L ✓ busy; Err ✓ generic + 429 copy (report.ts:44-47); success toast ✓ (43) | Target label falls back to raw ids (ContactDetailPanel.vue:126; GroupDetailPanel.vue:191). Entry styles differ: menu item, text link under content, footer link. |
 | W26 通讯录 home (entries + A-Z friends) | Tab 通讯录 (MainView.vue:112-119, 270-276) | Single full-width column at every width (MainView.vue:146). Phone: page with tab bar | Screen, IconButton, FriendListContainer, SettingsList, ScreenHeader, ContactList | W:components/ContactsTab.vue (302 LOC); CSS 292-302 (9) | L ✓ skeleton only while empty (114); E ✓ but kit literal "No contacts yet" (K:components/contacts/FlareContactList.vue:48); Err ✗ load failure → [] (directory.ts:88-90); Off: G | No list-detail split on wide screens. The entry card and a 24px "好友" large title are pinned above the scroll area (193; K:components/conversation/FlareConversationListContainer.vue:23-26), leaving little list height on phones. The request badge only refreshes on mount or visit (only login alerts are subscribed, directory.ts:813-822). |
 | W27 新的好友 (incoming + sent) + withdraw confirm | Row 新的好友 (ContactsTab.vue:137-141, 200-218) | Page; tab bar hidden on phone | Screen, NewFriendRequests, ScreenHeader, DangerConfirm | ContactsTab.vue:116-126, 200-218 | L ✗; E ✓ (210); Err ✗ list → [] (directory.ts:160-162, 195-197), accept/reject failures swallowed (165-174); withdraw ✓ error in dialog (201-208) | No feedback or next step after 接受. The 24px large-title header is reused as the "我发出的申请" section label (215). |
 | W28 我的群聊 | Row (ContactsTab.vue:142-144, 221-239) | Page | Screen, Button, GroupList | 221-239 | L ✗ page renders nothing while loading (233-234); E ✓ (236); Err ✗ (directory.ts:347-349) | Blank page on slow networks. 加群 / 建群 are small ghost buttons (230-231). |
@@ -187,12 +187,12 @@ States: L = loading, E = empty, Err = error with retry, Off = offline, Perm = pe
 | W67 退出登录 | Settings row (323, 373-375) → MainView.vue:197-209 | – | SettingsList, Toast | MainView.vue:197-209 | Err ✓ toast (200-202) | No confirmation; Tauri confirms (T:views/Main.vue:306-319). |
 
 
-## Tauri: flare-social-tauri-app
+## Tauri: flare-im-tauri-app
 
 ### Navigation model
 
 - **Routes.** `/` (Auth) and `/app` (Main); `/app` requires a stored gateway session (T:router.ts:6-18). No per-pane routes or history.
-- **Window.** Default 1280×840, minimum 960×640 (`flare-social-tauri-app/src-tauri/tauri.conf.json:17-20`). The packaged app therefore always resolves to desktop (900-1499) or wideDesktop (≥1500) (T:utils/responsiveMode.ts:5-11; K:shared/contracts/application.ts:211-219). Phone and tablet branches are only reachable in a narrow browser preview, where the SDK isn't even initialised (T:App.vue:52-53).
+- **Window.** Default 1280×840, minimum 960×640 (`flare-im-tauri-app/src-tauri/tauri.conf.json:17-20`). The packaged app therefore always resolves to desktop (900-1499) or wideDesktop (≥1500) (T:utils/responsiveMode.ts:5-11; K:shared/contracts/application.ts:211-219). Phone and tablet branches are only reachable in a narrow browser preview, where the SDK isn't even initialised (T:App.vue:52-53).
 - **Shell.** `FlareIMAppKit` with `pane-mode="singlePane"` and hidden details, i.e. a rail plus one content region (T:views/Main.vue:323-331).
   - The rail holds 3 tabs (消息, 通讯录, 圈子) and a trailing system group 搜索 / 设置 / 我的资料 / 退出 pinned to the bottom (T:views/Main.vue:199-221; K:components/layout/FlareAdaptiveNavigation.vue:136).
   - System items open drawers or a confirm; the highlighted tab doesn't change (T:views/Main.vue:223-232).
@@ -423,7 +423,7 @@ States: L = loading, E = empty, Err = error with retry, Off = offline, Perm = pe
 - `CallView` / `IncomingCall` (61-64). Tauri shows call buttons with no call UI.
 - `TransferProgress` / `TransferQueue` for upload progress (176, 182); `CapabilityBoundary` / `PermissionPrompt` (190, 198).
 
-## Flutter: flare-social-flutter-app
+## Flutter: flare-im-flutter-app
 
 ### Navigation model
 
@@ -455,7 +455,7 @@ States: L = loading, E = empty, Err = error with retry, Off = offline, Perm = pe
 | # | Screen | Entry (file:line) | Form factors | Kit components used | App-local widgets and styling | States | UX or visual issues |
 |---:|---|---|---|---|---|---|---|
 | 1 | Boot splash | `fl/app.dart:57-58, 66-78` | All | FlareScreen, FlareEmptyState(loading) | `_BootSplash`, Scaffold (`fl/app.dart:71`) | Load ✓ (`:74`) · Empty – · Error ✗: a failed restore silently shows Auth and deletes the saved token (`fl/sdk/base_social_client.dart:626-629`) · Offline ✗ | Any failure while fetching the profile during restore wipes the session (`fl/sdk/base_social_client.dart:612-629`), so a cold start offline or with the gateway down likely logs the user out. |
-| 2 | Auth: Sign in / Create account (includes the "Advanced · gateway" disclosure) | `fl/app.dart:60` | Phone: one column. ≥ 900: brand rail plus form (`fl/screens/auth_screen.dart:156-181`) | FlareScreen(brand), FlareBrandLogo, FlareSegmentedControl, FlareFormField, FlareInput, FlareCheckbox, FlareButton, FlareStatusBanner, FlareTopicChip, FlareToast | `_BrandLockup`, `_BrandRail`, `_SpecChips`; Scaffold (`:152`); raw `TextStyle` headings (`:205, 214, 350, 361, 390, 401`); `AutofillGroup` with no autofill hints (`:190`) | Load ✓ (`:303-317`) · Error partial: banner (`:298-301`), but anything unrecognised shows the raw exception (`:139-148`) · Offline ✗ · Permission – | Password only: no code login and no reset, because the Flutter SDK has no verification-code API (`sdkfl/flare_social_sdk.dart:362-412`). Register sends no code although the server requires one (`ios/SocialSession.swift:136-137`), so sign-up likely fails. Mixed English/Chinese copy (`fl/screens/auth_screen.dart:198-314`). Spec chips claim "WASM · core in-page" on an FFI build (`:424-426`). Show-password is a checkbox instead of an eye toggle (`:256-261`). The wide layout shows the lockup twice (`:174, 195`) and the chips twice (`:319, 408`). A developer gateway field sits in the consumer login (`:277-297`). |
+| 2 | Auth: Sign in / Create account (includes the "Advanced · gateway" disclosure) | `fl/app.dart:60` | Phone: one column. ≥ 900: brand rail plus form (`fl/screens/auth_screen.dart:156-181`) | FlareScreen(brand), FlareBrandLogo, FlareSegmentedControl, FlareFormField, FlareInput, FlareCheckbox, FlareButton, FlareStatusBanner, FlareTopicChip, FlareToast | `_BrandLockup`, `_BrandRail`, `_SpecChips`; Scaffold (`:152`); raw `TextStyle` headings (`:205, 214, 350, 361, 390, 401`); `AutofillGroup` with no autofill hints (`:190`) | Load ✓ (`:303-317`) · Error partial: banner (`:298-301`), but anything unrecognised shows the raw exception (`:139-148`) · Offline ✗ · Permission – | Password only: no code login and no reset, because the Flutter SDK has no verification-code API (`sdkfl/flare_im_sdk.dart:362-412`). Register sends no code although the server requires one (`ios/SocialSession.swift:136-137`), so sign-up likely fails. Mixed English/Chinese copy (`fl/screens/auth_screen.dart:198-314`). Spec chips claim "WASM · core in-page" on an FFI build (`:424-426`). Show-password is a checkbox instead of an eye toggle (`:256-261`). The wide layout shows the lockup twice (`:174, 195`) and the chips twice (`:319, 408`). A developer gateway field sits in the consumer login (`:277-297`). |
 | 3 | Shell with sync and connection banners | `fl/screens/base_shell.dart:310-335, 383-431` | Phone: bottom nav. ≥ 600: rail or sidebar | FlareIMAppKit, FlareStatusBanner | Scaffold + SafeArea on wide layouts (`:332`) | Load ✓ "正在同步 Base 数据" (`:386-399`) · Offline partial: the banner reflects `session.imConnected` from login time only (`:400-413`); connection events are filtered out (`:64-70`; `sdkfl/event_code.dart:60-65`) · Error ✓ list-refresh banner with 重试 (`:414-428`) | Kicked and token-expired states are never surfaced. Banner copy is developer wording ("Base 数据"). Five tabs here against four on iOS and Android. |
 | 4 | 消息: conversation list | `fl/screens/base_shell.dart:337-338, 434-473` | Phone: full screen. ≥ 600: primary pane | FlareConversationListContainer, FlareScreenHeader, FlareIconButton, FlareConversationList, FlareEmptyState, FlareAvatar | RefreshIndicator (`:459`); GestureDetector avatar (`:356-364`) | Load ✓ (`:451-452`) · Empty ✓ (`:465-469`) · Error partial: only a kit icon button with no text when the list is empty (`:453-455`; `kfl/application/application_composition.dart:1155-1161`), plus a banner when rows exist · Offline ✗ | No search entry (the container's `search:` slot is unused). No long-press actions although the kit supports `onLongPress` (`kfl/components/flare_conversation_list.dart:20-34`). Mention and draft flags are never mapped (`fl/sdk/im_client.dart:104-115`). Header avatar is 32 px (`FlareSizes.iconSizeXl`). |
 | 5 | Chat placeholder (wide, nothing selected) | `fl/screens/base_shell.dart:475-485` | ≥ 600 only | FlareEmptyState | Center | – | Rotating to a phone width loses the selection (`:319`). |
@@ -514,12 +514,12 @@ Row 24 (group detail) issues:
 - The admin-only "查看未读" link is shown but not wired (`:944`; `kfl/components/flare_announcement_read_bar.dart:92-95`).
 
 
-## iOS: flare-social-ios-app (SwiftUI)
+## iOS: flare-im-ios-app (SwiftUI)
 
 ### Navigation model
 
 - **Root:**
-  - `FlareSocialRootView` switches between `AuthView` and `ConnectionBanner` + `MainShell` on `session.phase` (`ios/FlareSocialRootView.swift:17-29`).
+  - `FlareIMRootView` switches between `AuthView` and `ConnectionBanner` + `MainShell` on `session.phase` (`ios/FlareIMRootView.swift:17-29`).
   - The kit feedback host for toasts and confirms is installed on the root (`:31`).
   - Theme and language come from `@AppStorage` (`:12-13, 32-33`).
   - There is no session restore: the phase starts `.signedOut` (`ios/SocialSession.swift:31`) and no token is persisted.
@@ -544,9 +544,9 @@ Row 24 (group detail) issues:
 
 | # | Screen | Entry (file:line) | Form factors | Kit components used | App-local views and styling | States | UX or visual issues |
 |---:|---|---|---|---|---|---|---|
-| 1 | Auth: 登录 / 验证码登录 / 注册 | `ios/FlareSocialRootView.swift:26-28` | Phone: one column. Width ≥ 720 pt: brand rail (`ios/AuthView.swift:85-97`) | FlareScreen(brand), FlareBrandLogo, SegmentedControlView, FormFieldView, InputView, IconButtonView, ButtonView, StatusBannerView | GeometryReader / ScrollView / HStack; SwiftUI fonts `.title`, `.body`, `.caption2`, `.largeTitle` (`:133-157, 217-223`) | Load ✓ (`:265, 318`) · Error ✓ banners (`:256-264`) with verification-code errors mapped to copy (`ios/SocialSession.swift:229-237`) · Offline ✗ | No session restore, so users sign in on every cold start. An autologin hook embeds QA credentials (`ios/FlareSocialRootView.swift:35-39`). A developer gateway field sits in the consumer login (`ios/AuthView.swift:327-340`). |
+| 1 | Auth: 登录 / 验证码登录 / 注册 | `ios/FlareIMRootView.swift:26-28` | Phone: one column. Width ≥ 720 pt: brand rail (`ios/AuthView.swift:85-97`) | FlareScreen(brand), FlareBrandLogo, SegmentedControlView, FormFieldView, InputView, IconButtonView, ButtonView, StatusBannerView | GeometryReader / ScrollView / HStack; SwiftUI fonts `.title`, `.body`, `.caption2`, `.largeTitle` (`:133-157, 217-223`) | Load ✓ (`:265, 318`) · Error ✓ banners (`:256-264`) with verification-code errors mapped to copy (`ios/SocialSession.swift:229-237`) · Offline ✗ | No session restore, so users sign in on every cold start. An autologin hook embeds QA credentials (`ios/FlareIMRootView.swift:35-39`). A developer gateway field sits in the consumer login (`ios/AuthView.swift:327-340`). |
 | 2 | Forgot password subflow | `ios/AuthView.swift:311-313, 395-420` | Same | Same, plus a resend countdown | – | Load ✓ · Error ✓ · Success notice ✓ (`:405-411`) | The most complete of the three apps. |
-| 3 | Shell with connection and send-error banners | `ios/FlareSocialRootView.swift:20-25, 51-85` | Phone: bottom nav. ≥ 600: rail. ≥ 900: sidebar | IMAppKitView, StatusBannerView | VStack (`:22-25`) | Offline ✓ reconnecting, disconnected, kicked, expired (`:54-67`) · Error ✓ send-failure banner (`:79-82`) | Kicked and expired banners say "请重新登录" but offer no action (`:62-65`). Connection is assumed connected before any event (`ios/SocialSession.swift:60`). The banner is inserted in layout, so the whole shell shifts down (`:22-25`). |
+| 3 | Shell with connection and send-error banners | `ios/FlareIMRootView.swift:20-25, 51-85` | Phone: bottom nav. ≥ 600: rail. ≥ 900: sidebar | IMAppKitView, StatusBannerView | VStack (`:22-25`) | Offline ✓ reconnecting, disconnected, kicked, expired (`:54-67`) · Error ✓ send-failure banner (`:79-82`) | Kicked and expired banners say "请重新登录" but offer no action (`:62-65`). Connection is assumed connected before any event (`ios/SocialSession.swift:60`). The banner is inserted in layout, so the whole shell shifts down (`:22-25`). |
 | 4 | 消息: conversation list | `ios/MainShell.swift:44` | Phone: stack. Regular width: split-view sidebar (`ios/ConversationsView.swift:53-60`) | ConversationListContainerView, ConversationListView, SearchBarView(readOnly) | Toolbar SwiftUI `Button` with `Image(systemName: "arrow.clockwise")` and no accessibility label (`:115-121`) | Load ✓ (`:92-93`) · Empty ✓ (`:94-95`) · Error ✗ `loadConversations` swallows errors (`ios/SocialSession.swift:431-441`) · Offline ✓ global banner | No long-press actions, although the kit supports `onLongPress` (`kios/Components/ConversationListView.swift:23`). No pull-to-refresh. Rows show no mention or draft. |
 | 5 | Split-view placeholder | `ios/ConversationsView.swift:67-74` | Regular width only | EmptyStateView | – | – | – |
 | 6 | Global search sheet | `ios/ConversationsView.swift:25-27, 100-101`; `ios/SearchView.swift` | All (`.sheet`) | SearchBarView, IconButtonView, EmptyStateView, SearchResultsView | NavigationStack / HStack; `.background(colors.bgPrimary)` (`ios/SearchView.swift:41`) | Load ✓ spinner in the bar (`:24`) · Empty ✓ kit "no results" (`kios/Components/SearchResultsView.swift:25-26`), which also shows while the first request is still running · Error ✗ every source is swallowed (`ios/SocialSession.swift:1208-1254`) | Contact results come from `search_contacts`, which searches friends only (`ios/SocialSession.swift:1208`). Message hits open the chat but never jump to the message (`ios/ConversationsView.swift:136-138`). Group hits open a chat; Android opens group detail instead. |
@@ -601,19 +601,19 @@ Row 7 (chat) issues:
 - The read seq is the maximum over whichever chat loaded last (`ios/SocialSession.swift:1596-1599, 774-778`).
 
 
-## Android: flare-social-android-app (Compose)
+## Android: flare-im-android-app (Compose)
 
 ### Navigation model
 
 - **Root:**
   - `MainActivity` enables edge-to-edge, points native data roots at app storage and hard-codes the emulator social gateway `http://10.0.2.2:50200` (`and/MainActivity.kt:16-29`). It reads dev hooks from intent extras (`:32-36`).
-  - `FlareSocialApp` switches between `AuthScreen` and `ConnectionBanner` + `MainShell`, inside `ThemedRoot` and the kit `FlareToastHost` (`and/FlareSocialApp.kt:75-94, 134-150`).
+  - `FlareIMApp` switches between `AuthScreen` and `ConnectionBanner` + `MainShell`, inside `ThemedRoot` and the kit `FlareToastHost` (`and/FlareIMApp.kt:75-94, 134-150`).
   - No session restore: the phase starts `SignedOut` (`and/SocialSession.kt:278`).
-- **Shell:** kit `IMAppKit` with 4 destinations and an unread badge only (`and/FlareSocialApp.kt:565-575, 646-674`). The mode comes from `BoxWithConstraints` `maxWidth` (`:626-628`). The phone bottom nav is hidden whenever a route is open, or a chat is open on a phone (`:673`).
+- **Shell:** kit `IMAppKit` with 4 destinations and an unread badge only (`and/FlareIMApp.kt:565-575, 646-674`). The mode comes from `BoxWithConstraints` `maxWidth` (`:626-628`). The phone bottom nav is hidden whenever a route is open, or a chat is open on a phone (`:673`).
 - **Navigation:**
   - No navigation library. `MainShell` keeps nullable and boolean route flags in `rememberSaveable` and resolves them with a priority `when` (`:547-555, 578-624`). Routes replace the shell content.
   - 我 sub-screens return early inside the tab (`and/SettingsScreen.kt:98-105`), and so does the moments composer (`and/MomentsScreen.kt:82-85`). Both leave the bottom nav visible.
-- **Tablet:** on 消息 with no route open, the inbox is the `primary` pane and the chat or placeholder is the content (`and/FlareSocialApp.kt:645-658`). Opening any route removes the inbox pane (`:645`). Other tabs are single pane.
+- **Tablet:** on 消息 with no route open, the inbox is the `primary` pane and the chat or placeholder is the content (`and/FlareIMApp.kt:645-658`). Opening any route removes the inbox pane (`:645`). Other tabs are single pane.
 - **Overlays:** all kit, and all implemented as Dialog or Popup windows, so system back dismisses them (`kand/BottomSheet.kt:100`; `kand/FormDialog.kt:38`; `kand/ActionMenu.kt:289`).
   - `BottomSheet`: message actions, audience, profile editor.
   - `FormDialog`: remark and description, comment, theme, moments range, notify mode, location, report, moment actions.
@@ -625,13 +625,13 @@ Row 7 (chat) issues:
 
 | # | Screen | Entry (file:line) | Form factors | Kit components used | App-local composables and styling | States | UX or visual issues |
 |---:|---|---|---|---|---|---|---|
-| 1 | Auth: Sign in / Code sign-in / Create account | `and/FlareSocialApp.kt:89-91, 172-338` | Phone: one column. ≥ 720 dp: two columns (`:324-335`) | FlareScreen(brand), FlareBrandLogo, SegmentedControl, FormField, Input, IconButton, Button, StatusBanner | `AuthForm`, `BrandRail`, `BrandLockup`, `AuthHeading`, `SpecStrip`, `AuthFooterLine`; material3 `Text` (`:343-399`) | Load ✓ (`:434-438`) · Error ✓ banner with verification-code errors mapped to copy (`and/SocialSession.kt:445-456`) · Offline ✗ | The whole auth UI is English while the rest of the app is Chinese (`:289-510`). The spec strip claims "WASM core in-page" on an FFI build (`:530`). No session restore. Autologin with QA credentials can be triggered by intent extras on the exported activity (`:76-78`; `and/MainActivity.kt:32-36`). |
-| 2 | Reset password | `and/FlareSocialApp.kt:223-224, 259-277` | Same | Same | – | Load ✓ · Error ✓ · Success notice ✓ (`and/SocialSession.kt:421-436`) | – |
-| 3 | Shell with connection and send-error banners, and toasts | `and/FlareSocialApp.kt:82-126, 545-676` | Phone: bottom nav. ≥ 600: rail. ≥ 900: sidebar | IMAppKit, StatusBanner, FlareToastHost | `ConnectionBanner`; Column (`:85-88`); `ThemedRoot` with the default Material color scheme (`:146-148`) | Offline ✓ (`:105-111`) · Error ✓ send banner (`:122-124`); sends are blocked while kicked (`and/SocialSession.kt:836-842`) | Opening a chat from the 通讯录 tab strands the user on phones (see the list after this table). Kicked and expired banners have no re-login action. Connection is assumed connected before any event (`and/SocialSession.kt:265`). |
-| 4 | 消息 list | Phone `and/FlareSocialApp.kt:660`; wide primary pane `:653` | Phone: full screen. ≥ 600: primary pane | FlareScreen, IconButton ×2, ConversationListContainer, SearchBar(readOnly), ConversationList | Row | Load ✓ (`and/ConversationsScreen.kt:37-40`) · Empty ✓ (`:65-66`) · Error ✗ (`and/SocialSession.kt:777`) · Offline ✓ banner | Create group lives here (`:46`); iOS puts it under 通讯录 and Flutter under 群组. No long-press actions. The draft label works (`:61-68`), but the mention label never shows because `mentioned` is not mapped (`and/SocialSession.kt:1517-1527`). |
-| 5 | Wide placeholder | `and/FlareSocialApp.kt:657-658` | ≥ 600 | EmptyState | – | – | – |
-| 6 | Search | `and/FlareSocialApp.kt:607-622`; `and/SearchScreen.kt` | All (route) | FlareScreen, SearchBar, SearchResults | – | Load ✓ spinner in the bar (`and/SearchScreen.kt:47-52`) · Empty partial: kit "no results" shows even before typing (`:55`) · Error ✗ each source is swallowed (`and/SocialSession.kt:913-947`) | Contact hits do nothing unless a conversation id equals the user id (`and/FlareSocialApp.kt:617-618`). Message hits open the conversation but do not jump to the message (`:615-616`). Group hits open group detail. |
-| 7 | Chat | `and/FlareSocialApp.kt:629-636, 657, 660` | Phone: full screen with the nav hidden. ≥ 600: content pane | ConversationHeader, MessageList, Composer, FlareEmojiStickerPicker, BottomSheet, MessageActionSheet, DangerConfirm, FlareScreen, ForwardPicker, toast | Column with `background`, `statusBarsPadding` and `navigationBarsPadding`, but no IME padding (`and/ChatScreen.kt:164, 195`) | Load ✓ (`:188`) · Empty ✓ (`:189`) · Error ✗ `loadMessages` returns `[]` (`and/SocialSession.kt:794-796`) · Offline ✓ global banner and send guard · Permission ✓ microphone via the kit (`kand/InlineVoiceComposer.kt:112-121`) | The composer is likely covered by the keyboard: the app is edge-to-edge and nothing on this path handles IME insets (`and/MainActivity.kt:16`; `kand/FlareScreen.kt:50, 64`). A back arrow shows even in the tablet content pane (`:177`). No paging. Media taps are inert. Drafts work (`:197-198`). Message maps are mutated off the main thread (`and/SocialSession.kt:793-813`). |
+| 1 | Auth: Sign in / Code sign-in / Create account | `and/FlareIMApp.kt:89-91, 172-338` | Phone: one column. ≥ 720 dp: two columns (`:324-335`) | FlareScreen(brand), FlareBrandLogo, SegmentedControl, FormField, Input, IconButton, Button, StatusBanner | `AuthForm`, `BrandRail`, `BrandLockup`, `AuthHeading`, `SpecStrip`, `AuthFooterLine`; material3 `Text` (`:343-399`) | Load ✓ (`:434-438`) · Error ✓ banner with verification-code errors mapped to copy (`and/SocialSession.kt:445-456`) · Offline ✗ | The whole auth UI is English while the rest of the app is Chinese (`:289-510`). The spec strip claims "WASM core in-page" on an FFI build (`:530`). No session restore. Autologin with QA credentials can be triggered by intent extras on the exported activity (`:76-78`; `and/MainActivity.kt:32-36`). |
+| 2 | Reset password | `and/FlareIMApp.kt:223-224, 259-277` | Same | Same | – | Load ✓ · Error ✓ · Success notice ✓ (`and/SocialSession.kt:421-436`) | – |
+| 3 | Shell with connection and send-error banners, and toasts | `and/FlareIMApp.kt:82-126, 545-676` | Phone: bottom nav. ≥ 600: rail. ≥ 900: sidebar | IMAppKit, StatusBanner, FlareToastHost | `ConnectionBanner`; Column (`:85-88`); `ThemedRoot` with the default Material color scheme (`:146-148`) | Offline ✓ (`:105-111`) · Error ✓ send banner (`:122-124`); sends are blocked while kicked (`and/SocialSession.kt:836-842`) | Opening a chat from the 通讯录 tab strands the user on phones (see the list after this table). Kicked and expired banners have no re-login action. Connection is assumed connected before any event (`and/SocialSession.kt:265`). |
+| 4 | 消息 list | Phone `and/FlareIMApp.kt:660`; wide primary pane `:653` | Phone: full screen. ≥ 600: primary pane | FlareScreen, IconButton ×2, ConversationListContainer, SearchBar(readOnly), ConversationList | Row | Load ✓ (`and/ConversationsScreen.kt:37-40`) · Empty ✓ (`:65-66`) · Error ✗ (`and/SocialSession.kt:777`) · Offline ✓ banner | Create group lives here (`:46`); iOS puts it under 通讯录 and Flutter under 群组. No long-press actions. The draft label works (`:61-68`), but the mention label never shows because `mentioned` is not mapped (`and/SocialSession.kt:1517-1527`). |
+| 5 | Wide placeholder | `and/FlareIMApp.kt:657-658` | ≥ 600 | EmptyState | – | – | – |
+| 6 | Search | `and/FlareIMApp.kt:607-622`; `and/SearchScreen.kt` | All (route) | FlareScreen, SearchBar, SearchResults | – | Load ✓ spinner in the bar (`and/SearchScreen.kt:47-52`) · Empty partial: kit "no results" shows even before typing (`:55`) · Error ✗ each source is swallowed (`and/SocialSession.kt:913-947`) | Contact hits do nothing unless a conversation id equals the user id (`and/FlareIMApp.kt:617-618`). Message hits open the conversation but do not jump to the message (`:615-616`). Group hits open group detail. |
+| 7 | Chat | `and/FlareIMApp.kt:629-636, 657, 660` | Phone: full screen with the nav hidden. ≥ 600: content pane | ConversationHeader, MessageList, Composer, FlareEmojiStickerPicker, BottomSheet, MessageActionSheet, DangerConfirm, FlareScreen, ForwardPicker, toast | Column with `background`, `statusBarsPadding` and `navigationBarsPadding`, but no IME padding (`and/ChatScreen.kt:164, 195`) | Load ✓ (`:188`) · Empty ✓ (`:189`) · Error ✗ `loadMessages` returns `[]` (`and/SocialSession.kt:794-796`) · Offline ✓ global banner and send guard · Permission ✓ microphone via the kit (`kand/InlineVoiceComposer.kt:112-121`) | The composer is likely covered by the keyboard: the app is edge-to-edge and nothing on this path handles IME insets (`and/MainActivity.kt:16`; `kand/FlareScreen.kt:50, 64`). A back arrow shows even in the tablet content pane (`:177`). No paging. Media taps are inert. Drafts work (`:197-198`). Message maps are mutated off the main thread (`and/SocialSession.kt:793-813`). |
 | 8 | Chat header | `and/ChatScreen.kt:166-182` | All | ConversationHeader | – | – | Only groups get details (`:173`); iOS also opens a friend's card. |
 | 9 | Message action sheet | `and/ChatScreen.kt:190, 239-258` | All | BottomSheet, MessageActionSheet | – | Load ✗ | Copy gives no feedback (`:252`). |
 | 10 | Recall and delete confirms | `and/ChatScreen.kt:260-277` | All | DangerConfirm | – | Error partial: the dialog closes first, then a toast reports failure (`:267-273`) | Flutter and iOS keep the error inside the dialog instead. |
@@ -640,29 +640,29 @@ Row 7 (chat) issues:
 | 13 | Attach panel demos | `and/ChatScreen.kt:119-125, 203-210` | All | Composer actions | – | – | The same canned payloads as iOS (`and/SocialSession.kt:852-868`). |
 | 14 | Image picker | `and/ChatScreen.kt:146-162, 202` | All | Composer `onImage` | `rememberLauncherForActivityResult(OpenDocument)` plus a temp-file copy | Error partial: a toast on exceptions only; `sendImage` returning false is silent (`:157-160`) | Uses the document picker rather than the Photo Picker (`:147`). |
 | 15 | Voice recorder (kit, inline) | `and/ChatScreen.kt:212-218` | All | Composer(enableVoice) | – | Permission ✓ (kit) | – |
-| 16 | 通讯录 | `and/FlareSocialApp.kt:661-668`; `and/ContactsScreen.kt` | All | FlareScreen, IconButton, ActionMenu, SegmentedControl, ContactList, GroupList, NewFriendRequests, EmptyState | `EmptyHint` (`and/ContactsScreen.kt:108-113`); Box / Column | Load ✗ the empty hint shows while loading (`:85, 88`) · Empty ✓ · Error ✗ | The menu has no 发起群聊 (`:58-62`). No request badge. Refetches on every visit (`:47`). |
+| 16 | 通讯录 | `and/FlareIMApp.kt:661-668`; `and/ContactsScreen.kt` | All | FlareScreen, IconButton, ActionMenu, SegmentedControl, ContactList, GroupList, NewFriendRequests, EmptyState | `EmptyHint` (`and/ContactsScreen.kt:108-113`); Box / Column | Load ✗ the empty hint shows while loading (`:85, 88`) · Empty ✓ · Error ✗ | The menu has no 发起群聊 (`:58-62`). No request badge. Refetches on every visit (`:47`). |
 | 17 | 更多 menu (通讯录) | `and/ContactsScreen.kt:52-74` | All | IconButton, ActionMenu | – | – | – |
 | 18 | Friend requests segment | `and/ContactsScreen.kt:90-101` | All | NewFriendRequests | – | Empty ✓ · Error ✗ (`and/SocialSession.kt:617-624, 664`) | Withdraw has no confirm (`:99`). Incoming requests read top-level name fields only (`and/SocialSession.kt:1471-1476`), while iOS and Flutter read the applicant profile (`ios/SocialSession.swift:728-738`; `fl/sdk/base_social_client.dart:141-163`), so names likely show blank. |
-| 19 | Blocked list | `and/FlareSocialApp.kt:599, 667`; `and/FriendActionScreens.kt:306-327` | All (route) | FlareScreen, EmptyState, ContactItem (trailing), Button | LazyColumn | Load ✗ (`:313-316`) · Error ✗ | Unblock has no confirm and no feedback (`:321`). |
-| 20 | Contact detail with 更多 menu | `and/FlareSocialApp.kt:593-596`; `and/FriendActionScreens.kt:54-150` | All (route) | FlareScreen, IconButton, ActionMenu, StatusBanner, ContactDetail, FormDialog, FormField, Input, DangerConfirm, ReportSheet | Box / Column | Load – (uses the session cache) · Error partial: a banner when a chat cannot be opened (`:98-106`); remark, description and star writes are silent (`:111, 118-131`) | Opening a chat from here strands the user (row 3). Report is hidden in the overflow menu (`:76-87`). The remark does not update on the card until the directory reloads. Starting a first chat may fail: `resolvePeerConversation` returns null unless the conversation is already listed (`and/SocialSession.kt:762-769`). |
+| 19 | Blocked list | `and/FlareIMApp.kt:599, 667`; `and/FriendActionScreens.kt:306-327` | All (route) | FlareScreen, EmptyState, ContactItem (trailing), Button | LazyColumn | Load ✗ (`:313-316`) · Error ✗ | Unblock has no confirm and no feedback (`:321`). |
+| 20 | Contact detail with 更多 menu | `and/FlareIMApp.kt:593-596`; `and/FriendActionScreens.kt:54-150` | All (route) | FlareScreen, IconButton, ActionMenu, StatusBanner, ContactDetail, FormDialog, FormField, Input, DangerConfirm, ReportSheet | Box / Column | Load – (uses the session cache) · Error partial: a banner when a chat cannot be opened (`:98-106`); remark, description and star writes are silent (`:111, 118-131`) | Opening a chat from here strands the user (row 3). Report is hidden in the overflow menu (`:76-87`). The remark does not update on the card until the directory reloads. Starting a first chat may fail: `resolvePeerConversation` returns null unless the conversation is already listed (`and/SocialSession.kt:762-769`). |
 | 21 | Remark and description dialogs | `and/FriendActionScreens.kt:118-132` | All | FormDialog | – | Error ✗ | – |
 | 22 | Block and delete-friend confirms | `and/FriendActionScreens.kt:133-148` | All | DangerConfirm | – | Error ✗ the dialog closes and navigates back regardless of the result (`:137, 145`) | – |
 | 23 | Report dialog | `and/ReportSheet.kt:72-125`, opened from contact, group and moment | All | FormDialog(danger), FormField, RadioGroup, Textarea, StatusBanner, toast | material3 `Text` (`:107`) | Load ✓ busy · Error ✓ with the 429 message (`:128-132`) · Success toast (`:92`) | No preselected reason (`:77-78`); iOS preselects one. Reason copy "诈骗欺诈" against iOS "诈骗". |
-| 24 | Add friend | `and/FlareSocialApp.kt:597`; `and/FriendActionScreens.kt:152-253` | All (route) | FlareScreen, SearchBar, EmptyState, ContactItem (trailing), Button, Input, ContactMatchList | LazyColumn; material3 `Text` section heading (`:206-211`) | Load ✗ no spinner (`:175`) · Empty ✓ (`:178-184`) · Error ✗ | Searches on every keystroke with no debounce (`:165-171`). No greeting message. Address-book "发消息" does nothing. |
-| 25 | Join group | `and/FlareSocialApp.kt:598`; `and/FriendActionScreens.kt:255-304` | All (route) | FlareScreen, SearchBar, EmptyState, ContactItem (trailing), Button | LazyColumn | Load ✗ · Empty ✓ · Error ✗ a failed join is silent (`:296`) | The member count is dropped (`:269`). |
-| 26 | Create group | `and/FlareSocialApp.kt:600-606, 642`; `and/GroupScreens.kt:50-81` | All (route) | FlareScreen, FormField, Input, StartConversationDialog | Column | Load ✓ busy · Empty ✓ picker · Error ✗ a failure silently navigates back (`:72-75`) | After creation it opens group detail (`and/FlareSocialApp.kt:603`). |
-| 27 | Group detail with header 更多 menu | `and/FlareSocialApp.kt:579-591`; from chat `:633` | All (route; replaces the inbox pane on tablet) | FlareGroupDetail (onBack, headerActions, afterInfo, footer), IconButton, ActionMenu, AnnouncementReadBar, Button, DangerConfirm, FormDialog, RadioGroup, ReportSheet | Box; `statusBarsPadding` / `navigationBarsPadding` (`and/GroupScreens.kt:182, 229`) | Load ✓ (`:183`) · Error partial: remove and leave errors stay in the dialog (`:278-316`); every other write is silent (`:131-132`) | "发消息" does nothing when the group has no local conversation yet (`and/FlareSocialApp.kt:584-589`). After leaving from a chat, back returns to the dead chat (`:310`). The admin "查看未读" link is correctly hidden when unwired (`kand/VisibilityAndMatch.kt:317`). |
+| 24 | Add friend | `and/FlareIMApp.kt:597`; `and/FriendActionScreens.kt:152-253` | All (route) | FlareScreen, SearchBar, EmptyState, ContactItem (trailing), Button, Input, ContactMatchList | LazyColumn; material3 `Text` section heading (`:206-211`) | Load ✗ no spinner (`:175`) · Empty ✓ (`:178-184`) · Error ✗ | Searches on every keystroke with no debounce (`:165-171`). No greeting message. Address-book "发消息" does nothing. |
+| 25 | Join group | `and/FlareIMApp.kt:598`; `and/FriendActionScreens.kt:255-304` | All (route) | FlareScreen, SearchBar, EmptyState, ContactItem (trailing), Button | LazyColumn | Load ✗ · Empty ✓ · Error ✗ a failed join is silent (`:296`) | The member count is dropped (`:269`). |
+| 26 | Create group | `and/FlareIMApp.kt:600-606, 642`; `and/GroupScreens.kt:50-81` | All (route) | FlareScreen, FormField, Input, StartConversationDialog | Column | Load ✓ busy · Empty ✓ picker · Error ✗ a failure silently navigates back (`:72-75`) | After creation it opens group detail (`and/FlareIMApp.kt:603`). |
+| 27 | Group detail with header 更多 menu | `and/FlareIMApp.kt:579-591`; from chat `:633` | All (route; replaces the inbox pane on tablet) | FlareGroupDetail (onBack, headerActions, afterInfo, footer), IconButton, ActionMenu, AnnouncementReadBar, Button, DangerConfirm, FormDialog, RadioGroup, ReportSheet | Box; `statusBarsPadding` / `navigationBarsPadding` (`and/GroupScreens.kt:182, 229`) | Load ✓ (`:183`) · Error partial: remove and leave errors stay in the dialog (`:278-316`); every other write is silent (`:131-132`) | "发消息" does nothing when the group has no local conversation yet (`and/FlareIMApp.kt:584-589`). After leaving from a chat, back returns to the dead chat (`:310`). The admin "查看未读" link is correctly hidden when unwired (`kand/VisibilityAndMatch.kt:317`). |
 | 28 | 通知方式 dialog (all / mentions only / muted) | `and/GroupScreens.kt:199-212, 320-341` | All | FormDialog, RadioGroup | – | Error ✗ | Only Android exposes the "mentions only" setting. |
 | 29 | Member management (kit-internal) | Callbacks at `and/GroupScreens.kt:240-275` | All | FlareGroupDetail internals | – | Error ✗ | Muting a member always sends a 24 h `muted_until` (`and/SocialSession.kt:1024-1029`); iOS and Flutter send no expiry. |
 | 30 | Remove-member and leave/dissolve confirms | `and/GroupScreens.kt:278-316` | All | DangerConfirm (busy, error) | – | Error ✓ | – |
-| 31 | 圈子 feed | `and/FlareSocialApp.kt:669`; `and/MomentsScreen.kt:58-180` | All | FlareScreen, IconButton ×2, MomentsCoverHeader, EmptyState, MomentCard | LazyColumn; `pointerInput` long-press wrapper (`:124-127`) | Load ✓ (`:112-114`) · Empty ✓ · Error partial: the raw `t.message` shows as the empty-state description (`:113`; `and/MomentsViewModel.kt:193`) | Report is reachable only by long-pressing or tapping the author (`:124-134`). No paging: `loadMore` is never called (`and/MomentsViewModel.kt:62-67`). No pull-to-refresh. Tapping your own avatar opens the composer (`:105`). |
+| 31 | 圈子 feed | `and/FlareIMApp.kt:669`; `and/MomentsScreen.kt:58-180` | All | FlareScreen, IconButton ×2, MomentsCoverHeader, EmptyState, MomentCard | LazyColumn; `pointerInput` long-press wrapper (`:124-127`) | Load ✓ (`:112-114`) · Empty ✓ · Error partial: the raw `t.message` shows as the empty-state description (`:113`; `and/MomentsViewModel.kt:193`) | Report is reachable only by long-pressing or tapping the author (`:124-134`). No paging: `loadMore` is never called (`and/MomentsViewModel.kt:62-67`). No pull-to-refresh. Tapping your own avatar opens the composer (`:105`). |
 | 32 | Moment actions dialog | `and/MomentsScreen.kt:164-178` | Moments from others | FormDialog(danger) | material3 `Text` (`:176`) | – | A dialog whose only action is 举报. Tapping an author never opens a profile. |
 | 33 | Comment and reply dialog | `and/MomentsScreen.kt:145-155` | All | FormDialog, Input | – | Error ✗ silent unless the feed is empty | The only app with reply-to-comment. |
 | 34 | Delete-moment confirm | `and/MomentsScreen.kt:156-163` | Own moments | DangerConfirm | – | Error ✗ | The fixed sentence "删除后不可恢复。" is passed as `target`, the slot meant for the item's name (`:158`). |
 | 35 | Publish composer (route) | `and/MomentsScreen.kt:82-85, 187-249` | All (full screen, bottom nav still visible) | FlareScreen, MomentComposer(maxImages = 0), BottomSheet, MomentAudienceSheet | Column | Load ✓ busy · Error ✗ the screen closes even when publishing failed, losing the text (`:225-232`) | Text-only moments. |
 | 36 | Location dialog | `and/MomentsScreen.kt:252-260` | All | FormDialog, Input | – | – | – |
 | 37 | Audience sheet | `and/MomentsScreen.kt:235-247` | All | BottomSheet, MomentAudienceSheet | – | – | – |
-| 38 | 我 | `and/FlareSocialApp.kt:670`; `and/SettingsScreen.kt:77-171` | All | FlareScreen, ProfilePanel, SettingsList | Column | Load ✗ the privacy toggle shows "on" until loaded (`:86-89`) · Error ✗ writes are silent (`:154`) | See the list after this table. |
+| 38 | 我 | `and/FlareIMApp.kt:670`; `and/SettingsScreen.kt:77-171` | All | FlareScreen, ProfilePanel, SettingsList | Column | Load ✗ the privacy toggle shows "on" until loaded (`:86-89`) · Error ✗ writes are silent (`:154`) | See the list after this table. |
 | 39 | Edit profile sheet | `and/SettingsScreen.kt:148, 173, 213-236` | All | BottomSheet, ProfileEditor | `Column(verticalScroll)` | Error ✗ closes even when the save failed (`:229-232`) | No avatar edit. |
 | 40 | Theme dialog | `and/SettingsScreen.kt:175-191` | All | FormDialog, RadioGroup | – | – | Not persisted. |
 | 41 | Moments range dialog | `and/SettingsScreen.kt:193-210` | All | FormDialog, RadioGroup | – | Error partial: returns the requested value on failure | – |
@@ -675,7 +675,7 @@ Row 7 (chat) issues:
 
 Row 3 (shell) issue: opening a chat from the 通讯录 tab strands the user on phones.
 
-- Contact detail "发消息" and group detail "发消息" both set `openId` but leave `tab = "contacts"` (`and/FlareSocialApp.kt:584-596`).
+- Contact detail "发消息" and group detail "发消息" both set `openId` but leave `tab = "contacts"` (`and/FlareIMApp.kt:584-596`).
 - Content is chosen by tab (`:655-671`), so 通讯录 keeps rendering, while `hideMobileNavigation = mobile && open != null` hides the bottom nav (`:673`).
 - `ContactsScreen` has no back handler (`and/ContactsScreen.kt:49-51`), so the only way out is leaving the app.
 
@@ -750,7 +750,7 @@ Verdict: **Idiom** means a legitimate platform difference; **Drift** means the d
 
 **Supported by the SDK but not wrapped in the app or its Flutter SDK:**
 
-- Verification-code login, register with code and password reset (the iOS and Android wrappers have them; `sdkfl/flare_social_sdk.dart:362-412` does not).
+- Verification-code login, register with code and password reset (the iOS and Android wrappers have them; `sdkfl/flare_im_sdk.dart:362-412` does not).
 - Moderation: `create_report`, `list_my_reports` (`soc/ffi/ops/moderation.rs:26-31`).
 - Login sessions and revoke (`soc/ffi/ops/user.rs:80-81`).
 - New-device login alert events.
@@ -803,7 +803,7 @@ Verdict: **Idiom** means a legitimate platform difference; **Drift** means the d
 
 - Canned demo attach actions (`ios/SocialSession.swift:800-819`).
 - Join-group results always show "0 人" (`ios/FriendActionViews.swift:271, 302`).
-- Kicked and expired banners have no action (`ios/FlareSocialRootView.swift:62-65`).
+- Kicked and expired banners have no action (`ios/FlareIMRootView.swift:62-65`).
 - The English option does not change copy (`ios/SettingsViews.swift:26-32`).
 - Announcement "查看未读" is not wired (`ios/GroupViews.swift:145-150`).
 - Address-book "发消息" does nothing (`ios/FriendActionViews.swift:201-204`).
@@ -811,7 +811,7 @@ Verdict: **Idiom** means a legitimate platform difference; **Drift** means the d
 - `privacyKnown` is never read (`ios/SettingsViews.swift:46, 101`).
 - The "加载中…" moments title is unreachable (`ios/MomentsView.swift:37-39`).
 - `VoiceRecorder.swift` is dead code with zero references.
-- The autologin hook embeds QA credentials (`ios/FlareSocialRootView.swift:35-39`).
+- The autologin hook embeds QA credentials (`ios/FlareIMRootView.swift:35-39`).
 
 ### Android
 
@@ -835,11 +835,11 @@ Verdict: **Idiom** means a legitimate platform difference; **Drift** means the d
 
 **Dead-end controls and placeholders:**
 
-- Global search contact hits (`and/FlareSocialApp.kt:617-618`).
+- Global search contact hits (`and/FlareIMApp.kt:617-618`).
 - Group "发消息" when no local conversation exists (`:584-589`).
 - The language row that toggles with no visible effect (`and/SettingsScreen.kt:159`).
 - The hard-coded emulator social gateway (`and/MainActivity.kt:28`), which makes physical devices depend on an unreachable host.
-- The "WASM" spec strip (`and/FlareSocialApp.kt:530`).
+- The "WASM" spec strip (`and/FlareIMApp.kt:530`).
 - Canned demo attach actions (`and/SocialSession.kt:852-868`).
 - `VoiceRecorder.kt` is dead code with zero references.
-- Autologin QA credentials triggerable by intent extras on the exported activity (`and/FlareSocialApp.kt:76-78`; `and/MainActivity.kt:32-36`).
+- Autologin QA credentials triggerable by intent extras on the exported activity (`and/FlareIMApp.kt:76-78`; `and/MainActivity.kt:32-36`).

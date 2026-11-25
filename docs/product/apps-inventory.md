@@ -12,18 +12,18 @@
 
 | Prefix | Path |
 |---|---|
-| `web:` | `flare-social-web-app/src/` |
-| `ios:` | `flare-social-ios-app/Sources/FlareSocialApp/` |
-| `tauri:` | `flare-social-tauri-app/src/` |
-| `flutter:` | `flare-social-flutter-app/lib/` |
-| `android:` | `flare-social-android-app/app/src/main/kotlin/com/flare/social/app/` |
+| `web:` | `flare-im-web-app/src/` |
+| `ios:` | `flare-im-ios-app/Sources/FlareIMApp/` |
+| `tauri:` | `flare-im-tauri-app/src/` |
+| `flutter:` | `flare-im-flutter-app/lib/` |
+| `android:` | `flare-im-android-app/app/src/main/kotlin/com/flare/im/app/` |
 | `kit-vue:` | `flare-im-design/packages/vue-im-ui/src/` |
 | `kit-ios:` | `flare-im-design/packages/ios-im-ui/Sources/FlareIMUI/` |
 | `kit-flutter:` | `flare-im-design/packages/flutter-im-ui/lib/` |
 | `kit-android:` | `flare-im-design/packages/android-im-ui/src/main/kotlin/com/flare/im/ui/` |
-| `sfui:` | `flare-im-sdk/packages/flare-social-vue-ui/src/` |
+| `sfui:` | `flare-im-sdk/packages/flare-im-vue-ui/src/` |
 
-- App folders without a prefix (for example `flare-social-tauri-app/src-tauri/`) are relative to `flare-im-sdk/examples/apps/`.
+- App folders without a prefix (for example `flare-im-tauri-app/src-tauri/`) are relative to `flare-im-sdk/examples/apps/`.
 - Classes: G = GENERIC_IM_UI (another IM app would reuse it, belongs in the kit), A = APP_BUSINESS (product flow or IA, legit), H = HOST_ADAPTER (SDK or platform glue, legit).
 - Features: C / P / M / NS = COMPLETE / PARTIAL / MISSING / NOT_SUPPORTED over the same 135-item checklist. Grades describe code paths as if the compile errors were fixed.
 - "(removed)" marks a kit symbol deleted in the 2.0.0-rc.1 working tree that the app still references.
@@ -45,13 +45,13 @@
 
 ---
 
-## Web: flare-social-web-app
+## Web: flare-im-web-app
 
-**App:** `flare-social-web-app`, the golden app.
+**App:** `flare-im-web-app`, the golden app.
 
 **Platform:** Browser. The Rust core runs as WASM (`web:social/sdk.ts:11-12`, 12.6 MB `.wasm`); the session token persists in localStorage (`web:social/session.ts:20-32`).
 
-**Framework:** Vue 3.5, vue-router 4, Vite 6, vitest and Playwright. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` 2.0.0-rc.1 source (`flare-social-web-app/vite.config.ts:10-12, 35-52`) while `flare-social-web-app/package.json:13-14` pins ^1.0.9, which lacks IMAppKit, FormSheet and DangerConfirm. One component, `ReportDialog`, comes from `flare-social-vue-ui` (`web:views/MainView.vue:60`).
+**Framework:** Vue 3.5, vue-router 4, Vite 6, vitest and Playwright. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` 2.0.0-rc.1 source (`flare-im-web-app/vite.config.ts:10-12, 35-52`) while `flare-im-web-app/package.json:13-14` pins ^1.0.9, which lacks IMAppKit, FormSheet and DangerConfirm. One component, `ReportDialog`, comes from `flare-im-vue-ui` (`web:views/MainView.vue:60`).
 
 **Purpose:** Golden reference for the Vue kit: shows a complete social IM product (auth, chats, contacts, groups, moments, settings) composed from `@flare-im/vue-ui` on the WASM SDK.
 
@@ -145,13 +145,13 @@
 
 ---
 
-## iOS: flare-social-ios-app
+## iOS: flare-im-ios-app
 
-**App:** `flare-social-ios-app`, the second reference app.
+**App:** `flare-im-ios-app`, the second reference app.
 
-**Platform:** iOS 16+ on iPhone and iPad; a macOS 13 target exists only for the `swift build` quick gate. Only a simulator FFI slice is linked (`flare-social-ios-app/project.yml:39-43`).
+**Platform:** iOS 16+ on iPhone and iPad; a macOS 13 target exists only for the `swift build` quick gate. Only a simulator FFI slice is linked (`flare-im-ios-app/project.yml:39-43`).
 
-**Framework:** SwiftUI with SwiftPM tools 5.9 and xcodegen. Kit FlareIMUI through a path dependency on `flare-im-design/packages/ios-im-ui` (`flare-social-ios-app/Package.swift:15`); the published fallback `from: "1.0.9"` has no IMAppKitView or FormSheetView (`flare-social-ios-app/Package.swift:11-14`). SDK: FlareSocialAppleSDK over the C ABI.
+**Framework:** SwiftUI with SwiftPM tools 5.9 and xcodegen. Kit FlareIMUI through a path dependency on `flare-im-design/packages/ios-im-ui` (`flare-im-ios-app/Package.swift:15`); the published fallback `from: "1.0.9"` has no IMAppKitView or FormSheetView (`flare-im-ios-app/Package.swift:11-14`). SDK: FlareIMAppleSDK over the C ABI.
 
 **Purpose:** Second reference app: the native expression of the same social IM product, proving the kit contract outside the web.
 
@@ -179,7 +179,7 @@
 
 | Component | LOC | Renders | Class | Should migrate? |
 |---|---:|---|---|---|
-| ConnectionBanner `ios:FlareSocialRootView.swift:47-101` | 55 | Connection and send-error banners, notice and login-alert toasts; timers live in the session | G | YES: kit toast presenter with queue and duration, plus an IMAppKitView toast slot |
+| ConnectionBanner `ios:FlareIMRootView.swift:47-101` | 55 | Connection and send-error banners, notice and login-alert toasts; timers live in the session | G | YES: kit toast presenter with queue and duration, plus an IMAppKitView toast slot |
 | SentRequestsSection `ios:MainShell.swift:166-187` | 22 | Sent-requests header, contact row, trailing withdraw button | G | YES: ContactItemView trailing slot or an outgoing-requests list |
 | BlockedListScreen `ios:MainShell.swift:190-221` | 32 | Blocked rows with a remove button | G | YES: same trailing-slot gap |
 | MomentCommentSheet `ios:MomentsView.swift:219-272` | 54 | Moment card plus an HStack comment input bar | G | YES: CommentThreadView needs an input |
@@ -203,7 +203,7 @@
 - Block friend, delete friend, delete moment and revoke device confirmed through system dialogs (`ios:FriendActionViews.swift:104, 111`; `ios:MomentsView.swift:89`; `ios:SettingsViews.swift:313`).
 - SwiftUI text styles and colors instead of kit typography (`ios:AuthView.swift:134-157`; `ios:FriendActionViews.swift:184, 188`; `ios:MainShell.swift:175`).
 - App-painted grounds because pages are not FlareScreen (`ios:SearchView.swift:41`; `ios:MomentsView.swift:74, 175`).
-- Animation literal `.easeOut(duration: 0.2)` instead of FlareMotion (`ios:FlareSocialRootView.swift:98-99`).
+- Animation literal `.easeOut(duration: 0.2)` instead of FlareMotion (`ios:FlareIMRootView.swift:98-99`).
 - Keep-alive tab roots through opacity and zIndex (`ios:MainShell.swift:51-58`).
 - Icon-only toolbar buttons without accessibility labels (`ios:ConversationsView.swift:110, 114`; `ios:MomentsView.swift:81`).
 
@@ -221,11 +221,11 @@
 1. Add friend only finds existing friends: it calls `search_contacts`, a search within friends (`ios:FriendActionViews.swift:226-233`; `ios:SocialSession.swift:1088`).
 2. Join-group results always show 0 members (`ios:FriendActionViews.swift:266, 297`).
 3. One `rawMessages` map is shared by every mounted chat, so a reload can mark the wrong read seq or break forward lookups (`ios:SocialSession.swift:748, 761, 1416, 1448`).
-4. Toasts and banners are stacked in layout, so the whole shell jumps when they appear (`ios:FlareSocialRootView.swift:20-23`).
+4. Toasts and banners are stacked in layout, so the whole shell jumps when they appear (`ios:FlareIMRootView.swift:20-23`).
 5. Errors are swallowed: image send, all group writes; the profile editor dismisses even on failure (`ios:ChatView.swift:86`; `ios:SocialSession.swift:1227-1346`; `ios:SettingsViews.swift:381-387`).
 6. The English language option only sets the SwiftUI locale; kit strings stay Chinese (`ios:SettingsViews.swift:113-115`; `kit-ios:Tokens/FlareStrings.swift:501`).
 7. Group details cannot be opened from the chat header (`ios:ChatView.swift:40-45`).
-8. Kicked or expired banners offer no re-login, and the connection state starts as connected before any event (`ios:FlareSocialRootView.swift:66-69`; `ios:SocialSession.swift:52`).
+8. Kicked or expired banners offer no re-login, and the connection state starts as connected before any event (`ios:FlareIMRootView.swift:66-69`; `ios:SocialSession.swift:52`).
 
 **Design System Gaps:**
 1. STILL_PRESENT: ToastView is presentational only and IMAppKitView has no toast slot (`kit-ios:Components/ToastView.swift:24-27`; `kit-ios:Application/ApplicationComposition.swift:562-588`).
@@ -244,13 +244,13 @@
 
 ---
 
-## Tauri: flare-social-tauri-app
+## Tauri: flare-im-tauri-app
 
-**App:** `flare-social-tauri-app` (package `flare-base-tauri`, product name "Flare Base"), a parity app.
+**App:** `flare-im-tauri-app` (package `flare-base-tauri`, product name "Flare Base"), a parity app.
 
-**Platform:** Desktop through the Tauri 2 WebView; window minimum width 960, so the kit's mobile and tablet branches are unreachable (`flare-social-tauri-app/src-tauri/tauri.conf.json:17-30`).
+**Platform:** Desktop through the Tauri 2 WebView; window minimum width 960, so the kit's mobile and tablet branches are unreachable (`flare-im-tauri-app/src-tauri/tauri.conf.json:17-30`).
 
-**Framework:** Vue 3.5, vue-router 4, naive-ui 2.44, Vite 6; Rust `flare-sdk-tauri` over IPC. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` source whenever the sibling repo exists (`flare-social-tauri-app/vite.config.ts:69-88`); the published pin ^1.0.9 lacks 22 of the symbols the app uses.
+**Framework:** Vue 3.5, vue-router 4, naive-ui 2.44, Vite 6; Rust `flare-sdk-tauri` over IPC. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` source whenever the sibling repo exists (`flare-im-tauri-app/vite.config.ts:69-88`); the published pin ^1.0.9 lacks 22 of the symbols the app uses.
 
 **Purpose:** Parity app: the desktop build of the social IM product on the Vue kit, exercising the richest chat surface (batch actions, forward, receipts, pinned bar, previews).
 
@@ -348,13 +348,13 @@
 
 ---
 
-## Flutter: flare-social-flutter-app
+## Flutter: flare-im-flutter-app
 
-**App:** `flare-social-flutter-app` (Dart package `flare_base_flutter`), a parity app.
+**App:** `flare-im-flutter-app` (Dart package `flare_base_flutter`), a parity app.
 
-**Platform:** Flutter multi-platform project; only iOS links the FFI library (`flare-social-flutter-app/ios/Flutter/Debug.xcconfig:6`). Android, macOS, Linux and Windows have no linkage, and the web target cannot use dart:ffi.
+**Platform:** Flutter multi-platform project; only iOS links the FFI library (`flare-im-flutter-app/ios/Flutter/Debug.xcconfig:6`). Android, macOS, Linux and Windows have no linkage, and the web target cannot use dart:ffi.
 
-**Framework:** Flutter 3.44 and Dart 3.12 with Material. Kit `flare_im_ui` 2.0.0-rc.1 through a path dependency on `flare-im-design/packages/flutter-im-ui` (`flare-social-flutter-app/pubspec.yaml:44-48`); social SDK through the untracked `flare_social_flutter_sdk` package (`flare-social-flutter-app/pubspec.yaml:40-43`).
+**Framework:** Flutter 3.44 and Dart 3.12 with Material. Kit `flare_im_ui` 2.0.0-rc.1 through a path dependency on `flare-im-design/packages/flutter-im-ui` (`flare-im-flutter-app/pubspec.yaml:44-48`); social SDK through the untracked `flare_im_flutter_sdk` package (`flare-im-flutter-app/pubspec.yaml:40-43`).
 
 **Purpose:** Parity app: the Flutter expression of the social IM product; strongest on group management, thinnest on chat.
 
@@ -441,19 +441,19 @@
 
 ---
 
-## Android: flare-social-android-app
+## Android: flare-im-android-app
 
-**App:** `flare-social-android-app`, a parity app.
+**App:** `flare-im-android-app`, a parity app.
 
-**Platform:** Android 8.0+ (minSdk 26, targetSdk 35), single activity, arm64-v8a by default (`flare-social-android-app/app/build.gradle.kts:9-23`).
+**Platform:** Android 8.0+ (minSdk 26, targetSdk 35), single activity, arm64-v8a by default (`flare-im-android-app/app/build.gradle.kts:9-23`).
 
-**Framework:** Jetpack Compose with Kotlin 2.2.20, AGP 8.7.3, Compose BOM 2024.12.01 and material3; JNA bridge to the C ABI. Kit `com.flare.im:im-ui-compose:1.0.7` (`flare-social-android-app/app/build.gradle.kts:56`) is substituted by an included build of `flare-im-design/packages/android-im-ui` at 2.0.0-rc.1 (`flare-social-android-app/settings.gradle.kts:45-48`).
+**Framework:** Jetpack Compose with Kotlin 2.2.20, AGP 8.7.3, Compose BOM 2024.12.01 and material3; JNA bridge to the C ABI. Kit `com.flare.im:im-ui-compose:1.0.7` (`flare-im-android-app/app/build.gradle.kts:56`) is substituted by an included build of `flare-im-design/packages/android-im-ui` at 2.0.0-rc.1 (`flare-im-android-app/settings.gradle.kts:45-48`).
 
 **Purpose:** Parity app: the Compose expression of the social IM product; its session layer is a declared port of the iOS one (`android:SocialSession.kt:213-219`).
 
 **Current Features:**
-- Password, code, register and reset with a wide two-column auth layout (`android:FlareSocialApp.kt:186-352`).
-- Shell on IMAppKit with a persistent inbox beside the chat on wide layouts (`android:FlareSocialApp.kt:640-688`).
+- Password, code, register and reset with a wide two-column auth layout (`android:FlareIMApp.kt:186-352`).
+- Shell on IMAppKit with a persistent inbox beside the chat on wide layouts (`android:FlareIMApp.kt:640-688`).
 - Chat: text, emoji, single image, voice, demo location, card and poll; forward; delete; 6 quick reactions; group details from the chat header (`android:ChatScreen.kt:107-113, 120-132, 158-160, 188-194, 213-240`).
 - Search screen with a 250 ms debounce (`android:SearchScreen.kt:34-41`).
 - Directory: contacts, requests, sent requests, add friend, join group, blocked list, create group through StartConversationDialog (`android:ContactsScreen.kt:42-114`; `android:GroupScreens.kt:41-72`).
@@ -474,15 +474,15 @@
 
 | Component | LOC | Renders | Class | Should migrate? |
 |---|---:|---|---|---|
-| AppToastHost `android:FlareSocialApp.kt:97-108` | 12 | Top toast overlay, single slot, 6 s | G | YES: kit toast presenter and an IMAppKit toast slot |
+| AppToastHost `android:FlareIMApp.kt:97-108` | 12 | Top toast overlay, single slot, 6 s | G | YES: kit toast presenter and an IMAppKit toast slot |
 | OverflowMenu `android:ContactsScreen.kt:125-146` | 22 | More menu on material3 DropdownMenu, reused on 3 screens | G | YES: kit Compose menu primitive |
 | ContactActionRow `android:FriendActionScreens.kt:46-56` | 11 | Contact row with a trailing kit Button, used 3 times | G | YES: ContactItem trailing slot |
 | ChatScreen `android:ChatScreen.kt:57-242` | 186 | Chat, Dialog-hosted message menu with an app action list, forward route | A (G menu) | YES for the menu: MessageActionSheet with availability and a presenter; page NO |
 | ContactsScreen `android:ContactsScreen.kt:42-114` | 73 | Directory tabs and Row-built sent-request rows | A (G rows) | Rows YES (trailing slot, outgoing requests); tabs NO |
-| MainShell `android:FlareSocialApp.kt:559-690` | 132 | Boolean route state machine around IMAppKit, no back stack | H | Partly: needs a kit back and navigation contract; routes stay app-owned |
-| ThemedRoot `android:FlareSocialApp.kt:148-164` | 17 | Night override, raw Material theme, FlareThemeProvider | H | Remove the raw theme; the kit provider already supplies it |
-| ConnectionBanner `android:FlareSocialApp.kt:117-140` | 24 | Connection and send-error banners | H | NO: composition of StatusBanner |
-| Auth composables `android:FlareSocialApp.kt:186-545` | about 350 | Auth flows; brand rail, lockup, heading and spec strip with material3 Text; English copy | A | NO: login flow; typography needs a kit text primitive |
+| MainShell `android:FlareIMApp.kt:559-690` | 132 | Boolean route state machine around IMAppKit, no back stack | H | Partly: needs a kit back and navigation contract; routes stay app-owned |
+| ThemedRoot `android:FlareIMApp.kt:148-164` | 17 | Night override, raw Material theme, FlareThemeProvider | H | Remove the raw theme; the kit provider already supplies it |
+| ConnectionBanner `android:FlareIMApp.kt:117-140` | 24 | Connection and send-error banners | H | NO: composition of StatusBanner |
+| Auth composables `android:FlareIMApp.kt:186-545` | about 350 | Auth flows; brand rail, lockup, heading and spec strip with material3 Text; English copy | A | NO: login flow; typography needs a kit text primitive |
 | GroupDetailScreen `android:GroupScreens.kt:80-275` | 196 | Kit detail binding, floating overflow over the kit header, notify dialog | A | NO: binding; the kit header needs an actions slot |
 | MomentsScreen and MomentComposerScreen `android:MomentsScreen.kt:57-258` | 196 | Feed with a long-press report wrapper; composer | A | NO: product feature |
 | MeScreen and 6 sub-screens `android:SettingsScreen.kt:74-482` | 357 | Settings pages as early-return routes | A | NO: settings IA |
@@ -492,16 +492,16 @@
 
 **App-local Styles:**
 - Metrics: 14 files, 4,797 LOC (excluding `ffi/`); visual modifiers 2; dp or sp literals 0; material3 imports 10; Dialog or Popup 1; Row, Column and Box 61.
-- 13 material3 Text calls with token sizes and colors (`android:FlareSocialApp.kt:357-412`; `android:ContactsScreen.kt:96, 140`; `android:ReportSheet.kt:105`).
+- 13 material3 Text calls with token sizes and colors (`android:FlareIMApp.kt:357-412`; `android:ContactsScreen.kt:96, 140`; `android:ReportSheet.kt:105`).
 - material3 DropdownMenu overflow menu (`android:ContactsScreen.kt:132-146`).
-- Raw Material theme with default light and dark color schemes (`android:FlareSocialApp.kt:160`).
+- Raw Material theme with default light and dark color schemes (`android:FlareIMApp.kt:160`).
 - Compose window Dialog hosting the message menu (`android:ChatScreen.kt:223-240`) and a platform Toast (`android:ChatScreen.kt:147`).
 - Tap-through overlay on the SearchBar (`android:ConversationsScreen.kt:60-63`).
 - Floating OverflowMenu over the kit group header (`android:GroupScreens.kt:234-246`).
 - Long-press pointerInput wrapper on moments (`android:MomentsScreen.kt:123-126`); background and manual insets without IME padding in chat (`android:ChatScreen.kt:152, 173`).
 
 **Missing Features:**
-1. System back handling: no BackHandler in the app or the kit (`android:FlareSocialApp.kt:559-569`).
+1. System back handling: no BackHandler in the app or the kit (`android:FlareIMApp.kt:559-569`).
 2. Message lifecycle: status hard-coded to sent; recalled and read never rendered (`android:SocialSession.kt:1478`).
 3. Reply, quote, mention and copy; reactions are add-only and never rendered (`android:ChatScreen.kt:216-222`).
 4. Conversation actions from the list: `ConversationList(onLongPress)` is unused (`android:ConversationsScreen.kt:47-52`).
@@ -511,22 +511,22 @@
 8. Theme persistence and localized string resources (`android:SocialSession.kt:286, 1179-1184`).
 
 **UX Problems:**
-1. System back closes the activity from chat, detail and settings sub-screens (`android:FlareSocialApp.kt:592-638`).
+1. System back closes the activity from chat, detail and settings sub-screens (`android:FlareIMApp.kt:592-638`).
 2. The chat composer has no IME inset under edge-to-edge (`android:ChatScreen.kt:152, 173`; `android:MainActivity.kt:16`).
-3. Contact search results do nothing unless a conversation id equals the user id (`android:FlareSocialApp.kt:631-632`).
-4. The auth flow is English while the rest is Chinese, and the spec strip claims a WASM core (`android:FlareSocialApp.kt:302-313, 544`).
+3. Contact search results do nothing unless a conversation id equals the user id (`android:FlareIMApp.kt:631-632`).
+4. The auth flow is English while the rest is Chinese, and the spec strip claims a WASM core (`android:FlareIMApp.kt:302-313, 544`).
 5. Logout and device revoke run without confirmation (`android:SettingsScreen.kt:163, 366-374`).
 6. Data race: `loadMessages` mutates HashMaps on a background dispatcher while the main thread reads them (`android:SocialSession.kt:755-770`).
-7. On wide screens any route replaces the persistent inbox, and the forward route resets chat scroll (`android:FlareSocialApp.kt:659, 669`; `android:ChatScreen.kt:120-132`).
+7. On wide screens any route replaces the persistent inbox, and the forward route resets chat scroll (`android:FlareIMApp.kt:659, 669`; `android:ChatScreen.kt:120-132`).
 8. The tap-through search overlay has no semantics, and moment report hides behind a long-press gesture (`android:ConversationsScreen.kt:60-63`; `android:MomentsScreen.kt:123-133`).
 
 **Design System Gaps:**
 1. STILL_PRESENT: Toast has no presenter or queue and IMAppKit has no toast slot (`kit-android:Toast.kt:49-56`; `kit-android:ApplicationComposition.kt:498-509`).
 2. STILL_PRESENT: no Compose menu or bottom-sheet primitive; the kit uses DropdownMenu only internally (`kit-android:ConversationHeader.kt:274`); workaround `android:ContactsScreen.kt:132-146`.
-3. STILL_PRESENT: no back or navigation contract for FlareScreen or IMAppKit (0 BackHandler in the kit); workaround state machine `android:FlareSocialApp.kt:559-569`.
+3. STILL_PRESENT: no back or navigation contract for FlareScreen or IMAppKit (0 BackHandler in the kit); workaround state machine `android:FlareIMApp.kt:559-569`.
 4. RESOLVED_IN_KIT_NOT_ADOPTED: MessageActionSheet with availability and a reaction strip (`kit-android:MessageActionSheet.kt:146-176`); the app passes composer actions (`android:ChatScreen.kt:213-240`).
 5. RESOLVED_IN_KIT_NOT_ADOPTED: ConversationHeader replaces ChatHeader (removed) (`kit-android:ConversationHeader.kt:137-148`; `android:ChatScreen.kt:153`).
-6. RESOLVED_IN_KIT_NOT_ADOPTED: FlareThemeProvider already supplies the Material theme (`kit-android:FlareTokens.kt:808-823`); the app keeps a stale raw theme (`android:FlareSocialApp.kt:160`).
+6. RESOLVED_IN_KIT_NOT_ADOPTED: FlareThemeProvider already supplies the Material theme (`kit-android:FlareTokens.kt:808-823`); the app keeps a stale raw theme (`android:FlareIMApp.kt:160`).
 7. STILL_PRESENT: ContactItem has no trailing slot and SearchBar has no read-only or click mode (`kit-android:ContactItem.kt:24-28`; `kit-android:SearchBar.kt:41-47`).
 8. STILL_PRESENT: FlareGroupDetail has no header actions or report slot, and CommentThread has no input (`kit-android:FlareGroupDetail.kt:188-224`; `kit-android:MomentComponents.kt:80-84`).
 
@@ -539,11 +539,11 @@
 
 ## Cross-app observations
 
-- App-owned toast presenters exist in all 5 apps, with a dedicated host in 4: `tauri:utils/panelToast.ts:23-49` (10 hosts), `flutter:host/presentation.dart:38-71`, `ios:FlareSocialRootView.swift:47-101` with timers at `ios:SocialSession.swift:296-334`, `android:FlareSocialApp.kt:97-108`; web keeps toast state and a timer in `web:social/store.ts:82-98`. No kit ships a presenter.
+- App-owned toast presenters exist in all 5 apps, with a dedicated host in 4: `tauri:utils/panelToast.ts:23-49` (10 hosts), `flutter:host/presentation.dart:38-71`, `ios:FlareIMRootView.swift:47-101` with timers at `ios:SocialSession.swift:296-334`, `android:FlareIMApp.kt:97-108`; web keeps toast state and a timer in `web:social/store.ts:82-98`. No kit ships a presenter.
 - Hand-built message action lists with divergent reactions in 3 apps: iOS 4 reactions on a confirmation dialog (`ios:ChatView.swift:28, 140-158`), Android 6 reactions in a Dialog (`android:ChatScreen.kt:48, 216-222`), Flutter one thumbs-up (`flutter:screens/chat_screen.dart:88-139`). All ignore kit availability and SDK `message.action_availability`; the Vue apps use the kit menu but leave items unwired (`web:components/ChatArea.vue:95-108`).
 - Report dialogs are implemented 4 times: a hand-rolled modal (`sfui:components/ReportDialog.vue:53-117`), FormSheet (`tauri:components/common/ReportDialog.vue`), FormSheetView (`ios:ReportViews.swift:19-80`) and FormDialog (`android:ReportSheet.kt:71-123`), with different reason labels and preselection (`ios:ReportViews.swift:25`; `android:ReportSheet.kt:35-63`). Entry points differ too: footer buttons, overflow menus, long-press.
 - The same missing contact-row trailing slot and outgoing-requests list produced 5 workarounds: `ios:MainShell.swift:166-221`, `android:FriendActionScreens.kt:46-56`, `tauri:components/groups/GroupsPanel.vue:373-381`, `web:components/ContactsTab.vue:117-136`, `flutter:screens/social_action_screens.dart:573-663`.
-- Navigation diverges on every platform: web uses component state with 2 routes and duplicates the list for mobile (`web:views/MainView.vue:261-304`); Tauri nests FlareConversationWorkspace inside a single-pane shell (`tauri:views/Main.vue:329-330`); Flutter splits only the Chats tab and pushes full-screen routes elsewhere (`flutter:screens/base_shell.dart:138-157`); iOS uses NavigationStack with keep-alive tabs (`ios:MainShell.swift:42-58`); Android uses a boolean route state machine with no back stack (`android:FlareSocialApp.kt:559-638`).
+- Navigation diverges on every platform: web uses component state with 2 routes and duplicates the list for mobile (`web:views/MainView.vue:261-304`); Tauri nests FlareConversationWorkspace inside a single-pane shell (`tauri:views/Main.vue:329-330`); Flutter splits only the Chats tab and pushes full-screen routes elsewhere (`flutter:screens/base_shell.dart:138-157`); iOS uses NavigationStack with keep-alive tabs (`ios:MainShell.swift:42-58`); Android uses a boolean route state machine with no back stack (`android:FlareIMApp.kt:559-638`).
 - Message status mapping is wrong in all 5 apps: hard-coded sent on iOS and Android (`ios:SocialSession.swift:850`; `android:SocialSession.kt:1478`), never set in Flutter (`flutter:sdk/im_client.dart:148-162`), inverted proto numbers in Tauri (`tauri:host/chat/utils/kitMessage.ts:15-31`), no delivered state on web (`web:host/messageStatus.ts:14-34`). Own-reaction `selected` is mapped nowhere.
 - Conversation row fields `mentioned`, `draft`, `pinned` and `muted` are unmapped or faked: web and Flutter never set them (`web:social/store.ts:187-196`; `flutter:sdk/im_client.dart:99-110`), Tauri bakes mention and draft into Chinese preview text (`tauri:host/chat/utils/sessionRow.ts:31, 36`). Vote, task, schedule and link-card messages become generic chips on iOS, Android and Flutter although typed kit contents exist (`ios:SocialSession.swift:899-906`; `flutter:sdk/im_client.dart:249-276`).
 - Every app defines its own attach menu and drops kit defaults: 2 icon-less tiles (`web:components/ChatArea.vue:112-115`), 3 icon-less items (`tauri:components/chat/ChatPanel.vue:1147-1151`), one image action (`flutter:screens/chat_screen.dart:288-296`), canned demo payloads on iOS and Android (`ios:ChatView.swift:31-35`; `android:ChatScreen.kt:107-113`). Neither Vue app can open the emoji panel (`tauri:components/chat/ChatPanel.vue:1769-1779`).

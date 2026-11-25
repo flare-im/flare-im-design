@@ -1,6 +1,6 @@
 # Recipe: Build Mobile Chat Navigation
 
-On a phone the app shows one thing at a time: the inbox, a conversation, or its details. Back always goes one step up. On wider screens the same content sits side by side. This recipe follows the golden reference app (`flare-social-web-app/src/views/MainView.vue`), the kit's reference app (`examples/vue/src/App.vue`), and the Android reference for system back.
+On a phone the app shows one thing at a time: the inbox, a conversation, or its details. Back always goes one step up. On wider screens the same content sits side by side. This recipe follows the golden reference app (`flare-im-web-app/src/views/MainView.vue`), the kit's reference app (`examples/vue/src/App.vue`), and the Android reference for system back.
 
 ## Components
 
