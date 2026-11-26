@@ -4,7 +4,7 @@
  *
  * A host passes the constant to the engine as `kitVocabulary` (plugin.set_host_profile). It must name only what the
  * kit renders: the shared vocabulary minus the kit's `omit` sets. The output is the wire shape of
- * flare-plugin-protocol `UiVocabulary` ({version, blocks, inputs, formats, actions, native, renderers, kinds}), every
+ * flare-im-plugin-protocol `UiVocabulary` ({version, blocks, inputs, formats, actions, native, renderers, kinds}), every
  * set sorted.
  *
  *   node spec/build-plugin-ui-vocabulary.mjs                      write every kit's file
@@ -66,7 +66,7 @@ const targets = {
     path: "packages/vue-im-ui/src/shared/contracts/plugin-ui-vocabulary.ts",
     render: (v) => `// ${BANNER}
 
-/** The wire shape of flare-plugin-protocol \`UiVocabulary\`: the names a party renders. */
+/** The wire shape of flare-im-plugin-protocol \`UiVocabulary\`: the names a party renders. */
 export interface FlarePluginUiVocabulary {
   version: number;
 ${SETS.map((set) => `  ${set}: ReadonlyArray<string>;`).join("\n")}
@@ -86,7 +86,7 @@ ${SETS.map((set) => `  ${set}: Object.freeze([${list(v[set], '"', "    ")}]),`).
     path: "packages/flutter-im-ui/lib/src/models/plugin_ui_vocabulary.dart",
     render: (v) => `// ${BANNER}
 
-/// What this kit renders, in the wire shape of flare-plugin-protocol
+/// What this kit renders, in the wire shape of flare-im-plugin-protocol
 /// \`UiVocabulary\`. The host passes it as \`kitVocabulary\` to the engine
 /// (\`plugin.set_host_profile\`), which reports to Core only what both the
 /// engine and this kit read.
@@ -104,7 +104,7 @@ ${SETS.map((set) => `  '${set}': <String>[${list(v[set], "'", "    ")}],`).join(
 package com.flare.im.ui
 
 /**
- * What this kit renders, as the JSON of flare-plugin-protocol \`UiVocabulary\`. The host passes it as
+ * What this kit renders, as the JSON of flare-im-plugin-protocol \`UiVocabulary\`. The host passes it as
  * \`kitVocabulary\` to the engine (\`plugin.set_host_profile\`).
  */
 const val PLUGIN_UI_VOCABULARY: String = ${JSON.stringify(JSON.stringify(v)).replace(/\$/g, "\\$")}
@@ -122,7 +122,7 @@ ${SETS.map((set) => `    val ${set}: Set<String> = setOf(${v[set].map((n) => `"$
 
 import Foundation
 
-/// What this kit renders, as the JSON of flare-plugin-protocol \`UiVocabulary\`. The host passes it as
+/// What this kit renders, as the JSON of flare-im-plugin-protocol \`UiVocabulary\`. The host passes it as
 /// \`kitVocabulary\` to the engine (\`plugin.set_host_profile\`).
 public let PLUGIN_UI_VOCABULARY: String = ${JSON.stringify(JSON.stringify(v))}
 

@@ -322,7 +322,7 @@ enum class PluginLocationPrecision(val wire: String) {
 }
 
 /**
- * A location input's value (flare-plugin-protocol UiLocationValue): what the engine writes into the input when the
+ * A location input's value (flare-im-plugin-protocol UiLocationValue): what the engine writes into the input when the
  * viewer's one-time location (locationOnce) completes, already truncated to the input's precision.
  */
 data class PluginLocationValue(val latitude: Double, val longitude: Double, val accuracyM: Long, val precision: PluginLocationPrecision) {

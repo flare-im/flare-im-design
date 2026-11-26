@@ -148,7 +148,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 
 ## 第 2 版词汇：新块、新输入、新格式与升级提示
 
-设计见工作区 `docs/design/plugin-client-hot-delivery.md` 6.3 到 6.6。协议真源是 `flare-plugin-protocol`（`ui/blocks.rs`、`ui/inputs.rs`、`ui/formats.rs`）；Kit 只画核心 SDK 解析好的视图，不读路径。纯规则与事实在 `spec/plugin-view-vectors.json` 的 `rules.formats2`、`rules.blocks2`、`rules.moneyInput`、`rules.upgradeNotice` 与同名四段，四端测试读同一份。
+设计见工作区 `docs/design/plugin-client-hot-delivery.md` 6.3 到 6.6。协议真源是 `flare-im-plugin-protocol`（`ui/blocks.rs`、`ui/inputs.rs`、`ui/formats.rs`）；Kit 只画核心 SDK 解析好的视图，不读路径。纯规则与事实在 `spec/plugin-view-vectors.json` 的 `rules.formats2`、`rules.blocks2`、`rules.moneyInput`、`rules.upgradeNotice` 与同名四段，四端测试读同一份。
 
 ### 词汇常量 `PLUGIN_UI_VOCABULARY`
 

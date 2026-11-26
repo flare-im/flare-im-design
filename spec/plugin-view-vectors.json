@@ -1,5 +1,5 @@
 {
-  "$comment": "PluginView v2 and PluginPage render facts, read by the Vue, Flutter, SwiftUI and Compose kit tests. Views are core SDK ResolvedPluginView JSON (flare-plugin-protocol ui.rs, blocks.rs, inputs.rs); a page view is the core SDK's pluginPage result (the same shape plus `data`). The kit renders that shape and reads no paths. Facts use the Chinese defaults; `time` and `countdown` also give English. Every fact follows `rules`; change the rules and the facts together. A case lists the kits that run it in `platforms`.",
+  "$comment": "PluginView v2 and PluginPage render facts, read by the Vue, Flutter, SwiftUI and Compose kit tests. Views are core SDK ResolvedPluginView JSON (flare-im-plugin-protocol ui.rs, blocks.rs, inputs.rs); a page view is the core SDK's pluginPage result (the same shape plus `data`). The kit renders that shape and reads no paths. Facts use the Chinese defaults; `time` and `countdown` also give English. Every fact follows `rules`; change the rules and the facts together. A case lists the kits that run it in `platforms`.",
   "version": 1,
   "nowMs": 1792634400000,
   "utcOffsetMinutes": 480,

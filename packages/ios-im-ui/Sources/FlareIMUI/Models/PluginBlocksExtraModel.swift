@@ -1,6 +1,6 @@
 import Foundation
 
-// Vocabulary 2 of the resolved plugin view (flare-plugin-protocol blocks.rs / formats.rs / inputs.rs): the blocks
+// Vocabulary 2 of the resolved plugin view (flare-im-plugin-protocol blocks.rs / formats.rs / inputs.rs): the blocks
 // section, stats, chart, image, qr, hero, steps, banner and timeline, the value formats a field, a stat, a hero or a
 // cell may carry, the money input's rules and the document input's side. Each decodes the core's camelCase JSON
 // leniently, like the vocabulary 1 models in `PluginViewModel.swift`; `spec/plugin-view-vectors.json` → blocks2,

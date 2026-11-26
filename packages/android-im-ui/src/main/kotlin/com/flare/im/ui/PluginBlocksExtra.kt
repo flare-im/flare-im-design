@@ -69,7 +69,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-// Vocabulary 2 of the resolved plugin view (flare-plugin-protocol blocks.rs / formats.rs / inputs.rs): the blocks
+// Vocabulary 2 of the resolved plugin view (flare-im-plugin-protocol blocks.rs / formats.rs / inputs.rs): the blocks
 // section, stats, chart, image, qr, hero, steps, banner and timeline, the value formats a field, a stat, a hero or a
 // cell may carry, the money input's rules and the document input's side, with the composables [PluginView] draws them
 // with. Read leniently like the vocabulary 1 models; `spec/plugin-view-vectors.json` → blocks2, formats2, moneyInput

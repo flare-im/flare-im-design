@@ -1,6 +1,6 @@
 /**
  * Presentation only. The core SDK resolves declarations, leases, state layers and fallback into a
- * ResolvedPluginView (flare-plugin-protocol ui.rs / blocks.rs / inputs.rs); the kit draws that shape and
+ * ResolvedPluginView (flare-im-plugin-protocol ui.rs / blocks.rs / inputs.rs); the kit draws that shape and
  * reads no paths. The pure rules the kit draws from (time and countdown copy, the form's light check and
  * submitted values, issue texts, the fallback name) live here so every kit can test them against
  * spec/plugin-view-vectors.json.
@@ -27,7 +27,7 @@ export interface FlarePluginAction {
   /** `menu`: the action lives in the card's ⋯ menu (it arrives in view.menuActions). */
   placement?: "menu";
   /**
-   * Where the action goes, as the view gives it (flare-plugin-protocol UiActionTarget). The kit reads a native
+   * Where the action goes, as the view gives it (flare-im-plugin-protocol UiActionTarget). The kit reads a native
    * target's `into`: a page action writing into one of the form's own inputs runs through that input's key
    * ({@link flarePluginNativeIntoKey}), so the host's answer lands in the form's current scope.
    */
@@ -40,7 +40,7 @@ export interface FlarePluginAction {
   disabledReason?: string;
 }
 
-/** An action's target (flare-plugin-protocol UiActionTarget); the kit only reads a native target. */
+/** An action's target (flare-im-plugin-protocol UiActionTarget); the kit only reads a native target. */
 export type FlarePluginActionTarget =
   | { kind: "native"; capability: string; params?: Record<string, unknown>; into?: string }
   | { kind: "operation"; operation: string }
@@ -67,7 +67,7 @@ export function flarePluginNativeIntoKey(
 }
 
 /**
- * What a resolved field or cell adds to its plain text (flare-plugin-protocol ResolvedUiFormat). The text alone is
+ * What a resolved field or cell adds to its plain text (flare-im-plugin-protocol ResolvedUiFormat). The text alone is
  * always right to draw: a format from a newer protocol, or on a surface that has no use for it, falls back to it.
  */
 export type FlarePluginFormat =
@@ -559,7 +559,7 @@ export function flarePluginInputVisible(input: FlarePluginInput, inputs: Readonl
 export function flarePluginVisibleInputs(inputs: ReadonlyArray<FlarePluginInput>, draft: Record<string, unknown>): FlarePluginInput[] {
   return inputs.filter((input) => flarePluginInputVisible(input, inputs, draft));
 }
-/** A declared source of choices (flare-plugin-protocol UiReference). The kit reads only `parents`. */
+/** A declared source of choices (flare-im-plugin-protocol UiReference). The kit reads only `parents`. */
 export interface FlarePluginReference {
   /** The owning plugin; this plugin when absent (the wire may send null). */
   plugin?: string | null;
@@ -1636,7 +1636,7 @@ export function flarePluginMinRows(input: FlarePluginInput): number {
 /** The editable draft of one input: `values[id]`, else its default. */
 export type FlarePluginLocationPrecision = "coarse" | "fine";
 /**
- * A location input's value (flare-plugin-protocol UiLocationValue): what the engine writes into the input when the
+ * A location input's value (flare-im-plugin-protocol UiLocationValue): what the engine writes into the input when the
  * viewer's one-time location (locationOnce) completes, already truncated to the input's precision.
  */
 export interface FlarePluginLocationValue {
