@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const checks = [
   ["repository scope", "node", ["tooling/check-repository-scope.mjs"]],
+  ["naming gate", "bash", ["tooling/check-naming.sh"]],
   ["legacy and temporary paths", "node", ["tooling/check-legacy-paths.mjs"]],
   ["platform contract fixtures", "node", ["--test", "spec/platform-contracts.test.mjs"]],
   ["spec validation", "node", ["spec/validate.mjs"]],

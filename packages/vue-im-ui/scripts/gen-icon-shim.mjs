@@ -53,7 +53,7 @@ const MAP = {
   PlanetOutline: ["Compass"], PlayCircleOutline: ["CirclePlay"], PlayOutline: ["Play"], QrCodeOutline: ["QrCode"],
   ReaderOutline: ["Quote"], RefreshOutline: ["RefreshCw"], RemoveOutline: ["Minus"],
   ReorderThreeOutline: ["ListOrdered"], ReturnUpBackOutline: ["Reply"], SearchOutline: ["Search"],
-  SendOutline: ["Send"], SettingsOutline: ["Settings"], ShareSocialOutline: ["Share2"], Star: ["Star", true],
+  SendOutline: ["Send"], SettingsOutline: ["Settings"], ShareOutline: ["Share2"], Star: ["Star", true],
   StarOutline: ["Star"], SyncOutline: ["RefreshCw"], TerminalOutline: ["Terminal"], TextOutline: ["Type"],
   ThumbsUpOutline: ["ThumbsUp"], TimeOutline: ["Clock"], TrashOutline: ["Trash"], VideocamOffOutline: ["VideoOff"],
   VideocamOutline: ["Video"], VolumeHighOutline: ["Volume2"], VolumeMuteOutline: ["VolumeX"],

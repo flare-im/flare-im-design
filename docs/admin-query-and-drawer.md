@@ -35,6 +35,6 @@ Naive UI业务列表的组合打样现见[标准列表规范](admin-naive-list.m
 
 详情／编辑面内的共享列表列设置，第一次Escape只关闭已打开的列设置并将焦点保留在触发按钮；焦点在触发按钮或传送后的选项内容均相同。列设置关闭后，下一次Escape才交给宿主Drawer／Modal。不要为列表另外注册全局Escape监听或在关闭状态无条件吞键。
 
-本轮实际打样为Social Console“IM用户”，其他列表仍按已有模式。Web的共享能力不代表Flutter、SwiftUI或Compose管理页面已完成同样改版；跨平台跟进应保留同一语义，而不是复制CSS。
+本轮实际打样为IM Console“IM用户”，其他列表仍按已有模式。Web的共享能力不代表Flutter、SwiftUI或Compose管理页面已完成同样改版；跨平台跟进应保留同一语义，而不是复制CSS。
 
 控制台的关系树使用 `FlareAdminRelationshipTree`。宿主传入带稳定 ID 的有限节点树和可选的 `details` 插槽。组件按层绘制曲线，宽图可横向滚动。详情节点支持鼠标悬停、键盘聚焦或触屏点按。节点权限和详情数据由宿主提供。

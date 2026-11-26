@@ -45,7 +45,7 @@ Android 11 个测试文件（JVM 单测 + 仪器化）、iOS 只有 `xcodebuild`
 | 搜索 | PASS_TEST (directory-search.test.ts) | PASS_BUILD | PASS_BUILD | PASS_BUILD | PASS_BUILD |
 | 来电 | SIMULATED | SIMULATED | UNSUPPORTED | SIMULATED | SIMULATED |
 | 离线 / 重连 | PASS_TEST (sdk-events.test.ts) | PASS_BUILD | PASS_TEST (base_shell_test.dart) | PASS_TEST (PresenceProjectionTest.kt) | PASS_BUILD |
-| 失败与重试 | PASS_TEST (directory-failures.test.ts) | PASS_BUILD | PASS_TEST (social_failures_test.dart) | PASS_BUILD | PASS_BUILD |
+| 失败与重试 | PASS_TEST (directory-failures.test.ts) | PASS_BUILD | PASS_TEST (im_failures_test.dart) | PASS_BUILD | PASS_BUILD |
 | 暗色 | SIMULATED | SIMULATED | SIMULATED | SIMULATED | SIMULATED |
 | 断点与窄栏 | SIMULATED | SIMULATED | SIMULATED | SIMULATED | SIMULATED |
 | 安全区 | SIMULATED | UNSUPPORTED | PASS_BUILD | PASS_BUILD | PASS_BUILD |

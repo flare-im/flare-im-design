@@ -13,14 +13,14 @@ test("the Vite asset host serves and copies runtime files without source tools",
   for (const [file, content] of Object.entries({ "manifest.json": "{}", "emoji.webp": "image", "README.md": "docs", "build-manifest.mjs": "source", "fetch-assets.sh": "source", ".hidden.json": "private" })) writeFileSync(join(assets, file), content);
   writeFileSync(join(root, "outside.json"), "private"); symlinkSync(join(root, "outside.json"), join(assets, "link.json"));
   const plugin = flareImUiAssets({ root: assets });
-  plugin.configResolved({ root, base: "/social/", build: { outDir: "dist", ssr: false } });
+  plugin.configResolved({ root, base: "/im/", build: { outDir: "dist", ssr: false } });
   plugin.writeBundle();
   assert.deepEqual(readdirSync(join(root, "dist/flare-im-ui-assets")).sort(), ["emoji.webp", "manifest.json"]);
   let middleware;
   plugin.configureServer({ middlewares: { use(value) { middleware = value; } } });
   const server = createServer((req, res) => middleware(req, res, () => { res.writeHead(404); res.end(); }));
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
-  const base = `http://127.0.0.1:${server.address().port}/social/flare-im-ui-assets/`;
+  const base = `http://127.0.0.1:${server.address().port}/im/flare-im-ui-assets/`;
   const runtime = await fetch(base + "manifest.json"); assert.equal(runtime.status, 200); assert.equal(await runtime.text(), "{}");
   for (const file of ["README.md", "build-manifest.mjs", "fetch-assets.sh", ".hidden.json", "link.json", "%XX"]) assert.equal((await fetch(base + file)).status, 404, file);
 });

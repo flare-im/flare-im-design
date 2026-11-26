@@ -25,7 +25,7 @@ import 'flare_screen.dart';
 /// Group detail / management — hero, member grid and Feishu-style settings:
 /// 群信息 / 我在本群 / 群管理 / 群权限, plus member actions, join-request
 /// approval, invite picker, join policy and invite link. Purely presentational —
-/// it renders [model] and raises intents; the host performs the social.group.*
+/// it renders [model] and raises intents; the host performs the im.group.*
 /// writes and refreshes the model. It owns its editing sheets and dialogs, and
 /// reuses [FlareGroupMemberGrid].
 ///

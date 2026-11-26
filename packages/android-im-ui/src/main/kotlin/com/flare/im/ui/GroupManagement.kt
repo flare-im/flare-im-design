@@ -1,7 +1,7 @@
 package com.flare.im.ui
 
 /**
- * What the viewer may manage in a group, as the host's permission source answers it (the social
+ * What the viewer may manage in a group, as the host's permission source answers it (the IM
  * SDK's `memberCapabilities` carries these fields under the same names). False hides the entries
  * the field names; the kit reads no role, owner or permission-bit rule of its own.
  *
@@ -26,7 +26,7 @@ data class FlareGroupCapabilities(
 }
 
 /**
- * What the viewer may do to one member, as the host's permission source answers it (the social
+ * What the viewer may do to one member, as the host's permission source answers it (the IM
  * SDK's `memberActions`, one entry per member, carries these fields). False hides the action.
  */
 data class FlareMemberActions(

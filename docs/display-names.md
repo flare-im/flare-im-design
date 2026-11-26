@@ -1,6 +1,6 @@
 # 名字渲染：`FlareDisplayName` 与 `flareDisplayNameText`
 
-会话标题、末条发送者、时间线发送者、成员与联系人的名字，由核心 SDK 投影成结构化的 `DisplayName`：有名字时给名字；没有名字时不给 id，而是给「无名」加 id 末四位，或给未命名群的成员名单。核心与社交 SDK 不带任何本地化文案，文字只在 Kit：四端读同一份 `spec/display-name-vectors.json`，把同一个值渲染成同一段文字。
+会话标题、末条发送者、时间线发送者、成员与联系人的名字，由核心 SDK 投影成结构化的 `DisplayName`：有名字时给名字；没有名字时不给 id，而是给「无名」加 id 末四位，或给未命名群的成员名单。核心与IM SDK 不带任何本地化文案，文字只在 Kit：四端读同一份 `spec/display-name-vectors.json`，把同一个值渲染成同一段文字。
 
 展示名字的组件（会话行标题、聊天头、发送者名、成员行、@ 候选、好友申请行、名片标题）**签名不变**，属性仍是字符串。无名值没有专门的视觉（不加斜体、不弱化），读屏文本就是渲染出的文字，所以由宿主在接线处调用一次 `flareDisplayNameText`，再把字符串交给组件。资料页那种「整张卡片都没有资料」的场景仍用 `UnknownUserPlaceholder`，不走这里。
 
@@ -122,4 +122,4 @@ val title = flareDisplayNameText(conversation.title, flareStrings())
 final title = flareDisplayNameText(conversation.title, FlareStrings.of(context));
 ```
 
-社交包与核心生成包把 wire 读成各自的类型后，原生宿主在接线处转成 Kit 类型：Compose 用 `FlareDisplayName.fromMap`，Flutter 用 `FlareDisplayName.fromJson`，SwiftUI 读 JSON 文本用 `JSONDecoder().decode(FlareDisplayName.self, …)`，读桥上已解码的字典用 `FlareDisplayName(json: row["title"])`（字段缺省时为 nil，宿主据此退回旧字段），Vue 的 wire 对象就是 `FlareDisplayName`。
+IM SDK 包与核心生成包把 wire 读成各自的类型后，原生宿主在接线处转成 Kit 类型：Compose 用 `FlareDisplayName.fromMap`，Flutter 用 `FlareDisplayName.fromJson`，SwiftUI 读 JSON 文本用 `JSONDecoder().decode(FlareDisplayName.self, …)`，读桥上已解码的字典用 `FlareDisplayName(json: row["title"])`（字段缺省时为 nil，宿主据此退回旧字段），Vue 的 wire 对象就是 `FlareDisplayName`。

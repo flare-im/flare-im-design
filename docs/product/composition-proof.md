@@ -65,7 +65,7 @@ None of these draws a row, bubble, menu, sheet, dialog, toast or control.
 | Destructive confirmation | None, or screen-held `FlareDangerConfirm` state | `useFlareConfirm` at every destructive step |
 | Message menu configuration | 14-flag table | Listener mask |
 | Phone panes | List and detail declared twice | `activePane` |
-| Report dialog | Bespoke modal from a social UI package | Kit form sheet composition |
+| Report dialog | Bespoke modal from an IM UI package | Kit form sheet composition |
 | Global search placement | Rendered as a grid item inside the navigation column | Kit overlay layer |
 | Conversation row menu (Round 3) | A per-row action list the app built for each row | `capabilities` on `FlareConversationList`; the row presents its own menu |
 | Inbox search entry (Round 3) | A secondary button labelled 搜索 | `FlareSearchBar` in read-only entry mode |

@@ -3,11 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const social = 'flare-im-examples/apps';
+const imApps = 'flare-im-examples/apps';
 // Without the sibling checkout (a CI clone of this repository alone) the gate skips, like the
 // reference-app consumer gate does.
-if (!existsSync(resolve(root, social))) {
-  console.log(`ui reuse skipped: no sibling checkout at ${social}`);
+if (!existsSync(resolve(root, imApps))) {
+  console.log(`ui reuse skipped: no sibling checkout at ${imApps}`);
   process.exit(0);
 }
 let failures = 0;
@@ -20,15 +20,15 @@ function check(path, required, forbidden) {
   if (!ok) failures++;
 }
 // The profile centre hands whole surfaces to the kit (profile panel, settings sections), so like the
-// social action host it has no standalone button; guard the composites instead.
-check(`${social}/flare-im-flutter-app/lib/screens/profile_center_screen.dart`, [/FlareProfilePanel\(/, /FlareSettingsSection\(/, /package:flare_im_ui/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
+// IM action host it has no standalone button; guard the composites instead.
+check(`${imApps}/flare-im-flutter-app/lib/screens/profile_center_screen.dart`, [/FlareProfilePanel\(/, /FlareSettingsSection\(/, /package:flare_im_ui/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 for (const page of ['moments_screen', 'base_shell']) {
-  check(`${social}/flare-im-flutter-app/lib/screens/${page}.dart`, [/FlareButton\(/, /package:flare_im_ui/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
+  check(`${imApps}/flare-im-flutter-app/lib/screens/${page}.dart`, [/FlareButton\(/, /package:flare_im_ui/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 }
-// The social action host now delegates whole contact/group/request/search surfaces to the kit, so
+// The IM action host now delegates whole contact/group/request/search surfaces to the kit, so
 // it legitimately has no standalone button. Guard the high-level components instead of requiring a
 // token FlareButton call that would reward adding redundant app-side chrome.
-check(`${social}/flare-im-flutter-app/lib/screens/social_action_screens.dart`, [
+check(`${imApps}/flare-im-flutter-app/lib/screens/im_action_screens.dart`, [
   /FlareContactDetail\(/,
   /FlareGroupDetail\(/,
   /FlareNewFriendRequests\(/,
@@ -37,34 +37,34 @@ check(`${social}/flare-im-flutter-app/lib/screens/social_action_screens.dart`, [
 // The Tauri app compiles the web app's pages (its own src holds only host overrides), so the web
 // entries below guard both; the obsolete list at the end keeps it from growing pages of its own again.
 // Settings rows come from the kit, either one row at a time or as a whole settings list.
-check(`${social}/flare-im-web-app/src/components/SettingsPanel.vue`, [/FlareSettingsRow|FlareSettingsList/, /@flare-im\/vue-ui/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
+check(`${imApps}/flare-im-web-app/src/components/SettingsPanel.vue`, [/FlareSettingsRow|FlareSettingsList/, /@flare-im\/vue-ui/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
 for (const [panel, kit] of [['ContactDetailPanel', /<FlareContactDetail/], ['GroupDetailPanel', /<FlareGroupDetail/]]) {
-  check(`${social}/flare-im-web-app/src/components/${panel}.vue`, [kit, /@flare-im\/vue-ui/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
+  check(`${imApps}/flare-im-web-app/src/components/${panel}.vue`, [kit, /@flare-im\/vue-ui/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
 }
 for (const page of ['FriendActionScreens', 'MomentsScreen']) {
   // A kit dialog surface: the FormDialog component, or the dialog presenter that replaced it for
   // screens that only need a prompt (`LocalFlareDialog.prompt`, Round 5).
-  check(`${social}/flare-im-android-app/app/src/main/kotlin/com/flare/im/app/${page}.kt`, [/com\.flare\.im\.ui\.(?:FormDialog|LocalFlareDialog)/], /\b(?:AlertDialog|TextButton|OutlinedTextField)\s*\(/);
+  check(`${imApps}/flare-im-android-app/app/src/main/kotlin/com/flare/im/app/${page}.kt`, [/com\.flare\.im\.ui\.(?:FormDialog|LocalFlareDialog)/], /\b(?:AlertDialog|TextButton|OutlinedTextField)\s*\(/);
 }
-check(`${social}/flare-im-ios-app/Sources/FlareIMApp/AuthView.swift`, [/InputView\(/, /FormFieldView\(/, /ButtonView\(/], /\b(?:TextField|SecureField|glassInput|fieldBackground)\s*\(/);
+check(`${imApps}/flare-im-ios-app/Sources/FlareIMApp/AuthView.swift`, [/InputView\(/, /FormFieldView\(/, /ButtonView\(/], /\b(?:TextField|SecureField|glassInput|fieldBackground)\s*\(/);
 for (const app of ['web']) {
-  check(`${social}/flare-im-${app}-app/src/components/ContactDetailPanel.vue`, [/FlareFormSheet/, /@flare-im\/vue-ui/], /contact-detail-panel__sheet-actions|<FlareBottomSheet/);
+  check(`${imApps}/flare-im-${app}-app/src/components/ContactDetailPanel.vue`, [/FlareFormSheet/, /@flare-im\/vue-ui/], /contact-detail-panel__sheet-actions|<FlareBottomSheet/);
 }
 // Same rule as Android's: the form sheet component, or the kit presenter that replaced it for a
 // single prompt (`FlareFeedback.prompt`) with the kit's own sheet.
 // Add/join pages use the kit search control; request messages use the kit prompt.
 // Requiring a spare InputView would reward redundant fields after that migration.
-check(`${social}/flare-im-ios-app/Sources/FlareIMApp/FriendActionViews.swift`, [/FormSheetView\(|FlareFeedback\.prompt|flareBottomSheet/, /SearchBarView\(/], /\b(?:TextField|SecureField|TextEditor)\s*\(/);
+check(`${imApps}/flare-im-ios-app/Sources/FlareIMApp/FriendActionViews.swift`, [/FormSheetView\(|FlareFeedback\.prompt|flareBottomSheet/, /SearchBarView\(/], /\b(?:TextField|SecureField|TextEditor)\s*\(/);
 // FR-114: a message row answers to two ids — the one the list draws it with and the core's id for
 // it — and locating a quoted message depends on the app filling the second one. Nothing else would
 // catch its removal: the natives have no unit test target over their SDK adapters, and every gate
 // stays green without it while a quote of your own message reads as "that message is gone".
 for (const [app, file] of [
   ['flare-im-flutter-app', 'lib/sdk/im_client.dart'],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift'],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt'],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift'],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt'],
 ]) {
-  check(`${social}/${app}/${file}`, [/FlareMessageData\(/, /serverId/], /$^/);
+  check(`${imApps}/${app}/${file}`, [/FlareMessageData\(/, /serverId/], /$^/);
 }
 
 // B8: the trip a tapped quote takes when the message it names is not loaded — ask the list, read a page,
@@ -78,7 +78,7 @@ for (const [app, file, wired] of [
   ['flare-im-ios-app', 'Sources/FlareIMApp/ChatView.swift', /FlareLocate\.run(?:Around)?\(/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /flareLocateMessage(?:Around)?\(/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // B5: the swipe that starts a reply. The kits raise it; an app that does not take it has a gesture
@@ -89,7 +89,7 @@ for (const [app, file, wired] of [
   ['flare-im-ios-app', 'Sources/FlareIMApp/ChatView.swift', /onSwipeReply:/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /onSwipeReply =/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // R7-B1: when to tell a conversation "I am typing". Five apps had written it and written it
@@ -102,10 +102,10 @@ for (const [app, file, wired] of [
 for (const [app, file, wired, forbidden] of [
   ['flare-im-web-app', 'src/components/ChatArea.vue', /new FlareTypingSignal\(/, /TYPING_IDLE_MS|TYPING_IDLE_STOP_MS/],
   ['flare-im-flutter-app', 'lib/screens/chat_screen.dart', /FlareTypingSignal\(\)/, /_reportedTyping/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift', /FlareTypingSignal\(\)/, /$^/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt', /FlareTypingSignal\(\)/, /class TypingReporter/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareTypingSignal\(\)/, /$^/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareTypingSignal\(\)/, /class TypingReporter/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], forbidden);
+  check(`${imApps}/${app}/${file}`, [wired], forbidden);
 }
 
 // R7-B2: who is typing, the receiving half. Two apps had it, with two different expiries (6000 and
@@ -114,48 +114,48 @@ for (const [app, file, wired, forbidden] of [
 // reported their own typing and could not see anyone else's. The rule is the kit's now
 // (`FlareTypingRoster`), and an app that grows its own expiry timer passes every other gate.
 for (const [app, file, wired, forbidden] of [
-  ['flare-im-web-app', 'src/social/store.ts', /new FlareTypingRoster\(/, /TYPING_TTL_MS|function reduceTyping/],
+  ['flare-im-web-app', 'src/im/store.ts', /new FlareTypingRoster\(/, /TYPING_TTL_MS|function reduceTyping/],
   ['flare-im-flutter-app', 'lib/viewmodels/conversation_signals.dart', /FlareTypingRoster\(/, /$^/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift', /FlareTypingRoster\(/, /$^/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt', /FlareTypingRoster\(/, /$^/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareTypingRoster\(/, /$^/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareTypingRoster\(/, /$^/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], forbidden);
+  check(`${imApps}/${app}/${file}`, [wired], forbidden);
 }
 
 // An ephemeral signal is not "the local store changed". All three native apps re-read the conversation
 // list on every SDK event, typing included — several times a sentence, per peer, for nothing. Each now
 // knows which codes are signals about people; losing that means the reload comes back silently.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/social/store.ts', /EPHEMERAL_CHANNELS/],
+  ['flare-im-web-app', 'src/im/store.ts', /EPHEMERAL_CHANNELS/],
   ['flare-im-flutter-app', 'lib/viewmodels/conversation_signals.dart', /FlareIMEventCode\.isEphemeral\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift', /EventCode\.isEphemeral\(/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt', /isEphemeralEvent\(/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /EventCode\.isEphemeral\(/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /isEphemeralEvent\(/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // R7-B3: presence. Three apps never showed it at all — the Flutter app had no presence code of any
 // kind, the iOS app only ever passed `showPresence: false`, and the Android app had the facade and
 // never called it. The kit has drawn the dot on four platforms for rounds; nothing fed it.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/social/store.ts', /refreshPresenceFor\(/],
-  ['flare-im-flutter-app', 'lib/sdk/base_social_client.dart', /presence\.batchGet\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift', /sdk\.presence\.batchGet\(/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt', /sdk\.presence\.batchGet\(/],
+  ['flare-im-web-app', 'src/im/store.ts', /refreshPresenceFor\(/],
+  ['flare-im-flutter-app', 'lib/sdk/base_im_client.dart', /presence\.batchGet\(/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /sdk\.presence\.batchGet\(/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /sdk\.presence\.batchGet\(/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // And the conversation rows that must carry it. A presence nobody could look up must stay absent, so
 // each of these feeds the row only when it knows: the kit draws no dot for an absent presence, which is
 // what "unknown" looks like. Reading a failed lookup as 离线 puts a false state in front of a reader.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/social/store.ts', /presenceByUser\.get\(/],
+  ['flare-im-web-app', 'src/im/store.ts', /presenceByUser\.get\(/],
   ['flare-im-flutter-app', 'lib/screens/base_shell.dart', /presence: c\.isGroup \? null : _signals\.presenceOf\(/],
   ['flare-im-ios-app', 'Sources/FlareIMApp/ConversationsView.swift', /presence: session\.presenceFor\(/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ConversationsScreen.kt', /session\.presenceFor\(/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // R7-B4: drafts. "Draft" meant four different lifetimes: the web app wrote to the core (so it roamed),
@@ -165,21 +165,21 @@ for (const [app, file, wired] of [
 for (const [app, file, wired, forbidden] of [
   ['flare-im-web-app', 'src/components/ChatArea.vue', /new FlareDraftAutosave\(/, /DRAFT_SAVE_DELAY_MS/],
   ['flare-im-flutter-app', 'lib/viewmodels/conversation_signals.dart', /FlareDraftAutosave\(\)/, /$^/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift', /FlareDraftAutosave\(\)/, /$^/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt', /FlareDraftAutosave\(\)/, /$^/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareDraftAutosave\(\)/, /$^/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareDraftAutosave\(\)/, /$^/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], forbidden);
+  check(`${imApps}/${app}/${file}`, [wired], forbidden);
 }
 
 // And the write that makes a draft roam. Without it a draft is a note to this device, which is what four
 // of the five were: the core op has existed since the beginning and only the web app ever called it.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/social/sdk.ts', /conversations\.updateDraft\(/],
-  ['flare-im-flutter-app', 'lib/sdk/base_social_client.dart', /conversations\.updateDraft\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift', /sdk\.conversations\.updateDraft\(/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt', /sdk\.conversations\.updateDraft\(/],
+  ['flare-im-web-app', 'src/im/sdk.ts', /conversations\.updateDraft\(/],
+  ['flare-im-flutter-app', 'lib/sdk/base_im_client.dart', /conversations\.updateDraft\(/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /sdk\.conversations\.updateDraft\(/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /sdk\.conversations\.updateDraft\(/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // R8-B2: what a client owes the server when the connection comes back. A gap is not a pause — a belief
@@ -187,12 +187,12 @@ for (const [app, file, wired] of [
 // that happened during the gap was never delivered — and all five apps were treating it as one: they
 // subscribed and read when the list loaded and when a chat opened, and a reconnect is neither.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/social/store.ts', /new FlareConnectionRefresh\(/],
+  ['flare-im-web-app', 'src/im/store.ts', /new FlareConnectionRefresh\(/],
   ['flare-im-flutter-app', 'lib/screens/base_shell.dart', /FlareConnectionRefresh\(\)/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/SocialSession.swift', /FlareConnectionRefresh\(\)/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/SocialSession.kt', /FlareConnectionRefresh\(\)/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareConnectionRefresh\(\)/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareConnectionRefresh\(\)/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // The screens that must hand the person's own edits to that rule. `onUserInput` (Vue `user-input`)
@@ -205,7 +205,7 @@ for (const [app, file, wired] of [
   ['flare-im-ios-app', 'Sources/FlareIMApp/ChatView.swift', /onUserInput: \{/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /onUserInput = \{/],
 ]) {
-  check(`${social}/${app}/${file}`, [wired], /$^/);
+  check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
 
 // R9 (FR-095): the shell measures its own box, keeps every tab it has shown, and decides when the phone navigation
@@ -226,18 +226,18 @@ for (const [app, file, wired] of [
 ]) {
   // A tab may cache its own pushed sub-pages (DM-02.6: each contacts sub-list keeps its query and scroll);
   // keeping the tabs themselves is the shell's, so <KeepAlive> stays forbidden outside the tab files.
-  check(`${social}/${app}/${file}`, [wired], /Tab\.vue$/.test(file) ? new RegExp(shellWork.source.replace('|<KeepAlive', '')) : shellWork);
+  check(`${imApps}/${app}/${file}`, [wired], /Tab\.vue$/.test(file) ? new RegExp(shellWork.source.replace('|<KeepAlive', '')) : shellWork);
 }
 
 for (const path of [
-  `${social}/flare-im-web-app/src/host/responsive.ts`,
+  `${imApps}/flare-im-web-app/src/host/responsive.ts`,
   // The Tauri app's own page tree, replaced by the web app's pages.
-  `${social}/flare-im-tauri-app/src/components`,
-  `${social}/flare-im-tauri-app/src/views`,
-  `${social}/flare-im-tauri-app/src/utils/responsiveMode.ts`,
-  `${social}/flare-im-android-app/app/src/main/kotlin/com/flare/im/app/UiHelpers.kt`,
+  `${imApps}/flare-im-tauri-app/src/components`,
+  `${imApps}/flare-im-tauri-app/src/views`,
+  `${imApps}/flare-im-tauri-app/src/utils/responsiveMode.ts`,
+  `${imApps}/flare-im-android-app/app/src/main/kotlin/com/flare/im/app/UiHelpers.kt`,
   // 应用自带的嵌套导航抽屉已由 kit 的 FlareDrawer.show / showAdaptive 取代。
-  `${social}/flare-im-flutter-app/lib/host/detail_drawer.dart`,
+  `${imApps}/flare-im-flutter-app/lib/host/detail_drawer.dart`,
 ]) {
   if (existsSync(resolve(root, path))) { console.error(`FAIL obsolete local UI: ${path}`); failures++; }
 }

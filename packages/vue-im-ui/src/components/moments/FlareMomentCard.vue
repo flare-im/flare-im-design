@@ -28,7 +28,7 @@ const expanded = ref(false);
 const longText = computed(() => (props.moment.text?.length ?? 0) > 280 || (props.moment.text?.split('\n').length ?? 0) > 6);
 const likes = computed(() => props.moment.likes ?? []);
 const comments = computed(() => props.moment.comments ?? []);
-const hasSocial = computed(() => likes.value.length > 0 || comments.value.length > 0);
+const hasEngagement = computed(() => likes.value.length > 0 || comments.value.length > 0);
 const { t } = useFlareI18n();
 const instance = getCurrentInstance();
 // People and comments are controls only when the host does something with them. Like and comment follow the same
@@ -109,7 +109,7 @@ function selectAction(id: string): void {
         <n-icon aria-hidden="true" size="var(--flare-size-icon-size-sm)" :component="LocationOutline" />{{ moment.location }}
       </div>
 
-      <div v-if="hasSocial || appearance === 'detail'" class="flare-moment__social">
+      <div v-if="hasEngagement || appearance === 'detail'" class="flare-moment__engagement">
         <div v-if="likes.length" class="flare-moment__likes">
           <n-icon aria-hidden="true" size="var(--flare-size-icon-size-sm)" :component="HeartOutline" class="flare-moment__likes-ico" />
           <span class="flare-moment__likers" role="group" :aria-label="t('moment.likedBy')">
@@ -192,7 +192,7 @@ button.flare-moment__avatar { cursor: pointer; }
 /* 互动区与正文之间要有分界，但一条线就够 —— 改前这里是白卡里再套一张灰色圆角卡，
    同一条动态被切成两块表面，点赞和评论看着比正文还像个独立的东西。
    卡片已经是这条动态的容器了，里面不需要第二个容器。 */
-.flare-moment__social {
+.flare-moment__engagement {
   display: grid;
   gap: var(--flare-size-spacing-xs);
   margin-top: var(--flare-size-spacing-2xs);

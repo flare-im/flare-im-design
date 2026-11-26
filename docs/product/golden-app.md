@@ -6,11 +6,11 @@ Date: 2026-09-14. Scope: the five flare-im example apps under `flare-im-server/f
 
 | Role | App | Platform / kit package |
 |---|---|---|
-| Golden reference | `flare-im-web-app` | Browser, Vue 3, `@flare-im/vue-ui`, social core compiled to WASM |
+| Golden reference | `flare-im-web-app` | Browser, Vue 3, `@flare-im/vue-ui`, IM core compiled to WASM |
 | Second reference | `flare-im-ios-app` | SwiftUI, `FlareIMUI`, C FFI |
 | Parity | `flare-im-tauri-app` (desktop, shares the Vue kit), `flare-im-flutter-app`, `flare-im-android-app` | Tauri + Vue, Flutter, Compose |
 
-The kit's release criteria keep their own Golden Reference, `flare-core-web-app` (core IM contract, live SDK gate `web-live-sdk`). That app proves the core contract; this one proves product-shaped composition, social features included. Both are Vue.
+The kit's release criteria keep their own Golden Reference, `flare-core-web-app` (core IM contract, live SDK gate `web-live-sdk`). That app proves the core contract; this one proves product-shaped composition, IM features included. Both are Vue.
 
 ## Why the Web app
 
@@ -26,7 +26,7 @@ Selection used three criteria: feature coverage, suitability for complete valida
 
 - **Coverage.** Web is within one complete feature of Tauri, and it is the only candidate whose whole surface (auth, shell, chats, contacts, moments, me, settings) runs in a browser.
 - **Validation.** Every responsive width in the program (320 to 1440), both themes, keyboard and axe checks can be driven headlessly without a native toolchain. That is what "Application Context" validation of a kit change needs.
-- **SDK.** The same Rust core runs in-page. Known WASM limits are SDK-level and recorded, not worked around: presence subscription is a no-op on web, downloads are URL-only, social caches are memory-only, and there is no `init(sdkConfig)`.
+- **SDK.** The same Rust core runs in-page. Known WASM limits are SDK-level and recorded, not worked around: presence subscription is a no-op on web, downloads are URL-only, IM caches are memory-only, and there is no `init(sdkConfig)`.
 - **Why not Tauri.** Its core loop had three independent P0 mapping defects (fixed on 2026-09-14, see below) and it cannot be exercised outside the desktop runtime. It stays the desktop parity app and inherits every Vue kit change.
 - **Why iOS second.** It is native mobile on a different kit implementation (SwiftUI), so it tests the contracts rather than the Vue code, and it can be driven in the simulator.
 
@@ -41,7 +41,7 @@ Selection used three criteria: feature coverage, suitability for complete valida
 | Item | Class | Before | After |
 |---|---|---|---|
 | App did not compile or boot (removed kit symbols) | TEST, APP | `vue-tsc` 2 errors; blank page | Migrated to ConversationHeader and EmojiStickerPicker; boots to sign-in |
-| Kit changes could break reference apps silently | TEST | No gate compiled or scanned the social apps | `check-reference-app-consumers.mjs` in `npm run check`; `social-*` compile gates in `release:check`; reverse-validated on the pre-migration sources (11 breaks reported) |
+| Kit changes could break reference apps silently | TEST | No gate compiled or scanned the IM apps | `check-reference-app-consumers.mjs` in `npm run check`; `im-*` compile gates in `release:check`; reverse-validated on the pre-migration sources (11 breaks reported) |
 | Reactions and edits never reached the core | APP (P0) | Wrapper called `message.react` and `message.edit_text`, which do not exist; errors swallowed | `message.add_reaction` / `message.remove_reaction` (toggle on the user's own reaction) and `message.edit_text_by_message_id`, with a failure toast |
 | One message had two identities in the kit | DESIGN_SYSTEM (P0) | MessageList used client id first; PinnedMessageBar and previews used server id first | `resolveMessageId` / `findMessage` on `/contracts`, used by every kit derivation; the golden app resolves intents through it |
 | Emoji panel never opened | APP | `media-panel-open` never passed | Passed; kit choreography itself is still friction (see friction log) |
@@ -70,7 +70,7 @@ Method: frontend-design AUDIT mode, ground IN-SYSTEM (every value must come from
 
 | Dimension | Score | Why |
 |---|---:|---|
-| Product fit | 5 | Broad social surface, but visible controls in the core loop do nothing. |
+| Product fit | 5 | Broad IM surface, but visible controls in the core loop do nothing. |
 | Task clarity | 6 | List to chat is obvious; secondary actions are dead or hidden. |
 | Information architecture | 6 | Chats, Contacts, Moments, Me are right; global search overlay renders in flow; detail logic is duplicated per breakpoint. |
 | Hierarchy | 7 | Kit rows and bubbles separate title, preview and meta well; message times and dividers are missing. |
@@ -249,7 +249,7 @@ Other dimensions are unchanged from Round 3.
 
 ## Round 5 (2026-09-15): the running app at every width
 
-Round 5 reviews the golden app as it runs, not through harness pages. `tests/app-visual` replaces the wasm social core with an in-memory fixture core at its module boundary, so `src/` is unchanged, nothing signs in and no backend is involved. The fixture serves seven scenarios: default, empty, error, offline, send failure, long content, and 1,000 conversations with 5,000 messages.
+Round 5 reviews the golden app as it runs, not through harness pages. `tests/app-visual` replaces the wasm IM core with an in-memory fixture core at its module boundary, so `src/` is unchanged, nothing signs in and no backend is involved. The fixture serves seven scenarios: default, empty, error, offline, send failure, long content, and 1,000 conversations with 5,000 messages.
 
 - **Review captures.** `review-capture.spec.ts` writes 29 screenshots at 1440, 1280, 1024, 834, 768, 600, 390 and 320 px, light and dark. It runs only when `CAPTURE_DIR` is set.
 - **Application tests.** `conversation-list.spec.ts` checks that the last of 1,000 conversations is reachable by keyboard and that rows keep the core's order.

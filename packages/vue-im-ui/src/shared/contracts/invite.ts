@@ -59,7 +59,7 @@ export type FlareLoadInviteChildren = (
   cursor?: string,
 ) => Promise<FlareInviteBranchPage>;
 
-/** Normalize like Social registration, retaining invalid input for validation. */
+/** Normalize like IM registration, retaining invalid input for validation. */
 export function normalizeInviteCode(raw: string | null | undefined): string {
   return String(raw ?? "")
     .replace(/[\p{White_Space}-]/gu, "")

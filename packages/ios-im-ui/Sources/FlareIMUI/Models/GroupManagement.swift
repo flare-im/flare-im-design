@@ -9,7 +9,7 @@ import Foundation
 // that says nothing gets no management entry. The shared cases are in `spec/group-management-vectors.json`;
 // all four platforms run them.
 
-/// What the viewer may manage in the group, as the host's permission source answers it (the social SDK's
+/// What the viewer may manage in the group, as the host's permission source answers it (the IM SDK's
 /// `memberCapabilities` carries these fields under the same names). False hides the entries the field names.
 public struct FlareGroupCapabilities: Equatable, Sendable {
     /// Group name, announcement, mute-all and the three group permission switches.
@@ -36,7 +36,7 @@ public struct FlareGroupCapabilities: Equatable, Sendable {
     public static let none = FlareGroupCapabilities()
 }
 
-/// What the viewer may do to one member, as the host's permission source answers it (the social SDK's
+/// What the viewer may do to one member, as the host's permission source answers it (the IM SDK's
 /// `memberActions`, one entry per member, carries these fields). False hides the action.
 public struct FlareMemberActions: Equatable, Sendable {
     /// Remove the member from the group.

@@ -35,7 +35,7 @@ class FlareMemberMuteDuration {
 /// Management menu for ONE group member: change role, mute, remove, transfer
 /// ownership. Owns no positioning — present it with `FlareBottomSheet.show` or
 /// in a popover. Which actions exist comes from the host's answer for this
-/// member ([actions], the social SDK's `memberActions` entry); the shared
+/// member ([actions], the IM SDK's `memberActions` entry); the shared
 /// [memberRoleActions] contract only picks each action's label and order. It
 /// only emits intent: the second confirmation for remove / transferOwner is the
 /// host's job (FlareDangerConfirm), and mute durations come from the host.

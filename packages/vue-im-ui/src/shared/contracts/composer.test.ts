@@ -87,7 +87,7 @@ describe("composer action table", () => {
   });
 
   it("draws a host's ranked panel in its order, plugins interleaved with built-ins", () => {
-    // The social SDK ranks the "+" panel by the application's layout (order 10, 20, 30…): the kit
+    // The IM SDK ranks the "+" panel by the application's layout (order 10, 20, 30…): the kit
     // keeps that sequence whatever the default table says, even when the host list comes shuffled.
     const ranked: FlareComposerAction[] = [
       { id: "image", kind: "feature", order: 30 },

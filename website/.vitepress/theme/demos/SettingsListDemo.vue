@@ -21,7 +21,7 @@ const sections = [
   },
 ];
 
-// 「我」页：社交 SDK features.meMenu 的结果原样交给 Kit；内置项文案、图标回落、插件副标题与分组都由 Kit 决定。
+// 「我」页：IM SDK features.meMenu 的结果原样交给 Kit；内置项文案、图标回落、插件副标题与分组都由 Kit 决定。
 const meMenu = {
   items: [
     { kind: "builtin", id: "moments", icon: "moments", order: 10, target: { route: "moments" } },

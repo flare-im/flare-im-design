@@ -935,7 +935,7 @@ title: 数据类型
 
 `FlareMeMenuItem`
 
-> 社交 SDK features.meMenu 的一项，Kit 按此读取。
+> IM SDK features.meMenu 的一项，Kit 按此读取。
 
 **原生符号：**
 
@@ -956,7 +956,7 @@ title: 数据类型
 
 `FlareMeMenu`
 
-> 社交 SDK features.meMenu 的结果；flareMeMenuSections(menu, labels, summaries) 把它变成 SettingsList 的分组（spec/me-menu-vectors.json）。
+> IM SDK features.meMenu 的结果；flareMeMenuSections(menu, labels, summaries) 把它变成 SettingsList 的分组（spec/me-menu-vectors.json）。
 
 **原生符号：**
 

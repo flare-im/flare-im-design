@@ -64,7 +64,7 @@ const snapshot = computed<FlareSearchSnapshot>(() => ({
 }));
 ```
 
-The app runs contacts, groups and messages in parallel (`social.relation.search_contacts`, `social.group.search_groups`, `message.search`) and fills one group per kind. A backend that cannot answer one kind returns an empty group for it rather than failing the whole search.
+The app runs contacts, groups and messages in parallel (`im.relation.search_contacts`, `im.group.search_groups`, `message.search`) and fills one group per kind. A backend that cannot answer one kind returns an empty group for it rather than failing the whole search.
 
 Each result's `id` is its own identity within its kind (user id, group id, message id); rows are keyed by kind and id, so two hits in one conversation stay two rows. A message hit also carries `target: { conversationId, messageId }`:
 

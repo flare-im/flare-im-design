@@ -75,8 +75,8 @@ void main() {
         expect(_surface(tester).borderRadius, isNull);
         expect(_surface(tester).boxShadow, isNull);
         expect(_surface(tester).border, isNotNull);
-        // No nested dark social card, even when both likes and comments exist.
-        final social = tester.widget<Container>(
+        // No nested dark engagement card, even when both likes and comments exist.
+        final engagement = tester.widget<Container>(
           find
               .ancestor(
                 of: find.byType(FlareCommentThread),
@@ -84,9 +84,9 @@ void main() {
               )
               .first,
         );
-        final socialSurface = social.decoration! as BoxDecoration;
-        expect(socialSurface.color, colors.bgPrimary);
-        expect(socialSurface.borderRadius, isNull);
+        final engagementSurface = engagement.decoration! as BoxDecoration;
+        expect(engagementSurface.color, colors.bgPrimary);
+        expect(engagementSurface.borderRadius, isNull);
         expect(tester.takeException(), isNull);
         for (final label in [
           const FlareStrings().like,

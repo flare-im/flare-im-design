@@ -1,10 +1,10 @@
 # Reaction
 
 ## Overview
-Show and toggle compact social acknowledgement with optimistic recovery.
+Show and toggle compact acknowledgement with optimistic recovery.
 
 ## When to use
-Show and toggle compact social acknowledgement with optimistic recovery.
+Show and toggle compact acknowledgement with optimistic recovery.
 
 ## When not to use
 Do not use decorative emoji badges without an action or count meaning.

@@ -29,7 +29,7 @@ Search [all components](/en/components/) by name, task, or interaction, then fil
 | Send or inspect a packet | Red packets | [Compose, card, open, and details](/en/red-packet/) form one journey |
 | Wallet and sensitive confirmation | Accounts & verification | AccountView, PaymentConfirmation, DocumentCapture |
 | Host optional capabilities | Plugin interfaces | PluginPage, PluginForm, CapabilityConsent |
-| Social relationships and personal content | Contacts, Groups, Profile, Moments | Choose details, settings, or content editing for the task |
+| Relationships and personal content | Contacts, Groups, Profile, Moments | Choose details, settings, or content editing for the task |
 
 ## Components, patterns, and App Kit
 

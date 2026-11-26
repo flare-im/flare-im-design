@@ -18,7 +18,7 @@ import 'directory_data.dart';
 /// `shared/contracts/group-permissions.ts`).
 
 /// What the viewer may manage in the group, as the host's permission source
-/// answers it (the social SDK's `memberCapabilities` carries these fields under
+/// answers it (the IM SDK's `memberCapabilities` carries these fields under
 /// the same names). False hides the entries the field names.
 @immutable
 class FlareGroupCapabilities {
@@ -69,7 +69,7 @@ class FlareGroupCapabilities {
 }
 
 /// What the viewer may do to one member, as the host's permission source
-/// answers it (the social SDK's `memberActions`, one entry per member, carries
+/// answers it (the IM SDK's `memberActions`, one entry per member, carries
 /// these fields). False hides the action.
 @immutable
 class FlareMemberActions {

@@ -1,4 +1,4 @@
-// Social feed (圈子 / Moments) data contracts.
+// Moments (圈子) data contracts.
 import type { FlareGridImage } from "./media";
 
 export interface FlareMomentAuthor {

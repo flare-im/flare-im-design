@@ -23,7 +23,7 @@ const body = computed(() => {
   const nested = pickNestedPayload(props.content, "system");
   const direct = readString(nested, "body", "text");
   if (direct) return direct;
-  // Host social system events (friendship_established / group.created / member_joined…) carry their
+  // Host IM system events (friendship_established / group.created / member_joined…) carry their
   // human-readable text only in the message's stored preview token
   // (`{ k: "im.preview.system", a: { fb } }`, exposed as `message.textPreview`), not in the content
   // elem. Resolve it before the generic "系统消息" fallback.

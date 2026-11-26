@@ -453,7 +453,7 @@ class FlareWallpaperOption {
   });
 }
 
-/// Author of a moment / social-feed post or comment.
+/// Author of a moment / moments post or comment.
 class FlareMomentAuthor {
   final String id;
   final String name;
@@ -489,7 +489,7 @@ class FlareMomentComment {
   });
 }
 
-/// A social-feed (Moments / 圈子) post.
+/// A Moments (圈子) post.
 class FlareMoment {
   final String id;
   final FlareMomentAuthor author;

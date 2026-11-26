@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
  * Mirrors the Vue kit's `FlareGroupDetailModel` (directory.ts): a presentational
  * snapshot the host maps from its session, plus the flags that gate the management
  * sections. The component renders this and emits intents; the host performs the
- * `social.group.*` writes and refreshes the model.
+ * `im.group.*` writes and refreshes the model.
  */
 data class FlareGroupDetailModel(
     val groupId: String,
@@ -452,7 +452,7 @@ fun FlareGroupDetail(
     onInviteMembers: (List<String>) -> Unit = {},
     /**
      * Optional host-backed member search. When set, the members sheet delegates non-empty queries
-     * to the host (for `social.group.search_members`) instead of filtering the loaded preview/list.
+     * to the host (for `im.group.search_members`) instead of filtering the loaded preview/list.
      */
     onSearchMembers: (suspend (String) -> List<Contact>)? = null,
     onLeave: () -> Unit = {},

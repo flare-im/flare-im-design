@@ -17,7 +17,7 @@ The four earlier rounds read screens. Round 5 re-graded the feature matrix from 
 
 - **Tauri media never opened.** The app treated `media.resolve_access`'s *source kind* as a URL, so every received image, video, voice note and file resolved to a string like `remote`.
 - **The SwiftUI and Compose timelines opened at the oldest loaded message** and did not follow the tail. Both kits had passing tests — they asserted widget order, not what a reader sees.
-- **Flutter group mute wrote `muted`,** a field `social.group.update_my_group_settings` has ignored since it started taking `notifyMode`. The sheet and the group detail both looked like they worked.
+- **Flutter group mute wrote `muted`,** a field `im.group.update_my_group_settings` has ignored since it started taking `notifyMode`. The sheet and the group detail both looked like they worked.
 
 The lesson is recorded for the next round: an audit that reads a screen tells you what it draws, not what it does.
 

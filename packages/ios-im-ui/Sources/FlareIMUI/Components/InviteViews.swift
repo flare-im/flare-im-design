@@ -80,7 +80,7 @@ public enum FlareInviteInviter: Equatable, Sendable {
 /// Delay between the last keystroke and the check request.
 public let flareInviteCheckDebounce: TimeInterval = 0.4
 
-/// Normalize like Social registration, retaining invalid input for validation.
+/// Normalize like IM registration, retaining invalid input for validation.
 public func normalizeInviteCode(_ raw: String?) -> String {
     var out = ""
     for scalar in (raw ?? "").unicodeScalars {

@@ -207,7 +207,7 @@ data class FlareSelectOption(
     val description: String? = null,
 )
 
-// --- Moments (圈子) social feed ---
+// --- Moments (圈子) feed ---
 data class MomentAuthor(val id: String, val name: String, val avatarUrl: String? = null)
 data class MomentLike(val id: String, val name: String)
 data class MomentComment(

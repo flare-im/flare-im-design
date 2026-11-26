@@ -1,6 +1,6 @@
 # 位置与名片组件
 
-发送位置、选人发名片、点开名片进资料页。Kit 只画和管状态：定位、逆地址、周边搜索和静态图由宿主经回调提供（社交服务的地图代理），能分享谁、能不能加好友由宿主和服务端决定。设计见根仓 `docs/design/composer-panel-v2-plugins-location-card.md` 的「位置」「名片」两节。
+发送位置、选人发名片、点开名片进资料页。Kit 只画和管状态：定位、逆地址、周边搜索和静态图由宿主经回调提供（IM 服务端的地图代理），能分享谁、能不能加好友由宿主和服务端决定。设计见根仓 `docs/design/composer-panel-v2-plugins-location-card.md` 的「位置」「名片」两节。
 
 ## 四端组件
 
@@ -17,7 +17,7 @@
 
 `latitude`、`longitude`（WGS-84）、`title`、`address?`、`snapshotUrl?`、`provider`（`osm` / `amap`，默认 `osm`）；回调 `open`。
 
-- 上方地图区 264 × 132（vectors → `cardMap`，四端一致）：有 `snapshotUrl` 时画静态图（地图代理签名、自带中心点），没有或加载失败时画地图底纹（街区网格加两条路，取主题面色）和中心点，不留空白。社交 SDK 按两倍尺寸（528 × 264）请求静态图。
+- 上方地图区 264 × 132（vectors → `cardMap`，四端一致）：有 `snapshotUrl` 时画静态图（地图代理签名、自带中心点），没有或加载失败时画地图底纹（街区网格加两条路，取主题面色）和中心点，不留空白。IM SDK 按两倍尺寸（528 × 264）请求静态图。
 - 下方按 vectors → `cardLines` 画一到两行，不画空白行（四端同一个纯函数：Vue `flareLocationCardLines(location, place)`，SwiftUI `FlareLocationFormat.cardLines(title:address:latitude:longitude:place:)`，Compose `FlareLocationFormat.cardLines(title, address, latitude, longitude, place)`，Flutter `flareLocationCardLines(title:, address:, latitude:, longitude:, place:)`）：
 
 | 地点名 | 地址 | 第一行 | 第二行 |
@@ -28,7 +28,7 @@
 | 空 | 空，坐标有效 | 坐标行 | 不画 |
 | 空 | 空，没有坐标 | 本地化的「位置」（Vue `location.place`，原生 `locationCardPlace`） | 不画 |
 
-  地点名与地址先去首尾空白；没有坐标时坐标行那一行不画。按社交 SDK 的 `create_location_message` 发出的消息不会出现「地点名空、地址有」，这一行是收到旧格式或其他客户端消息时的兜底。
+  地点名与地址先去首尾空白；没有坐标时坐标行那一行不画。按IM SDK 的 `create_location_message` 发出的消息不会出现「地点名空、地址有」，这一行是收到旧格式或其他客户端消息时的兜底。
 - **破坏性**：`mapImage` 改名为 `snapshotUrl`。
 - 点击：宿主处理 `open` 时交给宿主。不处理时按 vectors → `links` 打开默认链接：
 
@@ -40,7 +40,7 @@
 | Flutter | 按运行平台（vectors → `flutterTargets`）：iOS、macOS 用 `apple`，Android 用 `geo`，其余与 Web 用 `web`。Flutter Kit 不自带 URL 启动器，`FlareMessageContentView` 把链接交给宿主的 `onOpenLink` |
 
 - 坐标：保留 6 位小数，去掉末尾的 0 和小数点，负零写作 0；坐标不是有限数、超出范围或恰为 0, 0 时不生成链接，卡片不可点。标题去掉首尾空白后按 UTF-8 百分号编码，只保留 `A-Z a-z 0-9 - . _ ~`，空格写作 `%20`。消息里一律是 WGS-84，高德链接用 `coordinate=wgs84` 告诉对方。
-- 0, 0 在四端都当作没有坐标：没有链接、没有坐标行，选点器也不能发出它（proto3 不写坐标时就是 0，社交 SDK 也不会发出 0, 0）。
+- 0, 0 在四端都当作没有坐标：没有链接、没有坐标行，选点器也不能发出它（proto3 不写坐标时就是 0，IM SDK 也不会发出 0, 0）。
 
 ### 宿主自己打开地点：网页地图地址与服务商
 
@@ -71,7 +71,7 @@
 
 其余参数：`initialLocation`（上次位置，立即显示）、`zoom`（默认 16）、`locateTimeoutMs`（默认 5000）、`sending`（宿主发送中：发送键转圈并禁用，防止重复发送）。
 
-`searchNearby` 的结果直接用社交 SDK 的行：Vue `flareLocationPlaceFrom(row)`、Compose `FlareLocationPlace.fromMap(map)` / `fromJson(json)`、SwiftUI `FlareLocationPlace(json: row)`、Flutter `FlareLocationPlace.fromJson(row)` 把 `geo.searchNearby` 的一行（`GeoPlace`：`id`、`title`、`address`、`lat`、`lng`、`distanceM`）读成 `LocationPlace`，四端同一条规则（vectors → `placeFrom`）：
+`searchNearby` 的结果直接用IM SDK 的行：Vue `flareLocationPlaceFrom(row)`、Compose `FlareLocationPlace.fromMap(map)` / `fromJson(json)`、SwiftUI `FlareLocationPlace(json: row)`、Flutter `FlareLocationPlace.fromJson(row)` 把 `geo.searchNearby` 的一行（`GeoPlace`：`id`、`title`、`address`、`lat`、`lng`、`distanceM`）读成 `LocationPlace`，四端同一条规则（vectors → `placeFrom`）：
 
 - 坐标取 `lat` / `lng`，缺了再取 `latitude` / `longitude`（Kit 自己的字段名，例如宿主存下的上次位置），只认 JSON 数字，不认文字和布尔值；
 - 坐标不合法（`isValidFlareLocation` / `FlareLocationFormat.isValid`，含 0, 0）或不是对象时为空，宿主丢掉这一行；
@@ -113,7 +113,7 @@ Web 与 Tauri 不用自己写定位适配：Vue 的 `createFlareBrowserLocationH
 
 ## 「+」面板
 
-内置默认集（`composerActions.defaults`）四端同序：图片 `image`、拍摄 `camera`、视频 `video`、文件 `file`、语音 `voice`（图标 `mic`）、位置 `location`、名片 `card`。投票不是内置项，由投票插件的入口提供（`kind` 为 plugin，排在内置项之后）。拍摄与位置由宿主处理（拍摄只在移动端出现，由 Social 的 composerMenu 按平台和功能开关决定）。
+内置默认集（`composerActions.defaults`）四端同序：图片 `image`、拍摄 `camera`、视频 `video`、文件 `file`、语音 `voice`（图标 `mic`）、位置 `location`、名片 `card`。投票不是内置项，由投票插件的入口提供（`kind` 为 plugin，排在内置项之后）。拍摄与位置由宿主处理（拍摄只在移动端出现，由 IM 的 composerMenu 按平台和功能开关决定）。
 
 ## 文案
 

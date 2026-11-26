@@ -22,9 +22,9 @@ enum FlareMomentPresentation { card, feed, detail }
 const int flareMomentFoldChars = 280;
 const int flareMomentFoldLines = 6;
 
-/// A single moment (social-feed post): author, text, image grid, location, a
+/// A single moment (moments post): author, text, image grid, location, a
 /// meta row with a ··· menu that raises a [FlareMomentActionPopover], and a
-/// social panel of likes + comments. Spec: Moments/Card (`FlareMomentCard`).
+/// engagement panel of likes + comments. Spec: Moments/Card (`FlareMomentCard`).
 ///
 /// People and comments are controls only when the host does something with
 /// them: the author's name (with the avatar as a pointer shortcut that stays
@@ -63,7 +63,7 @@ class FlareMomentCard extends StatefulWidget {
   final String? focusCommentId;
 
   /// Feed rows share the page surface, without a shadow, rounded frame or
-  /// nested social card. A hairline separates posts instead of a card gap.
+  /// nested engagement card. A hairline separates posts instead of a card gap.
   final FlareMomentPresentation presentation;
 
   /// When true the ··· popover shows a destructive Delete action → [onDelete].
@@ -125,7 +125,7 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
     final moment = widget.moment;
     final likes = moment.likes;
     final comments = moment.comments;
-    final hasSocial = likes.isNotEmpty || comments.isNotEmpty;
+    final hasEngagement = likes.isNotEmpty || comments.isNotEmpty;
     final detail = widget.presentation == FlareMomentPresentation.detail;
     // The detail view is as flat as the feed: it sits on its modal's surface.
     final inFeed =
@@ -289,12 +289,12 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
               ),
               child: _metaRow(colors, moment),
             ),
-            if (hasSocial || detail)
+            if (hasEngagement || detail)
               Padding(
                 padding: EdgeInsets.only(
                   top: inFeed ? FlareSizes.spacingXs : FlareSizes.spacing2sm,
                 ),
-                child: _social(colors, likes, comments),
+                child: _engagement(colors, likes, comments),
               ),
           ],
         ),
@@ -403,7 +403,7 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
     );
   }
 
-  Widget _social(
+  Widget _engagement(
     FlareColors colors,
     List<FlareMomentLike> likes,
     List<FlareMomentComment> comments,

@@ -102,7 +102,7 @@ private fun storedTokenText(
 
 /**
  * The kit's words for a system event key (Vue's `systemEvent.*`), or "" for a key it does not name. The keys are the
- * `SystemContent.event_kind` values the social server writes; [name] is the name the event's parameters carry, for
+ * `SystemContent.event_kind` values the IM Server writes; [name] is the name the event's parameters carry, for
  * the events whose words include one.
  */
 private fun kitSystemEventText(eventKey: String, name: String, s: FlareStrings): String = when (eventKey) {

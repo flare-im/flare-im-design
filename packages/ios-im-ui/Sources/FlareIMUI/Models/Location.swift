@@ -45,7 +45,7 @@ public struct FlareLocationPlace: Identifiable, Sendable, Equatable {
 
     public var coordinate: FlareLocationCoordinate { .init(latitude: latitude, longitude: longitude) }
 
-    /// Reads a place as the social SDK's geo search hands it (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`,
+    /// Reads a place as the IM SDK's geo search hands it (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`,
     /// `distanceM`) from JSON a host already decoded — the dictionaries, strings and numbers of `JSONSerialization`, or
     /// the same built in Swift (`spec/location-vectors.json` placeFrom, the same on all four kits). The coordinate is
     /// `lat` / `lng`, or `latitude` / `longitude` when those are missing, and only a number counts (not text, not a
@@ -85,7 +85,7 @@ public enum FlareLocationFormat {
     /// The zoom the OpenStreetMap link opens at (`osmZoom`).
     public static let osmZoom = 17
 
-    /// The map area of a location card (`cardMap`), in points; the social SDK asks for its static map at twice it
+    /// The map area of a location card (`cardMap`), in points; the IM SDK asks for its static map at twice it
     /// (528×264).
     public static let cardMapWidth: Double = 264
     public static let cardMapHeight: Double = 132

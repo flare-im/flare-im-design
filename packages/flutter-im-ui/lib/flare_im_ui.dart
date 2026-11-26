@@ -63,7 +63,7 @@ export 'src/models/directory_data.dart';
 export 'src/models/group_management.dart';
 export 'src/application/application_composition.dart';
 
-// Moments (社交圈子 / social feed)
+// Moments (社交圈子)
 // Phase C — general / contacts
 export 'src/components/flare_action_menu.dart';
 export 'src/components/flare_announcement_banner.dart';

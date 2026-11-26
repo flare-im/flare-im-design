@@ -42,7 +42,7 @@ Each pattern names the problem, the rules, the kit API on each platform, the sta
 
 **API.** `FlareMessageActionAvailability.fromJson` (Compose, Flutter) and `FlareMessageActionAvailability(json:)` (iOS) read the core answer. Vue derives availability from the same rules in `messageActionAvailability` because the web kit renders menus inline.
 
-**Used by.** Android `SocialSession.actionAvailability`, iOS `SocialSession.actionAvailability`, Flutter `BaseSocialClient.actionAvailability`.
+**Used by.** Android `FlareSession.actionAvailability`, iOS `FlareSession.actionAvailability`, Flutter `BaseImClient.actionAvailability`.
 
 ## 3. Destructive confirmation with busy, error and retry
 
@@ -367,7 +367,7 @@ When the account overview and its navigation appear side by side, use `FlareProf
 - The words belong to the kit's strings table (`preview.*`), never to an app. Four apps writing `[图片]` in four places is how the same image ends up described three different ways.
 - A summary can be empty, and a conversation row may then show nothing. A reply strip and a quote never show a blank line: they fall back to `preview.message`.
 - The **sender** computes the summary and sends it with the reply (`quotedTextPreview`), so a receiver that never loaded the quoted message still reads the same line.
-- The core keeps a stored token, not display text, for a conversation's last message, a quote and a search hit (`{"k":"im.preview.image"}`). The kit reads it by the same rule: the token's own words when it has them, else the type's word, and a system line without words by the kit's name for its event key — the `SystemContent.event_kind` the social server writes, with the name the event's parameters carry when its words include one (a renamed group's new name). A token the kit does not know reads as nothing, never as its raw JSON. An app does not decode the token itself.
+- The core keeps a stored token, not display text, for a conversation's last message, a quote and a search hit (`{"k":"im.preview.image"}`). The kit reads it by the same rule: the token's own words when it has them, else the type's word, and a system line without words by the kit's name for its event key — the `SystemContent.event_kind` the IM Server writes, with the name the event's parameters carry when its words include one (a renamed group's new name). A token the kit does not know reads as nothing, never as its raw JSON. An app does not decode the token itself.
 
 **Rules (markdown).** A preview is text, not a renderer: marks are stripped and never interpreted. `**周报**已发出` reads as 周报已发出, a link keeps its words and loses its target, an image becomes the `preview.image` term with its alt text, and a fenced block keeps the code inside it. The pass runs over every text preview, which is why `user_id_value` has to survive it. Markdown first, pack keys second, so a line that is both marked up and full of pack tokens reads the same everywhere (`spec/markdown-preview-vectors.json`).
 
@@ -505,7 +505,7 @@ When the account overview and its navigation appear side by side, use `FlareProf
 
 **Used by.** All five reference apps.
 
-In Vue, `appearance="workspace"` frames the desktop destination area and gives the mobile navigation icon a selected surface. The same option on `FlareAppLayout` sets the conversation canvas and on `FlareConversationListContainer` aligns its top accessories. Social Web uses the shared theme tokens, with the original Violet palette as its default.
+In Vue, `appearance="workspace"` frames the desktop destination area and gives the mobile navigation icon a selected surface. The same option on `FlareAppLayout` sets the conversation canvas and on `FlareConversationListContainer` aligns its top accessories. IM Web uses the shared theme tokens, with the original Violet palette as its default.
 
 Use `FlareScreen header-appearance="destination"` or `FlareScreenHeader appearance="destination"` for top-level pages with a `#leading` avatar and `#actions`. The host supplies the identity, routes the avatar to its profile, and restores the originating destination when the user returns.
 

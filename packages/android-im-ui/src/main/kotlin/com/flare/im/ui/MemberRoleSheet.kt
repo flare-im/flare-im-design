@@ -114,7 +114,7 @@ private fun iconFor(action: FlareMemberRoleAction): ImageVector = flareIconVecto
  * Management menu for ONE group member: change role, mute, remove, transfer
  * ownership. Owns no positioning — present it in [BottomSheet] or a popup,
  * exactly like [ConversationActionSheet]. Which actions exist comes from the
- * host's answer for this member ([actions], the social SDK's `memberActions`
+ * host's answer for this member ([actions], the IM SDK's `memberActions`
  * entry); [memberRoleActions] only picks their labels and order. It only emits
  * intent: the second confirmation for remove / transferOwner is the host's job
  * (DangerConfirm), and mute durations come from the host.

@@ -3,7 +3,7 @@
 // ownership. It owns no positioning — hosts place it inside FlareBottomSheet
 // (app) or a popover (desktop), exactly like FlareConversationActionSheet.
 // Which actions exist comes from the host's answer for this member (`actions`, the
-// social SDK's `memberActions` entry); the shared `memberRoleActions` contract only
+// IM SDK's `memberActions` entry); the shared `memberRoleActions` contract only
 // picks each action's label and order, so all four platforms agree on set, order and
 // danger grouping. The component only emits intent: the second confirmation for
 // remove / transferOwner is the host's job (FlareDangerConfirm), and mute durations

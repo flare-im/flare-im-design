@@ -7,7 +7,7 @@ import 'message_content.dart' show FlareLocationContent;
 /// Location presentation contracts (spec LocationMessage / LocationPicker).
 ///
 /// Coordinates are WGS-84 as the message stores them. Geocoding, nearby
-/// search and the static map belong to the host (the Social geo proxy), which
+/// search and the static map belong to the host (the IM Server geo proxy), which
 /// [FlareLocationPicker] reaches through its callbacks. The link, coordinate
 /// and distance rules are the shared table in `spec/location-vectors.json`,
 /// read by all four kits' tests.
@@ -82,7 +82,7 @@ class FlareLocationPlace {
   @override
   String toString() => 'FlareLocationPlace($id, $title, $latitude, $longitude)';
 
-  /// A place as the social SDK's geo search hands it (`GeoPlace`: `id`,
+  /// A place as the IM SDK's geo search hands it (`GeoPlace`: `id`,
   /// `title`, `address`, `lat`, `lng`, `distanceM`;
   /// spec/location-vectors.json `placeFrom`, the same on all four kits). The
   /// coordinate is `lat` / `lng`, or `latitude` / `longitude` when those are

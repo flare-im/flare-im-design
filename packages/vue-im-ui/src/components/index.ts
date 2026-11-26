@@ -252,7 +252,7 @@ export type {
   FlareSelectOption,
 } from "../shared/contracts";
 
-// Moments (圈子) — social feed
+// Moments (圈子)
 export { default as FlareMomentCard } from "./moments/FlareMomentCard.vue";
 export { default as FlareMomentComposer } from "./moments/FlareMomentComposer.vue";
 export { default as FlareMomentActionPopover } from "./moments/FlareMomentActionPopover.vue";

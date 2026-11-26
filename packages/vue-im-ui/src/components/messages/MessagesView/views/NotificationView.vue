@@ -28,7 +28,7 @@ const title = computed(() => readString(nested.value, "title"));
 const body = computed(() => {
   const direct = readString(nested.value, "body", "text");
   if (direct) return direct;
-  // Same as SystemView: social notifications carry their text only in the stored preview token
+  // Same as SystemView: IM notifications carry their text only in the stored preview token
   // (`message.textPreview`), not in the content elem — resolve it before the generic fallback.
   const raw = props.messageExtra?.textPreview;
   const fromPreview = typeof raw === "string" ? displayTextFromStoredPreview(raw, locale.value) : "";

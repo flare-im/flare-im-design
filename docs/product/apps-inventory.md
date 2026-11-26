@@ -1,6 +1,6 @@
-# Social example apps inventory
+# IM example apps inventory
 
-- Scope: the 5 social example apps under `flare-im-sdk/examples/apps`: web (golden app), iOS (second reference app), Tauri, Flutter and Android (parity apps).
+- Scope: the 5 IM example apps under `flare-im-sdk/examples/apps`: web (golden app), iOS (second reference app), Tauri, Flutter and Android (parity apps).
 - Date: 2026-09-14. Evidence is a snapshot taken before the compile-blocked files were edited later that day; file:line references follow that snapshot.
 - Method: per-app code audits (screens, local components, escape hatches, SDK mapping, actions, overlays, 135-feature grading, UX, tests), real compile runs against the current `flare-im-design` working tree, and a usage census of the 149 catalog components.
 - Build status at audit time: web `vue-tsc` 2 errors and a blank page; Tauri `vue-tsc` 5 errors; Flutter `flutter analyze` 7 errors; Android `compileDebugKotlin` 22 errors; iOS `xcodebuild` fails. No app compiles against the current kit.
@@ -49,19 +49,19 @@
 
 **App:** `flare-im-web-app`, the golden app.
 
-**Platform:** Browser. The Rust core runs as WASM (`web:social/sdk.ts:11-12`, 12.6 MB `.wasm`); the session token persists in localStorage (`web:social/session.ts:20-32`).
+**Platform:** Browser. The Rust core runs as WASM (`web:im/sdk.ts:11-12`, 12.6 MB `.wasm`); the session token persists in localStorage (`web:im/session.ts:20-32`).
 
 **Framework:** Vue 3.5, vue-router 4, Vite 6, vitest and Playwright. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` 2.0.0-rc.1 source (`flare-im-web-app/vite.config.ts:10-12, 35-52`) while `flare-im-web-app/package.json:13-14` pins ^1.0.9, which lacks IMAppKit, FormSheet and DangerConfirm. One component, `ReportDialog`, comes from `flare-im-vue-ui` (`web:views/MainView.vue:60`).
 
-**Purpose:** Golden reference for the Vue kit: shows a complete social IM product (auth, chats, contacts, groups, moments, settings) composed from `@flare-im/vue-ui` on the WASM SDK.
+**Purpose:** Golden reference for the Vue kit: shows a complete IM product (auth, chats, contacts, groups, moments, settings) composed from `@flare-im/vue-ui` on the WASM SDK.
 
 **Current Features:**
-- Password and code login, register, reset password, session restore on boot (`web:views/AuthView.vue:224-236`; `web:social/session.ts:57-73`).
-- Conversation list with unread badges and group sender prefix; private and group chat (`web:social/store.ts:318-357, 424-436`).
-- Text, image, video, audio-file and file send; reply and quote via `create_quote`; recall and delete for self (`web:social/sdk.ts:208-212, 294-304`; `web:social/store.ts:481-494, 541-565`).
-- In-conversation message search with type and time filters plus jump-to-message; global search over users, groups and messages (`web:components/ConversationSearch.vue:31-53`; `web:host/locateMessage.ts:17-25`; `web:social/directory.ts:811-875`).
+- Password and code login, register, reset password, session restore on boot (`web:views/AuthView.vue:224-236`; `web:im/session.ts:57-73`).
+- Conversation list with unread badges and group sender prefix; private and group chat (`web:im/store.ts:318-357, 424-436`).
+- Text, image, video, audio-file and file send; reply and quote via `create_quote`; recall and delete for self (`web:im/sdk.ts:208-212, 294-304`; `web:im/store.ts:481-494, 541-565`).
+- In-conversation message search with type and time filters plus jump-to-message; global search over users, groups and messages (`web:components/ConversationSearch.vue:31-53`; `web:host/locateMessage.ts:17-25`; `web:im/directory.ts:811-875`).
 - Directory: friends, new-friend requests, sent requests with withdraw, blocklist, add friend with contact-book match, join group (`web:components/ContactsTab.vue:61-71, 117-136`).
-- Group governance, 11 of 13 group features complete: members, invite, admin, transfer, mute, announcement with read bar, join policy (`web:social/directory.ts:454-565`).
+- Group governance, 11 of 13 group features complete: members, invite, admin, transfer, mute, announcement with read bar, join policy (`web:im/directory.ts:454-565`).
 - Moments feed with composer, audience rules, likes, comments, delete and report (`web:components/MomentsTab.vue:183-303`).
 - Settings: theme, locale, notification preferences, storage usage, device sessions with revoke, diagnostics (`web:components/SettingsPanel.vue:381-487`).
 
@@ -87,8 +87,8 @@
 | `sfui:components/ReportDialog.vue` (imported) | 118 | Hand-rolled modal with raw buttons, radios, textarea and invalid tokens | G chrome, A reasons | YES: rebuild on FlareFormSheet, FlareRadioGroup and FlareTextarea; reasons stay app-owned |
 | `web:views/AuthView.vue` | 385 | Password and code login, register, reset, gateway URL | A (G fragments) | NO: login is out of kit scope; the resend countdown and password reveal are kit candidates |
 | `web:components/ContactsTab.vue` | 321 | Directory home, 8 sub-pages, confirms | A | NO: page IA; the sent-requests workaround needs a kit outgoing-requests list |
-| `web:components/AddFriendPanel.vue` | 202 | User search, send-request sheet, contact-book match | A | NO: social flow |
-| `web:components/JoinGroupPanel.vue` | 118 | Group search and join sheet | A | NO: social flow |
+| `web:components/AddFriendPanel.vue` | 202 | User search, send-request sheet, contact-book match | A | NO: business flow |
+| `web:components/JoinGroupPanel.vue` | 118 | Group search and join sheet | A | NO: business flow |
 | `web:components/ContactDetailPanel.vue` | 131 | FlareContactDetail binding, edit sheet, report link | A | NO: wiring; the report entry needs a kit slot |
 | `web:components/GroupDetailPanel.vue` | 183 | FlareGroupDetail model mapping and intents | H | NO: SDK mapping |
 | `web:components/MomentsTab.vue` | 319 | Feed, composer, audience, comments, delete, report | A (G fragments) | NO: product feature; the comment input sheet is generic |
@@ -96,40 +96,40 @@
 | `web:components/SettingsPanel.vue` | 501 | Settings rows and 8 sheets including diagnostics | A (G fragments) | NO: settings IA; the diagnostics composition fills a kit gap |
 | `web:App.vue` | 16 | FlareUiProvider and RouterView | H | NO: bootstrap |
 | `web:host/locateMessage.ts` | 25 | Jump to message: scroll, else page older, repeat | G (logic) | YES: FlareMessageList only exposes `scrollToMessage` |
-| `web:social/store.ts` | 765 | IM state, SDK to kit mapping, send, toast timer | H (G fragments) | Partly: toast timer, title and preview fallbacks are generic presentation policy |
+| `web:im/store.ts` | 765 | IM state, SDK to kit mapping, send, toast timer | H (G fragments) | Partly: toast timer, title and preview fallbacks are generic presentation policy |
 
 **App-local Styles:**
 - Metrics: 33 files, 6,248 LOC, 15 `.vue`; 14 style blocks with 220 style lines; `:deep` 0; `!important` 2; kit class selectors 0; inline or bound style 0; DOM queries 0; unsafe casts 1; raw HTML elements in templates 38.
 - Global `!important` animation kill for every element, which also freezes kit spinners (`web:app.css:25-30`).
 - Selector on the naive-ui provider root to force full height (`web:app.css:21-23`).
 - Reaches into the FlareInput root to lay out the code row (`web:views/AuthView.vue:373-376`).
-- `as unknown as MessageContent` hides flattened core content; kit availability reads only `content.data.text`, so Copy is likely hidden (`web:social/store.ts:208`; `kit-vue:utils/messageActionAvailability.ts:64-71`).
-- DOM attribute write on every SDK event, a leftover perf probe (`web:social/store.ts:438-441`).
+- `as unknown as MessageContent` hides flattened core content; kit availability reads only `content.data.text`, so Copy is likely hidden (`web:im/store.ts:208`; `kit-vue:utils/messageActionAvailability.ts:64-71`).
+- DOM attribute write on every SDK event, a leftover perf probe (`web:im/store.ts:438-441`).
 - Hidden native file inputs clicked programmatically (`web:components/ChatArea.vue:259-265`; `web:components/MeTab.vue:126-132`).
 - Imported ReportDialog: 32 style lines, 16 hex or rgba literals, z-index 60, tokens that do not exist in `tokens.css` (`sfui:components/ReportDialog.vue:88-117`); invisible to the gate.
 
 **Missing Features:**
-1. Conversation actions (pin, mute, archive, delete, mark unread): the kit row menu shows 8 items but none is wired (`web:views/MainView.vue:274, 298`; `web:social/store.ts:187-196`).
+1. Conversation actions (pin, mute, archive, delete, mark unread): the kit row menu shows 8 items but none is wired (`web:views/MainView.vue:274, 298`; `web:im/store.ts:187-196`).
 2. Forward, merge forward, multi-select, message pin, save and download (`web:components/ChatArea.vue:103-104`).
-3. Mention sending and mention unread (`web:social/sdk.ts:209`; `web:social/store.ts:187-196`).
+3. Mention sending and mention unread (`web:im/sdk.ts:209`; `web:im/store.ts:187-196`).
 4. Typing, presence and drafts: `message.typing`, `presence.*` and `conversation.update_draft` unused; the draft clears on switch (`web:components/ChatArea.vue:178-185`).
 5. Delivered state, read receipts and failed-send retry (`web:host/messageStatus.ts:14-34`; resend has no handler at `web:components/ChatArea.vue:102, 216-221`).
-6. Media gallery, file preview, download and upload progress (`web:social/store.ts:515-528`).
+6. Media gallery, file preview, download and upload progress (`web:im/store.ts:515-528`).
 7. Multiple images plus location, contact card, link card and poll composer actions (`web:components/ChatArea.vue:112-115, 172`).
 8. Paste image and drag and drop: `fileDropEnabled` defaults to false (`kit-vue:components/composer/EnhancedComposer.vue:142`).
 
 **UX Problems:**
 1. Blank page: the router statically imports the chat pane, so the login page dies with the missing exports (`web:router.ts:2-3`; `web:components/ChatArea.vue:8, 10`).
-2. Reaction and edit send ops the core does not know; errors go to `lastError`, which is never rendered (`web:social/sdk.ts:214-215, 226-227`; `web:social/store.ts:536-538`).
+2. Reaction and edit send ops the core does not know; errors go to `lastError`, which is never rendered (`web:im/sdk.ts:214-215, 226-227`; `web:im/store.ts:536-538`).
 3. The emoji and sticker panel can never open because `media-panel-open` is never passed (`web:components/ChatArea.vue:224-246`; `kit-vue:components/composer/EnhancedComposer.vue:821`).
 4. Destructive actions without confirmation: block or remove friend, leave or dissolve group, recall, delete, logout (`web:components/ContactDetailPanel.vue:83-90`; `web:components/GroupDetailPanel.vue:119-123`; `web:views/MainView.vue:200-212`).
-5. Sticky toasts: direct assignments skip the 3.6 s timer and FlareToast has no close button (`web:social/report.ts:43`; `web:social/directory.ts:784`; `web:views/MainView.vue:204`).
-6. Global search opens the wrong target: a group hit passes a groupId as conversationId, message hits share keys and never jump (`web:views/MainView.vue:194-197`; `web:social/directory.ts:855`).
-7. Silent failures: directory writes swallow errors and a list error renders as the empty state (`web:social/directory.ts:432-442`; `web:social/store.ts:348-353`).
+5. Sticky toasts: direct assignments skip the 3.6 s timer and FlareToast has no close button (`web:im/report.ts:43`; `web:im/directory.ts:784`; `web:views/MainView.vue:204`).
+6. Global search opens the wrong target: a group hit passes a groupId as conversationId, message hits share keys and never jump (`web:views/MainView.vue:194-197`; `web:im/directory.ts:855`).
+7. Silent failures: directory writes swallow errors and a list error renders as the empty state (`web:im/directory.ts:432-442`; `web:im/store.ts:348-353`).
 8. Tablet (768 px): the detail pane lands in a grid without a detail area, and Reply and Forward are missing from the tablet dropdown (`web:views/MainView.vue:151-152`; `kit-vue:composables/chat/useMessageMenuInteraction.ts:45-54`).
 
 **Design System Gaps:**
-1. STILL_PRESENT: FlareToast is display-only, with no presenter, queue, timeout or emitted `close` (`kit-vue:components/general/FlareToast.vue:30-33, 52-65`); workaround `web:social/store.ts:82-98`.
+1. STILL_PRESENT: FlareToast is display-only, with no presenter, queue, timeout or emitted `close` (`kit-vue:components/general/FlareToast.vue:30-33, 52-65`); workaround `web:im/store.ts:82-98`.
 2. STILL_PRESENT: no desktop dialog, drawer or menu; FlareFormSheet is always a bottom sheet (`kit-vue:components/general/FlareFormSheet.vue:15`); all settings forms are sheets (`web:components/SettingsPanel.vue:385-486`).
 3. RESOLVED_IN_KIT_NOT_ADOPTED: FlareConversationHeader has an identity action and a header action model (`kit-vue:shared/contracts/conversation-header.ts:17-60`); the app still uses ChatHeader (removed) (`web:components/ChatArea.vue:8`).
 4. RESOLVED_IN_KIT_NOT_ADOPTED: FlareEmojiStickerPicker replaces the removed composer panel (`kit-vue:components/index.ts:40`); the app still imports ComposerEmojiStickerPanel (removed) (`web:components/ChatArea.vue:10`).
@@ -153,13 +153,13 @@
 
 **Framework:** SwiftUI with SwiftPM tools 5.9 and xcodegen. Kit FlareIMUI through a path dependency on `flare-im-design/packages/ios-im-ui` (`flare-im-ios-app/Package.swift:15`); the published fallback `from: "1.0.9"` has no IMAppKitView or FormSheetView (`flare-im-ios-app/Package.swift:11-14`). SDK: FlareIMAppleSDK over the C ABI.
 
-**Purpose:** Second reference app: the native expression of the same social IM product, proving the kit contract outside the web.
+**Purpose:** Second reference app: the native expression of the same IM product, proving the kit contract outside the web.
 
 **Current Features:**
-- Password, code login, register and reset (`ios:AuthView.swift:395-434`; `ios:SocialSession.swift:79-204`).
+- Password, code login, register and reset (`ios:AuthView.swift:395-434`; `ios:FlareSession.swift:79-204`).
 - Shell on IMAppKitView with keep-alive tabs; Messages uses a split view on iPad (`ios:MainShell.swift:16-58`; `ios:ConversationsView.swift:17-83`).
 - Text, emoji, single image, voice (kit hold-to-talk), demo location, card and poll; forward through ForwardPickerView; delete; add-only quick reactions (`ios:ChatView.swift:31-35, 69-88, 108-119, 140-158`).
-- Grouped, debounced global search (`ios:SearchView.swift:7-71`; `ios:SocialSession.swift:1081-1136`).
+- Grouped, debounced global search (`ios:SearchView.swift:7-71`; `ios:FlareSession.swift:1081-1136`).
 - Directory: contacts, requests, sent requests with withdraw, blocked list, add friend, join group, create group through StartConversationView (`ios:MainShell.swift:73-221`; `ios:GroupViews.swift:10-64`).
 - Group governance: members, invite, remove, admin, transfer, mute member, announcement with read bar (`ios:GroupViews.swift:73-233`).
 - Moments feed with composer, audience, comments, delete and report (`ios:MomentsView.swift:9-272`).
@@ -194,7 +194,7 @@
 | MomentsView and MomentComposerSheet `ios:MomentsView.swift:9-213` | 200 | Feed, report row, composer with inline audience panel | A | NO: product feature |
 | Settings family `ios:SettingsViews.swift:36-460` | 411 | Settings, diagnostics, QR, sessions, profile editor, moments privacy | A | NO: settings IA; pickers should be FormSheetView with RadioGroupView |
 | ReportSheet and MyReportsView `ios:ReportViews.swift:19-166` | 145 | Report form and report list | A | NO: moderation flow; a shared kit report composite would help |
-| SocialSession `ios:SocialSession.swift` | 1,663 | SDK wiring, about 733 LOC of mapping, toast timers | H | Partly: toast timers are generic; shared mapping belongs in SDK view models |
+| FlareSession `ios:FlareSession.swift` | 1,663 | SDK wiring, about 733 LOC of mapping, toast timers | H | Partly: toast timers are generic; shared mapping belongs in SDK view models |
 | VoiceRecorder `ios:VoiceRecorder.swift` | 99 | Nothing (0 references) | H | NO: delete, the kit records voice |
 
 **App-local Styles:**
@@ -208,24 +208,24 @@
 - Icon-only toolbar buttons without accessibility labels (`ios:ConversationsView.swift:110, 114`; `ios:MomentsView.swift:81`).
 
 **Missing Features:**
-1. Message lifecycle: status is hard-coded to sent; no sending, read, recalled or per-message failed state (`ios:SocialSession.swift:850`).
+1. Message lifecycle: status is hard-coded to sent; no sending, read, recalled or per-message failed state (`ios:FlareSession.swift:850`).
 2. Reply, quote, mention and copy; reactions are add-only and never rendered (`ios:ChatView.swift:140-158`).
 3. Conversation actions (pin, mute, archive, delete) from the list (`ios:ConversationsView.swift:108-117`).
 4. Image preview, gallery, video, file preview, download and upload progress: `onMediaAction` is not wired (`kit-ios:Components/MessageBubbleView.swift:180`).
-5. Received image, voice and file content: keys do not match the core JSON (`ios:SocialSession.swift:888-898`).
+5. Received image, voice and file content: keys do not match the core JSON (`ios:FlareSession.swift:888-898`).
 6. Drafts, typing and presence: the `ComposerView(text:)` binding and `presence.*` ops are unused, and contact rows pass `showPresence: false` (`ios:MainShell.swift:180`).
 7. History pagination (latest 50 only) and moments pagination (`ios:MomentsView.swift:37-44`).
-8. Group avatar edit, admin permissions and a 3-state notify mode (`ios:SocialSession.swift:1292-1296`).
+8. Group avatar edit, admin permissions and a 3-state notify mode (`ios:FlareSession.swift:1292-1296`).
 
 **UX Problems:**
-1. Add friend only finds existing friends: it calls `search_contacts`, a search within friends (`ios:FriendActionViews.swift:226-233`; `ios:SocialSession.swift:1088`).
+1. Add friend only finds existing friends: it calls `search_contacts`, a search within friends (`ios:FriendActionViews.swift:226-233`; `ios:FlareSession.swift:1088`).
 2. Join-group results always show 0 members (`ios:FriendActionViews.swift:266, 297`).
-3. One `rawMessages` map is shared by every mounted chat, so a reload can mark the wrong read seq or break forward lookups (`ios:SocialSession.swift:748, 761, 1416, 1448`).
+3. One `rawMessages` map is shared by every mounted chat, so a reload can mark the wrong read seq or break forward lookups (`ios:FlareSession.swift:748, 761, 1416, 1448`).
 4. Toasts and banners are stacked in layout, so the whole shell jumps when they appear (`ios:FlareIMRootView.swift:20-23`).
-5. Errors are swallowed: image send, all group writes; the profile editor dismisses even on failure (`ios:ChatView.swift:86`; `ios:SocialSession.swift:1227-1346`; `ios:SettingsViews.swift:381-387`).
+5. Errors are swallowed: image send, all group writes; the profile editor dismisses even on failure (`ios:ChatView.swift:86`; `ios:FlareSession.swift:1227-1346`; `ios:SettingsViews.swift:381-387`).
 6. The English language option only sets the SwiftUI locale; kit strings stay Chinese (`ios:SettingsViews.swift:113-115`; `kit-ios:Tokens/FlareStrings.swift:501`).
 7. Group details cannot be opened from the chat header (`ios:ChatView.swift:40-45`).
-8. Kicked or expired banners offer no re-login, and the connection state starts as connected before any event (`ios:FlareIMRootView.swift:66-69`; `ios:SocialSession.swift:52`).
+8. Kicked or expired banners offer no re-login, and the connection state starts as connected before any event (`ios:FlareIMRootView.swift:66-69`; `ios:FlareSession.swift:52`).
 
 **Design System Gaps:**
 1. STILL_PRESENT: ToastView is presentational only and IMAppKitView has no toast slot (`kit-ios:Components/ToastView.swift:24-27`; `kit-ios:Application/ApplicationComposition.swift:562-588`).
@@ -252,7 +252,7 @@
 
 **Framework:** Vue 3.5, vue-router 4, naive-ui 2.44, Vite 6; Rust `flare-sdk-tauri` over IPC. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` source whenever the sibling repo exists (`flare-im-tauri-app/vite.config.ts:69-88`); the published pin ^1.0.9 lacks 22 of the symbols the app uses.
 
-**Purpose:** Parity app: the desktop build of the social IM product on the Vue kit, exercising the richest chat surface (batch actions, forward, receipts, pinned bar, previews).
+**Purpose:** Parity app: the desktop build of the IM product on the Vue kit, exercising the richest chat surface (batch actions, forward, receipts, pinned bar, previews).
 
 **Current Features:**
 - Password, code, register and reset flows with endpoint config and cold-start restore (`tauri:views/Auth.vue:365-468`; `tauri:utils/sessionRestore.ts:66-98`).
@@ -318,7 +318,7 @@
 4. Mention picker: `mentionCandidates` is never passed (`kit-vue:components/composer/EnhancedComposer.vue:108`).
 5. Media gallery, file preview, upload progress and retry (`tauri:flare-sdk/api/media.ts:137-139`).
 6. Message translate, report and save: not in the closed kit action union (`kit-vue:shared/config/messageMenu.ts:3-18`).
-7. Group avatar and member search (`tauri:flare-sdk/api/social.ts:343`).
+7. Group avatar and member search (`tauri:flare-sdk/api/im.ts:343`).
 8. Paste image and drag and drop (`kit-vue:components/composer/EnhancedComposer.vue:142`).
 
 **UX Problems:**
@@ -354,17 +354,17 @@
 
 **Platform:** Flutter multi-platform project; only iOS links the FFI library (`flare-im-flutter-app/ios/Flutter/Debug.xcconfig:6`). Android, macOS, Linux and Windows have no linkage, and the web target cannot use dart:ffi.
 
-**Framework:** Flutter 3.44 and Dart 3.12 with Material. Kit `flare_im_ui` 2.0.0-rc.1 through a path dependency on `flare-im-design/packages/flutter-im-ui` (`flare-im-flutter-app/pubspec.yaml:44-48`); social SDK through the untracked `flare_im_flutter_sdk` package (`flare-im-flutter-app/pubspec.yaml:40-43`).
+**Framework:** Flutter 3.44 and Dart 3.12 with Material. Kit `flare_im_ui` 2.0.0-rc.1 through a path dependency on `flare-im-design/packages/flutter-im-ui` (`flare-im-flutter-app/pubspec.yaml:44-48`); IM SDK through the untracked `flare_im_flutter_sdk` package (`flare-im-flutter-app/pubspec.yaml:40-43`).
 
-**Purpose:** Parity app: the Flutter expression of the social IM product; strongest on group management, thinnest on chat.
+**Purpose:** Parity app: the Flutter expression of the IM product; strongest on group management, thinnest on chat.
 
 **Current Features:**
 - Password login and register with a persisted gateway snapshot and an autologin hook (`flutter:screens/auth_screen.dart:36-138`).
 - Responsive shell: bottom navigation on mobile, rail plus a chat split on wider screens, Chats tab only (`flutter:screens/base_shell.dart:296-318, 441-460`).
 - Conversation list with unread, pinned and muted flags and sender prefix; event-driven reloads (uncommitted) (`flutter:sdk/im_client.dart:41-124`; `flutter:screens/base_shell.dart:64-70`).
 - Messages: text, kit emoji and sticker panel, image, voice, rich text; forward to several targets; recall and delete; a fixed thumbs-up reaction (`flutter:screens/chat_screen.dart:88-139, 141-181, 254-297`).
-- Directory: contacts, incoming and sent requests, add friend with address-book match, join group (`flutter:screens/social_action_screens.dart:213-670`).
-- Group governance, 12 of 13 group features complete: members, invite, admin, transfer, mute, announcement read bar, join approvals (`flutter:screens/social_action_screens.dart:673-1013`).
+- Directory: contacts, incoming and sent requests, add friend with address-book match, join group (`flutter:screens/im_action_screens.dart:213-670`).
+- Group governance, 12 of 13 group features complete: members, invite, admin, transfer, mute, announcement read bar, join approvals (`flutter:screens/im_action_screens.dart:673-1013`).
 - Moments on an MVVM view model with audience rules (`flutter:viewmodels/moments_view_model.dart:14-200`).
 - Profile center: nickname and signature edit, QR token, privacy toggle, moments hide and mute lists (`flutter:screens/profile_center_screen.dart:12-607`).
 
@@ -386,10 +386,10 @@
 | presentDialog and presentSheet `flutter:host/presentation.dart:7-34` | 28 | DialogRoute and ModalBottomSheetRoute presenters, 7 and 11 call sites | H (belongs in kit) | YES: kit dialog and sheet presenters |
 | flareMaterialTheme `flutter:host/material_theme.dart:9-23` | 15 | Material ThemeData from kit tokens | H (belongs in kit) | YES: a kit Material theme bridge |
 | ChatScreen `flutter:screens/chat_screen.dart` | 289 | Chat page with app-owned message action list, forward sheet sizing, scroll to bottom | A (G fragments) | YES for the action list: `FlareMessageActionSheet.show` with availability; page composition NO |
-| ContactDetailScreen `flutter:screens/social_action_screens.dart:11-210` | 200 | Detail binding plus `_editText` and `_confirm` dialogs | A (G fragments) | Dialogs YES (prompt helper, FlareDangerConfirm); binding NO |
+| ContactDetailScreen `flutter:screens/im_action_screens.dart:11-210` | 200 | Detail binding plus `_editText` and `_confirm` dialogs | A (G fragments) | Dialogs YES (prompt helper, FlareDangerConfirm); binding NO |
 | BaseShell `flutter:screens/base_shell.dart:19-741` | 723 | Shell, 4 tab panes, sync banner, avatar button, split placeholder, name-only create-group dialog | A (G fragments) | Pieces YES: banner to the workspace banner, avatar to a header leading slot, create group to FlareStartConversationSheet; tabs NO |
 | AuthScreen and brand widgets `flutter:screens/auth_screen.dart` | 424 | Login form; brand lockup, rail and spec chips with raw TextStyle | A | NO: login flow; brand typography needs kit text roles |
-| Directory and group screens `flutter:screens/social_action_screens.dart:213-1013` | 795 | Add friend, join group, requests, group detail binding | A | NO: social flows; the sent-requests list is a kit gap |
+| Directory and group screens `flutter:screens/im_action_screens.dart:213-1013` | 795 | Add friend, join group, requests, group detail binding | A | NO: business flow; the sent-requests list is a kit gap |
 | MomentsScreen and `_MomentComposerSheet` `flutter:screens/moments_screen.dart:13-299` | 283 | Feed; composer sheet with an inline audience panel | A / H | NO: product feature; the audience sheet should become a kit overlay |
 | ProfileCenterScreen and `_ProfileEditorSheet` `flutter:screens/profile_center_screen.dart:12-607` | 593 | Profile panel and 7 sheets with stubbed devices and storage | A / H | NO: settings IA |
 | IM mappers `flutter:sdk/im_client.dart` | 463 | Row and message mapping plus display strings: time labels, system events, emoji labels | H (G formatting) | Partly: time and system-event wording to kit strings or the SDK |
@@ -415,13 +415,13 @@
 8. Settings: language, theme brand, real device list and blocklist view (`flutter:screens/profile_center_screen.dart:293-302`; `flutter:app.dart:55-56`).
 
 **UX Problems:**
-1. A transient list failure wipes the inbox and closes the open desktop chat (`flutter:sdk/base_social_client.dart:736-738`; `flutter:screens/base_shell.dart:441-451`).
-2. Forward reports success when nothing was sent (`flutter:sdk/base_social_client.dart:825-826`; `flutter:screens/chat_screen.dart:165-173`).
+1. A transient list failure wipes the inbox and closes the open desktop chat (`flutter:sdk/base_im_client.dart:736-738`; `flutter:screens/base_shell.dart:441-451`).
+2. Forward reports success when nothing was sent (`flutter:sdk/base_im_client.dart:825-826`; `flutter:screens/chat_screen.dart:165-173`).
 3. Typed text is lost when sending fails because the kit composer clears it before the result (`kit-flutter:src/components/flare_composer.dart:230-244`; `flutter:screens/chat_screen.dart:190-201`).
-4. Writes appear saved when they failed: reaction, recall, delete and social writes swallow errors (`flutter:sdk/base_social_client.dart:785-819, 966-974`).
-5. Create group creates an empty group, and a failed profile load shows fabricated counts (`flutter:screens/base_shell.dart:203`; `flutter:sdk/base_social_client.dart:387-398`).
-6. Event storm: every typing, presence or receipt event rereads 50 messages with serial media URL calls and a mark-read (`flutter:screens/chat_screen.dart:55-61`; `flutter:sdk/base_social_client.dart:756-758`).
-7. Block and delete friend confirm through a neutral dialog, and message delete is not marked destructive (`flutter:screens/social_action_screens.dart:103-133`; `flutter:screens/chat_screen.dart:110-114`).
+4. Writes appear saved when they failed: reaction, recall, delete and IM writes swallow errors (`flutter:sdk/base_im_client.dart:785-819, 966-974`).
+5. Create group creates an empty group, and a failed profile load shows fabricated counts (`flutter:screens/base_shell.dart:203`; `flutter:sdk/base_im_client.dart:387-398`).
+6. Event storm: every typing, presence or receipt event rereads 50 messages with serial media URL calls and a mark-read (`flutter:screens/chat_screen.dart:55-61`; `flutter:sdk/base_im_client.dart:756-758`).
+7. Block and delete friend confirm through a neutral dialog, and message delete is not marked destructive (`flutter:screens/im_action_screens.dart:103-133`; `flutter:screens/chat_screen.dart:110-114`).
 8. Mixed Chinese and English copy with no localization delegates, and raw exceptions in toasts (`flutter:app.dart:47-62`; `flutter:screens/base_shell.dart:87, 103`).
 
 **Design System Gaps:**
@@ -435,7 +435,7 @@
 8. STILL_PRESENT: FlareIMAppKit drops `onCommand`, toast and floating, and FlareAvatar has no `onTap` (`kit-flutter:src/application/application_composition.dart:1048-1073`); workaround `flutter:screens/base_shell.dart:337-349`.
 
 **Status:** USABLE_PARTIAL
-- About 70 real social and IM ops back auth, directory, group admin (12 of 13), moments, profile and text, image, voice, sticker and rich send; page composition is almost entirely kit widgets.
+- About 70 real IM and IM ops back auth, directory, group admin (12 of 13), moments, profile and text, image, voice, sticker and rich send; page composition is almost entirely kit widgets.
 - Chat is shallow (no message states, reply, mention, search, media preview or pagination), toast, overlay and action-model code lives in the app, and 5 of 6 tests cannot compile.
 - At audit time, did not compile against the kit (fixed in Round 0): `flutter analyze` 7 errors (Surface (removed, Flutter) at `flutter:screens/auth_screen.dart:167`; composer actions where message menu entries are expected at `flutter:screens/chat_screen.dart:94-116`; ChatHeader (removed) at `flutter:screens/chat_screen.dart:228`), and the lockfile lacks the kit's new `flutter_slidable` dependency.
 
@@ -449,7 +449,7 @@
 
 **Framework:** Jetpack Compose with Kotlin 2.2.20, AGP 8.7.3, Compose BOM 2024.12.01 and material3; JNA bridge to the C ABI. Kit `com.flare.im:im-ui-compose:1.0.7` (`flare-im-android-app/app/build.gradle.kts:56`) is substituted by an included build of `flare-im-design/packages/android-im-ui` at 2.0.0-rc.1 (`flare-im-android-app/settings.gradle.kts:45-48`).
 
-**Purpose:** Parity app: the Compose expression of the social IM product; its session layer is a declared port of the iOS one (`android:SocialSession.kt:213-219`).
+**Purpose:** Parity app: the Compose expression of the IM product; its session layer is a declared port of the iOS one (`android:FlareSession.kt:213-219`).
 
 **Current Features:**
 - Password, code, register and reset with a wide two-column auth layout (`android:FlareIMApp.kt:186-352`).
@@ -487,7 +487,7 @@
 | MomentsScreen and MomentComposerScreen `android:MomentsScreen.kt:57-258` | 196 | Feed with a long-press report wrapper; composer | A | NO: product feature |
 | MeScreen and 6 sub-screens `android:SettingsScreen.kt:74-482` | 357 | Settings pages as early-return routes | A | NO: settings IA |
 | ReportSheet `android:ReportSheet.kt:27-130` | 98 | Report form and labels | A | NO: moderation flow; a shared kit report composite would help |
-| SocialSession `android:SocialSession.kt` | 1,677 | SDK wiring, about 745 LOC of mapping, toast slot | H | Partly: shared mapping belongs in SDK view models |
+| FlareSession `android:FlareSession.kt` | 1,677 | SDK wiring, about 745 LOC of mapping, toast slot | H | Partly: shared mapping belongs in SDK view models |
 | VoiceRecorder `android:VoiceRecorder.kt` | 76 | Nothing (0 references) | H | NO: delete, the kit records voice |
 
 **App-local Styles:**
@@ -502,13 +502,13 @@
 
 **Missing Features:**
 1. System back handling: no BackHandler in the app or the kit (`android:FlareIMApp.kt:559-569`).
-2. Message lifecycle: status hard-coded to sent; recalled and read never rendered (`android:SocialSession.kt:1478`).
+2. Message lifecycle: status hard-coded to sent; recalled and read never rendered (`android:FlareSession.kt:1478`).
 3. Reply, quote, mention and copy; reactions are add-only and never rendered (`android:ChatScreen.kt:216-222`).
 4. Conversation actions from the list: `ConversationList(onLongPress)` is unused (`android:ConversationsScreen.kt:47-52`).
-5. Media preview, gallery, video, download and upload progress; uploads are awaited with no progress and fail silently (`android:SocialSession.kt:839`).
-6. Received image, voice and file content keys do not match the core JSON (`android:SocialSession.kt:1521-1533`).
+5. Media preview, gallery, video, download and upload progress; uploads are awaited with no progress and fail silently (`android:FlareSession.kt:839`).
+6. Received image, voice and file content keys do not match the core JSON (`android:FlareSession.kt:1521-1533`).
 7. Drafts (the Compose Composer has no draft parameter), typing, presence and history pagination (`kit-android:Composer.kt:105-135`).
-8. Theme persistence and localized string resources (`android:SocialSession.kt:286, 1179-1184`).
+8. Theme persistence and localized string resources (`android:FlareSession.kt:286, 1179-1184`).
 
 **UX Problems:**
 1. System back closes the activity from chat, detail and settings sub-screens (`android:FlareIMApp.kt:592-638`).
@@ -516,7 +516,7 @@
 3. Contact search results do nothing unless a conversation id equals the user id (`android:FlareIMApp.kt:631-632`).
 4. The auth flow is English while the rest is Chinese, and the spec strip claims a WASM core (`android:FlareIMApp.kt:302-313, 544`).
 5. Logout and device revoke run without confirmation (`android:SettingsScreen.kt:163, 366-374`).
-6. Data race: `loadMessages` mutates HashMaps on a background dispatcher while the main thread reads them (`android:SocialSession.kt:755-770`).
+6. Data race: `loadMessages` mutates HashMaps on a background dispatcher while the main thread reads them (`android:FlareSession.kt:755-770`).
 7. On wide screens any route replaces the persistent inbox, and the forward route resets chat scroll (`android:FlareIMApp.kt:659, 669`; `android:ChatScreen.kt:120-132`).
 8. The tap-through search overlay has no semantics, and moment report hides behind a long-press gesture (`android:ConversationsScreen.kt:60-63`; `android:MomentsScreen.kt:123-133`).
 
@@ -539,13 +539,13 @@
 
 ## Cross-app observations
 
-- App-owned toast presenters exist in all 5 apps, with a dedicated host in 4: `tauri:utils/panelToast.ts:23-49` (10 hosts), `flutter:host/presentation.dart:38-71`, `ios:FlareIMRootView.swift:47-101` with timers at `ios:SocialSession.swift:296-334`, `android:FlareIMApp.kt:97-108`; web keeps toast state and a timer in `web:social/store.ts:82-98`. No kit ships a presenter.
+- App-owned toast presenters exist in all 5 apps, with a dedicated host in 4: `tauri:utils/panelToast.ts:23-49` (10 hosts), `flutter:host/presentation.dart:38-71`, `ios:FlareIMRootView.swift:47-101` with timers at `ios:FlareSession.swift:296-334`, `android:FlareIMApp.kt:97-108`; web keeps toast state and a timer in `web:im/store.ts:82-98`. No kit ships a presenter.
 - Hand-built message action lists with divergent reactions in 3 apps: iOS 4 reactions on a confirmation dialog (`ios:ChatView.swift:28, 140-158`), Android 6 reactions in a Dialog (`android:ChatScreen.kt:48, 216-222`), Flutter one thumbs-up (`flutter:screens/chat_screen.dart:88-139`). All ignore kit availability and SDK `message.action_availability`; the Vue apps use the kit menu but leave items unwired (`web:components/ChatArea.vue:95-108`).
 - Report dialogs are implemented 4 times: a hand-rolled modal (`sfui:components/ReportDialog.vue:53-117`), FormSheet (`tauri:components/common/ReportDialog.vue`), FormSheetView (`ios:ReportViews.swift:19-80`) and FormDialog (`android:ReportSheet.kt:71-123`), with different reason labels and preselection (`ios:ReportViews.swift:25`; `android:ReportSheet.kt:35-63`). Entry points differ too: footer buttons, overflow menus, long-press.
-- The same missing contact-row trailing slot and outgoing-requests list produced 5 workarounds: `ios:MainShell.swift:166-221`, `android:FriendActionScreens.kt:46-56`, `tauri:components/groups/GroupsPanel.vue:373-381`, `web:components/ContactsTab.vue:117-136`, `flutter:screens/social_action_screens.dart:573-663`.
+- The same missing contact-row trailing slot and outgoing-requests list produced 5 workarounds: `ios:MainShell.swift:166-221`, `android:FriendActionScreens.kt:46-56`, `tauri:components/groups/GroupsPanel.vue:373-381`, `web:components/ContactsTab.vue:117-136`, `flutter:screens/im_action_screens.dart:573-663`.
 - Navigation diverges on every platform: web uses component state with 2 routes and duplicates the list for mobile (`web:views/MainView.vue:261-304`); Tauri nests FlareConversationWorkspace inside a single-pane shell (`tauri:views/Main.vue:329-330`); Flutter splits only the Chats tab and pushes full-screen routes elsewhere (`flutter:screens/base_shell.dart:138-157`); iOS uses NavigationStack with keep-alive tabs (`ios:MainShell.swift:42-58`); Android uses a boolean route state machine with no back stack (`android:FlareIMApp.kt:559-638`).
-- Message status mapping is wrong in all 5 apps: hard-coded sent on iOS and Android (`ios:SocialSession.swift:850`; `android:SocialSession.kt:1478`), never set in Flutter (`flutter:sdk/im_client.dart:148-162`), inverted proto numbers in Tauri (`tauri:host/chat/utils/kitMessage.ts:15-31`), no delivered state on web (`web:host/messageStatus.ts:14-34`). Own-reaction `selected` is mapped nowhere.
-- Conversation row fields `mentioned`, `draft`, `pinned` and `muted` are unmapped or faked: web and Flutter never set them (`web:social/store.ts:187-196`; `flutter:sdk/im_client.dart:99-110`), Tauri bakes mention and draft into Chinese preview text (`tauri:host/chat/utils/sessionRow.ts:31, 36`). Vote, task, schedule and link-card messages become generic chips on iOS, Android and Flutter although typed kit contents exist (`ios:SocialSession.swift:899-906`; `flutter:sdk/im_client.dart:249-276`).
+- Message status mapping is wrong in all 5 apps: hard-coded sent on iOS and Android (`ios:FlareSession.swift:850`; `android:FlareSession.kt:1478`), never set in Flutter (`flutter:sdk/im_client.dart:148-162`), inverted proto numbers in Tauri (`tauri:host/chat/utils/kitMessage.ts:15-31`), no delivered state on web (`web:host/messageStatus.ts:14-34`). Own-reaction `selected` is mapped nowhere.
+- Conversation row fields `mentioned`, `draft`, `pinned` and `muted` are unmapped or faked: web and Flutter never set them (`web:im/store.ts:187-196`; `flutter:sdk/im_client.dart:99-110`), Tauri bakes mention and draft into Chinese preview text (`tauri:host/chat/utils/sessionRow.ts:31, 36`). Vote, task, schedule and link-card messages become generic chips on iOS, Android and Flutter although typed kit contents exist (`ios:FlareSession.swift:899-906`; `flutter:sdk/im_client.dart:249-276`).
 - Every app defines its own attach menu and drops kit defaults: 2 icon-less tiles (`web:components/ChatArea.vue:112-115`), 3 icon-less items (`tauri:components/chat/ChatPanel.vue:1147-1151`), one image action (`flutter:screens/chat_screen.dart:288-296`), canned demo payloads on iOS and Android (`ios:ChatView.swift:31-35`; `android:ChatScreen.kt:107-113`). Neither Vue app can open the emoji panel (`tauri:components/chat/ChatPanel.vue:1769-1779`).
 - Breaking kit renames without deprecation broke all 5 apps at once: ChatHeader (removed) in every app (`web:components/ChatArea.vue:8`; `tauri:components/chat/ChatPanel.vue:7`; `flutter:screens/chat_screen.dart:228`; `ios:ChatView.swift:40`; `android:ChatScreen.kt:28`) plus the `onCancel` and `onDismiss` to `onClose` renames on iOS and Android, all under the unchanged version 2.0.0-rc.1. The gate has no compile step.
-- Destructive actions skip the kit confirm in every app: web block, leave, dissolve, recall, delete and logout (`web:views/MainView.vue:200-212`), Tauri contact block and remove (`tauri:components/ContactDetailPanel.vue:97-106`), iOS system dialogs (`ios:FriendActionViews.swift:104, 111`), Android logout and revoke (`android:SettingsScreen.kt:163, 366-374`), Flutter neutral dialogs (`flutter:screens/social_action_screens.dart:103-133`).
+- Destructive actions skip the kit confirm in every app: web block, leave, dissolve, recall, delete and logout (`web:views/MainView.vue:200-212`), Tauri contact block and remove (`tauri:components/ContactDetailPanel.vue:97-106`), iOS system dialogs (`ios:FriendActionViews.swift:104, 111`), Android logout and revoke (`android:SettingsScreen.kt:163, 366-374`), Flutter neutral dialogs (`flutter:screens/im_action_screens.dart:103-133`).

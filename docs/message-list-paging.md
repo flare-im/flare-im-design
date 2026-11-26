@@ -182,7 +182,7 @@ FlareMessageList(
 
 ## 宿主接线：核心时间线视图
 
-列表的输入都来自核心时间线视图（`view.timeline.*`，社交包的 `views` 门面原样转发）。视图的 wire 如下，字段都是 camelCase：
+列表的输入都来自核心时间线视图（`view.timeline.*`，IM SDK 包的 `views` 门面原样转发）。视图的 wire 如下，字段都是 camelCase：
 
 | op | 请求 | 返回 |
 | --- | --- | --- |
@@ -267,4 +267,4 @@ const outcome = await flareLocateMessageAround({
 />
 ```
 
-`views` 是社交包的视图门面，`TimelineViewState` 是各端社交包的应用器（各语言按习惯命名），两者都在社交包里，Kit 不依赖它们。原生端同理：把应用器的 `hasOlder` / `hasNewer` 和视图的 `viewId`（`windowId`）交给列表，`onLoadOlder` / `onLoadNewer` / `onJumpToLatest` 转给视图的 `load_older` / `load_newer` / `jump_to_latest`，定位时用 `openAround` 调带 `anchor` 的 `open`，把快照里的 `anchorKey` 交回。标已读读的是 `attachedToLatest` 加上列表回调的「读者在底部」（`atBottomChange` / `onAtBottomChange`）。
+`views` 是IM SDK 包的视图门面，`TimelineViewState` 是各端IM SDK 包的应用器（各语言按习惯命名），两者都在IM SDK 包里，Kit 不依赖它们。原生端同理：把应用器的 `hasOlder` / `hasNewer` 和视图的 `viewId`（`windowId`）交给列表，`onLoadOlder` / `onLoadNewer` / `onJumpToLatest` 转给视图的 `load_older` / `load_newer` / `jump_to_latest`，定位时用 `openAround` 调带 `anchor` 的 `open`，把快照里的 `anchorKey` 交回。标已读读的是 `attachedToLatest` 加上列表回调的「读者在底部」（`atBottomChange` / `onAtBottomChange`）。

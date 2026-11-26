@@ -652,7 +652,7 @@ public struct MomentComposerView: View {
 // MARK: - MomentCard
 
 /// A single moment in the feed — author, text, photos, location, meta actions,
-/// and a likes / comments social panel. Spec: Moments/MomentCard (`MomentCardView`).
+/// and a likes / comments engagement panel. Spec: Moments/MomentCard (`MomentCardView`).
 ///
 /// People and comments are controls only when the host handles them (G18): the author's name with
 /// `onSelectAuthor` (the avatar then repeats it for pointers and stays out of VoiceOver), each liker with
@@ -710,7 +710,7 @@ public struct MomentCardView: View {
         self.focusCommentLabel = focusCommentLabel
     }
 
-    private var hasSocial: Bool { !moment.likes.isEmpty || !moment.comments.isEmpty }
+    private var hasEngagement: Bool { !moment.likes.isEmpty || !moment.comments.isEmpty }
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
@@ -756,8 +756,8 @@ public struct MomentCardView: View {
 
                 meta(colors).padding(.top, FlareSizes.spacingXs)
 
-                if hasSocial {
-                    social(colors).padding(.top, FlareSizes.spacing2xs)
+                if hasEngagement {
+                    engagement(colors).padding(.top, FlareSizes.spacing2xs)
                 }
             }
         }
@@ -846,8 +846,8 @@ public struct MomentCardView: View {
         }
     }
 
-    /// Likes and comments under one hairline, inside the card (Vue `__social`): no second surface.
-    private func social(_ colors: FlareColors) -> some View {
+    /// Likes and comments under one hairline, inside the card (Vue `__engagement`): no second surface.
+    private func engagement(_ colors: FlareColors) -> some View {
         VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
             if !moment.likes.isEmpty {
                 likesRow(colors)

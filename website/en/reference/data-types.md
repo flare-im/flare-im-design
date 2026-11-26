@@ -935,7 +935,7 @@ title: Data Types
 
 `FlareMeMenuItem`
 
-> One item of the social SDK's features.meMenu, as the kit reads it.
+> One item of the IM SDK's features.meMenu, as the kit reads it.
 
 **Native symbols: **
 
@@ -956,7 +956,7 @@ title: Data Types
 
 `FlareMeMenu`
 
-> The social SDK's features.meMenu result; flareMeMenuSections(menu, labels, summaries) turns it into SettingsList sections (spec/me-menu-vectors.json).
+> The IM SDK's features.meMenu result; flareMeMenuSections(menu, labels, summaries) turns it into SettingsList sections (spec/me-menu-vectors.json).
 
 **Native symbols: **
 

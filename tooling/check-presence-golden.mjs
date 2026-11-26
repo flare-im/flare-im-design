@@ -13,14 +13,14 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const socialSdk = join(here, "../../flare-im-sdk");
-const source = join(socialSdk, "sdk-spec/golden/presence-projection.json");
+const imSdk = join(here, "../../flare-im-sdk");
+const source = join(imSdk, "sdk-spec/golden/presence-projection.json");
 const copy = join(here, "../../flare-im-examples/apps/flare-im-android-app/app/src/androidTest/assets/presence-projection.json");
 
 if (!existsSync(source) || !existsSync(copy)) {
   // The sibling repository is not always checked out beside this one (the same reason the kit aliases
   // fall back to the published package). Nothing to compare is not a drift.
-  console.log("presence golden: the social SDK repository is not beside this one; nothing to compare");
+  console.log("presence golden: the IM SDK repository is not beside this one; nothing to compare");
   process.exit(0);
 }
 

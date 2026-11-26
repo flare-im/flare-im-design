@@ -40,9 +40,9 @@ Decisions taken with this test:
 | Tap a reaction to toggle your own | Every IM app | Reaction pills in the kit bubble on all four platforms, interactive only when the host handles reactions |
 | Recalled message notice | Every IM app, defined by the lifecycle spec | Kit bubble on Compose, SwiftUI and Flutter |
 | Mapping flare-proto status codes to a receipt | Every Flare app, but the kit must not know SDK codes | App mapper today; recorded as an SDK gap (the core should project it once) |
-| Moments feed, friend requests, reports | Social product features | App composition over kit components (`FlareMomentCard`, `FlareMomentComposer`, form sheets) |
+| Moments feed, friend requests, reports | IM product features | App composition over kit components (`FlareMomentCard`, `FlareMomentComposer`, form sheets) |
 | Archive action on conversation rows | Only apps with an archived view | App passes the `capabilities` it supports; web leaves archive out |
-| Report a message | A social product action, but every IM app adds actions of its own | Kit extension point (`actions` on `FlareMessageList`, placed before Delete and gated per message); the app supplies Report and who may see it |
+| Report a message | An IM product action, but every IM app adds actions of its own | Kit extension point (`actions` on `FlareMessageList`, placed before Delete and gated per message); the app supplies Report and who may see it |
 | Conversation action names | Every IM app | One `FlareConversationAction` vocabulary in the kit; Tauri's two translation maps were deleted |
 | Scannable personal QR code | Every IM app that adds friends by code | Kit encodes and renders the code; the app fetches the token; without a token the kit shows an unavailable state, never a look-alike |
 | Numeric join policy codes | Every Flare app, but they are SDK codes | App mappers own the numbers; the kit takes `FlareGroupJoinPolicy` (open, approval, invite) and shows an unknown policy as not set (Round 4) |
@@ -74,7 +74,7 @@ Decisions taken with this test:
 2. Encode SDK codes (proto status numbers, op names) or product business rules.
 3. Add an API that exists for one app. "Another IM app" is the bar for every addition.
 4. Render a control whose intent has no handler, or a clickable element that is not a real control: a name, avatar, comment row or cover is plain content unless the host handles it (Round 5).
-5. Remove or rename a public symbol without the consumer gate: `tooling/check-reference-app-consumers.mjs` runs in `npm run check`, and the `social-*` compile gates run in `npm run release:check`.
+5. Remove or rename a public symbol without the consumer gate: `tooling/check-reference-app-consumers.mjs` runs in `npm run check`, and the `im-*` compile gates run in `npm run release:check`.
 
 ## 6. When the boundary is unclear
 

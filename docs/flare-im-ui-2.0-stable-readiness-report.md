@@ -64,10 +64,10 @@ Identity, presence, actions and responsive action resolution are public contract
 Public adaptive navigation and AppKit navigation configuration exist. Web/Tauri share the same composition. Native integration must not duplicate rail/sidebar/bottom-navigation styling. Permission/capability state comes from the host.
 
 ## 10. Contacts
-Public contact/list/detail/relationship components exist. Core examples intentionally do not provide the Social contacts directory. This N/A does not waive library component testing.
+Public contact/list/detail/relationship components exist. Core examples intentionally do not provide the IM contacts directory. This N/A does not waive library component testing.
 
 ## 11. Groups
-Public group/member/permission/workspace components exist. Core group conversations are distinct from the Social group directory. Full group interactions require library/appropriate Social-host evidence.
+Public group/member/permission/workspace components exist. Core group conversations are distinct from the IM group directory. Full group interactions require library/appropriate IM-host evidence.
 
 ## 12. Search
 Public search workspace/panel/results/date-range contracts and tests exist. Actual native examples retain presentation fragments; keyboard, empty/error and jump-to-result flows are not fully certified.

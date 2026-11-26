@@ -3,7 +3,7 @@
  * Group detail / management — hero, member grid, and Feishu-style settings:
  * 群信息 / 我在本群 / 群管理 / 群权限, plus member actions, join-request approval,
  * invite picker and invite link. Purely presentational — it renders the `model`
- * and emits intents; the host performs social.group.* writes and refreshes the model.
+ * and emits intents; the host performs im.group.* writes and refreshes the model.
  *
  * Every management entry follows the host's answer: `model.capabilities` through
  * `groupManagementEntries`, and each member's sheet through `model.memberActions`

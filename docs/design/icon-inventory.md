@@ -45,7 +45,7 @@ One row per semantic name. Web shows the Ionicons-style shim export and the Luci
 | 11 | `heart` | message | `HeartOutline` -> `Heart` | `heart` | `favorite_border` | `Outlined.FavoriteBorder` | 0 / 2 / 0-0 | KEEP |
 | 12 | `heart-filled` | message | `Heart` -> `Heart` | `heart.fill` | `favorite` | `Filled.Favorite` | 0 / 0 / 0-0 | REMOVE: no consumer on any kit or app. |
 | 13 | `comment` | message | `ChatbubbleOutline` -> `MessageCircle` | `bubble.left` | `chat_bubble_outline` | `Outlined.ChatBubbleOutline` | 4 / 2 / 0-2 | NARROW to comments; reply uses `reply`, the messages tab uses `chats`. |
-| 14 | `share` | general | `ShareSocialOutline` -> `Share2` | `square.and.arrow.up` | `share_outlined` | `Outlined.Share` | 3 / 2 / 0-0 | KEEP |
+| 14 | `share` | general | `ShareOutline` -> `Share2` | `square.and.arrow.up` | `share_outlined` | `Outlined.Share` | 3 / 2 / 0-0 | KEEP |
 | 15 | `camera` | composer | `CameraOutline` -> `Camera` | `camera` | `photo_camera_outlined` | `Outlined.PhotoCamera` | 2 / 1 / 0-0 | KEEP |
 | 16 | `image` | composer | `ImageOutline` -> `Image` | `photo` | `image_outlined` | `Outlined.Image` | 2 / 3 / 0-0 | KEEP |
 | 17 | `location` | composer | `LocationOutline` -> `MapPin` | `location` | `location_on_outlined` | `Outlined.LocationOn` | 2 / 3 / 0-0 | REMAP on iOS: `location` draws the current-position arrow; use `mappin.and.ellipse`, as the iOS kit's own location bodies do. |
@@ -128,7 +128,7 @@ The token scale is `icon-size-sm` 16, `md` 20, `lg` 24, `xl` 32 on every platfor
 | Vue kit | `components/composer/ComposerRichMarkdownInput.vue:368-389` | IMG, ↗, •, ❝, {}, — | rich-text token icons | kit format glyphs |
 | Vue kit | `components/composer/FlareStickerPanel.vue:41,60` | 🎨, 🖼️ | sticker placeholders | `image` or an empty tile |
 | Web | `views/AuthView.vue:274` | ← | back to sign in | `back` through the button icon |
-| Web | `social/directory.ts:105` | ★ | starred tag text | kit starred badge |
+| Web | `im/directory.ts:105` | ★ | starred tag text | kit starred badge |
 | Tauri | `views/Auth.vue:493` | ← | back to sign in | `back` |
 | Tauri | `components/ContactDetailPanel.vue:52` | ★ | starred tag text | kit starred badge |
 | Flutter kit | `flare_contact_detail.dart:149` | ★ | starred badge | `star` |

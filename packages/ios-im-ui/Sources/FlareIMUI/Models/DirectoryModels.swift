@@ -170,7 +170,7 @@ public struct EmojiCategory: Identifiable, Sendable { public var id: String { ke
 public struct StickerItem: Identifiable, Sendable { public let id: String; public let url: String?; public let placeholder: String?; public init(id: String, url: String? = nil, placeholder: String? = nil) { self.id = id; self.url = url; self.placeholder = placeholder } }
 public struct StickerPack: Identifiable, Sendable { public var id: String { key }; public let key: String; public let label: String; public let coverURL: String?; public let coverEmoji: String?; public let stickers: [StickerItem]; public init(key: String, label: String, coverURL: String? = nil, coverEmoji: String? = nil, stickers: [StickerItem] = []) { self.key = key; self.label = label; self.coverURL = coverURL; self.coverEmoji = coverEmoji; self.stickers = stickers } }
 
-// MARK: - Moments (social feed)
+// MARK: - Moments
 
 public struct MomentAuthor: Identifiable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public init(id: String, name: String, avatarURL: String? = nil) { self.id = id; self.name = name; self.avatarURL = avatarURL } }
 public struct MomentLike: Identifiable, Sendable { public let id: String; public let name: String; public init(id: String, name: String) { self.id = id; self.name = name } }

@@ -7,8 +7,8 @@ It now composes the public `FlareAuthShell`, `FlareFormField`, `FlareInput`,
 
 The common brand, linked-message motif, responsive geometry and shared token
 measurements are defined in [Authentication product experience](../auth-product-experience.md).
-Social Web/Tauri, Flutter, Compose, SwiftUI and Console use that same shell.
-Core still supplies its supported identity flow; Social supplies password,
+IM Web/Tauri, Flutter, Compose, SwiftUI and Console use that same shell.
+Core still supplies its supported identity flow; IM supplies password,
 registration and invitation flows; Console supplies its existing staff,
 captcha, MFA and account-recovery flows. The kit owns presentation only.
 

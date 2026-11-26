@@ -87,7 +87,7 @@ The kit decides nothing about who may manage what. `FlareGroupDetailModel` carri
 | `capabilities.canDissolve` | dissolving instead of leaving |
 | `memberActions[memberId]` | that member's sheet: `canChangeRole` (set or revoke admin, by `adminIds`), `canMute` (mute or unmute, by `mutedIds`), `canTransferOwner`, `canRemove`; no entry, no sheet |
 
-`groupManagementEntries(capabilities)` and `groupDetailMemberActions(model, memberId)` are the mapping (all four kits, shared cases in `spec/group-management-vectors.json`). The kit holds no role, owner or permission-bit rule, so the app fills both fields from the social SDK: `memberCapabilities` for the viewer and `memberActions` for every member it shows, member search results included. Their rule lives in the SDK's Rust core and matches the server; the server still authorizes every write. The viewer's own settings (`myNickname`, `myMuted`, `myPinned`) are always editable.
+`groupManagementEntries(capabilities)` and `groupDetailMemberActions(model, memberId)` are the mapping (all four kits, shared cases in `spec/group-management-vectors.json`). The kit holds no role, owner or permission-bit rule, so the app fills both fields from the IM SDK: `memberCapabilities` for the viewer and `memberActions` for every member it shows, member search results included. Their rule lives in the SDK's Rust core and matches the server; the server still authorizes every write. The viewer's own settings (`myNickname`, `myMuted`, `myPinned`) are always editable.
 
 Read join requests only when `canManageJoinRequests` is true, and create an invite link only when the SDK's `canManageMembers` is true: a member of a group that lets members share its card may read the link but not create one.
 

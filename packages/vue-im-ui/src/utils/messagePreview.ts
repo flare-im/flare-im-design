@@ -301,7 +301,7 @@ function textPreview(text: string): MessagePreviewVisual | null {
 }
 
 /**
- * Localize a social system/notification event whose stored preview token has no `fb` string, by
+ * Localize an IM system/notification event whose stored preview token has no `fb` string, by
  * mapping its event key (`ek`, e.g. `group.member_kicked`) to `systemEvent.<ek>` in the i18n catalog.
  * Returns "" when the event is unknown so callers fall back to the generic system/notification label
  * instead of leaking the raw internal key.
@@ -317,7 +317,7 @@ function resolveProductSystemText(args: Record<string, unknown>, options?: Store
 }
 
 /**
- * The kit's label for a system line's event key (`ek`, the `SystemContent.event_kind` the social server writes), or
+ * The kit's label for a system line's event key (`ek`, the `SystemContent.event_kind` the IM Server writes), or
  * "" for a key it does not name. An event whose parameters carry a name (`p.display_name`, else `p.name`) reads its
  * `systemEventNamed.<ek>` label when it has one.
  */

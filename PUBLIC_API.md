@@ -57,7 +57,7 @@ The A–Z index letter of a name is one contract on four kits, checked against `
 
 ## Group Management
 
-Which group management entries a viewer gets is one contract on four kits, checked against `spec/group-management-vectors.json`: `FlareGroupCapabilities` (`canManageInfo`, `canManageJoinSettings`, `canManageJoinRequests`, `canInvite`, `canDissolve`) and `FlareMemberActions` per member (`canRemove`, `canMute`, `canChangeRole`, `canTransferOwner`), read by `groupManagementEntries`, `groupDetailMemberActions`, `memberRoleActions(member, actions)` and `groupPermissionRows(settings, capabilities, …)`. The kit holds no role, owner or permission-bit rule: the host passes what its permission source answered (the social SDK's `memberCapabilities` and `memberActions`). `FlareGroupDetailModel.canManage` / `isOwner`, `MemberRoleSheet`'s `viewerRole` and its capability switches, `GroupPermissionMatrix.canManage` and the unused application-level `FlareGroupCapabilities` of Vue and Flutter were removed outright.
+Which group management entries a viewer gets is one contract on four kits, checked against `spec/group-management-vectors.json`: `FlareGroupCapabilities` (`canManageInfo`, `canManageJoinSettings`, `canManageJoinRequests`, `canInvite`, `canDissolve`) and `FlareMemberActions` per member (`canRemove`, `canMute`, `canChangeRole`, `canTransferOwner`), read by `groupManagementEntries`, `groupDetailMemberActions`, `memberRoleActions(member, actions)` and `groupPermissionRows(settings, capabilities, …)`. The kit holds no role, owner or permission-bit rule: the host passes what its permission source answered (the IM SDK's `memberCapabilities` and `memberActions`). `FlareGroupDetailModel.canManage` / `isOwner`, `MemberRoleSheet`'s `viewerRole` and its capability switches, `GroupPermissionMatrix.canManage` and the unused application-level `FlareGroupCapabilities` of Vue and Flutter were removed outright.
 
 ## Display Names
 
@@ -70,7 +70,7 @@ A count badge is one rule on four kits, checked against `spec/count-badge-vector
 
 ## Locations
 
-A place from the social SDK's geo search (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`, `distanceM`) reads into the kit's place by one rule, checked against the `placeFrom` group of `spec/location-vectors.json`: Vue `flareLocationPlaceFrom(value)` on `./contracts`, Compose `FlareLocationPlace.fromMap` / `fromJson`, SwiftUI `FlareLocationPlace(json:)` and Flutter `FlareLocationPlace.fromJson`. The coordinate is `lat` / `lng` (or `latitude` / `longitude` when those are missing) and only a JSON number counts; a value that is not an object or has no valid coordinate (0, 0 included) reads as none. The rest of the location contract is `docs/location-and-contact-components.md`.
+A place from the IM SDK's geo search (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`, `distanceM`) reads into the kit's place by one rule, checked against the `placeFrom` group of `spec/location-vectors.json`: Vue `flareLocationPlaceFrom(value)` on `./contracts`, Compose `FlareLocationPlace.fromMap` / `fromJson`, SwiftUI `FlareLocationPlace(json:)` and Flutter `FlareLocationPlace.fromJson`. The coordinate is `lat` / `lng` (or `latitude` / `longitude` when those are missing) and only a JSON number counts; a value that is not an object or has no valid coordinate (0, 0 included) reads as none. The rest of the location contract is `docs/location-and-contact-components.md`.
 
 ## Message List Paging
 

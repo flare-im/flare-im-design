@@ -1,7 +1,7 @@
 # Flare IM authentication experience
 
 Authentication uses `FlareAuthShell` in Vue, Flutter, Compose and SwiftUI. Core,
-Social and Console provide their form, copy and existing SDK callbacks; the kit
+IM and Console provide their form, copy and existing SDK callbacks; the kit
 owns brand presentation, sizing, scrolling and responsive composition.
 
 ## Product hierarchy

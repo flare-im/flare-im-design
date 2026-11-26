@@ -13,7 +13,7 @@ const sdk = join(root, '../flare-im-core-sdk');
 const app = (name) => join(sdk, 'examples', `flare-core-${name}-app`);
 // The flare-im apps are the product-shaped consumers; a public rename they have not
 // migrated off must turn this run red (their symbols are also resolved by the check gate).
-const socialApp = (name) => join(root, '../flare-im-examples/apps', `flare-im-${name}-app`);
+const imApp = (name) => join(root, '../flare-im-examples/apps', `flare-im-${name}-app`);
 // Filtering is diagnostic only: a partial run can never certify a release.
 const filter = process.argv.find((arg) => arg.startsWith('--only='))?.slice(7);
 // Release criteria §1: evidence lands in artifacts/release-2.0 (gitignored, outside the
@@ -94,12 +94,12 @@ const checks = [
   ['ios-app-tests', app('ios'), 'swift', ['test']],
   ['ios-app-project', app('ios'), 'xcodegen', ['generate']],
   ['ios-app-build', app('ios'), 'xcodebuild', ['-project', 'FlareImCoreApp.xcodeproj', '-scheme', 'FlareImCoreExampleApp', '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(tmpdir(), 'flare-canonical-ios-derived'), 'CODE_SIGNING_ALLOWED=NO', 'clean', 'build']],
-  ['social-web-typecheck', socialApp('web'), 'npm', ['run', 'typecheck']],
-  ['social-tauri-typecheck', socialApp('tauri'), 'npx', ['vue-tsc', '--noEmit']],
-  ['social-flutter-analyze', socialApp('flutter'), 'flutter', ['analyze', '--no-pub']],
-  ['social-android-compile', socialApp('android'), './gradlew', [':app:compileDirectDebugKotlin']],
+  ['im-web-typecheck', imApp('web'), 'npm', ['run', 'typecheck']],
+  ['im-tauri-typecheck', imApp('tauri'), 'npx', ['vue-tsc', '--noEmit']],
+  ['im-flutter-analyze', imApp('flutter'), 'flutter', ['analyze', '--no-pub']],
+  ['im-android-compile', imApp('android'), './gradlew', [':app:compileDirectDebugKotlin']],
   // The bundled FFI archive is arm64-only, so the generic simulator build excludes x86_64.
-  ['social-ios-build', socialApp('ios'), 'xcodebuild', ['-project', 'FlareIMApp.xcodeproj', '-scheme', 'FlareIMExampleApp', '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(tmpdir(), 'flare-im-ios-derived'), 'EXCLUDED_ARCHS=x86_64', 'CODE_SIGNING_ALLOWED=NO', 'build']],
+  ['im-ios-build', imApp('ios'), 'xcodebuild', ['-project', 'FlareIMApp.xcodeproj', '-scheme', 'FlareIMExampleApp', '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(tmpdir(), 'flare-im-ios-derived'), 'EXCLUDED_ARCHS=x86_64', 'CODE_SIGNING_ALLOWED=NO', 'build']],
   ...[root, sdk, ...['web', 'tauri', 'flutter', 'android', 'ios'].map(app)]
     .map((cwd, index) => [`diff-${index}`, cwd, 'git', ['diff', '--check']]),
 ];

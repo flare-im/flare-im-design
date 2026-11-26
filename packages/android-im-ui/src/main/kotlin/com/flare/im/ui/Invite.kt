@@ -55,7 +55,7 @@ data class FlareInviter(val userId: String, val displayName: String, val avatarU
 /** Delay between the last keystroke and the check request, in milliseconds. */
 const val FLARE_INVITE_CHECK_DEBOUNCE_MS = 400L
 
-/** Normalize like Social registration, retaining invalid input for validation. */
+/** Normalize like IM registration, retaining invalid input for validation. */
 fun normalizeInviteCode(raw: String?): String = buildString {
     for (ch in raw.orEmpty()) {
         if ((ch.isWhitespace() && ch !in '\u001C'..'\u001F') || ch == '\u0085' || ch == '-') continue

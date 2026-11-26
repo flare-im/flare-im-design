@@ -5,7 +5,7 @@ public enum FlareMeMenuItemKind: String, Sendable, Codable {
     case builtin, plugin
 }
 
-/// One item of the social SDK's `features.meMenu` result. Decoding reads the SDK JSON as given and ignores the
+/// One item of the IM SDK's `features.meMenu` result. Decoding reads the SDK JSON as given and ignores the
 /// fields the kit does not draw (`target`, `summary`, `contributionId`); the host keeps the SDK value for dispatch.
 public struct FlareMeMenuItem: Sendable, Equatable, Decodable {
     public let kind: FlareMeMenuItemKind
@@ -42,7 +42,7 @@ public struct FlareMeMenuUpgrade: Sendable, Equatable, Decodable {
     public init(minBuild: Int64? = nil) { self.minBuild = minBuild }
 }
 
-/// The social SDK's `features.meMenu` result: the items in the SDK's order, and whether the list is complete
+/// The IM SDK's `features.meMenu` result: the items in the SDK's order, and whether the list is complete
 /// (`complete: false` while plugin entries could not all be read; the host decides when to read it again).
 public struct FlareMeMenu: Sendable, Equatable, Decodable {
     public let items: [FlareMeMenuItem]

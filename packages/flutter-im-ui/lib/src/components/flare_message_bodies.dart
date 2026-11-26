@@ -936,7 +936,7 @@ class FlareLocationMessage extends StatelessWidget {
   final FlareLocationProvider provider;
   final VoidCallback? onOpen;
 
-  /// The card's width and its map's height (`cardMap`); the social SDK asks
+  /// The card's width and its map's height (`cardMap`); the IM SDK asks
   /// for the snapshot at twice that.
   static const Size mapSize = Size(264, 132);
 

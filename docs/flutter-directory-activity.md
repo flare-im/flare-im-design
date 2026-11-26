@@ -8,7 +8,7 @@
 App将`FlareSearchBar`与既有目录加载/错误/空态组合，本地搜索不改变已加载源数据。
 
 `FlareActivityList`接收纯展示`FlareActivityItem`（标题/摘要/时间/头像/未读），复用Avatar和UnreadBadge。
-业务受众、分类标签、应用范围、绝对计数和已读写入由Social SDK/宿主提供，Kit不自行加减计数或标记已读。
+业务受众、分类标签、应用范围、绝对计数和已读写入由IM SDK/宿主提供，Kit不自行加减计数或标记已读。
 长文本限定行数；footer用于有界分页或重试。跨端tokens已正常生成；Vue/Swift/Compose的对应互动收件箱UI未在此轮实现。
 
 本轮为共享组件与受控夹具验证，尚无新运行App电脑截图，不把390px组件测试称为真机或已发布验收。
@@ -34,7 +34,7 @@ Flutter为本轮范围，Vue/SwiftUI/Compose对应卡片已核对，未自动改
 
 ## 圈子对齐 Vue（2026-11-18）
 
-Flutter 圈子组件以 Vue kit 为准收敛（社交 app 的 web 对齐，清单见 `flare-im-examples/docs/web-parity/flutter.md` DM-15..18）：
+Flutter 圈子组件以 Vue kit 为准收敛（IM app 的 web 对齐，清单见 `flare-im-examples/docs/web-parity/flutter.md` DM-15..18）：
 
 - `FlareMomentCard`：动作只画宿主接了的（取代上文「未提供的回调为禁用态」）；一个都没有就不画「···」。展开的动作横排在键左侧、盖住时间，Esc 收起、焦点回到键。正文超过 280 字或 6 行折叠；评论超过 3 行（detail 5 行）折叠。`FlareMomentPresentation.detail` 给单独打开的一条动态用：正文不折叠，「评论 N」小标题与空评论说明，`focusCommentId` 标出并滚到那条评论。
 - `FlareMomentComposer layout: page`：抽屉或整页里的发布页；`submitError` 横幅、就地编辑位置、`imagesSlot` 放 `FlareMediaUpload`。

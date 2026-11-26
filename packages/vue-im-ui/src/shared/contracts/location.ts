@@ -1,6 +1,6 @@
 /**
  * Location presentation contracts (spec LocationMessage / LocationPicker). Coordinates are WGS-84 as the
- * message stores them; geocoding, nearby search and the static map belong to the host (the Social geo
+ * message stores them; geocoding, nearby search and the static map belong to the host (the IM Server geo
  * proxy), which the picker reaches through its callbacks. The link, coordinate and distance rules are
  * the shared table in spec/location-vectors.json, read by all four kits' tests.
  */
@@ -49,7 +49,7 @@ export interface FlareLocationMapLinks {
   geo: string;
 }
 
-/** The map area of a LocationMessage, in CSS px; the social SDK asks for its static map at twice it (528×264). */
+/** The map area of a LocationMessage, in CSS px; the IM SDK asks for its static map at twice it (528×264). */
 export const FLARE_LOCATION_CARD_MAP: Readonly<{ width: number; height: number }> = Object.freeze({ width: 264, height: 132 });
 
 /**
@@ -100,7 +100,7 @@ export function flareLocationMapLinks(input: {
 }
 
 /**
- * A place as the social SDK's geo search hands it (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`, `distanceM`)
+ * A place as the IM SDK's geo search hands it (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`, `distanceM`)
  * read into the kit's place (spec/location-vectors.json `placeFrom`; the same on all four kits). The coordinate is
  * `lat` / `lng`, or `latitude` / `longitude` when those are missing, and only a JSON number counts; a pair that is not
  * a valid coordinate ({@link isValidFlareLocation}, so also 0, 0) or a value that is not an object reads as null. The

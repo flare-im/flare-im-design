@@ -272,7 +272,7 @@ String flareStoredPreviewText(
 
 /// The kit's words for a system event key (`spec/message-preview-vectors.json`,
 /// Vue's `systemEvent.*`), or '' for a key it does not name. The keys are the
-/// `SystemContent.event_kind` values the social server writes; [name] is the
+/// `SystemContent.event_kind` values the IM Server writes; [name] is the
 /// name the event's parameters carry, for the events whose words include one.
 String _kitSystemEventText(String eventKey, String name, FlareStrings strings) {
   switch (eventKey) {

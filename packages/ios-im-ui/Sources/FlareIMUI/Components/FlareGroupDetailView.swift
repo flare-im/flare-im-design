@@ -106,7 +106,7 @@ public enum FlareGroupFlag: String, Sendable {
 }
 
 /// Localizable copy for ``FlareGroupDetail``. Defaults are Chinese (Feishu-style), matching the
-/// social example app; the kit passes labels as params rather than reading a string catalog.
+/// IM example app; the kit passes labels as params rather than reading a string catalog.
 public struct FlareGroupDetailLabels: Sendable {
     public var title: String?
     public var unavailable: String?

@@ -24,7 +24,7 @@ List<IconData?> _glyphs(WidgetTester tester) => tester
 
 void main() {
   test('a host ranked panel keeps its order, plugins interleaved', () {
-    // The social SDK ranks the "+" panel by the application's layout (10, 20,
+    // The IM SDK ranks the "+" panel by the application's layout (10, 20,
     // 30…): the kit keeps that sequence, not the default table's, even when
     // the host list comes shuffled.
     const ranked = [

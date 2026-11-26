@@ -7,7 +7,7 @@ import 'directory_data.dart';
 /// What a 我 page menu item is: a built-in destination or a plugin page entry.
 enum FlareMeMenuItemKind { builtin, plugin }
 
-/// One item of the social SDK's `features.meMenu`, as the kit reads it.
+/// One item of the IM SDK's `features.meMenu`, as the kit reads it.
 @immutable
 class FlareMeMenuItem {
   const FlareMeMenuItem({
@@ -75,7 +75,7 @@ class FlareMeMenuUpgrade {
   final int? minBuild;
 }
 
-/// The social SDK's `features.meMenu` result: the items in the SDK's order,
+/// The IM SDK's `features.meMenu` result: the items in the SDK's order,
 /// and whether everything was read ([complete] false: the switches or the
 /// plugin catalog were not, and the host reads again later).
 @immutable

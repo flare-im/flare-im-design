@@ -1,5 +1,5 @@
 /**
- * The 我 page's menu as settings sections (spec SettingsList notes, spec/me-menu-vectors.json): the social SDK's
+ * The 我 page's menu as settings sections (spec SettingsList notes, spec/me-menu-vectors.json): the IM SDK's
  * `features.meMenu` result goes in as given, with the host's labels for built-in items and the subtitles by item id
  * (the summaries it read for plugin items, its own copy for built-in pages); the kit owns the copy, the icon fallback,
  * the grouping and what to drop. Order is the SDK's.

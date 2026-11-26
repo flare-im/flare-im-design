@@ -4,7 +4,7 @@ package com.flare.im.ui
 enum class FlareMeMenuBuiltin(val id: String) { Moments("moments"), Reports("reports"), Invite("invite"), Settings("settings") }
 
 /**
- * One item of the social SDK's `features.meMenu`, as the kit reads it: a built-in destination ([kind] `builtin`, [id]
+ * One item of the IM SDK's `features.meMenu`, as the kit reads it: a built-in destination ([kind] `builtin`, [id]
  * moments / reports / invite / settings) or a plugin page entry ([kind] `plugin`, [id] `plugin:<contributionId>`, its
  * [title]). [icon] is a kit icon name; [order] is the SDK's sort key (the kit keeps the given order).
  */
@@ -25,7 +25,7 @@ data class FlareMeMenuUpgrade(val minBuild: Long? = null)
 data class FlareMeMenu(val items: List<FlareMeMenuItem>, val complete: Boolean = true) {
     companion object {
         /**
-         * The social SDK's `features.meMenu` JSON (`{items: [{kind, id, icon?, title?, order, …}], complete}`) as the kit
+         * The IM SDK's `features.meMenu` JSON (`{items: [{kind, id, icon?, title?, order, …}], complete}`) as the kit
          * reads it; fields the kit does not use are skipped. Malformed JSON reads as an empty, incomplete menu.
          */
         fun parse(json: String): FlareMeMenu {

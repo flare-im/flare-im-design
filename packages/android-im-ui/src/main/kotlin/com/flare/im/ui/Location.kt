@@ -43,7 +43,7 @@ data class FlareLocationPlace(
         const val CURRENT_ID = "current"
 
         /**
-         * A place as the social SDK's geo search hands it (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`,
+         * A place as the IM SDK's geo search hands it (`GeoPlace`: `id`, `title`, `address`, `lat`, `lng`,
          * `distanceM`; `spec/location-vectors.json` placeFrom, the same on all four kits). The coordinate is `lat` /
          * `lng`, or `latitude` / `longitude` when those are missing, and only a number counts; a pair that is not a
          * valid coordinate ([FlareLocationFormat.isValid], so also 0, 0) reads as null. The id, title and address are
@@ -83,7 +83,7 @@ object FlareLocationFormat {
     /** The zoom the OpenStreetMap link opens at (`osmZoom`). */
     const val OSM_ZOOM = 17
 
-    /** The map area of a [LocationMessage] (`cardMap`); the social SDK asks for its static map at twice it (528×264). */
+    /** The map area of a [LocationMessage] (`cardMap`); the IM SDK asks for its static map at twice it (528×264). */
     const val CARD_MAP_WIDTH = 264
     const val CARD_MAP_HEIGHT = 132
 

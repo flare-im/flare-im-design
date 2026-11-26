@@ -23,7 +23,7 @@
 
 /**
  * What the viewer may manage in the group, as the host's permission source answers it
- * (the social SDK's `memberCapabilities` carries these fields under the same names).
+ * (the IM SDK's `memberCapabilities` carries these fields under the same names).
  * Absent or false hides the entries the field names.
  */
 export interface FlareGroupCapabilities {
@@ -44,7 +44,7 @@ export const noGroupCapabilities: Readonly<FlareGroupCapabilities> = Object.free
 
 /**
  * What the viewer may do to one member, as the host's permission source answers it
- * (the social SDK's `memberActions`, one entry per member, carries these fields).
+ * (the IM SDK's `memberActions`, one entry per member, carries these fields).
  * Absent or false hides the action.
  */
 export interface FlareMemberActions {

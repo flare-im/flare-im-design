@@ -5,9 +5,9 @@ import { defineComponent, h } from "vue";
 import { useFlareI18nProvider } from "../../../../shared/i18n/useFlareI18n";
 import SystemView from "./SystemView.vue";
 
-const muted = JSON.stringify({ k: "im.preview.system", a: { ek: "group.muted", ik: "social.group.muted", p: { group_id: "g-1", mute_all: "true" } } });
-const renamed = JSON.stringify({ k: "im.preview.system", a: { ek: "group.profile_updated", ik: "social.group.profile_updated", p: { display_name: "周末徒步群", group_id: "g-1" } } });
-const withWords = JSON.stringify({ k: "im.preview.system", a: { ek: "group.muted", fb: "群已开启全员禁言", ik: "social.group.muted" } });
+const muted = JSON.stringify({ k: "im.preview.system", a: { ek: "group.muted", ik: "im.group.muted", p: { group_id: "g-1", mute_all: "true" } } });
+const renamed = JSON.stringify({ k: "im.preview.system", a: { ek: "group.profile_updated", ik: "im.group.profile_updated", p: { display_name: "周末徒步群", group_id: "g-1" } } });
+const withWords = JSON.stringify({ k: "im.preview.system", a: { ek: "group.muted", fb: "群已开启全员禁言", ik: "im.group.muted" } });
 
 function render(locale: "zh-CN" | "en-US", textPreview: string) {
   return mount(defineComponent({

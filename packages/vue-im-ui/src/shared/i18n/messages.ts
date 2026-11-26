@@ -33,7 +33,7 @@ export const flareMessages: Record<string, FlareMessageTree> = {
     account: { transactions: "交易记录", empty: "暂无交易记录", emptyDescription: "收支明细会显示在这里", information: "账户说明与规则", entryDetails: "交易详情", entryId: "记录编号", type: "类型", today: "今天", yesterday: "昨天", otherEntries: "其他记录", showBalance: "显示余额", hideBalance: "隐藏余额", balanceHidden: "余额已隐藏" },
     input: { clear: "清空输入", reveal: "显示密码", hide: "隐藏密码" },
     // Fallback labels for a system line without words of its own, keyed by its event key (`ek`): the
-    // `SystemContent.event_kind` values the social server writes.
+    // `SystemContent.event_kind` values the IM Server writes.
     systemEvent: {
       message: { recalled: "消息已撤回" },
       group: {

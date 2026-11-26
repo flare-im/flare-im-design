@@ -27,7 +27,7 @@ import {
   type FlareConversationAction,
   type FlareViewState,
 } from "@flare-im/vue-ui";
-import { activeId, conversations, conversationsError, loadConversations, loadingConversations, runConversationAction } from "../social/store";
+import { activeId, conversations, conversationsError, loadConversations, loadingConversations, runConversationAction } from "../im/store";
 
 // Only the actions this app performs; archive is left out because there is no archived view.
 const capabilities: ConversationActionCapabilities = { markRead: true, markUnread: true, pin: true, mute: true, clearHistory: true, delete: true };

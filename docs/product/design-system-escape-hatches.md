@@ -37,7 +37,7 @@ Before counts are each app's committed HEAD (the state before this program's edi
 |---|---:|---:|---|---|
 | Styles on kit internals (`:deep`, kit class selectors) | 0 | 0 | none | |
 | `!important` | 2 | 2 | none | Both are in the reduced-motion reset in `app.css`; that is an accessibility rule, not a hatch. |
-| Unsafe casts | 1 | 1 | APP P2 | `social/store.ts` casts core content to the SDK content type for the kit; the SDK type is looser than the core JSON. |
+| Unsafe casts | 1 | 1 | APP P2 | `im/store.ts` casts core content to the SDK content type for the kit; the SDK type is looser than the core JSON. |
 | App-owned toast host and timer | 1 | 0 | fixed (Round 1) | Replaced by `useFlareToast`. |
 | Destructive steps without confirmation | 8 | 0 | fixed (Round 1) | Recall, delete, clear, block, remove friend, leave, dissolve and remove member now confirm through `useFlareConfirm`. |
 | Menu flag table to hide unhandled actions | 14 flags | 0 | fixed (Round 1) | Replaced by the listener mask. |
@@ -167,7 +167,7 @@ Measured again after the round's kit and app changes. The rows below are the one
 | Catalog components referenced (web / Tauri / Flutter / iOS / Android) | 45 / 66 / 46 / 43 / 45 | 50 / 65 / 50 / 47 / 45 | symbol map from `spec/components.json` |
 | App-owned prompt and confirm dialogs (natives) | Flutter, iOS and Android each kept their own single-input dialogs | replaced by the kit presenters (FR-092) | `product-refinement-audit.md` section 8b |
 | App-owned connection copy (five apps) | each app wrote its own phase copy | one kit notice with the copy, tone and recovery (FR-096) | same |
-| App-owned diagnostics buffer (web) | an event ring buffer with no consumer | removed | `web:social/store.ts` |
+| App-owned diagnostics buffer (web) | an event ring buffer with no consumer | removed | `web:im/store.ts` |
 
 Kit changes that removed hatches this round: the connection notice, the prompt and confirm presenters, the member preview and searchable member list, the settings row kinds (a read-only row is no longer a button), `FlareScreen` `readable`, the platform back composable with the web history adapter, the single-pane rule with `layoutChange`, `FlareContact.flareId`, the semantic icon registry, and the dialog-width component token that lets a host present a search palette.
 

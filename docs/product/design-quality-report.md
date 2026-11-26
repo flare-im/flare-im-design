@@ -48,12 +48,12 @@ Not verified: a signed-in session in any app. Signing in needs credentials, whic
 
 ## 3. Consumption
 
-Census over the five social apps (`app-component-consumption.md`, Round 5 update):
+Census over the five IM apps (`app-component-consumption.md`, Round 5 update):
 
 | Measure | Count |
 |---|---:|
 | Catalog components | 150 |
-| Referenced by at least one social app | 78 |
+| Referenced by at least one IM app | 78 |
 | Referenced by all five | 34 |
 | Tauri | 65 |
 | Web | 50 |
@@ -67,7 +67,7 @@ Style hatches: web `:deep` 0 and `!important` 2, Tauri `:deep` 4 and `!important
 
 ## 4. Product review of the golden app
 
-Scores from the frontend-design audit (1 to 10). Round 1 is the live sign-in flow plus the kit reference composition; Rounds 2 to 4 re-scored dimensions where code and harness evidence changed. Round 5 is the first round scored against **the app running at every width** — the audit pass (PASS 1) and the end-of-round score both come from `tests/app-visual`, where an in-memory fixture core replaces the wasm social core at its module boundary, `src/` is untouched, and nothing signs in.
+Scores from the frontend-design audit (1 to 10). Round 1 is the live sign-in flow plus the kit reference composition; Rounds 2 to 4 re-scored dimensions where code and harness evidence changed. Round 5 is the first round scored against **the app running at every width** — the audit pass (PASS 1) and the end-of-round score both come from `tests/app-visual`, where an in-memory fixture core replaces the wasm IM core at its module boundary, `src/` is untouched, and nothing signs in.
 
 | Dimension | Round 1 | Round 2 | Round 3 | Round 4 | R5 audit | R5 end |
 |---|---:|---:|---:|---:|---:|---:|

@@ -717,7 +717,7 @@ internal const val MOMENT_FOLD_CHARS = 280
 internal const val MOMENT_FOLD_LINES = 6
 
 /**
- * Social-feed moment card. Spec: Moments/MomentCard.
+ * Moments feed card. Spec: Moments/MomentCard.
  *
  * People and comments are controls only when the host does something with them: the author's name (and avatar) with
  * [onSelectAuthor], each liker with [onSelectLiker], each comment with [onSelectComment] ([CommentThread]); otherwise
@@ -837,7 +837,7 @@ fun MomentCard(
                 }
             }
             if (detail || moment.likes.isNotEmpty() || moment.comments.isNotEmpty()) {
-                // Vue `.flare-moment__social`: likes and comments under a hairline, on the card's own surface.
+                // Vue `.flare-moment__engagement`: likes and comments under a hairline, on the card's own surface.
                 Column(
                     Modifier.fillMaxWidth().padding(top = FlareSizes.spacing2xs)
                         .drawBehind { drawLine(colors.borderSecondary, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), 1.dp.toPx()) }
