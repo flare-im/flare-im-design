@@ -51,7 +51,7 @@
 
 **Platform:** Browser. The Rust core runs as WASM (`web:im/sdk.ts:11-12`, 12.6 MB `.wasm`); the session token persists in localStorage (`web:im/session.ts:20-32`).
 
-**Framework:** Vue 3.5, vue-router 4, Vite 6, vitest and Playwright. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` 2.0.0-rc.1 source (`flare-im-web-app/vite.config.ts:10-12, 35-52`) while `flare-im-web-app/package.json:13-14` pins ^1.0.9, which lacks IMAppKit, FormSheet and DangerConfirm. One component, `ReportDialog`, comes from `flare-im-vue-ui` (`web:views/MainView.vue:60`).
+**Framework:** Vue 3.5, vue-router 4, Vite 6, vitest and Playwright. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` 2.0.0-rc.1 source (`flare-im-web-app/vite.config.ts:10-12, 35-52`) while `flare-im-web-app/package.json:13-14` pins ^1.0.9, which lacks IMAppKit, FormSheet and DangerConfirm. One component, `ReportDialog`, comes from `@flare-im/im-vue-ui` (`web:views/MainView.vue:60`).
 
 **Purpose:** Golden reference for the Vue kit: shows a complete IM product (auth, chats, contacts, groups, moments, settings) composed from `@flare-im/vue-ui` on the WASM SDK.
 
@@ -250,7 +250,7 @@
 
 **Platform:** Desktop through the Tauri 2 WebView; window minimum width 960, so the kit's mobile and tablet branches are unreachable (`flare-im-tauri-app/src-tauri/tauri.conf.json:17-30`).
 
-**Framework:** Vue 3.5, vue-router 4, naive-ui 2.44, Vite 6; Rust `flare-sdk-tauri` over IPC. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` source whenever the sibling repo exists (`flare-im-tauri-app/vite.config.ts:69-88`); the published pin ^1.0.9 lacks 22 of the symbols the app uses.
+**Framework:** Vue 3.5, vue-router 4, naive-ui 2.44, Vite 6; Rust `flare-im-sdk-tauri` over IPC. Kit `@flare-im/vue-ui` is aliased to the `kit-vue:` source whenever the sibling repo exists (`flare-im-tauri-app/vite.config.ts:69-88`); the published pin ^1.0.9 lacks 22 of the symbols the app uses.
 
 **Purpose:** Parity app: the desktop build of the IM product on the Vue kit, exercising the richest chat surface (batch actions, forward, receipts, pinned bar, previews).
 

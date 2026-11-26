@@ -88,8 +88,8 @@ None of these draws a row, bubble, menu, sheet, dialog, toast or control.
 
 | Import | Kind | Verdict |
 |---|---|---|
-| `flare-im-typescript-sdk`, `flare-im-typescript-sdk/web`, the WASM package | SDK | Expected: data and operations |
-| `flare-im-vue-ui` | Report reason list and validation (`REPORT_REASON_ITEMS`, `validateReportDraft`, `REPORT_DESCRIPTION_MAX`) | Allowed: domain data only. Its UI components are not used (friction log Appendix B, item 17). |
+| `@flare-im/im-typescript-sdk`, `@flare-im/im-typescript-sdk/web`, the WASM package | SDK | Expected: data and operations |
+| `@flare-im/im-vue-ui` | Report reason list and validation (`REPORT_REASON_ITEMS`, `validateReportDraft`, `REPORT_DESCRIPTION_MAX`) | Allowed: domain data only. Its UI components are not used (friction log Appendix B, item 17). |
 | `vue`, `vue-router` | Framework | Expected |
 
 ## Limits of the proof

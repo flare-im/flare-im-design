@@ -161,7 +161,7 @@ Golden app changes in this round, each checked with `vue-tsc` (0 errors), the ap
 | Phone layout | DESIGN_SYSTEM | List and detail declared twice | `activePane` (P1-5) |
 | Message mapping | APP | Edit, reply, attributes and upload state dropped | Passed through (P1-3) |
 | In-conversation search | APP (P1) | Jumps passed a server id that the timeline never matches, so every jump failed after paging history | Result ids use `resolveMessageId` (FR-069) |
-| Report form | APP (P1) | Bespoke modal from `flare-im-vue-ui` with no focus handling | `ReportSheet.vue` composed from kit form components; harness-checked at 1440 light and 390 dark, including submit gating, payload and Escape (FR-068) |
+| Report form | APP (P1) | Bespoke modal from `@flare-im/im-vue-ui` with no focus handling | `ReportSheet.vue` composed from kit form components; harness-checked at 1440 light and 390 dark, including submit gating, payload and Escape (FR-068) |
 | Contacts and moments confirmations | APP | Screen-held `FlareDangerConfirm` state; failures closed the dialog silently | `useFlareConfirm` with actions that throw, so failures stay in the dialog with retry |
 | Global search placement | DESIGN_SYSTEM (P0) | Overlay content became a grid item inside the navigation column | Overlay layer over the shell; harness-checked at desktop and 390 px (FR-070) |
 
