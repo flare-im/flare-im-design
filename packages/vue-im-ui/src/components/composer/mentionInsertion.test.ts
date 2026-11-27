@@ -29,7 +29,7 @@ describe("提及插入", () => {
     // 曾经把常驻 @全员 复选框删掉，理由是"直接打 @全员 就能触发"——那个前提当时不成立。
     // 现在核心认得 all/everyone/全员/所有人，但菜单入口仍必须在，否则用户无从发现。
     expect(composerSource).toContain("selectMentionEveryone");
-    expect(composerSource).toContain('t("mention.everyone")');
+    expect(composerSource).toContain('t("common.everyone")');
   });
 
   it("插入的 @全员 记号必须是核心认得的那几个之一", () => {

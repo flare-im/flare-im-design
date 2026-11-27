@@ -31,7 +31,7 @@ const { t } = useFlareI18nOptional();
 const titleId = `flare-recent-searches-${useId()}`;
 const strings = computed(() => ({
   title: props.title ?? t("recentSearches.title"),
-  clear: props.clearText ?? t("recentSearches.clear"),
+  clear: props.clearText ?? t("common.clear"),
   clearLabel: t("recentSearches.clearLabel"),
 }));
 </script>

@@ -17,7 +17,7 @@ const { t } = useFlareI18nOptional();
 const hintId = `flare-devices-${useId()}`;
 const strings = computed(() => ({
   title: props.title ?? t("deviceSessions.title"),
-  currentText: props.currentText ?? t("deviceSessions.current"),
+  currentText: props.currentText ?? t("common.currentDevice"),
   emptyText: props.emptyText ?? t("deviceSessions.empty"),
   hintText: props.hintText ?? t("deviceSessions.hint"),
 }));

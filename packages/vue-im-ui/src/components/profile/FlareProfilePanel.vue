@@ -57,8 +57,8 @@ const groups = computed<FlareSettingsSection[]>(() =>
   (props.sections ?? [{
     items: props.entries ?? [
       { key: "favorites", label: t("profilePanel.favorites"), icon: "star" },
-      { key: "moments", label: t("profilePanel.moments"), icon: "moments" },
-      { key: "settings", label: t("profilePanel.settings"), icon: "settings" },
+      { key: "moments", label: t("common.moments"), icon: "moments" },
+      { key: "settings", label: t("common.settings"), icon: "settings" },
     ],
   }]).filter(group => group.items.length > 0),
 );
@@ -88,7 +88,7 @@ const groups = computed<FlareSettingsSection[]>(() =>
           <span v-else-if="signaturePlaceholder" class="flare-profile__sig is-placeholder">{{ signaturePlaceholder }}</span>
         </span>
         <span v-if="handles('onEdit') || handles('onQr')" class="flare-profile__tail">
-          <FlareIconButton v-if="handles('onQr')" class="flare-profile__qr" :icon="QrCodeOutline" size="md" shape="square" :ariaLabel="t('qr.open')" @click="emit('qr')" />
+          <FlareIconButton v-if="handles('onQr')" class="flare-profile__qr" :icon="QrCodeOutline" size="md" shape="square" :ariaLabel="t('common.myQrCode')" @click="emit('qr')" />
           <n-icon v-if="handles('onEdit')" aria-hidden="true" size="var(--flare-size-icon-size-sm)" :component="ChevronForwardOutline" />
         </span>
     </div>

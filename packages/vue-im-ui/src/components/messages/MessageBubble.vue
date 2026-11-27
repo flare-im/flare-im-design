@@ -401,7 +401,7 @@ function mediaActionModel(id: MessageMenuMediaAction): MediaHoverActionModel {
     return {
       id,
       action: "openFolder",
-      label: translateOrFallback("messageMenu.openMediaFolder", "Open containing folder"),
+      label: translateOrFallback("common.showInFolder", "Open containing folder"),
       icon: FolderOpenOutline,
       state: "openFolder",
     };

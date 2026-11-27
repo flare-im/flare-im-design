@@ -108,7 +108,7 @@ function inRange(d: number): boolean {
 
     <div class="flare-cal__footer">
       <button type="button" class="flare-cal__btn is-ghost" @click="emit('cancel')">{{ t("calendarBody.cancel") }}</button>
-      <button type="button" class="flare-cal__btn is-primary" @click="emit('today')">{{ t("calendarBody.today") }}</button>
+      <button type="button" class="flare-cal__btn is-primary" @click="emit('today')">{{ t("common.today") }}</button>
     </div>
   </div>
 </template>

@@ -176,7 +176,7 @@ function confirm(): void {
     <p v-if="caption?.trim()" class="flare-contact-picker__caption" data-picker-caption="true">{{ caption }}</p>
 
     <div v-if="searchable" class="flare-contact-picker__search">
-      <FlareSearchBar v-model="query" :placeholder="t('contactPicker.search')" />
+      <FlareSearchBar v-model="query" :placeholder="t('common.search')" />
     </div>
     <FlareFilterTabs
       v-if="groups.length > 1"

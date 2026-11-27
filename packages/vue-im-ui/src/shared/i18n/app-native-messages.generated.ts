@@ -67,7 +67,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "conversationDeleted": "会话已删除",
       "deleteConversationDescription": "将从会话列表删除此聊天。",
       "deleteConversationFailed": "会话未能删除，请重试",
-      "deleteConversationTitle": "删除会话",
       "deleteConversationsDescription": "将删除 {count} 个会话。",
       "deleteFailed": "删除失败，请重试。",
       "deleteFailedCount": "{count} 条消息未能删除，请重试",
@@ -90,8 +89,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "imageSaveFailed": "图片没有保存成功，请重试",
       "imageSaved": "已保存到相册",
       "imageSendFailed": "图片未能发送，请重试",
-      "inviteMembers": "邀请成员",
-      "listLoadFailed": "会话列表加载失败",
       "listRefreshFailed": "会话列表未能刷新",
       "locateDeleted": "没有找到这条消息，它可能已被删除",
       "locateOlderFailed": "更早的消息加载失败，未能定位到这条消息",
@@ -142,22 +139,16 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
     },
     "chatSettings": {
       "adminOnly": "仅群主 / 管理员可编辑",
-      "announcement": "群公告",
       "announcementUpdated": "公告已更新",
       "clearAction": "清空",
       "clearDescription": "将清空当前会话在本地展示的消息记录，此操作不可恢复。",
-      "clearTitle": "清空聊天记录",
-      "dissolveTitle": "解散群聊",
       "groupManagement": "群管理",
       "leaveTitle": "退出群组",
       "left": "已退出群组",
       "loadFailed": "群设置加载失败",
-      "markUnread": "标为未读",
-      "members": "群成员",
       "mute": "消息免打扰",
       "networkRetry": "请检查网络连接后重试",
       "noAnnouncement": "暂无公告",
-      "pin": "置顶会话",
       "refreshFailed": "群设置未能刷新",
       "removeAction": "移除",
       "removeDescription": "将从会话列表中移除此聊天（不退出群组）。",
@@ -177,17 +168,11 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "title": "选择会话开始聊天"
     },
     "common": {
-      "accept": "接受",
-      "confirm": "确定",
       "copied": "已复制!",
-      "copy": "复制",
-      "delete": "删除",
       "loadFailedDetail": "加载失败：{error}",
       "loading": "加载中…",
-      "more": "更多",
       "operationFailed": "操作失败，请重试",
       "refreshFailedDetail": "刷新失败：{error}",
-      "reject": "拒绝",
       "saveFailedDetail": "保存失败：{error}"
     },
     "contact": {
@@ -196,7 +181,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
     "contactChat": {
       "clearDescription": "本地聊天记录将被清空，且无法恢复。",
       "loadFailed": "会话设置加载失败",
-      "notSet": "未设置",
       "refreshFailed": "会话设置未能刷新",
       "remark": "备注名",
       "remarkFriendOnly": "添加为联系人后可设置备注",
@@ -210,8 +194,7 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
     "contactDetail": {
       "blockAction": "拉黑",
       "blockTitle": "拉黑联系人",
-      "removeAction": "删除",
-      "removeTitle": "删除好友"
+      "removeAction": "删除"
     },
     "contacts": {
       "accepted": "已同意",
@@ -273,7 +256,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
     "diagnostics": {
       "eventCount": "事件计数",
       "platform": "平台",
-      "relogin": "重新登录",
       "runtime": "运行时"
     },
     "download": {
@@ -316,7 +298,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "publicSearchIdleDescription": "点击结果即可发起入群申请",
       "publicSearchIdleTitle": "输入关键词搜索公开群",
       "refreshFailed": "群组列表未能刷新，请重试",
-      "required": "必填",
       "searchFriends": "搜索好友昵称",
       "searchPublic": "搜索公开群",
       "selectDescription": "进入群聊，或管理成员、公告与权限",
@@ -328,7 +309,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "codeRequired": "注册需要邀请码，请填写后再试",
       "copied": "邀请码已复制",
       "entryDetail": "邀请码、团队人数与我邀请的人",
-      "entryLabel": "我的邀请",
       "loadFailed": "邀请信息加载失败：{error}",
       "regenerateCooldown": "邀请码更换太频繁，请稍后再试",
       "regenerateDisabled": "当前租户不允许自助更换邀请码",
@@ -348,7 +328,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "endTime": "结束时间（本地）",
       "extra": "extra（每行 key: value 或 key=value）",
       "extraHint": "输入真实扩展字段，每行 key: value",
-      "forward": "合并转发",
       "groupBasic": "基础",
       "groupBusiness": "业务",
       "groupCards": "卡片与链接",
@@ -392,17 +371,10 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "zoom": "地图缩放 zoom（可选 1–18）"
     },
     "moments": {
-      "audienceExclude": "不给谁看",
-      "audienceInclude": "部分可见",
-      "commentTitle": "评论",
-      "deleteAction": "删除",
       "locationHint": "留空即清除位置。",
       "operationFailed": "操作未完成，请重试",
       "publishAction": "发布",
-      "publishMoment": "发布动态",
-      "visibilityFriends": "朋友可见",
-      "visibilityPrivate": "私密",
-      "visibilityPublic": "公开"
+      "publishMoment": "发布动态"
     },
     "plugin": {
       "detailLoadFailed": "暂时无法加载，请重试"
@@ -439,14 +411,12 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "placeholder": "占位",
       "quote": "引用",
       "richText": "富文本",
-      "sticker": "贴纸",
       "systemMessage": "系统消息",
       "thread": "话题",
       "unknown": "未知"
     },
     "privacy": {
       "emailVisibility": "邮箱可见范围",
-      "everyone": "所有人",
       "friendVerification": "加好友验证",
       "friendsOnly": "仅好友",
       "mobileVisibility": "手机号可见范围",
@@ -493,8 +463,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "momentsRangeLoadFailed": "朋友圈范围加载失败，请重试",
       "momentsRangeTitle": "允许朋友查看朋友圈的范围",
       "myProfile": "我的资料",
-      "myQr": "我的二维码",
-      "nickname": "昵称",
       "nicknameHint": "好友列表中展示",
       "noChanges": "没有需要保存的修改",
       "offlineSync": "离线同步",
@@ -541,7 +509,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "history": {
         "empty": "暂无申请记录",
         "hideDetails": "收起资料",
-        "loadMore": "加载更多",
         "title": "申请记录",
         "viewDetails": "查看资料"
       },
@@ -575,9 +542,7 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
         "retryUpload": "重试上传",
         "title": "认证照片",
         "uploadIncomplete": "上传未完成",
-        "uploaded": "已上传",
         "uploading": "上传中…",
-        "uploadingCompact": "上传中",
         "view": "查看照片"
       },
       "policy": {
@@ -611,7 +576,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "amountMinor": "金额（最小单位，100 = 1 元）",
       "amountYuan": "{amount} 元",
       "chooseMember": "选择群成员",
-      "chooseMemberSearch": "搜索群成员",
       "claimedByPeer": "已被领取",
       "confirmRetry": "确认重试同一笔红包",
       "create": "确认扣款并创建红包",
@@ -620,9 +584,7 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "createdPrefix": "已创建：",
       "currency": "币种",
       "deliveryUnknown": "卡片发送未确认，请重发此红包，不要重新扣款。",
-      "depositedNote": "已存入钱包",
       "detailLoadFailed": "红包详情暂时无法加载",
-      "detailTitle": "红包详情",
       "durationDays": "{count} 天",
       "durationHours": "{count} 小时",
       "durationMinutes": "{count} 分钟",
@@ -636,11 +598,9 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "errorRecipientRequired": "请选择领取人",
       "errorShareTooSmall": "单个红包金额不可低于 0.01 元",
       "errorTotalTooLarge": "单个红包总额不可超过 {max} 元",
-      "greeting": "祝福语",
       "greetingDefault": "恭喜发财",
       "historyCredit": "收入",
       "historyDebit": "支出",
-      "kindBadgeLucky": "拼",
       "lifetime": "有效期（秒）",
       "membersLoadFailed": "无法读取群成员，请稍后重试",
       "notFound": "本次查询未找到原提交。若继续，将使用同一命令与原参数重试，不会创建新意图。",
@@ -666,11 +626,9 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "summaryWaiting": "红包金额 {totalAmount} 元，等待对方领取",
       "title": "红包",
       "totalYuan": "¥{amount}",
-      "transactions": "交易记录",
       "unavailable": "插件当前不可用，请联系租户管理员。",
       "wallet": "钱包余额",
       "walletBalance": "余额",
-      "walletEmpty": "暂无交易记录",
       "walletMethod": "钱包（余额 ¥{balance}）",
       "walletMethodChecking": "钱包（正在查询余额）",
       "walletMethodUnknown": "钱包（余额暂不可用）",
@@ -692,17 +650,13 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
     },
     "search": {
       "allTime": "全部时间",
-      "clear": "清除",
-      "custom": "自定义",
       "failedRetry": "搜索失败，请重试",
       "from": "开始",
       "idlePrompt": "输入关键词，搜索消息、联系人和群聊",
       "invalidRange": "开始日期不能晚于结束日期",
       "lastDays": "最近 {count} 天",
       "memberCount": "{count} 名成员",
-      "timeRange": "时间范围",
       "to": "结束",
-      "today": "今天",
       "unknownMember": "未知成员",
       "unlimited": "不限",
       "unnamedGroup": "未命名群聊"
@@ -724,7 +678,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "noUnread": "没有未读会话",
       "openContacts": "打开通讯录",
       "refresh": "刷新会话",
-      "search": "搜索会话",
       "viewAll": "看全部"
     },
     "settings": {
@@ -751,9 +704,7 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "selfName": "我",
       "storageCache": "缓存与本地数据",
       "storageLoadFailed": "存储占用未能读取，请重试",
-      "storageUsage": "存储占用",
-      "title": "设置",
-      "version": "版本"
+      "storageUsage": "存储占用"
     },
     "shell": {
       "appearance": "外观",
@@ -790,12 +741,10 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "selectConversationDescription": "从左侧列表选择会话，聊天将在这里打开。",
       "selectConversationTitle": "选择一个会话",
       "sendFailedBanner": "有消息发送失败，可在消息旁重新发送",
-      "settings": "设置",
       "unread": "未读",
       "waitingEndpoint": "等待 IM 连接 · {endpoint}"
     },
     "storage": {
-      "clearAction": "清理",
       "clearDescription": "清理后无法恢复；需要时会重新下载。聊天记录不受影响。",
       "clearFailed": "有文件没有清理掉，请重试。",
       "clearTitle": "清理{name}"
@@ -819,8 +768,7 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "daysAgo": "{count}天前",
       "hoursAgo": "{count}小时前",
       "justNow": "刚刚",
-      "minutesAgo": "{count}分钟前",
-      "yesterday": "昨天"
+      "minutesAgo": "{count}分钟前"
     },
     "transport": {
       "advanced": "高级 · 网关",
@@ -909,7 +857,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "conversationDeleted": "Conversation deleted",
       "deleteConversationDescription": "This removes the chat from the conversation list.",
       "deleteConversationFailed": "Could not delete the conversation. Try again.",
-      "deleteConversationTitle": "Delete conversation",
       "deleteConversationsDescription": "Delete {count} conversations.",
       "deleteFailed": "Couldn't delete the message. Try again.",
       "deleteFailedCount": "Could not delete {count} messages. Try again.",
@@ -932,8 +879,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "imageSaveFailed": "Could not save the image. Try again.",
       "imageSaved": "Saved to photos",
       "imageSendFailed": "Could not send the image. Try again.",
-      "inviteMembers": "Invite members",
-      "listLoadFailed": "Could not load the conversation list",
       "listRefreshFailed": "Could not refresh the conversation list",
       "locateDeleted": "Message not found. It may have been deleted.",
       "locateOlderFailed": "Could not load earlier messages to locate this message",
@@ -984,22 +929,16 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
     },
     "chatSettings": {
       "adminOnly": "Only the owner and admins can edit",
-      "announcement": "Group announcement",
       "announcementUpdated": "Announcement updated",
       "clearAction": "Clear",
       "clearDescription": "This permanently clears the locally displayed messages in this conversation.",
-      "clearTitle": "Clear chat history",
-      "dissolveTitle": "Dissolve group chat",
       "groupManagement": "Group management",
       "leaveTitle": "Leave group",
       "left": "Left the group",
       "loadFailed": "Could not load group settings",
-      "markUnread": "Mark as unread",
-      "members": "Group members",
       "mute": "Mute notifications",
       "networkRetry": "Check your connection and try again",
       "noAnnouncement": "No announcement",
-      "pin": "Pin conversation",
       "refreshFailed": "Could not refresh group settings",
       "removeAction": "Remove",
       "removeDescription": "This removes the chat from the conversation list without leaving the group.",
@@ -1019,17 +958,11 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "title": "Select a conversation to start chatting"
     },
     "common": {
-      "accept": "Accept",
-      "confirm": "Confirm",
       "copied": "Copied!",
-      "copy": "Copy",
-      "delete": "Delete",
       "loadFailedDetail": "Could not load: {error}",
       "loading": "Loading…",
-      "more": "More",
       "operationFailed": "The action failed. Try again.",
       "refreshFailedDetail": "Could not refresh: {error}",
-      "reject": "Decline",
       "saveFailedDetail": "Could not save: {error}"
     },
     "contact": {
@@ -1038,7 +971,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
     "contactChat": {
       "clearDescription": "Local chat history will be permanently cleared.",
       "loadFailed": "Could not load conversation settings",
-      "notSet": "Not set",
       "refreshFailed": "Could not refresh conversation settings",
       "remark": "Remark",
       "remarkFriendOnly": "Add this person as a contact to set a remark",
@@ -1052,8 +984,7 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
     "contactDetail": {
       "blockAction": "Block",
       "blockTitle": "Block contact",
-      "removeAction": "Remove",
-      "removeTitle": "Remove friend"
+      "removeAction": "Remove"
     },
     "contacts": {
       "accepted": "Accepted",
@@ -1115,7 +1046,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
     "diagnostics": {
       "eventCount": "Event count",
       "platform": "Platform",
-      "relogin": "Sign in again",
       "runtime": "Runtime"
     },
     "download": {
@@ -1158,7 +1088,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "publicSearchIdleDescription": "Select a result to request access",
       "publicSearchIdleTitle": "Enter keywords to search public groups",
       "refreshFailed": "Could not refresh groups. Try again.",
-      "required": "Required",
       "searchFriends": "Search friend names",
       "searchPublic": "Search public groups",
       "selectDescription": "Open the group chat or manage members, announcements and permissions",
@@ -1170,7 +1099,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "codeRequired": "An invite code is required to register",
       "copied": "Invite code copied",
       "entryDetail": "Invite code, team size and the people you invited",
-      "entryLabel": "My invite",
       "loadFailed": "Failed to load invite data: {error}",
       "regenerateCooldown": "You regenerated your code recently; try again later",
       "regenerateDisabled": "This tenant does not allow regenerating your invite code",
@@ -1190,7 +1118,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "endTime": "End time (local)",
       "extra": "extra (one key: value or key=value per line)",
       "extraHint": "Enter real extension fields, one key: value per line",
-      "forward": "Merged forward",
       "groupBasic": "Basic",
       "groupBusiness": "Business",
       "groupCards": "Cards and links",
@@ -1234,17 +1161,10 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "zoom": "Map zoom (optional, 1–18)"
     },
     "moments": {
-      "audienceExclude": "Hide from",
-      "audienceInclude": "Selected friends",
-      "commentTitle": "Comment",
-      "deleteAction": "Delete",
       "locationHint": "Leave empty to clear the location.",
       "operationFailed": "Could not complete the action. Try again.",
       "publishAction": "Post",
-      "publishMoment": "Post a moment",
-      "visibilityFriends": "Friends",
-      "visibilityPrivate": "Private",
-      "visibilityPublic": "Public"
+      "publishMoment": "Post a moment"
     },
     "plugin": {
       "detailLoadFailed": "Couldn't load this. Try again."
@@ -1281,14 +1201,12 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "placeholder": "Placeholder",
       "quote": "Quote",
       "richText": "Rich text",
-      "sticker": "Sticker",
       "systemMessage": "System message",
       "thread": "Thread",
       "unknown": "Unknown"
     },
     "privacy": {
       "emailVisibility": "Email visibility",
-      "everyone": "Everyone",
       "friendVerification": "Friend verification",
       "friendsOnly": "Friends only",
       "mobileVisibility": "Phone number visibility",
@@ -1335,8 +1253,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "momentsRangeLoadFailed": "Could not load the moments range. Try again.",
       "momentsRangeTitle": "How much of your moments friends can see",
       "myProfile": "My profile",
-      "myQr": "My QR code",
-      "nickname": "Nickname",
       "nicknameHint": "Shown in friends' contact lists",
       "noChanges": "No changes to save",
       "offlineSync": "Offline sync",
@@ -1383,7 +1299,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "history": {
         "empty": "No applications yet",
         "hideDetails": "Hide details",
-        "loadMore": "Load more",
         "title": "Application history",
         "viewDetails": "View details"
       },
@@ -1417,9 +1332,7 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
         "retryUpload": "Retry upload",
         "title": "Verification photo",
         "uploadIncomplete": "Upload incomplete",
-        "uploaded": "Uploaded",
         "uploading": "Uploading…",
-        "uploadingCompact": "Uploading",
         "view": "View photo"
       },
       "policy": {
@@ -1453,7 +1366,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "amountMinor": "Amount (minor units, 100 = 1.00)",
       "amountYuan": "¥{amount}",
       "chooseMember": "Choose a member",
-      "chooseMemberSearch": "Search members",
       "claimedByPeer": "Opened",
       "confirmRetry": "Confirm retry of original packet",
       "create": "Confirm debit and create packet",
@@ -1462,9 +1374,7 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "createdPrefix": "Created: ",
       "currency": "Currency",
       "deliveryUnknown": "Delivery unconfirmed. Resend this packet without another debit.",
-      "depositedNote": "Added to your wallet",
       "detailLoadFailed": "Couldn't load this red packet",
-      "detailTitle": "Red packet details",
       "durationDays": "{count} d",
       "durationHours": "{count} h",
       "durationMinutes": "{count} min",
@@ -1478,11 +1388,9 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "errorRecipientRequired": "Choose who gets it",
       "errorShareTooSmall": "Each share must be at least ¥0.01",
       "errorTotalTooLarge": "A packet can hold at most ¥{max}",
-      "greeting": "Greeting",
       "greetingDefault": "Best wishes",
       "historyCredit": "Received",
       "historyDebit": "Sent",
-      "kindBadgeLucky": "Lucky",
       "lifetime": "Lifetime (seconds)",
       "membersLoadFailed": "Couldn't load the members. Try again later.",
       "notFound": "The original submission was not found. Confirm to retry the same command and original details.",
@@ -1508,11 +1416,9 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "summaryWaiting": "¥{totalAmount}, waiting to be opened",
       "title": "Red packet",
       "totalYuan": "¥{amount}",
-      "transactions": "Transactions",
       "unavailable": "Plugin unavailable. Contact your administrator.",
       "wallet": "Wallet balance",
       "walletBalance": "Balance",
-      "walletEmpty": "No transactions yet",
       "walletMethod": "Wallet (balance ¥{balance})",
       "walletMethodChecking": "Wallet (checking the balance)",
       "walletMethodUnknown": "Wallet (balance unavailable)",
@@ -1534,17 +1440,13 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
     },
     "search": {
       "allTime": "All time",
-      "clear": "Clear",
-      "custom": "Custom",
       "failedRetry": "Search failed. Try again.",
       "from": "From",
       "idlePrompt": "Search messages, contacts and group chats",
       "invalidRange": "The start date must not be after the end date",
       "lastDays": "Last {count} days",
       "memberCount": "{count} members",
-      "timeRange": "Time range",
       "to": "To",
-      "today": "Today",
       "unknownMember": "Unknown member",
       "unlimited": "Any time",
       "unnamedGroup": "Unnamed group"
@@ -1566,7 +1468,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "noUnread": "No unread conversations",
       "openContacts": "Open contacts",
       "refresh": "Refresh conversations",
-      "search": "Search conversations",
       "viewAll": "View all"
     },
     "settings": {
@@ -1593,9 +1494,7 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "selfName": "Me",
       "storageCache": "Cache and local data",
       "storageLoadFailed": "Could not measure storage. Try again.",
-      "storageUsage": "Storage usage",
-      "title": "Settings",
-      "version": "Version"
+      "storageUsage": "Storage usage"
     },
     "shell": {
       "appearance": "Appearance",
@@ -1632,12 +1531,10 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "selectConversationDescription": "Select a conversation from the list to open it here.",
       "selectConversationTitle": "Select a conversation",
       "sendFailedBanner": "A message failed to send. Retry it beside the message.",
-      "settings": "Settings",
       "unread": "Unread",
       "waitingEndpoint": "Waiting for IM · {endpoint}"
     },
     "storage": {
-      "clearAction": "Clear",
       "clearDescription": "Cleared files can't be restored and will be downloaded again when needed. Chat history is not affected.",
       "clearFailed": "Some files couldn't be cleared. Try again.",
       "clearTitle": "Clear {name}"
@@ -1661,8 +1558,7 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "daysAgo": "{count}d ago",
       "hoursAgo": "{count}h ago",
       "justNow": "Just now",
-      "minutesAgo": "{count}m ago",
-      "yesterday": "Yesterday"
+      "minutesAgo": "{count}m ago"
     },
     "transport": {
       "advanced": "Advanced · Gateway",

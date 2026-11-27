@@ -28,10 +28,10 @@ watch(() => props.searchVisible, (visible) => { if (!visible) query.value = ""; 
 </script>
 
 <template>
-  <section class="composer-surface composer-more-surface" :aria-label="t('composer.more')">
+  <section class="composer-surface composer-more-surface" :aria-label="t('common.more')">
     <header v-if="searchVisible || titleVisible || closeVisible" class="composer-more-header">
       <input v-if="searchVisible" v-model="query" class="composer-panel-search" :placeholder="t('composer.searchActions')" :aria-label="t('composer.searchActions')" />
-      <span v-else-if="titleVisible">{{ t('composer.more') }}</span>
+      <span v-else-if="titleVisible">{{ t('common.more') }}</span>
       <button v-if="closeVisible" type="button" class="composer-more-close" :aria-label="t('composer.closePanel')" @click="emit('close')"><n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="CloseOutline" /></button>
     </header>
     <FlareComposerActionPanel v-if="filtered.length || loading" class="composer-more-grid" :actions="filtered" :loading="loading" :columns="4" :form-factor="formFactor ?? 'desktop'" @action="emit('select', $event)" />

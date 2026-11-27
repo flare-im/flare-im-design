@@ -37,7 +37,7 @@ const saved = computed(() => props.state === "openFolder" || props.state === "do
 
 const subline = computed(() => [props.size, props.ext].filter(Boolean).join(" · "));
 const actionLabel = computed(() => {
-  if (saved.value) return t("messageMenu.openMediaFolder");
+  if (saved.value) return t("common.showInFolder");
   switch (props.state) {
     case "downloading":
       return t("messageMenu.downloadingMedia");

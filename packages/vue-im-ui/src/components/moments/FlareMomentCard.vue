@@ -49,9 +49,9 @@ function threadListeners(): Record<string, (...args: never[]) => void> {
 function menuItems(): FlareActionItem<string | Component>[] {
   return [
     { id: 'like', label: t(props.moment.likedBySelf ? 'moment.unlike' : 'moment.like'), icon: props.moment.likedBySelf ? HeartDislikeOutline : HeartOutline, visible: handles('onLike') },
-    { id: 'comment', label: t('moment.comment'), icon: 'comment', visible: handles('onComment') },
-    { id: 'delete', label: t('moment.delete'), icon: 'delete', visible: Boolean(props.canDelete), danger: true, group: 'manage' },
-    { id: 'report', label: t('moment.report'), icon: 'report', visible: !props.canDelete && Boolean(props.canReport), group: 'manage' },
+    { id: 'comment', label: t('common.comment'), icon: 'comment', visible: handles('onComment') },
+    { id: 'delete', label: t('common.delete'), icon: 'delete', visible: Boolean(props.canDelete), danger: true, group: 'manage' },
+    { id: 'report', label: t('common.report'), icon: 'report', visible: !props.canDelete && Boolean(props.canReport), group: 'manage' },
   ];
 }
 function selectAction(id: string): void {
@@ -85,15 +85,15 @@ function selectAction(id: string): void {
         <div v-else class="flare-moment__name">{{ moment.author.name }}</div>
         <span v-if="moment.time" class="flare-moment__time">{{ moment.time }}</span>
         <div v-if="hasActions()" class="flare-moment__actions">
-          <FlareActionMenu v-model:open="menuOpen" :items="menuItems()" :label="t('moment.more')" placement="left" orientation="horizontal" @select="selectAction">
+          <FlareActionMenu v-model:open="menuOpen" :items="menuItems()" :label="t('common.more')" placement="left" orientation="horizontal" @select="selectAction">
             <FlareIconButton
               class="flare-moment__more"
               :icon="EllipsisHorizontal"
               size="sm"
               shape="square"
               variant="plain"
-              :ariaLabel="t('moment.more')"
-              :title="t('moment.more')"
+              :ariaLabel="t('common.more')"
+              :title="t('common.more')"
             />
           </FlareActionMenu>
         </div>

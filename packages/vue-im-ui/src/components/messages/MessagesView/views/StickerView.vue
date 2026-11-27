@@ -37,7 +37,7 @@ const fallbackText = computed(() => t("preview.sticker"));
       :load-src="loadSrc"
       :animated="Boolean(playAnimated)"
       :fallback-text="stickerUrl || loadSrc ? '' : fallbackText"
-:alt="t('preview.stickerLabel')"
+:alt="t('common.sticker')"
     />
   </div>
 </template>

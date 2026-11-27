@@ -60,7 +60,7 @@ const strings = computed(() => ({
   markReadText: props.markReadText ?? t("conversationBatchToolbar.markRead"),
   muteText: props.muteText ?? t("conversationBatchToolbar.mute"),
   archiveText: props.archiveText ?? t("conversationBatchToolbar.archive"),
-  deleteText: props.deleteText ?? t("conversationBatchToolbar.delete"),
+  deleteText: props.deleteText ?? t("common.delete"),
   cancelText: props.cancelText ?? t("conversationBatchToolbar.cancel"),
   busyText: props.busyText ?? t("conversationBatchToolbar.busy"),
   succeededSummaryText: props.succeededSummaryText ?? t("conversationBatchToolbar.succeededSummary"),

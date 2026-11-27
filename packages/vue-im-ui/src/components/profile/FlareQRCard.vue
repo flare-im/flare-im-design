@@ -30,7 +30,7 @@ defineExpose({ exportSvg: () => matrix.value?.exportSvg() ?? null, exportPng: as
 </script>
 
 <template>
-  <section class="flare-qr-card" :aria-label="t('scan.myCode')" :aria-busy="busy">
+  <section class="flare-qr-card" :aria-label="t('common.myQrCode')" :aria-busy="busy">
     <div class="flare-qr-card__head">
       <FlareAvatar :user-id="name" :display-name="name" :avatar-url="avatarUrl" :size="40" />
       <div class="flare-qr-card__id">

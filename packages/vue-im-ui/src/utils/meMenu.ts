@@ -33,10 +33,10 @@ export interface FlareMeMenu {
 }
 
 const BUILTIN_KEYS: Readonly<Record<FlareMeMenuBuiltinId, string>> = {
-  moments: "meMenu.moments",
+  moments: "common.moments",
   reports: "meMenu.reports",
   invite: "meMenu.invite",
-  settings: "meMenu.settings",
+  settings: "common.settings",
 };
 
 const isBuiltin = (id: string): id is FlareMeMenuBuiltinId => Object.prototype.hasOwnProperty.call(BUILTIN_KEYS, id);

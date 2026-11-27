@@ -565,7 +565,7 @@ const messageListTopPadding = computed(
 );
 
 function timeLabel(timestamp: number): string {
-  return timelineDateLabel(timestamp, locale.value, { today: t("timeline.today"), yesterday: t("timeline.yesterday") });
+  return timelineDateLabel(timestamp, locale.value, { today: t("common.today"), yesterday: t("common.yesterday") });
 }
 
 function getScrollContainer(): HTMLElement | null {

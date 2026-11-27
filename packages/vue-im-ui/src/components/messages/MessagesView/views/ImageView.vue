@@ -38,7 +38,7 @@ const canDownload = computed(() => props.mediaAction === "download" && !saved.va
 // The preview's key: a download while the picture is not saved, its folder once it is.
 const primaryIcon = computed(() => (canReveal.value ? flareIcons.folder : canDownload.value ? DownloadOutline : undefined));
 const primaryTitle = computed(() =>
-  canReveal.value ? t("messageMenu.openMediaFolder") : canDownload.value ? t("media.downloadImage") : "",
+  canReveal.value ? t("common.showInFolder") : canDownload.value ? t("media.downloadImage") : "",
 );
 function primaryAction(): void {
   if (canReveal.value) emit("media-action", "openFolder");

@@ -417,7 +417,7 @@ const locateIcon = flareIcons.locate;
     </div>
 
     <footer class="flare-location-picker__foot">
-      <FlareButton block :label="t('location.send')" :loading="sending" :disabled="!canSend || sending" data-location-send="true" @click="send" />
+      <FlareButton block :label="t('common.send')" :loading="sending" :disabled="!canSend || sending" data-location-send="true" @click="send" />
     </footer>
   </section>
 </template>

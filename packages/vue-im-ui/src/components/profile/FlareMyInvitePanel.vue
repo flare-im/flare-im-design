@@ -98,7 +98,7 @@ const showEmpty = computed(() => !props.loading && props.invitees.length === 0 &
         <FlareButton
           class="flare-my-invite__copy-button"
           size="sm"
-          :label="t('myInvite.copy')"
+          :label="t('common.copy')"
           @click="emit('copy', code)"
         />
       </div>

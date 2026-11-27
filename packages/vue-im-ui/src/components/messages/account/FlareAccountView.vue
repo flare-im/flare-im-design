@@ -157,8 +157,8 @@ const groups = computed(() => {
 function dayLabel(at?: number): string {
   if (flareAccountDayKey(at) === "unknown") return t("account.otherEntries");
   const today = new Date(), yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  if (flareAccountDayKey(at) === flareAccountDayKey(today.getTime())) return t("account.today");
-  if (flareAccountDayKey(at) === flareAccountDayKey(yesterday.getTime())) return t("account.yesterday");
+  if (flareAccountDayKey(at) === flareAccountDayKey(today.getTime())) return t("common.today");
+  if (flareAccountDayKey(at) === flareAccountDayKey(yesterday.getTime())) return t("common.yesterday");
   return new Intl.DateTimeFormat(locale.value, { year: new Date(at!).getFullYear() === today.getFullYear() ? undefined : "numeric", month: "short", day: "numeric" }).format(at);
 }
 // §5.8 ledger line, as PluginRowsBlock's records: the sign picks the leading icon (income arrow-down, expense send).

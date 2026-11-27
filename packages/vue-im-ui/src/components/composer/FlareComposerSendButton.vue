@@ -13,7 +13,7 @@ import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 const props = defineProps<{ active: boolean; label?: string; glyphSize?: "md" | "lg" }>();
 const { t } = useFlareI18n();
 const strings = computed(() => ({
-  label: props.label ?? t("composerSendButton.label"),
+  label: props.label ?? t("common.send"),
 }));
 const emit = defineEmits<{ (e: "send"): void }>();
 function click() {

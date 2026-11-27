@@ -99,7 +99,7 @@ const menuOptions = computed(() =>
         :loading="overflowBusy"
         data-row-action-more
       >
-        {{ t("dataTable.moreActions") }}
+        {{ t("common.more") }}
         <template #icon
           ><NIcon aria-hidden="true" :component="ChevronDown"
         /></template>

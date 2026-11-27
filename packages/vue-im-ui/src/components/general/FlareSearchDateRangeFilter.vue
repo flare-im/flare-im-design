@@ -48,11 +48,11 @@ const props = withDefaults(defineProps<{
 });
 const { t } = useFlareI18n();
 const strings = computed(() => ({
-  title: props.title ?? t("searchDateRangeFilter.title"),
+  title: props.title ?? t("common.timeRange"),
   customText: props.customText ?? t("searchDateRangeFilter.custom"),
   fromLabel: props.fromLabel ?? t("searchDateRangeFilter.from"),
   toLabel: props.toLabel ?? t("searchDateRangeFilter.to"),
-  clearText: props.clearText ?? t("searchDateRangeFilter.clear"),
+  clearText: props.clearText ?? t("common.clear"),
   unlimitedText: props.unlimitedText ?? t("searchDateRangeFilter.unlimited"),
   invalidText: props.invalidText ?? t("searchDateRangeFilter.invalid"),
 }));

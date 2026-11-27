@@ -591,7 +591,7 @@ function submitInvite() {
               <span v-if="r.message" class="flare-group-detail__req-msg">{{ r.message }}</span>
             </div>
             <div class="flare-group-detail__req-actions">
-              <FlareButton size="sm" variant="secondary" @click="emit('respondRequest', r.requestId, false)">{{ t("group.reject") }}</FlareButton>
+              <FlareButton size="sm" variant="secondary" @click="emit('respondRequest', r.requestId, false)">{{ t("common.reject") }}</FlareButton>
               <FlareButton size="sm" @click="emit('respondRequest', r.requestId, true)">{{ t("group.approve") }}</FlareButton>
             </div>
           </div>

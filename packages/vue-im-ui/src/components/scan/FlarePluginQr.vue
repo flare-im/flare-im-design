@@ -33,5 +33,5 @@ watch(() => [props.token, props.ttlMs] as const, () => {
 watch(() => props.encodeQr, () => { if (phase.value === "failed" && props.encodeQr) void encode(); });
 onBeforeUnmount(() => { generation++; clearTimeout(timer); });
 </script>
-<template><div v-if="token" class="flare-plugin-qr" :aria-busy="phase === 'loading'"><FlareQrMatrix v-if="phase === 'ready'" :payload="payload" :label="caption || t('scan.myCode')" /><FlareStatusBanner v-else :text="phase === 'expired' ? t('scan.codeExpired') : phase === 'failed' ? t('qr.unavailable') : t('scan.phases.loading')" :tone="phase === 'expired' || phase === 'failed' ? 'warning' : 'info'" /><p v-if="caption">{{ caption }}</p></div></template>
+<template><div v-if="token" class="flare-plugin-qr" :aria-busy="phase === 'loading'"><FlareQrMatrix v-if="phase === 'ready'" :payload="payload" :label="caption || t('common.myQrCode')" /><FlareStatusBanner v-else :text="phase === 'expired' ? t('scan.codeExpired') : phase === 'failed' ? t('qr.unavailable') : t('scan.phases.loading')" :tone="phase === 'expired' || phase === 'failed' ? 'warning' : 'info'" /><p v-if="caption">{{ caption }}</p></div></template>
 <style scoped>.flare-plugin-qr { width: min(100%, 280px); margin-inline: auto; }.flare-plugin-qr p { text-align: center; color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); }</style>

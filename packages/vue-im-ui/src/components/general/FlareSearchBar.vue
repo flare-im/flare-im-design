@@ -33,10 +33,10 @@ const props = withDefaults(
 );
 const { t } = useFlareI18n();
 const strings = computed(() => ({
-  placeholder: props.placeholder ?? t("searchBar.placeholder"),
+  placeholder: props.placeholder ?? t("common.search"),
   clear: t("searchBar.clear"),
   cancel: t("searchBar.cancel"),
-  entry: props.placeholder || t("searchBar.placeholder"),
+  entry: props.placeholder || t("common.search"),
 }));
 const emit = defineEmits<{
   (e: "update:modelValue", v: string): void;

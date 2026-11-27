@@ -70,12 +70,12 @@ const MENU_LABEL_KEY: Record<string, string> = {
   pin: "messageMenu.pin",
   pinSelf: "messageMenu.pinSelf",
   unpin: "messageMenu.unpin",
-  copy: "messageMenu.copy",
+  copy: "common.copy",
   edit: "messageMenu.edit",
   preview: "messageMenu.preview",
   downloadMedia: "messageMenu.downloadMedia",
-  openMediaFolder: "messageMenu.openMediaFolder",
-  delete: "messageMenu.delete",
+  openMediaFolder: "common.showInFolder",
+  delete: "common.delete",
   noop: "messageMenu.noActions",
 };
 

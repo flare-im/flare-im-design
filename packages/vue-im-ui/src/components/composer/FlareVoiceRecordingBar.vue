@@ -50,7 +50,7 @@ const bars = computed(() => {
       v-else
       type="button"
       class="flare-voice-rec__send"
-      :aria-label="t('recording.send')"
+      :aria-label="t('common.send')"
       @click="emit('send')"
     >
       <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="SendOutline" />

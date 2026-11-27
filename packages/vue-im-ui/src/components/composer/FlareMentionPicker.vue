@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<{
 const { t } = useFlareI18n();
 const strings = computed(() => ({
   searchPlaceholder: props.searchPlaceholder ?? t("mentionPicker.searchPlaceholder"),
-  everyoneLabel: props.everyoneLabel ?? t("mentionPicker.everyone"),
+  everyoneLabel: props.everyoneLabel ?? t("common.everyone"),
   emptyText: props.emptyText ?? t("mentionPicker.empty"),
 }));
 const emit = defineEmits<{ select: [candidate: FlareMentionCandidate]; close: [] }>();

@@ -10,7 +10,7 @@ const strings = computed(() => ({
   title: props.title ?? t("transferQueue.title"),
   emptyText: props.emptyText ?? t("transferQueue.empty"),
   retryFailedText: props.retryFailedText ?? t("transferQueue.retryFailed"),
-  reloadText: props.reloadText ?? t("transferQueue.reload"),
+  reloadText: props.reloadText ?? t("common.reload"),
 }));
 const emit = defineEmits<{action:[value:{id:string;action:TransferAction}];retryFailed:[ids:string[]];reload:[]}>();
 const retryIds = computed(()=>retryableTransferIds(props.items));

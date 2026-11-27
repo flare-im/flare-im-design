@@ -198,7 +198,7 @@ const dayHeadings = computed(() =>
     { columns: props.block.columns, rows: rows.value, groupByDay: props.block.groupByDay },
     nowMs,
     props.strings,
-    { today: t("account.today"), yesterday: t("account.yesterday") },
+    { today: t("common.today"), yesterday: t("common.yesterday") },
   ),
 );
 // R3: a toned (or unmapped) cell is a status — a Tag under the row's lines, left out of the joined text.

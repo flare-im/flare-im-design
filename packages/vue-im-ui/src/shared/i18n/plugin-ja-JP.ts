@@ -2,14 +2,13 @@ import { registerFlareMessages } from "./messages";
 
 export function registerFlarePluginJapanese(): void {
   registerFlareMessages("ja-JP", {
-    common: { loading: "読み込み中", retry: "再試行", cancel: "キャンセル", confirm: "確認" },
+    common: { loading: "読み込み中", retry: "再試行", cancel: "キャンセル", confirm: "確認", search: "検索" },
     contactPicker: {
       selectedCount: "{count}人を選択中",
       removeSelection: "{name}の選択を解除",
       title: "連絡先を選択",
       friends: "友達",
       groupMembers: "グループのメンバー",
-      search: "検索",
       empty: "連絡先がありません",
       noResults: "該当する連絡先がありません",
       selfSuffix: "（自分）",

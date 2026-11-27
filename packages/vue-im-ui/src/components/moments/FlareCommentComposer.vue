@@ -21,12 +21,12 @@ watch(() => props.replyTo?.id, id => { if (id && !props.busy && !props.disabled)
 watch(() => props.busy, (busy, wasBusy) => { if (wasBusy && !busy && restoreFocus && !props.disabled) { restoreFocus = false; void nextTick(focus); } });
 </script>
 <template>
- <form ref="root" class="flare-comment-composer" :aria-label="t('moment.comment')" :aria-busy="busy" @submit.prevent="submit">
+ <form ref="root" class="flare-comment-composer" :aria-label="t('common.comment')" :aria-busy="busy" @submit.prevent="submit">
   <FlareComposerReplyStrip v-if="replyTo" :sender-name="replyTo.author.name" :summary="replyTo.text" :label="t('moment.replyTo')" :disabled="busy || disabled" @cancel="!busy && !disabled && emit('cancelReply')" />
   <p v-if="error" class="flare-comment-composer__error" role="alert">{{ error }}</p>
   <div class="flare-comment-composer__row" :class="{ 'is-counted': value.length >= maxLength * 0.8 }">
-   <FlareTextarea v-model="value" :aria-label="replyTo ? t('moment.replyToUser', { name: replyTo.author.name }) : t('moment.comment')" :placeholder="t('moment.commentPlaceholder')" size="sm" :rows="1" :max-rows="3" :maxlength="maxLength" :show-count="value.length >= maxLength * 0.8" :disabled="busy || disabled" @enter="submit" />
-   <FlareButton size="sm" :loading="busy" :disabled="busy || disabled || !value.trim()" @click="submit">{{ t(error ? 'common.retry' : 'composerSendButton.label') }}</FlareButton>
+   <FlareTextarea v-model="value" :aria-label="replyTo ? t('moment.replyToUser', { name: replyTo.author.name }) : t('common.comment')" :placeholder="t('moment.commentPlaceholder')" size="sm" :rows="1" :max-rows="3" :maxlength="maxLength" :show-count="value.length >= maxLength * 0.8" :disabled="busy || disabled" @enter="submit" />
+   <FlareButton size="sm" :loading="busy" :disabled="busy || disabled || !value.trim()" @click="submit">{{ t(error ? 'common.retry' : 'common.send') }}</FlareButton>
   </div>
  </form>
 </template>

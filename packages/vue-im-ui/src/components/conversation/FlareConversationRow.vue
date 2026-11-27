@@ -91,7 +91,7 @@ const previewVisual = computed<MessagePreviewVisual>(() => {
 const previewIsMedia = computed(() => previewVisual.value.kind === "emoji" || previewVisual.value.kind === "sticker");
 const previewMediaLabel = computed(() => {
   const visual = previewVisual.value;
-  if (visual.kind === "sticker") return t("conversation.previewSticker");
+  if (visual.kind === "sticker") return t("common.sticker");
   if (visual.kind === "emoji") return visual.label || t("conversation.previewEmoji");
   return "";
 });
@@ -137,7 +137,7 @@ const timeText = computed(() => {
   if (!raw) return "";
   const date = new Date(raw);
   if (!Number.isFinite(date.getTime())) return "";
-  return formatConversationTime(date.getTime(), locale.value, t("timeline.yesterday"));
+  return formatConversationTime(date.getTime(), locale.value, t("common.yesterday"));
 });
 
 const actionSnapshot = computed(() => ({

@@ -107,7 +107,7 @@ const isSelected = (id: string): boolean => selected.value.includes(id);
         :disabled="busy || selected.length === 0"
         @click="emit('confirm', selected)"
       >
-        {{ t("forwardPicker.send") }}
+        {{ t("common.send") }}
       </button>
     </footer>
   </div>

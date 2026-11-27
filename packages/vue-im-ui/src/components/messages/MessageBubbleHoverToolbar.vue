@@ -118,7 +118,7 @@ function openMoreMenu(): void {
         <button
           type="button"
           class="im-react-quick__cell im-react-quick__more"
-          :aria-label="t('message.moreAria')"
+          :aria-label="t('common.more')"
           @click="emojiExpanded = true"
         >
           <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.more" />
@@ -152,7 +152,7 @@ function openMoreMenu(): void {
       @action="(actionId: string, id: string) => emit('action', actionId, id)"
       @copy="(id: string, copied: boolean) => emit('copy', id, copied)"
     >
-      <n-button text class="im-bar-btn" :focusable="focusable" :aria-label="t('message.moreAria')" @click.stop="openMoreMenu">
+      <n-button text class="im-bar-btn" :focusable="focusable" :aria-label="t('common.more')" @click.stop="openMoreMenu">
         <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.more" />
       </n-button>
     </MessageMenu>

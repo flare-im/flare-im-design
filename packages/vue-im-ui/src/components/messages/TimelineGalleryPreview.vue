@@ -35,7 +35,7 @@ const download = computed<(() => void) | null>(() => {
 const reveal = computed(() => entry.value?.reveal ?? null);
 const primaryIcon = computed(() => (reveal.value ? flareIcons.folder : download.value ? DownloadOutline : undefined));
 const primaryTitle = computed(() =>
-  reveal.value ? t("messageMenu.openMediaFolder") : download.value ? t("media.downloadImage") : "",
+  reveal.value ? t("common.showInFolder") : download.value ? t("media.downloadImage") : "",
 );
 function primaryAction(): void {
   if (reveal.value) reveal.value();

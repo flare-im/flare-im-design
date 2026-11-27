@@ -184,7 +184,7 @@ export function previewVisualFromMessageContent(
     const sticker = pickNestedPayload(elem, "sticker");
     return {
       kind: "sticker",
-      label: resolveFlareMessage(locale, "preview.stickerLabel"),
+      label: resolveFlareMessage(locale, "common.sticker"),
       stickerId: readString(sticker, "stickerId", "sticker_id", "id") || readString(root, "stickerId", "sticker_id", "id"),
       packageId: readString(sticker, "packageId", "package_id") || readString(root, "packageId", "package_id"),
       url: readString(sticker, "url") || readString(root, "url"),
@@ -239,7 +239,7 @@ function storedPreviewPayloadVisual(payload: StoredPreviewPayload, locale?: stri
     case "im.preview.sticker":
       return {
         kind: "sticker",
-        label: resolveFlareMessage(locale, "preview.stickerLabel"),
+        label: resolveFlareMessage(locale, "common.sticker"),
         stickerId: readString(args, "sid", "stickerId", "sticker_id", "id", "s"),
         packageId: readString(args, "pid", "packageId", "package_id"),
         url: readString(args, "u", "url"),

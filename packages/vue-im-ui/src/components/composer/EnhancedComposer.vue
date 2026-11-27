@@ -239,7 +239,7 @@ const replyPreviewWarn = computed(() => /fail|error|invalid|expired|warn/i.test(
 const replyTitle = computed(() =>
   t("composer.replyTo", { name: props.replySender?.trim() || t("composer.replyFallback") }),
 );
-const sendTitle = computed(() => (props.editing ? t("composer.saveEdit") : t("composer.send")));
+const sendTitle = computed(() => (props.editing ? t("composer.saveEdit") : t("common.send")));
 const inputPlaceholder = computed(
   () => props.placeholder || (props.editing ? t("composer.editingPlaceholder") : props.targetName ? t("composer.sendToTarget", { name: props.targetName }) : t("composer.messagePlaceholder")),
 );
@@ -624,7 +624,7 @@ function selectMentionEveryone(): void {
   const focusEditor = !touchKeyboard() || mentionTriggerIndex.value >= 0;
   mentionMenuOpen.value = false;
   selectTypedMentionTrigger();
-  insertAtCursor(`@${t("mention.everyone")} `, focusEditor);
+  insertAtCursor(`@${t("common.everyone")} `, focusEditor);
 }
 
 function insertAtCursor(text: string, focusEditor = !mediaPanelActive.value || !touchKeyboard()): void {
@@ -1064,7 +1064,7 @@ onBeforeUnmount(() => {
         <n-button v-if="richTextToolAvailable" circle quaternary class="composer-toolbar__rich" :title="t('composer.richText')" :aria-label="t('composer.richText')" :class="{ 'is-selected': richActive }" :disabled="editingBlocked" @click="toggleRichMode">
           <template #icon><n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="TextOutline" /></template>
         </n-button>
-        <n-button v-if="moreAvailable" circle quaternary :title="t('composer.more')" :aria-label="t('composer.more')" :class="{ 'is-selected': resolvedActivePanel === 'more' }" :aria-expanded="resolvedActivePanel === 'more'" :disabled="editingBlocked" @click="toggle('more')">
+        <n-button v-if="moreAvailable" circle quaternary :title="t('common.more')" :aria-label="t('common.more')" :class="{ 'is-selected': resolvedActivePanel === 'more' }" :aria-expanded="resolvedActivePanel === 'more'" :disabled="editingBlocked" @click="toggle('more')">
           <template #icon>
             <n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="resolvedActivePanel === 'more' ? CloseOutline : AddOutline" />
           </template>
@@ -1092,7 +1092,7 @@ onBeforeUnmount(() => {
           :editor-query="typedMentionQuery"
           allow-everyone
           :search-placeholder="t('composer.searchMembers')"
-          :everyone-label="t('mention.everyone')"
+          :everyone-label="t('common.everyone')"
           :empty-text="t('composer.noResults')"
           @select="onMentionPick"
           @close="closePanels(); if (!mobilePanels) focusInput()"

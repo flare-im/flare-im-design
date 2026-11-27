@@ -228,7 +228,7 @@ function filePolicyHint(input: FlarePluginInput): string {
           v-if="locationLines(input) && !state.locationState(input).locating"
           size="sm"
           variant="quiet"
-          :label="t('pluginForm.location.clear')"
+          :label="t('common.clear')"
           :disabled="state.busy"
           data-location-clear="true"
           @click="state.locationAction(input, 'clear')"

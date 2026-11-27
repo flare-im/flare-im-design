@@ -176,7 +176,7 @@ function formatBytes(value: number): string {
       <div class="media-composer-preview__footer">
         <FlareButton variant="secondary" :disabled="loading" @click="close">{{ t("common.cancel") }}</FlareButton>
         <FlareButton :loading="loading" :disabled="!items.length" @click="submit">
-          {{ t("composer.send") }}
+          {{ t("common.send") }}
         </FlareButton>
       </div>
     </div>

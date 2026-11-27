@@ -67,8 +67,8 @@ watch(() => props.show, (open) => { if (!open) videoRef.value?.pause(); });
             v-if="showsFolder()"
             type="button"
             class="video-player-modal__close"
-            :title="t('messageMenu.openMediaFolder')"
-            :aria-label="t('messageMenu.openMediaFolder')"
+            :title="t('common.showInFolder')"
+            :aria-label="t('common.showInFolder')"
             @click="emit('reveal')"
           >
             <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="flareIcons.folder" />

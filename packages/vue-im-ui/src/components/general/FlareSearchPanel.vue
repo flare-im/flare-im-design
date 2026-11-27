@@ -48,9 +48,9 @@ const props = withDefaults(defineProps<{
 }>(), { timeRanges: () => [], autofocus: false, layout: "inline", requireQuery: false });
 const { t } = useFlareI18n();
 const strings = computed(() => ({
-  searchText: props.searchText ?? t("searchPanel.search"),
+  searchText: props.searchText ?? t("common.search"),
   idleText: props.idleText ?? t("searchPanel.idle"),
-  timeRangeText: props.timeRangeText ?? t("searchPanel.timeRange"),
+  timeRangeText: props.timeRangeText ?? t("common.timeRange"),
   typeText: t("searchPanel.type"),
   searching: t("searchPanel.searching"),
 }));

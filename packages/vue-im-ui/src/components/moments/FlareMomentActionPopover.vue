@@ -37,13 +37,13 @@ const { t } = useFlareI18n();
     <span v-if="canLike && canComment" class="flare-moment-actions__divider" />
     <button v-if="canComment" type="button" class="flare-moment-actions__btn" @click="emit('comment')">
       <n-icon aria-hidden="true" :size="16" :component="ChatbubbleOutline" />
-      {{ t("moment.comment") }}
+      {{ t("common.comment") }}
     </button>
     <template v-if="canDelete">
       <span v-if="canLike || canComment" class="flare-moment-actions__divider" />
       <button type="button" class="flare-moment-actions__btn is-danger" @click="emit('delete')">
         <n-icon aria-hidden="true" :size="16" :component="TrashOutline" />
-        {{ t("moment.delete") }}
+        {{ t("common.delete") }}
       </button>
     </template>
     <!-- 举报 does not destroy anything of mine, so it keeps the normal tint: the danger
@@ -52,7 +52,7 @@ const { t } = useFlareI18n();
       <span v-if="canLike || canComment" class="flare-moment-actions__divider" />
       <button type="button" class="flare-moment-actions__btn" @click="emit('report')">
         <n-icon aria-hidden="true" :size="16" :component="flareIcons['report']" />
-        {{ t("moment.report") }}
+        {{ t("common.report") }}
       </button>
     </template>
   </div>

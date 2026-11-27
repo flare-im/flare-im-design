@@ -332,7 +332,7 @@ function onPanelSendClick(): void {
           :disabled="!canSend || sending"
           @click.stop="onPanelSendClick"
         >
-          {{ sending ? t("composer.sending") : t("composer.send") }}
+          {{ sending ? t("composer.sending") : t("common.send") }}
         </button>
       </div>
     </div>
