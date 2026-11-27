@@ -1,0 +1,95 @@
+// MessageList's located row: its highlight, focus and announcement; and the list's timers.
+import { nextTick, ref } from "vue";
+import { messageTakesFocus } from "./timelineFocus";
+import type { MessageLike } from "./MessageBubble.vue";
+import { resolveMessageId } from "../../shared/contracts/messageRow";
+import { previewTextFromMessageContent } from "../../utils/messagePreview";
+import type { useMessageListIntents } from "./useMessageListIntents";
+import type { useMessageListRows } from "./useMessageListRows";
+
+export function useMessageListLocate(prior: ReturnType<typeof useMessageListIntents> & ReturnType<typeof useMessageListRows>) {
+  const {
+    t,
+    locale,
+    focusedMessageId,
+  } = prior;
+  const pendingTimers = new Set<number>();
+  /**
+   * The mark a located row wears (`spec/locate-highlight-vectors.json`): one row at a time, for one
+   * window. A second locate inside that window clears the first at once — two marked rows would say
+   * the jump landed twice. The window is the table's; the ring itself is drawn by
+   * `.message-row--locating` in `chat/message-bubble.css`, which holds the same three stops.
+   */
+  const LOCATE_HIGHLIGHT_MS = 1600;
+  let locatedEl: HTMLElement | null = null;
+
+  function clearLocated(): void {
+    locatedEl?.classList.remove("message-row--locating");
+    locatedEl = null;
+  }
+
+  /**
+   * What a screen reader is told when a jump lands. The ring tells everyone else; a reader who cannot see
+   * it gets the same fact in words — which row, and what it says — from the one summary a reply strip
+   * would show, so the message reads the same wherever it is named.
+   */
+  const locateAnnouncement = ref("");
+
+  function announceLocated(message: MessageLike): void {
+    const sender = String(message.senderDisplayName ?? "").trim() || t("quote.originalMessage");
+    const summary = previewTextFromMessageContent(message.content, locale.value).trim()
+      || t("preview.message");
+    // Repeating the same string leaves a live region silent, so it is cleared first.
+    locateAnnouncement.value = "";
+    void nextTick(() => {
+      locateAnnouncement.value = t("quote.jumpedTo", { sender, summary });
+    });
+  }
+
+  /**
+   * Takes the reading cursor to the row the jump landed on. The timeline already keeps one message in the
+   * Tab sequence at a time (roving tabindex), so this moves within a model the list already has rather than
+   * inventing one; a pointer-driven jump shows no focus ring, because a programmatic focus does not match
+   * `:focus-visible`. A row that cannot take focus — a notice, a recalled message — keeps the cursor where
+   * it was, and the announcement is then the whole answer.
+   */
+  function focusLocated(el: HTMLElement, message: MessageLike): void {
+    if (!messageTakesFocus(message)) return;
+    focusedMessageId.value = resolveMessageId(message);
+    void nextTick(() => {
+      el.querySelector<HTMLElement>(".message-bubble--focusable")?.focus();
+    });
+  }
+
+  function markLocated(el: HTMLElement, message: MessageLike): void {
+    announceLocated(message);
+    focusLocated(el, message);
+    clearLocated();
+    locatedEl = el;
+    // Restart the animation when the same row is located twice in a row.
+    void el.offsetWidth;
+    el.classList.add("message-row--locating");
+    scheduleTimer(() => {
+      if (locatedEl === el) clearLocated();
+    }, LOCATE_HIGHLIGHT_MS);
+  }
+
+  function scheduleTimer(fn: () => void, ms: number): void {
+    const timer = window.setTimeout(() => {
+      pendingTimers.delete(timer);
+      fn();
+    }, ms);
+    pendingTimers.add(timer);
+  }
+  return {
+    pendingTimers,
+    LOCATE_HIGHLIGHT_MS,
+    locatedEl,
+    clearLocated,
+    locateAnnouncement,
+    announceLocated,
+    focusLocated,
+    markLocated,
+    scheduleTimer,
+  };
+}
