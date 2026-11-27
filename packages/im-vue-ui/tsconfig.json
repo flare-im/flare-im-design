@@ -1,0 +1,54 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "skipLibCheck": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@flare-im/vue-ui/contracts": [
+        "../vue-im-ui/src/shared/contracts/index.ts"
+      ],
+      "@flare-im/vue-ui/i18n": [
+        "../vue-im-ui/src/shared/i18n/index.ts"
+      ],
+      "@flare-im/vue-ui/utils": [
+        "../vue-im-ui/src/utils/index.ts"
+      ],
+      "@flare-im/sdk/lifecycle": [
+        "../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/lifecycle/index.ts"
+      ],
+      "@flare-im/core-web-update": [
+        "../../../flare-im-client-runtime/packages/update/flare-core-web-update/src/index.ts"
+      ],
+      "@flare-im/sdk": [
+        "../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/index.ts"
+      ],
+      "@flare-im/sdk/model": [
+        "../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/generated/model/index.ts"
+      ],
+      "@flare-im/sdk/plugin-ui": [
+        "../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/plugin-ui/index.ts"
+      ],
+      "@flare-im/vue-ui": [
+        "../vue-im-ui/src/index.ts"
+      ],
+      "vue": [
+        "../../node_modules/vue"
+      ],
+      "@vue/*": [
+        "../../node_modules/@vue/*"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "test/**/*.ts"
+  ]
+}

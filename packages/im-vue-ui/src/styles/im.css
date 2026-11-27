@@ -1,0 +1,11 @@
+/**
+ * @flare-im/im-vue-ui 全局样式钩子。
+ * 组件样式全部 scoped 并引用 --flare-* token（来自 @flare-im/vue-ui
+ * design-system 的 generated/flare-design-tokens.css）；宿主未引入 token 时
+ * 组件内的回退值兜底。本文件仅提供暗色模式下的补充变量映射位。
+ */
+
+:root {
+  /* 预留：business 专有语义 token（当前全部复用 --flare-* 基础 token） */
+  --flare-im-badge-bg: #f04438;
+}

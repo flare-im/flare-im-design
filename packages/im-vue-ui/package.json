@@ -1,0 +1,39 @@
+{
+  "name": "@flare-im/im-vue-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./components": "./src/components/index.ts",
+    "./composables": "./src/composables/index.ts",
+    "./update": "./src/composables/update.ts",
+    "./style.css": "./src/styles/im.css"
+  },
+  "scripts": {
+    "check": "vue-tsc --noEmit",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@flare-im/sdk": "^1.0.6",
+    "@flare-im/im-typescript-sdk": "*",
+    "vue": "^3.5.0",
+    "@flare-im/vue-ui": "^2.0.0-rc.1"
+  },
+  "dependencies": {
+    "@flare-im/core-web-update": "file:../../../flare-im-client-runtime/packages/update/flare-core-web-update"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@vue/test-utils": "^2.4.6",
+    "@flare-im/im-typescript-sdk": "file:../../../flare-im-sdk/packages/flare-im-typescript-sdk",
+    "happy-dom": "^15.11.7",
+    "typescript": "^5.0.0",
+    "vitest": "^3.2.6",
+    "vue": "^3.5.13",
+    "vue-tsc": "^2.1.10"
+  }
+}

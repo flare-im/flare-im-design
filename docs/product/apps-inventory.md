@@ -21,7 +21,7 @@
 | `kit-ios:` | `flare-im-design/packages/ios-im-ui/Sources/FlareIMUI/` |
 | `kit-flutter:` | `flare-im-design/packages/flutter-im-ui/lib/` |
 | `kit-android:` | `flare-im-design/packages/android-im-ui/src/main/kotlin/com/flare/im/ui/` |
-| `sfui:` | `flare-im-sdk/packages/flare-im-vue-ui/src/` |
+| `sfui:` | `flare-im-design/packages/im-vue-ui/src/` |
 
 - App folders without a prefix (for example `flare-im-tauri-app/src-tauri/`) are relative to `flare-im-sdk/examples/apps/`.
 - Classes: G = GENERIC_IM_UI (another IM app would reuse it, belongs in the kit), A = APP_BUSINESS (product flow or IA, legit), H = HOST_ADAPTER (SDK or platform glue, legit).

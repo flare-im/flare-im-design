@@ -22,7 +22,7 @@ This document maps, per app and per feature, what the apps need, what they take 
 | `kit-ios:` | `flare-im-design/packages/ios-im-ui/Sources/FlareIMUI/` |
 | `kit-flutter:` | `flare-im-design/packages/flutter-im-ui/lib/` |
 | `kit-android:` | `flare-im-design/packages/android-im-ui/src/main/kotlin/com/flare/im/ui/` |
-| `sfui:` | `flare-im-sdk/packages/flare-im-vue-ui/src/` |
+| `sfui:` | `flare-im-design/packages/im-vue-ui/src/` |
 
 - App folders without a prefix are relative to `flare-im-sdk/examples/apps/`.
 - Columns: Required components = generic building blocks the feature needs on any IM client. Existing design components used = kit symbols the app renders today, in the platform's own naming. App-local components = what the app builds itself. Missing design components = what the kit lacks or ships broken. Should migrate = YES plus what moves to the kit or which kit component to adopt, or NO plus why it stays app-owned.
