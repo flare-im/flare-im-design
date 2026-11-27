@@ -5,7 +5,6 @@ import { defineComponent, h, nextTick, reactive, type VNode } from "vue";
 import { NDatePicker, NForm, NFormItem, NSelect } from "naive-ui";
 import FlareAdminList from "../data/FlareAdminList.vue";
 import FlarePluginForm from "./FlarePluginForm.vue";
-import FlareSelect from "./FlareSelect.vue";
 import FlareAdminEntitySelect from "./FlareAdminEntitySelect.vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import type { FlarePluginInput } from "../../shared/contracts/plugin-ui";
@@ -235,7 +234,7 @@ describe("FlarePluginForm layout slot / native query fields", () => {
       { value: "", label: "全部" },
       { value: "active", label: "进行中" },
     ]);
-    expect(h.wrapper.findComponent(FlareSelect).exists()).toBe(false);
+    expect(h.wrapper.findComponent({ name: "FlareSelect" }).exists()).toBe(false);
     status.vm.$emit("update:value", "active");
     await field(h.wrapper, "count").get("input").setValue("");
     controls.submit();
@@ -354,7 +353,7 @@ describe("FlarePluginForm layout slot / native query fields", () => {
     expect(form.wrapper.findComponent(FlareAdminEntitySelect).exists()).toBe(
       false,
     );
-    expect(form.wrapper.findComponent(FlareSelect).exists()).toBe(false);
+    expect(form.wrapper.findComponent({ name: "FlareSelect" }).exists()).toBe(false);
     await list.get(".flare-admin-list__expand").trigger("click");
     const input = form.wrapper.get('[data-custom-field="wallet"]');
     expect(input.element.closest(".n-form-item")).not.toBeNull();

@@ -4,7 +4,6 @@ import { afterEach, expect, it } from "vitest";
 import { h } from "vue";
 import FlareAdminEntitySelect from "./FlareAdminEntitySelect.vue";
 import FlarePluginForm from "./FlarePluginForm.vue";
-import FlareSelect from "./FlareSelect.vue";
 import FlarePluginView from "../messages/FlarePluginView.vue";
 import type { FlarePluginInput, FlarePluginViewModel } from "../../shared/contracts/plugin-ui";
 
@@ -31,7 +30,7 @@ it("admin dropdowns keep the default and submit the three original values with e
   });
   hosts.push(host);
   expect(host.find('[role="radio"]').exists()).toBe(false);
-  const select = host.findComponent(FlareSelect);
+  const select = host.findComponent({ name: "FlareSelect" });
   expect(select.props("modelValue")).toBe("increase");
   expect(select.props("menuPlacement")).toBe("inline");
   for (const choice of mode.choices!) {
@@ -56,7 +55,7 @@ it("dropdowns retain required and withdrawn-choice validation", async () => {
   hosts.push(host);
   await host.get("[data-form-submit]").trigger("click");
   expect(host.emitted("submit")).toBeUndefined();
-  const select = host.findComponent(FlareSelect);
+  const select = host.findComponent({ name: "FlareSelect" });
   select.vm.$emit("update:modelValue", "decrease");
   await flushPromises();
   await host.setProps({ inputs: [{ ...mode, default: undefined, choices: mode.choices!.filter((c) => c.value !== "decrease") }] });
@@ -114,11 +113,11 @@ it.each([
   await flushPromises();
   const form = host.findComponent(FlarePluginForm);
   if (dropdown) {
-    expect(form.findComponent(FlareSelect).exists()).toBe(true);
+    expect(form.findComponent({ name: "FlareSelect" }).exists()).toBe(true);
     expect(form.find('[role="radio"]').exists()).toBe(false);
   } else {
     expect(form.find('[role="radio"]').exists()).toBe(true);
-    expect(form.findComponent(FlareSelect).exists()).toBe(false);
+    expect(form.findComponent({ name: "FlareSelect" }).exists()).toBe(false);
   }
   form.vm.$emit("submit", { mode: "target" });
   expect(host.emitted("action")?.[0]).toEqual(["edit", { row: { key: "a", input }, formValues: { mode: "target" } }]);

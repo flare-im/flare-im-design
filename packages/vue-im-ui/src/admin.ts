@@ -75,6 +75,25 @@ export { default as FlareDrawer } from "./components/general/FlareDrawer.vue";
 export { default as FlareDangerConfirm } from "./components/scenes/FlareDangerConfirm.vue";
 export { default as FlareAdminPopconfirm } from "./components/scenes/FlareAdminPopconfirm.vue";
 export { default as FlareInput } from "./components/general/FlareInput.vue";
+export { default as FlareInputGroup } from "./components/general/FlareInputGroup.vue";
+export { default as FlareSelect } from "./components/form/FlareSelect.vue";
+export type {
+  FlareSelectOption,
+  FlareSelectOptionGroup,
+  FlareSelectValue,
+  FlareSelectModel,
+} from "./shared/contracts";
+export { default as FlareSwitch } from "./components/form/FlareSwitch.vue";
+export { default as FlareModal } from "./components/general/FlareModal.vue";
+export { default as FlareDatePicker } from "./components/form/FlareDatePicker.vue";
+export type { FlareDatePickerValue, FlareDatePickerMode, FlareDatePickerValueType } from "./components/form/date-picker-value";
+export { default as FlareNumberInput } from "./components/form/FlareNumberInput.vue";
+export { default as FlareDynamicTags } from "./components/form/FlareDynamicTags.vue";
+export { default as FlareTree } from "./components/data/FlareTree.vue";
+export { default as FlareTreeSelect } from "./components/form/FlareTreeSelect.vue";
+export type { FlareTreeNode } from "./components/data/tree";
+export { default as FlareSteps } from "./components/general/FlareSteps.vue";
+export type { FlareStepItem, FlareStepStatus } from "./components/general/FlareSteps.vue";
 export { default as FlareFileUpload } from "./components/media/FlareFileUpload.vue";
 export type { FlareUploadState } from "./shared/contracts/upload";
 export { default as FlareFormField } from "./components/form/FlareFormField.vue";

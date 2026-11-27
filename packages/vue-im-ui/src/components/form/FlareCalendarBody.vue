@@ -19,6 +19,10 @@ const props = defineProps<{
   today: string;
   min?: string;
   max?: string;
+  /** Range mode: the chosen end "YYYY-MM-DD"; days between `selected` and it are drawn as in range. */
+  rangeEnd?: string;
+  /** Host rule for days that cannot be chosen, given "YYYY-MM-DD". */
+  isDateDisabled?: (date: string) => boolean;
   /** BCP 47 tag used for the Intl month name; copy itself comes from the i18n provider. */
   locale: string;
 }>();
@@ -58,7 +62,11 @@ const weeks = computed(() => {
 });
 function isDisabled(d: number): boolean {
   const s = dstr(d);
-  return (!!props.min && s < props.min) || (!!props.max && s > props.max);
+  return (!!props.min && s < props.min) || (!!props.max && s > props.max) || Boolean(props.isDateDisabled?.(s));
+}
+function inRange(d: number): boolean {
+  const s = dstr(d);
+  return !!props.rangeEnd && !!props.selected && s > props.selected && s < props.rangeEnd;
 }
 </script>
 
@@ -85,10 +93,10 @@ function isDisabled(d: number): boolean {
             v-if="d"
             type="button"
             class="flare-cal__day"
-            :class="{ 'is-selected': dstr(d) === selected, 'is-today': dstr(d) === today, 'is-disabled': isDisabled(d) }"
+            :class="{ 'is-selected': dstr(d) === selected || dstr(d) === rangeEnd, 'is-in-range': inRange(d), 'is-today': dstr(d) === today, 'is-disabled': isDisabled(d) }"
             :disabled="isDisabled(d)"
             :aria-current="dstr(d) === today ? 'date' : undefined"
-            :aria-selected="dstr(d) === selected"
+            :aria-selected="dstr(d) === selected || dstr(d) === rangeEnd || inRange(d)"
             @click="emit('pick', dstr(d))"
           >
             {{ d }}
@@ -148,6 +156,7 @@ function isDisabled(d: number): boolean {
 .flare-cal__day:focus-visible:not(.is-disabled):not(.is-selected) { background: var(--flare-color-bg-secondary); outline: none; }
 .flare-cal__day.is-today:not(.is-selected) { border-color: var(--flare-color-primary); color: var(--flare-color-primary-text); }
 .flare-cal__day.is-selected { background: var(--flare-component-brand-primary); color: #fff; font-weight: 600; }
+.flare-cal__day.is-in-range { background: var(--flare-color-bg-selected); border-radius: 0; }
 .flare-cal__day.is-disabled { opacity: 0.32; cursor: not-allowed; }
 
 .flare-cal__footer { display: flex; gap: 8px; padding-top: 6px; }

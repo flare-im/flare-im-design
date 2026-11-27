@@ -246,10 +246,22 @@ export { default as FlareSlider } from "./form/FlareSlider.vue";
 export { default as FlareRating } from "./form/FlareRating.vue";
 export { default as FlareTimePicker } from "./form/FlareTimePicker.vue";
 export { default as FlareDatePicker } from "./form/FlareDatePicker.vue";
+export type { FlareDatePickerValue, FlareDatePickerMode, FlareDatePickerValueType } from "./form/date-picker-value";
+export { default as FlareNumberInput } from "./form/FlareNumberInput.vue";
+export { default as FlareDynamicTags } from "./form/FlareDynamicTags.vue";
+export { default as FlareTreeSelect } from "./form/FlareTreeSelect.vue";
+export { default as FlareTree } from "./data/FlareTree.vue";
+export type { FlareTreeNode } from "./data/tree";
+export { default as FlareSteps } from "./general/FlareSteps.vue";
+export type { FlareStepItem, FlareStepStatus } from "./general/FlareSteps.vue";
+export { default as FlareInputGroup } from "./general/FlareInputGroup.vue";
 export type {
   FlareButtonVariant,
   FlareControlSize,
   FlareSelectOption,
+  FlareSelectOptionGroup,
+  FlareSelectValue,
+  FlareSelectModel,
 } from "../shared/contracts";
 
 // Moments (圈子)

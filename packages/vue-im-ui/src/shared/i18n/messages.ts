@@ -1965,6 +1965,39 @@ export const flareMessages: Record<string, FlareMessageTree> = {
       cancel: "取消",
       done: "确定",
     },
+    select: {
+      clear: "清空选择",
+      search: "搜索选项",
+      loading: "正在加载选项",
+      empty: "没有匹配的选项",
+      create: "添加「{value}」",
+    },
+    tag: {
+      remove: "移除{label}",
+    },
+    datePicker: {
+      range: "{start} 至 {end}",
+      startDate: "选择开始日期",
+      endDate: "选择结束日期",
+      time: "选择时间",
+      startTime: "选择开始时间",
+      endTime: "选择结束时间",
+    },
+    steps: {
+      status: {
+        wait: "（未开始）",
+        process: "（进行中）",
+        finish: "（已完成）",
+        error: "（出错）",
+      },
+    },
+    dynamicTags: {
+      add: "添加",
+    },
+    tree: {
+      label: "树",
+      empty: "没有匹配的项",
+    },
     messageEmojiPickerPanel: {
       title: "选择表情",
       collapse: "收起",
@@ -3915,6 +3948,39 @@ export const flareMessages: Record<string, FlareMessageTree> = {
       minute: "Minute",
       cancel: "Cancel",
       done: "Done",
+    },
+    select: {
+      clear: "Clear selection",
+      search: "Search options",
+      loading: "Loading options",
+      empty: "No matching options",
+      create: "Add \u201c{value}\u201d",
+    },
+    tag: {
+      remove: "Remove {label}",
+    },
+    datePicker: {
+      range: "{start} \u2013 {end}",
+      startDate: "Choose the start date",
+      endDate: "Choose the end date",
+      time: "Choose the time",
+      startTime: "Choose the start time",
+      endTime: "Choose the end time",
+    },
+    steps: {
+      status: {
+        wait: " (not started)",
+        process: " (in progress)",
+        finish: " (done)",
+        error: " (failed)",
+      },
+    },
+    dynamicTags: {
+      add: "Add",
+    },
+    tree: {
+      label: "Tree",
+      empty: "No matching items",
     },
     messageEmojiPickerPanel: {
       title: "Choose emoji",

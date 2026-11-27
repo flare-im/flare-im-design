@@ -18,22 +18,29 @@ const props = withDefaults(
     appearance?: "default" | "text";
     /** Optional leading glyph. */
     icon?: Component;
+    /** A round icon-only button; name it with `aria-label`. */
+    circle?: boolean;
+    /** A dashed border, for an "add another" action beside a list. */
+    dashed?: boolean;
+    /** Native button type; `submit` submits the enclosing form. */
+    type?: "button" | "submit" | "reset";
   }>(),
-  { variant: "primary", loading: false, disabled: false, block: false, appearance: "default" },
+  { variant: "primary", loading: false, disabled: false, block: false, appearance: "default", circle: false, dashed: false, type: "button" },
 );
-const emit = defineEmits<{ (e: "click"): void }>();
+// The native event rides along so a row action can stop it (`@click.stop`) before the row sees it.
+const emit = defineEmits<{ (e: "click", event: MouseEvent): void }>();
 const config = useFlareConfig();
 const rsize = computed(() => props.size ?? config.size.value);
 </script>
 
 <template>
   <button
-    type="button"
+    :type="type"
     class="flare-button"
-    :class="[`flare-button--${variant}`, `flare-button--${rsize}`, { 'is-block': block, 'is-loading': loading, 'is-text': appearance === 'text', 'has-label': Boolean(label || $slots.default) }]"
+    :class="[`flare-button--${variant}`, `flare-button--${rsize}`, { 'is-block': block, 'is-loading': loading, 'is-text': appearance === 'text', 'is-circle': circle, 'is-dashed': dashed, 'has-label': Boolean(label || $slots.default) }]"
     :disabled="disabled || loading"
     :aria-busy="loading"
-    @click="emit('click')"
+    @click="emit('click', $event)"
   >
     <span v-if="loading" class="flare-button__spinner" aria-hidden="true" />
     <n-icon aria-hidden="true" v-else-if="icon" class="flare-button__icon" :component="icon" />
@@ -113,6 +120,16 @@ const rsize = computed(() => props.size ?? config.size.value);
   background: var(--flare-color-error);
   color: #fff;
 }
+/* Warning keeps the tone's text colour on a 6% tint of the tone (the Tag recipe, 4.5:1 in every brand and mode):
+   white on the amber fill does not reach 4.5:1. */
+.flare-button--warning {
+  background: color-mix(in srgb, var(--flare-color-warning) 6%, var(--flare-color-bg-primary));
+  color: var(--flare-color-warning-text);
+  border-color: color-mix(in srgb, var(--flare-color-warning) 40%, transparent);
+}
+.flare-button.is-dashed { border-style: dashed; }
+.flare-button.is-dashed:not(.flare-button--secondary):not(.flare-button--ghost):not(.flare-button--warning) { border-color: var(--flare-color-border-hover); }
+.flare-button.is-circle { border-radius: var(--flare-size-radius-full); padding-inline: 0; aspect-ratio: 1; }
 .flare-button--text {
   background: transparent;
   color: var(--flare-color-primary-text);
@@ -135,6 +152,7 @@ const rsize = computed(() => props.size ?? config.size.value);
 }
 .flare-button--primary.is-text { color: var(--flare-color-primary-text); font-weight: var(--flare-size-font-weight-semibold); }
 .flare-button--danger.is-text { color: var(--flare-color-error-text); }
+.flare-button--warning.is-text { color: var(--flare-color-warning-text); }
 .flare-button--secondary.is-text { color: var(--flare-color-text-secondary); }
 /* Hover fills only where hover exists: on touch screens :hover sticks after a tap. Text actions never inherit the
    filled secondary button's hover border. */
@@ -143,6 +161,7 @@ const rsize = computed(() => props.size ?? config.size.value);
   .flare-button--secondary:hover:not(:disabled) { background: var(--flare-color-bg-selected); border-color: var(--flare-color-primary); }
   .flare-button--ghost:hover:not(:disabled) { background: var(--flare-color-bg-selected); }
   .flare-button--danger:hover:not(:disabled) { background: var(--flare-color-error-hover); }
+  .flare-button--warning:hover:not(:disabled) { border-color: var(--flare-color-warning); }
   .flare-button--text:hover:not(:disabled) { background: var(--flare-color-bg-secondary); }
   .flare-button--quiet:hover:not(:disabled) { color: var(--flare-color-text-primary); background: var(--flare-color-bg-secondary); }
   .flare-button.is-text:hover:not(:disabled) { background: transparent; border-color: transparent; filter: none; }

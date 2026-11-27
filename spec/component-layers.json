@@ -252,6 +252,12 @@
     "DocumentSlot": "im-ui",
     "RedPacketReview": "im-ui",
     "CallSurface": "im-ui",
-    "RedPacketArch": "im-ui"
+    "RedPacketArch": "im-ui",
+    "NumberInput": "general-ui",
+    "Steps": "general-ui",
+    "DynamicTags": "general-ui",
+    "Tree": "general-ui",
+    "TreeSelect": "general-ui",
+    "InputGroup": "general-ui"
   }
 }

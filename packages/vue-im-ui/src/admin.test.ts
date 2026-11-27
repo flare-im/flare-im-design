@@ -40,3 +40,23 @@ describe("focused admin data states", () => {
     expect(FlarePluginBundleHost).toBe(PluginBundleHost);
   });
 });
+
+import {
+  FlareSelect as AdminSelect,
+  FlareSwitch as AdminSwitch,
+  FlareModal as AdminModal,
+  FlareDatePicker as AdminDatePicker,
+} from "./admin";
+import SelectSource from "./components/form/FlareSelect.vue";
+import SwitchSource from "./components/form/FlareSwitch.vue";
+import ModalSource from "./components/general/FlareModal.vue";
+import DatePickerSource from "./components/form/FlareDatePicker.vue";
+
+describe("admin form controls", () => {
+  it("exports select, switch, modal and date picker from the admin entry", () => {
+    expect(AdminSelect).toBe(SelectSource);
+    expect(AdminSwitch).toBe(SwitchSource);
+    expect(AdminModal).toBe(ModalSource);
+    expect(AdminDatePicker).toBe(DatePickerSource);
+  });
+});

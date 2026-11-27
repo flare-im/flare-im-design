@@ -101,6 +101,12 @@ Execution: none of the non-KEEP decisions is executed in the 2.0 RC. Each one ch
 | DescriptionList | Description list — one record's facts as label / value lines in a real `<dl>`, columns by its own width, "not set" for an empty value, a copy key on identifiers. Vue only. | - | - | - | KEEP | Added 2026-10-11 for the admin console (SaaS v4 R5-3); consumer: user, application and message detail drawers (R5-4). |
 | CodeBlock | Code block — a raw payload or a snippet kept as written in a monospaced, bounded scroll box with a copy key; no highlighting. Vue only. | - | - | - | KEEP | Added 2026-10-11 for the admin console (SaaS v4 R5-3); consumer: raw message payloads and the Quick Start snippet (R5-4). |
 | Tag | Tag — a short status or category label coloured by a semantic tone at 4.5:1 in every brand; not a control. Vue only. | - | - | - | KEEP | Added 2026-10-11 for the admin console (SaaS v4 R5-3); consumer: status and kind columns of console tables (R5-4). |
+| NumberInput | Number input — a typed number with min / max / step / precision, arrow-key steps, empty as null. Vue only. | - | - | - | KEEP | Added 2026-11-27 for the admin console; consumer: `n-input-number` replacements (kit-backlog §1). |
+| Steps | Steps — progress through a fixed sequence, horizontal or vertical, states spoken as words. Vue only. | - | - | - | KEEP | Added 2026-11-27 for the admin console; consumer: plugin publish and hook wizard steps. |
+| DynamicTags | Dynamic tags — add and remove short strings as closable tags with an optional host rule. Vue only. | - | - | - | KEEP | Added 2026-11-27 for the admin console; consumer: domains, keywords, channels. |
+| Tree | Tree — a generic WAI-ARIA tree with expand, single leaf selection or tri-state checks; shares PermissionTree's model. Vue only. | - | - | - | KEEP | Added 2026-11-27 for the admin console; consumer: menu and page trees. |
+| TreeSelect | Tree select — a Select whose options are a Tree, single or multiple, filterable. Vue only. | - | - | - | KEEP | Added 2026-11-27 for the admin console; consumer: plugin console page picker. |
+| InputGroup | Input group — joins an input with a button or select into one row. Vue only. | - | - | - | KEEP | Added 2026-11-27 for the admin console; consumer: icon picker field. |
 
 ### Layout
 

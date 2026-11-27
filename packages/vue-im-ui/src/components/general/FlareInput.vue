@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed, nextTick, watch } from "vue";
 import { useFlareConfig } from "../../shared/useFlareConfig";
 import type { FlareControlSize } from "../../shared/contracts";
 import { resolveFlareMessage } from "../../shared/i18n/messages";
@@ -44,8 +44,18 @@ const props = withDefaults(
     invalid?: boolean;
     /** Draw the value in the platform's monospaced face (codes, identifiers); the field's geometry does not change. */
     monospace?: boolean;
+    /** Show and select the value but refuse edits; the clear key is hidden. */
+    readonly?: boolean;
+    /** Count `maxLength` and the counter in user-perceived characters (grapheme clusters), so an emoji or a combined character counts once. */
+    countGraphemes?: boolean;
+    /** Validation tone of the field outline; `error` also marks the control invalid. */
+    status?: "success" | "warning" | "error";
+    /** Native `required` (browser form validation) plus `aria-required`; a required FlareFormField sets only `aria-required`. */
+    required?: boolean;
+    /** Multi-line only: grow with the content between these row counts. */
+    autosize?: { minRows?: number; maxRows?: number };
   }>(),
-  { modelValue: "", placeholder: "", type: "text", multiline: false, disabled: false, clearable: false, secure: false, revealable: false, autofocus: false, spellcheck: false, monospace: false, showCount: true },
+  { modelValue: "", placeholder: "", type: "text", multiline: false, disabled: false, clearable: false, secure: false, revealable: false, autofocus: false, spellcheck: false, monospace: false, showCount: true, readonly: false, countGraphemes: false, required: false },
 );
 const emit = defineEmits<{
   (e: "update:modelValue", v: string): void;
@@ -55,7 +65,12 @@ const emit = defineEmits<{
   (e: "blur"): void;
 }>();
 const config = useFlareConfig();
-const control = useFlareFormControl(props);
+const control = useFlareFormControl({
+  get id() { return props.id; },
+  get ariaDescribedby() { return props.ariaDescribedby; },
+  get invalid() { return props.invalid || props.status === "error"; },
+});
+const isRequired = computed(() => props.required || control.value.required);
 const rsize = computed(() => props.size ?? config.size.value);
 // A labelled field names the input; the placeholder is only the fallback name.
 const accessibleName = computed(() => props.ariaLabel || (control.value.labelId ? undefined : props.placeholder || undefined));
@@ -68,27 +83,58 @@ watch([() => props.disabled, () => props.modelValue], ([disabled, value]) => {
 });
 const masked = computed(() => props.secure && !(props.revealable && revealed.value));
 const showsReveal = computed(() => props.secure && props.revealable && !props.multiline && !props.disabled);
-onMounted(() => { if (props.autofocus && !props.disabled) input.value?.focus(); });
+onMounted(() => {
+  if (props.autofocus && !props.disabled) input.value?.focus();
+  resize();
+});
+// Intl.Segmenter is in every browser the kit supports; the code-unit fallback only covers older runtimes.
+const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+function graphemes(v: string): string[] {
+  return segmenter ? Array.from(segmenter.segment(v), (part) => part.segment) : Array.from(v);
+}
+const length = computed(() => (props.countGraphemes ? graphemes(props.modelValue).length : props.modelValue.length));
+function limit(v: string): string {
+  if (props.maxLength == null) return v;
+  if (!props.countGraphemes) return v.length > props.maxLength ? v.slice(0, props.maxLength) : v;
+  const parts = graphemes(v);
+  return parts.length > props.maxLength ? parts.slice(0, props.maxLength).join("") : v;
+}
+// A multi-line field with `autosize` grows to its content between minRows and maxRows, then scrolls.
+function resize(): void {
+  const el = input.value;
+  if (!props.multiline || !props.autosize || typeof HTMLTextAreaElement === "undefined" || !(el instanceof HTMLTextAreaElement)) return;
+  const style = getComputedStyle(el);
+  const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5 || 20;
+  const pad = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+  const min = (props.autosize.minRows ?? 1) * line + pad;
+  const max = props.autosize.maxRows ? props.autosize.maxRows * line + pad : Number.POSITIVE_INFINITY;
+  el.style.height = "auto";
+  const next = Math.min(max, Math.max(min, el.scrollHeight));
+  el.style.height = `${next}px`;
+  el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+}
+watch(() => props.modelValue, () => { void nextTick(resize); });
 function submit(event: KeyboardEvent) {
   if (!props.disabled && !event.isComposing && event.keyCode !== 229) emit("submit");
 }
 function onInput(e: Event) {
   const el = e.target as HTMLInputElement | HTMLTextAreaElement;
-  let v = el.value;
-  if (props.maxLength != null && v.length > props.maxLength) v = v.slice(0, props.maxLength);
+  const v = limit(el.value);
+  // A truncated entry leaves the model where it was, so repaint the element ourselves.
+  if (v !== el.value) el.value = v;
   emit("update:modelValue", v);
 }
 </script>
 
 <template>
   <div class="flare-input" :class="`flare-input--${rsize}`">
-    <div class="flare-input__field" :class="{ 'is-single-line': !multiline, 'is-disabled': disabled, 'has-prefix': Boolean($slots.prefix), 'is-monospace': monospace, 'is-invalid': Boolean(control.invalid) }">
+    <div class="flare-input__field" :class="{ 'is-single-line': !multiline, 'is-disabled': disabled, 'has-prefix': Boolean($slots.prefix), 'is-monospace': monospace, 'is-invalid': Boolean(control.invalid), 'is-readonly': readonly, [`is-${status}`]: Boolean(status) && status !== 'error', 'is-autosize': multiline && Boolean(autosize) }">
       <span v-if="$slots.prefix" class="flare-input__prefix" aria-hidden="true"><slot name="prefix" /></span>
       <textarea
         v-if="multiline"
         ref="input"
         class="flare-input__el"
-        rows="3"
+        :rows="autosize?.minRows ?? 3"
         :id="control.id"
         :name="name"
         :value="modelValue"
@@ -96,12 +142,14 @@ function onInput(e: Event) {
         :aria-label="accessibleName"
         :aria-describedby="control.describedBy"
         :aria-invalid="control.invalid || undefined"
-        :aria-required="control.required || undefined"
+        :aria-required="isRequired || undefined"
+        :required="required || undefined"
+        :readonly="readonly || undefined"
         :autocomplete="autocomplete"
         :inputmode="inputmode"
         :spellcheck="spellcheck"
         :disabled="disabled"
-        :maxlength="maxLength"
+        :maxlength="countGraphemes ? undefined : maxLength"
         @input="onInput"
         @focus="emit('focus')"
         @blur="emit('blur')"
@@ -118,12 +166,14 @@ function onInput(e: Event) {
         :aria-label="accessibleName"
         :aria-describedby="control.describedBy"
         :aria-invalid="control.invalid || undefined"
-        :aria-required="control.required || undefined"
+        :aria-required="isRequired || undefined"
+        :required="required || undefined"
+        :readonly="readonly || undefined"
         :autocomplete="autocomplete"
         :inputmode="inputmode"
         :spellcheck="spellcheck"
         :disabled="disabled"
-        :maxlength="maxLength"
+        :maxlength="countGraphemes ? undefined : maxLength"
         @input="onInput"
         @keydown.enter="submit"
         @focus="emit('focus')"
@@ -134,7 +184,7 @@ function onInput(e: Event) {
       <button
         type="button"
         :aria-label="t('input.clear')"
-        v-if="clearable && modelValue && !disabled"
+        v-if="clearable && modelValue && !disabled && !readonly"
         class="flare-input__clear"
         @click="emit('update:modelValue', ''); emit('clear')"
       ><FlareIcon name="close" :size="16" /></button>
@@ -148,7 +198,7 @@ function onInput(e: Event) {
       ><FlareIcon :name="revealed ? 'eye-off' : 'eye'" :size="16" /></button>
     </div>
     <div v-if="maxLength != null && showCount" class="flare-input__count">
-      {{ modelValue.length }}/{{ maxLength }}
+      {{ length }}/{{ maxLength }}
     </div>
   </div>
 </template>
@@ -190,6 +240,12 @@ function onInput(e: Event) {
 /* R6: a field in error is outlined in color.error, focused or not (the focus ring stays). */
 .flare-input__field.is-invalid,
 .flare-input__field.is-invalid:focus-within { border-color: var(--flare-color-error); }
+.flare-input__field.is-warning,
+.flare-input__field.is-warning:focus-within { border-color: var(--flare-color-warning); }
+.flare-input__field.is-success,
+.flare-input__field.is-success:focus-within { border-color: var(--flare-color-success); }
+.flare-input__field.is-readonly { background: var(--flare-color-bg-tertiary); }
+.flare-input__field.is-autosize .flare-input__el { resize: none; }
 .flare-input__el {
   flex: 1;
   min-width: 0;

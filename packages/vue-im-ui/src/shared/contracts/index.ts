@@ -134,6 +134,9 @@ export type {
   FlareButtonVariant,
   FlareControlSize,
   FlareSelectOption,
+  FlareSelectOptionGroup,
+  FlareSelectValue,
+  FlareSelectModel,
 } from "./form";
 export type {
   FlareContact,

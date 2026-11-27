@@ -2,7 +2,6 @@
 import { mount, flushPromises } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { afterEach, expect, it } from "vitest";
-import FlareSelect from "./FlareSelect.vue";
 import FlarePluginForm from "./FlarePluginForm.vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import type { FlarePluginInput } from "../../shared/contracts/plugin-ui";
@@ -31,7 +30,7 @@ it("groups visible fields once, preserves unlisted inputs and validates the same
   await form.find("form").trigger("submit");
   expect(form.emitted("submit")).toBeUndefined();
   await form.find('[data-input-id="title"] input').setValue("实名奖励");
-  form.findComponent(FlareSelect).vm.$emit("update:modelValue", "inviter");
+  form.findComponent({ name: "FlareSelect" }).vm.$emit("update:modelValue", "inviter");
   await flushPromises();
   expect(form.findAll('section[role="group"]')).toHaveLength(2);
   expect(form.findAll('[data-input-id="title"]')).toHaveLength(1);

@@ -142,9 +142,9 @@
     "supportsDensity": "The component takes a density of its own (its prop says what the values mean); the kit has no global density scale."
   },
   "counts": {
-    "total": 207,
-    "stable": 205,
-    "general": 68,
+    "total": 213,
+    "stable": 211,
+    "general": 74,
     "im": 134
   },
   "specializedMessageGroups": {
@@ -5890,6 +5890,20 @@
               "tel",
               "url",
               "search"
+            ]
+          },
+          {
+            "name": "status",
+            "values": [
+              "success",
+              "warning",
+              "error"
+            ]
+          },
+          {
+            "name": "autosize",
+            "values": [
+              "{ minRows?: number; maxRows?: number }"
             ]
           }
         ],
@@ -15657,8 +15671,8 @@
         ]
       },
       "summary": {
-        "zh": "按钮 —— primary/secondary/ghost/danger/text 五变体 × sm/md/lg 三尺寸,内置加载/禁用/图标/整宽。",
-        "en": "Button — primary/secondary/ghost/danger/text variants × sm/md/lg sizes, with loading/disabled/icon/block."
+        "zh": "按钮 —— primary/secondary/ghost/danger/warning/text/quiet 变体 × sm/md/lg 三尺寸,内置加载/禁用/图标/整宽/圆形/虚线。",
+        "en": "Button — primary/secondary/ghost/danger/warning/text/quiet variants × sm/md/lg sizes, with loading/disabled/icon/block/circle/dashed."
       },
       "aliases": [
         "General",
@@ -15667,6 +15681,7 @@
         "secondary",
         "ghost",
         "danger",
+        "warning",
         "text",
         "quiet",
         "click"
@@ -15676,6 +15691,7 @@
         "secondary",
         "ghost",
         "danger",
+        "warning",
         "text",
         "quiet"
       ],
@@ -15722,7 +15738,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#Button",
-      "searchText": "button general general-ui stable general general 通用 primary secondary ghost danger text quiet click supportsconfiguration button — primary/secondary/ghost/danger/text variants × sm/md/lg sizes, with loading/disabled/icon/block. 按钮 —— primary/secondary/ghost/danger/text 五变体 × sm/md/lg 三尺寸,内置加载/禁用/图标/整宽。"
+      "searchText": "button general general-ui stable general general 通用 primary secondary ghost danger warning text quiet click supportsconfiguration button — primary/secondary/ghost/danger/warning/text/quiet variants × sm/md/lg sizes, with loading/disabled/icon/block/circle/dashed. 按钮 —— primary/secondary/ghost/danger/warning/text/quiet 变体 × sm/md/lg 三尺寸,内置加载/禁用/图标/整宽/圆形/虚线。"
     },
     {
       "name": "IconButton",
@@ -15862,7 +15878,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": false,
         "interaction": false,
         "responsive": false,
@@ -15872,7 +15888,22 @@
         "customization": false
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "labelPlacement",
+            "values": [
+              "top",
+              "left"
+            ]
+          },
+          {
+            "name": "hintTone",
+            "values": [
+              "warning",
+              "success"
+            ]
+          }
+        ],
         "states": []
       },
       "summary": {
@@ -15971,11 +16002,13 @@
       "aliases": [
         "Form",
         "表单",
-        "change"
+        "change",
+        "click"
       ],
       "states": [],
       "interactions": [
-        "change"
+        "change",
+        "click"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -16017,7 +16050,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#Switch",
-      "searchText": "switch form general-ui stable form form 表单 change supportsconfiguration switch — boolean v-model with a sliding knob. 开关 —— 布尔 v-model,平滑滑块。"
+      "searchText": "switch form general-ui stable form form 表单 change click supportsconfiguration switch — boolean v-model with a sliding knob. 开关 —— 布尔 v-model,平滑滑块。"
     },
     {
       "name": "Checkbox",
@@ -16249,9 +16282,23 @@
       "docExamples": {
         "variants": [
           {
+            "name": "options",
+            "values": [
+              "Array<FlareSelectOption",
+              "FlareSelectOptionGroup>"
+            ]
+          },
+          {
             "name": "size",
             "values": [
               "FlareControlSize"
+            ]
+          },
+          {
+            "name": "menuPlacement",
+            "values": [
+              "overlay",
+              "inline"
             ]
           }
         ],
@@ -16267,13 +16314,15 @@
         "Form",
         "表单",
         "open",
-        "change"
+        "change",
+        "clear"
       ],
       "states": [
         "open"
       ],
       "interactions": [
-        "change"
+        "change",
+        "clear"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -16315,7 +16364,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#Select",
-      "searchText": "select form general-ui stable form form 表单 open change supportsconfiguration select — adaptive: dropdown on desktop, bottom sheet on h5 / native app; checked state, per-option disable, focus ring. 选择器 —— 自适应:桌面为下拉列表,h5/原生 app 为底部 sheet;勾选态、单项可禁用、聚焦焦点环。"
+      "searchText": "select form general-ui stable form form 表单 open change clear supportsconfiguration select — adaptive: dropdown on desktop, bottom sheet on h5 / native app; checked state, per-option disable, focus ring. 选择器 —— 自适应:桌面为下拉列表,h5/原生 app 为底部 sheet;勾选态、单项可禁用、聚焦焦点环。"
     },
     {
       "name": "Textarea",
@@ -16848,6 +16897,20 @@
             "values": [
               "FlareControlSize"
             ]
+          },
+          {
+            "name": "mode",
+            "values": [
+              "date",
+              "datetime"
+            ]
+          },
+          {
+            "name": "valueType",
+            "values": [
+              "string",
+              "timestamp"
+            ]
           }
         ],
         "states": [
@@ -16855,8 +16918,8 @@
         ]
       },
       "summary": {
-        "zh": "日期选择器 —— 自适应:PC 锚定 popover(月历),App/H5 底部 Sheet;v-model 取 \"YYYY-MM-DD\",支持 min/max。",
-        "en": "DatePicker — adaptive: anchored month-calendar popover on PC, bottom sheet on App/H5; v-model as \"YYYY-MM-DD\", min/max supported."
+        "zh": "日期选择器 —— 自适应:PC 为锚定的月历浮层,App/H5 为底部 Sheet;支持日期时间、区间、时间戳取值、min/max 与禁用日规则。",
+        "en": "DatePicker — adaptive: anchored month-calendar popover on PC, bottom sheet on App/H5; date or date-time, single or range, string or timestamp values, min/max and a disabled-day rule."
       },
       "aliases": [
         "Form",
@@ -16910,7 +16973,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#DatePicker",
-      "searchText": "datepicker form general-ui stable form form 表单 open change supportsconfiguration datepicker — adaptive: anchored month-calendar popover on pc, bottom sheet on app/h5; v-model as \"yyyy-mm-dd\", min/max supported. 日期选择器 —— 自适应:pc 锚定 popover(月历),app/h5 底部 sheet;v-model 取 \"yyyy-mm-dd\",支持 min/max。"
+      "searchText": "datepicker form general-ui stable form form 表单 open change supportsconfiguration datepicker — adaptive: anchored month-calendar popover on pc, bottom sheet on app/h5; date or date-time, single or range, string or timestamp values, min/max and a disabled-day rule. 日期选择器 —— 自适应:pc 为锚定的月历浮层,app/h5 为底部 sheet;支持日期时间、区间、时间戳取值、min/max 与禁用日规则。"
     },
     {
       "name": "Icon",
@@ -22549,9 +22612,9 @@
         "configuration": true,
         "variants": false,
         "states": true,
-        "interaction": false,
+        "interaction": true,
         "responsive": false,
-        "keyboard": false,
+        "keyboard": true,
         "density": false,
         "slots": false,
         "customization": false
@@ -22577,12 +22640,15 @@
         "DataDisplay",
         "Data Display",
         "数据展示",
-        "default"
+        "default",
+        "close"
       ],
       "states": [
         "default"
       ],
-      "interactions": [],
+      "interactions": [
+        "close"
+      ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
       "platforms": {
@@ -22617,7 +22683,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#Tag",
-      "searchText": "tag datadisplay general-ui stable badge status tag label chip 标签 状态标签 徽标 datadisplay data display 数据展示 default supportsconfiguration tag — a short status or category label on a table row or a detail line, coloured by a semantic tone that only repeats what the words say. 标签 —— 表格行或详情行上一个简短的状态或类别标签，语义色调只是重复文字已经表达的含义。"
+      "searchText": "tag datadisplay general-ui stable badge status tag label chip 标签 状态标签 徽标 datadisplay data display 数据展示 default close supportsconfiguration tag — a short status or category label on a table row or a detail line, coloured by a semantic tone that only repeats what the words say. 标签 —— 表格行或详情行上一个简短的状态或类别标签，语义色调只是重复文字已经表达的含义。"
     },
     {
       "name": "UserIdentity",
@@ -23866,6 +23932,647 @@
       },
       "sourceOfTruth": "spec/components.json#RedPacketArch",
       "searchText": "redpacketarch redpacket im-ui stable redpacket red packets 红包 supportsconfiguration red packet arch — the decorative red arch under the header of red packet pages (composer, review, detail). 红包弧 —— 红包页面（发红包、核对、详情）页头下的装饰红色弧形。"
+    },
+    {
+      "name": "NumberInput",
+      "slug": "number-input",
+      "category": "Form",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "2.0.0-rc.1",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "modelValue",
+            "values": [
+              "number",
+              "null"
+            ]
+          },
+          {
+            "name": "size",
+            "values": [
+              "FlareControlSize"
+            ]
+          }
+        ],
+        "states": [
+          "default",
+          "focused",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ]
+      },
+      "summary": {
+        "en": "Number input — a typed number with min, max, step and precision; arrow keys step; empty is null.",
+        "zh": "数字输入 —— 可键入的数字，支持上下限、步长、精度；方向键步进；空为 null。"
+      },
+      "aliases": [
+        "Form",
+        "表单",
+        "default",
+        "focused",
+        "disabled",
+        "readOnly",
+        "invalid",
+        "change"
+      ],
+      "states": [
+        "default",
+        "focused",
+        "disabled",
+        "readOnly",
+        "invalid"
+      ],
+      "interactions": [
+        "change"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareNumberInput"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/form/FlareNumberInput.vue"
+      },
+      "docs": {
+        "zh": "website/components/number-input.md",
+        "en": "website/en/components/number-input.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#NumberInput",
+      "searchText": "numberinput form general-ui stable form form 表单 default focused disabled readonly invalid change supportsconfiguration number input — a typed number with min, max, step and precision; arrow keys step; empty is null. 数字输入 —— 可键入的数字，支持上下限、步长、精度；方向键步进；空为 null。"
+    },
+    {
+      "name": "Steps",
+      "slug": "steps",
+      "category": "Navigation",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "2.0.0-rc.1",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "status",
+            "values": [
+              "process",
+              "error",
+              "wait"
+            ]
+          },
+          {
+            "name": "orientation",
+            "values": [
+              "horizontal",
+              "vertical"
+            ]
+          }
+        ],
+        "states": [
+          "wait",
+          "process",
+          "finish",
+          "error"
+        ]
+      },
+      "summary": {
+        "en": "Steps — progress through a fixed sequence: done, current (in progress / failed / waiting), to come; horizontal or vertical.",
+        "zh": "步骤条 —— 固定流程的进度：已完成、当前（进行中 / 出错 / 等待）、未开始；横向或纵向。"
+      },
+      "aliases": [
+        "Navigation",
+        "导航",
+        "wait",
+        "process",
+        "finish",
+        "error"
+      ],
+      "states": [
+        "wait",
+        "process",
+        "finish",
+        "error"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareSteps"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/general/FlareSteps.vue"
+      },
+      "docs": {
+        "zh": "website/components/steps.md",
+        "en": "website/en/components/steps.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#Steps",
+      "searchText": "steps navigation general-ui stable navigation navigation 导航 wait process finish error supportsconfiguration steps — progress through a fixed sequence: done, current (in progress / failed / waiting), to come; horizontal or vertical. 步骤条 —— 固定流程的进度：已完成、当前（进行中 / 出错 / 等待）、未开始；横向或纵向。"
+    },
+    {
+      "name": "DynamicTags",
+      "slug": "dynamic-tags",
+      "category": "Form",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "2.0.0-rc.1",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "validate",
+            "values": [
+              "(value: string, current: readonly string[]) => string",
+              "null",
+              "undefined"
+            ]
+          }
+        ],
+        "states": [
+          "default",
+          "adding",
+          "invalid",
+          "full",
+          "disabled"
+        ]
+      },
+      "summary": {
+        "en": "Dynamic tags — a short list of strings a person adds and removes as closable tags, with an optional host validation rule.",
+        "zh": "动态标签 —— 可增删的短字符串列表，每项是可关闭的标签，可选宿主校验。"
+      },
+      "aliases": [
+        "Form",
+        "表单",
+        "default",
+        "adding",
+        "invalid",
+        "full",
+        "disabled",
+        "change"
+      ],
+      "states": [
+        "default",
+        "adding",
+        "invalid",
+        "full",
+        "disabled"
+      ],
+      "interactions": [
+        "change"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareDynamicTags"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/form/FlareDynamicTags.vue"
+      },
+      "docs": {
+        "zh": "website/components/dynamic-tags.md",
+        "en": "website/en/components/dynamic-tags.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#DynamicTags",
+      "searchText": "dynamictags form general-ui stable form form 表单 default adding invalid full disabled change supportsconfiguration dynamic tags — a short list of strings a person adds and removes as closable tags, with an optional host validation rule. 动态标签 —— 可增删的短字符串列表，每项是可关闭的标签，可选宿主校验。"
+    },
+    {
+      "name": "Tree",
+      "slug": "tree",
+      "category": "DataDisplay",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "2.0.0-rc.1",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "selectedKey",
+            "values": [
+              "string",
+              "null"
+            ]
+          }
+        ],
+        "states": [
+          "default",
+          "selected",
+          "checked",
+          "mixed",
+          "disabled",
+          "empty"
+        ]
+      },
+      "summary": {
+        "en": "Tree — a generic host-owned tree: expand, single leaf selection, or tri-state checks; filterable and keyboard-walkable.",
+        "zh": "树 —— 通用的宿主数据树：展开、单选叶子或三态勾选；可过滤、可键盘遍历。"
+      },
+      "aliases": [
+        "DataDisplay",
+        "Data Display",
+        "数据展示",
+        "default",
+        "selected",
+        "checked",
+        "mixed",
+        "disabled",
+        "empty",
+        "select",
+        "update:checkedKeys",
+        "update:selectedKey",
+        "update:expandedKeys"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "checked",
+        "mixed",
+        "disabled",
+        "empty"
+      ],
+      "interactions": [
+        "select",
+        "update:checkedKeys",
+        "update:selectedKey",
+        "update:expandedKeys"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareTree"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/data/FlareTree.vue"
+      },
+      "docs": {
+        "zh": "website/components/tree.md",
+        "en": "website/en/components/tree.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#Tree",
+      "searchText": "tree datadisplay general-ui stable datadisplay data display 数据展示 default selected checked mixed disabled empty select update:checkedkeys update:selectedkey update:expandedkeys supportsconfiguration tree — a generic host-owned tree: expand, single leaf selection, or tri-state checks; filterable and keyboard-walkable. 树 —— 通用的宿主数据树：展开、单选叶子或三态勾选；可过滤、可键盘遍历。"
+    },
+    {
+      "name": "TreeSelect",
+      "slug": "tree-select",
+      "category": "Form",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "2.0.0-rc.1",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "modelValue",
+            "values": [
+              "string",
+              "string[]",
+              "null"
+            ]
+          },
+          {
+            "name": "size",
+            "values": [
+              "FlareControlSize"
+            ]
+          }
+        ],
+        "states": [
+          "open"
+        ]
+      },
+      "summary": {
+        "en": "Tree select — a Select whose options are a Tree: one leaf, or checked leaves with multiple; filterable, clearable.",
+        "zh": "树选择 —— 选项为树的选择器：单选一个叶子，或 multiple 勾选多个叶子；可搜索、可清空。"
+      },
+      "aliases": [
+        "Form",
+        "表单",
+        "open",
+        "change",
+        "clear"
+      ],
+      "states": [
+        "open"
+      ],
+      "interactions": [
+        "change",
+        "clear"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareTreeSelect"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/form/FlareTreeSelect.vue"
+      },
+      "docs": {
+        "zh": "website/components/tree-select.md",
+        "en": "website/en/components/tree-select.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#TreeSelect",
+      "searchText": "treeselect form general-ui stable form form 表单 open change clear supportsconfiguration tree select — a select whose options are a tree: one leaf, or checked leaves with multiple; filterable, clearable. 树选择 —— 选项为树的选择器：单选一个叶子，或 multiple 勾选多个叶子；可搜索、可清空。"
+    },
+    {
+      "name": "InputGroup",
+      "slug": "input-group",
+      "category": "Form",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "2.0.0-rc.1",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Input group — joins kit controls (input, button, select, date picker) into one row with shared outer corners.",
+        "zh": "输入组合 —— 把 kit 控件（输入框、按钮、选择器、日期）拼成一行，只保留外侧圆角。"
+      },
+      "aliases": [
+        "Form",
+        "表单",
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareInputGroup"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/general/FlareInputGroup.vue"
+      },
+      "docs": {
+        "zh": "website/components/input-group.md",
+        "en": "website/en/components/input-group.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#InputGroup",
+      "searchText": "inputgroup form general-ui stable form form 表单 default supportsconfiguration input group — joins kit controls (input, button, select, date picker) into one row with shared outer corners. 输入组合 —— 把 kit 控件（输入框、按钮、选择器、日期）拼成一行，只保留外侧圆角。"
     }
   ]
 }

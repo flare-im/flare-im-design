@@ -5133,6 +5133,72 @@
           "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/RedPacketArchView.swift"
         }
       }
+    },
+    {
+      "name": "NumberInput",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareNumberInput",
+          "sourcePath": "packages/vue-im-ui/src/components/form/FlareNumberInput.vue"
+        }
+      }
+    },
+    {
+      "name": "Steps",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareSteps",
+          "sourcePath": "packages/vue-im-ui/src/components/general/FlareSteps.vue"
+        }
+      }
+    },
+    {
+      "name": "DynamicTags",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareDynamicTags",
+          "sourcePath": "packages/vue-im-ui/src/components/form/FlareDynamicTags.vue"
+        }
+      }
+    },
+    {
+      "name": "Tree",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareTree",
+          "sourcePath": "packages/vue-im-ui/src/components/data/FlareTree.vue"
+        }
+      }
+    },
+    {
+      "name": "TreeSelect",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareTreeSelect",
+          "sourcePath": "packages/vue-im-ui/src/components/form/FlareTreeSelect.vue"
+        }
+      }
+    },
+    {
+      "name": "InputGroup",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareInputGroup",
+          "sourcePath": "packages/vue-im-ui/src/components/general/FlareInputGroup.vue"
+        }
+      }
     }
   ]
 }

@@ -51,7 +51,7 @@ it("picks a day from the drawn-out panel and closes", async () => {
   const day = [...document.querySelectorAll<HTMLElement>(".flare-cal__day")].find((cell) => cell.textContent?.trim() === "4");
   day!.click();
   await nextTick();
-  expect(wrapper.findComponent(FlareDatePicker).emitted("update:modelValue")?.[0]).toEqual(["2026-12-04"]);
+  expect(wrapper.findComponent({ name: "FlareDatePicker" }).emitted("update:modelValue")?.[0]).toEqual(["2026-12-04"]);
   expect(wrapper.find(".is-open").exists()).toBe(false);
 });
 
@@ -80,7 +80,7 @@ it("is usable by keyboard: focus goes into the date panel, Tab stays in it, and 
   [...document.querySelectorAll<HTMLElement>(".flare-cal__day")].find((cell) => cell.textContent?.trim() === "4")!.focus();
   active().click();
   await nextTick();
-  expect(wrapper.findComponent(FlareDatePicker).emitted("update:modelValue")?.[0]).toEqual(["2026-12-04"]);
+  expect(wrapper.findComponent({ name: "FlareDatePicker" }).emitted("update:modelValue")?.[0]).toEqual(["2026-12-04"]);
   expect(active()).toBe(trigger);
   trigger.click();
   await nextTick();

@@ -11,14 +11,28 @@
  * 它是配在主按钮旁边的那个「出口」。`text` 用品牌色,两颗都用紫色就分不出主次。
  * 成员四端必须一致,由 spec/validate.mjs 的枚举等值关守。
  */
-export type FlareButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "text" | "quiet";
+export type FlareButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "warning" | "text" | "quiet";
 /** 同一份成员,给需要遍历全部变体的地方(测试、文档演示)用。 */
-export const FLARE_BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger", "text", "quiet"] as const satisfies readonly FlareButtonVariant[];
+export const FLARE_BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger", "warning", "text", "quiet"] as const satisfies readonly FlareButtonVariant[];
 export type FlareControlSize = "sm" | "md" | "lg";
 
+/** A value a select option can carry. */
+export type FlareSelectValue = string | number | boolean;
+
 /** One option in a select / radio group. */
-export interface FlareSelectOption {
-  value: string;
+export interface FlareSelectOption<V extends FlareSelectValue = string> {
+  value: V;
   label: string;
   disabled?: boolean;
 }
+
+/** A labelled group of select options; the group itself is not selectable. */
+export interface FlareSelectOptionGroup<V extends FlareSelectValue = FlareSelectValue> {
+  type: "group";
+  key: string;
+  label: string;
+  children: FlareSelectOption<V>[];
+}
+
+/** What FlareSelect's v-model holds: one value, an array with `multiple`, or null / "" for none. */
+export type FlareSelectModel = FlareSelectValue | FlareSelectValue[] | null;

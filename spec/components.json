@@ -12289,6 +12289,69 @@
             "flutter",
             "compose"
           ]
+        },
+        {
+          "name": "readonly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Show and select the value but refuse edits; the clear key is hidden.",
+            "zh": "可见可选但不可编辑；隐藏清空键。"
+          }
+        },
+        {
+          "name": "countGraphemes",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Count maxLength and the counter in grapheme clusters (Intl.Segmenter).",
+            "zh": "maxLength 与计数按字素计（Intl.Segmenter）。"
+          }
+        },
+        {
+          "name": "status",
+          "type": "\"success\" | \"warning\" | \"error\"",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Validation tone of the outline; error also sets aria-invalid.",
+            "zh": "边框校验色；error 同时设置 aria-invalid。"
+          }
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Native required plus aria-required.",
+            "zh": "原生 required 与 aria-required。"
+          }
+        },
+        {
+          "name": "autosize",
+          "type": "{ minRows?: number; maxRows?: number }",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Multi-line only: grow with the content between these row counts.",
+            "zh": "仅多行：在行数区间内随内容增高。"
+          }
         }
       ],
       "states": [
@@ -12323,8 +12386,8 @@
         }
       },
       "notes": {
-        "en": "Text changes travel over v-model (update:modelValue), not an input event. The native platforms only expose onSubmit; clear / focus / blur are Vue-only.",
-        "zh": "文本变化走 v-model(update:modelValue),不是 input 事件。原生端只有 onSubmit;clear / focus / blur 目前只有 Vue 有。"
+        "en": "Text changes travel over v-model (update:modelValue), not an input event. The native platforms only expose onSubmit; clear / focus / blur are Vue-only. readonly, countGraphemes, status, required, autosize and the prefix slot are Vue-only for now. Use FlareInputGroup to join an input with a button or select.",
+        "zh": "文本变化走 v-model(update:modelValue),不是 input 事件。原生端只有 onSubmit;clear / focus / blur 目前只有 Vue 有。 readonly、countGraphemes、status、required、autosize 与 prefix 插槽目前仅 Vue。输入框与按钮或选择器拼成一行用 FlareInputGroup。"
       },
       "model": {
         "prop": "modelValue",
@@ -12367,16 +12430,21 @@
         }
       },
       "slots": [
+        "prefix",
         "suffix"
       ],
       "slotPlatforms": {
         "suffix": [
           "vue",
           "compose"
+        ],
+        "prefix": [
+          "vue"
         ]
       },
       "slotReasons": {
-        "suffix": "Trailing adornment inside the field, such as a money input's currency (R6); Flutter and SwiftUI place it through their own field decoration."
+        "suffix": "Trailing adornment inside the field, such as a money input's currency (R6); Flutter and SwiftUI place it through their own field decoration.",
+        "prefix": "Leading adornment inside the field (an icon preview); the native kits place it through their own field decoration."
       }
     },
     {
@@ -23926,8 +23994,8 @@
       "name": "Button",
       "category": "General",
       "summary": {
-        "zh": "按钮 —— primary/secondary/ghost/danger/text 五变体 × sm/md/lg 三尺寸,内置加载/禁用/图标/整宽。",
-        "en": "Button — primary/secondary/ghost/danger/text variants × sm/md/lg sizes, with loading/disabled/icon/block."
+        "zh": "按钮 —— primary/secondary/ghost/danger/warning/text/quiet 变体 × sm/md/lg 三尺寸,内置加载/禁用/图标/整宽/圆形/虚线。",
+        "en": "Button — primary/secondary/ghost/danger/warning/text/quiet variants × sm/md/lg sizes, with loading/disabled/icon/block/circle/dashed."
       },
       "dataSource": {
         "zh": "由你传入",
@@ -24001,6 +24069,45 @@
             "zh": "前导图标。",
             "en": "Leading icon."
           }
+        },
+        {
+          "name": "circle",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "A round icon-only button; name it with aria-label.",
+            "zh": "圆形图标按钮；用 aria-label 命名。"
+          }
+        },
+        {
+          "name": "dashed",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "A dashed border, for an add-another action beside a list.",
+            "zh": "虚线边框，用于列表旁的「再加一项」。"
+          }
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false,
+          "default": "\"button\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Native button type; submit submits the enclosing form.",
+            "zh": "原生按钮类型；submit 提交所在表单。"
+          }
         }
       ],
       "states": [
@@ -24008,6 +24115,7 @@
         "secondary",
         "ghost",
         "danger",
+        "warning",
         "text",
         "quiet"
       ],
@@ -24048,6 +24156,10 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
+      },
+      "notes": {
+        "en": "Vue: `click` carries the native MouseEvent, so `@click.stop` works on a table-row action. `warning` writes the tone's text colour on a 6% tint (the Tag recipe); the native kits do not have the warning variant, circle, dashed or type yet (registered as an enum exception in spec/validate.mjs).",
+        "zh": "Vue：`click` 携带原生 MouseEvent，表格行内按钮可用 `@click.stop`。`warning` 用警示文字色配 6% 浅底（同 Tag）；原生三端尚无 warning 变体、circle、dashed、type（已在 spec/validate.mjs 登记为枚举例外）。"
       }
     },
     {
@@ -24273,6 +24385,43 @@
             "en": "Character counter under the input at the end (R6).",
             "zh": "输入框下方行尾的字数计数（R6）。"
           }
+        },
+        {
+          "name": "labelPlacement",
+          "type": "\"top\" | \"left\"",
+          "required": false,
+          "default": "\"top\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Label above the control, or in a left column.",
+            "zh": "标签在控件上方，或在左侧一列。"
+          }
+        },
+        {
+          "name": "labelWidth",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Left placement only: the label column width (CSS length) so a form's labels line up.",
+            "zh": "仅左侧布局：标签列宽度（CSS 长度），让整张表单标签对齐。"
+          }
+        },
+        {
+          "name": "hintTone",
+          "type": "\"warning\" | \"success\"",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Validation tone of the hint; an error is `error`, which replaces the hint.",
+            "zh": "提示的校验色；错误用 `error`，会替换提示。"
+          }
         }
       ],
       "states": [],
@@ -24296,8 +24445,8 @@
         }
       },
       "notes": {
-        "en": "The label points at the control without host wiring: the field provides its id, the hint or error id, and the invalid and required state, and Input, Textarea, Select, Switch and Slider inside it take them unless given their own. `controlId` names a host control the field cannot reach. A visible label with nothing to point at names nothing for a screen reader. Vue fill is for a bounded long form; pair it with FormSheet fill and a shared list container so the search and footer stay visible while only the candidate list scrolls.",
-        "zh": "标签无需宿主接线即可指向控件：FormField 提供控件 id、提示或错误 id、invalid 与 required 状态，其中的 Input、Textarea、Select、Switch、Slider 在没有自带值时自动接收。`controlId` 用于指向 FormField 触达不到的宿主控件。指不到控件的可见标签，对读屏等于没有名字。 Vue fill 用于有界长表单；结合 FormSheet fill 和共享名单容器，使搜索和底部操作固定，仅候选名单滚动。"
+        "en": "The label points at the control without host wiring: the field provides its id, the hint or error id, and the invalid and required state, and Input, Textarea, Select, Switch and Slider inside it take them unless given their own. `controlId` names a host control the field cannot reach. A visible label with nothing to point at names nothing for a screen reader. Vue fill is for a bounded long form; pair it with FormSheet fill and a shared list container so the search and footer stay visible while only the candidate list scrolls. Form-item layout (naive n-form-item): label + required mark, `error` (validation-status error + feedback), `hint` + `hintTone` (warning / success feedback), `labelPlacement` top / left with `labelWidth`. labelPlacement, labelWidth and hintTone are Vue-only for now.",
+        "zh": "标签无需宿主接线即可指向控件：FormField 提供控件 id、提示或错误 id、invalid 与 required 状态，其中的 Input、Textarea、Select、Switch、Slider 在没有自带值时自动接收。`controlId` 用于指向 FormField 触达不到的宿主控件。指不到控件的可见标签，对读屏等于没有名字。 Vue fill 用于有界长表单；结合 FormSheet fill 和共享名单容器，使搜索和底部操作固定，仅候选名单滚动。 表单项布局（对应 naive n-form-item）：标签与必填标记、`error`（validation-status error + feedback）、`hint` + `hintTone`（warning / success 反馈）、`labelPlacement` 上 / 左与 `labelWidth`。labelPlacement、labelWidth、hintTone 目前仅 Vue。"
       }
     },
     {
@@ -24331,11 +24480,25 @@
             "zh": "禁用。",
             "en": "Disabled."
           }
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "The change is being saved: the knob spins, activation is ignored, aria-busy is set.",
+            "zh": "正在保存：滑块转圈、忽略操作、设置 aria-busy。"
+          }
         }
       ],
       "states": [],
       "events": [
-        "change"
+        "change",
+        "click"
       ],
       "platforms": {
         "vue": {
@@ -24375,6 +24538,31 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
+      },
+      "eventPlatforms": {
+        "click": [
+          "vue"
+        ]
+      },
+      "slots": [
+        "checked",
+        "unchecked"
+      ],
+      "slotPlatforms": {
+        "checked": [
+          "vue"
+        ],
+        "unchecked": [
+          "vue"
+        ]
+      },
+      "slotReasons": {
+        "checked": "Words drawn on the track while on; the native kits have no track text yet.",
+        "unchecked": "Words drawn on the track while off; the native kits have no track text yet."
+      },
+      "notes": {
+        "en": "Vue: `change` is `(value, event)` and `click` carries the MouseEvent, so `@click.stop` works on a table row. loading, the click event and the checked / unchecked slots are Vue-only for now.",
+        "zh": "Vue：`change` 为 `(value, event)`，`click` 携带 MouseEvent，表格行内可用 `@click.stop`。loading、click 事件与 checked / unchecked 插槽目前仅 Vue。"
       }
     },
     {
@@ -24594,7 +24782,7 @@
       "props": [
         {
           "name": "options",
-          "type": "FlareSelectOption[]",
+          "type": "Array<FlareSelectOption | FlareSelectOptionGroup>",
           "required": true,
           "description": {
             "zh": "选项。",
@@ -24603,7 +24791,7 @@
         },
         {
           "name": "modelValue",
-          "type": "string",
+          "type": "FlareSelectModel",
           "required": false,
           "default": "\"\"",
           "description": {
@@ -24670,13 +24858,116 @@
             "en": "Ids of describing elements; defaults to the hint or error an enclosing FormField provides.",
             "zh": "描述元素的 id；默认取外层 FormField 的提示或错误。"
           }
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "v-model is an array; picking toggles an option and keeps the menu open.",
+            "zh": "v-model 为数组；点选切换一项并保持菜单打开。"
+          }
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Draw a clear key while something is chosen; clears to \"\" / null / [].",
+            "zh": "有选中值时显示清空键；清成 \"\" / null / []。"
+          }
+        },
+        {
+          "name": "filterable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "A search field above the options narrows them by label.",
+            "zh": "选项上方的搜索框按标签过滤。"
+          }
+        },
+        {
+          "name": "tag",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "With filterable: a typed text that matches no option can be chosen as a new string value.",
+            "zh": "配合 filterable：输入的文字不匹配任何选项时可作为新值选入。"
+          }
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Options are still arriving: the trigger spins and the menu says so (aria-busy).",
+            "zh": "选项仍在加载：触发器转圈、菜单提示（aria-busy）。"
+          }
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Accessible name when no field label names the trigger; wins over title and placeholder.",
+            "zh": "无字段标签时的无障碍名称；优先于 title 与 placeholder。"
+          }
+        },
+        {
+          "name": "tooltip",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Hover hint (native title) only; never the accessible name.",
+            "zh": "仅悬停提示（原生 title），不作为无障碍名称。"
+          }
+        },
+        {
+          "name": "menuPlacement",
+          "type": "\"overlay\" | \"inline\"",
+          "required": false,
+          "default": "\"overlay\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Keep desktop options in layout inside bounded modal forms.",
+            "zh": "在有边界的弹窗表单里让桌面选项占位排布。"
+          }
         }
       ],
       "states": [
         "open"
       ],
       "events": [
-        "change"
+        "change",
+        "clear"
       ],
       "platforms": {
         "vue": {
@@ -24718,6 +25009,15 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
+      },
+      "eventPlatforms": {
+        "clear": [
+          "vue"
+        ]
+      },
+      "notes": {
+        "en": "Vue: option values may be string, number or boolean; groups are `{ type: 'group', key, label, children }`. Arrow keys walk the open list. Native kits (Flutter / SwiftUI / Compose) keep the single string-valued select: multiple, clearable, filterable / tag, loading, groups, non-string values, ariaLabel and tooltip are not yet implemented there.",
+        "zh": "Vue：选项值可为 string、number、boolean；分组为 `{ type: 'group', key, label, children }`；方向键在打开的列表中移动。原生三端（Flutter / SwiftUI / Compose）仍是单值字符串选择器：多选、可清空、可搜索 / 新建、加载态、分组、非字符串值、ariaLabel、tooltip 尚未实现。"
       }
     },
     {
@@ -25435,8 +25735,8 @@
       "name": "DatePicker",
       "category": "Form",
       "summary": {
-        "zh": "日期选择器 —— 自适应:PC 锚定 popover(月历),App/H5 底部 Sheet;v-model 取 \"YYYY-MM-DD\",支持 min/max。",
-        "en": "DatePicker — adaptive: anchored month-calendar popover on PC, bottom sheet on App/H5; v-model as \"YYYY-MM-DD\", min/max supported."
+        "zh": "日期选择器 —— 自适应:PC 为锚定的月历浮层,App/H5 为底部 Sheet;支持日期时间、区间、时间戳取值、min/max 与禁用日规则。",
+        "en": "DatePicker — adaptive: anchored month-calendar popover on PC, bottom sheet on App/H5; date or date-time, single or range, string or timestamp values, min/max and a disabled-day rule."
       },
       "dataSource": {
         "zh": "由你传入",
@@ -25445,7 +25745,7 @@
       "props": [
         {
           "name": "modelValue",
-          "type": "string",
+          "type": "FlareDatePickerValue",
           "required": false,
           "default": "\"\"",
           "description": {
@@ -25508,6 +25808,70 @@
             "zh": "禁用。",
             "en": "Disabled."
           }
+        },
+        {
+          "name": "mode",
+          "type": "\"date\" | \"datetime\"",
+          "required": false,
+          "default": "\"date\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "datetime asks for a time after the day.",
+            "zh": "datetime 选完日期后再选时间。"
+          }
+        },
+        {
+          "name": "range",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "v-model is a [start, end] pair; the second day picked ends the range (an earlier day turns it round).",
+            "zh": "v-model 为 [开始, 结束]；第二次点选结束区间（更早的日期会自动对调）。"
+          }
+        },
+        {
+          "name": "valueType",
+          "type": "\"string\" | \"timestamp\"",
+          "required": false,
+          "default": "\"string\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "string: \"YYYY-MM-DD\" (\"YYYY-MM-DD HH:mm\" in datetime). timestamp: local milliseconds; empty is null.",
+            "zh": "string：\"YYYY-MM-DD\"（datetime 为 \"YYYY-MM-DD HH:mm\"）。timestamp：本地毫秒；空为 null。"
+          }
+        },
+        {
+          "name": "isDateDisabled",
+          "type": "(date: number) => boolean",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Host rule for days that cannot be chosen, given the day's local midnight in ms.",
+            "zh": "宿主的禁用日规则，参数为该日本地零点毫秒。"
+          }
+        },
+        {
+          "name": "minuteStep",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Minute granularity of the time step in datetime mode.",
+            "zh": "datetime 模式时间步的分钟粒度。"
+          }
         }
       ],
       "states": [
@@ -25556,6 +25920,10 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
+      },
+      "notes": {
+        "en": "mode, range, valueType, isDateDisabled and minuteStep are Vue-only; the native kits keep a single \"YYYY-MM-DD\" date.",
+        "zh": "mode、range、valueType、isDateDisabled、minuteStep 仅 Vue；原生三端仍为单个 \"YYYY-MM-DD\" 日期。"
       }
     },
     {
@@ -32072,7 +32440,9 @@
       "states": [
         "default"
       ],
-      "events": [],
+      "events": [
+        "close"
+      ],
       "props": [
         {
           "name": "label",
@@ -32109,11 +32479,37 @@
             "en": "Draw the label in the monospaced face — an identifier, a code, a version.",
             "zh": "用等宽字体显示 —— 标识符、代码、版本号。"
           }
+        },
+        {
+          "name": "closable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Draw a remove key after the label named \"Remove <label>\"; activating it emits close.",
+            "zh": "标签后显示「移除<label>」键；激活时发出 close。"
+          }
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Disable the remove key.",
+            "zh": "禁用移除键。"
+          }
         }
       ],
       "notes": {
-        "en": "Not a control: no hover, focus or click. Each semantic tone uses its text colour on a 6% tint over the primary surface. Vue contrast is verified across brands/modes (lowest 4.64:1). Flutter now exposes the same tag for consumer record states and reuses it in plugin badges; its tone is FlareStatusTone. SwiftUI/Compose reuse their internal PluginBadge views under the same visual contract; no public general Tag API is declared for those kits.",
-        "zh": "不是控件：没有悬停、焦点与点击。语义文字色配合 6% 叠加主背景的浅色底；Vue 已验证各品牌明暗对比度（最低 4.64:1）。Flutter 为用户记录状态提供相同的公共标签，插件徽标也复用它，tone 类型为 FlareStatusTone。SwiftUI／Compose 复用现有内部 PluginBadge 视图及相同视觉契约，暂不声明公共通用 Tag API。"
+        "en": "Not a control: no hover, focus or click. Each semantic tone uses its text colour on a 6% tint over the primary surface. Vue contrast is verified across brands/modes (lowest 4.64:1). Flutter now exposes the same tag for consumer record states and reuses it in plugin badges; its tone is FlareStatusTone. SwiftUI/Compose reuse their internal PluginBadge views under the same visual contract; no public general Tag API is declared for those kits. closable / close are Vue-only; Flutter's FlareTag has no remove key yet.",
+        "zh": "不是控件：没有悬停、焦点与点击。语义文字色配合 6% 叠加主背景的浅色底；Vue 已验证各品牌明暗对比度（最低 4.64:1）。Flutter 为用户记录状态提供相同的公共标签，插件徽标也复用它，tone 类型为 FlareStatusTone。SwiftUI／Compose 复用现有内部 PluginBadge 视图及相同视觉契约，暂不声明公共通用 Tag API。 closable / close 仅 Vue；Flutter 的 FlareTag 暂无移除键。"
       },
       "platforms": {
         "vue": {
@@ -32128,8 +32524,11 @@
       "accessibility": {
         "role": "text",
         "labelRequired": false,
-        "focusable": "none",
-        "keyboardBehavior": [],
+        "focusable": "children",
+        "keyboardBehavior": [
+          "Tab focuses the remove key of a closable tag",
+          "Enter or Space activates the remove key"
+        ],
         "touchTarget": {
           "minWidth": 48,
           "minHeight": 48,
@@ -32137,7 +32536,12 @@
           "appliesTo": "interactiveTargets"
         },
         "reducedMotionBehavior": "No motion.",
-        "screenReaderSemantics": "Plain text: a screen reader reads the label; the tone colour and the dot are not announced, so the label carries the meaning on its own."
+        "screenReaderSemantics": "Plain text: a screen reader reads the label; the tone colour and the dot are not announced, so the label carries the meaning on its own. A closable tag's remove key is a button named \"Remove <label>\"."
+      },
+      "eventPlatforms": {
+        "close": [
+          "vue"
+        ]
       }
     },
     {
@@ -33734,6 +34138,893 @@
       "notes": {
         "en": "Spans its container's width, never clipped inside a card; hidden from screen readers. Shape (four kits): a full-width band with straight sides, its bottom edge bowed down across the whole width by 40% of the height (sides at 60%, the middle at the full height); not a half ellipse.",
         "zh": "随容器整宽，不放进卡片里裁切；对读屏隐藏。形状（四端一致）：整宽色带，两侧竖直，下沿整宽向下弯，弯深为高度的 40%（两侧 60% 高、中间满高）；不是半椭圆。"
+      }
+    },
+    {
+      "name": "NumberInput",
+      "category": "Form",
+      "summary": {
+        "en": "Number input — a typed number with min, max, step and precision; arrow keys step; empty is null.",
+        "zh": "数字输入 —— 可键入的数字，支持上下限、步长、精度；方向键步进；空为 null。"
+      },
+      "dataSource": {
+        "en": "passed in by you",
+        "zh": "由你传入"
+      },
+      "props": [
+        {
+          "name": "modelValue",
+          "type": "number | null",
+          "required": false,
+          "default": "null",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "v-model value; an empty field is null.",
+            "zh": "v-model 值；空为 null。"
+          }
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Lower bound.",
+            "zh": "下限。"
+          }
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Upper bound.",
+            "zh": "上限。"
+          }
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "ArrowUp / ArrowDown step (PageUp / PageDown: ten steps).",
+            "zh": "方向键步长（PageUp / PageDown 为十步）。"
+          }
+        },
+        {
+          "name": "precision",
+          "type": "number",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Decimal places kept on commit; 0 is a whole number.",
+            "zh": "提交时保留的小数位；0 为整数。"
+          }
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Placeholder.",
+            "zh": "占位。"
+          }
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Disabled.",
+            "zh": "禁用。"
+          }
+        },
+        {
+          "name": "readonly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Show the value but refuse edits and steps.",
+            "zh": "只读，不可编辑与步进。"
+          }
+        },
+        {
+          "name": "size",
+          "type": "FlareControlSize",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Size.",
+            "zh": "尺寸。"
+          }
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Accessible name when no field label names it.",
+            "zh": "无字段标签时的无障碍名称。"
+          }
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Marks the input invalid.",
+            "zh": "标记为无效。"
+          }
+        }
+      ],
+      "states": [
+        "default",
+        "focused",
+        "disabled",
+        "readOnly",
+        "invalid"
+      ],
+      "events": [
+        "change"
+      ],
+      "model": {
+        "prop": "modelValue",
+        "event": "update:modelValue"
+      },
+      "slots": [
+        "suffix"
+      ],
+      "slotPlatforms": {
+        "suffix": [
+          "vue"
+        ]
+      },
+      "slotReasons": {
+        "suffix": "A unit after the value (ms, bytes)."
+      },
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareNumberInput"
+        }
+      },
+      "notes": {
+        "en": "The value is read, rounded and clamped when the field is left or Enter is pressed; an entry that is not a number reverts. Stepper is the compact −/+ control for small counts. Vue only; Flutter, SwiftUI and Compose: not yet implemented. It is an admin-console control (weights, ports, sizes); add the native kits with the same contract when a native screen needs it.",
+        "zh": "离开输入框或按 Enter 时读取、取整并夹到上下限；非数字输入恢复原值。Stepper 是小计数用的紧凑 −/+ 控件。仅 Vue；Flutter、SwiftUI、Compose 尚未实现。这是控制台控件（权重、端口、大小），原生界面需要时按同一契约实现。"
+      },
+      "accessibility": {
+        "role": "spinbutton",
+        "labelRequired": true,
+        "focusable": "self",
+        "keyboardBehavior": [
+          "Tab focuses control",
+          "ArrowUp / ArrowDown step",
+          "PageUp / PageDown step ten times",
+          "Enter commits"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "A spinbutton with aria-valuenow, aria-valuemin and aria-valuemax."
+      }
+    },
+    {
+      "name": "Steps",
+      "category": "Navigation",
+      "summary": {
+        "en": "Steps — progress through a fixed sequence: done, current (in progress / failed / waiting), to come; horizontal or vertical.",
+        "zh": "步骤条 —— 固定流程的进度：已完成、当前（进行中 / 出错 / 等待）、未开始；横向或纵向。"
+      },
+      "dataSource": {
+        "en": "host-owned step titles and the current index",
+        "zh": "宿主持有的步骤标题与当前序号"
+      },
+      "props": [
+        {
+          "name": "items",
+          "type": "FlareStepItem[]",
+          "required": true,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Steps: { title, description? }.",
+            "zh": "步骤：{ title, description? }。"
+          }
+        },
+        {
+          "name": "current",
+          "type": "number",
+          "required": true,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Index of the current step from 0; items.length marks all done.",
+            "zh": "当前步骤序号（从 0 起）；等于 items.length 表示全部完成。"
+          }
+        },
+        {
+          "name": "status",
+          "type": "\"process\" | \"error\" | \"wait\"",
+          "required": false,
+          "default": "\"process\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "State of the current step.",
+            "zh": "当前步骤的状态。"
+          }
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"horizontal\"",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Layout direction.",
+            "zh": "排列方向。"
+          }
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Accessible name of the list.",
+            "zh": "列表的无障碍名称。"
+          }
+        }
+      ],
+      "states": [
+        "wait",
+        "process",
+        "finish",
+        "error"
+      ],
+      "events": [],
+      "slots": [
+        "content"
+      ],
+      "slotPlatforms": {
+        "content": [
+          "vue"
+        ]
+      },
+      "slotReasons": {
+        "content": "Extra content under a step (progress, a hint), with { index, item, status }."
+      },
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareSteps"
+        }
+      },
+      "notes": {
+        "en": "Vue only; Flutter, SwiftUI and Compose: not yet implemented. It is an admin-console control (upload and wizard progress); add the native kits with the same contract when a native screen needs it.",
+        "zh": "仅 Vue；Flutter、SwiftUI、Compose 尚未实现。这是控制台控件（upload and wizard progress），原生界面需要时按同一契约实现。"
+      },
+      "accessibility": {
+        "role": "list",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "An ordered list; the current step has aria-current=\"step\" and every step's state is spoken as words."
+      }
+    },
+    {
+      "name": "DynamicTags",
+      "category": "Form",
+      "summary": {
+        "en": "Dynamic tags — a short list of strings a person adds and removes as closable tags, with an optional host validation rule.",
+        "zh": "动态标签 —— 可增删的短字符串列表，每项是可关闭的标签，可选宿主校验。"
+      },
+      "dataSource": {
+        "en": "passed in by you",
+        "zh": "由你传入"
+      },
+      "props": [
+        {
+          "name": "modelValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "v-model values.",
+            "zh": "v-model 值。"
+          }
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Accessible name of the list and its field.",
+            "zh": "列表与输入框的无障碍名称。"
+          }
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Most values; the add key hides at the limit.",
+            "zh": "最多个数；达到上限隐藏添加键。"
+          }
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Disabled.",
+            "zh": "禁用。"
+          }
+        },
+        {
+          "name": "addLabel",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Text of the add key.",
+            "zh": "添加键文案。"
+          }
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Field placeholder.",
+            "zh": "输入框占位。"
+          }
+        },
+        {
+          "name": "validate",
+          "type": "(value: string, current: readonly string[]) => string | null | undefined",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Return a message to refuse a value.",
+            "zh": "返回提示文字即拒绝该值。"
+          }
+        },
+        {
+          "name": "monospace",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Monospaced values.",
+            "zh": "等宽字体。"
+          }
+        }
+      ],
+      "states": [
+        "default",
+        "adding",
+        "invalid",
+        "full",
+        "disabled"
+      ],
+      "events": [
+        "change"
+      ],
+      "model": {
+        "prop": "modelValue",
+        "event": "update:modelValue"
+      },
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareDynamicTags"
+        }
+      },
+      "notes": {
+        "en": "Enter or leaving the field adds; Escape cancels; a duplicate is skipped; a refused value stays in the field with its message (role=alert). Vue only; Flutter, SwiftUI and Compose: not yet implemented. It is an admin-console control (domains, keywords, channels); add the native kits with the same contract when a native screen needs it.",
+        "zh": "Enter 或离开输入框即添加；Escape 取消；重复值跳过；被拒绝的值留在输入框并显示提示（role=alert）。仅 Vue；Flutter、SwiftUI、Compose 尚未实现。这是控制台控件（域名、关键字、渠道），原生界面需要时按同一契约实现。"
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": true,
+        "focusable": "children",
+        "keyboardBehavior": [
+          "Tab moves between remove keys and the add key",
+          "Enter adds",
+          "Escape cancels"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "A named group; each remove key is named \"Remove <value>\"."
+      }
+    },
+    {
+      "name": "Tree",
+      "category": "DataDisplay",
+      "summary": {
+        "en": "Tree — a generic host-owned tree: expand, single leaf selection, or tri-state checks; filterable and keyboard-walkable.",
+        "zh": "树 —— 通用的宿主数据树：展开、单选叶子或三态勾选；可过滤、可键盘遍历。"
+      },
+      "dataSource": {
+        "en": "passed in by you",
+        "zh": "由你传入"
+      },
+      "props": [
+        {
+          "name": "nodes",
+          "type": "FlareTreeNode[]",
+          "required": true,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Nodes { key, label, description?, disabled?, children? }.",
+            "zh": "节点 { key, label, description?, disabled?, children? }。"
+          }
+        },
+        {
+          "name": "checkable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Tri-state checks into checkedKeys; otherwise single selection into selectedKey.",
+            "zh": "三态勾选写入 checkedKeys；否则单选写入 selectedKey。"
+          }
+        },
+        {
+          "name": "checkedKeys",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "v-model:checkedKeys, leaf keys.",
+            "zh": "v-model:checkedKeys，叶子 key。"
+          }
+        },
+        {
+          "name": "selectedKey",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "v-model:selectedKey.",
+            "zh": "v-model:selectedKey。"
+          }
+        },
+        {
+          "name": "expandedKeys",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "v-model:expandedKeys.",
+            "zh": "v-model:expandedKeys。"
+          }
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Keep matching nodes with their ancestors and descendants.",
+            "zh": "保留匹配节点及其祖先与后代。"
+          }
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Accessible name.",
+            "zh": "无障碍名称。"
+          }
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Refuse checks and selection.",
+            "zh": "禁止勾选与选择。"
+          }
+        }
+      ],
+      "states": [
+        "default",
+        "selected",
+        "checked",
+        "mixed",
+        "disabled",
+        "empty"
+      ],
+      "events": [
+        "select",
+        "update:checkedKeys",
+        "update:selectedKey",
+        "update:expandedKeys"
+      ],
+      "model": {
+        "prop": "checkedKeys",
+        "event": "update:checkedKeys"
+      },
+      "slots": [
+        "node"
+      ],
+      "slotPlatforms": {
+        "node": [
+          "vue"
+        ]
+      },
+      "slotReasons": {
+        "node": "Replaces a node's text with { node, depth, checked, selected, expanded, disabled }."
+      },
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareTree"
+        }
+      },
+      "notes": {
+        "en": "Shares PermissionTree's pure model (permission-tree.ts). PermissionTree keeps its own template (search bar, summary, independent mode) and is not rebuilt on Tree in this change. Vue only; Flutter, SwiftUI and Compose: not yet implemented. It is an admin-console control (menus, page catalogues); add the native kits with the same contract when a native screen needs it.",
+        "zh": "与 PermissionTree 共用纯模型（permission-tree.ts）。PermissionTree 保留自己的模板（搜索栏、汇总、独立模式），本次未改为基于 Tree。仅 Vue；Flutter、SwiftUI、Compose 尚未实现。这是控制台控件（菜单、页面目录），原生界面需要时按同一契约实现。"
+      },
+      "accessibility": {
+        "role": "tree",
+        "labelRequired": true,
+        "focusable": "self",
+        "keyboardBehavior": [
+          "Tab focuses the active item",
+          "ArrowUp / ArrowDown walk",
+          "ArrowRight / ArrowLeft open, close or move to parent",
+          "Home / End jump",
+          "Space or Enter check or select"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "WAI-ARIA tree items with aria-level, aria-expanded and aria-checked or aria-selected."
+      }
+    },
+    {
+      "name": "TreeSelect",
+      "category": "Form",
+      "summary": {
+        "en": "Tree select — a Select whose options are a Tree: one leaf, or checked leaves with multiple; filterable, clearable.",
+        "zh": "树选择 —— 选项为树的选择器：单选一个叶子，或 multiple 勾选多个叶子；可搜索、可清空。"
+      },
+      "dataSource": {
+        "en": "passed in by you",
+        "zh": "由你传入"
+      },
+      "props": [
+        {
+          "name": "nodes",
+          "type": "FlareTreeNode[]",
+          "required": true,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Tree nodes.",
+            "zh": "树节点。"
+          }
+        },
+        {
+          "name": "modelValue",
+          "type": "string | string[] | null",
+          "required": false,
+          "default": "null",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "A leaf key, or leaf keys with multiple.",
+            "zh": "叶子 key；multiple 时为数组。"
+          }
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Check leaves into an array and stay open.",
+            "zh": "勾选叶子写入数组并保持打开。"
+          }
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Placeholder.",
+            "zh": "占位。"
+          }
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Disabled.",
+            "zh": "禁用。"
+          }
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Clear key.",
+            "zh": "清空键。"
+          }
+        },
+        {
+          "name": "filterable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Search field above the tree.",
+            "zh": "树上方的搜索框。"
+          }
+        },
+        {
+          "name": "size",
+          "type": "FlareControlSize",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Size.",
+            "zh": "尺寸。"
+          }
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Accessible name.",
+            "zh": "无障碍名称。"
+          }
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Sheet title on mobile.",
+            "zh": "移动端 Sheet 标题。"
+          }
+        }
+      ],
+      "states": [
+        "open"
+      ],
+      "events": [
+        "change",
+        "clear"
+      ],
+      "model": {
+        "prop": "modelValue",
+        "event": "update:modelValue"
+      },
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareTreeSelect"
+        }
+      },
+      "notes": {
+        "en": "A parent never becomes a value: it folds (single) or checks its leaves (multiple). Desktop draws an anchored popover; a phone draws a bottom sheet. Vue only; Flutter, SwiftUI and Compose: not yet implemented. It is an admin-console control (page pickers); add the native kits with the same contract when a native screen needs it.",
+        "zh": "父节点不会成为值：单选时折叠，多选时勾选其叶子。桌面为锚定浮层，手机为底部 Sheet。仅 Vue；Flutter、SwiftUI、Compose 尚未实现。这是控制台控件（页面选择），原生界面需要时按同一契约实现。"
+      },
+      "accessibility": {
+        "role": "combobox",
+        "labelRequired": true,
+        "focusable": "self",
+        "keyboardBehavior": [
+          "Tab focuses control",
+          "Enter or Space opens",
+          "Arrow keys walk the tree",
+          "Escape closes"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
+        "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
+      }
+    },
+    {
+      "name": "InputGroup",
+      "category": "Form",
+      "summary": {
+        "en": "Input group — joins kit controls (input, button, select, date picker) into one row with shared outer corners.",
+        "zh": "输入组合 —— 把 kit 控件（输入框、按钮、选择器、日期）拼成一行，只保留外侧圆角。"
+      },
+      "dataSource": {
+        "en": "the controls you put in it",
+        "zh": "放入的控件"
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Accessible name of the group.",
+            "zh": "组合的无障碍名称。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [],
+      "platforms": {
+        "vue": {
+          "package": "@flare-im/vue-ui",
+          "symbol": "FlareInputGroup"
+        }
+      },
+      "notes": {
+        "en": "Vue only; Flutter, SwiftUI and Compose: not yet implemented. It is an admin-console control (an input with a picker button); add the native kits with the same contract when a native screen needs it.",
+        "zh": "仅 Vue；Flutter、SwiftUI、Compose 尚未实现。这是控制台控件（an input with a picker button），原生界面需要时按同一契约实现。"
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": false,
+        "focusable": "children",
+        "keyboardBehavior": [
+          "Tab moves between the joined controls"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "A group named by label; each control keeps its own name."
       }
     }
   ],

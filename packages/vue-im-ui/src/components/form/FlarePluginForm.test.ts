@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import type { FlarePluginFormError, FlarePluginInput } from "../../shared/contracts/plugin-ui";
 import FlarePluginForm from "./FlarePluginForm.vue";
-import FlareSelect from "./FlareSelect.vue";
 import FlareAdminEntitySelect from "./FlareAdminEntitySelect.vue";
 
 enableAutoUnmount(afterEach);
@@ -193,7 +192,7 @@ describe("FlarePluginForm (spec/plugin-view-vectors.json → form)", () => {
       ],
     });
     expect(wrapper.findAll("input[type=radio]")).toHaveLength(0);
-    const select = wrapper.findComponent(FlareSelect);
+    const select = wrapper.findComponent({ name: "FlareSelect" });
     expect(select.props("options")[0]).toEqual({ value: "", label: "全部" });
     select.vm.$emit("update:modelValue", "active");
     await field(wrapper, "query").get("input").setValue("four");
@@ -213,7 +212,7 @@ describe("FlarePluginForm (spec/plugin-view-vectors.json → form)", () => {
       presentation: "filters", busy: true,
       inputs: [{ id: "status", kind: "select", label: "状态", choices: [{ value: "active", label: "进行中" }] }],
     });
-    expect(wrapper.findComponent(FlareSelect).props("disabled")).toBe(true);
+    expect(wrapper.findComponent({ name: "FlareSelect" }).props("disabled")).toBe(true);
     await wrapper.get("[data-form-submit]").trigger("click");
     await wrapper.get("[data-form-cancel]").trigger("click");
     expect(submits).toEqual([]);

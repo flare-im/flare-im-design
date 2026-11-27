@@ -22,6 +22,9 @@ const opts = [{ value: "zh", label: "简体中文" }, { value: "en", label: "Eng
       <FlareFormField label="语言">
         <FlareSelect v-model="lang" :options="opts" />
       </FlareFormField>
+      <FlareFormField label="域名" label-placement="left" label-width="72px" hint="可以访问" hint-tone="success">
+        <FlareInput model-value="im.example.com" aria-label="域名" status="success" />
+      </FlareFormField>
       <FlareButton label="保存" block />
     </div>
   </DemoStage>

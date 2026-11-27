@@ -14,7 +14,6 @@ import FlarePluginPage from "./FlarePluginPage.vue";
 import FlarePluginView from "./FlarePluginView.vue";
 import FlareActionMenu from "../general/FlareActionMenu.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
-import FlareSelect from "../form/FlareSelect.vue";
 import FlarePluginForm from "../form/FlarePluginForm.vue";
 
 enableAutoUnmount(afterEach);
@@ -294,8 +293,8 @@ describe("selectOptions drawn (R6)", () => {
     const wrapper = mount(defineComponent({ setup() { useFlareI18nProvider("zh-CN"); return () => h(FlarePluginForm, { inputs: [input] as never }); } }), { attachTo: document.body });
     await flushPromises();
     expect(wrapper.get("[data-input-id='plan']").attributes("data-select-control")).toBe("empty");
-    expect(wrapper.getComponent(FlareSelect).props("disabled")).toBe(true);
-    expect(wrapper.getComponent(FlareSelect).props("placeholder")).toBe("暂无可选项");
+    expect(wrapper.getComponent({ name: "FlareSelect" }).props("disabled")).toBe(true);
+    expect(wrapper.getComponent({ name: "FlareSelect" }).props("placeholder")).toBe("暂无可选项");
     expect(wrapper.get("[data-input-id='plan']").text()).toContain("暂时无法选择，请稍后再试");
     expect(wrapper.get("[data-form-submit]").attributes("disabled")).toBeDefined();
   });
@@ -308,7 +307,7 @@ describe("selectOptions drawn (R6)", () => {
     await flushPromises();
     expect(wrapper.get("[data-input-id='plan']").attributes("data-select-control")).toBe(c.expect.disabled ? "empty" : c.expect.control);
     if (c.expect.disabled) {
-      const select = wrapper.getComponent(FlareSelect);
+      const select = wrapper.getComponent({ name: "FlareSelect" });
       expect(select.props("disabled")).toBe(true);
       expect(select.props("placeholder")).toBe("暂无可选项");
       expect(wrapper.get("[data-input-id='plan']").text()).toContain("暂时无法选择，请稍后再试");

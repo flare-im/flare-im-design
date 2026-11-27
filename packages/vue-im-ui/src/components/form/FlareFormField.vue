@@ -16,7 +16,8 @@ const props = defineProps<{
   fill?: boolean;
   required?: boolean;
   hint?: string;
-  hintTone?: "warning";
+  /** Validation tone of the hint: `warning` or `success`. An error is `error`, which replaces the hint. */
+  hintTone?: "warning" | "success";
   /** Informational character count under the control at its end (R6); never part of the control's name. */
   counter?: string;
   error?: string;
@@ -24,6 +25,8 @@ const props = defineProps<{
   controlId?: string;
   /** Keep the visible label alongside compact administrative controls. */
   labelPlacement?: "top" | "left";
+  /** Left placement only: the label column's width (any CSS length), so a form's labels line up. Default: fits the label. */
+  labelWidth?: string;
   /** A single native query field, measured and folded by FlareAdminList. */
   native?: boolean;
 }>();
@@ -78,6 +81,7 @@ const labelFor = computed(
       'is-fill': fill,
       'flare-form-field--inline': labelPlacement === 'left',
     }"
+    :style="labelPlacement === 'left' && labelWidth ? { '--field-label-width': labelWidth } : undefined"
   >
     <div v-if="label" class="flare-form-field__header">
       <!-- The control carries aria-required, which screen readers say as 「必填」; the star is only seen. -->
@@ -102,7 +106,7 @@ const labelFor = computed(
       <p v-if="error" :id="errorId" class="flare-form-field__error">
         <FlareIcon name="error" size="sm" aria-hidden="true" /><span>{{ error }}</span>
       </p>
-      <p v-else-if="hint" :id="hintId" class="flare-form-field__hint" :class="{ 'is-warning': hintTone === 'warning' }" :role="hintTone === 'warning' ? 'status' : undefined">
+      <p v-else-if="hint" :id="hintId" class="flare-form-field__hint" :class="{ 'is-warning': hintTone === 'warning', 'is-success': hintTone === 'success' }" :role="hintTone ? 'status' : undefined">
         {{ hint }}
       </p>
       <span v-if="counter" :id="counterId" class="flare-form-field__counter">{{ counter }}</span>
@@ -144,6 +148,7 @@ const labelFor = computed(
   color: var(--flare-color-text-secondary);
 }
 .flare-form-field__hint.is-warning { color: var(--flare-color-warning-text); }
+.flare-form-field__hint.is-success { color: var(--flare-color-success-text); }
 .flare-form-field__error {
   display: flex;
   align-items: flex-start;
@@ -157,7 +162,7 @@ const labelFor = computed(
 .flare-form-field__error > .flare-icon { flex: none; }
 .flare-form-field--inline {
   display: grid;
-  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  grid-template-columns: var(--field-label-width, fit-content(40%)) minmax(0, 1fr);
   align-items: center;
   column-gap: var(--flare-size-spacing-sm);
 }

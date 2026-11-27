@@ -9,7 +9,7 @@ A short status or category label on a table row or a detail line: frozen, in rev
 Use it in console tables and detail drawers for a record's status (active, frozen, pending), its kind (text, image, system) or a short identifier (a version, an app code).
 
 ## When not to use
-Do not use it as a control: a filter a person toggles is FilterTabs, an action is a Button, a removable chip is not this. Do not use it for counts on navigation (AdaptiveNavigation badges) or for a sentence.
+Do not use it as a control: a filter a person toggles is FilterTabs, an action is a Button. `closable` adds one remove key for a removable value (a scope, a chip in DynamicTags). Do not use it for counts on navigation (AdaptiveNavigation badges) or for a sentence.
 
 ## Anatomy
 One rounded surface with an optional leading dot and the label.
@@ -36,7 +36,7 @@ Plain text. A screen reader reads the label; the tone and the dot are not announ
 Inline; it never grows its container.
 
 ## Platform differences
-Vue only. The native kits have no admin console to put it in.
+Vue and Flutter draw the tag; `closable` / `close` are Vue only so far.
 
 ## Code examples
 ```vue
@@ -55,6 +55,8 @@ Vue only. The native kits have no admin console to put it in.
 | `tone` | `FlareTone` | `'neutral'` | `info`, `success`, `warning`, `danger` or `neutral`. |
 | `dot` | `boolean` | `false` | A leading dot for a live state. |
 | `monospace` | `boolean` | `false` | The monospaced face, for identifiers. |
+| `closable` | `boolean` | `false` | A remove key after the label, named "Remove <label>"; emits `close` with the MouseEvent. The host removes the tag. |
+| `disabled` | `boolean` | `false` | Disables the remove key. |
 
 ### Tokens
 The tone text tokens (`--flare-color-*-text`), the tone fills and `--flare-color-bg-primary` / `--flare-color-bg-tertiary`; no component seam.

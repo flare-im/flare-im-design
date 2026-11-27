@@ -1,13 +1,26 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="V extends FlareDatePickerValue = string">
 import { ref, computed, onBeforeUnmount } from "vue";
 import { NIcon, NPopover } from "naive-ui";
 import { CalendarOutline } from "../../shared/icon-glyphs";
 import type { FlareControlSize } from "../../shared/contracts";
 import { useFlareConfig } from "../../shared/useFlareConfig";
+import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 import { useFlareAnchoredPanel } from "../../shared/useAnchoredPanel";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import FlareCalendarBody from "./FlareCalendarBody.vue";
+import FlareTimeChoice from "./FlareTimeChoice.vue";
+import {
+  dayOf,
+  dayStart,
+  displayParts,
+  formatParts,
+  rangeOf,
+  type FlareDateParts,
+  type FlareDatePickerMode,
+  type FlareDatePickerValue,
+  type FlareDatePickerValueType,
+} from "./date-picker-value";
 
 const props = withDefaults(
   defineProps<{
@@ -21,22 +34,32 @@ const props = withDefaults(
     max?: string;
     /** Sheet header title on mobile (defaults to placeholder). */
     title?: string;
+    /** `datetime` asks for a time after the day. */
+    mode?: FlareDatePickerMode;
+    /** v-model is a `[start, end]` pair; the second day picked ends the range. */
+    range?: boolean;
+    /** `string`: "YYYY-MM-DD" (or "YYYY-MM-DD HH:mm" in datetime mode). `timestamp`: milliseconds, empty is null. */
+    valueType?: FlareDatePickerValueType;
+    /** Host rule for days that cannot be chosen, given the day's local midnight in ms. */
+    isDateDisabled?: (date: number) => boolean;
+    /** Minute granularity of the time step in datetime mode. */
+    minuteStep?: number;
   }>(),
-  { placeholder: "", disabled: false },
+  { placeholder: "", disabled: false, mode: "date", range: false, valueType: "string", minuteStep: 5 },
 );
-/** v-model as "YYYY-MM-DD". */
-const value = defineModel<string>({ default: "" });
-const emit = defineEmits<{ (e: "change", value: string): void }>();
+/** v-model: see `valueType` and `range`. */
+const value = defineModel<V>({ default: "" as never });
+const emit = defineEmits<{ (e: "change", value: V): void }>();
 
 const config = useFlareConfig();
+const { t } = useFlareI18nOptional();
 const rsize = computed(() => props.size ?? config.size.value);
 const locale = computed(() => config.locale.value);
 const adaptive = useFlareAdaptiveSafe();
 const asSheet = computed(() => adaptive.isH5.value);
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const now = new Date();
-const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const todayStr = dayOf(now);
 
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
@@ -44,13 +67,37 @@ const pop = ref<HTMLElement | null>(null);
 const panel = useFlareAnchoredPanel(pop, () => open.value && !asSheet.value, () => root.value?.querySelector<HTMLElement>(".flare-dp__trigger"), [
   ".flare-cal__day.is-selected:not(:disabled)",
   ".flare-cal__day.is-today:not(:disabled)",
+  ".flare-tp__cell.is-selected",
 ]);
 const viewY = ref(now.getFullYear());
 const viewM = ref(now.getMonth());
 
+// The steps of one choice: the day (or the two days of a range), then their times in datetime mode.
+type Stage = "start" | "end" | "startTime" | "endTime";
+const stage = ref<Stage>("start");
+const draft = ref<(FlareDateParts | null)[]>([null, null]);
+
+const current = computed(() => rangeOf(value.value, props.range));
+const display = computed(() => {
+  const [start, end] = current.value;
+  if (!props.range) return displayParts(start, props.mode);
+  return start && end ? t("datePicker.range", { start: displayParts(start, props.mode), end: displayParts(end, props.mode) }) : "";
+});
+const stepLabel = computed(() => {
+  if (stage.value === "startTime") return props.range ? t("datePicker.startTime") : t("datePicker.time");
+  if (stage.value === "endTime") return t("datePicker.endTime");
+  if (!props.range) return "";
+  return stage.value === "end" ? t("datePicker.endDate") : t("datePicker.startDate");
+});
+const dayRule = computed(() => (props.isDateDisabled ? (day: string) => props.isDateDisabled!(dayStart(day)) : undefined));
+const timing = computed(() => stage.value === "startTime" || stage.value === "endTime");
+const timeValue = computed(() => draft.value[stage.value === "endTime" ? 1 : 0]?.time ?? "00:00");
+
 function show(): void {
   if (props.disabled) return;
-  const d = value.value ? new Date(`${value.value}T00:00:00`) : now;
+  draft.value = current.value.map((parts) => (parts ? { ...parts } : null));
+  stage.value = "start";
+  const d = draft.value[0] ? new Date(`${draft.value[0].day}T00:00:00`) : now;
   if (!Number.isNaN(d.getTime())) {
     viewY.value = d.getFullYear();
     viewM.value = d.getMonth();
@@ -66,11 +113,33 @@ function nav(delta: number): void {
   viewY.value += Math.floor(m / 12);
   viewM.value = ((m % 12) + 12) % 12;
 }
-function pick(dateStr: string): void {
-  value.value = dateStr;
-  emit("change", dateStr);
-  panel.returnFocus();
-  open.value = false;
+function commit(): void {
+  const ends = draft.value.map((parts) => (parts ? formatParts(parts, props.mode, props.valueType) : null));
+  const next = props.range ? [ends[0], ends[1]] : ends[0] ?? (props.valueType === "timestamp" ? null : "");
+  value.value = next as V;
+  emit("change", next as V);
+  close();
+}
+function pick(day: string): void {
+  if (stage.value === "end") {
+    const start = draft.value[0]!;
+    // Picking a day before the start turns the range around rather than refusing it.
+    draft.value = day < start.day ? [{ day, time: draft.value[1]?.time ?? "00:00" }, { ...start }] : [start, { day, time: draft.value[1]?.time ?? "00:00" }];
+    if (props.mode === "datetime") stage.value = "startTime";
+    else commit();
+    return;
+  }
+  draft.value = [{ day, time: draft.value[0]?.time ?? "00:00" }, props.range ? null : draft.value[1]];
+  if (props.range) stage.value = "end";
+  else if (props.mode === "datetime") stage.value = "startTime";
+  else commit();
+}
+function pickTime(time: string): void {
+  const index = stage.value === "endTime" ? 1 : 0;
+  const parts = draft.value[index];
+  if (parts) draft.value[index] = { ...parts, time };
+  if (stage.value === "startTime" && props.range) stage.value = "endTime";
+  else commit();
 }
 function goToday(): void {
   viewY.value = now.getFullYear();
@@ -108,19 +177,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="flare-dp" :class="[`flare-dp--${rsize}`, { 'is-open': open, 'is-disabled': disabled }]">
+  <div ref="root" class="flare-dp" :class="[`flare-dp--${rsize}`, { 'is-open': open, 'is-disabled': disabled, 'is-range': range }]">
     <!-- Desktop: an anchored popover. Naive draws it outside any dialog's overflow and flips it
          above the trigger when there is no room below. -->
     <NPopover :show="open && !asSheet" trigger="manual" raw :show-arrow="false" placement="bottom-start" :animated="!panel.reduceMotion.value" :style="{ boxShadow: 'none' }">
       <template #trigger>
-        <button type="button" class="flare-dp__trigger" :aria-label="title ? `${title} ${value || placeholder}` : undefined" :aria-expanded="open" :disabled="disabled" @click.stop="show">
+        <button type="button" class="flare-dp__trigger" :aria-label="title ? `${title} ${display || placeholder}` : undefined" :aria-expanded="open" :disabled="disabled" @click.stop="show">
           <n-icon aria-hidden="true" :size="16" :component="CalendarOutline" class="flare-dp__icon" />
-          <span class="flare-dp__value" :class="{ 'is-placeholder': !value }">{{ value || placeholder }}</span>
+          <span class="flare-dp__value" :class="{ 'is-placeholder': !display }">{{ display || placeholder }}</span>
         </button>
       </template>
       <div ref="pop" class="flare-dp__pop" @click.stop @keydown="panel.onKeydown">
+        <p v-if="stepLabel" class="flare-dp__step" aria-live="polite">{{ stepLabel }}</p>
+        <FlareTimeChoice v-if="timing" :key="stage" :value="timeValue" :minute-step="minuteStep" @confirm="pickTime" @cancel="close" />
         <FlareCalendarBody
-          :year="viewY" :month="viewM" :selected="value" :today="todayStr" :min="min" :max="max" :locale="locale"
+          v-else
+          :year="viewY" :month="viewM" :selected="draft[0]?.day ?? ''" :range-end="range ? draft[1]?.day : undefined" :today="todayStr"
+          :min="min" :max="max" :is-date-disabled="dayRule" :locale="locale"
           @pick="pick" @nav="nav" @today="goToday" @cancel="close"
         />
       </div>
@@ -129,8 +202,12 @@ onBeforeUnmount(() => {
     <!-- Phone / native app: bottom sheet -->
     <FlareBottomSheet v-if="asSheet" :open="open" :title="title || placeholder || undefined" max-height="80vh" @close="close">
       <div class="flare-dp__sheet">
+        <p v-if="stepLabel" class="flare-dp__step" aria-live="polite">{{ stepLabel }}</p>
+        <FlareTimeChoice v-if="open && timing" :key="stage" sheet :value="timeValue" :minute-step="minuteStep" @confirm="pickTime" @cancel="close" />
         <FlareCalendarBody
-          :year="viewY" :month="viewM" :selected="value" :today="todayStr" :min="min" :max="max" :locale="locale"
+          v-else
+          :year="viewY" :month="viewM" :selected="draft[0]?.day ?? ''" :range-end="range ? draft[1]?.day : undefined" :today="todayStr"
+          :min="min" :max="max" :is-date-disabled="dayRule" :locale="locale"
           @pick="pick" @nav="nav" @today="goToday" @cancel="close"
         />
       </div>
@@ -140,6 +217,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .flare-dp { position: relative; display: inline-block; min-width: 150px; }
+.flare-dp.is-range { min-width: 240px; }
 .flare-dp__trigger {
   width: 100%;
   display: flex;
@@ -162,8 +240,15 @@ onBeforeUnmount(() => {
 .flare-dp.is-disabled { opacity: 0.55; }
 .flare-dp.is-disabled .flare-dp__trigger { cursor: not-allowed; }
 .flare-dp__icon { color: var(--flare-color-text-tertiary); flex: 0 0 auto; }
-.flare-dp__value { font-variant-numeric: tabular-nums; }
+.flare-dp__value { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flare-dp__value.is-placeholder { color: var(--flare-color-text-tertiary); }
+.flare-dp__step {
+  margin: 0;
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-2sm) 0;
+  font-size: var(--flare-text-caption-font-size);
+  font-weight: var(--flare-size-font-weight-medium);
+  color: var(--flare-color-text-secondary);
+}
 
 .flare-dp__pop {
   border-radius: var(--flare-size-radius-lg);

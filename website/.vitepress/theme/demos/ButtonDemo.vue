@@ -11,9 +11,10 @@ const send = SendOutline;
 <template>
   <DemoStage>
     <div class="stack">
-      <div class="row"><FlareButton label="Primary" /><FlareButton label="Secondary" variant="secondary" /><FlareButton label="Ghost" variant="ghost" /><FlareButton label="Danger" variant="danger" /><FlareButton label="Text" variant="text" /><FlareButton label="Quiet" variant="quiet" /></div>
+      <div class="row"><FlareButton label="Primary" /><FlareButton label="Secondary" variant="secondary" /><FlareButton label="Ghost" variant="ghost" /><FlareButton label="Danger" variant="danger" /><FlareButton label="Warning" variant="warning" /><FlareButton label="Text" variant="text" /><FlareButton label="Quiet" variant="quiet" /></div>
       <div class="row"><FlareButton label="Small" size="sm" /><FlareButton label="Medium" size="md" /><FlareButton label="Large" size="lg" /></div>
       <div class="row"><FlareButton label="发送" :icon="send" /><FlareButton :label="busy ? '提交中' : '提交'" :loading="busy" @click="go" /><FlareButton label="Disabled" disabled /></div>
+      <div class="row"><FlareButton :icon="send" circle variant="secondary" aria-label="发送" /><FlareButton label="添加一项" variant="secondary" dashed /><form @submit.prevent><FlareButton label="提交表单" type="submit" /></form></div>
     </div>
   </DemoStage>
 </template>

@@ -4,7 +4,6 @@ import { defineComponent, h, reactive } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import FlareReauthSheet from "./FlareReauthSheet.vue";
-import FlareSelect from "./FlareSelect.vue";
 function fixture(extra = {}) {
   const props = reactive({ destinations: [{ id: "opaque-a", label: "+86 •••• 1234" }, { id: "opaque-b", label: "a•••@example.test" }], selectedId: "opaque-a", code: "", canSend: true, canSubmit: true, ...extra });
   const view = mount(defineComponent({ setup() { useFlareI18nProvider("en-US"); return () => h(FlareReauthSheet, props); } }), { global: { stubs: { FlareBottomSheet: { template: "<section><slot/></section>" } } } });
@@ -15,7 +14,7 @@ function fixture(extra = {}) {
 describe("host-driven reauthentication sheet", () => {
   it("emits only opaque destination selection, code edits and explicit actions", async () => {
     const { view, sheet, button } = fixture();
-    view.findComponent(FlareSelect).vm.$emit("update:modelValue", "opaque-b");
+    view.findComponent({ name: "FlareSelect" }).vm.$emit("update:modelValue", "opaque-b");
     await view.get("input").setValue("1234567"); await button("Send code").trigger("click"); await button("Confirm").trigger("click");
     expect(sheet.emitted("selectDestination")).toEqual([["opaque-b"]]);
     expect(sheet.emitted("changeCode")).toEqual([["123456"]]);

@@ -48,25 +48,25 @@ Top-level tables shared by every component:
 <!-- CATALOG:START -->
 ## Component catalog
 
-**207 components / 23 categories** (source in [`components.json`](./components.json);
+**213 components / 23 categories** (source in [`components.json`](./components.json);
 props/events extracted and calibrated from the `@flare-im/vue-ui` source).
 
 > This section is generated from the contract by `gen-readme-catalog.mjs`; do not edit by hand — a hand-written catalog rots as the contract grows.
 
+- **Form** — 21
+  `Checkbox` · `DatePicker` · `DynamicTags` · `FilterBar` · `FormField` · `Input` · `InputGroup` · `InviteCodeField` · `NumberInput` · `PinInput` · `RadioGroup` · `ReauthSheet` · `SchemaForm` · `SearchDateRangeFilter` · `Select` · `Slider` · `Stepper` · `Switch` · `Textarea` · `TimePicker` · `TreeSelect`
 - **Message** — 18
   `AnnouncementBanner` · `ConversationHeader` · `DatePill` · `MessageActionSheet` · `MessageBatchToolbar` · `MessageBubble` · `MessageContentView` · `MessageList` · `MessageMeta` · `MessageStatus` · `PinnedMessageBar` · `ReactionSummary` · `ReadReceiptSheet` · `ScrollToLatest` · `TranslationView` · `TypingIndicator` · `UnreadDivider` · `VoicePlayer`
 - **Composer** — 17
   `Composer` · `ComposerActionPanel` · `ComposerMediaPreview` · `ComposerReplyStrip` · `ComposerSendButton` · `ContactPicker` · `EmojiPicker` · `EmojiStickerPicker` · `LocationPicker` · `MentionPicker` · `PollComposer` · `QuickPhrases` · `RichMarkdownInput` · `SlashCommandMenu` · `StickerPanel` · `VoiceHoldButton` · `VoiceRecordingBar`
-- **Form** — 17
-  `Checkbox` · `DatePicker` · `FilterBar` · `FormField` · `Input` · `InviteCodeField` · `PinInput` · `RadioGroup` · `ReauthSheet` · `SchemaForm` · `SearchDateRangeFilter` · `Select` · `Slider` · `Stepper` · `Switch` · `Textarea` · `TimePicker`
 - **Message content** — 17
   `ContactMessage` · `EmojiMessage` · `FileMessage` · `ImageGrid` · `ImageGroupMessage` · `ImageMessage` · `LinkCardMessage` · `LocationMessage` · `RichTextMessage` · `StickerMessage` · `SystemMessage` · `TaskMessage` · `TextMessage` · `UnknownMessage` · `VideoMessage` · `VoiceMessage` · `VoteMessage`
 - **Feedback** — 14
   `AccessDiagnostics` · `AnnouncementReadBar` · `CapabilityBoundary` · `ConnectionNotice` · `EmptyState` · `InAppNotificationBanner` · `InAppNotificationHost` · `PermissionPrompt` · `ProgressBar` · `SearchResults` · `Skeleton` · `StatusBanner` · `Toast` · `UpdatePrompt`
 - **Profile** — 13
   `DeviceSessions` · `MyInvitePanel` · `NotificationAlertSettings` · `NotificationDeliverySettings` · `NotificationPreferences` · `ProfileCard` · `ProfileEditor` · `ProfilePanel` · `QRCard` · `SettingsList` · `SettingsRow` · `StorageUsage` · `VersionPanel`
-- **Data Display** — 10
-  `Avatar` · `ChartCard` · `CodeBlock` · `DataTable` · `DescriptionList` · `Icon` · `MetricTile` · `PermissionTree` · `Rating` · `Tag`
+- **Data Display** — 11
+  `Avatar` · `ChartCard` · `CodeBlock` · `DataTable` · `DescriptionList` · `Icon` · `MetricTile` · `PermissionTree` · `Rating` · `Tag` · `Tree`
 - **Call** — 9
   `CallControls` · `CallDevicePicker` · `CallDock` · `CallRecordCard` · `CallSurface` · `CallView` · `GroupCallView` · `IncomingCall` · `ScreenShare`
 - **Layout** — 9
@@ -83,14 +83,14 @@ props/events extracted and calibrated from the `@flare-im/vue-ui` source).
   `CapabilityConsent` · `PluginBundleHost` · `PluginDetailSheet` · `PluginForm` · `PluginPage` · `PluginUpgradeNotice` · `PluginView` · `ResultView`
 - **Contacts** — 7
   `ContactDetail` · `ContactItem` · `ContactList` · `ContactMatchList` · `NewFriendRequests` · `RelationActionBar` · `UnknownUserPlaceholder`
+- **Navigation** — 7
+  `AdaptiveNavigation` · `CommandPalette` · `FilterTabs` · `RecentSearches` · `SearchBar` · `SegmentedControl` · `Steps`
 - **Overlays** — 7
   `ActionMenu` · `BottomSheet` · `DangerConfirm` · `Drawer` · `FormSheet` · `Modal` · `SearchPanel`
 - **Red packets** — 7
   `RedPacketArch` · `RedPacketCard` · `RedPacketComposer` · `RedPacketDetail` · `RedPacketOpenSheet` · `RedPacketPage` · `RedPacketReview`
 - **Groups** — 6
   `GroupDetail` · `GroupList` · `GroupMemberGrid` · `GroupPermissionMatrix` · `MemberPanel` · `MemberRoleSheet`
-- **Navigation** — 6
-  `AdaptiveNavigation` · `CommandPalette` · `FilterTabs` · `RecentSearches` · `SearchBar` · `SegmentedControl`
 - **Accounts & verification** — 4
   `AccountView` · `DocumentCapture` · `DocumentSlot` · `PaymentConfirmation`
 - **Patterns** — 2
