@@ -64,6 +64,7 @@ const versions = new Map([
   ["Vue", jsonVersion("packages/vue-im-ui/package.json")],
   ["tokens", jsonVersion("tokens/package.json")],
   ["spec", jsonVersion("spec/package.json")],
+  ["strings", jsonVersion("strings/package.json")],
   ["Android", androidVersion()],
 ]);
 const resolvedVersions = [...versions.values()].filter(Boolean);

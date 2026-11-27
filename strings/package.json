@@ -1,0 +1,34 @@
+{
+  "name": "@flare-im/strings",
+  "version": "2.0.0-rc.1",
+  "description": "Flare IM shared app copy (strings/app) and the checks and emitters that turn a bilingual copy table into typed Flutter, Compose, SwiftUI and Vue tables.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "app",
+    "build-app.mjs"
+  ],
+  "exports": {
+    ".": "./build-app.mjs",
+    "./app/common.json": "./app/common.json",
+    "./app/native.json": "./app/native.json"
+  },
+  "scripts": {
+    "build:app": "node build-app.mjs",
+    "check:app": "node build-app.mjs --check"
+  },
+  "keywords": [
+    "flare",
+    "im",
+    "i18n",
+    "strings"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flare-im/flare-im-design.git",
+    "directory": "strings"
+  }
+}

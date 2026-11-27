@@ -957,9 +957,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 解散群聊 · Dissolve group chat
     public var chatSettingsDissolveTitle: String { text("chatSettings.dissolveTitle") }
 
-    /// 群聊已解散 · Group chat dissolved
-    public var chatSettingsDissolved: String { text("chatSettings.dissolved") }
-
     /// 群管理 · Group management
     public var chatSettingsGroupManagement: String { text("chatSettings.groupManagement") }
 
@@ -1122,14 +1119,8 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 接受 · Accept
     public var commonAccept: String { text("common.accept") }
 
-    /// 取消 · Cancel
-    public var commonCancel: String { text("common.cancel") }
-
     /// 请检查网络后重试。 · Check your network and try again.
     public var commonCheckNetwork: String { text("common.checkNetwork") }
-
-    /// 关闭 · Close
-    public var commonClose: String { text("common.close") }
 
     /// 确定 · Confirm
     public var commonConfirm: String { text("common.confirm") }
@@ -1164,14 +1155,8 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 拒绝 · Decline
     public var commonReject: String { text("common.reject") }
 
-    /// 重试 · Try again
-    public var commonRetry: String { text("common.retry") }
-
     /// 保存失败：{error} · Could not save: {error}
     public func commonSaveFailedDetail(error: Any) -> String { format("common.saveFailedDetail", [("error", error)]) }
-
-    /// 未知用户 · Unknown user
-    public var commonUnknownPerson: String { text("common.unknownPerson") }
 
     /// 未命名用户 {id} · Unnamed user {id}
     public func commonUnnamedPerson(id: Any) -> String { format("common.unnamedPerson", [("id", id)]) }
@@ -1343,9 +1328,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 你们已经是好友了 · You are already friends
     public var contactsAlreadyFriends: String { text("contacts.alreadyFriends") }
-
-    /// 返回 · Back
-    public var contactsBack: String { text("contacts.back") }
 
     /// 你们已成为好友 · You are now friends
     public var contactsBecameFriends: String { text("contacts.becameFriends") }
@@ -2546,6 +2528,54 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 暂时无法加载，请重试 · Couldn't load this. Try again.
     public var pluginDetailLoadFailed: String { text("plugin.detailLoadFailed") }
+
+    /// 你没有允许插件使用这项能力 · You didn't allow the plugin to use this
+    public var pluginCapabilityDenied: String { text("pluginCapability.denied") }
+
+    /// 授权于 {time} · Allowed {time}
+    public func pluginCapabilityGrantedAt(time: Any) -> String { format("pluginCapability.grantedAt", [("time", time)]) }
+
+    /// 无法获取位置 · Couldn't get your location
+    public var pluginCapabilityLocationFailed: String { text("pluginCapability.locationFailed") }
+
+    /// 无法打开，请重试 · Couldn't open it. Try again.
+    public var pluginCapabilityMediaFailed: String { text("pluginCapability.mediaFailed") }
+
+    /// 此应用不支持插件请求的这项能力 · This app doesn't offer what the plugin asked for
+    public var pluginCapabilityNativeUnavailable: String { text("pluginCapability.nativeUnavailable") }
+
+    /// 订单已过期，请重新发起 · This order has expired. Start again.
+    public var pluginCapabilityOrderExpired: String { text("pluginCapability.orderExpired") }
+
+    /// 支付密码 · Payment password
+    public var pluginCapabilityPaymentPassword: String { text("pluginCapability.paymentPassword") }
+
+    /// 请输入 6 位支付密码 · Enter your 6-digit payment password
+    public var pluginCapabilityPaymentPasswordRequired: String { text("pluginCapability.paymentPasswordRequired") }
+
+    /// 插件权限 · Plugin permissions
+    public var pluginCapabilityPermissions: String { text("pluginCapability.permissions") }
+
+    /// 还没有插件获得长期权限 · No plugin has a lasting permission
+    public var pluginCapabilityPermissionsEmpty: String { text("pluginCapability.permissionsEmpty") }
+
+    /// 你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。 · Permissions you always allow are listed here. After you revoke one, the plugin asks again next time.
+    public var pluginCapabilityPermissionsHint: String { text("pluginCapability.permissionsHint") }
+
+    /// 读取失败，点按重试 · Couldn't load. Tap to retry.
+    public var pluginCapabilityPermissionsLoadFailed: String { text("pluginCapability.permissionsLoadFailed") }
+
+    /// 撤销 · Revoke
+    public var pluginCapabilityRevoke: String { text("pluginCapability.revoke") }
+
+    /// 撤销后，{plugin} 下次使用时会再次询问。 · {plugin} will ask again the next time it needs this.
+    public func pluginCapabilityRevokeConfirm(plugin: Any) -> String { format("pluginCapability.revokeConfirm", [("plugin", plugin)]) }
+
+    /// 撤销失败，请重试 · Couldn't revoke. Try again.
+    public var pluginCapabilityRevokeFailed: String { text("pluginCapability.revokeFailed") }
+
+    /// 此设备无法完成这项操作 · This device can't do that
+    public var pluginCapabilityUnavailable: String { text("pluginCapability.unavailable") }
 
     /// 选择文件 · Choose file
     public var pluginPageChooseFile: String { text("pluginPage.chooseFile") }
@@ -4035,24 +4065,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 等待同步超时 · Timed out waiting for sync
     public var syncWaitTimeout: String { text("sync.waitTimeout") }
 
-    /// 群公告已更新 · Group announcement updated
-    public var systemGroupAnnouncementUpdated: String { text("system.groupAnnouncementUpdated") }
-
-    /// 群聊已创建 · Group chat created
-    public var systemGroupCreated: String { text("system.groupCreated") }
-
-    /// 新成员加入了群聊 · A new member joined the group
-    public var systemGroupMemberJoined: String { text("system.groupMemberJoined") }
-
-    /// 有成员退出了群聊 · A member left the group
-    public var systemGroupMemberLeft: String { text("system.groupMemberLeft") }
-
-    /// 有成员被移出群聊 · A member was removed from the group
-    public var systemGroupMemberRemoved: String { text("system.groupMemberRemoved") }
-
-    /// 群名称已更新 · Group name updated
-    public var systemGroupNameUpdated: String { text("system.groupNameUpdated") }
-
     /// 群主已变更 · Group owner changed
     public var systemGroupOwnerTransferred: String { text("system.groupOwnerTransferred") }
 
@@ -4451,7 +4463,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "chatSettings.clearDescription": "将清空当前会话在本地展示的消息记录，此操作不可恢复。",
     "chatSettings.clearTitle": "清空聊天记录",
     "chatSettings.dissolveTitle": "解散群聊",
-    "chatSettings.dissolved": "群聊已解散",
     "chatSettings.groupManagement": "群管理",
     "chatSettings.leaveTitle": "退出群组",
     "chatSettings.left": "已退出群组",
@@ -4506,9 +4517,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "chats.startChatSearchPlaceholder": "搜索好友",
     "chats.untitledConversation": "会话",
     "common.accept": "接受",
-    "common.cancel": "取消",
     "common.checkNetwork": "请检查网络后重试。",
-    "common.close": "关闭",
     "common.confirm": "确定",
     "common.copied": "已复制!",
     "common.copy": "复制",
@@ -4520,9 +4529,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "common.operationFailed": "操作失败，请重试",
     "common.refreshFailedDetail": "刷新失败：{error}",
     "common.reject": "拒绝",
-    "common.retry": "重试",
     "common.saveFailedDetail": "保存失败：{error}",
-    "common.unknownPerson": "未知用户",
     "common.unnamedPerson": "未命名用户 {id}",
     "contact.starred": "星标",
     "contactChat.clearDescription": "本地聊天记录将被清空，且无法恢复。",
@@ -4580,7 +4587,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "contacts.addressBookMatch": "通讯录匹配",
     "contacts.addressBookMatchHint": "粘贴手机号或邮箱，逗号 / 换行分隔。命中结果少于输入是正常的 —— 对方可能设置了不允许被搜到。",
     "contacts.alreadyFriends": "你们已经是好友了",
-    "contacts.back": "返回",
     "contacts.becameFriends": "你们已成为好友",
     "contacts.blocked": "黑名单",
     "contacts.blockedEmpty": "暂无黑名单用户",
@@ -4981,6 +4987,22 @@ private let flareAppStringsZhCN: [String: String] = [
     "nav.me": "我",
     "nav.moments": "圈子",
     "plugin.detailLoadFailed": "暂时无法加载，请重试",
+    "pluginCapability.denied": "你没有允许插件使用这项能力",
+    "pluginCapability.grantedAt": "授权于 {time}",
+    "pluginCapability.locationFailed": "无法获取位置",
+    "pluginCapability.mediaFailed": "无法打开，请重试",
+    "pluginCapability.nativeUnavailable": "此应用不支持插件请求的这项能力",
+    "pluginCapability.orderExpired": "订单已过期，请重新发起",
+    "pluginCapability.paymentPassword": "支付密码",
+    "pluginCapability.paymentPasswordRequired": "请输入 6 位支付密码",
+    "pluginCapability.permissions": "插件权限",
+    "pluginCapability.permissionsEmpty": "还没有插件获得长期权限",
+    "pluginCapability.permissionsHint": "你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。",
+    "pluginCapability.permissionsLoadFailed": "读取失败，点按重试",
+    "pluginCapability.revoke": "撤销",
+    "pluginCapability.revokeConfirm": "撤销后，{plugin} 下次使用时会再次询问。",
+    "pluginCapability.revokeFailed": "撤销失败，请重试",
+    "pluginCapability.unavailable": "此设备无法完成这项操作",
     "pluginPage.chooseFile": "选择文件",
     "pluginPage.chooseImage": "选择图片",
     "pluginPage.consentRevoke": "收回",
@@ -5477,12 +5499,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "sync.syncingPercent": "正在同步会话与消息 {percent}%",
     "sync.syncingPrefix": "正在同步会话与消息",
     "sync.waitTimeout": "等待同步超时",
-    "system.groupAnnouncementUpdated": "群公告已更新",
-    "system.groupCreated": "群聊已创建",
-    "system.groupMemberJoined": "新成员加入了群聊",
-    "system.groupMemberLeft": "有成员退出了群聊",
-    "system.groupMemberRemoved": "有成员被移出群聊",
-    "system.groupNameUpdated": "群名称已更新",
     "system.groupOwnerTransferred": "群主已变更",
     "time.daysAgo": "{count}天前",
     "time.hoursAgo": "{count}小时前",
@@ -5816,7 +5832,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "chatSettings.clearDescription": "This permanently clears the locally displayed messages in this conversation.",
     "chatSettings.clearTitle": "Clear chat history",
     "chatSettings.dissolveTitle": "Dissolve group chat",
-    "chatSettings.dissolved": "Group chat dissolved",
     "chatSettings.groupManagement": "Group management",
     "chatSettings.leaveTitle": "Leave group",
     "chatSettings.left": "Left the group",
@@ -5871,9 +5886,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "chats.startChatSearchPlaceholder": "Search contacts",
     "chats.untitledConversation": "Chat",
     "common.accept": "Accept",
-    "common.cancel": "Cancel",
     "common.checkNetwork": "Check your network and try again.",
-    "common.close": "Close",
     "common.confirm": "Confirm",
     "common.copied": "Copied!",
     "common.copy": "Copy",
@@ -5885,9 +5898,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "common.operationFailed": "The action failed. Try again.",
     "common.refreshFailedDetail": "Could not refresh: {error}",
     "common.reject": "Decline",
-    "common.retry": "Try again",
     "common.saveFailedDetail": "Could not save: {error}",
-    "common.unknownPerson": "Unknown user",
     "common.unnamedPerson": "Unnamed user {id}",
     "contact.starred": "Starred",
     "contactChat.clearDescription": "Local chat history will be permanently cleared.",
@@ -5945,7 +5956,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "contacts.addressBookMatch": "Address book matching",
     "contacts.addressBookMatchHint": "Paste phone numbers or email addresses separated by commas or lines. Privacy settings may hide some matches.",
     "contacts.alreadyFriends": "You are already friends",
-    "contacts.back": "Back",
     "contacts.becameFriends": "You are now friends",
     "contacts.blocked": "Blocklist",
     "contacts.blockedEmpty": "No blocked users",
@@ -6346,6 +6356,22 @@ private let flareAppStringsEnUS: [String: String] = [
     "nav.me": "Me",
     "nav.moments": "Moments",
     "plugin.detailLoadFailed": "Couldn't load this. Try again.",
+    "pluginCapability.denied": "You didn't allow the plugin to use this",
+    "pluginCapability.grantedAt": "Allowed {time}",
+    "pluginCapability.locationFailed": "Couldn't get your location",
+    "pluginCapability.mediaFailed": "Couldn't open it. Try again.",
+    "pluginCapability.nativeUnavailable": "This app doesn't offer what the plugin asked for",
+    "pluginCapability.orderExpired": "This order has expired. Start again.",
+    "pluginCapability.paymentPassword": "Payment password",
+    "pluginCapability.paymentPasswordRequired": "Enter your 6-digit payment password",
+    "pluginCapability.permissions": "Plugin permissions",
+    "pluginCapability.permissionsEmpty": "No plugin has a lasting permission",
+    "pluginCapability.permissionsHint": "Permissions you always allow are listed here. After you revoke one, the plugin asks again next time.",
+    "pluginCapability.permissionsLoadFailed": "Couldn't load. Tap to retry.",
+    "pluginCapability.revoke": "Revoke",
+    "pluginCapability.revokeConfirm": "{plugin} will ask again the next time it needs this.",
+    "pluginCapability.revokeFailed": "Couldn't revoke. Try again.",
+    "pluginCapability.unavailable": "This device can't do that",
     "pluginPage.chooseFile": "Choose file",
     "pluginPage.chooseImage": "Choose image",
     "pluginPage.consentRevoke": "Take back",
@@ -6842,12 +6868,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "sync.syncingPercent": "Syncing conversations and messages {percent}%",
     "sync.syncingPrefix": "Syncing conversations and messages",
     "sync.waitTimeout": "Timed out waiting for sync",
-    "system.groupAnnouncementUpdated": "Group announcement updated",
-    "system.groupCreated": "Group chat created",
-    "system.groupMemberJoined": "A new member joined the group",
-    "system.groupMemberLeft": "A member left the group",
-    "system.groupMemberRemoved": "A member was removed from the group",
-    "system.groupNameUpdated": "Group name updated",
     "system.groupOwnerTransferred": "Group owner changed",
     "time.daysAgo": "{count}d ago",
     "time.hoursAgo": "{count}h ago",

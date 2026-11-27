@@ -213,7 +213,6 @@
   "chats.untitledConversation": { "zh-CN": "会话", "en-US": "Chat" },
   "common.checkNetwork": { "zh-CN": "请检查网络后重试。", "en-US": "Check your network and try again." },
   "common.none": { "zh-CN": "无", "en-US": "None" },
-  "common.unknownPerson": { "zh-CN": "未知用户", "en-US": "Unknown user" },
   "common.unnamedPerson": { "zh-CN": "未命名用户 {id}", "en-US": "Unnamed user {id}" },
   "contactDetail.more": { "zh-CN": "更多", "en-US": "More" },
   "contactDetail.title": { "zh-CN": "个人资料", "en-US": "Profile" },

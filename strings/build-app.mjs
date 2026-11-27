@@ -15,10 +15,13 @@
  *   Flutter  packages/flutter-im-ui/lib/src/tokens/flare_app_strings.dart       FlareAppStrings + FlareAppStringsScope
  *   Compose  packages/android-im-ui/.../com/flare/im/ui/FlareAppStrings.kt      FlareAppStrings + LocalFlareAppStrings
  *   SwiftUI  packages/ios-im-ui/Sources/FlareIMUI/Tokens/FlareAppStrings.swift  FlareAppStrings + \.flareAppStrings
- *   Vue      packages/vue-im-ui/src/shared/i18n/app-messages.generated.ts       flareAppMessagesZhCN / flareAppMessagesEnUS
+ *   Vue      packages/vue-im-ui/src/shared/i18n/app-messages.generated.ts       flareAppMessagesZhCN / flareAppMessagesEnUS (common)
+ *            packages/vue-im-ui/src/shared/i18n/app-native-messages.generated.ts flareAppNativeMessagesZhCN / EnUS (native)
+ * The native kits carry both tables in one class; Vue keeps them in two modules, so the web app registers only the
+ * common one and its bundle carries no native copy.
  *
- * The apps' own copy goes through the same checks and emitters: flare-im-examples/apps/scripts/generate-app-strings.mjs
- * imports this module.
+ * The apps' own copy goes through the same checks and emitters: this directory is the `@flare-im/strings` package,
+ * and flare-im-examples/apps/scripts/generate-app-strings.mjs imports it by that name.
  *
  *   node strings/build-app.mjs            write the four tables
  *   node strings/build-app.mjs --check    fail if they are out of date
@@ -394,18 +397,25 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let entries;
   try {
     entries = entriesOf(mergeTables(kitAppTableFiles()));
+    const nativeKeys = readTable(join(here, "app/native.json"));
+    // Every key checked together above; each Vue module holds one table's keys.
+    for (const e of entries) e.native = e.key in nativeKeys;
   } catch (error) {
     if (!(error instanceof AppStringsError)) throw error;
     console.error(`build-app: ${error.message}`);
     process.exit(1);
   }
   const names = { cls: "FlareAppStrings", header, source, summary };
+  const vue = { header, treeType: 'import type { FlareMessageTree } from "./messages";' };
+  const common = entries.filter((e) => !e.native);
+  const native = entries.filter((e) => e.native);
   const targets = [
     ["flutter", "packages/flutter-im-ui/lib/src/tokens/flare_app_strings.dart", emitDart(entries, { ...names, scope: "FlareAppStringsScope" })],
     ["android", "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareAppStrings.kt", emitKotlin(entries, { ...names, pkg: "com.flare.im.ui", local: "LocalFlareAppStrings" })],
     ["ios", "packages/ios-im-ui/Sources/FlareIMUI/Tokens/FlareAppStrings.swift", emitSwift(entries, { ...names, envVar: "flareAppStrings", access: "public " })],
-    ["vue", "packages/vue-im-ui/src/shared/i18n/app-messages.generated.ts", emitTs(entries, { ...names, zhName: "flareAppMessagesZhCN", enName: "flareAppMessagesEnUS", treeType: 'import type { FlareMessageTree } from "./messages";' })],
-  ].map(([label, path, output]) => ({ label, file: join(root, path), output, count: entries.length }));
+    ["vue", "packages/vue-im-ui/src/shared/i18n/app-messages.generated.ts", emitTs(common, { ...vue, source: "strings/app/common.json", zhName: "flareAppMessagesZhCN", enName: "flareAppMessagesEnUS" }), common.length],
+    ["vue native", "packages/vue-im-ui/src/shared/i18n/app-native-messages.generated.ts", emitTs(native, { ...vue, source: "strings/app/native.json", zhName: "flareAppNativeMessagesZhCN", enName: "flareAppNativeMessagesEnUS" }), native.length],
+  ].map(([label, path, output, count = entries.length]) => ({ label, file: join(root, path), output, count }));
   const stale = writeTargets(targets, { check: process.argv.includes("--check"), base: root });
   if (stale) console.error("build-app: run `node strings/build-app.mjs`");
   process.exit(stale ? 1 : 0);

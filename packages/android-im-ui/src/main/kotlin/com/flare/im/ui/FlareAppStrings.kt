@@ -941,9 +941,6 @@ class FlareAppStrings private constructor(
     /** 解散群聊 · Dissolve group chat */
     val chatSettingsDissolveTitle: String get() = text("chatSettings.dissolveTitle")
 
-    /** 群聊已解散 · Group chat dissolved */
-    val chatSettingsDissolved: String get() = text("chatSettings.dissolved")
-
     /** 群管理 · Group management */
     val chatSettingsGroupManagement: String get() = text("chatSettings.groupManagement")
 
@@ -1106,14 +1103,8 @@ class FlareAppStrings private constructor(
     /** 接受 · Accept */
     val commonAccept: String get() = text("common.accept")
 
-    /** 取消 · Cancel */
-    val commonCancel: String get() = text("common.cancel")
-
     /** 请检查网络后重试。 · Check your network and try again. */
     val commonCheckNetwork: String get() = text("common.checkNetwork")
-
-    /** 关闭 · Close */
-    val commonClose: String get() = text("common.close")
 
     /** 确定 · Confirm */
     val commonConfirm: String get() = text("common.confirm")
@@ -1148,14 +1139,8 @@ class FlareAppStrings private constructor(
     /** 拒绝 · Decline */
     val commonReject: String get() = text("common.reject")
 
-    /** 重试 · Try again */
-    val commonRetry: String get() = text("common.retry")
-
     /** 保存失败：{error} · Could not save: {error} */
     fun commonSaveFailedDetail(error: Any): String = format("common.saveFailedDetail", "error" to error)
-
-    /** 未知用户 · Unknown user */
-    val commonUnknownPerson: String get() = text("common.unknownPerson")
 
     /** 未命名用户 {id} · Unnamed user {id} */
     fun commonUnnamedPerson(id: Any): String = format("common.unnamedPerson", "id" to id)
@@ -1327,9 +1312,6 @@ class FlareAppStrings private constructor(
 
     /** 你们已经是好友了 · You are already friends */
     val contactsAlreadyFriends: String get() = text("contacts.alreadyFriends")
-
-    /** 返回 · Back */
-    val contactsBack: String get() = text("contacts.back")
 
     /** 你们已成为好友 · You are now friends */
     val contactsBecameFriends: String get() = text("contacts.becameFriends")
@@ -2530,6 +2512,54 @@ class FlareAppStrings private constructor(
 
     /** 暂时无法加载，请重试 · Couldn't load this. Try again. */
     val pluginDetailLoadFailed: String get() = text("plugin.detailLoadFailed")
+
+    /** 你没有允许插件使用这项能力 · You didn't allow the plugin to use this */
+    val pluginCapabilityDenied: String get() = text("pluginCapability.denied")
+
+    /** 授权于 {time} · Allowed {time} */
+    fun pluginCapabilityGrantedAt(time: Any): String = format("pluginCapability.grantedAt", "time" to time)
+
+    /** 无法获取位置 · Couldn't get your location */
+    val pluginCapabilityLocationFailed: String get() = text("pluginCapability.locationFailed")
+
+    /** 无法打开，请重试 · Couldn't open it. Try again. */
+    val pluginCapabilityMediaFailed: String get() = text("pluginCapability.mediaFailed")
+
+    /** 此应用不支持插件请求的这项能力 · This app doesn't offer what the plugin asked for */
+    val pluginCapabilityNativeUnavailable: String get() = text("pluginCapability.nativeUnavailable")
+
+    /** 订单已过期，请重新发起 · This order has expired. Start again. */
+    val pluginCapabilityOrderExpired: String get() = text("pluginCapability.orderExpired")
+
+    /** 支付密码 · Payment password */
+    val pluginCapabilityPaymentPassword: String get() = text("pluginCapability.paymentPassword")
+
+    /** 请输入 6 位支付密码 · Enter your 6-digit payment password */
+    val pluginCapabilityPaymentPasswordRequired: String get() = text("pluginCapability.paymentPasswordRequired")
+
+    /** 插件权限 · Plugin permissions */
+    val pluginCapabilityPermissions: String get() = text("pluginCapability.permissions")
+
+    /** 还没有插件获得长期权限 · No plugin has a lasting permission */
+    val pluginCapabilityPermissionsEmpty: String get() = text("pluginCapability.permissionsEmpty")
+
+    /** 你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。 · Permissions you always allow are listed here. After you revoke one, the plugin asks again next time. */
+    val pluginCapabilityPermissionsHint: String get() = text("pluginCapability.permissionsHint")
+
+    /** 读取失败，点按重试 · Couldn't load. Tap to retry. */
+    val pluginCapabilityPermissionsLoadFailed: String get() = text("pluginCapability.permissionsLoadFailed")
+
+    /** 撤销 · Revoke */
+    val pluginCapabilityRevoke: String get() = text("pluginCapability.revoke")
+
+    /** 撤销后，{plugin} 下次使用时会再次询问。 · {plugin} will ask again the next time it needs this. */
+    fun pluginCapabilityRevokeConfirm(plugin: Any): String = format("pluginCapability.revokeConfirm", "plugin" to plugin)
+
+    /** 撤销失败，请重试 · Couldn't revoke. Try again. */
+    val pluginCapabilityRevokeFailed: String get() = text("pluginCapability.revokeFailed")
+
+    /** 此设备无法完成这项操作 · This device can't do that */
+    val pluginCapabilityUnavailable: String get() = text("pluginCapability.unavailable")
 
     /** 选择文件 · Choose file */
     val pluginPageChooseFile: String get() = text("pluginPage.chooseFile")
@@ -4019,24 +4049,6 @@ class FlareAppStrings private constructor(
     /** 等待同步超时 · Timed out waiting for sync */
     val syncWaitTimeout: String get() = text("sync.waitTimeout")
 
-    /** 群公告已更新 · Group announcement updated */
-    val systemGroupAnnouncementUpdated: String get() = text("system.groupAnnouncementUpdated")
-
-    /** 群聊已创建 · Group chat created */
-    val systemGroupCreated: String get() = text("system.groupCreated")
-
-    /** 新成员加入了群聊 · A new member joined the group */
-    val systemGroupMemberJoined: String get() = text("system.groupMemberJoined")
-
-    /** 有成员退出了群聊 · A member left the group */
-    val systemGroupMemberLeft: String get() = text("system.groupMemberLeft")
-
-    /** 有成员被移出群聊 · A member was removed from the group */
-    val systemGroupMemberRemoved: String get() = text("system.groupMemberRemoved")
-
-    /** 群名称已更新 · Group name updated */
-    val systemGroupNameUpdated: String get() = text("system.groupNameUpdated")
-
     /** 群主已变更 · Group owner changed */
     val systemGroupOwnerTransferred: String get() = text("system.groupOwnerTransferred")
 
@@ -4440,7 +4452,6 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["chatSettings.clearDescription"] = "将清空当前会话在本地展示的消息记录，此操作不可恢复。"
     table["chatSettings.clearTitle"] = "清空聊天记录"
     table["chatSettings.dissolveTitle"] = "解散群聊"
-    table["chatSettings.dissolved"] = "群聊已解散"
     table["chatSettings.groupManagement"] = "群管理"
     table["chatSettings.leaveTitle"] = "退出群组"
     table["chatSettings.left"] = "已退出群组"
@@ -4495,9 +4506,7 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["chats.startChatSearchPlaceholder"] = "搜索好友"
     table["chats.untitledConversation"] = "会话"
     table["common.accept"] = "接受"
-    table["common.cancel"] = "取消"
     table["common.checkNetwork"] = "请检查网络后重试。"
-    table["common.close"] = "关闭"
     table["common.confirm"] = "确定"
     table["common.copied"] = "已复制!"
     table["common.copy"] = "复制"
@@ -4509,9 +4518,7 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["common.operationFailed"] = "操作失败，请重试"
     table["common.refreshFailedDetail"] = "刷新失败：{error}"
     table["common.reject"] = "拒绝"
-    table["common.retry"] = "重试"
     table["common.saveFailedDetail"] = "保存失败：{error}"
-    table["common.unknownPerson"] = "未知用户"
     table["common.unnamedPerson"] = "未命名用户 {id}"
     table["contact.starred"] = "星标"
     table["contactChat.clearDescription"] = "本地聊天记录将被清空，且无法恢复。"
@@ -4569,7 +4576,6 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.addressBookMatch"] = "通讯录匹配"
     table["contacts.addressBookMatchHint"] = "粘贴手机号或邮箱，逗号 / 换行分隔。命中结果少于输入是正常的 —— 对方可能设置了不允许被搜到。"
     table["contacts.alreadyFriends"] = "你们已经是好友了"
-    table["contacts.back"] = "返回"
     table["contacts.becameFriends"] = "你们已成为好友"
     table["contacts.blocked"] = "黑名单"
     table["contacts.blockedEmpty"] = "暂无黑名单用户"
@@ -4587,15 +4593,15 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.createGroup"] = "发起群聊"
     table["contacts.detailResting"] = "选择一位联系人"
     table["contacts.detailRestingHint"] = "从列表中选择联系人，查看资料或发消息。"
-}
-
-private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["contacts.directUserIdHint"] = "或直接填写对方的用户 ID"
     table["contacts.groupDetailResting"] = "选择一个群聊"
     table["contacts.groupDetailRestingHint"] = "从列表中选择群聊，查看群资料和成员。"
     table["contacts.groupsEmpty"] = "暂无群聊，点右上角创建"
     table["contacts.groupsStale"] = "群聊列表没有刷新"
     table["contacts.joinGroup"] = "加入群聊"
+}
+
+private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["contacts.loadFailed"] = "好友列表加载失败"
     table["contacts.loadFailedShort"] = "通讯录加载失败"
     table["contacts.loadingBlocked"] = "正在加载黑名单"
@@ -4740,15 +4746,15 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["groupDetail.rejectRequestFailed"] = "拒绝入群申请失败，请重试"
     table["groupDetail.removeMemberAction"] = "移出"
     table["groupDetail.removeMemberDescription"] = "被移出的成员不再接收这个群的消息。"
-}
-
-private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["groupDetail.removeMemberFailed"] = "移出成员失败，请重试。"
     table["groupDetail.removeMemberTitle"] = "移出成员"
     table["groupDetail.reportGroup"] = "举报群聊"
     table["groupDetail.reportTarget"] = "群聊：{name}"
     table["groupDetail.staleBanner"] = "群资料没有刷新"
     table["groupDetail.title"] = "群聊详情"
+}
+
+private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["groupDetail.transferOwnerFailed"] = "转让群主失败，请重试"
     table["groupDetail.unmuteMemberFailed"] = "解除禁言失败，请重试"
     table["groupDetail.unpinFailed"] = "取消置顶没有成功，请重试"
@@ -4893,15 +4899,15 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["messageCatalog.thread"] = "线程"
     table["messageCatalog.title"] = "标题"
     table["messageCatalog.titleField"] = "标题（title）"
-}
-
-private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["messageCatalog.validation.appIdRequired"] = "请填写 appId"
     table["messageCatalog.validation.coordinatesNumeric"] = "经纬度必须为数字"
     table["messageCatalog.validation.forwardUnsupported"] = "调试菜单不再支持仅填 messageId 的转发：请在会话内使用「转发」并传入完整消息，或扩展本地按 id 拉取后再调 invokeCreateForward"
     table["messageCatalog.validation.imageIdRequired"] = "每张图片都要有 imageId：核心不接受只有 URL 的图片"
     table["messageCatalog.validation.imageRequired"] = "请至少填写一行图片（imageId 或 imageId|URL）"
     table["messageCatalog.validation.scheduleOrder"] = "结束时间不能早于开始时间"
+}
+
+private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["messageCatalog.validation.scheduleRangeRequired"] = "请选择开始与结束时间"
     table["messageCatalog.validation.unsupportedType"] = "未实现的类型: {type}"
     table["messageCatalog.validation.urlRequired"] = "请填写 url"
@@ -4979,6 +4985,22 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["nav.me"] = "我"
     table["nav.moments"] = "圈子"
     table["plugin.detailLoadFailed"] = "暂时无法加载，请重试"
+    table["pluginCapability.denied"] = "你没有允许插件使用这项能力"
+    table["pluginCapability.grantedAt"] = "授权于 {time}"
+    table["pluginCapability.locationFailed"] = "无法获取位置"
+    table["pluginCapability.mediaFailed"] = "无法打开，请重试"
+    table["pluginCapability.nativeUnavailable"] = "此应用不支持插件请求的这项能力"
+    table["pluginCapability.orderExpired"] = "订单已过期，请重新发起"
+    table["pluginCapability.paymentPassword"] = "支付密码"
+    table["pluginCapability.paymentPasswordRequired"] = "请输入 6 位支付密码"
+    table["pluginCapability.permissions"] = "插件权限"
+    table["pluginCapability.permissionsEmpty"] = "还没有插件获得长期权限"
+    table["pluginCapability.permissionsHint"] = "你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。"
+    table["pluginCapability.permissionsLoadFailed"] = "读取失败，点按重试"
+    table["pluginCapability.revoke"] = "撤销"
+    table["pluginCapability.revokeConfirm"] = "撤销后，{plugin} 下次使用时会再次询问。"
+    table["pluginCapability.revokeFailed"] = "撤销失败，请重试"
+    table["pluginCapability.unavailable"] = "此设备无法完成这项操作"
     table["pluginPage.chooseFile"] = "选择文件"
     table["pluginPage.chooseImage"] = "选择图片"
     table["pluginPage.consentRevoke"] = "收回"
@@ -5036,6 +5058,9 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["privacy.verifyRequired"] = "需要验证（对方同意后成为好友）"
     table["profile.addToListFailed"] = "没有加入名单，请重试"
     table["profile.avatarUpdated"] = "头像已更新"
+}
+
+private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["profile.avatarUrl"] = "头像 URL"
     table["profile.bio"] = "签名"
     table["profile.bioPlaceholder"] = "介绍一下自己"
@@ -5046,9 +5071,6 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.clearCacheFailed"] = "缓存没有清除，请重试"
     table["profile.connected"] = "IM 已连接"
     table["profile.connectedShort"] = "已连接"
-}
-
-private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["profile.conversationCache"] = "会话缓存"
     table["profile.copyToken"] = "复制 token"
     table["profile.data"] = "数据"
@@ -5189,6 +5211,9 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["redPacket.detailTitle"] = "红包详情"
     table["redPacket.durationDays"] = "{count} 天"
     table["redPacket.durationHours"] = "{count} 小时"
+}
+
+private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["redPacket.durationMinutes"] = "{count} 分钟"
     table["redPacket.durationSeconds"] = "{count} 秒"
     table["redPacket.errorAmountRequired"] = "请输入金额"
@@ -5199,9 +5224,6 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["redPacket.errorInvalid"] = "红包信息有误，请检查金额、个数和领取人"
     table["redPacket.errorRecipientRequired"] = "请选择领取人"
     table["redPacket.errorShareTooSmall"] = "单个红包金额不可低于 0.01 元"
-}
-
-private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["redPacket.errorTotalTooLarge"] = "单个红包总额不可超过 {max} 元"
     table["redPacket.greeting"] = "祝福语"
     table["redPacket.greetingDefault"] = "恭喜发财"
@@ -5342,6 +5364,9 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["settings.downloadLocationPick"] = "选择文件夹"
     table["settings.downloadLocationPickFailed"] = "没能使用这个文件夹，请重试"
     table["settings.downloadLocationReset"] = "改回浏览器下载"
+}
+
+private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
     table["settings.downloadLocationUnsupported"] = "这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。"
     table["settings.editProfileHint"] = "点击编辑资料"
     table["settings.languageChinese"] = "简体中文"
@@ -5352,9 +5377,6 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["settings.momentsPrivacy"] = "朋友圈权限"
     table["settings.momentsRangeSaveFailed"] = "朋友圈范围没有更新，请重试"
     table["settings.noContactsToAdd"] = "没有可添加的好友"
-}
-
-private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
     table["settings.noDevices"] = "暂无登录设备"
     table["settings.notLoaded"] = "未读取"
     table["settings.notMeasured"] = "未测量"
@@ -5484,12 +5506,6 @@ private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
     table["sync.syncingPercent"] = "正在同步会话与消息 {percent}%"
     table["sync.syncingPrefix"] = "正在同步会话与消息"
     table["sync.waitTimeout"] = "等待同步超时"
-    table["system.groupAnnouncementUpdated"] = "群公告已更新"
-    table["system.groupCreated"] = "群聊已创建"
-    table["system.groupMemberJoined"] = "新成员加入了群聊"
-    table["system.groupMemberLeft"] = "有成员退出了群聊"
-    table["system.groupMemberRemoved"] = "有成员被移出群聊"
-    table["system.groupNameUpdated"] = "群名称已更新"
     table["system.groupOwnerTransferred"] = "群主已变更"
     table["time.daysAgo"] = "{count}天前"
     table["time.hoursAgo"] = "{count}小时前"
@@ -5501,13 +5517,13 @@ private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
     table["transport.caLabel"] = "信任 CA（可选）"
     table["transport.gatewayLabel"] = "网关地址"
     table["transport.hint.quic"] = "只走 QUIC；连不上不回退，便于确认 QUIC 本身通不通。"
+}
+
+private fun flareAppStringsZhCNPart9(table: MutableMap<String, String>) {
     table["transport.hint.race"] = "QUIC 与 WebSocket 同时发起，先连上的那条生效。"
     table["transport.hint.websocket"] = "只走 WebSocket；WSS 使用正常 TLS 校验，自签服务可配置下方信任 CA。"
     table["transport.mode.quic"] = "QUIC"
     table["transport.mode.race"] = "竞速"
-}
-
-private fun flareAppStringsZhCNPart9(table: MutableMap<String, String>) {
     table["transport.mode.websocket"] = "WebSocket"
     table["transport.protocolLabel"] = "传输协议"
     table["transport.quicLabel"] = "QUIC 地址"
@@ -5523,7 +5539,7 @@ private fun flareAppStringsZhCNPart9(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2724)
+    val table = HashMap<String, String>(2732)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -5847,7 +5863,6 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["chatSettings.clearDescription"] = "This permanently clears the locally displayed messages in this conversation."
     table["chatSettings.clearTitle"] = "Clear chat history"
     table["chatSettings.dissolveTitle"] = "Dissolve group chat"
-    table["chatSettings.dissolved"] = "Group chat dissolved"
     table["chatSettings.groupManagement"] = "Group management"
     table["chatSettings.leaveTitle"] = "Leave group"
     table["chatSettings.left"] = "Left the group"
@@ -5902,9 +5917,7 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["chats.startChatSearchPlaceholder"] = "Search contacts"
     table["chats.untitledConversation"] = "Chat"
     table["common.accept"] = "Accept"
-    table["common.cancel"] = "Cancel"
     table["common.checkNetwork"] = "Check your network and try again."
-    table["common.close"] = "Close"
     table["common.confirm"] = "Confirm"
     table["common.copied"] = "Copied!"
     table["common.copy"] = "Copy"
@@ -5916,9 +5929,7 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["common.operationFailed"] = "The action failed. Try again."
     table["common.refreshFailedDetail"] = "Could not refresh: {error}"
     table["common.reject"] = "Decline"
-    table["common.retry"] = "Try again"
     table["common.saveFailedDetail"] = "Could not save: {error}"
-    table["common.unknownPerson"] = "Unknown user"
     table["common.unnamedPerson"] = "Unnamed user {id}"
     table["contact.starred"] = "Starred"
     table["contactChat.clearDescription"] = "Local chat history will be permanently cleared."
@@ -5976,7 +5987,6 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.addressBookMatch"] = "Address book matching"
     table["contacts.addressBookMatchHint"] = "Paste phone numbers or email addresses separated by commas or lines. Privacy settings may hide some matches."
     table["contacts.alreadyFriends"] = "You are already friends"
-    table["contacts.back"] = "Back"
     table["contacts.becameFriends"] = "You are now friends"
     table["contacts.blocked"] = "Blocklist"
     table["contacts.blockedEmpty"] = "No blocked users"
@@ -5994,15 +6004,15 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.createGroup"] = "Start group chat"
     table["contacts.detailResting"] = "Pick a contact"
     table["contacts.detailRestingHint"] = "Choose someone from the list; their profile shows here."
-}
-
-private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["contacts.directUserIdHint"] = "Or enter the other person's user ID"
     table["contacts.groupDetailResting"] = "Pick a group"
     table["contacts.groupDetailRestingHint"] = "Choose a group from the list to view its details and members."
     table["contacts.groupsEmpty"] = "No groups yet — tap + to create one"
     table["contacts.groupsStale"] = "Group list didn't refresh"
     table["contacts.joinGroup"] = "Join group"
+}
+
+private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["contacts.loadFailed"] = "Couldn't load contacts"
     table["contacts.loadFailedShort"] = "Could not load contacts"
     table["contacts.loadingBlocked"] = "Loading blocklist"
@@ -6147,15 +6157,15 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["groupDetail.rejectRequestFailed"] = "Could not reject the request. Try again."
     table["groupDetail.removeMemberAction"] = "Remove"
     table["groupDetail.removeMemberDescription"] = "The member will stop receiving messages from this group."
-}
-
-private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["groupDetail.removeMemberFailed"] = "Could not remove the member. Try again."
     table["groupDetail.removeMemberTitle"] = "Remove member"
     table["groupDetail.reportGroup"] = "Report group"
     table["groupDetail.reportTarget"] = "Group: {name}"
     table["groupDetail.staleBanner"] = "Group info did not refresh"
     table["groupDetail.title"] = "Group details"
+}
+
+private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["groupDetail.transferOwnerFailed"] = "Could not transfer ownership. Try again."
     table["groupDetail.unmuteMemberFailed"] = "Could not unmute this member. Try again."
     table["groupDetail.unpinFailed"] = "Could not unpin the group. Try again."
@@ -6300,15 +6310,15 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["messageCatalog.thread"] = "Thread"
     table["messageCatalog.title"] = "Title"
     table["messageCatalog.titleField"] = "Title (title)"
-}
-
-private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["messageCatalog.validation.appIdRequired"] = "Enter an appId"
     table["messageCatalog.validation.coordinatesNumeric"] = "Longitude and latitude must be numbers"
     table["messageCatalog.validation.forwardUnsupported"] = "The debug menu no longer supports forwarding by messageId alone. Forward the full message from the conversation, or load it locally before calling invokeCreateForward."
     table["messageCatalog.validation.imageIdRequired"] = "Every image needs an imageId; the core does not accept URL-only images"
     table["messageCatalog.validation.imageRequired"] = "Enter at least one image line (imageId or imageId|URL)"
     table["messageCatalog.validation.scheduleOrder"] = "The end time cannot be before the start time"
+}
+
+private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["messageCatalog.validation.scheduleRangeRequired"] = "Select a start and end time"
     table["messageCatalog.validation.unsupportedType"] = "Unsupported type: {type}"
     table["messageCatalog.validation.urlRequired"] = "Enter a URL"
@@ -6386,6 +6396,22 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["nav.me"] = "Me"
     table["nav.moments"] = "Moments"
     table["plugin.detailLoadFailed"] = "Couldn't load this. Try again."
+    table["pluginCapability.denied"] = "You didn't allow the plugin to use this"
+    table["pluginCapability.grantedAt"] = "Allowed {time}"
+    table["pluginCapability.locationFailed"] = "Couldn't get your location"
+    table["pluginCapability.mediaFailed"] = "Couldn't open it. Try again."
+    table["pluginCapability.nativeUnavailable"] = "This app doesn't offer what the plugin asked for"
+    table["pluginCapability.orderExpired"] = "This order has expired. Start again."
+    table["pluginCapability.paymentPassword"] = "Payment password"
+    table["pluginCapability.paymentPasswordRequired"] = "Enter your 6-digit payment password"
+    table["pluginCapability.permissions"] = "Plugin permissions"
+    table["pluginCapability.permissionsEmpty"] = "No plugin has a lasting permission"
+    table["pluginCapability.permissionsHint"] = "Permissions you always allow are listed here. After you revoke one, the plugin asks again next time."
+    table["pluginCapability.permissionsLoadFailed"] = "Couldn't load. Tap to retry."
+    table["pluginCapability.revoke"] = "Revoke"
+    table["pluginCapability.revokeConfirm"] = "{plugin} will ask again the next time it needs this."
+    table["pluginCapability.revokeFailed"] = "Couldn't revoke. Try again."
+    table["pluginCapability.unavailable"] = "This device can't do that"
     table["pluginPage.chooseFile"] = "Choose file"
     table["pluginPage.chooseImage"] = "Choose image"
     table["pluginPage.consentRevoke"] = "Take back"
@@ -6443,6 +6469,9 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["privacy.verifyRequired"] = "Require approval before becoming friends"
     table["profile.addToListFailed"] = "Could not add to the list. Try again."
     table["profile.avatarUpdated"] = "Avatar updated"
+}
+
+private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["profile.avatarUrl"] = "Avatar URL"
     table["profile.bio"] = "Bio"
     table["profile.bioPlaceholder"] = "Tell people about yourself"
@@ -6453,9 +6482,6 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.clearCacheFailed"] = "Could not clear the cache. Try again."
     table["profile.connected"] = "IM connected"
     table["profile.connectedShort"] = "Connected"
-}
-
-private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["profile.conversationCache"] = "Conversation cache"
     table["profile.copyToken"] = "Copy token"
     table["profile.data"] = "Data"
@@ -6596,6 +6622,9 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["redPacket.detailTitle"] = "Red packet details"
     table["redPacket.durationDays"] = "{count} d"
     table["redPacket.durationHours"] = "{count} h"
+}
+
+private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["redPacket.durationMinutes"] = "{count} min"
     table["redPacket.durationSeconds"] = "{count}s"
     table["redPacket.errorAmountRequired"] = "Enter an amount"
@@ -6606,9 +6635,6 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["redPacket.errorInvalid"] = "Check the amount, the number of shares and who gets it."
     table["redPacket.errorRecipientRequired"] = "Choose who gets it"
     table["redPacket.errorShareTooSmall"] = "Each share must be at least ¥0.01"
-}
-
-private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["redPacket.errorTotalTooLarge"] = "A packet can hold at most ¥{max}"
     table["redPacket.greeting"] = "Greeting"
     table["redPacket.greetingDefault"] = "Best wishes"
@@ -6749,6 +6775,9 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["settings.downloadLocationPick"] = "Choose a folder"
     table["settings.downloadLocationPickFailed"] = "Could not use that folder. Try again."
     table["settings.downloadLocationReset"] = "Use the browser's downloads"
+}
+
+private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
     table["settings.downloadLocationUnsupported"] = "This browser cannot choose a folder; files go to the browser's download location."
     table["settings.editProfileHint"] = "Select to edit profile"
     table["settings.languageChinese"] = "Simplified Chinese"
@@ -6759,9 +6788,6 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["settings.momentsPrivacy"] = "Moments privacy"
     table["settings.momentsRangeSaveFailed"] = "The moments range was not updated. Try again."
     table["settings.noContactsToAdd"] = "No friends left to add"
-}
-
-private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
     table["settings.noDevices"] = "No signed-in devices"
     table["settings.notLoaded"] = "Not loaded"
     table["settings.notMeasured"] = "Not measured"
@@ -6891,12 +6917,6 @@ private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
     table["sync.syncingPercent"] = "Syncing conversations and messages {percent}%"
     table["sync.syncingPrefix"] = "Syncing conversations and messages"
     table["sync.waitTimeout"] = "Timed out waiting for sync"
-    table["system.groupAnnouncementUpdated"] = "Group announcement updated"
-    table["system.groupCreated"] = "Group chat created"
-    table["system.groupMemberJoined"] = "A new member joined the group"
-    table["system.groupMemberLeft"] = "A member left the group"
-    table["system.groupMemberRemoved"] = "A member was removed from the group"
-    table["system.groupNameUpdated"] = "Group name updated"
     table["system.groupOwnerTransferred"] = "Group owner changed"
     table["time.daysAgo"] = "{count}d ago"
     table["time.hoursAgo"] = "{count}h ago"
@@ -6908,13 +6928,13 @@ private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
     table["transport.caLabel"] = "Trusted CA (optional)"
     table["transport.gatewayLabel"] = "Gateway address"
     table["transport.hint.quic"] = "QUIC only. It never falls back, so you can tell whether QUIC itself works."
+}
+
+private fun flareAppStringsEnUSPart9(table: MutableMap<String, String>) {
     table["transport.hint.race"] = "QUIC and WebSocket start together; whichever connects first is used."
     table["transport.hint.websocket"] = "WebSocket only. WSS uses normal TLS validation; configure a trusted CA below for a self-signed server."
     table["transport.mode.quic"] = "QUIC"
     table["transport.mode.race"] = "Race"
-}
-
-private fun flareAppStringsEnUSPart9(table: MutableMap<String, String>) {
     table["transport.mode.websocket"] = "WebSocket"
     table["transport.protocolLabel"] = "Transport"
     table["transport.quicLabel"] = "QUIC address"
@@ -6930,7 +6950,7 @@ private fun flareAppStringsEnUSPart9(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2724)
+    val table = HashMap<String, String>(2732)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)
