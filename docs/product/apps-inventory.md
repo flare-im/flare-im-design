@@ -246,7 +246,7 @@
 
 ## Tauri: flare-im-tauri-app
 
-**App:** `flare-im-tauri-app` (package `flare-base-tauri`, product name "Flare Base"), a parity app.
+**App:** `flare-im-tauri-app` (package `flare-im-tauri-app`, product name "Flare Base"), a parity app.
 
 **Platform:** Desktop through the Tauri 2 WebView; window minimum width 960, so the kit's mobile and tablet branches are unreachable (`flare-im-tauri-app/src-tauri/tauri.conf.json:17-30`).
 
@@ -350,7 +350,7 @@
 
 ## Flutter: flare-im-flutter-app
 
-**App:** `flare-im-flutter-app` (Dart package `flare_base_flutter`), a parity app.
+**App:** `flare-im-flutter-app` (Dart package `flare_im_flutter_app`), a parity app.
 
 **Platform:** Flutter multi-platform project; only iOS links the FFI library (`flare-im-flutter-app/ios/Flutter/Debug.xcconfig:6`). Android, macOS, Linux and Windows have no linkage, and the web target cannot use dart:ffi.
 
