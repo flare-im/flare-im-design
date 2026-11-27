@@ -1,0 +1,7065 @@
+{
+  "$comment": [
+    "The Vue kit's message catalog: the single source. node strings/build.mjs writes packages/vue-im-ui/src/shared/i18n/messages.generated.ts (the built-in locales) and the opt-in registration modules.",
+    "messages.<dotted key path>: the text per locale; comment: lines written above that key (on a namespace's own entry when they head a namespace).",
+    "builtin: the locales flareMessages ships. registrations: opt-in modules, each registering the listed namespaces of one locale."
+  ],
+  "builtin": [
+    {
+      "locale": "zh-CN",
+      "export": "flareMessagesZhCN"
+    },
+    {
+      "locale": "en-US",
+      "export": "flareMessagesEnUS"
+    }
+  ],
+  "registrations": [
+    {
+      "file": "admin-ja-JP.ts",
+      "locale": "ja-JP",
+      "function": "registerFlareAdminJapanese",
+      "doc": "Shared labels for Japanese administrative lists and plugin pages.",
+      "namespaces": [
+        "filterBar",
+        "dataTable",
+        "pluginView"
+      ]
+    },
+    {
+      "file": "plugin-ja-JP.ts",
+      "locale": "ja-JP",
+      "function": "registerFlarePluginJapanese",
+      "doc": "Japanese labels for the plugin pages' shared controls (contact picker, plugin form).",
+      "namespaces": [
+        "common",
+        "contactPicker",
+        "pluginForm"
+      ]
+    }
+  ],
+  "messages": {
+    "reauth.title": {
+      "zh-CN": "验证身份",
+      "en-US": "Verify identity"
+    },
+    "reauth.destination": {
+      "zh-CN": "验证方式",
+      "en-US": "Verification method"
+    },
+    "reauth.code": {
+      "zh-CN": "验证码",
+      "en-US": "Verification code"
+    },
+    "reauth.sendCode": {
+      "zh-CN": "发送验证码",
+      "en-US": "Send code"
+    },
+    "reauth.resendIn": {
+      "zh-CN": "重新发送（{seconds}秒）",
+      "en-US": "Send again ({seconds}s)"
+    },
+    "reauth.unavailable": {
+      "zh-CN": "没有可用的验证方式",
+      "en-US": "No verification method is available"
+    },
+    "reauth.failed": {
+      "zh-CN": "验证未完成，请重试",
+      "en-US": "Verification could not finish. Try again."
+    },
+    "scan.allowAddByQr": {
+      "zh-CN": "扫码添加我",
+      "en-US": "Allow adding me by QR code"
+    },
+    "scan.codeExpired": {
+      "zh-CN": "二维码已过期，请刷新",
+      "en-US": "This QR code expired. Refresh to continue"
+    },
+    "scan.providedBy": {
+      "zh-CN": "由 {name} 提供",
+      "en-US": "Provided by {name}"
+    },
+    "scan.shareCode": {
+      "zh-CN": "分享",
+      "en-US": "Share"
+    },
+    "scan.phases.loading": {
+      "zh-CN": "正在获取二维码信息…",
+      "en-US": "Loading code information…"
+    },
+    "pluginFileChoose": {
+      "zh-CN": "选择文件",
+      "en-US": "Choose file"
+    },
+    "pluginFileReplace": {
+      "zh-CN": "替换",
+      "en-US": "Replace"
+    },
+    "pluginFileRemove": {
+      "zh-CN": "移除",
+      "en-US": "Remove"
+    },
+    "pluginFilePreview": {
+      "zh-CN": "预览",
+      "en-US": "Preview"
+    },
+    "pluginFileSelected": {
+      "zh-CN": "等待上传完成",
+      "en-US": "Waiting for upload"
+    },
+    "pluginFileUploading": {
+      "zh-CN": "上传中",
+      "en-US": "Uploading"
+    },
+    "pluginFileUploaded": {
+      "zh-CN": "已上传",
+      "en-US": "Uploaded"
+    },
+    "pluginFileFailed": {
+      "zh-CN": "上传未完成，请重试或重新选择",
+      "en-US": "Upload is incomplete. Retry or choose another file"
+    },
+    "pluginFileRejected": {
+      "zh-CN": "请选择符合格式与大小限制的文件",
+      "en-US": "Choose a file within the allowed format and size limits"
+    },
+    "userIdentity.loading": {
+      "zh-CN": "正在加载用户资料",
+      "en-US": "Loading user profile"
+    },
+    "userIdentity.unavailable": {
+      "zh-CN": "用户资料不可用",
+      "en-US": "User profile unavailable"
+    },
+    "userIdentity.accountUnavailable": {
+      "zh-CN": "暂无账号资料",
+      "en-US": "Account unavailable"
+    },
+    "iconPicker.choose": {
+      "zh-CN": "选择菜单图标",
+      "en-US": "Choose menu icon"
+    },
+    "iconPicker.default": {
+      "zh-CN": "默认图标",
+      "en-US": "Default icon"
+    },
+    "iconPicker.search": {
+      "zh-CN": "搜索图标",
+      "en-US": "Search icons"
+    },
+    "iconPicker.empty": {
+      "zh-CN": "没有匹配的图标",
+      "en-US": "No matching icons"
+    },
+    "account.transactions": {
+      "zh-CN": "交易记录",
+      "en-US": "Transactions"
+    },
+    "account.empty": {
+      "zh-CN": "暂无交易记录",
+      "en-US": "No transactions yet"
+    },
+    "account.emptyDescription": {
+      "zh-CN": "收支明细会显示在这里",
+      "en-US": "Account entries will appear here"
+    },
+    "account.information": {
+      "zh-CN": "账户说明与规则",
+      "en-US": "Account information and rules"
+    },
+    "account.entryDetails": {
+      "zh-CN": "交易详情",
+      "en-US": "Transaction details"
+    },
+    "account.entryId": {
+      "zh-CN": "记录编号",
+      "en-US": "Record ID"
+    },
+    "account.type": {
+      "zh-CN": "类型",
+      "en-US": "Type"
+    },
+    "account.otherEntries": {
+      "zh-CN": "其他记录",
+      "en-US": "Other entries"
+    },
+    "account.showBalance": {
+      "zh-CN": "显示余额",
+      "en-US": "Show balance"
+    },
+    "account.hideBalance": {
+      "zh-CN": "隐藏余额",
+      "en-US": "Hide balance"
+    },
+    "account.balanceHidden": {
+      "zh-CN": "余额已隐藏",
+      "en-US": "Balance hidden"
+    },
+    "input.clear": {
+      "zh-CN": "清空输入",
+      "en-US": "Clear input"
+    },
+    "input.reveal": {
+      "zh-CN": "显示密码",
+      "en-US": "Show password"
+    },
+    "input.hide": {
+      "zh-CN": "隐藏密码",
+      "en-US": "Hide password"
+    },
+    "systemEvent": {
+      "comment": [
+        "// Fallback labels for a system line without words of its own, keyed by its event key (`ek`): the",
+        "// `SystemContent.event_kind` values the IM Server writes."
+      ]
+    },
+    "systemEvent.message.recalled": {
+      "zh-CN": "消息已撤回",
+      "en-US": "Message recalled"
+    },
+    "systemEvent.group.created": {
+      "zh-CN": "群聊已创建",
+      "en-US": "Group created"
+    },
+    "systemEvent.group.member_joined": {
+      "zh-CN": "新成员加入了群聊",
+      "en-US": "A new member joined the group"
+    },
+    "systemEvent.group.member_kicked": {
+      "zh-CN": "有成员被移出群聊",
+      "en-US": "A member was removed from the group"
+    },
+    "systemEvent.group.member_left": {
+      "zh-CN": "有成员退出了群聊",
+      "en-US": "A member left the group"
+    },
+    "systemEvent.group.member_muted": {
+      "zh-CN": "有成员被禁言",
+      "en-US": "A member was muted"
+    },
+    "systemEvent.group.member_unmuted": {
+      "zh-CN": "有成员被解除禁言",
+      "en-US": "A member was unmuted"
+    },
+    "systemEvent.group.owner_transferred": {
+      "zh-CN": "群主已转让",
+      "en-US": "Group ownership was transferred"
+    },
+    "systemEvent.group.dissolved": {
+      "zh-CN": "群聊已解散",
+      "en-US": "The group was dissolved"
+    },
+    "systemEvent.group.announcement": {
+      "zh-CN": "群公告已更新",
+      "en-US": "Group announcement updated"
+    },
+    "systemEvent.group.profile_updated": {
+      "zh-CN": "群名称已更新",
+      "en-US": "Group name updated"
+    },
+    "systemEvent.group.member_roles_changed": {
+      "zh-CN": "有成员的群角色已变更",
+      "en-US": "A member's group role was changed"
+    },
+    "systemEvent.group.muted": {
+      "zh-CN": "已开启全员禁言",
+      "en-US": "All members were muted"
+    },
+    "systemEvent.group.unmuted": {
+      "zh-CN": "已解除全员禁言",
+      "en-US": "All members were unmuted"
+    },
+    "systemEvent.relation.friendship_established": {
+      "zh-CN": "你们已成为好友，可以开始聊天了",
+      "en-US": "You are now friends. Say hi!"
+    },
+    "systemEventNamed": {
+      "comment": [
+        "// The same line when the event's parameters carry a name (`p.display_name`, else `p.name`)."
+      ]
+    },
+    "systemEventNamed.group.profile_updated": {
+      "zh-CN": "群名称已改为「{name}」",
+      "en-US": "Group renamed to {name}"
+    },
+    "preview.message": {
+      "zh-CN": "[消息]",
+      "en-US": "[Message]",
+      "comment": [
+        "/** A message with nothing readable to summarize: a reply strip or a quote never shows a blank line. */"
+      ]
+    },
+    "preview.richText": {
+      "zh-CN": "[富文本]",
+      "en-US": "[Rich text]"
+    },
+    "preview.gif": {
+      "zh-CN": "[动图]",
+      "en-US": "[GIF]"
+    },
+    "preview.image": {
+      "zh-CN": "[图片]",
+      "en-US": "[Image]"
+    },
+    "preview.imageNamed": {
+      "zh-CN": "[图片] {label}",
+      "en-US": "[Image] {label}"
+    },
+    "preview.video": {
+      "zh-CN": "[视频]",
+      "en-US": "[Video]"
+    },
+    "preview.audio": {
+      "zh-CN": "[语音]",
+      "en-US": "[Voice]"
+    },
+    "preview.file": {
+      "zh-CN": "[文件]",
+      "en-US": "[File]"
+    },
+    "preview.fileNamed": {
+      "zh-CN": "[文件] {name}",
+      "en-US": "[File] {name}"
+    },
+    "preview.location": {
+      "zh-CN": "[位置]",
+      "en-US": "[Location]"
+    },
+    "preview.locationNamed": {
+      "zh-CN": "[位置] {label}",
+      "en-US": "[Location] {label}"
+    },
+    "preview.card": {
+      "zh-CN": "[名片]",
+      "en-US": "[Contact]"
+    },
+    "preview.cardNamed": {
+      "zh-CN": "[名片] {label}",
+      "en-US": "[Contact] {label}"
+    },
+    "preview.sticker": {
+      "zh-CN": "[贴纸]",
+      "en-US": "[Sticker]"
+    },
+    "preview.emoji": {
+      "zh-CN": "[表情]",
+      "en-US": "[Emoji]"
+    },
+    "preview.quote": {
+      "zh-CN": "[引用]",
+      "en-US": "[Quote]"
+    },
+    "preview.link": {
+      "zh-CN": "[链接]",
+      "en-US": "[Link]"
+    },
+    "preview.forward": {
+      "zh-CN": "[转发]",
+      "en-US": "[Forward]"
+    },
+    "preview.forwardCount": {
+      "zh-CN": "[转发] {count} 条消息"
+    },
+    "preview.thread": {
+      "zh-CN": "[话题]",
+      "en-US": "[Thread]"
+    },
+    "preview.miniProgram": {
+      "zh-CN": "[小程序]",
+      "en-US": "[Mini Program]"
+    },
+    "preview.imageGroup": {
+      "zh-CN": "[多图]",
+      "en-US": "[Album]"
+    },
+    "preview.imageGroupCount": {
+      "zh-CN": "[多图] {count} 张",
+      "en-US": "[Album] {count}"
+    },
+    "preview.system": {
+      "zh-CN": "[系统消息]",
+      "en-US": "[System]"
+    },
+    "preview.notification": {
+      "zh-CN": "[通知]",
+      "en-US": "[Notification]"
+    },
+    "preview.vote": {
+      "zh-CN": "[投票]",
+      "en-US": "[Poll]"
+    },
+    "preview.task": {
+      "zh-CN": "[任务]",
+      "en-US": "[Task]"
+    },
+    "preview.schedule": {
+      "zh-CN": "[日程]",
+      "en-US": "[Schedule]"
+    },
+    "preview.announcement": {
+      "zh-CN": "[公告]",
+      "en-US": "[Announcement]"
+    },
+    "preview.custom": {
+      "zh-CN": "[自定义]",
+      "en-US": "[Custom]"
+    },
+    "preview.placeholder": {
+      "zh-CN": "[占位]",
+      "en-US": "[Placeholder]"
+    },
+    "preview.unknown": {
+      "zh-CN": "[未知]",
+      "en-US": "[Unknown]"
+    },
+    "title.groupMembers": {
+      "zh-CN": "群聊({names})",
+      "en-US": "Group ({names})"
+    },
+    "title.memberSeparator": {
+      "zh-CN": "、",
+      "en-US": ", "
+    },
+    "notify.sent.text": {
+      "zh-CN": "发送了一条文本消息",
+      "en-US": "Sent a text message"
+    },
+    "notify.sent.image": {
+      "zh-CN": "发送了一张图片",
+      "en-US": "Sent a photo"
+    },
+    "notify.sent.imageGroup": {
+      "zh-CN": "发送了一组图片",
+      "en-US": "Sent photos"
+    },
+    "notify.sent.video": {
+      "zh-CN": "发送了一段视频",
+      "en-US": "Sent a video"
+    },
+    "notify.sent.audio": {
+      "zh-CN": "发送了一条语音",
+      "en-US": "Sent a voice message"
+    },
+    "notify.sent.file": {
+      "zh-CN": "发送了一个文件",
+      "en-US": "Sent a file"
+    },
+    "notify.sent.emoji": {
+      "zh-CN": "发送了一个表情",
+      "en-US": "Sent an emoji"
+    },
+    "notify.sent.location": {
+      "zh-CN": "发送了一个位置",
+      "en-US": "Sent a location"
+    },
+    "notify.sent.card": {
+      "zh-CN": "发送了一张名片",
+      "en-US": "Sent a contact card"
+    },
+    "notify.sent.schedule": {
+      "zh-CN": "发送了一个日程",
+      "en-US": "Sent a schedule"
+    },
+    "notify.sent.task": {
+      "zh-CN": "发送了一个任务",
+      "en-US": "Sent a task"
+    },
+    "notify.sent.vote": {
+      "zh-CN": "发送了一个投票",
+      "en-US": "Sent a poll"
+    },
+    "notify.sent.notification": {
+      "zh-CN": "发送了一条通知",
+      "en-US": "Sent a notification"
+    },
+    "notify.sent.announcement": {
+      "zh-CN": "发送了一条公告",
+      "en-US": "Sent an announcement"
+    },
+    "notify.sent.richText": {
+      "zh-CN": "发送了一篇富文本",
+      "en-US": "Sent a rich-text message"
+    },
+    "notify.sent.link": {
+      "zh-CN": "发送了一个链接",
+      "en-US": "Sent a link"
+    },
+    "notify.sent.forward": {
+      "zh-CN": "发送了一条转发消息",
+      "en-US": "Sent a forwarded message"
+    },
+    "notify.sent.thread": {
+      "zh-CN": "发送了一个话题",
+      "en-US": "Sent a thread"
+    },
+    "notify.sent.miniProgram": {
+      "zh-CN": "发送了一个小程序",
+      "en-US": "Sent a mini program"
+    },
+    "notify.sent.system": {
+      "zh-CN": "发送了一条系统消息",
+      "en-US": "Sent a system message"
+    },
+    "notify.sent.quote": {
+      "zh-CN": "发送了一条引用消息",
+      "en-US": "Sent a quoted message"
+    },
+    "notify.sent.generic": {
+      "zh-CN": "发送了一条消息",
+      "en-US": "Sent a message"
+    },
+    "call.title": {
+      "zh-CN": "IM 通话",
+      "en-US": "IM call"
+    },
+    "call.swapVideo": {
+      "zh-CN": "互换画面",
+      "en-US": "Swap video"
+    },
+    "call.incoming": {
+      "zh-CN": "收到新的通话请求",
+      "en-US": "Incoming call request"
+    },
+    "call.startedBy": {
+      "zh-CN": "{sender} 发起通话",
+      "en-US": "{sender} started a call"
+    },
+    "call.microphone": {
+      "zh-CN": "麦克风",
+      "en-US": "Microphone"
+    },
+    "call.camera": {
+      "zh-CN": "摄像头",
+      "en-US": "Camera"
+    },
+    "call.flip": {
+      "zh-CN": "翻转",
+      "en-US": "Flip"
+    },
+    "call.speaker": {
+      "zh-CN": "扬声器",
+      "en-US": "Speaker"
+    },
+    "call.hangUp": {
+      "zh-CN": "挂断",
+      "en-US": "Hang up"
+    },
+    "call.decline": {
+      "zh-CN": "拒接",
+      "en-US": "Decline"
+    },
+    "call.answer": {
+      "zh-CN": "接听",
+      "en-US": "Answer"
+    },
+    "call.message": {
+      "zh-CN": "发消息",
+      "en-US": "Message"
+    },
+    "call.voice": {
+      "zh-CN": "语音",
+      "en-US": "Voice"
+    },
+    "call.video": {
+      "zh-CN": "视频",
+      "en-US": "Video"
+    },
+    "call.calling": {
+      "zh-CN": "正在呼叫…",
+      "en-US": "Calling…"
+    },
+    "call.ringing": {
+      "zh-CN": "对方响铃中…",
+      "en-US": "Ringing…"
+    },
+    "call.waitingAnswer": {
+      "zh-CN": "等待对方接受邀请…",
+      "en-US": "Waiting for them to accept…"
+    },
+    "call.connected": {
+      "zh-CN": "已接通",
+      "en-US": "Connected"
+    },
+    "call.reconnecting": {
+      "zh-CN": "网络不稳定，正在重连…",
+      "en-US": "Reconnecting…"
+    },
+    "call.failed": {
+      "zh-CN": "通话连接失败",
+      "en-US": "Call connection failed"
+    },
+    "call.invitingVoice": {
+      "zh-CN": "邀请你语音通话",
+      "en-US": "Invites you to a voice call"
+    },
+    "call.invitingVideo": {
+      "zh-CN": "邀请你视频通话",
+      "en-US": "Invites you to a video call"
+    },
+    "call.minimize": {
+      "zh-CN": "最小化",
+      "en-US": "Minimize"
+    },
+    "call.peerMuted": {
+      "zh-CN": "对方已静音",
+      "en-US": "Peer muted"
+    },
+    "call.returnToCall": {
+      "zh-CN": "返回通话",
+      "en-US": "Return to call"
+    },
+    "call.addMember": {
+      "zh-CN": "加人",
+      "en-US": "Add"
+    },
+    "call.switchToVideo": {
+      "zh-CN": "切换到视频",
+      "en-US": "Switch to video"
+    },
+    "call.groupCall": {
+      "zh-CN": "群通话",
+      "en-US": "Group call"
+    },
+    "call.participants": {
+      "zh-CN": "{count} 人",
+      "en-US": "{count} joined"
+    },
+    "call.you": {
+      "zh-CN": "我",
+      "en-US": "You"
+    },
+    "call.ended": {
+      "zh-CN": "通话已结束 · {duration}",
+      "en-US": "Call ended · {duration}"
+    },
+    "call.answerAudio": {
+      "zh-CN": "语音接听",
+      "en-US": "Answer with audio"
+    },
+    "call.encrypted": {
+      "zh-CN": "端到端加密",
+      "en-US": "End-to-end encrypted"
+    },
+    "call.redial": {
+      "zh-CN": "重拨",
+      "en-US": "Call again"
+    },
+    "call.maxParticipants": {
+      "zh-CN": "最多 {count} 人同时通话",
+      "en-US": "Up to {count} people per call"
+    },
+    "call.interrupted": {
+      "zh-CN": "通话中断",
+      "en-US": "Call dropped"
+    },
+    "call.reconnectingShort": {
+      "zh-CN": "正在重连",
+      "en-US": "Reconnecting"
+    },
+    "call.expand": {
+      "zh-CN": "展开",
+      "en-US": "Expand"
+    },
+    "call.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "call.dockWaiting": {
+      "zh-CN": "等待接听",
+      "en-US": "Waiting"
+    },
+    "callRecord.voice": {
+      "zh-CN": "语音通话",
+      "en-US": "Voice call"
+    },
+    "callRecord.video": {
+      "zh-CN": "视频通话",
+      "en-US": "Video call"
+    },
+    "callRecord.label": {
+      "zh-CN": "{media}，{status}",
+      "en-US": "{media}, {status}"
+    },
+    "callRecord.waitingAnswer": {
+      "zh-CN": "等待对方接听",
+      "en-US": "Waiting for answer"
+    },
+    "callRecord.incoming": {
+      "zh-CN": "邀请你通话",
+      "en-US": "Calling you"
+    },
+    "callRecord.groupRinging": {
+      "zh-CN": "群通话呼叫中",
+      "en-US": "Group call ringing"
+    },
+    "callRecord.inCall": {
+      "zh-CN": "通话中",
+      "en-US": "In call"
+    },
+    "callRecord.groupOngoing": {
+      "zh-CN": "群通话进行中 · {count} 人",
+      "en-US": "Group call · {count} joined"
+    },
+    "callRecord.groupInProgress": {
+      "zh-CN": "群通话进行中",
+      "en-US": "Group call in progress"
+    },
+    "callRecord.duration": {
+      "zh-CN": "通话时长 {duration}",
+      "en-US": "Duration {duration}"
+    },
+    "callRecord.groupEndedDuration": {
+      "zh-CN": "群通话已结束 · 时长 {duration}",
+      "en-US": "Group call ended · {duration}"
+    },
+    "callRecord.groupEnded": {
+      "zh-CN": "群通话已结束",
+      "en-US": "Group call ended"
+    },
+    "callRecord.cancelledByYou": {
+      "zh-CN": "已取消",
+      "en-US": "Cancelled"
+    },
+    "callRecord.cancelledByCaller": {
+      "zh-CN": "对方已取消",
+      "en-US": "Caller cancelled"
+    },
+    "callRecord.declinedByPeer": {
+      "zh-CN": "对方已拒绝",
+      "en-US": "Declined"
+    },
+    "callRecord.declinedByYou": {
+      "zh-CN": "已拒绝",
+      "en-US": "You declined"
+    },
+    "callRecord.noAnswer": {
+      "zh-CN": "对方未接听",
+      "en-US": "No answer"
+    },
+    "callRecord.missed": {
+      "zh-CN": "未接听",
+      "en-US": "Missed call"
+    },
+    "callRecord.peerBusy": {
+      "zh-CN": "对方忙线中",
+      "en-US": "Busy"
+    },
+    "callRecord.missedBusy": {
+      "zh-CN": "忙线未接听",
+      "en-US": "Missed (busy)"
+    },
+    "callRecord.unavailable": {
+      "zh-CN": "通话不可用",
+      "en-US": "Calls unavailable"
+    },
+    "callRecord.failed": {
+      "zh-CN": "通话失败",
+      "en-US": "Call failed"
+    },
+    "callRecord.join": {
+      "zh-CN": "加入",
+      "en-US": "Join"
+    },
+    "callRecord.callBack": {
+      "zh-CN": "回拨",
+      "en-US": "Call back"
+    },
+    "callRecord.confirmCallBack": {
+      "zh-CN": "确认发起{media}？",
+      "en-US": "Start a {media} call?"
+    },
+    "typing.single": {
+      "zh-CN": "正在输入…",
+      "en-US": "typing…"
+    },
+    "typing.named": {
+      "zh-CN": "{name} 正在输入…",
+      "en-US": "{name} is typing…"
+    },
+    "typing.multi": {
+      "zh-CN": "{count} 人正在输入…",
+      "en-US": "{count} people typing…"
+    },
+    "timeline.newMessages": {
+      "zh-CN": "以下为新消息",
+      "en-US": "New messages"
+    },
+    "timeline.unreadCount": {
+      "zh-CN": "{count} 条新消息",
+      "en-US": "{count} new"
+    },
+    "timeline.backToLatest": {
+      "zh-CN": "回到最新",
+      "en-US": "Back to latest"
+    },
+    "group.empty": {
+      "zh-CN": "还没有群聊",
+      "en-US": "No groups yet"
+    },
+    "group.owner": {
+      "zh-CN": "群主",
+      "en-US": "Owner"
+    },
+    "group.admin": {
+      "zh-CN": "管理员",
+      "en-US": "Admin"
+    },
+    "group.addMember": {
+      "zh-CN": "加成员",
+      "en-US": "Add"
+    },
+    "group.members": {
+      "zh-CN": "群成员",
+      "en-US": "Members"
+    },
+    "group.memberCount": {
+      "zh-CN": "{count} 名成员"
+    },
+    "group.membersTitle": {
+      "zh-CN": "群成员（{count}）",
+      "en-US": "Members ({count})"
+    },
+    "group.searchMembers": {
+      "zh-CN": "搜索群成员",
+      "en-US": "Search members"
+    },
+    "group.noMatchingMembers": {
+      "zh-CN": "没有匹配的群成员",
+      "en-US": "No matching members"
+    },
+    "group.title": {
+      "zh-CN": "群聊",
+      "en-US": "Group"
+    },
+    "group.info": {
+      "zh-CN": "群信息",
+      "en-US": "Group info"
+    },
+    "group.name": {
+      "zh-CN": "群名称",
+      "en-US": "Group name"
+    },
+    "group.announcement": {
+      "zh-CN": "群公告",
+      "en-US": "Announcement"
+    },
+    "group.notSet": {
+      "zh-CN": "未设置",
+      "en-US": "Not set"
+    },
+    "group.settingUnavailable": {
+      "zh-CN": "暂时无法读取",
+      "en-US": "Unavailable right now"
+    },
+    "group.memberUnit": {
+      "zh-CN": "人",
+      "en-US": ""
+    },
+    "group.myInGroup": {
+      "zh-CN": "我在本群",
+      "en-US": "My settings"
+    },
+    "group.myNickname": {
+      "zh-CN": "我的群昵称",
+      "en-US": "My nickname"
+    },
+    "group.myRemarkName": {
+      "zh-CN": "群备注",
+      "en-US": "Group remark"
+    },
+    "group.remarkNamePlaceholder": {
+      "zh-CN": "仅自己可见，留空清除",
+      "en-US": "Only visible to you. Leave blank to clear."
+    },
+    "group.copyInviteLink": {
+      "zh-CN": "复制邀请链接",
+      "en-US": "Copy invite link"
+    },
+    "group.muteNotif": {
+      "zh-CN": "消息免打扰",
+      "en-US": "Mute notifications"
+    },
+    "group.pinGroup": {
+      "zh-CN": "置顶该群",
+      "en-US": "Pin group"
+    },
+    "group.manage": {
+      "zh-CN": "群管理",
+      "en-US": "Management"
+    },
+    "group.discoverable": {
+      "zh-CN": "允许搜索到本群",
+      "en-US": "Allow this group to appear in search"
+    },
+    "group.joinMode": {
+      "zh-CN": "进群方式",
+      "en-US": "Join mode"
+    },
+    "group.joinRequests": {
+      "zh-CN": "入群申请",
+      "en-US": "Join requests"
+    },
+    "group.muteAll": {
+      "zh-CN": "全员禁言",
+      "en-US": "Mute all"
+    },
+    "group.inviteLink": {
+      "zh-CN": "群邀请链接",
+      "en-US": "Invite link"
+    },
+    "group.perms": {
+      "zh-CN": "群权限",
+      "en-US": "Permissions"
+    },
+    "group.onlyAdminAtAll": {
+      "zh-CN": "仅管理员可@全体成员",
+      "en-US": "Only admins can @everyone"
+    },
+    "group.onlyAdminPin": {
+      "zh-CN": "仅管理员可置顶消息",
+      "en-US": "Only admins can pin"
+    },
+    "group.shareCard": {
+      "zh-CN": "允许分享群名片",
+      "en-US": "Allow sharing group card"
+    },
+    "group.forbidGroupFriendRequests": {
+      "zh-CN": "禁止群内加好友",
+      "en-US": "Block friend requests from this group"
+    },
+    "group.requestFriend": {
+      "zh-CN": "加好友",
+      "en-US": "Add friend"
+    },
+    "group.joinOpen": {
+      "zh-CN": "允许任何人加入",
+      "en-US": "Anyone can join"
+    },
+    "group.joinApproval": {
+      "zh-CN": "需管理员审批",
+      "en-US": "Requires approval"
+    },
+    "group.joinInvite": {
+      "zh-CN": "仅邀请加入",
+      "en-US": "Invite only"
+    },
+    "group.message": {
+      "zh-CN": "发消息",
+      "en-US": "Message"
+    },
+    "group.dissolve": {
+      "zh-CN": "解散群聊",
+      "en-US": "Dissolve group"
+    },
+    "group.leave": {
+      "zh-CN": "退出群聊",
+      "en-US": "Leave group"
+    },
+    "group.editName": {
+      "zh-CN": "修改群名称",
+      "en-US": "Edit group name"
+    },
+    "group.editAnnouncement": {
+      "zh-CN": "编辑群公告",
+      "en-US": "Edit announcement"
+    },
+    "group.nicknamePlaceholder": {
+      "zh-CN": "在本群显示的昵称",
+      "en-US": "Your nickname in this group"
+    },
+    "group.memberManage": {
+      "zh-CN": "成员管理",
+      "en-US": "Member"
+    },
+    "group.setAdmin": {
+      "zh-CN": "设为管理员",
+      "en-US": "Make admin"
+    },
+    "group.unsetAdmin": {
+      "zh-CN": "取消管理员",
+      "en-US": "Remove admin"
+    },
+    "group.mute": {
+      "zh-CN": "禁言",
+      "en-US": "Mute"
+    },
+    "group.unmute": {
+      "zh-CN": "解除禁言",
+      "en-US": "Unmute"
+    },
+    "group.transferOwner": {
+      "zh-CN": "转让群主",
+      "en-US": "Transfer ownership"
+    },
+    "group.removeMember": {
+      "zh-CN": "移出群聊",
+      "en-US": "Remove from group"
+    },
+    "group.transferConfirm": {
+      "zh-CN": "确定把群主转让给「{name}」吗？转让后你将变为普通成员，此操作不可撤销。",
+      "en-US": "Transfer ownership to “{name}”? You will become a regular member. This cannot be undone."
+    },
+    "group.invite": {
+      "zh-CN": "邀请成员",
+      "en-US": "Invite members"
+    },
+    "group.inviteEmpty": {
+      "zh-CN": "没有可邀请的好友。",
+      "en-US": "No friends to invite."
+    },
+    "group.noRequests": {
+      "zh-CN": "暂无待处理的入群申请。",
+      "en-US": "No pending join requests."
+    },
+    "group.loading": {
+      "zh-CN": "加载中…",
+      "en-US": "Loading…"
+    },
+    "group.approve": {
+      "zh-CN": "通过",
+      "en-US": "Approve"
+    },
+    "group.inviteLinkHint": {
+      "zh-CN": "把邀请码发给好友，对方即可申请加入本群。",
+      "en-US": "Share the code so others can request to join."
+    },
+    "group.generating": {
+      "zh-CN": "正在生成…",
+      "en-US": "Generating…"
+    },
+    "group.copyCode": {
+      "zh-CN": "复制邀请码",
+      "en-US": "Copy code"
+    },
+    "group.copied": {
+      "zh-CN": "已复制",
+      "en-US": "Copied"
+    },
+    "group.cannotGenerate": {
+      "zh-CN": "暂时无法生成邀请链接。",
+      "en-US": "Cannot generate an invite link right now."
+    },
+    "group.unavailable": {
+      "zh-CN": "群信息不可用",
+      "en-US": "Group unavailable"
+    },
+    "group.unavailableHint": {
+      "zh-CN": "后端未连接或群不存在。",
+      "en-US": "Backend not connected or group not found."
+    },
+    "group.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "group.confirmTransfer": {
+      "zh-CN": "确认转让",
+      "en-US": "Confirm transfer"
+    },
+    "contact.message": {
+      "zh-CN": "发消息",
+      "en-US": "Message"
+    },
+    "contact.voice": {
+      "zh-CN": "语音通话",
+      "en-US": "Voice call"
+    },
+    "contact.video": {
+      "zh-CN": "视频通话",
+      "en-US": "Video call"
+    },
+    "contact.flareId": {
+      "zh-CN": "IM ID",
+      "en-US": "IM ID"
+    },
+    "contact.region": {
+      "zh-CN": "地区",
+      "en-US": "Region"
+    },
+    "contact.remark": {
+      "zh-CN": "备注",
+      "en-US": "Remark"
+    },
+    "contact.phone": {
+      "zh-CN": "电话",
+      "en-US": "Phone"
+    },
+    "contact.tags": {
+      "zh-CN": "标签",
+      "en-US": "Tags"
+    },
+    "contact.edit": {
+      "zh-CN": "编辑",
+      "en-US": "Edit"
+    },
+    "contact.remove": {
+      "zh-CN": "删除好友",
+      "en-US": "Remove friend"
+    },
+    "contact.block": {
+      "zh-CN": "加入黑名单",
+      "en-US": "Block"
+    },
+    "contact.info": {
+      "zh-CN": "资料",
+      "en-US": "Profile"
+    },
+    "contact.description": {
+      "zh-CN": "描述",
+      "en-US": "Description"
+    },
+    "contact.star": {
+      "zh-CN": "星标好友",
+      "en-US": "Favorite"
+    },
+    "contact.notSet": {
+      "zh-CN": "未设置",
+      "en-US": "Not set"
+    },
+    "contact.empty": {
+      "zh-CN": "暂无联系人",
+      "en-US": "No contacts yet"
+    },
+    "contact.index": {
+      "zh-CN": "联系人索引",
+      "en-US": "Contact index"
+    },
+    "contact.jumpTo": {
+      "zh-CN": "跳到 {letter}",
+      "en-US": "Jump to {letter}"
+    },
+    "contact.online": {
+      "zh-CN": "在线",
+      "en-US": "Online"
+    },
+    "contact.offline": {
+      "zh-CN": "离线",
+      "en-US": "Offline"
+    },
+    "contact.busy": {
+      "zh-CN": "忙碌",
+      "en-US": "Busy"
+    },
+    "contact.away": {
+      "zh-CN": "离开",
+      "en-US": "Away"
+    },
+    "newFriends.accept": {
+      "zh-CN": "接受",
+      "en-US": "Accept"
+    },
+    "newFriends.decline": {
+      "zh-CN": "拒绝",
+      "en-US": "Decline"
+    },
+    "newFriends.empty": {
+      "zh-CN": "暂无新的好友申请",
+      "en-US": "No new friend requests"
+    },
+    "newFriends.pending": {
+      "zh-CN": "等待验证",
+      "en-US": "Pending"
+    },
+    "newFriends.withdraw": {
+      "zh-CN": "撤回",
+      "en-US": "Withdraw"
+    },
+    "media.loading": {
+      "zh-CN": "加载中",
+      "en-US": "Loading"
+    },
+    "media.viewImage": {
+      "zh-CN": "查看图片",
+      "en-US": "View image"
+    },
+    "media.removeImage": {
+      "zh-CN": "移除图片",
+      "en-US": "Remove image"
+    },
+    "media.imageActions": {
+      "zh-CN": "图片操作",
+      "en-US": "Image actions"
+    },
+    "media.previewImage": {
+      "zh-CN": "预览图片",
+      "en-US": "Preview image"
+    },
+    "media.downloadImage": {
+      "zh-CN": "下载图片",
+      "en-US": "Download image"
+    },
+    "media.downloadVideo": {
+      "zh-CN": "下载视频",
+      "en-US": "Download video"
+    },
+    "media.downloadAudio": {
+      "zh-CN": "下载语音",
+      "en-US": "Download audio"
+    },
+    "reaction.add": {
+      "zh-CN": "添加表情回应",
+      "en-US": "Add reaction"
+    },
+    "readReceipt.title": {
+      "zh-CN": "消息回执",
+      "en-US": "Read receipt"
+    },
+    "readReceipt.read": {
+      "zh-CN": "已读",
+      "en-US": "Read"
+    },
+    "readReceipt.readTab": {
+      "zh-CN": "已读 {count}",
+      "en-US": "Read {count}"
+    },
+    "readReceipt.unreadTab": {
+      "zh-CN": "未读 {count}",
+      "en-US": "Unread {count}"
+    },
+    "readReceipt.close": {
+      "zh-CN": "关闭",
+      "en-US": "Close"
+    },
+    "readReceipt.emptyRead": {
+      "zh-CN": "还没有人已读",
+      "en-US": "No one has read this yet"
+    },
+    "readReceipt.emptyUnread": {
+      "zh-CN": "全部成员已读",
+      "en-US": "Everyone has read this"
+    },
+    "readReceipt.loadFailed": {
+      "zh-CN": "名单读取失败",
+      "en-US": "Couldn't load the list"
+    },
+    "readReceipt.unavailable": {
+      "zh-CN": "这条消息的已读名单不可查看",
+      "en-US": "This message's read list isn't available"
+    },
+    "readReceipt.loadMoreFailed": {
+      "zh-CN": "加载失败，点按重试",
+      "en-US": "Couldn't load more. Tap to retry"
+    },
+    "readReceipt.loading": {
+      "zh-CN": "正在读取名单",
+      "en-US": "Loading the list"
+    },
+    "mention.search": {
+      "zh-CN": "搜索成员",
+      "en-US": "Search members"
+    },
+    "mention.everyoneDetail": {
+      "zh-CN": "通知全部群成员",
+      "en-US": "Notify all members"
+    },
+    "mention.empty": {
+      "zh-CN": "没有匹配的成员",
+      "en-US": "No matching members"
+    },
+    "batch.title": {
+      "zh-CN": "多选操作",
+      "en-US": "Batch actions"
+    },
+    "batch.selected": {
+      "zh-CN": "已选择",
+      "en-US": "selected"
+    },
+    "batch.selectAll": {
+      "zh-CN": "全选",
+      "en-US": "Select all"
+    },
+    "batch.clear": {
+      "zh-CN": "清除选择",
+      "en-US": "Clear selection"
+    },
+    "batch.forwardEach": {
+      "zh-CN": "逐条转发",
+      "en-US": "Forward each"
+    },
+    "batch.forwardMerged": {
+      "zh-CN": "合并转发",
+      "en-US": "Forward merged"
+    },
+    "batch.pin": {
+      "zh-CN": "置顶",
+      "en-US": "Pin"
+    },
+    "batch.pinSelf": {
+      "zh-CN": "仅自己置顶",
+      "en-US": "Pin for me"
+    },
+    "batch.delete": {
+      "zh-CN": "删除",
+      "en-US": "Delete"
+    },
+    "batch.exit": {
+      "zh-CN": "退出多选",
+      "en-US": "Exit selection"
+    },
+    "batch.unforwardable": {
+      "zh-CN": "{count} 条不支持转发"
+    },
+    "search.viewAll": {
+      "zh-CN": "查看全部 {count} 条",
+      "en-US": "View all {count}"
+    },
+    "search.viewMore": {
+      "zh-CN": "查看更多",
+      "en-US": "See more"
+    },
+    "search.empty": {
+      "zh-CN": "没有找到相关结果",
+      "en-US": "No results found"
+    },
+    "search.emptyHint": {
+      "zh-CN": "换个关键词试试",
+      "en-US": "Try a different keyword"
+    },
+    "recentSearches.title": {
+      "zh-CN": "最近搜索",
+      "en-US": "Recent searches"
+    },
+    "recentSearches.clearLabel": {
+      "zh-CN": "清除最近搜索",
+      "en-US": "Clear recent searches"
+    },
+    "inheritField.useDefault": {
+      "zh-CN": "使用默认",
+      "en-US": "Use default"
+    },
+    "inheritField.defaultValue": {
+      "zh-CN": "默认：{value}",
+      "en-US": "Default: {value}"
+    },
+    "metricTile.empty": {
+      "zh-CN": "暂无数据",
+      "en-US": "No data"
+    },
+    "metricTile.loading": {
+      "zh-CN": "正在加载",
+      "en-US": "Loading"
+    },
+    "metricTile.increase": {
+      "zh-CN": "增加 {value}",
+      "en-US": "up {value}"
+    },
+    "metricTile.decrease": {
+      "zh-CN": "减少 {value}",
+      "en-US": "down {value}"
+    },
+    "metricTile.unchanged": {
+      "zh-CN": "持平",
+      "en-US": "unchanged"
+    },
+    "metricTile.nearLimit": {
+      "zh-CN": "接近上限",
+      "en-US": "near the limit"
+    },
+    "metricTile.overLimit": {
+      "zh-CN": "即将用尽",
+      "en-US": "almost used up"
+    },
+    "chartCard.empty": {
+      "zh-CN": "暂无数据",
+      "en-US": "No data yet"
+    },
+    "chartCard.loading": {
+      "zh-CN": "正在加载",
+      "en-US": "Loading"
+    },
+    "chartCard.summary": {
+      "zh-CN": "{title}，{count} 个数据点，从 {first} 到 {last}。最小 {min}，最大 {max}，最新 {latest}。",
+      "en-US": "{title}, {count} points from {first} to {last}. Lowest {min}, highest {max}, latest {latest}."
+    },
+    "chartCard.summaryOne": {
+      "zh-CN": "{title}，1 个数据点：{label} {value}。",
+      "en-US": "{title}, 1 point: {label} {value}."
+    },
+    "chartCard.label": {
+      "zh-CN": "项目",
+      "en-US": "Label"
+    },
+    "chartCard.value": {
+      "zh-CN": "数值",
+      "en-US": "Value"
+    },
+    "chartCard.noValue": {
+      "zh-CN": "无数据",
+      "en-US": "no data"
+    },
+    "chartCard.point": {
+      "zh-CN": "{label}：{value}",
+      "en-US": "{label}: {value}"
+    },
+    "adminSettings.help": {
+      "zh-CN": "配置说明",
+      "en-US": "Configuration help"
+    },
+    "sortableList.handle": {
+      "zh-CN": "调整「{label}」的位置",
+      "en-US": "Reorder {label}"
+    },
+    "sortableList.actions": {
+      "zh-CN": "「{label}」的操作",
+      "en-US": "Actions for {label}"
+    },
+    "sortableList.moveUp": {
+      "zh-CN": "上移",
+      "en-US": "Move up"
+    },
+    "sortableList.moveDown": {
+      "zh-CN": "下移",
+      "en-US": "Move down"
+    },
+    "sortableList.moveToTop": {
+      "zh-CN": "移到最前",
+      "en-US": "Move to top"
+    },
+    "sortableList.moved": {
+      "zh-CN": "「{label}」已移到第 {position} 位，共 {count} 项",
+      "en-US": "{label} moved to position {position} of {count}"
+    },
+    "sortableList.hint": {
+      "zh-CN": "拖动手柄，或按 Alt+↑ / Alt+↓ 调整顺序",
+      "en-US": "Drag the handle, or press Alt+Up / Alt+Down to reorder"
+    },
+    "dataTable.label": {
+      "zh-CN": "数据表格",
+      "en-US": "Table"
+    },
+    "dataTable.selectColumn": {
+      "zh-CN": "选择",
+      "en-US": "Select"
+    },
+    "dataTable.selectAll": {
+      "zh-CN": "全选本页",
+      "en-US": "Select all on this page"
+    },
+    "dataTable.selectRow": {
+      "zh-CN": "选择第 {index} 行",
+      "en-US": "Select row {index}"
+    },
+    "dataTable.selected": {
+      "zh-CN": "已选 {count} 项",
+      "en-US": "{count} selected"
+    },
+    "dataTable.clearSelection": {
+      "zh-CN": "取消选择",
+      "en-US": "Clear selection"
+    },
+    "dataTable.exitSelection": {
+      "zh-CN": "退出多选",
+      "en-US": "Exit selection"
+    },
+    "dataTable.batchTitle": {
+      "zh-CN": "批量操作",
+      "en-US": "Batch actions"
+    },
+    "dataTable.actions": {
+      "zh-CN": "操作",
+      "en-US": "Actions",
+      "ja-JP": "操作"
+    },
+    "dataTable.columns": {
+      "zh-CN": "列设置",
+      "en-US": "Columns",
+      "ja-JP": "列の設定"
+    },
+    "dataTable.moreActionsFor": {
+      "zh-CN": "「{label}」的更多操作",
+      "en-US": "More actions for {label}"
+    },
+    "dataTable.help": {
+      "zh-CN": "列表说明",
+      "en-US": "List information"
+    },
+    "dataTable.sortBy": {
+      "zh-CN": "排序",
+      "en-US": "Sort"
+    },
+    "dataTable.loading": {
+      "zh-CN": "正在加载",
+      "en-US": "Loading"
+    },
+    "dataTable.empty": {
+      "zh-CN": "暂无数据",
+      "en-US": "No data yet",
+      "ja-JP": "データはありません"
+    },
+    "dataTable.range": {
+      "zh-CN": "第 {from}–{to} 条，共 {total} 条",
+      "en-US": "{from}–{to} of {total}",
+      "ja-JP": "{total} 件中 {from}～{to} 件"
+    },
+    "dataTable.rangeEmpty": {
+      "zh-CN": "共 0 条",
+      "en-US": "0 items"
+    },
+    "dataTable.loadedRange": {
+      "zh-CN": "第 {from}–{to} 条，已加载 {total} 条",
+      "en-US": "{from}–{to} of {total} loaded items"
+    },
+    "dataTable.loadedEmpty": {
+      "zh-CN": "已加载 0 条",
+      "en-US": "0 loaded items"
+    },
+    "dataTable.loadedItems": {
+      "zh-CN": "已加载 {count} 条",
+      "en-US": "{count} loaded items"
+    },
+    "dataTable.perPage": {
+      "zh-CN": "每页 {size} 条",
+      "en-US": "{size} per page",
+      "ja-JP": "1ページ {size} 件"
+    },
+    "dataTable.pageSize": {
+      "zh-CN": "每页条数",
+      "en-US": "Rows per page"
+    },
+    "dataTable.pagination": {
+      "zh-CN": "分页",
+      "en-US": "Pagination",
+      "ja-JP": "ページ切り替え"
+    },
+    "dataTable.previous": {
+      "zh-CN": "上一页",
+      "en-US": "Previous page",
+      "ja-JP": "前のページ"
+    },
+    "dataTable.next": {
+      "zh-CN": "下一页",
+      "en-US": "Next page",
+      "ja-JP": "次のページ"
+    },
+    "dataTable.pageOf": {
+      "zh-CN": "第 {page} / {pages} 页",
+      "en-US": "Page {page} of {pages}"
+    },
+    "dataTable.pageOnly": {
+      "zh-CN": "第 {page} 页",
+      "en-US": "Page {page}"
+    },
+    "dataTable.pageItems": {
+      "zh-CN": "本页 {count} 条",
+      "en-US": "Rows on this page: {count}"
+    },
+    "permissionWorkbench.help": {
+      "zh-CN": "分配说明",
+      "en-US": "Assignment help"
+    },
+    "permissionWorkbench.label": {
+      "zh-CN": "菜单与按钮分配",
+      "en-US": "Menu and button assignment"
+    },
+    "permissionWorkbench.search": {
+      "zh-CN": "搜索菜单或按钮",
+      "en-US": "Search menus or buttons"
+    },
+    "permissionWorkbench.filter": {
+      "zh-CN": "显示范围",
+      "en-US": "Display filter"
+    },
+    "permissionWorkbench.all": {
+      "zh-CN": "全部",
+      "en-US": "All"
+    },
+    "permissionWorkbench.selected": {
+      "zh-CN": "已选",
+      "en-US": "Selected"
+    },
+    "permissionWorkbench.changed": {
+      "zh-CN": "本次变更",
+      "en-US": "Changes"
+    },
+    "permissionWorkbench.reset": {
+      "zh-CN": "撤销本次更改",
+      "en-US": "Undo changes"
+    },
+    "permissionWorkbench.groups": {
+      "zh-CN": "菜单分组",
+      "en-US": "Menu groups"
+    },
+    "permissionWorkbench.empty": {
+      "zh-CN": "没有匹配的菜单或按钮",
+      "en-US": "No matching menus or buttons"
+    },
+    "permissionWorkbench.unchanged": {
+      "zh-CN": "尚无变更",
+      "en-US": "No changes"
+    },
+    "permissionWorkbench.total": {
+      "zh-CN": "已选 {menus} 个菜单 · {buttons} 个按钮",
+      "en-US": "{menus} menus · {buttons} buttons selected"
+    },
+    "permissionWorkbench.delta": {
+      "zh-CN": "新增 {added} · 移除 {removed}",
+      "en-US": "+{added} · −{removed}"
+    },
+    "permissionWorkbench.added": {
+      "zh-CN": "新增",
+      "en-US": "Added"
+    },
+    "permissionWorkbench.removed": {
+      "zh-CN": "移除",
+      "en-US": "Removed"
+    },
+    "permissionWorkbench.actions": {
+      "zh-CN": "展开{name}的按钮",
+      "en-US": "Show buttons for {name}"
+    },
+    "permissionWorkbench.buttonCount": {
+      "zh-CN": "{count} 个按钮",
+      "en-US": "{count} buttons"
+    },
+    "permissionTree.label": {
+      "zh-CN": "权限",
+      "en-US": "Permissions"
+    },
+    "permissionTree.searchPlaceholder": {
+      "zh-CN": "搜索权限",
+      "en-US": "Search permissions"
+    },
+    "permissionTree.expandAll": {
+      "zh-CN": "全部展开",
+      "en-US": "Expand all"
+    },
+    "permissionTree.collapseAll": {
+      "zh-CN": "全部收起",
+      "en-US": "Collapse all"
+    },
+    "permissionTree.summary": {
+      "zh-CN": "已选 {checked} / {total} 项",
+      "en-US": "{checked} of {total} selected"
+    },
+    "permissionTree.empty": {
+      "zh-CN": "没有匹配的权限",
+      "en-US": "No matching permissions"
+    },
+    "permissionTree.readOnlyHint": {
+      "zh-CN": "仅可查看",
+      "en-US": "View only"
+    },
+    "descriptionList.empty": {
+      "zh-CN": "未设置",
+      "en-US": "Not set"
+    },
+    "descriptionList.copy": {
+      "zh-CN": "复制{label}",
+      "en-US": "Copy {label}"
+    },
+    "codeBlock.label": {
+      "zh-CN": "代码",
+      "en-US": "Code"
+    },
+    "codeBlock.copy": {
+      "zh-CN": "复制代码",
+      "en-US": "Copy code"
+    },
+    "filterBar.label": {
+      "zh-CN": "查询条件",
+      "en-US": "Filters",
+      "ja-JP": "絞り込み条件"
+    },
+    "filterBar.search": {
+      "zh-CN": "查询",
+      "en-US": "Search",
+      "ja-JP": "検索"
+    },
+    "filterBar.reset": {
+      "zh-CN": "重置",
+      "en-US": "Reset",
+      "ja-JP": "リセット"
+    },
+    "filterBar.more": {
+      "zh-CN": "更多条件",
+      "en-US": "More filters",
+      "ja-JP": "その他の条件"
+    },
+    "filterBar.moreCount": {
+      "zh-CN": "更多条件（{count}）",
+      "en-US": "More filters ({count})",
+      "ja-JP": "その他の条件（{count}）"
+    },
+    "filterBar.less": {
+      "zh-CN": "收起条件",
+      "en-US": "Fewer filters",
+      "ja-JP": "条件を折りたたむ"
+    },
+    "quickPhrase.title": {
+      "zh-CN": "快捷短语",
+      "en-US": "Quick phrases"
+    },
+    "quickPhrase.manage": {
+      "zh-CN": "管理",
+      "en-US": "Manage"
+    },
+    "forwardPicker.title": {
+      "zh-CN": "转发到",
+      "en-US": "Forward to"
+    },
+    "forwardPicker.search": {
+      "zh-CN": "搜索会话",
+      "en-US": "Search chats"
+    },
+    "forwardPicker.empty": {
+      "zh-CN": "没有匹配的会话",
+      "en-US": "No matching chats"
+    },
+    "forwardPicker.selected": {
+      "zh-CN": "已选 {count} 个",
+      "en-US": "{count} selected"
+    },
+    "forwardPicker.close": {
+      "zh-CN": "关闭",
+      "en-US": "Close"
+    },
+    "location.title": {
+      "zh-CN": "位置",
+      "en-US": "Location"
+    },
+    "location.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "location.locateMe": {
+      "zh-CN": "定位到当前位置",
+      "en-US": "Use current location"
+    },
+    "location.locating": {
+      "zh-CN": "正在定位…",
+      "en-US": "Locating…"
+    },
+    "location.denied": {
+      "zh-CN": "无法获取定位，可以搜索地点",
+      "en-US": "Location unavailable — search for a place"
+    },
+    "location.searchPlaceholder": {
+      "zh-CN": "搜索地点",
+      "en-US": "Search places"
+    },
+    "location.noResults": {
+      "zh-CN": "附近没有找到地点",
+      "en-US": "No places found nearby"
+    },
+    "location.mapUnavailable": {
+      "zh-CN": "地图暂不可用",
+      "en-US": "Map unavailable"
+    },
+    "location.openInMaps": {
+      "zh-CN": "在地图中打开",
+      "en-US": "Open in Maps"
+    },
+    "location.osmAttribution": {
+      "zh-CN": "© OpenStreetMap contributors",
+      "en-US": "© OpenStreetMap contributors"
+    },
+    "location.current": {
+      "zh-CN": "当前位置",
+      "en-US": "Current location"
+    },
+    "location.map": {
+      "zh-CN": "地图预览",
+      "en-US": "Map preview"
+    },
+    "location.places": {
+      "zh-CN": "附近地点",
+      "en-US": "Places nearby"
+    },
+    "location.place": {
+      "zh-CN": "位置",
+      "en-US": "Location"
+    },
+    "displayName.user": {
+      "zh-CN": "用户 {idTail}",
+      "en-US": "User {idTail}"
+    },
+    "displayName.unknownUser": {
+      "zh-CN": "未知用户",
+      "en-US": "Unknown user"
+    },
+    "displayName.group": {
+      "zh-CN": "群聊",
+      "en-US": "Group chat"
+    },
+    "displayName.system": {
+      "zh-CN": "系统通知",
+      "en-US": "System notifications"
+    },
+    "displayName.ai": {
+      "zh-CN": "AI 助手",
+      "en-US": "AI assistant"
+    },
+    "displayName.customer": {
+      "zh-CN": "客服",
+      "en-US": "Customer service"
+    },
+    "displayName.channel": {
+      "zh-CN": "频道",
+      "en-US": "Channel"
+    },
+    "displayName.broadcast": {
+      "zh-CN": "广播",
+      "en-US": "Broadcast"
+    },
+    "displayName.temp": {
+      "zh-CN": "临时会话",
+      "en-US": "Temporary chat"
+    },
+    "displayName.separator": {
+      "zh-CN": "、",
+      "en-US": ", "
+    },
+    "displayName.membersMore": {
+      "zh-CN": "{names}等 {total} 人"
+    },
+    "contactPicker.selectedCount": {
+      "zh-CN": "已选 {count} 人",
+      "en-US": "{count} selected",
+      "ja-JP": "{count}人を選択中"
+    },
+    "contactPicker.removeSelection": {
+      "zh-CN": "移除已选成员 {name}",
+      "en-US": "Remove {name} from selection",
+      "ja-JP": "{name}の選択を解除"
+    },
+    "contactPicker.title": {
+      "zh-CN": "选择联系人",
+      "en-US": "Choose a contact",
+      "ja-JP": "連絡先を選択"
+    },
+    "contactPicker.friends": {
+      "zh-CN": "好友",
+      "en-US": "Friends",
+      "ja-JP": "友達"
+    },
+    "contactPicker.groupMembers": {
+      "zh-CN": "群成员",
+      "en-US": "Group members",
+      "ja-JP": "グループのメンバー"
+    },
+    "contactPicker.empty": {
+      "zh-CN": "没有联系人",
+      "en-US": "No contacts",
+      "ja-JP": "連絡先がありません"
+    },
+    "contactPicker.noResults": {
+      "zh-CN": "未找到匹配的联系人",
+      "en-US": "No matching contacts",
+      "ja-JP": "該当する連絡先がありません"
+    },
+    "contactPicker.selfSuffix": {
+      "zh-CN": "（我）",
+      "en-US": " (me)",
+      "ja-JP": "（自分）"
+    },
+    "contactPicker.confirm": {
+      "zh-CN": "确定",
+      "en-US": "Done",
+      "ja-JP": "確定"
+    },
+    "contactPicker.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel",
+      "ja-JP": "キャンセル"
+    },
+    "plugin.admin.help": {
+      "zh-CN": "说明",
+      "en-US": "About"
+    },
+    "plugin.admin.expand": {
+      "zh-CN": "展开",
+      "en-US": "Expand"
+    },
+    "plugin.admin.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "pluginView.referenceUnavailable": {
+      "zh-CN": "暂不可用",
+      "en-US": "Unavailable"
+    },
+    "pluginView.copyReference": {
+      "zh-CN": "复制{label}",
+      "en-US": "Copy {label}"
+    },
+    "pluginView.protectedMedia.reason": {
+      "zh-CN": "查看原因",
+      "en-US": "Reason for viewing"
+    },
+    "pluginView.protectedMedia.notice": {
+      "zh-CN": "查看受保护材料需要说明原因，操作会留下审计记录。",
+      "en-US": "Viewing protected material needs a reason and is recorded in the audit log."
+    },
+    "pluginView.protectedMedia.open": {
+      "zh-CN": "打开",
+      "en-US": "Open"
+    },
+    "pluginView.protectedMedia.ownNotice": {
+      "zh-CN": "仅你本人可查看，图片不会保存到设备。",
+      "en-US": "Only you can see this. The picture is not saved to this device."
+    },
+    "pluginView.protectedMedia.view": {
+      "zh-CN": "查看",
+      "en-US": "View"
+    },
+    "pluginView.protectedMedia.hide": {
+      "zh-CN": "隐藏",
+      "en-US": "Hide"
+    },
+    "pluginView.protectedMedia.unavailable": {
+      "zh-CN": "无法显示，请重试",
+      "en-US": "Cannot be shown. Try again"
+    },
+    "pluginView.protectedMedia.tapToView": {
+      "zh-CN": "{label}，点按查看",
+      "en-US": "{label}, tap to view"
+    },
+    "pluginView.submit": {
+      "zh-CN": "提交",
+      "en-US": "Submit"
+    },
+    "pluginView.ended": {
+      "zh-CN": "已结束",
+      "en-US": "Ended"
+    },
+    "pluginView.deadlinePassed": {
+      "zh-CN": "已截止",
+      "en-US": "Closed"
+    },
+    "pluginView.seeAll": {
+      "zh-CN": "查看全部（{count}）",
+      "en-US": "See all ({count})"
+    },
+    "pluginView.detail": {
+      "zh-CN": "查看详情",
+      "en-US": "View details",
+      "ja-JP": "詳細を表示"
+    },
+    "pluginView.votes": {
+      "zh-CN": "{count} 票"
+    },
+    "pluginView.remaining": {
+      "zh-CN": "剩余 {time}",
+      "en-US": "{time} left"
+    },
+    "pluginView.dateTime": {
+      "zh-CN": "M月d日 HH:mm",
+      "en-US": "MMM d, HH:mm"
+    },
+    "pluginView.dateTimeYear": {
+      "zh-CN": "y年M月d日 HH:mm",
+      "en-US": "MMM d, y, HH:mm"
+    },
+    "pluginView.days": {
+      "zh-CN": "{n} 天",
+      "en-US": "{n} d"
+    },
+    "pluginView.hours": {
+      "zh-CN": "{n} 小时",
+      "en-US": "{n} h"
+    },
+    "pluginView.minutes": {
+      "zh-CN": "{n} 分钟",
+      "en-US": "{n} min"
+    },
+    "pluginView.expand": {
+      "zh-CN": "展开",
+      "en-US": "Expand"
+    },
+    "pluginView.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "pluginView.retry": {
+      "zh-CN": "重试",
+      "en-US": "Retry",
+      "ja-JP": "再試行"
+    },
+    "pluginView.loading": {
+      "zh-CN": "正在加载",
+      "en-US": "Loading",
+      "ja-JP": "読み込み中"
+    },
+    "pluginView.empty": {
+      "zh-CN": "暂无记录",
+      "en-US": "No records yet",
+      "ja-JP": "記録はありません"
+    },
+    "pluginView.all": {
+      "zh-CN": "全部",
+      "en-US": "All",
+      "ja-JP": "すべて"
+    },
+    "pluginView.maxSelections": {
+      "zh-CN": "最多选 {n} 项",
+      "en-US": "Choose up to {n}"
+    },
+    "pluginView.selected": {
+      "zh-CN": "已选",
+      "en-US": "selected"
+    },
+    "pluginView.more": {
+      "zh-CN": "更多操作",
+      "en-US": "More actions"
+    },
+    "pluginView.unknownStatus": {
+      "zh-CN": "未知状态",
+      "en-US": "Unknown status"
+    },
+    "pluginView.offline": {
+      "zh-CN": "网络不可用，显示的是上次读取的内容",
+      "en-US": "You're offline. Showing what was loaded last."
+    },
+    "pluginView.availableOnline": {
+      "zh-CN": "联网后可用",
+      "en-US": "Available when you're online"
+    },
+    "pluginView.loadFailedTitle": {
+      "zh-CN": "没有读到内容",
+      "en-US": "Couldn't load this page"
+    },
+    "pluginView.noOptions": {
+      "zh-CN": "暂无可选项",
+      "en-US": "No options available"
+    },
+    "pluginView.noOptionsHelp": {
+      "zh-CN": "暂时无法选择，请稍后再试",
+      "en-US": "Nothing to choose right now. Try again later."
+    },
+    "pluginView.uploading": {
+      "zh-CN": "正在上传 {done}/{total}",
+      "en-US": "Uploading {done}/{total}"
+    },
+    "pluginView.groupCommon": {
+      "zh-CN": "常用",
+      "en-US": "Common"
+    },
+    "pluginView.groupRecords": {
+      "zh-CN": "记录与设置",
+      "en-US": "Records & settings"
+    },
+    "pluginView.moreActions": {
+      "zh-CN": "更多操作",
+      "en-US": "More actions"
+    },
+    "pluginView.done": {
+      "zh-CN": "完成",
+      "en-US": "Done"
+    },
+    "pluginView.endOfList": {
+      "zh-CN": "没有更多了",
+      "en-US": "That's everything"
+    },
+    "pluginView.references": {
+      "zh-CN": "单号与凭据",
+      "en-US": "References"
+    },
+    "pluginView.filterEmpty": {
+      "zh-CN": "这个筛选下没有记录",
+      "en-US": "Nothing matches this filter"
+    },
+    "pluginView.clearFilter": {
+      "zh-CN": "清除筛选",
+      "en-US": "Clear filter"
+    },
+    "pluginView.me": {
+      "zh-CN": "我",
+      "en-US": "Me"
+    },
+    "pluginView.refresh": {
+      "zh-CN": "刷新",
+      "en-US": "Refresh"
+    },
+    "pluginView.pullToRefresh": {
+      "zh-CN": "下拉刷新",
+      "en-US": "Pull to refresh"
+    },
+    "pluginView.releaseToRefresh": {
+      "zh-CN": "松开刷新",
+      "en-US": "Release to refresh"
+    },
+    "pluginView.refreshing": {
+      "zh-CN": "正在刷新",
+      "en-US": "Refreshing"
+    },
+    "pluginView.seconds": {
+      "zh-CN": "{n} 秒",
+      "en-US": "{n} s"
+    },
+    "pluginView.countUnits": {
+      "zh-CN": "4:万|8:亿",
+      "en-US": "3:K|6:M|9:B"
+    },
+    "pluginView.qrCode": {
+      "zh-CN": "二维码",
+      "en-US": "QR code"
+    },
+    "pluginView.qrExpired": {
+      "zh-CN": "二维码已失效",
+      "en-US": "QR code expired"
+    },
+    "pluginView.qrRefresh": {
+      "zh-CN": "刷新二维码",
+      "en-US": "Refresh QR code"
+    },
+    "pluginView.imageUnavailable": {
+      "zh-CN": "图片无法显示",
+      "en-US": "Image unavailable"
+    },
+    "pluginView.step.pending": {
+      "zh-CN": "未开始",
+      "en-US": "Not started"
+    },
+    "pluginView.step.current": {
+      "zh-CN": "进行中",
+      "en-US": "In progress"
+    },
+    "pluginView.step.done": {
+      "zh-CN": "已完成",
+      "en-US": "Done"
+    },
+    "pluginView.step.failed": {
+      "zh-CN": "未通过",
+      "en-US": "Failed"
+    },
+    "pluginView.stepPosition": {
+      "zh-CN": "第 {index} 步，共 {count} 步：",
+      "en-US": "Step {index} of {count}: "
+    },
+    "pluginView.trend.up": {
+      "zh-CN": "上升",
+      "en-US": "Up"
+    },
+    "pluginView.trend.down": {
+      "zh-CN": "下降",
+      "en-US": "Down"
+    },
+    "pluginView.trend.flat": {
+      "zh-CN": "持平",
+      "en-US": "Unchanged"
+    },
+    "pluginView.unavailable.disabled": {
+      "zh-CN": "插件已停用",
+      "en-US": "This plugin is turned off"
+    },
+    "pluginView.unavailable.notInstalled": {
+      "zh-CN": "插件未安装",
+      "en-US": "This plugin is not installed"
+    },
+    "pluginView.unavailable.noPermission": {
+      "zh-CN": "没有使用该插件的权限",
+      "en-US": "You don't have access to this plugin"
+    },
+    "pluginView.unavailable.unsupportedPlatform": {
+      "zh-CN": "该插件不支持此设备",
+      "en-US": "This plugin isn't available on this device"
+    },
+    "pluginView.unavailable.incompatibleVersion": {
+      "zh-CN": "请更新应用后查看",
+      "en-US": "Update the app to view this"
+    },
+    "pluginView.unavailable.catalogUnreachable": {
+      "zh-CN": "暂时无法加载，请稍后再试",
+      "en-US": "Can't load this right now"
+    },
+    "pluginView.unavailable.unboundCopy": {
+      "zh-CN": "副本，仅供查看",
+      "en-US": "Copy, view only"
+    },
+    "pluginView.unavailable.upgradeRequired": {
+      "zh-CN": "更新应用后查看",
+      "en-US": "Update the app to view this"
+    },
+    "pluginUpgrade.action": {
+      "zh-CN": "去更新",
+      "en-US": "Update"
+    },
+    "pluginUpgrade.notAvailable": {
+      "zh-CN": "当前版本暂不支持，新版本发布后可用",
+      "en-US": "Not supported in this version yet. It will work once a newer version is released"
+    },
+    "pluginUpgrade.badge": {
+      "zh-CN": "需更新",
+      "en-US": "Update needed"
+    },
+    "pluginUpgrade.title": {
+      "zh-CN": "需要更新应用",
+      "en-US": "Update required"
+    },
+    "pluginUpgrade.description": {
+      "zh-CN": "此内容需要更新到新版本后才能使用",
+      "en-US": "This needs a newer version of the app"
+    },
+    "pluginForm.required": {
+      "zh-CN": "必填",
+      "en-US": "Required",
+      "ja-JP": "必須項目です"
+    },
+    "pluginForm.tooLong": {
+      "zh-CN": "超出长度",
+      "en-US": "Too long",
+      "ja-JP": "文字数の上限を超えています"
+    },
+    "pluginForm.outOfRange": {
+      "zh-CN": "超出范围",
+      "en-US": "Out of range",
+      "ja-JP": "指定範囲外です"
+    },
+    "pluginForm.moneyRange": {
+      "zh-CN": "金额范围：{min}–{max} {currency}",
+      "en-US": "Amount range: {min}–{max} {currency}"
+    },
+    "pluginForm.tooFewItems": {
+      "zh-CN": "至少 {n} 项",
+      "en-US": "At least {n}",
+      "ja-JP": "{n}件以上選択してください"
+    },
+    "pluginForm.tooManyItems": {
+      "zh-CN": "最多 {n} 项",
+      "en-US": "At most {n}",
+      "ja-JP": "{n}件まで選択できます"
+    },
+    "pluginForm.duplicateItem": {
+      "zh-CN": "不能重复",
+      "en-US": "No duplicates",
+      "ja-JP": "同じ項目を複数選択できません"
+    },
+    "pluginForm.invalid": {
+      "zh-CN": "格式不正确",
+      "en-US": "Invalid value",
+      "ja-JP": "形式が正しくありません"
+    },
+    "pluginForm.addOption": {
+      "zh-CN": "添加选项",
+      "en-US": "Add option"
+    },
+    "pluginForm.removeOption": {
+      "zh-CN": "删除选项",
+      "en-US": "Remove option"
+    },
+    "pluginForm.chooseMembers": {
+      "zh-CN": "选择",
+      "en-US": "Select",
+      "ja-JP": "選択"
+    },
+    "pluginForm.date": {
+      "zh-CN": "选择日期",
+      "en-US": "Pick a date",
+      "ja-JP": "日付を選択"
+    },
+    "pluginForm.time": {
+      "zh-CN": "选择时间",
+      "en-US": "Pick a time",
+      "ja-JP": "時刻を選択"
+    },
+    "pluginForm.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel",
+      "ja-JP": "キャンセル"
+    },
+    "pluginForm.chooseImage": {
+      "zh-CN": "选择图片",
+      "en-US": "Choose image"
+    },
+    "pluginForm.captureDocument": {
+      "zh-CN": "拍摄证件",
+      "en-US": "Capture document"
+    },
+    "pluginForm.documentSide.front": {
+      "zh-CN": "证件正面",
+      "en-US": "Front"
+    },
+    "pluginForm.documentSide.back": {
+      "zh-CN": "证件反面",
+      "en-US": "Back"
+    },
+    "pluginForm.documentSide.holding": {
+      "zh-CN": "手持证件",
+      "en-US": "Holding the document"
+    },
+    "pluginForm.location.locate": {
+      "zh-CN": "获取位置",
+      "en-US": "Get location"
+    },
+    "pluginForm.location.relocate": {
+      "zh-CN": "重新获取",
+      "en-US": "Locate again"
+    },
+    "pluginForm.location.locating": {
+      "zh-CN": "正在获取位置",
+      "en-US": "Getting your location"
+    },
+    "pluginForm.location.empty": {
+      "zh-CN": "尚未获取位置",
+      "en-US": "No location yet"
+    },
+    "pluginForm.location.coarse": {
+      "zh-CN": "大致位置",
+      "en-US": "Approximate location"
+    },
+    "pluginForm.location.fine": {
+      "zh-CN": "精确位置",
+      "en-US": "Precise location"
+    },
+    "pluginForm.location.accuracy": {
+      "zh-CN": "精度约 {m} 米",
+      "en-US": "Accurate to about {m} m"
+    },
+    "capability.consentTitle": {
+      "zh-CN": "「{plugin}」想要使用",
+      "en-US": "“{plugin}” wants to use"
+    },
+    "capability.purpose": {
+      "zh-CN": "用途",
+      "en-US": "Purpose"
+    },
+    "capability.allowOnce": {
+      "zh-CN": "仅本次允许",
+      "en-US": "Allow once"
+    },
+    "capability.allowAlways": {
+      "zh-CN": "始终允许",
+      "en-US": "Always allow"
+    },
+    "capability.deny": {
+      "zh-CN": "不允许",
+      "en-US": "Don't allow"
+    },
+    "capability.note": {
+      "zh-CN": "可以随时在设置里撤销授权",
+      "en-US": "You can turn this off in Settings at any time"
+    },
+    "capability.label.documentCapture": {
+      "zh-CN": "相机，用于拍摄证件",
+      "en-US": "The camera, to photograph a document"
+    },
+    "capability.label.paymentConfirmation": {
+      "zh-CN": "付款，每次付款都需你确认",
+      "en-US": "Payments, each confirmed by you"
+    },
+    "capability.label.locationCoarse": {
+      "zh-CN": "你的大致位置（仅本次）",
+      "en-US": "Your approximate location, this time only"
+    },
+    "capability.label.locationFine": {
+      "zh-CN": "你的精确位置（仅本次）",
+      "en-US": "Your precise location, this time only"
+    },
+    "capability.label.camera": {
+      "zh-CN": "相机",
+      "en-US": "The camera"
+    },
+    "capability.label.microphone": {
+      "zh-CN": "麦克风",
+      "en-US": "The microphone"
+    },
+    "capability.label.rtcSession": {
+      "zh-CN": "语音和视频通话",
+      "en-US": "Voice and video calls"
+    },
+    "capability.label.generic": {
+      "zh-CN": "设备上的一项能力",
+      "en-US": "A capability of this device"
+    },
+    "documentCapture.hint.front": {
+      "zh-CN": "将证件人像面放入框内",
+      "en-US": "Fit the photo side of your ID in the frame"
+    },
+    "documentCapture.hint.back": {
+      "zh-CN": "将证件国徽面放入框内",
+      "en-US": "Fit the back of your ID in the frame"
+    },
+    "documentCapture.hint.holding": {
+      "zh-CN": "手持证件，人脸与证件都要清晰",
+      "en-US": "Hold your ID next to your face, both in focus"
+    },
+    "documentCapture.hint.glare": {
+      "zh-CN": "避免反光和遮挡",
+      "en-US": "Avoid glare and cover nothing"
+    },
+    "documentCapture.shoot": {
+      "zh-CN": "拍摄",
+      "en-US": "Take photo"
+    },
+    "documentCapture.retake": {
+      "zh-CN": "重拍",
+      "en-US": "Retake"
+    },
+    "documentCapture.use": {
+      "zh-CN": "使用照片",
+      "en-US": "Use photo"
+    },
+    "documentCapture.fromAlbum": {
+      "zh-CN": "相册",
+      "en-US": "Album"
+    },
+    "documentCapture.processing": {
+      "zh-CN": "正在处理",
+      "en-US": "Processing"
+    },
+    "documentCapture.cameraUnavailable": {
+      "zh-CN": "无法使用相机，可从相册选择",
+      "en-US": "Camera unavailable — choose from album"
+    },
+    "documentCapture.tooLarge": {
+      "zh-CN": "照片超过 5 MB，请换一张",
+      "en-US": "Photo is over 5 MB"
+    },
+    "documentCapture.failed": {
+      "zh-CN": "没有处理成功，请重拍",
+      "en-US": "Couldn't process it. Retake it"
+    },
+    "documentCapture.format": {
+      "zh-CN": "只支持 JPG 和 PNG",
+      "en-US": "Only JPG and PNG"
+    },
+    "documentCapture.notAccepted": {
+      "zh-CN": "这里不接受照片，请联系服务提供方",
+      "en-US": "Photos are not accepted here. Contact the provider"
+    },
+    "paymentConfirmation.title": {
+      "zh-CN": "确认付款",
+      "en-US": "Confirm payment"
+    },
+    "paymentConfirmation.payee": {
+      "zh-CN": "收款方",
+      "en-US": "Payee"
+    },
+    "paymentConfirmation.item": {
+      "zh-CN": "付款说明",
+      "en-US": "For"
+    },
+    "paymentConfirmation.order": {
+      "zh-CN": "订单号",
+      "en-US": "Order"
+    },
+    "paymentConfirmation.requestedBy": {
+      "zh-CN": "由「{plugin}」发起",
+      "en-US": "Requested by “{plugin}”"
+    },
+    "paymentConfirmation.expiresIn": {
+      "zh-CN": "{time} 内有效",
+      "en-US": "Valid for {time}"
+    },
+    "paymentConfirmation.expired": {
+      "zh-CN": "付款已过期",
+      "en-US": "Payment expired"
+    },
+    "paymentConfirmation.invalid": {
+      "zh-CN": "订单金额无法识别，不能付款",
+      "en-US": "The order amount cannot be read, so it cannot be paid"
+    },
+    "paymentConfirmation.confirm": {
+      "zh-CN": "确认付款",
+      "en-US": "Pay"
+    },
+    "paymentConfirmation.verifying": {
+      "zh-CN": "正在验证身份…",
+      "en-US": "Verifying…"
+    },
+    "paymentConfirmation.insufficient": {
+      "zh-CN": "余额不足，还差 {amount}",
+      "en-US": "Not enough balance — {amount} short"
+    },
+    "paymentConfirmation.topUp": {
+      "zh-CN": "去充值",
+      "en-US": "Top up"
+    },
+    "paymentConfirmation.startAgain": {
+      "zh-CN": "重新发起",
+      "en-US": "Start again"
+    },
+    "documentSlot.captured": {
+      "zh-CN": "已拍摄",
+      "en-US": "Captured"
+    },
+    "documentSlot.tapToRetake": {
+      "zh-CN": "点按重拍",
+      "en-US": "Tap to retake"
+    },
+    "documentSlot.tapToCapture": {
+      "zh-CN": "点击拍摄",
+      "en-US": "Tap to take a photo"
+    },
+    "documentSlot.uploadFailed": {
+      "zh-CN": "上传失败，点按重试",
+      "en-US": "Upload failed. Tap to try again"
+    },
+    "documentSlot.uploading": {
+      "zh-CN": "正在上传 {percent}%",
+      "en-US": "Uploading {percent}%"
+    },
+    "wallet.otherWallets": {
+      "zh-CN": "其他钱包",
+      "en-US": "Other wallets"
+    },
+    "wallet.setupTitle": {
+      "zh-CN": "开通钱包",
+      "en-US": "Set up your wallet"
+    },
+    "wallet.setupBody": {
+      "zh-CN": "开通后可充值、提现、收付款和查看账单",
+      "en-US": "Top up, withdraw, pay and see your bills once it's set up"
+    },
+    "realname.photosNeeded": {
+      "zh-CN": "还差 {count} 张照片"
+    },
+    "amount.hidden": {
+      "zh-CN": "余额已隐藏",
+      "en-US": "Balance hidden"
+    },
+    "pinInput.progress": {
+      "zh-CN": "{label}，已输入 {count} 位",
+      "en-US": "{label}, {count} of 6 digits entered"
+    },
+    "announcement.title": {
+      "zh-CN": "群公告",
+      "en-US": "Announcement"
+    },
+    "announcement.expand": {
+      "zh-CN": "展开",
+      "en-US": "Expand"
+    },
+    "announcement.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "announcement.close": {
+      "zh-CN": "关闭",
+      "en-US": "Close"
+    },
+    "announcement.readCount": {
+      "zh-CN": "{read}/{total} 人已读",
+      "en-US": "{read}/{total} read"
+    },
+    "announcement.confirmRead": {
+      "zh-CN": "已读",
+      "en-US": "Mark as read"
+    },
+    "announcement.viewUnread": {
+      "zh-CN": "查看未读",
+      "en-US": "View unread"
+    },
+    "pluginRuntime.rejected": {
+      "zh-CN": "插件操作未完成，请检查权限及当前业务状态。",
+      "en-US": "Plugin command rejected. Check permission and business state."
+    },
+    "pluginRuntime.unavailable": {
+      "zh-CN": "插件暂时不可用，请重新打开核对当前结果。",
+      "en-US": "Plugin unavailable. Reopen to check the current result."
+    },
+    "pluginBundle.frameLabel": {
+      "zh-CN": "插件页面",
+      "en-US": "Plugin page"
+    },
+    "pluginBundle.loading": {
+      "zh-CN": "正在打开插件页面…",
+      "en-US": "Opening the plugin page…"
+    },
+    "pluginBundle.failed": {
+      "zh-CN": "插件页面没有打开",
+      "en-US": "The plugin page did not open"
+    },
+    "pluginBundle.ended": {
+      "zh-CN": "插件页面已关闭",
+      "en-US": "The plugin page was closed"
+    },
+    "pluginBundle.copied": {
+      "zh-CN": "已复制",
+      "en-US": "Copied"
+    },
+    "pluginBundle.confirmTitle": {
+      "zh-CN": "请确认",
+      "en-US": "Please confirm"
+    },
+    "pluginBundle.openExternalTitle": {
+      "zh-CN": "打开外部链接？",
+      "en-US": "Open an external link?"
+    },
+    "pluginBundle.openExternalMessage": {
+      "zh-CN": "插件请求在浏览器中打开以下地址，请确认它可信。",
+      "en-US": "The plugin asks to open this address in your browser. Make sure you trust it."
+    },
+    "pluginBundle.openExternalConfirm": {
+      "zh-CN": "打开",
+      "en-US": "Open"
+    },
+    "pluginBundle.error.invalidEnvelope": {
+      "zh-CN": "插件页面发来的消息格式不对。",
+      "en-US": "The plugin page sent a malformed message."
+    },
+    "pluginBundle.error.unsupportedBridge": {
+      "zh-CN": "插件页面需要更新的客户端。",
+      "en-US": "The plugin page needs a newer app."
+    },
+    "pluginBundle.error.notReady": {
+      "zh-CN": "插件页面还没准备好。",
+      "en-US": "The plugin page is not ready yet."
+    },
+    "pluginBundle.error.methodNotFound": {
+      "zh-CN": "当前客户端不支持这个功能。",
+      "en-US": "This app does not support that."
+    },
+    "pluginBundle.error.invalidParams": {
+      "zh-CN": "插件页面的请求参数不对。",
+      "en-US": "The plugin page sent invalid parameters."
+    },
+    "pluginBundle.error.payloadTooLarge": {
+      "zh-CN": "请求内容过大。",
+      "en-US": "The request is too large."
+    },
+    "pluginBundle.error.permissionDenied": {
+      "zh-CN": "插件没有获得这项权限。",
+      "en-US": "The plugin was not given this permission."
+    },
+    "pluginBundle.error.rateLimited": {
+      "zh-CN": "请求过于频繁，请稍后再试。",
+      "en-US": "Too many requests. Try again shortly."
+    },
+    "pluginBundle.error.cancelled": {
+      "zh-CN": "已取消。",
+      "en-US": "Cancelled."
+    },
+    "pluginBundle.error.gestureRequired": {
+      "zh-CN": "需要先点一下页面再操作。",
+      "en-US": "Tap the page first, then try again."
+    },
+    "pluginBundle.error.quotaExceeded": {
+      "zh-CN": "插件存储空间已满。",
+      "en-US": "The plugin's storage is full."
+    },
+    "pluginBundle.error.notFound": {
+      "zh-CN": "没有找到要的内容。",
+      "en-US": "Nothing was found."
+    },
+    "pluginBundle.error.unavailable": {
+      "zh-CN": "暂时不可用，请稍后再试。",
+      "en-US": "Unavailable right now. Try again later."
+    },
+    "pluginBundle.error.timeout": {
+      "zh-CN": "请求超时，请重试。",
+      "en-US": "The request timed out. Try again."
+    },
+    "pluginBundle.error.operationFailed": {
+      "zh-CN": "插件操作没有完成。",
+      "en-US": "The plugin could not finish."
+    },
+    "pluginBundle.error.revoked": {
+      "zh-CN": "插件页面已失效，请重新打开。",
+      "en-US": "The plugin page is no longer valid. Open it again."
+    },
+    "pluginBundle.error.internal": {
+      "zh-CN": "出了点问题，请重试。",
+      "en-US": "Something went wrong. Try again."
+    },
+    "redPacket.brand": {
+      "zh-CN": "Flare 红包",
+      "en-US": "Flare red packet"
+    },
+    "redPacket.recordStatus.preparing": {
+      "zh-CN": "准备中",
+      "en-US": "Preparing"
+    },
+    "redPacket.recordStatus.prepared": {
+      "zh-CN": "待付款",
+      "en-US": "Awaiting payment"
+    },
+    "redPacket.recordStatus.funding": {
+      "zh-CN": "付款处理中",
+      "en-US": "Processing payment"
+    },
+    "redPacket.recordStatus.open": {
+      "zh-CN": "领取中",
+      "en-US": "Available"
+    },
+    "redPacket.recordStatus.closing": {
+      "zh-CN": "结算中",
+      "en-US": "Settling"
+    },
+    "redPacket.recordStatus.completed": {
+      "zh-CN": "已领完",
+      "en-US": "Fully claimed"
+    },
+    "redPacket.recordStatus.expired": {
+      "zh-CN": "已过期",
+      "en-US": "Expired"
+    },
+    "redPacket.recordStatus.refunded": {
+      "zh-CN": "已退回",
+      "en-US": "Refunded"
+    },
+    "redPacket.recordStatus.canceled": {
+      "zh-CN": "已取消",
+      "en-US": "Canceled"
+    },
+    "redPacket.recordStatus.failed": {
+      "zh-CN": "处理失败",
+      "en-US": "Failed"
+    },
+    "redPacket.countLimit": {
+      "zh-CN": "最多可发 {n} 个红包",
+      "en-US": "Up to {n} packets can be sent"
+    },
+    "redPacket.claimPendingReview": {
+      "zh-CN": "红包已存入钱包；原操作仍待确认，可在下方查看。",
+      "en-US": "The packet is in your wallet; check the original operation below."
+    },
+    "redPacket.busy": {
+      "zh-CN": "处理中…",
+      "en-US": "Processing…"
+    },
+    "redPacket.unavailable": {
+      "zh-CN": "暂不可用",
+      "en-US": "Unavailable"
+    },
+    "redPacket.tapToOpen": {
+      "zh-CN": "领取红包",
+      "en-US": "Open"
+    },
+    "redPacket.view": {
+      "zh-CN": "查看红包",
+      "en-US": "View"
+    },
+    "redPacket.received": {
+      "zh-CN": "已领取",
+      "en-US": "Opened"
+    },
+    "redPacket.finished": {
+      "zh-CN": "已被领完",
+      "en-US": "All claimed"
+    },
+    "redPacket.expired": {
+      "zh-CN": "已过期",
+      "en-US": "Expired"
+    },
+    "redPacket.refunded": {
+      "zh-CN": "已退回",
+      "en-US": "Returned"
+    },
+    "redPacket.badge.lucky": {
+      "zh-CN": "拼手气",
+      "en-US": "Lucky"
+    },
+    "redPacket.badge.luckyShort": {
+      "zh-CN": "拼",
+      "en-US": "Lucky"
+    },
+    "redPacket.badge.exclusive": {
+      "zh-CN": "专属",
+      "en-US": "Exclusive"
+    },
+    "redPacket.forRecipient": {
+      "zh-CN": "给 {name}",
+      "en-US": "For {name}"
+    },
+    "redPacket.kindLabel": {
+      "zh-CN": "红包类型",
+      "en-US": "Packet type"
+    },
+    "redPacket.kind.lucky": {
+      "zh-CN": "拼手气红包",
+      "en-US": "Lucky packet"
+    },
+    "redPacket.kind.normal": {
+      "zh-CN": "普通红包",
+      "en-US": "Red packet"
+    },
+    "redPacket.kind.exclusive": {
+      "zh-CN": "专属红包",
+      "en-US": "Exclusive packet"
+    },
+    "redPacket.fromSender": {
+      "zh-CN": "{name}的红包",
+      "en-US": "Red packet from {name}"
+    },
+    "redPacket.openAction": {
+      "zh-CN": "開",
+      "en-US": "Open"
+    },
+    "redPacket.missed": {
+      "zh-CN": "手慢了，红包派完了",
+      "en-US": "Too late, all claimed"
+    },
+    "redPacket.expiredNotice": {
+      "zh-CN": "红包已过期",
+      "en-US": "This red packet has expired"
+    },
+    "redPacket.refundedNotice": {
+      "zh-CN": "红包已退回",
+      "en-US": "Returned to sender"
+    },
+    "redPacket.notEligible": {
+      "zh-CN": "你不能领取这个红包",
+      "en-US": "You can't open this packet"
+    },
+    "redPacket.notEligibleName": {
+      "zh-CN": "仅 {name} 可领取",
+      "en-US": "Only {name} can open this"
+    },
+    "redPacket.deposited": {
+      "zh-CN": "已存入钱包",
+      "en-US": "Saved to your wallet"
+    },
+    "redPacket.summarySender": {
+      "zh-CN": "已领取 {claimed}/{shares} 个，共 {claimedMoney}/{totalMoney}",
+      "en-US": "{claimed}/{shares} opened, {claimedMoney}/{totalMoney}"
+    },
+    "redPacket.summaryCompleted": {
+      "zh-CN": "{shares} 个红包共 {totalMoney}，{duration}被抢光",
+      "en-US": "{shares} packets, {totalMoney}, all claimed in {duration}"
+    },
+    "redPacket.summaryCount": {
+      "zh-CN": "已领取 {claimed}/{shares} 个",
+      "en-US": "{claimed}/{shares} opened"
+    },
+    "redPacket.refundAt": {
+      "zh-CN": "未领取部分将于 {time} 退回",
+      "en-US": "The rest returns at {time}"
+    },
+    "redPacket.refundedNote": {
+      "zh-CN": "已退回 {money} · {time}",
+      "en-US": "Returned {money} · {time}"
+    },
+    "redPacket.duration.seconds": {
+      "zh-CN": "{n} 秒",
+      "en-US": "{n}s"
+    },
+    "redPacket.duration.minutes": {
+      "zh-CN": "{n} 分钟",
+      "en-US": "{n} min"
+    },
+    "redPacket.duration.hours": {
+      "zh-CN": "{n} 小时",
+      "en-US": "{n} h"
+    },
+    "redPacket.duration.days": {
+      "zh-CN": "{n} 天",
+      "en-US": "{n} d"
+    },
+    "redPacket.openFailed": {
+      "zh-CN": "没有领到，请重试",
+      "en-US": "Couldn't open it. Try again."
+    },
+    "redPacket.viewDetails": {
+      "zh-CN": "查看领取详情",
+      "en-US": "View claim details"
+    },
+    "redPacket.viewResult": {
+      "zh-CN": "查看结果",
+      "en-US": "View result"
+    },
+    "redPacket.groupMembers": {
+      "zh-CN": "本群共 {count} 人",
+      "en-US": "{count} people in this group"
+    },
+    "redPacket.countUnit": {
+      "zh-CN": "个",
+      "en-US": ""
+    },
+    "redPacket.bestLuck": {
+      "zh-CN": "手气最佳",
+      "en-US": "Best luck"
+    },
+    "redPacket.noClaims": {
+      "zh-CN": "暂无人领取",
+      "en-US": "No one has opened it yet"
+    },
+    "redPacket.claims": {
+      "zh-CN": "领取记录",
+      "en-US": "Claims"
+    },
+    "redPacket.detailTitle": {
+      "zh-CN": "红包详情",
+      "en-US": "Red packet details"
+    },
+    "redPacket.cardLabel": {
+      "zh-CN": "{blessing}，{status}",
+      "en-US": "{blessing}, {status}"
+    },
+    "redPacket.field.total": {
+      "zh-CN": "总金额",
+      "en-US": "Total"
+    },
+    "redPacket.field.each": {
+      "zh-CN": "单个金额",
+      "en-US": "Amount each"
+    },
+    "redPacket.field.amount": {
+      "zh-CN": "金额",
+      "en-US": "Amount"
+    },
+    "redPacket.field.count": {
+      "zh-CN": "红包个数",
+      "en-US": "Quantity"
+    },
+    "redPacket.field.recipient": {
+      "zh-CN": "发给谁",
+      "en-US": "Send to"
+    },
+    "redPacket.field.greeting": {
+      "zh-CN": "祝福语",
+      "en-US": "Greeting"
+    },
+    "redPacket.countPlaceholder": {
+      "zh-CN": "填写个数",
+      "en-US": "Enter quantity"
+    },
+    "redPacket.defaultGreeting": {
+      "zh-CN": "恭喜发财，大吉大利",
+      "en-US": "Best wishes"
+    },
+    "redPacket.submit": {
+      "zh-CN": "塞钱进红包",
+      "en-US": "Put money in"
+    },
+    "redPacket.putMoneyIn": {
+      "zh-CN": "塞钱进红包",
+      "en-US": "Put money in"
+    },
+    "redPacket.refundNotice": {
+      "zh-CN": "未领取的红包将于 24 小时后退回",
+      "en-US": "Unclaimed money returns after 24 hours"
+    },
+    "redPacket.chooseRecipient": {
+      "zh-CN": "请选择发给谁",
+      "en-US": "Choose who gets it"
+    },
+    "redPacket.send": {
+      "zh-CN": "发红包",
+      "en-US": "Send"
+    },
+    "slash.title": {
+      "zh-CN": "快捷指令",
+      "en-US": "Commands"
+    },
+    "slash.empty": {
+      "zh-CN": "没有匹配的指令",
+      "en-US": "No matching commands"
+    },
+    "translation.translating": {
+      "zh-CN": "翻译中…",
+      "en-US": "Translating…"
+    },
+    "translation.by": {
+      "zh-CN": "由翻译提供",
+      "en-US": "Translated"
+    },
+    "translation.byProvider": {
+      "zh-CN": "由 {provider} 翻译",
+      "en-US": "Translated by {provider}"
+    },
+    "translation.showOriginal": {
+      "zh-CN": "显示原文",
+      "en-US": "Show original"
+    },
+    "translation.hideOriginal": {
+      "zh-CN": "隐藏原文",
+      "en-US": "Hide original"
+    },
+    "qr.scanHint": {
+      "zh-CN": "扫一扫，加我为好友",
+      "en-US": "Scan to add me"
+    },
+    "qr.code": {
+      "zh-CN": "二维码：{name}",
+      "en-US": "QR code: {name}"
+    },
+    "qr.unavailable": {
+      "zh-CN": "二维码暂不可用",
+      "en-US": "QR code unavailable"
+    },
+    "recording.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "recording.releaseToCancel": {
+      "zh-CN": "松开取消",
+      "en-US": "Release to cancel"
+    },
+    "poll.create": {
+      "zh-CN": "发起投票",
+      "en-US": "New poll"
+    },
+    "poll.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "poll.questionPlaceholder": {
+      "zh-CN": "输入投票问题",
+      "en-US": "Ask a question"
+    },
+    "poll.optionPlaceholder": {
+      "zh-CN": "选项 {index}",
+      "en-US": "Option {index}"
+    },
+    "poll.addOption": {
+      "zh-CN": "添加选项",
+      "en-US": "Add option"
+    },
+    "poll.removeOption": {
+      "zh-CN": "删除选项",
+      "en-US": "Remove option"
+    },
+    "poll.allowMultiple": {
+      "zh-CN": "允许多选",
+      "en-US": "Allow multiple answers"
+    },
+    "poll.send": {
+      "zh-CN": "发起投票",
+      "en-US": "Create poll"
+    },
+    "wallpaper.title": {
+      "zh-CN": "聊天背景",
+      "en-US": "Chat wallpaper"
+    },
+    "mediaMessage.file": {
+      "zh-CN": "文件",
+      "en-US": "File"
+    },
+    "mediaMessage.image": {
+      "zh-CN": "图片",
+      "en-US": "Image"
+    },
+    "mediaMessage.video": {
+      "zh-CN": "视频",
+      "en-US": "Video"
+    },
+    "mediaMessage.loading": {
+      "zh-CN": "加载中",
+      "en-US": "Loading"
+    },
+    "mediaMessage.imageFailed": {
+      "zh-CN": "图片加载失败",
+      "en-US": "Image failed to load"
+    },
+    "mediaMessage.tapToRetry": {
+      "zh-CN": "点按重试",
+      "en-US": "Tap to retry"
+    },
+    "mediaMessage.generatingCover": {
+      "zh-CN": "正在生成封面",
+      "en-US": "Generating cover"
+    },
+    "mediaMessage.coverFailed": {
+      "zh-CN": "封面加载失败",
+      "en-US": "Cover failed to load"
+    },
+    "mediaMessage.savedToDevice": {
+      "zh-CN": "已保存到本机",
+      "en-US": "Saved to device"
+    },
+    "mediaMessage.noDownloadUrl": {
+      "zh-CN": "暂无可下载地址",
+      "en-US": "No download URL"
+    },
+    "mediaMessage.unavailableImage": {
+      "zh-CN": "图片暂时无法加载",
+      "en-US": "Image isn't available right now",
+      "comment": [
+        "/** A picture, a video or a voice message with no address to load: still that kind of message, never \"unsupported\". */"
+      ]
+    },
+    "mediaMessage.unavailableVideo": {
+      "zh-CN": "视频暂时无法加载",
+      "en-US": "Video isn't available right now"
+    },
+    "mediaMessage.unavailableAudio": {
+      "zh-CN": "语音暂时无法加载",
+      "en-US": "Voice message isn't available right now"
+    },
+    "voicePlayer.voice": {
+      "zh-CN": "语音",
+      "en-US": "Voice message"
+    },
+    "voicePlayer.play": {
+      "zh-CN": "播放",
+      "en-US": "Play"
+    },
+    "voicePlayer.pause": {
+      "zh-CN": "暂停",
+      "en-US": "Pause"
+    },
+    "voicePlayer.unavailable": {
+      "zh-CN": "语音不可播放",
+      "en-US": "Voice unavailable"
+    },
+    "voicePlayer.progress": {
+      "zh-CN": "播放进度",
+      "en-US": "Playback progress"
+    },
+    "voicePlayer.playbackError": {
+      "zh-CN": "暂时无法播放此语音",
+      "en-US": "This voice message cannot be played right now"
+    },
+    "voicePlayer.speed": {
+      "zh-CN": "倍速",
+      "en-US": "Speed"
+    },
+    "voicePlayer.toText": {
+      "zh-CN": "转文字",
+      "en-US": "To text"
+    },
+    "voicePlayer.hideText": {
+      "zh-CN": "隐藏文字",
+      "en-US": "Hide text"
+    },
+    "momentAudience.title": {
+      "zh-CN": "谁可以看",
+      "en-US": "Who can see"
+    },
+    "momentAudience.public": {
+      "zh-CN": "公开",
+      "en-US": "Public"
+    },
+    "momentAudience.publicHint": {
+      "zh-CN": "所有人可见",
+      "en-US": "Visible to everyone"
+    },
+    "momentAudience.friends": {
+      "zh-CN": "朋友可见",
+      "en-US": "Friends"
+    },
+    "momentAudience.friendsHint": {
+      "zh-CN": "你的好友可见",
+      "en-US": "Visible to your friends"
+    },
+    "momentAudience.private": {
+      "zh-CN": "私密",
+      "en-US": "Only me"
+    },
+    "momentAudience.privateHint": {
+      "zh-CN": "仅自己可见",
+      "en-US": "Only you"
+    },
+    "momentAudience.include": {
+      "zh-CN": "部分可见",
+      "en-US": "Share with"
+    },
+    "momentAudience.includeHint": {
+      "zh-CN": "仅选中的朋友可见",
+      "en-US": "Only the selected friends can see it"
+    },
+    "momentAudience.exclude": {
+      "zh-CN": "不给谁看",
+      "en-US": "Hide from"
+    },
+    "momentAudience.excludeHint": {
+      "zh-CN": "选中的朋友看不到",
+      "en-US": "The selected friends cannot see it"
+    },
+    "momentAudience.pick": {
+      "zh-CN": "选择朋友",
+      "en-US": "Pick friends"
+    },
+    "momentAudience.selected": {
+      "zh-CN": "已选 {count} 人",
+      "en-US": "{count} selected"
+    },
+    "momentAudience.done": {
+      "zh-CN": "完成",
+      "en-US": "Done"
+    },
+    "momentsHistoryRange.title": {
+      "zh-CN": "允许朋友查看朋友圈的范围",
+      "en-US": "Moments visible to friends"
+    },
+    "momentsHistoryRange.all": {
+      "zh-CN": "全部",
+      "en-US": "All"
+    },
+    "momentsHistoryRange.threeDays": {
+      "zh-CN": "最近三天",
+      "en-US": "Last 3 days"
+    },
+    "momentsHistoryRange.oneMonth": {
+      "zh-CN": "最近一个月",
+      "en-US": "Last month"
+    },
+    "momentsHistoryRange.sixMonths": {
+      "zh-CN": "最近半年",
+      "en-US": "Last 6 months"
+    },
+    "momentsVisibility.hideFromTitle": {
+      "zh-CN": "不让他看我的朋友圈",
+      "en-US": "Hide my moments from"
+    },
+    "momentsVisibility.hideFromHint": {
+      "zh-CN": "名单内的人看不到你发的动态",
+      "en-US": "People on this list cannot see what you post"
+    },
+    "momentsVisibility.muteTitle": {
+      "zh-CN": "不看他的朋友圈",
+      "en-US": "Do not show their moments"
+    },
+    "momentsVisibility.muteHint": {
+      "zh-CN": "名单内的人发的动态不会出现在你的圈子里",
+      "en-US": "Posts from people on this list stay out of your feed"
+    },
+    "momentsVisibility.empty": {
+      "zh-CN": "名单为空",
+      "en-US": "No one on this list"
+    },
+    "momentsVisibility.remove": {
+      "zh-CN": "移出",
+      "en-US": "Remove"
+    },
+    "contactMatch.empty": {
+      "zh-CN": "通讯录里暂无已注册的联系人",
+      "en-US": "No registered contacts found"
+    },
+    "contactMatch.add": {
+      "zh-CN": "添加",
+      "en-US": "Add"
+    },
+    "contactMatch.message": {
+      "zh-CN": "发消息",
+      "en-US": "Message"
+    },
+    "moment.like": {
+      "zh-CN": "赞",
+      "en-US": "Like"
+    },
+    "moment.unlike": {
+      "zh-CN": "取消赞",
+      "en-US": "Unlike"
+    },
+    "moment.commentPlaceholder": {
+      "zh-CN": "评论…",
+      "en-US": "Add a comment…"
+    },
+    "moment.replyToUser": {
+      "zh-CN": "回复 {name}",
+      "en-US": "Reply to {name}"
+    },
+    "moment.commentsTitle": {
+      "zh-CN": "评论",
+      "en-US": "Comments"
+    },
+    "moment.noComments": {
+      "zh-CN": "还没有评论",
+      "en-US": "No comments yet"
+    },
+    "moment.detailTitle": {
+      "zh-CN": "动态详情",
+      "en-US": "Post details"
+    },
+    "moment.locatedComment": {
+      "zh-CN": "已定位评论",
+      "en-US": "Located comment"
+    },
+    "moment.replyTo": {
+      "zh-CN": "回复",
+      "en-US": "replying to"
+    },
+    "moment.replyToComment": {
+      "zh-CN": "回复 {name}：{text}",
+      "en-US": "Reply to {name}: {text}"
+    },
+    "moment.likedBy": {
+      "zh-CN": "赞过的人",
+      "en-US": "Liked by"
+    },
+    "moment.post": {
+      "zh-CN": "发表",
+      "en-US": "Post"
+    },
+    "moment.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "moment.placeholder": {
+      "zh-CN": "这一刻的想法…",
+      "en-US": "What's on your mind…"
+    },
+    "moment.addImage": {
+      "zh-CN": "添加图片",
+      "en-US": "Add photo"
+    },
+    "moment.addLocation": {
+      "zh-CN": "所在位置",
+      "en-US": "Location"
+    },
+    "moment.whoCanSee": {
+      "zh-CN": "谁可以看",
+      "en-US": "Who can see"
+    },
+    "moment.editCover": {
+      "zh-CN": "换封面",
+      "en-US": "Change cover"
+    },
+    "emoji.panel": {
+      "zh-CN": "表情与贴纸",
+      "en-US": "Emoji and stickers"
+    },
+    "emoji.search": {
+      "zh-CN": "搜索表情",
+      "en-US": "Search emoji"
+    },
+    "emoji.recent": {
+      "zh-CN": "最近使用",
+      "en-US": "Recently used"
+    },
+    "emoji.all": {
+      "zh-CN": "所有表情",
+      "en-US": "All emoji"
+    },
+    "emoji.skinTone": {
+      "zh-CN": "肤色",
+      "en-US": "Skin tone"
+    },
+    "emoji.empty": {
+      "zh-CN": "没有匹配的表情",
+      "en-US": "No matching emoji"
+    },
+    "sticker.recent": {
+      "zh-CN": "最近使用",
+      "en-US": "Recently used"
+    },
+    "sticker.packs": {
+      "zh-CN": "贴纸包",
+      "en-US": "Sticker packs"
+    },
+    "sticker.classicPack": {
+      "zh-CN": "头像贴纸",
+      "en-US": "Avatar stickers"
+    },
+    "sticker.defaultPack": {
+      "zh-CN": "默认贴纸",
+      "en-US": "Default stickers"
+    },
+    "sticker.item": {
+      "zh-CN": "贴纸 {id}",
+      "en-US": "Sticker {id}"
+    },
+    "sticker.empty": {
+      "zh-CN": "该表情包暂无贴纸",
+      "en-US": "No stickers in this pack"
+    },
+    "forwardSourceMissing": {
+      "zh-CN": "转发失败：本地找不到消息 {id}，请先同步该会话",
+      "en-US": "Forward failed: message {id} is not in the local timeline; sync this conversation first"
+    },
+    "forward.defaultTitle": {
+      "zh-CN": "转发消息",
+      "en-US": "Forwarded messages"
+    },
+    "forward.chatHistoryCount": {
+      "zh-CN": "聊天记录 {count} 条"
+    },
+    "forward.merged": {
+      "zh-CN": "合并转发",
+      "en-US": "Merged forward"
+    },
+    "forward.remark": {
+      "zh-CN": "附言",
+      "en-US": "Note"
+    },
+    "forward.empty": {
+      "zh-CN": "暂无转发内容",
+      "en-US": "No forwarded content"
+    },
+    "forward.viewDetail": {
+      "zh-CN": "点击查看详情",
+      "en-US": "View details"
+    },
+    "forward.moreMessages": {
+      "zh-CN": "还有 {count} 条消息…"
+    },
+    "forward.totalMessages": {
+      "zh-CN": "共 {count} 条消息"
+    },
+    "forward.unknownSender": {
+      "zh-CN": "未知发送者",
+      "en-US": "Unknown sender"
+    },
+    "forward.countSuffix": {
+      "zh-CN": "（{count} 条）",
+      "en-US": " · {count}"
+    },
+    "forward.cardLabel": {
+      "zh-CN": "{title}，{subtitle}",
+      "en-US": "{title}, {subtitle}"
+    },
+    "placeholder.burned": {
+      "zh-CN": "消息已焚毁",
+      "en-US": "Message burned"
+    },
+    "placeholder.fallback": {
+      "zh-CN": "[占位]",
+      "en-US": "[Placeholder]"
+    },
+    "quote.originalMessage": {
+      "zh-CN": "原消息",
+      "en-US": "Original message",
+      "comment": [
+        "/** The sender of a quoted message a client cannot name (it only has the id). */"
+      ]
+    },
+    "quote.jumpedTo": {
+      "zh-CN": "已跳转到 {sender} 的消息：{summary}",
+      "en-US": "Jumped to {sender}'s message: {summary}",
+      "comment": [
+        "/**",
+        " * What a screen reader is told once a jump lands. The highlight says it to everyone else; this",
+        " * says the same thing — which row it is — to a reader who cannot see it.",
+        " */"
+      ]
+    },
+    "meMenu.reports": {
+      "zh-CN": "我的举报",
+      "en-US": "My reports"
+    },
+    "meMenu.invite": {
+      "zh-CN": "我的邀请",
+      "en-US": "My invites"
+    },
+    "meMenu.pluginFallback": {
+      "zh-CN": "插件",
+      "en-US": "Plugin"
+    },
+    "profilePanel.favorites": {
+      "zh-CN": "收藏",
+      "en-US": "Favorites"
+    },
+    "profilePanel.editProfile": {
+      "zh-CN": "{name}，编辑资料",
+      "en-US": "{name}, edit profile"
+    },
+    "profilePanel.menuIncomplete": {
+      "zh-CN": "部分入口暂时未能加载，请重试。",
+      "en-US": "Some entries could not be loaded. Try again."
+    },
+    "navigation.chats": {
+      "zh-CN": "消息",
+      "en-US": "Chats"
+    },
+    "navigation.contacts": {
+      "zh-CN": "通讯录",
+      "en-US": "Contacts"
+    },
+    "navigation.profile": {
+      "zh-CN": "我",
+      "en-US": "Profile"
+    },
+    "navigation.friends": {
+      "zh-CN": "好友",
+      "en-US": "Friends"
+    },
+    "navigation.groups": {
+      "zh-CN": "群聊",
+      "en-US": "Groups"
+    },
+    "navigation.newFriends": {
+      "zh-CN": "新的朋友",
+      "en-US": "New Friends"
+    },
+    "navigation.favorites": {
+      "zh-CN": "收藏",
+      "en-US": "Favorites"
+    },
+    "profileEditor.unsaved": {
+      "zh-CN": "未保存修改",
+      "en-US": "Unsaved changes"
+    },
+    "profileEditor.changeAvatar": {
+      "zh-CN": "更换头像",
+      "en-US": "Change avatar"
+    },
+    "profileEditor.nickname": {
+      "zh-CN": "昵称",
+      "en-US": "Name"
+    },
+    "profileEditor.nicknamePlaceholder": {
+      "zh-CN": "昵称",
+      "en-US": "Nickname"
+    },
+    "profileEditor.bio": {
+      "zh-CN": "个性签名",
+      "en-US": "Bio"
+    },
+    "profileEditor.bioPlaceholder": {
+      "zh-CN": "介绍一下自己",
+      "en-US": "Tell us about yourself"
+    },
+    "profileEditor.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "profileEditor.saving": {
+      "zh-CN": "保存中…",
+      "en-US": "Saving…"
+    },
+    "conversationFilter.label": {
+      "zh-CN": "会话筛选",
+      "en-US": "Filter conversations"
+    },
+    "conversationFilter.all": {
+      "zh-CN": "全部",
+      "en-US": "All"
+    },
+    "conversationFilter.unread": {
+      "zh-CN": "未读",
+      "en-US": "Unread"
+    },
+    "conversationFilter.mentioned": {
+      "zh-CN": "@我",
+      "en-US": "Mentions"
+    },
+    "conversationDetails.title": {
+      "zh-CN": "会话详情",
+      "en-US": "Conversation details"
+    },
+    "conversationDetails.selectHint": {
+      "zh-CN": "请选择一个会话",
+      "en-US": "Select a conversation"
+    },
+    "conversationDetails.messages": {
+      "zh-CN": "消息数",
+      "en-US": "Messages"
+    },
+    "conversationDetails.mute": {
+      "zh-CN": "免打扰",
+      "en-US": "Mute"
+    },
+    "conversationDetails.unmute": {
+      "zh-CN": "取消免打扰",
+      "en-US": "Unmute"
+    },
+    "conversationDetails.pin": {
+      "zh-CN": "置顶会话",
+      "en-US": "Pin conversation"
+    },
+    "conversationDetails.unpin": {
+      "zh-CN": "取消置顶",
+      "en-US": "Unpin"
+    },
+    "conversationDetails.markRead": {
+      "zh-CN": "标记已读",
+      "en-US": "Mark as read"
+    },
+    "conversationDetails.markUnread": {
+      "zh-CN": "标记未读",
+      "en-US": "Mark as unread"
+    },
+    "conversationDetails.sync": {
+      "zh-CN": "同步会话",
+      "en-US": "Sync conversation"
+    },
+    "conversationDetails.archive": {
+      "zh-CN": "归档会话",
+      "en-US": "Archive conversation"
+    },
+    "conversationDetails.unarchive": {
+      "zh-CN": "取消归档",
+      "en-US": "Unarchive"
+    },
+    "conversationDetails.clearHistory": {
+      "zh-CN": "清空聊天记录",
+      "en-US": "Clear chat history"
+    },
+    "conversationDetails.delete": {
+      "zh-CN": "删除会话",
+      "en-US": "Delete conversation"
+    },
+    "conversationDetails.pinned": {
+      "zh-CN": "已置顶",
+      "en-US": "Pinned"
+    },
+    "conversationDetails.muted": {
+      "zh-CN": "已免打扰",
+      "en-US": "Muted"
+    },
+    "conversationDetails.members": {
+      "zh-CN": "{count} 位成员"
+    },
+    "conversationDetails.assistant": {
+      "zh-CN": "助手",
+      "en-US": "Assistant"
+    },
+    "conversationDetails.status": {
+      "zh-CN": "会话状态",
+      "en-US": "Conversation status"
+    },
+    "conversationDetails.conversationId": {
+      "zh-CN": "会话 ID",
+      "en-US": "Conversation ID"
+    },
+    "conversationDetails.channel": {
+      "zh-CN": "频道",
+      "en-US": "Channel"
+    },
+    "conversationDetails.latestMessage": {
+      "zh-CN": "最新消息",
+      "en-US": "Latest Message"
+    },
+    "conversationDetails.extensions": {
+      "zh-CN": "扩展",
+      "en-US": "Extensions"
+    },
+    "conversationDetails.membersAndPermissions": {
+      "zh-CN": "成员与权限",
+      "en-US": "Members & permissions"
+    },
+    "conversationDetails.filesAndMedia": {
+      "zh-CN": "文件与媒体",
+      "en-US": "Files & media"
+    },
+    "conversationDetails.plugins": {
+      "zh-CN": "会话插件",
+      "en-US": "Conversation plugins"
+    },
+    "conversationDetails.diagnostics": {
+      "zh-CN": "技术信息",
+      "en-US": "Technical details"
+    },
+    "conversationDetails.emptyHint": {
+      "zh-CN": "会话信息、成员、媒体与扩展会显示在这里。",
+      "en-US": "Conversation info, members, media and extensions appear here."
+    },
+    "startConversation.title": {
+      "zh-CN": "发起会话",
+      "en-US": "Start conversation"
+    },
+    "startConversation.searchPlaceholder": {
+      "zh-CN": "搜索联系人",
+      "en-US": "Search contacts"
+    },
+    "startConversation.membersPlaceholder": {
+      "zh-CN": "输入成员 userId，用逗号或空格分隔",
+      "en-US": "Enter member userIds, separated by comma or space"
+    },
+    "startConversation.userIdPlaceholder": {
+      "zh-CN": "输入一个真实用户 ID",
+      "en-US": "Enter a real user ID"
+    },
+    "startConversation.conversationType": {
+      "zh-CN": "会话类型",
+      "en-US": "Conversation type"
+    },
+    "startConversation.emptyText": {
+      "zh-CN": "没有匹配的联系人",
+      "en-US": "No contacts found"
+    },
+    "startConversation.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "startConversation.confirm": {
+      "zh-CN": "确定",
+      "en-US": "OK"
+    },
+    "startConversation.openDirectChat": {
+      "zh-CN": "打开单聊",
+      "en-US": "Open direct chat"
+    },
+    "startConversation.conversationOps": {
+      "zh-CN": "会话操作",
+      "en-US": "Conversation ops"
+    },
+    "startConversation.searchByNameIdMessage": {
+      "zh-CN": "按名称、ID 或最近消息搜索",
+      "en-US": "Search by name, ID, or recent message"
+    },
+    "startConversation.query": {
+      "zh-CN": "查询",
+      "en-US": "Query"
+    },
+    "startConversation.markAllRead": {
+      "zh-CN": "全部已读",
+      "en-US": "Mark all read"
+    },
+    "startConversation.openConversation": {
+      "zh-CN": "打开会话",
+      "en-US": "Open conversation"
+    },
+    "startConversation.memberIdLabel": {
+      "zh-CN": "成员 ID",
+      "en-US": "Member ID"
+    },
+    "startConversation.userIdLabel": {
+      "zh-CN": "用户 ID",
+      "en-US": "User ID"
+    },
+    "startConversation.groupHint": {
+      "zh-CN": "由宿主根据成员列表创建或打开群会话",
+      "en-US": "The host creates or opens a group conversation from the member list"
+    },
+    "startConversation.directHint": {
+      "zh-CN": "由宿主根据用户 ID 创建或打开单聊",
+      "en-US": "The host creates or opens a direct conversation from the user ID"
+    },
+    "startConversation.typeDirect": {
+      "zh-CN": "单聊",
+      "en-US": "Direct"
+    },
+    "startConversation.typeGroup": {
+      "zh-CN": "群聊",
+      "en-US": "Group"
+    },
+    "conversation.countUnit": {
+      "zh-CN": "会话",
+      "en-US": "conversations"
+    },
+    "conversation.pinnedUnit": {
+      "zh-CN": "置顶",
+      "en-US": "pinned"
+    },
+    "conversation.searchOpen": {
+      "zh-CN": "搜索会话",
+      "en-US": "Search conversations"
+    },
+    "conversation.searchClose": {
+      "zh-CN": "关闭会话搜索",
+      "en-US": "Close search"
+    },
+    "conversation.newChat": {
+      "zh-CN": "新建会话",
+      "en-US": "New conversation"
+    },
+    "conversation.moreActions": {
+      "zh-CN": "更多会话操作",
+      "en-US": "More actions"
+    },
+    "conversation.title": {
+      "zh-CN": "消息",
+      "en-US": "Messages"
+    },
+    "conversation.searchPlaceholder": {
+      "zh-CN": "搜索会话、消息预览或用户 ID",
+      "en-US": "Search conversations, previews, or user IDs"
+    },
+    "conversation.pinnedSection": {
+      "zh-CN": "置顶",
+      "en-US": "Pinned"
+    },
+    "conversation.allSection": {
+      "zh-CN": "全部",
+      "en-US": "All"
+    },
+    "conversation.emptyTitle": {
+      "zh-CN": "暂无会话",
+      "en-US": "No conversations"
+    },
+    "conversation.emptyHint": {
+      "zh-CN": "点击右上角加号打开一个会话",
+      "en-US": "Tap + to start a chat"
+    },
+    "conversation.startChat": {
+      "zh-CN": "发起会话",
+      "en-US": "Start chat"
+    },
+    "conversation.emptySearchTitle": {
+      "zh-CN": "无匹配会话",
+      "en-US": "No matches"
+    },
+    "conversation.emptySearchHint": {
+      "zh-CN": "换个关键词再试试",
+      "en-US": "Try another keyword"
+    },
+    "conversation.filterAll": {
+      "zh-CN": "全部",
+      "en-US": "All"
+    },
+    "conversation.filterMention": {
+      "zh-CN": "@我",
+      "en-US": "Mentions"
+    },
+    "conversation.mentionBadge": {
+      "zh-CN": "@我",
+      "en-US": "@Me"
+    },
+    "conversation.filterPinned": {
+      "zh-CN": "置顶",
+      "en-US": "Pinned"
+    },
+    "conversation.filterMuted": {
+      "zh-CN": "免打扰",
+      "en-US": "Muted"
+    },
+    "conversation.filterArchived": {
+      "zh-CN": "归档",
+      "en-US": "Archived"
+    },
+    "conversation.filterDraft": {
+      "zh-CN": "草稿",
+      "en-US": "Draft"
+    },
+    "conversation.draftTag": {
+      "zh-CN": "草稿",
+      "en-US": "Draft"
+    },
+    "conversation.mentionPrefix": {
+      "zh-CN": "[@你]",
+      "en-US": "[@you]"
+    },
+    "conversation.pinTag": {
+      "zh-CN": "置顶",
+      "en-US": "Pinned"
+    },
+    "conversation.muteTag": {
+      "zh-CN": "免打扰",
+      "en-US": "Muted"
+    },
+    "conversation.newTag": {
+      "zh-CN": "新",
+      "en-US": "New"
+    },
+    "conversation.noMessagePreview": {
+      "zh-CN": "暂无消息",
+      "en-US": "No messages yet"
+    },
+    "conversation.previewPending": {
+      "zh-CN": "同步最新消息…",
+      "en-US": "Syncing latest message…"
+    },
+    "conversation.previewEmoji": {
+      "zh-CN": "表情",
+      "en-US": "Emoji"
+    },
+    "conversation.loading": {
+      "zh-CN": "加载中",
+      "en-US": "Loading"
+    },
+    "chat.composerPlaceholder": {
+      "zh-CN": "发送给 {name}",
+      "en-US": "Message {name}"
+    },
+    "chat.send": {
+      "zh-CN": "发送",
+      "en-US": "Send"
+    },
+    "chat.typing": {
+      "zh-CN": "正在输入…",
+      "en-US": "Typing…"
+    },
+    "chat.syncMessages": {
+      "zh-CN": "同步消息",
+      "en-US": "Sync messages"
+    },
+    "chat.markRead": {
+      "zh-CN": "标记已读",
+      "en-US": "Mark read"
+    },
+    "chat.selectTitle": {
+      "zh-CN": "选择一个会话",
+      "en-US": "Select a conversation"
+    },
+    "chat.selectHint": {
+      "zh-CN": "从左侧列表打开聊天，或点击加号发起新会话",
+      "en-US": "Open a chat from the list, or tap + to start one"
+    },
+    "chat.emptyTitle": {
+      "zh-CN": "暂无消息",
+      "en-US": "No messages yet"
+    },
+    "chat.emptyHint": {
+      "zh-CN": "发送第一条消息，或点击同步历史",
+      "en-US": "Send the first message or tap to sync history"
+    },
+    "chat.emptySyncing": {
+      "zh-CN": "正在同步消息",
+      "en-US": "Syncing messages"
+    },
+    "chat.emptySyncingHint": {
+      "zh-CN": "正在加载当前会话历史",
+      "en-US": "Loading conversation history"
+    },
+    "chat.emptySyncFailed": {
+      "zh-CN": "消息同步失败",
+      "en-US": "Message sync failed"
+    },
+    "chat.emptyHistoryUnavailable": {
+      "zh-CN": "暂未加载到历史消息",
+      "en-US": "History is not loaded yet"
+    },
+    "chat.emptyHistoryUnavailableHint": {
+      "zh-CN": "点击重试同步当前会话",
+      "en-US": "Tap to retry syncing this conversation"
+    },
+    "chat.syncRetry": {
+      "zh-CN": "重试同步",
+      "en-US": "Retry sync"
+    },
+    "chat.loadOlder": {
+      "zh-CN": "查看更早的消息",
+      "en-US": "View earlier messages"
+    },
+    "chat.loadingOlder": {
+      "zh-CN": "正在加载更早的消息…",
+      "en-US": "Loading earlier messages…"
+    },
+    "chat.noMoreMessages": {
+      "zh-CN": "没有更多消息了",
+      "en-US": "No earlier messages"
+    },
+    "chat.loadNewer": {
+      "zh-CN": "加载更新的消息",
+      "en-US": "Load newer messages"
+    },
+    "chat.loadingNewer": {
+      "zh-CN": "正在加载更新的消息…",
+      "en-US": "Loading newer messages…"
+    },
+    "chat.messageLocateFailed": {
+      "zh-CN": "没有找到目标消息",
+      "en-US": "Message was not found"
+    },
+    "chat.scrollToBottom": {
+      "zh-CN": "回到底部",
+      "en-US": "Scroll to bottom"
+    },
+    "chat.messageSyncFailed": {
+      "zh-CN": "消息同步失败",
+      "en-US": "Message sync failed"
+    },
+    "chat.call": {
+      "zh-CN": "通话",
+      "en-US": "Call"
+    },
+    "chat.details": {
+      "zh-CN": "会话详情",
+      "en-US": "Details"
+    },
+    "chat.away": {
+      "zh-CN": "离开",
+      "en-US": "Away"
+    },
+    "chat.online": {
+      "zh-CN": "在线",
+      "en-US": "Online"
+    },
+    "chat.busy": {
+      "zh-CN": "忙碌",
+      "en-US": "Busy"
+    },
+    "chat.offline": {
+      "zh-CN": "离线",
+      "en-US": "Offline"
+    },
+    "chat.members": {
+      "zh-CN": "{count} 位成员"
+    },
+    "chat.aiAssistant": {
+      "zh-CN": "智能助手",
+      "en-US": "AI assistant"
+    },
+    "chat.multiSelect": {
+      "zh-CN": "已选择 {count} 条",
+      "en-US": "{count} selected"
+    },
+    "chat.contentTabsAria": {
+      "zh-CN": "聊天内容切换",
+      "en-US": "Chat content switcher"
+    },
+    "chat.messagesTab": {
+      "zh-CN": "消息",
+      "en-US": "Messages"
+    },
+    "chat.pinTab": {
+      "zh-CN": "Pin",
+      "en-US": "Pin"
+    },
+    "chat.loadHistoryFailed": {
+      "zh-CN": "加载历史消息失败",
+      "en-US": "Failed to load history"
+    },
+    "chat.sendTimeout": {
+      "zh-CN": "发送超时，请检查网络后重试",
+      "en-US": "Send timed out — check your network and retry"
+    },
+    "chat.richTextFallback": {
+      "zh-CN": "富文本",
+      "en-US": "Rich text"
+    },
+    "chat.richTextBuilderUnavailable": {
+      "zh-CN": "富文本构建器不可用",
+      "en-US": "Rich text builder unavailable"
+    },
+    "chat.inputRequired": {
+      "zh-CN": "请输入要发送的内容",
+      "en-US": "Enter something to send"
+    },
+    "chat.selectConversationFirst": {
+      "zh-CN": "请先选择会话",
+      "en-US": "Select a conversation first"
+    },
+    "chat.sendFailed": {
+      "zh-CN": "发送失败",
+      "en-US": "Send failed"
+    },
+    "chat.reactionFailed": {
+      "zh-CN": "表情回应失败",
+      "en-US": "Reaction failed"
+    },
+    "chat.recallFailed": {
+      "zh-CN": "撤回失败",
+      "en-US": "Recall failed"
+    },
+    "chat.editTargetMissing": {
+      "zh-CN": "未找到要编辑的消息",
+      "en-US": "Couldn't find the message to edit"
+    },
+    "chat.editNoText": {
+      "zh-CN": "这条消息暂无可编辑文本",
+      "en-US": "This message has no editable text"
+    },
+    "chat.opDelete": {
+      "zh-CN": "删除",
+      "en-US": "Delete"
+    },
+    "chat.opPin": {
+      "zh-CN": "置顶",
+      "en-US": "Pin"
+    },
+    "chat.opUnpin": {
+      "zh-CN": "取消置顶",
+      "en-US": "Unpin"
+    },
+    "chat.opPinSelf": {
+      "zh-CN": "仅自己置顶",
+      "en-US": "Pin for me"
+    },
+    "chat.batchPartial": {
+      "zh-CN": "{action}完成 {succeeded}/{total}，失败 {failed} 项：{reason}",
+      "en-US": "{action}: {succeeded}/{total} done, {failed} failed — {reason}"
+    },
+    "chat.batchSuccess": {
+      "zh-CN": "{action}成功 {succeeded}/{total}",
+      "en-US": "{action}: {succeeded}/{total} done"
+    },
+    "chat.downloaded": {
+      "zh-CN": "已下载",
+      "en-US": "Downloaded"
+    },
+    "chat.noDownloadUrl": {
+      "zh-CN": "没有可下载地址",
+      "en-US": "No download URL"
+    },
+    "chat.localFileMissing": {
+      "zh-CN": "本地文件不存在，请重新下载",
+      "en-US": "Local file missing — download it again"
+    },
+    "chat.downloadFailed": {
+      "zh-CN": "下载失败",
+      "en-US": "Download failed"
+    },
+    "chat.forwardMerged": {
+      "zh-CN": "合并转发",
+      "en-US": "Merge forward"
+    },
+    "chat.forwardEach": {
+      "zh-CN": "逐条转发",
+      "en-US": "Forward individually"
+    },
+    "chat.resendFailed": {
+      "zh-CN": "重发失败",
+      "en-US": "Resend failed"
+    },
+    "chat.sentSuffix": {
+      "zh-CN": "{preview} 已发送",
+      "en-US": "{preview} sent"
+    },
+    "chat.stickerFailed": {
+      "zh-CN": "贴纸发送失败",
+      "en-US": "Sticker send failed"
+    },
+    "chat.syncFailed": {
+      "zh-CN": "同步失败",
+      "en-US": "Sync failed"
+    },
+    "chat.exitMultiSelect": {
+      "zh-CN": "退出多选",
+      "en-US": "Exit selection"
+    },
+    "chat.backToList": {
+      "zh-CN": "返回会话列表",
+      "en-US": "Back to conversations"
+    },
+    "chat.selectAll": {
+      "zh-CN": "全选",
+      "en-US": "Select all"
+    },
+    "chat.voiceSignal": {
+      "zh-CN": "语音信令",
+      "en-US": "Voice signal"
+    },
+    "chat.videoSignal": {
+      "zh-CN": "视频信令",
+      "en-US": "Video signal"
+    },
+    "chat.searchMessages": {
+      "zh-CN": "搜索消息",
+      "en-US": "Search messages"
+    },
+    "chat.rawMessageType": {
+      "zh-CN": "原始消息类型",
+      "en-US": "Raw message type"
+    },
+    "chat.more": {
+      "zh-CN": "更多",
+      "en-US": "More"
+    },
+    "chat.closeEmojiPanel": {
+      "zh-CN": "关闭表情与贴纸面板",
+      "en-US": "Close emoji & sticker panel"
+    },
+    "chat.newChat": {
+      "zh-CN": "新建会话",
+      "en-US": "New chat"
+    },
+    "conversationHeader.actions": {
+      "zh-CN": "会话操作",
+      "en-US": "Conversation actions"
+    },
+    "conversationHeader.addActions": {
+      "zh-CN": "添加会话操作",
+      "en-US": "Add conversation actions"
+    },
+    "conversationHeader.moreActions": {
+      "zh-CN": "更多会话操作",
+      "en-US": "More conversation actions"
+    },
+    "conversationHeader.audioCall": {
+      "zh-CN": "发起语音通话",
+      "en-US": "Start audio call"
+    },
+    "conversationHeader.videoCall": {
+      "zh-CN": "发起视频通话",
+      "en-US": "Start video call"
+    },
+    "conversationHeader.addMember": {
+      "zh-CN": "添加成员",
+      "en-US": "Add member"
+    },
+    "conversationHeader.share": {
+      "zh-CN": "分享会话",
+      "en-US": "Share conversation"
+    },
+    "conversationHeader.members": {
+      "zh-CN": "{count} 位成员"
+    },
+    "composer.recordingUnavailable": {
+      "zh-CN": "当前环境不支持录音",
+      "en-US": "Recording is unavailable in this environment"
+    },
+    "composer.microphoneUnavailable": {
+      "zh-CN": "无法使用麦克风，请检查设备和权限后重试",
+      "en-US": "Cannot use the microphone. Check the device and its permissions, then try again."
+    },
+    "composer.microphonePermissionDenied": {
+      "zh-CN": "麦克风权限未开启，请在浏览器或系统设置中允许后重试",
+      "en-US": "Microphone access was denied. Allow it in your browser or system settings, then try again."
+    },
+    "composer.microphoneMissing": {
+      "zh-CN": "未检测到麦克风，请连接设备后重试",
+      "en-US": "No microphone was found. Connect a device, then try again."
+    },
+    "composer.microphoneBusy": {
+      "zh-CN": "麦克风暂时无法使用，请检查设备或关闭其他录音应用后重试",
+      "en-US": "The microphone could not start. Check the device or close other recording apps, then try again."
+    },
+    "composer.sendToTarget": {
+      "zh-CN": "发送给 {name}",
+      "en-US": "Message {name}"
+    },
+    "composer.messagePlaceholder": {
+      "zh-CN": "发送消息",
+      "en-US": "Message"
+    },
+    "composer.readOnlyUpdate": {
+      "zh-CN": "更新后才能发送消息",
+      "en-US": "Update to send messages"
+    },
+    "composer.paragraph": {
+      "zh-CN": "正文",
+      "en-US": "Paragraph"
+    },
+    "composer.heading": {
+      "zh-CN": "标题 {level}",
+      "en-US": "Heading {level}"
+    },
+    "composer.headingLevel": {
+      "zh-CN": "文本样式",
+      "en-US": "Text style"
+    },
+    "composer.formatToolbar": {
+      "zh-CN": "文本格式",
+      "en-US": "Text formatting"
+    },
+    "composer.formatBold": {
+      "zh-CN": "加粗",
+      "en-US": "Bold"
+    },
+    "composer.formatStrike": {
+      "zh-CN": "删除线",
+      "en-US": "Strikethrough"
+    },
+    "composer.formatItalic": {
+      "zh-CN": "斜体",
+      "en-US": "Italic"
+    },
+    "composer.formatUnderline": {
+      "zh-CN": "下划线",
+      "en-US": "Underline"
+    },
+    "composer.formatOrdered": {
+      "zh-CN": "有序列表",
+      "en-US": "Numbered list"
+    },
+    "composer.formatBullet": {
+      "zh-CN": "无序列表",
+      "en-US": "Bulleted list"
+    },
+    "composer.formatQuote": {
+      "zh-CN": "引用",
+      "en-US": "Quote"
+    },
+    "composer.formatLink": {
+      "zh-CN": "链接",
+      "en-US": "Link"
+    },
+    "composer.formatImage": {
+      "zh-CN": "图片",
+      "en-US": "Image"
+    },
+    "composer.formatCode": {
+      "zh-CN": "行内代码",
+      "en-US": "Inline code"
+    },
+    "composer.formatCodeBlock": {
+      "zh-CN": "代码块",
+      "en-US": "Code block"
+    },
+    "composer.formatDivider": {
+      "zh-CN": "分割线",
+      "en-US": "Divider"
+    },
+    "composer.sample": {
+      "comment": [
+        "// Text a format shortcut inserts when nothing is selected; the user types over it."
+      ]
+    },
+    "composer.sample.bold": {
+      "zh-CN": "粗体",
+      "en-US": "Bold"
+    },
+    "composer.sample.strike": {
+      "zh-CN": "删除线",
+      "en-US": "Strikethrough"
+    },
+    "composer.sample.italic": {
+      "zh-CN": "斜体",
+      "en-US": "Italic"
+    },
+    "composer.sample.underline": {
+      "zh-CN": "下划线",
+      "en-US": "Underline"
+    },
+    "composer.sample.link": {
+      "zh-CN": "链接",
+      "en-US": "Link"
+    },
+    "composer.sample.image": {
+      "zh-CN": "图片描述",
+      "en-US": "Image description"
+    },
+    "composer.sample.listItem": {
+      "zh-CN": "列表项",
+      "en-US": "List item"
+    },
+    "composer.sample.quote": {
+      "zh-CN": "引用",
+      "en-US": "Quote"
+    },
+    "composer.sample.code": {
+      "zh-CN": "代码",
+      "en-US": "code"
+    },
+    "composer.resumeDraft": {
+      "zh-CN": "继续编辑草稿",
+      "en-US": "Resume draft"
+    },
+    "composer.closePanel": {
+      "zh-CN": "关闭面板",
+      "en-US": "Close panel"
+    },
+    "composer.searchMembers": {
+      "zh-CN": "搜索成员",
+      "en-US": "Search members"
+    },
+    "composer.searchActions": {
+      "zh-CN": "搜索功能",
+      "en-US": "Search actions"
+    },
+    "composer.noResults": {
+      "zh-CN": "暂无可用内容",
+      "en-US": "No available results"
+    },
+    "composer.page": {
+      "zh-CN": "第 {page} 页",
+      "en-US": "Page {page}"
+    },
+    "composer.seekRecording": {
+      "zh-CN": "试听进度",
+      "en-US": "Preview position"
+    },
+    "composer.returnKeyboard": {
+      "zh-CN": "返回键盘并删除录音",
+      "en-US": "Return to keyboard and discard recording"
+    },
+    "composer.returnKeyboardIdle": {
+      "zh-CN": "返回键盘",
+      "en-US": "Return to keyboard"
+    },
+    "composer.requestingMicrophone": {
+      "zh-CN": "正在请求麦克风…",
+      "en-US": "Requesting microphone…"
+    },
+    "composer.voicePlaybackPosition": {
+      "zh-CN": "{current} / {total}",
+      "en-US": "{current} / {total}"
+    },
+    "composer.pauseRecording": {
+      "zh-CN": "暂停录音",
+      "en-US": "Pause recording"
+    },
+    "composer.resumeRecording": {
+      "zh-CN": "继续录音",
+      "en-US": "Resume recording"
+    },
+    "composer.previewRecording": {
+      "zh-CN": "试听 / 暂停试听",
+      "en-US": "Play / pause preview"
+    },
+    "composer.voicePreviewFailed": {
+      "zh-CN": "暂时无法试听，可以继续录音或发送",
+      "en-US": "Preview unavailable. You can resume recording or send."
+    },
+    "composer.startRecording": {
+      "zh-CN": "开始录音",
+      "en-US": "Start recording"
+    },
+    "composer.holdToRecord": {
+      "zh-CN": "按住说话",
+      "en-US": "Hold to talk"
+    },
+    "composer.releaseToReview": {
+      "zh-CN": "松开试听 · 上滑取消",
+      "en-US": "Release to review · slide up to cancel"
+    },
+    "composer.stopRecording": {
+      "zh-CN": "停止录音",
+      "en-US": "Stop recording"
+    },
+    "composer.discardRecording": {
+      "zh-CN": "删除录音",
+      "en-US": "Discard recording"
+    },
+    "composer.uploads": {
+      "zh-CN": "待发送附件",
+      "en-US": "Pending attachments"
+    },
+    "composer.attachmentLimit": {
+      "zh-CN": "最多发送 {count} 张图片，已选中前 {count} 张。",
+      "en-US": "You can send up to {count} images. The first {count} are selected."
+    },
+    "composer.attachmentSingleFile": {
+      "zh-CN": "这次只选中了第一个附件。仅图片支持一次发送多张。",
+      "en-US": "Only the first attachment was selected. You can send multiple images at once."
+    },
+    "composer.attachmentSendFailed": {
+      "zh-CN": "发送失败，已保留附件和说明。请重试。",
+      "en-US": "Couldn't send the attachments. Your selection and caption are saved. Try again."
+    },
+    "composer.uploading": {
+      "zh-CN": "上传中",
+      "en-US": "Uploading"
+    },
+    "composer.uploadReady": {
+      "zh-CN": "可以发送",
+      "en-US": "Ready to send"
+    },
+    "composer.uploadFailed": {
+      "zh-CN": "上传失败",
+      "en-US": "Upload failed"
+    },
+    "composer.retryUpload": {
+      "zh-CN": "重试上传",
+      "en-US": "Retry upload"
+    },
+    "composer.removeUpload": {
+      "zh-CN": "移除附件",
+      "en-US": "Remove attachment"
+    },
+    "composer.dropFiles": {
+      "zh-CN": "松开以添加附件",
+      "en-US": "Drop to add attachments"
+    },
+    "composer.attachmentPreview": {
+      "zh-CN": "发送附件",
+      "en-US": "Send attachments"
+    },
+    "composer.imageAttachmentPreview": {
+      "zh-CN": "发送图片",
+      "en-US": "Send images"
+    },
+    "composer.videoAttachmentPreview": {
+      "zh-CN": "发送视频",
+      "en-US": "Send video"
+    },
+    "composer.caption": {
+      "zh-CN": "说明",
+      "en-US": "Caption"
+    },
+    "composer.fileCaption": {
+      "zh-CN": "添加文件说明",
+      "en-US": "Add a file caption"
+    },
+    "composer.videoCaption": {
+      "zh-CN": "添加视频说明",
+      "en-US": "Add a video caption"
+    },
+    "composer.imagesCaption": {
+      "zh-CN": "添加图片组说明",
+      "en-US": "Add a caption for these images"
+    },
+    "composer.imageCaption": {
+      "zh-CN": "添加图片说明",
+      "en-US": "Add an image caption"
+    },
+    "composer.emoji": {
+      "zh-CN": "表情",
+      "en-US": "Emoji"
+    },
+    "composer.sticker": {
+      "zh-CN": "贴纸",
+      "en-US": "Sticker"
+    },
+    "composer.mention": {
+      "zh-CN": "@",
+      "en-US": "@"
+    },
+    "composer.camera": {
+      "zh-CN": "拍摄",
+      "en-US": "Camera"
+    },
+    "composer.features": {
+      "zh-CN": "消息功能",
+      "en-US": "Message features"
+    },
+    "composer.voice": {
+      "zh-CN": "语音",
+      "en-US": "Voice"
+    },
+    "composer.image": {
+      "zh-CN": "图片",
+      "en-US": "Image"
+    },
+    "composer.markdown": {
+      "zh-CN": "Markdown",
+      "en-US": "Markdown"
+    },
+    "composer.richText": {
+      "zh-CN": "富文本",
+      "en-US": "Rich text"
+    },
+    "composer.moreMedia": {
+      "zh-CN": "媒体",
+      "en-US": "Media"
+    },
+    "composer.morePeople": {
+      "zh-CN": "人与位置",
+      "en-US": "People & places"
+    },
+    "composer.moreCollaboration": {
+      "zh-CN": "协作",
+      "en-US": "Collaboration"
+    },
+    "composer.moreRichContent": {
+      "zh-CN": "富内容",
+      "en-US": "Rich content"
+    },
+    "composer.moreBroadcast": {
+      "zh-CN": "广播",
+      "en-US": "Broadcast"
+    },
+    "composer.file": {
+      "zh-CN": "文件",
+      "en-US": "File"
+    },
+    "composer.album": {
+      "zh-CN": "相册",
+      "en-US": "Album"
+    },
+    "composer.video": {
+      "zh-CN": "视频",
+      "en-US": "Video"
+    },
+    "composer.location": {
+      "zh-CN": "位置",
+      "en-US": "Location"
+    },
+    "composer.card": {
+      "zh-CN": "名片",
+      "en-US": "Contact card"
+    },
+    "composer.schedule": {
+      "zh-CN": "日程",
+      "en-US": "Schedule"
+    },
+    "composer.task": {
+      "zh-CN": "任务",
+      "en-US": "Task"
+    },
+    "composer.vote": {
+      "zh-CN": "投票",
+      "en-US": "Vote"
+    },
+    "composer.poll": {
+      "zh-CN": "投票",
+      "en-US": "Poll"
+    },
+    "composer.richDoc": {
+      "zh-CN": "富文档",
+      "en-US": "Rich doc"
+    },
+    "composer.link": {
+      "zh-CN": "链接",
+      "en-US": "Link"
+    },
+    "composer.imageGroup": {
+      "zh-CN": "多图",
+      "en-US": "Multi-image"
+    },
+    "composer.thread": {
+      "zh-CN": "话题",
+      "en-US": "Thread"
+    },
+    "composer.notification": {
+      "zh-CN": "通知",
+      "en-US": "Notification"
+    },
+    "composer.custom": {
+      "zh-CN": "自定义",
+      "en-US": "Custom"
+    },
+    "composer.translation": {
+      "zh-CN": "翻译",
+      "en-US": "Translate"
+    },
+    "composer.permissionDenied": {
+      "zh-CN": "权限被拒绝",
+      "en-US": "Permission denied"
+    },
+    "composer.offline": {
+      "zh-CN": "离线，暂不可发送",
+      "en-US": "Offline — cannot send"
+    },
+    "composer.voiceReleaseSend": {
+      "zh-CN": "松开发送",
+      "en-US": "Release to send"
+    },
+    "composer.voiceReleaseCancel": {
+      "zh-CN": "松开取消",
+      "en-US": "Release to cancel"
+    },
+    "composer.voiceSlideUpCancel": {
+      "zh-CN": "上滑取消",
+      "en-US": "Slide up to cancel"
+    },
+    "composer.voiceSlideDownResume": {
+      "zh-CN": "下滑恢复发送",
+      "en-US": "Slide down to resume"
+    },
+    "composer.voiceTooShort": {
+      "zh-CN": "录音太短",
+      "en-US": "Recording too short"
+    },
+    "composer.voiceFailed": {
+      "zh-CN": "录音失败",
+      "en-US": "Recording failed"
+    },
+    "composer.replyTo": {
+      "zh-CN": "回复 {name}",
+      "en-US": "Reply to {name}"
+    },
+    "composer.replyFallback": {
+      "zh-CN": "消息",
+      "en-US": "message"
+    },
+    "composer.cancelReply": {
+      "zh-CN": "取消回复",
+      "en-US": "Cancel reply"
+    },
+    "composer.editingMessage": {
+      "zh-CN": "编辑消息",
+      "en-US": "Editing message"
+    },
+    "composer.cancelEdit": {
+      "zh-CN": "取消编辑",
+      "en-US": "Cancel edit"
+    },
+    "composer.saveEdit": {
+      "zh-CN": "保存编辑",
+      "en-US": "Save edit"
+    },
+    "composer.editingPlaceholder": {
+      "zh-CN": "编辑这条消息",
+      "en-US": "Edit this message"
+    },
+    "composer.expandInput": {
+      "zh-CN": "展开输入",
+      "en-US": "Expand input"
+    },
+    "composer.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "composer.collapseInput": {
+      "zh-CN": "收起输入",
+      "en-US": "Collapse input"
+    },
+    "composer.sending": {
+      "zh-CN": "发送中",
+      "en-US": "Sending"
+    },
+    "composer.shiftEnterHint": {
+      "zh-CN": "Shift+Enter 换行",
+      "en-US": "Shift+Enter for new line"
+    },
+    "composer.capabilityUnavailable": {
+      "zh-CN": "能力不可用",
+      "en-US": "Capability unavailable"
+    },
+    "composer.runtimeUnavailable": {
+      "zh-CN": "Runtime 不可用",
+      "en-US": "Runtime unavailable"
+    },
+    "message.recall": {
+      "zh-CN": "撤回",
+      "en-US": "Recall"
+    },
+    "message.edit": {
+      "zh-CN": "编辑",
+      "en-US": "Edit"
+    },
+    "message.delete": {
+      "zh-CN": "删除",
+      "en-US": "Delete"
+    },
+    "message.reply": {
+      "zh-CN": "回复",
+      "en-US": "Reply"
+    },
+    "message.forward": {
+      "zh-CN": "转发",
+      "en-US": "Forward"
+    },
+    "message.copy": {
+      "zh-CN": "复制",
+      "en-US": "Copy"
+    },
+    "message.resend": {
+      "zh-CN": "重试",
+      "en-US": "Retry"
+    },
+    "message.recalled": {
+      "zh-CN": "消息已撤回",
+      "en-US": "Message recalled"
+    },
+    "message.recalledSelf": {
+      "zh-CN": "你撤回了一条消息",
+      "en-US": "You recalled a message"
+    },
+    "message.recalledPeer": {
+      "zh-CN": "对方撤回了一条消息",
+      "en-US": "The other person recalled a message"
+    },
+    "message.recalledGroupOther": {
+      "zh-CN": "{name} 撤回了一条消息",
+      "en-US": "{name} recalled a message"
+    },
+    "message.edited": {
+      "zh-CN": "已编辑",
+      "en-US": "Edited"
+    },
+    "message.pinnedTitle": {
+      "zh-CN": "置顶消息",
+      "en-US": "Pinned messages"
+    },
+    "message.pinnedCount": {
+      "zh-CN": "{count} 条"
+    },
+    "message.pinnedPreview": {
+      "zh-CN": "{name}：{text}",
+      "en-US": "{name}: {text}"
+    },
+    "message.pinnedLocate": {
+      "zh-CN": "定位置顶消息：{preview}",
+      "en-US": "Go to pinned message: {preview}"
+    },
+    "message.pinnedOpenAll": {
+      "zh-CN": "查看全部 {count} 条置顶消息"
+    },
+    "message.pinnedFallback": {
+      "zh-CN": "置顶的消息",
+      "en-US": "Pinned message"
+    },
+    "message.selectMessage": {
+      "zh-CN": "选择 {label} 的消息",
+      "en-US": "Select the message from {label}"
+    },
+    "message.failed": {
+      "zh-CN": "发送失败",
+      "en-US": "Send failed"
+    },
+    "message.read": {
+      "zh-CN": "已读",
+      "en-US": "Read"
+    },
+    "message.unread": {
+      "zh-CN": "未读",
+      "en-US": "Unread"
+    },
+    "message.burned": {
+      "zh-CN": "阅后即焚",
+      "en-US": "Burn after read"
+    },
+    "message.menuAria": {
+      "zh-CN": "消息操作",
+      "en-US": "Message actions"
+    },
+    "message.spoilerReveal": {
+      "zh-CN": "剧透内容，点按显示",
+      "en-US": "Spoiler, select to reveal"
+    },
+    "message.imageGroupLabel": {
+      "zh-CN": "{count} 张图片"
+    },
+    "message.imageGroupItem": {
+      "zh-CN": "第 {index} 张图片，共 {count} 张",
+      "en-US": "Image {index} of {count}"
+    },
+    "message.imageGroupItemMore": {
+      "zh-CN": "第 {index} 张图片，共 {count} 张，另有 {more} 张未显示",
+      "en-US": "Image {index} of {count}, {more} more not shown"
+    },
+    "message.toolbarAria": {
+      "zh-CN": "消息快捷操作",
+      "en-US": "Quick message actions"
+    },
+    "message.reactAria": {
+      "zh-CN": "表情回应",
+      "en-US": "React"
+    },
+    "message.replyAria": {
+      "zh-CN": "回复",
+      "en-US": "Reply"
+    },
+    "message.previewAria": {
+      "zh-CN": "预览",
+      "en-US": "Preview"
+    },
+    "message.sending": {
+      "zh-CN": "发送中",
+      "en-US": "Sending"
+    },
+    "message.pending": {
+      "zh-CN": "等待发送",
+      "en-US": "Pending"
+    },
+    "message.sent": {
+      "zh-CN": "已发送",
+      "en-US": "Sent"
+    },
+    "message.readOnce": {
+      "zh-CN": "仅可查看一次",
+      "en-US": "View once"
+    },
+    "message.expired": {
+      "zh-CN": "已过期",
+      "en-US": "Expired"
+    },
+    "message.resendAria": {
+      "zh-CN": "发送失败，点击重试",
+      "en-US": "Send failed — tap to retry"
+    },
+    "message.sendFailedRetry": {
+      "zh-CN": "发送失败，重试",
+      "en-US": "Failed to send. Retry"
+    },
+    "message.readSummaryUnread": {
+      "zh-CN": "{count} 人未读",
+      "en-US": "{count} unread"
+    },
+    "message.readSummaryAllRead": {
+      "zh-CN": "全部已读",
+      "en-US": "Read by all"
+    },
+    "message.readReceiptAria": {
+      "zh-CN": "查看已读详情：{summary}",
+      "en-US": "Read receipts: {summary}"
+    },
+    "message.deleted": {
+      "zh-CN": "消息已删除",
+      "en-US": "Message deleted"
+    },
+    "messageMenu.reply": {
+      "zh-CN": "回复",
+      "en-US": "Reply"
+    },
+    "messageMenu.forward": {
+      "zh-CN": "转发",
+      "en-US": "Forward"
+    },
+    "messageMenu.recall": {
+      "zh-CN": "撤回",
+      "en-US": "Recall"
+    },
+    "messageMenu.resend": {
+      "zh-CN": "重新发送",
+      "en-US": "Resend"
+    },
+    "messageMenu.multiSelect": {
+      "zh-CN": "多选",
+      "en-US": "Multi-select"
+    },
+    "messageMenu.mark": {
+      "zh-CN": "标记",
+      "en-US": "Mark"
+    },
+    "messageMenu.pin": {
+      "zh-CN": "置顶消息",
+      "en-US": "Pin message"
+    },
+    "messageMenu.pinSelf": {
+      "zh-CN": "仅自己置顶",
+      "en-US": "Pin for me"
+    },
+    "messageMenu.unpin": {
+      "zh-CN": "取消置顶",
+      "en-US": "Unpin"
+    },
+    "messageMenu.edit": {
+      "zh-CN": "编辑",
+      "en-US": "Edit"
+    },
+    "messageMenu.preview": {
+      "zh-CN": "预览",
+      "en-US": "Preview"
+    },
+    "messageMenu.downloadMedia": {
+      "zh-CN": "下载",
+      "en-US": "Download"
+    },
+    "messageMenu.noActions": {
+      "zh-CN": "暂无可用操作",
+      "en-US": "No actions available"
+    },
+    "messageMenu.reactionsAria": {
+      "zh-CN": "表情回应",
+      "en-US": "Reactions"
+    },
+    "messageMenu.quickActionsAria": {
+      "zh-CN": "快捷操作",
+      "en-US": "Quick actions"
+    },
+    "messageMenu.moreActionsAria": {
+      "zh-CN": "更多操作",
+      "en-US": "More actions"
+    },
+    "messageMenu.moreEmojiAria": {
+      "zh-CN": "更多表情",
+      "en-US": "More emoji"
+    },
+    "messageMenu.downloadingMedia": {
+      "zh-CN": "下载中",
+      "en-US": "Downloading"
+    },
+    "messageMenu.downloadedMedia": {
+      "zh-CN": "已下载",
+      "en-US": "Downloaded"
+    },
+    "business.task": {
+      "zh-CN": "任务",
+      "en-US": "Task"
+    },
+    "business.schedule": {
+      "zh-CN": "日程",
+      "en-US": "Schedule"
+    },
+    "business.vote": {
+      "zh-CN": "投票",
+      "en-US": "Vote"
+    },
+    "business.announcement": {
+      "zh-CN": "公告",
+      "en-US": "Announcement"
+    },
+    "business.miniProgram": {
+      "zh-CN": "小程序",
+      "en-US": "Mini program"
+    },
+    "business.appId": {
+      "zh-CN": "小程序 ID",
+      "en-US": "App ID"
+    },
+    "business.path": {
+      "zh-CN": "页面路径",
+      "en-US": "Path"
+    },
+    "business.status": {
+      "zh-CN": "状态",
+      "en-US": "Status"
+    },
+    "business.owner": {
+      "zh-CN": "负责人",
+      "en-US": "Owner"
+    },
+    "business.assignee": {
+      "zh-CN": "执行人",
+      "en-US": "Assignee"
+    },
+    "business.dueTime": {
+      "zh-CN": "截止时间",
+      "en-US": "Due"
+    },
+    "business.location": {
+      "zh-CN": "地点",
+      "en-US": "Location"
+    },
+    "business.participants": {
+      "zh-CN": "参与人",
+      "en-US": "Participants"
+    },
+    "business.options": {
+      "zh-CN": "选项",
+      "en-US": "Options"
+    },
+    "business.optionCount": {
+      "zh-CN": "{count} 个选项"
+    },
+    "business.voteCount": {
+      "zh-CN": "{count} 票"
+    },
+    "business.viewDetail": {
+      "zh-CN": "查看详情",
+      "en-US": "View details"
+    },
+    "business.expand": {
+      "zh-CN": "展开",
+      "en-US": "Expand"
+    },
+    "business.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "connection.connecting": {
+      "zh-CN": "正在连接…",
+      "en-US": "Connecting…"
+    },
+    "connection.syncing": {
+      "zh-CN": "正在同步消息…",
+      "en-US": "Syncing messages…"
+    },
+    "connection.switching": {
+      "zh-CN": "正在切换线路…",
+      "en-US": "Switching connection…"
+    },
+    "connection.reconnecting": {
+      "zh-CN": "连接已断开，正在重连…",
+      "en-US": "Connection lost. Reconnecting…"
+    },
+    "connection.waitingForNetwork": {
+      "zh-CN": "网络不可用，恢复后会自动重连",
+      "en-US": "No network. Reconnects when it is back."
+    },
+    "connection.serviceUnavailable": {
+      "zh-CN": "服务暂时不可用，正在自动恢复…",
+      "en-US": "Service temporarily unavailable. Recovering…"
+    },
+    "connection.kicked": {
+      "zh-CN": "已在其他设备登录",
+      "en-US": "Signed in on another device"
+    },
+    "connection.expired": {
+      "zh-CN": "登录已过期",
+      "en-US": "Your sign-in has expired"
+    },
+    "connection.upgradeRequired": {
+      "zh-CN": "需要更新后才能继续使用",
+      "en-US": "Update the app to keep using it"
+    },
+    "connection.tenantUnavailable": {
+      "zh-CN": "服务已暂停",
+      "en-US": "Service suspended"
+    },
+    "connection.retryIn": {
+      "zh-CN": "{seconds} 秒后重试",
+      "en-US": "Retrying in {seconds}s"
+    },
+    "connection.retry": {
+      "zh-CN": "立即重试",
+      "en-US": "Retry now"
+    },
+    "connection.signIn": {
+      "zh-CN": "重新登录",
+      "en-US": "Sign in again"
+    },
+    "connection.update": {
+      "zh-CN": "立即更新",
+      "en-US": "Update now"
+    },
+    "connection.diagnose": {
+      "zh-CN": "诊断",
+      "en-US": "Diagnose"
+    },
+    "connection.developmentMode": {
+      "zh-CN": "开发模式",
+      "en-US": "Development mode"
+    },
+    "accessDiagnostics.title": {
+      "zh-CN": "网络与线路",
+      "en-US": "Network and lines"
+    },
+    "accessDiagnostics.modeTitle": {
+      "zh-CN": "连接模式",
+      "en-US": "Connection mode"
+    },
+    "accessDiagnostics.modeRace": {
+      "zh-CN": "协议竞速",
+      "en-US": "Protocol racing"
+    },
+    "accessDiagnostics.modeRaceHint": {
+      "zh-CN": "并行尝试 WebSocket 和 QUIC，使用先连通的协议",
+      "en-US": "Try WebSocket and QUIC in parallel and use the first to connect"
+    },
+    "accessDiagnostics.modeWsHint": {
+      "zh-CN": "使用 TCP，兼容常见代理和企业网络",
+      "en-US": "Uses TCP and works with common proxies and corporate networks"
+    },
+    "accessDiagnostics.modeQuicHint": {
+      "zh-CN": "使用 UDP，适用于允许 QUIC 的网络",
+      "en-US": "Uses UDP on networks that allow QUIC"
+    },
+    "accessDiagnostics.current": {
+      "zh-CN": "当前线路",
+      "en-US": "Current line"
+    },
+    "accessDiagnostics.lines": {
+      "zh-CN": "全部线路",
+      "en-US": "All lines"
+    },
+    "accessDiagnostics.recovery": {
+      "zh-CN": "恢复工具",
+      "en-US": "Recovery"
+    },
+    "accessDiagnostics.accessPoint": {
+      "zh-CN": "接入点",
+      "en-US": "Access point"
+    },
+    "accessDiagnostics.region": {
+      "zh-CN": "区域",
+      "en-US": "Region"
+    },
+    "accessDiagnostics.protocol": {
+      "zh-CN": "协议",
+      "en-US": "Protocol"
+    },
+    "accessDiagnostics.rtt": {
+      "zh-CN": "延迟",
+      "en-US": "Latency"
+    },
+    "accessDiagnostics.serial": {
+      "zh-CN": "清单版本",
+      "en-US": "Manifest version"
+    },
+    "accessDiagnostics.source": {
+      "zh-CN": "清单来源",
+      "en-US": "Manifest source"
+    },
+    "accessDiagnostics.manifest": {
+      "zh-CN": "清单状态",
+      "en-US": "Manifest status"
+    },
+    "accessDiagnostics.reportedAccessPoint": {
+      "zh-CN": "服务端报告的接入点",
+      "en-US": "Reported by the server"
+    },
+    "accessDiagnostics.recoveryRounds": {
+      "zh-CN": "已尝试恢复轮数",
+      "en-US": "Recovery rounds so far"
+    },
+    "accessDiagnostics.manifestValid": {
+      "zh-CN": "有效",
+      "en-US": "Valid"
+    },
+    "accessDiagnostics.manifestStale": {
+      "zh-CN": "已过期",
+      "en-US": "Expired"
+    },
+    "accessDiagnostics.manifestNone": {
+      "zh-CN": "暂无清单",
+      "en-US": "None yet"
+    },
+    "accessDiagnostics.on": {
+      "zh-CN": "开启",
+      "en-US": "On"
+    },
+    "accessDiagnostics.off": {
+      "zh-CN": "关闭",
+      "en-US": "Off"
+    },
+    "accessDiagnostics.rttGood": {
+      "zh-CN": "良好",
+      "en-US": "Good"
+    },
+    "accessDiagnostics.rttFair": {
+      "zh-CN": "一般",
+      "en-US": "Fair"
+    },
+    "accessDiagnostics.rttPoor": {
+      "zh-CN": "较差",
+      "en-US": "Poor"
+    },
+    "accessDiagnostics.sourceSeed": {
+      "zh-CN": "内置种子",
+      "en-US": "Built-in seed"
+    },
+    "accessDiagnostics.sourceMirror": {
+      "zh-CN": "镜像",
+      "en-US": "Mirror"
+    },
+    "accessDiagnostics.sourceRecovery": {
+      "zh-CN": "恢复链接",
+      "en-US": "Recovery link"
+    },
+    "accessDiagnostics.sourceDevelopment": {
+      "zh-CN": "开发配置",
+      "en-US": "Development configuration"
+    },
+    "accessDiagnostics.sourceNone": {
+      "zh-CN": "无",
+      "en-US": "None"
+    },
+    "accessDiagnostics.statusActive": {
+      "zh-CN": "可用",
+      "en-US": "Available"
+    },
+    "accessDiagnostics.statusDraining": {
+      "zh-CN": "即将下线",
+      "en-US": "Draining"
+    },
+    "accessDiagnostics.statusDisabled": {
+      "zh-CN": "已停用",
+      "en-US": "Disabled"
+    },
+    "accessDiagnostics.statusUnknown": {
+      "zh-CN": "未知",
+      "en-US": "Unknown"
+    },
+    "accessDiagnostics.breakerOpen": {
+      "zh-CN": "已熔断",
+      "en-US": "Circuit open"
+    },
+    "accessDiagnostics.breakerHalfOpen": {
+      "zh-CN": "试探中",
+      "en-US": "Testing"
+    },
+    "accessDiagnostics.currentTag": {
+      "zh-CN": "当前",
+      "en-US": "Current"
+    },
+    "accessDiagnostics.pinnedTag": {
+      "zh-CN": "已固定",
+      "en-US": "Pinned"
+    },
+    "accessDiagnostics.pin": {
+      "zh-CN": "固定",
+      "en-US": "Pin"
+    },
+    "accessDiagnostics.unpin": {
+      "zh-CN": "取消固定",
+      "en-US": "Unpin"
+    },
+    "accessDiagnostics.noLines": {
+      "zh-CN": "暂无可用线路",
+      "en-US": "No lines available"
+    },
+    "accessDiagnostics.refresh": {
+      "zh-CN": "立即刷新",
+      "en-US": "Refresh now"
+    },
+    "accessDiagnostics.export": {
+      "zh-CN": "复制诊断",
+      "en-US": "Copy diagnostics"
+    },
+    "accessDiagnostics.import": {
+      "zh-CN": "导入",
+      "en-US": "Import"
+    },
+    "accessDiagnostics.importLabel": {
+      "zh-CN": "导入恢复链接",
+      "en-US": "Import a recovery link"
+    },
+    "accessDiagnostics.importPlaceholder": {
+      "zh-CN": "粘贴 flare-recover:// 链接",
+      "en-US": "Paste a flare-recover:// link"
+    },
+    "accessDiagnostics.importHint": {
+      "zh-CN": "线路一直无法恢复时，可向客服索取恢复链接。",
+      "en-US": "If the service does not come back, ask support for a recovery link."
+    },
+    "accessDiagnostics.healthy": {
+      "zh-CN": "线路正常",
+      "en-US": "Connection is healthy"
+    },
+    "accessDiagnostics.notConnected": {
+      "zh-CN": "当前没有连接",
+      "en-US": "Not connected"
+    },
+    "accessDiagnostics.accessPointMismatch": {
+      "zh-CN": "服务端报告的接入点与当前线路不一致，连接不受影响",
+      "en-US": "The server reports a different access point. The connection is not affected."
+    },
+    "accessDiagnostics.manifestStaleNotice": {
+      "zh-CN": "线路清单已过期，仍可连接，正在更新",
+      "en-US": "The line manifest has expired. You can still connect while it updates."
+    },
+    "accessDiagnostics.mirror": {
+      "zh-CN": "线路清单镜像",
+      "en-US": "Directory mirrors"
+    },
+    "accessDiagnostics.mirrorHint": {
+      "zh-CN": "刷新会从已配置的镜像同步签名线路清单。",
+      "en-US": "Refresh checks configured mirrors for a signed access directory."
+    },
+    "accessDiagnostics.mirrorOlder": {
+      "zh-CN": "版本较旧，已忽略",
+      "en-US": "Older version ignored"
+    },
+    "accessDiagnostics.mirrorRejected": {
+      "zh-CN": "校验失败，已忽略",
+      "en-US": "Verification failed"
+    },
+    "accessDiagnostics.mirrorUnavailable": {
+      "zh-CN": "镜像未响应",
+      "en-US": "Mirror unavailable"
+    },
+    "accessDiagnostics.refreshAdopted": {
+      "zh-CN": "线路已更新",
+      "en-US": "Lines updated"
+    },
+    "accessDiagnostics.refreshUpToDate": {
+      "zh-CN": "线路已是最新",
+      "en-US": "Lines are up to date"
+    },
+    "accessDiagnostics.refreshFailed": {
+      "zh-CN": "暂时无法更新线路，稍后会自动重试",
+      "en-US": "Could not update the lines. Retrying automatically."
+    },
+    "accessDiagnostics.refreshSkipped": {
+      "zh-CN": "开发模式下线路由配置决定",
+      "en-US": "In development mode the lines come from the configuration."
+    },
+    "accessDiagnostics.importAdopted": {
+      "zh-CN": "恢复链接已导入，正在切换线路",
+      "en-US": "Recovery link imported. Switching lines."
+    },
+    "accessDiagnostics.importUnchanged": {
+      "zh-CN": "这条链接已经导入过",
+      "en-US": "This link was already imported."
+    },
+    "accessDiagnostics.importRollback": {
+      "zh-CN": "这条链接比本机线路旧，不需要导入",
+      "en-US": "This link is older than the lines on this device."
+    },
+    "accessDiagnostics.importExpired": {
+      "zh-CN": "这条链接已过期，请重新获取",
+      "en-US": "This link has expired. Ask for a new one."
+    },
+    "accessDiagnostics.importWrongApp": {
+      "zh-CN": "这条链接不属于当前应用",
+      "en-US": "This link belongs to another app."
+    },
+    "accessDiagnostics.importDevelopmentMode": {
+      "zh-CN": "开发模式不使用恢复链接",
+      "en-US": "Recovery links are not used in development mode."
+    },
+    "accessDiagnostics.importUntrusted": {
+      "zh-CN": "链接校验失败，请确认它来自官方渠道",
+      "en-US": "This link could not be verified. Make sure it came from an official channel."
+    },
+    "accessDiagnostics.importMalformed": {
+      "zh-CN": "链接格式不正确，请完整复制后重试",
+      "en-US": "This link is malformed. Copy the whole link and try again."
+    },
+    "accessDiagnostics.importRejected": {
+      "zh-CN": "无法导入这条链接",
+      "en-US": "This link cannot be imported."
+    },
+    "accessDiagnostics.exportCopied": {
+      "zh-CN": "诊断信息已复制",
+      "en-US": "Diagnostics copied"
+    },
+    "accessDiagnostics.exportFailed": {
+      "zh-CN": "复制失败，请重试",
+      "en-US": "Could not copy. Try again."
+    },
+    "updatePrompt.titleAvailable": {
+      "zh-CN": "发现新版本",
+      "en-US": "New version available"
+    },
+    "updatePrompt.titleRequired": {
+      "zh-CN": "需要更新",
+      "en-US": "Update required"
+    },
+    "updatePrompt.titleMetered": {
+      "zh-CN": "使用计费网络下载？",
+      "en-US": "Download on a metered network?"
+    },
+    "updatePrompt.titleDownloading": {
+      "zh-CN": "正在下载更新",
+      "en-US": "Downloading update"
+    },
+    "updatePrompt.titleVerifying": {
+      "zh-CN": "正在校验更新",
+      "en-US": "Verifying update"
+    },
+    "updatePrompt.titleReady": {
+      "zh-CN": "更新已就绪",
+      "en-US": "Update ready"
+    },
+    "updatePrompt.titleInstalling": {
+      "zh-CN": "正在安装更新",
+      "en-US": "Installing update"
+    },
+    "updatePrompt.titleFailed": {
+      "zh-CN": "更新失败",
+      "en-US": "Update failed"
+    },
+    "updatePrompt.version": {
+      "zh-CN": "版本",
+      "en-US": "Version"
+    },
+    "updatePrompt.notes": {
+      "zh-CN": "更新内容",
+      "en-US": "What's new"
+    },
+    "updatePrompt.messageRequired": {
+      "zh-CN": "当前版本已停止支持，更新后才能继续使用。",
+      "en-US": "This version is no longer supported. Update to keep using the app."
+    },
+    "updatePrompt.messageRequiredReadOnly": {
+      "zh-CN": "更新后才能发送消息，现在可以继续浏览本地内容。",
+      "en-US": "Update to send messages. You can keep browsing what is on this device."
+    },
+    "updatePrompt.messageMetered": {
+      "zh-CN": "当前是计费网络，这次下载约",
+      "en-US": "You are on a metered network. This download is about"
+    },
+    "updatePrompt.messageMeteredUnknown": {
+      "zh-CN": "当前是计费网络，下载会消耗流量。",
+      "en-US": "You are on a metered network. The download will use data."
+    },
+    "updatePrompt.messageReady": {
+      "zh-CN": "重启后新版本生效，应用不会自动重启。",
+      "en-US": "The new version starts after a restart. The app will not restart by itself."
+    },
+    "updatePrompt.failManifestUnavailable": {
+      "zh-CN": "暂时获取不到更新信息，请检查网络后重试。",
+      "en-US": "Could not get the update information. Check your network and try again."
+    },
+    "updatePrompt.failManifestRejected": {
+      "zh-CN": "更新信息未通过校验。",
+      "en-US": "The update information failed verification."
+    },
+    "updatePrompt.failNoArtifact": {
+      "zh-CN": "这个版本暂时没有适合本设备的安装包。",
+      "en-US": "This version has no package for this device yet."
+    },
+    "updatePrompt.failInsufficientSpace": {
+      "zh-CN": "存储空间不足，清理后重试。",
+      "en-US": "Not enough storage. Free up some space and try again."
+    },
+    "updatePrompt.failDownload": {
+      "zh-CN": "下载失败，请检查网络后重试。",
+      "en-US": "The download failed. Check your network and try again."
+    },
+    "updatePrompt.failHashMismatch": {
+      "zh-CN": "下载的文件未通过校验，请重试。",
+      "en-US": "The download failed verification. Try again."
+    },
+    "updatePrompt.failInstall": {
+      "zh-CN": "安装失败，请重试。",
+      "en-US": "The installation failed. Try again."
+    },
+    "updatePrompt.failSignatureMismatch": {
+      "zh-CN": "安装包签名不匹配，已停止安装。",
+      "en-US": "The package signature does not match. Installation stopped."
+    },
+    "updatePrompt.failDowngrade": {
+      "zh-CN": "不能安装比当前更旧的版本。",
+      "en-US": "A version older than this one cannot be installed."
+    },
+    "updatePrompt.failNotSkippable": {
+      "zh-CN": "这个版本不能跳过。",
+      "en-US": "This version cannot be skipped."
+    },
+    "updatePrompt.failUnknown": {
+      "zh-CN": "更新没有完成，请稍后重试。",
+      "en-US": "The update did not finish. Try again later."
+    },
+    "updatePrompt.continueDownload": {
+      "zh-CN": "继续下载",
+      "en-US": "Continue download"
+    },
+    "updatePrompt.restart": {
+      "zh-CN": "重启以完成更新",
+      "en-US": "Restart to finish updating"
+    },
+    "updatePrompt.retry": {
+      "zh-CN": "重试",
+      "en-US": "Try again"
+    },
+    "updatePrompt.fallbackWebsite": {
+      "zh-CN": "前往官网下载",
+      "en-US": "Download from the website"
+    },
+    "updatePrompt.fallbackStore": {
+      "zh-CN": "前往应用商店",
+      "en-US": "Go to the app store"
+    },
+    "updatePrompt.later": {
+      "zh-CN": "稍后",
+      "en-US": "Later"
+    },
+    "updatePrompt.background": {
+      "zh-CN": "后台下载",
+      "en-US": "Download in background"
+    },
+    "updatePrompt.skip": {
+      "zh-CN": "跳过此版本",
+      "en-US": "Skip this version"
+    },
+    "updatePrompt.continueReadOnly": {
+      "zh-CN": "继续浏览",
+      "en-US": "Keep browsing"
+    },
+    "progressBar.label": {
+      "zh-CN": "进度",
+      "en-US": "Progress"
+    },
+    "progressBar.loading": {
+      "zh-CN": "进行中",
+      "en-US": "In progress"
+    },
+    "versionPanel.title": {
+      "zh-CN": "版本信息",
+      "en-US": "Version information"
+    },
+    "versionPanel.updates": {
+      "zh-CN": "软件更新",
+      "en-US": "Software updates"
+    },
+    "versionPanel.version": {
+      "zh-CN": "版本",
+      "en-US": "Version"
+    },
+    "versionPanel.build": {
+      "zh-CN": "构建号",
+      "en-US": "Build"
+    },
+    "versionPanel.channel": {
+      "zh-CN": "渠道",
+      "en-US": "Channel"
+    },
+    "versionPanel.channelStable": {
+      "zh-CN": "正式版",
+      "en-US": "Stable"
+    },
+    "versionPanel.channelBeta": {
+      "zh-CN": "测试版",
+      "en-US": "Beta"
+    },
+    "versionPanel.channelInternal": {
+      "zh-CN": "内部版",
+      "en-US": "Internal"
+    },
+    "versionPanel.check": {
+      "zh-CN": "检查更新",
+      "en-US": "Check for updates"
+    },
+    "versionPanel.checking": {
+      "zh-CN": "正在检查…",
+      "en-US": "Checking…"
+    },
+    "versionPanel.upToDate": {
+      "zh-CN": "已是最新版本",
+      "en-US": "Up to date"
+    },
+    "settingsRow.badge": {
+      "zh-CN": "有新内容",
+      "en-US": "New"
+    },
+    "state.idle": {
+      "zh-CN": "空闲",
+      "en-US": "Idle"
+    },
+    "state.loading": {
+      "zh-CN": "加载中",
+      "en-US": "Loading"
+    },
+    "state.refreshing": {
+      "zh-CN": "刷新中",
+      "en-US": "Refreshing"
+    },
+    "state.empty": {
+      "zh-CN": "暂无内容",
+      "en-US": "Empty"
+    },
+    "state.offline": {
+      "zh-CN": "离线",
+      "en-US": "Offline"
+    },
+    "state.reconnecting": {
+      "zh-CN": "正在重连",
+      "en-US": "Reconnecting"
+    },
+    "state.ready": {
+      "zh-CN": "就绪",
+      "en-US": "Ready"
+    },
+    "state.sending": {
+      "zh-CN": "发送中",
+      "en-US": "Sending"
+    },
+    "state.sent": {
+      "zh-CN": "已发送",
+      "en-US": "Sent"
+    },
+    "state.failed": {
+      "zh-CN": "失败",
+      "en-US": "Failed"
+    },
+    "state.disabled": {
+      "zh-CN": "不可用",
+      "en-US": "Disabled"
+    },
+    "state.permissionDenied": {
+      "zh-CN": "权限被拒绝",
+      "en-US": "Permission denied"
+    },
+    "state.capabilityUnavailable": {
+      "zh-CN": "能力不可用",
+      "en-US": "Capability unavailable"
+    },
+    "state.runtimeUnavailable": {
+      "zh-CN": "Runtime 不可用",
+      "en-US": "Runtime unavailable"
+    },
+    "theme.light": {
+      "zh-CN": "浅色",
+      "en-US": "Light"
+    },
+    "theme.dark": {
+      "zh-CN": "深色",
+      "en-US": "Dark"
+    },
+    "theme.system": {
+      "zh-CN": "跟随系统",
+      "en-US": "System"
+    },
+    "theme.compact": {
+      "zh-CN": "紧凑",
+      "en-US": "Compact"
+    },
+    "theme.callDark": {
+      "zh-CN": "通话暗色",
+      "en-US": "Call dark"
+    },
+    "theme.highContrast": {
+      "zh-CN": "高对比度",
+      "en-US": "High contrast"
+    },
+    "common.back": {
+      "zh-CN": "返回",
+      "en-US": "Back"
+    },
+    "common.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel",
+      "ja-JP": "キャンセル"
+    },
+    "common.confirm": {
+      "zh-CN": "确定",
+      "en-US": "Confirm",
+      "ja-JP": "確認"
+    },
+    "common.retry": {
+      "zh-CN": "重试",
+      "en-US": "Retry",
+      "ja-JP": "再試行"
+    },
+    "common.close": {
+      "zh-CN": "关闭",
+      "en-US": "Close"
+    },
+    "common.drawerLabel": {
+      "zh-CN": "侧边面板",
+      "en-US": "Side panel"
+    },
+    "common.modalLabel": {
+      "zh-CN": "对话框",
+      "en-US": "Dialog"
+    },
+    "common.filters": {
+      "zh-CN": "筛选",
+      "en-US": "Filters"
+    },
+    "common.loading": {
+      "zh-CN": "加载中",
+      "en-US": "Loading",
+      "ja-JP": "読み込み中"
+    },
+    "common.operationFailed": {
+      "zh-CN": "操作失败，请重试",
+      "en-US": "Something went wrong. Try again."
+    },
+    "common.logout": {
+      "zh-CN": "退出登录",
+      "en-US": "Sign out"
+    },
+    "common.language": {
+      "zh-CN": "语言",
+      "en-US": "Language"
+    },
+    "common.theme": {
+      "zh-CN": "主题",
+      "en-US": "Theme"
+    },
+    "common.reject": {
+      "zh-CN": "拒绝",
+      "en-US": "Reject"
+    },
+    "common.copy": {
+      "zh-CN": "复制",
+      "en-US": "Copy"
+    },
+    "common.sticker": {
+      "zh-CN": "贴纸",
+      "en-US": "Sticker"
+    },
+    "common.clear": {
+      "zh-CN": "清除",
+      "en-US": "Clear"
+    },
+    "common.timeRange": {
+      "zh-CN": "时间范围",
+      "en-US": "Time range"
+    },
+    "common.today": {
+      "zh-CN": "今天",
+      "en-US": "Today"
+    },
+    "common.everyone": {
+      "zh-CN": "所有人",
+      "en-US": "Everyone"
+    },
+    "common.required": {
+      "zh-CN": "必填",
+      "en-US": "Required"
+    },
+    "common.myQrCode": {
+      "zh-CN": "我的二维码",
+      "en-US": "My QR code"
+    },
+    "common.settings": {
+      "zh-CN": "设置",
+      "en-US": "Settings"
+    },
+    "common.currentDevice": {
+      "zh-CN": "当前设备",
+      "en-US": "This device"
+    },
+    "common.search": {
+      "zh-CN": "搜索",
+      "en-US": "Search",
+      "ja-JP": "検索"
+    },
+    "common.comment": {
+      "zh-CN": "评论",
+      "en-US": "Comment"
+    },
+    "common.moments": {
+      "zh-CN": "圈子",
+      "en-US": "Moments"
+    },
+    "common.more": {
+      "zh-CN": "更多",
+      "en-US": "More"
+    },
+    "common.delete": {
+      "zh-CN": "删除",
+      "en-US": "Delete"
+    },
+    "common.showInFolder": {
+      "zh-CN": "在文件夹中显示",
+      "en-US": "Show in folder"
+    },
+    "common.report": {
+      "zh-CN": "举报",
+      "en-US": "Report"
+    },
+    "common.send": {
+      "zh-CN": "发送",
+      "en-US": "Send"
+    },
+    "common.reload": {
+      "zh-CN": "重新加载",
+      "en-US": "Reload"
+    },
+    "common.yesterday": {
+      "zh-CN": "昨天",
+      "en-US": "Yesterday"
+    },
+    "common.unread": {
+      "zh-CN": "未读",
+      "en-US": "Unread"
+    },
+    "common.loadMore": {
+      "zh-CN": "加载更多",
+      "en-US": "Load more"
+    },
+    "common.save": {
+      "zh-CN": "保存",
+      "en-US": "Save"
+    },
+    "listRefresh": {
+      "comment": [
+        "// Pull to refresh and the refresh key of a list (FlareConversationListContainer)."
+      ]
+    },
+    "listRefresh.refresh": {
+      "zh-CN": "刷新",
+      "en-US": "Refresh"
+    },
+    "listRefresh.pull": {
+      "zh-CN": "下拉刷新",
+      "en-US": "Pull to refresh"
+    },
+    "listRefresh.release": {
+      "zh-CN": "松开刷新",
+      "en-US": "Release to refresh"
+    },
+    "listRefresh.refreshing": {
+      "zh-CN": "正在刷新",
+      "en-US": "Refreshing"
+    },
+    "activityList": {
+      "comment": [
+        "// FlareActivityList: what a screen reader hears after an unread row's title (the dot is the sighted half)."
+      ]
+    },
+    "activityList.unreadSuffix": {
+      "zh-CN": "，未读",
+      "en-US": ", unread"
+    },
+    "notifications.newAlert": {
+      "zh-CN": "收到新的提醒",
+      "en-US": "New notification"
+    },
+    "notifications.openApp": {
+      "zh-CN": "打开应用",
+      "en-US": "Open app"
+    },
+    "notifications.trayUnread": {
+      "zh-CN": "{label} 条未读",
+      "en-US": "{label} unread"
+    },
+    "groupPermissionMatrix.title": {
+      "zh-CN": "群设置",
+      "en-US": "Group settings"
+    },
+    "groupPermissionMatrix.readOnlyHint": {
+      "zh-CN": "仅群主和管理员可修改",
+      "en-US": "Only the owner and admins can change these"
+    },
+    "groupPermissionMatrix.joinPolicy": {
+      "zh-CN": "加群方式",
+      "en-US": "Join policy"
+    },
+    "groupPermissionMatrix.joinPolicyDescription": {
+      "zh-CN": "决定他人如何加入本群",
+      "en-US": "How people can join this group"
+    },
+    "groupPermissionMatrix.joinInvite": {
+      "zh-CN": "仅邀请",
+      "en-US": "Invite only"
+    },
+    "groupPermissionMatrix.joinApproval": {
+      "zh-CN": "需管理员审批",
+      "en-US": "Admin approval required"
+    },
+    "groupPermissionMatrix.joinOpen": {
+      "zh-CN": "允许直接加入",
+      "en-US": "Anyone can join"
+    },
+    "groupPermissionMatrix.unknownJoinPolicy": {
+      "zh-CN": "当前加群方式未知，请重新选择",
+      "en-US": "Join policy unknown, please choose again"
+    },
+    "groupPermissionMatrix.muteAll": {
+      "zh-CN": "全员禁言",
+      "en-US": "Mute all members"
+    },
+    "groupPermissionMatrix.muteAllDescription": {
+      "zh-CN": "开启后仅群主和管理员可发言",
+      "en-US": "Only the owner and admins can post while on"
+    },
+    "groupPermissionMatrix.onlyAdminCanAtAll": {
+      "zh-CN": "仅管理员可 @所有人",
+      "en-US": "Only admins can @everyone"
+    },
+    "groupPermissionMatrix.onlyAdminCanAtAllDescription": {
+      "zh-CN": "限制 @所有人 的使用范围",
+      "en-US": "Limit who can use @everyone"
+    },
+    "groupPermissionMatrix.onlyAdminCanPin": {
+      "zh-CN": "仅管理员可置顶消息",
+      "en-US": "Only admins can pin messages"
+    },
+    "groupPermissionMatrix.onlyAdminCanPinDescription": {
+      "zh-CN": "限制群内置顶消息的权限",
+      "en-US": "Limit who can pin messages in this group"
+    },
+    "groupPermissionMatrix.shareCardPermission": {
+      "zh-CN": "允许分享群名片",
+      "en-US": "Allow sharing the group card"
+    },
+    "groupPermissionMatrix.shareCardPermissionDescription": {
+      "zh-CN": "关闭后成员不能把本群分享给他人",
+      "en-US": "Members cannot share this group while off"
+    },
+    "groupPermissionMatrix.on": {
+      "zh-CN": "已开启",
+      "en-US": "On"
+    },
+    "groupPermissionMatrix.off": {
+      "zh-CN": "已关闭",
+      "en-US": "Off"
+    },
+    "groupPermissionMatrix.busy": {
+      "zh-CN": "提交中",
+      "en-US": "Saving"
+    },
+    "groupPermissionMatrix.retry": {
+      "zh-CN": "重试",
+      "en-US": "Retry"
+    },
+    "groupPermissionMatrix.dismissError": {
+      "zh-CN": "忽略此错误",
+      "en-US": "Dismiss error"
+    },
+    "conversationBatchToolbar.selected": {
+      "zh-CN": "已选",
+      "en-US": "Selected"
+    },
+    "conversationBatchToolbar.empty": {
+      "zh-CN": "请选择会话",
+      "en-US": "Select conversations"
+    },
+    "conversationBatchToolbar.markRead": {
+      "zh-CN": "标为已读",
+      "en-US": "Mark as read"
+    },
+    "conversationBatchToolbar.mute": {
+      "zh-CN": "免打扰",
+      "en-US": "Mute"
+    },
+    "conversationBatchToolbar.archive": {
+      "zh-CN": "归档",
+      "en-US": "Archive"
+    },
+    "conversationBatchToolbar.cancel": {
+      "zh-CN": "取消选择",
+      "en-US": "Clear selection"
+    },
+    "conversationBatchToolbar.busy": {
+      "zh-CN": "处理中",
+      "en-US": "Working"
+    },
+    "conversationBatchToolbar.succeededSummary": {
+      "zh-CN": "成功 {n} 项",
+      "en-US": "{n} succeeded"
+    },
+    "conversationBatchToolbar.failedSummary": {
+      "zh-CN": "{n} 项失败",
+      "en-US": "{n} failed"
+    },
+    "conversationBatchToolbar.retryFailed": {
+      "zh-CN": "重试失败项",
+      "en-US": "Retry failed"
+    },
+    "conversationBatchToolbar.dismiss": {
+      "zh-CN": "关闭结果",
+      "en-US": "Dismiss results"
+    },
+    "conversationBatchToolbar.expand": {
+      "zh-CN": "查看详情",
+      "en-US": "Show details"
+    },
+    "conversationBatchToolbar.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "conversationBatchToolbar.maxSelection": {
+      "zh-CN": "最多可选 {n} 项",
+      "en-US": "Up to {n} items"
+    },
+    "screenShare.title": {
+      "zh-CN": "屏幕共享",
+      "en-US": "Screen share"
+    },
+    "screenShare.idle": {
+      "zh-CN": "未在共享",
+      "en-US": "Not sharing"
+    },
+    "screenShare.requesting": {
+      "zh-CN": "正在请求共享",
+      "en-US": "Requesting to share"
+    },
+    "screenShare.sharing": {
+      "zh-CN": "正在共享屏幕",
+      "en-US": "Sharing your screen"
+    },
+    "screenShare.viewing": {
+      "zh-CN": "正在观看共享",
+      "en-US": "Viewing a shared screen"
+    },
+    "screenShare.unavailable": {
+      "zh-CN": "当前环境不支持屏幕共享",
+      "en-US": "Screen sharing is not available here"
+    },
+    "screenShare.sourceRow": {
+      "zh-CN": "共享内容",
+      "en-US": "Source"
+    },
+    "screenShare.presenterRow": {
+      "zh-CN": "共享者",
+      "en-US": "Presenter"
+    },
+    "screenShare.start": {
+      "zh-CN": "共享屏幕",
+      "en-US": "Share screen"
+    },
+    "screenShare.stop": {
+      "zh-CN": "停止共享",
+      "en-US": "Stop sharing"
+    },
+    "screenShare.cancel": {
+      "zh-CN": "取消请求",
+      "en-US": "Cancel request"
+    },
+    "relationTag.friends": {
+      "zh-CN": "好友",
+      "en-US": "Friend"
+    },
+    "relationTag.pendingOut": {
+      "zh-CN": "已申请",
+      "en-US": "Requested"
+    },
+    "relationTag.pendingIn": {
+      "zh-CN": "待验证",
+      "en-US": "Needs review"
+    },
+    "relationTag.blocked": {
+      "zh-CN": "已拉黑",
+      "en-US": "Blocked"
+    },
+    "relationActionBar.add": {
+      "zh-CN": "添加好友",
+      "en-US": "Add friend"
+    },
+    "relationActionBar.accept": {
+      "zh-CN": "接受",
+      "en-US": "Accept"
+    },
+    "relationActionBar.reject": {
+      "zh-CN": "拒绝",
+      "en-US": "Decline"
+    },
+    "relationActionBar.remove": {
+      "zh-CN": "删除好友",
+      "en-US": "Remove friend"
+    },
+    "relationActionBar.block": {
+      "zh-CN": "加入黑名单",
+      "en-US": "Block"
+    },
+    "relationActionBar.unblock": {
+      "zh-CN": "移出黑名单",
+      "en-US": "Unblock"
+    },
+    "relationActionBar.message": {
+      "zh-CN": "发消息",
+      "en-US": "Message"
+    },
+    "relationActionBar.pending": {
+      "zh-CN": "等待对方验证",
+      "en-US": "Waiting for approval"
+    },
+    "relationActionBar.busy": {
+      "zh-CN": "处理中",
+      "en-US": "Working"
+    },
+    "relationActionBar.dismissError": {
+      "zh-CN": "关闭错误提示",
+      "en-US": "Dismiss error"
+    },
+    "relationActionBar.empty": {
+      "zh-CN": "暂无可用操作",
+      "en-US": "No actions available"
+    },
+    "conversationActionSheet.pin": {
+      "zh-CN": "置顶",
+      "en-US": "Pin"
+    },
+    "conversationActionSheet.unpin": {
+      "zh-CN": "取消置顶",
+      "en-US": "Unpin"
+    },
+    "conversationActionSheet.mute": {
+      "zh-CN": "免打扰",
+      "en-US": "Mute"
+    },
+    "conversationActionSheet.unmute": {
+      "zh-CN": "取消免打扰",
+      "en-US": "Unmute"
+    },
+    "conversationActionSheet.markRead": {
+      "zh-CN": "标为已读",
+      "en-US": "Mark as read"
+    },
+    "conversationActionSheet.markUnread": {
+      "zh-CN": "标为未读",
+      "en-US": "Mark as unread"
+    },
+    "conversationActionSheet.archive": {
+      "zh-CN": "归档",
+      "en-US": "Archive"
+    },
+    "conversationActionSheet.unarchive": {
+      "zh-CN": "取消归档",
+      "en-US": "Unarchive"
+    },
+    "conversationActionSheet.hide": {
+      "zh-CN": "隐藏",
+      "en-US": "Hide"
+    },
+    "conversationActionSheet.clearHistory": {
+      "zh-CN": "清空聊天记录",
+      "en-US": "Clear chat history"
+    },
+    "conversationActionSheet.delete": {
+      "zh-CN": "删除",
+      "en-US": "Delete"
+    },
+    "conversationActionSheet.empty": {
+      "zh-CN": "暂无可用操作",
+      "en-US": "No actions available"
+    },
+    "workspaceFrame.loading": {
+      "zh-CN": "正在加载",
+      "en-US": "Loading"
+    },
+    "workspaceFrame.empty": {
+      "zh-CN": "暂无内容",
+      "en-US": "Nothing here yet"
+    },
+    "workspaceFrame.failure": {
+      "zh-CN": "加载失败",
+      "en-US": "Could not load"
+    },
+    "workspaceFrame.retry": {
+      "zh-CN": "重试",
+      "en-US": "Retry"
+    },
+    "conversationWorkspace.back": {
+      "zh-CN": "返回",
+      "en-US": "Back"
+    },
+    "conversationWorkspace.listEmpty": {
+      "zh-CN": "暂无会话",
+      "en-US": "No conversations"
+    },
+    "conversationWorkspace.chatEmpty": {
+      "zh-CN": "选择一个会话开始聊天",
+      "en-US": "Pick a conversation to start chatting"
+    },
+    "conversationWorkspace.detailEmpty": {
+      "zh-CN": "暂无详情",
+      "en-US": "No details"
+    },
+    "conversationWorkspace.listFailure": {
+      "zh-CN": "会话列表加载失败",
+      "en-US": "Conversations didn't load"
+    },
+    "conversationWorkspace.chatFailure": {
+      "zh-CN": "消息加载失败",
+      "en-US": "Could not load messages"
+    },
+    "conversationWorkspace.detailFailure": {
+      "zh-CN": "详情加载失败",
+      "en-US": "Could not load details"
+    },
+    "conversationWorkspace.listLoading": {
+      "zh-CN": "正在加载会话列表",
+      "en-US": "Loading conversations"
+    },
+    "conversationWorkspace.chatLoading": {
+      "zh-CN": "正在加载消息",
+      "en-US": "Loading messages"
+    },
+    "conversationWorkspace.detailLoading": {
+      "zh-CN": "正在加载详情",
+      "en-US": "Loading details"
+    },
+    "unknownUserPlaceholder.unknown": {
+      "zh-CN": "未知用户",
+      "en-US": "Unknown user"
+    },
+    "unknownUserPlaceholder.deactivated": {
+      "zh-CN": "该账号已注销",
+      "en-US": "This account was deactivated"
+    },
+    "unknownUserPlaceholder.blocked": {
+      "zh-CN": "该账号已被屏蔽",
+      "en-US": "This account is blocked"
+    },
+    "unknownUserPlaceholder.unreachable": {
+      "zh-CN": "暂时无法联系该账号",
+      "en-US": "This account cannot be reached right now"
+    },
+    "transferQueue.title": {
+      "zh-CN": "传输队列",
+      "en-US": "Transfers"
+    },
+    "transferQueue.empty": {
+      "zh-CN": "暂无传输任务",
+      "en-US": "No transfers"
+    },
+    "transferQueue.retryFailed": {
+      "zh-CN": "重试失败任务",
+      "en-US": "Retry failed"
+    },
+    "mentionPicker.searchPlaceholder": {
+      "zh-CN": "搜索成员",
+      "en-US": "Search members"
+    },
+    "mentionPicker.empty": {
+      "zh-CN": "没有匹配的成员",
+      "en-US": "No matching members"
+    },
+    "searchPanel.idle": {
+      "zh-CN": "输入关键词或选择类型",
+      "en-US": "Type a keyword or pick a type"
+    },
+    "searchPanel.type": {
+      "zh-CN": "类型",
+      "en-US": "Type"
+    },
+    "searchPanel.searching": {
+      "zh-CN": "正在搜索…",
+      "en-US": "Searching…"
+    },
+    "deviceSessions.title": {
+      "zh-CN": "登录设备",
+      "en-US": "Signed-in devices"
+    },
+    "deviceSessions.others": {
+      "zh-CN": "其他设备",
+      "en-US": "Other devices"
+    },
+    "deviceSessions.empty": {
+      "zh-CN": "暂无其他设备",
+      "en-US": "No other devices"
+    },
+    "deviceSessions.hint": {
+      "zh-CN": "管理已登录的设备。不认识的设备可以下线。",
+      "en-US": "Sign out any device you do not recognize."
+    },
+    "dangerConfirm.confirm": {
+      "zh-CN": "确认",
+      "en-US": "Confirm"
+    },
+    "dangerConfirm.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "dangerConfirm.reasonTooLong": {
+      "zh-CN": "原因过长：最多 {max} 字节",
+      "en-US": "Too long: at most {max} bytes"
+    },
+    "dangerConfirm.phraseLabel": {
+      "zh-CN": "输入「{phrase}」以确认",
+      "en-US": "Type “{phrase}” to confirm"
+    },
+    "mediaCenter.title": {
+      "zh-CN": "文件与媒体",
+      "en-US": "Files and media"
+    },
+    "mediaCenter.empty": {
+      "zh-CN": "暂无文件或媒体",
+      "en-US": "No files or media"
+    },
+    "memberPanel.title": {
+      "zh-CN": "群成员",
+      "en-US": "Members"
+    },
+    "memberPanel.empty": {
+      "zh-CN": "暂无成员",
+      "en-US": "No members"
+    },
+    "sceneList.empty": {
+      "zh-CN": "暂无内容",
+      "en-US": "Nothing here yet"
+    },
+    "sceneList.retry": {
+      "zh-CN": "重试",
+      "en-US": "Retry"
+    },
+    "callDevicePicker.placeholder": {
+      "zh-CN": "选择设备",
+      "en-US": "Choose a device"
+    },
+    "permissionPrompt.dismiss": {
+      "zh-CN": "知道了",
+      "en-US": "Got it"
+    },
+    "permissionPrompt.notNow": {
+      "zh-CN": "以后再说",
+      "en-US": "Not now"
+    },
+    "permissionPrompt.openSettings": {
+      "zh-CN": "前往设置",
+      "en-US": "Open Settings"
+    },
+    "permissionPrompt.softAsk.notificationsTitle": {
+      "zh-CN": "及时收到新消息",
+      "en-US": "Stay on top of new messages"
+    },
+    "permissionPrompt.softAsk.notificationsBody": {
+      "zh-CN": "开启通知后，应用不在前台时也能收到新消息提醒。",
+      "en-US": "Turn on notifications to hear about new messages when the app isn't open."
+    },
+    "permissionPrompt.softAsk.notificationsDeniedBody": {
+      "zh-CN": "通知已关闭。前往系统设置，在本应用的通知里打开「允许通知」，就能收到新消息提醒。",
+      "en-US": "Notifications are off. In Settings, open this app's notifications and turn on Allow Notifications to hear about new messages."
+    },
+    "permissionPrompt.softAsk.notificationsAction": {
+      "zh-CN": "开启通知",
+      "en-US": "Turn on notifications"
+    },
+    "notificationPreferences.title": {
+      "zh-CN": "通知设置",
+      "en-US": "Notifications"
+    },
+    "notificationDeliverySettings.title": {
+      "zh-CN": "通知",
+      "en-US": "Notifications"
+    },
+    "notificationDeliverySettings.newMessages": {
+      "zh-CN": "新消息通知",
+      "en-US": "New message notifications"
+    },
+    "notificationDeliverySettings.on": {
+      "zh-CN": "已开启",
+      "en-US": "On"
+    },
+    "notificationDeliverySettings.off": {
+      "zh-CN": "已关闭",
+      "en-US": "Off"
+    },
+    "notificationDeliverySettings.notTurnedOn": {
+      "zh-CN": "未开启",
+      "en-US": "Not turned on"
+    },
+    "notificationDeliverySettings.background": {
+      "zh-CN": "后台接收消息",
+      "en-US": "Receive messages in the background"
+    },
+    "notificationDeliverySettings.unrestricted": {
+      "zh-CN": "不受限制",
+      "en-US": "Unrestricted"
+    },
+    "notificationDeliverySettings.optimized": {
+      "zh-CN": "已优化",
+      "en-US": "Optimized"
+    },
+    "notificationDeliverySettings.restricted": {
+      "zh-CN": "受限制",
+      "en-US": "Restricted"
+    },
+    "notificationDeliverySettings.explanation": {
+      "zh-CN": "新消息到达时，应用需要在后台短暂运行，才能同步消息并提醒你。系统限制后台运行时，提醒可能延迟或收不到。",
+      "en-US": "When a message arrives, the app runs briefly in the background to sync it and alert you. If the system limits background activity, alerts can arrive late or not at all."
+    },
+    "notificationDeliverySettings.autoStartHint": {
+      "zh-CN": "这台手机还会管理哪些应用能在后台启动，请允许本应用自启动。",
+      "en-US": "This phone also decides which apps may start in the background. Allow this app to start automatically."
+    },
+    "notificationDeliverySettings.battery": {
+      "zh-CN": "电池使用",
+      "en-US": "Battery usage"
+    },
+    "notificationDeliverySettings.autoStart": {
+      "zh-CN": "自启动管理",
+      "en-US": "Auto-start settings"
+    },
+    "inAppNotification.label": {
+      "zh-CN": "新消息",
+      "en-US": "New message"
+    },
+    "inAppNotification.mention": {
+      "zh-CN": "[有人@我]",
+      "en-US": "[Mention]"
+    },
+    "inAppNotification.urgent": {
+      "zh-CN": "[加急]",
+      "en-US": "[Urgent]"
+    },
+    "inAppNotification.count": {
+      "zh-CN": "[{count}条]"
+    },
+    "notificationAlertSettings.quietTitle": {
+      "zh-CN": "勿扰",
+      "en-US": "Do not disturb"
+    },
+    "notificationAlertSettings.quietHours": {
+      "zh-CN": "勿扰时段",
+      "en-US": "Quiet hours"
+    },
+    "notificationAlertSettings.start": {
+      "zh-CN": "开始时间",
+      "en-US": "Starts"
+    },
+    "notificationAlertSettings.end": {
+      "zh-CN": "结束时间",
+      "en-US": "Ends"
+    },
+    "notificationAlertSettings.nextDay": {
+      "zh-CN": "次日 {time}",
+      "en-US": "{time} next day"
+    },
+    "notificationAlertSettings.repeat": {
+      "zh-CN": "重复",
+      "en-US": "Repeat"
+    },
+    "notificationAlertSettings.allowMentions": {
+      "zh-CN": "@我的消息照常提醒",
+      "en-US": "Alert me when mentioned"
+    },
+    "notificationAlertSettings.quietFooter": {
+      "zh-CN": "勿扰时段内新消息静默送达，不响铃也不振动；加急消息仍会提醒。",
+      "en-US": "During quiet hours new messages arrive silently, without sound or vibration. Urgent messages still alert you."
+    },
+    "notificationAlertSettings.everyDay": {
+      "zh-CN": "每天",
+      "en-US": "Every day"
+    },
+    "notificationAlertSettings.weekdays": {
+      "zh-CN": "工作日",
+      "en-US": "Weekdays"
+    },
+    "notificationAlertSettings.weekends": {
+      "zh-CN": "周末",
+      "en-US": "Weekends"
+    },
+    "notificationAlertSettings.monday": {
+      "zh-CN": "周一",
+      "en-US": "Monday"
+    },
+    "notificationAlertSettings.tuesday": {
+      "zh-CN": "周二",
+      "en-US": "Tuesday"
+    },
+    "notificationAlertSettings.wednesday": {
+      "zh-CN": "周三",
+      "en-US": "Wednesday"
+    },
+    "notificationAlertSettings.thursday": {
+      "zh-CN": "周四",
+      "en-US": "Thursday"
+    },
+    "notificationAlertSettings.friday": {
+      "zh-CN": "周五",
+      "en-US": "Friday"
+    },
+    "notificationAlertSettings.saturday": {
+      "zh-CN": "周六",
+      "en-US": "Saturday"
+    },
+    "notificationAlertSettings.sunday": {
+      "zh-CN": "周日",
+      "en-US": "Sunday"
+    },
+    "notificationAlertSettings.previewTitle": {
+      "zh-CN": "通知内容",
+      "en-US": "Notification content"
+    },
+    "notificationAlertSettings.preview": {
+      "zh-CN": "通知预览",
+      "en-US": "Preview"
+    },
+    "notificationAlertSettings.previewFull": {
+      "zh-CN": "发送者和内容",
+      "en-US": "Name and message"
+    },
+    "notificationAlertSettings.previewSenderOnly": {
+      "zh-CN": "仅发送者",
+      "en-US": "Name only"
+    },
+    "notificationAlertSettings.previewHidden": {
+      "zh-CN": "不显示",
+      "en-US": "Hidden"
+    },
+    "notificationAlertSettings.previewFooter": {
+      "zh-CN": "锁屏和通知横幅里显示的内容。选择「不显示」时只提示有新消息。",
+      "en-US": "What notifications show on the lock screen and in banners. Hidden only says that a new message arrived."
+    },
+    "notificationAlertSettings.multiDeviceTitle": {
+      "zh-CN": "多设备",
+      "en-US": "Multiple devices"
+    },
+    "notificationAlertSettings.multiDevice": {
+      "zh-CN": "其他设备活跃时",
+      "en-US": "While active elsewhere"
+    },
+    "notificationAlertSettings.multiDeviceDelay": {
+      "zh-CN": "稍后提醒",
+      "en-US": "After a delay"
+    },
+    "notificationAlertSettings.multiDeviceImmediate": {
+      "zh-CN": "立即提醒",
+      "en-US": "Immediately"
+    },
+    "notificationAlertSettings.multiDeviceBadgeOnly": {
+      "zh-CN": "只更新角标",
+      "en-US": "Badge only"
+    },
+    "notificationAlertSettings.multiDeviceFooter": {
+      "zh-CN": "你在电脑等其他设备上使用时，手机怎样提醒。稍后提醒会等待片刻，这期间在其他设备上看过就不再提醒。",
+      "en-US": "How your phone alerts you while you use another device, such as a computer. After a delay waits a moment and stays quiet if you read the message there."
+    },
+    "memberRoleSheet.ownerRole": {
+      "zh-CN": "群主",
+      "en-US": "Owner"
+    },
+    "memberRoleSheet.adminRole": {
+      "zh-CN": "管理员",
+      "en-US": "Admin"
+    },
+    "memberRoleSheet.memberRole": {
+      "zh-CN": "成员",
+      "en-US": "Member"
+    },
+    "memberRoleSheet.muted": {
+      "zh-CN": "已禁言",
+      "en-US": "Muted"
+    },
+    "memberRoleSheet.promote": {
+      "zh-CN": "设为管理员",
+      "en-US": "Make admin"
+    },
+    "memberRoleSheet.demote": {
+      "zh-CN": "取消管理员",
+      "en-US": "Remove admin"
+    },
+    "memberRoleSheet.mute": {
+      "zh-CN": "禁言",
+      "en-US": "Mute"
+    },
+    "memberRoleSheet.unmute": {
+      "zh-CN": "解除禁言",
+      "en-US": "Unmute"
+    },
+    "memberRoleSheet.remove": {
+      "zh-CN": "移出群聊",
+      "en-US": "Remove from group"
+    },
+    "memberRoleSheet.transferOwner": {
+      "zh-CN": "转让群主",
+      "en-US": "Transfer ownership"
+    },
+    "memberRoleSheet.dangerGroup": {
+      "zh-CN": "危险操作",
+      "en-US": "Danger zone"
+    },
+    "memberRoleSheet.empty": {
+      "zh-CN": "你没有管理权限",
+      "en-US": "You cannot manage this member"
+    },
+    "memberRoleSheet.ownerProtected": {
+      "zh-CN": "群主不可被管理",
+      "en-US": "The owner cannot be managed"
+    },
+    "inviteCode.label": {
+      "zh-CN": "邀请码",
+      "en-US": "Invite code"
+    },
+    "inviteCode.placeholder": {
+      "zh-CN": "请输入邀请码",
+      "en-US": "Enter an invite code"
+    },
+    "inviteCode.optional": {
+      "zh-CN": "选填",
+      "en-US": "Optional"
+    },
+    "inviteCode.checking": {
+      "zh-CN": "正在校验邀请码…",
+      "en-US": "Checking invite code…"
+    },
+    "inviteCode.valid": {
+      "zh-CN": "邀请码可用",
+      "en-US": "Invite code accepted"
+    },
+    "inviteCode.inviter": {
+      "zh-CN": "邀请人：{name}",
+      "en-US": "Inviter: {name}"
+    },
+    "inviteCode.invalid": {
+      "zh-CN": "邀请码无效",
+      "en-US": "Invalid invite code"
+    },
+    "inviteCode.scan": {
+      "zh-CN": "扫码填入邀请码",
+      "en-US": "Scan an invite code"
+    },
+    "myInvite.title": {
+      "zh-CN": "我的邀请",
+      "en-US": "My invite"
+    },
+    "myInvite.codeLabel": {
+      "zh-CN": "我的邀请码",
+      "en-US": "My invite code"
+    },
+    "myInvite.qrHint": {
+      "zh-CN": "扫码注册",
+      "en-US": "Scan to sign up"
+    },
+    "myInvite.codeUnavailable": {
+      "zh-CN": "邀请码暂不可用",
+      "en-US": "Invite code unavailable"
+    },
+    "myInvite.statsTitle": {
+      "zh-CN": "我的团队",
+      "en-US": "My team"
+    },
+    "myInvite.direct": {
+      "zh-CN": "直接邀请",
+      "en-US": "Direct"
+    },
+    "myInvite.l2": {
+      "zh-CN": "二级",
+      "en-US": "Level 2"
+    },
+    "myInvite.l3": {
+      "zh-CN": "三级",
+      "en-US": "Level 3"
+    },
+    "myInvite.total": {
+      "zh-CN": "团队总数",
+      "en-US": "Team total"
+    },
+    "myInvite.inviteesTitle": {
+      "zh-CN": "直接邀请的人",
+      "en-US": "People you invited"
+    },
+    "myInvite.relationships": {
+      "zh-CN": "邀请关系",
+      "en-US": "Invitation relationships"
+    },
+    "myInvite.expandBranch": {
+      "zh-CN": "展开 {name}",
+      "en-US": "Expand {name}"
+    },
+    "myInvite.collapseBranch": {
+      "zh-CN": "收起 {name}",
+      "en-US": "Collapse {name}"
+    },
+    "myInvite.branchEmpty": {
+      "zh-CN": "暂无下级",
+      "en-US": "No invitees"
+    },
+    "myInvite.branchFailed": {
+      "zh-CN": "暂时无法加载下级邀请",
+      "en-US": "Could not load further invitations"
+    },
+    "myInvite.inviter": {
+      "zh-CN": "邀请我的人",
+      "en-US": "Invited you"
+    },
+    "myInvite.noInviter": {
+      "zh-CN": "暂无邀请人",
+      "en-US": "No inviter yet"
+    },
+    "myInvite.you": {
+      "zh-CN": "我",
+      "en-US": "You"
+    },
+    "myInvite.empty": {
+      "zh-CN": "还没有人通过你的邀请码加入",
+      "en-US": "No one has joined with your code yet"
+    },
+    "myInvite.loading": {
+      "zh-CN": "正在加载邀请信息",
+      "en-US": "Loading invite details"
+    },
+    "myInvite.joined": {
+      "zh-CN": "{date} 加入",
+      "en-US": "Joined {date}"
+    },
+    "myInvite.countOnly": {
+      "zh-CN": "{count} 人"
+    },
+    "storageUsage.title": {
+      "zh-CN": "存储空间",
+      "en-US": "Storage"
+    },
+    "storageUsage.unknown": {
+      "zh-CN": "未知",
+      "en-US": "Unknown"
+    },
+    "storageUsage.atLeast": {
+      "zh-CN": "至少",
+      "en-US": "At least"
+    },
+    "storageUsage.clear": {
+      "zh-CN": "清理",
+      "en-US": "Clear"
+    },
+    "storageUsage.clearing": {
+      "zh-CN": "清理中",
+      "en-US": "Clearing"
+    },
+    "storageUsage.total": {
+      "zh-CN": "总计",
+      "en-US": "Total"
+    },
+    "storageUsage.deviceFree": {
+      "zh-CN": "可用空间",
+      "en-US": "Free space"
+    },
+    "storageUsage.reload": {
+      "zh-CN": "重新统计",
+      "en-US": "Recalculate"
+    },
+    "storageUsage.retry": {
+      "zh-CN": "失败重试",
+      "en-US": "Retry"
+    },
+    "storageUsage.dismissError": {
+      "zh-CN": "忽略此错误",
+      "en-US": "Dismiss error"
+    },
+    "storageUsage.loading": {
+      "zh-CN": "正在统计存储占用",
+      "en-US": "Calculating storage usage"
+    },
+    "storageUsage.empty": {
+      "zh-CN": "没有可统计的存储分类",
+      "en-US": "No storage categories to show"
+    },
+    "storageUsage.fileCount": {
+      "zh-CN": "{count} 个文件"
+    },
+    "searchDateRangeFilter.custom": {
+      "zh-CN": "自定义",
+      "en-US": "Custom"
+    },
+    "searchDateRangeFilter.from": {
+      "zh-CN": "起始日期",
+      "en-US": "From"
+    },
+    "searchDateRangeFilter.to": {
+      "zh-CN": "结束日期",
+      "en-US": "To"
+    },
+    "searchDateRangeFilter.unlimited": {
+      "zh-CN": "不限时间",
+      "en-US": "Any time"
+    },
+    "searchDateRangeFilter.invalid": {
+      "zh-CN": "起始日期不能晚于结束日期",
+      "en-US": "Start date cannot be after end date"
+    },
+    "unknownMessage.hint": {
+      "zh-CN": "当前版本无法显示这条消息",
+      "en-US": "This version cannot display this message"
+    },
+    "unknownMessage.unsupported": {
+      "zh-CN": "不支持的消息类型",
+      "en-US": "Unsupported message type"
+    },
+    "unknownMessage.diagnostic": {
+      "zh-CN": "消息类型",
+      "en-US": "Message type"
+    },
+    "stepper.decrease": {
+      "zh-CN": "减少",
+      "en-US": "Decrease"
+    },
+    "stepper.increase": {
+      "zh-CN": "增加",
+      "en-US": "Increase"
+    },
+    "slider.label": {
+      "zh-CN": "滑块",
+      "en-US": "Slider"
+    },
+    "searchBar.clear": {
+      "zh-CN": "清除搜索",
+      "en-US": "Clear search"
+    },
+    "searchBar.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "voiceHoldButton.cancel": {
+      "zh-CN": "松开取消",
+      "en-US": "Release to cancel"
+    },
+    "voiceHoldButton.label": {
+      "zh-CN": "按住说话",
+      "en-US": "Hold to talk"
+    },
+    "voiceHoldButton.recording": {
+      "zh-CN": "松开发送",
+      "en-US": "Release to send"
+    },
+    "composerReplyStrip.label": {
+      "zh-CN": "回复",
+      "en-US": "Reply"
+    },
+    "composerReplyStrip.cancel": {
+      "zh-CN": "取消回复",
+      "en-US": "Cancel reply"
+    },
+    "responsiveLayout.back": {
+      "zh-CN": "返回",
+      "en-US": "Back"
+    },
+    "videoPlayerModal.title": {
+      "zh-CN": "视频预览",
+      "en-US": "Video preview"
+    },
+    "imagePreviewModal.zoomOut": {
+      "zh-CN": "缩小",
+      "en-US": "Zoom out"
+    },
+    "imagePreviewModal.zoomIn": {
+      "zh-CN": "放大",
+      "en-US": "Zoom in"
+    },
+    "imagePreviewModal.actualSize": {
+      "zh-CN": "原始大小",
+      "en-US": "Actual size"
+    },
+    "imagePreviewModal.resetView": {
+      "zh-CN": "还原缩放与旋转",
+      "en-US": "Reset zoom and rotation"
+    },
+    "imagePreviewModal.rotate": {
+      "zh-CN": "旋转 90°",
+      "en-US": "Rotate 90°"
+    },
+    "imagePreviewModal.close": {
+      "zh-CN": "关闭预览",
+      "en-US": "Close preview"
+    },
+    "imagePreviewModal.previous": {
+      "zh-CN": "上一张",
+      "en-US": "Previous image"
+    },
+    "imagePreviewModal.next": {
+      "zh-CN": "下一张",
+      "en-US": "Next image"
+    },
+    "imagePreviewModal.position": {
+      "zh-CN": "第 {index} 张，共 {count} 张",
+      "en-US": "{index} of {count}"
+    },
+    "groupCallView.selfName": {
+      "zh-CN": "{name}（我）",
+      "en-US": "{name} (me)"
+    },
+    "calendarBody.weekday.sun": {
+      "zh-CN": "日",
+      "en-US": "Su"
+    },
+    "calendarBody.weekday.mon": {
+      "zh-CN": "一",
+      "en-US": "Mo"
+    },
+    "calendarBody.weekday.tue": {
+      "zh-CN": "二",
+      "en-US": "Tu"
+    },
+    "calendarBody.weekday.wed": {
+      "zh-CN": "三",
+      "en-US": "We"
+    },
+    "calendarBody.weekday.thu": {
+      "zh-CN": "四",
+      "en-US": "Th"
+    },
+    "calendarBody.weekday.fri": {
+      "zh-CN": "五",
+      "en-US": "Fr"
+    },
+    "calendarBody.weekday.sat": {
+      "zh-CN": "六",
+      "en-US": "Sa"
+    },
+    "calendarBody.monthTitle": {
+      "zh-CN": "{year}年{month}月",
+      "en-US": "{monthName} {year}"
+    },
+    "calendarBody.previousMonth": {
+      "zh-CN": "上个月",
+      "en-US": "Previous month"
+    },
+    "calendarBody.nextMonth": {
+      "zh-CN": "下个月",
+      "en-US": "Next month"
+    },
+    "calendarBody.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "timePicker.hour": {
+      "zh-CN": "时",
+      "en-US": "Hour"
+    },
+    "timePicker.minute": {
+      "zh-CN": "分",
+      "en-US": "Minute"
+    },
+    "timePicker.cancel": {
+      "zh-CN": "取消",
+      "en-US": "Cancel"
+    },
+    "timePicker.done": {
+      "zh-CN": "确定",
+      "en-US": "Done"
+    },
+    "select.clear": {
+      "zh-CN": "清空选择",
+      "en-US": "Clear selection"
+    },
+    "select.search": {
+      "zh-CN": "搜索选项",
+      "en-US": "Search options"
+    },
+    "select.loading": {
+      "zh-CN": "正在加载选项",
+      "en-US": "Loading options"
+    },
+    "select.empty": {
+      "zh-CN": "没有匹配的选项",
+      "en-US": "No matching options"
+    },
+    "select.create": {
+      "zh-CN": "添加「{value}」",
+      "en-US": "Add “{value}”"
+    },
+    "tag.remove": {
+      "zh-CN": "移除{label}",
+      "en-US": "Remove {label}"
+    },
+    "datePicker.range": {
+      "zh-CN": "{start} 至 {end}",
+      "en-US": "{start} – {end}"
+    },
+    "datePicker.startDate": {
+      "zh-CN": "选择开始日期",
+      "en-US": "Choose the start date"
+    },
+    "datePicker.endDate": {
+      "zh-CN": "选择结束日期",
+      "en-US": "Choose the end date"
+    },
+    "datePicker.time": {
+      "zh-CN": "选择时间",
+      "en-US": "Choose the time"
+    },
+    "datePicker.startTime": {
+      "zh-CN": "选择开始时间",
+      "en-US": "Choose the start time"
+    },
+    "datePicker.endTime": {
+      "zh-CN": "选择结束时间",
+      "en-US": "Choose the end time"
+    },
+    "steps.status.wait": {
+      "zh-CN": "（未开始）",
+      "en-US": " (not started)"
+    },
+    "steps.status.process": {
+      "zh-CN": "（进行中）",
+      "en-US": " (in progress)"
+    },
+    "steps.status.finish": {
+      "zh-CN": "（已完成）",
+      "en-US": " (done)"
+    },
+    "steps.status.error": {
+      "zh-CN": "（出错）",
+      "en-US": " (failed)"
+    },
+    "dynamicTags.add": {
+      "zh-CN": "添加",
+      "en-US": "Add"
+    },
+    "tree.label": {
+      "zh-CN": "树",
+      "en-US": "Tree"
+    },
+    "tree.empty": {
+      "zh-CN": "没有匹配的项",
+      "en-US": "No matching items"
+    },
+    "messageEmojiPickerPanel.title": {
+      "zh-CN": "选择表情",
+      "en-US": "Choose emoji"
+    },
+    "messageEmojiPickerPanel.collapse": {
+      "zh-CN": "收起",
+      "en-US": "Collapse"
+    },
+    "messageEmojiPickerPanel.emojiOption": {
+      "zh-CN": "表情 {emoji}",
+      "en-US": "Emoji {emoji}"
+    },
+    "preview.forwardCount.one": {
+      "en-US": "[Forward] {count} message"
+    },
+    "preview.forwardCount.other": {
+      "en-US": "[Forward] {count} messages"
+    },
+    "group.memberCount.one": {
+      "en-US": "{count} member"
+    },
+    "group.memberCount.other": {
+      "en-US": "{count} members"
+    },
+    "batch.unforwardable.one": {
+      "en-US": "{count} message can't be forwarded"
+    },
+    "batch.unforwardable.other": {
+      "en-US": "{count} messages can't be forwarded"
+    },
+    "displayName.membersMore.one": {
+      "en-US": "{names} and {others} other"
+    },
+    "displayName.membersMore.other": {
+      "en-US": "{names} and {others} others"
+    },
+    "pluginView.votes.one": {
+      "en-US": "{count} vote"
+    },
+    "pluginView.votes.other": {
+      "en-US": "{count} votes"
+    },
+    "realname.photosNeeded.one": {
+      "en-US": "{count} more photo needed"
+    },
+    "realname.photosNeeded.other": {
+      "en-US": "{count} more photos needed"
+    },
+    "forward.chatHistoryCount.one": {
+      "en-US": "Chat history · {count} message"
+    },
+    "forward.chatHistoryCount.other": {
+      "en-US": "Chat history · {count} messages"
+    },
+    "forward.moreMessages.one": {
+      "en-US": "{count} more message…"
+    },
+    "forward.moreMessages.other": {
+      "en-US": "{count} more messages…"
+    },
+    "forward.totalMessages.one": {
+      "en-US": "{count} message in total"
+    },
+    "forward.totalMessages.other": {
+      "en-US": "{count} messages in total"
+    },
+    "conversationDetails.members.one": {
+      "en-US": "{count} member"
+    },
+    "conversationDetails.members.other": {
+      "en-US": "{count} members"
+    },
+    "chat.members.one": {
+      "en-US": "{count} member"
+    },
+    "chat.members.other": {
+      "en-US": "{count} members"
+    },
+    "conversationHeader.members.one": {
+      "en-US": "{count} member"
+    },
+    "conversationHeader.members.other": {
+      "en-US": "{count} members"
+    },
+    "message.pinnedCount.one": {
+      "en-US": "{count} item"
+    },
+    "message.pinnedCount.other": {
+      "en-US": "{count} items"
+    },
+    "message.pinnedOpenAll.one": {
+      "en-US": "View all {count} pinned message"
+    },
+    "message.pinnedOpenAll.other": {
+      "en-US": "View all {count} pinned messages"
+    },
+    "message.imageGroupLabel.one": {
+      "en-US": "{count} image"
+    },
+    "message.imageGroupLabel.other": {
+      "en-US": "{count} images"
+    },
+    "business.optionCount.one": {
+      "en-US": "{count} option"
+    },
+    "business.optionCount.other": {
+      "en-US": "{count} options"
+    },
+    "business.voteCount.one": {
+      "en-US": "{count} vote"
+    },
+    "business.voteCount.other": {
+      "en-US": "{count} votes"
+    },
+    "inAppNotification.count.one": {
+      "en-US": "[{count} message]"
+    },
+    "inAppNotification.count.other": {
+      "en-US": "[{count} messages]"
+    },
+    "myInvite.countOnly.one": {
+      "en-US": "{count} person"
+    },
+    "myInvite.countOnly.other": {
+      "en-US": "{count} people"
+    },
+    "storageUsage.fileCount.one": {
+      "en-US": "{count} file"
+    },
+    "storageUsage.fileCount.other": {
+      "en-US": "{count} files"
+    }
+  }
+}
