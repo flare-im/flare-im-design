@@ -134,7 +134,7 @@ void main() {
               sections: flareMeMenuSections(
                 menu,
                 summaries: const {
-                  'plugin:flare.redpacket.wallet-entry': '¥12.00',
+                  'plugin:plugin.redpacket.wallet-entry': '¥12.00',
                 },
               ),
               onSelect: (item) => picked.add(item.key),

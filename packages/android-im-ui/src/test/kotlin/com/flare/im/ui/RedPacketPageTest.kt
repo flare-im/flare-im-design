@@ -111,7 +111,7 @@ class RedPacketPageTest {
             details = claimer,
             actions = """[{"id":"wallet","label":"查看钱包","target":{"kind":"page"}}]""",
             bound = """{"wallet":"wallet"}""",
-            journal = """{"known":false,"commandId":"c1","capabilityId":"flare.redpacket.ui.claim"}""",
+            journal = """{"known":false,"commandId":"c1","capabilityId":"plugin.redpacket.ui.claim"}""",
         )))
         assertEquals("wallet", plan.walletAction?.id)
         assertNull(plan.claimAction)

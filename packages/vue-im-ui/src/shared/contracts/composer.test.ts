@@ -45,7 +45,7 @@ describe("composer action table", () => {
 
   it("falls back to the plugin glyph for an icon name the registry does not know", () => {
     const known = (name: string) => name in flareIcons;
-    expect(resolveComposerActionIcon({ id: "plugin:flare.redpacket.send", kind: "plugin", icon: "red-packet" }, known)).toBe("red-packet");
+    expect(resolveComposerActionIcon({ id: "plugin:plugin.redpacket.send", kind: "plugin", icon: "red-packet" }, known)).toBe("red-packet");
     expect(resolveComposerActionIcon({ id: "plugin:acme.form", kind: "plugin", icon: "clipboard-form" }, known)).toBe("plugin");
     expect(resolveComposerActionIcon({ id: "plugin:acme.form", kind: "plugin" }, known)).toBe("plugin");
     expect(resolveComposerActionIcon({ id: "plugin:acme.form", kind: "plugin", icon: "🧾" }, known)).toBe("plugin");
@@ -91,16 +91,16 @@ describe("composer action table", () => {
     // keeps that sequence whatever the default table says, even when the host list comes shuffled.
     const ranked: FlareComposerAction[] = [
       { id: "image", kind: "feature", order: 30 },
-      { id: "plugin:flare.redpacket.send", kind: "plugin", label: "红包", order: 10 },
+      { id: "plugin:plugin.redpacket.send", kind: "plugin", label: "红包", order: 10 },
       { id: "file", kind: "feature", order: 20 },
-      { id: "plugin:flare.vote.create", kind: "plugin", label: "投票", order: 40 },
+      { id: "plugin:plugin.vote.create", kind: "plugin", label: "投票", order: 40 },
     ];
     expect(resolveComposerActions({
       defaults: FLARE_DEFAULT_COMPOSER_ACTION_IDS.map((id) => ({ id })),
       actions: ranked,
       capabilities: { availableActionIds: ranked.map((action) => action.id) },
     }).map((action) => action.id)).toEqual([
-      "plugin:flare.redpacket.send", "file", "image", "plugin:flare.vote.create",
+      "plugin:plugin.redpacket.send", "file", "image", "plugin:plugin.vote.create",
     ]);
   });
 });

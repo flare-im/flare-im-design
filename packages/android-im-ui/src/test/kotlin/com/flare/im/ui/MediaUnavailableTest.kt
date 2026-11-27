@@ -26,7 +26,7 @@ class MediaUnavailableTest {
     }
 
     @Test fun anyOtherTypeIsLeftToTheUnsupportedCard() {
-        assertNull(line(FlareGenericContent("flare.poll.v9", "投票"), FlareStrings()))
+        assertNull(line(FlareGenericContent("plugin.poll.v9", "投票"), FlareStrings()))
         assertNull(line(FlareGenericContent("thread", ""), FlareStrings()))
     }
 }

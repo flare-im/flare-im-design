@@ -41,7 +41,7 @@ void main() {
           expect(block.maskable, isTrue, reason: '$id: the balance hides');
         }
         if (block is FlarePluginRowsBlock &&
-            sample['page'] == 'flare.wallet.page.history') {
+            sample['page'] == 'plugin.wallet.page.history') {
           expect(block.groupByDay, isTrue, reason: '$id: grouped by day');
         }
       }

@@ -377,7 +377,7 @@ describe("pageTabs drawn (4.7)", () => {
   it.each(vue(vectors.pageTabs as C[]).map((c) => [c.name, c] as const))("pageTabs: %s", async (_, c) => {
     const tabs: string[] = [];
     for (const view of c.views ?? [c.view ?? null]) {
-      const { wrapper, state } = renderPage({ page: c.previous ? { pluginId: c.page.pluginId, page: "flare.redpacket.page.received" } : c.page,
+      const { wrapper, state } = renderPage({ page: c.previous ? { pluginId: c.page.pluginId, page: "plugin.redpacket.page.received" } : c.page,
         view: view && viewOf(view), loading: Boolean(c.loading), onTab: (page: string) => tabs.push(page) });
       if (c.previous) {
         state.view = viewOf(c.previous); await flushPromises();

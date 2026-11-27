@@ -43,7 +43,7 @@ describe("FlareComposerActionPanel", () => {
     const actions: FlareComposerAction[] = [
       { id: "image", kind: "feature", icon: "image", order: 10 },
       { id: "poll", kind: "feature", icon: "poll", order: 60 },
-      { id: "plugin:flare.redpacket.send", kind: "plugin", label: "红包", icon: "red-packet", order: 100 },
+      { id: "plugin:plugin.redpacket.send", kind: "plugin", label: "红包", icon: "red-packet", order: 100 },
       { id: "plugin:acme.form", kind: "plugin", label: "表单", icon: "clipboard-form", order: 110 },
       { id: "plugin:acme.vote", kind: "plugin", label: "投票插件", order: 120 },
     ];

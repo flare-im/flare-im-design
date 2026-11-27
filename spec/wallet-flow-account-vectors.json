@@ -5,7 +5,7 @@
       "id": "home",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.home",
+      "page": "plugin.wallet.page.home",
       "view": {
         "actions": [
           {
@@ -15,7 +15,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge"
+              "page": "plugin.wallet.page.recharge"
             }
           },
           {
@@ -25,7 +25,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal"
+              "page": "plugin.wallet.page.withdrawal"
             }
           },
           {
@@ -34,7 +34,7 @@
             "label": "收款方式",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             }
           },
           {
@@ -43,7 +43,7 @@
             "label": "充值记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge_history"
+              "page": "plugin.wallet.page.recharge_history"
             }
           },
           {
@@ -52,7 +52,7 @@
             "label": "提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           },
           {
@@ -61,7 +61,7 @@
             "label": "支付密码",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.security"
+              "page": "plugin.wallet.page.security"
             }
           },
           {
@@ -70,7 +70,7 @@
             "label": "交易记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.history"
+              "page": "plugin.wallet.page.history"
             }
           },
           {
@@ -79,13 +79,13 @@
             "label": "开户进度",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.openings"
+              "page": "plugin.wallet.page.openings"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -120,7 +120,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "form": [
               "definitionId",
@@ -134,7 +134,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.wallets.open"
+              "operation": "plugin.wallet.ui.wallets.open"
             }
           },
           {
@@ -143,7 +143,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -166,7 +166,7 @@
                 "label": "查看明细",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history"
+                  "page": "plugin.wallet.page.history"
                 }
               }
             ],
@@ -218,7 +218,7 @@
                 "key": "wallet-fixture"
               }
             ],
-            "source": "flare.wallet.ui.home"
+            "source": "plugin.wallet.ui.home"
           }
         ],
         "fields": [
@@ -288,7 +288,7 @@
       "id": "home",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.home",
+      "page": "plugin.wallet.page.home",
       "view": {
         "actions": [
           {
@@ -298,7 +298,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge"
+              "page": "plugin.wallet.page.recharge"
             }
           },
           {
@@ -308,7 +308,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal"
+              "page": "plugin.wallet.page.withdrawal"
             }
           },
           {
@@ -317,7 +317,7 @@
             "label": "Payout methods",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             }
           },
           {
@@ -326,7 +326,7 @@
             "label": "Recharge history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge_history"
+              "page": "plugin.wallet.page.recharge_history"
             }
           },
           {
@@ -335,7 +335,7 @@
             "label": "Withdrawal history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           },
           {
@@ -344,7 +344,7 @@
             "label": "Payment password",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.security"
+              "page": "plugin.wallet.page.security"
             }
           },
           {
@@ -353,7 +353,7 @@
             "label": "Transactions",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.history"
+              "page": "plugin.wallet.page.history"
             }
           },
           {
@@ -362,13 +362,13 @@
             "label": "Opening requests",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.openings"
+              "page": "plugin.wallet.page.openings"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -403,7 +403,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "form": [
               "definitionId",
@@ -417,7 +417,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.wallets.open"
+              "operation": "plugin.wallet.ui.wallets.open"
             }
           },
           {
@@ -426,7 +426,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -449,7 +449,7 @@
                 "label": "View details",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history"
+                  "page": "plugin.wallet.page.history"
                 }
               }
             ],
@@ -501,7 +501,7 @@
                 "key": "wallet-fixture"
               }
             ],
-            "source": "flare.wallet.ui.home"
+            "source": "plugin.wallet.ui.home"
           }
         ],
         "fields": [
@@ -571,7 +571,7 @@
       "id": "openings",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.openings",
+      "page": "plugin.wallet.page.openings",
       "view": {
         "actions": [
           {
@@ -580,7 +580,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -629,7 +629,7 @@
                 "key": "opening-fixture"
               }
             ],
-            "source": "flare.wallet.ui.openings"
+            "source": "plugin.wallet.ui.openings"
           }
         ],
         "fields": [],
@@ -656,7 +656,7 @@
       "id": "openings",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.openings",
+      "page": "plugin.wallet.page.openings",
       "view": {
         "actions": [
           {
@@ -665,7 +665,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -714,7 +714,7 @@
                 "key": "opening-fixture"
               }
             ],
-            "source": "flare.wallet.ui.openings"
+            "source": "plugin.wallet.ui.openings"
           }
         ],
         "fields": [],
@@ -741,7 +741,7 @@
       "id": "wallet",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.wallet",
+      "page": "plugin.wallet.page.wallet",
       "view": {
         "actions": [
           {
@@ -751,7 +751,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge"
+              "page": "plugin.wallet.page.recharge"
             }
           },
           {
@@ -761,7 +761,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal"
+              "page": "plugin.wallet.page.withdrawal"
             }
           },
           {
@@ -770,7 +770,7 @@
             "label": "收款方式",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             }
           },
           {
@@ -779,7 +779,7 @@
             "label": "充值与提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           },
           {
@@ -788,7 +788,7 @@
             "label": "充值记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge_history"
+              "page": "plugin.wallet.page.recharge_history"
             }
           },
           {
@@ -797,7 +797,7 @@
             "label": "提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           },
           {
@@ -806,7 +806,7 @@
             "label": "支付密码",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.security"
+              "page": "plugin.wallet.page.security"
             }
           },
           {
@@ -817,7 +817,7 @@
             "label": "转账",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.transfer"
+              "page": "plugin.wallet.page.transfer"
             }
           },
           {
@@ -828,7 +828,7 @@
             "label": "兑换",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.exchange"
+              "page": "plugin.wallet.page.exchange"
             }
           },
           {
@@ -839,7 +839,7 @@
             "label": "冻结",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.hold"
+              "page": "plugin.wallet.page.hold"
             }
           },
           {
@@ -850,7 +850,7 @@
             "label": "账单",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.history"
+              "page": "plugin.wallet.page.history"
             }
           },
           {
@@ -861,13 +861,13 @@
             "label": "资金限制",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.lots"
+              "page": "plugin.wallet.page.lots"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -902,7 +902,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "default",
             "input": {
@@ -913,13 +913,13 @@
             "label": "设为默认",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.manage"
+              "operation": "plugin.wallet.ui.manage"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -955,7 +955,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "close",
             "input": {
@@ -967,7 +967,7 @@
             "style": "danger",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.manage"
+              "operation": "plugin.wallet.ui.manage"
             }
           },
           {
@@ -976,7 +976,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -1032,7 +1032,7 @@
                 "key": "account-fixture"
               }
             ],
-            "source": "flare.wallet.ui.wallet"
+            "source": "plugin.wallet.ui.wallet"
           }
         ],
         "fields": [
@@ -1080,7 +1080,7 @@
       "id": "wallet",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.wallet",
+      "page": "plugin.wallet.page.wallet",
       "view": {
         "actions": [
           {
@@ -1090,7 +1090,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge"
+              "page": "plugin.wallet.page.recharge"
             }
           },
           {
@@ -1100,7 +1100,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal"
+              "page": "plugin.wallet.page.withdrawal"
             }
           },
           {
@@ -1109,7 +1109,7 @@
             "label": "Payout methods",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             }
           },
           {
@@ -1118,7 +1118,7 @@
             "label": "Recharge and withdrawal history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           },
           {
@@ -1127,7 +1127,7 @@
             "label": "Recharge history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge_history"
+              "page": "plugin.wallet.page.recharge_history"
             }
           },
           {
@@ -1136,7 +1136,7 @@
             "label": "Withdrawal history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           },
           {
@@ -1145,7 +1145,7 @@
             "label": "Payment password",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.security"
+              "page": "plugin.wallet.page.security"
             }
           },
           {
@@ -1156,7 +1156,7 @@
             "label": "Transfer",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.transfer"
+              "page": "plugin.wallet.page.transfer"
             }
           },
           {
@@ -1167,7 +1167,7 @@
             "label": "Exchange",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.exchange"
+              "page": "plugin.wallet.page.exchange"
             }
           },
           {
@@ -1178,7 +1178,7 @@
             "label": "Hold",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.hold"
+              "page": "plugin.wallet.page.hold"
             }
           },
           {
@@ -1189,7 +1189,7 @@
             "label": "Transactions",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.history"
+              "page": "plugin.wallet.page.history"
             }
           },
           {
@@ -1200,13 +1200,13 @@
             "label": "Fund restrictions",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.lots"
+              "page": "plugin.wallet.page.lots"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -1241,7 +1241,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "default",
             "input": {
@@ -1252,13 +1252,13 @@
             "label": "Set default",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.manage"
+              "operation": "plugin.wallet.ui.manage"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -1294,7 +1294,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "close",
             "input": {
@@ -1306,7 +1306,7 @@
             "style": "danger",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.manage"
+              "operation": "plugin.wallet.ui.manage"
             }
           },
           {
@@ -1315,7 +1315,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -1371,7 +1371,7 @@
                 "key": "account-fixture"
               }
             ],
-            "source": "flare.wallet.ui.wallet"
+            "source": "plugin.wallet.ui.wallet"
           }
         ],
         "fields": [
@@ -1419,13 +1419,13 @@
       "id": "transfer",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.transfer",
+      "page": "plugin.wallet.page.transfer",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -1460,7 +1460,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.intent"
+              "page": "plugin.wallet.page.intent"
             },
             "form": [
               "policyId",
@@ -1476,7 +1476,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.transfers.submit"
+              "operation": "plugin.wallet.ui.transfers.submit"
             }
           },
           {
@@ -1485,7 +1485,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -1554,13 +1554,13 @@
       "id": "transfer",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.transfer",
+      "page": "plugin.wallet.page.transfer",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -1595,7 +1595,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.intent"
+              "page": "plugin.wallet.page.intent"
             },
             "form": [
               "policyId",
@@ -1611,7 +1611,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.transfers.submit"
+              "operation": "plugin.wallet.ui.transfers.submit"
             }
           },
           {
@@ -1620,7 +1620,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -1689,13 +1689,13 @@
       "id": "exchange",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.exchange",
+      "page": "plugin.wallet.page.exchange",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -1730,7 +1730,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.intent"
+              "page": "plugin.wallet.page.intent"
             },
             "form": [
               "pairId",
@@ -1746,7 +1746,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.exchanges.submit"
+              "operation": "plugin.wallet.ui.exchanges.submit"
             }
           },
           {
@@ -1755,7 +1755,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -1824,13 +1824,13 @@
       "id": "exchange",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.exchange",
+      "page": "plugin.wallet.page.exchange",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -1865,7 +1865,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.intent"
+              "page": "plugin.wallet.page.intent"
             },
             "form": [
               "pairId",
@@ -1881,7 +1881,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.exchanges.submit"
+              "operation": "plugin.wallet.ui.exchanges.submit"
             }
           },
           {
@@ -1890,7 +1890,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -1959,13 +1959,13 @@
       "id": "hold",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.hold",
+      "page": "plugin.wallet.page.hold",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2000,7 +2000,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.intent"
+              "page": "plugin.wallet.page.intent"
             },
             "form": [
               "policyId",
@@ -2018,7 +2018,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.holds.submit"
+              "operation": "plugin.wallet.ui.holds.submit"
             }
           },
           {
@@ -2027,7 +2027,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2105,13 +2105,13 @@
       "id": "hold",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.hold",
+      "page": "plugin.wallet.page.hold",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2146,7 +2146,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.intent"
+              "page": "plugin.wallet.page.intent"
             },
             "form": [
               "policyId",
@@ -2164,7 +2164,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.holds.submit"
+              "operation": "plugin.wallet.ui.holds.submit"
             }
           },
           {
@@ -2173,7 +2173,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2251,13 +2251,13 @@
       "id": "intent",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.intent",
+      "page": "plugin.wallet.page.intent",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2292,7 +2292,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.confirm"
+              "page": "plugin.wallet.page.confirm"
             },
             "id": "prepare",
             "input": {
@@ -2303,7 +2303,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           },
           {
@@ -2312,7 +2312,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2374,13 +2374,13 @@
       "id": "intent",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.intent",
+      "page": "plugin.wallet.page.intent",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2415,7 +2415,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.confirm"
+              "page": "plugin.wallet.page.confirm"
             },
             "id": "prepare",
             "input": {
@@ -2426,7 +2426,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           },
           {
@@ -2435,7 +2435,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2497,13 +2497,13 @@
       "id": "confirm",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.confirm",
+      "page": "plugin.wallet.page.confirm",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2539,7 +2539,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "pay",
             "input": {
@@ -2551,13 +2551,13 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2592,7 +2592,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "cancel",
             "input": {
@@ -2603,7 +2603,7 @@
             "label": "取消确认",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           },
           {
@@ -2612,7 +2612,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2691,13 +2691,13 @@
       "id": "confirm",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.confirm",
+      "page": "plugin.wallet.page.confirm",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2733,7 +2733,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "pay",
             "input": {
@@ -2745,13 +2745,13 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -2786,7 +2786,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "id": "cancel",
             "input": {
@@ -2797,7 +2797,7 @@
             "label": "Cancel authorization",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           },
           {
@@ -2806,7 +2806,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2885,7 +2885,7 @@
       "id": "result",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.result",
+      "page": "plugin.wallet.page.result",
       "view": {
         "actions": [
           {
@@ -2894,7 +2894,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2939,7 +2939,7 @@
       "id": "result",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.result",
+      "page": "plugin.wallet.page.result",
       "view": {
         "actions": [
           {
@@ -2948,7 +2948,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -2993,7 +2993,7 @@
       "id": "lots",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.lots",
+      "page": "plugin.wallet.page.lots",
       "view": {
         "actions": [
           {
@@ -3002,7 +3002,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -3066,7 +3066,7 @@
                 "key": "lot-fixture"
               }
             ],
-            "source": "flare.wallet.ui.lots"
+            "source": "plugin.wallet.ui.lots"
           },
           {
             "kind": "note",
@@ -3097,7 +3097,7 @@
       "id": "lots",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.lots",
+      "page": "plugin.wallet.page.lots",
       "view": {
         "actions": [
           {
@@ -3106,7 +3106,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -3170,7 +3170,7 @@
                 "key": "lot-fixture"
               }
             ],
-            "source": "flare.wallet.ui.lots"
+            "source": "plugin.wallet.ui.lots"
           },
           {
             "kind": "note",
@@ -3201,7 +3201,7 @@
       "id": "history",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.history",
+      "page": "plugin.wallet.page.history",
       "view": {
         "actions": [
           {
@@ -3212,7 +3212,7 @@
             "label": "钱包管理",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.wallet"
+              "page": "plugin.wallet.page.wallet"
             }
           },
           {
@@ -3221,7 +3221,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -3239,7 +3239,7 @@
                 "label": "交易详情",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history_detail"
+                  "page": "plugin.wallet.page.history_detail"
                 }
               }
             ],
@@ -3321,7 +3321,7 @@
                 "key": "transaction-fixture"
               }
             ],
-            "source": "flare.wallet.ui.history"
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],
@@ -3368,7 +3368,7 @@
       "id": "history",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.history",
+      "page": "plugin.wallet.page.history",
       "view": {
         "actions": [
           {
@@ -3379,7 +3379,7 @@
             "label": "Manage wallet",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.wallet"
+              "page": "plugin.wallet.page.wallet"
             }
           },
           {
@@ -3388,7 +3388,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -3406,7 +3406,7 @@
                 "label": "Transaction details",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history_detail"
+                  "page": "plugin.wallet.page.history_detail"
                 }
               }
             ],
@@ -3488,7 +3488,7 @@
                 "key": "transaction-fixture"
               }
             ],
-            "source": "flare.wallet.ui.history"
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],
@@ -3535,13 +3535,13 @@
       "id": "recovery",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.recovery",
+      "page": "plugin.wallet.page.recovery",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "retry",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": []
             },
             "id": "retry",
@@ -3549,7 +3549,7 @@
             "label": "处理原操作",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           }
         ],
@@ -3599,13 +3599,13 @@
       "id": "recovery",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.recovery",
+      "page": "plugin.wallet.page.recovery",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "retry",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": []
             },
             "id": "retry",
@@ -3613,7 +3613,7 @@
             "label": "Recover original operation",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.submit"
+              "operation": "plugin.wallet.ui.submit"
             }
           }
         ],
@@ -3663,13 +3663,13 @@
       "id": "recharge",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.recharge",
+      "page": "plugin.wallet.page.recharge",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -3690,7 +3690,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             },
             "form": [
               "walletId",
@@ -3708,7 +3708,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.cashflows.submit"
             }
           },
           {
@@ -3717,7 +3717,7 @@
             "label": "充值与提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -3744,7 +3744,7 @@
             "filters": [],
             "kind": "rows",
             "rows": [],
-            "source": "flare.wallet.ui.recharge"
+            "source": "plugin.wallet.ui.recharge"
           }
         ],
         "fields": [
@@ -3839,13 +3839,13 @@
       "id": "recharge",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.recharge",
+      "page": "plugin.wallet.page.recharge",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -3866,7 +3866,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             },
             "form": [
               "walletId",
@@ -3884,7 +3884,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.cashflows.submit"
             }
           },
           {
@@ -3893,7 +3893,7 @@
             "label": "Recharge and withdrawal history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -3920,7 +3920,7 @@
             "filters": [],
             "kind": "rows",
             "rows": [],
-            "source": "flare.wallet.ui.recharge"
+            "source": "plugin.wallet.ui.recharge"
           }
         ],
         "fields": [
@@ -4015,13 +4015,13 @@
       "id": "withdrawal",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.withdrawal",
+      "page": "plugin.wallet.page.withdrawal",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -4044,7 +4044,7 @@
               "input": {
                 "authorizationId": "/data/authorizationId"
               },
-              "page": "flare.wallet.page.withdrawal_authorization"
+              "page": "plugin.wallet.page.withdrawal_authorization"
             },
             "form": [
               "walletId",
@@ -4061,7 +4061,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.cashflows.submit"
             }
           },
           {
@@ -4070,7 +4070,7 @@
             "label": "充值与提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -4097,7 +4097,7 @@
             "filters": [],
             "kind": "rows",
             "rows": [],
-            "source": "flare.wallet.ui.withdrawal"
+            "source": "plugin.wallet.ui.withdrawal"
           }
         ],
         "fields": [
@@ -4190,13 +4190,13 @@
       "id": "withdrawal",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.withdrawal",
+      "page": "plugin.wallet.page.withdrawal",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -4219,7 +4219,7 @@
               "input": {
                 "authorizationId": "/data/authorizationId"
               },
-              "page": "flare.wallet.page.withdrawal_authorization"
+              "page": "plugin.wallet.page.withdrawal_authorization"
             },
             "form": [
               "walletId",
@@ -4236,7 +4236,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.cashflows.submit"
             }
           },
           {
@@ -4245,7 +4245,7 @@
             "label": "Recharge and withdrawal history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -4272,7 +4272,7 @@
             "filters": [],
             "kind": "rows",
             "rows": [],
-            "source": "flare.wallet.ui.withdrawal"
+            "source": "plugin.wallet.ui.withdrawal"
           }
         ],
         "fields": [
@@ -4365,7 +4365,7 @@
       "id": "withdrawal_authorization",
       "variant": "prepared",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.withdrawal_authorization",
+      "page": "plugin.wallet.page.withdrawal_authorization",
       "view": {
         "actions": [
           {
@@ -4373,7 +4373,7 @@
               "input": {
                 "authorizationId": "/authorizationId"
               },
-              "page": "flare.wallet.page.withdrawal_authorization"
+              "page": "plugin.wallet.page.withdrawal_authorization"
             },
             "form": [
               "password"
@@ -4386,7 +4386,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.withdrawals.authorize"
+              "operation": "plugin.wallet.withdrawals.authorize"
             }
           },
           {
@@ -4395,7 +4395,7 @@
             "label": "充值与提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -4468,13 +4468,13 @@
       "id": "withdrawal_authorization",
       "variant": "authorized",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.withdrawal_authorization",
+      "page": "plugin.wallet.page.withdrawal_authorization",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -4496,7 +4496,7 @@
             "confirm": "请核对固定收款账户、金额与费用。审核通过后由工作人员处理付款。",
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             },
             "id": "create",
             "input": {
@@ -4506,7 +4506,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.withdrawals.create"
+              "operation": "plugin.wallet.withdrawals.create"
             }
           },
           {
@@ -4515,7 +4515,7 @@
             "label": "充值与提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -4586,7 +4586,7 @@
       "id": "withdrawal_authorization",
       "variant": "prepared",
       "locale": "en-US",
-      "page": "flare.wallet.page.withdrawal_authorization",
+      "page": "plugin.wallet.page.withdrawal_authorization",
       "view": {
         "actions": [
           {
@@ -4594,7 +4594,7 @@
               "input": {
                 "authorizationId": "/authorizationId"
               },
-              "page": "flare.wallet.page.withdrawal_authorization"
+              "page": "plugin.wallet.page.withdrawal_authorization"
             },
             "form": [
               "password"
@@ -4607,7 +4607,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.withdrawals.authorize"
+              "operation": "plugin.wallet.withdrawals.authorize"
             }
           },
           {
@@ -4616,7 +4616,7 @@
             "label": "Recharge and withdrawal history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -4689,13 +4689,13 @@
       "id": "withdrawal_authorization",
       "variant": "authorized",
       "locale": "en-US",
-      "page": "flare.wallet.page.withdrawal_authorization",
+      "page": "plugin.wallet.page.withdrawal_authorization",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -4717,7 +4717,7 @@
             "confirm": "Check the fixed payout account, amount and fee. Staff process payment after review.",
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             },
             "id": "create",
             "input": {
@@ -4727,7 +4727,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.withdrawals.create"
+              "operation": "plugin.wallet.withdrawals.create"
             }
           },
           {
@@ -4736,7 +4736,7 @@
             "label": "Recharge and withdrawal history",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.cashflow_history"
             }
           }
         ],
@@ -4807,13 +4807,13 @@
       "id": "payout_profiles",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -4834,7 +4834,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             },
             "form": [
               "kind",
@@ -4849,7 +4849,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payout_profiles.save"
+              "operation": "plugin.wallet.payout_profiles.save"
             }
           }
         ],
@@ -4860,7 +4860,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -4887,13 +4887,13 @@
                 "label": "设为默认",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.payout_profiles.set_default"
+                  "operation": "plugin.wallet.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -4920,7 +4920,7 @@
                 "label": "删除",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.payout_profiles.remove"
+                  "operation": "plugin.wallet.payout_profiles.remove"
                 }
               }
             ],
@@ -4950,7 +4950,7 @@
             "filters": [],
             "kind": "rows",
             "rows": [],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],
@@ -5030,13 +5030,13 @@
       "id": "payout_profiles",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -5057,7 +5057,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             },
             "form": [
               "kind",
@@ -5072,7 +5072,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payout_profiles.save"
+              "operation": "plugin.wallet.payout_profiles.save"
             }
           }
         ],
@@ -5083,7 +5083,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -5110,13 +5110,13 @@
                 "label": "Set default",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.payout_profiles.set_default"
+                  "operation": "plugin.wallet.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -5143,7 +5143,7 @@
                 "label": "Remove",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.payout_profiles.remove"
+                  "operation": "plugin.wallet.payout_profiles.remove"
                 }
               }
             ],
@@ -5173,7 +5173,7 @@
             "filters": [],
             "kind": "rows",
             "rows": [],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],
@@ -5253,7 +5253,7 @@
       "id": "cashflow_history",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.cashflow_history",
+      "page": "plugin.wallet.page.cashflow_history",
       "view": {
         "actions": [
           {
@@ -5262,7 +5262,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_recovery"
+              "page": "plugin.wallet.page.cashflow_recovery"
             }
           }
         ],
@@ -5279,13 +5279,13 @@
                 "label": "记录详情",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.cashflow_detail"
+                  "page": "plugin.wallet.page.cashflow_detail"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -5306,7 +5306,7 @@
                 },
                 "continuation": {
                   "input": {},
-                  "page": "flare.wallet.page.cashflow_history"
+                  "page": "plugin.wallet.page.cashflow_history"
                 },
                 "form": [
                   "proofUrl"
@@ -5320,7 +5320,7 @@
                 "label": "补交或修改付款凭证",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.recharges.proof"
+                  "operation": "plugin.wallet.ui.recharges.proof"
                 }
               }
             ],
@@ -5429,7 +5429,7 @@
                 "key": "cashflow-fixture"
               }
             ],
-            "source": "flare.wallet.ui.cashflow_history"
+            "source": "plugin.wallet.ui.cashflow_history"
           }
         ],
         "fields": [],
@@ -5515,7 +5515,7 @@
       "id": "cashflow_history",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.cashflow_history",
+      "page": "plugin.wallet.page.cashflow_history",
       "view": {
         "actions": [
           {
@@ -5524,7 +5524,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.cashflow_recovery"
+              "page": "plugin.wallet.page.cashflow_recovery"
             }
           }
         ],
@@ -5541,13 +5541,13 @@
                 "label": "Record details",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.cashflow_detail"
+                  "page": "plugin.wallet.page.cashflow_detail"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -5568,7 +5568,7 @@
                 },
                 "continuation": {
                   "input": {},
-                  "page": "flare.wallet.page.cashflow_history"
+                  "page": "plugin.wallet.page.cashflow_history"
                 },
                 "form": [
                   "proofUrl"
@@ -5582,7 +5582,7 @@
                 "label": "Add or update payment proof",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.recharges.proof"
+                  "operation": "plugin.wallet.ui.recharges.proof"
                 }
               }
             ],
@@ -5691,7 +5691,7 @@
                 "key": "cashflow-fixture"
               }
             ],
-            "source": "flare.wallet.ui.cashflow_history"
+            "source": "plugin.wallet.ui.cashflow_history"
           }
         ],
         "fields": [],
@@ -5777,13 +5777,13 @@
       "id": "cashflow_recovery",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.cashflow_recovery",
+      "page": "plugin.wallet.page.cashflow_recovery",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "retry",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": []
             },
             "id": "submit",
@@ -5791,7 +5791,7 @@
             "label": "处理原操作",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.cashflows.submit"
             }
           }
         ],
@@ -5830,13 +5830,13 @@
       "id": "cashflow_recovery",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.cashflow_recovery",
+      "page": "plugin.wallet.page.cashflow_recovery",
       "view": {
         "actions": [
           {
             "command": {
               "mode": "retry",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": []
             },
             "id": "submit",
@@ -5844,7 +5844,7 @@
             "label": "Recover original operation",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.cashflows.submit"
             }
           }
         ],
@@ -5883,7 +5883,7 @@
       "id": "checkout",
       "variant": "default",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.checkout",
+      "page": "plugin.wallet.page.checkout",
       "view": {
         "actions": [
           {
@@ -5894,8 +5894,8 @@
                 "authorizationId": "/authorizationId",
                 "packetId": "/businessRef"
               },
-              "page": "flare.redpacket.page.confirm",
-              "pluginId": "flare.redpacket"
+              "page": "plugin.redpacket.page.confirm",
+              "pluginId": "plugin.redpacket"
             },
             "form": [
               "password"
@@ -5908,7 +5908,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payments.authorize"
+              "operation": "plugin.wallet.payments.authorize"
             }
           },
           {
@@ -5917,7 +5917,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -5975,7 +5975,7 @@
       "id": "checkout",
       "variant": "default",
       "locale": "en-US",
-      "page": "flare.wallet.page.checkout",
+      "page": "plugin.wallet.page.checkout",
       "view": {
         "actions": [
           {
@@ -5986,8 +5986,8 @@
                 "authorizationId": "/authorizationId",
                 "packetId": "/businessRef"
               },
-              "page": "flare.redpacket.page.confirm",
-              "pluginId": "flare.redpacket"
+              "page": "plugin.redpacket.page.confirm",
+              "pluginId": "plugin.redpacket"
             },
             "form": [
               "password"
@@ -6000,7 +6000,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payments.authorize"
+              "operation": "plugin.wallet.payments.authorize"
             }
           },
           {
@@ -6009,7 +6009,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -6067,7 +6067,7 @@
       "id": "security",
       "variant": "set",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.security",
+      "page": "plugin.wallet.page.security",
       "view": {
         "actions": [
           {
@@ -6075,7 +6075,7 @@
               "input": {
                 "intentId": "/arguments/intentId"
               },
-              "page": "flare.wallet.page.checkout",
+              "page": "plugin.wallet.page.checkout",
               "when": {
                 "exists": true,
                 "path": "/arguments/intentId"
@@ -6093,7 +6093,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payment_password.set"
+              "operation": "plugin.wallet.payment_password.set"
             }
           },
           {
@@ -6102,7 +6102,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -6161,7 +6161,7 @@
       "id": "security",
       "variant": "change",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.security",
+      "page": "plugin.wallet.page.security",
       "view": {
         "actions": [
           {
@@ -6178,7 +6178,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payment_password.set"
+              "operation": "plugin.wallet.payment_password.set"
             }
           },
           {
@@ -6187,7 +6187,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -6244,7 +6244,7 @@
       "id": "security",
       "variant": "set",
       "locale": "en-US",
-      "page": "flare.wallet.page.security",
+      "page": "plugin.wallet.page.security",
       "view": {
         "actions": [
           {
@@ -6252,7 +6252,7 @@
               "input": {
                 "intentId": "/arguments/intentId"
               },
-              "page": "flare.wallet.page.checkout",
+              "page": "plugin.wallet.page.checkout",
               "when": {
                 "exists": true,
                 "path": "/arguments/intentId"
@@ -6270,7 +6270,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payment_password.set"
+              "operation": "plugin.wallet.payment_password.set"
             }
           },
           {
@@ -6279,7 +6279,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -6338,7 +6338,7 @@
       "id": "security",
       "variant": "change",
       "locale": "en-US",
-      "page": "flare.wallet.page.security",
+      "page": "plugin.wallet.page.security",
       "view": {
         "actions": [
           {
@@ -6355,7 +6355,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.payment_password.set"
+              "operation": "plugin.wallet.payment_password.set"
             }
           },
           {
@@ -6364,7 +6364,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],

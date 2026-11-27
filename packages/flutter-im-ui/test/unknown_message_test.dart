@@ -12,7 +12,7 @@ Widget _host(Widget child) => MaterialApp(
 void main() {
   test('summary wins as the body', () {
     final p = unknownMessagePresentation(
-      contentType: 'flare.poll.v2',
+      contentType: 'plugin.poll.v2',
       summary: '[投票] 周会时间',
       hint: hint,
       unsupportedText: unsupported,
@@ -52,11 +52,11 @@ void main() {
 
   test('raw type stays diagnostic, never the body', () {
     final p = unknownMessagePresentation(
-      contentType: 'flare.poll.v2',
+      contentType: 'plugin.poll.v2',
       hint: hint,
       unsupportedText: unsupported,
     );
-    expect(p.diagnostic, 'flare.poll.v2');
+    expect(p.diagnostic, 'plugin.poll.v2');
     expect(p.body, hint);
   });
 
@@ -93,11 +93,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(const FlareUnknownMessage(contentType: 'flare.poll.v2')),
+      _host(const FlareUnknownMessage(contentType: 'plugin.poll.v2')),
     );
     expect(find.text(unsupported), findsOneWidget);
     expect(find.text(hint), findsOneWidget);
-    expect(find.text('flare.poll.v2'), findsOneWidget);
+    expect(find.text('plugin.poll.v2'), findsOneWidget);
   });
 
   testWidgets('offers no action without a handler', (tester) async {

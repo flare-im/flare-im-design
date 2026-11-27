@@ -74,7 +74,7 @@ describe("red packet page plans", () => {
     expect(flareRedPacketDetailPlan(packet(details({ myAmountMinor: "not-money" })))).toBeUndefined();
     expect(flareRedPacketDetailPlan(packet(details({ viewerRole: "nobody" })))).toBeUndefined();
     const wallet = flareRedPacketDetailPlan(packet(details({ viewerRole: "claimer", myAmountMinor: "1" }), {},
-      [{ id: "wallet", label: "查看钱包", target: { kind: "page", page: "flare.wallet.page.home", pluginId: "flare.wallet" } }], { wallet: "wallet" }));
+      [{ id: "wallet", label: "查看钱包", target: { kind: "page", page: "plugin.wallet.page.home", pluginId: "plugin.wallet" } }], { wallet: "wallet" }));
     expect(wallet?.claimAction).toBeUndefined();
     expect(wallet?.walletAction?.id).toBe("wallet");
   });
@@ -123,7 +123,7 @@ describe("FlareRedPacketPage", () => {
 
   it("distinguishes an already paid claim from its still-unconfirmed original command", () => {
     const view = packet(details({ viewerRole: "claimer", status: "completed", claimsListed: true, myAmountMinor: "1" }),
-      { journal: { known: false, commandId: "original", capabilityId: "flare.redpacket.ui.claim" } }, [], {});
+      { journal: { known: false, commandId: "original", capabilityId: "plugin.redpacket.ui.claim" } }, [], {});
     const { wrapper } = render(view, { error: "结果暂未确认，请稍后查看" });
     expect(wrapper.text()).toContain("红包已存入钱包");
     expect(wrapper.text()).toContain("原操作仍待确认");
@@ -155,7 +155,7 @@ describe("FlareRedPacketPage", () => {
     wrapper.getComponent(FlareRedPacketOpenSheet).vm.$emit("open");
     expect(action).toHaveBeenCalledExactlyOnceWith("claim");
     const claimed = render(packet(details({ viewerRole: "claimer", myAmountMinor: "1" }), {},
-      [{ id: "wallet", label: "查看钱包", target: { kind: "page", page: "flare.wallet.page.home", pluginId: "flare.wallet" } }], { wallet: "wallet" }));
+      [{ id: "wallet", label: "查看钱包", target: { kind: "page", page: "plugin.wallet.page.home", pluginId: "plugin.wallet" } }], { wallet: "wallet" }));
     expect(claimed.wrapper.findComponent(FlareRedPacketOpenSheet).props("open")).toBe(false);
     // The page is a fragment led by its (absent) error banner, so the row is looked up in the detail it draws.
     await claimed.wrapper.getComponent(FlareRedPacketDetail).get("[data-detail-deposited]").trigger("click");

@@ -85,7 +85,7 @@ const caseOf = (id: string) => vectors.pageViews.find((c) => c.id === id)!;
 const dataText = (text: string) => text.replace(/\u2212/g, "-");
 const zh = (flareMessages["zh-CN"] as unknown as { pluginView: { dateTime: string; dateTimeYear: string; filterEmpty: string } }).pluginView;
 
-const walletPage: FlarePluginPageRef = { pluginId: "flare.redpacket", page: "flare.redpacket.wallet" };
+const walletPage: FlarePluginPageRef = { pluginId: "plugin.redpacket", page: "plugin.redpacket.wallet" };
 // A wallet page as the red packet plugin declares it: fields, a recent list, an action and a next page.
 const wallet: FlarePluginPageViewModel = {
   available: true,

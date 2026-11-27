@@ -2,16 +2,16 @@
   "cases": [
     {
       "declaration": {
-        "id": "flare.wallet.page.payout_profiles",
+        "id": "plugin.wallet.page.payout_profiles",
         "kind": "page",
         "requiredPermissions": [
-          "flare.wallet.read"
+          "plugin.wallet.read"
         ],
         "schema": {
           "actions": [
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -32,7 +32,7 @@
               },
               "continuation": {
                 "input": {},
-                "page": "flare.wallet.page.payout_profiles"
+                "page": "plugin.wallet.page.payout_profiles"
               },
               "form": [
                 "kind",
@@ -56,12 +56,12 @@
               "style": "primary",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.save"
+                "operation": "plugin.wallet.ui.payout_profiles.save"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -98,12 +98,12 @@
               "label": "设为默认",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.set_default"
+                "operation": "plugin.wallet.ui.payout_profiles.set_default"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -133,7 +133,7 @@
               "style": "danger",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.remove"
+                "operation": "plugin.wallet.ui.payout_profiles.remove"
               }
             }
           ],
@@ -238,7 +238,7 @@
               "keyPath": "/id",
               "kind": "rows",
               "path": "/items",
-              "source": "flare.wallet.ui.payout_profiles"
+              "source": "plugin.wallet.ui.payout_profiles"
             }
           ],
           "fields": [],
@@ -361,19 +361,19 @@
         },
         "schemaVersion": 1,
         "source": {
-          "commandSlot": "flare.wallet.cashflows",
+          "commandSlot": "plugin.wallet.cashflows",
           "cursorPath": "/nextCursor",
           "input": {
             "authorizationId": "/authorizationId",
             "recordId": "/recordId",
             "walletId": "/walletId"
           },
-          "operation": "flare.wallet.ui.payout_profiles"
+          "operation": "plugin.wallet.ui.payout_profiles"
         }
       },
       "id": "payout_profiles",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "sourceData": {
         "allowedPayoutProfileKinds": [
           "bankCard",
@@ -426,7 +426,7 @@
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -447,7 +447,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             },
             "form": [
               "kind",
@@ -462,7 +462,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.payout_profiles.save"
+              "operation": "plugin.wallet.ui.payout_profiles.save"
             }
           }
         ],
@@ -473,7 +473,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -500,13 +500,13 @@
                 "label": "设为默认",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -535,7 +535,7 @@
                 "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -602,7 +602,7 @@
                 "key": "fixture-existing-bank"
               }
             ],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],
@@ -682,16 +682,16 @@
     },
     {
       "declaration": {
-        "id": "flare.wallet.page.payout_profiles",
+        "id": "plugin.wallet.page.payout_profiles",
         "kind": "page",
         "requiredPermissions": [
-          "flare.wallet.read"
+          "plugin.wallet.read"
         ],
         "schema": {
           "actions": [
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -712,7 +712,7 @@
               },
               "continuation": {
                 "input": {},
-                "page": "flare.wallet.page.payout_profiles"
+                "page": "plugin.wallet.page.payout_profiles"
               },
               "form": [
                 "kind",
@@ -736,12 +736,12 @@
               "style": "primary",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.save"
+                "operation": "plugin.wallet.ui.payout_profiles.save"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -778,12 +778,12 @@
               "label": "设为默认",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.set_default"
+                "operation": "plugin.wallet.ui.payout_profiles.set_default"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -813,7 +813,7 @@
               "style": "danger",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.remove"
+                "operation": "plugin.wallet.ui.payout_profiles.remove"
               }
             }
           ],
@@ -918,7 +918,7 @@
               "keyPath": "/id",
               "kind": "rows",
               "path": "/items",
-              "source": "flare.wallet.ui.payout_profiles"
+              "source": "plugin.wallet.ui.payout_profiles"
             }
           ],
           "fields": [],
@@ -1041,19 +1041,19 @@
         },
         "schemaVersion": 1,
         "source": {
-          "commandSlot": "flare.wallet.cashflows",
+          "commandSlot": "plugin.wallet.cashflows",
           "cursorPath": "/nextCursor",
           "input": {
             "authorizationId": "/authorizationId",
             "recordId": "/recordId",
             "walletId": "/walletId"
           },
-          "operation": "flare.wallet.ui.payout_profiles"
+          "operation": "plugin.wallet.ui.payout_profiles"
         }
       },
       "id": "payout_profiles",
       "locale": "en-US",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "sourceData": {
         "allowedPayoutProfileKinds": [
           "bankCard",
@@ -1106,7 +1106,7 @@
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -1127,7 +1127,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             },
             "form": [
               "kind",
@@ -1142,7 +1142,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.payout_profiles.save"
+              "operation": "plugin.wallet.ui.payout_profiles.save"
             }
           }
         ],
@@ -1153,7 +1153,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -1180,13 +1180,13 @@
                 "label": "Set default",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -1215,7 +1215,7 @@
                 "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -1282,7 +1282,7 @@
                 "key": "fixture-existing-bank"
               }
             ],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],
@@ -1362,16 +1362,16 @@
     },
     {
       "declaration": {
-        "id": "flare.wallet.page.payout_profiles",
+        "id": "plugin.wallet.page.payout_profiles",
         "kind": "page",
         "requiredPermissions": [
-          "flare.wallet.read"
+          "plugin.wallet.read"
         ],
         "schema": {
           "actions": [
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -1392,7 +1392,7 @@
               },
               "continuation": {
                 "input": {},
-                "page": "flare.wallet.page.payout_profiles"
+                "page": "plugin.wallet.page.payout_profiles"
               },
               "form": [
                 "kind",
@@ -1416,12 +1416,12 @@
               "style": "primary",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.save"
+                "operation": "plugin.wallet.ui.payout_profiles.save"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -1458,12 +1458,12 @@
               "label": "设为默认",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.set_default"
+                "operation": "plugin.wallet.ui.payout_profiles.set_default"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -1493,7 +1493,7 @@
               "style": "danger",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.remove"
+                "operation": "plugin.wallet.ui.payout_profiles.remove"
               }
             }
           ],
@@ -1598,7 +1598,7 @@
               "keyPath": "/id",
               "kind": "rows",
               "path": "/items",
-              "source": "flare.wallet.ui.payout_profiles"
+              "source": "plugin.wallet.ui.payout_profiles"
             }
           ],
           "fields": [],
@@ -1721,19 +1721,19 @@
         },
         "schemaVersion": 1,
         "source": {
-          "commandSlot": "flare.wallet.cashflows",
+          "commandSlot": "plugin.wallet.cashflows",
           "cursorPath": "/nextCursor",
           "input": {
             "authorizationId": "/authorizationId",
             "recordId": "/recordId",
             "walletId": "/walletId"
           },
-          "operation": "flare.wallet.ui.payout_profiles"
+          "operation": "plugin.wallet.ui.payout_profiles"
         }
       },
       "id": "payout_profiles",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "sourceData": {
         "allowedPayoutProfileKinds": [
           "alipay"
@@ -1771,7 +1771,7 @@
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -1792,7 +1792,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             },
             "form": [
               "kind",
@@ -1807,7 +1807,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.payout_profiles.save"
+              "operation": "plugin.wallet.ui.payout_profiles.save"
             }
           }
         ],
@@ -1818,7 +1818,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -1845,13 +1845,13 @@
                 "label": "设为默认",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -1880,7 +1880,7 @@
                 "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -1947,7 +1947,7 @@
                 "key": "fixture-existing-bank"
               }
             ],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],
@@ -2015,16 +2015,16 @@
     },
     {
       "declaration": {
-        "id": "flare.wallet.page.payout_profiles",
+        "id": "plugin.wallet.page.payout_profiles",
         "kind": "page",
         "requiredPermissions": [
-          "flare.wallet.read"
+          "plugin.wallet.read"
         ],
         "schema": {
           "actions": [
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -2045,7 +2045,7 @@
               },
               "continuation": {
                 "input": {},
-                "page": "flare.wallet.page.payout_profiles"
+                "page": "plugin.wallet.page.payout_profiles"
               },
               "form": [
                 "kind",
@@ -2069,12 +2069,12 @@
               "style": "primary",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.save"
+                "operation": "plugin.wallet.ui.payout_profiles.save"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -2111,12 +2111,12 @@
               "label": "设为默认",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.set_default"
+                "operation": "plugin.wallet.ui.payout_profiles.set_default"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -2146,7 +2146,7 @@
               "style": "danger",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.remove"
+                "operation": "plugin.wallet.ui.payout_profiles.remove"
               }
             }
           ],
@@ -2251,7 +2251,7 @@
               "keyPath": "/id",
               "kind": "rows",
               "path": "/items",
-              "source": "flare.wallet.ui.payout_profiles"
+              "source": "plugin.wallet.ui.payout_profiles"
             }
           ],
           "fields": [],
@@ -2374,19 +2374,19 @@
         },
         "schemaVersion": 1,
         "source": {
-          "commandSlot": "flare.wallet.cashflows",
+          "commandSlot": "plugin.wallet.cashflows",
           "cursorPath": "/nextCursor",
           "input": {
             "authorizationId": "/authorizationId",
             "recordId": "/recordId",
             "walletId": "/walletId"
           },
-          "operation": "flare.wallet.ui.payout_profiles"
+          "operation": "plugin.wallet.ui.payout_profiles"
         }
       },
       "id": "payout_profiles",
       "locale": "en-US",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "sourceData": {
         "allowedPayoutProfileKinds": [
           "alipay"
@@ -2424,7 +2424,7 @@
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.cashflows",
+              "slot": "plugin.wallet.cashflows",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "ACCESS_DENIED",
@@ -2445,7 +2445,7 @@
             },
             "continuation": {
               "input": {},
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             },
             "form": [
               "kind",
@@ -2460,7 +2460,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.payout_profiles.save"
+              "operation": "plugin.wallet.ui.payout_profiles.save"
             }
           }
         ],
@@ -2471,7 +2471,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -2498,13 +2498,13 @@
                 "label": "Set default",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -2533,7 +2533,7 @@
                 "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -2600,7 +2600,7 @@
                 "key": "fixture-existing-bank"
               }
             ],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],
@@ -2668,16 +2668,16 @@
     },
     {
       "declaration": {
-        "id": "flare.wallet.page.payout_profiles",
+        "id": "plugin.wallet.page.payout_profiles",
         "kind": "page",
         "requiredPermissions": [
-          "flare.wallet.read"
+          "plugin.wallet.read"
         ],
         "schema": {
           "actions": [
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -2698,7 +2698,7 @@
               },
               "continuation": {
                 "input": {},
-                "page": "flare.wallet.page.payout_profiles"
+                "page": "plugin.wallet.page.payout_profiles"
               },
               "form": [
                 "kind",
@@ -2722,12 +2722,12 @@
               "style": "primary",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.save"
+                "operation": "plugin.wallet.ui.payout_profiles.save"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -2764,12 +2764,12 @@
               "label": "设为默认",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.set_default"
+                "operation": "plugin.wallet.ui.payout_profiles.set_default"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -2799,7 +2799,7 @@
               "style": "danger",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.remove"
+                "operation": "plugin.wallet.ui.payout_profiles.remove"
               }
             }
           ],
@@ -2904,7 +2904,7 @@
               "keyPath": "/id",
               "kind": "rows",
               "path": "/items",
-              "source": "flare.wallet.ui.payout_profiles"
+              "source": "plugin.wallet.ui.payout_profiles"
             }
           ],
           "fields": [],
@@ -3027,19 +3027,19 @@
         },
         "schemaVersion": 1,
         "source": {
-          "commandSlot": "flare.wallet.cashflows",
+          "commandSlot": "plugin.wallet.cashflows",
           "cursorPath": "/nextCursor",
           "input": {
             "authorizationId": "/authorizationId",
             "recordId": "/recordId",
             "walletId": "/walletId"
           },
-          "operation": "flare.wallet.ui.payout_profiles"
+          "operation": "plugin.wallet.ui.payout_profiles"
         }
       },
       "id": "payout_profiles",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "sourceData": {
         "allowedPayoutProfileKinds": [],
         "features": {
@@ -3080,7 +3080,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -3107,13 +3107,13 @@
                 "label": "设为默认",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -3142,7 +3142,7 @@
                 "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -3209,7 +3209,7 @@
                 "key": "fixture-existing-bank"
               }
             ],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],
@@ -3269,16 +3269,16 @@
     },
     {
       "declaration": {
-        "id": "flare.wallet.page.payout_profiles",
+        "id": "plugin.wallet.page.payout_profiles",
         "kind": "page",
         "requiredPermissions": [
-          "flare.wallet.read"
+          "plugin.wallet.read"
         ],
         "schema": {
           "actions": [
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -3299,7 +3299,7 @@
               },
               "continuation": {
                 "input": {},
-                "page": "flare.wallet.page.payout_profiles"
+                "page": "plugin.wallet.page.payout_profiles"
               },
               "form": [
                 "kind",
@@ -3323,12 +3323,12 @@
               "style": "primary",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.save"
+                "operation": "plugin.wallet.ui.payout_profiles.save"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -3365,12 +3365,12 @@
               "label": "设为默认",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.set_default"
+                "operation": "plugin.wallet.ui.payout_profiles.set_default"
               }
             },
             {
               "command": {
-                "slot": "flare.wallet.cashflows",
+                "slot": "plugin.wallet.cashflows",
                 "terminalErrorCodes": [
                   "INVALID_REQUEST",
                   "ACCESS_DENIED",
@@ -3400,7 +3400,7 @@
               "style": "danger",
               "target": {
                 "kind": "operation",
-                "operation": "flare.wallet.ui.payout_profiles.remove"
+                "operation": "plugin.wallet.ui.payout_profiles.remove"
               }
             }
           ],
@@ -3505,7 +3505,7 @@
               "keyPath": "/id",
               "kind": "rows",
               "path": "/items",
-              "source": "flare.wallet.ui.payout_profiles"
+              "source": "plugin.wallet.ui.payout_profiles"
             }
           ],
           "fields": [],
@@ -3628,19 +3628,19 @@
         },
         "schemaVersion": 1,
         "source": {
-          "commandSlot": "flare.wallet.cashflows",
+          "commandSlot": "plugin.wallet.cashflows",
           "cursorPath": "/nextCursor",
           "input": {
             "authorizationId": "/authorizationId",
             "recordId": "/recordId",
             "walletId": "/walletId"
           },
-          "operation": "flare.wallet.ui.payout_profiles"
+          "operation": "plugin.wallet.ui.payout_profiles"
         }
       },
       "id": "payout_profiles",
       "locale": "en-US",
-      "page": "flare.wallet.page.payout_profiles",
+      "page": "plugin.wallet.page.payout_profiles",
       "sourceData": {
         "allowedPayoutProfileKinds": [],
         "features": {
@@ -3681,7 +3681,7 @@
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -3708,13 +3708,13 @@
                 "label": "Set default",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
                 "command": {
                   "mode": "submit",
-                  "slot": "flare.wallet.cashflows",
+                  "slot": "plugin.wallet.cashflows",
                   "terminalErrorCodes": [
                     "INVALID_REQUEST",
                     "ACCESS_DENIED",
@@ -3743,7 +3743,7 @@
                 "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "flare.wallet.ui.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -3810,7 +3810,7 @@
                 "key": "fixture-existing-bank"
               }
             ],
-            "source": "flare.wallet.ui.payout_profiles"
+            "source": "plugin.wallet.ui.payout_profiles"
           }
         ],
         "fields": [],

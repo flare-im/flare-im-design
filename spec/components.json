@@ -15508,8 +15508,8 @@
         }
       },
       "notes": {
-        "zh": "四端都在挂断键前渲染「加人」键，前提是宿主提供了回调（Vue showAddMember，原生 onAddMember）；GroupCallView 把自己的 onAddMember 转发给控件条。startVideo 请宿主把音频通话升级为视频通话（服务端 flare.call.update_media）：四端都只在音频模式、且宿主提供了回调时（Vue canStartVideo，原生 onStartVideo）在扬声器键之后渲染「切换到视频」键（视频图标，文案 callSwitchToVideo），顺序为 麦克风、扬声器、切换到视频、加人、挂断；视频模式从不显示。它是普通按钮，不是设备开关。 pickDevices 是 Flutter 桌面/Web 宿主的锚点设备选择回调；移动端扬声器路由继续使用 toggleSpeaker。Vue 通过 devices 插槽提供设备选择器。",
-        "en": "addMember renders an invite key before hang-up on every platform when the host supplies it (Vue showAddMember, natives onAddMember); GroupCallView forwards its own onAddMember to the control bar. startVideo asks the host to turn the audio call into a video call (server op flare.call.update_media): every platform renders a \"switch to video\" key (the video icon, string callSwitchToVideo) right after the speaker, only in audio mode and only when the host supplies it (Vue canStartVideo, natives onStartVideo), so the audio order is microphone, speaker, switch to video, add member, hang up; video mode never shows it. It is a plain button, not a device switch. pickDevices is the Flutter desktop/Web host callback for an anchored device selector; mobile speaker routing continues through toggleSpeaker. Vue supplies its device selector through the devices slot."
+        "zh": "四端都在挂断键前渲染「加人」键，前提是宿主提供了回调（Vue showAddMember，原生 onAddMember）；GroupCallView 把自己的 onAddMember 转发给控件条。startVideo 请宿主把音频通话升级为视频通话（服务端 plugin.call.update_media）：四端都只在音频模式、且宿主提供了回调时（Vue canStartVideo，原生 onStartVideo）在扬声器键之后渲染「切换到视频」键（视频图标，文案 callSwitchToVideo），顺序为 麦克风、扬声器、切换到视频、加人、挂断；视频模式从不显示。它是普通按钮，不是设备开关。 pickDevices 是 Flutter 桌面/Web 宿主的锚点设备选择回调；移动端扬声器路由继续使用 toggleSpeaker。Vue 通过 devices 插槽提供设备选择器。",
+        "en": "addMember renders an invite key before hang-up on every platform when the host supplies it (Vue showAddMember, natives onAddMember); GroupCallView forwards its own onAddMember to the control bar. startVideo asks the host to turn the audio call into a video call (server op plugin.call.update_media): every platform renders a \"switch to video\" key (the video icon, string callSwitchToVideo) right after the speaker, only in audio mode and only when the host supplies it (Vue canStartVideo, natives onStartVideo), so the audio order is microphone, speaker, switch to video, add member, hang up; video mode never shows it. It is a plain button, not a device switch. pickDevices is the Flutter desktop/Web host callback for an anchored device selector; mobile speaker routing continues through toggleSpeaker. Vue supplies its device selector through the devices slot."
       },
       "eventPlatforms": {
         "addMember": [
@@ -15925,8 +15925,8 @@
         "zh": "会话时间线里的紧凑通话记录：媒体图标、按查看者视角的状态和媒体名称。点击已结束的单聊记录确认回拨；进行中群通话可提供「加入」。"
       },
       "dataSource": {
-        "en": "The call plugin's record card (flare.call.record) and the viewer's own facts, mapped by the host",
-        "zh": "通话插件的记录卡片（flare.call.record）与查看者自身的事实，由宿主映射"
+        "en": "The call plugin's record card (plugin.call.record) and the viewer's own facts, mapped by the host",
+        "zh": "通话插件的记录卡片（plugin.call.record）与查看者自身的事实，由宿主映射"
       },
       "props": [
         {
@@ -22849,8 +22849,8 @@
           "name": "contentType",
           "type": "string",
           "description": {
-            "en": "Raw wire content type, e.g. \"flare.poll.v2\"; rendered as a diagnostic row, never as the body.",
-            "zh": "原始 contentType，如 \"flare.poll.v2\"；渲染为诊断行，绝不作为正文。"
+            "en": "Raw wire content type, e.g. \"plugin.poll.v2\"; rendered as a diagnostic row, never as the body.",
+            "zh": "原始 contentType，如 \"plugin.poll.v2\"；渲染为诊断行，绝不作为正文。"
           }
         },
         {

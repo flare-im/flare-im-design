@@ -75,7 +75,7 @@ data class FlareRedPacketReviewPlan(
 
 private const val MAX_SAFE_INTEGER = 9_007_199_254_740_991.0
 private val composeInputKinds = setOf(PluginInputKind.Money, PluginInputKind.Text, PluginInputKind.Select, PluginInputKind.Number, PluginInputKind.Members)
-private val claimCommands = setOf("flare.redpacket.ui.claim", "flare.redpacket.claim")
+private val claimCommands = setOf("plugin.redpacket.ui.claim", "plugin.redpacket.claim")
 
 private fun Any?.obj(): Map<*, *> = this as? Map<*, *> ?: emptyMap<Any?, Any?>()
 

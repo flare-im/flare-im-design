@@ -495,7 +495,7 @@ export function flareRedPacketDetailPlan(view: FlarePluginViewModel): FlareRedPa
     ...(claimAction ? { claimAction } : {}),
     ...(walletAction ? { walletAction } : {}),
     paidClaimPending: journal.known === false
-      && ["flare.redpacket.ui.claim", "flare.redpacket.claim"].includes(String(journal.capabilityId))
+      && ["plugin.redpacket.ui.claim", "plugin.redpacket.claim"].includes(String(journal.capabilityId))
       && details.viewerRole === "claimer" && typeof details.myAmountMinor === "string",
     ownedActionIds: [claimAction?.id, walletAction?.id].filter((id): id is string => Boolean(id)),
   };

@@ -6,14 +6,14 @@ private let unsupported = "不支持的消息类型"
 
 final class UnknownMessageTests: XCTestCase {
     func testSummaryWinsAsBody() {
-        let p = unknownMessagePresentation(contentType: "flare.poll.v2", summary: "[投票] 周会时间",
+        let p = unknownMessagePresentation(contentType: "plugin.poll.v2", summary: "[投票] 周会时间",
                                            hint: hint, unsupportedText: unsupported)
         XCTAssertEqual(p.body, "[投票] 周会时间")
         XCTAssertTrue(p.hasSummary)
     }
 
     func testBlankSummaryFallsBackToHint() {
-        let p = unknownMessagePresentation(contentType: "flare.poll.v2", summary: "   ",
+        let p = unknownMessagePresentation(contentType: "plugin.poll.v2", summary: "   ",
                                            hint: hint, unsupportedText: unsupported)
         XCTAssertEqual(p.body, hint)
         XCTAssertFalse(p.hasSummary)
@@ -25,8 +25,8 @@ final class UnknownMessageTests: XCTestCase {
     }
 
     func testRawTypeStaysDiagnosticNeverBody() {
-        let p = unknownMessagePresentation(contentType: "flare.poll.v2", hint: hint, unsupportedText: unsupported)
-        XCTAssertEqual(p.diagnostic, "flare.poll.v2")
+        let p = unknownMessagePresentation(contentType: "plugin.poll.v2", hint: hint, unsupportedText: unsupported)
+        XCTAssertEqual(p.diagnostic, "plugin.poll.v2")
         XCTAssertEqual(p.body, hint)
     }
 
@@ -42,8 +42,8 @@ final class UnknownMessageTests: XCTestCase {
     }
 
     func testViewConstructs() {
-        _ = UnknownMessageView(contentType: "flare.poll.v2")
-        _ = UnknownMessageView(contentType: "flare.poll.v2", label: "投票", summary: "s",
+        _ = UnknownMessageView(contentType: "plugin.poll.v2")
+        _ = UnknownMessageView(contentType: "plugin.poll.v2", label: "投票", summary: "s",
                                isSelf: true, actionText: "了解详情", onAction: {})
     }
 }

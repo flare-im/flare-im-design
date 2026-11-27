@@ -84,8 +84,8 @@
         ],
         "maxBytes": 5242880,
         "upload": {
-          "prepareOperation": "flare.wallet.material.prepare",
-          "completeOperation": "flare.wallet.material.complete",
+          "prepareOperation": "plugin.wallet.material.prepare",
+          "completeOperation": "plugin.wallet.material.complete",
           "purpose": "payoutQr"
         }
       },

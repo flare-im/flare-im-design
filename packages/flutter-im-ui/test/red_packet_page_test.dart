@@ -425,7 +425,7 @@ void main() {
               ],
               journal: {
                 'known': false,
-                'capabilityId': 'flare.redpacket.ui.claim',
+                'capabilityId': 'plugin.redpacket.ui.claim',
               },
             ),
           ),
@@ -787,7 +787,7 @@ void main() {
                 journal: {
                   'known': false,
                   'commandId': 'original',
-                  'capabilityId': 'flare.redpacket.ui.claim',
+                  'capabilityId': 'plugin.redpacket.ui.claim',
                 },
               ),
             ),

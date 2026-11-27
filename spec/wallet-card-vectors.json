@@ -34,7 +34,7 @@
       },
       "id": "multipleWallets",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.home",
+      "page": "plugin.wallet.page.home",
       "sourceData": {
         "defaultWalletName": "零钱钱包",
         "features": {
@@ -94,7 +94,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge"
+              "page": "plugin.wallet.page.recharge"
             }
           },
           {
@@ -104,7 +104,7 @@
             "style": "primary",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal"
+              "page": "plugin.wallet.page.withdrawal"
             }
           },
           {
@@ -113,7 +113,7 @@
             "label": "收款方式",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.payout_profiles"
+              "page": "plugin.wallet.page.payout_profiles"
             }
           },
           {
@@ -122,7 +122,7 @@
             "label": "充值记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recharge_history"
+              "page": "plugin.wallet.page.recharge_history"
             }
           },
           {
@@ -131,7 +131,7 @@
             "label": "提现记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.withdrawal_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           },
           {
@@ -140,7 +140,7 @@
             "label": "支付密码",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.security"
+              "page": "plugin.wallet.page.security"
             }
           },
           {
@@ -149,7 +149,7 @@
             "label": "交易记录",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.history"
+              "page": "plugin.wallet.page.history"
             }
           },
           {
@@ -158,13 +158,13 @@
             "label": "开户进度",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.openings"
+              "page": "plugin.wallet.page.openings"
             }
           },
           {
             "command": {
               "mode": "submit",
-              "slot": "flare.wallet.workflow",
+              "slot": "plugin.wallet.workflow",
               "terminalErrorCodes": [
                 "INVALID_REQUEST",
                 "IDENTITY_UNAVAILABLE",
@@ -199,7 +199,7 @@
                 "intentId": "/arguments/intentId",
                 "walletId": "/arguments/walletId"
               },
-              "page": "flare.wallet.page.result"
+              "page": "plugin.wallet.page.result"
             },
             "form": [
               "definitionId",
@@ -213,7 +213,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "flare.wallet.ui.wallets.open"
+              "operation": "plugin.wallet.ui.wallets.open"
             }
           },
           {
@@ -222,7 +222,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -245,7 +245,7 @@
                 "label": "查看明细",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history"
+                  "page": "plugin.wallet.page.history"
                 }
               }
             ],
@@ -347,7 +347,7 @@
                 "key": "wallet-cny-fixture"
               }
             ],
-            "source": "flare.wallet.ui.home"
+            "source": "plugin.wallet.ui.home"
           }
         ],
         "fields": [

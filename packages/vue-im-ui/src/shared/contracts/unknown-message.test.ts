@@ -5,13 +5,13 @@ const base = { hint: "当前版本无法显示这条消息", unsupportedText: "�
 
 describe("unknownMessagePresentation", () => {
   it("prefers the sender's fallback summary as the body", () => {
-    const p = unknownMessagePresentation({ ...base, summary: "[投票] 周会时间", contentType: "flare.poll.v2" });
+    const p = unknownMessagePresentation({ ...base, summary: "[投票] 周会时间", contentType: "plugin.poll.v2" });
     expect(p.body).toBe("[投票] 周会时间");
     expect(p.hasSummary).toBe(true);
   });
 
   it("falls back to the generic hint when the summary is blank", () => {
-    const p = unknownMessagePresentation({ ...base, summary: "   ", contentType: "flare.poll.v2" });
+    const p = unknownMessagePresentation({ ...base, summary: "   ", contentType: "plugin.poll.v2" });
     expect(p.body).toBe("当前版本无法显示这条消息");
     expect(p.hasSummary).toBe(false);
   });
@@ -25,8 +25,8 @@ describe("unknownMessagePresentation", () => {
   });
 
   it("keeps the raw content type as a diagnostic, never as the body", () => {
-    const p = unknownMessagePresentation({ ...base, contentType: "flare.poll.v2" });
-    expect(p.diagnostic).toBe("flare.poll.v2");
+    const p = unknownMessagePresentation({ ...base, contentType: "plugin.poll.v2" });
+    expect(p.diagnostic).toBe("plugin.poll.v2");
     expect(p.body).toBe("当前版本无法显示这条消息");
   });
 

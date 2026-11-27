@@ -36,14 +36,14 @@ import org.junit.Test
 class PluginPageInteractionTest {
     @get:Rule val compose = createComposeRule()
 
-    private val walletRef = PluginPageRef("flare.redpacket", "flare.redpacket.wallet")
+    private val walletRef = PluginPageRef("plugin.redpacket", "plugin.redpacket.wallet")
     private val tasksRef = PluginPageRef("x.tasks", "x.tasks.mine")
 
     // The ledger declares its icon, so its rows draw as records with the U+2212 minus (rules.rowsIcon, §12.24).
-    private fun rowsJson(rows: String) ="""{"kind":"rows","source":"flare.redpacket.wallet",
+    private fun rowsJson(rows: String) ="""{"kind":"rows","source":"plugin.redpacket.wallet",
         "columns":[{"label":"金额","format":"text"},{"label":"对方","format":"text"},{"label":"时间","format":"time"}],
         "rows":[$rows],
-        "actions":[{"id":"open","label":"查看","target":{"kind":"page","page":"flare.redpacket.packet"},"input":{"packetId":"/packetId"}}],
+        "actions":[{"id":"open","label":"查看","target":{"kind":"page","page":"plugin.redpacket.packet"},"input":{"packetId":"/packetId"}}],
         "filters":["kind"],"emptyText":"还没有明细","icon":"red-packet"}"""
 
     private val walletRows = """
@@ -52,7 +52,7 @@ class PluginPageInteractionTest {
 
     private fun wallet(rows: String = walletRows, cursor: String? = "c2") = PluginPageViewModel.fromJson(
         """{"available":true,"title":"钱包","fields":[{"label":"可用余额","value":"¥128.50"}],
-            "actions":[{"id":"history","label":"全部明细","target":{"kind":"page","page":"flare.redpacket.history"}}],
+            "actions":[{"id":"history","label":"全部明细","target":{"kind":"page","page":"plugin.redpacket.history"}}],
             "blocks":[${rowsJson(rows)}],
             "inputs":[{"id":"kind","kind":"select","label":"类型","choices":[{"value":"send","label":"发出"},{"value":"claim","label":"收到"}]}],
             ${if (cursor != null) "\"nextCursor\":\"$cursor\"," else ""}

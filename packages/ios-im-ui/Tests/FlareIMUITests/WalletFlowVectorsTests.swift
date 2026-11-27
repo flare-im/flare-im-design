@@ -22,7 +22,7 @@ final class WalletFlowVectorsTests: XCTestCase {
             }
             for block in blocks {
                 if case .hero(let hero) = block { XCTAssertTrue(hero.maskable, "\(id): the balance hides") }
-                if case .rows(let rows) = block, sample["page"]?.stringValue == "flare.wallet.page.history" {
+                if case .rows(let rows) = block, sample["page"]?.stringValue == "plugin.wallet.page.history" {
                     XCTAssertTrue(rows.groupByDay, "\(id): grouped by day")
                 }
             }

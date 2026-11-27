@@ -30,7 +30,7 @@ export function mountRecordFixture(index: number, mode: "ready" | "loading" | "e
     useFlareI18nProvider(item.locale as "zh-CN" | "en-US");
     useViewportProvider();
     return () => h(FlarePluginPage, {
-      page: {pluginId: "flare.wallet", page: item.page},
+      page: {pluginId: "plugin.wallet", page: item.page},
       title: item.view.title,
       view: mode === "loading" || mode === "error" ? undefined : view,
       filters: item.filters,

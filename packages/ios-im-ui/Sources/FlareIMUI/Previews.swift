@@ -615,12 +615,12 @@ struct FlareMeMenu_Previews: PreviewProvider {
         FlareMeMenuItem(kind: .builtin, id: "moments", icon: "moments", order: 10),
         FlareMeMenuItem(kind: .builtin, id: "reports", icon: "report", order: 20),
         FlareMeMenuItem(kind: .builtin, id: "invite", icon: "person-add", order: 30),
-        FlareMeMenuItem(kind: .plugin, id: "plugin:flare.redpacket.wallet-entry", icon: "wallet", title: "钱包", order: 100),
+        FlareMeMenuItem(kind: .plugin, id: "plugin:plugin.redpacket.wallet-entry", icon: "wallet", title: "钱包", order: 100),
         FlareMeMenuItem(kind: .plugin, id: "plugin:acme.points", icon: "coins-stack", title: " ", order: 110),
         FlareMeMenuItem(kind: .builtin, id: "settings", icon: "settings", order: Int(Int32.max)),
     ])
     static var previews: some View {
-        SettingsListView(sections: flareMeMenuSections(menu, summaries: ["plugin:flare.redpacket.wallet-entry": "¥12.00"]))
+        SettingsListView(sections: flareMeMenuSections(menu, summaries: ["plugin:plugin.redpacket.wallet-entry": "¥12.00"]))
     }
 }
 
@@ -659,7 +659,7 @@ struct FlareMessageMenu_Previews: PreviewProvider {
 struct FlarePluginPage_Previews: PreviewProvider {
     static var previews: some View {
         FlarePluginPage(
-            page: PluginPageRef(pluginId: "flare.redpacket", page: "flare.redpacket.wallet"),
+            page: PluginPageRef(pluginId: "plugin.redpacket", page: "plugin.redpacket.wallet"),
             view: PluginPageViewModel(view: PluginViewModel(
                 available: true, title: "钱包",
                 fields: [PluginViewField(label: "可用余额", value: "¥128.50")],

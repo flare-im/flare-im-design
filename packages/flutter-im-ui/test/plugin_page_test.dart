@@ -186,8 +186,8 @@ FlarePluginPageViewModel wallet({String? cursor}) =>
     });
 
 const walletRef = FlarePluginPageRef(
-  pluginId: 'flare.redpacket',
-  page: 'flare.redpacket.wallet',
+  pluginId: 'plugin.redpacket',
+  page: 'plugin.redpacket.wallet',
 );
 
 void main() {

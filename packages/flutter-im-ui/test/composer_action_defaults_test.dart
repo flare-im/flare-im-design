@@ -35,7 +35,7 @@ void main() {
         order: 30,
       ),
       FlareComposerAction(
-        id: 'plugin:flare.redpacket.send',
+        id: 'plugin:plugin.redpacket.send',
         label: '红包',
         icon: 'red-packet',
         kind: FlareComposerActionKind.plugin,
@@ -48,7 +48,7 @@ void main() {
         order: 20,
       ),
       FlareComposerAction(
-        id: 'plugin:flare.vote.create',
+        id: 'plugin:plugin.vote.create',
         label: '投票',
         icon: 'plugin',
         kind: FlareComposerActionKind.plugin,
@@ -62,10 +62,10 @@ void main() {
       ),
     );
     expect(resolved.map((a) => a.id), [
-      'plugin:flare.redpacket.send',
+      'plugin:plugin.redpacket.send',
       'file',
       'image',
-      'plugin:flare.vote.create',
+      'plugin:plugin.vote.create',
     ]);
   });
 
@@ -113,7 +113,7 @@ void main() {
 
   test('an icon name the registry does not know falls back to plugin', () {
     const known = FlareComposerAction(
-      id: 'plugin:flare.redpacket.send',
+      id: 'plugin:plugin.redpacket.send',
       label: '红包',
       icon: 'red-packet',
       kind: FlareComposerActionKind.plugin,
@@ -172,7 +172,7 @@ void main() {
             FlareComposerAction(id: 'image', icon: 'image', order: 10),
             FlareComposerAction(id: 'poll', icon: 'poll', order: 60),
             FlareComposerAction(
-              id: 'plugin:flare.redpacket.send',
+              id: 'plugin:plugin.redpacket.send',
               label: '红包',
               icon: 'red-packet',
               kind: FlareComposerActionKind.plugin,

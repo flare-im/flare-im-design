@@ -279,8 +279,8 @@ FlareRedPacketDetailPlan? flareRedPacketDetailPlan(FlarePluginViewModel view) {
     paidClaimPending:
         journal['known'] == false &&
         const {
-          'flare.redpacket.ui.claim',
-          'flare.redpacket.claim',
+          'plugin.redpacket.ui.claim',
+          'plugin.redpacket.claim',
         }.contains(journal['capabilityId']) &&
         raw['viewerRole'] == 'claimer' &&
         raw['myAmountMinor'] is String,

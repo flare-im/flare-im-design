@@ -332,7 +332,7 @@ describe("account presentation", () => {
     const manage = view.actions.find(action => action.id === "manageWallet")!;
     // Page actions retain their declarative binding; the SDK resolves it from
     // the original data carried by the page payload, never from Kit guesses.
-    expect(manage).toMatchObject({input: {walletId: "/walletId"}, target: {kind: "page", page: "flare.wallet.page.wallet"}});
+    expect(manage).toMatchObject({input: {walletId: "/walletId"}, target: {kind: "page", page: "plugin.wallet.page.wallet"}});
     await wrapper.get('[data-action-id="manageWallet"]').trigger("click");
     expect(actions[1]).toEqual(["manageWallet", {page: {pluginId: "example", page: "wallet"}, data: sourceData}]);
   });
@@ -672,7 +672,7 @@ describe("wallet layout (§5.1 of docs/plugin-experience.md)", () => {
 
   it("puts a warning banner (pending operations) above the overview with its own key", async () => {
     const view = twoWallets();
-    view.blocks = [{ kind: "banner", tone: "warning", text: "有资金操作等待确认，请先查看原单，勿重新付款", action: { id: "recovery", label: "查看", target: { kind: "page", page: "flare.wallet.page.recovery" } } }, ...(view.blocks ?? [])];
+    view.blocks = [{ kind: "banner", tone: "warning", text: "有资金操作等待确认，请先查看原单，勿重新付款", action: { id: "recovery", label: "查看", target: { kind: "page", page: "plugin.wallet.page.recovery" } } }, ...(view.blocks ?? [])];
     const { wrapper, actions } = mountWith(view);
     const notices = wrapper.get(".flare-account-view__wallet-notices").element;
     const overview = wrapper.get(".flare-account-view__wallet-overview").element;

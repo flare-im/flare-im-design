@@ -7,7 +7,7 @@
       "filters": {},
       "id": "history",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.history",
+      "page": "plugin.wallet.page.history",
       "sourceData": {
         "groupByDate": true,
         "rows": [
@@ -40,7 +40,7 @@
             "label": "钱包管理",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.wallet"
+              "page": "plugin.wallet.page.wallet"
             }
           },
           {
@@ -49,7 +49,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -67,7 +67,7 @@
                 "label": "交易详情",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history_detail"
+                  "page": "plugin.wallet.page.history_detail"
                 }
               }
             ],
@@ -149,7 +149,7 @@
                 "key": "wallet-cny-fixture/scope-order/cash"
               }
             ],
-            "source": "flare.wallet.ui.history"
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],
@@ -198,7 +198,7 @@
       "filters": {},
       "id": "history",
       "locale": "en-US",
-      "page": "flare.wallet.page.history",
+      "page": "plugin.wallet.page.history",
       "sourceData": {
         "groupByDate": true,
         "rows": [
@@ -231,7 +231,7 @@
             "label": "Manage wallet",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.wallet"
+              "page": "plugin.wallet.page.wallet"
             }
           },
           {
@@ -240,7 +240,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -258,7 +258,7 @@
                 "label": "Transaction details",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history_detail"
+                  "page": "plugin.wallet.page.history_detail"
                 }
               }
             ],
@@ -340,7 +340,7 @@
                 "key": "wallet-cny-fixture/scope-order/cash"
               }
             ],
-            "source": "flare.wallet.ui.history"
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],
@@ -389,7 +389,7 @@
       "filters": {},
       "id": "history",
       "locale": "zh-CN",
-      "page": "flare.wallet.page.history",
+      "page": "plugin.wallet.page.history",
       "sourceData": {
         "groupByDate": true,
         "rows": [
@@ -422,7 +422,7 @@
             "label": "钱包管理",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.wallet"
+              "page": "plugin.wallet.page.wallet"
             }
           },
           {
@@ -431,7 +431,7 @@
             "label": "查看待确认操作",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -449,7 +449,7 @@
                 "label": "交易详情",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history_detail"
+                  "page": "plugin.wallet.page.history_detail"
                 }
               }
             ],
@@ -531,7 +531,7 @@
                 "key": "wallet-usd-fixture/scope-order/cash"
               }
             ],
-            "source": "flare.wallet.ui.history"
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],
@@ -580,7 +580,7 @@
       "filters": {},
       "id": "history",
       "locale": "en-US",
-      "page": "flare.wallet.page.history",
+      "page": "plugin.wallet.page.history",
       "sourceData": {
         "groupByDate": true,
         "rows": [
@@ -613,7 +613,7 @@
             "label": "Manage wallet",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.wallet"
+              "page": "plugin.wallet.page.wallet"
             }
           },
           {
@@ -622,7 +622,7 @@
             "label": "Review pending operation",
             "target": {
               "kind": "page",
-              "page": "flare.wallet.page.recovery"
+              "page": "plugin.wallet.page.recovery"
             }
           }
         ],
@@ -640,7 +640,7 @@
                 "label": "Transaction details",
                 "target": {
                   "kind": "page",
-                  "page": "flare.wallet.page.history_detail"
+                  "page": "plugin.wallet.page.history_detail"
                 }
               }
             ],
@@ -722,7 +722,7 @@
                 "key": "wallet-usd-fixture/scope-order/cash"
               }
             ],
-            "source": "flare.wallet.ui.history"
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],

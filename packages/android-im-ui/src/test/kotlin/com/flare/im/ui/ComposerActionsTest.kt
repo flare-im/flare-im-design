@@ -71,7 +71,7 @@ class ComposerActionsTest {
         val voice = FlareComposerAction("voice", icon = "mic", kind = FlareComposerActionKind.Feature)
         assertTrue(composerPanelTileOpensRecorder(voice, offersVoice = true))
         assertFalse(composerPanelTileOpensRecorder(voice, offersVoice = false), "no recorder: the host handles it")
-        for (id in listOf("image", "camera", "video", "file", "location", "card", "poll", "plugin:flare.redpacket.send")) {
+        for (id in listOf("image", "camera", "video", "file", "location", "card", "poll", "plugin:plugin.redpacket.send")) {
             assertFalse(composerPanelTileOpensRecorder(FlareComposerAction(id, icon = "image"), offersVoice = true), id)
         }
     }

@@ -8,7 +8,7 @@ import FlareSchemaForm from "./FlareSchemaForm.vue";
 import { schemaFields } from "./schema-fields";
 
 const reference = {
-  plugin: "flare.wallet",
+  plugin: "plugin.wallet",
   operation: "op",
   valuePath: "/value",
   labelPath: "/label",

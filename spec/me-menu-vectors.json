@@ -68,17 +68,17 @@
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.redpacket.wallet-entry",
-            "contributionId": "flare.redpacket.wallet-entry",
+            "id": "plugin:plugin.redpacket.wallet-entry",
+            "contributionId": "plugin.redpacket.wallet-entry",
             "title": "钱包",
             "icon": "wallet",
             "order": 100,
             "target": {
-              "pluginId": "flare.redpacket",
+              "pluginId": "plugin.redpacket",
               "page": "wallet"
             },
             "summary": {
-              "operation": "flare.redpacket.wallet",
+              "operation": "plugin.redpacket.wallet",
               "path": "/balanceText"
             }
           },
@@ -95,7 +95,7 @@
         "complete": true
       },
       "summaries": {
-        "plugin:flare.redpacket.wallet-entry": "¥12.00"
+        "plugin:plugin.redpacket.wallet-entry": "¥12.00"
       },
       "expect": [
         {
@@ -116,7 +116,7 @@
               "icon": "person-add"
             },
             {
-              "key": "plugin:flare.redpacket.wallet-entry",
+              "key": "plugin:plugin.redpacket.wallet-entry",
               "label": "钱包",
               "icon": "wallet",
               "detail": "¥12.00"
@@ -325,12 +325,12 @@
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.redpacket.wallet-entry",
+            "id": "plugin:plugin.redpacket.wallet-entry",
             "icon": "wallet",
             "title": "钱包",
             "order": 1000,
             "target": {
-              "pluginId": "flare.redpacket",
+              "pluginId": "plugin.redpacket",
               "page": "wallet"
             }
           },
@@ -348,7 +348,7 @@
       },
       "summaries": {
         "invite": " 邀请码、团队人数与我邀请的人 ",
-        "plugin:flare.redpacket.wallet-entry": "¥12.00",
+        "plugin:plugin.redpacket.wallet-entry": "¥12.00",
         "settings": "  "
       },
       "expect": [
@@ -361,7 +361,7 @@
               "detail": "邀请码、团队人数与我邀请的人"
             },
             {
-              "key": "plugin:flare.redpacket.wallet-entry",
+              "key": "plugin:plugin.redpacket.wallet-entry",
               "label": "钱包",
               "icon": "wallet",
               "detail": "¥12.00"
@@ -425,33 +425,33 @@
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.redpacket.wallet-entry",
-            "contributionId": "flare.redpacket.wallet-entry",
+            "id": "plugin:plugin.redpacket.wallet-entry",
+            "contributionId": "plugin.redpacket.wallet-entry",
             "title": "钱包",
             "icon": "wallet",
             "order": 100,
             "target": {
-              "pluginId": "flare.redpacket",
+              "pluginId": "plugin.redpacket",
               "page": "wallet"
             },
             "summary": {
-              "operation": "flare.redpacket.wallet",
+              "operation": "plugin.redpacket.wallet",
               "path": "/balanceText"
             }
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.redpacket.wallet-entry",
-            "contributionId": "flare.redpacket.wallet-entry",
+            "id": "plugin:plugin.redpacket.wallet-entry",
+            "contributionId": "plugin.redpacket.wallet-entry",
             "title": "第二个钱包",
             "icon": "wallet",
             "order": 100,
             "target": {
-              "pluginId": "flare.redpacket",
+              "pluginId": "plugin.redpacket",
               "page": "wallet"
             },
             "summary": {
-              "operation": "flare.redpacket.wallet",
+              "operation": "plugin.redpacket.wallet",
               "path": "/balanceText"
             }
           }
@@ -467,7 +467,7 @@
               "icon": "moments"
             },
             {
-              "key": "plugin:flare.redpacket.wallet-entry",
+              "key": "plugin:plugin.redpacket.wallet-entry",
               "label": "钱包",
               "icon": "wallet"
             }
@@ -582,17 +582,17 @@
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.redpacket.wallet-entry",
-            "contributionId": "flare.redpacket.wallet-entry",
+            "id": "plugin:plugin.redpacket.wallet-entry",
+            "contributionId": "plugin.redpacket.wallet-entry",
             "title": "Wallet",
             "icon": "wallet",
             "order": 100,
             "target": {
-              "pluginId": "flare.redpacket",
+              "pluginId": "plugin.redpacket",
               "page": "wallet"
             },
             "summary": {
-              "operation": "flare.redpacket.wallet",
+              "operation": "plugin.redpacket.wallet",
               "path": "/balanceText"
             }
           },
@@ -627,7 +627,7 @@
               "icon": "person-add"
             },
             {
-              "key": "plugin:flare.redpacket.wallet-entry",
+              "key": "plugin:plugin.redpacket.wallet-entry",
               "label": "Wallet",
               "icon": "wallet"
             }
@@ -657,13 +657,13 @@
         "items": [
           {
             "kind": "plugin",
-            "id": "plugin:flare.wallet.account",
-            "contributionId": "flare.wallet.account",
+            "id": "plugin:plugin.wallet.account",
+            "contributionId": "plugin.wallet.account",
             "title": "钱包",
             "icon": "wallet",
             "order": 40,
             "target": {
-              "pluginId": "flare.wallet",
+              "pluginId": "plugin.wallet",
               "page": ""
             },
             "upgrade": {
@@ -672,26 +672,26 @@
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.redpacket.account",
-            "contributionId": "flare.redpacket.account",
+            "id": "plugin:plugin.redpacket.account",
+            "contributionId": "plugin.redpacket.account",
             "title": "红包记录",
             "icon": "red-packet",
             "order": 41,
             "target": {
-              "pluginId": "flare.redpacket",
-              "page": "flare.redpacket.page.sent"
+              "pluginId": "plugin.redpacket",
+              "page": "plugin.redpacket.page.sent"
             },
             "upgrade": null
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.task.account",
-            "contributionId": "flare.task.account",
+            "id": "plugin:plugin.task.account",
+            "contributionId": "plugin.task.account",
             "title": "任务",
             "icon": "plugin",
             "order": 42,
             "target": {
-              "pluginId": "flare.task",
+              "pluginId": "plugin.task",
               "page": ""
             },
             "upgrade": {}
@@ -709,25 +709,25 @@
         "complete": true
       },
       "summaries": {
-        "plugin:flare.wallet.account": "¥12.00"
+        "plugin:plugin.wallet.account": "¥12.00"
       },
       "expect": [
         {
           "items": [
             {
-              "key": "plugin:flare.wallet.account",
+              "key": "plugin:plugin.wallet.account",
               "label": "钱包",
               "icon": "wallet",
               "detail": "¥12.00",
               "tag": "需更新"
             },
             {
-              "key": "plugin:flare.redpacket.account",
+              "key": "plugin:plugin.redpacket.account",
               "label": "红包记录",
               "icon": "red-packet"
             },
             {
-              "key": "plugin:flare.task.account",
+              "key": "plugin:plugin.task.account",
               "label": "任务",
               "icon": "plugin",
               "tag": "需更新"
@@ -758,13 +758,13 @@
         "items": [
           {
             "kind": "plugin",
-            "id": "plugin:flare.wallet.account",
-            "contributionId": "flare.wallet.account",
+            "id": "plugin:plugin.wallet.account",
+            "contributionId": "plugin.wallet.account",
             "title": "钱包",
             "icon": "wallet",
             "order": 40,
             "target": {
-              "pluginId": "flare.wallet",
+              "pluginId": "plugin.wallet",
               "page": ""
             },
             "upgrade": {
@@ -773,26 +773,26 @@
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.redpacket.account",
-            "contributionId": "flare.redpacket.account",
+            "id": "plugin:plugin.redpacket.account",
+            "contributionId": "plugin.redpacket.account",
             "title": "红包记录",
             "icon": "red-packet",
             "order": 41,
             "target": {
-              "pluginId": "flare.redpacket",
-              "page": "flare.redpacket.page.sent"
+              "pluginId": "plugin.redpacket",
+              "page": "plugin.redpacket.page.sent"
             },
             "upgrade": null
           },
           {
             "kind": "plugin",
-            "id": "plugin:flare.task.account",
-            "contributionId": "flare.task.account",
+            "id": "plugin:plugin.task.account",
+            "contributionId": "plugin.task.account",
             "title": "任务",
             "icon": "plugin",
             "order": 42,
             "target": {
-              "pluginId": "flare.task",
+              "pluginId": "plugin.task",
               "page": ""
             },
             "upgrade": {}
@@ -810,25 +810,25 @@
         "complete": true
       },
       "summaries": {
-        "plugin:flare.wallet.account": "¥12.00"
+        "plugin:plugin.wallet.account": "¥12.00"
       },
       "expect": [
         {
           "items": [
             {
-              "key": "plugin:flare.wallet.account",
+              "key": "plugin:plugin.wallet.account",
               "label": "钱包",
               "icon": "wallet",
               "detail": "¥12.00",
               "tag": "Update needed"
             },
             {
-              "key": "plugin:flare.redpacket.account",
+              "key": "plugin:plugin.redpacket.account",
               "label": "红包记录",
               "icon": "red-packet"
             },
             {
-              "key": "plugin:flare.task.account",
+              "key": "plugin:plugin.task.account",
               "label": "任务",
               "icon": "plugin",
               "tag": "Update needed"

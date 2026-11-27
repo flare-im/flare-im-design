@@ -29,7 +29,7 @@ function mountWalletView(item: {locale: string; page: string; view: unknown}) {
     useFlareI18nProvider(item.locale as "zh-CN" | "en-US");
     useViewportProvider();
     return () => h(FlarePluginPage, {
-      page: { pluginId: "flare.wallet", page: item.page },
+      page: { pluginId: "plugin.wallet", page: item.page },
       view: item.view as unknown as FlarePluginPageViewModel,
       back: true,
       onRefresh: () => undefined,

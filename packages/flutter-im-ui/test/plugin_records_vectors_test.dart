@@ -82,8 +82,8 @@ void main() {
         host(
           FlarePluginPage(
             page: const FlarePluginPageRef(
-              pluginId: 'flare.redpacket',
-              page: 'flare.redpacket.page.received',
+              pluginId: 'plugin.redpacket',
+              page: 'plugin.redpacket.page.received',
             ),
             view: viewOf(c['view']),
             onTab: chosen.add,
@@ -93,14 +93,14 @@ void main() {
       expect(find.byKey(FlarePluginPage.tabsKey), findsOneWidget);
       await tester.tap(find.text('收到的'));
       await tester.tap(find.text('发出的'));
-      expect(chosen, ['flare.redpacket.page.sent']);
+      expect(chosen, ['plugin.redpacket.page.sent']);
       // The chosen page loads: the tabs stay, that page selected.
       await tester.pumpWidget(
         host(
           FlarePluginPage(
             page: const FlarePluginPageRef(
-              pluginId: 'flare.redpacket',
-              page: 'flare.redpacket.page.sent',
+              pluginId: 'plugin.redpacket',
+              page: 'plugin.redpacket.page.sent',
             ),
             loading: true,
             onTab: chosen.add,
@@ -376,7 +376,7 @@ void main() {
             'blocks': [
               {
                 'kind': 'rows',
-                'source': 'flare.wallet.ui.home',
+                'source': 'plugin.wallet.ui.home',
                 'columns': [
                   {'label': '余额', 'format': 'text'},
                   {'label': '钱包', 'format': 'text'},

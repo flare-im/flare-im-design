@@ -32,7 +32,7 @@ class WalletFlowVectorsTest {
             val blocks = view.blocks.flatMap { if (it is PluginSectionBlock) listOf(it) + it.blocks else listOf(it) }
             for (block in blocks) {
                 if (block is PluginHeroBlock) assertTrue(block.maskable, "$id: the balance hides")
-                if (block is PluginRowsBlock && sample["page"] == "flare.wallet.page.history") assertTrue(block.groupByDay, "$id: grouped by day")
+                if (block is PluginRowsBlock && sample["page"] == "plugin.wallet.page.history") assertTrue(block.groupByDay, "$id: grouped by day")
             }
         }
     }

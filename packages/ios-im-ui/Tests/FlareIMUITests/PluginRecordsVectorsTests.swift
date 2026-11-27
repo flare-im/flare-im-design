@@ -120,7 +120,7 @@ final class PluginRecordsVectorsTests: XCTestCase {
     /// R10: a money cell and a hero with a currency draw through the payment amount formatter.
     func testMoneyWithACurrencyDrawsWithItsSymbol() throws {
         let block = try JSONDecoder().decode(PluginRowsBlock.self, from: Data(#"""
-            {"kind":"rows","source":"flare.wallet.ui.home","columns":[{"label":"余额","format":"text"}],"actions":[],
+            {"kind":"rows","source":"plugin.wallet.ui.home","columns":[{"label":"余额","format":"text"}],"actions":[],
              "rows":[{"key":"w1","cells":[{"text":"1234.56","format":{"kind":"money","minor":"123456","scale":2,"currency":"CNY"}}],"actions":[]}]}
             """#.utf8))
         XCTAssertEqual(PluginViewFormat.rowLines(block, block.rows[0], nowMs: 0, s, utcOffsetMinutes: 0).primary, "¥1,234.56")

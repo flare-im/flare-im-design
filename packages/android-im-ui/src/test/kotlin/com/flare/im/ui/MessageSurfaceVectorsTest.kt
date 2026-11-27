@@ -89,7 +89,7 @@ class MessageSurfaceVectorsTest {
             FlareGenericContent("custom", "") to "custom",
         )
         for ((content, type) in expected) assertEquals(type, flareMessageContentType(content).first, content.toString())
-        assertEquals("custom" to "flare.redpacket.card", flareMessageContentType(FlareGenericContent("custom.flare.redpacket.card", "")))
+        assertEquals("custom" to "plugin.redpacket.card", flareMessageContentType(FlareGenericContent("custom.flare.redpacket.card", "")))
         assertEquals("custom" to "acme.gif", flareMessageContentType(FlareGenericContent("custom:acme.gif", "")))
         assertEquals("custom" to "flare.plugin.message.v1",
             flareMessageContentType(FlareGenericContent("custom", "", subtype = "flare.plugin.message.v1")))

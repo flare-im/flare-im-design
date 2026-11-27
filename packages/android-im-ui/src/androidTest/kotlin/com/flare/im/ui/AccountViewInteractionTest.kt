@@ -107,7 +107,7 @@ class AccountViewInteractionTest {
         val table = FlareJson.parse(json) as Map<*, *>
         val item = (table["cases"] as List<*>).map { it as Map<*, *> }
             .first { it["id"] == id && it["locale"] == "zh-CN" }
-        return PluginPageRef("flare.wallet", item["page"] as String) to
+        return PluginPageRef("plugin.wallet", item["page"] as String) to
             PluginPageViewModel(PluginViewModel.fromMap(item["view"] as Map<*, *>), mapOf("revision" to "original"))
     }
     private fun inlineFixture() = PluginPageViewModel.fromJson("""{

@@ -2,7 +2,7 @@
  * UnknownMessage contract — pure logic shared by all four platforms.
  *
  * A message whose content type this client cannot render must still say
- * something a person can act on. Printing the raw type token (`[flare.poll.v2]`)
+ * something a person can act on. Printing the raw type token (`[plugin.poll.v2]`)
  * as the message body tells the reader nothing and looks like a rendering bug.
  * So the presentation is split in three: a human title, a human body, and the
  * raw type kept as a secondary diagnostic line for support and bug reports.
@@ -12,7 +12,7 @@
  */
 
 export interface UnknownMessageInput {
-  /** Raw wire content type, e.g. "flare.poll.v2". Shown as diagnostic, never as the body. */
+  /** Raw wire content type, e.g. "plugin.poll.v2". Shown as diagnostic, never as the body. */
   contentType?: string;
   /** Human name for the type when the host knows it, e.g. "投票". */
   label?: string;

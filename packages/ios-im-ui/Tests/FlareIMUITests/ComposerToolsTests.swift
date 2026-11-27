@@ -152,7 +152,7 @@ final class ComposerToolsTests: XCTestCase {
         let voice = FlareComposerAction(id: "voice", icon: "mic", kind: .feature)
         XCTAssertTrue(ComposerView.panelTileOpensRecorder(voice, offersVoice: true))
         XCTAssertFalse(ComposerView.panelTileOpensRecorder(voice, offersVoice: false), "no recorder: the host handles it")
-        for id in ["image", "camera", "video", "file", "location", "card", "poll", "plugin:flare.redpacket.send"] {
+        for id in ["image", "camera", "video", "file", "location", "card", "poll", "plugin:plugin.redpacket.send"] {
             XCTAssertFalse(ComposerView.panelTileOpensRecorder(FlareComposerAction(id: id, icon: "image"), offersVoice: true), id)
         }
     }

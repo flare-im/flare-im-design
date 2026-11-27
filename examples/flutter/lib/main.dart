@@ -805,7 +805,7 @@ class _Gallery extends StatelessWidget {
                     ),
                     FlareMeMenuItem(
                       kind: FlareMeMenuItemKind.plugin,
-                      id: 'plugin:flare.redpacket.wallet-entry',
+                      id: 'plugin:plugin.redpacket.wallet-entry',
                       icon: 'wallet',
                       title: '钱包',
                     ),
@@ -823,7 +823,7 @@ class _Gallery extends StatelessWidget {
                   ],
                 ),
                 summaries: const {
-                  'plugin:flare.redpacket.wallet-entry': '¥12.00',
+                  'plugin:plugin.redpacket.wallet-entry': '¥12.00',
                 },
               ),
               onSelect: (_) {},

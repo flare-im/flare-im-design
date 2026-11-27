@@ -33,7 +33,7 @@ describe("0.3.2 resolved payout-kind choices", () => {
       useFlareI18nProvider(fixture.locale);
       return () => h(FlarePluginPage, {
         // An account-renderer sample: the account appearance draws it (the kit no longer infers it from the view).
-        page: { pluginId: "flare.wallet", page: fixture.page }, view, appearance: "account",
+        page: { pluginId: "plugin.wallet", page: fixture.page }, view, appearance: "account",
         onAction: (...args) => actions.push(args),
       });
     } }), { attachTo: document.body });

@@ -16,7 +16,7 @@ export const groupSigninBlocks: FlarePluginBlock[] = [
   },
   {
     kind: "note",
-    text: "如果应用同时启用了签到插件（flare.checkin）且关键字相同，同一条消息两边都会计入，请只保留一个。",
+    text: "如果应用同时启用了签到插件（plugin.checkin）且关键字相同，同一条消息两边都会计入，请只保留一个。",
     tone: "warning",
   },
   {
@@ -36,7 +36,7 @@ export const groupSigninBlocks: FlarePluginBlock[] = [
   },
   {
     kind: "rows",
-    source: "flare.mission.admin.group_signin.groups.list",
+    source: "plugin.mission.admin.group_signin.groups.list",
     columns: [
       { label: "群编号", format: "text" },
       { label: "本群能否签到", format: "text" },

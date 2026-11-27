@@ -79,7 +79,7 @@ void main() {
         },
       );
       final block = FlarePluginRowsBlock(
-        source: 'flare.wallet.ui.home',
+        source: 'plugin.wallet.ui.home',
         columns: const [],
         rows: const [
           FlarePluginRow(key: 'w', cells: [cell]),

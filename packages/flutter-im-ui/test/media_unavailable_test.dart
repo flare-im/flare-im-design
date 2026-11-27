@@ -46,7 +46,7 @@ void main() {
     tester,
   ) async {
     const content = FlareGenericContent(
-      contentType: 'flare.poll.v9',
+      contentType: 'plugin.poll.v9',
       label: '投票',
     );
     await tester.pumpWidget(host(content, strings: flareStringsEnglish));

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Body for a message whose content type this client cannot render. The raw type
 // token is kept as a diagnostic line, never used as the message body — a reader
-// who sees only `[flare.poll.v2]` learns nothing and it reads as a rendering bug.
+// who sees only `[plugin.poll.v2]` learns nothing and it reads as a rendering bug.
 // Spec: Message/UnknownMessage.
 import { computed, getCurrentInstance } from 'vue';
 import FlareIcon from '../general/FlareIcon.vue';
@@ -9,7 +9,7 @@ import { unknownMessagePresentation } from '../../shared/contracts/unknown-messa
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 
 const props = withDefaults(defineProps<{
-  /** Raw wire content type, e.g. "flare.poll.v2". */
+  /** Raw wire content type, e.g. "plugin.poll.v2". */
   contentType?: string;
   /** Human name for the type when the host knows it. */
   label?: string;

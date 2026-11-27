@@ -12,7 +12,7 @@ afterEach(() => host?.unmount());
 const start: FlareAdminSortableItem[] = [
   { id: "image", label: "图片" },
   { id: "file", label: "文件" },
-  { id: "plugin:flare.redpacket.send", label: "红包" },
+  { id: "plugin:plugin.redpacket.send", label: "红包" },
 ];
 
 function mountList(props: Record<string, unknown> = {}) {
@@ -52,15 +52,15 @@ describe("FlareAdminSortableList", () => {
     const { list, order, live } = mountList();
     await list.get('[data-sortable-handle="image"]').trigger("keydown", { key: "ArrowDown", altKey: true });
     await nextTick();
-    expect(order()).toEqual(["file", "image", "plugin:flare.redpacket.send"]);
+    expect(order()).toEqual(["file", "image", "plugin:plugin.redpacket.send"]);
     expect(live()).toBe("「图片」已移到第 2 位，共 3 项");
     expect(document.activeElement?.getAttribute("data-sortable-handle")).toBe("image");
     await list.get('[data-sortable-handle="image"]').trigger("keydown", { key: "ArrowUp", altKey: true });
-    expect(order()).toEqual(["image", "file", "plugin:flare.redpacket.send"]);
+    expect(order()).toEqual(["image", "file", "plugin:plugin.redpacket.send"]);
     // Plain arrows and moves past either end do nothing.
     await list.get('[data-sortable-handle="image"]').trigger("keydown", { key: "ArrowDown" });
     await list.get('[data-sortable-handle="image"]').trigger("keydown", { key: "ArrowUp", altKey: true });
-    expect(order()).toEqual(["image", "file", "plugin:flare.redpacket.send"]);
+    expect(order()).toEqual(["image", "file", "plugin:plugin.redpacket.send"]);
   });
 
   it("offers move up / down / to top per row, disabled at the ends", async () => {
@@ -72,7 +72,7 @@ describe("FlareAdminSortableList", () => {
     expect(enabled(2)).toEqual([["up", true], ["down", false], ["top", true]]);
     menus[2]!.vm.$emit("select", "top");
     await nextTick();
-    expect(order()).toEqual(["plugin:flare.redpacket.send", "image", "file"]);
+    expect(order()).toEqual(["plugin:plugin.redpacket.send", "image", "file"]);
   });
 
   it("drops a dragged row onto another row's place", async () => {
@@ -82,7 +82,7 @@ describe("FlareAdminSortableList", () => {
     await rows()[0]!.trigger("dragover");
     expect(rows()[0]!.classes()).toContain("is-drop-target");
     await rows()[0]!.trigger("drop");
-    expect(order()).toEqual(["plugin:flare.redpacket.send", "image", "file"]);
+    expect(order()).toEqual(["plugin:plugin.redpacket.send", "image", "file"]);
     expect(live()).toBe("「红包」已移到第 1 位，共 3 项");
     expect(list.find(".is-drop-target").exists()).toBe(false);
   });
@@ -93,6 +93,6 @@ describe("FlareAdminSortableList", () => {
     expect(list.findAllComponents(FlareActionMenu)).toHaveLength(0);
     expect(list.get("li").attributes("draggable")).toBe("false");
     await list.findAll("li")[1]!.trigger("drop");
-    expect(order()).toEqual(["image", "file", "plugin:flare.redpacket.send"]);
+    expect(order()).toEqual(["image", "file", "plugin:plugin.redpacket.send"]);
   });
 });

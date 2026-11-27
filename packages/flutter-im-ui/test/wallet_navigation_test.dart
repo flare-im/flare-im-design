@@ -442,7 +442,7 @@ void main() {
           'data': sourceData,
         });
         final pageRef = FlarePluginPageRef(
-          pluginId: 'flare.wallet',
+          pluginId: 'plugin.wallet',
           page: raw['page'] as String,
         );
         final entry = flareAccountEntries(view).single;
@@ -486,7 +486,7 @@ void main() {
         );
         expect(manage['target'], {
           'kind': 'page',
-          'page': 'flare.wallet.page.wallet',
+          'page': 'plugin.wallet.page.wallet',
         });
         expect(manage['input'], {'walletId': '/walletId'});
         final manageButton = find.byKey(

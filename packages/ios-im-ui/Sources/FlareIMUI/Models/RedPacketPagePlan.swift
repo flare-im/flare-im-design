@@ -153,7 +153,7 @@ public enum FlareRedPacketPagePlan: Equatable, Sendable {
         let designated = (props["details"]?["designatedUserIds"]?.arrayValue ?? []).compactMap(\.stringValue)
         let journal = props["journal"]
         let pending = journal?["known"]?.boolValue == false
-            && ["flare.redpacket.ui.claim", "flare.redpacket.claim"].contains(journal?["capabilityId"]?.stringValue ?? "")
+            && ["plugin.redpacket.ui.claim", "plugin.redpacket.claim"].contains(journal?["capabilityId"]?.stringValue ?? "")
             && details.viewerRole == .claimer && details.myAmountMinor != nil
         return FlareRedPacketDetailPlan(details: details, claims: claims, senderId: props["senderId"]?.stringValue ?? "",
                                         designatedUserIds: designated, claimAction: claimAction,

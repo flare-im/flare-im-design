@@ -12,7 +12,7 @@ class UnknownMessageTest {
     @Test
     fun summaryWinsAsBody() {
         val p = unknownMessagePresentation(
-            contentType = "flare.poll.v2", summary = "[投票] 周会时间",
+            contentType = "plugin.poll.v2", summary = "[投票] 周会时间",
             hint = HINT, unsupportedText = UNSUPPORTED,
         )
         assertEquals("[投票] 周会时间", p.body)
@@ -22,7 +22,7 @@ class UnknownMessageTest {
     @Test
     fun blankSummaryFallsBackToHint() {
         val p = unknownMessagePresentation(
-            contentType = "flare.poll.v2", summary = "   ",
+            contentType = "plugin.poll.v2", summary = "   ",
             hint = HINT, unsupportedText = UNSUPPORTED,
         )
         assertEquals(HINT, p.body)
@@ -37,8 +37,8 @@ class UnknownMessageTest {
 
     @Test
     fun rawTypeStaysDiagnosticNeverBody() {
-        val p = unknownMessagePresentation(contentType = "flare.poll.v2", hint = HINT, unsupportedText = UNSUPPORTED)
-        assertEquals("flare.poll.v2", p.diagnostic)
+        val p = unknownMessagePresentation(contentType = "plugin.poll.v2", hint = HINT, unsupportedText = UNSUPPORTED)
+        assertEquals("plugin.poll.v2", p.diagnostic)
         assertEquals(HINT, p.body)
     }
 

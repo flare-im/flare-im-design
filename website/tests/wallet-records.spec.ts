@@ -33,7 +33,7 @@ for (const width of [320, 390, 1360]) for (const theme of ["light", "dark"] as c
           const row = rows[0], bound = row.actions.find((action: {id: string}) => action.id === item.view.presentation.props.rowEntryAction);
           await page.locator('[data-account-entry]').first().click();
           const calls = await page.evaluate(async () => (await import("/tests/fixtures/wallet-records.ts")).recordRequests());
-          expect(calls).toEqual([{kind: "action", id: bound.id, payload: {page: {pluginId: "flare.wallet", page: item.page}, data: item.sourceData, row: {key: row.key, input: bound.input}}}]);
+          expect(calls).toEqual([{kind: "action", id: bound.id, payload: {page: {pluginId: "plugin.wallet", page: item.page}, data: item.sourceData, row: {key: row.key, input: bound.input}}}]);
           await expect(page.locator('[role="dialog"]')).toHaveCount(0);
         }
         const field = item.view.inputs?.find((input: {kind: string; id: string}) => input.kind === "select" && item.view.blocks.some((block: {kind: string; filters?: string[]}) => block.kind === "rows" && block.filters?.includes(input.id)));

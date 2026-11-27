@@ -30,7 +30,7 @@ class PluginRecordsVectorsTest {
             val views = (case["views"] as? List<*>) ?: listOf(case["view"])
             for (raw in views) {
                 // A previous page drew its tabs: they are what the kit remembers while this one loads.
-                val last = page(case["previous"])?.let { pluginPageTabs(it, "flare.redpacket.page.received", emptyList()) }.orEmpty()
+                val last = page(case["previous"])?.let { pluginPageTabs(it, "plugin.redpacket.page.received", emptyList()) }.orEmpty()
                 val tabs = pluginPageTabs(page(raw), shown, last)
                 val labels = expect["tabs"] as? List<*>
                 if (labels == null) { assertTrue(tabs.isEmpty(), "$name: no control"); continue }

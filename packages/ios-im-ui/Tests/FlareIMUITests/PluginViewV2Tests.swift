@@ -130,7 +130,7 @@ final class PluginViewV2Tests: XCTestCase {
         XCTAssertEqual(FlarePluginPage.phase(loading: true, error: "x", view: wallet), .loaded, "a view stays while refreshing")
         XCTAssertEqual(FlarePluginPage.heading(view: wallet, title: "页面"), "钱包")
         XCTAssertEqual(FlarePluginPage.heading(view: nil, title: "页面"), "页面")
-        let ref = PluginPageRef(pluginId: "flare.redpacket", page: "flare.redpacket.wallet")
+        let ref = PluginPageRef(pluginId: "plugin.redpacket", page: "plugin.redpacket.wallet")
 
         var retries = 0
         let failed = try FlarePluginPage(page: ref, title: "钱包", error: "加载失败", onRetry: { retries += 1 }).inspect()

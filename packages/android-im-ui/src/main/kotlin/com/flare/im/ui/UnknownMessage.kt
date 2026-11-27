@@ -37,7 +37,7 @@ data class FlareUnknownMessagePresentation(
 /**
  * Deterministic and side-effect free, so the four platforms cannot drift on
  * which string wins. The raw type token is never promoted to the body: a reader
- * who sees only `[flare.poll.v2]` learns nothing and it reads as a rendering bug.
+ * who sees only `[plugin.poll.v2]` learns nothing and it reads as a rendering bug.
  */
 fun unknownMessagePresentation(
     contentType: String? = null,

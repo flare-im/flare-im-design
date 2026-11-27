@@ -97,7 +97,7 @@ final class RedPacketPageTests: XCTestCase {
         XCTAssertEqual(FlareRedPacketPagePlan.of(try detail())?.ownedActionIds, ["claim", "wallet"],
                        "cancel and recovery stay generic")
         let pending = try XCTUnwrap(FlareRedPacketPagePlan.detail(try detail(
-            journal: #"{"known":false,"commandId":"c1","capabilityId":"flare.redpacket.ui.claim"}"#)))
+            journal: #"{"known":false,"commandId":"c1","capabilityId":"plugin.redpacket.ui.claim"}"#)))
         XCTAssertTrue(pending.paidClaimPending)
     }
 

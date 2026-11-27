@@ -12,7 +12,7 @@ public enum FlareRedPacketStatus: String, Sendable, CaseIterable, Codable {
     case open, completed, expired, refunded
 }
 
-/// Where a tap on the card goes, from the viewer's personal layer (`flare.redpacket.view`).
+/// Where a tap on the card goes, from the viewer's personal layer (`plugin.redpacket.view`).
 public enum FlareRedPacketTapAction: String, Sendable, CaseIterable, Codable {
     /// The open sheet with 開.
     case open

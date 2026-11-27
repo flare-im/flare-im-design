@@ -23,7 +23,7 @@ final class WalletRecordVisualTests: XCTestCase {
         ] {
             let fixture = try XCTUnwrap(fixtures.first { $0["id"]?.stringValue == id && $0["variant"]?.stringValue == variant && $0["locale"]?.stringValue == locale })
             let model = try PluginVectors.decode(PluginViewModel.self, fixture["view"])
-            let page = PluginPageRef(pluginId: "flare.wallet", page: try XCTUnwrap(fixture["page"]?.stringValue))
+            let page = PluginPageRef(pluginId: "plugin.wallet", page: try XCTUnwrap(fixture["page"]?.stringValue))
             let content = FlarePluginPage(page: page, view: .init(view: model), filters: fixture["filters"]?.objectValue ?? [:],
                                          onBack: {}, onRefresh: { _ in }, onLoadMore: { _ in }, onFilter: { _ in }, onAction: { _, _ in }, appearance: .account)
                 .environment(\.colorScheme, scheme).environment(\.locale, Locale(identifier: locale))

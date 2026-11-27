@@ -151,7 +151,7 @@ describe("protected plugin file form", () => {
   });
   it("forwards state and intents through the wallet page account route", () => {
     const states = { qr: { scope: "test", generation: 1, phase: "uploading" as const } };
-    const wrapper = mount(FlarePluginPage, { props: { page: { pluginId: "flare.wallet", page: "home" }, appearance: "account", onFileAction: () => {}, view: { available: true, title: "钱包", fields: [], actions: [], presentation: { renderer: "account", props: { layout: "wallet" }, actions: {} } }, fileStates: states } });
+    const wrapper = mount(FlarePluginPage, { props: { page: { pluginId: "plugin.wallet", page: "home" }, appearance: "account", onFileAction: () => {}, view: { available: true, title: "钱包", fields: [], actions: [], presentation: { renderer: "account", props: { layout: "wallet" }, actions: {} } }, fileStates: states } });
     const account = wrapper.getComponent(FlareAccountView);
     expect(account.props("fileStates")).toEqual(states);
     const event = { action: "choose", inputId: "qr", scope: "test", generation: 1, input: inputs[4], formValues: values };

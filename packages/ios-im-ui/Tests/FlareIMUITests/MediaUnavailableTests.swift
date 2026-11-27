@@ -26,12 +26,12 @@ final class MediaUnavailableTests: XCTestCase {
         XCTAssertEqual(MediaUnavailableView.line("video", strings: en)?.text, "Video isn't available right now")
         XCTAssertEqual(MediaUnavailableView.line("audio", strings: en)?.text, "Voice message isn't available right now")
         XCTAssertEqual(MediaUnavailableView.line("voice", strings: en)?.icon, "mic")
-        XCTAssertNil(MediaUnavailableView.line("flare.poll.v9", strings: en))
+        XCTAssertNil(MediaUnavailableView.line("plugin.poll.v9", strings: en))
     }
 
     @MainActor
     func testAnyOtherTypeIsStillTheUnsupportedCard() throws {
-        let view = MessageContentView(content: FlareGenericContent(contentType: "flare.poll.v9", label: "投票"))
+        let view = MessageContentView(content: FlareGenericContent(contentType: "plugin.poll.v9", label: "投票"))
         XCTAssertNoThrow(try view.inspect().find(UnknownMessageView.self))
         XCTAssertThrowsError(try view.inspect().find(MediaUnavailableView.self))
     }

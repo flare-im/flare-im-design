@@ -39,7 +39,7 @@ class FlareUnknownMessagePresentation {
 
 /// Deterministic and side-effect free, so the four platforms cannot drift on
 /// which string wins. The raw type token is never promoted to the body: a reader
-/// who sees only `[flare.poll.v2]` learns nothing and it reads as a rendering bug.
+/// who sees only `[plugin.poll.v2]` learns nothing and it reads as a rendering bug.
 FlareUnknownMessagePresentation unknownMessagePresentation({
   String? contentType,
   String? label,
@@ -73,7 +73,7 @@ class FlareUnknownMessage extends StatelessWidget {
     this.diagnosticLabel,
   });
 
-  /// Raw wire content type, e.g. `flare.poll.v2`.
+  /// Raw wire content type, e.g. `plugin.poll.v2`.
   final String? contentType;
 
   /// Human name for the type when the host knows it.

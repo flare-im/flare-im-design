@@ -27,7 +27,7 @@ void main() {
           'data': vector['sourceData'],
         });
         final ref = FlarePluginPageRef(
-          pluginId: 'flare.wallet',
+          pluginId: 'plugin.wallet',
           page: vector['page'] as String,
         );
         final calls = <(String, FlarePluginPageActionPayload)>[];
