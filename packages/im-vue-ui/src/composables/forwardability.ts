@@ -1,5 +1,35 @@
 import { shallowRef } from "vue";
-import type { MessageActionAvailability, MessageActionContext } from "@flare-im/im-typescript-sdk";
+
+/** The facts of this moment `message.action_availability` needs and the message itself does not carry. */
+export interface MessageActionContext {
+  multiSelectMode: boolean;
+  /** Not acknowledged by the server yet. */
+  isPending: boolean;
+  isFailed: boolean;
+  isPinned: boolean;
+  isConnected: boolean;
+}
+
+/**
+ * What one message allows right now, as Core's `message.action_availability` answers it. Core's TypeScript package has
+ * no typed model for it yet, so the kit names the fields its menu reads.
+ */
+export interface MessageActionAvailability {
+  canReply: boolean;
+  /** False for a recalled or deleted message, a pending one, and a plugin card whose contribution does not declare
+   * `forwardable` (a red packet). `message.forward` refuses the same sources. */
+  canForward: boolean;
+  canCopy: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canRecall: boolean;
+  canPin: boolean;
+  canUnpin: boolean;
+  canReact: boolean;
+  canMultiSelect: boolean;
+  canSave: boolean;
+  canResend: boolean;
+}
 
 type AvailabilityPort = {
   actionAvailability(messageId: string, context: MessageActionContext): Promise<MessageActionAvailability | null>;

@@ -4,7 +4,7 @@
  * 只读渲染当前 GroupInfo，切换开关 emit patch（服务端强制群主/管理员权限）；
  * 非管理员视角传 canManage=false 时开关只读展示。
  */
-import type { GroupInfo, UpdateGroupParams } from "@flare-im/im-typescript-sdk";
+import type { GroupInfo, UpdateGroupRequest } from "@flare-im/im-typescript-sdk";
 
 const props = withDefaults(
   defineProps<{
@@ -15,7 +15,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: "patch", patch: UpdateGroupParams): void;
+  (e: "patch", patch: UpdateGroupRequest & { groupId: string }): void;
 }>();
 
 interface Toggle {

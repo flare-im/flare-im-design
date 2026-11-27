@@ -1,4 +1,4 @@
-export { provideFlareSdk, useFlareSdk } from "./useFlareSdk";
+export { provideFlareSdk, useFlareSdk, type FlareImSdk } from "./useFlareSdk";
 export { useContacts, type UseContacts } from "./useContacts";
 export {
   useFriendRequests,
@@ -30,6 +30,6 @@ export * from "./report";
 
 export { createMeMenuState } from "./meMenu";
 export { createFlareErrorText } from "./errorText";
-export { MESSAGE_ACTION_SNAPSHOT_MAX_AGE_MS, createMessageForwardability, type ForwardabilitySource } from "./forwardability";
+export { MESSAGE_ACTION_SNAPSHOT_MAX_AGE_MS, createMessageForwardability, type ForwardabilitySource, type MessageActionAvailability, type MessageActionContext } from "./forwardability";
 
 export * from "./pinReauth";

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { computed } from "vue";
-import type { MessageActionAvailability } from "@flare-im/im-typescript-sdk";
+import type { MessageActionAvailability } from "../src/composables/forwardability";
 import { createMessageForwardability } from "../src/composables/forwardability";
 
 const answer = (canForward: boolean): MessageActionAvailability => ({

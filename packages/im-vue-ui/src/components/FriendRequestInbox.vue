@@ -26,11 +26,11 @@ const emit = defineEmits<{
 }>();
 
 const statusLabel: Record<number, string> = {
-  [FriendRequestStatus.Pending]: "等待验证",
-  [FriendRequestStatus.Accepted]: "已添加",
-  [FriendRequestStatus.Rejected]: "已拒绝",
-  [FriendRequestStatus.Cancelled]: "已取消",
-  [FriendRequestStatus.Expired]: "已过期",
+  [FriendRequestStatus.pending]: "等待验证",
+  [FriendRequestStatus.accepted]: "已添加",
+  [FriendRequestStatus.rejected]: "已拒绝",
+  [FriendRequestStatus.cancelled]: "已取消",
+  [FriendRequestStatus.expired]: "已过期",
 };
 </script>
 
@@ -90,7 +90,7 @@ const statusLabel: Record<number, string> = {
       <div class="im-request-inbox__actions">
         <template
           v-if="
-            request.status === FriendRequestStatus.Pending &&
+            request.status === FriendRequestStatus.pending &&
             request.applicantUserId !== selfUserId
           "
         >
@@ -111,7 +111,7 @@ const statusLabel: Record<number, string> = {
         </template>
         <template
           v-else-if="
-            request.status === FriendRequestStatus.Pending &&
+            request.status === FriendRequestStatus.pending &&
             request.applicantUserId === selfUserId
           "
         >

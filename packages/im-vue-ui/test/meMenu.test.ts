@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMeMenuState } from "../src/composables/meMenu";
-import type { MeMenu, MePluginItem } from "@flare-im/im-typescript-sdk";
-const item: MePluginItem = { kind: "plugin", id: "wallet", contributionId: "wallet-entry", title: "Wallet", icon: "wallet", order: 10, target: { pluginId: "p", page: "wallet" }, summary: { operation: "balance", path: "text" } };
+import type { MeMenu, MeMenuItem } from "@flare-im/im-typescript-sdk";
+const item: MeMenuItem = { kind: "plugin", id: "wallet", contributionId: "wallet-entry", title: "Wallet", icon: "wallet", order: 10, target: { pluginId: "p", page: "wallet" }, summary: { operation: "balance", path: "text" } };
 const menu = (items: MeMenu["items"]): MeMenu => ({ items, complete: true });
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
 describe("shared me menu", () => {

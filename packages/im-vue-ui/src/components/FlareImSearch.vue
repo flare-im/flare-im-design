@@ -63,7 +63,7 @@ watch(keyword, (kw) => {
   const myGeneration = ++generation;
   timer = setTimeout(async () => {
     try {
-      const hits = await sdk.user.searchUsers(trimmed, 20);
+      const hits = await sdk.im.user.searchUsers({ keyword: trimmed, limit: 20 });
       if (myGeneration === generation) remote.value = hits;
     } catch {
       if (myGeneration === generation) remote.value = [];

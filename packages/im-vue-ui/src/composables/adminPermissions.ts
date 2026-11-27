@@ -5,7 +5,17 @@
  * 所以编辑结果永远不交出 0。
  */
 
-import { AdminPermission, ADMIN_PERMISSION_ALL } from "@flare-im/im-typescript-sdk";
+/** The admin permission bits a grant names (the server's and sdk-spec's bits; the SDK exports no constant for them). */
+export const AdminPermission = {
+  ManageMembers: 1,
+  ManageInfo: 2,
+  ManageMute: 4,
+  ManageJoin: 8,
+} as const;
+export type AdminPermission = (typeof AdminPermission)[keyof typeof AdminPermission];
+
+/** Every known bit. */
+export const ADMIN_PERMISSION_ALL = 15;
 
 export interface AdminPermissionItem {
   bit: AdminPermission;
@@ -43,4 +53,3 @@ export function togglePermission(
   return next === 0 ? AdminPermission.ManageMembers : next;
 }
 
-export { AdminPermission, ADMIN_PERMISSION_ALL };

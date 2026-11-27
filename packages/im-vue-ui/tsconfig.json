@@ -29,6 +29,9 @@
       "@flare-im/sdk": [
         "../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/index.ts"
       ],
+      "@flare-im/sdk/bridge/*": [
+        "../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/generated/bridge/*"
+      ],
       "@flare-im/sdk/model": [
         "../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/generated/model/index.ts"
       ],

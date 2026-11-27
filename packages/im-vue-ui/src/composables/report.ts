@@ -7,12 +7,12 @@ import { ReportReason } from "@flare-im/im-typescript-sdk";
 export const REPORT_DESCRIPTION_MAX = 1000;
 
 export const REPORT_REASON_ITEMS: ReadonlyArray<{ value: ReportReason; label: string }> = [
-  { value: ReportReason.Spam, label: "垃圾广告" },
-  { value: ReportReason.Harassment, label: "骚扰辱骂" },
-  { value: ReportReason.Porn, label: "色情低俗" },
-  { value: ReportReason.Fraud, label: "诈骗" },
-  { value: ReportReason.Illegal, label: "违法违规" },
-  { value: ReportReason.Other, label: "其他" },
+  { value: ReportReason.spam, label: "垃圾广告" },
+  { value: ReportReason.harassment, label: "骚扰辱骂" },
+  { value: ReportReason.porn, label: "色情低俗" },
+  { value: ReportReason.fraud, label: "诈骗" },
+  { value: ReportReason.illegal, label: "违法违规" },
+  { value: ReportReason.other, label: "其他" },
 ];
 
 export function validateReportDraft(

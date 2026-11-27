@@ -1,7 +1,7 @@
 import { reactive, ref, shallowRef } from "vue";
-import type { MeMenu, MeMenuRequest, MePluginItem, FlareSdk } from "@flare-im/im-typescript-sdk";
+import type { ImFeaturesApi, MeMenu, MeMenuItem, MeMenuRequest } from "@flare-im/im-typescript-sdk";
 
-type MenuPort = Pick<FlareSdk["features"], "meMenu" | "meMenuSummary">;
+type MenuPort = Pick<ImFeaturesApi, "meMenu" | "meMenuSummary">;
 const RETRY_DELAYS_MS = [1_000, 3_000];
 const settingsOnly = (): MeMenu => ({
   items: [{ kind: "builtin", id: "settings", icon: "settings", order: 2147483647, target: { route: "settings" } }],
@@ -44,7 +44,7 @@ export function createMeMenuState(options: {
       if (mine !== generation) return;
       meMenu.value = { items: Array.isArray(menu?.items) ? menu.items : [], complete: menu?.complete === true };
       meMenuIncomplete.value = !meMenu.value.complete;
-      const plugins = meMenu.value.items.filter((item): item is MePluginItem => item.kind === "plugin");
+      const plugins = meMenu.value.items.filter((item: MeMenuItem) => item.kind === "plugin");
       for (const id of meMenuSummaries.keys()) if (!plugins.some((item) => item.id === id)) meMenuSummaries.delete(id);
       await Promise.all(plugins.map(async (item) => {
         // An entry whose summary was removed must not keep its previous subtitle.

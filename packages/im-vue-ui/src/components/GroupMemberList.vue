@@ -60,8 +60,8 @@ function onScroll(event: Event): void {
 }
 
 function roleLabel(member: GroupMember): string {
-  if (member.roles.includes(GroupRole.Owner)) return "群主";
-  if (member.roles.includes(GroupRole.Admin)) return "管理员";
+  if (member.roles.includes(GroupRole.owner)) return "群主";
+  if (member.roles.includes(GroupRole.admin)) return "管理员";
   return "";
 }
 </script>

@@ -1,7 +1,7 @@
 /** 群管理员权限位工具（与 Rust 核位定义一致）。 */
 
 import { describe, expect, it } from "vitest";
-import { AdminPermission } from "@flare-im/im-typescript-sdk";
+import { AdminPermission } from "../src/composables/adminPermissions";
 import {
   ADMIN_PERMISSION_ALL,
   effectivePermissions,

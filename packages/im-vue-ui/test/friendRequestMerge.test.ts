@@ -14,7 +14,7 @@ function request(overrides: Partial<FriendRequest>): FriendRequest {
     applicantUserId: "me",
     targetUserId: "peer",
     message: "hi",
-    status: FriendRequestStatus.Pending,
+    status: FriendRequestStatus.pending,
     source: 0,
     ...overrides,
   };
@@ -52,21 +52,21 @@ describe("mergeFriendRequest", () => {
     const list = [request({ requestId: "fr_1" })];
     const next = mergeFriendRequest(
       list,
-      request({ requestId: "fr_1", status: FriendRequestStatus.Accepted }),
+      request({ requestId: "fr_1", status: FriendRequestStatus.accepted }),
     );
     expect(next).toHaveLength(1);
-    expect(next[0].status).toBe(FriendRequestStatus.Accepted);
+    expect(next[0].status).toBe(FriendRequestStatus.accepted);
   });
 
   it("terminal status never regresses to pending (stale echo dropped)", () => {
     const list = [
-      request({ requestId: "fr_1", status: FriendRequestStatus.Accepted }),
+      request({ requestId: "fr_1", status: FriendRequestStatus.accepted }),
     ];
     const next = mergeFriendRequest(
       list,
-      request({ requestId: "fr_1", status: FriendRequestStatus.Pending }),
+      request({ requestId: "fr_1", status: FriendRequestStatus.pending }),
     );
-    expect(next[0].status).toBe(FriendRequestStatus.Accepted);
+    expect(next[0].status).toBe(FriendRequestStatus.accepted);
   });
 
   it("unknown ids are prepended (newest first)", () => {

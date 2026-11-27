@@ -18,9 +18,9 @@ const emit = defineEmits<{
 }>();
 
 const policyLabel: Record<number, string> = {
-  [JoinPolicy.InviteOnly]: "仅邀请",
-  [JoinPolicy.Approval]: "需审批",
-  [JoinPolicy.Open]: "开放",
+  [JoinPolicy.inviteOnly]: "仅邀请",
+  [JoinPolicy.approval]: "需审批",
+  [JoinPolicy.open]: "开放",
 };
 </script>
 
@@ -57,7 +57,7 @@ const policyLabel: Record<number, string> = {
         <span class="im-group-directory__name">
           {{ group.displayName || group.name }}
           <em
-            v-if="group.status === GroupStatus.Dissolved"
+            v-if="group.status === GroupStatus.dissolved"
             class="im-group-directory__dissolved"
             >已解散</em
           >

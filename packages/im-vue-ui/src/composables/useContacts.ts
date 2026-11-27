@@ -4,11 +4,8 @@
  */
 
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
-import type {
-  BlockEntry,
-  Contact,
-  Unsubscribe,
-} from "@flare-im/im-typescript-sdk";
+import type { EventSubscription } from "@flare-im/sdk";
+import type { Contact } from "@flare-im/im-typescript-sdk";
 import { useFlareSdk } from "./useFlareSdk";
 
 export interface UseContacts {
@@ -28,20 +25,17 @@ function upsertContact(list: Contact[], contact: Contact): Contact[] {
   return [...list, contact];
 }
 
-function isContact(payload: Contact | BlockEntry | string): payload is Contact {
-  return typeof payload === "object" && "friendUserId" in payload;
-}
-
 export function useContacts(): UseContacts {
   const sdk = useFlareSdk();
   const contacts = ref<Contact[]>([]);
   const loading = ref(true);
   const error = ref<string | null>(null);
-  let unsubscribe: Unsubscribe | null = null;
+  const subs: EventSubscription[] = [];
 
   async function refresh(): Promise<void> {
     try {
-      contacts.value = await sdk.relation.refreshContacts();
+      await sdk.im.relation.refreshContacts();
+      contacts.value = await sdk.im.relation.listFriends({});
       error.value = null;
     } catch (e) {
       error.value = String(e);
@@ -51,30 +45,25 @@ export function useContacts(): UseContacts {
   onMounted(async () => {
     try {
       // 缓存先出图，网络刷新流式并入（不阻塞首屏）
-      contacts.value = await sdk.relation.listFriends();
+      contacts.value = await sdk.im.relation.listFriends({});
     } catch (e) {
       error.value = String(e);
     } finally {
       loading.value = false;
     }
     void refresh();
-    unsubscribe = await sdk.events.onContactChanged((payload, eventType) => {
-      if (eventType === "im.relation.contact_removed") {
-        const removedId = payload as string;
-        contacts.value = contacts.value.filter(
-          (c) => c.friendUserId !== removedId,
-        );
-        return;
-      }
-      if (isContact(payload)) {
-        contacts.value = upsertContact(contacts.value, payload);
-      }
-    });
+    subs.push(
+      sdk.im.on("im.relation.contact_removed", (removedId) => {
+        contacts.value = contacts.value.filter((c) => c.friendUserId !== removedId);
+      }),
+      sdk.im.on("im.relation.contact_changed", (contact) => {
+        contacts.value = upsertContact(contacts.value, contact);
+      }),
+    );
   });
 
   onBeforeUnmount(() => {
-    unsubscribe?.();
-    unsubscribe = null;
+    for (const sub of subs.splice(0)) sub.unsubscribe();
   });
 
   return { contacts, loading, error, refresh };

@@ -5,7 +5,7 @@
  * 不取数、不持网络，所以五端的原生实现只需照同一套字段与校验复刻。
  */
 import { computed, ref } from "vue";
-import type { CreateReportParams, ReportReason, ReportTargetKind } from "@flare-im/im-typescript-sdk";
+import type { CreateReportRequest, ReportReason, ReportTargetKind } from "@flare-im/im-typescript-sdk";
 
 import { REPORT_REASON_ITEMS, validateReportDraft } from "../composables/report";
 
@@ -27,7 +27,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: "submit", params: CreateReportParams): void;
+  (e: "submit", params: CreateReportRequest): void;
   (e: "cancel"): void;
 }>();
 

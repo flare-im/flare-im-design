@@ -1,6 +1,8 @@
 import { computed, shallowRef } from "vue";
 import {
+  coreUpdateStates,
   FlareUpdateController,
+  UpdateUpdateApi,
   type FlareUpdateInstaller,
   type UpdatePromptForm,
   type UpdatePromptView,
@@ -8,9 +10,20 @@ import {
   type UpdateStatus,
 } from "@flare-im/core-web-update";
 import { applyFlareResourceOverlay } from "@flare-im/vue-ui/i18n";
-import type { FlareSdk } from "@flare-im/im-typescript-sdk";
+import type { EventsApi, NativeBridge } from "@flare-im/sdk";
+import { FlareSdkException } from "@flare-im/sdk/bridge/flareSdkException";
 
-type UpdatePort = Pick<FlareSdk, "update" | "events">;
+/** The Core client the update runtime rides on: its bridge for `update.*` and its event stream. */
+type UpdatePort = { readonly bridge: NativeBridge; readonly events: EventsApi };
+
+/**
+ * Whether `error` says this build has no update extension (`OPERATION_NOT_SUPPORTED`, `sdk.extension.unavailable`): the
+ * capability is unavailable, so its entry is hidden and nothing is retried.
+ */
+export function isExtensionUnavailable(error: unknown): boolean {
+  const sdkError = FlareSdkException.fromBindingError(error);
+  return sdkError?.code === "OPERATION_NOT_SUPPORTED" && sdkError.reason === "sdk.extension.unavailable";
+}
 
 export interface UpdateStateOptions<Sdk extends UpdatePort> {
   sdk: () => Sdk | Promise<Sdk>;
@@ -37,6 +50,8 @@ const CHECK_FAILURES: Readonly<Record<string, string>> = {
 export function createUpdateState<Sdk extends UpdatePort>(options: UpdateStateOptions<Sdk>) {
   const onError = options.onError ?? ((error: unknown) => console.warn("[update]", error));
   const status = shallowRef<UpdateStatus | null>(null);
+  /** This build has no update extension: hide the update entries. */
+  const unavailable = shallowRef(false);
   const promptView = shallowRef<UpdatePromptView | null>(null);
   const resourcePacks = shallowRef<readonly UpdateResourcePack[]>([]);
   const readOnly = computed(() => status.value?.readOnly === true);
@@ -73,9 +88,9 @@ export function createUpdateState<Sdk extends UpdatePort>(options: UpdateStateOp
   async function begin(): Promise<void> {
     const sdk = await options.sdk();
     const next = new FlareUpdateController({
-      api: sdk.update,
-      subscribe: (listener) => sdk.update.onState(listener),
-      loginSucceeded: (listener) => sdk.events.onSession(() => listener(undefined)),
+      api: new UpdateUpdateApi(sdk.bridge),
+      subscribe: coreUpdateStates(sdk.events),
+      loginSucceeded: (listener) => sdk.events.onLoginSucceeded(() => listener(undefined)),
       installer: options.createInstaller(sdk),
       onError,
     });
@@ -95,6 +110,11 @@ export function createUpdateState<Sdk extends UpdatePort>(options: UpdateStateOp
   /** Repeat calls share the first; one that failed can be made again. */
   function start(): Promise<void> {
     starting ??= begin().catch((error: unknown) => {
+      // An unavailable capability stays so for this build: keep the settled start so nothing asks again.
+      if (isExtensionUnavailable(error)) {
+        unavailable.value = true;
+        return;
+      }
       starting = null;
       onError(error);
     });
@@ -107,6 +127,7 @@ export function createUpdateState<Sdk extends UpdatePort>(options: UpdateStateOp
 
   return {
     status,
+    unavailable,
     /** The open prompt under the kit's prop names; null while none is open. */
     promptView,
     /** Local conversations stay readable, the composer does not send. */

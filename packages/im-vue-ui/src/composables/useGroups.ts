@@ -1,7 +1,8 @@
 /** 群目录数据源：缓存首屏 + 增量刷新 + 事件流更新；入群申请角标绝对计数。 */
 
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
-import type { GroupInfo, Unsubscribe } from "@flare-im/im-typescript-sdk";
+import type { EventSubscription } from "@flare-im/sdk";
+import type { GroupInfo } from "@flare-im/im-typescript-sdk";
 import { useFlareSdk } from "./useFlareSdk";
 
 export interface UseGroups {
@@ -36,11 +37,12 @@ export function useGroups(): UseGroups {
   const joinRequestBadge = ref(0);
   const loading = ref(true);
   const error = ref<string | null>(null);
-  const subs: Unsubscribe[] = [];
+  const subs: EventSubscription[] = [];
 
   async function refresh(): Promise<void> {
     try {
-      groups.value = await sdk.group.refreshGroups();
+      await sdk.im.group.refreshGroups();
+      groups.value = await sdk.im.group.listMyGroups();
       error.value = null;
     } catch (e) {
       error.value = String(e);
@@ -49,7 +51,7 @@ export function useGroups(): UseGroups {
 
   onMounted(async () => {
     try {
-      groups.value = await sdk.group.listMyGroups();
+      groups.value = await sdk.im.group.listMyGroups();
     } catch (e) {
       error.value = String(e);
     } finally {
@@ -57,21 +59,13 @@ export function useGroups(): UseGroups {
     }
     void refresh();
     subs.push(
-      await sdk.events.onGroupChanged((payload, eventType) => {
-        if (
-          eventType === "im.group.removed" &&
-          typeof payload === "string"
-        ) {
-          groups.value = groups.value.filter((g) => g.groupId !== payload);
-          return;
-        }
-        if (typeof payload === "object") {
-          groups.value = upsertGroup(groups.value, payload);
-        }
+      sdk.im.on("im.group.removed", (groupId) => {
+        groups.value = groups.value.filter((g) => g.groupId !== groupId);
       }),
-    );
-    subs.push(
-      await sdk.events.onBadgeChanged((badge) => {
+      sdk.im.on("im.group.changed", (group) => {
+        groups.value = upsertGroup(groups.value, group);
+      }),
+      sdk.im.on("im.group.badge_changed", (badge) => {
         if (badge.key === "group.join_request") {
           joinRequestBadge.value = badge.count;
         }
@@ -80,7 +74,7 @@ export function useGroups(): UseGroups {
   });
 
   onBeforeUnmount(() => {
-    for (const off of subs.splice(0)) off();
+    for (const sub of subs.splice(0)) sub.unsubscribe();
   });
 
   return { groups, joinRequestBadge, loading, error, refresh };
