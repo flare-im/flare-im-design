@@ -47,6 +47,19 @@ FlareThemeProvider(brand = FlareBrandTheme.Ocean) {
 }
 ```
 
+A file, picture or video message's save key (download, its progress, then the folder) comes from `FlareMessageMediaSaves`; the host does the I/O through `FlareMessageMediaSaveHost` (`save` with progress, `isSaved`, `reveal`):
+
+```kotlin
+val saves = rememberFlareMessageMediaSaves(timeline, mediaHost)
+MessageList(
+    messages = timeline,
+    currentUserId = currentUserId,
+    mediaDownloadStates = saves.states(timeline),
+    onMediaDownload = saves::download,
+    onMediaReveal = saves::reveal,
+)
+```
+
 Pass a custom `FlareColors` value to `FlareThemeProvider(colors = ...)` for semantic overrides. Components do not consume raw palette constants.
 
 `FlareThemeProvider` also supplies the corresponding Material color scheme and

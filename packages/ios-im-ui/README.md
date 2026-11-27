@@ -86,6 +86,21 @@ MessageListView(
     onResend: { resend($0.id) }
 )
 
+// Media saves: the kit keeps each file's key (download, progress, folder); the host does the I/O
+@StateObject var saves = FlareMessageMediaSaves()
+MessageListView(
+    messages: timeline,
+    currentUserId: me.id,
+    mediaDownloadStates: saves.states(timeline),
+    onMediaDownload: saves.download,
+    onMediaReveal: saves.reveal
+)
+.flareMessageMediaSaves(saves, messages: timeline, host: FlareMessageMediaSaveHost(
+    save: { message, content, progress in try await media.save(message, content, progress) },
+    isSaved: { key in await media.isSaved(key) },
+    reveal: { key, _, _ in await media.reveal(key) }
+))
+
 // The composer (optimistic send)
 ComposerView(rich: false) { text in sendOptimistic(text) }
 
