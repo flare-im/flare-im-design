@@ -13,7 +13,8 @@ import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import FlareContactPicker from "../composer/FlareContactPicker.vue";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
-import type { FlareContactPickerEntry } from "../../shared/contracts/contact-picker";
+import { usePluginFormMembers } from "./plugin-form/usePluginFormMembers";
+import { usePluginFormSelections } from "./plugin-form/usePluginFormSelections";
 import {
   flarePluginCheckInput,
   flarePluginDraft,
@@ -21,7 +22,6 @@ import {
   flarePluginIssueText,
   flarePluginMaxItems,
   flarePluginMinRows,
-  flarePluginReferenceParents,
   flarePluginFileValue,
   flarePluginIsUpload,
   flarePluginNewFileScope,
@@ -349,50 +349,7 @@ watch(
   },
 );
 
-// A reference input is a directory the host fills: closed until the host answers and its parents hold values, so
-// a viewer without the permission never gets a free-text or stale control.
-const CLOSED: SchemaSelection = { options: [], disabled: true };
-const referenceParents = (input: FlarePluginInput) =>
-  input.reference
-    ? flarePluginReferenceParents(input.reference, (id) => draft[id])
-    : null;
-function selectionOf(input: FlarePluginInput): SchemaSelection | undefined {
-  const selection = props.selections?.[input.id];
-  // Options that declare their choices pick from them: nothing to load, nothing to type.
-  if (input.kind === "options" && input.choices?.length)
-    return selection ?? { options: [...input.choices], remote: false };
-  if (!input.reference) return selection;
-  return referenceParents(input) ? (selection ?? CLOSED) : CLOSED;
-}
-const referenceRequests = computed<FlarePluginReferenceRequest[]>(() =>
-  props.inputs.flatMap((input) => {
-    const parents = referenceParents(input);
-    if (!input.reference || !parents) return [];
-    const selected =
-      typeof draft[input.id] === "string" && draft[input.id]
-        ? (draft[input.id] as string)
-        : undefined;
-    return [{ id: input.id, reference: input.reference, parents, selected }];
-  }),
-);
-const askedFor = new Map<string, string>();
-// Keep the host's selected value current for search/hydration; it decides when options need a read.
-watch(
-  referenceRequests,
-  (requests) => {
-    for (const request of requests) {
-      const key = JSON.stringify([
-        request.reference,
-        request.parents,
-        request.selected,
-      ]);
-      if (askedFor.get(request.id) === key) continue;
-      askedFor.set(request.id, key);
-      emit("reference-load", request);
-    }
-  },
-  { immediate: true },
-);
+const { selectionOf, validSelection, directoryOptions } = usePluginFormSelections(props, draft, (request) => emit("reference-load", request));
 
 function set(id: string, value: unknown): void {
   const changed = !Object.is(draft[id], value);
@@ -464,53 +421,6 @@ function resetFilters(): void {
   cancel();
 }
 
-function validSelection(input: FlarePluginInput): boolean {
-  const selection = selectionOf(input);
-  if (!selection) return true;
-  const values = Array.isArray(draft[input.id])
-    ? (draft[input.id] as unknown[])
-    : draft[input.id]
-      ? [draft[input.id]]
-      : [];
-  // An optional reference the viewer cannot read stays empty and does not hold the form back.
-  if (input.reference && selection.disabled && !values.length)
-    return !input.required;
-  if (
-    selection.loading ||
-    selection.error ||
-    selection.invalid ||
-    selection.disabled
-  )
-    return false;
-  return values.every((value) =>
-    selection.options.some(
-      (option) => option.value === value && !option.disabled,
-    ),
-  );
-}
-function directoryOptions(input: FlarePluginInput) {
-  const selection = selectionOf(input);
-  const options = [...(selection?.options ?? [])];
-  const values = Array.isArray(draft[input.id])
-    ? (draft[input.id] as unknown[])
-    : draft[input.id]
-      ? [draft[input.id]]
-      : [];
-  for (const value of values)
-    if (
-      typeof value === "string" &&
-      !options.some((option) => option.value === value)
-    )
-      options.push({
-        value,
-        // Unavailable only once a read has answered without it; loading or failed, that is not known.
-        label: selection?.loading || selection?.error
-          ? (selection.loading && props.selectionLabels?.loading) || props.selectionLabels?.placeholder || input.label
-          : props.selectionLabels?.unavailable || input.label,
-        disabled: true,
-      });
-  return options;
-}
 
 // ── number ──
 function setNumber(id: string, text: string): void {
@@ -557,58 +467,7 @@ function removeRow(input: FlarePluginInput, index: number): void {
 }
 
 // ── members: the kit ContactPicker over the host's candidates ──
-const picking = ref<FlarePluginInput | null>(null);
-let pickingRevision = props.membersRevision ?? 0;
-const chosenMembers = ref<Record<string, FlarePluginMember>>({});
-watch(() => props.membersRevision ?? 0, () => {
-  picking.value = null;
-  chosenMembers.value = {};
-  for (const input of props.inputs) if (input.kind === "members") set(input.id, []);
-});
-watch(picking, input => {
-  if (input) {
-    pickingRevision = props.membersRevision ?? 0;
-    props.onMembersOpen?.();
-    props.onMemberSearch?.("");
-  }
-});
-const memberEntries = computed<FlareContactPickerEntry[]>(() =>
-  props.members.map((m) => ({
-    userId: m.userId,
-    name: m.name,
-    avatarUrl: m.avatarUrl,
-  })),
-);
-const initialMembers = computed<FlareContactPickerEntry[]>(() => {
-  const ids = picking.value && draft[picking.value.id];
-  return Array.isArray(ids)
-    ? ids.map(userId => memberEntries.value.find(entry => entry.userId === userId)
-      ?? chosenMembers.value[userId] ?? { userId, name: userId })
-    : [];
-});
-const chosenNames = (id: string) => {
-  const ids = Array.isArray(draft[id]) ? (draft[id] as string[]) : [];
-  return ids
-    .map(
-      (userId) =>
-        props.members.find((m) => m.userId === userId)?.name ?? chosenMembers.value[userId]?.name ?? userId,
-    )
-    .join("、");
-};
-function pickMembers(entries: FlareContactPickerEntry[]): void {
-  if (pickingRevision !== (props.membersRevision ?? 0) || props.membersLoading || props.membersError) return;
-  const input = picking.value;
-  picking.value = null;
-  if (input) {
-    // Each remote search page is partial. The picker retains selections from pages in this scope.
-    const selected = entries.slice(0, flarePluginMaxItems(input));
-    for (const member of selected) chosenMembers.value[member.userId] = member;
-    set(
-      input.id,
-      selected.map(member => member.userId),
-    );
-  }
-}
+const { picking, initialMembers, memberEntries, chosenNames, pickMembers } = usePluginFormMembers(props, draft, set);
 
 const choicesOf = (input: FlarePluginInput) =>
   (input.choices ?? []).map((c) => ({ value: c.value, label: c.label }));
