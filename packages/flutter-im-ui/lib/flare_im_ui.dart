@@ -9,6 +9,7 @@ library;
 export 'src/tokens/flare_tokens.dart';
 export 'src/tokens/flare_strings.dart';
 export 'src/tokens/flare_strings_english.dart';
+export 'src/tokens/flare_app_strings.dart';
 
 // primitives (shared building blocks)
 export 'src/primitives/flare_unread_badge.dart';
