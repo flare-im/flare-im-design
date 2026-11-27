@@ -66,7 +66,8 @@ for (const doc of [
   "native-capability-matrix.md",
 ]) {
   if (!report.includes(doc)) errors.push(`${reportPath}: does not link ${doc}`);
-  if (!existsSync(join(root, "docs/release", doc))) errors.push(`docs/release/${doc}: linked by the report but missing`);
+  // The report is archived with the 2.0 certification set; the per-topic documents stay in docs/release.
+  if (![join(root, "docs/release", doc), join(root, dirname(reportPath), doc)].some(existsSync)) errors.push(`docs/release/${doc}: linked by the report but missing`);
 }
 
 if (errors.length) {
