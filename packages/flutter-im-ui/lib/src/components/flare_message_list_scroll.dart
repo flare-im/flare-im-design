@@ -1,0 +1,407 @@
+part of 'flare_message_list.dart';
+
+extension _FlareMessageListScroll on _FlareMessageListState {
+  ({String id, double offset})? _visibleAnchor(
+    Set<String> surviving, {
+    String? only,
+  }) {
+    final viewport = _viewportKey.currentContext?.findRenderObject();
+    if (viewport is! RenderBox || !viewport.hasSize) return null;
+    final top = viewport.localToGlobal(Offset.zero).dy;
+    final rows = <({String id, double offset})>[];
+    for (final entry in _rowKeys.entries) {
+      if (!surviving.contains(entry.key)) continue;
+      if (only != null && entry.key != only) continue;
+      final box = entry.value.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+      final y = box.localToGlobal(Offset.zero).dy - top;
+      if (y < viewport.size.height && y + box.size.height > 0)
+        rows.add((id: entry.key, offset: y));
+    }
+    rows.sort((a, b) => a.offset.compareTo(b.offset));
+    return rows.firstOrNull;
+  }
+
+  void _tellBottom(bool? answer) {
+    if (answer == null) return;
+    _bottomPending.add(answer);
+    if (_bottomFlushScheduled) return;
+    _bottomFlushScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) => _flushBottom());
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  void _flushBottom() {
+    _bottomFlushScheduled = false;
+    if (!mounted) return;
+    final answers = List.of(_bottomPending);
+    _bottomPending.clear();
+    for (final answer in answers) {
+      widget.onAtBottomChange?.call(answer);
+    }
+  }
+
+  /// One layout or scroll, as the bottom report reads it: the view runs bottom
+  /// to top, so the end of the timeline is at the smallest offset.
+  void _measureBottom(ScrollMetrics metrics) {
+    if (widget.messages.isEmpty) return;
+    _tellBottom(
+      _bottom.layout(
+        (metrics.pixels - metrics.minScrollExtent).clamp(0, double.infinity),
+      ),
+    );
+  }
+
+  /// Reads where the list is once the frame being built is laid out: the first
+  /// layout, a window placed at its newest row, rows added or removed. An empty
+  /// list is at its bottom.
+  void _measureBottomAfterFrame() {
+    if (_bottomMeasureScheduled) return;
+    _bottomMeasureScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _bottomMeasureScheduled = false;
+      if (!mounted) return;
+      if (widget.messages.isEmpty) {
+        _tellBottom(_bottom.emptied());
+        return;
+      }
+      final controller = _laidOutController ?? _controller;
+      if (!controller.hasClients) return;
+      final position = controller.position;
+      if (!position.hasContentDimensions || !position.hasPixels) return;
+      _measureBottom(position);
+      _fill(position);
+    });
+  }
+
+  /// Row index by message id, rebuilt when the host hands over a new list.
+  Map<String, int> get _indexes {
+    if (!identical(_indexedMessages, widget.messages)) {
+      _indexedMessages = widget.messages;
+      _indexById = {
+        for (var i = 0; i < widget.messages.length; i++)
+          widget.messages[i].id: i,
+      };
+    }
+    return _indexById;
+  }
+
+  /// Row index by every id a row answers to: its own [FlareMessageData.id] and
+  /// the core id it was drawn from ([FlareMessageData.serverId]), which differ
+  /// for a message this device sent. One rule for the two readers that need
+  /// it — a tapped quote, which names its message by the core's id, and
+  /// [FlareMessageListController.scrollToMessage], which is handed that same
+  /// id back. A row's own id outranks another row's core id.
+  Map<String, int> get _locatable {
+    if (!identical(_locatableMessages, widget.messages)) {
+      _locatableMessages = widget.messages;
+      final byRowId = _indexes;
+      final byCoreId = <String, int>{};
+      for (var i = 0; i < widget.messages.length; i++) {
+        final coreId = widget.messages[i].serverId;
+        if (coreId != null &&
+            coreId.isNotEmpty &&
+            !byRowId.containsKey(coreId)) {
+          byCoreId[coreId] = i;
+        }
+      }
+      _locatableById = byCoreId.isEmpty ? byRowId : (byCoreId..addAll(byRowId));
+    }
+    return _locatableById;
+  }
+
+  /// Surfaces, day starts and the unread row, recomputed only when the host
+  /// hands over a new list (`spec/message-grouping-vectors.json`): one
+  /// numeric calendar comparison per message, no formatting.
+  void _indexTimeline() {
+    final messages = widget.messages;
+    if (identical(_timelineMessages, messages) &&
+        _timelineUnreadId == widget.unreadFromId &&
+        _timelineUserId == widget.currentUserId &&
+        _timelineDependencies == _dependencies) {
+      return;
+    }
+    _timelineMessages = messages;
+    _timelineUnreadId = widget.unreadFromId;
+    _timelineUserId = widget.currentUserId;
+    _timelineDependencies = _dependencies;
+    _surfaces = [
+      for (final message in messages)
+        FlareContentScope.surfaceOf(context, message),
+    ];
+    _items = [
+      for (var i = 0; i < messages.length; i++)
+        FlareTimelineItem.of(messages[i], _surfaces[i]),
+    ];
+    final layout = flareTimelineLayout(
+      _items,
+      currentUserId: widget.currentUserId,
+      unreadFromId: widget.unreadFromId,
+    );
+    _dayStarts = layout.dayStarts;
+    _breaksBefore = layout.breaksBefore;
+    _unreadIndex = layout.unreadIndex;
+    _unreadCount = layout.unreadCount;
+  }
+
+  String _dayLabel(FlareMessageData message) {
+    final strings = FlareStrings.of(context);
+    return FlareTimeFormat.timelineDate(
+      DateTime.fromMillisecondsSinceEpoch(message.sentAtMs),
+      today: strings.today,
+      yesterday: strings.yesterday,
+      locale:
+          widget.locale ??
+          Localizations.maybeLocaleOf(context)?.toLanguageTag() ??
+          SchedulerBinding.instance.platformDispatcher.locale.toLanguageTag(),
+    );
+  }
+
+  void _locate(String id) {
+    final index = _locatable[id];
+    if (index == null) {
+      widget.onLocateMessage?.call(id);
+    } else {
+      _scrollToRow(index);
+    }
+  }
+
+  /// Brings a loaded row into view. Rows are built lazily, so a row outside
+  /// the built window is first approached by jumping over the rows in between,
+  /// estimated from the heights of the rows that are built.
+  Future<void> _scrollToRow(int index) async {
+    if (index >= widget.messages.length) return;
+    final id = widget.messages[index].id;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    for (var attempt = 0; attempt < 12 && mounted; attempt++) {
+      final row = _rowKeys[id]?.currentContext;
+      if (row != null) {
+        _markLocated(id);
+        _locatedHoldId = id;
+        _tellBottom(_bottom.located());
+        await Scrollable.ensureVisible(
+          row,
+          alignment: 0.5,
+          duration: reduceMotion ? Duration.zero : FlareMotion.slow,
+          curve: FlareMotion.slowCurve,
+        );
+        return;
+      }
+      final built = _builtRows();
+      if (built.isEmpty || !_controller.hasClients) return;
+      final nearest = index < built.first.index ? built.first : built.last;
+      final rowExtent =
+          built.fold(0.0, (sum, row) => sum + row.height) / built.length;
+      final position = _controller.position;
+      // The view runs bottom to top: older rows are at larger offsets.
+      position.jumpTo(
+        (position.pixels + (nearest.index - index) * rowExtent).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+      await WidgetsBinding.instance.endOfFrame;
+    }
+  }
+
+  /// What a screen reader is told when a jump lands. The ring tells everyone else; a reader who cannot
+  /// see it gets the same fact in words — which row, and what it says — from the one summary a reply
+  /// strip would show, so the message reads the same wherever it is named.
+  void _announceLocated(String id) {
+    final message = widget.messages.where((m) => m.id == id).firstOrNull;
+    if (message == null || !mounted) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      flareLocatedAnnouncement(message, FlareStrings.of(context)),
+      Directionality.of(context),
+    );
+  }
+
+  List<({int index, double height})> _builtRows() {
+    final rows = <({int index, double height})>[];
+    for (final entry in _rowKeys.entries) {
+      final box = entry.value.currentContext?.findRenderObject();
+      final index = _indexes[entry.key];
+      if (box is! RenderBox || !box.hasSize || index == null) continue;
+      rows.add((index: index, height: box.size.height));
+    }
+    return rows..sort((a, b) => a.index.compareTo(b.index));
+  }
+
+  /// Moves the scroll offset to [pixels] before the next layout, without a
+  /// scroll notification: a running fling or drag carries on from there.
+  void _correctPixels(double pixels) {
+    final controller = _laidOutController ?? _controller;
+    if (!controller.hasClients) return;
+    final position = controller.position;
+    if (!position.hasPixels) return;
+    final delta = pixels - position.pixels;
+    if (delta.abs() > 0.01) position.correctBy(delta);
+    // An update that changes no row may skip layout; the new offset needs one.
+    _centerKey.currentContext?.findRenderObject()?.markNeedsLayout();
+  }
+
+  /// Every row in the center sliver at offset 0: the newest message at the
+  /// bottom.
+  void _showNewest() {
+    _pivotId = null;
+    _locatedHoldId = null;
+    _followTail = true;
+    _browseTailId = null;
+    _correctPixels(0);
+  }
+
+  /// A reader who scrolled up keeps the top row in view where it is: it becomes
+  /// the pivot, so rows added or resized above it grow upwards and rows below
+  /// it grow downwards. The pivot's top edge is the center, drawn at viewport
+  /// height + offset from the top.
+  void _keepReaderInPlace(Set<String> surviving) {
+    if (_keepLocatedRow(surviving)) return;
+    final viewport = _viewportKey.currentContext?.findRenderObject();
+    final anchor = _visibleAnchor(surviving);
+    if (anchor == null || viewport is! RenderBox || !viewport.hasSize) {
+      if (_pivotId != null && !surviving.contains(_pivotId)) _pivotId = null;
+      return;
+    }
+    _pivotId = anchor.id;
+    _correctPixels(anchor.offset - viewport.size.height);
+  }
+
+  /// Under a locate the located row is what stays (`locateAfterReplace`): it
+  /// becomes the pivot, so rows added above it grow upwards from it, and once
+  /// this frame is laid out the scroll that was taking the reader there ends at
+  /// once, with the row in the middle where the locate puts it — that scroll
+  /// aimed at an offset measured before the rows changed. False when there is
+  /// no located row, or it is gone.
+  bool _keepLocatedRow(Set<String> surviving) {
+    final id = _locatedHoldId;
+    if (id == null || !surviving.contains(id)) return false;
+    final viewport = _viewportKey.currentContext?.findRenderObject();
+    final anchor = _visibleAnchor(surviving, only: id);
+    if (anchor != null && viewport is RenderBox && viewport.hasSize) {
+      _pivotId = id;
+      _correctPixels(anchor.offset - viewport.size.height);
+    }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      final row = _rowKeys[id]?.currentContext;
+      if (!mounted || _locatedHoldId != id || row == null) return;
+      unawaited(
+        Scrollable.ensureVisible(row, alignment: 0.5, duration: Duration.zero),
+      );
+    });
+    return true;
+  }
+
+  /// Messages that arrived below a reader who scrolled up.
+  int get _newBelow {
+    final tail = _browseTailId;
+    if (_followTail || tail == null) return 0;
+    final index = _indexes[tail];
+    return index == null ? 0 : widget.messages.length - 1 - index;
+  }
+
+  /// Whether this update hands the list a new window
+  /// ([flareMessageListWindowReplaced]).
+  bool _replaced(FlareMessageList oldWidget) {
+    final jump = _jumpRequested && !widget.hasNewer;
+    if (!jump &&
+        identical(oldWidget.messages, widget.messages) &&
+        oldWidget.windowId == widget.windowId) {
+      return false;
+    }
+    return flareMessageListWindowReplaced(
+      [for (final m in oldWidget.messages) m.id],
+      [for (final m in widget.messages) m.id],
+      jumpRequested: _jumpRequested,
+      hasNewer: widget.hasNewer,
+      previousWindowId: oldWidget.windowId,
+      windowId: widget.windowId,
+    );
+  }
+
+  /// Pages are asked for within the shared distance of either edge while the
+  /// reader drags. The view runs bottom to top, so the top is the far end.
+  void _askForPages(ScrollMetrics metrics) {
+    final wanted = flareMessageListRequests(
+      fromTop: (metrics.maxScrollExtent - metrics.pixels).clamp(
+        0,
+        double.infinity,
+      ),
+      fromBottom: (metrics.pixels - metrics.minScrollExtent).clamp(
+        0,
+        double.infinity,
+      ),
+      older: _olderEnd,
+      newer: _newerEnd,
+    );
+    if (wanted.older) _requestOlder();
+    if (wanted.newer) _requestNewer();
+  }
+
+  /// A window that fits the viewport or barely overflows it cannot be dragged
+  /// far enough to ask for a page (one that fits does not scroll at all under
+  /// clamping physics), so it asks by itself until it overflows or there is
+  /// nothing more (`fill`). Read after a layout, never during one.
+  void _fill(ScrollMetrics metrics) {
+    if (_pagingHeld ||
+        widget.messages.isEmpty ||
+        metrics.viewportDimension <= 0) {
+      return;
+    }
+    final overflow = (metrics.maxScrollExtent - metrics.minScrollExtent).clamp(
+      0.0,
+      double.infinity,
+    );
+    final fromTop = (metrics.maxScrollExtent - metrics.pixels).clamp(
+      0.0,
+      overflow,
+    );
+    final fromBottom = overflow - fromTop;
+    if (!flareMessageListFillsViewport(
+      fromTop: fromTop,
+      fromBottom: fromBottom,
+    )) {
+      return;
+    }
+    final wanted = flareMessageListRequests(
+      fromTop: fromTop,
+      fromBottom: fromBottom,
+      older: _olderEnd,
+      newer: _newerEnd,
+    );
+    if (!wanted.older && !wanted.newer) return;
+    final shown =
+        '${widget.messages.first.id}|${widget.messages.last.id}|${overflow.round()}';
+    if (shown == _fillAskedFor) return;
+    _fillAskedFor = shown;
+    if (wanted.older) _requestOlder();
+    if (wanted.newer) _requestNewer();
+  }
+
+  /// The floating key: back to the latest messages for a detached window,
+  /// else straight to the newest message.
+  void _onLatestKey(FlareMessageListLatestAction? action) {
+    if (action == FlareMessageListLatestAction.jumpToLatest) {
+      _jumpRequested = true;
+      widget.onJumpToLatest?.call();
+    } else {
+      _goToNewest();
+    }
+  }
+
+  /// The two ends of the window (`spec/message-list-paging-vectors.json`):
+  /// one rule above and below the timeline.
+  FlareMessageListEnd get _olderEnd => FlareMessageListEnd(
+    has: widget.hasOlder,
+    loading: widget.loadingOlder,
+    error: widget.olderError,
+    handled: widget.onLoadOlder != null,
+  );
+
+  FlareMessageListEnd get _newerEnd => FlareMessageListEnd(
+    has: widget.hasNewer,
+    loading: widget.loadingNewer,
+    error: widget.newerError,
+    handled: widget.onLoadNewer != null,
+  );
+}
