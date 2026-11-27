@@ -1,3 +1,5 @@
+import 'server_clock.dart';
+
 /// Locale-aware clock and day labels for message and conversation rows.
 ///
 /// The kit carries no date-formatting dependency, so the conventions come from
@@ -53,6 +55,39 @@ abstract final class FlareTimeFormat {
     return local.year == current.year
         ? style.monthDay(local.month, local.day)
         : style.date(local.year, local.month, local.day);
+  }
+
+  /// How long ago [time] was, for a feed (Vue `formatRelativeTime`, Compose
+  /// `FlareTimeFormat.relativeTime`): [justNow] under a minute, then
+  /// [minutesAgo], [hoursAgo] and [daysAgo] with the whole count, and the
+  /// [conversationTime] label from a week on. The kit carries no relative-time
+  /// words, so the host hands them in. [now] is the server's now
+  /// ([FlareServerClock]) unless given: a post's time is a reading of the
+  /// server's clock, so on a device five minutes fast a fresh post is not
+  /// "5 min ago".
+  static String relativeTime(
+    DateTime time, {
+    required String justNow,
+    required String Function(int count) minutesAgo,
+    required String Function(int count) hoursAgo,
+    required String Function(int count) daysAgo,
+    required String yesterday,
+    required String locale,
+    DateTime? now,
+  }) {
+    final current =
+        now ?? DateTime.fromMillisecondsSinceEpoch(FlareServerClock.nowMs());
+    final elapsed = current.difference(time);
+    if (elapsed.inSeconds < 60) return justNow;
+    if (elapsed.inMinutes < 60) return minutesAgo(elapsed.inMinutes);
+    if (elapsed.inHours < 24) return hoursAgo(elapsed.inHours);
+    if (elapsed.inDays < 7) return daysAgo(elapsed.inDays);
+    return conversationTime(
+      time,
+      yesterday: yesterday,
+      locale: locale,
+      now: current,
+    );
   }
 
   /// The label of a timeline date separator relative to [now]: [today] on the

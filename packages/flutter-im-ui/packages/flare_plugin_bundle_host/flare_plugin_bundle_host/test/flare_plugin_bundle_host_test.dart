@@ -416,4 +416,11 @@ void main() {
     expect(reason, 'unsupported');
     debugDefaultTargetPlatformOverride = null;
   });
+
+  test('a sheet bundle opens at 480 and resizes within 1 to 720', () {
+    expect(FlarePluginBundleSheet.initialHeight, 480);
+    expect(FlarePluginBundleSheet.heightOf(320), 320);
+    expect(FlarePluginBundleSheet.heightOf(5000), FlarePluginBundleSheet.maxHeight);
+    expect(FlarePluginBundleSheet.heightOf(0), 1);
+  });
 }

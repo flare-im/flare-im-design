@@ -287,6 +287,22 @@ final class PluginBlocksExtraTests: XCTestCase {
                        FlarePluginUIVocabulary.renderers)
         XCTAssertTrue(PluginExperienceRules.statusCard(view("status.card")))
     }
+
+    func testOnlyAnUpgradePlaceholderHasAFloorToAskAbout() throws {
+        let decode = { (raw: [String: Any]) in
+            try JSONDecoder().decode(PluginViewModel.self, from: JSONSerialization.data(withJSONObject: raw))
+        }
+        let base: [String: Any] = ["available": false, "title": "看板", "fields": [Any](), "actions": [Any]()]
+        var placeholder = base
+        placeholder["unavailableReason"] = "upgrade_required"; placeholder["minBuild"] = 41020
+        XCTAssertEqual(try decode(placeholder).upgradeFloor, 41020)
+        var noFloor = base
+        noFloor["unavailableReason"] = "upgrade_required"
+        XCTAssertEqual(try decode(noFloor).upgradeFloor, 0)
+        var disabled = base
+        disabled["unavailableReason"] = "disabled"; disabled["minBuild"] = 41020
+        XCTAssertNil(try decode(disabled).upgradeFloor)
+    }
 }
 
 /// A block of a vector table, or nil for a kind the kit skips.

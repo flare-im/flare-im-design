@@ -114,4 +114,48 @@ void main() {
       expect(label(DateTime(2026, 9, 12, 20), 'zh-CN'), '9/12');
     });
   });
+
+  group('relativeTime', () {
+    final now = DateTime(2026, 9, 14, 12);
+    String label(DateTime time, {DateTime? at}) => FlareTimeFormat.relativeTime(
+      time,
+      justNow: 'now',
+      minutesAgo: (n) => '${n}m',
+      hoursAgo: (n) => '${n}h',
+      daysAgo: (n) => '${n}d',
+      yesterday: 'Yesterday',
+      locale: 'zh-CN',
+      now: at ?? now,
+    );
+
+    test('counts down from a minute to a week, then the day label', () {
+      expect(label(now.subtract(const Duration(seconds: 59))), 'now');
+      expect(label(now.subtract(const Duration(minutes: 5))), '5m');
+      expect(label(now.subtract(const Duration(hours: 3))), '3h');
+      expect(label(now.subtract(const Duration(days: 6))), '6d');
+      expect(label(DateTime(2026, 9, 1, 8)), '9/1');
+    });
+
+    test('a time ahead of now is just now', () {
+      expect(label(now.add(const Duration(minutes: 2))), 'now');
+    });
+
+    test('counts from the server clock unless now is given', () {
+      final device = DateTime.now();
+      FlareServerClock.setOffsetMs(10 * 60 * 1000);
+      addTearDown(() => FlareServerClock.setOffsetMs(null));
+      expect(
+        FlareTimeFormat.relativeTime(
+          device,
+          justNow: 'now',
+          minutesAgo: (n) => '${n}m',
+          hoursAgo: (n) => '${n}h',
+          daysAgo: (n) => '${n}d',
+          yesterday: 'Yesterday',
+          locale: 'zh-CN',
+        ),
+        '10m',
+      );
+    });
+  });
 }

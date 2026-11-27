@@ -504,6 +504,9 @@ data class PluginViewModel(
     /** This build cannot draw it: the kit shows [FlarePluginUpgradeNotice] instead. */
     val upgradeRequired: Boolean get() = !available && unavailableReason == PluginUnavailableReason.UpgradeRequired
 
+    /** The build floor the upgrade notice asks the host about: null when no update is needed, 0 when none was named. */
+    val upgradeFloor: Long? get() = if (upgradeRequired) minBuild ?: 0L else null
+
     /** The inputs an action's form collects, in the order of `action.form`; ids the view does not hold are dropped. */
     fun formInputs(action: PluginViewAction): List<PluginInput> =
         action.form.orEmpty().mapNotNull { id -> inputs.firstOrNull { it.id == id } }

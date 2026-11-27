@@ -1899,6 +1899,14 @@ class FlarePluginViewModel {
   /// [FlarePluginUnavailableReason.upgradeRequired]: the first build that
   /// draws it, when the plugin declared one.
   final int? minBuild;
+
+  /// The build floor an upgrade notice asks the host about
+  /// ([FlarePluginUpgradeNotice]'s status): null when the view needs no
+  /// update, 0 when the plugin named none.
+  int? get upgradeFloor => !available &&
+          unavailableReason == FlarePluginUnavailableReason.upgradeRequired
+      ? minBuild ?? 0
+      : null;
   final List<FlarePluginBlock> blocks;
 
   /// Every input of the document; an action's form names the ones it collects.

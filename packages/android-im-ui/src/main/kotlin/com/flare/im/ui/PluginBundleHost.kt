@@ -1251,6 +1251,12 @@ fun FlarePluginBundleHost(
     }
 }
 
+/** A sheet bundle's first height (dp), until it asks for another with `ui.resize`. */
+const val FLARE_PLUGIN_BUNDLE_SHEET_HEIGHT = 480
+
+/** The tallest a sheet bundle grows (dp). */
+const val FLARE_PLUGIN_BUNDLE_SHEET_MAX = 720
+
 /** A sheet bundle's height after `ui.resize` ([height] CSS px = dp), bounded to [maxDp]. */
-fun flarePluginBundleSheetHeight(height: Int, maxDp: Int): Modifier =
+fun flarePluginBundleSheetHeight(height: Int, maxDp: Int = FLARE_PLUGIN_BUNDLE_SHEET_MAX): Modifier =
     Modifier.fillMaxWidth().height(height.coerceIn(1, maxDp.coerceAtLeast(1)).dp)

@@ -2027,6 +2027,35 @@ void main() {
       expect(pages, ['page-2', 'page-2']);
     });
   });
+
+  test('only an upgrade placeholder asks for the update status', () {
+    expect(
+      const FlarePluginViewModel(
+        available: false,
+        title: '看板',
+        unavailableReason: FlarePluginUnavailableReason.upgradeRequired,
+        minBuild: 41020,
+      ).upgradeFloor,
+      41020,
+    );
+    expect(
+      const FlarePluginViewModel(
+        available: false,
+        title: '看板',
+        unavailableReason: FlarePluginUnavailableReason.upgradeRequired,
+      ).upgradeFloor,
+      0,
+    );
+    expect(
+      const FlarePluginViewModel(
+        available: false,
+        title: '',
+        unavailableReason: FlarePluginUnavailableReason.disabled,
+        minBuild: 41020,
+      ).upgradeFloor,
+      isNull,
+    );
+  });
 }
 
 /// A host that owns the settle inputs of a card, for the settleToken tests.

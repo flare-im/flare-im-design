@@ -7,9 +7,11 @@
 /// `plugin.set_host_profile`, hands event 7004 to
 /// [FlarePluginBundleEvents.dispatch], and shows [FlarePluginBundleHost] where
 /// a page, a card detail or a composer form may be a bundle, falling back to
-/// the declarative variant when it reports so.
+/// the declarative variant when it reports so. A detail or a composer form
+/// opens in [FlarePluginBundleSheet].
 library;
 
 export 'src/bindings.dart';
 export 'src/host.dart';
 export 'src/request.dart';
+export 'src/sheet.dart';

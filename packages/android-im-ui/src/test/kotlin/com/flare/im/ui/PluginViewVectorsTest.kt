@@ -19,6 +19,18 @@ import kotlinx.coroutines.runBlocking
  * (time, countdown) and the form's check, values and error texts (form). Copy comes from the strings table.
  */
 class PluginViewVectorsTest {
+    @Test fun onlyAnUpgradePlaceholderHasAFloorToAskAbout() {
+        val placeholder = PluginViewModel.fromJson(
+            """{"available":false,"title":"看板","fields":[],"actions":[],"unavailableReason":"upgrade_required","minBuild":41020}""")
+        assertEquals(41020L, placeholder.upgradeFloor)
+        val noFloor = PluginViewModel.fromJson(
+            """{"available":false,"title":"看板","fields":[],"actions":[],"unavailableReason":"upgrade_required"}""")
+        assertEquals(0L, noFloor.upgradeFloor)
+        val disabled = PluginViewModel.fromJson(
+            """{"available":false,"title":"","fields":[],"actions":[],"unavailableReason":"disabled","minBuild":41020}""")
+        assertNull(disabled.upgradeFloor)
+    }
+
     private val s = FlareStrings()
     private val en = flareStringsEnglish()
 

@@ -1,5 +1,7 @@
 ## 未发布
 
+- 示例 app 副本收进 Kit：`PluginViewModel.upgradeFloor`（升级提示要问的下限：不需要更新时为 nil，没声明 `minBuild` 时为 0）。
+
 - 钱包首页 PC 版式（`docs/plugin-experience.md` §12.23、§12.24）：`FlareAccountView` 在指针端不画总览标题行（标题留作分组的读屏名），钱包卡两列等宽，每卡只有图标 + 名称、余额与一行「状态 Tag · 查看明细 ›」，卡下一行快捷键、行尾眼睛键；手机不变。money 格式把收入的「+」留在币种前（「+¥5.00」，formats2）。
 
 - 真机对照（iOS，`docs/plugin-experience.md` §4.2、§5.8、§6.2、R8、§12.22）：`RedPacketPageView` 专属红包没选人读「请选择发给谁」（新文案 `packetChooseRecipient`），不再是「收件人: 必填」；`PluginView` 的整行点按只在插件页面的列表（卡片里的行保留键）、日期组标题吸顶、会话里的 resolved 卡保持自身宽度（自己的红包卡靠右）、危险列表行居中红字；`FlarePluginPage` 在动作表单开着时不再画同一条失败横幅（由表单自己显示）；输入焦点：`InputView` 获焦为 1px `borderSelected` 边加 2 宽 focusRing 光晕、`TextareaView` 3 宽、`SelectView` 打开为 1px `borderSelected` 加 3 宽光晕、`PinInputView` 当前格同输入框焦点样式，不再是 2 宽实心 `borderSelected` 的键焦点环；`PluginFormView` 出错跳到字段后，等键盘弹出再把字段居中一次；`RedPacketComposerView` 字段组加 1px `borderSecondary` 边；`RedPacketDetailView` 类型角标改安静标签；`CallDockView` 名字不再把悬浮条撑到上限宽。

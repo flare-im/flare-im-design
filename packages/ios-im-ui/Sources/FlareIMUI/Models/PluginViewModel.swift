@@ -1053,6 +1053,9 @@ public struct PluginViewModel: Codable, Equatable, Sendable {
     /// This build cannot draw it: the kit shows ``FlarePluginUpgradeNotice`` instead.
     public var upgradeRequired: Bool { !available && unavailableReason == .upgradeRequired }
 
+    /// The build floor the upgrade notice asks the host about: nil when no update is needed, 0 when none was named.
+    public var upgradeFloor: Int64? { upgradeRequired ? minBuild ?? 0 : nil }
+
     private enum CodingKeys: String, CodingKey {
         case available, title, fields, actions, blocks, inputs, detail, nextCursor, menuActions, unavailableReason, presentation
         case minBuild

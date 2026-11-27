@@ -1,5 +1,7 @@
 ## 未发布
 
+- 示例 app 副本收进 Kit：`FlareTimeFormat.relativeTime`（圈子的「刚刚 / N 分钟前 / N 小时前 / N 天前」，按服务端时钟算，一周后用会话列表的日期，文案由宿主传入）；`FlarePluginViewModel.upgradeFloor`（升级提示要问的下限）；`flare_plugin_bundle_host` 新增 `FlarePluginBundleSheet`（详情与「+」表单的半屏弹层，先开 480、`ui.resize` 后限制在 1 到 720）。
+
 - 真机对照（Flutter，`docs/plugin-experience.md` §4.2、§4.3、§6.5、§12.22）：`FlareRedPacketPage` 专属红包没选人写「请选择发给谁」（新文案 `packetChooseRecipient`，同 Vue / Compose），不再是「专属接收人: 必填」；`FlarePinInput` 获焦的当前格补 focusRing 光晕（失焦不画）；`FlarePluginView` PC 快捷键与任务条主键的最小宽 120（`componentActionMinWidth`）改加在键本身，不再被触控外框居中缩成内容宽；`FlareBottomSheet.show` 新增 `dialogWidth`（离开手机形态时对话框的宽），`FlareCapabilityConsent` 的 PC 授权对话框 480 → 400（`componentPaymentDialogWidth`，与付款面板同宽）；`FlarePaymentConfirmation` 高度受限（手机键盘弹起）时明细区滚动并靠底对齐、「确认付款」「取消」固定在下方，过期时不再画密码格和上一次的错误，只剩「付款已过期」与「重新发起」；`FlareCallSurface` 手机全屏舞台的状态栏改浅色图标。
 
 - 插件页 K3（R2.3、R10）：`flarePluginFormatText` 遇到带 `currency` 与 `scale` 的 money 经 `flarePaymentAmountText` 写成「¥1,234.56」「1,234 LABPOINT」，负号留在最前（`spec/plugin-view-vectors.json` formats2）；行的唯一动作是打开页面（无 form、非 danger）时整行为一个按钮、行尾 chevron-right 16、不画键，动作进行中在 chevron 处转圈（新纯规则 `flarePluginRowTaps`，向量 rowTap），label rows 照旧。

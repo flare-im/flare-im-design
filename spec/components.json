@@ -18964,8 +18964,8 @@
           "type": "(Int) -> Unit",
           "required": false,
           "description": {
-            "en": "ui.resize in a sheet, in dp; without it the request is unavailable.",
-            "zh": "半屏弹层里的 ui.resize（dp）；不传时该请求应答 unavailable。"
+            "en": "ui.resize in a sheet, in dp; without it the request is unavailable. A sheet opens at 480 and stays within 1 to 720 (Compose FLARE_PLUGIN_BUNDLE_SHEET_HEIGHT, FLARE_PLUGIN_BUNDLE_SHEET_MAX and flarePluginBundleSheetHeight; Flutter FlarePluginBundleSheet).",
+            "zh": "半屏弹层里的 ui.resize（dp）；不传时该请求应答 unavailable。弹层先开 480，限制在 1 到 720 之间（Compose FLARE_PLUGIN_BUNDLE_SHEET_HEIGHT、FLARE_PLUGIN_BUNDLE_SHEET_MAX 与 flarePluginBundleSheetHeight；Flutter FlarePluginBundleSheet）。"
           },
           "platforms": [
             "compose",

@@ -184,7 +184,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 当前构建画不了的贡献由引擎解析成 `unavailableReason: "upgrade_required"`（可带 `minBuild`）。
 
 - **形态**：`card`（消息卡片里一行文案与「去更新」，`PluginView` 自己画，代替原因行）、`entry`（「+」菜单、「我」页入口旁的「需更新」标记，点入口由宿主弹出带 `page` 形态的弹层）、`page`（整页，`PluginPage` 自己画，代替不可用空态）。消息动作与会话菜单不列占位，由宿主过滤。
-- **数据**：Kit 不发请求。宿主调用 `update.plugin_upgrade_status({minBuild})`，把 `{available, build?}` 作为 `upgradeStatus`（独立组件为 `status`）传入，并传 `onUpdate`（调用 `update.open_flow` 或各端更新界面）。
+- **数据**：Kit 不发请求。要问的下限是视图模型的 `upgradeFloor`（Compose `PluginViewModel.upgradeFloor`、SwiftUI `PluginViewModel.upgradeFloor`、Flutter `FlarePluginViewModel.upgradeFloor`）：不需要更新时为空，插件没声明 `minBuild` 时为 0。宿主调用 `update.plugin_upgrade_status({minBuild})`，把 `{available, build?}` 作为 `upgradeStatus`（独立组件为 `status`）传入，并传 `onUpdate`（调用 `update.open_flow` 或各端更新界面）。
 - **规则**（`flarePluginUpgradeMode`）：有可用版本且传了 `onUpdate` 时显示「去更新」；答复说没有可用版本（含仍在灰度、本设备未命中）时只显示「当前版本暂不支持，新版本发布后可用」；还没有答复或没有回调时显示「更新应用后查看」。
 
 ### 原生端接线（SwiftUI、Compose）
@@ -256,6 +256,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 - **媒体**：`media.read` 由宿主经桥回 `data:` 地址（最大 4 MiB），插件 Web SDK 在包内转成 `blob:` 地址。
 - **回落**：打不开（`not_offered`、`unsupported`、`unavailable`、`rejected`）、引擎关闭（`withdrawn`、`suspended`、`disabled`、`replaced`）、同一次打开第三次崩溃，一律回到声明式变体；`evicted` 等页面再显示时重新打开；`signedOut` 直接关闭。
 - **宿主请求**用各端 Kit 已有组件：提示条、确认框（危险操作用危险按钮）、标题、外链确认（只收 https，D-13）、剪贴板；`ui.navigate`、`ui.close`、`ui.resize` 交给容器。每个请求只回答一次。
+- **弹层尺寸**：卡片详情与「+」表单在半屏弹层里先开 480，`ui.resize` 后限制在 1 到 720 之间（Compose `FLARE_PLUGIN_BUNDLE_SHEET_HEIGHT`、`FLARE_PLUGIN_BUNDLE_SHEET_MAX` 与 `flarePluginBundleSheetHeight`；Flutter `FlarePluginBundleSheet.show`，回落时调宿主的 `onFallback`，下次是否直接走声明式由宿主决定）。
 - **手势**由宿主记录（5 秒内的触摸或按键），随请求交给引擎；`host.capability` 和 `clipboard.write` 没有手势时引擎回 `gesture_required`。
 - **文案**：Vue `pluginBundle.*`，原生三端 `pluginBundle*` 与 `pluginBridgeError*`，桥错误码中英各一套，四端同义。
 - 包怎么写、怎么审核与下发，见 flare-im-plugin-sdk 的 Web 包说明和知识库「插件客户端免重装上线」。
