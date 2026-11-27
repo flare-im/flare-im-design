@@ -48,3 +48,21 @@ it("asks for the time after the day in datetime mode", async () => {
   await nextTick();
   expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["2026-12-02 08:00"]);
 });
+
+it("clears a single value and a range to null and names the clear key", async () => {
+  const single = mount(FlareDatePicker, { props: { modelValue: "2026-12-01", clearable: true } });
+  const key = single.get("button.flare-dp__clear");
+  expect(key.attributes("aria-label")).toBe("清除");
+  await key.trigger("click");
+  expect(single.emitted("update:modelValue")?.[0]).toEqual([null]);
+  expect(single.emitted("clear")).toHaveLength(1);
+  const span = mount(FlareDatePicker, { props: { modelValue: ["2026-12-01", "2026-12-04"], range: true, clearable: true } });
+  await span.get("button.flare-dp__clear").trigger("click");
+  expect(span.emitted("update:modelValue")?.[0]).toEqual([null]);
+});
+
+it("draws no clear key while empty, disabled or not clearable", () => {
+  expect(mount(FlareDatePicker, { props: { modelValue: "", clearable: true } }).find(".flare-dp__clear").exists()).toBe(false);
+  expect(mount(FlareDatePicker, { props: { modelValue: "2026-12-01", clearable: true, disabled: true } }).find(".flare-dp__clear").exists()).toBe(false);
+  expect(mount(FlareDatePicker, { props: { modelValue: "2026-12-01" } }).find(".flare-dp__clear").exists()).toBe(false);
+});

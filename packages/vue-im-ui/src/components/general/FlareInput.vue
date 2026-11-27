@@ -46,8 +46,12 @@ const props = withDefaults(
     monospace?: boolean;
     /** Show and select the value but refuse edits; the clear key is hidden. */
     readonly?: boolean;
-    /** Count `maxLength` and the counter in user-perceived characters (grapheme clusters), so an emoji or a combined character counts once. */
-    countGraphemes?: boolean;
+    /**
+     * The unit `maxLength` and the counter count in. `utf16` (default): UTF-16 code units, enforced by the native
+     * `maxlength`. `codepoint`: Unicode code points. `grapheme`: user-perceived characters (Intl.Segmenter), so an
+     * emoji or a combined character counts once. The last two count and cut the value themselves.
+     */
+    countBy?: "utf16" | "codepoint" | "grapheme";
     /** Validation tone of the field outline; `error` also marks the control invalid. */
     status?: "success" | "warning" | "error";
     /** Native `required` (browser form validation) plus `aria-required`; a required FlareFormField sets only `aria-required`. */
@@ -55,7 +59,7 @@ const props = withDefaults(
     /** Multi-line only: grow with the content between these row counts. */
     autosize?: { minRows?: number; maxRows?: number };
   }>(),
-  { modelValue: "", placeholder: "", type: "text", multiline: false, disabled: false, clearable: false, secure: false, revealable: false, autofocus: false, spellcheck: false, monospace: false, showCount: true, readonly: false, countGraphemes: false, required: false },
+  { modelValue: "", placeholder: "", type: "text", multiline: false, disabled: false, clearable: false, secure: false, revealable: false, autofocus: false, spellcheck: false, monospace: false, showCount: true, readonly: false, countBy: "utf16", required: false },
 );
 const emit = defineEmits<{
   (e: "update:modelValue", v: string): void;
@@ -92,11 +96,15 @@ const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.
 function graphemes(v: string): string[] {
   return segmenter ? Array.from(segmenter.segment(v), (part) => part.segment) : Array.from(v);
 }
-const length = computed(() => (props.countGraphemes ? graphemes(props.modelValue).length : props.modelValue.length));
+/** The value split into the counted units; utf16 keeps the string's own indexing. */
+function units(v: string): string[] {
+  return props.countBy === "grapheme" ? graphemes(v) : Array.from(v);
+}
+const length = computed(() => (props.countBy === "utf16" ? props.modelValue.length : units(props.modelValue).length));
 function limit(v: string): string {
   if (props.maxLength == null) return v;
-  if (!props.countGraphemes) return v.length > props.maxLength ? v.slice(0, props.maxLength) : v;
-  const parts = graphemes(v);
+  if (props.countBy === "utf16") return v.length > props.maxLength ? v.slice(0, props.maxLength) : v;
+  const parts = units(v);
   return parts.length > props.maxLength ? parts.slice(0, props.maxLength).join("") : v;
 }
 // A multi-line field with `autosize` grows to its content between minRows and maxRows, then scrolls.
@@ -149,7 +157,7 @@ function onInput(e: Event) {
         :inputmode="inputmode"
         :spellcheck="spellcheck"
         :disabled="disabled"
-        :maxlength="countGraphemes ? undefined : maxLength"
+        :maxlength="countBy === 'utf16' ? maxLength : undefined"
         @input="onInput"
         @focus="emit('focus')"
         @blur="emit('blur')"
@@ -173,7 +181,7 @@ function onInput(e: Event) {
         :inputmode="inputmode"
         :spellcheck="spellcheck"
         :disabled="disabled"
-        :maxlength="countGraphemes ? undefined : maxLength"
+        :maxlength="countBy === 'utf16' ? maxLength : undefined"
         @input="onInput"
         @keydown.enter="submit"
         @focus="emit('focus')"

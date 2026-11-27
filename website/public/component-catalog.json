@@ -5893,6 +5893,14 @@
             ]
           },
           {
+            "name": "countBy",
+            "values": [
+              "utf16",
+              "codepoint",
+              "grapheme"
+            ]
+          },
+          {
             "name": "status",
             "values": [
               "success",
@@ -16925,13 +16933,15 @@
         "Form",
         "表单",
         "open",
-        "change"
+        "change",
+        "clear"
       ],
       "states": [
         "open"
       ],
       "interactions": [
-        "change"
+        "change",
+        "clear"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -16973,7 +16983,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#DatePicker",
-      "searchText": "datepicker form general-ui stable form form 表单 open change supportsconfiguration datepicker — adaptive: anchored month-calendar popover on pc, bottom sheet on app/h5; date or date-time, single or range, string or timestamp values, min/max and a disabled-day rule. 日期选择器 —— 自适应:pc 为锚定的月历浮层,app/h5 为底部 sheet;支持日期时间、区间、时间戳取值、min/max 与禁用日规则。"
+      "searchText": "datepicker form general-ui stable form form 表单 open change clear supportsconfiguration datepicker — adaptive: anchored month-calendar popover on pc, bottom sheet on app/h5; date or date-time, single or range, string or timestamp values, min/max and a disabled-day rule. 日期选择器 —— 自适应:pc 为锚定的月历浮层,app/h5 为底部 sheet;支持日期时间、区间、时间戳取值、min/max 与禁用日规则。"
     },
     {
       "name": "Icon",

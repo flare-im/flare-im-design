@@ -14,10 +14,10 @@ const weekendOff = (ms) => [0, 6].includes(new Date(ms).getDay());
       <FlareDatePicker v-model="d" placeholder="选择日期" title="选择日期" />
       <p class="hint">当前:<code>{{ d || "—" }}</code></p>
       <label class="lbl">发布时间（日期时间，时间戳，周末不可选）</label>
-      <FlareDatePicker v-model="at" mode="datetime" value-type="timestamp" :is-date-disabled="weekendOff" placeholder="选择时间" />
+      <FlareDatePicker v-model="at" clearable mode="datetime" value-type="timestamp" :is-date-disabled="weekendOff" placeholder="选择时间" />
       <p class="hint">当前:<code>{{ at ?? "—" }}</code></p>
       <label class="lbl">统计区间</label>
-      <FlareDatePicker v-model="span" range placeholder="选择区间" />
+      <FlareDatePicker v-model="span" range clearable placeholder="选择区间" />
       <p class="hint">当前:<code>{{ span ? span.join(" ~ ") : "—" }}</code></p>
     </div>
   </DemoStage>

@@ -6,15 +6,27 @@ import FlareInputGroup from "./FlareInputGroup.vue";
 import FlareButton from "./FlareButton.vue";
 
 describe("FlareInput capabilities", () => {
-  it("counts and limits user-perceived characters with countGraphemes", async () => {
+  it("counts and limits user-perceived characters with countBy grapheme", async () => {
     const family = "\u{1F468}‍\u{1F469}‍\u{1F467}";
-    const wrapper = mount(FlareInput, { props: { modelValue: `${family}a`, maxLength: 2, countGraphemes: true } });
+    const wrapper = mount(FlareInput, { props: { modelValue: `${family}a`, maxLength: 2, countBy: "grapheme" } });
     expect(wrapper.get(".flare-input__count").text()).toBe("2/2");
     expect(wrapper.get("input").attributes("maxlength")).toBeUndefined();
     const input = wrapper.get("input");
     (input.element as HTMLInputElement).value = `${family}ab`;
     await input.trigger("input");
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([`${family}a`]);
+  });
+
+  it("counts and cuts code points with countBy codepoint", async () => {
+    // One family emoji is 5 code points and 8 UTF-16 units.
+    const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+    const wrapper = mount(FlareInput, { props: { modelValue: family, maxLength: 6, countBy: "codepoint" } });
+    expect(wrapper.get(".flare-input__count").text()).toBe("5/6");
+    expect(wrapper.get("input").attributes("maxlength")).toBeUndefined();
+    const input = wrapper.get("input");
+    (input.element as HTMLInputElement).value = `${family}\u{1F600}b`;
+    await input.trigger("input");
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([`${family}\u{1F600}`]);
   });
 
   it("keeps the code-unit count by default", () => {

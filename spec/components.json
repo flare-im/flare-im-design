@@ -12304,16 +12304,16 @@
           }
         },
         {
-          "name": "countGraphemes",
-          "type": "boolean",
+          "name": "countBy",
+          "type": "\"utf16\" | \"codepoint\" | \"grapheme\"",
           "required": false,
-          "default": "false",
+          "default": "\"utf16\"",
           "platforms": [
             "vue"
           ],
           "description": {
-            "en": "Count maxLength and the counter in grapheme clusters (Intl.Segmenter).",
-            "zh": "maxLength 与计数按字素计（Intl.Segmenter）。"
+            "en": "The unit maxLength and the counter count in. utf16 (default): UTF-16 code units, enforced by the native maxlength. codepoint: Unicode code points. grapheme: user-perceived characters (Intl.Segmenter). codepoint and grapheme count and cut the value themselves.",
+            "zh": "maxLength 与计数的单位。utf16（默认）：UTF-16 码元，由原生 maxlength 约束。codepoint：Unicode 码点。grapheme：用户感知字符（Intl.Segmenter）。codepoint 与 grapheme 由组件自行计数和截断。"
           }
         },
         {
@@ -12386,8 +12386,8 @@
         }
       },
       "notes": {
-        "en": "Text changes travel over v-model (update:modelValue), not an input event. The native platforms only expose onSubmit; clear / focus / blur are Vue-only. readonly, countGraphemes, status, required, autosize and the prefix slot are Vue-only for now. Use FlareInputGroup to join an input with a button or select.",
-        "zh": "文本变化走 v-model(update:modelValue),不是 input 事件。原生端只有 onSubmit;clear / focus / blur 目前只有 Vue 有。 readonly、countGraphemes、status、required、autosize 与 prefix 插槽目前仅 Vue。输入框与按钮或选择器拼成一行用 FlareInputGroup。"
+        "en": "Text changes travel over v-model (update:modelValue), not an input event. The native platforms only expose onSubmit; clear / focus / blur are Vue-only. readonly, countBy, status, required, autosize and the prefix slot are Vue-only for now. Use FlareInputGroup to join an input with a button or select.",
+        "zh": "文本变化走 v-model(update:modelValue),不是 input 事件。原生端只有 onSubmit;clear / focus / blur 目前只有 Vue 有。 readonly、countBy、status、required、autosize 与 prefix 插槽目前仅 Vue。输入框与按钮或选择器拼成一行用 FlareInputGroup。"
       },
       "model": {
         "prop": "modelValue",
@@ -25872,13 +25872,27 @@
             "en": "Minute granularity of the time step in datetime mode.",
             "zh": "datetime 模式时间步的分钟粒度。"
           }
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Draw a clear key (named by the kit's common.clear) while a value is chosen; clearing sets v-model to null in every mode, a range included, and emits clear.",
+            "zh": "有值时显示清空键（无障碍名称取 kit 的 common.clear）；清空后各模式（含区间）v-model 均为 null，并发出 clear。"
+          }
         }
       ],
       "states": [
         "open"
       ],
       "events": [
-        "change"
+        "change",
+        "clear"
       ],
       "platforms": {
         "vue": {
@@ -25922,8 +25936,13 @@
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
       },
       "notes": {
-        "en": "mode, range, valueType, isDateDisabled and minuteStep are Vue-only; the native kits keep a single \"YYYY-MM-DD\" date.",
-        "zh": "mode、range、valueType、isDateDisabled、minuteStep 仅 Vue；原生三端仍为单个 \"YYYY-MM-DD\" 日期。"
+        "en": "mode, range, valueType, isDateDisabled and minuteStep are Vue-only; the native kits keep a single \"YYYY-MM-DD\" date. Empty is null after a clear in every mode (a range is null, never [null, null]); an untouched string-mode field may still hold \"\", and both read as empty. clearable / clear are Vue-only; the native kits have no clear key yet.",
+        "zh": "mode、range、valueType、isDateDisabled、minuteStep 仅 Vue；原生三端仍为单个 \"YYYY-MM-DD\" 日期。 清空后各模式均为 null（区间是 null，不是 [null, null]）；字符串模式未操作时仍可能是 \"\"，两者都按空处理。clearable / clear 仅 Vue，原生三端暂无清空键。"
+      },
+      "eventPlatforms": {
+        "clear": [
+          "vue"
+        ]
       }
     },
     {

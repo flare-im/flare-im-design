@@ -10,6 +10,7 @@ import { useFlareAnchoredPanel } from "../../shared/useAnchoredPanel";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import FlareCalendarBody from "./FlareCalendarBody.vue";
 import FlareTimeChoice from "./FlareTimeChoice.vue";
+import FlareIcon from "../general/FlareIcon.vue";
 import {
   dayOf,
   dayStart,
@@ -44,12 +45,14 @@ const props = withDefaults(
     isDateDisabled?: (date: number) => boolean;
     /** Minute granularity of the time step in datetime mode. */
     minuteStep?: number;
+    /** Draw a clear key while a value is chosen; clearing sets v-model to null in every mode. */
+    clearable?: boolean;
   }>(),
-  { placeholder: "", disabled: false, mode: "date", range: false, valueType: "string", minuteStep: 5 },
+  { placeholder: "", disabled: false, mode: "date", range: false, valueType: "string", minuteStep: 5, clearable: false },
 );
 /** v-model: see `valueType` and `range`. */
 const value = defineModel<V>({ default: "" as never });
-const emit = defineEmits<{ (e: "change", value: V): void }>();
+const emit = defineEmits<{ (e: "change", value: V): void; (e: "clear"): void }>();
 
 const config = useFlareConfig();
 const { t } = useFlareI18nOptional();
@@ -120,6 +123,13 @@ function commit(): void {
   emit("change", next as V);
   close();
 }
+// Empty is null whatever the mode: a cleared range is null, never [null, null]. "" still reads as empty.
+function clear(): void {
+  if (props.disabled) return;
+  value.value = null as V;
+  emit("change", null as V);
+  emit("clear");
+}
 function pick(day: string): void {
   if (stage.value === "end") {
     const start = draft.value[0]!;
@@ -177,7 +187,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="flare-dp" :class="[`flare-dp--${rsize}`, { 'is-open': open, 'is-disabled': disabled, 'is-range': range }]">
+  <div ref="root" class="flare-dp" :class="[`flare-dp--${rsize}`, { 'is-open': open, 'is-disabled': disabled, 'is-range': range, 'is-clearable': clearable && Boolean(display) && !disabled }]">
     <!-- Desktop: an anchored popover. Naive draws it outside any dialog's overflow and flips it
          above the trigger when there is no room below. -->
     <NPopover :show="open && !asSheet" trigger="manual" raw :show-arrow="false" placement="bottom-start" :animated="!panel.reduceMotion.value" :style="{ boxShadow: 'none' }">
@@ -198,6 +208,9 @@ onBeforeUnmount(() => {
         />
       </div>
     </NPopover>
+    <button v-if="clearable && display && !disabled" type="button" class="flare-dp__clear" :aria-label="t('common.clear')" @click.stop="clear">
+      <FlareIcon name="close" :size="14" />
+    </button>
 
     <!-- Phone / native app: bottom sheet -->
     <FlareBottomSheet v-if="asSheet" :open="open" :title="title || placeholder || undefined" max-height="80vh" @close="close">
@@ -239,6 +252,34 @@ onBeforeUnmount(() => {
 }
 .flare-dp.is-disabled { opacity: 0.55; }
 .flare-dp.is-disabled .flare-dp__trigger { cursor: not-allowed; }
+/* Room for the clear key over the trigger's end. */
+.flare-dp.is-clearable .flare-dp__trigger { padding-inline-end: calc(var(--flare-size-icon-size-md) + var(--flare-size-spacing-md)); }
+.flare-dp__clear {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--flare-size-spacing-sm);
+  transform: translateY(-50%);
+  display: inline-flex;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--flare-size-spacing-3xs);
+  border: 0;
+  border-radius: var(--flare-size-radius-sm);
+  background: none;
+  color: var(--flare-color-text-tertiary);
+  cursor: pointer;
+}
+/* The drawn key is small; the hit area grows to the touch target, centred on it. */
+.flare-dp__clear::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--flare-size-layout-touch-target);
+  height: var(--flare-size-layout-touch-target);
+}
+.flare-dp__clear:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 1px; }
 .flare-dp__icon { color: var(--flare-color-text-tertiary); flex: 0 0 auto; }
 .flare-dp__value { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flare-dp__value.is-placeholder { color: var(--flare-color-text-tertiary); }

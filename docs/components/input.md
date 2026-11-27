@@ -37,7 +37,7 @@ Preserve the primary task. Supporting regions become a drawer, sheet, overlay, o
 Vue uses ARIA and pointer conventions; Flutter uses Semantics and Focus; Compose uses semantics and native gestures; SwiftUI uses accessibility traits, Dynamic Type, and native presentation. Semantic states and intents remain identical.
 
 
-Vue-only so far: `readonly`, `countGraphemes` (maxLength and the counter in grapheme clusters through `Intl.Segmenter`, so an emoji counts once), `status` (`success` / `warning` / `error`; error also sets `aria-invalid`), `required` (native `required` plus `aria-required`; a required FormField sets only `aria-required`), multi-line `autosize` (`{ minRows, maxRows }`) and the `prefix` slot. `FlareInputGroup` joins an input with a button or select into one row.
+Vue-only so far: `readonly`, `countBy` (the unit `maxLength` and the counter count in: `utf16` by default, enforced by the native `maxlength`; `codepoint`; or `grapheme` through `Intl.Segmenter`, so an emoji counts once; the last two count and cut the value themselves), `status` (`success` / `warning` / `error`; error also sets `aria-invalid`), `required` (native `required` plus `aria-required`; a required FormField sets only `aria-required`), multi-line `autosize` (`{ minRows, maxRows }`) and the `prefix` slot. `FlareInputGroup` joins an input with a button or select into one row.
 ## Code examples
 Use the public component named in `spec/components.json`; supply controlled state and intent callbacks. See the shared fixtures in `examples/gallery/gallery-manifest.json` for deterministic examples.
 
