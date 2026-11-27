@@ -1,19 +1,13 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, h, ref, useId, type Component } from "vue";
+import { computed, getCurrentInstance, h, ref, useId, type FunctionalComponent } from "vue";
 import type { FlareConversationKind } from "../../shared/contracts/conversation";
 import type { MessageMediaDownloadUiState } from "../../shared/contracts/media";
-import {
-  DownloadOutline,
-  EllipsisHorizontalOutline,
-  FolderOpenOutline,
-  RefreshOutline,
-} from "../../shared/icon-glyphs";
+import { EllipsisHorizontalOutline } from "../../shared/icon-glyphs";
 import { NIcon } from "naive-ui";
 import type { DropdownOption } from "naive-ui";
 import { messageContentTypeForUi } from "../../utils/messageContent";
 import { avatarTint } from "../../shared/avatar-tint";
 import { useLongPress } from "../../composables/useLongPress";
-import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import { useMessageMenuInteraction } from "../../composables/chat/useMessageMenuInteraction";
 import MessageContentView from "./MessageContentView.vue";
 import type { FlareLocationValue } from "../../shared/contracts/location";
@@ -22,12 +16,12 @@ import MessageMenu from "./MessageMenu.vue";
 import MessageMeta from "./MessageMeta.vue";
 import FlareReactionSummary from "./FlareReactionSummary.vue";
 import { injectTimelineFocus, messageTakesFocus } from "./timelineFocus";
+import { useMessageBubbleMediaAction } from "./useMessageBubbleMediaAction";
 import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
 import {
   isMessageMenuActionEnabled,
   mergeMessageMenuConfig,
   type MessageMenuConfig,
-  type MessageMenuMediaAction,
 } from "../../shared/config/messageMenu";
 import { buildMessageMenuContext, type MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
 import { MESSAGE_QUICK_REACTIONS } from "../../shared/constants/messageReactions";
@@ -383,92 +377,18 @@ const ReactionFooter = () => h(
   },
 );
 
-type MediaHoverActionModel = {
-  id: MessageMenuMediaAction;
-  action: "download" | "openFolder" | null;
-  label: string;
-  icon: Component;
-  state: MessageMediaDownloadUiState;
-};
-
-function translateOrFallback(key: string, fallback: string): string {
-  const resolved = t(key);
-  return resolved === key ? fallback : resolved;
-}
-
-function mediaActionModel(id: MessageMenuMediaAction): MediaHoverActionModel {
-  if (id === "openMediaFolder") {
-    return {
-      id,
-      action: "openFolder",
-      label: translateOrFallback("common.showInFolder", "Open containing folder"),
-      icon: FolderOpenOutline,
-      state: "openFolder",
-    };
-  }
-  return {
-    id,
-    action: "download",
-    label: contentType.value === "audio"
-      ? t("media.downloadAudio")
-      : translateOrFallback("messageMenu.downloadMedia", "Download"),
-    icon: DownloadOutline,
-    state: "idle",
-  };
-}
-
-function mediaStateModel(state: MessageMediaDownloadUiState): MediaHoverActionModel | null {
-  if (state === "downloading") {
-    return {
-      id: "downloadMedia",
-      action: null,
-      label: t("messageMenu.downloadingMedia"),
-      icon: RefreshOutline,
-      state,
-    };
-  }
-  // Saved: the key shows the file in its folder, never a spent "downloaded" tick.
-  if (state === "downloaded" || state === "openFolder") {
-    return mediaActionModel("openMediaFolder");
-  }
-  return null;
-}
-
-const resolvedMediaActionId = computed<MessageMenuMediaAction | null>(() => {
-  if (!showMenuChrome.value) return null;
-  const merged = mergeMessageMenuConfig(props.menuConfig);
-  const ctx = buildMessageMenuContext(props.message, props.currentUserId);
-  if (!ctx.hasDownloadableMedia) return null;
-  const id = merged.resolveMediaAction?.(ctx);
-  if (!id || !isMessageMenuActionEnabled(merged, id, ctx)) return null;
-  return id;
+const { mediaHoverAction, mediaActionClassNames, fileInlineMediaAction } = useMessageBubbleMediaAction(props, {
+  contentType,
+  showMenuChrome,
+  t,
 });
 
-const messagePlatform = useFlarePlatformSafe();
-const mediaHoverAction = computed<MediaHoverActionModel | null>(() => {
-  // On phones, voice saving remains in the long-press menu.
-  if (contentType.value === "audio" && messagePlatform.capabilities.value.bottomSheet) return null;
-  if (!["image", "video", "audio"].includes(contentType.value)) {
-    return null;
-  }
-  const stateModel = mediaStateModel(props.mediaDownloadState ?? "idle");
-  if (stateModel) return stateModel;
-  return resolvedMediaActionId.value ? mediaActionModel(resolvedMediaActionId.value) : null;
-});
-const mediaActionClassNames = computed(() => {
-  const action = mediaHoverAction.value;
-  if (!action) return [];
-  const surface = contentType.value === "audio" ? "message-voice-action" : "message-media-hover-action";
-  return [surface, `${surface}--${action.state}`, { [`${surface}--folder`]: action.action === "openFolder" }];
-});
-
-// Files show the action inline; pictures and videos offer it inside their full-screen preview and player.
-const fileInlineMediaAction = computed<MediaHoverActionModel | null>(() => {
-  if (!["file", "image", "video"].includes(contentType.value)) return null;
-  const stateModel = mediaStateModel(props.mediaDownloadState ?? "idle");
-  if (stateModel) return stateModel;
-  return resolvedMediaActionId.value ? mediaActionModel(resolvedMediaActionId.value) : null;
-});
+// The hover toolbar shares a row with the bubble; without it the bubble sits in the host directly (a fragment).
+const ToolbarRow: FunctionalComponent<{ on: boolean; self?: boolean }> = (row, { slots }) =>
+  row.on
+    ? h("div", { class: ["message-bubble-toolbar-row", { "message-bubble-toolbar-row--self": row.self }] }, slots.default?.())
+    : slots.default?.();
+ToolbarRow.props = ["on", "self"];
 
 /**
  * 时间戳与状态跟在最后一行右侧，而不是自己另起一行。
@@ -658,11 +578,8 @@ function onRowClick(event: MouseEvent): void {
       class="message-bubble-host"
       :class="bubbleHostClassNames"
     >
-      <div
-        v-if="showMenuChrome && profile.showHoverToolbar"
-        class="message-bubble-toolbar-row"
-        :class="{ 'message-bubble-toolbar-row--self': self }"
-      >
+      <!-- With the hover toolbar the menu and the toolbar share a row; otherwise the menu sits in the host itself. -->
+      <ToolbarRow :on="showMenuChrome && profile.showHoverToolbar" :self="self">
         <MessageMenu
           ref="menuRef"
           :message="message"
@@ -775,6 +692,7 @@ function onRowClick(event: MouseEvent): void {
           <ReactionFooter v-if="showReactionFooter" />
         </MessageMenu>
         <MessageBubbleHoverToolbar
+          v-if="showMenuChrome && profile.showHoverToolbar"
           beside
           :message="message"
           :current-user-id="currentUserId"
@@ -798,123 +716,8 @@ function onRowClick(event: MouseEvent): void {
           @media-action="(id: string, action: 'download' | 'openFolder') => emit('mediaAction', id, action)"
           @delete="emit('delete', $event)"
         />
-      </div>
-
-      <template v-else>
-        <MessageMenu
-          ref="menuRef"
-          :message="message"
-          :current-user-id="currentUserId"
-          :presentation="profile.menuPresentation"
-          :enable-context-menu="profile.enableContextMenu"
-          :suppress-menu="!showMenuChrome"
-          :has-reactions="showReactionFooter"
-          :menu-config="menuConfig"
-          :actions="actions"
-          :dropdown-placement="dropdownPlacement"
-          @reply="emit('reply', $event)"
-          @forward="emit('forward', $event)"
-          @multi-select="emit('multiSelect', $event)"
-          @edit="emit('edit', $event)"
-          @recall="emit('recall', $event)"
-          @resend="emit('resend', $event)"
-          @pin="(id: string, pinned: boolean, scope: 'conversation' | 'self') => emit('pin', id, pinned, scope)"
-          @mark="emit('mark', $event)"
-          @preview="emit('preview', $event)"
-          @media-action="(id: string, action: 'download' | 'openFolder') => emit('mediaAction', id, action)"
-          @delete="emit('delete', $event)"
-          @action="(actionId: string, id: string) => emit('action', actionId, id)"
-          @copy="(id: string, copied: boolean) => emit('copy', id, copied)"
-          @react="(emoji: string) => emit('react', messageId(), emoji)"
-        >
-          <div
-            ref="bubbleAnchorRef"
-            class="message-bubble"
-            :class="[
-              ...bubbleClassNames,
-              { 'message-bubble--focusable': bubbleKeyboardEnabled },
-            ]"
-            :tabindex="bubbleTabindex"
-            :role="bubbleKeyboardEnabled ? 'group' : undefined"
-            :aria-label="bubbleKeyboardEnabled ? bubbleA11yLabel() : undefined"
-            :aria-describedby="bubbleKeyboardEnabled ? bubbleBodyId : undefined"
-            @dblclick="!multiSelectMode && emit('preview', messageId())"
-            @keydown="onBubbleKeydown"
-          >
-            <div
-              :id="bubbleBodyId"
-              class="message-bubble-body"
-              :class="{ 'message-bubble-body--inert': multiSelectMode }"
-              :inert="multiSelectMode ? true : undefined"
-            >
-              <MessageCardQuote
-                v-if="hasCardQuote && !cardQuoteClaimed"
-                class="message-bubble-card-quote"
-                :preview="message.quotePreview ?? ''"
-                :locate="locateCardQuote()"
-              />
-              <MessageContentView
-                :content="message.content"
-                :self="self"
-                :message-id="messageId()"
-                :renderer-message-id="rendererMessageId"
-                :conversation-id="message.conversationId"
-                :message-extra="messageExtraForContent"
-                :sender-name="senderLabel"
-                :sender-id="message.senderId"
-                :sender-display-name="message.senderDisplayName ?? ''"
-                :media-action="fileInlineMediaAction?.action"
-                :media-state="fileInlineMediaAction?.state"
-                :selection-mode="Boolean(multiSelectMode)"
-                @locate-message="emit('locate-message', $event)"
-                v-on="bodyIntentListeners"
-                @media-action="(action: 'download' | 'openFolder') => emit('mediaAction', messageId(), action)"
-              />
-            </div>
-            <button
-              v-if="mediaHoverAction"
-              type="button"
-              :class="mediaActionClassNames"
-              :aria-label="mediaHoverAction.label"
-              :title="mediaHoverAction.label"
-              :tabindex="hoverControlsTabbable ? undefined : -1"
-              :disabled="!mediaHoverAction.action"
-              @click.stop="emitMediaHoverAction"
-            >
-              <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="mediaHoverAction.icon" />
-            </button>
-            <MessageMeta
-              v-if="showMessageMeta && !showReactionFooter"
-              :timestamp="messageTimeText"
-              :edited="isEdited"
-              :pinned="messagePinned"
-              :ephemeral="messageEphemeral"
-              :status="showMessageStatus ? deliveryStatus : undefined"
-              :tone="metaTone"
-              :placement="metaPlacement"
-              :read-summary="readSummary"
-              v-bind="metaListeners"
-            />
-            <div
-              v-if="showUploadProgress"
-              class="message-upload-progress"
-              :class="{ 'message-upload-progress--media': uploadProgressOnMedia }"
-              :aria-label="`upload ${uploadProgress}%`"
-            >
-              <span class="message-upload-progress__bar">
-                <span
-                  class="message-upload-progress__value"
-                  :style="{ width: `${Math.max(4, uploadProgress)}%` }"
-                />
-              </span>
-              <span class="message-upload-progress__text">{{ uploadProgress }}%</span>
-            </div>
-          </div>
-          <ReactionFooter v-if="showReactionFooter" />
-        </MessageMenu>
-
         <button
-          v-if="
+          v-else-if="
             showMenuChrome &&
             profile.showBubbleMoreButton &&
             !profile.enableLongPress
@@ -927,7 +730,7 @@ function onRowClick(event: MouseEvent): void {
         >
           <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="EllipsisHorizontalOutline" />
         </button>
-      </template>
+      </ToolbarRow>
     </div>
   </article>
 </template>
