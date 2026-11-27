@@ -73,7 +73,8 @@ type Props<T> = T extends abstract new (...args: never[]) => { $props: infer P }
 const button: Props<typeof FlareButton> = { size: "lg", block: true, label: "Send" };
 const desktop: Props<typeof FlareDesktopAppShell> = { navigation: [], activeNavigationId: "chats", paneMode: "triplePane", detailMode: "inline", primaryWidth: 320, detailWidth: 360 };
 const input: Props<typeof FlareInput> = { id: "name", ariaLabel: "Name", ariaDescribedby: "hint", autocomplete: "name", name: "name", invalid: false, size: "lg" };
-const select: Props<typeof FlareSelect> = { id: "role", ariaDescribedby: "hint", options: [] };
+// FlareSelect is a generic component (a function, not a constructor): its props are its first parameter.
+const select: Parameters<typeof FlareSelect>[0] = { id: "role", ariaDescribedby: "hint", options: [] };
 const textarea: Props<typeof FlareTextarea> = { id: "bio", name: "bio", ariaLabel: "Bio", ariaDescribedby: "hint", invalid: false };
 
 const toast: FlareToastVariant = "success";
