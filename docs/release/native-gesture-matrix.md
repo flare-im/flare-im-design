@@ -4,7 +4,7 @@
 
 2026-09-14 在 iOS 模拟器与 Android 模拟机上对本地真服务端观察到的结果写在各行「冲突规则」之后的备注里（L4，不能销真机行，但 FAIL 是有效的）：Android 长按消息弹出零宽空菜单（FAIL）、系统返回从聊天页直接退出应用（FAIL）、键盘弹出时发送键被遮住（FAIL，对应 `GEST-COMPOSER-KEYBOARD`）；iOS 长按消息打开完整动作面板，但执行动作后面板不关闭（P1）。证据：`artifacts/release-2.0/native/NATIVE-{ANDROID,IOS}-RUNTIME.json`。
 
-真机列当前全部是 `NOT_RUN`：本机没有接入 iPhone 或 Android 手机（`xcrun xctrace list devices` 只有本机 Mac，`adb devices` 为空）。执行规程见 [2.0-external-validation.md](2.0-external-validation.md) 的 GESTURE 一节，证据格式见 [2.0-manual-evidence-checklist.md](2.0-manual-evidence-checklist.md) §4。
+真机列当前全部是 `NOT_RUN`：本机没有接入 iPhone 或 Android 手机（`xcrun xctrace list devices` 只有本机 Mac，`adb devices` 为空）。执行规程见 [2.0-external-validation.md](../archive/release-2.0/2.0-external-validation.md) 的 GESTURE 一节，证据格式见 [2.0-manual-evidence-checklist.md](../archive/release-2.0/2.0-manual-evidence-checklist.md) §4。
 
 ## 1. 逐动作
 

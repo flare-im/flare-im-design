@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const reportPath = "docs/release/2.0-final-report.md";
+const reportPath = "docs/archive/release-2.0/2.0-final-report.md";
 const errors = [];
 
 if (!existsSync(join(root, reportPath))) {

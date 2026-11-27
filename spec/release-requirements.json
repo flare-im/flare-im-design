@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "release": "2.0.0",
-  "description": "Requirement graph for the 2.0.0 certification. tooling/check-release-evidence.mjs evaluates every requirement against evidence under artifacts/release-2.0 bound to the current candidate id and writes artifacts/release-2.0/evidence-manifest.json. docs/release/2.0-final-closure-plan.md is the human-readable view and must name every id.",
+  "description": "Requirement graph for the 2.0.0 certification. tooling/check-release-evidence.mjs evaluates every requirement against evidence under artifacts/release-2.0 bound to the current candidate id and writes artifacts/release-2.0/evidence-manifest.json. docs/archive/release-2.0/2.0-final-closure-plan.md is the human-readable view and must name every id.",
   "statuses": [
     "PASS",
     "FAIL",
@@ -666,7 +666,7 @@
       "platform": "Web (Linux renderer)",
       "priority": "P0",
       "environment": "GitHub Actions ubuntu job pinned per artifacts/release-2.0/ci/environment.json; the candidate must be pushed",
-      "validation": "docs/release/2.0-external-validation.md §3: generate linux baselines in the pinned CI environment, review each image EXPECTED/REGRESSION, commit, rerun test:visual green in CI.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md §3: generate linux baselines in the pinned CI environment, review each image EXPECTED/REGRESSION, commit, rerun test:visual green in CI.",
       "passCondition": "ci/linux-visual.json from the CI run: result PASS, candidateId equal to current, zero unreviewed baselines.",
       "evidence": [
         {
@@ -881,7 +881,7 @@
       "platform": "iOS",
       "priority": "P0",
       "environment": "iOS Simulator (available on this host) running flare-core-ios-app from the candidate against the local Flare core stack; level L6 PRODUCTION_LIKE on simulator",
-      "validation": "docs/release/2.0-external-validation.md#native-ios-runtime: build, launch, login, conversation list, open conversation, send, receive, read, pin, message action, composer, keyboard, back.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-ios-runtime: build, launch, login, conversation list, open conversation, send, receive, read, pin, message action, composer, keyboard, back.",
       "passCondition": "Every step observed with the expected result and no crash; sent text appears once on the peer with a stable id.",
       "owner": "SwiftUI + QA",
       "dependsOn": [
@@ -904,7 +904,7 @@
       "platform": "Android",
       "priority": "P0",
       "environment": "Android emulator Pixel_9_API_35 (available on this host) running flare-core-android-app from the candidate against the local stack (10.0.2.2)",
-      "validation": "docs/release/2.0-external-validation.md#native-android-runtime: same task list as NATIVE-IOS-RUNTIME plus system back and gesture navigation.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-android-runtime: same task list as NATIVE-IOS-RUNTIME plus system back and gesture navigation.",
       "passCondition": "Same as NATIVE-IOS-RUNTIME.",
       "owner": "Compose + QA",
       "dependsOn": [
@@ -927,7 +927,7 @@
       "platform": "Flutter",
       "priority": "P0",
       "environment": "flare-core-flutter-app macOS desktop build from the candidate against the local stack; the app renders flare_im_ui widgets, not a WebView",
-      "validation": "docs/release/2.0-external-validation.md#native-flutter-runtime: launch, login, list, open, send, receive, read; Semantics tree inspected for conversation row, message, composer.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-flutter-runtime: launch, login, list, open, send, receive, read; Semantics tree inspected for conversation row, message, composer.",
       "passCondition": "Every step observed; semantics nodes carry labels for row, message and send.",
       "owner": "Flutter + QA",
       "dependsOn": [
@@ -950,7 +950,7 @@
       "platform": "Tauri (macOS)",
       "priority": "P0",
       "environment": "flare-core-tauri-app desktop build from the candidate against the local stack",
-      "validation": "docs/release/2.0-external-validation.md#native-tauri-runtime: launch, login, conversation, send, receive, read, file picker, image picker, clipboard, external URL (safeExternalUrl), window resize, keyboard navigation, overlay, close/reopen. Deep link and notification are not in the 2.0 Tauri contract (platform-fallback-policy.md) and are recorded N/A.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-tauri-runtime: launch, login, conversation, send, receive, read, file picker, image picker, clipboard, external URL (safeExternalUrl), window resize, keyboard navigation, overlay, close/reopen. Deep link and notification are not in the 2.0 Tauri contract (platform-fallback-policy.md) and are recorded N/A.",
       "passCondition": "Every applicable step observed with the expected result; javascript: links never open.",
       "owner": "Consumers + QA",
       "dependsOn": [
@@ -973,7 +973,7 @@
       "platform": "iOS",
       "priority": "P0",
       "environment": "iOS Simulator for Photos, Files, Microphone, Location, Notifications; physical iPhone for Camera",
-      "validation": "docs/release/2.0-external-validation.md#native-permissions-ios: for each capability the host exposes — first request, allow, deny, cancel, request again, permanent denial — plus picker round trips (PHPicker, document picker).",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-permissions-ios: for each capability the host exposes — first request, allow, deny, cancel, request again, permanent denial — plus picker round trips (PHPicker, document picker).",
       "passCondition": "Selections reach the composer; cancel yields nothing and no error; denial gives feedback, a fallback or a disabled state — never an endless spinner, a dead button, a fake success or a re-prompt loop.",
       "externalEnvironment": "Camera requires a physical iPhone",
       "owner": "SwiftUI + QA",
@@ -996,7 +996,7 @@
       "platform": "Android",
       "priority": "P0",
       "environment": "Android emulator for Photos, Files, Microphone, Location, Notifications (API 33+ runtime permission); physical phone for Camera",
-      "validation": "docs/release/2.0-external-validation.md#native-permissions-android: same matrix as iOS; plus focus recovery after returning from the permission dialog with TalkBack on (physical).",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-permissions-android: same matrix as iOS; plus focus recovery after returning from the permission dialog with TalkBack on (physical).",
       "passCondition": "Same as NATIVE-PERMISSIONS-IOS.",
       "externalEnvironment": "Camera and TalkBack focus recovery require a physical phone",
       "owner": "Compose + QA",
@@ -1019,7 +1019,7 @@
       "platform": "iOS + Android",
       "priority": "P0",
       "environment": "Simulator / emulator against the local stack (connection, sync, state); physical devices repeat under RESOURCE-*",
-      "validation": "docs/release/2.0-external-validation.md#native-lifecycle-foreground: foreground -> background (30 s and 5 min) -> foreground; a message sent to the device while backgrounded.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-lifecycle-foreground: foreground -> background (30 s and 5 min) -> foreground; a message sent to the device while backgrounded.",
       "passCondition": "Connection resumes, conversation and message sync converge without duplicates, composer draft and open overlay survive, no stuck presence.",
       "owner": "Native + QA",
       "dependsOn": [
@@ -1040,7 +1040,7 @@
       "platform": "iOS + Android",
       "priority": "P0",
       "environment": "Physical iPhone with Dynamic Island / home indicator and Android phone with gesture navigation; portrait and landscape",
-      "validation": "docs/release/2.0-external-validation.md NATIVE-SAFE-AREA: conversation list, chat with keyboard open, sheet, image viewer.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md NATIVE-SAFE-AREA: conversation list, chat with keyboard open, sheet, image viewer.",
       "passCondition": "No control or text under the status bar, notch, home indicator or navigation bar; composer stays above the keyboard.",
       "evidence": [
         {
@@ -1066,7 +1066,7 @@
       "platform": "iOS + Android",
       "priority": "P0",
       "environment": "Physical iPhone and Android phone (automation already covers the 18 form-keyboard vectors on four platforms)",
-      "validation": "docs/release/2.0-external-validation.md#native-ime-device: Chinese pinyin with candidates, emoji keyboard, keyboard switch, Enter during composition, multi-line, close/open keyboard.",
+      "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-ime-device: Chinese pinyin with candidates, emoji keyboard, keyboard switch, Enter during composition, multi-line, close/open keyboard.",
       "passCondition": "No accidental send during composition, no composer jump, no input loss.",
       "externalEnvironment": "Physical iPhone and Android phone",
       "owner": "Native + QA",
@@ -1249,7 +1249,7 @@
       "platform": "iOS",
       "priority": "P0",
       "environment": "Physical iPhone (60 Hz and ProMotion), release build, Instruments",
-      "validation": "docs/release/2.0-manual-evidence-checklist.md#perf-ios (budgets from docs/performance-baseline.md)",
+      "validation": "docs/archive/release-2.0/2.0-manual-evidence-checklist.md#perf-ios (budgets from docs/performance-baseline.md)",
       "passCondition": "Steady scroll p95 frame under 16.7 ms, no frame over 100 ms; 120 Hz device reports both 8.3 and 16.7 ms thresholds.",
       "evidence": [
         {
@@ -1272,7 +1272,7 @@
       "platform": "Android",
       "priority": "P0",
       "environment": "Physical Android phone (60 Hz and 120 Hz), release build, Macrobenchmark / Profiler",
-      "validation": "docs/release/2.0-manual-evidence-checklist.md#perf-android",
+      "validation": "docs/archive/release-2.0/2.0-manual-evidence-checklist.md#perf-android",
       "passCondition": "Same budgets as PERF-IOS.",
       "evidence": [
         {
@@ -1341,7 +1341,7 @@
       "platform": "iOS",
       "priority": "P0",
       "environment": "Physical iPhone, release build, Instruments Allocations / Leaks",
-      "validation": "docs/release/2.0-manual-evidence-checklist.md#resource-ios (budgets from docs/performance-baseline.md and GEST-VOICE-CANCEL)",
+      "validation": "docs/archive/release-2.0/2.0-manual-evidence-checklist.md#resource-ios (budgets from docs/performance-baseline.md and GEST-VOICE-CANCEL)",
       "passCondition": "20 thread open/close cycles return within 10% of settled memory; only the active media item plays; background during recording releases the recorder and sends nothing.",
       "evidence": [
         {
@@ -1364,7 +1364,7 @@
       "platform": "Android",
       "priority": "P0",
       "environment": "Physical Android phone, release build, Android Studio Profiler",
-      "validation": "docs/release/2.0-manual-evidence-checklist.md#resource-android",
+      "validation": "docs/archive/release-2.0/2.0-manual-evidence-checklist.md#resource-android",
       "passCondition": "Same as RESOURCE-IOS, plus process death during recording restores without a stuck recorder.",
       "evidence": [
         {

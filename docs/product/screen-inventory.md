@@ -44,7 +44,7 @@ The tables below this section are the audit snapshot and keep its file:line refe
 
 ## Status after Round 9
 
-Verified at build and unit level; nothing here was run signed in (the signed-in steps are in `docs/release/2.0-external-validation.md`). The rows below replace the matching rows of the Round 5 table above.
+Verified at build and unit level; nothing here was run signed in (the signed-in steps are in `docs/archive/release-2.0/2.0-external-validation.md`). The rows below replace the matching rows of the Round 5 table above.
 
 | | Web (golden) | Tauri | Flutter | iOS (second reference) | Android |
 |---|---|---|---|---|---|

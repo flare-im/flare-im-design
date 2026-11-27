@@ -35,12 +35,12 @@ export const LEDGER_PATHS = new Set([
   'spec/manual-evidence.json',
   'docs/2.0-readiness-matrix.md',
   'docs/repository-inventory.md',
-  'docs/release/2.0-final-report.md',
-  'docs/release/2.0-final-closure-plan.md',
-  'docs/release/2.0-external-validation.md',
-  'docs/release/2.0-manual-evidence-checklist.md',
+  'docs/archive/release-2.0/2.0-final-report.md',
+  'docs/archive/release-2.0/2.0-final-closure-plan.md',
+  'docs/archive/release-2.0/2.0-external-validation.md',
+  'docs/archive/release-2.0/2.0-manual-evidence-checklist.md',
   'docs/release/2.0-support-matrix.md',
-  'docs/release/2.0-gap-analysis.md',
+  'docs/archive/release-2.0/2.0-gap-analysis.md',
   'docs/release/native-gesture-matrix.md',
 ]);
 
@@ -83,7 +83,7 @@ export function currentCandidate() {
     publicApi: pick((name) => /^packages\/vue-im-ui\/src\/(components|composables|contracts|utils)\/index\.ts$|^packages\/vue-im-ui\/src\/index\.ts$|^packages\/vue-im-ui\/package\.json$|^spec\/public-api-exceptions\.json$|^PUBLIC_API\.md$/.test(name)).digest,
     tokens: pick((name) => /^tokens\/(tokens|themes)\.json$/.test(name)).digest,
     snapshots: pick((name) => /^tests\/visual\/.*\.png$/.test(name)).digest,
-    releaseCriteria: pick((name) => name === 'docs/release/2.0-release-criteria.md' || name === 'tooling/release-policy.mjs' || name === 'tooling/release-check.mjs').digest,
+    releaseCriteria: pick((name) => name === 'docs/archive/release-2.0/2.0-release-criteria.md' || name === 'tooling/release-policy.mjs' || name === 'tooling/release-check.mjs').digest,
     componentContracts: pick((name) => name === 'spec/components.json' || name === 'spec/component-catalog.json').digest,
   };
   for (const [key, value] of Object.entries(fingerprints)) idHash.update(`${key}\0${value}\0`);

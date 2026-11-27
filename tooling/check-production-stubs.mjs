@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// stub-check (docs/release/2.0-release-criteria.md §1 and §6): production source of the
+// stub-check (docs/archive/release-2.0/2.0-release-criteria.md §1 and §6): production source of the
 // four kits carries no TODO / FIXME / HACK marker, no not-implemented body and no
 // mock / stub / fake code. Tests, previews (design-time sample data) and prose that
 // merely uses the word ("never fake an empty list") are not production code.

@@ -22,7 +22,7 @@ const evidenceRoot = join(root, 'artifacts/release-2.0');
 const spec = JSON.parse(readFileSync(join(root, 'spec/release-requirements.json'), 'utf8'));
 const manualLedger = JSON.parse(readFileSync(join(root, 'spec/manual-evidence.json'), 'utf8'));
 const releaseCheck = readFileSync(join(root, 'tooling/release-check.mjs'), 'utf8');
-const closurePlan = readFileSync(join(root, 'docs/release/2.0-final-closure-plan.md'), 'utf8');
+const closurePlan = readFileSync(join(root, 'docs/archive/release-2.0/2.0-final-closure-plan.md'), 'utf8');
 const candidate = currentCandidate();
 const specErrors = [];
 
@@ -36,7 +36,7 @@ for (const requirement of spec.requirements) {
     if (!spec.evidenceChecks[evidence.check]) specErrors.push(`${requirement.id}: unknown evidence check ${evidence.check}`);
     for (const gate of evidence.gates ?? []) if (!gateIds.has(gate)) specErrors.push(`${requirement.id}: release-check has no gate ${gate}`);
   }
-  if (!closurePlan.includes(requirement.id)) specErrors.push(`docs/release/2.0-final-closure-plan.md does not name ${requirement.id}`);
+  if (!closurePlan.includes(requirement.id)) specErrors.push(`docs/archive/release-2.0/2.0-final-closure-plan.md does not name ${requirement.id}`);
 }
 for (const entry of [...manualLedger.required, ...manualLedger.automated]) {
   if (!ids.includes(entry.id)) specErrors.push(`spec/manual-evidence.json ${entry.id} has no requirement in spec/release-requirements.json`);
