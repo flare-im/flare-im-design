@@ -8,7 +8,6 @@ import {
   useId,
   useSlots,
   watch,
-  type HTMLAttributes,
 } from "vue";
 import {
   NAlert,
@@ -18,18 +17,13 @@ import {
   NEmpty,
   NForm,
   NIcon,
-  NPagination,
   NPopover,
-  NSelect,
   NSpin,
   NText,
   useThemeVars,
-  type DataTableColumns,
   type DataTableRowData,
-  type DataTableRowKey,
-  type SelectProps,
 } from "naive-ui";
-import { ChevronDown, ChevronRight, ChevronUp, Settings2 } from "@lucide/vue";
+import { ChevronDown, ChevronUp, Settings2 } from "@lucide/vue";
 import {
   flattenQueryFields,
   useFirstRowCollapse,
@@ -39,15 +33,9 @@ import type { FlareAdminColumn, FlareAdminPagination } from "./admin-list";
 import FlareAdminActions from "./FlareAdminActions.vue";
 import FlareAdminCardGrid from "./FlareAdminCardGrid.vue";
 import FlareAdminHelp from "./FlareAdminHelp.vue";
-import FlareIconButton from "../general/FlareIconButton.vue";
-import {
-  dataTableSelection,
-  dataTableToggleAll,
-  dataTableToggleRow,
-  dataTableRowKey,
-  dataTableIsCursor,
-  dataTablePageCount,
-} from "./data-table";
+import AdminListPagination from "./admin-list/AdminListPagination.vue";
+import { useAdminListTable } from "./admin-list/useAdminListTable";
+import { dataTableIsCursor } from "./data-table";
 
 const props = withDefaults(
   defineProps<{
@@ -176,179 +164,17 @@ const shownColumns = computed(() => {
   );
   return result.length ? result : props.columns.slice(0, 1);
 });
-const tableColumns = computed<DataTableColumns>(() => {
-  const base: DataTableColumns = shownColumns.value.map((column) => ({
-    ...column,
-    fixed: column.key === "actions" ? "right" : column.fixed,
-    width: column.key === "actions" ? (column.width ?? column.minWidth ?? props.rowActionsWidth) : column.width,
-    ellipsis: column.ellipsis === true ? { tooltip: true } : column.ellipsis,
-    align:
-      column.align === "start"
-        ? "left"
-        : column.align === "end"
-          ? "right"
-          : column.align,
-    render: (row, index) => {
-      const render = () =>
-        slots[column.slot ?? `cell-${column.key}`]?.({
-          row,
-          index,
-          value: row[column.key],
-        }) ??
-        column.render?.(row, index) ??
-        String(row[column.key] ?? "—");
-      // `actions` is the shared operational-column convention; an audit column
-      // named `action` is ordinary data and must not acquire button semantics.
-      return column.key === "actions"
-        ? h(
-            FlareAdminActions,
-            { label: String(column.title ?? t("dataTable.actions")) },
-            render,
-          )
-        : render();
-    },
-  }));
-  let actionKey = "__flare_actions__";
-  while (base.some((column) => "key" in column && column.key === actionKey))
-    actionKey += "_";
-  if (slots["row-actions"])
-    base.push({
-      key: actionKey,
-      title: t("dataTable.actions"),
-      width: props.rowActionsWidth,
-      fixed: "right",
-      render: (row, index) =>
-        h(FlareAdminActions, { label: t("dataTable.actions") }, () =>
-          slots["row-actions"]?.({ row, index }),
-        ),
-    });
-  if (slots["expanded-row"])
-    base.unshift({
-      type: "expand",
-      width: 68,
-      renderExpand: (row, index) =>
-        h("div", {
-          class: "flare-admin-list__expanded",
-          style: {
-            width: width.value > 0
-              ? `calc(${width.value}px - 2 * var(--flare-size-spacing-md))`
-              : "100%",
-          },
-        }, slots["expanded-row"]?.({ row, index })),
-    });
-  if (!props.selectable) return base;
-  const update = selectionHandler.value;
-  const keys = props.rows
-    .filter((row, index) => props.rowSelectable?.(row, index) !== false)
-    .map((row) => rowIdentity(row));
-  const state = dataTableSelection(keys, checkedRowKeys.value);
-  let key = "__flare_selection__";
-  while (props.columns.some((column) => String(column.key) === key)) key += "_";
-  return [
-    {
-      key,
-      fixed: "left",
-      width: 44,
-      title: () =>
-        h(NCheckbox, {
-          checked: state === "all",
-          indeterminate: state === "some",
-          disabled: selectionLocked.value || !keys.length,
-          "aria-disabled": selectionLocked.value || !keys.length,
-          "aria-label": t("dataTable.selectAll"),
-          "onUpdate:checked": () =>
-            update(dataTableToggleAll(keys, checkedRowKeys.value)),
-        }),
-      render: (row, index) =>
-        h(NCheckbox, {
-          checked: checkedRowKeys.value.includes(rowIdentity(row)),
-          disabled:
-            selectionLocked.value ||
-            props.rowSelectable?.(row, index) === false,
-          "aria-disabled":
-            selectionLocked.value ||
-            props.rowSelectable?.(row, index) === false,
-          "aria-label": t("dataTable.selectRow", { index: index + 1 }),
-          "onUpdate:checked": (on) =>
-            update(
-              dataTableToggleRow(rowIdentity(row), checkedRowKeys.value, on),
-            ),
-        }),
-    },
-    ...base,
-  ];
+const { tableColumns, tableRows, expansionIcon, scrollX, selectionHandler, rowIdentity, rowProps } = useAdminListTable(props, {
+  slots,
+  t,
+  width,
+  locked,
+  selectionLocked,
+  checkedRowKeys,
+  shownColumns,
+  rowClickable: () => Boolean(instance?.vnode.props?.onRowClick),
+  rowClick: (row, index) => emit("rowClick", row, index),
 });
-const tableRows = computed(() => [...props.rows]);
-function expansionIcon({ expanded }: { expanded: boolean }) {
-  return h(FlareIconButton, {
-    icon: ChevronRight,
-    size: "sm",
-    shape: "square",
-    ariaLabel: t(expanded ? "plugin.admin.collapse" : "plugin.admin.expand"),
-    "aria-expanded": expanded,
-    disabled: locked.value,
-  });
-}
-const scrollX = computed(() =>
-  shownColumns.value.reduce(
-    (sum, column) =>
-      sum + (Number(column.width) || Number(column.minWidth) || 160),
-    (props.selectable ? 44 : 0) +
-      (slots["expanded-row"] ? 68 : 0) +
-      (slots["row-actions"] ? props.rowActionsWidth : 0),
-  ),
-);
-const selectionHandler = computed(() => {
-  const snapshot = props.rows;
-  return (keys: DataTableRowKey[]) => {
-    if (selectionLocked.value || !props.selectable || props.rows !== snapshot)
-      return;
-    const allowed = new Set(
-      props.rows
-        .filter((row, index) => props.rowSelectable?.(row, index) !== false)
-        .map((row) => rowIdentity(row)),
-    );
-    const existing = new Set(checkedRowKeys.value);
-    if (
-      keys.some(
-        (key) => !allowed.has(String(key)) && !existing.has(String(key)),
-      )
-    )
-      return;
-    checkedRowKeys.value = [...new Set(keys.map(String))];
-  };
-});
-function rowIdentity(row: Record<string, unknown>) {
-  return dataTableRowKey(row, props.rowKey, props.rows.indexOf(row));
-}
-function rowProps(row: DataTableRowData, index: number) {
-  if (!instance?.vnode.props?.onRowClick) return {};
-  const snapshot = props.rows;
-  const activate = () => {
-    if (!locked.value && props.rows === snapshot && props.rows.includes(row))
-      emit("rowClick", row, index);
-  };
-  return {
-    tabindex: 0,
-    onClick: (event: MouseEvent) => {
-      if (
-        !(event.target as Element)?.closest(
-          "button,a,input,select,textarea,[role=button]",
-        )
-      )
-        activate();
-    },
-    onKeydown: (event: KeyboardEvent) => {
-      if (
-        event.target === event.currentTarget &&
-        (event.key === "Enter" || event.key === " ")
-      ) {
-        event.preventDefault();
-        activate();
-      }
-    },
-  };
-}
 function columnChecked(key: string) {
   return shownColumns.value.some((column) => String(column.key) === key);
 }
@@ -390,58 +216,6 @@ const rangeText = computed(() => {
     },
   );
 });
-const pageHandler = computed(() => {
-  const snapshot = props.pagination;
-  return (page: number) => {
-    if (
-      !snapshot ||
-      pagingLocked.value ||
-      snapshot !== props.pagination ||
-      !Number.isSafeInteger(page) ||
-      page < 1 ||
-      (dataTableIsCursor(snapshot)
-        ? page !== snapshot.page - 1 &&
-          !(snapshot.hasNext && page === snapshot.page + 1)
-        : page > dataTablePageCount(snapshot)) ||
-      page === snapshot.page
-    )
-      return;
-    emit("update:pagination", { ...snapshot, page });
-  };
-});
-const pageSizeHandler = computed(() => {
-  const snapshot = props.pagination;
-  return (pageSize: number) => {
-    if (
-      !snapshot ||
-      pagingLocked.value ||
-      snapshot !== props.pagination ||
-      !(snapshot.pageSizes ?? []).includes(pageSize) ||
-      pageSize === snapshot.pageSize
-    )
-      return;
-    emit("update:pagination", { ...snapshot, page: 1, pageSize });
-  };
-});
-const previousPageHandler = computed(() => {
-  const snapshot = props.pagination,
-    change = pageHandler.value;
-  return () => {
-    if (snapshot) change(snapshot.page - 1);
-  };
-});
-const nextPageHandler = computed(() => {
-  const snapshot = props.pagination,
-    change = pageHandler.value;
-  return () => {
-    if (snapshot) change(snapshot.page + 1);
-  };
-});
-const pageSizeSelectProps = computed<SelectProps & HTMLAttributes>(() => ({
-  "aria-label": t("dataTable.pageSize"),
-  inputProps: { "aria-label": t("dataTable.pageSize") },
-  placement: "top-end",
-}));
 const QueryCells = () =>
   flattenQueryFields(slots.filters?.() ?? []).map((node, index) => {
     const folded =
@@ -675,7 +449,7 @@ function onQueryKey(event: KeyboardEvent) {
         <FlareAdminCardGrid v-if="rows.length" density="compact">
           <template
             v-for="(item, index) in rows"
-            :key="dataTableRowKey(item, rowKey, index)"
+            :key="rowIdentity(item)"
           >
             <slot name="item" :row="item" :index="index" :disabled="locked" />
           </template>
@@ -746,93 +520,13 @@ function onQueryKey(event: KeyboardEvent) {
         <slot name="footer-summary">{{ rangeText }}</slot>
       </NText>
       <slot name="footer-extra" />
-      <NSelect
-        v-if="
-          pagination &&
-          !dataTableIsCursor(pagination) &&
-          compact &&
-          pagination.pageSizes?.length
-        "
-        class="flare-admin-list__compact-page-size"
-        size="small"
-        :aria-label="t('dataTable.pageSize')"
-        :input-props="{ 'aria-label': t('dataTable.pageSize') }"
-        :value="pagination.pageSize"
-        :options="
-          pagination.pageSizes.map((value) => ({
-            value,
-            label: t('dataTable.perPage', { size: value }),
-          }))
-        "
-        :disabled="pagingLocked"
-        style="width: 112px"
-        @update:value="pageSizeHandler"
-      />
-      <div
-        v-if="pagination && dataTableIsCursor(pagination)"
-        class="flare-admin-list__cursor"
-        :aria-label="t('dataTable.pagination')"
-      >
-        <NSelect
-          v-if="pagination.pageSizes?.length && !compact"
-          size="small"
-          :aria-label="t('dataTable.pageSize')"
-          :value="pagination.pageSize"
-          :options="
-            pagination.pageSizes.map((value) => ({
-              value,
-              label: String(value),
-            }))
-          "
-          :disabled="pagingLocked"
-          style="width: 90px"
-          @update:value="pageSizeHandler"
-        />
-        <NButton
-          size="small"
-          :disabled="pagingLocked || pagination.page <= 1"
-          :aria-label="t('dataTable.previous')"
-          @click="previousPageHandler"
-          >‹</NButton
-        >
-        <NText aria-live="polite">{{
-          t("dataTable.pageOnly", { page: pagination.page })
-        }}</NText>
-        <NButton
-          size="small"
-          :disabled="pagingLocked || !pagination.hasNext"
-          :aria-label="t('dataTable.next')"
-          @click="nextPageHandler"
-          >›</NButton
-        >
-      </div>
-      <NPagination
-        v-else-if="pagination"
-        size="small"
-        :page="pagination.page"
-        :page-size="pagination.pageSize"
-        :page-sizes="
-          pagination.pageSizes ? [...pagination.pageSizes] : undefined
-        "
-        :show-size-picker="!compact && !!pagination.pageSizes?.length"
-        :page-slot="width > 1000 ? 7 : 5"
-        :simple="compact || dataTableIsCursor(pagination)"
-        :page-count="
-          dataTableIsCursor(pagination)
-            ? pagination.page + (pagination.hasNext ? 1 : 0)
-            : undefined
-        "
-        :item-count="pagination.total"
-        :show-quick-jumper="
-          !compact &&
-          !dataTableIsCursor(pagination) &&
-          (pagination.total ?? 0) > pagination.pageSize * 7
-        "
-        :display-order="['size-picker', 'pages', 'quick-jumper']"
-        :disabled="pagingLocked"
-        :select-props="pageSizeSelectProps"
-        @update:page="pageHandler"
-        @update:page-size="pageSizeHandler"
+      <AdminListPagination
+        v-if="pagination"
+        :pagination="pagination"
+        :compact="compact"
+        :width="width"
+        :paging-locked="pagingLocked"
+        @update:pagination="(value) => emit('update:pagination', value)"
       />
     </footer>
   </section>
@@ -1000,7 +694,6 @@ function onQueryKey(event: KeyboardEvent) {
   pointer-events: none;
 }
 .flare-admin-list__query-actions,
-.flare-admin-list__cursor,
 .flare-admin-list__toolbar,
 .flare-admin-list__actions,
 .flare-admin-list__settings {
