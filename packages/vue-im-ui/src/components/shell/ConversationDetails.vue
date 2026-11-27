@@ -99,7 +99,7 @@ const subtitle = computed(() => {
         <h3 class="details-section__title">{{ t("conversationDetails.status") }}</h3>
         <dl>
           <div><dt>{{ t("conversationDetails.channel") }}</dt><dd>{{ conversation.channelId || "-" }}</dd></div>
-          <div><dt>{{ t("conversationDetails.unread") }}</dt><dd>{{ conversation.unreadCount ?? 0 }}</dd></div>
+          <div><dt>{{ t("common.unread") }}</dt><dd>{{ conversation.unreadCount ?? 0 }}</dd></div>
           <div><dt>{{ t("conversationDetails.messages") }}</dt><dd>{{ messageCount }}</dd></div>
         </dl>
         <details class="details-diagnostics">

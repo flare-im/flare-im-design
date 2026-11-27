@@ -119,7 +119,7 @@ function toggleBranch() {
         v-else-if="nextCursor"
         variant="ghost"
         size="sm"
-        :label="t('myInvite.loadMore')"
+        :label="t('common.loadMore')"
         :loading="loading"
         :disabled="loading"
         @click="loadPage"

@@ -2898,7 +2898,7 @@
     "zh": "允许搜索到本群"
   },
   "groupDetailDissolve": {
-    "en": "Delete group",
+    "en": "Dissolve group",
     "kits": [
       "android",
       "flutter",
@@ -2907,7 +2907,7 @@
     "zh": "解散群聊"
   },
   "groupDetailDissolveConfirm": {
-    "en": "The group will be deleted permanently and cannot be restored.",
+    "en": "The group will be dissolved permanently and cannot be restored.",
     "kits": [
       "flutter"
     ],
@@ -11225,5 +11225,32 @@
       "flutter",
       "ios"
     ]
+  },
+  "save": {
+    "en": "Save",
+    "kits": [
+      "android",
+      "flutter",
+      "ios"
+    ],
+    "zh": "保存"
+  },
+  "loadMore": {
+    "en": "Load more",
+    "kits": [
+      "android",
+      "flutter",
+      "ios"
+    ],
+    "zh": "加载更多"
+  },
+  "unread": {
+    "en": "Unread",
+    "kits": [
+      "android",
+      "flutter",
+      "ios"
+    ],
+    "zh": "未读"
   }
 }

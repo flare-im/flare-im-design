@@ -55,7 +55,7 @@ function save() {
       <FlareButton
         size="sm"
         :block="!detail"
-        :label="t('profileEditor.save')"
+        :label="t('common.save')"
         :loading="busy"
         :disabled="!name.trim() || busy || !dirty"
         @click="save"

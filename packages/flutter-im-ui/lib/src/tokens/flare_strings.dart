@@ -117,6 +117,9 @@ class FlareStrings {
     this.manage = '管理',
     this.selectAll = '全选',
     this.retry = '重试',
+    this.save = '保存',
+    this.loadMore = '加载更多',
+    this.unread = '未读',
     this.pluginFileChoose = '选择文件', // en: Choose file
     this.pluginFileSelected = '等待上传完成', // en: Waiting for upload
     this.pluginFileUploading = '上传中', // en: Uploading
@@ -1434,6 +1437,9 @@ class FlareStrings {
   final String manage;
   final String selectAll;
   final String retry;
+  final String save;
+  final String loadMore;
+  final String unread;
   final String pluginFileChoose;
   final String pluginFileSelected;
   final String pluginFileUploading;
@@ -2866,6 +2872,9 @@ class FlareStrings {
     String? manage,
     String? selectAll,
     String? retry,
+    String? save,
+    String? loadMore,
+    String? unread,
     String? pluginFileChoose,
     String? pluginFileSelected,
     String? pluginFileUploading,
@@ -4086,6 +4095,9 @@ class FlareStrings {
       manage: manage ?? this.manage,
       selectAll: selectAll ?? this.selectAll,
       retry: retry ?? this.retry,
+      save: save ?? this.save,
+      loadMore: loadMore ?? this.loadMore,
+      unread: unread ?? this.unread,
       pluginFileChoose: pluginFileChoose ?? this.pluginFileChoose,
       pluginFileSelected: pluginFileSelected ?? this.pluginFileSelected,
       pluginFileUploading: pluginFileUploading ?? this.pluginFileUploading,

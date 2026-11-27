@@ -497,7 +497,7 @@ function submitInvite() {
     <!-- Edit name / announcement / nickname -->
     <FlareFormSheet :open="editKind !== null" :title="editMeta.title" :busy="editBusy"
       :error="editError" :confirm-disabled="editKind === 'name' && !editDraft.trim()"
-      :confirm-label="t('group.save')" :cancel-label="t('group.cancel')"
+      :confirm-label="t('common.save')" :cancel-label="t('group.cancel')"
       @close="editKind = null" @confirm="saveEdit">
       <FlareInput v-model="editDraft" :multiline="editMeta.multiline" :placeholder="editMeta.placeholder" :max-length="editMeta.max" />
     </FlareFormSheet>
@@ -573,7 +573,7 @@ function submitInvite() {
         <FlareRadioGroup v-model="policyDraft" :options="policyOptions" />
         <div class="flare-group-detail__sheet-actions">
           <FlareButton size="sm" variant="secondary" @click="policyOpen = false">{{ t("group.cancel") }}</FlareButton>
-          <FlareButton size="sm" :disabled="!policyDraft" @click="savePolicy">{{ t("group.save") }}</FlareButton>
+          <FlareButton size="sm" :disabled="!policyDraft" @click="savePolicy">{{ t("common.save") }}</FlareButton>
         </div>
       </div>
     </FlareBottomSheet>

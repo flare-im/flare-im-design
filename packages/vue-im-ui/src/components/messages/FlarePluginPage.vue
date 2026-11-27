@@ -642,7 +642,7 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
           <FlareButton
             variant="secondary"
             block
-            :label="t('pluginView.loadMore')"
+            :label="t('common.loadMore')"
             :loading="pageBusy"
             :disabled="pageBusy"
             data-page-load-more="true"

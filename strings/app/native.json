@@ -89,7 +89,6 @@
   "common.saveFailedDetail": { "zh-CN": "保存失败：{error}", "en-US": "Could not save: {error}" },
   "shell.createGroupPlaceholder": { "zh-CN": "群名称", "en-US": "Group name" },
   "shell.groups": { "zh-CN": "群组", "en-US": "Groups" },
-  "shell.unread": { "zh-CN": "未读", "en-US": "Unread" },
   "shell.mentionedMe": { "zh-CN": "@我", "en-US": "@Me" },
   "shell.searchSemantic": { "zh-CN": "搜索消息、联系人、群组", "en-US": "Search messages, contacts and groups" },
   "shell.selectConversationTitle": { "zh-CN": "选择一个会话", "en-US": "Select a conversation" },

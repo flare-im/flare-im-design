@@ -47,6 +47,9 @@ extension FlareStrings {
         case "manage": return self.manage
         case "selectAll": return self.selectAll
         case "retry": return self.retry
+        case "save": return self.save
+        case "loadMore": return self.loadMore
+        case "unread": return self.unread
         case "messagePending": return self.messagePending
         case "messageSending": return self.messageSending
         case "messageSent": return self.messageSent
@@ -1199,6 +1202,9 @@ extension FlareStrings {
         case "manage": self.manage = value
         case "selectAll": self.selectAll = value
         case "retry": self.retry = value
+        case "save": self.save = value
+        case "loadMore": self.loadMore = value
+        case "unread": self.unread = value
         case "messagePending": self.messagePending = value
         case "messageSending": self.messageSending = value
         case "messageSent": self.messageSent = value

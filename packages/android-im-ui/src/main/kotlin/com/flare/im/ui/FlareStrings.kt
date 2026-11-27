@@ -522,6 +522,12 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["clear"] as? (String)) ?: "清除"
     val retry: String
         get() = (overrides["retry"] as? (String)) ?: "重试"
+    val save: String
+        get() = (overrides["save"] as? (String)) ?: "保存"
+    val loadMore: String
+        get() = (overrides["loadMore"] as? (String)) ?: "加载更多"
+    val unread: String
+        get() = (overrides["unread"] as? (String)) ?: "未读"
     val messagePending: String
         get() = (overrides["messagePending"] as? String) ?: "等待发送"
     val messageSending: String
@@ -3715,6 +3721,18 @@ class FlareStringsBuilder internal constructor() {
     var retry: String
         get() = (values["retry"] as? (String)) ?: "重试"
         set(value) { values["retry"] = value }
+
+    var save: String
+        get() = (values["save"] as? (String)) ?: "保存"
+        set(value) { values["save"] = value }
+
+    var loadMore: String
+        get() = (values["loadMore"] as? (String)) ?: "加载更多"
+        set(value) { values["loadMore"] = value }
+
+    var unread: String
+        get() = (values["unread"] as? (String)) ?: "未读"
+        set(value) { values["unread"] = value }
 
     var messagePending: String
         get() = (values["messagePending"] as? String) ?: "等待发送"

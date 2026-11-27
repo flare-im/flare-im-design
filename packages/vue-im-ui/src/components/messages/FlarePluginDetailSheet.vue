@@ -145,7 +145,7 @@ const { nextCursor, pageBusy, loadMore } = usePluginPaging({
           variant="ghost"
           size="sm"
           block
-          :label="t(paginationError ? 'pluginView.retry' : 'pluginView.loadMore')"
+          :label="t(paginationError ? 'pluginView.retry' : 'common.loadMore')"
           :loading="pageBusy"
           :disabled="pageBusy"
           data-detail-load-more="true"

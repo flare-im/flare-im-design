@@ -163,7 +163,7 @@ const menuItems = computed<FlareActionItem<Component>[]>(() =>
 const accessibilityLabel = computed(() => [
   displayName.value,
   props.item.mentioned ? t("conversation.filterMention") : "",
-  unread.value ? `${unread.value} ${t("conversation.filterUnread")}` : "",
+  unread.value ? `${unread.value} ${t("common.unread")}` : "",
   props.item.pinned ? t("conversation.pinTag") : "",
   props.item.muted ? t("conversation.muteTag") : "",
   previewPrefix.value,

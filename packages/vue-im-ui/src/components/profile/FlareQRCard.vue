@@ -52,7 +52,7 @@ defineExpose({ exportSvg: () => matrix.value?.exportSvg() ?? null, exportPng: as
       <FlareButton v-if="instance?.vnode.props?.onRefresh" class="flare-qr-card__refresh"
         size="sm" variant="quiet" appearance="text" :label="t('pluginView.refresh')" @click="emit('refresh')" />
       <FlareButton v-if="instance?.vnode.props?.onSave" class="flare-qr-card__save"
-        size="sm" variant="quiet" appearance="text" :label="t('scan.saveCode')" @click="emit('save')" />
+        size="sm" variant="quiet" appearance="text" :label="t('common.save')" @click="emit('save')" />
       <FlareButton v-if="instance?.vnode.props?.onShare" class="flare-qr-card__share"
         size="sm" variant="quiet" appearance="text" :label="t('scan.shareCode')" @click="emit('share')" />
     </div>

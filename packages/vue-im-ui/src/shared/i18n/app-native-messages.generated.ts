@@ -741,7 +741,6 @@ export const flareAppNativeMessagesZhCN: FlareMessageTree = {
       "selectConversationDescription": "从左侧列表选择会话，聊天将在这里打开。",
       "selectConversationTitle": "选择一个会话",
       "sendFailedBanner": "有消息发送失败，可在消息旁重新发送",
-      "unread": "未读",
       "waitingEndpoint": "等待 IM 连接 · {endpoint}"
     },
     "storage": {
@@ -1531,7 +1530,6 @@ export const flareAppNativeMessagesEnUS: FlareMessageTree = {
       "selectConversationDescription": "Select a conversation from the list to open it here.",
       "selectConversationTitle": "Select a conversation",
       "sendFailedBanner": "A message failed to send. Retry it beside the message.",
-      "unread": "Unread",
       "waitingEndpoint": "Waiting for IM · {endpoint}"
     },
     "storage": {

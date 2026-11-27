@@ -1188,9 +1188,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 好友申请已发送 · Friend request sent
     public var contactDetailRequestSent: String { text("contactDetail.requestSent") }
 
-    /// 保存 · Save
-    public var contactDetailSave: String { text("contactDetail.save") }
-
     /// 保存失败，请重试。 · Couldn't save. Try again.
     public var contactDetailSaveFailed: String { text("contactDetail.saveFailed") }
 
@@ -2327,9 +2324,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 圈子加载失败 · Couldn't load Moments
     public var momentsLoadFailedTitle: String { text("moments.loadFailedTitle") }
-
-    /// 加载更多 · Load more
-    public var momentsLoadMore: String { text("moments.loadMore") }
 
     /// 更多动态没有加载出来，请重试 · Couldn't load more moments. Try again.
     public var momentsLoadMoreFailed: String { text("moments.loadMoreFailed") }
@@ -3771,9 +3765,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 传输 · Transport
     public var shellTransport: String { text("shell.transport") }
 
-    /// 未读 · Unread
-    public var shellUnread: String { text("shell.unread") }
-
     /// {count} 条未读 · {count} unread
     public func shellUnreadBadge(count: Any) -> String { format("shell.unreadBadge", [("count", count)]) }
 
@@ -4297,7 +4288,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "contactDetail.reportTarget": "用户：{name}",
     "contactDetail.requestFailed": "发送失败，请重试。",
     "contactDetail.requestSent": "好友申请已发送",
-    "contactDetail.save": "保存",
     "contactDetail.saveFailed": "保存失败，请重试。",
     "contactDetail.sendRequest": "发送申请",
     "contactDetail.staleProfile": "资料没有刷新",
@@ -4677,7 +4667,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "moments.likeFailed": "点赞没有成功，请重试",
     "moments.loadFailedDescription": "请检查网络后重试。",
     "moments.loadFailedTitle": "圈子加载失败",
-    "moments.loadMore": "加载更多",
     "moments.loadMoreFailed": "更多动态没有加载出来，请重试",
     "moments.locationHint": "留空即清除位置。",
     "moments.locationPlaceholder": "所在位置",
@@ -5158,7 +5147,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "shell.strangerMessages": "陌生人消息开关",
     "shell.syncingDashboard": "正在同步个人资料、好友和群组",
     "shell.transport": "传输",
-    "shell.unread": "未读",
     "shell.unreadBadge": "{count} 条未读",
     "shell.waitingEndpoint": "等待 IM 连接 · {endpoint}",
     "startup.description": "正在加载消息服务并恢复会话。网络较慢时可重新加载，登录状态会保留。",
@@ -5585,7 +5573,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "contactDetail.reportTarget": "User: {name}",
     "contactDetail.requestFailed": "Couldn't send the request. Try again.",
     "contactDetail.requestSent": "Friend request sent",
-    "contactDetail.save": "Save",
     "contactDetail.saveFailed": "Couldn't save. Try again.",
     "contactDetail.sendRequest": "Send request",
     "contactDetail.staleProfile": "Profile didn't refresh",
@@ -5965,7 +5952,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "moments.likeFailed": "Couldn't like it. Try again.",
     "moments.loadFailedDescription": "Check your connection and try again.",
     "moments.loadFailedTitle": "Couldn't load Moments",
-    "moments.loadMore": "Load more",
     "moments.loadMoreFailed": "Couldn't load more moments. Try again.",
     "moments.locationHint": "Leave empty to clear the location.",
     "moments.locationPlaceholder": "Where are you?",
@@ -6446,7 +6432,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "shell.strangerMessages": "Messages from strangers",
     "shell.syncingDashboard": "Syncing profile, friends and groups",
     "shell.transport": "Transport",
-    "shell.unread": "Unread",
     "shell.unreadBadge": "{count} unread",
     "shell.waitingEndpoint": "Waiting for IM · {endpoint}",
     "startup.description": "Loading messaging and restoring your session. Reload if the connection stalls; your saved session is retained.",

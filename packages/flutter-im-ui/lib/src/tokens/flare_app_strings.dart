@@ -1189,9 +1189,6 @@ class FlareAppStrings {
   /// 好友申请已发送 · Friend request sent
   String get contactDetailRequestSent => _text('contactDetail.requestSent');
 
-  /// 保存 · Save
-  String get contactDetailSave => _text('contactDetail.save');
-
   /// 保存失败，请重试。 · Couldn't save. Try again.
   String get contactDetailSaveFailed => _text('contactDetail.saveFailed');
 
@@ -2328,9 +2325,6 @@ class FlareAppStrings {
 
   /// 圈子加载失败 · Couldn't load Moments
   String get momentsLoadFailedTitle => _text('moments.loadFailedTitle');
-
-  /// 加载更多 · Load more
-  String get momentsLoadMore => _text('moments.loadMore');
 
   /// 更多动态没有加载出来，请重试 · Couldn't load more moments. Try again.
   String get momentsLoadMoreFailed => _text('moments.loadMoreFailed');
@@ -3772,9 +3766,6 @@ class FlareAppStrings {
   /// 传输 · Transport
   String get shellTransport => _text('shell.transport');
 
-  /// 未读 · Unread
-  String get shellUnread => _text('shell.unread');
-
   /// {count} 条未读 · {count} unread
   String shellUnreadBadge({required Object count}) => _format('shell.unreadBadge', {'count': count});
 
@@ -4296,7 +4287,6 @@ const Map<String, String> _zhCN = {
   'contactDetail.reportTarget': '用户：{name}',
   'contactDetail.requestFailed': '发送失败，请重试。',
   'contactDetail.requestSent': '好友申请已发送',
-  'contactDetail.save': '保存',
   'contactDetail.saveFailed': '保存失败，请重试。',
   'contactDetail.sendRequest': '发送申请',
   'contactDetail.staleProfile': '资料没有刷新',
@@ -4676,7 +4666,6 @@ const Map<String, String> _zhCN = {
   'moments.likeFailed': '点赞没有成功，请重试',
   'moments.loadFailedDescription': '请检查网络后重试。',
   'moments.loadFailedTitle': '圈子加载失败',
-  'moments.loadMore': '加载更多',
   'moments.loadMoreFailed': '更多动态没有加载出来，请重试',
   'moments.locationHint': '留空即清除位置。',
   'moments.locationPlaceholder': '所在位置',
@@ -5157,7 +5146,6 @@ const Map<String, String> _zhCN = {
   'shell.strangerMessages': '陌生人消息开关',
   'shell.syncingDashboard': '正在同步个人资料、好友和群组',
   'shell.transport': '传输',
-  'shell.unread': '未读',
   'shell.unreadBadge': '{count} 条未读',
   'shell.waitingEndpoint': '等待 IM 连接 · {endpoint}',
   'startup.description': '正在加载消息服务并恢复会话。网络较慢时可重新加载，登录状态会保留。',
@@ -5584,7 +5572,6 @@ const Map<String, String> _enUS = {
   'contactDetail.reportTarget': 'User: {name}',
   'contactDetail.requestFailed': 'Couldn\'t send the request. Try again.',
   'contactDetail.requestSent': 'Friend request sent',
-  'contactDetail.save': 'Save',
   'contactDetail.saveFailed': 'Couldn\'t save. Try again.',
   'contactDetail.sendRequest': 'Send request',
   'contactDetail.staleProfile': 'Profile didn\'t refresh',
@@ -5964,7 +5951,6 @@ const Map<String, String> _enUS = {
   'moments.likeFailed': 'Couldn\'t like it. Try again.',
   'moments.loadFailedDescription': 'Check your connection and try again.',
   'moments.loadFailedTitle': 'Couldn\'t load Moments',
-  'moments.loadMore': 'Load more',
   'moments.loadMoreFailed': 'Couldn\'t load more moments. Try again.',
   'moments.locationHint': 'Leave empty to clear the location.',
   'moments.locationPlaceholder': 'Where are you?',
@@ -6445,7 +6431,6 @@ const Map<String, String> _enUS = {
   'shell.strangerMessages': 'Messages from strangers',
   'shell.syncingDashboard': 'Syncing profile, friends and groups',
   'shell.transport': 'Transport',
-  'shell.unread': 'Unread',
   'shell.unreadBadge': '{count} unread',
   'shell.waitingEndpoint': 'Waiting for IM · {endpoint}',
   'startup.description': 'Loading messaging and restoring your session. Reload if the connection stalls; your saved session is retained.',

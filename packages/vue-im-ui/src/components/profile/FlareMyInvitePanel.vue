@@ -150,7 +150,7 @@ const showEmpty = computed(() => !props.loading && props.invitees.length === 0 &
           variant="ghost"
           size="sm"
           block
-          :label="t('myInvite.loadMore')"
+          :label="t('common.loadMore')"
           :loading="loadingMore"
           :disabled="loadingMore || loading"
           @click="emit('loadMore')"

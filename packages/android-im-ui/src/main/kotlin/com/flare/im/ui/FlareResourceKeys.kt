@@ -198,6 +198,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "confirm",
     "clear",
     "retry",
+    "save",
+    "loadMore",
+    "unread",
     "messagePending",
     "messageSending",
     "messageSent",
@@ -1377,6 +1380,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "confirm" -> this.confirm
     "clear" -> this.clear
     "retry" -> this.retry
+    "save" -> this.save
+    "loadMore" -> this.loadMore
+    "unread" -> this.unread
     "messagePending" -> this.messagePending
     "messageSending" -> this.messageSending
     "messageSent" -> this.messageSent

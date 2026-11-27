@@ -92,7 +92,7 @@ const tabs = computed<FlareFilterTabOption[]>(() =>
   (view.value.tabs ?? []).map((tab) => ({
     value: tab.value,
     label: tab.count === null
-      ? t(tab.value === "read" ? "readReceipt.read" : "readReceipt.unread")
+      ? t(tab.value === "read" ? "readReceipt.read" : "common.unread")
       : t(tab.value === "read" ? "readReceipt.readTab" : "readReceipt.unreadTab", { count: tab.count }),
   })),
 );
@@ -170,7 +170,7 @@ function pressTail(): void {
             :data-tail="view.tail"
             @click="pressTail"
           >
-            {{ view.tail === "retry" ? t("readReceipt.loadMoreFailed") : t("readReceipt.loadMore") }}
+            {{ view.tail === "retry" ? t("readReceipt.loadMoreFailed") : t("common.loadMore") }}
           </button>
         </li>
       </ul>
