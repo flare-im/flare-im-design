@@ -486,7 +486,7 @@ When the account overview and its navigation appear side by side, use `FlareProf
 - Skip yourself. The originating node has already told its own connections, and a broadcast that includes it delivers the same signal twice on the same device.
 - One implementation for both entries. The uplink path and the peer RPC must relay identically; written twice, they will diverge.
 
-**API.** `AccessGateway.RelayRealtimeControl` (gateway ⇄ gateway) plus `RealtimeControlRelay`, shared by the uplink handler and the RPC handler. Single-instance deployments find no peers and behave exactly as before.
+**API.** `AccessGatewayService.RelayRealtimeControl` (gateway ⇄ gateway) plus `RealtimeControlRelay`, shared by the uplink handler and the RPC handler. Single-instance deployments find no peers and behave exactly as before.
 
 **Used by.** Typing today; the same path carries presence hints and read cursors, which have the same shape.
 
