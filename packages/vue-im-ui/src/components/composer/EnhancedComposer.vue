@@ -13,30 +13,12 @@ import {
 } from "../../shared/icon-glyphs";
 import { NButton, NIcon, NInput } from "naive-ui";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
-import { FLARE_BREAKPOINT_TABLET_MIN } from "../../shared/contracts/layout";
-import { useOptionalViewport } from "../../composables/useViewport";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
-import { callPlatform } from "../../shared/platform/contract";
 import { useFileDrop } from "../../composables/composer/useFileDrop";
-import { useMarkdownShortcuts, type MarkdownShortcutKey } from "../../composables/composer/useMarkdownShortcuts";
-import { useVoiceRecorder, type VoiceRecordingPayload as RecorderPayload } from "../../composables/composer/useVoiceRecorder";
-import { useFlareVoiceRecorderAdapter } from "../../composables/composer/voiceRecorder";
-import type { FlareMentionCandidate } from "../../shared/contracts/directory";
-import {
-  FLARE_COMPOSER_ACTION_ICONS,
-  FLARE_DEFAULT_COMPOSER_ACTION_IDS,
-  composerToolAvailable,
-  labelComposerActions,
-  resolveComposerActions,
-  type FlareComposerAction,
-  type FlareComposerCapabilities,
-  type FlareComposerToolId,
-} from "../../shared/contracts/composer";
+import type { VoiceRecordingPayload as RecorderPayload } from "../../composables/composer/useVoiceRecorder";
+import type { FlareComposerAction, FlareComposerCapabilities } from "../../shared/contracts/composer";
 import ComposerResizeIcon from "./ComposerResizeIcon.vue";
-import ComposerRichMarkdownInput, {
-  type RichHeadingLevel,
-  type RichMarkdownFormatState,
-} from "./ComposerRichMarkdownInput.vue";
+import ComposerRichMarkdownInput from "./ComposerRichMarkdownInput.vue";
 import ComposerFormatStrip from "./ComposerFormatStrip.vue";
 import ComposerMoreSurface from "./ComposerMoreSurface.vue";
 import type { FlareComposerPanelFormFactor } from "./FlareComposerActionPanel.vue";
@@ -45,6 +27,12 @@ import ComposerVoicePanel from "./ComposerVoicePanel.vue";
 import FlareComposerReplyStrip from "./FlareComposerReplyStrip.vue";
 import FlareComposerSendButton from "./FlareComposerSendButton.vue";
 import FlareMentionPicker from "./FlareMentionPicker.vue";
+import { PICKER_INTENTS, pickThrough } from "./enhanced/composerPicker";
+import { useComposerEditor } from "./enhanced/useComposerEditor";
+import { useComposerMentions } from "./enhanced/useComposerMentions";
+import { useComposerTools } from "./enhanced/useComposerTools";
+import { useComposerVoice } from "./enhanced/useComposerVoice";
+import { useComposerWidth } from "./enhanced/useComposerWidth";
 
 /**
  * FlareComposer — the orchestrator. It owns the draft, the active panel and the
@@ -176,6 +164,7 @@ const emit = defineEmits<{
 const platform = useFlarePlatformSafe();
 const { t } = useFlareI18n();
 const root = ref<HTMLElement | null>(null);
+const { isWide, mobilePanels, phoneToolbar } = useComposerWidth(root, () => props.formFactor);
 const instance = getCurrentInstance();
 /** Voice is offered only when a recording has somewhere to go: a handler or a send-voice listener. */
 const voiceAvailable = computed(() => Boolean(props.sendVoiceHandler || instance?.vnode.props?.onSendVoice));
@@ -191,11 +180,6 @@ function setActivePanel(panel: ComposerPanel): void {
   if (props.activePanel === undefined) localPanel.value = panel;
   emit("toggle-panel", panel);
 }
-const mentionMenuOpen = ref(false);
-const mentionPickerRef = ref<InstanceType<typeof FlareMentionPicker> | null>(null);
-/** Index of the "@" the user typed to open the picker; picking a member replaces it. -1 when opened otherwise. */
-const mentionTriggerIndex = ref(-1);
-const typedMentionContext = ref<{ prefix: string; suffix: string } | null>(null);
 const voicePanelOpen = ref(false);
 const inputExpanded = ref(false);
 
@@ -260,116 +244,23 @@ const drop = useFileDrop({
 });
 const dragActive = drop.active;
 
-// ── Mentions (roster is host-provided; the picker filters, the composer inserts) ──
-const mentionCandidates = computed(() => {
-  const seen = new Set<string>();
-  return props.mentionCandidates
-    .map((candidate) => ({
-      userId: candidate.userId.trim(),
-      label: candidate.label?.trim() || candidate.userId.trim(),
-      avatarUrl: candidate.avatarUrl?.trim() || "",
-    }))
-    // The whole roster: the picker filters by name and scrolls, so no member is out of reach.
-    .filter((candidate) => {
-      if (!candidate.userId || seen.has(candidate.userId)) return false;
-      seen.add(candidate.userId);
-      return true;
-    });
-});
-const pickerCandidates = computed<FlareMentionCandidate[]>(() =>
-  mentionCandidates.value.map((candidate) => ({ id: candidate.userId, name: candidate.label, avatarUrl: candidate.avatarUrl || undefined })),
-);
-
-// ── Toolbar tools (host availability; omitted shows every tool) ─────────────
-function toolAvailable(tool: FlareComposerToolId): boolean {
-  return composerToolAvailable(props.capabilities, tool);
-}
-const emojiToolAvailable = computed(() => toolAvailable("emoji"));
-/** 单聊不摆 @:由会话的能力位决定,不看名册空不空(群聊名册加载中也是空的)。 */
-const mentionToolAvailable = computed(() => props.capabilities?.mentions !== false && toolAvailable("mention"));
-const voiceToolAvailable = computed(() => voiceAvailable.value && toolAvailable("voice"));
-const imageToolAvailable = computed(() => toolAvailable("image"));
-const richTextToolAvailable = computed(() => toolAvailable("richText"));
-const attachmentsToolAvailable = computed(() => toolAvailable("attachments"));
-/** Rich mode is the host's, but a composer without the rich-text tool does not present it. */
-const richActive = computed(() => props.richMode && richTextToolAvailable.value);
-
-// ── "+" actions: the built-in features of the panel, the same set and order on every platform ──
-// 视频 composer 自己就能拾取(PICKER_INTENTS.video,accept video/*),所以默认集里给得出这一格。
-const defaultAttachActions: FlareComposerAttachAction[] = FLARE_DEFAULT_COMPOSER_ACTION_IDS.map((id) => ({
-  id, icon: FLARE_COMPOSER_ACTION_ICONS[id], kind: "feature",
-}));
-const moreActions = computed(() =>
-  labelComposerActions<FlareComposerAttachAction>(resolveComposerActions<Component | string>({
-    defaults: defaultAttachActions,
-    capabilities: props.capabilities,
-    actions: props.actions,
-  }), t).filter((action) => voiceAvailable.value || (action.intent ?? action.id) !== "voice"),
-);
-/** "+" is offered only while it has something to show: an emptied menu closes it and hides the key. */
-const moreAvailable = computed(() => attachmentsToolAvailable.value && (moreActions.value.length > 0 || props.actionsLoading === true));
+const {
+  emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, imageToolAvailable, richTextToolAvailable,
+  richActive, moreActions, moreAvailable,
+} = useComposerTools(props, t, voiceAvailable);
 
 // ── Voice (capture through the injected adapter; preview / confirm in the panel) ──
-const voiceError = ref("");
-function showVoiceError(text: string): void {
-  voiceError.value = text;
-}
-const recorder = useVoiceRecorder({
-  adapter: useFlareVoiceRecorderAdapter(),
-  onError: (kind) => showVoiceError(t(({
-    unsupported: "composer.recordingUnavailable",
-    permissionDenied: "composer.microphonePermissionDenied",
-    microphoneMissing: "composer.microphoneMissing",
-    microphoneBusy: "composer.microphoneBusy",
-    microphone: "composer.microphoneUnavailable",
-    failed: "composer.voiceFailed",
-  } as const)[kind])),
+const { voiceError, showVoiceError, recorder, voiceSubmitting, cancelVoiceRecording, startVoiceRecording, resumeVoiceRecording, sendVoicePreview } = useComposerVoice(props, {
+  t,
+  editingBlocked,
+  voicePanelOpen,
+  inputExpanded,
+  setActivePanel,
+  onCancel: () => emit("voice-cancel"),
+  onSend: (payload) => emit("send-voice", payload),
 });
-const voiceSubmitting = ref(false);
-let voiceGeneration = 0;
-function cancelVoiceRecording(): void {
-  voiceError.value = "";
-  voiceGeneration += 1;
-  if (recorder.cancel()) emit("voice-cancel");
-}
-async function startVoiceRecording(): Promise<void> {
-  if (editingBlocked.value || props.sendBlocked || props.sending) return;
-  voiceError.value = "";
-  setActivePanel(null);
-  inputExpanded.value = false;
-  await recorder.start();
-}
-function resumeVoiceRecording(): void { voiceError.value = ""; recorder.resume(); }
-async function sendVoicePreview(): Promise<void> {
-  if (!recorder.preview.value || editingBlocked.value || props.sendBlocked || props.sending || voiceSubmitting.value) return;
-  voiceError.value = "";
-  if (recorder.elapsedMs.value < 250) { showVoiceError(t("composer.voiceTooShort")); return; }
-  const generation = voiceGeneration;
-  voiceSubmitting.value = true;
-  try {
-    await recorder.finalize();
-    if (generation !== voiceGeneration || !recorder.preview.value || editingBlocked.value || props.sendBlocked) return;
-    const payload = recorder.preview.value;
-    if (props.sendVoiceHandler) await props.sendVoiceHandler(payload);
-    else emit("send-voice", payload);
-    if (generation === voiceGeneration) {
-      recorder.clearPreview();
-      cancelVoiceRecording();
-      voicePanelOpen.value = false;
-    }
-  } catch {
-    if (generation === voiceGeneration) showVoiceError(t("composer.voiceFailed"));
-  } finally {
-    voiceSubmitting.value = false;
-  }
-}
 
 // ── Panel choreography ─────────────────────────────────────────────────────
-function closeMention(): void {
-  mentionMenuOpen.value = false;
-  mentionTriggerIndex.value = -1;
-  typedMentionContext.value = null;
-}
 function closePanels(): void {
   closeMention();
   voicePanelOpen.value = false;
@@ -440,80 +331,28 @@ watch(() => props.sendBlocked, blocked => {
 onMounted(() => document.addEventListener("pointerdown", onOutsidePointer));
 
 // ── Editor ─────────────────────────────────────────────────────────────────
-const richFormatState = ref<RichMarkdownFormatState>({
-  inline: { bold: false, strike: false, italic: false, underline: false, code: false },
-  headingLevel: null,
+const {
+  richFormatState, inputFocused, richInputRef, plainInputResetKey, isMultiline, inputRows, textarea, touchKeyboard,
+  dismissTouchKeyboard, focusInput, onInputRowMousedown, insertAtCursor, resetInput, applyFormat, applyHeadingLevel,
+  updateRichFormatState,
+} = useComposerEditor({
+  root,
+  value,
+  userText,
+  setUserText,
+  maxLength: () => props.maxLength,
+  editingBlocked,
+  richActive,
+  useRichEditor,
+  mediaPanelActive,
+  mobilePanels,
+  inputExpanded,
+  setActivePanel,
 });
-const inputFocused = ref(false);
-const richInputRef = ref<InstanceType<typeof ComposerRichMarkdownInput> | null>(null);
-const plainInputResetKey = ref(0);
 const inputExpandTitle = computed(() => (inputExpanded.value ? t("composer.collapseInput") : t("composer.expandInput")));
-const isMultiline = computed(
-  () =>
-    inputExpanded.value
-    || richActive.value
-    || value.value.includes("\n")
-    || value.value.length > 56,
-);
-const inputRows = computed(() => ({
-  minRows: inputExpanded.value ? 6 : 1,
-  maxRows: inputExpanded.value ? 14 : 6,
-}));
-function textarea(): HTMLTextAreaElement | null {
-  return root.value?.querySelector(".composer-input textarea") ?? null;
-}
-
-function touchKeyboard(): boolean {
-  return mobilePanels.value || (typeof window !== "undefined" && window.matchMedia("(any-pointer: coarse)").matches);
-}
-
-function dismissTouchKeyboard(): void {
-  if (!touchKeyboard()) return;
-  const editor = root.value?.querySelector<HTMLElement>(".composer-input textarea, .composer-rich-markdown-input__editable");
-  editor?.blur();
-}
-
-watch(mediaPanelActive, (open) => {
-  if (!open || !touchKeyboard()) return;
-  dismissTouchKeyboard();
-});
-
 function onInputFocus(): void {
   inputFocused.value = true;
   if (touchKeyboard() && (resolvedActivePanel.value || (mentionMenuOpen.value && mentionTriggerIndex.value < 0))) closePanels();
-}
-
-function focusInput(): void {
-  void nextTick(() => {
-    const applyFocus = () => {
-      if (!canFocusFlareModalTarget(root.value)) return;
-      if (mediaPanelActive.value && touchKeyboard()) return;
-      if (useRichEditor.value) {
-        richInputRef.value?.focus();
-        return;
-      }
-      textarea()?.focus({ preventScroll: true });
-    };
-    if (typeof window === "undefined") {
-      applyFocus();
-      return;
-    }
-    window.requestAnimationFrame(applyFocus);
-  });
-}
-
-/** 点输入行空白处时把焦点交给内部编辑器；点在编辑器自身上则不介入。 */
-function onInputRowMousedown(event: MouseEvent): void {
-  if (editingBlocked.value) return;
-  const target = event.target as HTMLElement | null;
-  if (!target) return;
-  // 点在真正的编辑元素上：交给浏览器原生处理（保住选中与光标定位）
-  if (target.closest("textarea, input, [contenteditable='true']")) return;
-  // 点在工具栏按钮上：不抢它们的点击
-  if (target.closest("button, a, [role='button']")) return;
-  event.preventDefault();
-  if (mediaPanelActive.value && touchKeyboard()) setActivePanel(null);
-  focusInput();
 }
 
 function toggle(panel: Exclude<ComposerPanel, null>): void {
@@ -543,158 +382,26 @@ function toggleRichMode(): void {
   focusInput();
 }
 
-function openMentionPicker(): void {
-  if (editingBlocked.value || !mentionToolAvailable.value) return;
-  setActivePanel(null);
-  voicePanelOpen.value = false;
-  cancelVoiceRecording();
-  mentionTriggerIndex.value = -1;
-  typedMentionContext.value = null;
-  mentionMenuOpen.value = !mentionMenuOpen.value;
-  if (touchKeyboard()) dismissTouchKeyboard();
-  else if (mentionMenuOpen.value) void nextTick(() => root.value?.querySelector<HTMLInputElement>(".flare-mention__search")?.focus());
-  else focusInput();
-}
-
-const typedMentionQuery = computed(() => {
-  const context = typedMentionContext.value;
-  if (!context || !value.value.startsWith(context.prefix) || !value.value.endsWith(context.suffix)) return undefined;
-  const end = value.value.length - context.suffix.length;
-  const query = value.value.slice(context.prefix.length, end);
-  return end >= context.prefix.length && !query.includes("\n") && query.length <= 40 ? query : undefined;
+const {
+  mentionMenuOpen, mentionPickerRef, mentionTriggerIndex, typedMentionContext, typedMentionQuery, pickerCandidates,
+  closeMention, openMentionPicker, onMentionPick,
+} = useComposerMentions(props, {
+  t,
+  root,
+  value,
+  userEditPending: () => userEditPending,
+  useRichEditor,
+  editingBlocked,
+  mentionToolAvailable,
+  voicePanelOpen,
+  setActivePanel,
+  cancelVoiceRecording,
+  textarea,
+  touchKeyboard,
+  dismissTouchKeyboard,
+  focusInput,
+  insertAtCursor,
 });
-
-// Typing "@" at the start of a word opens the member picker when the host provides a roster
-// (a group). An "@" inside a word, such as an email address, stays plain text.
-watch(value, (next, previous = "") => {
-  if (typedMentionContext.value && typedMentionQuery.value === undefined) {
-    closeMention();
-    return;
-  }
-  if (!userEditPending || useRichEditor.value || editingBlocked.value || mentionMenuOpen.value) return;
-  // 名册还没到 → 这次不弹(下次输入会再试);这个会话根本不支持 @ → 永远不弹。
-  if (!mentionCandidates.value.length || !mentionToolAvailable.value) return;
-  const inserted = next.length - previous.length;
-  if (inserted < 1) return;
-  // A pure insertion (a keystroke, an IME commit or a paste) starts where the strings first differ.
-  let start = 0;
-  while (start < previous.length && next[start] === previous[start]) start += 1;
-  if (next.slice(start + inserted) !== previous.slice(start)) return;
-  const index = start + inserted - 1;
-  if (next[index] !== "@" || (index > 0 && !/\s/.test(next[index - 1]))) return;
-  setActivePanel(null);
-  voicePanelOpen.value = false;
-  cancelVoiceRecording();
-  mentionTriggerIndex.value = index;
-  mentionMenuOpen.value = true;
-  // The editor keeps focus and the active token drives the inline picker on both layouts.
-  typedMentionContext.value = { prefix: next.slice(0, index + 1), suffix: next.slice(index + 1) };
-});
-
-/** Select the "@" the user typed to open the picker, so the inserted mention replaces it. */
-function selectTypedMentionTrigger(): void {
-  const index = mentionTriggerIndex.value;
-  const end = index + 1 + (typedMentionQuery.value?.length ?? 0);
-  mentionTriggerIndex.value = -1;
-  typedMentionContext.value = null;
-  const node = textarea();
-  if (index >= 0 && node && value.value[index] === "@") node.setSelectionRange(index, end);
-}
-
-function onMentionPick(picked: FlareMentionCandidate): void {
-  if (picked.isEveryone) { selectMentionEveryone(); return; }
-  const candidate = mentionCandidates.value.find((entry) => entry.userId === picked.id);
-  if (candidate) selectMention(candidate);
-}
-
-function selectMention(candidate: FlareComposerMentionCandidate): void {
-  const userId = candidate.userId.trim();
-  if (!userId) return;
-  const focusEditor = !touchKeyboard() || mentionTriggerIndex.value >= 0;
-  mentionMenuOpen.value = false;
-  selectTypedMentionTrigger();
-  // 正文里放**显示名**，不是内部 user id —— 用户不该在自己的消息里看到 `@webtest2`。
-  // 核心的提及解析按 user_id 与显示名（会话名册里的 nickname）双路匹配，
-  // 而这里的 label 正来自同一份名册，所以插显示名一样能解析到人。
-  insertAtCursor(`@${candidate.label?.trim() || userId} `, focusEditor);
-}
-
-/** @全员：插入核心提及解析认得的记号（all / everyone / 全员 / 所有人）。 */
-function selectMentionEveryone(): void {
-  const focusEditor = !touchKeyboard() || mentionTriggerIndex.value >= 0;
-  mentionMenuOpen.value = false;
-  selectTypedMentionTrigger();
-  insertAtCursor(`@${t("common.everyone")} `, focusEditor);
-}
-
-function insertAtCursor(text: string, focusEditor = !mediaPanelActive.value || !touchKeyboard()): void {
-  if (editingBlocked.value) return;
-  if (useRichEditor.value) {
-    richInputRef.value?.insertAtCursor(text, focusEditor);
-    return;
-  }
-  const node = textarea();
-  if (!node) {
-    setUserText(`${value.value}${text}`);
-    return;
-  }
-  const start = node.selectionStart ?? value.value.length;
-  const end = node.selectionEnd ?? value.value.length;
-  const joined = `${value.value.slice(0, start)}${text}${value.value.slice(end)}`;
-  const next = props.maxLength ? joined.slice(0, props.maxLength) : joined;
-  setUserText(next);
-  const shouldSwitchToRichEditor = /\[[a-z][a-z0-9_]*\]/.test(next);
-  void nextTick(() => {
-    if (shouldSwitchToRichEditor) {
-      if (focusEditor) richInputRef.value?.focus();
-      return;
-    }
-    const offset = Math.min(start + text.length, next.length);
-    if (focusEditor) node.focus();
-    node.setSelectionRange(offset, offset);
-  });
-}
-
-function resetInput(nextValue = ""): void {
-  const normalized = props.maxLength ? nextValue.slice(0, props.maxLength) : nextValue;
-  value.value = normalized;
-  const applyPlainInputValue = () => {
-    const node = textarea();
-    if (node && node.value !== normalized) {
-      node.value = normalized;
-    }
-  };
-  if (!useRichEditor.value) {
-    applyPlainInputValue();
-    plainInputResetKey.value += 1;
-    void nextTick(applyPlainInputValue);
-  }
-}
-
-/** Attach intents the platform can serve itself, and what to ask it for. */
-const PICKER_INTENTS = {
-  image: { operation: "pickImages", capability: "imagePicker" },
-  // Taking a photo (the composer menu's `camera` item): the platform's camera where it has one. On the web adapter an
-  // image input with `capture="environment"`; the photo goes the way picked pictures go (`files-drop`).
-  camera: { operation: "pickImages", capability: "imagePicker", camera: true },
-  video: { operation: "pickFiles", capability: "filePicker", accept: ["video/*"] },
-  file: { operation: "pickFiles", capability: "filePicker" },
-} as const;
-
-/**
- * An attach action the platform can serve is served here (FR-053): the composer asks the adapter and
- * reports the files it got, so every host stops clicking a hidden input of its own. Anything the
- * platform cannot do stays an intent for the host, exactly as before — including a cancelled pick,
- * which is the person saying no and means nothing more.
- */
-async function pickThrough(picker: (typeof PICKER_INTENTS)[keyof typeof PICKER_INTENTS]): Promise<void> {
-  const result = picker.operation === "pickImages"
-    ? await callPlatform(platform.adapter.value, "pickImages", "camera" in picker ? { camera: true } : { multiple: true })
-    : await callPlatform(platform.adapter.value, "pickFiles", "accept" in picker ? { accept: [...picker.accept] } : undefined);
-  if (!result.ok) return;
-  const files = result.value.map((picked) => picked.file).filter((file): file is File => file instanceof File);
-  if (files.length) emit("files-drop", files);
-}
 
 function build(id: string): void {
   const action = moreActions.value.find(item => item.id === id);
@@ -709,40 +416,12 @@ function build(id: string): void {
   closePanels();
   const picker = PICKER_INTENTS[intent as keyof typeof PICKER_INTENTS];
   if (picker && platform.capabilities.value[picker.capability] === "supported") {
-    void pickThrough(picker);
+    void pickThrough(platform.adapter.value, picker).then((files) => { if (files.length) emit("files-drop", files); });
     if (!touchKeyboard()) focusInput();
     return;
   }
   emit("build", intent);
   if (!touchKeyboard()) focusInput();
-}
-
-// Plain-textarea Markdown shortcuts; the rich editor applies formats itself.
-const markdown = useMarkdownShortcuts({
-  value: userText,
-  textarea,
-  maxLength: () => props.maxLength,
-  blocked: () => editingBlocked.value,
-  insertAtCursor,
-});
-function applyFormat(key: MarkdownShortcutKey): void {
-  if (editingBlocked.value) return;
-  if (richActive.value) {
-    richInputRef.value?.applyFormat(key);
-    return;
-  }
-  markdown.apply(key);
-}
-function applyHeadingLevel(level: RichHeadingLevel | null): void {
-  if (editingBlocked.value) return;
-  if (richActive.value) {
-    richInputRef.value?.applyHeadingLevel(level);
-    return;
-  }
-  markdown.applyHeading(level);
-}
-function updateRichFormatState(next: RichMarkdownFormatState): void {
-  richFormatState.value = next;
 }
 
 function submit(): void {
@@ -818,50 +497,11 @@ watch(useRichEditor, (enabled) => {
   if (enabled && inputFocused.value) focusInput();
 });
 
-/**
- * How wide the composer itself is — not how wide the window is. A chat in a 380px pane of a wide
- * desktop is a phone-shaped composer, and `window.innerWidth` would dress it as a desktop one.
- *
- * Everything inside the composer asks the `flare-composer` container query (composer-studio.css
- * names the container); a container query cannot style its own container, so the bar's own padding,
- * gap and background read this instead. Defaults to the desktop shape, the same side a composer
- * with no layout yet used to land on, so first paint is not a phone bar that jumps.
- */
-const isWide = ref(true);
-const viewport = useOptionalViewport();
-const mobilePanels = computed(() => props.formFactor
-  ? props.formFactor === "mobile"
-  : (viewport?.isMobile.value ?? !isWide.value) ||
-    (typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches));
-const phoneToolbar = computed(() => mobilePanels.value && !isWide.value);
-let widthObserver: ResizeObserver | undefined;
-watch(root, (element) => {
-  widthObserver?.disconnect();
-  widthObserver = undefined;
-  if (!element) return;
-  const measure = () => {
-    const width = element.getBoundingClientRect().width;
-    // A 0 means "not laid out yet" (hidden tab, pre-paint), not "very narrow".
-    if (width === 0) return;
-    // 量的是**自己这个容器**的宽度，所以门槛也要用容器级的那一档。
-    // 原来比的是窗口级的 900：聊天栏永远比窗口窄（左侧栏 72 + 会话列表 320 + 内距
-    // 约 400），于是 1280 的笔记本上这里只有 874 —— composer 永远进不了桌面形态，
-    // 工具条一直是手机那条 7 等分的键盘栏，横向摊在近 900px 上。
-    const wide = width >= FLARE_BREAKPOINT_TABLET_MIN;
-    if (wide !== isWide.value) isWide.value = wide;
-  };
-  measure();
-  if (typeof ResizeObserver !== "undefined") {
-    widthObserver = new ResizeObserver(measure);
-    widthObserver.observe(element);
-  }
-}, { flush: "post", immediate: true });
 
 onBeforeUnmount(() => {
   document.removeEventListener("pointerdown", onOutsidePointer);
   cancelVoiceRecording();
   recorder.clearPreview();
-  widthObserver?.disconnect();
 });
 </script>
 
