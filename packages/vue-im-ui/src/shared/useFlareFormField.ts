@@ -86,3 +86,22 @@ export function useFlareFormControl(explicit: {
     };
   });
 }
+
+// Form → field layout. FlareAdminForm provides its resolved label placement and
+// label width so a FlareFormField inside lines up with the NFormItems around it;
+// a placement or width the field sets itself wins.
+export interface FlareFormLayout {
+  labelPlacement: Readonly<Ref<"top" | "left">>;
+  /** CSS length of the label column while the placement is `left`. */
+  labelWidth: Readonly<Ref<string | undefined>>;
+}
+
+const FLARE_FORM_LAYOUT_KEY: InjectionKey<FlareFormLayout> = Symbol("flare-form-layout");
+
+export function provideFlareFormLayout(layout: FlareFormLayout): void {
+  provide(FLARE_FORM_LAYOUT_KEY, layout);
+}
+
+export function injectFlareFormLayout(): FlareFormLayout | null {
+  return inject(FLARE_FORM_LAYOUT_KEY, null);
+}

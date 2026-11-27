@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, useId, useSlots } from "vue";
 import { NFormItem } from "naive-ui";
 import FlareIcon from "../general/FlareIcon.vue";
-import { provideFlareFormField } from "../../shared/useFlareFormField";
+import { injectFlareFormLayout, provideFlareFormField } from "../../shared/useFlareFormField";
 // A form field wrapper — label (+ required mark), the control (default slot),
 // an optional hint, and an error message that replaces the hint when present.
 //
@@ -15,6 +15,7 @@ const props = defineProps<{
   /** Fill the remaining height of a bounded form with a scrollable picker or long control. */
   fill?: boolean;
   required?: boolean;
+  /** Plain-text hint; the `hint` slot takes links or buttons instead. */
   hint?: string;
   /** Validation tone of the hint: `warning` or `success`. An error is `error`, which replaces the hint. */
   hintTone?: "warning" | "success";
@@ -23,13 +24,22 @@ const props = defineProps<{
   error?: string;
   /** Use this id instead of the generated one; a host control of its own renders it and wires `${controlId}-hint` / `${controlId}-error`. */
   controlId?: string;
-  /** Keep the visible label alongside compact administrative controls. */
+  /** Keep the visible label alongside compact administrative controls. Default: the enclosing FlareAdminForm's placement, else `top`. */
   labelPlacement?: "top" | "left";
-  /** Left placement only: the label column's width (any CSS length), so a form's labels line up. Default: fits the label. */
+  /** Left placement only: the label column's width (any CSS length), so a form's labels line up. Default: the enclosing FlareAdminForm's label width, else fits the label. */
   labelWidth?: string;
   /** A single native query field, measured and folded by FlareAdminList. */
   native?: boolean;
 }>();
+// Slots: default (the control, with controlId / labelId / describedBy / invalid) and `hint`
+// (links or buttons; the `hint` prop stays for plain text; an error still replaces it).
+const slots = useSlots();
+const layout = injectFlareFormLayout();
+const placement = computed(() => props.labelPlacement ?? layout?.labelPlacement.value ?? "top");
+const labelColumn = computed(() =>
+  placement.value === "left" ? props.labelWidth ?? layout?.labelWidth.value : undefined,
+);
+const hasHint = computed(() => Boolean(props.hint || slots.hint));
 const uid = useId();
 const id = computed(() => props.controlId ?? `flare-field-${uid}`);
 const labelId = computed(() => `${id.value}-label`);
@@ -37,7 +47,7 @@ const hintId = computed(() => `${id.value}-hint`);
 const errorId = computed(() => `${id.value}-error`);
 const counterId = computed(() => `${id.value}-counter`);
 const describedBy = computed(() => props.error ? errorId.value
-  : [props.hint ? hintId.value : undefined, props.counter ? counterId.value : undefined].filter(Boolean).join(' ') || undefined);
+  : [hasHint.value ? hintId.value : undefined, props.counter ? counterId.value : undefined].filter(Boolean).join(' ') || undefined);
 const { boundId } = provideFlareFormField({
   id,
   labelId: computed(() => (props.label ? labelId.value : undefined)),
@@ -59,7 +69,7 @@ const labelFor = computed(
     :content-style="{ minWidth: '0' }"
     :label-props="{ id: labelId, for: labelFor }"
     :required="required"
-    :show-feedback="!!(error || hint || counter)"
+    :show-feedback="!!(error || hasHint || counter)"
     :validation-status="error ? 'error' : undefined"
   >
     <slot
@@ -70,7 +80,7 @@ const labelFor = computed(
     />
     <template #feedback>
       <span v-if="error" :id="errorId">{{ error }}</span>
-      <template v-else><span v-if="hint" :id="hintId">{{ hint }}</span><span v-if="counter" :id="counterId" class="flare-form-field__counter">{{ counter }}</span></template>
+      <template v-else><span v-if="hasHint" :id="hintId"><slot name="hint">{{ hint }}</slot></span><span v-if="counter" :id="counterId" class="flare-form-field__counter">{{ counter }}</span></template>
     </template>
   </NFormItem>
   <div
@@ -79,9 +89,9 @@ const labelFor = computed(
     :class="{
       'has-error': !!error,
       'is-fill': fill,
-      'flare-form-field--inline': labelPlacement === 'left',
+      'flare-form-field--inline': placement === 'left',
     }"
-    :style="labelPlacement === 'left' && labelWidth ? { '--field-label-width': labelWidth } : undefined"
+    :style="labelColumn ? { '--field-label-width': labelColumn } : undefined"
   >
     <div v-if="label" class="flare-form-field__header">
       <!-- The control carries aria-required, which screen readers say as 「必填」; the star is only seen. -->
@@ -102,12 +112,12 @@ const labelFor = computed(
       />
     </div>
     <!-- R6: under the control — the error (icon 16 + caption) or the help, and the counter at the end. -->
-    <div v-if="error || hint || counter" class="flare-form-field__footer">
+    <div v-if="error || hasHint || counter" class="flare-form-field__footer">
       <p v-if="error" :id="errorId" class="flare-form-field__error">
         <FlareIcon name="error" size="sm" aria-hidden="true" /><span>{{ error }}</span>
       </p>
-      <p v-else-if="hint" :id="hintId" class="flare-form-field__hint" :class="{ 'is-warning': hintTone === 'warning', 'is-success': hintTone === 'success' }" :role="hintTone ? 'status' : undefined">
-        {{ hint }}
+      <p v-else-if="hasHint" :id="hintId" class="flare-form-field__hint" :class="{ 'is-warning': hintTone === 'warning', 'is-success': hintTone === 'success' }" :role="hintTone ? 'status' : undefined">
+        <slot name="hint">{{ hint }}</slot>
       </p>
       <span v-if="counter" :id="counterId" class="flare-form-field__counter">{{ counter }}</span>
     </div>

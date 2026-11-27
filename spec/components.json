@@ -7269,7 +7269,9 @@
             "en": "Accepts a desktop file drag in the timeline and reports the dropped files through filesDrop.",
             "zh": "允许把本地文件拖到消息区，通过 filesDrop 把文件交给宿主。"
           },
-          "platforms": ["vue"]
+          "platforms": [
+            "vue"
+          ]
         },
         {
           "name": "fileDropBlocked",
@@ -7278,7 +7280,9 @@
             "en": "While offline or read-only, suppresses file selection and keeps the browser from opening a dropped file.",
             "zh": "离线或只读时拒绝拖入的文件，并阻止浏览器打开该文件。"
           },
-          "platforms": ["vue"]
+          "platforms": [
+            "vue"
+          ]
         },
         {
           "name": "loadingOlder",
@@ -24342,8 +24346,8 @@
           "type": "string",
           "required": false,
           "description": {
-            "zh": "提示文案。",
-            "en": "Hint text."
+            "zh": "纯文字提示；要放链接或按钮用 `hint` 插槽。",
+            "en": "Plain-text hint; use the `hint` slot for links or buttons."
           }
         },
         {
@@ -24395,8 +24399,8 @@
             "vue"
           ],
           "description": {
-            "en": "Label above the control, or in a left column.",
-            "zh": "标签在控件上方，或在左侧一列。"
+            "en": "Label above the control, or in a left column. Default: the enclosing FlareAdminForm's placement (left on wide, top on narrow), else top; a value set here wins.",
+            "zh": "标签在控件上方，或在左侧一列。默认跟随外层 FlareAdminForm 的位置（宽屏在左、窄屏在上），没有外层表单时在上方；这里设置的值优先。"
           }
         },
         {
@@ -24407,8 +24411,8 @@
             "vue"
           ],
           "description": {
-            "en": "Left placement only: the label column width (CSS length) so a form's labels line up.",
-            "zh": "仅左侧布局：标签列宽度（CSS 长度），让整张表单标签对齐。"
+            "en": "Left placement only: the label column width (CSS length) so a form's labels line up. Default: the enclosing FlareAdminForm's labelWidth; a value set here wins.",
+            "zh": "仅左侧布局：标签列宽度（CSS 长度），让整张表单标签对齐。默认取外层 FlareAdminForm 的 labelWidth；这里设置的值优先。"
           }
         },
         {
@@ -24426,6 +24430,10 @@
       ],
       "states": [],
       "events": [],
+      "slots": [
+        "default",
+        "hint"
+      ],
       "platforms": {
         "vue": {
           "package": "@flare-im/vue-ui",

@@ -25,6 +25,10 @@ const opts = [{ value: "zh", label: "简体中文" }, { value: "en", label: "Eng
       <FlareFormField label="域名" label-placement="left" label-width="72px" hint="可以访问" hint-tone="success">
         <FlareInput model-value="im.example.com" aria-label="域名" status="success" />
       </FlareFormField>
+      <FlareFormField label="邀请码" hint="填写邀请码">
+        <FlareInput model-value="" placeholder="输入邀请码" />
+        <template #hint>没有邀请码？<a href="#form-field">联系管理员</a></template>
+      </FlareFormField>
       <FlareButton label="保存" block />
     </div>
   </DemoStage>

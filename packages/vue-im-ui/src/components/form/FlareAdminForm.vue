@@ -6,6 +6,7 @@ let activePicker: { form: HTMLElement; picker: HTMLElement } | undefined;
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { NForm } from "naive-ui";
+import { provideFlareFormLayout } from "../../shared/useFlareFormField";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -80,6 +81,13 @@ const placement = computed(() =>
       : "left"
     : props.labelPlacement,
 );
+// FlareFormFields inside follow the same responsive placement and label column.
+provideFlareFormLayout({
+  labelPlacement: placement,
+  labelWidth: computed(() =>
+    typeof props.labelWidth === "number" ? `${props.labelWidth}px` : props.labelWidth,
+  ),
+});
 let observer: ResizeObserver | undefined;
 onMounted(() => {
   document.addEventListener("keydown", onPopupEscape, true);
@@ -154,6 +162,10 @@ defineExpose({ form });
   margin-block-start: var(--flare-size-spacing-md);
   padding-block-start: var(--flare-size-spacing-md);
   border-block-start: 1px solid var(--flare-color-border-secondary);
+}
+/* Fields wrapped directly by the form keep the same row spacing as FlareAdminFormGrid. */
+.flare-admin-form > :deep(.flare-form-field + .flare-form-field) {
+  margin-block-start: var(--flare-size-spacing-sm);
 }
 .flare-admin-form > :deep(details) {
   margin-bottom: var(--flare-size-spacing-md);

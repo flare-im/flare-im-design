@@ -8,6 +8,8 @@ Console通过`@flare-im/vue-ui/admin`复用`FlareAdminForm`，不再在每个CRU
 - 套餐配额、公告时间网格和复杂规则编辑器显式`label-placement="top"`，避免将多列里的输入压缩到不可用。已有字段分组、校验和错误反馈保留。
 - 长 JSON 默认值、ID 和校验反馈在字段内完整换行，不截断；反馈正文底部保留8px，避免紧贴后续字段。该规则也覆盖表单里组合的原生结构化编辑器，不修改字段值或业务校验。
 - `disabled`转交Naive表单；`model`／`rules`／校验设置、class／style／可访问属性和原生submit监听直接透传；组件不添加提交、确认、重试或权限判断。实际Naive实例可通过暴露的`form`访问。
+- 表单里的`FlareFormField`跟随同一套标签布局：表单经provide把当前的标签位置（宽屏在左、窄屏在上）和`labelWidth`交给内部字段，字段自己写了`label-placement`或`label-width`时以字段为准。表单直接包着的相邻`FlareFormField`之间留8px，与`FlareAdminFormGrid`的行距一致。
+- 字段提示要放链接或按钮时用`FlareFormField`的`hint`插槽；`hint`属性只放纯文字。有错误时错误仍替换提示。
 - ResizeObserver只改变标签展示；不克隆model、不重挂载字段、不创建业务状态；卸载时断开观察器。宿主仍须保留原签名／范围／权限／写锁及未知结果核对流程。
 
 ```vue
@@ -15,6 +17,10 @@ Console通过`@flare-im/vue-ui/admin`复用`FlareAdminForm`，不再在每个CRU
   <n-form-item label="名称" path="name">
     <n-input v-model:value="form.name" :input-props="{ 'aria-label': '名称' }" />
   </n-form-item>
+  <FlareFormField label="发布说明" hint="填写本次变更">
+    <FlareInput v-model="form.notes" />
+    <template #hint>按模板填写，<FlareButton variant="text" label="插入模板" @click="insertTemplate" /></template>
+  </FlareFormField>
 </FlareAdminForm>
 ```
 
