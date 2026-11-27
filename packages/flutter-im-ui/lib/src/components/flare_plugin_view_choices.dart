@@ -1,0 +1,290 @@
+part of 'flare_plugin_view.dart';
+
+/// The choices state [FlarePluginViewState] reads.
+extension _FlarePluginViewChoices on FlarePluginViewState {
+  List<int> _viewSelection(FlarePluginChoicesBlock block) => [
+    for (final option in block.options)
+      if (option.selected) option.index,
+  ];
+
+  bool _sameSet(List<int> a, List<int> b) =>
+      a.length == b.length &&
+      (List.of(a)..sort()).join(',') == (List.of(b)..sort()).join(',');
+
+  bool _interactive(FlarePluginChoicesBlock block, int index) =>
+      !flarePluginReadOnly(widget.view) &&
+      block.action != null &&
+      !block.closed &&
+      !_locked &&
+      _pending?.block != index &&
+      widget.onAction != null;
+
+  List<int> _shown(FlarePluginChoicesBlock block, int index) {
+    final pending = _pending;
+    if (pending != null && pending.block == index) return pending.selection;
+    if (block.multiple && block.action != null && !block.closed)
+      return _drafts[index] ?? _viewSelection(block);
+    return _viewSelection(block);
+  }
+
+  List<int> _draft(FlarePluginChoicesBlock block, int index) =>
+      _drafts[index] ?? _viewSelection(block);
+
+  bool _submitEnabled(FlarePluginChoicesBlock block, int index) {
+    final draft = _draft(block, index);
+    return draft.isNotEmpty &&
+        !_sameSet(draft, _viewSelection(block)) &&
+        flarePluginWithinCap(block, draft);
+  }
+
+  /// The options the cap holds back while the block can be chosen.
+  Set<int> _capped(FlarePluginChoicesBlock block, int index) {
+    if (!_interactive(block, index)) return const {};
+    final draft = _draft(block, index);
+    return {
+      for (final option in block.options)
+        if (flarePluginChoiceCapped(block, draft, option.index)) option.index,
+    };
+  }
+}
+
+class _ChoicesBlock extends StatelessWidget {
+  const _ChoicesBlock({
+    required this.block,
+    required this.selected,
+    required this.interactive,
+    this.capped = const {},
+    required this.submitEnabled,
+    required this.submitLoading,
+    required this.onPick,
+    required this.onSubmit,
+  });
+  final FlarePluginChoicesBlock block;
+  final List<int> selected;
+  final bool interactive;
+
+  /// Options the cap holds back: listed, dimmed and not tappable.
+  final Set<int> capped;
+  final bool submitEnabled;
+  final bool submitLoading;
+  final ValueChanged<int> onPick;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final strings = FlareStrings.of(context);
+    final chosen = selected.toSet();
+    // The block's total is only the denominator of the shares (a voter count
+    // or the sum of the counts): the kit cannot tell people from votes, so it
+    // never draws it. How many took part is the plugin's to say.
+    final footer = [
+      ?flarePluginChoiceCapHint(block, strings),
+      if (block.closed) strings.pluginViewEnded,
+    ].join(' · ');
+    final boxes = block.multiple && interactive;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final option in block.options) ...[
+          _ChoiceRow(
+            key: ValueKey('flare-plugin-option-${option.index}'),
+            option: option,
+            showResults: block.showResults,
+            selected: chosen.contains(option.index),
+            box: boxes,
+            capped: interactive && capped.contains(option.index),
+            onTap: interactive && !capped.contains(option.index)
+                ? () => onPick(option.index)
+                : null,
+          ),
+          const SizedBox(height: FlareSizes.spacingXs),
+        ],
+        if (interactive && block.multiple && block.action != null)
+          Padding(
+            padding: const EdgeInsets.only(top: FlareSizes.spacingXs),
+            child: FlareButton(
+              key: const ValueKey('flare-plugin-choices-submit'),
+              label: block.action!.label,
+              variant: block.action!.style == FlarePluginActionStyle.danger
+                  ? FlareButtonVariant.danger
+                  : FlareButtonVariant.primary,
+              block: true,
+              loading: submitLoading,
+              disabled: !submitEnabled || submitLoading,
+              onPressed: onSubmit,
+            ),
+          ),
+        if (footer.isNotEmpty)
+          Text(
+            footer,
+            key: const ValueKey('flare-plugin-choices-footer'),
+            style: TextStyle(
+              fontSize: FlareSizes.fontSizeSm,
+              color: colors.textTertiary,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
+    super.key,
+    required this.option,
+    required this.showResults,
+    required this.selected,
+    required this.box,
+    this.capped = false,
+    this.onTap,
+  });
+  final FlarePluginChoice option;
+  final bool showResults;
+  final bool selected;
+  final bool box;
+
+  /// Held back by the cap: drawn at the disabled opacity, read as disabled.
+  final bool capped;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final strings = FlareStrings.of(context);
+    final percent = (option.percent ?? 0).clamp(0, 100);
+    final votes = strings.pluginViewVotesCount(
+      option.count ?? 0,
+      flareCopyLocaleOf(context),
+    );
+    final radius = BorderRadius.circular(FlareSizes.radiusMd);
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: FlareSizes.touchTarget),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.bgPrimary,
+          borderRadius: radius,
+          border: Border.all(
+            color: selected ? colors.borderSelected : colors.borderSecondary,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            children: [
+              if (showResults)
+                Positioned.fill(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FractionallySizedBox(
+                      key: const ValueKey('flare-plugin-option-bar'),
+                      widthFactor: percent / 100,
+                      heightFactor: 1,
+                      child: ColoredBox(
+                        color: Color.lerp(
+                          colors.bgPrimary,
+                          colors.primary,
+                          0.14,
+                        )!,
+                      ),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FlareSizes.spacing2sm,
+                  vertical: FlareSizes.spacingSm,
+                ),
+                child: Row(
+                  children: [
+                    if (box) ...[
+                      Container(
+                        width: FlareSizes.iconSizeSm,
+                        height: FlareSizes.iconSizeSm,
+                        decoration: BoxDecoration(
+                          color: selected ? colors.primary : null,
+                          borderRadius: BorderRadius.circular(
+                            FlareSizes.radiusXs,
+                          ),
+                          border: Border.all(
+                            color: selected
+                                ? colors.primary
+                                : colors.borderPrimary,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: selected
+                            ? FlareIcon(
+                                'check',
+                                size: FlareSizes.fontSizeSm,
+                                color: colors.bgPrimary,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(width: FlareSizes.spacingSm),
+                    ],
+                    Expanded(
+                      child: Text(
+                        option.label,
+                        style: TextStyle(
+                          fontSize: FlareSizes.fontSizeMd,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (selected && !box) ...[
+                      const SizedBox(width: FlareSizes.spacingXs),
+                      FlareIcon(
+                        'check',
+                        key: const ValueKey('flare-plugin-option-check'),
+                        size: FlareSizes.iconSizeSm,
+                        color: colors.primaryText,
+                      ),
+                    ],
+                    if (showResults) ...[
+                      const SizedBox(width: FlareSizes.spacingSm),
+                      Text(
+                        '$percent%',
+                        key: const ValueKey('flare-plugin-option-percent'),
+                        style: TextStyle(
+                          fontSize: FlareSizes.fontSizeSm,
+                          color: colors.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: FlareSizes.spacingXs),
+                      Text(
+                        votes,
+                        key: const ValueKey('flare-plugin-option-votes'),
+                        style: TextStyle(
+                          fontSize: FlareSizes.fontSizeSm,
+                          color: colors.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final value = showResults ? '$percent%, $votes' : null;
+    return Semantics(
+      button: onTap != null && !box,
+      checked: box ? selected : null,
+      selected: selected,
+      enabled: capped ? false : null,
+      value: value,
+      child: onTap == null
+          ? (capped ? Opacity(opacity: FlareOpacity.disabled, child: row) : row)
+          : Material(
+              type: MaterialType.transparency,
+              child: InkWell(onTap: onTap, borderRadius: radius, child: row),
+            ),
+    );
+  }
+}
