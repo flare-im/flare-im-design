@@ -1,0 +1,621 @@
+part of 'flare_message_bodies.dart';
+
+/// location — the static map (or a drawn map with a centre pin), then the
+/// place and its address. The card is a control only with [onOpen]; inside
+/// [FlareMessageContentView] a host without its own handler gets the default
+/// map link of the platform (`spec/location-vectors.json`) through `onOpenLink`.
+/// The lines under the map are [flareLocationCardLines] (`cardLines`): never a
+/// blank line — without a title the address moves up, the coordinate stands in
+/// for what is missing, and without any of them the card reads
+/// `locationCardPlace`. Spec: Message/LocationMessage.
+class FlareLocationMessage extends StatelessWidget {
+  const FlareLocationMessage({
+    super.key,
+    required this.title,
+    this.address = '',
+    this.latitude,
+    this.longitude,
+    this.snapshotUrl,
+    this.provider = FlareLocationProvider.osm,
+    this.onOpen,
+  });
+
+  final String title;
+  final String address;
+
+  /// WGS-84 latitude, -90..90.
+  final double? latitude;
+
+  /// WGS-84 longitude, -180..180.
+  final double? longitude;
+
+  /// Signed static map from the host (the geo proxy); without it, or when it
+  /// fails, the drawn map shows.
+  final String? snapshotUrl;
+
+  /// The tenant's map service: which web map the default link opens.
+  final FlareLocationProvider provider;
+  final VoidCallback? onOpen;
+
+  /// The card's width and its map's height (`cardMap`); the IM SDK asks
+  /// for the snapshot at twice that.
+  static const Size mapSize = Size(264, 132);
+
+  /// The default links of this card, or null without a valid coordinate.
+  FlareLocationMapLinks? get links => flareLocationMapLinks(
+    latitude: latitude ?? double.nan,
+    longitude: longitude ?? double.nan,
+    title: title,
+    provider: provider,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FlareColors.of(context);
+    final strings = FlareStrings.of(context);
+    final lines = flareLocationCardLines(
+      title: title,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+      place: strings.locationCardPlace,
+    );
+    final card = ClipRRect(
+      borderRadius: _bubbleRadius(),
+      child: Container(
+        width: mapSize.width,
+        decoration: BoxDecoration(
+          color: c.bgPrimary,
+          border: Border.all(color: c.borderSecondary),
+          borderRadius: _bubbleRadius(),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: mapSize.height,
+              child: FlareLocationMapSurface(
+                src: snapshotUrl,
+                // OpenStreetMap's licence (ODbL) asks for its credit wherever
+                // its map shows; AMap's static map carries its own.
+                attribution: provider == FlareLocationProvider.osm
+                    ? strings.locationOsmAttribution
+                    : null,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FlareSizes.spacingMd,
+                vertical: FlareSizes.spacingSm,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    lines.primary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: FlareSizes.fontSizeLg,
+                      fontWeight: FontWeight.w500,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  if (lines.secondary case final secondary?)
+                    Text(
+                      secondary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: FlareSizes.fontSizeSm,
+                        color: c.textTertiary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final label = lines.lines.join(', ');
+    return Semantics(
+      container: true,
+      button: onOpen != null,
+      label: label,
+      hint: onOpen == null ? null : strings.locationOpenInMaps,
+      excludeSemantics: true,
+      child: onOpen == null
+          ? card
+          : Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onOpen,
+                borderRadius: _bubbleRadius(),
+                child: card,
+              ),
+            ),
+    );
+  }
+}
+
+/// contact / business card — avatar (image or pastel initials) + name /
+/// subtitle. With [onOpen] the card is a control that reports [userId], so the
+/// host opens the person's profile; without it the card only displays (and
+/// draws no chevron). Spec: Message/ContactMessage.
+class FlareContactMessage extends StatelessWidget {
+  const FlareContactMessage({
+    super.key,
+    required this.name,
+    this.subtitle,
+    this.avatarUrl,
+    this.userId = '',
+    this.onOpen,
+  });
+
+  final String name;
+  final String? subtitle;
+  final String? avatarUrl;
+
+  /// The person the card names; [onOpen] receives it.
+  final String userId;
+  final ValueChanged<String>? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FlareColors.of(context);
+    final tint = FlareAvatar.seedTint(name, c);
+    final open = onOpen;
+    final avatar = ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: _netImage(
+          avatarUrl,
+          placeholder: Container(
+            alignment: Alignment.center,
+            color: tint.$1,
+            child: Text(
+              _initials(name),
+              style: TextStyle(
+                color: tint.$2,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return _tap(
+      open == null ? null : () => open(userId),
+      Container(
+        constraints: const BoxConstraints(minWidth: 240),
+        padding: EdgeInsets.zero,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            avatar,
+            const SizedBox(width: 12),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    name,
+                    style: TextStyle(
+                      fontSize: FlareSizes.fontSizeXl,
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  if (subtitle != null && subtitle!.isNotEmpty)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: c.textTertiary),
+                    ),
+                ],
+              ),
+            ),
+            if (open != null) ...[
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, size: 16, color: c.textTertiary),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// link card — thumbnail + title + optional description + domain; emits `onOpen`.
+class FlareLinkCardMessage extends StatelessWidget {
+  const FlareLinkCardMessage({
+    super.key,
+    required this.title,
+    this.domain = '',
+    this.thumb,
+    this.description,
+    this.onOpen,
+    this.icon,
+    this.descriptionMaxLines = 2,
+  });
+
+  final String title;
+  final String domain;
+  final String? thumb;
+  final String? description;
+  final VoidCallback? onOpen;
+  final Widget? icon;
+  final int? descriptionMaxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FlareColors.of(context);
+    return _tap(
+      onOpen,
+      Container(
+        constraints: const BoxConstraints(maxWidth: 300),
+        padding: const EdgeInsets.symmetric(
+          horizontal: FlareSizes.spacing2sm,
+          vertical: 8,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null)
+              icon!
+            else
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: _netImage(
+                    thumb,
+                    placeholder: Container(
+                      alignment: Alignment.center,
+                      color: c.bgTertiary,
+                      child: Icon(
+                        Icons.image_outlined,
+                        size: 22,
+                        color: c.textTertiary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: FlareSizes.fontSizeLg,
+                      fontWeight: FontWeight.w500,
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  if (description != null && description!.isNotEmpty)
+                    Text(
+                      description!,
+                      maxLines: descriptionMaxLines,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: c.textSecondary),
+                    ),
+                  const SizedBox(height: 3),
+                  if (domain.isNotEmpty)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.link, size: 12, color: c.textTertiary),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            domain,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: c.textTertiary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A vote option for [FlareVoteMessage].
+class FlareVoteOption {
+  const FlareVoteOption(this.text, [this.pct]);
+  final String text;
+  final int? pct;
+}
+
+/// vote — title over option rows with proportional bars; emits `onSelect`.
+class FlareVoteMessage extends StatelessWidget {
+  const FlareVoteMessage({
+    super.key,
+    required this.title,
+    this.options = const [],
+    this.total,
+    this.onSelect,
+  });
+
+  final String title;
+  final List<FlareVoteOption> options;
+  final String? total;
+  final void Function(FlareVoteOption option, int index)? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FlareColors.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 220),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: FlareSizes.spacing2sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.bar_chart, size: 16, color: c.textPrimary),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: FlareSizes.fontSizeLg,
+                    color: c.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < options.length; i++) ...[
+            _tap(
+              onSelect == null ? null : () => onSelect!(options[i], i),
+              _VoteRow(option: options[i], colors: c),
+            ),
+            if (i < options.length - 1) const SizedBox(height: 6),
+          ],
+          if (total != null && total!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(total!, style: TextStyle(fontSize: 11, color: c.textTertiary)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _VoteRow extends StatelessWidget {
+  const _VoteRow({required this.option, required this.colors});
+  final FlareVoteOption option;
+  final FlareColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(7),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ColoredBox(
+              color: colors.textPrimary.withValues(alpha: 0.08),
+            ),
+          ),
+          if (option.pct != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: (option.pct!.clamp(0, 100)) / 100,
+                child: ColoredBox(
+                  color: colors.primary.withValues(alpha: 0.16),
+                  child: const SizedBox(height: 30),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: FlareSizes.spacing2sm,
+              vertical: 7,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    option.text,
+                    style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                  ),
+                ),
+                if (option.pct != null)
+                  Text(
+                    '${option.pct}%',
+                    style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// task — checkbox + title (struck through when done) + meta; emits `onToggle`.
+class FlareTaskMessage extends StatelessWidget {
+  const FlareTaskMessage({
+    super.key,
+    required this.title,
+    this.meta,
+    this.done = false,
+    this.onToggle,
+  });
+
+  final String title;
+  final String? meta;
+  final bool done;
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FlareColors.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 220),
+      padding: EdgeInsets.zero,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // A checkbox named by the task it completes; the title beside it is
+          // what a screen reader reads with the checked state.
+          FlareIconControl(
+            label: title,
+            checked: done,
+            onTap: onToggle,
+            tooltip: false,
+            child: Container(
+              width: 20,
+              height: 20,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: done ? c.primary : null,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: done ? c.primary : c.borderPrimary,
+                  width: 1.5,
+                ),
+              ),
+              child: done
+                  ? const FlareIcon('check', size: 13, color: Colors.white)
+                  : null,
+            ),
+          ),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: FlareSizes.fontSizeLg,
+                      fontWeight: FontWeight.w500,
+                      color: done ? c.textTertiary : c.textPrimary,
+                      decoration: done ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                ),
+                if (meta != null && meta!.isNotEmpty)
+                  Text(
+                    meta!,
+                    style: TextStyle(fontSize: 11, color: c.textTertiary),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// sticker — a bare, larger glyph/image (no bubble); emits `onTap`.
+class FlareStickerMessage extends StatelessWidget {
+  const FlareStickerMessage({
+    super.key,
+    this.emoji = '🐱',
+    this.src,
+    this.image,
+    this.packageId,
+    this.stickerId,
+    this.width,
+    this.height,
+    this.onTap,
+  });
+
+  final String emoji;
+  final String? src;
+  final Widget? image;
+  final String? packageId;
+  final String? stickerId;
+  final double? width;
+  final double? height;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _tap(
+      onTap,
+      image ??
+          (src == null && stickerId == null
+              ? FlareEmojiMessage(emoji: emoji)
+              : FlareStickerPackMessage(
+                  stickerId: stickerId ?? '',
+                  packageId: packageId,
+                  url: src,
+                  width: width,
+                  height: height,
+                )),
+    );
+  }
+}
+
+/// emoji — a bare, large emoji (no bubble); emits `onTap`.
+class FlareEmojiMessage extends StatelessWidget {
+  const FlareEmojiMessage({super.key, this.emoji = '🎉', this.onTap});
+
+  final String emoji;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _tap(onTap, FlareEmojiPackMessage(emoji: emoji));
+  }
+}
+
+/// notification / system — a centered pill.
+class FlareSystemMessage extends StatelessWidget {
+  const FlareSystemMessage({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FlareColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: c.bgTertiary,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(text, style: TextStyle(fontSize: 12, color: c.textTertiary)),
+    );
+  }
+}
