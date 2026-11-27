@@ -64,7 +64,7 @@ const tokens = JSON.parse(readFileSync(resolve(__dirname, "../../../../../tokens
 const cardSource = readFileSync(resolve(__dirname, "FlareRedPacketCard.vue"), "utf8");
 
 it("uses the same localized packet brand as the native kits", () => {
-  const brand = JSON.parse(readFileSync(resolve(__dirname, "../../../../../strings/en.json"), "utf8")).packetBrand;
+  const brand = JSON.parse(readFileSync(resolve(__dirname, "../../../../../strings/kit-native.json"), "utf8")).fields.packetBrand;
   for (const [locale, key] of [["zh-CN", "zh"], ["en-US", "en"]] as const) {
     const card = render({ blessing: "Hello" }, locale);
     expect(card.get(".flare-red-packet__brand-name").text()).toBe(brand[key]);

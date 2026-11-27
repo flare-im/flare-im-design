@@ -41,7 +41,7 @@ ContentView().flareStrings(brandedEnglish)
 
 ## Generation and validation
 
-Edit Chinese defaults on the corresponding `FlareStringsTable` properties, English text in `strings/en.json`, and formatter rules in `strings/en-formats.json`. Run `npm run generate`, `npm run check:strings`, and `npm run check:generated`. On macOS, run `cd packages/ios-im-ui && swift test` to validate real compilation and the full native suite.
+Edit Chinese defaults and English text in `strings/kit-native.json` (it generates `FlareStringsTable`), and formatter rules in `strings/en-formats.json`. Run `npm run generate`, `npm run check:strings`, and `npm run check:generated`. On macOS, run `cd packages/ios-im-ui && swift test` to validate real compilation and the full native suite.
 
 ## Callbacks / Events
 

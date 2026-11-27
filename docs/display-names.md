@@ -98,7 +98,7 @@ Vue 的 `strings` 可以是 `useFlareI18n().t`（宿主覆盖的 `displayName.*`
 | 成员分隔符 | `displayName.separator`：`、` / `, ` | `displayNameSeparator` |
 | 其余成员 | `displayName.membersMore`：`{names}等 {total} 人` / `{names} and {others} other(s)`（参数 `names`、`total`、`others`，`count` = `others` 用于选复数） | `displayNameMembersMore(names, total, others)`：中文默认用 `total`，英文预设用 `others` |
 
-原生英文预设由 `strings/en.json` 生成，函数字段的英文写在各端 `EnglishFormats`，与 `strings/en-formats.json` 对账。
+原生 `FlareStrings`（中文默认与英文预设）由 `strings/kit-native.json` 生成，函数字段的英文写在各端 `EnglishFormats`，与 `strings/en-formats.json` 对账。
 
 ## 宿主接线
 

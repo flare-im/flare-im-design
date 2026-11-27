@@ -15,10 +15,11 @@ Map<String, dynamic> _read(String name) =>
         as Map<String, dynamic>;
 
 /// The English copy of the keys the shared strings source registered for this
-/// round, from strings/en.json, until the generated preset carries them.
+/// round, from strings/kit-native.json, until the generated preset carries them.
 FlareStrings english() {
   final en =
-      jsonDecode(File('../../strings/en.json').readAsStringSync())
+      (jsonDecode(File('../../strings/kit-native.json').readAsStringSync())
+              as Map<String, dynamic>)['fields']
           as Map<String, dynamic>;
   String of(String key) => (en[key] as Map<String, dynamic>)['en'] as String;
   return flareStringsEnglish.copyWith(

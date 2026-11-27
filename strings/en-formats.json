@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "The FlareStrings fields that are functions (of a count, a name, a kind) and their English and Chinese copy for given arguments — what strings/en.json, which holds plain strings, cannot. `zh` is the kit default, `en` the English preset (Compose flareStringsEnglish, SwiftUI FlareStrings.english, Flutter flareStringsEnglish). An argument is a number, a string, {kind} (FlarePermissionKind, lower camel case) or {state} (FlarePermissionState). A count takes the English one form at 1 (spec/plural-vectors.json). `kits` lists the kits whose English preset covers the field; a kit's test checks every case it is listed in, and that every function field it declares has a case.",
+  "note": "The FlareStrings fields that are functions (of a count, a name, a kind) and their English and Chinese copy for given arguments — what strings/kit-native.json, which holds the plain strings' English, cannot. `zh` is the kit default, `en` the English preset (Compose flareStringsEnglish, SwiftUI FlareStrings.english, Flutter flareStringsEnglish). An argument is a number, a string, {kind} (FlarePermissionKind, lower camel case) or {state} (FlarePermissionState). A count takes the English one form at 1 (spec/plural-vectors.json). `kits` lists the kits whose English preset covers the field; a kit's test checks every case it is listed in, and that every function field it declares has a case.",
   "cases": [
     {
       "field": "readTab",

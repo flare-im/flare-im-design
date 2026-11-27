@@ -136,8 +136,8 @@ The 2.0 RC replaces the former oversized named-argument initializer with this
 closure. Existing default construction, property reads/writes and key paths remain
 available; copied values stay isolated through copy-on-write storage. See the
 [migration note](../../docs/release/migration/2.0-rc-to-2.0.md#swiftui-localization-initialization).
-Chinese defaults live on `FlareStringsTable` properties; English text comes from
-`strings/en.json` and formatter presets from `strings/en-formats.json`. Run
+`FlareStringsTable` is generated: its Chinese defaults and English text live in
+`strings/kit-native.json`, and formatter presets in `strings/en-formats.json`. Run
 `npm run generate` at the repository root after changing them.
 
 ### Build and test

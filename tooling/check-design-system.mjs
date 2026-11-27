@@ -13,7 +13,7 @@ const checks = [
   ["platform signature drift", "node", ["spec/signature-report.mjs", "--json"]],
   ["generated tokens", "node", ["tokens/build.mjs", "--check"]],
   ["cross-platform visual contract", "node", ["tooling/check-cross-platform-visual.mjs"]],
-  ["generated English strings", "node", ["strings/build.mjs", "--check"]],
+  ["generated kit strings", "node", ["strings/build.mjs", "--check"]],
   ["generated app strings", "node", ["strings/build-app.mjs", "--check"]],
   ["theme contract", "node", ["tooling/check-theme-contract.mjs"]],
   ["component layer map", "node", ["spec/build-component-layers.mjs", "--check"]],

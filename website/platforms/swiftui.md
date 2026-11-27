@@ -41,7 +41,7 @@ ContentView().flareStrings(brandedEnglish)
 
 ## 生成与验证
 
-修改默认中文时编辑 `FlareStringsTable` 中对应字段；英文在 `strings/en.json`，格式化规则在 `strings/en-formats.json`。运行 `npm run generate`、`npm run check:strings` 与 `npm run check:generated`。在 macOS 运行 `cd packages/ios-im-ui && swift test`，确保真实编译与完整原生测试通过。
+默认中文与英文都在 `strings/kit-native.json`（由它生成 `FlareStringsTable`）；格式化规则在 `strings/en-formats.json`。运行 `npm run generate`、`npm run check:strings` 与 `npm run check:generated`。在 macOS 运行 `cd packages/ios-im-ui && swift test`，确保真实编译与完整原生测试通过。
 
 ## Callbacks / Events
 

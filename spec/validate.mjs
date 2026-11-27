@@ -378,16 +378,16 @@ for (const c of spec.components) {
     for (const icon of [...Object.values(composer.defaultIcons ?? {}), composer.pluginFallbackIcon]) {
       if (!registry.has(icon)) errors.push(`composerActions: icon "${icon}" is not a registry name (packages/vue-im-ui/src/shared/icons.ts)`);
     }
-    // 原生三端的文案字段来自 strings/en.json：每个内置 id 的字段要在三个 kit 里都声明。
-    const nativeStrings = JSON.parse(read("strings/en.json") ?? "{}");
+    // 原生三端的文案字段来自 strings/kit-native.json：每个内置 id 的字段要在三个 kit 里都声明。
+    const nativeStrings = JSON.parse(read("strings/kit-native.json") ?? "{}").fields ?? {};
     // Flutter 有自己的字段名时记在 `flutter`（语音：composerVoice 在 Flutter 是「按住 说话」）。
     const kits = { flutter: "flutter", ios: "ios", compose: "android" };
     for (const [id, label] of Object.entries(composer.defaultLabels ?? {})) {
       for (const [platform, kit] of Object.entries(kits)) {
         const field = label[platform] ?? label.native;
         const entry = nativeStrings[field];
-        if (!entry) errors.push(`composerActions.defaultLabels.${id}: strings/en.json has no field "${field}" (${platform})`);
-        else if (!entry.kits?.includes(kit)) errors.push(`composerActions.defaultLabels.${id}: "${field}" is not declared by ${platform} (strings/en.json kits)`);
+        if (!entry) errors.push(`composerActions.defaultLabels.${id}: strings/kit-native.json has no field "${field}" (${platform})`);
+        else if (!entry.kits?.includes(kit)) errors.push(`composerActions.defaultLabels.${id}: "${field}" is not declared by ${platform} (strings/kit-native.json kits)`);
       }
     }
 
