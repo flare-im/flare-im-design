@@ -24,14 +24,15 @@ public struct FlareMessageMediaSaveHost {
     }
 }
 
-/// The key a saved picture, video or file is recorded under: its address, else its local copy. Nil for anything
-/// else, and for a picture of an album — one key cannot stand for its pictures, so an album keeps its own save flow.
+/// The key a saved picture, video, voice clip or file is recorded under: its address, else its local copy. Nil for
+/// anything else, and for a picture of an album — one key cannot stand for its pictures, so an album keeps its own save flow.
 public func flareMediaSaveKey(_ message: FlareMessageData, content: FlareMessageContent) -> String? {
     if message.isRecalled || message.content is FlareImageGroupContent { return nil }
     let key: String
     switch content {
     case let image as FlareImageContent: key = image.url.isEmpty ? image.localPath ?? "" : image.url
     case let video as FlareVideoContent: key = video.url.isEmpty ? video.localPath ?? "" : video.url
+    case let audio as FlareAudioContent: key = audio.url
     case let file as FlareFileContent: key = file.url
     default: key = ""
     }
@@ -45,7 +46,7 @@ public func flareMediaSaveKey(_ message: FlareMessageData, content: FlareMessage
 ///
 /// The host owns one (`@StateObject private var saves = FlareMessageMediaSaves()`), keeps it on the list's messages
 /// with ``SwiftUI/View/flareMessageMediaSaves(_:messages:host:)`` and hands ``states(_:)``, ``download(_:_:)`` and
-/// ``reveal(_:_:)`` to the list.
+/// ``reveal(_:_:)`` to the list, and ``isSaved(_:)`` to the menu source's `mediaSaved`.
 @MainActor
 public final class FlareMessageMediaSaves: ObservableObject {
     /// Where each save key stands; a key that is not here is idle.
@@ -73,6 +74,12 @@ public final class FlareMessageMediaSaves: ObservableObject {
             if let key = keyOf(message, message.content), let state = byKey[key] { out[message.id] = state }
         }
         return out
+    }
+
+    /// Whether the message's media is saved here: its menu offers "show in folder" in place of "save" (the menu
+    /// source's `mediaSaved`).
+    public func isSaved(_ message: FlareMessageData) -> Bool {
+        keyOf(message, message.content).flatMap { byKey[$0]?.isSaved } == true
     }
 
     /// Asks the host once per new key in `messages` whether it is saved, one at a time: a long history fans out

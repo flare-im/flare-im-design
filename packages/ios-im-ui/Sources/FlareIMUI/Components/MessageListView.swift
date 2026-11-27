@@ -347,7 +347,7 @@ public struct MessageListView: View {
                           onReact: ((FlareMessageData, String) -> Void)?, done: @escaping () -> Void) -> MessageActionSheetView {
         MessageActionSheetView(
             availability: menu.availability(message) ?? FlareMessageActionAvailability(), content: message.content,
-            hiddenActions: menu.hiddenActions, actions: menu.extraActions(message),
+            hiddenActions: menu.hiddenActions, actions: menu.extraActions(message), mediaSaved: menu.mediaSaved(message),
             onAction: { id in done(); menu.perform(message, id) },
             onReact: onReact.map { react in { emoji in done(); react(message, emoji) } })
     }

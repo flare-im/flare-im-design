@@ -33,14 +33,15 @@ interface FlareMessageMediaSaveHost {
 }
 
 /**
- * The key a saved picture, video or file is recorded under: its address, else its local copy. Null for anything
- * else, and for a picture of an album — one key cannot stand for its pictures, so an album keeps its own save flow.
+ * The key a saved picture, video, voice clip or file is recorded under: its address, else its local copy. Null for
+ * anything else, and for a picture of an album — one key cannot stand for its pictures, so an album keeps its own save flow.
  */
 fun flareMediaSaveKey(message: FlareMessageData, content: FlareMessageContent): String? {
     if (message.isRecalled || message.content is FlareImageGroupContent) return null
     val key = when (content) {
         is FlareImageContent -> content.url.ifBlank { content.localPath.orEmpty() }
         is FlareVideoContent -> content.url.ifBlank { content.localPath.orEmpty() }
+        is FlareAudioContent -> content.url
         is FlareFileContent -> content.url
         else -> ""
     }
@@ -77,6 +78,10 @@ class FlareMessageMediaSaves(
             }
         }
     }
+
+    /** Whether [message]'s media is saved here: its menu offers "show in folder" in place of "save" (`mediaSaved`). */
+    fun isSaved(message: FlareMessageData): Boolean =
+        keyOf(message, message.content)?.let { byKey[it]?.isSaved } == true
 
     /** Asks the host once per new key in [messages] whether it is saved, one at a time: a long history fans out nothing. */
     fun track(messages: List<FlareMessageData>) {
@@ -145,11 +150,16 @@ class FlareMessageMediaSaves(
 }
 
 /**
- * A [FlareMessageMediaSaves] for [messages], asking [host] about each new file as its message shows up. Hand
- * `states(messages)`, `download` and `reveal` to [MessageList].
+ * A [FlareMessageMediaSaves] for [messages], asking [host] about each new file as its message shows up; [keyOf] is
+ * the key a file is saved under (the host's stored-file id, say). Hand `states(messages)`, `download` and `reveal` to
+ * [MessageList], and `isSaved(message)` to [MessageActionSheet]'s `mediaSaved`.
  */
 @Composable
-fun rememberFlareMessageMediaSaves(messages: List<FlareMessageData>, host: FlareMessageMediaSaveHost): FlareMessageMediaSaves {
+fun rememberFlareMessageMediaSaves(
+    messages: List<FlareMessageData>,
+    host: FlareMessageMediaSaveHost,
+    keyOf: (FlareMessageData, FlareMessageContent) -> String? = ::flareMediaSaveKey,
+): FlareMessageMediaSaves {
     val scope = rememberCoroutineScope()
     val latest by rememberUpdatedState(host)
     val saves = remember(scope) {
@@ -159,7 +169,7 @@ fun rememberFlareMessageMediaSaves(messages: List<FlareMessageData>, host: Flare
             override suspend fun isSaved(key: String) = latest.isSaved(key)
             override suspend fun reveal(key: String, message: FlareMessageData, content: FlareMessageContent) =
                 latest.reveal(key, message, content)
-        })
+        }, keyOf)
     }
     LaunchedEffect(saves, messages) { saves.track(messages) }
     return saves

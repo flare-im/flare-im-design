@@ -91,10 +91,12 @@ public func flareCopyableText(_ content: FlareMessageContent?) -> String? {
 ///
 /// `content` is the message's body: copy is offered only when it has text to copy
 /// (``flareCopyableText(_:)``), so an image or a voice message never offers an action that does
-/// nothing. Without a body nothing is copyable.
+/// nothing. Without a body nothing is copyable. With `mediaSaved` (the message's media is saved on this device,
+/// ``FlareMessageMediaSaves/isSaved(_:)``) the save entry is `showInFolder`, which shows the saved file.
 public func messageMenuActions(_ availability: FlareMessageActionAvailability, strings: FlareStrings,
                                hidden: Set<String> = [],
-                               content: FlareMessageContent? = nil) -> [FlareMessageMenuEntry] {
+                               content: FlareMessageContent? = nil,
+                               mediaSaved: Bool = false) -> [FlareMessageMenuEntry] {
     let a = availability
     let copyable = flareCopyableText(content) != nil
     let candidates: [(Bool, String, String, String, FlareMessageMenuGroup)] = [
@@ -109,7 +111,8 @@ public func messageMenuActions(_ availability: FlareMessageActionAvailability, s
         (a.canUnpin, "unpin", strings.messageActionUnpin, "unpin", .organize),
         (a.canCopy && copyable, "copy", strings.messageActionCopy, "copy", .organize),
         (a.canMultiSelect, "preview", strings.messageActionPreview, "eye", .organize),
-        (a.canSave, "save", strings.messageActionSave, "download", .organize),
+        mediaSaved ? (a.canSave, "showInFolder", strings.showInFolder, "folder", .organize)
+            : (a.canSave, "save", strings.messageActionSave, "download", .organize),
         (a.canEdit, "edit", strings.messageActionEdit, "edit", .organize),
         (a.canDelete, "delete", strings.messageActionDelete, "delete", .destructive),
     ]
@@ -125,8 +128,8 @@ public func messageMenuActions(_ availability: FlareMessageActionAvailability, s
 /// less `hidden`), then the host's `extra` entries (a report action, say) in their groups.
 public func messageMenuEntries(_ availability: FlareMessageActionAvailability, strings: FlareStrings,
                                hidden: Set<String> = [], extra: [FlareMessageMenuEntry] = [],
-                               content: FlareMessageContent? = nil) -> [FlareMessageMenuEntry] {
-    messageMenuActions(availability, strings: strings, hidden: hidden, content: content) + extra
+                               content: FlareMessageContent? = nil, mediaSaved: Bool = false) -> [FlareMessageMenuEntry] {
+    messageMenuActions(availability, strings: strings, hidden: hidden, content: content, mediaSaved: mediaSaved) + extra
 }
 
 /// The message long-press action sheet — a reaction strip plus grouped actions
@@ -145,6 +148,7 @@ public struct MessageActionSheetView: View {
     private let content: FlareMessageContent?
     private let hiddenActions: Set<String>
     private let actions: [FlareMessageMenuEntry]
+    private let mediaSaved: Bool
     private let reactions: [String]?
     private let label: String?
     private let emptyText: String?
@@ -158,10 +162,10 @@ public struct MessageActionSheetView: View {
     public init(availability: FlareMessageActionAvailability = .init(),
                 content: FlareMessageContent? = nil, hiddenActions: Set<String> = [],
                 actions: [FlareMessageMenuEntry] = [], reactions: [String]? = nil,
-                label: String? = nil, emptyText: String? = nil,
+                label: String? = nil, emptyText: String? = nil, mediaSaved: Bool = false,
                 onAction: ((String) -> Void)? = nil, onReact: ((String) -> Void)? = nil) {
         self.availability = availability; self.content = content; self.hiddenActions = hiddenActions
-        self.actions = actions; self.reactions = reactions
+        self.actions = actions; self.reactions = reactions; self.mediaSaved = mediaSaved
         self.label = label; self.emptyText = emptyText
         self.onAction = onAction; self.onReact = onReact
     }
@@ -169,7 +173,8 @@ public struct MessageActionSheetView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let entries = messageMenuGroups(
-            messageMenuEntries(availability, strings: strings, hidden: hiddenActions, extra: actions, content: content))
+            messageMenuEntries(availability, strings: strings, hidden: hiddenActions, extra: actions, content: content,
+                               mediaSaved: mediaSaved))
             .flatMap { $0 }
         // Vue `buildMessageContextSheetModel`: the primary group is the quick grid, the rest one list, delete last.
         let quick = entries.filter { $0.group == .primary }

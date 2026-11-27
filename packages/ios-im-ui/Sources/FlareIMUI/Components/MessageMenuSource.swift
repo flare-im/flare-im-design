@@ -12,6 +12,8 @@ import SwiftUI
 ///   holds (returns nil) and answers `prefetch`, nothing more.
 /// - `hiddenActions` means what it means on ``MessageActionSheetView``; `extraActions` gives the host's own entries for
 ///   a message (its `actions` there), so an entry can depend on the message — "report" only on someone else's.
+/// - `mediaSaved` says whether a message's media is saved on this device (``FlareMessageMediaSaves/isSaved(_:)``):
+///   its save entry is then `showInFolder`.
 /// - `perform` gets the chosen entry's id from either menu.
 ///
 /// Without a snapshot the pointer menu holds one disabled entry, "正在读取…" (`messageMenuLoading`), and asks for
@@ -23,15 +25,17 @@ public struct FlareMessageMenuSource {
     public let prefetch: ([String]) -> Void
     public let hiddenActions: Set<String>
     public let extraActions: (FlareMessageData) -> [FlareMessageMenuEntry]
+    public let mediaSaved: (FlareMessageData) -> Bool
     public let perform: (FlareMessageData, String) -> Void
 
     public init(availability: @escaping (FlareMessageData) -> FlareMessageActionAvailability?,
                 prefetch: @escaping ([String]) -> Void = { _ in },
                 hiddenActions: Set<String> = [],
                 extraActions: @escaping (FlareMessageData) -> [FlareMessageMenuEntry] = { _ in [] },
+                mediaSaved: @escaping (FlareMessageData) -> Bool = { _ in false },
                 perform: @escaping (FlareMessageData, String) -> Void) {
         self.availability = availability; self.prefetch = prefetch; self.hiddenActions = hiddenActions
-        self.extraActions = extraActions; self.perform = perform
+        self.extraActions = extraActions; self.mediaSaved = mediaSaved; self.perform = perform
     }
 
     /// The menu's entries for `message` (``messageMenuEntries(_:strings:hidden:extra:content:)``), or nil while the
@@ -39,7 +43,7 @@ public struct FlareMessageMenuSource {
     public func entries(for message: FlareMessageData, strings: FlareStrings) -> [FlareMessageMenuEntry]? {
         guard let snapshot = availability(message) else { return nil }
         return messageMenuEntries(snapshot, strings: strings, hidden: hiddenActions, extra: extraActions(message),
-                                  content: message.content)
+                                  content: message.content, mediaSaved: mediaSaved(message))
     }
 
     /// A pointer is the primary way to the menu: macOS, iPad (where the context menu also takes the long press)

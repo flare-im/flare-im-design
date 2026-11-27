@@ -109,13 +109,15 @@ fun flareMessageCopyText(content: FlareMessageContent?): String? = when (content
  * preview, save and edit as the list; delete last. Mark and delete share `canDelete`, pin and
  * pin-for-me share `canPin`, multi-select and preview share `canMultiSelect`. Copy also needs text to
  * copy in the message's [content] ([flareMessageCopyText]), so an unknown content offers none. Ids in
- * [hidden] (actions the host does not implement) are left out.
+ * [hidden] (actions the host does not implement) are left out. With [mediaSaved] (the message's media is saved on
+ * this device, [FlareMessageMediaSaves.isSaved]) the save entry is `showInFolder`, which shows the saved file.
  */
 fun messageMenuActions(
     availability: FlareMessageActionAvailability,
     strings: FlareStrings,
     hidden: Set<String> = emptySet(),
     content: FlareMessageContent? = null,
+    mediaSaved: Boolean = false,
 ): List<FlareMessageMenuEntry> = buildList {
     val a = availability
     fun offer(allowed: Boolean, id: String, label: String, icon: String, group: FlareMessageMenuGroup = FlareMessageMenuGroup.Organize) {
@@ -133,7 +135,8 @@ fun messageMenuActions(
     offer(a.canUnpin, "unpin", strings.messageActionUnpin, "unpin")
     offer(a.canCopy && flareMessageCopyText(content) != null, "copy", strings.messageActionCopy, "copy")
     offer(a.canMultiSelect, "preview", strings.messageActionPreview, "eye")
-    offer(a.canSave, "save", strings.messageActionSave, "download")
+    if (mediaSaved) offer(a.canSave, "showInFolder", strings.showInFolder, "folder")
+    else offer(a.canSave, "save", strings.messageActionSave, "download")
     offer(a.canEdit, "edit", strings.messageActionEdit, "edit")
     offer(a.canDelete, "delete", strings.messageActionDelete, "delete", FlareMessageMenuGroup.Destructive)
 }
@@ -160,12 +163,14 @@ fun MessageActionSheet(
     emptyText: String? = null,
     onAction: ((String) -> Unit)? = null,
     onReact: ((String) -> Unit)? = null,
+    /** The message's media is saved here: the save entry shows it in its folder instead ([messageMenuActions]). */
+    mediaSaved: Boolean = false,
 ) {
     val strings = flareStrings()
     val colors = flareColors()
     val sheetLabel = label ?: strings.messageActionSheetLabel
     val empty = emptyText ?: strings.messageActionSheetEmpty
-    val groups = messageMenuGroups(messageMenuActions(availability, strings, hiddenActions, content) + actions)
+    val groups = messageMenuGroups(messageMenuActions(availability, strings, hiddenActions, content, mediaSaved) + actions)
     val strip = if (availability.canReact) reactions ?: flareQuickReactions else emptyList()
     // On a kit overlay (sheet, or the Modal a sheet becomes on wide layouts) the overlay supplies the surface.
     val inSheet = LocalFlareOverlaySurface.current != null
