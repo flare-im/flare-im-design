@@ -1,7 +1,7 @@
 // Architectural guard for migrated surfaces, not a substitute for interaction tests.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const imApps = 'flare-im-examples/apps';
 // Without the sibling checkout (a CI clone of this repository alone) the gate skips, like the
@@ -12,8 +12,16 @@ if (!existsSync(resolve(root, imApps))) {
 }
 let failures = 0;
 let checked = 0;
+// A Dart library is its file and its `part` files: a screen split into parts is still one surface.
+function librarySource(path) {
+  const full = resolve(root, path);
+  const source = readFileSync(full, 'utf8');
+  if (!path.endsWith('.dart')) return source;
+  const parts = [...source.matchAll(/^part '([^']+)';/gm)].map(([, part]) => readFileSync(resolve(dirname(full), part), 'utf8'));
+  return [source, ...parts].join('\n');
+}
 function check(path, required, forbidden) {
-  const source = readFileSync(resolve(root, path), 'utf8');
+  const source = librarySource(path);
   checked++;
   const ok = required.every(pattern => pattern.test(source)) && !forbidden.test(source);
   console.log(`${ok ? 'PASS' : 'FAIL'} ${path}`);
@@ -61,8 +69,8 @@ check(`${imApps}/flare-im-ios-app/Sources/FlareIMApp/FriendActionViews.swift`, [
 // stays green without it while a quote of your own message reads as "that message is gone".
 for (const [app, file] of [
   ['flare-im-flutter-app', 'lib/sdk/im_client.dart'],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift'],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt'],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Chat/ChatViewModel+MessageMapping.swift'],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/features/chat/ChatViewModel.kt'],
 ]) {
   check(`${imApps}/${app}/${file}`, [/FlareMessageData\(/, /serverId/], /$^/);
 }
@@ -75,7 +83,7 @@ for (const [app, file] of [
 for (const [app, file, wired] of [
   ['flare-im-web-app', 'src/components/ChatArea.vue', /flareLocateMessage(?:Around)?\(/],
   ['flare-im-flutter-app', 'lib/screens/chat_screen.dart', /flareLocateMessage(?:Around)?\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/ChatView.swift', /FlareLocate\.run(?:Around)?\(/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Chat/ChatView+Timeline.swift', /FlareLocate\.run(?:Around)?\(/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /flareLocateMessage(?:Around)?\(/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
@@ -100,10 +108,10 @@ for (const [app, file, wired] of [
 // passes every other gate, because a typing indicator that is wrong is not a typing indicator that
 // is missing.
 for (const [app, file, wired, forbidden] of [
-  ['flare-im-web-app', 'src/components/ChatArea.vue', /new FlareTypingSignal\(/, /TYPING_IDLE_MS|TYPING_IDLE_STOP_MS/],
+  ['flare-im-web-app', 'src/features/chat-composer/useChatComposerViewModel.ts', /new FlareTypingSignal\(/, /TYPING_IDLE_MS|TYPING_IDLE_STOP_MS/],
   ['flare-im-flutter-app', 'lib/screens/chat_screen.dart', /FlareTypingSignal\(\)/, /_reportedTyping/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareTypingSignal\(\)/, /$^/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareTypingSignal\(\)/, /class TypingReporter/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Chat/ChatViewModel.swift', /FlareTypingSignal\(\)/, /$^/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/features/chat/ComposerViewModel.kt', /FlareTypingSignal\(\)/, /class TypingReporter/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], forbidden);
 }
@@ -114,10 +122,10 @@ for (const [app, file, wired, forbidden] of [
 // reported their own typing and could not see anyone else's. The rule is the kit's now
 // (`FlareTypingRoster`), and an app that grows its own expiry timer passes every other gate.
 for (const [app, file, wired, forbidden] of [
-  ['flare-im-web-app', 'src/im/store.ts', /new FlareTypingRoster\(/, /TYPING_TTL_MS|function reduceTyping/],
-  ['flare-im-flutter-app', 'lib/viewmodels/conversation_signals.dart', /FlareTypingRoster\(/, /$^/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareTypingRoster\(/, /$^/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareTypingRoster\(/, /$^/],
+  ['flare-im-web-app', 'src/features/typing/useTypingViewModel.ts', /new FlareTypingRoster\(/, /TYPING_TTL_MS|function reduceTyping/],
+  ['flare-im-flutter-app', 'lib/features/conversations/conversation_signals.dart', /FlareTypingRoster\(/, /$^/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Presence/PresenceViewModel.swift', /FlareTypingRoster\(/, /$^/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/features/presence/PresenceViewModel.kt', /FlareTypingRoster\(/, /$^/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], forbidden);
 }
@@ -126,9 +134,10 @@ for (const [app, file, wired, forbidden] of [
 // list on every SDK event, typing included — several times a sentence, per peer, for nothing. Each now
 // knows which codes are signals about people; losing that means the reload comes back silently.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/im/store.ts', /EPHEMERAL_CHANNELS/],
-  ['flare-im-flutter-app', 'lib/viewmodels/conversation_signals.dart', /FlareIMEventCode\.isEphemeral\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /EventCode\.isEphemeral\(/],
+  ['flare-im-web-app', 'src/features/connection/useConnectionViewModel.ts', /EPHEMERAL_CHANNELS/],
+  // These two subscribe to typed events only, so the guard is that typing goes to the roster and nowhere else.
+  ['flare-im-flutter-app', 'lib/features/conversations/conversation_signals.dart', /events\.onInputStatusChanged\(_typing\)/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/App/FlareSession.swift', /listen\(events\.onInputStatusChanged\) \{ \$0\.presence\.applyTyping\(\$1\) \}/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /isEphemeralEvent\(/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
@@ -138,10 +147,10 @@ for (const [app, file, wired] of [
 // kind, the iOS app only ever passed `showPresence: false`, and the Android app had the facade and
 // never called it. The kit has drawn the dot on four platforms for rounds; nothing fed it.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/im/store.ts', /refreshPresenceFor\(/],
-  ['flare-im-flutter-app', 'lib/sdk/base_im_client.dart', /presence\.batchGet\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /sdk\.presence\.batchGet\(/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /sdk\.presence\.batchGet\(/],
+  ['flare-im-web-app', 'src/features/presence/usePresenceViewModel.ts', /refreshPresenceFor\(/],
+  ['flare-im-flutter-app', 'lib/features/conversations/conversations_view_model.dart', /presence\.batchGetUserPresence\(/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Presence/PresenceViewModel.swift', /presence\.batchGetUserPresence\(/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/features/presence/PresenceViewModel.kt', /sdk\.presence\.batchGet\(/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
@@ -150,10 +159,10 @@ for (const [app, file, wired] of [
 // each of these feeds the row only when it knows: the kit draws no dot for an absent presence, which is
 // what "unknown" looks like. Reading a failed lookup as 离线 puts a false state in front of a reader.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/im/store.ts', /presenceByUser\.get\(/],
+  ['flare-im-web-app', 'src/features/conversations/useConversationsViewModel.ts', /presenceByUser\.get\(/],
   ['flare-im-flutter-app', 'lib/screens/base_shell.dart', /presence: c\.isGroup \? null : _signals\.presenceOf\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/ConversationsView.swift', /presence: session\.presenceFor\(/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ConversationsScreen.kt', /session\.presenceFor\(/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/ConversationsView.swift', /presence: presence\.presenceFor\(/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ConversationsScreen.kt', /session\.presenceViewModel\.presenceFor\(/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
@@ -163,10 +172,10 @@ for (const [app, file, wired] of [
 // memory (so it survived switching conversations), and the Flutter and iOS apps did not save at all.
 // The rule is the kit's now (`FlareDraftAutosave`) and the store is the core for all five.
 for (const [app, file, wired, forbidden] of [
-  ['flare-im-web-app', 'src/components/ChatArea.vue', /new FlareDraftAutosave\(/, /DRAFT_SAVE_DELAY_MS/],
-  ['flare-im-flutter-app', 'lib/viewmodels/conversation_signals.dart', /FlareDraftAutosave\(\)/, /$^/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareDraftAutosave\(\)/, /$^/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareDraftAutosave\(\)/, /$^/],
+  ['flare-im-web-app', 'src/features/chat-composer/useChatComposerViewModel.ts', /new FlareDraftAutosave\(/, /DRAFT_SAVE_DELAY_MS/],
+  ['flare-im-flutter-app', 'lib/features/conversations/conversation_signals.dart', /FlareDraftAutosave\(\)/, /$^/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Conversations/ConversationsViewModel.swift', /FlareDraftAutosave\(\)/, /$^/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/features/chat/ComposerViewModel.kt', /FlareDraftAutosave\(\)/, /$^/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], forbidden);
 }
@@ -174,10 +183,10 @@ for (const [app, file, wired, forbidden] of [
 // And the write that makes a draft roam. Without it a draft is a note to this device, which is what four
 // of the five were: the core op has existed since the beginning and only the web app ever called it.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/im/sdk.ts', /conversations\.updateDraft\(/],
+  ['flare-im-web-app', 'src/im/sdk.ts', /conversations\.updateConversationDraft\(/],
   ['flare-im-flutter-app', 'lib/sdk/base_im_client.dart', /conversations\.updateDraft\(/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /sdk\.conversations\.updateDraft\(/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /sdk\.conversations\.updateDraft\(/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Conversations/ConversationsViewModel.swift', /conversationsApi\.updateConversationDraft\(/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/features/chat/ComposerViewModel.kt', /sdk\.conversations\.updateDraft\(/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
@@ -187,10 +196,10 @@ for (const [app, file, wired] of [
 // that happened during the gap was never delivered — and all five apps were treating it as one: they
 // subscribed and read when the list loaded and when a chat opened, and a reconnect is neither.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/im/store.ts', /new FlareConnectionRefresh\(/],
+  ['flare-im-web-app', 'src/features/connection/useConnectionViewModel.ts', /new FlareConnectionRefresh\(/],
   ['flare-im-flutter-app', 'lib/screens/base_shell.dart', /FlareConnectionRefresh\(\)/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/FlareSession.swift', /FlareConnectionRefresh\(\)/],
-  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/FlareSession.kt', /FlareConnectionRefresh\(\)/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/App/FlareSession.swift', /FlareConnectionRefresh\(\)/],
+  ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/features/presence/PresenceViewModel.kt', /FlareConnectionRefresh\(\)/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
 }
@@ -202,7 +211,7 @@ for (const [app, file, wired] of [
 for (const [app, file, wired] of [
   ['flare-im-web-app', 'src/components/ChatArea.vue', /@user-input="onUserInput"/],
   ['flare-im-flutter-app', 'lib/screens/chat_screen.dart', /onTyping: _onTyping/],
-  ['flare-im-ios-app', 'Sources/FlareIMApp/ChatView.swift', /onUserInput: \{/],
+  ['flare-im-ios-app', 'Sources/FlareIMApp/Features/Chat/ChatView+Composer.swift', /onUserInput: \{/],
   ['flare-im-android-app', 'app/src/main/kotlin/com/flare/im/app/ChatScreen.kt', /onUserInput = \{/],
 ]) {
   check(`${imApps}/${app}/${file}`, [wired], /$^/);
