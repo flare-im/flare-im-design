@@ -525,7 +525,8 @@ private fun MessageSurfaceBody(
                     LinearProgressIndicator(
                         progress = { progress / 100f },
                         modifier = Modifier.width(112.dp).padding(top = FlareSizes.spacingXs),
-                        color = colors.primary,
+                        // Same pair as the iOS bubble's tint: the brand fill is below 3:1 on the dark surface.
+                        color = colors.primaryText,
                     )
                 }
                 if (hasMeta && !hasReactions) meta(Modifier.align(Alignment.End).padding(top = FlareSizes.spacingXs))

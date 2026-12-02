@@ -26,6 +26,8 @@ function dartExportClosure(entry, seen = new Set()) {
     const target = resolve(dirname(entry), match[1]);
     dartExportClosure(target, seen);
   }
+  // A library's `part` files are the library: what they declare is exported with it.
+  for (const match of source.matchAll(/^part\s+['"]([^'"]+)['"]/gm)) seen.add(resolve(dirname(entry), match[1]));
   return seen;
 }
 const flutterExports = dartExportClosure(flutterFacadePath);
