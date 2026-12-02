@@ -91,7 +91,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Archive | C | C | M | M | M | M | M | M | APP | kit | Archive action removed because there is no archived view; rows archived elsewhere are still hidden with no way to reach them `tauri:components/chat/SessionList.vue:68-76`; `tauri:host/utils/conversationList.ts:164` |
 | Delete conversation | P | C | P | P | P | P | P | P | SERVER, SDK | kit | 仅文案：会话删除与清空记录仍写「本机」，因为核心确实只删本机 `ios:ConversationsView.swift:84-104` |
 | Search conversation | C | C | P | C | M | P | P | P | APP | — | No list filter; global search finds friends, groups and local message hits and opens their chats; 1:1 chats with non-friends are not found by name `web:views/MainView.vue:215-223` |
-| Create conversation | C | C | C | P | P | C | C | C | — | kit, app | 发起聊天 picks a friend and opens conversation.get_one; 建群 creates the group and opens its chat; failures return to the list with a toast `web:components/ConversationPane.vue:66-84`; `web:views/MainView.vue:181-212` |
+| Create conversation | C | C | C | P | P | C | C | C | — | kit, app | 发起聊天 picks a friend and opens conversation.get_or_create; 建群 creates the group and opens its chat; failures return to the list with a toast `web:components/ConversationPane.vue:66-84`; `web:views/MainView.vue:181-212` |
 
 ### Messaging
 
@@ -202,7 +202,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Feature | SDK | Design System | Web | Tauri | Flutter | iOS | Android | Result | Blocking layer | Tests | Evidence / note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Conversation search | C | C | P | C | M | P | P | P | APP | — | Only Tauri filters the conversation list locally; web and native offer global search only `tauri:components/chat/SessionList.vue:93-104` |
-| Message search | P | C | P | P | M | P | P | P | SERVER, SDK | kit | In-chat search uses message.search_in_conversation with type and time filters, but only over the local store, with no server search `web:components/ConversationSearch.vue:33-60` |
+| Message search | P | C | P | P | M | P | P | P | SERVER, SDK | kit | In-chat search uses message.search_by_query with type and time filters, but only over the local store, with no server search `web:components/ConversationSearch.vue:33-60` |
 | Member search | M | P | P | P | P | P | P | M | SDK, DESIGN_SYSTEM | — | Kit 群成员 list searches loaded members, but the web loads at most 100 without paging and the SDK has no keyword filter (S4) `web:im/directory.ts:494-498`; `kit-vue:components/contacts/FlareGroupDetail.vue:253-259` |
 | Global search | P | C | P | C | M | P | P | P | SDK | kit, app | 某一来源失败会明说并可重试，不再读成「没有结果」；消息命中仍不跳到那条消息 `android:FlareSession.kt:1171-1228` |
 | Search result navigation | P | P | P | P | M | P | P | P | SDK, DESIGN_SYSTEM | kit | Hits open the chat and page back through up to 48 local pages to show the message; no load-around op `web:components/ChatArea.vue:111-132` |

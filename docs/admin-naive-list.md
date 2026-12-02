@@ -56,7 +56,7 @@
 - 计数分页例：`{page: 1, pageSize: 20, total: 300}`；加载快照例：`{page: 1, pageSize: 20, total: loaded.length, totalKind: 'loaded'}`；游标例：`{page: 2, pageSize: 20, hasNext: true}`。后者不传虚构total，旧分页回调在快照改变后失效。
 - `query-actions`支持有权限／写锁约束的专用查询动作，不能为了统一外观丢掉业务守卫。查询框普通Enter统一派发一次，输入法确认不误提交。
 
-实装与相关验证范围见工作区Deploy的`docs/platform-console-naive-list-standard-2026-10-17.md`。不把组件／SSR通过当作全部角色写流程已通过。
+实装与相关控制台用法规则见工作区 `docs/standards/layout.md` §3。不把组件／SSR通过当作全部角色写流程已通过。
 
 `columns`是平面`FlareAdminColumn[]`，保留Naive基础列的render，不是分组表头。树形行复用Naive原生`children`，宿主以`v-model:expanded-row-keys`控制展开；组件不扁平化或自动级联选择子节点。未提供展开模型时保持原生默认，loading／disabled拒绝展开更新。注册中心仅使用只读树，不把这一支持扩大为树形批量选择或授权。
 

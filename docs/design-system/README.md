@@ -5,4 +5,4 @@
 - [Interaction state machines](../interaction-state-machines.md)
 - [Message lifecycle](../message-lifecycle.md)
 - [Token migration](../token-migration.md)
-- [Naming conventions](../naming-conventions.md)
+- [development standard](https://github.com/flare-im/flare-workspace/blob/main/docs/standards/naming.md)

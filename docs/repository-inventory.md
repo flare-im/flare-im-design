@@ -61,9 +61,7 @@ Line count is a review signal, not a refactoring instruction.
 | `spec/public-export-map.json` | 5139 | >1000 | Review responsibilities; do not split by size alone |
 | `package-lock.json` | 4588 | >1000 | Review responsibilities; do not split by size alone |
 | `packages/vue-im-ui/src/shared/i18n/messages.ts` | 4107 | >1000 | Review responsibilities; do not split by size alone |
-| `packages/flutter-im-ui/lib/src/components/flare_plugin_view.dart` | 3990 | >1000 | Review responsibilities; do not split by size alone |
 | `spec/wallet-payout-kind-vectors.json` | 3876 | >1000 | Review responsibilities; do not split by size alone |
-| `packages/flutter-im-ui/lib/src/models/plugin_view.dart` | 3298 | >1000 | Review responsibilities; do not split by size alone |
 | `spec/component-maturity.json` | 3051 | >1000 | Review responsibilities; do not split by size alone |
 | `packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareResourceKeys.kt` | 2589 | >1000 | Review responsibilities; do not split by size alone |
 | `packages/flutter-im-ui/lib/src/tokens/flare_resource_keys.dart` | 2552 | >1000 | Review responsibilities; do not split by size alone |
@@ -95,6 +93,7 @@ Line count is a review signal, not a refactoring instruction.
 | `packages/ios-im-ui/Sources/FlareIMUI/Components/MessageListView.swift` | 1501 | >1000 | Review responsibilities; do not split by size alone |
 | `packages/android-im-ui/src/main/kotlin/com/flare/im/ui/PluginViewModels.kt` | 1481 | >1000 | Review responsibilities; do not split by size alone |
 | `packages/flutter-im-ui/lib/src/components/flare_composer.dart` | 1472 | >1000 | Review responsibilities; do not split by size alone |
+| `packages/flutter-im-ui/lib/src/components/flare_plugin_view.dart` | 1471 | >1000 | Review responsibilities; do not split by size alone |
 | `website/scripts/examples.mjs` | 1448 | >1000 | Review responsibilities; do not split by size alone |
 | `spec/typing-vectors.json` | 1399 | >1000 | Review responsibilities; do not split by size alone |
 | `packages/ios-im-ui/Sources/FlareIMUI/Components/FlareGroupDetailView.swift` | 1363 | >1000 | Review responsibilities; do not split by size alone |
