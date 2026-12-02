@@ -65,6 +65,14 @@ describe("timeline content bodies are the contract bodies", () => {
     expect(w.text()).toContain("Ivy Chen");
     expect(w.text()).toContain("设计");
   });
+  it("app_card shows the envelope title and summary without a profile action", () => {
+    const w = mountContent({
+      contentType: "app_card", title: "项目更新", summary: "周五交付", cardType: "user", payload: [255],
+    });
+    expect(w.get(".im-info-card strong").text()).toBe("项目更新");
+    expect(w.get(".im-info-card p").text()).toBe("周五交付");
+    expect(w.find("button").exists()).toBe(false);
+  });
   it("link_card → FlareLinkCardMessage; only http(s) becomes an anchor", () => {
     const ok = mountContent({ contentType: "link_card", data: { url: "https://www.example.com/docs?x=1", title: "Docs", description: "Guide" } });
     expect(ok.find(".fm-link").exists()).toBe(true);
@@ -96,11 +104,11 @@ describe("media bodies: File / Image / Video", () => {
     expect(root.classes()).toContain("fm-file--embedded");
     expect(root.classes()).toContain("fm-file--downloading");
     expect(w.text()).toContain("设计规范 v2.pdf");
-    expect(w.text()).toContain("下载中");
     const action = w.get("button.dl");
     expect((action.element as HTMLButtonElement).disabled).toBe(true);
     expect(action.attributes("aria-label")).toBe("下载中");
-    expect(w.find(".bar").exists()).toBe(true);
+    expect(action.get(".spin").attributes("aria-hidden")).toBe("true");
+    expect(root.get(".bar").attributes("aria-hidden")).toBe("true");
   });
   it("file → idle with a host action emits media-action; size · ext is the meta line", async () => {
     const w = await mountMedia(

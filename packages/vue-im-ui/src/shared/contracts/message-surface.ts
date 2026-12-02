@@ -38,7 +38,7 @@ const SPEC_TYPE: Readonly<Record<string, string>> = {
 const BUBBLE = new Set(["text", "richText", "audio", "file", "imageGroup", "quote", "placeholder"]);
 const BARE_MEDIA = new Set(["image", "sticker", "emoji"]);
 const CARD = new Set([
-  "location", "card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom",
+  "location", "card", "app_card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom",
 ]);
 const CENTERED = new Set(["system", "notification"]);
 

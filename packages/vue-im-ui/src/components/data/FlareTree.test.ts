@@ -22,8 +22,16 @@ describe("FlareTree", () => {
 
   it("selects a leaf and only folds a parent without checks", async () => {
     const wrapper = mount(FlareTree, { props: { nodes, expandedKeys: ["app"] } });
-    await wrapper.get("li[data-key='app']").trigger("click");
+    const parent = wrapper.get("li[data-key='app']");
+    await parent.trigger("click");
+    expect(parent.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find("li[data-key='app.home']").exists()).toBe(false);
+    expect(wrapper.emitted("update:expandedKeys")).toEqual([[[]]]);
     expect(wrapper.emitted("update:selectedKey")).toBeUndefined();
+
+    await parent.trigger("click");
+    expect(parent.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.emitted("update:expandedKeys")?.at(-1)).toEqual([["app"]]);
     await wrapper.get("li[data-key='app.home']").trigger("click");
     expect(wrapper.emitted("update:selectedKey")?.[0]).toEqual(["app.home"]);
     expect(wrapper.emitted("select")?.[0]?.[0]).toBe("app.home");

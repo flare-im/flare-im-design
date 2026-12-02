@@ -77,7 +77,7 @@ const accessibleName = computed(() => t("redPacket.cardLabel", { blessing: props
 
 <template>
   <div
-    class="flare-redpacket"
+    class="flare-red-packet"
     :class="[`is-${state}`, { 'is-dimmed': dimmed, 'has-quote': $slots.quote || quoteShown }]"
     :data-state="state"
   >

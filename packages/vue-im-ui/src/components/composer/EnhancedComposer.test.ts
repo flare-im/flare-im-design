@@ -6,12 +6,13 @@ import Composer from "./EnhancedComposer.vue";
 import FlareGlyph from "../general/FlareGlyph.vue";
 import FlareDrawer from "../general/FlareDrawer.vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
+import { listFlareLocales, resolveFlareMessage, type FlareLocale } from "../../shared/i18n/messages";
 import { provideFlareVoiceRecorder, type FlareVoiceRecorderAdapter, type FlareVoiceCaptureState } from "../../composables/composer/voiceRecorder";
 
 const wrappers: ReturnType<typeof mount>[] = [];
-function setup(props: Record<string, unknown> = {}, recorder?: FlareVoiceRecorderAdapter) {
+function setup(props: Record<string, unknown> = {}, recorder?: FlareVoiceRecorderAdapter, locale: FlareLocale = "zh-CN") {
   const host = mount(defineComponent({
-    setup() { useFlareI18nProvider("zh-CN"); if (recorder) provideFlareVoiceRecorder(recorder); return () => h(Composer as Component, props); },
+    setup() { useFlareI18nProvider(locale); if (recorder) provideFlareVoiceRecorder(recorder); return () => h(Composer as Component, props); },
   }), { attachTo: document.body });
   wrappers.push(host);
   return host.findComponent(Composer);
@@ -63,7 +64,7 @@ describe("FlareComposer interaction boundaries", () => {
   it("keeps a mobile typed mention in the editor, and hands focus back to the toolbar for a deliberate panel switch", async () => {
     const wrapper = setup({
       formFactor: "mobile",
-      mentionCandidates: [{ userId: "alice", label: "Alice" }, { userId: "bob", label: "Bob" }],
+      mentionCandidates: [{ userId: "alice", label: "Alice" }, { userId: "user-42", label: "Bob" }],
     });
     const input = wrapper.get<HTMLTextAreaElement>("textarea");
     input.element.focus();
@@ -83,6 +84,19 @@ describe("FlareComposer interaction boundaries", () => {
     await wrapper.get('[aria-label="更多"]').trigger("click");
     expect(wrapper.find(".flare-mention").exists()).toBe(false);
     expect(wrapper.find(".composer-more-surface").exists()).toBe(true);
+  });
+
+  it.each(listFlareLocales())("inserts the Core mention-all token from the %s picker", async (locale) => {
+    const wrapper = setup({ mentionCandidates: [{ userId: "user-42", label: "Bob" }] }, undefined, locale);
+    const everyone = resolveFlareMessage(locale, "common.everyone");
+    expect(["all", "everyone", "全员", "所有人"]).toContain(everyone.toLowerCase());
+
+    await wrapper.get('[aria-label="@"]').trigger("click");
+    const option = wrapper.get('[role="option"]');
+    expect(option.get("strong").text()).toBe(everyone);
+    await option.trigger("click");
+    expect(wrapper.get<HTMLTextAreaElement>("textarea").element.value).toBe(`@${everyone} `);
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([`@${everyone} `]);
   });
 
   it("switches from the editor to the emoji panel and back without stealing focus", async () => {

@@ -67,6 +67,8 @@ export function getContentDecodedPreview(decoded: ContentElem | null | undefined
       const id = readString(card, "id");
       return title || id ? resolveFlareMessage(locale, "preview.cardNamed", { label: title || id }) : resolveFlareMessage(locale, "preview.card");
     }
+    case "app_card":
+      return readString(root, "title", "summary") || resolveFlareMessage(locale, "preview.card");
     case "sticker":
       return resolveFlareMessage(locale, "preview.sticker");
     case "emoji": {

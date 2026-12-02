@@ -248,7 +248,7 @@ const fallbackType = computed(() => String(decoded.value?.contentType ?? ""));
     <AnnouncementView v-else-if="viewType === 'announcement' && viewProps" v-bind="viewProps" />
     <MiniProgramView v-else-if="viewType === 'miniProgram' && viewProps" v-bind="viewProps" />
     <InfoCardView
-      v-else-if="['thread', 'custom'].includes(viewType) && viewProps"
+      v-else-if="['thread', 'custom', 'app_card'].includes(viewType) && viewProps"
       v-bind="viewProps"
       :nested-key="viewType"
     />

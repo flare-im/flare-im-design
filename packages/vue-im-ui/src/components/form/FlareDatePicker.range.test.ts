@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick, type Component, type ComponentPublicInstance } from "vue";
 import { afterEach, expect, it } from "vitest";
+import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import FlareDatePicker from "./FlareDatePicker.vue";
+import type { FlareDatePickerValue } from "./date-picker-value";
 
 enableAutoUnmount(afterEach);
 afterEach(() => {
@@ -11,8 +13,18 @@ afterEach(() => {
 
 const day = (n: number) => [...document.querySelectorAll<HTMLElement>(".flare-cal__day")].find((cell) => cell.textContent?.trim() === String(n))!;
 
+function mountPicker(props: Parameters<typeof FlareDatePicker<FlareDatePickerValue>>[0]) {
+  const host = mount(defineComponent({
+    setup() {
+      useFlareI18nProvider("zh-CN");
+      return () => h(FlareDatePicker as Component, props);
+    },
+  }), { attachTo: document.body });
+  return host.getComponent<ComponentPublicInstance>(FlareDatePicker);
+}
+
 it("picks a range as two days, turning it round when the end is earlier", async () => {
-  const wrapper = mount(FlareDatePicker, { props: { modelValue: ["2026-12-10", "2026-12-12"], range: true }, attachTo: document.body });
+  const wrapper = mountPicker({ modelValue: ["2026-12-10", "2026-12-12"], range: true });
   await wrapper.get(".flare-dp__trigger").trigger("click");
   await nextTick();
   day(8).click();
@@ -25,10 +37,7 @@ it("picks a range as two days, turning it round when the end is earlier", async 
 
 it("writes timestamps and refuses a day the host disables", async () => {
   const blocked = new Date("2026-12-05T00:00:00").getTime();
-  const wrapper = mount(FlareDatePicker, {
-    props: { modelValue: new Date("2026-12-01T00:00:00").getTime(), valueType: "timestamp", isDateDisabled: (ms: number) => ms === blocked },
-    attachTo: document.body,
-  });
+  const wrapper = mountPicker({ modelValue: new Date("2026-12-01T00:00:00").getTime(), valueType: "timestamp", isDateDisabled: (ms) => ms === blocked });
   await wrapper.get(".flare-dp__trigger").trigger("click");
   await nextTick();
   expect(day(5).hasAttribute("disabled")).toBe(true);
@@ -38,7 +47,7 @@ it("writes timestamps and refuses a day the host disables", async () => {
 });
 
 it("asks for the time after the day in datetime mode", async () => {
-  const wrapper = mount(FlareDatePicker, { props: { modelValue: "2026-12-01 08:00", mode: "datetime" }, attachTo: document.body });
+  const wrapper = mountPicker({ modelValue: "2026-12-01 08:00", mode: "datetime" });
   await wrapper.get(".flare-dp__trigger").trigger("click");
   await nextTick();
   day(2).click();
@@ -50,19 +59,19 @@ it("asks for the time after the day in datetime mode", async () => {
 });
 
 it("clears a single value and a range to null and names the clear key", async () => {
-  const single = mount(FlareDatePicker, { props: { modelValue: "2026-12-01", clearable: true } });
+  const single = mountPicker({ modelValue: "2026-12-01", clearable: true });
   const key = single.get("button.flare-dp__clear");
   expect(key.attributes("aria-label")).toBe("清除");
   await key.trigger("click");
   expect(single.emitted("update:modelValue")?.[0]).toEqual([null]);
   expect(single.emitted("clear")).toHaveLength(1);
-  const span = mount(FlareDatePicker, { props: { modelValue: ["2026-12-01", "2026-12-04"], range: true, clearable: true } });
+  const span = mountPicker({ modelValue: ["2026-12-01", "2026-12-04"], range: true, clearable: true });
   await span.get("button.flare-dp__clear").trigger("click");
   expect(span.emitted("update:modelValue")?.[0]).toEqual([null]);
 });
 
 it("draws no clear key while empty, disabled or not clearable", () => {
-  expect(mount(FlareDatePicker, { props: { modelValue: "", clearable: true } }).find(".flare-dp__clear").exists()).toBe(false);
-  expect(mount(FlareDatePicker, { props: { modelValue: "2026-12-01", clearable: true, disabled: true } }).find(".flare-dp__clear").exists()).toBe(false);
-  expect(mount(FlareDatePicker, { props: { modelValue: "2026-12-01" } }).find(".flare-dp__clear").exists()).toBe(false);
+  expect(mountPicker({ modelValue: "", clearable: true }).find(".flare-dp__clear").exists()).toBe(false);
+  expect(mountPicker({ modelValue: "2026-12-01", clearable: true, disabled: true }).find(".flare-dp__clear").exists()).toBe(false);
+  expect(mountPicker({ modelValue: "2026-12-01" }).find(".flare-dp__clear").exists()).toBe(false);
 });

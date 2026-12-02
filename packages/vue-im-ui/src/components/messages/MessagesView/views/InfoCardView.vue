@@ -23,7 +23,9 @@ const title = computed(
   () => getContentDecodedPreview(props.content) || props.fallbackLabel || props.nestedKey,
 );
 const subtitle = computed(() => {
-  const line = readString(nested.value, "hint", "subtitle", "description", "type");
+  const line = props.nestedKey === "app_card"
+    ? readString(props.content, "subtitle", "summary")
+    : readString(nested.value, "hint", "subtitle", "description", "type");
   return line && line !== title.value ? line : "";
 });
 </script>
@@ -35,7 +37,7 @@ const subtitle = computed(() => {
         <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="TextOutline" />
       </span>
       <div class="im-rich-message-card__main">
-        <span class="im-rich-message-card__kicker">{{ nestedKey }}</span>
+        <span v-if="nestedKey !== 'app_card'" class="im-rich-message-card__kicker">{{ nestedKey }}</span>
         <strong class="im-rich-message-card__title">{{ title }}</strong>
         <p v-if="subtitle" class="im-rich-message-card__subtitle">{{ subtitle }}</p>
       </div>

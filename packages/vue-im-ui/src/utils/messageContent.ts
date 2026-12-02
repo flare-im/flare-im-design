@@ -38,7 +38,7 @@ const MESSAGE_CONTENT_TYPES = [
 
 const CUSTOM = "custom";
 
-const contentTypeValues = new Set<string>(MESSAGE_CONTENT_TYPES);
+const contentTypeValues = new Set<string>([...MESSAGE_CONTENT_TYPES, "app_card"]);
 
 export function messageContentTypeForUi(value: unknown): string {
   // "system" / "notification" 也在上面的列表里（枚举本来就有），

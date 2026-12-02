@@ -36,14 +36,12 @@ const reasonInputs = computed<FlarePluginInput[]>(() => [
 const sourceOf = (item: FlarePluginProtectedItem) => flarePluginProtectedMediaSource(props.states[item.id]?.url);
 const isImage = (item: FlarePluginProtectedItem) => !item.mediaType || item.mediaType.startsWith("image/");
 const asksReason = computed(() => Boolean(props.block.reasonInput));
-const inline = computed(() => props.block.inlinePreview === true);
 function request(item: FlarePluginProtectedItem): void {
   if (asksReason.value) reading.value = item;
   else emit("read", item, "");
 }
 // 6.1: the owner's own page draws its documents as blurred 16:10 thumbnails; a tap reads the item (once) and the
 // picture opens full screen as soon as the host hands its address back. The reviewer's console keeps its list.
-const thumbnails = computed(() => !asksReason.value && !inline.value);
 const opening = ref<string | null>(null);
 const previewing = ref<FlarePluginProtectedItem | null>(null);
 function tapThumbnail(item: FlarePluginProtectedItem): void {
@@ -70,7 +68,7 @@ function submit(values: Record<string, unknown>): void {
 <template>
   <section class="flare-plugin-media" :aria-label="block.label">
     <h4 v-if="block.label" class="flare-plugin-media__label">{{ block.label }}</h4>
-    <ul v-if="block.items.length && thumbnails" class="flare-plugin-media__grid" data-media-thumbnails="true">
+    <ul v-if="block.items.length && !asksReason" class="flare-plugin-media__grid" data-media-thumbnails="true">
       <li v-for="item in block.items" :key="item.id" class="flare-plugin-media__cell" :data-media-id="item.id">
         <a
           v-if="sourceOf(item) && !isImage(item)"
@@ -114,7 +112,7 @@ function submit(values: Record<string, unknown>): void {
         <div class="flare-plugin-media__head">
           <span class="flare-plugin-media__name">{{ item.label }}</span>
           <FlareButton
-            v-if="!inline && block.action && !sourceOf(item)"
+            v-if="block.action && !sourceOf(item)"
             size="sm"
             variant="secondary"
             :label="block.action.label"
@@ -124,9 +122,6 @@ function submit(values: Record<string, unknown>): void {
             @click="request(item)"
           />
         </div>
-        <p v-if="inline && states[item.id]?.loading" class="flare-plugin-media__notice" role="status">
-          {{ t("pluginView.loading") }}
-        </p>
         <template v-if="sourceOf(item)">
           <img
             v-if="isImage(item)"
@@ -145,9 +140,9 @@ function submit(values: Record<string, unknown>): void {
       </li>
     </ul>
     <p v-else class="flare-plugin-media__empty" data-media-empty="true">{{ block.emptyText || t("pluginView.empty") }}</p>
-    <p v-if="!inline" class="flare-plugin-media__notice">{{ asksReason ? t("pluginView.protectedMedia.notice") : t("pluginView.protectedMedia.ownNotice") }}</p>
+    <p class="flare-plugin-media__notice">{{ asksReason ? t("pluginView.protectedMedia.notice") : t("pluginView.protectedMedia.ownNotice") }}</p>
     <FlareImagePreview
-      v-if="thumbnails"
+      v-if="!asksReason"
       :show="Boolean(previewing && sourceOf(previewing))"
       :image-src="previewing ? sourceOf(previewing) ?? '' : ''"
       :alt="previewing?.label"
