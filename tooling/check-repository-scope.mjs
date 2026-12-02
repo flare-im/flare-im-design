@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +15,7 @@ const allowedDirectories = new Set([
   ".claude",
 ]);
 const allowedFiles = new Set([
-  ".gitignore", "AGENTS.md", "CHANGELOG.md", "CHANGELOG.zh-CN.md", "COMPATIBILITY.md", "CONTRIBUTING.md",
+  ".gitignore", "CHANGELOG.md", "CHANGELOG.zh-CN.md", "COMPATIBILITY.md", "CONTRIBUTING.md",
   "LICENSE", "PUBLIC_API.md", "README.md", "README.zh-CN.md", "jitpack.yml", "package-lock.json", "package.json",
   // In a linked `git worktree` checkout `.git` is a gitlink file, not a directory.
   ".git",
@@ -32,7 +33,11 @@ const required = [
   "docs/repository-scope.md",
 ];
 const errors = [];
+// Local files git ignores on this checkout are not part of the repository.
+const ignored = new Set(execFileSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"], { cwd: root, encoding: "utf8" })
+  .split("\0").filter(Boolean).map((entry) => entry.replace(/\/$/, "")));
 for (const entry of readdirSync(root, { withFileTypes: true })) {
+  if (ignored.has(entry.name)) continue;
   if (entry.name === ".DS_Store") errors.push("remove root .DS_Store");
   else if (entry.isDirectory() && !allowedDirectories.has(entry.name)) errors.push(`unknown top-level directory: ${entry.name}`);
   else if (entry.isFile() && !allowedFiles.has(entry.name)) errors.push(`unknown top-level file: ${entry.name}`);
