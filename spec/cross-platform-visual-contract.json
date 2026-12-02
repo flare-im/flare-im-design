@@ -252,7 +252,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
             "FlareSizes.componentBubblePaddingX",
             "FlareSizes.componentBubblePaddingY"
@@ -294,7 +294,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
             "Radius.circular\\(16\\)",
             "Radius.circular\\(4\\)"
@@ -557,7 +557,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/application/application_composition.dart",
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_shells.dart",
           "require": [
             "indicatorColor: Colors.transparent"
           ]
@@ -593,7 +593,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
             "componentBubbleMaxWidthRatioCompact",
             "FlareSizes.bubbleMaxWidth"
@@ -624,7 +624,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/application/application_composition.dart",
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_shells.dart",
           "require": [
             "NavigationBarTheme",
             "colors.primaryText",
@@ -665,7 +665,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
             "FlareSizes\\.componentMessageAvatarSize"
           ],
@@ -879,7 +879,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
             "boxShadow: self \\? null : FlareShadows\\.of\\(Theme\\.of\\(context\\)\\.brightness\\)\\.sm"
           ]

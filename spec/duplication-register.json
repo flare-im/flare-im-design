@@ -386,7 +386,7 @@
           "contains": "WorkspacePaneView("
         },
         {
-          "file": "packages/flutter-im-ui/lib/src/application/application_composition.dart",
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_workspace.dart",
           "contains": "FlareWorkspacePaneView("
         }
       ]

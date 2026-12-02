@@ -30,7 +30,8 @@ const forbiddenReferences = [
   /flare-core-packages\/vue-im-ui/,
   /(?:^|["'`(\s])(?:site|consumer-fixtures|visual-regression|design-assets)\//m,
   /packages\/flutter-im-ui\/example\//,
-  /(?:^|["'`(\s])(?:\.\.\/)+(?:vue-im-ui|flutter-im-ui|android-im-ui|ios-im-ui)\//m,
+  // A sibling under packages/ resolves the kit as ../vue-im-ui/; deeper hops are the retired layout.
+  /(?:^|["'`(\s])(?:\.\.\/){2,}(?:vue-im-ui|flutter-im-ui|android-im-ui|ios-im-ui)\//m,
 ];
 function scan(path) {
   for (const entry of readdirSync(path)) {

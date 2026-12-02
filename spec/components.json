@@ -8466,7 +8466,8 @@
       },
       "states": [],
       "events": [
-        "click"
+        "click",
+        "loadError"
       ],
       "props": [
         {
@@ -8589,6 +8590,11 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose a named group and meaningful descendant roles, values, states, availability, and progress. Decorative imagery is hidden."
+      },
+      "eventPlatforms": {
+        "loadError": [
+          "vue"
+        ]
       }
     },
     {
@@ -10339,6 +10345,7 @@
       },
       "eventPlatforms": {
         "actionsOpen": [
+          "flutter",
           "compose"
         ],
         "sendRich": [
@@ -11779,7 +11786,8 @@
         "update:show",
         "play",
         "download",
-        "reveal"
+        "reveal",
+        "loadError"
       ],
       "platforms": {
         "vue": {
@@ -11828,6 +11836,9 @@
           "flutter",
           "ios",
           "compose"
+        ],
+        "loadError": [
+          "vue"
         ]
       },
       "accessibility": {
@@ -22248,7 +22259,8 @@
         "select",
         "cancel",
         "search",
-        "retry"
+        "retry",
+        "more"
       ],
       "platforms": {
         "vue": {
@@ -22288,6 +22300,11 @@
       "notes": {
         "en": "`select` always carries a list: one entry on a tap in single mode, the chosen entries (in the order they were chosen) from the confirm key in multiple mode. The list builds only the rows on screen (Vue windows lists longer than 60 rows; the native kits use their lazy lists). The signed-in user (isSelf) stays selectable. Multiple mode's confirm key reuses the kit's confirm word. Own header: it draws its own header (Cancel, the title, the confirm key in multiple mode) and declares it, so put it in the kit BottomSheet with `fill` and the sheet keeps its title as the accessible name only. Sending: the host sets `sending` from `select` until the send settles, then clears it (and closes the sheet after a send that went through). The busy row is announced as in progress; Cancel, the search and the tabs stay usable — the sheet's own lock (dismissible, busy) decides whether the picker can be closed meanwhile. Remote search is optional: supplying onSearch (Vue: search event handler) sends query edits to the host and uses its results unchanged, without local name filtering. onRetry requests the current query again. Neither loading nor error allows a new pick. A partial result page does not remove a previously chosen entry in multiple mode.",
         "zh": "`select` 总是列表：单选时点一行回传一项；多选时由确认键按选中顺序回传。列表只构建屏幕上的行（Vue 超过 60 行开始开窗，原生用各自的懒加载列表）。自己（isSelf）也可以选。多选确认键复用 Kit 的「确定」。自带标题：组件自己画标题栏（取消、标题、多选时的确认键）并声明这一点，放进带 `fill` 的 Kit BottomSheet 时，面板的 title 只作可及名称。发送中：宿主从 `select` 起设上 `sending`，发送结束后清掉（发送成功则关闭面板）。转圈的那一行读屏报进行中；取消、搜索和分组标签照常可用 —— 发送期间能否关闭由面板自己的锁（dismissible、busy）决定。 可选远程搜索：提供 onSearch（Vue 为 search 事件监听）后，将查询修改交宿主，并原样使用返回名单，不按本地姓名再次筛选。onRetry 重新请求当前查询。加载和错误均不允许新增选择；多选时普通部分结果页不删除已选项。"
+      },
+      "eventPlatforms": {
+        "more": [
+          "vue"
+        ]
       }
     },
     {
