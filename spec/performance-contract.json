@@ -49,7 +49,7 @@
       ]
     },
     "vueMessages": {
-      "path": "packages/vue-im-ui/src/components/messages/MessageList.vue",
+      "path": "packages/vue-im-ui/src/components/messages/useMessageListScroll.ts",
       "terms": [
         "updateVirtualViewport",
         "virtualItems"

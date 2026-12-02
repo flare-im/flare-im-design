@@ -3082,11 +3082,13 @@
         "MessageContent",
         "Message content",
         "消息内容",
-        "click"
+        "click",
+        "loadError"
       ],
       "states": [],
       "interactions": [
-        "click"
+        "click",
+        "loadError"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -3128,7 +3130,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ImageMessage",
-      "searchText": "imagemessage messagecontent im-ui stable messagecontent message content 消息内容 click supportsconfiguration image message body — a rounded thumbnail. 图片消息体 —— 圆角缩略图。"
+      "searchText": "imagemessage messagecontent im-ui stable messagecontent message content 消息内容 click loaderror supportsconfiguration image message body — a rounded thumbnail. 图片消息体 —— 圆角缩略图。"
     },
     {
       "name": "ImageGroupMessage",
@@ -5550,7 +5552,8 @@
         "update:show",
         "play",
         "download",
-        "reveal"
+        "reveal",
+        "loadError"
       ],
       "states": [
         "loading",
@@ -5561,7 +5564,8 @@
         "update:show",
         "play",
         "download",
-        "reveal"
+        "reveal",
+        "loadError"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5603,7 +5607,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#VideoPlayerModal",
-      "searchText": "videoplayermodal media im-ui stable media media & uploads 媒体与上传 loading playing paused update:show play download reveal supportsconfiguration supportsresponsive full-screen video player with poster and title. 全屏视频播放器，带封面与标题。"
+      "searchText": "videoplayermodal media im-ui stable media media & uploads 媒体与上传 loading playing paused update:show play download reveal loaderror supportsconfiguration supportsresponsive full-screen video player with poster and title. 全屏视频播放器，带封面与标题。"
     },
     {
       "name": "MarkdownPreview",
@@ -14054,7 +14058,8 @@
         "select",
         "cancel",
         "search",
-        "retry"
+        "retry",
+        "more"
       ],
       "states": [
         "empty",
@@ -14066,7 +14071,8 @@
         "select",
         "cancel",
         "search",
-        "retry"
+        "retry",
+        "more"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -14108,7 +14114,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ContactPicker",
-      "searchText": "contactpicker composer im-ui stable composer composer 输入 empty sending loading error select cancel search retry supportsconfiguration contact picker — choose the person a contact card names: group tabs (friends, group members), search, a windowed list, \"(me)\" on the signed-in user. 联系人选择 —— 选择名片里的人：分组标签（好友、群成员）、搜索、虚拟列表，自己显示「（我）」。"
+      "searchText": "contactpicker composer im-ui stable composer composer 输入 empty sending loading error select cancel search retry more supportsconfiguration contact picker — choose the person a contact card names: group tabs (friends, group members), search, a windowed list, \"(me)\" on the signed-in user. 联系人选择 —— 选择名片里的人：分组标签（好友、群成员）、搜索、虚拟列表，自己显示「（我）」。"
     },
     {
       "name": "ChatWallpaperPicker",

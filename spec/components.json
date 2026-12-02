@@ -24472,6 +24472,29 @@
       "notes": {
         "en": "The label points at the control without host wiring: the field provides its id, the hint or error id, and the invalid and required state, and Input, Textarea, Select, Switch and Slider inside it take them unless given their own. `controlId` names a host control the field cannot reach. A visible label with nothing to point at names nothing for a screen reader. Vue fill is for a bounded long form; pair it with FormSheet fill and a shared list container so the search and footer stay visible while only the candidate list scrolls. Form-item layout (naive n-form-item): label + required mark, `error` (validation-status error + feedback), `hint` + `hintTone` (warning / success feedback), `labelPlacement` top / left with `labelWidth`. labelPlacement, labelWidth and hintTone are Vue-only for now.",
         "zh": "标签无需宿主接线即可指向控件：FormField 提供控件 id、提示或错误 id、invalid 与 required 状态，其中的 Input、Textarea、Select、Switch、Slider 在没有自带值时自动接收。`controlId` 用于指向 FormField 触达不到的宿主控件。指不到控件的可见标签，对读屏等于没有名字。 Vue fill 用于有界长表单；结合 FormSheet fill 和共享名单容器，使搜索和底部操作固定，仅候选名单滚动。 表单项布局（对应 naive n-form-item）：标签与必填标记、`error`（validation-status error + feedback）、`hint` + `hintTone`（warning / success 反馈）、`labelPlacement` 上 / 左与 `labelWidth`。labelPlacement、labelWidth、hintTone 目前仅 Vue。"
+      },
+      "platformAliases": {
+        "flutter": {
+          "slots": {
+            "default": [
+              "child"
+            ]
+          }
+        },
+        "ios": {
+          "slots": {
+            "default": [
+              "content"
+            ]
+          }
+        },
+        "compose": {
+          "slots": {
+            "default": [
+              "content"
+            ]
+          }
+        }
       }
     },
     {

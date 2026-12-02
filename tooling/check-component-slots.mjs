@@ -46,6 +46,8 @@ function implemented(component, platform, surface, slot) {
   );
   if (platform === "vue") {
     const source = readFileSync(surface.file, "utf8");
+    // The Vue default slot is the one without a name.
+    if (slot === "default" && /<slot(?![^>]*\bname=)[\s/>]/.test(source)) return true;
     return [slot, camel(slot), ...aliases].some((name) => new RegExp(`<slot[^>]*name=["']${name}["']`).test(source));
   }
   return [slot, camel(slot), ...aliases].some((name) => surface.props.has(name));

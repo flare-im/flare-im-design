@@ -34,7 +34,7 @@ const REMOVED_BY_PUBLIC_API_2 = [ // docs/release/public-api-2.0.md §2
   "FlareThemeProvider", "FlareStickerPicker", "FlareContentView", "FlareMessageTimeline",
 ];
 const HISTORICAL_DOCS = [ // dated records of past state, not usage guidance
-  /^docs\/release\//, /^docs\/repository-inventory\.md$/, /^CHANGELOG/,
+  /^docs\/release\//, /^docs\/archive\//, /^docs\/repository-inventory\.md$/, /^CHANGELOG/,
   /^docs\/2\.0-public-api-freeze\.md$/, /^docs\/flare-im-ui-2\.0-stable-readiness-report\.md$/,
   /^docs\/optimal-library-architecture-report\.md$/, /^docs\/pixel-level-ui-refinement-report\.md$/,
 ];
