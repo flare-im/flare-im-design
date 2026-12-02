@@ -59,15 +59,15 @@ export function useGroups(): UseGroups {
     }
     void refresh();
     subs.push(
-      sdk.im.on("im.group.removed", (groupId) => {
-        groups.value = groups.value.filter((g) => g.groupId !== groupId);
+      sdk.im.on("im.group.removed", ({ data }) => {
+        groups.value = groups.value.filter((g) => g.groupId !== data.groupId);
       }),
-      sdk.im.on("im.group.changed", (group) => {
-        groups.value = upsertGroup(groups.value, group);
+      sdk.im.on("im.group.changed", ({ data }) => {
+        groups.value = upsertGroup(groups.value, data.group);
       }),
-      sdk.im.on("im.group.badge_changed", (badge) => {
-        if (badge.key === "group.join_request") {
-          joinRequestBadge.value = badge.count;
+      sdk.im.on("im.group.badge_changed", ({ data }) => {
+        if (data.key === "group.join_requests_pending") {
+          joinRequestBadge.value = data.count;
         }
       }),
     );

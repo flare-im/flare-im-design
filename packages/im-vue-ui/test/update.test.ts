@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FlareUpdateInstaller, UpdateStatus } from "@flare-im/core-web-update";
+import type { EventSubscription, ExtensionEvent, NativeBridge, NativeCallDescriptor } from "@flare-im/sdk";
 import { applyFlareResourceOverlay } from "@flare-im/vue-ui/i18n";
 import { createUpdateState } from "../src/composables/update";
 
@@ -33,8 +34,9 @@ const status =(overrides: Partial<UpdateStatus> = {}): UpdateStatus => ({
 
 function fakeSdk(initial: UpdateStatus) {
   let current = initial;
-  const events: Array<(status: UpdateStatus) => void> = [];
+  const events: Array<(event: ExtensionEvent) => void> = [];
   const session: Array<() => void> = [];
+  let nextSubscription = 0;
   const answer = async () => current;
   const update = {
     getState: vi.fn(answer),
@@ -47,17 +49,37 @@ function fakeSdk(initial: UpdateStatus) {
     skip: vi.fn(answer),
     markPrompted: vi.fn(answer),
     getResources: vi.fn(async (): Promise<unknown> => ({ packs: [pack] })),
-    onState: vi.fn(async (listener: (status: UpdateStatus) => void) => {
+    onState: vi.fn((listener: (event: ExtensionEvent) => void): EventSubscription => {
       events.push(listener);
-      return () => undefined;
+      return { id: ++nextSubscription, unsubscribe: () => { events.splice(events.indexOf(listener), 1); } };
     }),
   };
+  const routes: Record<string, (request?: unknown) => unknown> = {
+    "update.get_state": update.getState,
+    "update.set_locale": update.setLocale,
+    "update.check": update.check,
+    "update.download": update.download,
+    "update.install": update.install,
+    "update.report_install": update.reportInstall,
+    "update.defer": update.defer,
+    "update.skip": update.skip,
+    "update.mark_prompted": update.markPrompted,
+    "update.get_resources": update.getResources,
+  };
+  const bridge: NativeBridge = {
+    async invoke<T>({ operation }: NativeCallDescriptor, request?: unknown): Promise<T> {
+      const handler = routes[operation];
+      if (!handler) throw new Error(`unexpected update operation ${operation}`);
+      return await handler(request) as T;
+    },
+  };
   const sdk = {
-    update,
+    bridge,
     events: {
-      onSession: vi.fn(async (listener: () => void) => {
+      onExtensionEvent: update.onState,
+      onLoginSucceeded: vi.fn((listener: () => void) => {
         session.push(listener);
-        return () => undefined;
+        return { unsubscribe: () => { session.splice(session.indexOf(listener), 1); } };
       }),
     },
   };
@@ -65,7 +87,9 @@ function fakeSdk(initial: UpdateStatus) {
     sdk: sdk as never,
     update,
     set: (next: UpdateStatus) => { current = next; },
-    emit: (next: UpdateStatus) => { for (const listener of events) listener(next); },
+    emit: (next: UpdateStatus) => {
+      for (const listener of events) listener({ source: "update", eventType: "update.state", payload: { ...next } });
+    },
     signIn: () => { for (const listener of session) listener(); },
   };
 }

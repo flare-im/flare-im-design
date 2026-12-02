@@ -53,11 +53,11 @@ export function useContacts(): UseContacts {
     }
     void refresh();
     subs.push(
-      sdk.im.on("im.relation.contact_removed", (removedId) => {
-        contacts.value = contacts.value.filter((c) => c.friendUserId !== removedId);
+      sdk.im.on("im.relation.contact_removed", ({ data }) => {
+        contacts.value = contacts.value.filter((c) => c.friendUserId !== data.friendUserId);
       }),
-      sdk.im.on("im.relation.contact_changed", (contact) => {
-        contacts.value = upsertContact(contacts.value, contact);
+      sdk.im.on("im.relation.contact_changed", ({ data }) => {
+        contacts.value = upsertContact(contacts.value, data.contact);
       }),
     );
   });

@@ -6,7 +6,7 @@ import { contactNameText } from "../src/components/contactName";
 
 /** The contacts of the business list names vectors (sdk-spec/golden/im-list-names.json). */
 const vectors = JSON.parse(
-  readFileSync(join(__dirname, "..", "..", "..", "sdk-spec", "golden", "im-list-names.json"), "utf8"),
+  readFileSync(join(__dirname, "..", "..", "..", "..", "flare-im-sdk", "sdk-spec", "golden", "im-list-names.json"), "utf8"),
 ) as { contacts: Array<{ id: string; contact: Pick<Contact, "friendUserId" | "remark">; expected: DisplayName }> };
 
 describe("contact rows", () => {

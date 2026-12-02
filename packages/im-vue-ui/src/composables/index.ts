@@ -30,6 +30,7 @@ export * from "./report";
 
 export { createMeMenuState } from "./meMenu";
 export { createFlareErrorText } from "./errorText";
+export { cardFailureReasonOf, cardRequestFailureKey } from "./cardErrors";
 export { MESSAGE_ACTION_SNAPSHOT_MAX_AGE_MS, createMessageForwardability, type ForwardabilitySource, type MessageActionAvailability, type MessageActionContext } from "./forwardability";
 
 export * from "./pinReauth";

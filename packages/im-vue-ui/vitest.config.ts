@@ -14,6 +14,7 @@ export default defineConfig({
       { find: "@flare-im/vue-ui/utils", replacement: kit("utils/index.ts") },
       { find: "@flare-im/sdk/lifecycle", replacement: coreSdk("lifecycle/index.ts") },
       { find: "@flare-im/sdk/model", replacement: coreSdk("generated/model/index.ts") },
+      { find: "@flare-im/sdk/bridge/flareSdkException", replacement: coreSdk("generated/bridge/flareSdkException.ts") },
       { find: "@flare-im/core-web-update", replacement: new URL("../../../flare-im-client-runtime/packages/update/flare-core-web-update/src/index.ts", import.meta.url).pathname },
     ],
   },

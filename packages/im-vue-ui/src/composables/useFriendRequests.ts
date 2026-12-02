@@ -7,13 +7,11 @@ import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import type { EventSubscription } from "@flare-im/sdk";
 import type {
   FriendRequest,
-  RespondFriendRequestRequest,
   SendFriendRequestRequest,
 } from "@flare-im/im-typescript-sdk";
 import {
   mergeFriendRequest,
   rollbackFriendRequest,
-  type FriendRequestEventLike,
 } from "./friendRequestMerge";
 import { useFlareSdk } from "./useFlareSdk";
 
@@ -54,8 +52,7 @@ export function useFriendRequests(): UseFriendRequests {
   }
 
   async function respond(requestId: string, accept: boolean): Promise<void> {
-    // shortcut: the generated RespondFriendRequestRequest lacks requestId the core reads; drop the cast once sdk-spec has it.
-    await sdk.im.relation.respondFriendRequest({ requestId, accept } as RespondFriendRequestRequest);
+    await sdk.im.relation.respondFriendRequest({ requestId, accept });
   }
 
   async function cancel(requestId: string): Promise<void> {
@@ -65,15 +62,15 @@ export function useFriendRequests(): UseFriendRequests {
   onMounted(async () => {
     await reload();
     subs.push(
-      sdk.im.on("im.relation.friend_request_failed", (failed) => {
-        requests.value = rollbackFriendRequest(requests.value, failed.requestId);
+      sdk.im.on("im.relation.friend_request_failed", ({ data }) => {
+        requests.value = rollbackFriendRequest(requests.value, data.requestId);
       }),
-      sdk.im.on("im.relation.friend_request_changed", (request) => {
-        requests.value = mergeFriendRequest(requests.value, request as FriendRequestEventLike);
+      sdk.im.on("im.relation.friend_request_changed", ({ data }) => {
+        requests.value = mergeFriendRequest(requests.value, { ...data.request, replacesRequestId: data.replacesRequestId ?? undefined });
       }),
-      sdk.im.on("im.relation.badge_changed", (badge) => {
-        if (badge.key === "relation.friend_request") {
-          pendingBadge.value = badge.count;
+      sdk.im.on("im.relation.badge_changed", ({ data }) => {
+        if (data.key === "relation.friend_requests_pending") {
+          pendingBadge.value = data.count;
         }
       }),
     );
