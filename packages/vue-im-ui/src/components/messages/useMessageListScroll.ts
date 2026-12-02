@@ -12,7 +12,6 @@ import type { useMessageListRows } from "./useMessageListRows";
 import type { useMessageListLocate } from "./useMessageListLocate";
 
 const BOTTOM_STICKY_PX = FLARE_MESSAGE_LIST_BOTTOM_WITHIN_PX;
-const RESIZE_STICKY_PX = 420;
 /** How long the start-of-history hint stays; it floats where the first date separator sits. */
 const HISTORY_START_HINT_MS = 2400;
 
@@ -163,10 +162,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   function isNearBottom(el: HTMLElement): boolean {
     return el.scrollHeight - el.scrollTop - el.clientHeight <= BOTTOM_STICKY_PX;
-  }
-
-  function isResizeNearBottom(el: HTMLElement): boolean {
-    return el.scrollHeight - el.scrollTop - el.clientHeight <= RESIZE_STICKY_PX;
   }
 
   function clearBrowseAnchor(): void {
@@ -809,10 +804,10 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       listResizeObserver = new ResizeObserver(() => {
         updateVirtualViewport(root);
         updateShortTimelineSpacer();
-        // A located row stays where the locate put it: a band or a banner that changes the list's height is not the
-        // reader asking for the bottom.
+        // Keep the reading position through layout changes, including composer expansion.
+        // Only a reader already following the end needs the bottom to move with the viewport.
         if (preservingPrependAnchor || locatedRowId) return;
-        if (followTail.value || isAtBottom.value || isResizeNearBottom(root)) {
+        if (followTail.value || isAtBottom.value) {
           void scrollToBottom();
         }
       });
@@ -875,7 +870,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     scheduleShortTimelineMeasure,
     forceScrollContainerToBottom,
     isNearBottom,
-    isResizeNearBottom,
     clearBrowseAnchor,
     cancelPendingBottomScroll,
     enableTailFollow,

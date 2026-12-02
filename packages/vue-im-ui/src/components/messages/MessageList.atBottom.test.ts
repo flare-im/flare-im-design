@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, nextTick, ref, type Component } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import MessageList from "./MessageList.vue";
@@ -34,6 +34,7 @@ const rows = (from: number, to: number) => Array.from({ length: to - from + 1 },
 const restorers: Array<() => void> = [];
 afterEach(() => {
   while (restorers.length) restorers.pop()!();
+  vi.useRealTimers();
 });
 
 function patch<T extends object, K extends keyof T>(target: T, key: K, value: T[K]): void {
@@ -42,12 +43,13 @@ function patch<T extends object, K extends keyof T>(target: T, key: K, value: T[
   restorers.push(() => (original ? Object.defineProperty(target, key, original) : delete target[key]));
 }
 
-function browserScroller(root: HTMLElement) {
+function browserScroller(root: HTMLElement, notifyResize: () => void) {
   const scroller = root.querySelector<HTMLElement>(".message-list")!;
+  let viewportPx = VIEWPORT_PX;
   let offset = 0;
   let scrollQueued = false;
   const drawn = () => Array.from(scroller.querySelectorAll<HTMLElement>("[data-message-id]"));
-  const max = () => Math.max(0, drawn().length * ROW_PX - VIEWPORT_PX);
+  const max = () => Math.max(0, drawn().length * ROW_PX - viewportPx);
   const write = (value: number) => {
     const next = Math.min(max(), Math.max(0, value));
     if (next !== offset) {
@@ -58,17 +60,17 @@ function browserScroller(root: HTMLElement) {
   const read = () => (offset = Math.min(offset, max()));
   Object.defineProperty(scroller, "scrollTop", { configurable: true, get: read, set: (value: number) => write(value) });
   Object.defineProperty(scroller, "scrollHeight", { configurable: true, get: () => drawn().length * ROW_PX });
-  Object.defineProperty(scroller, "clientHeight", { configurable: true, get: () => VIEWPORT_PX });
+  Object.defineProperty(scroller, "clientHeight", { configurable: true, get: () => viewportPx });
   const rectOf = (top: number, size: number) => ({ top, bottom: top + size, height: size, left: 0, right: 320, width: 320, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
   const originalRect = HTMLElement.prototype.getBoundingClientRect;
   patch(HTMLElement.prototype, "getBoundingClientRect", function (this: HTMLElement) {
-    if (this === scroller) return rectOf(0, VIEWPORT_PX);
+    if (this === scroller) return rectOf(0, viewportPx);
     const index = this.dataset.messageId ? drawn().indexOf(this) : -1;
     return index >= 0 ? rectOf(index * ROW_PX - read(), ROW_PX) : originalRect.call(this);
   });
   patch(HTMLElement.prototype, "scrollIntoView", function (this: HTMLElement) {
     const index = drawn().indexOf(this);
-    if (index >= 0) write(index * ROW_PX - (VIEWPORT_PX - ROW_PX) / 2);
+    if (index >= 0) write(index * ROW_PX - (viewportPx - ROW_PX) / 2);
   });
   const frames = setInterval(() => {
     if (!scrollQueued) return;
@@ -77,6 +79,12 @@ function browserScroller(root: HTMLElement) {
   }, FRAME_MS);
   restorers.push(() => clearInterval(frames));
   return {
+    get offset() { return read(); },
+    get bottomOffset() { return max(); },
+    resizeViewport(height: number) {
+      viewportPx = height;
+      notifyResize();
+    },
     /** What the forced layout in the middle of a swap can do: the empty timeline clamps the offset to 0. */
     clampToTop: () => write(0),
     /** The reader's own move: an input first, then the offset it scrolls to, `fromBottom` above the end. */
@@ -97,8 +105,14 @@ function mountList(initial: MessageLike[], options: { hasNewer?: boolean; window
   const hasNewer = ref(Boolean(options.hasNewer));
   const windowId = ref(options.windowId);
   const conversationId = ref("c1");
+  let notifyListResize: (() => void) | undefined;
   patch(globalThis as { ResizeObserver: unknown }, "ResizeObserver", class {
-    observe() {}
+    constructor(private readonly notify: ResizeObserverCallback) {}
+    observe(target: Element) {
+      if (target.classList.contains("message-list")) {
+        notifyListResize = () => this.notify([], this as unknown as ResizeObserver);
+      }
+    }
     unobserve() {}
     disconnect() {}
   });
@@ -115,7 +129,10 @@ function mountList(initial: MessageLike[], options: { hasNewer?: boolean; window
     },
   });
   restorers.push(() => host.unmount());
-  const scroller = browserScroller(host.element as HTMLElement);
+  const scroller = browserScroller(host.element as HTMLElement, () => {
+    if (!notifyListResize) throw new Error("The message list did not register a resize observer");
+    notifyListResize();
+  });
   const list = host.findComponent(MessageList as Component).vm as unknown as {
     scrollToMessage(id: string, smooth?: boolean): Promise<boolean>;
   };
@@ -157,6 +174,35 @@ describe("whether the reader is at the bottom (atBottomChange)", () => {
     scroller.readerScrollsTo(0);
     await wait(4 * FRAME_MS);
     expect(told).toEqual([true, false, true]);
+  });
+
+  it("keeps the reader's history position when the composer reduces the viewport", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] });
+    const { told, scroller } = mountList(rows(1, 40));
+    await vi.advanceTimersByTimeAsync(900);
+    scroller.readerScrollsTo(360);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    expect(told).toEqual([true, false]);
+    const readingOffset = scroller.offset;
+
+    scroller.resizeViewport(VIEWPORT_PX - 45);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(readingOffset);
+    expect(told).toEqual([true, false]);
+  });
+
+  it("keeps following the bottom across the same viewport resize", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] });
+    const { told, scroller } = mountList(rows(1, 40));
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(scroller.bottomOffset);
+    const oldBottomOffset = scroller.offset;
+
+    scroller.resizeViewport(VIEWPORT_PX - 45);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(oldBottomOffset + 45);
+    expect(scroller.offset).toBe(scroller.bottomOffset);
+    expect(told).toEqual([true]);
   });
 
   it("stays at the bottom while messages arrive under a reader there, and stays away from it for one who scrolled up", async () => {
