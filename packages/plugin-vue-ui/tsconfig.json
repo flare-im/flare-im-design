@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noEmit": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    // Use the kit in this repository and the workspace TypeScript SDK sources.
+    // Unresolved peer mappings fall back to the packages installed by the host.
+    "paths": {
+      "vue": ["./node_modules/vue"],
+      "@vue/*": ["./node_modules/@vue/*"],
+      "naive-ui": ["./node_modules/naive-ui"],
+      "@flare-im/sdk/plugin-ui": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/plugin-ui/index.ts"],
+      "@flare-im/sdk/lifecycle": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/lifecycle/index.ts"],
+      "@flare-im/sdk/model": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/generated/model/index.ts"],
+      "@flare-im/vue-ui": ["../vue-im-ui/src/index.ts"],
+      "@flare-im/vue-ui/i18n": ["../vue-im-ui/src/shared/i18n/index.ts"],
+      "@flare-im/vue-ui/composables": ["../vue-im-ui/src/composables/index.ts"],
+      "@flare-im/vue-ui/*": ["../vue-im-ui/src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts"]
+}
