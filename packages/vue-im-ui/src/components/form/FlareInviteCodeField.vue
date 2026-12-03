@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The registration form's invite-code field. The tenant decides whether it exists
+// The registration form's invite-code field. The app decides whether it exists
 // (`mode`), the person types or pastes a code, the field normalizes it the way the
 // server reads it and — once the code is complete — asks the host to pre-check it.
 // The host owns the request: it sets `checking`, then hands back `checkResult` (or
@@ -24,7 +24,7 @@ const props = withDefaults(
   defineProps<{
     /** Two-way bound code; what the host receives is already normalized. */
     modelValue: string;
-    /** Tenant invite mode: `off` renders nothing. */
+    /** App invite mode: `off` renders nothing. */
     mode?: FlareInviteCodeMode;
     /** Deep-link value applied once while the field is empty. */
     prefill?: string;

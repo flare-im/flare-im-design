@@ -354,7 +354,7 @@ class FlareLocationContent extends FlareMessageContent {
   /// card draws the map texture with a centre pin.
   final String? snapshotUrl;
 
-  /// The tenant's map service: which web map the card opens by default.
+  /// The app's map service: which web map the card opens by default.
   final FlareLocationProvider provider;
   @override
   String get type => 'location';

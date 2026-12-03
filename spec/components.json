@@ -2487,8 +2487,8 @@
       "symbol": "FlareLocationProvider",
       "kind": "enum",
       "summary": {
-        "en": "The tenant's map service; it decides which web map a location card opens.",
-        "zh": "租户配置的地图服务，决定位置卡片打开哪个网页地图。"
+        "en": "The app's map service; it decides which web map a location card opens.",
+        "zh": "应用配置的地图服务，决定位置卡片打开哪个网页地图。"
       },
       "values": [
         "osm",
@@ -4533,8 +4533,8 @@
           "type": "FlareConnectionActionReason | string",
           "required": false,
           "description": {
-            "en": "Why, as the SDK reports it (any string is taken; switching carries its own). Only actionRequired reads it: kicked, expired, upgradeRequired and tenantUnavailable have words, and any other reason or none reads as expired.",
-            "zh": "原因，按 SDK 上报原样传入（任何字符串都接受；switching 也带自己的原因）。只有 actionRequired 读它：kicked、expired、upgradeRequired、tenantUnavailable 有对应文案，其它值或缺省按 expired。"
+            "en": "Why, as the SDK reports it (any string is taken; switching carries its own). Only actionRequired reads it: kicked, expired, upgradeRequired and appUnavailable have words, and any other reason or none reads as expired.",
+            "zh": "原因，按 SDK 上报原样传入（任何字符串都接受；switching 也带自己的原因）。只有 actionRequired 读它：kicked、expired、upgradeRequired、appUnavailable 有对应文案，其它值或缺省按 expired。"
           }
         },
         {
@@ -4580,7 +4580,7 @@
         "kicked",
         "expired",
         "upgradeRequired",
-        "tenantUnavailable"
+        "appUnavailable"
       ]
     },
     {
@@ -9183,8 +9183,8 @@
           "type": "FlareLocationProvider",
           "required": false,
           "description": {
-            "en": "The tenant's map service, which decides the default web link (osm or amap).",
-            "zh": "租户配置的地图服务，决定默认的网页地图链接（osm 或 amap）。"
+            "en": "The app's map service, which decides the default web link (osm or amap).",
+            "zh": "应用配置的地图服务，决定默认的网页地图链接（osm 或 amap）。"
           },
           "default": "osm"
         }
@@ -9208,8 +9208,8 @@
         }
       },
       "notes": {
-        "en": "Without a host `open` handler the card opens its default link from spec/location-vectors.json: Vue the `web` link by provider (OpenStreetMap marker or uri.amap.com marker, WGS-84), SwiftUI the `apple` link (maps.apple.com), Compose the `geo:` URI; Flutter has no URL launcher, so MessageContentView hands the platform's link (flutterTargets) to `onOpenLink`. The map area is 264 × 132 logical px on all four kits (spec/location-vectors.json cardMap): the IM SDK requests the snapshot at twice that, 528 × 264. The snapshot carries its own centre marker (the geo proxy draws it); the kit draws its pin only on the texture. `mapImage` is gone (breaking): it is `snapshotUrl`. A coordinate of exactly 0, 0 is no coordinate on all four kits — no link, no coordinate label (the wire writes an absent coordinate as 0, 0, and the SDK never sends it). Under the map the card draws `cardLines`: title / address, title / coordinate, address / coordinate, the coordinate alone, or the localized word for a location alone — never a blank line. With provider osm the static map carries OpenStreetMap's credit (ODbL): locationOsmAttribution (\"© OpenStreetMap contributors\", the same in every language) as a small line in the bottom-right corner of the picture, secondary text on a translucent ground, clear of the centre marker; not on the drawn texture, and never for amap. A host that opens the place itself (a tapped card under the tenant's map service) takes the web map from the kit instead of rebuilding the rule: `flareLocationWebMapUrl` on all four — Vue `flareLocationWebMapUrl(location, provider?)` (./contracts), Flutter `flareLocationWebMapUrl(content, provider:)`, SwiftUI `flareLocationWebMapUrl(_:provider:)`, Compose `flareLocationWebMapUrl(location, provider)`. The provider argument wins over the content's, which is osm when it names none; the answer is null without a coordinate — one of the pair missing, out of range, or the wire's 0, 0 (spec/location-vectors.json webMapUrl). A `chat.location` config value becomes a provider through `flareLocationProviderFrom(value)` on all four: amap (trimmed, any case) is AMap, anything else OpenStreetMap (providerFrom).",
-        "zh": "宿主不处理 `open` 时按 spec/location-vectors.json 打开默认链接：Vue 按服务商打开 `web` 链接（OpenStreetMap 标记或 uri.amap.com 标记，WGS-84），SwiftUI 打开 `apple` 链接（maps.apple.com），Compose 打开 `geo:` URI；Flutter 没有 URL 启动器，由 MessageContentView 按运行平台（flutterTargets）把链接交给 `onOpenLink`。四端地图区都是 264 × 132 逻辑像素（spec/location-vectors.json 的 cardMap），IM SDK 按两倍（528 × 264）请求静态图。静态图自带中心点（地图代理绘制），Kit 只在底纹上画中心点。**破坏性**：`mapImage` 改名为 `snapshotUrl`。四端都把 0, 0 当作没有坐标：不生成链接，也没有坐标行（线上不写坐标时就是 0, 0，SDK 也不会发出它）。地图下方按 `cardLines` 画：地点名 / 地址、地点名 / 坐标、地址 / 坐标、只有坐标、只有本地化的「位置」，不画空白行。provider 为 osm 时，静态图上显示 OpenStreetMap 的署名（ODbL）：文案 locationOsmAttribution（「© OpenStreetMap contributors」，各语言相同），在图片右下角一行小字，secondary 文本色、半透明底，不遮中心点；手绘底图上不显示，amap 时不显示。宿主自己打开地点时（按租户地图服务打开被点的卡片），从 Kit 取网页地图地址，不再照抄规则：四端都叫 `flareLocationWebMapUrl` —— Vue `flareLocationWebMapUrl(location, provider?)`（./contracts），Flutter `flareLocationWebMapUrl(content, provider:)`，SwiftUI `flareLocationWebMapUrl(_:provider:)`，Compose `flareLocationWebMapUrl(location, provider)`。传了 provider 参数时以它为准，否则用内容里的，内容没写时为 osm；没有坐标时返回空 —— 缺一个、超出范围，或线上的 0, 0（spec/location-vectors.json 的 webMapUrl）。`chat.location` 的配置值经四端同名的 `flareLocationProviderFrom(value)` 转成服务商：amap（去掉首尾空白、不区分大小写）为高德，其他一律为 OpenStreetMap（providerFrom）。"
+        "en": "Without a host `open` handler the card opens its default link from spec/location-vectors.json: Vue the `web` link by provider (OpenStreetMap marker or uri.amap.com marker, WGS-84), SwiftUI the `apple` link (maps.apple.com), Compose the `geo:` URI; Flutter has no URL launcher, so MessageContentView hands the platform's link (flutterTargets) to `onOpenLink`. The map area is 264 × 132 logical px on all four kits (spec/location-vectors.json cardMap): the IM SDK requests the snapshot at twice that, 528 × 264. The snapshot carries its own centre marker (the geo proxy draws it); the kit draws its pin only on the texture. `mapImage` is gone (breaking): it is `snapshotUrl`. A coordinate of exactly 0, 0 is no coordinate on all four kits — no link, no coordinate label (the wire writes an absent coordinate as 0, 0, and the SDK never sends it). Under the map the card draws `cardLines`: title / address, title / coordinate, address / coordinate, the coordinate alone, or the localized word for a location alone — never a blank line. With provider osm the static map carries OpenStreetMap's credit (ODbL): locationOsmAttribution (\"© OpenStreetMap contributors\", the same in every language) as a small line in the bottom-right corner of the picture, secondary text on a translucent ground, clear of the centre marker; not on the drawn texture, and never for amap. A host that opens the place itself (a tapped card under the app's map service) takes the web map from the kit instead of rebuilding the rule: `flareLocationWebMapUrl` on all four — Vue `flareLocationWebMapUrl(location, provider?)` (./contracts), Flutter `flareLocationWebMapUrl(content, provider:)`, SwiftUI `flareLocationWebMapUrl(_:provider:)`, Compose `flareLocationWebMapUrl(location, provider)`. The provider argument wins over the content's, which is osm when it names none; the answer is null without a coordinate — one of the pair missing, out of range, or the wire's 0, 0 (spec/location-vectors.json webMapUrl). A `chat.location` config value becomes a provider through `flareLocationProviderFrom(value)` on all four: amap (trimmed, any case) is AMap, anything else OpenStreetMap (providerFrom).",
+        "zh": "宿主不处理 `open` 时按 spec/location-vectors.json 打开默认链接：Vue 按服务商打开 `web` 链接（OpenStreetMap 标记或 uri.amap.com 标记，WGS-84），SwiftUI 打开 `apple` 链接（maps.apple.com），Compose 打开 `geo:` URI；Flutter 没有 URL 启动器，由 MessageContentView 按运行平台（flutterTargets）把链接交给 `onOpenLink`。四端地图区都是 264 × 132 逻辑像素（spec/location-vectors.json 的 cardMap），IM SDK 按两倍（528 × 264）请求静态图。静态图自带中心点（地图代理绘制），Kit 只在底纹上画中心点。**破坏性**：`mapImage` 改名为 `snapshotUrl`。四端都把 0, 0 当作没有坐标：不生成链接，也没有坐标行（线上不写坐标时就是 0, 0，SDK 也不会发出它）。地图下方按 `cardLines` 画：地点名 / 地址、地点名 / 坐标、地址 / 坐标、只有坐标、只有本地化的「位置」，不画空白行。provider 为 osm 时，静态图上显示 OpenStreetMap 的署名（ODbL）：文案 locationOsmAttribution（「© OpenStreetMap contributors」，各语言相同），在图片右下角一行小字，secondary 文本色、半透明底，不遮中心点；手绘底图上不显示，amap 时不显示。宿主自己打开地点时（按应用地图服务打开被点的卡片），从 Kit 取网页地图地址，不再照抄规则：四端都叫 `flareLocationWebMapUrl` —— Vue `flareLocationWebMapUrl(location, provider?)`（./contracts），Flutter `flareLocationWebMapUrl(content, provider:)`，SwiftUI `flareLocationWebMapUrl(_:provider:)`，Compose `flareLocationWebMapUrl(location, provider)`。传了 provider 参数时以它为准，否则用内容里的，内容没写时为 osm；没有坐标时返回空 —— 缺一个、超出范围，或线上的 0, 0（spec/location-vectors.json 的 webMapUrl）。`chat.location` 的配置值经四端同名的 `flareLocationProviderFrom(value)` 转成服务商：amap（去掉首尾空白、不区分大小写）为高德，其他一律为 OpenStreetMap（providerFrom）。"
       },
       "accessibility": {
         "role": "button",
@@ -12575,12 +12575,12 @@
       "name": "InviteCodeField",
       "category": "Form",
       "summary": {
-        "en": "Registration-form invite-code field — hidden, optional or required by tenant mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to.",
-        "zh": "注册表单的邀请码字段 —— 按租户模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
+        "en": "Registration-form invite-code field — hidden, optional or required by app mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to.",
+        "zh": "注册表单的邀请码字段 —— 按应用模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
       },
       "dataSource": {
-        "en": "The tenant's invite mode plus the host's debounced pre-check state (checking / result / error); the component normalizes input via normalizeInviteCode() and derives its state via inviteCodeFieldState(). It performs no network call and no clipboard access.",
-        "zh": "租户的邀请模式，加上宿主的预检状态（checking / result / error）；组件用 normalizeInviteCode() 归一化输入、用 inviteCodeFieldState() 推导状态。不发网络请求、不碰剪贴板。"
+        "en": "The app's invite mode plus the host's debounced pre-check state (checking / result / error); the component normalizes input via normalizeInviteCode() and derives its state via inviteCodeFieldState(). It performs no network call and no clipboard access.",
+        "zh": "应用的邀请模式，加上宿主的预检状态（checking / result / error）；组件用 normalizeInviteCode() 归一化输入、用 inviteCodeFieldState() 推导状态。不发网络请求、不碰剪贴板。"
       },
       "props": [
         {
@@ -12597,8 +12597,8 @@
           "type": "\"off\" | \"optional\" | \"required\"",
           "default": "\"optional\"",
           "description": {
-            "en": "Tenant invite mode. `off` hides the field; `optional` displays the plain label; `required` adds a red asterisk to the label.",
-            "zh": "租户邀请模式。`off` 隐藏字段，`optional` 仅显示标签，`required` 在标签旁加红色星号。"
+            "en": "App invite mode. `off` hides the field; `optional` displays the plain label; `required` adds a red asterisk to the label.",
+            "zh": "应用邀请模式。`off` 隐藏字段，`optional` 仅显示标签，`required` 在标签旁加红色星号。"
           }
         },
         {
@@ -13043,8 +13043,8 @@
         "screenReaderSemantics": "The message is announced politely when it changes (a live region on the web, an announcement on the natives); the countdown and the sync progress are on screen but not re-announced every second. The action is a button named by its text; the development mode badge is plain text."
       },
       "notes": {
-        "en": "Rules: spec/connection-notice-vectors.json, run by all four kits against their tracker (FlareConnectionNoticeTracker). idle and online show nothing (a poor-quality line shows no banner); connecting \"Connecting…\", reconnecting \"Connection lost. Reconnecting…\" with \"Retrying in Ns\" and Retry now, waitingForNetwork \"No network. Reconnects when it is back.\", serviceUnavailable \"Service temporarily unavailable. Recovering…\" with Diagnose, and actionRequired by reason (kicked \"Signed in on another device\" and expired \"Your sign-in has expired\" with Sign in again, upgradeRequired \"Update the app to keep using it\" with Update now, tenantUnavailable \"Service suspended\" with no action; a missing reason reads expired) show at once. syncing \"Syncing messages…\" (with its progress) shows once it has lasted 1 s, switching \"Switching connection…\" once it has lasted 2 s; until then a banner that was already up keeps what it showed. A reconnecting banner stays up at least 1.5 s. Tones: info for connecting, syncing, switching; warning for reconnecting, waitingForNetwork, serviceUnavailable; danger for actionRequired. An action is drawn only while the host handles it. developmentMode draws a 开发模式 / Development mode badge in every phase. The banner is the kit StatusBanner (48 logical px action target).",
-        "zh": "规则：spec/connection-notice-vectors.json，四端各用自己的跟踪器（FlareConnectionNoticeTracker）共跑。idle 与 online 不显示（线路质量差也不显示横幅）；connecting「正在连接…」、reconnecting「连接已断开，正在重连…」加「N 秒后重试」与「立即重试」、waitingForNetwork「网络不可用，恢复后会自动重连」、serviceUnavailable「服务暂时不可用，正在自动恢复…」加「诊断」、actionRequired 按原因（kicked「已在其他设备登录」与 expired「登录已过期」配「重新登录」，upgradeRequired「需要更新后才能继续使用」配「立即更新」，tenantUnavailable「服务已暂停」无动作；缺少原因按 expired）立即显示。syncing「正在同步消息…」（带进度）持续满 1 秒才显示，switching「正在切换线路…」持续满 2 秒才显示；在此之前，已经显示的横幅保持原内容。reconnecting 横幅至少显示 1.5 秒。语气：connecting、syncing、switching 为 info；reconnecting、waitingForNetwork、serviceUnavailable 为 warning；actionRequired 为 danger。宿主处理对应动作时才画出按钮。developmentMode 在任何阶段都显示「开发模式」角标。横幅就是 kit 的 StatusBanner（操作触控区 48 逻辑像素）。"
+        "en": "Rules: spec/connection-notice-vectors.json, run by all four kits against their tracker (FlareConnectionNoticeTracker). idle and online show nothing (a poor-quality line shows no banner); connecting \"Connecting…\", reconnecting \"Connection lost. Reconnecting…\" with \"Retrying in Ns\" and Retry now, waitingForNetwork \"No network. Reconnects when it is back.\", serviceUnavailable \"Service temporarily unavailable. Recovering…\" with Diagnose, and actionRequired by reason (kicked \"Signed in on another device\" and expired \"Your sign-in has expired\" with Sign in again, upgradeRequired \"Update the app to keep using it\" with Update now, appUnavailable \"Service suspended\" with no action; a missing reason reads expired) show at once. syncing \"Syncing messages…\" (with its progress) shows once it has lasted 1 s, switching \"Switching connection…\" once it has lasted 2 s; until then a banner that was already up keeps what it showed. A reconnecting banner stays up at least 1.5 s. Tones: info for connecting, syncing, switching; warning for reconnecting, waitingForNetwork, serviceUnavailable; danger for actionRequired. An action is drawn only while the host handles it. developmentMode draws a 开发模式 / Development mode badge in every phase. The banner is the kit StatusBanner (48 logical px action target).",
+        "zh": "规则：spec/connection-notice-vectors.json，四端各用自己的跟踪器（FlareConnectionNoticeTracker）共跑。idle 与 online 不显示（线路质量差也不显示横幅）；connecting「正在连接…」、reconnecting「连接已断开，正在重连…」加「N 秒后重试」与「立即重试」、waitingForNetwork「网络不可用，恢复后会自动重连」、serviceUnavailable「服务暂时不可用，正在自动恢复…」加「诊断」、actionRequired 按原因（kicked「已在其他设备登录」与 expired「登录已过期」配「重新登录」，upgradeRequired「需要更新后才能继续使用」配「立即更新」，appUnavailable「服务已暂停」无动作；缺少原因按 expired）立即显示。syncing「正在同步消息…」（带进度）持续满 1 秒才显示，switching「正在切换线路…」持续满 2 秒才显示；在此之前，已经显示的横幅保持原内容。reconnecting 横幅至少显示 1.5 秒。语气：connecting、syncing、switching 为 info；reconnecting、waitingForNetwork、serviceUnavailable 为 warning；actionRequired 为 danger。宿主处理对应动作时才画出按钮。developmentMode 在任何阶段都显示「开发模式」角标。横幅就是 kit 的 StatusBanner（操作触控区 48 逻辑像素）。"
       }
     },
     {
@@ -21631,8 +21631,8 @@
           "type": "number",
           "default": "3",
           "description": {
-            "en": "How many depth rows to show, per the tenant's `referral.visibility`. Zero hides the stats section. A positive depth (1–3) also displays the total.",
-            "zh": "展示层数由租户的 `referral.visibility` 决定。0 隐藏统计，1–3 同时展示总数。"
+            "en": "How many depth rows to show, per the app's `referral.visibility`. Zero hides the stats section. A positive depth (1–3) also displays the total.",
+            "zh": "展示层数由应用的 `referral.visibility` 决定。0 隐藏统计，1–3 同时展示总数。"
           }
         },
         {
@@ -22067,8 +22067,8 @@
           "type": "FlareLocationProvider",
           "required": false,
           "description": {
-            "en": "The tenant's map service: with osm the map preview carries OpenStreetMap's credit.",
-            "zh": "租户的地图服务：osm 时地图预览显示 OpenStreetMap 署名。"
+            "en": "The app's map service: with osm the map preview carries OpenStreetMap's credit.",
+            "zh": "应用的地图服务：osm 时地图预览显示 OpenStreetMap 署名。"
           },
           "default": "\"osm\""
         },

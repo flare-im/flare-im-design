@@ -1889,7 +1889,7 @@ class FlareAppStrings private constructor(
     /** 邀请码更换太频繁，请稍后再试 · You regenerated your code recently; try again later */
     val inviteFlowRegenerateCooldown: String get() = text("inviteFlow.regenerateCooldown")
 
-    /** 当前租户不允许自助更换邀请码 · This tenant does not allow regenerating your invite code */
+    /** 当前应用不允许自助更换邀请码 · This app does not allow regenerating your invite code */
     val inviteFlowRegenerateDisabled: String get() = text("inviteFlow.regenerateDisabled")
 
     /** 已生成新的邀请码 · A new invite code has been generated */
@@ -3086,7 +3086,7 @@ class FlareAppStrings private constructor(
     /** 红包已过期，未领取的金额已退回发红包的人 · This packet expired. What was not opened went back to the sender. */
     val redPacketRefundedNote: String get() = text("redPacket.refundedNote")
 
-    /** 创建被拒绝。请检查余额、权限和租户限额。 · Creation rejected. Check balance, permission and tenant limits. */
+    /** 创建被拒绝。请检查余额、权限和应用限额。 · Creation rejected. Check balance, permission and app limits. */
     val redPacketRejected: String get() = text("redPacket.rejected")
 
     /** 发送此红包卡片 · Send this packet card */
@@ -3119,7 +3119,7 @@ class FlareAppStrings private constructor(
     /** ¥{amount} · ¥{amount} */
     fun redPacketTotalYuan(amount: Any): String = format("redPacket.totalYuan", "amount" to amount)
 
-    /** 插件当前不可用，请联系租户管理员。 · Plugin unavailable. Contact your administrator. */
+    /** 插件当前不可用，请联系应用管理员。 · Plugin unavailable. Contact your administrator. */
     val redPacketUnavailable: String get() = text("redPacket.unavailable")
 
     /** 钱包余额 · Wallet balance */
@@ -4522,7 +4522,7 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["inviteFlow.entryDetail"] = "邀请码、团队人数与我邀请的人"
     table["inviteFlow.loadFailed"] = "邀请信息加载失败：{error}"
     table["inviteFlow.regenerateCooldown"] = "邀请码更换太频繁，请稍后再试"
-    table["inviteFlow.regenerateDisabled"] = "当前租户不允许自助更换邀请码"
+    table["inviteFlow.regenerateDisabled"] = "当前应用不允许自助更换邀请码"
     table["inviteFlow.regenerated"] = "已生成新的邀请码"
     table["inviteFlow.shareText"] = "用我的邀请码 {code} 加入 Flare：{url}"
     table["joinGroup.alreadyApplied"] = "已向「{name}」提交过申请"
@@ -4927,7 +4927,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["redPacket.refresh"] = "刷新授权及本地记录"
     table["redPacket.refundPendingNote"] = "未领取的金额将在红包过期后退回你的钱包"
     table["redPacket.refundedNote"] = "红包已过期，未领取的金额已退回发红包的人"
-    table["redPacket.rejected"] = "创建被拒绝。请检查余额、权限和租户限额。"
+    table["redPacket.rejected"] = "创建被拒绝。请检查余额、权限和应用限额。"
     table["redPacket.sendCard"] = "发送此红包卡片"
     table["redPacket.sendTitle"] = "发红包"
     table["redPacket.serviceUnavailable"] = "服务暂不可用，请稍后再试"
@@ -4938,7 +4938,7 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["redPacket.summaryWaiting"] = "红包金额 {totalAmount} 元，等待对方领取"
     table["redPacket.title"] = "红包"
     table["redPacket.totalYuan"] = "¥{amount}"
-    table["redPacket.unavailable"] = "插件当前不可用，请联系租户管理员。"
+    table["redPacket.unavailable"] = "插件当前不可用，请联系应用管理员。"
     table["redPacket.wallet"] = "钱包余额"
     table["redPacket.walletBalance"] = "余额"
     table["redPacket.walletMethod"] = "钱包（余额 ¥{balance}）"
@@ -5845,7 +5845,7 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["inviteFlow.entryDetail"] = "Invite code, team size and the people you invited"
     table["inviteFlow.loadFailed"] = "Failed to load invite data: {error}"
     table["inviteFlow.regenerateCooldown"] = "You regenerated your code recently; try again later"
-    table["inviteFlow.regenerateDisabled"] = "This tenant does not allow regenerating your invite code"
+    table["inviteFlow.regenerateDisabled"] = "This app does not allow regenerating your invite code"
     table["inviteFlow.regenerated"] = "A new invite code has been generated"
     table["inviteFlow.shareText"] = "Join Flare with my invite code {code}: {url}"
     table["joinGroup.alreadyApplied"] = "You already applied to join “{name}”"
@@ -6250,7 +6250,7 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["redPacket.refresh"] = "Refresh authorization and journal"
     table["redPacket.refundPendingNote"] = "Anything not opened goes back to your wallet when the packet expires."
     table["redPacket.refundedNote"] = "This packet expired. What was not opened went back to the sender."
-    table["redPacket.rejected"] = "Creation rejected. Check balance, permission and tenant limits."
+    table["redPacket.rejected"] = "Creation rejected. Check balance, permission and app limits."
     table["redPacket.sendCard"] = "Send this packet card"
     table["redPacket.sendTitle"] = "Send red packet"
     table["redPacket.serviceUnavailable"] = "The service is unavailable. Try again later."

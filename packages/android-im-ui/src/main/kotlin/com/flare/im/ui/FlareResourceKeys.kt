@@ -719,7 +719,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "connectionKicked",
     "connectionExpired",
     "connectionUpgradeRequired",
-    "connectionTenantUnavailable",
+    "connectionAppUnavailable",
     "connectionRetry",
     "connectionSignIn",
     "connectionUpdate",
@@ -1901,7 +1901,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "connectionKicked" -> this.connectionKicked
     "connectionExpired" -> this.connectionExpired
     "connectionUpgradeRequired" -> this.connectionUpgradeRequired
-    "connectionTenantUnavailable" -> this.connectionTenantUnavailable
+    "connectionAppUnavailable" -> this.connectionAppUnavailable
     "connectionRetry" -> this.connectionRetry
     "connectionSignIn" -> this.connectionSignIn
     "connectionUpdate" -> this.connectionUpdate

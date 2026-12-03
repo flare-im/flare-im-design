@@ -57,7 +57,7 @@ const props = withDefaults(
      * when `ensurePermission` resolves true.
      */
     locateTimeoutMs?: number;
-    /** The tenant's map service: OpenStreetMap's credit is drawn on its static map. */
+    /** The app's map service: OpenStreetMap's credit is drawn on its static map. */
     provider?: FlareLocationProvider;
     /** The host is sending the chosen place: Send spins and is disabled, so a second tap sends nothing. */
     sending?: boolean;

@@ -101,7 +101,7 @@ Two numbers deserve a footnote rather than a cheer. **Catalog coverage did not m
 
 Nothing in this section was run in Round 5: each step needs credentials, a device, a server or a person, none of which this program uses. Each names who can run it, the procedure, and what counts as a pass.
 
-### A. Signed-in flows (two test accounts on a disposable Flare IM stack, tenant id "0")
+### A. Signed-in flows (two test accounts on a disposable Flare IM stack, app id "0")
 
 1. **Web app against a real backend** (`npm run dev` with the test stack's gateway and IM URLs).
    - Sign in as A. Pass: the inbox loads; no endpoint, id or token text appears anywhere.

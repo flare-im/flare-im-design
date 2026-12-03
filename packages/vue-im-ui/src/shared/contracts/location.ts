@@ -5,7 +5,7 @@
  * the shared table in spec/location-vectors.json, read by all four kits' tests.
  */
 
-/** The map service a tenant configured; it decides which web map a card opens. */
+/** The map service an app configured; it decides which web map a card opens. */
 export type FlareLocationProvider = "osm" | "amap";
 
 export interface FlareLocationCoordinate {

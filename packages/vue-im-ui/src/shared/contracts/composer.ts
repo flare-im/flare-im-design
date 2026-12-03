@@ -125,7 +125,7 @@ export const FLARE_COMPOSER_ACTION_LABEL_KEYS: Readonly<Partial<Record<FlareComp
 };
 
 /**
- * Where a "+" tile comes from: a built-in `feature` the tenant's feature switches control, or a
+ * Where a "+" tile comes from: a built-in `feature` the app's feature switches control, or a
  * `plugin` — the composer-action an authorised plugin declares. Hosts may leave it out.
  */
 export type FlareComposerActionKind = "feature" | "plugin";

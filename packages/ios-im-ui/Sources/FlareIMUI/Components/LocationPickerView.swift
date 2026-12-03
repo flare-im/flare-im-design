@@ -253,7 +253,7 @@ func flareFirst<T: Sendable>(timeoutMs: Int, _ work: @escaping @Sendable () asyn
 ///   disabled, so a second tap sends nothing; the host clears it when the send settles.
 /// - It draws its own header (Cancel and the title) and declares it (``SwiftUI/View/flareSheetOwnHeader(_:)``):
 ///   present it with `flareBottomSheet(…, fill: true)` and the sheet keeps its title as the accessible name only.
-/// - `provider` is the tenant's map service: with osm the map preview carries OpenStreetMap's credit
+/// - `provider` is the app's map service: with osm the map preview carries OpenStreetMap's credit
 ///   (`locationOsmAttribution`) once the picture shows; never while the map is unavailable, and never for amap.
 public struct LocationPickerView: View {
     private let initialLocation: FlareLocationPlace?
@@ -266,7 +266,7 @@ public struct LocationPickerView: View {
     private let previewUrl: (@Sendable (Double, Double, Int, Int, Int) async throws -> String?)?
     private let onSend: ((FlareLocationPlace) -> Void)?
     private let onCancel: (() -> Void)?
-    /// The tenant's map service; osm puts OpenStreetMap's credit on the map preview.
+    /// The app's map service; osm puts OpenStreetMap's credit on the map preview.
     private let provider: FlareLocationProvider
     /// The host is sending the chosen place.
     private let sending: Bool

@@ -26,10 +26,10 @@ export type FlareConnectionPhase =
 export type FlareConnectionQuality = "good" | "poor";
 
 /** Why the core stopped and waits for the user (actionRequired): the reasons the notice has words for. */
-export type FlareConnectionActionReason = "kicked" | "expired" | "upgradeRequired" | "tenantUnavailable";
+export type FlareConnectionActionReason = "kicked" | "expired" | "upgradeRequired" | "appUnavailable";
 
 const ACTION_REASONS: ReadonlySet<string> = new Set<FlareConnectionActionReason>([
-  "kicked", "expired", "upgradeRequired", "tenantUnavailable",
+  "kicked", "expired", "upgradeRequired", "appUnavailable",
 ]);
 
 /**
@@ -52,7 +52,7 @@ export interface FlareConnectionStatus {
   /** reconnecting: which attempt this is. Not shown. */
   attempt?: number;
   /**
-   * Why, as the SDK reports it: actionRequired names kicked, expired, upgradeRequired or tenantUnavailable, and
+   * Why, as the SDK reports it: actionRequired names kicked, expired, upgradeRequired or appUnavailable, and
    * switching names its own (failure, drain, failback, manual, manifest). Any string is taken. Only the four
    * actionRequired reasons have words; any other actionRequired reason, or none, reads as expired, and the other
    * phases do not read it.
@@ -125,7 +125,7 @@ const ACTION_BY_REASON: Record<FlareConnectionActionReason, FlareConnectionNotic
   kicked: "signIn",
   expired: "signIn",
   upgradeRequired: "update",
-  tenantUnavailable: null,
+  appUnavailable: null,
 };
 
 /** Tracks the status over time and answers what the notice shows. One per notice. */

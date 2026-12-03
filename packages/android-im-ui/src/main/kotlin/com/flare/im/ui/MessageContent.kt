@@ -65,7 +65,7 @@ data class FlareFileContent(val name: String, val url: String, val sizeBytes: Lo
 
 /**
  * A shared location. [latitude] / [longitude] are WGS-84 and null when the message carries none; [snapshotUrl] is the
- * static map the sender's server signed; [provider] is the tenant's map service, the web map a tap falls back to.
+ * static map the sender's server signed; [provider] is the app's map service, the web map a tap falls back to.
  */
 data class FlareLocationContent(
     val name: String,

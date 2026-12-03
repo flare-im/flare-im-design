@@ -125,7 +125,7 @@ public struct FlareFileContent: FlareMessageContent {
 }
 
 /// A shared location. `latitude` / `longitude` are WGS-84 and nil when the message carries none; `snapshotUrl` is the
-/// static map the sender's server signed; `provider` is the tenant's map service, which the web kit opens.
+/// static map the sender's server signed; `provider` is the app's map service, which the web kit opens.
 public struct FlareLocationContent: FlareMessageContent {
     public let name: String
     public let address: String

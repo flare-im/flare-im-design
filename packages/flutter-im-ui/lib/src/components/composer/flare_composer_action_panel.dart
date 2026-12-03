@@ -6,7 +6,7 @@ import '../action_icon.dart';
 import '../flare_icon.dart' show flareIconMap;
 import '../flare_skeleton.dart';
 
-/// Where a "+" tile comes from: a built-in [feature] the tenant's feature
+/// Where a "+" tile comes from: a built-in [feature] the app's feature
 /// switches control, or a [plugin] — the composer-action an authorised plugin
 /// declares. Contract `composerActions.kinds`.
 enum FlareComposerActionKind { feature, plugin }

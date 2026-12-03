@@ -103,7 +103,7 @@ class FlareLocationPicker extends StatefulWidget
   /// Map zoom for the preview.
   final int zoom;
 
-  /// The tenant's map service: OpenStreetMap's credit is drawn on its static
+  /// The app's map service: OpenStreetMap's credit is drawn on its static
   /// map.
   final FlareLocationProvider provider;
 

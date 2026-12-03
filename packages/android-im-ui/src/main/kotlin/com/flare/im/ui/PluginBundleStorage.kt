@@ -13,7 +13,7 @@ import java.security.MessageDigest
 /*
  * What a bundle WebView may keep between loads (design 8.5: no cookies; storage unavailable or cleared with the
  * session). `domStorageEnabled = false` turns off only localStorage and sessionStorage: IndexedDB, Cache Storage and
- * first-party cookies stay on in Android WebView, and the bundle origin is stable per tenant and plugin. So:
+ * first-party cookies stay on in Android WebView, and the bundle origin is stable per app and plugin. So:
  *
  * - With `MULTI_PROFILE`, every bundle WebView runs in a profile of the signed-in user ([FlarePluginBundleStorage.signedIn]),
  *   never in the app's default profile, and that profile refuses cookies. Sign-out and a user switch delete it.
@@ -103,7 +103,7 @@ object FlarePluginBundleStorage {
         runCatching { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }.getOrDefault(false)
 
     /**
-     * [scope] signed in: a stable key of the user (tenant, deployment and user id). Another user's bundle storage left
+     * [scope] signed in: a stable key of the user (app, deployment and user id). Another user's bundle storage left
      * on this device is deleted first.
      */
     fun signedIn(context: Context, scope: String) {

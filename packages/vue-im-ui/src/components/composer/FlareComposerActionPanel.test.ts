@@ -63,14 +63,14 @@ describe("FlareComposerActionPanel", () => {
 
   it("renders host-supplied actions verbatim and passes their ids through", async () => {
     const actions: FlareComposerAction[] = [
-      { id: "tenant_form", label: "Form", hint: "Survey", icon: "edit" },
+      { id: "app_form", label: "Form", hint: "Survey", icon: "edit" },
       { id: "vote", label: "Poll" },
     ];
     const sheet = mountSheet({ actions });
     expect(sheet.findAll("button")).toHaveLength(2);
-    expect(sheet.find('[data-action-id="tenant_form"] small').text()).toBe("Survey");
-    await sheet.find('[data-action-id="tenant_form"]').trigger("click");
-    expect((sheet.emitted("action")?.[0]?.[0] as FlareComposerAction).id).toBe("tenant_form");
+    expect(sheet.find('[data-action-id="app_form"] small').text()).toBe("Survey");
+    await sheet.find('[data-action-id="app_form"]').trigger("click");
+    expect((sheet.emitted("action")?.[0]?.[0] as FlareComposerAction).id).toBe("app_form");
   });
 
   it("filters hidden and unavailable actions while preserving disabled actions", async () => {

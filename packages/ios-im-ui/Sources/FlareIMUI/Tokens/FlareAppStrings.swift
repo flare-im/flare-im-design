@@ -1905,7 +1905,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 邀请码更换太频繁，请稍后再试 · You regenerated your code recently; try again later
     public var inviteFlowRegenerateCooldown: String { text("inviteFlow.regenerateCooldown") }
 
-    /// 当前租户不允许自助更换邀请码 · This tenant does not allow regenerating your invite code
+    /// 当前应用不允许自助更换邀请码 · This app does not allow regenerating your invite code
     public var inviteFlowRegenerateDisabled: String { text("inviteFlow.regenerateDisabled") }
 
     /// 已生成新的邀请码 · A new invite code has been generated
@@ -3102,7 +3102,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 红包已过期，未领取的金额已退回发红包的人 · This packet expired. What was not opened went back to the sender.
     public var redPacketRefundedNote: String { text("redPacket.refundedNote") }
 
-    /// 创建被拒绝。请检查余额、权限和租户限额。 · Creation rejected. Check balance, permission and tenant limits.
+    /// 创建被拒绝。请检查余额、权限和应用限额。 · Creation rejected. Check balance, permission and app limits.
     public var redPacketRejected: String { text("redPacket.rejected") }
 
     /// 发送此红包卡片 · Send this packet card
@@ -3135,7 +3135,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// ¥{amount} · ¥{amount}
     public func redPacketTotalYuan(amount: Any) -> String { format("redPacket.totalYuan", [("amount", amount)]) }
 
-    /// 插件当前不可用，请联系租户管理员。 · Plugin unavailable. Contact your administrator.
+    /// 插件当前不可用，请联系应用管理员。 · Plugin unavailable. Contact your administrator.
     public var redPacketUnavailable: String { text("redPacket.unavailable") }
 
     /// 钱包余额 · Wallet balance
@@ -4527,7 +4527,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "inviteFlow.entryDetail": "邀请码、团队人数与我邀请的人",
     "inviteFlow.loadFailed": "邀请信息加载失败：{error}",
     "inviteFlow.regenerateCooldown": "邀请码更换太频繁，请稍后再试",
-    "inviteFlow.regenerateDisabled": "当前租户不允许自助更换邀请码",
+    "inviteFlow.regenerateDisabled": "当前应用不允许自助更换邀请码",
     "inviteFlow.regenerated": "已生成新的邀请码",
     "inviteFlow.shareText": "用我的邀请码 {code} 加入 Flare：{url}",
     "joinGroup.alreadyApplied": "已向「{name}」提交过申请",
@@ -4926,7 +4926,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "redPacket.refresh": "刷新授权及本地记录",
     "redPacket.refundPendingNote": "未领取的金额将在红包过期后退回你的钱包",
     "redPacket.refundedNote": "红包已过期，未领取的金额已退回发红包的人",
-    "redPacket.rejected": "创建被拒绝。请检查余额、权限和租户限额。",
+    "redPacket.rejected": "创建被拒绝。请检查余额、权限和应用限额。",
     "redPacket.sendCard": "发送此红包卡片",
     "redPacket.sendTitle": "发红包",
     "redPacket.serviceUnavailable": "服务暂不可用，请稍后再试",
@@ -4937,7 +4937,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "redPacket.summaryWaiting": "红包金额 {totalAmount} 元，等待对方领取",
     "redPacket.title": "红包",
     "redPacket.totalYuan": "¥{amount}",
-    "redPacket.unavailable": "插件当前不可用，请联系租户管理员。",
+    "redPacket.unavailable": "插件当前不可用，请联系应用管理员。",
     "redPacket.wallet": "钱包余额",
     "redPacket.walletBalance": "余额",
     "redPacket.walletMethod": "钱包（余额 ¥{balance}）",
@@ -5812,7 +5812,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "inviteFlow.entryDetail": "Invite code, team size and the people you invited",
     "inviteFlow.loadFailed": "Failed to load invite data: {error}",
     "inviteFlow.regenerateCooldown": "You regenerated your code recently; try again later",
-    "inviteFlow.regenerateDisabled": "This tenant does not allow regenerating your invite code",
+    "inviteFlow.regenerateDisabled": "This app does not allow regenerating your invite code",
     "inviteFlow.regenerated": "A new invite code has been generated",
     "inviteFlow.shareText": "Join Flare with my invite code {code}: {url}",
     "joinGroup.alreadyApplied": "You already applied to join “{name}”",
@@ -6211,7 +6211,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "redPacket.refresh": "Refresh authorization and journal",
     "redPacket.refundPendingNote": "Anything not opened goes back to your wallet when the packet expires.",
     "redPacket.refundedNote": "This packet expired. What was not opened went back to the sender.",
-    "redPacket.rejected": "Creation rejected. Check balance, permission and tenant limits.",
+    "redPacket.rejected": "Creation rejected. Check balance, permission and app limits.",
     "redPacket.sendCard": "Send this packet card",
     "redPacket.sendTitle": "Send red packet",
     "redPacket.serviceUnavailable": "The service is unavailable. Try again later.",

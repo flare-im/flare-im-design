@@ -10,7 +10,7 @@
  * corrected the way the server would read it (O→0, I/L→1) before it is shown.
  */
 
-/** Tenant invite mode: `off` hides the field, `optional` and `required` show it. */
+/** App invite mode: `off` hides the field, `optional` and `required` show it. */
 export type FlareInviteCodeMode = "off" | "optional" | "required";
 
 /** Result of the host's pre-check for one code. */
@@ -114,7 +114,7 @@ export const FLARE_INVITE_CHECK_DEBOUNCE_MS = 400;
 export type FlareReferralDepth = "direct" | "l2" | "l3" | "total";
 
 /**
- * Which rows the panel lists for `stats`, honouring the tenant's visibility
+ * Which rows the panel lists for `stats`, honouring the app's visibility
  * depth (0 disables stats, 1–3 otherwise). `total` is always the last row once stats exist.
  */
 export function referralDepthRows(stats: FlareReferralStats | null | undefined, maxDepthShown = 3): FlareReferralDepth[] {
@@ -135,7 +135,7 @@ export interface FlareInviteCooldown {
 }
 
 export interface FlareRegenerateAvailability {
-  /** The control is drawn at all (the tenant allows regenerating). */
+  /** The control is drawn at all (the app allows regenerating). */
   shown: boolean;
   /** The control can be pressed now. */
   enabled: boolean;

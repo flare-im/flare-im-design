@@ -73,7 +73,7 @@ class FlareMomentActionPopover extends StatelessWidget {
       // squeezing the labels or overflowing the post's content column.
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        // An action the host does not take is not offered at all (a tenant
+        // An action the host does not take is not offered at all (an app
         // that turned likes off gets no Like), as on the other kits.
         children: [
           if (onLike != null)

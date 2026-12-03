@@ -16,7 +16,7 @@ package com.flare.im.ui
  *
  * Every phase other than online is a gap once the client has been online — a line switch included, since
  * the new line is a new connection. The case that must *not* refresh is a session that ended:
- * ActionRequired (kicked, expired, an update required, the tenant suspended) is terminal — the core does
+ * ActionRequired (kicked, expired, an update required, the app suspended) is terminal — the core does
  * not reconnect from it by design — and Idle after a session is the host signing out. Asking the server
  * to watch things again then is work for a session that no longer exists.
  */

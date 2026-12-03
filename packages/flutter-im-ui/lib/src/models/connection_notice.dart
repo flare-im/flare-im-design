@@ -28,7 +28,7 @@ enum FlareConnectionActionReason {
   kicked,
   expired,
   upgradeRequired,
-  tenantUnavailable;
+  appUnavailable;
 
   /// The reason named [wire]; null for a missing or unknown one.
   static FlareConnectionActionReason? parse(String? wire) {
@@ -69,7 +69,7 @@ class FlareConnectionStatus {
   final int? attempt;
 
   /// The engine's reason as it arrives: actionRequired carries kicked,
-  /// expired, upgradeRequired or tenantUnavailable, switching carries failure,
+  /// expired, upgradeRequired or appUnavailable, switching carries failure,
   /// drain, failback, manual or manifest. Any string is accepted; only the
   /// four actionRequired reasons are worded ([actionReason]).
   final String? reason;
@@ -117,7 +117,7 @@ enum FlareConnectionNoticeText {
   kicked,
   expired,
   upgradeRequired,
-  tenantUnavailable,
+  appUnavailable,
 }
 
 /// The action a visible connection notice offers; the host performs it.
@@ -183,8 +183,8 @@ class FlareConnectionNoticeModel {
     FlareConnectionNoticeText.expired => strings.connectionExpired,
     FlareConnectionNoticeText.upgradeRequired =>
       strings.connectionUpgradeRequired,
-    FlareConnectionNoticeText.tenantUnavailable =>
-      strings.connectionTenantUnavailable,
+    FlareConnectionNoticeText.appUnavailable =>
+      strings.connectionAppUnavailable,
     null => null,
   };
 
@@ -417,8 +417,8 @@ class FlareConnectionNoticeTracker {
               FlareConnectionNoticeText.expired,
             FlareConnectionActionReason.upgradeRequired =>
               FlareConnectionNoticeText.upgradeRequired,
-            FlareConnectionActionReason.tenantUnavailable =>
-              FlareConnectionNoticeText.tenantUnavailable,
+            FlareConnectionActionReason.appUnavailable =>
+              FlareConnectionNoticeText.appUnavailable,
           },
           tone: FlareStatusTone.danger,
           action: switch (reason) {
@@ -427,7 +427,7 @@ class FlareConnectionNoticeTracker {
               FlareConnectionNoticeAction.signIn,
             FlareConnectionActionReason.upgradeRequired =>
               FlareConnectionNoticeAction.update,
-            FlareConnectionActionReason.tenantUnavailable => null,
+            FlareConnectionActionReason.appUnavailable => null,
           },
         );
     }

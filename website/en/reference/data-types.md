@@ -1055,7 +1055,7 @@ title: Data Types
 | `progress` | `number` |  | syncing: how far the catch-up has come, 0 to 1. |
 | `nextRetryAt` | `number` |  | reconnecting: when the next attempt starts, epoch milliseconds on the device clock. |
 | `attempt` | `number` |  | reconnecting: which attempt this is. Not shown. |
-| `reason` | `FlareConnectionActionReason \| string` |  | Why, as the SDK reports it (any string is taken; switching carries its own). Only actionRequired reads it: kicked, expired, upgradeRequired and tenantUnavailable have words, and any other reason or none reads as expired. |
+| `reason` | `FlareConnectionActionReason \| string` |  | Why, as the SDK reports it (any string is taken; switching carries its own). Only actionRequired reads it: kicked, expired, upgradeRequired and appUnavailable have words, and any other reason or none reads as expired. |
 | `developmentMode` | `boolean` |  | The SDK runs on development endpoints: the notice draws the development mode badge. |
 
 ### AccessStatus {#access-status}
@@ -1349,7 +1349,7 @@ title: Data Types
 
 `FlareLocationProvider`
 
-> The tenant's map service; it decides which web map a location card opens.
+> The app's map service; it decides which web map a location card opens.
 
 **Used by: **[LocationMessage](/en/components/location-message) · [LocationPicker](/en/components/location-picker)
 
@@ -1525,4 +1525,4 @@ title: Data Types
 
 > Why the core stopped and waits for the user (actionRequired).
 
-`kicked` · `expired` · `upgradeRequired` · `tenantUnavailable`
+`kicked` · `expired` · `upgradeRequired` · `appUnavailable`

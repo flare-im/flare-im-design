@@ -916,7 +916,7 @@
       "connectionKicked",
       "connectionExpired",
       "connectionUpgradeRequired",
-      "connectionTenantUnavailable",
+      "connectionAppUnavailable",
       "connectionRetryIn",
       "connectionRetry",
       "connectionSignIn",
@@ -2802,7 +2802,7 @@
       "// en: Update the app to keep using it",
       "connectionUpgradeRequired",
       "// en: Service suspended",
-      "connectionTenantUnavailable",
+      "connectionAppUnavailable",
       "// en: Retrying in {seconds}s",
       "connectionRetryIn",
       "// en: Retry now",
@@ -4076,8 +4076,8 @@
       "connectionExpired",
       "/// en: \"Update the app to keep using it\"",
       "connectionUpgradeRequired",
-      "/// en: \"Service suspended\" — the tenant is unavailable.",
-      "connectionTenantUnavailable",
+      "/// en: \"Service suspended\" — the app is unavailable.",
+      "connectionAppUnavailable",
       "/// en: \"Retrying in \\(n)s\" — the reconnect countdown.",
       "connectionRetryIn",
       "/// en: \"Retry now\" — reconnect without waiting for the countdown.",
@@ -7136,7 +7136,7 @@
         "ios"
       ]
     },
-    "connectionTenantUnavailable": {
+    "connectionAppUnavailable": {
       "zh": "服务已暂停",
       "en": "Service suspended",
       "kits": [

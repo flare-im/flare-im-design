@@ -13,7 +13,7 @@ public enum FlareConnectionQuality: String, Sendable {
 
 /// Why the core stopped and waits for the user (actionRequired): the reasons the notice explains.
 public enum FlareConnectionActionReason: String, Sendable, CaseIterable {
-    case kicked, expired, upgradeRequired, tenantUnavailable
+    case kicked, expired, upgradeRequired, appUnavailable
 }
 
 /// The core SDK's connection status as the host receives it from `connection://status`.
@@ -27,7 +27,7 @@ public struct FlareConnectionStatus: Equatable, Sendable {
     public var nextRetryAt: Int64?
     /// reconnecting: which attempt this is. Not shown.
     public var attempt: Int?
-    /// Why, as the SDK says it: actionRequired gives kicked, expired, upgradeRequired or tenantUnavailable;
+    /// Why, as the SDK says it: actionRequired gives kicked, expired, upgradeRequired or appUnavailable;
     /// switching gives failure, drain, failback, manual or manifest. Any text is accepted. The notice explains
     /// only the actionRequired reasons (``actionReason``); an actionRequired without one of them reads as expired.
     public var reason: String?
@@ -41,7 +41,7 @@ public struct FlareConnectionStatus: Equatable, Sendable {
         self.attempt = attempt; self.reason = reason; self.developmentMode = developmentMode
     }
 
-    /// The reason when it is one the notice explains (kicked, expired, upgradeRequired, tenantUnavailable);
+    /// The reason when it is one the notice explains (kicked, expired, upgradeRequired, appUnavailable);
     /// nil for any other text or none.
     public var actionReason: FlareConnectionActionReason? {
         reason.flatMap(FlareConnectionActionReason.init(rawValue:))
@@ -51,7 +51,7 @@ public struct FlareConnectionStatus: Equatable, Sendable {
 /// The message a visible connection notice says.
 public enum FlareConnectionNoticeText: String, Sendable {
     case connecting, syncing, switching, reconnecting, waitingForNetwork, serviceUnavailable
-    case kicked, expired, upgradeRequired, tenantUnavailable
+    case kicked, expired, upgradeRequired, appUnavailable
 }
 
 /// The action a visible connection notice offers; the host performs it.
@@ -206,7 +206,7 @@ public final class FlareConnectionNoticeTracker {
             switch reason {
             case .kicked, .expired: action = .signIn
             case .upgradeRequired: action = .update
-            case .tenantUnavailable: action = nil
+            case .appUnavailable: action = nil
             }
             return FlareConnectionNoticeModel(visible: true, text: FlareConnectionNoticeText(rawValue: reason.rawValue),
                                               tone: .danger, pulse: false, action: action)
@@ -242,7 +242,7 @@ public extension FlareConnectionNoticeModel {
         case .kicked: return strings.connectionKicked
         case .expired: return strings.connectionExpired
         case .upgradeRequired: return strings.connectionUpgradeRequired
-        case .tenantUnavailable: return strings.connectionTenantUnavailable
+        case .appUnavailable: return strings.connectionAppUnavailable
         case nil: return nil
         }
     }

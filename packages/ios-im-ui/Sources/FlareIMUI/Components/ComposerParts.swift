@@ -55,7 +55,7 @@ public struct FlareVoiceHoldButton: View {
     }
 }
 
-/// Where a "+" panel tile comes from: a built-in feature the tenant's feature switches govern, or an entry an
+/// Where a "+" panel tile comes from: a built-in feature the app's feature switches govern, or an entry an
 /// authorized plugin declares (a `composer-action` contribution).
 public enum FlareComposerActionKind: String, Sendable, Equatable {
     case feature

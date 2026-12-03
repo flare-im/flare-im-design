@@ -37,7 +37,7 @@ class ConnectionNoticeTest {
     /** The reason is the SDK's text: only the four actionRequired reasons are read, by their wire value. */
     @Test fun theReasonIsTheSdksTextAndOnlyTheActionReasonsAreRead() {
         assertEquals(FlareConnectionActionReason.UpgradeRequired, FlareConnectionStatus(FlareConnectionPhase.ActionRequired, reason = "upgradeRequired").actionReason)
-        assertEquals("tenantUnavailable", FlareConnectionActionReason.TenantUnavailable.wire)
+        assertEquals("appUnavailable", FlareConnectionActionReason.AppUnavailable.wire)
         for (reason in FlareConnectionActionReason.entries) assertEquals(reason, FlareConnectionActionReason.parse(reason.wire))
         assertEquals(null, FlareConnectionStatus(FlareConnectionPhase.Switching, reason = "drain").actionReason)
         assertEquals(null, FlareConnectionStatus(FlareConnectionPhase.ActionRequired, reason = "accountSuspended").actionReason)

@@ -4,7 +4,7 @@ import { ImageOutline, FolderOpenOutline, LocationOutline, GiftOutline } from "@
 import { FlareComposer } from "@flare-im/vue-ui/components";
 import DemoStage from "./DemoStage.vue";
 
-// A tenant supplies exactly the "+" actions it supports — its own order,
+// An app supplies exactly the "+" actions it supports — its own order,
 // labels, icons and tones. Anything not listed simply doesn't appear.
 const actions = [
   { id: "image", label: "图片", icon: ImageOutline },
@@ -29,7 +29,7 @@ const activePanel = ref(null);
           @toggle-panel="(p) => (activePanel = p)"
           @build="(op) => { last = op; activePanel = null; }"
         />
-        <p class="hint">点「＋」展开 —— 只有租户声明的四个动作。最近触发：<code>{{ last || "—" }}</code></p>
+        <p class="hint">点「＋」展开 —— 只有应用声明的四个动作。最近触发：<code>{{ last || "—" }}</code></p>
       </div>
     </DemoStage>
   </div>

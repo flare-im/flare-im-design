@@ -31,9 +31,9 @@ enum class FlareConnectionQuality { Good, Poor }
 
 /** Why the core stopped and waits for the user ([FlareConnectionPhase.ActionRequired]): the reasons the notice explains. */
 enum class FlareConnectionActionReason {
-    Kicked, Expired, UpgradeRequired, TenantUnavailable;
+    Kicked, Expired, UpgradeRequired, AppUnavailable;
 
-    /** The SDK's wire value (`kicked`, `expired`, `upgradeRequired`, `tenantUnavailable`). */
+    /** The SDK's wire value (`kicked`, `expired`, `upgradeRequired`, `appUnavailable`). */
     val wire: String get() = name.replaceFirstChar { it.lowercase() }
 
     companion object {
@@ -48,7 +48,7 @@ enum class FlareConnectionActionReason {
  * [attempt] (not shown) while reconnecting, [reason] as the SDK says it, and [developmentMode] while the SDK
  * runs on development endpoints.
  *
- * [reason] is any text: actionRequired gives kicked, expired, upgradeRequired or tenantUnavailable; switching
+ * [reason] is any text: actionRequired gives kicked, expired, upgradeRequired or appUnavailable; switching
  * gives failure, drain, failback, manual or manifest. The notice explains only the actionRequired reasons
  * ([actionReason]); an actionRequired without one of them reads as expired.
  */
@@ -69,7 +69,7 @@ data class FlareConnectionStatus(
 /** The message a visible connection notice says. */
 enum class FlareConnectionNoticeText {
     Connecting, Syncing, Switching, Reconnecting, WaitingForNetwork, ServiceUnavailable,
-    Kicked, Expired, UpgradeRequired, TenantUnavailable,
+    Kicked, Expired, UpgradeRequired, AppUnavailable,
 }
 
 /** The action a visible connection notice offers; the host performs it. */
@@ -198,8 +198,8 @@ class FlareConnectionNoticeTracker {
             FlareConnectionActionReason.UpgradeRequired -> FlareConnectionNoticeModel(
                 true, FlareConnectionNoticeText.UpgradeRequired, FlareStatusTone.Danger, action = FlareConnectionNoticeAction.Update,
             )
-            FlareConnectionActionReason.TenantUnavailable ->
-                FlareConnectionNoticeModel(true, FlareConnectionNoticeText.TenantUnavailable, FlareStatusTone.Danger)
+            FlareConnectionActionReason.AppUnavailable ->
+                FlareConnectionNoticeModel(true, FlareConnectionNoticeText.AppUnavailable, FlareStatusTone.Danger)
         }
     }
 
@@ -233,7 +233,7 @@ fun FlareConnectionNoticeModel.message(strings: FlareStrings): String? = when (t
     FlareConnectionNoticeText.Kicked -> strings.connectionKicked
     FlareConnectionNoticeText.Expired -> strings.connectionExpired
     FlareConnectionNoticeText.UpgradeRequired -> strings.connectionUpgradeRequired
-    FlareConnectionNoticeText.TenantUnavailable -> strings.connectionTenantUnavailable
+    FlareConnectionNoticeText.AppUnavailable -> strings.connectionAppUnavailable
     null -> null
 }
 

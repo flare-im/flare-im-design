@@ -121,7 +121,7 @@ final class ConnectionNoticeTests: XCTestCase {
     func testEveryMessageAndActionHasChineseAndEnglishCopy() {
         let texts: [FlareConnectionNoticeText] = [.connecting, .syncing, .switching, .reconnecting, .waitingForNetwork,
                                                   .serviceUnavailable, .kicked, .expired, .upgradeRequired,
-                                                  .tenantUnavailable]
+                                                  .appUnavailable]
         let actions: [FlareConnectionNoticeAction] = [.retry, .signIn, .update, .diagnose]
         for text in texts {
             let model = FlareConnectionNoticeModel(visible: true, text: text)

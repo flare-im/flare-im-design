@@ -19,7 +19,7 @@ const phases = [
   { id: "kicked", status: () => ({ phase: "actionRequired", reason: "kicked" }) },
   { id: "expired", status: () => ({ phase: "actionRequired", reason: "expired" }) },
   { id: "upgradeRequired", status: () => ({ phase: "actionRequired", reason: "upgradeRequired" }) },
-  { id: "tenantUnavailable", status: () => ({ phase: "actionRequired", reason: "tenantUnavailable" }) },
+  { id: "appUnavailable", status: () => ({ phase: "actionRequired", reason: "appUnavailable" }) },
   { id: "idle", status: () => ({ phase: "idle" }) },
 ];
 const selected = ref("reconnecting");

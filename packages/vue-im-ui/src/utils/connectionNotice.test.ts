@@ -81,7 +81,7 @@ describe("the reason a status carries", () => {
   });
 
   it("reads only the four actionRequired reasons; anything else, or none, is expired", () => {
-    for (const reason of ["kicked", "expired", "upgradeRequired", "tenantUnavailable"] as const) {
+    for (const reason of ["kicked", "expired", "upgradeRequired", "appUnavailable"] as const) {
       expect(flareConnectionActionReason(reason)).toBe(reason);
     }
     for (const other of [undefined, null, "", "drain", "Kicked", "accountSuspended"]) {

@@ -291,7 +291,7 @@ internal const val LOCATION_PICKER_SEARCH_DELAY_MS = 300L
  * - It draws its own header (Cancel and the title) and declares it ([FlareSheetOwnHeader]): put it in
  *   `BottomSheet(fill = true)` and the sheet keeps its title as the accessible name only, while the list fills the
  *   sheet's height.
- * - [provider] is the tenant's map service: with osm the map preview carries OpenStreetMap's credit
+ * - [provider] is the app's map service: with osm the map preview carries OpenStreetMap's credit
  *   (`locationOsmAttribution`) once the picture shows; never while the map is unavailable, and never for amap.
  */
 @Composable
@@ -303,7 +303,7 @@ fun LocationPicker(
     reverseGeocode: (suspend (Double, Double) -> FlareLocationAddress)? = null,
     searchNearby: (suspend (Double?, Double?, String) -> List<FlareLocationPlace>)? = null,
     previewUrl: (suspend (Double, Double, Int, Int, Int) -> String?)? = null,
-    /** The tenant's map service: osm puts OpenStreetMap's credit on the map preview once it shows. */
+    /** The app's map service: osm puts OpenStreetMap's credit on the map preview once it shows. */
     provider: FlareLocationProvider = FlareLocationProvider.Osm,
     /** The host's permission step before each locate: false (or a throw) is denied; its wait is not timed. */
     ensurePermission: (suspend () -> Boolean)? = null,

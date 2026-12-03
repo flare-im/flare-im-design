@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Where a "+" panel tile comes from: a built-in feature the tenant's feature switches govern, or an entry an
+ * Where a "+" panel tile comes from: a built-in feature the app's feature switches govern, or an entry an
  * authorized plugin declares (a `composer-action` contribution).
  */
 enum class FlareComposerActionKind { Feature, Plugin }

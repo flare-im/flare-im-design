@@ -29,7 +29,7 @@ import kotlinx.coroutines.delay
 /**
  * The registration form's invite-code field. Spec: Form/InviteCodeField (`InviteCodeField`).
  *
- * The tenant decides whether it exists ([mode]), the person types or pastes a code, the field
+ * The app decides whether it exists ([mode]), the person types or pastes a code, the field
  * normalizes it the way the server reads it (what reaches [onValueChange] is already normalized) and
  * — once the code is complete — asks the host to pre-check it through [onCheck]. The host owns the
  * request: it sets [checking], then hands back [checkResult] (or an [error] it has already localized).

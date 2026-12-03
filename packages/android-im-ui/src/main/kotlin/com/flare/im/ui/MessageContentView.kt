@@ -87,7 +87,7 @@ internal val LocalFlareCardQuote = staticCompositionLocalOf<(@Composable () -> U
 internal val LocalFlareMessageBubbleTone = staticCompositionLocalOf<FlareMessageBubbleTone?> { null }
 
 /**
- * Scope extension callbacks to one session/view tree, never a global tenant.
+ * Scope extension callbacks to one session/view tree, never app-wide.
  *
  * [surfaces] registers the surface of a content key the kit does not know ([FlareMessageSurface.Card] or
  * [FlareMessageSurface.BareMedia]; spec/message-surface-vectors.json `rules.registration`), looked up as

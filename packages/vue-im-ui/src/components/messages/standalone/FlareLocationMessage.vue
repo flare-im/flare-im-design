@@ -11,7 +11,7 @@ import {
 
 // A location card: the static map (or a drawn map with a centre pin), then the place and its address
 // (spec/location-vectors.json `cardLines`; the map area is `cardMap`). With an `open` listener the card is a
-// button and the host opens the place; without one it is a link to the web map of the tenant's provider
+// button and the host opens the place; without one it is a link to the web map of the app's provider
 // (spec/location-vectors.json `web`). A card without a valid coordinate opens nothing.
 const props = withDefaults(
   defineProps<{
@@ -23,7 +23,7 @@ const props = withDefaults(
     address?: string;
     /** Signed static map from the host (the geo proxy); without it, or when it fails, the drawn map shows. */
     snapshotUrl?: string;
-    /** The tenant's map service: which web map the default link opens. */
+    /** The app's map service: which web map the default link opens. */
     provider?: FlareLocationProvider;
   }>(),
   { latitude: Number.NaN, longitude: Number.NaN, address: "", snapshotUrl: "", provider: "osm" },

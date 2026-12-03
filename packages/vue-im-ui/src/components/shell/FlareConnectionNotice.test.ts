@@ -101,7 +101,7 @@ describe("FlareConnectionNotice", () => {
     expect(host!.find(".flare-status-banner__action").text()).toBe("立即更新");
     await host!.find(".flare-status-banner__action").trigger("click");
     expect(update).toHaveBeenCalledTimes(1);
-    current.value = { phase: "actionRequired", reason: "tenantUnavailable" };
+    current.value = { phase: "actionRequired", reason: "appUnavailable" };
     await nextTick();
     expect(bannerText()).toBe("服务已暂停");
     expect(host!.find(".flare-status-banner__action").exists()).toBe(false);

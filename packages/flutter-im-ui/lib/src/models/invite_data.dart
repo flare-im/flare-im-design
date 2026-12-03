@@ -9,7 +9,7 @@
 /// I/L→1) before it is shown.
 library;
 
-/// Tenant invite mode: `off` hides the field, `optional` and `required` show it.
+/// App invite mode: `off` hides the field, `optional` and `required` show it.
 enum FlareInviteCodeMode { off, optional, required }
 
 /// Result of the host's pre-check for one code.
@@ -152,7 +152,7 @@ String? inviteCodeToCheck({
 
 enum FlareReferralDepth { direct, l2, l3, total }
 
-/// Which rows the panel lists for [stats], honouring the tenant's visibility
+/// Which rows the panel lists for [stats], honouring the app's visibility
 /// depth (0–3). `total` is the last row when stats are visible.
 List<FlareReferralDepth> referralDepthRows(
   FlareReferralStats? stats, [
@@ -195,7 +195,7 @@ class FlareRegenerateAvailability {
     this.remaining,
   });
 
-  /// The control is drawn at all (the tenant allows regenerating).
+  /// The control is drawn at all (the app allows regenerating).
   final bool shown;
 
   /// The control can be pressed now.

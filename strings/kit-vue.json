@@ -4989,7 +4989,7 @@
       "zh-CN": "需要更新后才能继续使用",
       "en-US": "Update the app to keep using it"
     },
-    "connection.tenantUnavailable": {
+    "connection.appUnavailable": {
       "zh-CN": "服务已暂停",
       "en-US": "Service suspended"
     },

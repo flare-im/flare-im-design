@@ -972,8 +972,8 @@ public struct FlareStringsTable: Sendable {
     public var connectionExpired: String = "登录已过期"
     /// en: "Update the app to keep using it"
     public var connectionUpgradeRequired: String = "需要更新后才能继续使用"
-    /// en: "Service suspended" — the tenant is unavailable.
-    public var connectionTenantUnavailable: String = "服务已暂停"
+    /// en: "Service suspended" — the app is unavailable.
+    public var connectionAppUnavailable: String = "服务已暂停"
     /// en: "Retrying in \(n)s" — the reconnect countdown.
     public var connectionRetryIn: @Sendable (Int) -> String = { seconds in "\(seconds) 秒后重试" }
     /// en: "Retry now" — reconnect without waiting for the countdown.

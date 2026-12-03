@@ -673,7 +673,7 @@ extension FlareStrings {
         case "connectionKicked": return self.connectionKicked
         case "connectionExpired": return self.connectionExpired
         case "connectionUpgradeRequired": return self.connectionUpgradeRequired
-        case "connectionTenantUnavailable": return self.connectionTenantUnavailable
+        case "connectionAppUnavailable": return self.connectionAppUnavailable
         case "connectionRetry": return self.connectionRetry
         case "connectionSignIn": return self.connectionSignIn
         case "connectionUpdate": return self.connectionUpdate
@@ -1828,7 +1828,7 @@ extension FlareStrings {
         case "connectionKicked": self.connectionKicked = value
         case "connectionExpired": self.connectionExpired = value
         case "connectionUpgradeRequired": self.connectionUpgradeRequired = value
-        case "connectionTenantUnavailable": self.connectionTenantUnavailable = value
+        case "connectionAppUnavailable": self.connectionAppUnavailable = value
         case "connectionRetry": self.connectionRetry = value
         case "connectionSignIn": self.connectionSignIn = value
         case "connectionUpdate": self.connectionUpdate = value

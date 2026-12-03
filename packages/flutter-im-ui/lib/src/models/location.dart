@@ -12,7 +12,7 @@ import 'message_content.dart' show FlareLocationContent;
 /// and distance rules are the shared table in `spec/location-vectors.json`,
 /// read by all four kits' tests.
 
-/// The map service a tenant configured; it decides which web map a card
+/// The map service an app configured; it decides which web map a card
 /// opens.
 enum FlareLocationProvider { osm, amap }
 

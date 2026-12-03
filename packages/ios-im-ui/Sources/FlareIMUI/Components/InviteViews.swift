@@ -10,7 +10,7 @@ import SwiftUI
 // effect. The alphabet is Crockford base32 without I / L / O / U, so what a person types is
 // corrected the way the server reads it (O→0, I/L→1) before it is shown.
 
-/// Tenant invite mode: `off` hides the field, `optional` and `required` show it.
+/// App invite mode: `off` hides the field, `optional` and `required` show it.
 public enum FlareInviteCodeMode: String, Sendable { case off, optional, required }
 
 /// Result of the host's pre-check for one code.
@@ -123,7 +123,7 @@ public func inviteCodeToCheck(value: String,
 
 public enum FlareReferralDepth: String, Sendable { case direct, l2, l3, total }
 
-/// Which rows the panel lists for `stats`, honouring the tenant's visibility depth (0 disables stats, 1–3 otherwise).
+/// Which rows the panel lists for `stats`, honouring the app's visibility depth (0 disables stats, 1–3 otherwise).
 /// `total` is always the last row once stats exist.
 public func referralDepthRows(_ stats: FlareReferralStats?, maxDepthShown: Int = 3) -> [FlareReferralDepth] {
     guard stats != nil, maxDepthShown > 0 else { return [] }
@@ -144,7 +144,7 @@ public struct FlareInviteCooldown: Equatable, Sendable {
 }
 
 public struct FlareRegenerateAvailability: Equatable, Sendable {
-    /// The control is drawn at all (the tenant allows regenerating).
+    /// The control is drawn at all (the app allows regenerating).
     public let shown: Bool
     /// The control can be pressed now.
     public let enabled: Bool
@@ -209,7 +209,7 @@ func inviteCooldownText(_ strings: FlareStrings, _ remaining: FlareInviteCooldow
 
 /// The registration form's invite-code field. Spec: Form/InviteCodeField (`InviteCodeFieldView`).
 ///
-/// The tenant decides whether it exists (`mode`), the person types or pastes a code, the field
+/// The app decides whether it exists (`mode`), the person types or pastes a code, the field
 /// normalizes it the way the server reads it (the binding holds the normalized code) and — once
 /// the code is complete — asks the host to pre-check it through `onCheck`. The host owns the
 /// request: it sets `checking`, then hands back `checkResult` (or an `error` it has already

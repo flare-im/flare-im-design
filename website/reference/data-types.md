@@ -1055,7 +1055,7 @@ title: 数据类型
 | `progress` | `number` |  | syncing：补同步进度，0 到 1。 |
 | `nextRetryAt` | `number` |  | reconnecting：下次尝试的时刻，设备时钟的毫秒时间戳。 |
 | `attempt` | `number` |  | reconnecting：第几次尝试。不显示。 |
-| `reason` | `FlareConnectionActionReason \| string` |  | 原因，按 SDK 上报原样传入（任何字符串都接受；switching 也带自己的原因）。只有 actionRequired 读它：kicked、expired、upgradeRequired、tenantUnavailable 有对应文案，其它值或缺省按 expired。 |
+| `reason` | `FlareConnectionActionReason \| string` |  | 原因，按 SDK 上报原样传入（任何字符串都接受；switching 也带自己的原因）。只有 actionRequired 读它：kicked、expired、upgradeRequired、appUnavailable 有对应文案，其它值或缺省按 expired。 |
 | `developmentMode` | `boolean` |  | SDK 运行在开发端点上：提示显示「开发模式」角标。 |
 
 ### AccessStatus {#access-status}
@@ -1349,7 +1349,7 @@ title: 数据类型
 
 `FlareLocationProvider`
 
-> 租户配置的地图服务，决定位置卡片打开哪个网页地图。
+> 应用配置的地图服务，决定位置卡片打开哪个网页地图。
 
 **被使用于：**[LocationMessage](/components/location-message) · [LocationPicker](/components/location-picker)
 
@@ -1525,4 +1525,4 @@ title: 数据类型
 
 > 核心停止并等待用户处理的原因（actionRequired）。
 
-`kicked` · `expired` · `upgradeRequired` · `tenantUnavailable`
+`kicked` · `expired` · `upgradeRequired` · `appUnavailable`

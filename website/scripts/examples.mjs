@@ -270,7 +270,7 @@ ProgressBarView(indeterminate: true, label: "Verifying")`,
   InviteCodeField: [
     {
       title: { en: "Registration form, host-run pre-check", zh: "注册表单，宿主执行预检" },
-      description: { en: "The tenant's invite mode decides whether the field exists. The field normalizes input and emits `check` once for a complete code; the host runs the request and feeds `checking` / `checkResult` back. A stale result is cleared by the host when the code changes.", zh: "租户邀请模式决定字段是否存在。字段归一化输入，码完整后只触发一次 `check`；宿主发请求并把 `checking` / `checkResult` 回填。码变化时宿主清掉旧结果。" },
+      description: { en: "The app's invite mode decides whether the field exists. The field normalizes input and emits `check` once for a complete code; the host runs the request and feeds `checking` / `checkResult` back. A stale result is cleared by the host when the code changes.", zh: "应用邀请模式决定字段是否存在。字段归一化输入，码完整后只触发一次 `check`；宿主发请求并把 `checking` / `checkResult` 回填。码变化时宿主清掉旧结果。" },
       vue: `<FlareInviteCodeField
   v-model="inviteCode"
   :mode="features.inviteMode"
@@ -316,7 +316,7 @@ ProgressBarView(indeterminate: true, label: "Verifying")`,
   MyInvitePanel: [
     {
       title: { en: "My invite page", zh: "「我的邀请」页" },
-      description: { en: "The host loads the invitation summary and first page. Expanding a row calls onLoadChildren for the next level. `maxDepthShown` and `showProfiles` come from the tenant's referral visibility.", zh: "宿主加载邀请概况和首批用户，展开用户时通过 onLoadChildren 加载下一层。`maxDepthShown` 与 `showProfiles` 来自租户的推荐可见性配置。" },
+      description: { en: "The host loads the invitation summary and first page. Expanding a row calls onLoadChildren for the next level. `maxDepthShown` and `showProfiles` come from the app's referral visibility.", zh: "宿主加载邀请概况和首批用户，展开用户时通过 onLoadChildren 加载下一层。`maxDepthShown` 与 `showProfiles` 来自应用的推荐可见性配置。" },
       vue: `<FlareMyInvitePanel
   :code="invite.code"
   :share-url="invite.shareUrl"

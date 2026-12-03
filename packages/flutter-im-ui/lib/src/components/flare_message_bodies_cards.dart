@@ -33,7 +33,7 @@ class FlareLocationMessage extends StatelessWidget {
   /// fails, the drawn map shows.
   final String? snapshotUrl;
 
-  /// The tenant's map service: which web map the default link opens.
+  /// The app's map service: which web map the default link opens.
   final FlareLocationProvider provider;
   final VoidCallback? onOpen;
 

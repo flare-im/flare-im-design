@@ -7,7 +7,7 @@
     "reconnectingMinShownMs": 1500
   },
   "rules": {
-    "phases": "Before the first status, idle and online (good or poor quality) show nothing. connecting shows at once. syncing shows once it has lasted syncingDelayMs, with its progress (0 to 1, clamped) when the status has one. switching shows once it has lasted switchingDelayMs. reconnecting shows at once with a countdown and the retry action. waitingForNetwork shows at once, without an action. serviceUnavailable shows at once with the diagnose action (drawn only when the host handles it). actionRequired shows its reason: kicked and expired offer signIn, upgradeRequired offers update, tenantUnavailable offers nothing; a missing reason, or any other string, reads as expired. `reason` is the SDK's string as it arrives (switching carries failure, drain, failback, manual or manifest): any value is taken, and only actionRequired reads it.",
+    "phases": "Before the first status, idle and online (good or poor quality) show nothing. connecting shows at once. syncing shows once it has lasted syncingDelayMs, with its progress (0 to 1, clamped) when the status has one. switching shows once it has lasted switchingDelayMs. reconnecting shows at once with a countdown and the retry action. waitingForNetwork shows at once, without an action. serviceUnavailable shows at once with the diagnose action (drawn only when the host handles it). actionRequired shows its reason: kicked and expired offer signIn, upgradeRequired offers update, appUnavailable offers nothing; a missing reason, or any other string, reads as expired. `reason` is the SDK's string as it arrives (switching carries failure, drain, failback, manual or manifest): any value is taken, and only actionRequired reads it.",
     "tone": "info for connecting, syncing and switching; warning for reconnecting, waitingForNetwork and serviceUnavailable; danger for actionRequired.",
     "pulse": "Every visible phase pulses except waitingForNetwork and actionRequired.",
     "countdown": "Whole seconds to nextRetryAt, rounded up: ceil((nextRetryAt - now) / 1000) while that is above 0; none without nextRetryAt or once it has passed.",
@@ -171,7 +171,7 @@
         { "at": 0, "status": { "phase": "actionRequired", "reason": "kicked" }, "expect": { "visible": true, "text": "kicked", "tone": "danger", "action": "signIn" } },
         { "at": 10, "status": { "phase": "actionRequired", "reason": "expired" }, "expect": { "visible": true, "text": "expired", "tone": "danger", "action": "signIn" } },
         { "at": 20, "status": { "phase": "actionRequired", "reason": "upgradeRequired" }, "expect": { "visible": true, "text": "upgradeRequired", "tone": "danger", "action": "update" } },
-        { "at": 30, "status": { "phase": "actionRequired", "reason": "tenantUnavailable" }, "expect": { "visible": true, "text": "tenantUnavailable", "tone": "danger" } },
+        { "at": 30, "status": { "phase": "actionRequired", "reason": "appUnavailable" }, "expect": { "visible": true, "text": "appUnavailable", "tone": "danger" } },
         { "at": 40, "status": { "phase": "actionRequired" }, "expect": { "visible": true, "text": "expired", "tone": "danger", "action": "signIn" } }
       ]
     },

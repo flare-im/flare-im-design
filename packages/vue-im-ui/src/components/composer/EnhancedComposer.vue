@@ -57,7 +57,7 @@ export type FlareComposerActionTone =
   | "amber" | "cyan" | "green" | "indigo" | "violet" | "rose"
   | "lime" | "sky" | "emerald" | "fuchsia" | "yellow" | "red";
 /**
- * One entry in the customizable "+" attach menu. Tenants pass their own list via
+ * One entry in the customizable "+" attach menu. Apps pass their own list via
  * `actions`; `id` (or `intent`) is emitted on `build`. `icon` is a semantic Flare icon
  * name or a Vue component; without one, a unified action id (`file`, `video`, ...) keeps
  * its kit glyph. `tone` tints the tile. Omit the prop to keep the built-in default set.
@@ -107,7 +107,7 @@ const props = withDefaults(defineProps<{
   toolbarPresentation?: FlareComposerToolbarPresentation;
   /**
    * Customize the "+" attach grid. When provided, replaces the built-in default
-   * set. A tenant supplies exactly the actions it supports, in its own order,
+   * set. An app supplies exactly the actions it supports, in its own order,
    * with its own labels and icons. Omit to keep the restrained default set.
    */
   actions?: FlareComposerAttachAction[];

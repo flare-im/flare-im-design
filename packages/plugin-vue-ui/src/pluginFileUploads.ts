@@ -38,7 +38,7 @@ export function pluginFileSessionData(data: unknown): Record<string, unknown> {
   const session = data && typeof data === "object" ? (data as Record<string, unknown>)._session : null;
   const value = session && typeof session === "object" ? session as Record<string, unknown> : null;
   return { _session: value ? {
-    tenantId: typeof value.tenantId === "string" ? value.tenantId : null,
+    appId: typeof value.appId === "string" ? value.appId : null,
     userId: typeof value.userId === "string" ? value.userId : null,
   } : null };
 }

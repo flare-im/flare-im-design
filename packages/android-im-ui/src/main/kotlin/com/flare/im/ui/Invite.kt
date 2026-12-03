@@ -15,7 +15,7 @@ import kotlin.math.min
  * (O→0, I/L→1) before it is shown.
  */
 
-/** Tenant invite mode: `Off` hides the field, `Optional` and `Required` show it. */
+/** App invite mode: `Off` hides the field, `Optional` and `Required` show it. */
 enum class FlareInviteCodeMode { Off, Optional, Required }
 
 /** Result of the host's pre-check for one code. */
@@ -109,7 +109,7 @@ fun inviteCodeToCheck(
 enum class FlareReferralDepth { Direct, L2, L3, Total }
 
 /**
- * Which rows the panel lists for [stats], honouring the tenant's visibility depth (0 disables stats, 1–3 otherwise).
+ * Which rows the panel lists for [stats], honouring the app's visibility depth (0 disables stats, 1–3 otherwise).
  * `Total` is always the last row once stats exist.
  */
 fun referralDepthRows(stats: FlareReferralStats?, maxDepthShown: Int = 3): List<FlareReferralDepth> {
@@ -128,7 +128,7 @@ enum class FlareInviteCooldownUnit { Minute, Hour, Day }
 data class FlareInviteCooldown(val unit: FlareInviteCooldownUnit, val count: Int)
 
 data class FlareRegenerateAvailability(
-    /** The control is drawn at all (the tenant allows regenerating). */
+    /** The control is drawn at all (the app allows regenerating). */
     val shown: Boolean,
     /** The control can be pressed now. */
     val enabled: Boolean,

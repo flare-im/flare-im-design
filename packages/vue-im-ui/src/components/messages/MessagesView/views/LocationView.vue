@@ -12,7 +12,7 @@ import {
 import FlareLocationMessage from "../../standalone/FlareLocationMessage.vue";
 
 // Timeline adapter: location payload → the card. A host that listens to `locationOpen` opens the place
-// itself (the tenant's provider, an in-app map); otherwise the card links to the web map of the
+// itself (the app's provider, an in-app map); otherwise the card links to the web map of the
 // payload's provider, OpenStreetMap when it names none.
 const props = defineProps<{ content: ContentElem; isSelf: boolean }>();
 const emit = defineEmits<{ (event: "locationOpen", location: FlareLocationValue): void }>();

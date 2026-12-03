@@ -1742,8 +1742,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["connectionExpired"] as? String) ?: "登录已过期"
     val connectionUpgradeRequired: String
         get() = (overrides["connectionUpgradeRequired"] as? String) ?: "需要更新后才能继续使用"
-    val connectionTenantUnavailable: String
-        get() = (overrides["connectionTenantUnavailable"] as? String) ?: "服务已暂停"
+    val connectionAppUnavailable: String
+        get() = (overrides["connectionAppUnavailable"] as? String) ?: "服务已暂停"
     val connectionRetryIn: (Int) -> String
         get() = (overrides["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
     val connectionRetry: String
@@ -5230,9 +5230,9 @@ class FlareStringsBuilder internal constructor() {
     var connectionUpgradeRequired: String
         get() = (values["connectionUpgradeRequired"] as? String) ?: "需要更新后才能继续使用"
         set(value) { values["connectionUpgradeRequired"] = value }
-    var connectionTenantUnavailable: String
-        get() = (values["connectionTenantUnavailable"] as? String) ?: "服务已暂停"
-        set(value) { values["connectionTenantUnavailable"] = value }
+    var connectionAppUnavailable: String
+        get() = (values["connectionAppUnavailable"] as? String) ?: "服务已暂停"
+        set(value) { values["connectionAppUnavailable"] = value }
     var connectionRetryIn: (Int) -> String
         get() = (values["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
         set(value) { values["connectionRetryIn"] = value }

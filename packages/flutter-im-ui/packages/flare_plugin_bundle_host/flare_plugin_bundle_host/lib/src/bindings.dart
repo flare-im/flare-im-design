@@ -159,7 +159,7 @@ abstract final class FlarePluginBundleRuntime {
 /// not supported), and another user's storage is deleted at [signedIn]; on Apple
 /// every page already runs in a store that ends with it, so both are no-ops.
 abstract final class FlarePluginBundleStorage {
-  /// [scope] signed in: a stable key of the user (deployment, tenant and user
+  /// [scope] signed in: a stable key of the user (deployment, app and user
   /// id). False when no native host keeps bundle storage (web, desktop, iOS,
   /// below the floor).
   static Future<bool> signedIn(String scope) =>

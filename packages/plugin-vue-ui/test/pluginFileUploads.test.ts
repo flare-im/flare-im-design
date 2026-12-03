@@ -24,10 +24,10 @@ function harness() {
 
 describe("host file uploads", () => {
   it("captures the displayed viewer without copying balances or borrowing future identity mutations", () => {
-    const data = { _session: { tenantId: "app", userId: "before" }, balance: "private" };
+    const data = { _session: { appId: "app", userId: "before" }, balance: "private" };
     const snapshot = pluginFileSessionData(data);
     data._session.userId = "after";
-    expect(snapshot).toEqual({ _session: { tenantId: "app", userId: "before" } });
+    expect(snapshot).toEqual({ _session: { appId: "app", userId: "before" } });
     expect(pluginFileSessionData(null)).toEqual({ _session: null });
   });
   it("submits selected bytes through Core and keeps only its opaque reference in form state", async () => {

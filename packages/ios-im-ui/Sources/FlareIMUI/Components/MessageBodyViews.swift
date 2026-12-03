@@ -781,7 +781,7 @@ private struct FlareFileKeyDisc<Content: View>: View {
 ///
 /// A tap goes to `onOpen`. Without it the card opens Apple Maps at the point (``FlareLocationFormat/appleLink``, the
 /// `apple` column of `spec/location-vectors.json`); a card with no valid coordinate and no `onOpen` has no tap.
-/// `provider` is the tenant's map service; the web kit opens its map, SwiftUI always opens Apple Maps. With osm the
+/// `provider` is the app's map service; the web kit opens its map, SwiftUI always opens Apple Maps. With osm the
 /// static map carries OpenStreetMap's credit (`locationOsmAttribution`) in its bottom-right corner once it shows.
 public struct LocationMessageView: View {
     private let title: String

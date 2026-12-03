@@ -8,7 +8,7 @@ import { FlareEmojiStickerPicker as EmojiStickerPanel } from "@flare-im/vue-ui/c
 
 // A real, interactive chat surface: kit ChatHeader + MessageList + Composer, all
 // wired. Type & send → a real bubble; pick an emoji → inline in the next message;
-// pick a sticker → a real sticker bubble; "+" opens the tenant attach menu.
+// pick a sticker → a real sticker bubble; "+" opens the app's attach menu.
 const me = "me";
 const base = new Date(2025, 0, 15, 14, 26).getTime();
 let seq = 0;

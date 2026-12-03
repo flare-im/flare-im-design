@@ -12,7 +12,7 @@ import 'flare_input.dart';
 
 /// The registration form's invite-code field. Spec: Form/InviteCodeField.
 ///
-/// The tenant decides whether it exists ([mode]), the person types or pastes a
+/// The app decides whether it exists ([mode]), the person types or pastes a
 /// code, the field normalizes it the way the server reads it and — once the
 /// code is complete — asks the host to pre-check it through [onCheck]. The host
 /// owns the request: it sets [checking], then hands back [checkResult] (or an
@@ -39,7 +39,7 @@ class FlareInviteCodeField extends StatefulWidget {
   /// Holds the code; its text is kept normalized. Owned by the field when null.
   final TextEditingController? controller;
 
-  /// Tenant invite mode: `off` renders nothing.
+  /// App invite mode: `off` renders nothing.
   final FlareInviteCodeMode mode;
 
   /// Deep-link value applied once while the field is empty.

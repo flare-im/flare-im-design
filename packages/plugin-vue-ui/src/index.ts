@@ -65,7 +65,7 @@ export interface CorePluginUiOptions extends CorePluginDirectory {
   host?: CorePluginHost;
 }
 
-/** Call in the chat owner and reset the session when tenant/user changes. `resolveUser` and `members` are the
+/** Call in the chat owner and reset the session when app/user changes. `resolveUser` and `members` are the
  * directory cards and the "+" entry use (see `provideCorePluginDirectory`). */
 export function provideCorePluginUi(session: Ref<PluginUiSession | null>, options: CorePluginUiOptions = {}): void {
   provide(pluginUiSessionKey, session);

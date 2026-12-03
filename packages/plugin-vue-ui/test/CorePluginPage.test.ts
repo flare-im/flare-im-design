@@ -261,7 +261,7 @@ describe("CorePluginPage", () => {
   });
   it("keeps a pending file through ordinary refresh but invalidates it for a reopened owner", async () => {
     const pending = deferred<{fileId: string}>();
-    const port = pagePort(async () => page({data: {_session: {tenantId: "tenant", userId: "person"}}}));
+    const port = pagePort(async () => page({data: {_session: {appId: "app", userId: "person"}}}));
     port.uploadFile = vi.fn(() => pending.promise);
     const {host, rootRef} = render(port);
     await flushPromises();
@@ -822,7 +822,7 @@ describe("CorePluginPage", () => {
     expect(host().props("resolveImage")).toBe(resolveImage);
   });
   it("locates once through the engine into a location input and clears it again", async () => {
-    const port = pagePort(async () => page({ data: { _session: { tenantId: "t", userId: "u" } } }));
+    const port = pagePort(async () => page({ data: { _session: { appId: "t", userId: "u" } } }));
     const asked: unknown[] = [];
     const answer = deferred<unknown>();
     (port as PluginUiPort).capabilityInvoke = vi.fn(async (request: Parameters<NonNullable<PluginUiPort["capabilityInvoke"]>>[0]) => { asked.push(request); return answer.promise; });
@@ -834,7 +834,7 @@ describe("CorePluginPage", () => {
     expect(host().props("locationStates")).toEqual({ area: { locating: true, error: undefined } });
     expect(asked[0]).toMatchObject({ pluginId: root.pluginId, capability: "locationOnce", params: { precision: "coarse" }, into: "area",
       page: { pluginId: root.pluginId, page: root.page }, arguments: { planId: "p1" }, formValues: { note: "hi" },
-      data: { _session: { tenantId: "t", userId: "u" } }, userGesture: true });
+      data: { _session: { appId: "t", userId: "u" } }, userGesture: true });
     const value = { latitude: 31.23, longitude: 121.47, accuracyM: 1000, precision: "coarse" };
     answer.resolve({ kind: "input", input: "area", value });
     await flushPromises();

@@ -184,7 +184,7 @@ The host owns an uploaded file's durable media reference separately from tempora
 preview/access URLs and releases any local object URL when its intent ends.
 
 Pass `accept` from the authenticated backend policy. It is only a native picker
-hint: the backend remains authoritative for type, content, size, tenant and owner
+hint: the backend remains authoritative for type, content, size, app and owner
 checks. There is no default size or MIME policy in the Kit. Permission changes,
 application changes and form closure must cancel the host's pending transfer and
 discard stale results. `disabled` closes all mutation controls.

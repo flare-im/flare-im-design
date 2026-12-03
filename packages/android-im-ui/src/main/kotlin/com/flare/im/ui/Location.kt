@@ -4,7 +4,7 @@ import java.util.Locale
 import kotlin.math.roundToLong
 
 /**
- * The map service a tenant chose for locations (`chat.location`'s `provider`). It decides which web map a location
+ * The map service an app chose for locations (`chat.location`'s `provider`). It decides which web map a location
  * opens on the web; on Android a location opens the device's map app through `geo:`, and the web map only when no app
  * takes it.
  */
@@ -218,7 +218,7 @@ fun flareLocationProviderFrom(value: Any?): FlareLocationProvider =
  * The web map a host opens for a location message: [FlareLocationFormat.webLink] for [provider] when given, else the
  * location's own, named by its place. Null without a coordinate to open — one of the pair missing, out of range, or
  * exactly 0, 0, which the wire writes for "none" (`spec/location-vectors.json` webMapUrl). The kit card opens the
- * `geo:` link; this is for a host that opens the tenant's web map itself.
+ * `geo:` link; this is for a host that opens the app's web map itself.
  */
 fun flareLocationWebMapUrl(location: FlareLocationContent, provider: FlareLocationProvider? = null): String? {
     val latitude = location.latitude ?: return null

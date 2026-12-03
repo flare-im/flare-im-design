@@ -71,7 +71,7 @@ const TEXT_KEYS = {
   kicked: "connection.kicked",
   expired: "connection.expired",
   upgradeRequired: "connection.upgradeRequired",
-  tenantUnavailable: "connection.tenantUnavailable",
+  appUnavailable: "connection.appUnavailable",
 } as const;
 const ACTIONS: Record<FlareConnectionNoticeAction, { key: string; listener: string }> = {
   retry: { key: "connection.retry", listener: "onRetry" },

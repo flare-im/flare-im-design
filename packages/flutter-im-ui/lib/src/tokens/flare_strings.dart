@@ -1245,7 +1245,7 @@ class FlareStrings {
     // en: Update the app to keep using it
     this.connectionUpgradeRequired = '需要更新后才能继续使用',
     // en: Service suspended
-    this.connectionTenantUnavailable = '服务已暂停',
+    this.connectionAppUnavailable = '服务已暂停',
     // en: Retrying in {seconds}s
     this.connectionRetryIn = _connectionRetryIn,
     // en: Retry now
@@ -2922,7 +2922,7 @@ class FlareStrings {
   // en: Update the app to keep using it
   final String connectionUpgradeRequired;
   // en: Service suspended
-  final String connectionTenantUnavailable;
+  final String connectionAppUnavailable;
   // en: Retrying in {seconds}s
   final String Function(int seconds) connectionRetryIn;
   // en: Retry now
@@ -4330,7 +4330,7 @@ class FlareStrings {
     String? connectionKicked,
     String? connectionExpired,
     String? connectionUpgradeRequired,
-    String? connectionTenantUnavailable,
+    String? connectionAppUnavailable,
     String Function(int seconds)? connectionRetryIn,
     String? connectionRetry,
     String? connectionSignIn,
@@ -5545,7 +5545,7 @@ class FlareStrings {
       connectionKicked: connectionKicked ?? this.connectionKicked,
       connectionExpired: connectionExpired ?? this.connectionExpired,
       connectionUpgradeRequired: connectionUpgradeRequired ?? this.connectionUpgradeRequired,
-      connectionTenantUnavailable: connectionTenantUnavailable ?? this.connectionTenantUnavailable,
+      connectionAppUnavailable: connectionAppUnavailable ?? this.connectionAppUnavailable,
       connectionRetryIn: connectionRetryIn ?? this.connectionRetryIn,
       connectionRetry: connectionRetry ?? this.connectionRetry,
       connectionSignIn: connectionSignIn ?? this.connectionSignIn,

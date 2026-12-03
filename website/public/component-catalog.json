@@ -6170,8 +6170,8 @@
         ]
       },
       "summary": {
-        "en": "Registration-form invite-code field — hidden, optional or required by tenant mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to.",
-        "zh": "注册表单的邀请码字段 —— 按租户模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
+        "en": "Registration-form invite-code field — hidden, optional or required by app mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to.",
+        "zh": "注册表单的邀请码字段 —— 按应用模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
       },
       "aliases": [
         "Form",
@@ -6241,7 +6241,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#InviteCodeField",
-      "searchText": "invitecodefield form general-ui stable form form 表单 off idle typing checking valid invalid disabled update:modelvalue check scan supportsconfiguration registration-form invite-code field — hidden, optional or required by tenant mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to. 注册表单的邀请码字段 —— 按租户模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
+      "searchText": "invitecodefield form general-ui stable form form 表单 off idle typing checking valid invalid disabled update:modelvalue check scan supportsconfiguration registration-form invite-code field — hidden, optional or required by app mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to. 注册表单的邀请码字段 —— 按应用模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
     },
     {
       "name": "EmptyState",
