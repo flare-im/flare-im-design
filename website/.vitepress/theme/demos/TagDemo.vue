@@ -20,7 +20,7 @@ import DemoStage from "./DemoStage.vue";
         <FlareTag label="同步中" tone="info" dot />
         <FlareTag label="v2.0.0-rc.1" monospace />
         <FlareTag label="app_7f3a9c" monospace tone="info" />
-        <FlareTag label="当前组织" tone="info" closable />
+        <FlareTag label="当前租户" tone="info" closable />
       </div>
     </div>
   </DemoStage>

@@ -2,7 +2,7 @@
 
 列表工具栏、保留键 `actions` 的操作列及 `row-actions` 插槽，由 Kit `FlareAdminActions` 统一组合。普通 `action` 审计字段仍为数据，不添加按钮语义。按钮实际使用 Naive `NButton`，宿主继续拥有回调、权限、disabled／loading和二次确认；组件不合成操作，不自动提交，不猜测危险性。
 
-- 行内普通操作使用 `text`／`type="primary"`／`size="small"`；暂停、冻结等状态风险明确使用warning；删除、撤销、停用组织等使用error。颜色之外必须有明确动词，不能只靠图标或色彩传达后果。
+- 行内普通操作使用 `text`／`type="primary"`／`size="small"`；暂停、冻结等状态风险明确使用warning；删除、撤销、停用租户等使用error。颜色之外必须有明确动词，不能只靠图标或色彩传达后果。
 - 共享按钮组按语义spacing tokens排布并允许换行，避免多按钮文字连在一起。按本轮紧凑反馈，桌面和手机统一Naive `small`规格（当前主题32px），按钮组间距8px；不再在手机工具栏强制48px高度／宽度，也不压缩文字来塞入固定列宽。
 - 原生Naive文字按钮通过 `NConfigProvider` 的Button主题属性使用Kit warning/error text tokens，跟随明暗主题；不是覆盖按钮内部样式或另建调色板。禁用色和原生键盘语义仍由Naive负责。
 - 工具栏保留创建／批量操作在左、说明／列设置在右；新增／编辑抽屉继续使用共享footer，不挪动确认后的业务调用。

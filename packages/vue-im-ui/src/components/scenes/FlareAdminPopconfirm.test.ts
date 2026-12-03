@@ -25,7 +25,7 @@ async function setup(extra = {}, container = document.body) {
       requestKey: 1,
       title: "Suspend application",
       description: "Check this operation",
-      target: "Org · App (201)",
+      target: "Tenant · App (201)",
       ...extra,
     },
   });
@@ -47,7 +47,7 @@ describe("FlareAdminPopconfirm", () => {
     });
     expect(
       document.querySelector(".flare-admin-popconfirm")?.textContent,
-    ).toContain("Org · App (201)");
+    ).toContain("Tenant · App (201)");
     expect(document.querySelector(".flare-overlay-scrim")).toBeNull();
     expect(host.emitted("confirm")).toBeUndefined();
     native.props("onPositiveClick")!(new MouseEvent("click"));

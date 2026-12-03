@@ -45,7 +45,7 @@
 
 ## 页面框架与扩展契约
 
-- `filters`接收独立`NFormItem`。Console的`ListPageSearchField`仅适配这一Naive组件；组织／应用查询拆开，不将两个选择器堆在一个字段中。
+- `filters`接收独立`NFormItem`。Console的`ListPageSearchField`仅适配这一Naive组件；租户／应用查询拆开，不将两个选择器堆在一个字段中。
 - `actions`为左侧业务操作，`tools`为右侧工具，列设置由框架统一管理。`help`进入“列表说明”弹层；`notice`保留错误、未知写入及核对入口，不能藏起待处理写入结果。
 - `columns`原生render与`cell-<key>`／显式`slot`均保留真实行对象，`row-actions`可添加业务行操作。不复制行来伪造ID；`rowKey`接受稳定字段或宿主函数。
 - `surface="plain"`供卡片目录去掉外围重复面板；默认`panel`保持标准表格边界，分页、错误及业务插槽契约不变。
