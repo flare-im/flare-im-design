@@ -12,14 +12,14 @@ Component Catalog previews use in-memory state and static fixtures to inspect on
 
 ## Real SDK Reference Applications
 
-These applications are maintained together in `flare-im-core-examples/apps`. They retain real SDK initialization, authentication, event subscriptions, synchronization, send/retry, media, lifecycle, and platform bridges while composing UI only through public design-package APIs.
+Each application is published as its own public repository. They retain real SDK initialization, authentication, event subscriptions, synchronization, send/retry, media, lifecycle, and platform bridges while composing UI only through public design-package APIs.
 
 These reference apps focus on conversations and messages. They do not expose contact-directory, group-directory, or relationship-graph entry points; group conversations may still appear as messaging targets.
 
-- [Web / Vue](https://github.com/flare-im/flare-im-core-examples/tree/main/apps/flare-core-web-app)
-- [Tauri / Vue](https://github.com/flare-im/flare-im-core-examples/tree/main/apps/flare-core-tauri-app)
-- [Flutter](https://github.com/flare-im/flare-im-core-examples/tree/main/apps/flare-core-flutter-app)
-- [Android / Jetpack Compose](https://github.com/flare-im/flare-im-core-examples/tree/main/apps/flare-core-android-app)
-- [iOS / SwiftUI](https://github.com/flare-im/flare-im-core-examples/tree/main/apps/flare-core-ios-app)
+- [Web / Vue](https://github.com/flare-im/flare-core-web-demo)
+- [Tauri / Vue](https://github.com/flare-im/flare-core-tauri-demo)
+- [Flutter](https://github.com/flare-im/flare-core-flutter-demo)
+- [Android / Jetpack Compose](https://github.com/flare-im/flare-core-android-demo)
+- [iOS / SwiftUI](https://github.com/flare-im/flare-core-ios-demo)
 
 Use component examples for visual/API inspection. Use reference applications for real SDK assembly, state flow, and platform integration.
