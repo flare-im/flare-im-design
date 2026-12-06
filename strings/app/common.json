@@ -296,6 +296,7 @@
   "errors.plugin.cardUnbound": { "zh-CN": "这张卡片是副本，只能查看", "en-US": "This card is a copy and can only be viewed" },
   "errors.plugin.catalogUnreachable": { "zh-CN": "暂时读不到插件列表，请检查网络后重试", "en-US": "Couldn't read the plugin list. Check your connection and try again." },
   "errors.plugin.disabled": { "zh-CN": "这个插件已停用", "en-US": "This plugin is turned off" },
+  "errors.plugin.projectionLapsed": { "zh-CN": "插件暂时不可用，请稍后重试", "en-US": "Plugins are temporarily unavailable. Try again shortly." },
   "errors.plugin.featureDisabled": { "zh-CN": "这个功能已停用", "en-US": "This feature is turned off" },
   "errors.plugin.invalidRequest": { "zh-CN": "插件请求无效，请重新打开后再试", "en-US": "The plugin request was invalid. Open it again and retry." },
   "errors.plugin.messageRecalled": { "zh-CN": "这张卡片已撤回", "en-US": "This card was recalled" },

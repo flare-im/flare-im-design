@@ -343,6 +343,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
         "notInstalled": "这个插件未安装或已卸载",
         "outcomeUnknown": "结果暂未确认，请稍后查看",
         "permissionDenied": "你没有使用这个插件的权限",
+        "projectionLapsed": "插件暂时不可用，请稍后重试",
         "rateLimited": "操作太频繁，请稍后再试",
         "rejected": "插件没有接受这次操作",
         "unsupportedPlatform": "当前设备暂不支持该插件"
@@ -1052,6 +1053,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
         "notInstalled": "This plugin isn't installed",
         "outcomeUnknown": "The outcome isn't confirmed yet. Check again shortly.",
         "permissionDenied": "You don't have permission to use this plugin",
+        "projectionLapsed": "Plugins are temporarily unavailable. Try again shortly.",
         "rateLimited": "Too many tries. Wait a moment and try again.",
         "rejected": "The plugin didn't accept this",
         "unsupportedPlatform": "This plugin isn't supported on this device"

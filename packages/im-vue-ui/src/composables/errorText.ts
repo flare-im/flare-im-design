@@ -1,6 +1,7 @@
 /** IM app copy keys for SDK errors. The host supplies its translator. */
 const PLUGIN_KEYS: Readonly<Record<string, string>> = {
   disabled: "app.errors.plugin.disabled",
+  projection_lapsed: "app.errors.plugin.projectionLapsed",
   feature_disabled: "app.errors.plugin.featureDisabled",
   not_installed: "app.errors.plugin.notInstalled",
   permission_denied: "app.errors.plugin.permissionDenied",

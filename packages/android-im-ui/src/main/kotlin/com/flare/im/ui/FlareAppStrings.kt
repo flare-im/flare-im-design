@@ -1592,6 +1592,9 @@ class FlareAppStrings private constructor(
     /** 你没有使用这个插件的权限 · You don't have permission to use this plugin */
     val errorsPluginPermissionDenied: String get() = text("errors.plugin.permissionDenied")
 
+    /** 插件暂时不可用，请稍后重试 · Plugins are temporarily unavailable. Try again shortly. */
+    val errorsPluginProjectionLapsed: String get() = text("errors.plugin.projectionLapsed")
+
     /** 操作太频繁，请稍后再试 · Too many tries. Wait a moment and try again. */
     val errorsPluginRateLimited: String get() = text("errors.plugin.rateLimited")
 
@@ -4420,6 +4423,7 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["errors.plugin.notInstalled"] = "这个插件未安装或已卸载"
     table["errors.plugin.outcomeUnknown"] = "结果暂未确认，请稍后查看"
     table["errors.plugin.permissionDenied"] = "你没有使用这个插件的权限"
+    table["errors.plugin.projectionLapsed"] = "插件暂时不可用，请稍后重试"
     table["errors.plugin.rateLimited"] = "操作太频繁，请稍后再试"
     table["errors.plugin.rejected"] = "插件没有接受这次操作"
     table["errors.plugin.unsupportedPlatform"] = "当前设备暂不支持该插件"
@@ -4499,10 +4503,10 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["groups.refreshFailed"] = "群组列表未能刷新，请重试"
     table["groups.searchFriends"] = "搜索好友昵称"
     table["groups.searchPublic"] = "搜索公开群"
-    table["groups.selectDescription"] = "进入群聊，或管理成员、公告与权限"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
+    table["groups.selectDescription"] = "进入群聊，或管理成员、公告与权限"
     table["groups.selectTitle"] = "选择一个群组"
     table["groups.selectedFriends"] = "已选 {count} 位好友（可不选，创建后再邀请）"
     table["invite.copied"] = "邀请码已复制"
@@ -4652,10 +4656,10 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["moments.deleteFailed"] = "删除失败，请重试。"
     table["moments.deleteTarget"] = "这条动态"
     table["moments.deleteTitle"] = "删除动态"
-    table["moments.detailRefreshFailed"] = "评论已发送，列表暂未更新，请刷新查看"
 }
 
 private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
+    table["moments.detailRefreshFailed"] = "评论已发送，列表暂未更新，请刷新查看"
     table["moments.emptyDescription"] = "发布第一条动态，或添加好友看看他们的分享。"
     table["moments.emptyTitle"] = "圈子还很安静"
     table["moments.imageHint"] = "示例应用直接填链接。"
@@ -4805,10 +4809,10 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.qrUnavailable"] = "二维码不可用"
     table["profile.removeFromListFailed"] = "没有移出名单，请重试"
     table["profile.requests"] = "申请"
-    table["profile.saved"] = "资料已保存"
 }
 
 private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
+    table["profile.saved"] = "资料已保存"
     table["profile.scanToAdd"] = "扫码添加好友"
     table["profile.sdkCapabilities"] = "SDK 能力"
     table["profile.storageSync"] = "缓存与同步"
@@ -4958,10 +4962,10 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["report.reasonFraud"] = "诈骗"
     table["report.reasonHarassment"] = "骚扰辱骂"
     table["report.reasonIllegal"] = "违法违规"
-    table["report.reasonOther"] = "其他"
 }
 
 private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
+    table["report.reasonOther"] = "其他"
     table["report.reasonPorn"] = "色情低俗"
     table["report.reasonSpam"] = "垃圾广告"
     table["report.statusDismissed"] = "未成立"
@@ -5111,10 +5115,10 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["shell.friendRequestBadge"] = "{count} 条好友申请"
     table["shell.friendRequestCancelledGeneric"] = "好友申请已取消"
     table["shell.friendRequestRejectedGeneric"] = "对方已拒绝你的好友申请"
-    table["shell.friendRequested"] = "{name} 请求添加你为好友"
 }
 
 private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
+    table["shell.friendRequested"] = "{name} 请求添加你为好友"
     table["shell.gateway"] = "网关"
     table["shell.groupJoinRequestGeneric"] = "有新的入群申请"
     table["shell.groupJoinRequestNamed"] = "「{name}」有新的入群申请"
@@ -5200,7 +5204,7 @@ private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2564)
+    val table = HashMap<String, String>(2566)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -5743,6 +5747,7 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["errors.plugin.notInstalled"] = "This plugin isn't installed"
     table["errors.plugin.outcomeUnknown"] = "The outcome isn't confirmed yet. Check again shortly."
     table["errors.plugin.permissionDenied"] = "You don't have permission to use this plugin"
+    table["errors.plugin.projectionLapsed"] = "Plugins are temporarily unavailable. Try again shortly."
     table["errors.plugin.rateLimited"] = "Too many tries. Wait a moment and try again."
     table["errors.plugin.rejected"] = "The plugin didn't accept this"
     table["errors.plugin.unsupportedPlatform"] = "This plugin isn't supported on this device"
@@ -5822,10 +5827,10 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["groups.refreshFailed"] = "Could not refresh groups. Try again."
     table["groups.searchFriends"] = "Search friend names"
     table["groups.searchPublic"] = "Search public groups"
-    table["groups.selectDescription"] = "Open the group chat or manage members, announcements and permissions"
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
+    table["groups.selectDescription"] = "Open the group chat or manage members, announcements and permissions"
     table["groups.selectTitle"] = "Select a group"
     table["groups.selectedFriends"] = "{count} friends selected (optional; you can invite them later)"
     table["invite.copied"] = "Invite code copied"
@@ -5975,10 +5980,10 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["moments.deleteFailed"] = "Couldn't delete it. Try again."
     table["moments.deleteTarget"] = "This moment"
     table["moments.deleteTitle"] = "Delete moment"
-    table["moments.detailRefreshFailed"] = "Comment sent. Refresh to update the list."
 }
 
 private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
+    table["moments.detailRefreshFailed"] = "Comment sent. Refresh to update the list."
     table["moments.emptyDescription"] = "Post your first moment, or add friends to see what they share."
     table["moments.emptyTitle"] = "Nothing here yet"
     table["moments.imageHint"] = "This example app takes a link."
@@ -6128,10 +6133,10 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.qrUnavailable"] = "QR code unavailable"
     table["profile.removeFromListFailed"] = "Could not remove from the list. Try again."
     table["profile.requests"] = "Requests"
-    table["profile.saved"] = "Profile saved"
 }
 
 private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
+    table["profile.saved"] = "Profile saved"
     table["profile.scanToAdd"] = "Scan to add friend"
     table["profile.sdkCapabilities"] = "SDK capabilities"
     table["profile.storageSync"] = "Storage and sync"
@@ -6281,10 +6286,10 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["report.reasonFraud"] = "Scam"
     table["report.reasonHarassment"] = "Harassment"
     table["report.reasonIllegal"] = "Illegal content"
-    table["report.reasonOther"] = "Other"
 }
 
 private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
+    table["report.reasonOther"] = "Other"
     table["report.reasonPorn"] = "Adult content"
     table["report.reasonSpam"] = "Spam"
     table["report.statusDismissed"] = "Dismissed"
@@ -6434,10 +6439,10 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["shell.friendRequestBadge"] = "{count} friend requests"
     table["shell.friendRequestCancelledGeneric"] = "Friend request cancelled"
     table["shell.friendRequestRejectedGeneric"] = "Your friend request was declined"
-    table["shell.friendRequested"] = "{name} wants to add you as a friend"
 }
 
 private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
+    table["shell.friendRequested"] = "{name} wants to add you as a friend"
     table["shell.gateway"] = "Gateway"
     table["shell.groupJoinRequestGeneric"] = "New group join request"
     table["shell.groupJoinRequestNamed"] = "New request to join “{name}”"
@@ -6523,7 +6528,7 @@ private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2564)
+    val table = HashMap<String, String>(2566)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

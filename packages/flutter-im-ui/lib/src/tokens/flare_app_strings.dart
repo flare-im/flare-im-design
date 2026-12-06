@@ -1609,6 +1609,9 @@ class FlareAppStrings {
   /// 你没有使用这个插件的权限 · You don't have permission to use this plugin
   String get errorsPluginPermissionDenied => _text('errors.plugin.permissionDenied');
 
+  /// 插件暂时不可用，请稍后重试 · Plugins are temporarily unavailable. Try again shortly.
+  String get errorsPluginProjectionLapsed => _text('errors.plugin.projectionLapsed');
+
   /// 操作太频繁，请稍后再试 · Too many tries. Wait a moment and try again.
   String get errorsPluginRateLimited => _text('errors.plugin.rateLimited');
 
@@ -4427,6 +4430,7 @@ const Map<String, String> _zhCN = {
   'errors.plugin.notInstalled': '这个插件未安装或已卸载',
   'errors.plugin.outcomeUnknown': '结果暂未确认，请稍后查看',
   'errors.plugin.permissionDenied': '你没有使用这个插件的权限',
+  'errors.plugin.projectionLapsed': '插件暂时不可用，请稍后重试',
   'errors.plugin.rateLimited': '操作太频繁，请稍后再试',
   'errors.plugin.rejected': '插件没有接受这次操作',
   'errors.plugin.unsupportedPlatform': '当前设备暂不支持该插件',
@@ -5712,6 +5716,7 @@ const Map<String, String> _enUS = {
   'errors.plugin.notInstalled': 'This plugin isn\'t installed',
   'errors.plugin.outcomeUnknown': 'The outcome isn\'t confirmed yet. Check again shortly.',
   'errors.plugin.permissionDenied': 'You don\'t have permission to use this plugin',
+  'errors.plugin.projectionLapsed': 'Plugins are temporarily unavailable. Try again shortly.',
   'errors.plugin.rateLimited': 'Too many tries. Wait a moment and try again.',
   'errors.plugin.rejected': 'The plugin didn\'t accept this',
   'errors.plugin.unsupportedPlatform': 'This plugin isn\'t supported on this device',
