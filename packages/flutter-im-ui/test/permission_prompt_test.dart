@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_button.dart';
-import 'package:flare_im_ui/src/components/flare_icon.dart';
-import 'package:flare_im_ui/src/components/flare_modal.dart';
-import 'package:flare_im_ui/src/components/flare_permission_prompt.dart';
+import 'package:flare_im_design/src/components/flare_button.dart';
+import 'package:flare_im_design/src/components/flare_icon.dart';
+import 'package:flare_im_design/src/components/flare_modal.dart';
+import 'package:flare_im_design/src/components/flare_permission_prompt.dart';
 
 void main() {
   test('action visibility for 8 kinds x 5 states', () {

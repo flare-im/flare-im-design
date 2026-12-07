@@ -6,7 +6,7 @@ Native Jetpack Compose implementation of the Flare IM component contract. Compos
 optional for full-width workspaces, and `hideMobileNavigation` removes the
 bottom bar while a phone-sized conversation route is open.
 
-- Maven coordinates: `com.flare.im:im-ui-compose:2.0.0-rc.1`
+- Maven coordinates: `com.flare.im:im-ui-compose:1.0.0`
 - Namespace: `com.flare.im.ui`
 - Minimum Android SDK: 26
 - Compile SDK: 35

@@ -1,6 +1,6 @@
 import { inject, onBeforeUnmount, provide, type Ref } from "vue";
-import { provideFlareMessageRenderers, useFlareMessageRenderers } from "@flare-im/vue-ui";
-import type { NativePluginBridge, PluginUiSession } from "@flare-im/sdk/plugin-ui";
+import { provideFlareMessageRenderers, useFlareMessageRenderers } from "@flare-im/design-vue";
+import type { NativePluginBridge, PluginUiSession } from "@flare-im/core-sdk/plugin-ui";
 import {
   pluginUiConversationKey, pluginUiConversationTypeKey, pluginUiDirectoryKey, pluginUiErrorTextKey, pluginUiHostKey, pluginUiOpenPageKey,
   pluginUiSessionKey, pluginUiStateFeedKey, pluginUiNativeKey,
@@ -28,7 +28,7 @@ export type {
 export { default as CorePluginBundle } from "./CorePluginBundle.vue";
 export { CORE_PLUGIN_BUNDLE_MAX_FAILURES, corePluginBundleFailed, corePluginBundleGaveUp, corePluginBundleResultData, resetCorePluginBundleFailures } from "./pluginBundle";
 /** The engine's bundle events channel and the hub the host routes them into. */
-export { PLUGIN_BUNDLE_EVENT_CHANNEL, createPluginBundleEventHub, browserBundleRuntime, type PluginBundleEventHub } from "@flare-im/sdk/plugin-ui";
+export { PLUGIN_BUNDLE_EVENT_CHANNEL, createPluginBundleEventHub, browserBundleRuntime, type PluginBundleEventHub } from "@flare-im/core-sdk/plugin-ui";
 export { corePluginUpgradeKey, useCorePluginUpgrade, type CorePluginUpgradeSubject } from "./upgrade";
 /** The host's part of plugin capabilities (consent, document capture, file pick, payment confirmation, one location
  * fix) for browser and webview hosts: mount once while signed in, fed from `im://plugin_capability_request`. */

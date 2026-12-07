@@ -4,7 +4,7 @@ import { platformContractIssues } from "./platform-contracts.mjs";
 const platforms = ["vue", "flutter", "ios", "compose"];
 test("a Vue-only component that names why each native platform does not apply is complete", () => {
   const reason = "HTML image drop is a web host capability.";
-  const component = { platforms: { vue: { package: "@flare-im/vue-ui", symbol: "FlareDropZone" } }, notApplicablePlatforms: { flutter: reason, ios: reason, compose: reason } };
+  const component = { platforms: { vue: { package: "@flare-im/design-vue", symbol: "FlareDropZone" } }, notApplicablePlatforms: { flutter: reason, ios: reason, compose: reason } };
   assert.deepEqual(platformContractIssues(component, platforms), { errors: [], missing: [] });
 });
 test("N/A cannot conceal incomplete, contradictory or unknown implementation bindings", () => {

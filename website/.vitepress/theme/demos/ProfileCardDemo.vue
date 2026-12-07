@@ -1,5 +1,5 @@
 <script setup>
-import { FlareProfileCard } from "@flare-im/vue-ui/components";
+import { FlareProfileCard } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const user = {
   id: "flare_ivy", name: "Ivy Chen", presence: "online",

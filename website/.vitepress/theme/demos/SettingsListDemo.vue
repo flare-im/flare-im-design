@@ -1,6 +1,6 @@
 <script setup>
-import { FlareSettingsList } from "@flare-im/vue-ui/components";
-import { flareMeMenuSections } from "@flare-im/vue-ui";
+import { FlareSettingsList } from "@flare-im/design-vue/components";
+import { flareMeMenuSections } from "@flare-im/design-vue";
 import DemoStage from "./DemoStage.vue";
 
 const sections = [

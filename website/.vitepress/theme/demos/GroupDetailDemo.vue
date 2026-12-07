@@ -1,5 +1,5 @@
 <script setup>
-import { FlareGroupDetail } from "@flare-im/vue-ui/components";
+import { FlareGroupDetail } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const model = {

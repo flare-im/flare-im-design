@@ -48,7 +48,7 @@
 
 | 端 | 网页地图地址 | 配置值 → 服务商 |
 |---|---|---|
-| Vue（`@flare-im/vue-ui/contracts`） | `flareLocationWebMapUrl(location, provider?)` | `flareLocationProviderFrom(value)` |
+| Vue（`@flare-im/design-vue/contracts`） | `flareLocationWebMapUrl(location, provider?)` | `flareLocationProviderFrom(value)` |
 | Flutter | `flareLocationWebMapUrl(content, provider:)` | `flareLocationProviderFrom(value)` |
 | SwiftUI | `flareLocationWebMapUrl(_:provider:)` | `flareLocationProviderFrom(_:)` |
 | Compose | `flareLocationWebMapUrl(location, provider)` | `flareLocationProviderFrom(value)` |
@@ -77,7 +77,7 @@
 - 坐标不合法（`isValidFlareLocation` / `FlareLocationFormat.isValid`，含 0, 0）或不是对象时为空，宿主丢掉这一行；
 - `id`、`title`、`address` 去首尾空白，缺了或不是文字时为空串；`distanceM` 是不小于 0 的数字时保留，否则没有。
 
-Web 与 Tauri 不用自己写定位适配：Vue 的 `createFlareBrowserLocationHost()`（`@flare-im/vue-ui/utils`）给出 `ensurePermission` 和 `requestCurrentLocation` 两个回调，直接传给 `FlareLocationPicker`。
+Web 与 Tauri 不用自己写定位适配：Vue 的 `createFlareBrowserLocationHost()`（`@flare-im/design-vue/utils`）给出 `ensurePermission` 和 `requestCurrentLocation` 两个回调，直接传给 `FlareLocationPicker`。
 
 - `ensurePermission`：先查 Permissions API（granted 为 true，denied 为 false）；结果为 prompt 或浏览器答不上来时，发起一次定位请求弹出浏览器的授权框，只有拒绝算 false，拿到定位、超时或定位不可用都算 true。没有安全上下文（非 HTTPS）或没有 `navigator.geolocation` 时直接为 false，组件进入 `denied`、转手动搜索。
 - `requestCurrentLocation`：读 `navigator.geolocation`（高精度，`timeoutMs` 默认 10000，`maximumAgeMs` 默认 60000）；授权那一步已经拿到的定位先用，不再问第二次。非安全页面、没有该 API、被拒或超时没有定位时失败。

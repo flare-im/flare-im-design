@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_message_batch_toolbar.dart';
+import 'package:flare_im_design/src/components/flare_message_batch_toolbar.dart';
 
 /// The toolbar owns leaving the selection: Escape and the system back exit it, an editable
 /// control keeps its own Escape, and a running batch consumes both without exiting.

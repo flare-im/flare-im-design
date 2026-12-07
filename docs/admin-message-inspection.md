@@ -1,6 +1,6 @@
 # 管理端消息正文与附件
 
-Vue 管理端公开入口 `@flare-im/vue-ui/admin` 提供 `FlareAdminMessageBody`、
+Vue 管理端公开入口 `@flare-im/design-vue/admin` 提供 `FlareAdminMessageBody`、
 `FlareAdminAttachmentPreview`、`FlareAdminAttachment` 和
 `downloadAuthorizedAttachment`。它们是 Naive UI 的通用展示组合，不持有
 SDK、业务权限、租户或文件授权逻辑；不改变 Flutter／其他原生 Kit。

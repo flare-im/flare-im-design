@@ -13,35 +13,35 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: "@flare-im/vue-ui/style.css",
+        find: "@flare-im/design-vue/style.css",
         replacement: path.join(vueImUiRoot, "design-system/styles/index.css"),
       },
       {
-        find: "@flare-im/vue-ui/theme",
+        find: "@flare-im/design-vue/theme",
         replacement: path.join(vueImUiRoot, "design-system/theme/index.ts"),
       },
       {
-        find: "@flare-im/vue-ui/i18n",
+        find: "@flare-im/design-vue/i18n",
         replacement: path.join(vueImUiRoot, "shared/i18n/index.ts"),
       },
       {
-        find: "@flare-im/vue-ui/components",
+        find: "@flare-im/design-vue/components",
         replacement: path.join(vueImUiRoot, "components/index.ts"),
       },
       {
-        find: "@flare-im/vue-ui/utils",
+        find: "@flare-im/design-vue/utils",
         replacement: path.join(vueImUiRoot, "utils/index.ts"),
       },
       {
-        find: "@flare-im/vue-ui/composables",
+        find: "@flare-im/design-vue/composables",
         replacement: path.join(vueImUiRoot, "composables/index.ts"),
       },
       {
-        find: "@flare-im/vue-ui/contracts",
+        find: "@flare-im/design-vue/contracts",
         replacement: path.join(vueImUiRoot, "shared/contracts/index.ts"),
       },
       {
-        find: "@flare-im/vue-ui",
+        find: "@flare-im/design-vue",
         replacement: path.join(vueImUiRoot, "index.ts"),
       },
     ],

@@ -150,7 +150,7 @@ Every presenter keeps the same queue, durations, close control and polite announ
 - Every intent (reply, react, recall, resend) carries that key, and hosts look messages up through the same rule.
 - Core message ops resolve either id.
 
-**API.** Vue `resolveMessageId` and `findMessage` on `@flare-im/vue-ui/contracts`. Native apps apply the same rule in their mappers.
+**API.** Vue `resolveMessageId` and `findMessage` on `@flare-im/design-vue/contracts`. Native apps apply the same rule in their mappers.
 
 **Used by.** All five apps.
 
@@ -176,7 +176,7 @@ Every presenter keeps the same queue, durations, close control and polite announ
 - Clocks follow the locale's hour cycle: 09:05 in 24-hour locales, 9:05 AM in 12-hour ones.
 - Feeds use relative times up to a week ("3 分钟前"), then the date.
 
-**API.** Vue `formatMessageTime`, `formatConversationTime`, `formatRelativeTime` and `timelineDateLabel` on `@flare-im/vue-ui/utils` (the bubble, the row and the timeline use them). Flutter, iOS and Compose: `FlareTimeFormat`. Native apps pass the formatted `timeLabel` and `sentAtMs` (used for grouping).
+**API.** Vue `formatMessageTime`, `formatConversationTime`, `formatRelativeTime` and `timelineDateLabel` on `@flare-im/design-vue/utils` (the bubble, the row and the timeline use them). Flutter, iOS and Compose: `FlareTimeFormat`. Native apps pass the formatted `timeLabel` and `sentAtMs` (used for grouping).
 
 **Used by.** Web (kit separators, rows, bubbles and moments), Android, iOS and Flutter mappers.
 

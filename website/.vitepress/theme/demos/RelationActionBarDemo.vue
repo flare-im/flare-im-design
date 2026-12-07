@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareRelationActionBar } from "@flare-im/vue-ui/components";
+import { FlareRelationActionBar } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const relations = ["none", "pendingOut", "pendingIn", "friends", "blocked"];

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRoute } from "vitepress";
-import { FlareAccessDiagnostics, FlareButton } from "@flare-im/vue-ui/components";
+import { FlareAccessDiagnostics, FlareButton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 宿主把 access.getStatus 与 access.listAccessPoints 的结果原样交给组件，并执行组件上报的动作：
 // 页面处于哪种状态、每种结果说什么、哪条线路能固定都由组件库决定。这里用假数据演示三种状态，

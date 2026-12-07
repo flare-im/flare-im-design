@@ -2,7 +2,7 @@
 
 # Vue
 
-`@flare-im/vue-ui` 提供 Vue 3 参考实现、可交互官网 Demo 与 PC 工作台。
+`@flare-im/design-vue` 提供 Vue 3 参考实现、可交互官网 Demo 与 PC 工作台。
 
 ## Installation
 
@@ -11,7 +11,7 @@
 ## Basic Usage
 
 ~~~vue
-import { FlareButton } from "@flare-im/vue-ui/components";
+import { FlareButton } from "@flare-im/design-vue/components";
 <FlareButton @click="startConversation">New message</FlareButton>
 ~~~
 

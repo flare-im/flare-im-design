@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareMomentActionPopover } from "@flare-im/vue-ui/components";
+import { FlareMomentActionPopover } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const liked = ref(false);
 </script>

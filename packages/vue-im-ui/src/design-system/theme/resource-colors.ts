@@ -1,5 +1,5 @@
 import { shallowRef } from "vue";
-import { resolveFlareTheme, type FlareThemeMode } from "@flare-im/tokens/theme";
+import { resolveFlareTheme, type FlareThemeMode } from "@flare-im/design-tokens/theme";
 
 /** The colours a resource pack sets, by native field name (`bgPrimary`), per mode. */
 export type FlareResourceColorSet = {

@@ -10,7 +10,7 @@ plugins {
 
 // Maven coordinates — consumers reference `com.flare.im:im-ui-compose:<version>` below.
 group = "com.flare.im"
-version = "2.0.0-rc.1"
+version = "1.0.0"
 
 android {
     sourceSets.getByName("androidTest").assets.srcDir("../../spec")

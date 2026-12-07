@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlarePluginForm } from "@flare-im/vue-ui/components";
+import { FlarePluginForm } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 发起投票的表单：必填和长度先在客户端提示；提交后这里模拟核心 SDK 的 validate_form 返回错误。
 const inputs = [

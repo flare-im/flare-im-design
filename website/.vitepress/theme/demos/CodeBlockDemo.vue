@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareCodeBlock } from "@flare-im/vue-ui/components";
+import { FlareCodeBlock } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 原始报文与初始化代码：文本由宿主格式化，代码块原样保留、在自己的框里滚动、复制全文。
@@ -15,7 +15,7 @@ const payload = JSON.stringify({
   extension_keys: ["reactions"],
 }, null, 2);
 const snippet = [
-  'import { createFlareClient } from "@flare-im/sdk";',
+  'import { createFlareClient } from "@flare-im/core-sdk";',
   "",
   "const client = createFlareClient({",
   '  appId: "app_demo",',

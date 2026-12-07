@@ -1,5 +1,5 @@
 <script setup>
-import { FlareGroupMemberGrid } from "@flare-im/vue-ui/components";
+import { FlareGroupMemberGrid } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const members = [
   { id: "ivy", name: "Ivy Chen" }, { id: "leo", name: "Leo Wang" },

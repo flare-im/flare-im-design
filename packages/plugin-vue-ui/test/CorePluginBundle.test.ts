@@ -6,9 +6,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref, type Component } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { FlarePluginBundleHost, FlarePluginPage, FlarePluginView } from "@flare-im/vue-ui";
-import { useFlareI18nProvider } from "@flare-im/vue-ui/i18n";
-import { createPluginBundleEventHub, type PluginBundlePort } from "@flare-im/sdk/plugin-ui";
+import { FlarePluginBundleHost, FlarePluginPage, FlarePluginView } from "@flare-im/design-vue";
+import { useFlareI18nProvider } from "@flare-im/design-vue/i18n";
+import { createPluginBundleEventHub, type PluginBundlePort } from "@flare-im/core-sdk/plugin-ui";
 import { CorePluginMessage, CorePluginPage, PluginComposerSheet, corePluginBundleFailed, corePluginBundleGaveUp, corePluginBundleResultData, provideCorePluginHost, resetCorePluginBundleFailures, type CorePluginBundleHost, type CorePluginPageEntry, type CorePluginUiOptions } from "../src/index";
 import { cardContent, fakePort, mountWithSession, unmountAll } from "./support";
 import CorePluginBundle from "../src/CorePluginBundle.vue";

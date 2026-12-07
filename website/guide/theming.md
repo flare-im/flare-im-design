@@ -40,7 +40,7 @@ import {
   flareThemeNames,
   type FlareThemeMode,
   type FlareThemeName,
-} from "@flare-im/tokens/theme";
+} from "@flare-im/design-tokens/theme";
 
 const brand: FlareThemeName = "forest";
 const mode: FlareThemeMode = "dark";
@@ -55,7 +55,7 @@ Vue 子树使用 provider：
 
 ```vue
 <script setup lang="ts">
-import { FlareUiProvider, FlareConversationList, FlareMessageList } from "@flare-im/vue-ui/components";
+import { FlareUiProvider, FlareConversationList, FlareMessageList } from "@flare-im/design-vue/components";
 </script>
 
 <template>
@@ -71,7 +71,7 @@ import { FlareUiProvider, FlareConversationList, FlareMessageList } from "@flare
 Web 的 `CustomTheme` 必须同时提供 Light / Dark，并至少覆盖 primary、surface、text、border、focus、message outgoing、message read 与 danger。从最接近的内置主题开始，再覆盖语义字段：
 
 ```ts
-import { createFlareCustomTheme, flareBuiltInThemes } from "@flare-im/tokens/theme";
+import { createFlareCustomTheme, flareBuiltInThemes } from "@flare-im/design-tokens/theme";
 
 const mode = (source: typeof flareBuiltInThemes.ocean.light, outgoing: string, read: string) => ({
   colors: {

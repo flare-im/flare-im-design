@@ -1,5 +1,5 @@
-import 'package:flare_im_ui/flare_im_ui.dart';
-import 'package:flare_im_ui/src/components/media_source.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/media_source.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';

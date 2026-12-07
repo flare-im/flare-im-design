@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareInputGroup, FlareInput, FlareButton } from "@flare-im/vue-ui/components";
+import { FlareInputGroup, FlareInput, FlareButton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const icon = ref("apps-outline");
 </script>

@@ -20,7 +20,7 @@ export interface FlarePluginAction {
   /** `menu`: the action lives in the card's ⋯ menu (it arrives in view.menuActions). */
   placement?: "menu";
   /**
-   * Where the action goes, as the view gives it (flare-im-plugin-protocol UiActionTarget). The kit reads a native
+   * Where the action goes, as the view gives it (flare-im-plugin-sdk-protocol UiActionTarget). The kit reads a native
    * target's `into`: a page action writing into one of the form's own inputs runs through that input's key
    * ({@link flarePluginNativeIntoKey}), so the host's answer lands in the form's current scope.
    */
@@ -33,7 +33,7 @@ export interface FlarePluginAction {
   disabledReason?: string;
 }
 
-/** An action's target (flare-im-plugin-protocol UiActionTarget); the kit only reads a native target. */
+/** An action's target (flare-im-plugin-sdk-protocol UiActionTarget); the kit only reads a native target. */
 export type FlarePluginActionTarget =
   | { kind: "native"; capability: string; params?: Record<string, unknown>; into?: string }
   | { kind: "operation"; operation: string }
@@ -60,7 +60,7 @@ export function flarePluginNativeIntoKey(
 }
 
 /**
- * What a resolved field or cell adds to its plain text (flare-im-plugin-protocol ResolvedUiFormat). The text alone is
+ * What a resolved field or cell adds to its plain text (flare-im-plugin-sdk-protocol ResolvedUiFormat). The text alone is
  * always right to draw: a format from a newer protocol, or on a surface that has no use for it, falls back to it.
  */
 export type FlarePluginFormat =
@@ -550,7 +550,7 @@ export function flarePluginInputVisible(input: FlarePluginInput, inputs: Readonl
 export function flarePluginVisibleInputs(inputs: ReadonlyArray<FlarePluginInput>, draft: Record<string, unknown>): FlarePluginInput[] {
   return inputs.filter((input) => flarePluginInputVisible(input, inputs, draft));
 }
-/** A declared source of choices (flare-im-plugin-protocol UiReference). The kit reads only `parents`. */
+/** A declared source of choices (flare-im-plugin-sdk-protocol UiReference). The kit reads only `parents`. */
 export interface FlarePluginReference {
   /** The owning plugin; this plugin when absent (the wire may send null). */
   plugin?: string | null;

@@ -1,4 +1,4 @@
-// GENERATED. Do not edit by hand. Sources: @flare-im/tokens/tokens.json + themes.json
+// GENERATED. Do not edit by hand. Sources: @flare-im/design-tokens/tokens.json + themes.json
 
 import 'dart:ui' show Brightness, Color, Offset;
 import 'package:flutter/animation.dart' show Curve, Cubic;

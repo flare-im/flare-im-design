@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_conversation_action_sheet.dart';
-import 'package:flare_im_ui/src/tokens/flare_strings.dart';
+import 'package:flare_im_design/src/components/flare_conversation_action_sheet.dart';
+import 'package:flare_im_design/src/tokens/flare_strings.dart';
 
 void main() {
   const base = FlareConversationActionSnapshot(id: 'c1', title: '设计评审');

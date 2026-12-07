@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareCallControls } from "@flare-im/vue-ui/components";
+import { FlareCallControls } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const speakerOn = ref(true);

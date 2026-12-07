@@ -1,5 +1,5 @@
-import 'package:flare_im_ui/flare_im_ui.dart';
-import 'package:flare_im_ui/src/components/red_packet_tint.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/red_packet_tint.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

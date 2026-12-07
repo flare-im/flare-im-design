@@ -9,7 +9,7 @@ import {
   FlareIMAppKit,
   FlareMobileAppShell,
   FlareWorkspaceFrame,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 import DemoStage from "./DemoStage.vue";
 import { previewContextKey } from "./preview-context";
 

@@ -31,7 +31,7 @@ function dartExportClosure(entry, seen = new Set()) {
   return seen;
 }
 const flutterExports = dartExportClosure(flutterFacadePath);
-// A component in its own Flutter package is reached from that package's library, not from flare_im_ui.
+// A component in its own Flutter package is reached from that package's library, not from flare_im_design.
 function flutterPackageFacade(packageName) {
   return join(root, "packages/flutter-im-ui/packages", packageName, packageName, "lib", `${packageName}.dart`);
 }
@@ -52,11 +52,11 @@ for (const component of spec.components) {
       errors.push(`${component.name}/vue: ${contract.symbol} is not reachable from the component facade`);
     }
     if (platform === "flutter") {
-      const ownPackage = contract.package && contract.package !== "flare_im_ui" ? contract.package : null;
+      const ownPackage = contract.package && contract.package !== "flare_im_design" ? contract.package : null;
       const facade = ownPackage ? flutterPackageFacade(ownPackage) : flutterFacadePath;
       const reachable = ownPackage ? dartExportClosure(facade) : flutterExports;
       const exportPath = relative(dirname(facade), surface.file).replaceAll("\\", "/");
-      if (!reachable.has(surface.file)) errors.push(`${component.name}/flutter: ${exportPath} is not reachable from ${ownPackage ?? "flare_im_ui"}.dart`);
+      if (!reachable.has(surface.file)) errors.push(`${component.name}/flutter: ${exportPath} is not reachable from ${ownPackage ?? "flare_im_design"}.dart`);
     }
     if (platform === "compose" && new RegExp(`\\b(?:private|internal)\\s+(?:fun|class|object)\\s+${contract.symbol}\\b`).test(source)) {
       errors.push(`${component.name}/compose: ${contract.symbol} is private/internal`);

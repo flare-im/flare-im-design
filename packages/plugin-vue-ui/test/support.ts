@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import { defineComponent, h, shallowRef, type Component } from "vue";
 import { mount } from "@vue/test-utils";
-import { useFlareI18nProvider } from "@flare-im/vue-ui/i18n";
-import { PluginUiSession, type PluginMessageEnvelope, type PluginUiPort } from "@flare-im/sdk/plugin-ui";
+import { useFlareI18nProvider } from "@flare-im/design-vue/i18n";
+import { PluginUiSession, type PluginMessageEnvelope, type PluginUiPort } from "@flare-im/core-sdk/plugin-ui";
 import {
   provideCorePluginDirectory, provideCorePluginUi, type CorePluginDirectory, type CorePluginErrorText, type CorePluginHost,
   type CorePluginStateChange, type CorePluginUiOptions,
@@ -16,7 +16,7 @@ export function fakePort(overrides: Partial<Record<"presentMessage" | "invokeAct
     resolveMessage: vi.fn(async (): Promise<unknown> => ({})),
     action: vi.fn(async (): Promise<unknown> => ({})),
     dispatch: vi.fn(async (): Promise<unknown> => ({})),
-    uploadFile: vi.fn(async (_request: import("@flare-im/sdk/plugin-ui").PluginFileUploadRequest) => ({ fileId: "test-file" })),
+    uploadFile: vi.fn(async (_request: import("@flare-im/core-sdk/plugin-ui").PluginFileUploadRequest) => ({ fileId: "test-file" })),
     presentMessage: vi.fn<Call>(overrides.presentMessage ?? (async () => ({ available: false, title: "", fields: [], actions: [], stateVersion: 0 }))),
     invokeAction: vi.fn<Call>(overrides.invokeAction ?? (async () => ({ kind: "operation", response: { success: true, data: {} } }))),
     invokePageAction: vi.fn<Call>(overrides.invokePageAction ?? (async () => ({ kind: "operation", response: { success: true, data: {} } }))),

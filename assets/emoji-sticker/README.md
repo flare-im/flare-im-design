@@ -2,7 +2,7 @@
 
 This directory is the **single, platform-neutral source** for flare-im-design's
 emoji packs (表情包) and sticker packs (贴纸). Every platform kit — Vue
-(`@flare-im/vue-ui`), Flutter (`flare_im_ui`), Android (`im-ui-compose`), iOS
+(`@flare-im/design-vue`), Flutter (`flare_im_design`), Android (`im-ui-compose`), iOS
 (`FlareIMUI`) — and every example app reads from here instead of carrying its own
 copy.
 
@@ -51,7 +51,7 @@ All four kits expose a process-local runtime catalog so applications can install
 emoji and sticker packs after login without rebuilding the SDK:
 
 - Vue/Tauri: `registerComposerEmojiAssets` and
-  `registerComposerStickerPacks` from `@flare-im/vue-ui`.
+  `registerComposerStickerPacks` from `@flare-im/design-vue`.
 - Flutter: `FlareEmojiStickerCatalog.instance.registerEmojiAssets` and
   `registerStickerPacks`.
 - Android: `FlareEmojiStickerCatalog.registerEmojiAssets` and

@@ -17,7 +17,7 @@ export const FLARE_PLUGIN_BUNDLE_GESTURE_MS = 5000;
 /** How long the kit waits for the bundle's `host.hello` before it shows the load failure, in ms. */
 export const FLARE_PLUGIN_BUNDLE_HELLO_TIMEOUT_MS = 15000;
 
-/** One bridge message, camelCase (`flare_im_plugin_protocol::bridge::BridgeEnvelope`). The kit reads only `id` and `type`. */
+/** One bridge message, camelCase (`flare_im_plugin_sdk_protocol::bridge::BridgeEnvelope`). The kit reads only `id` and `type`. */
 export interface FlarePluginBundleEnvelope {
   bridge?: number;
   id?: string;

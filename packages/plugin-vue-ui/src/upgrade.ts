@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from "vue";
-import type { FlarePluginUpgradeStatus } from "@flare-im/vue-ui";
+import type { FlarePluginUpgradeStatus } from "@flare-im/design-vue";
 import type { CorePluginHost } from "./context";
 
 /** What a view says about upgrading: only `upgrade_required` asks, with the plugin's floor when it names one. */

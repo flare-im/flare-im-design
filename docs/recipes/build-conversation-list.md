@@ -26,7 +26,7 @@ import {
   type ConversationActionCapabilities,
   type FlareConversationAction,
   type FlareViewState,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 import { activeId, conversations, conversationsError, loadConversations, loadingConversations, runConversationAction } from "../im/store";
 
 // Only the actions this app performs; archive is left out because there is no archived view.

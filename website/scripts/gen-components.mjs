@@ -217,7 +217,7 @@ function usage(c, t) {
   const blocks = [
     `\`\`\`vue [Vue]
 <script setup>
-import { ${v} } from "@flare-im/vue-ui";
+import { ${v} } from "@flare-im/design-vue";
 </script>
 <template>
   <${v}

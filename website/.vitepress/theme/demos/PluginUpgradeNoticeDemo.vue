@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlarePluginUpgradeNotice, FlareSegmentedControl } from "@flare-im/vue-ui/components";
+import { FlarePluginUpgradeNotice, FlareSegmentedControl } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // What a plugin contribution this build cannot draw shows instead. The host asks the engine
 // (update.plugin_upgrade_status) for the placeholder's minBuild and passes the answer; here it is picked by hand.

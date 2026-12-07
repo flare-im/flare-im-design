@@ -1,5 +1,5 @@
 <script setup>
-import { FlareComposerReplyStrip } from "@flare-im/vue-ui/components";
+import { FlareComposerReplyStrip } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 

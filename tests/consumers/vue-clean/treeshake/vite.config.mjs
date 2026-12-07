@@ -1,5 +1,5 @@
 // Builds one tree-shaking entry (ENTRY=<file name without .ts>) and writes a ledger of
-// every @flare-im/vue-ui module that contributed rendered code to the bundle.
+// every @flare-im/design-vue module that contributed rendered code to the bundle.
 // A module that is merely imported but has no side-effectful statements renders 0
 // bytes and is not counted — the ledger measures what the consumer actually ships.
 import vue from "@vitejs/plugin-vue";
@@ -23,7 +23,7 @@ export default defineConfig({
         ledger.jsBytes += Buffer.byteLength(output.code);
         for (const [id, info] of Object.entries(output.modules)) {
           if (info.renderedLength === 0) continue;
-          const kit = id.match(/node_modules\/@flare-im\/vue-ui\/src\/([^?]+)/);
+          const kit = id.match(/node_modules\/@flare-im\/design-vue\/src\/([^?]+)/);
           if (kit) {
             ledger.kitModules[kit[1]] = (ledger.kitModules[kit[1]] ?? 0) + info.renderedLength;
             const dir = kit[1].match(/^components\/([^/]+)\//)?.[1];

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareCapabilityConsent } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareCapabilityConsent } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // The host shows this for the engine's consent request; the choice goes back as {decision} (the engine keeps only
 // "always").

@@ -1,5 +1,5 @@
 <script setup>
-import { FlareMetricTile } from "@flare-im/vue-ui/components";
+import { FlareMetricTile } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 控制台概览的一排指标:宿主给读数和与上期的差值,「涨了是好是坏」也由宿主说(polarity)。

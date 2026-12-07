@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The shared locate table (`spec/locate-orchestration-vectors.json`) is the one trip four kits make when a

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_im_ui/src/models/locate_highlight.dart';
+import 'package:flare_im_design/src/models/locate_highlight.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The shared locate-mark table (`spec/locate-highlight-vectors.json`) is the one rule

@@ -5,8 +5,8 @@ import { docImports, publicExports } from './vue-doc-imports.mjs';
 
 test('documentation imports support aliases and both type-only syntaxes', () => {
   assert.deepEqual(docImports(`
-    import { FlareComposer as Composer, type MessageLike } from '@flare-im/vue-ui';
-    import type { ConversationLike as Conversation } from '@flare-im/vue-ui';
+    import { FlareComposer as Composer, type MessageLike } from '@flare-im/design-vue';
+    import type { ConversationLike as Conversation } from '@flare-im/design-vue';
   `), ['FlareComposer', 'MessageLike', 'ConversationLike']);
 });
 

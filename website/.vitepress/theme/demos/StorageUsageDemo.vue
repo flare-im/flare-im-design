@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareStorageUsage } from "@flare-im/vue-ui/components";
+import { FlareStorageUsage } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const MB = 1024 * 1024;

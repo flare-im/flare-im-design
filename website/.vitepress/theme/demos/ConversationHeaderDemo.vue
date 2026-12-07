@@ -3,7 +3,7 @@ import { ref } from "vue";
 import {
   FlareConversationHeader,
   type FlareConversationHeaderAction,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 import DemoStage from "./DemoStage.vue";
 
 const lastAction = ref("Select a header action");

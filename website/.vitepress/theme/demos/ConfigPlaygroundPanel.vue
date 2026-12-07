@@ -3,11 +3,11 @@
 // api. Shows how one root provider drives size + language + theme for every
 // descendant kit component at once.
 import { computed } from "vue";
-import { useFlareConfig } from "@flare-im/vue-ui/composables";
-import { useFlareAdaptive } from "@flare-im/vue-ui/composables";
-import { FlareButton } from "@flare-im/vue-ui/components";
-import { FlareIconButton } from "@flare-im/vue-ui/components";
-import { FlareSelect } from "@flare-im/vue-ui/components";
+import { useFlareConfig } from "@flare-im/design-vue/composables";
+import { useFlareAdaptive } from "@flare-im/design-vue/composables";
+import { FlareButton } from "@flare-im/design-vue/components";
+import { FlareIconButton } from "@flare-im/design-vue/components";
+import { FlareSelect } from "@flare-im/design-vue/components";
 import { SendOutline } from "@vicons/ionicons5";
 
 const cfg = useFlareConfig();

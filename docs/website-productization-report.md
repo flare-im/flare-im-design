@@ -59,7 +59,7 @@ public API              checked-in native baseline
                     Flutter / Compose / SwiftUI
 ```
 
-- Vue previews import actual exports from `@flare-im/vue-ui`.
+- Vue previews import actual exports from `@flare-im/design-vue`.
 - Native previews are copied from checked-in platform test output during website build.
 - Platform selection drives Preview, Code, and Platform Differences together.
 - Theme, light/dark, viewport, density, state, and isolated/context controls remain local to the preview and never reload the page.

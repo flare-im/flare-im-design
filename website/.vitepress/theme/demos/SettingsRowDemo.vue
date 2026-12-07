@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareSettingsRow } from "@flare-im/vue-ui/components";
+import { FlareSettingsRow } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const notify = ref(true);
 const log = ref("");

@@ -6,7 +6,7 @@ Date: 2026-09-14. Scope: the five flare-im example apps under `flare-im-server/f
 
 | Role | App | Platform / kit package |
 |---|---|---|
-| Golden reference | `flare-im-web-app` | Browser, Vue 3, `@flare-im/vue-ui`, IM core compiled to WASM |
+| Golden reference | `flare-im-web-app` | Browser, Vue 3, `@flare-im/design-vue`, IM core compiled to WASM |
 | Second reference | `flare-im-ios-app` | SwiftUI, `FlareIMUI`, C FFI |
 | Parity | `flare-im-tauri-app` (desktop, shares the Vue kit), `flare-im-flutter-app`, `flare-im-android-app` | Tauri + Vue, Flutter, Compose |
 

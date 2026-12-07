@@ -4,7 +4,7 @@
 
 ## 1. 规则
 
-1. `@flare-im/vue-ui/components` 只导出 catalog 里登记的 Vue symbol；每个 catalog symbol 也必须从这里可达（facade 不得落后于契约）。
+1. `@flare-im/design-vue/components` 只导出 catalog 里登记的 Vue symbol；每个 catalog symbol 也必须从这里可达（facade 不得落后于契约）。
 2. 非组件导出各归其入口：hooks → `./composables`（含 P0-5 的 `provideFlareVoiceRecorder` / `useVoiceRecorder` / `useFileDrop` / `useMarkdownShortcuts`），纯函数 / 类型 → `./contracts` / `./utils`，图标名表作为 FlareIcon 的伴随导出留在 `./components`（登记在 `companionExports`）。
 3. 待合并的公开导出登记在 `pendingMerge`（重复对 id + 目标 + 清零步骤）；`--strict` 下门禁一直红到清零，不允许别名 / deprecated 过渡。
 4. 产品代码（工作台外壳、登录页、诊断台）不是 kit API，住在 `flare-im-core-examples/shared/vue-reference`。
@@ -17,13 +17,13 @@
 | 内部化（去导出，文件保留） | FlareGlyph、FlareBusinessDetailBlock、FlareTask/Schedule/Vote/Announcement/MiniProgramMessageView、FlareMessageContentRenderer、FlareMessageDoubleCheckIcon | 0 外部消费者；MessageContentView 是唯一分发点 |
 | 删除 | FlareContentView（别名）、FlareMessageTimeline（别名，站点 demo 改 FlareMessageList）、FlareStickerPicker.vue（零使用）、FlareThemeProvider.vue（零使用，theming 指南改 FlareUiProvider）、FlareConfigProvider.vue（并入 FlareUiProvider） | 无别名 |
 | 迁到示例（产品代码） | FlareAuthScreen → AuthScreen、FlareDiagnosticsConsole → DeveloperConsole、FlareWorkbenchShell → WorkbenchShell（+ workbenchShell.ts、kit-auth.css、kit-workbench-shell.css、品牌图；kit 的 workbench.css 只保留 ConversationDetails 共用规则） | 示例 typecheck / vitest 绿 |
-| hooks 移到 `./composables` | provideFlareConfig / useFlareConfig、provideFlareOverlayContainer / useFlareOverlayContainer、provideFlareMessageRenderers / useFlareMessageRenderers | 根入口 `@flare-im/vue-ui` 仍聚合导出 |
+| hooks 移到 `./composables` | provideFlareConfig / useFlareConfig、provideFlareOverlayContainer / useFlareOverlayContainer、provideFlareMessageRenderers / useFlareMessageRenderers | 根入口 `@flare-im/design-vue` 仍聚合导出 |
 | 伴随导出（保留） | flareIcons、flareIconNames、FlareIconName | 登记在 companionExports |
 | P0-4 合并（原 pendingMerge） | FlareChatHeader + FlareChatHeaderIdentity → FlareConversationHeader；FlareComposerEmojiStickerPanel → FlareEmojiStickerPicker（登记）；FlareStartConversationSheet → FlareStartConversationDialog（bottomSheet 能力决定呈现）；FlareMessagePreviewModal → 参考 app；FlareMediaComposerPreviewModal → FlareComposerMediaPreview（登记）；FlareConversationListPanel → 参考 app | 7 个全部清零（migration/2.0-rc-to-2.0.md §1b） |
 
 ## 3. 依赖契约
 
-- `@flare-im/vue-ui` 的 peer `vue` 从 `^3.5.0` 收紧为 `^3.5.42`：kit 的图标运行时 `@lucide/vue` 1.44 要求 `vue ^3.5.42`，更低版本在渲染任一带图标的组件时抛 `useLucideProps(...) is undefined`。web / tauri 示例已升到 3.5.42。
+- `@flare-im/design-vue` 的 peer `vue` 从 `^3.5.0` 收紧为 `^3.5.42`：kit 的图标运行时 `@lucide/vue` 1.44 要求 `vue ^3.5.42`，更低版本在渲染任一带图标的组件时抛 `useLucideProps(...) is undefined`。web / tauri 示例已升到 3.5.42。
 
 ## 4. 现状（2026-09-14 复核，参考应用 Round 4 之后）
 

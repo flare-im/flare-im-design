@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_im_ui/src/models/swipe_reply.dart';
+import 'package:flare_im_design/src/models/swipe_reply.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The shared swipe-to-reply table (`spec/swipe-reply-vectors.json`) is the one

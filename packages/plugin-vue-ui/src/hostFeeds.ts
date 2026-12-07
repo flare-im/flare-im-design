@@ -1,5 +1,5 @@
 import { ref, watch, type Ref } from "vue";
-import { resolveMessageId, type MessageLike } from "@flare-im/vue-ui";
+import { resolveMessageId, type MessageLike } from "@flare-im/design-vue";
 import type { CorePluginStateChange, CorePluginStateFeed } from "./context";
 import type { PluginPostedCard } from "./composerMenu";
 

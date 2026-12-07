@@ -7,7 +7,7 @@ import {
   FlareIcon,
   FlareInput,
   FlareSelect,
-} from "@flare-im/vue-ui/components";
+} from "@flare-im/design-vue/components";
 
 defineProps({ kind: { type: String, required: true } });
 const input = ref("");

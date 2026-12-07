@@ -34,8 +34,8 @@ try {
   const tokens = tarballs.find((name) => name.includes("tokens"));
   const vue = tarballs.find((name) => name.includes("vue-ui"));
   if (!tokens || !vue) throw new Error("Vue consumer tarballs were not produced");
-  manifest.dependencies["@flare-im/tokens"] = `file:${join(vueStage, tokens)}`;
-  manifest.dependencies["@flare-im/vue-ui"] = `file:${join(vueStage, vue)}`;
+  manifest.dependencies["@flare-im/design-tokens"] = `file:${join(vueStage, tokens)}`;
+  manifest.dependencies["@flare-im/design-vue"] = `file:${join(vueStage, vue)}`;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   run("Vue tarball install", fixture, "npm", ["install", "--ignore-scripts"]);
   run("Vue tarball consumer build", fixture, "npm", ["run", "build"]);

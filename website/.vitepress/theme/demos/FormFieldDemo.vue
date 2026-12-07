@@ -1,9 +1,9 @@
 <script setup>
 import { ref } from "vue";
-import { FlareFormField } from "@flare-im/vue-ui/components";
-import { FlareInput } from "@flare-im/vue-ui/components";
-import { FlareSelect } from "@flare-im/vue-ui/components";
-import { FlareButton } from "@flare-im/vue-ui/components";
+import { FlareFormField } from "@flare-im/design-vue/components";
+import { FlareInput } from "@flare-im/design-vue/components";
+import { FlareSelect } from "@flare-im/design-vue/components";
+import { FlareButton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const name = ref("Ivy Chen");
 const email = ref("");

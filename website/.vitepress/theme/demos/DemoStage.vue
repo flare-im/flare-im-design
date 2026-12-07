@@ -4,7 +4,7 @@
 // the kit's i18n/theme/media/adaptive providers so the components resolve their context.
 import { computed, inject } from "vue";
 import { useData, useRoute } from "vitepress";
-import { FlareUiProvider } from "@flare-im/vue-ui/components";
+import { FlareUiProvider } from "@flare-im/design-vue/components";
 import { previewContextKey } from "./preview-context";
 
 const preview = inject(previewContextKey, null);

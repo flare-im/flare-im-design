@@ -1,7 +1,7 @@
 # Core plugin Vue UI
 
 The host owns session, directory, navigation and platform callbacks. Components
-render the Core-resolved view with the shared `@flare-im/vue-ui` kit.
+render the Core-resolved view with the shared `@flare-im/design-vue` kit.
 
 Set `CorePluginHost.detailPresentation` to `"page"` for responsive card details:
 a side drawer on PC and a full screen on mobile. Omitting it preserves `"sheet"`.

@@ -1,4 +1,4 @@
-import 'package:flare_im_ui/src/components/qr/flare_qr_encoder.dart';
+import 'package:flare_im_design/src/components/qr/flare_qr_encoder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'qr_oracle_data.dart';

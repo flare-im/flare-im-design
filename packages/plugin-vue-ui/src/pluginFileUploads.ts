@@ -1,5 +1,5 @@
-import type { FlarePluginFileAction, FlarePluginFileState, FlarePluginInput } from "@flare-im/vue-ui";
-import type { PluginActionOutcome, PluginFileUploadRequest, PluginUiPort } from "@flare-im/sdk/plugin-ui";
+import type { FlarePluginFileAction, FlarePluginFileState, FlarePluginInput } from "@flare-im/design-vue";
+import type { PluginActionOutcome, PluginFileUploadRequest, PluginUiPort } from "@flare-im/core-sdk/plugin-ui";
 
 export interface PluginFileContext {
   /** Changes with the authenticated viewer, page or presentation lifetime. */

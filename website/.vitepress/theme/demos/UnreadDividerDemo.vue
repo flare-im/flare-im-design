@@ -1,5 +1,5 @@
 <script setup>
-import { FlareUnreadDivider } from "@flare-im/vue-ui/components";
+import { FlareUnreadDivider } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

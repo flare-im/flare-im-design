@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareUnknownMessage } from "@flare-im/vue-ui/components";
+import { FlareUnknownMessage } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const contentType = ref("flare.poll.v2");

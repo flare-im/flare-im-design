@@ -1,5 +1,5 @@
 <script setup>
-import { FlareEmojiMessage as C } from "@flare-im/vue-ui/components";
+import { FlareEmojiMessage as C } from "@flare-im/design-vue/components";
 </script>
 <template>
   <C emoji="🎉" />

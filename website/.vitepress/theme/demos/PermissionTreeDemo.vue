@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlarePermissionTree } from "@flare-im/vue-ui/components";
+import { FlarePermissionTree } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 三层权限目录来自宿主。模型只有叶子权限码：父节点由叶子推出全选 / 半选，所以树里的就是角色真正授予的。

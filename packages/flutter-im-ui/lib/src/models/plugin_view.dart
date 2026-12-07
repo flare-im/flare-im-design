@@ -21,7 +21,7 @@ part 'plugin_view_forms.dart';
 part 'plugin_view_formats.dart';
 
 /// Plugin view contracts (spec PluginView / PluginForm / PluginDetailSheet):
-/// the core SDK's resolved view (ResolvedPluginView of flare-im-plugin-protocol)
+/// the core SDK's resolved view (ResolvedPluginView of flare-im-plugin-sdk-protocol)
 /// as the kit draws it. Presentation only — the kit reads no paths and
 /// evaluates nothing; the pure rules below are tested against
 /// spec/plugin-view-vectors.json on every kit.
@@ -117,7 +117,7 @@ enum FlarePluginDocumentSide { front, back, holding }
 /// How precise a fix a location input takes.
 enum FlarePluginLocationPrecision { coarse, fine }
 
-/// A location input's value (flare-im-plugin-protocol UiLocationValue): what the
+/// A location input's value (flare-im-plugin-sdk-protocol UiLocationValue): what the
 /// engine writes into the input when the viewer's one-time location
 /// (locationOnce) completes, already truncated to the input's precision.
 @immutable
@@ -402,7 +402,7 @@ class FlarePluginAction {
   final FlarePluginActionTarget? target;
 }
 
-/// An action's target (flare-im-plugin-protocol UiActionTarget): `native`
+/// An action's target (flare-im-plugin-sdk-protocol UiActionTarget): `native`
 /// ([capability], [params], [into]), `operation` or `page`. The kit only
 /// reads a native one.
 class FlarePluginActionTarget {

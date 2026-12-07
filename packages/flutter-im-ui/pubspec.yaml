@@ -1,10 +1,10 @@
-name: flare_im_ui
+name: flare_im_design
 description: >-
   Flare IM UI Kit — Flutter component package (L1). One neutral design contract
   (flare-im-ui-spec), realised natively; design tokens generated from
   flare-im-design-tokens. Components are pure/presentational; behavior and data
   come from host-owned presentation state.
-version: 2.0.0-rc.1
+version: 1.0.0
 repository: https://github.com/flare-im/flare-im-design
 
 environment:

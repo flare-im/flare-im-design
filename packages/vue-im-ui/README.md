@@ -1,11 +1,11 @@
-# @flare-im/vue-ui
+# @flare-im/design-vue
 
 Vue 3 presentation components for the Flare IM design system. Components receive host-owned view state and emit typed UI intents. The package does not create sessions, perform network requests, own persistence, or route an application.
 
 ## Install
 
 ```bash
-npm install @flare-im/vue-ui @flare-im/tokens vue naive-ui
+npm install @flare-im/design-vue @flare-im/design-tokens vue naive-ui
 ```
 
 The package publishes Vue and TypeScript source so the host bundler compiles it with the application's Vue version and CSS pipeline. Vite and Nuxt support this directly; Webpack consumers must include the package in their Vue loader rule.
@@ -14,16 +14,16 @@ The package publishes Vue and TypeScript source so the host bundler compiles it 
 
 | Path                           | Contents                                                                              |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
-| `@flare-im/vue-ui`             | Complete public API                                                                   |
-| `@flare-im/vue-ui/admin`       | Focused shared table, drawer, form and provider entry without the chat/composer graph |
-| `@flare-im/vue-ui/admin.css`   | Tokens and admin control foundations without chat/timeline styles                     |
-| `@flare-im/vue-ui/components`  | General, IM, and composition components                                               |
-| `@flare-im/vue-ui/contracts`   | Host-facing view-state and interaction contracts                                      |
-| `@flare-im/vue-ui/theme`       | Theme runtime and semantic token helpers                                              |
-| `@flare-im/vue-ui/i18n`        | Built-in locales and locale registration                                              |
-| `@flare-im/vue-ui/composables` | UI-only adaptive and interaction composables                                          |
-| `@flare-im/vue-ui/utils`       | Presentation helpers                                                                  |
-| `@flare-im/vue-ui/style.css`   | Generated tokens and component styles                                                 |
+| `@flare-im/design-vue`             | Complete public API                                                                   |
+| `@flare-im/design-vue/admin`       | Focused shared table, drawer, form and provider entry without the chat/composer graph |
+| `@flare-im/design-vue/admin.css`   | Tokens and admin control foundations without chat/timeline styles                     |
+| `@flare-im/design-vue/components`  | General, IM, and composition components                                               |
+| `@flare-im/design-vue/contracts`   | Host-facing view-state and interaction contracts                                      |
+| `@flare-im/design-vue/theme`       | Theme runtime and semantic token helpers                                              |
+| `@flare-im/design-vue/i18n`        | Built-in locales and locale registration                                              |
+| `@flare-im/design-vue/composables` | UI-only adaptive and interaction composables                                          |
+| `@flare-im/design-vue/utils`       | Presentation helpers                                                                  |
+| `@flare-im/design-vue/style.css`   | Generated tokens and component styles                                                 |
 
 ## Usage
 
@@ -33,8 +33,8 @@ import {
   FlareConversationList,
   FlareConversationRow,
   FlareUiProvider,
-} from "@flare-im/vue-ui/components";
-import "@flare-im/vue-ui/style.css";
+} from "@flare-im/design-vue/components";
+import "@flare-im/design-vue/style.css";
 </script>
 
 <template>

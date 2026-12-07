@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlarePluginView, FlareSegmentedControl } from "@flare-im/vue-ui/components";
+import { FlarePluginView, FlareSegmentedControl } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 核心 SDK 解析好的五种办公插件卡片；点选项或按钮只回传动作 id 和载荷，这里在本地模拟宿主的结果。
 const op = (id, label, extra = {}) => ({ id, label, target: { kind: "operation", operation: id }, input: {}, ...extra });

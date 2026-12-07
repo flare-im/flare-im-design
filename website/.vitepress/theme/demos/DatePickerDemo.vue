@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareDatePicker } from "@flare-im/vue-ui/components";
+import { FlareDatePicker } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const d = ref("2026-07-16");
 const at = ref(null);

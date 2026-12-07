@@ -1,6 +1,6 @@
 <script setup>
-import { FlareIcon } from "@flare-im/vue-ui/components";
-import { flareIconNames } from "@flare-im/vue-ui/components";
+import { FlareIcon } from "@flare-im/design-vue/components";
+import { flareIconNames } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

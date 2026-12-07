@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, shallowRef } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { FlareEmptyState, FlareSettingsList, FlareUiProvider } from "@flare-im/vue-ui";
+import { FlareEmptyState, FlareSettingsList, FlareUiProvider } from "@flare-im/design-vue";
 import ConsentList, { type CorePluginConsentPort } from "../src/CorePluginConsentList.vue";
 
 const texts = { empty: "No saved permissions", revokeTitle: "Revoke permission", revokeDescription: "Ask again next time", revoke: "Revoke", failed: "Could not update permissions" };

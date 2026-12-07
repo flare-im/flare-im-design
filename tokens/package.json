@@ -1,6 +1,6 @@
 {
-  "name": "@flare-im/tokens",
-  "version": "2.0.0-rc.1",
+  "name": "@flare-im/design-tokens",
+  "version": "1.0.0",
   "description": "Flare IM design tokens \u2014 one neutral source of visual truth, generated per platform (L3 of the Flare IM UI Kit).",
   "license": "Apache-2.0",
   "type": "module",

@@ -20,7 +20,7 @@ The panel is the page. On a phone it is a second-level screen, not a sheet: the 
 ```vue
 <script setup lang="ts">
 import { computed, onBeforeUnmount } from "vue";
-import { FlareModal, FlareRecentSearches, FlareScreen, FlareSearchPanel, useFlarePlatform, type FlareSearchResultItem } from "@flare-im/vue-ui";
+import { FlareModal, FlareRecentSearches, FlareScreen, FlareSearchPanel, useFlarePlatform, type FlareSearchResultItem } from "@flare-im/design-vue";
 
 const emit = defineEmits<{ (e: "open", item: FlareSearchResultItem): void; (e: "close"): void }>();
 // Phone form factor → page, anything else → modal; read once when search opens.
@@ -95,7 +95,7 @@ import {
   type FlareSearchCriteria,
   type FlareSearchResultItem,
   type FlareSearchSnapshot,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 
 const snapshot = ref<FlareSearchSnapshot>({ criteria: { query: "", filterId: "all" }, state: "idle", groups: [] });
 let generation = 0;

@@ -11,7 +11,7 @@ export interface FlareTextMentionSpan {
   all: boolean;
 }
 
-// flare-proto MentionType: 1 user · 2 all · 3 role · 4 multi.
+// flare-im-core-protocol-grpc-types MentionType: 1 user · 2 all · 3 role · 4 multi.
 const MENTION_ALL = 2;
 
 /**

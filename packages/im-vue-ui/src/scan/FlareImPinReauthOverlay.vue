@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { FlareReauthSheet } from "@flare-im/vue-ui";
-import { useFlareI18n } from "@flare-im/vue-ui/i18n";
+import { FlareReauthSheet } from "@flare-im/design-vue";
+import { useFlareI18n } from "@flare-im/design-vue/i18n";
 import type { PinReauthUi } from "../composables/pinReauth";
 const props = defineProps<{ controller: PinReauthUi }>();
 const { t } = useFlareI18n();

@@ -1,5 +1,5 @@
 <script setup>
-import { FlarePinnedMessageBar as PinnedMessageBar } from "@flare-im/vue-ui/components";
+import { FlarePinnedMessageBar as PinnedMessageBar } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const items = [

@@ -175,7 +175,7 @@ export default defineConfig({
     // its CommonJS deps (vueuc/css-render/... — the standard naive-ui + VitePress SSR set).
     ssr: {
       noExternal: [
-        "@flare-im/vue-ui",
+        "@flare-im/design-vue",
         "naive-ui",
         "@vicons/ionicons5",
         "vueuc",

@@ -4,7 +4,7 @@
 // matrix records this as PASS_TEST, never PASS_RUNTIME.
 import 'dart:async';
 
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

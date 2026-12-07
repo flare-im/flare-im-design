@@ -4,7 +4,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-// The resolved plugin view (core SDK `ResolvedPluginView`, flare-im-plugin-protocol ui.rs / blocks.rs / inputs.rs) as
+// The resolved plugin view (core SDK `ResolvedPluginView`, flare-im-plugin-sdk-protocol ui.rs / blocks.rs / inputs.rs) as
 // data. The kit renders this shape and reads no paths; [PluginViewModel.fromJson] reads the core's camelCase JSON as it
 // is and skips what a newer protocol adds (unknown block kinds, input kinds and keys). `spec/plugin-view-vectors.json`
 // holds the shapes and the render facts the four kits share.
@@ -53,7 +53,7 @@ data class PluginViewAction(
     val disabledReason: String? = null,
 )
 
-/** An action's target (flare-im-plugin-protocol UiActionTarget): `native` ([capability], [params], [into]), `operation` or `page`. */
+/** An action's target (flare-im-plugin-sdk-protocol UiActionTarget): `native` ([capability], [params], [into]), `operation` or `page`. */
 data class PluginActionTarget(
     val kind: String,
     val capability: String? = null,

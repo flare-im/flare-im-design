@@ -75,7 +75,7 @@ class FlareEmojiStickerCatalog extends ChangeNotifier {
   static final FlareEmojiStickerCatalog instance = FlareEmojiStickerCatalog._();
 
   /// This package's name — used to key bundled assets.
-  static const String package = 'flare_im_ui';
+  static const String package = 'flare_im_design';
   static const String _base = 'assets/emoji-sticker';
 
   /// Protocol packageId whose on-disk dir is `default/` (matches every platform).

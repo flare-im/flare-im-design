@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareSelect } from "@flare-im/vue-ui/components";
+import { FlareSelect } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const v = ref("");
 const many = ref(["zh"]);

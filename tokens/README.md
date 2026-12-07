@@ -1,12 +1,12 @@
-# @flare-im/tokens
+# @flare-im/design-tokens
 
-> **注意：包名已变更**：`flare-im-design-tokens` → `@flare-im/tokens`
+> **注意：包名已变更**：`flare-im-design-tokens` → `@flare-im/design-tokens`
 >
 > 旧包名最后发布到 **1.0.4**，之后不再更新。请改用：
 >
 > ```bash
 > npm uninstall flare-im-design-tokens
-> npm install @flare-im/tokens
+> npm install @flare-im/design-tokens
 > ```
 >
 > 导入路径与 API 完全不变，只需替换包名。改名是为了把 Flare IM 的 npm 包统一到
@@ -18,17 +18,17 @@ Dart / Swift / Compose outputs are added alongside their component packages.
 
 ## Install
 ```bash
-npm i @flare-im/tokens
+npm i @flare-im/design-tokens
 ```
 
 ## Use (web)
 ```css
 /* CSS custom properties: --flare-color-*, --flare-size-*, --flare-shadow-*, --flare-transition-* */
-@import "@flare-im/tokens/tokens.css";
+@import "@flare-im/design-tokens/tokens.css";
 /* light in :root, dark under [data-flare-theme="dark"] */
 ```
 ```ts
-import { flareDesignTokens } from "@flare-im/tokens";
+import { flareDesignTokens } from "@flare-im/design-tokens";
 flareDesignTokens.colors.primary; // "#7C3AED"
 ```
 

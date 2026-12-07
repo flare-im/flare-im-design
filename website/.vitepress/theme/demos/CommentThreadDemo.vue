@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareCommentThread } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareCommentThread } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const detail = ref(true);
 const focusCommentId = ref();

@@ -1,5 +1,5 @@
 <script setup>
-import { FlareEmptyState } from "@flare-im/vue-ui/components";
+import { FlareEmptyState } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 

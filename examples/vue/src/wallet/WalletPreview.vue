@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { FlareUiProvider, FlarePluginPage, FlareButton, FlareIcon, type FlarePluginPageActionPayload, type FlarePluginPageViewModel } from "@flare-im/vue-ui";
+import { FlareUiProvider, FlarePluginPage, FlareButton, FlareIcon, type FlarePluginPageActionPayload, type FlarePluginPageViewModel } from "@flare-im/design-vue";
 import fixture from "../../../../spec/account-view-vectors.json";
 const dark = ref(false), narrow = ref(true), empty = ref(false), fail = ref(false), loading = ref(false);
 const stack = ref(["wallet"]), filters = ref<Record<string, unknown>>({});

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 
 // DoD 32 —— spec/security-boundary.json 的向量表。每条恶意向量都是攻击者能塞进
 // 消息里的字符串;四端跑同一批 id,tooling/check-security-boundary.mjs 会在某一端

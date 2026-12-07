@@ -2,7 +2,7 @@
 // Flare IM design tokens — generator.
 // One neutral source (tokens.json) → per-platform outputs.
 // Web (CSS custom properties + the typed token object) is generated here because
-// @flare-im/vue-ui is the current consumer. Dart / Swift / Compose emitters are
+// @flare-im/design-vue is the current consumer. Dart / Swift / Compose emitters are
 // added when their component packages land (no generator without a consumer).
 
 import { readFileSync, writeFileSync as writeOutput, mkdirSync } from "node:fs";
@@ -124,7 +124,7 @@ const css =
   `/* GENERATED. Do not edit by hand. Sources: tokens.json + themes.json */\n` +
   `${block(":root", lightVars)}\n\n${block('[data-flare-theme="dark"]', darkVars)}\n\n${themeLightCss}\n\n${themeDarkCss}\n`;
 
-const banner = `// GENERATED. Do not edit by hand. Sources: @flare-im/tokens/tokens.json + themes.json\n`;
+const banner = `// GENERATED. Do not edit by hand. Sources: @flare-im/design-tokens/tokens.json + themes.json\n`;
 const runtimeTokens = { ...src, themeNames, themes: resolvedThemes };
 const obj = JSON.stringify(runtimeTokens, null, 2);
 const ts = `${banner}\nexport const flareDesignTokens = ${obj} as const;\n\nexport type FlareDesignTokens = typeof flareDesignTokens;\n`;
@@ -238,7 +238,7 @@ for (const [group, entries] of Object.entries(src.sizes)) {
 const textRoles = Object.entries(src.sizes.textRole ?? {});
 const roleNumber = (value) => parseFloat(value);
 
-const dartBanner = `// GENERATED. Do not edit by hand. Sources: @flare-im/tokens/tokens.json + themes.json\n`;
+const dartBanner = `// GENERATED. Do not edit by hand. Sources: @flare-im/design-tokens/tokens.json + themes.json\n`;
 const dartColorSet = (colors, indent = "    ") =>
   colorFields.map((f) => `${indent}${f}: ${dartColor(colors[f])},`).join("\n");
 const dartThemeConstants = themeNames.flatMap((name) => ["light", "dark"].map((mode) =>
@@ -389,7 +389,7 @@ const swiftThemeConstants = themeNames.flatMap((name) => ["light", "dark"].map((
   `    public static let ${name}${cap(mode)} = FlareColors(\n${swiftColorSet(nativeThemes[name][mode])}\n    )`,
 )).join("\n\n");
 const swift =
-  `// GENERATED. Do not edit by hand. Sources: @flare-im/tokens/tokens.json + themes.json\n` +
+  `// GENERATED. Do not edit by hand. Sources: @flare-im/design-tokens/tokens.json + themes.json\n` +
   `import SwiftUI\n\n` +
   `public struct FlareBrandTheme: Hashable, Sendable, CaseIterable {\n` +
   `    public let name: String\n` +
@@ -541,7 +541,7 @@ const kotlinThemeSwitch = themeNames.map((name) =>
   `        FlareBrandTheme.${cap(name)} -> if (dark) ${cap(name)}Dark else ${cap(name)}Light`,
 ).join("\n");
 const kotlin =
-  `// GENERATED. Do not edit by hand. Sources: @flare-im/tokens/tokens.json + themes.json\n` +
+  `// GENERATED. Do not edit by hand. Sources: @flare-im/design-tokens/tokens.json + themes.json\n` +
   `package com.flare.im.ui\n\n` +
   `import androidx.compose.runtime.Composable\nimport androidx.compose.runtime.CompositionLocalProvider\nimport androidx.compose.runtime.staticCompositionLocalOf\n` +
   `import androidx.compose.foundation.isSystemInDarkTheme\n` +
@@ -654,7 +654,7 @@ ${Object.entries(motion).map(([k, m]) => `    const val ${k}: Int = ${m.ms}\n   
 writeFileSync(kotlinTokens, kotlin + kotlinExtras);
 
 console.log(
-  `@flare-im/tokens: generated dist/tokens.{css,ts,js,d.ts} (${lightVars.length} light + ${darkVars.length} dark vars)` +
+  `@flare-im/design-tokens: generated dist/tokens.{css,ts,js,d.ts} (${lightVars.length} light + ${darkVars.length} dark vars)` +
     ` + Dart/Swift/Kotlin token files (${colorFields.length} colors × ${themeNames.length} brands × 2 modes, ${sizeConsts.length} sizes)`,
 );
 

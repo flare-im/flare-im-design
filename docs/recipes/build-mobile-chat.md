@@ -22,7 +22,7 @@ The shell measures its own box, renders one destination per navigation item and 
 ```vue
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { FlareAppLayout, FlareIMAppKit, type FlareLayoutChange, type FlareWorkspacePane } from "@flare-im/vue-ui";
+import { FlareAppLayout, FlareIMAppKit, type FlareLayoutChange, type FlareWorkspacePane } from "@flare-im/design-vue";
 
 const tab = ref<"chats" | "contacts" | "moments" | "me">("chats");
 const activePane = ref<"list" | "chat" | "detail">("list");
@@ -96,7 +96,7 @@ On a phone browser, back closes the open layer before it leaves the page. Vue ki
 
 ```vue
 <script setup lang="ts">
-import { FlareUiProvider, createWebPlatformAdapter, type FlarePlatformOptions } from "@flare-im/vue-ui";
+import { FlareUiProvider, createWebPlatformAdapter, type FlarePlatformOptions } from "@flare-im/design-vue";
 const platform: FlarePlatformOptions = { adapter: createWebPlatformAdapter({ historyBack: true }) };
 </script>
 

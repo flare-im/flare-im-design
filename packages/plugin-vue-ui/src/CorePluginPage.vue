@@ -45,7 +45,7 @@ import {
   flarePluginDoneTarget,
   flarePluginPageKind,
   flarePluginProtectedMediaUrl,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 import {
   pluginManifestLocale,
   type NativePluginBridge,
@@ -55,7 +55,7 @@ import {
   type PluginPlatform,
   type PluginUiPort,
   type PluginUiSession,
-} from "@flare-im/sdk/plugin-ui";
+} from "@flare-im/core-sdk/plugin-ui";
 import { pluginUiDirectoryKey, pluginUiHostKey, pluginUiNativeKey, type CorePluginErrorText, type CorePluginHost } from "./context";
 import { useCorePluginUpgrade } from "./upgrade";
 import { corePluginPageSession, pluginPagePostedCard, type CorePluginPageEntry, type CorePluginPagePromptPolicy } from "./pluginPage";

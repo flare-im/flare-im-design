@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:record_platform_interface/record_platform_interface.dart';
 
 class FakeCapture extends RecordPlatform {

@@ -1,6 +1,6 @@
 {
-  "name": "@flare-im/strings",
-  "version": "2.0.0-rc.1",
+  "name": "@flare-im/design-strings",
+  "version": "1.0.0",
   "description": "Flare IM shared app copy (strings/app) and the checks and emitters that turn a bilingual copy table into typed Flutter, Compose, SwiftUI and Vue tables.",
   "license": "Apache-2.0",
   "type": "module",

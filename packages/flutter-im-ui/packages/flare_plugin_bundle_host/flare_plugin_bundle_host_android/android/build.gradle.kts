@@ -96,6 +96,6 @@ android {
 
 dependencies {
     // The native host (FlarePluginBundleView, FlarePluginBundleChannel, FlarePluginBundleEvents, FlarePluginBundleRuntime).
-    implementation("com.flare.im:im-ui-compose:2.0.0-rc.1")
+    implementation("com.flare.im:im-ui-compose:1.0.0")
     testImplementation("junit:junit:4.13.2")
 }

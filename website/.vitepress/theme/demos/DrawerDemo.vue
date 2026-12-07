@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareDrawer } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareDrawer } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 抽屉承载长驻的次级内容；页内导航由宿主驱动：换页时打开 showBack，
 // Escape 与平台返回键发出 back（退一页），遮罩与关闭键关掉整个抽屉。

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
-import { FlareComposer } from "@flare-im/vue-ui/components";
+import { FlareComposer } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const focused = ref<{ focus: () => void } | null>(null);

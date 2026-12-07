@@ -1,5 +1,5 @@
 <script setup>
-import { FlareComposerRichInput as FlareRichMarkdownInput } from "@flare-im/vue-ui/components";
+import { FlareComposerRichInput as FlareRichMarkdownInput } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 

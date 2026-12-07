@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, reactive, watch } from "vue";
 import { flushPromises } from "@vue/test-utils";
-import { FlarePluginDetailSheet, FlarePluginView } from "@flare-im/vue-ui";
+import { FlarePluginDetailSheet, FlarePluginView } from "@flare-im/design-vue";
 import { CorePluginMessage } from "../src/index";
 import { cardContent, deferred, fakePort, mountWithSession, unmountAll } from "./support";
 

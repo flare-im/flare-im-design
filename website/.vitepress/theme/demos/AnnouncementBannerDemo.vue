@@ -1,5 +1,5 @@
 <script setup>
-import { FlareAnnouncementBanner } from "@flare-im/vue-ui/components";
+import { FlareAnnouncementBanner } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

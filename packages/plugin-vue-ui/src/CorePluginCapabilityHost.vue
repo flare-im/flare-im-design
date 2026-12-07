@@ -33,7 +33,7 @@ import {
   type FlareCapturedDocument,
   type FlareDocumentSide,
   type FlarePaymentOrder,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 import {
   browserLocateOnce,
   browserPickFile,

@@ -1,4 +1,4 @@
-// GENERATED. Do not edit by hand. Sources: @flare-im/tokens/tokens.json + themes.json
+// GENERATED. Do not edit by hand. Sources: @flare-im/design-tokens/tokens.json + themes.json
 
 export const flareDesignTokens = {
   "colors": {

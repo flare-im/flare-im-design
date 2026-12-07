@@ -3,7 +3,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 enableAutoUnmount(afterEach);
-import { flareDesignTokens } from "@flare-im/tokens";
+import { flareDesignTokens } from "@flare-im/design-tokens";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import FlareQRCard from "./FlareQRCard.vue";
 

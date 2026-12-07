@@ -235,7 +235,7 @@ export function flarePluginMinRows(input: FlarePluginInput): number {
 /** The editable draft of one input: `values[id]`, else its default. */
 export type FlarePluginLocationPrecision = "coarse" | "fine";
 /**
- * A location input's value (flare-im-plugin-protocol UiLocationValue): what the engine writes into the input when the
+ * A location input's value (flare-im-plugin-sdk-protocol UiLocationValue): what the engine writes into the input when the
  * viewer's one-time location (locationOnce) completes, already truncated to the input's precision.
  */
 export interface FlarePluginLocationValue {

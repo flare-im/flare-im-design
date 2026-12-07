@@ -28,7 +28,7 @@ for (const section of sectionOrder) {
 
 for (const signal of [
   "ComponentPreview :name", "reference__code-tabs", "Platform Differences", "screenReaderSemantics",
-  "--flare-color-focus-ring", "@flare-im/vue-ui", "package:flare_im_ui", "com.flare.im.ui", "import FlareIMUI",
+  "--flare-color-focus-ring", "@flare-im/design-vue", "package:flare_im_design", "com.flare.im.ui", "import FlareIMUI",
 ]) if (!reference.includes(signal)) errors.push("ComponentReference missing product signal: " + signal);
 
 for (const signal of ["component-preview__viewports", "Desktop", "Mobile", "useData", "isDark", "previewMode", "previewViewports", "previewPresentation"]) {

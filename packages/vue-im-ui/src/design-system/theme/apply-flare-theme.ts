@@ -2,7 +2,7 @@ import {
   applyFlareTheme as applyTokenTheme,
   type FlareCustomTheme,
   type FlareThemeName,
-} from "@flare-im/tokens/theme";
+} from "@flare-im/design-tokens/theme";
 
 export type FlareBrandTheme = FlareThemeName | FlareCustomTheme;
 

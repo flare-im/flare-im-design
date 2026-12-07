@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareAccountView } from "@flare-im/vue-ui/components";
+import { FlareAccountView } from "@flare-im/design-vue/components";
 import vectors from "../../../../spec/account-view-vectors.json";
 import DemoStage from "./DemoStage.vue";
 

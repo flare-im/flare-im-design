@@ -1,5 +1,5 @@
 <script setup>
-import { FlareTag } from "@flare-im/vue-ui/components";
+import { FlareTag } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 文字承载含义，色调只是重复它：宿主把每个服务端状态映射到一个色调。
@@ -18,7 +18,7 @@ import DemoStage from "./DemoStage.vue";
       <div class="tag-demo__row">
         <FlareTag label="在线" tone="success" dot />
         <FlareTag label="同步中" tone="info" dot />
-        <FlareTag label="v2.0.0-rc.1" monospace />
+        <FlareTag label="v1.0.0" monospace />
         <FlareTag label="app_7f3a9c" monospace tone="info" />
         <FlareTag label="当前租户" tone="info" closable />
       </div>

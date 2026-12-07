@@ -4,7 +4,7 @@
  */
 
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
-import type { EventSubscription } from "@flare-im/sdk";
+import type { EventSubscription } from "@flare-im/core-sdk";
 import type {
   FriendRequest,
   SendFriendRequestRequest,

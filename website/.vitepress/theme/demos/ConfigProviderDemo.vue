@@ -1,7 +1,7 @@
 <script setup>
-import { FlareUiProvider } from "@flare-im/vue-ui/components";
-import { FlareButton } from "@flare-im/vue-ui/components";
-import { FlareSelect } from "@flare-im/vue-ui/components";
+import { FlareUiProvider } from "@flare-im/design-vue/components";
+import { FlareButton } from "@flare-im/design-vue/components";
+import { FlareSelect } from "@flare-im/design-vue/components";
 import ConfigPlaygroundPanel from "./ConfigPlaygroundPanel.vue";
 import DemoStage from "./DemoStage.vue";
 const opts = [{ value: "a", label: "选项 A" }, { value: "b", label: "选项 B" }];

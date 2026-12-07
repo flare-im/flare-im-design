@@ -104,11 +104,11 @@ const code = computed(() => {
   if (selectedPlatform.value === "vue") {
     const declarations = required.map((prop) => "const " + prop.name.replace(/[^a-zA-Z0-9_$]/g, "_") + " = " + placeholder(prop.type, "vue") + ";").join("\n");
     const attrs = required.map((prop) => "  :" + prop.name + "=\"" + prop.name.replace(/[^a-zA-Z0-9_$]/g, "_") + "\"").join("\n");
-    return "<script setup>\nimport { " + symbol + " } from \"@flare-im/vue-ui\";" + (declarations ? "\n\n" + declarations : "") + "\n<\/script>\n\n<template>\n  <" + symbol + (attrs ? "\n" + attrs + "\n" : " ") + "/>\n</template>";
+    return "<script setup>\nimport { " + symbol + " } from \"@flare-im/design-vue\";" + (declarations ? "\n\n" + declarations : "") + "\n<\/script>\n\n<template>\n  <" + symbol + (attrs ? "\n" + attrs + "\n" : " ") + "/>\n</template>";
   }
   if (selectedPlatform.value === "flutter") {
     const args = required.map((prop) => "  " + prop.name + ": " + placeholder(prop.type, "flutter") + ",").join("\n");
-    return "import 'package:flare_im_ui/flare_im_ui.dart';\n\n" + symbol + "(\n" + args + "\n);";
+    return "import 'package:flare_im_design/flare_im_ui.dart';\n\n" + symbol + "(\n" + args + "\n);";
   }
   if (selectedPlatform.value === "compose") {
     const args = required.map((prop) => "  " + prop.name + " = " + placeholder(prop.type, "compose") + ",").join("\n");

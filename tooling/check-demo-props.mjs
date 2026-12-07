@@ -65,7 +65,7 @@ function demoFiles(path, out = []) {
 /** Local tag name → kit export name, from the demo's own imports (`X as Y` included). */
 function kitTags(source) {
   const tags = new Map();
-  for (const m of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']@flare-im\/vue-ui[^"']*["']/g)) {
+  for (const m of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']@flare-im\/design-vue[^"']*["']/g)) {
     for (const part of m[1].split(",")) {
       const [imported, local] = part.split(/\s+as\s+/).map((piece) => piece.trim());
       if (!imported) continue;

@@ -8,7 +8,7 @@ import {
 } from "../../../../tokens/theme.js";
 import DemoIcon from "./DemoIcon.vue";
 import { tint } from "./tint.js";
-import { FlareMessageBubble } from "@flare-im/vue-ui/components";
+import { FlareMessageBubble } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // The homepage signature: a whole IM surface, composed from the kit and

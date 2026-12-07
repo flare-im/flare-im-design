@@ -1,11 +1,11 @@
 import type { GlobalThemeOverrides } from "naive-ui";
-import { flareDesignTokens } from "@flare-im/tokens";
+import { flareDesignTokens } from "@flare-im/design-tokens";
 import {
   resolveFlareTheme,
   type FlareCustomTheme,
   type FlareThemeMode,
   type FlareThemeName,
-} from "@flare-im/tokens/theme";
+} from "@flare-im/design-tokens/theme";
 import { withFlareResourceColors } from "./resource-colors";
 
 export const imTheme = flareDesignTokens;

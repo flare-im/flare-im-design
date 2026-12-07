@@ -19,7 +19,7 @@
 ~~~vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { FlareComposer } from "@flare-im/vue-ui/components";
+import { FlareComposer } from "@flare-im/design-vue/components";
 import { ImageOutline, FolderOpenOutline, ReceiptOutline } from "@vicons/ionicons5";
 const draft = ref("");
 const actions = [

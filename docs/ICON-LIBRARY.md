@@ -4,8 +4,8 @@
 
 | 端 | 视图 | 包 | 字形源 |
 |---|---|---|---|
-| Vue（Web / Tauri） | `FlareIcon`、组件的 `icon` 属性（`FlareGlyph`） | `@flare-im/vue-ui` | Lucide（经 kit 内部 shim） |
-| Flutter | `FlareIcon` | `flare_im_ui` | Material Icons（Outlined） |
+| Vue（Web / Tauri） | `FlareIcon`、组件的 `icon` 属性（`FlareGlyph`） | `@flare-im/design-vue` | Lucide（经 kit 内部 shim） |
+| Flutter | `FlareIcon` | `flare_im_design` | Material Icons（Outlined） |
 | iOS（SwiftUI） | `IconView` | `FlareIMUI` | SF Symbols（iOS 16 可用） |
 | Android（Compose） | `FlareIcon` | `com.flare.im:im-ui-compose` | Material Icons（Outlined，方向性字形用 AutoMirrored） |
 
@@ -70,7 +70,7 @@
 
 ```vue
 <script setup lang="ts">
-import { FlareIcon } from "@flare-im/vue-ui";
+import { FlareIcon } from "@flare-im/design-vue";
 </script>
 <template>
   <FlareIcon name="send" size="md" />
@@ -81,7 +81,7 @@ import { FlareIcon } from "@flare-im/vue-ui";
 - `name` 的类型是 `FlareIconName`，拼错会被 TS 拦下；Web 的 `size` 默认 `md`（20px），
   可选 `sm` / `md` / `lg` / `xl`（16 / 20 / 24 / 32px），跟随组件库 CSS tokens。
   数字尺寸保留给媒体覆盖层，颜色继承 `currentColor`。
-- `flareIconNames`（`@flare-im/vue-ui/components`）可遍历全集，登记在 `spec/public-api-exceptions.json#companionExports`。
+- `flareIconNames`（`@flare-im/design-vue/components`）可遍历全集，登记在 `spec/public-api-exceptions.json#companionExports`。
 
 **组件的 `icon?: string` 属性走 `FlareGlyph`**：`FlareEmptyState`、设置行、`FlareProfilePanel` 行、应用壳导航项等接受开放 `icon` 字符串的组件内部用 `<FlareGlyph :icon="...">` 渲染。传语义名出线性图标；传 emoji 或单个字符时按文字渲染并对读屏隐藏；传不认识的英文词时什么都不画，开发模式下在控制台警告（原来会把单词当文字画出来）。
 
@@ -91,12 +91,12 @@ import { FlareIcon } from "@flare-im/vue-ui";
 { key: "theme", label: "深色模式", icon: "theme", kind: "toggle" }
 ```
 
-应用代码不导入任何字形库，也不导入 kit 的 `@flare-im/vue-ui/icon-glyphs`：参考应用门禁 `flare-im-examples/apps/scripts/check-kit-reference.mjs` 的 `vendorGlyphImport` 计数，web 与 Tauri 基线为 0。
+应用代码不导入任何字形库，也不导入 kit 的 `@flare-im/design-vue/icon-glyphs`：参考应用门禁 `flare-im-examples/apps/scripts/check-kit-reference.mjs` 的 `vendorGlyphImport` 计数，web 与 Tauri 基线为 0。
 
 ### Flutter
 
 ```dart
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 
 FlareIcon('send', size: 22);
 FlareIcon('recall', size: 20, color: Colors.grey);
@@ -333,7 +333,7 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 `FlareMobileAppShell` / `FlareDesktopAppShell` 的 `navigation` 由 `FlareAdaptiveNavigation` 渲染，每个 item 的 `icon` 传语义名。导航按分组传入（`FlareNavigationGroup[]`），点击发出 `navigate(id)`。例：
 
 ```ts
-import type { FlareNavigationGroup } from "@flare-im/vue-ui/contracts";
+import type { FlareNavigationGroup } from "@flare-im/design-vue/contracts";
 
 const navigation: FlareNavigationGroup[] = [
   {

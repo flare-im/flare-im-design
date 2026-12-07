@@ -2,7 +2,7 @@
 
 # Flutter
 
-`flare_im_ui` covers Flutter mobile and desktop using Theme, Semantics, Focus, and native window input.
+`flare_im_design` covers Flutter mobile and desktop using Theme, Semantics, Focus, and native window input.
 
 ## Installation
 
@@ -11,7 +11,7 @@ Use the [installation guide](/en/guide/install) and COMPATIBILITY.md for version
 ## Basic Usage
 
 ~~~dart
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 FlareButton(label: "New message", onPressed: startConversation)
 ~~~
 

@@ -1,5 +1,5 @@
-import 'package:flare_im_ui/flare_im_ui.dart';
-import 'package:flare_im_ui/src/components/flare_resolved_presentation.dart'
+import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/flare_resolved_presentation.dart'
     show flareHasResolvedPresentation;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

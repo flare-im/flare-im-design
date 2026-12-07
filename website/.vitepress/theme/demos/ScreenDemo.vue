@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareScreen, FlareSettingsList } from "@flare-im/vue-ui/components";
+import { FlareScreen, FlareSettingsList } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const log = ref("");
 const sections = [{ title: "通用", items: [

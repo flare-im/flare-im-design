@@ -4,7 +4,7 @@ Status: candidate migration guide for 2.0.0-rc.1. Do not install or announce 2.0
 
 ## Package Imports
 
-Use `@flare-im/vue-ui`, `package:flare_im_ui/flare_im_ui.dart`, `com.flare.im.ui` and `import FlareIMUI`. The Swift artifact lives at `packages/ios-im-ui`; the monorepo root is not a Swift package. Relative package dependencies are appropriate for local development; importing implementation files is not.
+Use `@flare-im/design-vue`, `package:flare_im_design/flare_im_ui.dart`, `com.flare.im.ui` and `import FlareIMUI`. The Swift artifact lives at `packages/ios-im-ui`; the monorepo root is not a Swift package. Relative package dependencies are appropriate for local development; importing implementation files is not.
 
 ## Actual Replacements
 

@@ -926,7 +926,7 @@
       "category": "Native",
       "platform": "Flutter",
       "priority": "P0",
-      "environment": "flare-core-flutter-app macOS desktop build from the candidate against the local stack; the app renders flare_im_ui widgets, not a WebView",
+      "environment": "flare-core-flutter-app macOS desktop build from the candidate against the local stack; the app renders flare_im_design widgets, not a WebView",
       "validation": "docs/archive/release-2.0/2.0-external-validation.md#native-flutter-runtime: launch, login, list, open, send, receive, read; Semantics tree inspected for conversation row, message, composer.",
       "passCondition": "Every step observed; semantics nodes carry labels for row, message and send.",
       "owner": "Flutter + QA",

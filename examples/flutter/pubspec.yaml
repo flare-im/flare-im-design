@@ -1,5 +1,5 @@
 name: flare_im_ui_example
-description: Gallery app showcasing every flare_im_ui component with mock data.
+description: Gallery app showcasing every flare_im_design component with mock data.
 publish_to: none
 version: 0.1.0
 
@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flare_im_ui:
+  flare_im_design:
     path: ../../packages/flutter-im-ui
 
 dev_dependencies:

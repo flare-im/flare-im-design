@@ -1,5 +1,5 @@
 <script setup>
-import { FlareVoiceHoldButton } from "@flare-im/vue-ui/components";
+import { FlareVoiceHoldButton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 

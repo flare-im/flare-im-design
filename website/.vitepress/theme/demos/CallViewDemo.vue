@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareCallView } from "@flare-im/vue-ui/components";
+import { FlareCallView } from "@flare-im/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const state = ref('connected');
 const mode = ref('video');

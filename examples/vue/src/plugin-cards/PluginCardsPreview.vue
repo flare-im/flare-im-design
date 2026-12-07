@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { FlareUiProvider, FlareButton, FlareIcon, FlareAvatar, FlarePluginView, FlarePluginDetailSheet, type FlarePluginActionPayload, type FlarePluginViewModel } from "@flare-im/vue-ui";
+import { FlareUiProvider, FlareButton, FlareIcon, FlareAvatar, FlarePluginView, FlarePluginDetailSheet, type FlarePluginActionPayload, type FlarePluginViewModel } from "@flare-im/design-vue";
 import { cardExamples, type CardExample } from "./fixtures";
 
 const examples = ref(cardExamples());

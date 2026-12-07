@@ -1,7 +1,7 @@
 /** 群目录数据源：缓存首屏 + 增量刷新 + 事件流更新；入群申请角标绝对计数。 */
 
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
-import type { EventSubscription } from "@flare-im/sdk";
+import type { EventSubscription } from "@flare-im/core-sdk";
 import type { GroupInfo } from "@flare-im/im-typescript-sdk";
 import { useFlareSdk } from "./useFlareSdk";
 

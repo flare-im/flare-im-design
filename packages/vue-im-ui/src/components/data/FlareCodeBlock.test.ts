@@ -67,7 +67,7 @@ describe("FlareCodeBlock", () => {
 
   it("reports a missing clipboard as not copied", async () => {
     vi.stubGlobal("navigator", {});
-    const block = mountBlock({ code: "npm i @flare-im/vue-ui" });
+    const block = mountBlock({ code: "npm i @flare-im/design-vue" });
     await block.get(".flare-code-block__copy").trigger("click");
     expect(block.emitted("copy")).toEqual([[false]]);
   });

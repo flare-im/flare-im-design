@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "2.0.0-rc.1",
+  "version": "1.0.0",
   "categories": [
     "General",
     "Layout",
@@ -199,7 +199,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -275,12 +275,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAvatar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAvatar"
         },
         "compose": {
@@ -319,7 +319,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -389,12 +389,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAppLayout"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAppLayout"
         },
         "compose": {
@@ -433,7 +433,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -502,12 +502,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAdaptiveNavigation"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAdaptiveNavigation"
         },
         "compose": {
@@ -546,7 +546,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -602,12 +602,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMobileAppShell"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMobileAppShell"
         },
         "compose": {
@@ -646,7 +646,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -732,12 +732,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDesktopAppShell"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDesktopAppShell"
         },
         "compose": {
@@ -776,7 +776,7 @@
       "layer": "patterns",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -852,12 +852,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationListContainer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationListContainer"
         },
         "compose": {
@@ -896,7 +896,7 @@
       "layer": "patterns",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -964,12 +964,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFriendListContainer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFriendListContainer"
         },
         "compose": {
@@ -1008,7 +1008,7 @@
       "layer": "workspaces",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -1085,12 +1085,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareWorkspaceFrame"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareWorkspaceFrame"
         },
         "compose": {
@@ -1129,7 +1129,7 @@
       "layer": "appkit",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -1202,12 +1202,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIMAppKit"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIMAppKit"
         },
         "compose": {
@@ -1246,7 +1246,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -1334,12 +1334,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageStatus"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageStatus"
         },
         "compose": {
@@ -1378,7 +1378,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -1459,12 +1459,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageMeta"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageMeta"
         },
         "compose": {
@@ -1503,7 +1503,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -1579,12 +1579,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationList"
         },
         "compose": {
@@ -1623,7 +1623,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -1712,12 +1712,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationRow"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationRow"
         },
         "compose": {
@@ -1756,7 +1756,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -1832,12 +1832,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationDetails"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationDetails"
         },
         "compose": {
@@ -1876,7 +1876,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -1941,12 +1941,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStartConversationDialog"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStartConversationSheet"
         },
         "compose": {
@@ -1985,7 +1985,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -2110,12 +2110,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageBubble"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageBubble"
         },
         "compose": {
@@ -2154,7 +2154,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -2314,12 +2314,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageList"
         },
         "compose": {
@@ -2358,7 +2358,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -2432,12 +2432,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationHeader"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationHeader"
         },
         "compose": {
@@ -2476,7 +2476,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -2575,12 +2575,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareChatWorkspace"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareChatWorkspace"
         },
         "compose": {
@@ -2619,7 +2619,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -2678,12 +2678,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePinnedMessageBar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePinnedMessageBar"
         },
         "compose": {
@@ -2722,7 +2722,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -2799,12 +2799,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageContentView"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageContentView"
         },
         "compose": {
@@ -2843,7 +2843,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -2892,12 +2892,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTextMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTextMessage"
         },
         "compose": {
@@ -2936,7 +2936,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -2985,12 +2985,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRichTextMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRichTextMessage"
         },
         "compose": {
@@ -3029,7 +3029,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3095,12 +3095,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageMessage"
         },
         "compose": {
@@ -3139,7 +3139,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3188,12 +3188,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageGroupMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageGroupMessage"
         },
         "compose": {
@@ -3232,7 +3232,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3296,12 +3296,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVideoMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVideoMessage"
         },
         "compose": {
@@ -3340,7 +3340,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3391,12 +3391,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoiceMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoiceMessage"
         },
         "compose": {
@@ -3435,7 +3435,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3505,12 +3505,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFileMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFileMessage"
         },
         "compose": {
@@ -3549,7 +3549,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3606,12 +3606,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareLocationMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareLocationMessage"
         },
         "compose": {
@@ -3650,7 +3650,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3699,12 +3699,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactMessage"
         },
         "compose": {
@@ -3743,7 +3743,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3800,12 +3800,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareLinkCardMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareLinkCardMessage"
         },
         "compose": {
@@ -3844,7 +3844,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3893,12 +3893,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoteMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoteMessage"
         },
         "compose": {
@@ -3937,7 +3937,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -3986,12 +3986,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTaskMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTaskMessage"
         },
         "compose": {
@@ -4030,7 +4030,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -4087,12 +4087,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStickerMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStickerMessage"
         },
         "compose": {
@@ -4131,7 +4131,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -4188,12 +4188,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmojiMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmojiMessage"
         },
         "compose": {
@@ -4232,7 +4232,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -4278,12 +4278,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSystemMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSystemMessage"
         },
         "compose": {
@@ -4322,7 +4322,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -4478,12 +4478,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposer"
         },
         "compose": {
@@ -4522,7 +4522,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -4585,12 +4585,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoiceHoldButton"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoiceHoldButton"
         },
         "compose": {
@@ -4629,7 +4629,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -4694,12 +4694,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerActionPanel"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposerActionPanel"
         },
         "compose": {
@@ -4738,7 +4738,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -4806,12 +4806,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmojiStickerPicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmojiStickerPicker"
         },
         "compose": {
@@ -4850,7 +4850,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -4913,7 +4913,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerMediaPreview"
         },
         "flutter": {
@@ -4948,7 +4948,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5004,12 +5004,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerSendButton"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposerSendButton"
         },
         "compose": {
@@ -5048,7 +5048,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5110,12 +5110,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerReplyStrip"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposerReplyStrip"
         },
         "compose": {
@@ -5154,7 +5154,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5226,12 +5226,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerRichInput"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRichMarkdownInput"
         },
         "compose": {
@@ -5270,7 +5270,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -5341,12 +5341,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageActionSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageActionSheet"
         },
         "compose": {
@@ -5385,7 +5385,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5459,12 +5459,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImagePreview"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImagePreview"
         },
         "compose": {
@@ -5503,7 +5503,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5572,12 +5572,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVideoPreview"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVideoPlayer"
         },
         "compose": {
@@ -5616,7 +5616,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5667,12 +5667,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMarkdownPreview"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMarkdownPreview"
         },
         "compose": {
@@ -5711,7 +5711,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5795,12 +5795,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchBar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchBar"
         },
         "compose": {
@@ -5839,7 +5839,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -5961,12 +5961,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInput"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInput"
         },
         "compose": {
@@ -6005,7 +6005,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6071,12 +6071,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePinInput"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePinInput"
         },
         "compose": {
@@ -6115,7 +6115,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6206,12 +6206,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInviteCodeField"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInviteCodeField"
         },
         "compose": {
@@ -6250,7 +6250,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6305,12 +6305,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmptyState"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmptyState"
         },
         "compose": {
@@ -6349,7 +6349,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6415,12 +6415,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStatusBanner"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStatusBanner"
         },
         "compose": {
@@ -6459,7 +6459,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6550,12 +6550,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConnectionNotice"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConnectionNotice"
         },
         "compose": {
@@ -6594,7 +6594,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6698,12 +6698,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAccessDiagnostics"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAccessDiagnostics"
         },
         "compose": {
@@ -6742,7 +6742,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6881,12 +6881,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUpdatePrompt"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUpdatePrompt"
         },
         "compose": {
@@ -6925,7 +6925,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -6996,12 +6996,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProgressBar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProgressBar"
         },
         "compose": {
@@ -7040,7 +7040,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7116,12 +7116,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFilterTabs"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFilterTabs"
         },
         "compose": {
@@ -7160,7 +7160,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7219,12 +7219,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnreadBadge"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnreadBadge"
         },
         "compose": {
@@ -7257,7 +7257,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7326,12 +7326,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareActivityList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareActivityList"
         },
         "compose": {
@@ -7364,7 +7364,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7427,12 +7427,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactList"
         },
         "compose": {
@@ -7471,7 +7471,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7529,12 +7529,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactItem"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactItem"
         },
         "compose": {
@@ -7573,7 +7573,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7644,12 +7644,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactDetail"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactDetail"
         },
         "compose": {
@@ -7688,7 +7688,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7800,12 +7800,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupDetail"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupDetail"
         },
         "compose": {
@@ -7844,7 +7844,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -7916,12 +7916,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNewFriendRequests"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNewFriendRequests"
         },
         "compose": {
@@ -7960,7 +7960,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8014,12 +8014,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupList"
         },
         "compose": {
@@ -8058,7 +8058,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8127,12 +8127,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProfilePanel"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProfilePanel"
         },
         "compose": {
@@ -8171,7 +8171,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8238,12 +8238,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProfileEditor"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProfileEditor"
         },
         "compose": {
@@ -8282,7 +8282,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8337,12 +8337,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSettingsList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSettingsList"
         },
         "compose": {
@@ -8381,7 +8381,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8485,12 +8485,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVersionPanel"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVersionPanel"
         },
         "compose": {
@@ -8529,7 +8529,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8634,12 +8634,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallView"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallView"
         },
         "compose": {
@@ -8678,7 +8678,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8751,12 +8751,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIncomingCall"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIncomingCall"
         },
         "compose": {
@@ -8795,7 +8795,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -8873,12 +8873,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallControls"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallControls"
         },
         "compose": {
@@ -8917,7 +8917,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -8988,12 +8988,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareResponsiveLayout"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareResponsiveLayout"
         },
         "compose": {
@@ -9032,7 +9032,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9123,12 +9123,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupCallView"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupCallView"
         },
         "compose": {
@@ -9167,7 +9167,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9237,12 +9237,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallRecordCard"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallRecordCard"
         },
         "compose": {
@@ -9281,7 +9281,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9342,12 +9342,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTypingIndicator"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTypingIndicator"
         },
         "compose": {
@@ -9386,7 +9386,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9431,12 +9431,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnreadDivider"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnreadDivider"
         },
         "compose": {
@@ -9475,7 +9475,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9523,12 +9523,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScrollToLatest"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScrollToLatest"
         },
         "compose": {
@@ -9567,7 +9567,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9619,12 +9619,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProfileCard"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProfileCard"
         },
         "compose": {
@@ -9663,7 +9663,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9716,12 +9716,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupMemberGrid"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupMemberGrid"
         },
         "compose": {
@@ -9760,7 +9760,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9810,12 +9810,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareReactionSummary"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareReactionSummary"
         },
         "compose": {
@@ -9854,7 +9854,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -9932,12 +9932,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareReadReceiptSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareReadReceiptSheet"
         },
         "compose": {
@@ -9976,7 +9976,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -10030,12 +10030,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageBatchToolbar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageBatchToolbar"
         },
         "compose": {
@@ -10074,7 +10074,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10124,12 +10124,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMentionPicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMentionPicker"
         },
         "compose": {
@@ -10168,7 +10168,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10218,12 +10218,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareQuickPhrases"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareQuickPhrases"
         },
         "compose": {
@@ -10262,7 +10262,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10314,12 +10314,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchResults"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchResults"
         },
         "compose": {
@@ -10358,7 +10358,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10431,12 +10431,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSkeleton"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSkeleton"
         },
         "compose": {
@@ -10475,7 +10475,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10528,12 +10528,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareForwardPicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareForwardPicker"
         },
         "compose": {
@@ -10572,7 +10572,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10646,12 +10646,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareToast"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareToast"
         },
         "compose": {
@@ -10690,7 +10690,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10759,12 +10759,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallDock"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallDock"
         },
         "compose": {
@@ -10803,7 +10803,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10851,12 +10851,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAnnouncementBanner"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAnnouncementBanner"
         },
         "compose": {
@@ -10895,7 +10895,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -10940,12 +10940,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDatePill"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDatePill"
         },
         "compose": {
@@ -10984,7 +10984,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11059,12 +11059,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketCard"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketCard"
         },
         "compose": {
@@ -11103,7 +11103,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11180,12 +11180,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketOpenSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketOpenSheet"
         },
         "compose": {
@@ -11224,7 +11224,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11293,12 +11293,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketDetail"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketDetail"
         },
         "compose": {
@@ -11337,7 +11337,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11414,12 +11414,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketPage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketPage"
         },
         "compose": {
@@ -11458,7 +11458,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11544,12 +11544,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketComposer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketComposer"
         },
         "compose": {
@@ -11588,7 +11588,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11678,12 +11678,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePaymentConfirmation"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePaymentConfirmation"
         },
         "compose": {
@@ -11722,7 +11722,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11785,12 +11785,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCapabilityConsent"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCapabilityConsent"
         },
         "compose": {
@@ -11829,7 +11829,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -11941,7 +11941,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginBundleHost"
         },
         "flutter": {
@@ -11984,7 +11984,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -12089,12 +12089,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDocumentCapture"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDocumentCapture"
         },
         "compose": {
@@ -12133,7 +12133,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -12298,12 +12298,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginView"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginView"
         },
         "compose": {
@@ -12342,7 +12342,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -12433,12 +12433,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginForm"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginForm"
         },
         "compose": {
@@ -12477,7 +12477,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -12566,12 +12566,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginDetailSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginDetailSheet"
         },
         "compose": {
@@ -12610,7 +12610,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -12759,12 +12759,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginPage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginPage"
         },
         "compose": {
@@ -12803,7 +12803,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -12883,12 +12883,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginUpgradeNotice"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginUpgradeNotice"
         },
         "compose": {
@@ -12927,7 +12927,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13010,12 +13010,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAccountView"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAccountView"
         },
         "compose": {
@@ -13054,7 +13054,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13104,12 +13104,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSlashCommandMenu"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSlashCommandMenu"
         },
         "compose": {
@@ -13148,7 +13148,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13198,12 +13198,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTranslationView"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTranslationView"
         },
         "compose": {
@@ -13242,7 +13242,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13296,12 +13296,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareQrMatrix"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareQrMatrix"
         },
         "compose": {
@@ -13340,7 +13340,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13410,12 +13410,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareQRCard"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareQRCard"
         },
         "compose": {
@@ -13454,7 +13454,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13543,12 +13543,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMyInvitePanel"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMyInvitePanel"
         },
         "compose": {
@@ -13587,7 +13587,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13636,12 +13636,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageGrid"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageGrid"
         },
         "compose": {
@@ -13680,7 +13680,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13738,12 +13738,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoiceRecordingBar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoiceRecordingBar"
         },
         "compose": {
@@ -13782,7 +13782,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13832,12 +13832,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePollComposer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePollComposer"
         },
         "compose": {
@@ -13876,7 +13876,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -13965,12 +13965,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareLocationPicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareLocationPicker"
         },
         "compose": {
@@ -14009,7 +14009,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14079,12 +14079,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactPicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactPicker"
         },
         "compose": {
@@ -14123,7 +14123,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14171,12 +14171,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareChatWallpaperPicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareChatWallpaperPicker"
         },
         "compose": {
@@ -14215,7 +14215,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -14277,12 +14277,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationActionSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationActionSheet"
         },
         "compose": {
@@ -14321,7 +14321,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -14397,12 +14397,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationBatchToolbar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationBatchToolbar"
         },
         "compose": {
@@ -14441,7 +14441,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14503,12 +14503,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoicePlayer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoicePlayer"
         },
         "compose": {
@@ -14547,7 +14547,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14607,12 +14607,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnknownMessage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnknownMessage"
         },
         "compose": {
@@ -14651,7 +14651,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14701,12 +14701,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmojiPicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmojiPicker"
         },
         "compose": {
@@ -14745,7 +14745,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14793,12 +14793,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStickerPanel"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStickerPanel"
         },
         "compose": {
@@ -14837,7 +14837,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14885,12 +14885,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSegmentedControl"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSegmentedControl"
         },
         "compose": {
@@ -14929,7 +14929,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -14975,12 +14975,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScreenHeader"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScreenHeader"
         },
         "compose": {
@@ -15019,7 +15019,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15090,12 +15090,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentCard"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentCard"
         },
         "compose": {
@@ -15134,7 +15134,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15200,12 +15200,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentComposer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentComposer"
         },
         "compose": {
@@ -15244,7 +15244,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -15298,12 +15298,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentActionPopover"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentActionPopover"
         },
         "compose": {
@@ -15342,7 +15342,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15392,12 +15392,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentsCoverHeader"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentsCoverHeader"
         },
         "compose": {
@@ -15436,7 +15436,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15494,12 +15494,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCommentThread"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCommentThread"
         },
         "compose": {
@@ -15538,7 +15538,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15586,12 +15586,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTopicChip"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTopicChip"
         },
         "compose": {
@@ -15630,7 +15630,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15717,12 +15717,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareButton"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareButton"
         },
         "compose": {
@@ -15761,7 +15761,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15831,12 +15831,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIconButton"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIconButton"
         },
         "compose": {
@@ -15875,7 +15875,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -15935,12 +15935,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFormField"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFormField"
         },
         "compose": {
@@ -15979,7 +15979,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16029,12 +16029,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSwitch"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSwitch"
         },
         "compose": {
@@ -16073,7 +16073,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16121,12 +16121,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCheckbox"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCheckbox"
         },
         "compose": {
@@ -16165,7 +16165,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16222,12 +16222,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRadioGroup"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRadioGroup"
         },
         "compose": {
@@ -16266,7 +16266,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16343,12 +16343,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSelect"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSelect"
         },
         "compose": {
@@ -16387,7 +16387,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16437,12 +16437,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTextarea"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTextarea"
         },
         "compose": {
@@ -16481,7 +16481,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16536,12 +16536,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStepper"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStepper"
         },
         "compose": {
@@ -16580,7 +16580,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16628,12 +16628,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSlider"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSlider"
         },
         "compose": {
@@ -16672,7 +16672,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16728,12 +16728,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRating"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRating"
         },
         "compose": {
@@ -16772,7 +16772,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16833,12 +16833,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTimePicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTimePicker"
         },
         "compose": {
@@ -16877,7 +16877,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -16954,12 +16954,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDatePicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDatePicker"
         },
         "compose": {
@@ -16998,7 +16998,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17061,12 +17061,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIcon"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIcon"
         },
         "compose": {
@@ -17105,7 +17105,7 @@
       "layer": "general-ui",
       "scope": "platform-specific",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17157,7 +17157,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUiProvider"
         },
         "flutter": {
@@ -17192,7 +17192,7 @@
       "layer": "workspaces",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17287,12 +17287,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationWorkspace"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationWorkspace"
         },
         "compose": {
@@ -17331,7 +17331,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17402,12 +17402,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentsVisibilityRuleList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentsVisibilityRuleList"
         },
         "compose": {
@@ -17446,7 +17446,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17509,12 +17509,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactMatchList"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactMatchList"
         },
         "compose": {
@@ -17553,7 +17553,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17611,12 +17611,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAnnouncementReadBar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAnnouncementReadBar"
         },
         "compose": {
@@ -17655,7 +17655,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17715,12 +17715,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentAudienceSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentAudienceSheet"
         },
         "compose": {
@@ -17759,7 +17759,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17843,12 +17843,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTransferProgress"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTransferProgress"
         },
         "compose": {
@@ -17887,7 +17887,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -17971,12 +17971,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchPanel"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchPanel"
         },
         "compose": {
@@ -18015,7 +18015,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18074,12 +18074,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRecentSearches"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRecentSearches"
         },
         "compose": {
@@ -18112,7 +18112,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18182,12 +18182,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTransferQueue"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTransferQueue"
         },
         "compose": {
@@ -18226,7 +18226,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18301,12 +18301,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCapabilityBoundary"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCapabilityBoundary"
         },
         "compose": {
@@ -18345,7 +18345,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18408,12 +18408,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDangerConfirm"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDangerConfirm"
         },
         "compose": {
@@ -18452,7 +18452,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18557,12 +18557,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePermissionPrompt"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePermissionPrompt"
         },
         "compose": {
@@ -18601,7 +18601,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18671,12 +18671,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInAppNotificationBanner"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInAppNotificationBanner"
         },
         "compose": {
@@ -18715,7 +18715,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18777,12 +18777,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInAppNotificationHost"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInAppNotificationHost"
         },
         "compose": {
@@ -18821,7 +18821,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -18891,12 +18891,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchDateRangeFilter"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchDateRangeFilter"
         },
         "compose": {
@@ -18935,7 +18935,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -19003,12 +19003,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMemberPanel"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMemberPanel"
         },
         "compose": {
@@ -19047,7 +19047,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -19114,12 +19114,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnknownUserPlaceholder"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnknownUserPlaceholder"
         },
         "compose": {
@@ -19158,7 +19158,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -19233,12 +19233,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRelationActionBar"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRelationActionBar"
         },
         "compose": {
@@ -19277,7 +19277,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -19345,12 +19345,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupPermissionMatrix"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupPermissionMatrix"
         },
         "compose": {
@@ -19389,7 +19389,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": true,
@@ -19461,12 +19461,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMemberRoleSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMemberRoleSheet"
         },
         "compose": {
@@ -19505,7 +19505,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -19572,12 +19572,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDeviceSessions"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDeviceSessions"
         },
         "compose": {
@@ -19616,7 +19616,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -19677,12 +19677,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNotificationPreferences"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNotificationPreferences"
         },
         "compose": {
@@ -19721,7 +19721,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -19827,12 +19827,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNotificationDeliverySettings"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNotificationDeliverySettings"
         },
         "compose": {
@@ -19871,7 +19871,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -19936,12 +19936,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNotificationAlertSettings"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNotificationAlertSettings"
         },
         "compose": {
@@ -19980,7 +19980,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20067,12 +20067,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStorageUsage"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStorageUsage"
         },
         "compose": {
@@ -20111,7 +20111,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20184,12 +20184,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMediaCenter"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMediaCenter"
         },
         "compose": {
@@ -20228,7 +20228,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20298,12 +20298,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallDevicePicker"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallDevicePicker"
         },
         "compose": {
@@ -20342,7 +20342,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20425,12 +20425,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScreenShare"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScreenShare"
         },
         "compose": {
@@ -20469,7 +20469,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20544,12 +20544,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCommandPalette"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCommandPalette"
         },
         "compose": {
@@ -20588,7 +20588,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20665,12 +20665,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScreen"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScreen"
         },
         "compose": {
@@ -20709,7 +20709,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20771,12 +20771,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAuthShell"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAuthShell"
         },
         "compose": {
@@ -20815,7 +20815,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -20888,12 +20888,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareBottomSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareBottomSheet"
         },
         "compose": {
@@ -20932,7 +20932,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21015,12 +21015,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDrawer"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDrawer"
         },
         "compose": {
@@ -21059,7 +21059,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21140,12 +21140,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareModal"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareModal"
         },
         "compose": {
@@ -21184,7 +21184,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21281,12 +21281,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareActionMenu"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareActionMenu"
         },
         "compose": {
@@ -21325,7 +21325,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21403,7 +21403,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFormSheet"
         },
         "flutter": {
@@ -21444,7 +21444,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21511,12 +21511,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSettingsRow"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSettingsRow"
         },
         "compose": {
@@ -21555,7 +21555,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21622,12 +21622,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareBrandLogo"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareBrandLogo"
         },
         "compose": {
@@ -21666,7 +21666,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21764,7 +21764,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMetricTile"
         },
         "flutter": {
@@ -21799,7 +21799,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -21890,7 +21890,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareChartCard"
         },
         "flutter": {
@@ -21925,7 +21925,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22041,7 +22041,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDataTable"
         },
         "flutter": {
@@ -22076,7 +22076,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22147,7 +22147,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePermissionTree"
         },
         "flutter": {
@@ -22182,7 +22182,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22254,7 +22254,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFilterBar"
         },
         "flutter": {
@@ -22289,7 +22289,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22361,7 +22361,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSchemaForm"
         },
         "flutter": {
@@ -22396,7 +22396,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22477,7 +22477,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDescriptionList"
         },
         "flutter": {
@@ -22512,7 +22512,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22574,7 +22574,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCodeBlock"
         },
         "flutter": {
@@ -22609,7 +22609,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22670,12 +22670,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTag"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTag"
         },
         "compose": {
@@ -22708,7 +22708,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22764,7 +22764,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUserIdentity"
         },
         "flutter": {
@@ -22799,7 +22799,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "experimental",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -22878,12 +22878,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageUploadSlot"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageUploadSlot"
         },
         "compose": {
@@ -22922,7 +22922,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23003,12 +23003,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFileUpload"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFileUpload"
         },
         "compose": {
@@ -23041,7 +23041,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23118,12 +23118,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareReauthSheet"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareReauthSheet"
         },
         "compose": {
@@ -23162,7 +23162,7 @@
       "layer": "general-ui",
       "scope": "platform-specific",
       "status": "experimental",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23267,7 +23267,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMediaUpload"
         },
         "flutter": {
@@ -23302,7 +23302,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23369,7 +23369,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCommentComposer"
         },
         "flutter": {
@@ -23404,7 +23404,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23475,12 +23475,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareResultView"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareResultView"
         },
         "compose": {
@@ -23519,7 +23519,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23605,12 +23605,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDocumentSlot"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDocumentSlot"
         },
         "compose": {
@@ -23649,7 +23649,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23709,12 +23709,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketReview"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketReview"
         },
         "compose": {
@@ -23753,7 +23753,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23822,12 +23822,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallSurface"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallSurface"
         },
         "compose": {
@@ -23866,7 +23866,7 @@
       "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -23912,12 +23912,12 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketArch"
         },
         "flutter": {
           "support": "supported",
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketArch"
         },
         "compose": {
@@ -23956,7 +23956,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -24035,7 +24035,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNumberInput"
         },
         "flutter": {
@@ -24070,7 +24070,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -24145,7 +24145,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSteps"
         },
         "flutter": {
@@ -24180,7 +24180,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -24254,7 +24254,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDynamicTags"
         },
         "flutter": {
@@ -24289,7 +24289,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -24372,7 +24372,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTree"
         },
         "flutter": {
@@ -24407,7 +24407,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -24477,7 +24477,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTreeSelect"
         },
         "flutter": {
@@ -24512,7 +24512,7 @@
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
-      "since": "2.0.0-rc.1",
+      "since": "1.0.0",
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
@@ -24562,7 +24562,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInputGroup"
         },
         "flutter": {

@@ -1,5 +1,5 @@
 <script setup>
-import { FlareComposerSendButton } from "@flare-im/vue-ui/components";
+import { FlareComposerSendButton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 

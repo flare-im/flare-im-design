@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 
 // DoD 20 —— 发送路径上的输入法证明：组字中按 Enter 绝不能把半个词发出去。
 // 这条是真渲染 + 真按键，不是只验纯函数。

@@ -1,4 +1,6 @@
-## 未发布
+## 1.0.0
+
+- 包名由 `flare_im_ui` 改为 `flare_im_design`，版本随 Flare 公开包统一从 1.0.0 起算；下面 2.0.0-rc.1 及更早的版本号属于旧包名。
 
 - 示例 app 副本收进 Kit：`FlareTimeFormat.relativeTime`（圈子的「刚刚 / N 分钟前 / N 小时前 / N 天前」，按服务端时钟算，一周后用会话列表的日期，文案由宿主传入）；`FlarePluginViewModel.upgradeFloor`（升级提示要问的下限）；`flare_plugin_bundle_host` 新增 `FlarePluginBundleSheet`（详情与「+」表单的半屏弹层，先开 480、`ui.resize` 后限制在 1 到 720）。
 

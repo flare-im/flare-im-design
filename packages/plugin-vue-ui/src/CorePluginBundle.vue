@@ -7,8 +7,8 @@
  * the page (withdrawn, suspended, disabled, replaced, evicted, signed out), or the frame failed three times this session.
  */
 import { onBeforeUnmount, shallowRef, watch } from "vue";
-import { FlarePluginBundleHost, useFlareI18n, type FlarePluginBundleBridge } from "@flare-im/vue-ui";
-import { openPluginBundle, type PluginBundleOpened, type PluginBundlePresentation, type PluginBundleSession } from "@flare-im/sdk/plugin-ui";
+import { FlarePluginBundleHost, useFlareI18n, type FlarePluginBundleBridge } from "@flare-im/design-vue";
+import { openPluginBundle, type PluginBundleOpened, type PluginBundlePresentation, type PluginBundleSession } from "@flare-im/core-sdk/plugin-ui";
 import type { CorePluginBundleHost } from "./context";
 import { corePluginBundleFailed, corePluginBundleGaveUp } from "./pluginBundle";
 

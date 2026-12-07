@@ -1,5 +1,5 @@
-import 'package:flare_im_ui/flare_im_ui.dart';
-import 'package:flare_im_ui/src/components/action_icon.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/action_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -122,7 +122,7 @@ void main() {
     final glyph = flareIconMap['red-packet']!;
     expect(glyph, flareKitRedPacket);
     expect(glyph.fontFamily, 'FlareKitIcons');
-    expect(glyph.fontPackage, 'flare_im_ui');
+    expect(glyph.fontPackage, 'flare_im_design');
     expect(flareIconGlyph('red-packet'), glyph);
   });
 
@@ -134,7 +134,7 @@ void main() {
       expect(glyph, isNot(Icons.title));
       expect(glyph.codePoint, 0xE001);
       expect(glyph.fontFamily, 'FlareKitIcons');
-      expect(glyph.fontPackage, 'flare_im_ui');
+      expect(glyph.fontPackage, 'flare_im_design');
     },
   );
 

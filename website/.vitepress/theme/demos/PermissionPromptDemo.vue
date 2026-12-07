@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { FlarePermissionPrompt } from "@flare-im/vue-ui/components";
+import { FlarePermissionPrompt } from "@flare-im/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const kinds = ['microphone', 'camera', 'notifications', 'storage', 'photos', 'contacts', 'location', 'screen'];
 const states = ['undetermined', 'denied', 'restricted', 'unavailable', 'granted'];

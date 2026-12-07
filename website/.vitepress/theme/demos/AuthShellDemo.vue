@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareAuthShell, FlareButton, FlareFormField, FlareInput } from "@flare-im/vue-ui/components";
+import { FlareAuthShell, FlareButton, FlareFormField, FlareInput } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 登录页骨架：品牌与标题层级归组件库，表单、校验与提交归宿主（这个 demo）。

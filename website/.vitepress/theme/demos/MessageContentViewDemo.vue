@@ -2,25 +2,25 @@
 // Each message type is its own standalone component (clean props, freely
 // composable). MessageContentView just dispatches to the right one by type —
 // but you can drop any single one into your own layout.
-import { FlareTextMessage } from "@flare-im/vue-ui/components";
-import { FlareImageMessage } from "@flare-im/vue-ui/components";
-import { FlareVideoMessage } from "@flare-im/vue-ui/components";
-import { FlareVoiceMessage } from "@flare-im/vue-ui/components";
-import { FlareFileMessage } from "@flare-im/vue-ui/components";
-import { FlareLocationMessage } from "@flare-im/vue-ui/components";
-import { FlareContactMessage } from "@flare-im/vue-ui/components";
-import { FlareLinkCardMessage } from "@flare-im/vue-ui/components";
-import { FlareVoteMessage } from "@flare-im/vue-ui/components";
-import { FlareTaskMessage } from "@flare-im/vue-ui/components";
-import { FlareStickerMessage } from "@flare-im/vue-ui/components";
-import { FlareEmojiMessage } from "@flare-im/vue-ui/components";
-import { FlareSystemMessage } from "@flare-im/vue-ui/components";
+import { FlareTextMessage } from "@flare-im/design-vue/components";
+import { FlareImageMessage } from "@flare-im/design-vue/components";
+import { FlareVideoMessage } from "@flare-im/design-vue/components";
+import { FlareVoiceMessage } from "@flare-im/design-vue/components";
+import { FlareFileMessage } from "@flare-im/design-vue/components";
+import { FlareLocationMessage } from "@flare-im/design-vue/components";
+import { FlareContactMessage } from "@flare-im/design-vue/components";
+import { FlareLinkCardMessage } from "@flare-im/design-vue/components";
+import { FlareVoteMessage } from "@flare-im/design-vue/components";
+import { FlareTaskMessage } from "@flare-im/design-vue/components";
+import { FlareStickerMessage } from "@flare-im/design-vue/components";
+import { FlareEmojiMessage } from "@flare-im/design-vue/components";
+import { FlareSystemMessage } from "@flare-im/design-vue/components";
 // The merged-forward body renders its nested messages recursively through the
 // same content pipeline, so ContentView drives it directly from a content elem.
-import { FlareMessageContentView as ContentView } from "@flare-im/vue-ui/components";
+import { FlareMessageContentView as ContentView } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 import { defineComponent, h } from "vue";
-import { useFlareNotificationProvider } from "@flare-im/vue-ui/composables";
+import { useFlareNotificationProvider } from "@flare-im/design-vue/composables";
 
 // Notifications are a host extension point: the kit renders a neutral line by
 // default, but a product can inject a richer notice (here a call-signal tile)

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_search_date_range_filter.dart';
-import 'package:flare_im_ui/src/components/flare_search_panel.dart';
+import 'package:flare_im_design/src/components/flare_search_date_range_filter.dart';
+import 'package:flare_im_design/src/components/flare_search_panel.dart';
 
 const int cst = 480; // UTC+8, minutes east of UTC
 const int est = -300; // UTC-5

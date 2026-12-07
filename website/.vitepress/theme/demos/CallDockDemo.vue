@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareCallDock } from "@flare-im/vue-ui/components";
+import { FlareCallDock } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const muted = ref(false);
 </script>

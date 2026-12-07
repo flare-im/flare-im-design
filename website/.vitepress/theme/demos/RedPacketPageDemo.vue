@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareRedPacketPage } from "@flare-im/vue-ui/components";
+import { FlareRedPacketPage } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // What FlarePluginPage draws for a page whose view names presentation.renderer "redPacket.compose" (the inputs and
 // the bound send key come from the plugin's page) and "redPacket.review" (its confirm page).

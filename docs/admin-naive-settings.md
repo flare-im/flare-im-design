@@ -1,6 +1,6 @@
 # Naive UI 配置工作台
 
-`@flare-im/vue-ui/admin` 的 `FlareAdminSettings` 是配置类页面的共享框架，与 `FlareAdminList` 分工：列表仍使用列表框架，设置／策略不伪装成表格。
+`@flare-im/design-vue/admin` 的 `FlareAdminSettings` 是配置类页面的共享框架，与 `FlareAdminList` 分工：列表仍使用列表框架，设置／策略不伪装成表格。
 
 ## 布局与接口
 
@@ -28,7 +28,7 @@
 
 ## 继承字段
 
-`FlareAdminInheritField`（`@flare-im/vue-ui/admin`）表示“跟随默认值，或使用自己的值”这一类设置。属性 `label`、`inherited`、`inheritedValue`、`disabled`，`v-model:inherited` 在右侧开关（“使用默认”）切换时更新。
+`FlareAdminInheritField`（`@flare-im/design-vue/admin`）表示“跟随默认值，或使用自己的值”这一类设置。属性 `label`、`inherited`、`inheritedValue`、`disabled`，`v-model:inherited` 在右侧开关（“使用默认”）切换时更新。
 
 - 继承时显示只读文字“默认：{值}”，默认插槽不渲染；关闭后默认插槽（接收 `{ disabled }`）放自定义值的输入。
 - 开关的 `aria-label` 为“{label} · 使用默认”；`extra` 插槽放在开关右侧，例如多语言入口。

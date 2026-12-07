@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlarePinInput, FlareButton } from "@flare-im/vue-ui/components";
+import { FlarePinInput, FlareButton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const pin = ref("");
 const wrong = ref(false);

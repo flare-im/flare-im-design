@@ -6,10 +6,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, type Component } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { FlareButton, FlareCapabilityConsent, FlareDocumentCapture, FlarePaymentConfirmation, FlarePinInput } from "@flare-im/vue-ui";
+import { FlareButton, FlareCapabilityConsent, FlareDocumentCapture, FlarePaymentConfirmation, FlarePinInput } from "@flare-im/design-vue";
 import { takeCapturedPhoto } from "../src/capturedPhotos";
-import { provideFlareVoiceRecorder, type FlareVoiceCaptureSession, type FlareVoiceRecorderAdapter } from "@flare-im/vue-ui/composables";
-import { useFlareI18nProvider } from "@flare-im/vue-ui/i18n";
+import { provideFlareVoiceRecorder, type FlareVoiceCaptureSession, type FlareVoiceRecorderAdapter } from "@flare-im/design-vue/composables";
+import { useFlareI18nProvider } from "@flare-im/design-vue/i18n";
 import {
   CorePluginCapabilityHost, CORE_PLUGIN_CAPABILITY_REQUEST_CHANNEL, corePluginCapabilityFile, createCorePluginCapabilityRequestFeed,
 } from "../src/index";

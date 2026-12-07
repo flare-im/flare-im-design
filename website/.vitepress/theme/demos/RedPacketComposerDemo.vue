@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlarePaymentConfirmation, FlareRedPacketComposer, FlareSegmentedControl, FlareSelect, FlareStatusBanner } from "@flare-im/vue-ui/components";
-import { flareRedPacketAmountMinor, flareRedPacketMoney } from "@flare-im/vue-ui";
+import { FlarePaymentConfirmation, FlareRedPacketComposer, FlareSegmentedControl, FlareSelect, FlareStatusBanner } from "@flare-im/design-vue/components";
+import { flareRedPacketAmountMinor, flareRedPacketMoney } from "@flare-im/design-vue";
 import DemoStage from "./DemoStage.vue";
 // 群聊默认拼手气；单聊只给 normal，表单不显示种类和个数，金额标签为「金额」。
 // 总额、上限和错误由宿主计算，组件只限制输入格式。原命令结果待核对时 locked：只读、按钮不可点、不转圈。

@@ -279,8 +279,8 @@ const patternComponentSlug = (path) => ({
 for (const [path, [name, zhLead, enLead]] of Object.entries(patterns)) add(`patterns/${path}.md`, doc(name, zhLead, [["组成", `从公开组件与 contract 组合；参考 [${name}](/components/${patternComponentSlug(path)})。`], ["状态", "覆盖 loading、empty、error、offline、权限与恢复；焦点在 pane 切换后进入新任务标题。"], ["响应式", "宽屏保留上下文，紧凑宽度转为 drawer、sheet、overlay 或 route。"]]), doc(name, enLead, [["Composition", `Compose public components and contracts; see [${name}](/en/components/${patternComponentSlug(path)}).`], ["States", "Cover loading, empty, error, offline, permission, and recovery. Focus enters the new task heading after pane transitions."], ["Responsive", "Wide screens preserve context; compact widths use a drawer, sheet, overlay, or route."]]));
 
 const platforms = {
-  vue: ["Vue", "`@flare-im/vue-ui` 提供 Vue 3 参考实现、可交互官网 Demo 与 PC 工作台。", "`@flare-im/vue-ui` provides the Vue 3 reference implementation, interactive docs demos, and the PC workbench."],
-  flutter: ["Flutter", "`flare_im_ui` 覆盖 Flutter mobile 与 desktop，使用 Theme、Semantics、Focus 和原生窗口输入。", "`flare_im_ui` covers Flutter mobile and desktop using Theme, Semantics, Focus, and native window input."],
+  vue: ["Vue", "`@flare-im/design-vue` 提供 Vue 3 参考实现、可交互官网 Demo 与 PC 工作台。", "`@flare-im/design-vue` provides the Vue 3 reference implementation, interactive docs demos, and the PC workbench."],
+  flutter: ["Flutter", "`flare_im_design` 覆盖 Flutter mobile 与 desktop，使用 Theme、Semantics、Focus 和原生窗口输入。", "`flare_im_design` covers Flutter mobile and desktop using Theme, Semantics, Focus, and native window input."],
   compose: ["Android Compose", "`com.flare.im:im-ui-compose` 使用 Compose semantics、WindowInsets 和 Android 手势约定。", "`com.flare.im:im-ui-compose` uses Compose semantics, WindowInsets, and Android gesture conventions."],
   swiftui: ["SwiftUI", "`FlareIMUI` 通过 SwiftPM 分发，使用 Dynamic Type、safeAreaInset 和 accessibility traits。", "`FlareIMUI` ships through SwiftPM and uses Dynamic Type, safeAreaInset, and accessibility traits."],
 };
@@ -291,11 +291,11 @@ add("platforms/mobile.md", doc("Mobile UI Guide", "移动端优先单任务、�
 
 const platformBasicUsage = {
   vue: source(
-    'import { FlareButton } from "@flare-im/vue-ui/components";',
+    'import { FlareButton } from "@flare-im/design-vue/components";',
     '<FlareButton @click="startConversation">New message</FlareButton>'
   ),
   flutter: source(
-    "import 'package:flare_im_ui/flare_im_ui.dart';",
+    "import 'package:flare_im_design/flare_im_ui.dart';",
     'FlareButton(label: "New message", onPressed: startConversation)'
   ),
   compose: source(
@@ -409,7 +409,7 @@ function fourPlatformCode(examples) {
 const composerRecipeCode = {
   vue: source(
     '<script setup lang="ts">', 'import { ref } from "vue";',
-    'import { FlareComposer } from "@flare-im/vue-ui/components";',
+    'import { FlareComposer } from "@flare-im/design-vue/components";',
     'import { ImageOutline, FolderOpenOutline, ReceiptOutline } from "@vicons/ionicons5";',
     'const draft = ref("");',
     'const actions = [',
@@ -462,7 +462,7 @@ const composerRecipeCode = {
 
 const messageRecipeCode = {
   vue: source(
-    'import { provideFlareMessageRenderers } from "@flare-im/vue-ui";',
+    'import { provideFlareMessageRenderers } from "@flare-im/design-vue";',
     'import OrderCard from "./OrderCard.vue";',
     'provideFlareMessageRenderers({ order: OrderCard });'
   ),

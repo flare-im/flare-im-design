@@ -1,6 +1,6 @@
 # Public API
 
-This repository is in the `2.0.0-rc.1` development phase. It documents the current supported surface, not a compatibility facade for earlier RC layouts.
+This repository is in the `1.0.0` development phase. It documents the current supported surface, not a compatibility facade for earlier RC layouts.
 
 SwiftUI localization uses `FlareStrings { copy in ... }` for typed overrides. The
 2.0 RC replaces the oversized named-argument constructor; `FlareStrings()`,
@@ -20,7 +20,7 @@ An implementation file that is not reachable from a documented facade is interna
 
 ## Vue
 
-`@flare-im/vue-ui` exposes only these explicit entry points:
+`@flare-im/design-vue` exposes only these explicit entry points:
 
 - `.`
 - `./components`
@@ -38,7 +38,7 @@ Wildcard and implementation-directory imports are unsupported. Product apps, SDK
 
 ## Native Packages
 
-- Flutter: declarations exported by `package:flare_im_ui/flare_im_ui.dart`.
+- Flutter: declarations exported by `package:flare_im_design/flare_im_ui.dart`.
 - Every public native component is either a catalog symbol or a `nativeCompanions` entry in `spec/public-api-exceptions.json` (sliver list forms, the Compose platform provider); anything else public and unused fails `node tooling/check-dead-components.mjs`.
 - Compose: public declarations in `com.flare.im.ui` from `packages/android-im-ui`.
 - SwiftUI: public declarations in the `FlareIMUI` product from `packages/ios-im-ui`.

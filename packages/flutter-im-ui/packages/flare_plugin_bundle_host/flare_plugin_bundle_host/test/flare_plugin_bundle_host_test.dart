@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flare_plugin_bundle_host/flare_plugin_bundle_host.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';

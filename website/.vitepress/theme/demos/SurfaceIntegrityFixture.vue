@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { FlareButton, FlareInput, FlareTextarea, FlareSearchBar, FlareSelect, FlareMomentActionPopover, FlareComposerMediaPreview, FlareFormSheet } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareInput, FlareTextarea, FlareSearchBar, FlareSelect, FlareMomentActionPopover, FlareComposerMediaPreview, FlareFormSheet } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const input = ref("Ivy Chen");
 const query = ref("");

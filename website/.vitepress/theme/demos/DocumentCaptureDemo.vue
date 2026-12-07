@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareDocumentCapture } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareDocumentCapture } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // The camera is the host's; this demo has none, so it offers the album only. The kit re-encodes the chosen photo
 // without metadata and within maxBytes.

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareResultView } from "@flare-im/vue-ui/components";
+import { FlareResultView } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const tone = ref("success");
 const outcomes = {

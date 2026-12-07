@@ -7,7 +7,7 @@
  * Not a gallery: nothing here is styled for looks. It exists to be measured.
  */
 import { computed, nextTick, onMounted, ref } from "vue";
-import { FlareConversationList, FlareMessageList, FlareUiProvider } from "@flare-im/vue-ui/components";
+import { FlareConversationList, FlareMessageList, FlareUiProvider } from "@flare-im/design-vue/components";
 
 // The load the budgets are written against. Both numbers are also the DoD 27
 // scenario: 1000 conversations, 5000 messages.

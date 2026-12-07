@@ -1,6 +1,6 @@
 <script setup>
 import { reactive } from "vue";
-import { FlareVoicePlayer } from "@flare-im/vue-ui/components";
+import { FlareVoicePlayer } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const amps = Array.from({ length: 32 }, (_, i) => 0.3 + 0.6 * Math.abs(Math.sin(i * 0.55 + 0.6)));
 const speeds = [1, 1.5, 2];

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { FlareTransferQueue } from "@flare-im/vue-ui/components";
+import { FlareTransferQueue } from "@flare-im/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const labels={retry:'重试',cancel:'取消',pause:'暂停',resume:'继续',open:'打开'};
 const initial=()=>[

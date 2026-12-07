@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick } from "vue";
 import { flushPromises } from "@vue/test-utils";
-import { FlareButton, FlareDangerConfirm, FlareEmptyState, FlarePluginForm, FlarePluginView } from "@flare-im/vue-ui";
+import { FlareButton, FlareDangerConfirm, FlareEmptyState, FlarePluginForm, FlarePluginView } from "@flare-im/design-vue";
 import {
   CLOSED_COMPOSER_MENU, PluginComposerSheet, composerDirectPage, composerPanelActions, parseComposerMenu, pluginPostedCard,
   routeComposerAction, useComposerMenu, type ComposerPluginItem,

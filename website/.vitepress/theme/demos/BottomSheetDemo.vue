@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareBottomSheet, FlareButton } from "@flare-im/vue-ui/components";
+import { FlareBottomSheet, FlareButton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const open = ref(false);
 </script>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRoute } from "vitepress";
-import { FlareButton, FlareConnectionNotice, FlareSwitch } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareConnectionNotice, FlareSwitch } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 宿主只把 SDK 的 connection://status 原样交给组件：何时显示、显示什么、给什么动作都由组件库决定。
 // syncing 满 1 秒、switching 满 2 秒才出现；reconnecting 倒计时到下次尝试并提供「立即重试」，

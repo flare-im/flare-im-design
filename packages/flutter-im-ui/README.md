@@ -1,15 +1,15 @@
-# flare_im_ui
+# flare_im_design
 
 Native Flutter implementation of the Flare IM component contract. Widgets receive host-owned presentation state and emit callbacks. The package owns no session, transport, persistence, navigation, or business authorization.
 
 ## Install
 
 ```bash
-flutter pub add flare_im_ui
+flutter pub add flare_im_design
 ```
 
 ```dart
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 ```
 
 The public entry point also exports `ComposerInlineTextField` and the

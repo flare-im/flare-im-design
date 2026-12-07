@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareNumberInput, FlareFormField } from "@flare-im/vue-ui/components";
+import { FlareNumberInput, FlareFormField } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const weight = ref(100), ratio = ref(0.5), port = ref(null);
 </script>

@@ -1,7 +1,7 @@
 /** The IM client injection: the app root calls provideFlareSdk once, components under it call useFlareSdk. */
 
 import { inject, provide, type InjectionKey } from "vue";
-import type { FlareImClient, NativeBridge } from "@flare-im/sdk";
+import type { FlareImClient, NativeBridge } from "@flare-im/core-sdk";
 import type { WithIm } from "@flare-im/im-typescript-sdk";
 
 /** A Core client with `im.*` on it, as `withIm(coreClient)` returns it. */

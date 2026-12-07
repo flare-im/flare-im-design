@@ -15,7 +15,7 @@ name: 发布 npm 包
 #     Repository:  flare-im/flare-im-design
 #     Workflow:    publish-npm.yml
 #
-# 三个包（@flare-im/tokens、@flare-im/ui-spec、@flare-im/vue-ui）都要各配一次。
+# 三个包（@flare-im/design-tokens、@flare-im/design-spec、@flare-im/design-vue）都要各配一次。
 # 配好之后，本 workflow 就能免 token 发布。
 
 on:
@@ -46,23 +46,23 @@ jobs:
         run: npm --version
 
       # ── 按依赖顺序发布：tokens → ui-spec → vue-ui ──────────────────
-      # vue-ui 依赖 @flare-im/tokens，tokens 必须先在 registry 上可解析，
+      # vue-ui 依赖 @flare-im/design-tokens，tokens 必须先在 registry 上可解析，
       # 否则 vue-ui 的使用者装不上。
 
-      - name: 发布 @flare-im/tokens
+      - name: 发布 @flare-im/design-tokens
         run: ../.github/scripts/publish-if-new.sh
         working-directory: tokens
 
-      - name: 发布 @flare-im/ui-spec
+      - name: 发布 @flare-im/design-spec
         run: ../.github/scripts/publish-if-new.sh
         working-directory: spec
 
-      - name: 发布 @flare-im/vue-ui
+      - name: 发布 @flare-im/design-vue
         run: ../.github/scripts/publish-if-new.sh
         working-directory: packages/vue-im-ui
 
       - name: 汇总
         run: |
-          for p in @flare-im/tokens @flare-im/ui-spec @flare-im/vue-ui; do
+          for p in @flare-im/design-tokens @flare-im/design-spec @flare-im/design-vue; do
             echo "$p -> $(npm view "$p" version 2>/dev/null || echo '查询失败')"
           done

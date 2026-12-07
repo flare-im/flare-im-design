@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 
 // DoD 20 —— spec/form-keyboard-contract.json 的向量表。四端跑同一批 id，
 // tooling/check-form-keyboard.mjs 会在某一端不再验某条时报红。

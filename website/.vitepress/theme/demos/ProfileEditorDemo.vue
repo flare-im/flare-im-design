@@ -1,5 +1,5 @@
 <script setup>
-import { FlareProfileEditor } from "@flare-im/vue-ui/components";
+import { FlareProfileEditor } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const user = {

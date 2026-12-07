@@ -1,6 +1,6 @@
 import Foundation
 
-// The resolved plugin view (core SDK `ResolvedPluginView`, flare-im-plugin-protocol ui.rs / blocks.rs / inputs.rs) as
+// The resolved plugin view (core SDK `ResolvedPluginView`, flare-im-plugin-sdk-protocol ui.rs / blocks.rs / inputs.rs) as
 // data. The kit renders this shape and reads no paths; every model decodes the core's camelCase JSON as it is and
 // skips what a newer protocol adds (unknown block kinds, input kinds and keys). `spec/plugin-view-vectors.json`
 // holds the shapes and the render facts the four kits share.
@@ -142,7 +142,7 @@ public struct PluginViewAction: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// An action's target (flare-im-plugin-protocol UiActionTarget): `native` (`capability`, `params`, `into`),
+/// An action's target (flare-im-plugin-sdk-protocol UiActionTarget): `native` (`capability`, `params`, `into`),
 /// `operation` or `page`. The kit only reads a native one.
 public struct PluginActionTarget: Codable, Equatable, Hashable, Sendable {
     public let kind: String

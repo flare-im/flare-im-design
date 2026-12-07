@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareTextarea } from "@flare-im/vue-ui/components";
+import { FlareTextarea } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const a = ref("");
 const b = ref("这一刻的想法…");

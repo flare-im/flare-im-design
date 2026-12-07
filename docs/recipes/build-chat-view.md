@@ -28,7 +28,7 @@ import {
   type FlareConversationHeaderCapabilities,
   type FlareConversationHeaderConfiguration,
   type MessageMenuExtension,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 
 // Offer only what this screen wires. Tapping the avatar or title opens the details (identity `action`);
 // search is a toggle, so the header shows it pressed while the search panel is open.

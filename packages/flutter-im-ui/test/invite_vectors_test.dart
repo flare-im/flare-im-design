@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_im_ui/src/models/invite_data.dart';
+import 'package:flare_im_design/src/models/invite_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The shared invite table (spec/invite-vectors.json), run vector by vector so a

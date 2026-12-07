@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { FlareMessageBubble } from "@flare-im/vue-ui/components";
-import type { MessageLike, MessageStatusState } from "@flare-im/vue-ui/contracts";
+import { FlareMessageBubble } from "@flare-im/design-vue/components";
+import type { MessageLike, MessageStatusState } from "@flare-im/design-vue/contracts";
 import DemoStage from "./DemoStage.vue";
 import artwork from "../../../../packages/vue-im-ui/src/assets/brand/auth-technology.webp";
 

@@ -60,7 +60,7 @@ export function flareCapabilityConsentAllowsAlways(capability: string): boolean 
 
 // ── payment confirmation ───────────────────────────────────────────────────
 
-/** The order the engine hands the host (`confirmPayment.order`, flare-im-plugin-protocol PaymentConfirmationOrder). */
+/** The order the engine hands the host (`confirmPayment.order`, flare-im-plugin-sdk-protocol PaymentConfirmationOrder). */
 export interface FlarePaymentOrder {
   orderId: string;
   /** Decimal string, up to 18 fraction digits. */

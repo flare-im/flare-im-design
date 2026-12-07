@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareButton, FlareDataTable, FlareSegmentedControl } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareDataTable, FlareSegmentedControl } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 宿主拥有数据：这里用 25 条本地数据模拟服务端 —— 表格只上报下一个排序 / 页码 / 每页条数，

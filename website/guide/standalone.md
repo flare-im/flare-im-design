@@ -36,12 +36,12 @@ export const backend = reactive({
 ```vue
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useFlareI18nProvider } from "@flare-im/vue-ui/i18n";
+import { useFlareI18nProvider } from "@flare-im/design-vue/i18n";
 import {
   FlareConversationList, FlareConversationRow,
   FlareMessageList, FlareComposer, useViewportProvider, type MessageLike,
-} from "@flare-im/vue-ui";
-import "@flare-im/vue-ui/style.css";
+} from "@flare-im/design-vue";
+import "@flare-im/design-vue/style.css";
 import { backend } from "./backend";
 
 useFlareI18nProvider("en-US"); // 一次性：语言（内置 zh / en）

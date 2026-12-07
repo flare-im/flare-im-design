@@ -1,4 +1,4 @@
-import 'package:flare_im_ui/src/components/flare_unknown_message.dart';
+import 'package:flare_im_design/src/components/flare_unknown_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

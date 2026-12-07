@@ -1,5 +1,5 @@
 import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
-import type { FlarePluginMember } from "@flare-im/vue-ui";
+import type { FlarePluginMember } from "@flare-im/design-vue";
 
 /** Host-owned, read-only member choices. The supplied query must already enforce visibility. */
 export function usePluginMemberSearch(options: {

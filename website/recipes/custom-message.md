@@ -13,7 +13,7 @@
 ### Vue
 
 ~~~vue
-import { provideFlareMessageRenderers } from "@flare-im/vue-ui";
+import { provideFlareMessageRenderers } from "@flare-im/design-vue";
 import OrderCard from "./OrderCard.vue";
 provideFlareMessageRenderers({ order: OrderCard });
 ~~~

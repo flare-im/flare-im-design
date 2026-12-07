@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { FlarePluginBundleHost } from "@flare-im/vue-ui/components";
+import { FlarePluginBundleHost } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // A plugin web bundle in the kit's sandboxed frame. In an app the files come from the sandbox domain and the engine
 // answers the bridge; here a tiny page is made in the browser and a local bridge answers it: the greeting, one query,

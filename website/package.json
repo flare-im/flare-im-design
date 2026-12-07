@@ -10,8 +10,8 @@
     "test:visual": "playwright test"
   },
   "dependencies": {
-    "@flare-im/vue-ui": "2.0.0-rc.1",
-    "@flare-im/tokens": "2.0.0-rc.1",
+    "@flare-im/design-vue": "1.0.0",
+    "@flare-im/design-tokens": "1.0.0",
     "naive-ui": "^2.44.1",
     "vue-router": "^4.6.0",
     "@vicons/ionicons5": "^0.12.0",

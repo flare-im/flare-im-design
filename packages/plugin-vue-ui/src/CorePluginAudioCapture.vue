@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
-import { FlareButton } from "@flare-im/vue-ui";
-import { formatVoiceDuration, useFlareVoiceRecorderAdapter, useVoiceRecorder } from "@flare-im/vue-ui/composables";
-import { useFlareI18n } from "@flare-im/vue-ui/i18n";
+import { FlareButton } from "@flare-im/design-vue";
+import { formatVoiceDuration, useFlareVoiceRecorderAdapter, useVoiceRecorder } from "@flare-im/design-vue/composables";
+import { useFlareI18n } from "@flare-im/design-vue/i18n";
 import { corePluginCapabilityFile, type CorePluginCapabilityResult } from "./capabilityRequests";
 
 const props = defineProps<{ accept: string[]; maxBytes: number }>();

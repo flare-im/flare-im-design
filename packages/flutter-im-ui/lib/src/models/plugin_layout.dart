@@ -89,7 +89,7 @@ final Set<String> _warned = {};
 
 void _warnOnce(String key, String message) {
   assert(() {
-    if (_warned.add(key)) debugPrint('flare_im_ui: $message');
+    if (_warned.add(key)) debugPrint('flare_im_design: $message');
     return true;
   }());
 }

@@ -20,13 +20,13 @@ Flare IM Design 是一套**独立可用的跨端 IM UI 组件库**：一份框�
 ::: code-group
 
 ```bash [Vue]
-npm i @flare-im/vue-ui vue naive-ui
+npm i @flare-im/design-vue vue naive-ui
 ```
 
 ```yaml [Flutter]
 # pubspec.yaml
 dependencies:
-  flare_im_ui:
+  flare_im_design:
     path: ../../flare-im-design/packages/flutter-im-ui
 ```
 
@@ -51,8 +51,8 @@ project(":flare-im-ui-compose").projectDir =
 
 ```vue [Vue]
 <script setup>
-import { FlareMessageBubble } from "@flare-im/vue-ui";
-import "@flare-im/vue-ui/style.css";
+import { FlareMessageBubble } from "@flare-im/design-vue";
+import "@flare-im/design-vue/style.css";
 </script>
 <template>
   <FlareMessageBubble :message="msg" current-user-id="me" />

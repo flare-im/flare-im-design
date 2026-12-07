@@ -1,5 +1,5 @@
 <script setup>
-import { FlareRedPacketArch } from "@flare-im/vue-ui/components";
+import { FlareRedPacketArch } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

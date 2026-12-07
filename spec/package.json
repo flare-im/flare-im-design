@@ -1,6 +1,6 @@
 {
-  "name": "@flare-im/ui-spec",
-  "version": "2.0.0-rc.1",
+  "name": "@flare-im/design-spec",
+  "version": "1.0.0",
   "description": "Flare IM UI Kit framework-neutral component contracts, host-owned data models, states, events, and native platform mappings.",
   "license": "Apache-2.0",
   "type": "module",

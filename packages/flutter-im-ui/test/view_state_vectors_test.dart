@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // FR-057: a failed refresh over rows worth keeping does not wipe what someone was reading.

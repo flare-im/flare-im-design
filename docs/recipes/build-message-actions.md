@@ -19,7 +19,7 @@ Long-press or right-click a message to react, reply, forward, copy, recall or de
 
 ```vue
 <script setup lang="ts">
-import { FlareMessageList, findMessage, useFlareConfirm, useFlareToast, type MessageMenuExtension } from "@flare-im/vue-ui";
+import { FlareMessageList, findMessage, useFlareConfirm, useFlareToast, type MessageMenuExtension } from "@flare-im/design-vue";
 
 const confirm = useFlareConfirm();
 const toast = useFlareToast();

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The shared markdown table (`spec/markdown-preview-vectors.json`): what a markdown message reads as in a

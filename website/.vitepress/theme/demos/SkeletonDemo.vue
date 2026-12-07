@@ -1,5 +1,5 @@
 <script setup>
-import { FlareSkeleton } from "@flare-im/vue-ui/components";
+import { FlareSkeleton } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

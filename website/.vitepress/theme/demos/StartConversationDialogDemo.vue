@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareStartConversationDialog } from "@flare-im/vue-ui/components";
+import { FlareStartConversationDialog } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const open = ref(false);

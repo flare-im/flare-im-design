@@ -77,11 +77,11 @@ for (const path of guidance) {
 
 // A documented import must name a subpath the published package actually exposes.
 // The kit ships nine explicit entries and no wildcard, so a deep path such as
-// `@flare-im/vue-ui/shared/icons` resolves in this monorepo and fails for every
+// `@flare-im/design-vue/shared/icons` resolves in this monorepo and fails for every
 // consumer who copies it.
 const exportedEntries = {
-  "@flare-im/vue-ui": new Set(Object.keys(JSON.parse(readFileSync(join(root, "packages/vue-im-ui/package.json"), "utf8")).exports ?? {})),
-  "@flare-im/tokens": new Set(Object.keys(JSON.parse(readFileSync(join(root, "tokens/package.json"), "utf8")).exports ?? {})),
+  "@flare-im/design-vue": new Set(Object.keys(JSON.parse(readFileSync(join(root, "packages/vue-im-ui/package.json"), "utf8")).exports ?? {})),
+  "@flare-im/design-tokens": new Set(Object.keys(JSON.parse(readFileSync(join(root, "tokens/package.json"), "utf8")).exports ?? {})),
 };
 let documentedImports = 0;
 for (const path of guidance) {

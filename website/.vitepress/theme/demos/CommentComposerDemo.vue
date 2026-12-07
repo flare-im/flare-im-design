@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareCommentComposer } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareCommentComposer } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const text = ref(""); const error = ref(""); const busy = ref(false);
 const target = { id: "c1", author: { id: "peer", name: "陈默" }, text: "下次一起去😀" };

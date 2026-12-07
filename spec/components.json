@@ -1,7 +1,7 @@
 {
   "$schema": "./spec.schema.md",
-  "version": "2.0.0-rc.1",
-  "note": "L2 — framework-neutral component catalogue for the Flare IM UI Kit. Each component is one contract (props/states/events + host-owned data source), realised natively per platform. Grounded in the current @flare-im/vue-ui reference implementation (props/events extracted from source).",
+  "version": "1.0.0",
+  "note": "L2 — framework-neutral component catalogue for the Flare IM UI Kit. Each component is one contract (props/states/events + host-owned data source), realised natively per platform. Grounded in the current @flare-im/design-vue reference implementation (props/events extracted from source).",
   "categories": [
     "General",
     "Layout",
@@ -5200,11 +5200,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAvatar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAvatar"
         },
         "ios": {
@@ -5294,11 +5294,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAppLayout"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAppLayout"
         },
         "ios": {
@@ -5404,11 +5404,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAdaptiveNavigation"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAdaptiveNavigation"
         },
         "ios": {
@@ -5476,11 +5476,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMobileAppShell"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMobileAppShell"
         },
         "ios": {
@@ -5636,11 +5636,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDesktopAppShell"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDesktopAppShell"
         },
         "ios": {
@@ -5670,8 +5670,8 @@
         "screenReaderSemantics": "Expose navigation and each visible pane as separate landmarks."
       },
       "notes": {
-        "en": "Desktop keyboard commands (Escape → closeOverlay, ⌘/Ctrl+K → openCommandPalette, ⌘/Ctrl+F → openSearch, ⌘/Ctrl+N → newConversation, ⌘/Ctrl+Shift+D → toggleDetails, ⌘/Ctrl+, → openSettings, Alt+/ → moreActions) are emitted as one `command` event; the host owns what each command does. This shell absorbed the former DesktopWorkbench pattern in 2.0.0-rc.1.",
-        "zh": "桌面键盘命令（Escape → closeOverlay，⌘/Ctrl+K → openCommandPalette，⌘/Ctrl+F → openSearch，⌘/Ctrl+N → newConversation，⌘/Ctrl+Shift+D → toggleDetails，⌘/Ctrl+, → openSettings，Alt+/ → moreActions）统一以 `command` 事件发出，命令的语义由宿主决定。2.0.0-rc.1 起本组件吸收了原 DesktopWorkbench 模式。"
+        "en": "Desktop keyboard commands (Escape → closeOverlay, ⌘/Ctrl+K → openCommandPalette, ⌘/Ctrl+F → openSearch, ⌘/Ctrl+N → newConversation, ⌘/Ctrl+Shift+D → toggleDetails, ⌘/Ctrl+, → openSettings, Alt+/ → moreActions) are emitted as one `command` event; the host owns what each command does. This shell absorbed the former DesktopWorkbench pattern in 1.0.0.",
+        "zh": "桌面键盘命令（Escape → closeOverlay，⌘/Ctrl+K → openCommandPalette，⌘/Ctrl+F → openSearch，⌘/Ctrl+N → newConversation，⌘/Ctrl+Shift+D → toggleDetails，⌘/Ctrl+, → openSettings，Alt+/ → moreActions）统一以 `command` 事件发出，命令的语义由宿主决定。1.0.0 起本组件吸收了原 DesktopWorkbench 模式。"
       }
     },
     {
@@ -5732,11 +5732,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationListContainer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationListContainer"
         },
         "ios": {
@@ -5846,11 +5846,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFriendListContainer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFriendListContainer"
         },
         "ios": {
@@ -5980,11 +5980,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareWorkspaceFrame"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareWorkspaceFrame"
         },
         "ios": {
@@ -6084,11 +6084,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIMAppKit"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIMAppKit"
         },
         "ios": {
@@ -6188,11 +6188,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageStatus"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageStatus"
         },
         "ios": {
@@ -6334,11 +6334,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageMeta"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageMeta"
         },
         "ios": {
@@ -6493,11 +6493,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationList"
         },
         "ios": {
@@ -6650,11 +6650,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationRow"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationRow"
         },
         "ios": {
@@ -6776,11 +6776,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationDetails"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationDetails"
         },
         "ios": {
@@ -6849,11 +6849,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStartConversationDialog"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStartConversationSheet"
         },
         "ios": {
@@ -7075,11 +7075,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageBubble"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageBubble"
         },
         "ios": {
@@ -7532,11 +7532,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageList"
         },
         "ios": {
@@ -7760,11 +7760,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationHeader"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationHeader"
         },
         "ios": {
@@ -7941,11 +7941,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareChatWorkspace"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareChatWorkspace"
         },
         "ios": {
@@ -8038,11 +8038,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePinnedMessageBar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePinnedMessageBar"
         },
         "ios": {
@@ -8203,11 +8203,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageContentView"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageContentView"
         },
         "ios": {
@@ -8317,11 +8317,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTextMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTextMessage"
         },
         "ios": {
@@ -8415,11 +8415,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRichTextMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRichTextMessage"
         },
         "ios": {
@@ -8554,11 +8554,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageMessage"
         },
         "ios": {
@@ -8641,11 +8641,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageGroupMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageGroupMessage"
         },
         "ios": {
@@ -8769,11 +8769,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVideoMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVideoMessage"
         },
         "ios": {
@@ -8932,11 +8932,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoiceMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoiceMessage"
         },
         "ios": {
@@ -9076,11 +9076,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFileMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFileMessage"
         },
         "ios": {
@@ -9191,11 +9191,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareLocationMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareLocationMessage"
         },
         "ios": {
@@ -9282,11 +9282,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactMessage"
         },
         "ios": {
@@ -9398,11 +9398,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareLinkCardMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareLinkCardMessage"
         },
         "ios": {
@@ -9491,11 +9491,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoteMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoteMessage"
         },
         "ios": {
@@ -9585,11 +9585,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTaskMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTaskMessage"
         },
         "ios": {
@@ -9696,11 +9696,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStickerMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStickerMessage"
         },
         "ios": {
@@ -9784,11 +9784,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmojiMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmojiMessage"
         },
         "ios": {
@@ -9848,11 +9848,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSystemMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSystemMessage"
         },
         "ios": {
@@ -10319,11 +10319,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposer"
         },
         "ios": {
@@ -10336,8 +10336,8 @@
         }
       },
       "notes": {
-        "en": "Responsibility boundary (2.0.0-rc.1): the composer owns the draft, panels and keyboard and composes the parts — ComposerReplyStrip, ComposerSendButton, MentionPicker and ComposerActionPanel are public, the upload strip / format strip / voice panel are private. Uploads stay host-owned (`uploadItems` in, `retryUpload` / `removeUpload` out); the mention roster is host-provided; microphone access goes through the injectable voice-recorder adapter (`provideFlareVoiceRecorder`, default = web MediaRecorder), never through the browser directly; file drops hand `File[]` to the host. Send results: Flutter `onSend` returns `FutureOr<bool>` (busy while pending, clears only on true); Compose hoists the text with `value` / `onValueChange` and iOS with the `text` binding, so hosts restore a failed send themselves. Vue offers voice only with `sendVoiceHandler` or a send-voice listener, and then shows the microphone in both toolbar presets. On Flutter, SwiftUI and Compose the \"+\" voice tile is the composer's own: it closes the panel and opens the recorder the voice key opens (when voice is enabled, a voice-send callback exists and the voice tool is offered), and the host gets the recording through the voice-send callback; otherwise the tile goes to the host's action callback. Camera (`camera`, the composer menu's photo item): on Vue the composer serves it itself when the platform offers an image picker — `pickImages({ camera: true })`, which the web adapter answers with an `<input type=\"file\" accept=\"image/*\" capture=\"environment\">` — and the photo goes out as `filesDrop`, the way picked pictures do; without a picker it stays the `build` intent. The native composers hand `camera` to the host's action callback, and the host takes the photo (Flutter: image_picker). Vue voice capture is tap-to-record with explicit pause, review, discard and send. The compact review stays one row on phones, errors remain until a new action, and loss of connectivity pauses capture while retaining the clip for retry. Pending playback is invalidated on source changes and unmount.",
-        "zh": "职责边界（2.0.0-rc.1）：Composer 只持有草稿、面板与键盘，其余组合部件——ComposerReplyStrip、ComposerSendButton、MentionPicker、ComposerActionPanel 为公开部件，上传条 / 格式条 / 语音面板为私有部件。上传由宿主持有（传入 `uploadItems`，回传 `retryUpload` / `removeUpload`）；@ 名册由宿主提供；麦克风经可注入的录音适配器（`provideFlareVoiceRecorder`，默认 Web MediaRecorder），组件不直接碰浏览器；文件拖入把 `File[]` 交给宿主。 发送结果：Flutter `onSend` 返回 `FutureOr<bool>`（等待中显示忙碌，仅为 true 时清空）；Compose 用 `value` / `onValueChange`、iOS 用 `text` 绑定托管文本，失败时由宿主恢复。Vue 只有提供 `sendVoiceHandler` 或监听 send-voice 时才提供语音，此时两种工具栏预设都显示麦克风。Flutter、SwiftUI、Compose 的「+」面板 voice 项由输入框自己处理：收起面板，打开与语音键同一个录音器（需开启语音、有语音发送回调且提供 voice 工具），录音经语音发送回调交给宿主；否则交给宿主的动作回调。 拍摄（`camera`，输入框菜单里的拍照项）：Vue 在平台提供图片选择器时自己处理——调用 `pickImages({ camera: true })`，Web 适配器用 `<input type=\"file\" accept=\"image/*\" capture=\"environment\">` 应答——照片与选中的图片一样经 `filesDrop` 交给宿主；没有选择器时仍是 `build` 意图。原生输入框把 `camera` 交给宿主的动作回调，由宿主拍照（Flutter 为 image_picker）。 Vue 语音采用点击录音、明确暂停／试听／删除／发送；手机试听操作保持单行，错误保留到下一次操作，断线时暂停并保留录音供重试。更换音源与卸载时作废未完成的播放。"
+        "en": "Responsibility boundary (1.0.0): the composer owns the draft, panels and keyboard and composes the parts — ComposerReplyStrip, ComposerSendButton, MentionPicker and ComposerActionPanel are public, the upload strip / format strip / voice panel are private. Uploads stay host-owned (`uploadItems` in, `retryUpload` / `removeUpload` out); the mention roster is host-provided; microphone access goes through the injectable voice-recorder adapter (`provideFlareVoiceRecorder`, default = web MediaRecorder), never through the browser directly; file drops hand `File[]` to the host. Send results: Flutter `onSend` returns `FutureOr<bool>` (busy while pending, clears only on true); Compose hoists the text with `value` / `onValueChange` and iOS with the `text` binding, so hosts restore a failed send themselves. Vue offers voice only with `sendVoiceHandler` or a send-voice listener, and then shows the microphone in both toolbar presets. On Flutter, SwiftUI and Compose the \"+\" voice tile is the composer's own: it closes the panel and opens the recorder the voice key opens (when voice is enabled, a voice-send callback exists and the voice tool is offered), and the host gets the recording through the voice-send callback; otherwise the tile goes to the host's action callback. Camera (`camera`, the composer menu's photo item): on Vue the composer serves it itself when the platform offers an image picker — `pickImages({ camera: true })`, which the web adapter answers with an `<input type=\"file\" accept=\"image/*\" capture=\"environment\">` — and the photo goes out as `filesDrop`, the way picked pictures do; without a picker it stays the `build` intent. The native composers hand `camera` to the host's action callback, and the host takes the photo (Flutter: image_picker). Vue voice capture is tap-to-record with explicit pause, review, discard and send. The compact review stays one row on phones, errors remain until a new action, and loss of connectivity pauses capture while retaining the clip for retry. Pending playback is invalidated on source changes and unmount.",
+        "zh": "职责边界（1.0.0）：Composer 只持有草稿、面板与键盘，其余组合部件——ComposerReplyStrip、ComposerSendButton、MentionPicker、ComposerActionPanel 为公开部件，上传条 / 格式条 / 语音面板为私有部件。上传由宿主持有（传入 `uploadItems`，回传 `retryUpload` / `removeUpload`）；@ 名册由宿主提供；麦克风经可注入的录音适配器（`provideFlareVoiceRecorder`，默认 Web MediaRecorder），组件不直接碰浏览器；文件拖入把 `File[]` 交给宿主。 发送结果：Flutter `onSend` 返回 `FutureOr<bool>`（等待中显示忙碌，仅为 true 时清空）；Compose 用 `value` / `onValueChange`、iOS 用 `text` 绑定托管文本，失败时由宿主恢复。Vue 只有提供 `sendVoiceHandler` 或监听 send-voice 时才提供语音，此时两种工具栏预设都显示麦克风。Flutter、SwiftUI、Compose 的「+」面板 voice 项由输入框自己处理：收起面板，打开与语音键同一个录音器（需开启语音、有语音发送回调且提供 voice 工具），录音经语音发送回调交给宿主；否则交给宿主的动作回调。 拍摄（`camera`，输入框菜单里的拍照项）：Vue 在平台提供图片选择器时自己处理——调用 `pickImages({ camera: true })`，Web 适配器用 `<input type=\"file\" accept=\"image/*\" capture=\"environment\">` 应答——照片与选中的图片一样经 `filesDrop` 交给宿主；没有选择器时仍是 `build` 意图。原生输入框把 `camera` 交给宿主的动作回调，由宿主拍照（Flutter 为 image_picker）。 Vue 语音采用点击录音、明确暂停／试听／删除／发送；手机试听操作保持单行，错误保留到下一次操作，断线时暂停并保留录音供重试。更换音源与卸载时作废未完成的播放。"
       },
       "model": {
         "prop": "modelValue",
@@ -10524,11 +10524,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoiceHoldButton"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoiceHoldButton"
         },
         "ios": {
@@ -10638,11 +10638,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerActionPanel"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposerActionPanel"
         },
         "ios": {
@@ -10818,11 +10818,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmojiStickerPicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmojiStickerPicker"
         },
         "ios": {
@@ -10950,7 +10950,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerMediaPreview"
         }
       },
@@ -11026,11 +11026,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerSendButton"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposerSendButton"
         },
         "ios": {
@@ -11155,11 +11155,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerReplyStrip"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareComposerReplyStrip"
         },
         "ios": {
@@ -11250,11 +11250,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareComposerRichInput"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRichMarkdownInput"
         },
         "ios": {
@@ -11441,11 +11441,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageActionSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageActionSheet"
         },
         "ios": {
@@ -11641,11 +11641,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImagePreview"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImagePreview"
         },
         "ios": {
@@ -11791,11 +11791,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVideoPreview"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVideoPlayer"
         },
         "ios": {
@@ -11897,11 +11897,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMarkdownPreview"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMarkdownPreview"
         },
         "ios": {
@@ -12013,11 +12013,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchBar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchBar"
         },
         "ios": {
@@ -12384,11 +12384,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInput"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInput"
         },
         "ios": {
@@ -12532,11 +12532,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePinInput"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePinInput"
         },
         "ios": {
@@ -12690,11 +12690,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInviteCodeField"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInviteCodeField"
         },
         "ios": {
@@ -12800,11 +12800,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmptyState"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmptyState"
         },
         "ios": {
@@ -12921,11 +12921,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStatusBanner"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStatusBanner"
         },
         "ios": {
@@ -13009,11 +13009,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConnectionNotice"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConnectionNotice"
         },
         "ios": {
@@ -13151,11 +13151,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAccessDiagnostics"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAccessDiagnostics"
         },
         "ios": {
@@ -13336,11 +13336,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUpdatePrompt"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUpdatePrompt"
         },
         "ios": {
@@ -13429,11 +13429,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProgressBar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProgressBar"
         },
         "ios": {
@@ -13554,11 +13554,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFilterTabs"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFilterTabs"
         },
         "ios": {
@@ -13678,11 +13678,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnreadBadge"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnreadBadge"
         }
       },
@@ -13808,11 +13808,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareActivityList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareActivityList"
         }
       },
@@ -13964,11 +13964,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactList"
         },
         "ios": {
@@ -14107,11 +14107,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactItem"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactItem"
         },
         "ios": {
@@ -14214,11 +14214,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactDetail"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactDetail"
         },
         "ios": {
@@ -14401,11 +14401,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupDetail"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupDetail"
         },
         "ios": {
@@ -14526,11 +14526,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNewFriendRequests"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNewFriendRequests"
         },
         "ios": {
@@ -14636,11 +14636,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupList"
         },
         "ios": {
@@ -14755,11 +14755,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProfilePanel"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProfilePanel"
         },
         "ios": {
@@ -14880,11 +14880,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProfileEditor"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProfileEditor"
         },
         "ios": {
@@ -14962,11 +14962,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSettingsList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSettingsList"
         },
         "ios": {
@@ -15064,11 +15064,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVersionPanel"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVersionPanel"
         },
         "ios": {
@@ -15297,11 +15297,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallView"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallView"
         },
         "ios": {
@@ -15423,11 +15423,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIncomingCall"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIncomingCall"
         },
         "ios": {
@@ -15574,11 +15574,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallControls"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallControls"
         },
         "ios": {
@@ -15710,11 +15710,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareResponsiveLayout"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareResponsiveLayout"
         },
         "ios": {
@@ -15926,11 +15926,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupCallView"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupCallView"
         },
         "ios": {
@@ -16128,11 +16128,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallRecordCard"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallRecordCard"
         },
         "ios": {
@@ -16224,11 +16224,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTypingIndicator"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTypingIndicator"
         },
         "ios": {
@@ -16268,11 +16268,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnreadDivider"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnreadDivider"
         },
         "ios": {
@@ -16314,11 +16314,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScrollToLatest"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScrollToLatest"
         },
         "ios": {
@@ -16378,11 +16378,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareProfileCard"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareProfileCard"
         },
         "ios": {
@@ -16503,11 +16503,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupMemberGrid"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupMemberGrid"
         },
         "ios": {
@@ -16584,11 +16584,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareReactionSummary"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareReactionSummary"
         },
         "ios": {
@@ -16794,11 +16794,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareReadReceiptSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareReadReceiptSheet"
         },
         "ios": {
@@ -16929,11 +16929,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMessageBatchToolbar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMessageBatchToolbar"
         },
         "ios": {
@@ -17024,11 +17024,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMentionPicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMentionPicker"
         },
         "ios": {
@@ -17096,11 +17096,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareQuickPhrases"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareQuickPhrases"
         },
         "ios": {
@@ -17169,11 +17169,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchResults"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchResults"
         },
         "ios": {
@@ -17265,11 +17265,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSkeleton"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSkeleton"
         },
         "ios": {
@@ -17380,11 +17380,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareForwardPicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareForwardPicker"
         },
         "ios": {
@@ -17493,11 +17493,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareToast"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareToast"
         },
         "ios": {
@@ -17624,11 +17624,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallDock"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallDock"
         },
         "ios": {
@@ -17715,11 +17715,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAnnouncementBanner"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAnnouncementBanner"
         },
         "ios": {
@@ -17784,11 +17784,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDatePill"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDatePill"
         },
         "ios": {
@@ -17905,11 +17905,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketCard"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketCard"
         },
         "ios": {
@@ -18059,11 +18059,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketOpenSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketOpenSheet"
         },
         "ios": {
@@ -18189,11 +18189,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketDetail"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketDetail"
         },
         "ios": {
@@ -18374,11 +18374,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketPage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketPage"
         },
         "ios": {
@@ -18623,11 +18623,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketComposer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketComposer"
         },
         "ios": {
@@ -18799,11 +18799,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePaymentConfirmation"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePaymentConfirmation"
         },
         "ios": {
@@ -18918,11 +18918,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCapabilityConsent"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCapabilityConsent"
         },
         "ios": {
@@ -19271,7 +19271,7 @@
           "symbol": "FlarePluginBundleHost"
         },
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginBundleHost"
         },
         "ios": {
@@ -19411,11 +19411,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDocumentCapture"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDocumentCapture"
         },
         "ios": {
@@ -19880,11 +19880,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginView"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginView"
         },
         "ios": {
@@ -20187,11 +20187,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginForm"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginForm"
         },
         "ios": {
@@ -20430,11 +20430,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginDetailSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginDetailSheet"
         },
         "ios": {
@@ -20866,11 +20866,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginPage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginPage"
         },
         "ios": {
@@ -21032,11 +21032,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePluginUpgradeNotice"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePluginUpgradeNotice"
         },
         "ios": {
@@ -21215,11 +21215,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAccountView"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAccountView"
         },
         "ios": {
@@ -21289,11 +21289,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSlashCommandMenu"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSlashCommandMenu"
         },
         "ios": {
@@ -21379,11 +21379,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTranslationView"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTranslationView"
         },
         "ios": {
@@ -21433,11 +21433,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareQrMatrix"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareQrMatrix"
         },
         "ios": {
@@ -21551,11 +21551,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareQRCard"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareQRCard"
         },
         "ios": {
@@ -21712,11 +21712,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMyInvitePanel"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMyInvitePanel"
         },
         "ios": {
@@ -21788,11 +21788,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageGrid"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageGrid"
         },
         "ios": {
@@ -21878,11 +21878,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoiceRecordingBar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoiceRecordingBar"
         },
         "ios": {
@@ -21942,11 +21942,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePollComposer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePollComposer"
         },
         "ios": {
@@ -22098,11 +22098,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareLocationPicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareLocationPicker"
         },
         "ios": {
@@ -22264,11 +22264,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactPicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactPicker"
         },
         "ios": {
@@ -22344,11 +22344,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareChatWallpaperPicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareChatWallpaperPicker"
         },
         "ios": {
@@ -22511,11 +22511,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationActionSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationActionSheet"
         },
         "ios": {
@@ -22736,11 +22736,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationBatchToolbar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationBatchToolbar"
         },
         "ios": {
@@ -22888,11 +22888,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareVoicePlayer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareVoicePlayer"
         },
         "ios": {
@@ -23009,11 +23009,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnknownMessage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnknownMessage"
         },
         "ios": {
@@ -23092,11 +23092,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareEmojiPicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareEmojiPicker"
         },
         "ios": {
@@ -23164,11 +23164,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStickerPanel"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStickerPanel"
         },
         "ios": {
@@ -23245,11 +23245,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSegmentedControl"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSegmentedControl"
         },
         "ios": {
@@ -23333,11 +23333,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScreenHeader"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScreenHeader"
         },
         "ios": {
@@ -23435,11 +23435,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentCard"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentCard"
         },
         "ios": {
@@ -23584,11 +23584,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentComposer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentComposer"
         },
         "ios": {
@@ -23707,11 +23707,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentActionPopover"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentActionPopover"
         },
         "ios": {
@@ -23810,11 +23810,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentsCoverHeader"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentsCoverHeader"
         },
         "ios": {
@@ -23911,11 +23911,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCommentThread"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCommentThread"
         },
         "ios": {
@@ -23977,11 +23977,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTopicChip"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTopicChip"
         },
         "ios": {
@@ -24145,11 +24145,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareButton"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareButton"
         },
         "ios": {
@@ -24294,11 +24294,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIconButton"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIconButton"
         },
         "ios": {
@@ -24453,11 +24453,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFormField"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFormField"
         },
         "ios": {
@@ -24550,11 +24550,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSwitch"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSwitch"
         },
         "ios": {
@@ -24682,11 +24682,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCheckbox"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCheckbox"
         },
         "ios": {
@@ -24777,11 +24777,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRadioGroup"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRadioGroup"
         },
         "ios": {
@@ -25019,11 +25019,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSelect"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSelect"
         },
         "ios": {
@@ -25228,11 +25228,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTextarea"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTextarea"
         },
         "ios": {
@@ -25383,11 +25383,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStepper"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStepper"
         },
         "ios": {
@@ -25500,11 +25500,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSlider"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSlider"
         },
         "ios": {
@@ -25617,11 +25617,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRating"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRating"
         },
         "ios": {
@@ -25735,11 +25735,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTimePicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTimePicker"
         },
         "ios": {
@@ -25944,11 +25944,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDatePicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDatePicker"
         },
         "ios": {
@@ -26095,11 +26095,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareIcon"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareIcon"
         },
         "ios": {
@@ -26197,7 +26197,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUiProvider"
         }
       },
@@ -26391,11 +26391,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareConversationWorkspace"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareConversationWorkspace"
         },
         "ios": {
@@ -26477,11 +26477,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentsVisibilityRuleList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentsVisibilityRuleList"
         },
         "ios": {
@@ -26558,11 +26558,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareContactMatchList"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareContactMatchList"
         },
         "ios": {
@@ -26651,11 +26651,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAnnouncementReadBar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAnnouncementReadBar"
         },
         "ios": {
@@ -26757,11 +26757,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMomentAudienceSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMomentAudienceSheet"
         },
         "ios": {
@@ -26898,11 +26898,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTransferProgress"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTransferProgress"
         },
         "ios": {
@@ -27046,11 +27046,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchPanel"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchPanel"
         },
         "ios": {
@@ -27093,7 +27093,7 @@
         ]
       },
       "slotReasons": {
-        "idle": "The native panels draw the idle line themselves and have no recent-search list yet (RecentSearches is Vue only in 2.0.0-rc.1); the slot arrives on a platform together with that list, not before it has anything to hold."
+        "idle": "The native panels draw the idle line themselves and have no recent-search list yet (RecentSearches is Vue only in 1.0.0); the slot arrives on a platform together with that list, not before it has anything to hold."
       },
       "eventPlatforms": {
         "cancel": [
@@ -27148,16 +27148,16 @@
         }
       ],
       "notes": {
-        "en": "A part of a search page's idle state: put it in [SearchPanel](/en/components/search-panel)'s `idle` slot and pass `search` to `pick`. Vue only in 2.0.0-rc.1: the native search panels have no idle slot yet.",
-        "zh": "搜索页空闲态的一部分：放进 [SearchPanel](/components/search-panel) 的 `idle` 插槽，把 `search` 接到 `pick`。2.0.0-rc.1 仅 Vue：原生搜索面板还没有空闲态插槽。"
+        "en": "A part of a search page's idle state: put it in [SearchPanel](/en/components/search-panel)'s `idle` slot and pass `search` to `pick`. Vue only in 1.0.0: the native search panels have no idle slot yet.",
+        "zh": "搜索页空闲态的一部分：放进 [SearchPanel](/components/search-panel) 的 `idle` 插槽，把 `search` 接到 `pick`。1.0.0 仅 Vue：原生搜索面板还没有空闲态插槽。"
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRecentSearches"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRecentSearches"
         }
       },
@@ -27262,11 +27262,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTransferQueue"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTransferQueue"
         },
         "ios": {
@@ -27357,11 +27357,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCapabilityBoundary"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCapabilityBoundary"
         },
         "ios": {
@@ -27509,11 +27509,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDangerConfirm"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDangerConfirm"
         },
         "ios": {
@@ -27710,11 +27710,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePermissionPrompt"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlarePermissionPrompt"
         },
         "ios": {
@@ -27784,11 +27784,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInAppNotificationBanner"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInAppNotificationBanner"
         },
         "ios": {
@@ -27856,11 +27856,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInAppNotificationHost"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareInAppNotificationHost"
         },
         "ios": {
@@ -28054,11 +28054,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSearchDateRangeFilter"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSearchDateRangeFilter"
         },
         "ios": {
@@ -28146,11 +28146,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMemberPanel"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMemberPanel"
         },
         "ios": {
@@ -28281,11 +28281,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUnknownUserPlaceholder"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareUnknownUserPlaceholder"
         },
         "ios": {
@@ -28444,11 +28444,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRelationActionBar"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRelationActionBar"
         },
         "ios": {
@@ -28709,11 +28709,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareGroupPermissionMatrix"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareGroupPermissionMatrix"
         },
         "ios": {
@@ -28904,11 +28904,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMemberRoleSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMemberRoleSheet"
         },
         "ios": {
@@ -29006,11 +29006,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDeviceSessions"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDeviceSessions"
         },
         "ios": {
@@ -29104,11 +29104,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNotificationPreferences"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNotificationPreferences"
         },
         "ios": {
@@ -29228,11 +29228,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNotificationDeliverySettings"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNotificationDeliverySettings"
         },
         "ios": {
@@ -29349,11 +29349,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNotificationAlertSettings"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareNotificationAlertSettings"
         },
         "ios": {
@@ -29569,11 +29569,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareStorageUsage"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareStorageUsage"
         },
         "ios": {
@@ -29675,11 +29675,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMediaCenter"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareMediaCenter"
         },
         "ios": {
@@ -29783,11 +29783,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallDevicePicker"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallDevicePicker"
         },
         "ios": {
@@ -30007,11 +30007,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScreenShare"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScreenShare"
         },
         "ios": {
@@ -30139,11 +30139,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCommandPalette"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCommandPalette"
         },
         "ios": {
@@ -30278,11 +30278,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareScreen"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareScreen"
         },
         "ios": {
@@ -30411,11 +30411,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareAuthShell"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareAuthShell"
         },
         "ios": {
@@ -30573,11 +30573,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareBottomSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareBottomSheet"
         },
         "ios": {
@@ -30608,8 +30608,8 @@
         "screenReaderSemantics": "Announce the title as the dialog name; the backdrop is inert; the body behind is aria-hidden while open."
       },
       "notes": {
-        "zh": "各端统一的短任务承载面，宿主不必再调用系统面板。`presentation=\"auto\"`（四端默认）在手机形态为底部面板，其它形态把内容交给 Modal；长驻的次级内容属于 Drawer，不放这里。Vue 由 `open` 呈现（形态判据是 `platform.capabilities.value.bottomSheet`）。Flutter 用 `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` 与 `FlareBottomSheet.prompt` 呈现；`listenable` 每次通知都重新运行 `builder`，内容里随宿主状态变化的参数（如选择器的 `sending`）随之更新，宿主不必再自己包一层 builder，fill 模式下每次重建都会重新判断内容是否自带标题；形态判据是 `flareCapabilitiesOf(context).bottomSheet`。iOS 用包裹 `BottomSheetView` 的 `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` 呈现（`size: .large` 占满大档位，用于搜索、选择器与自带 NavigationStack 的流程）；presentation 与 dismissible 在这个呈现器上，不在 `BottomSheetView` 上；形态判据是 `@Environment(\\.flareCompactOverlays)`，内容用 `.flareLayerDismissDisabled(_:)` 锁住关闭。Compose 直接组合 `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`，它是对话框窗口，内容自己负责滚动；形态判据是 `flareCompactOverlays()`。DangerConfirm、FormSheet 与提示框在四端遵循同一条 auto 规则。定高模式：`fill` 时面板占满自己的上限，把把手（和标题）下方的剩余高度交给内容，与 Modal 的 `fill` 相同；内容自己负责滚动。自带标题栏（标题加「取消」）的内容要声明这一点，`fill` 时面板就只把 `title` 当可及名称：Vue 由内容在 setup 里调用 `useFlareSheetOwnHeader()`（从 `@flare-im/vue-ui/composables` 导入，Kit 的 LocationPicker、ContactPicker 已调用）；Flutter 由 `FlareBottomSheet.show(fill: true, builder:)` 返回的组件实现 `FlareSheetOwnHeader`（FlareLocationPicker、FlareContactPicker 已实现）；iOS 由内容调用公开的 View 修饰符 `.flareSheetOwnHeader()`（`flareSheetOwnHeader(false)` 可撤销），经 PreferenceKey `FlareSheetOwnHeaderKey` 往上报，`BottomSheetView(title:titleHidden:maxHeight:fill:content:)` 与 `flareBottomSheet(isPresented:|item:, …, fill:)` 读取；Compose 由内容调用公开的 `@Composable fun FlareSheetOwnHeader()`，向 `BottomSheet(…, fill = true)` 提供的 CompositionLocal（内部名 `LocalFlareSheetHeader`）登记、离开组合时注销，面板把 title 作为 paneTitle 和可及名称。两端 Kit 的 LocationPickerView / LocationPicker、ContactPickerView / ContactPicker 都声明自带标题。不加 `fill` 时行为不变：除非 titleHidden，标题照画。 Vue 页面级浮层跟随 VisualViewport 的可见高度与平移（软键盘），保持输入节点、草稿和焦点；关闭/卸载清理监听。缩放及文档内嵌预览不套用外层视口。FormSheet 字段区可滚动、操作区保持可见；真实设备仍需检查软键盘和安全区。",
-        "en": "The kit's surface for short, focused tasks on every platform, so hosts never reach for system sheets. `presentation=\"auto\"` (the default on all four platforms) is a bottom sheet on the phone form factor and otherwise shows the content in Modal; long-lived secondary content belongs in Drawer, not here. Vue renders it from `open` (the form factor is `platform.capabilities.value.bottomSheet`). Flutter presents it with `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` and `FlareBottomSheet.prompt`; `builder` runs again whenever `listenable` notifies, so content that takes changing host state (a picker's `sending`) stays current without a builder of the host's own, and in fill mode the own-header check runs on every rebuild; the form factor is `flareCapabilitiesOf(context).bottomSheet`. iOS presents it with `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` around `BottomSheetView` (`size: .large` fills the large detent for search, pickers and flows with their own NavigationStack); presentation and dismissible live on that presenter, not on `BottomSheetView`; the form factor is `@Environment(\\.flareCompactOverlays)`, and content locks dismissal with `.flareLayerDismissDisabled(_:)`. Compose composes `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`, a dialog window whose content owns its scrolling; `flareCompactOverlays()` is its form-factor resolver. DangerConfirm, FormSheet and prompts follow the same auto rule on all four platforms. Fill mode: with `fill` the surface takes its whole cap and hands the content the rest of the height under the grip (and the title), as Modal's `fill` does; the content owns its scrolling. Content that draws its own header row (a title with Cancel) declares it, and with `fill` the sheet then keeps `title` as the accessible name only: Vue — the content calls `useFlareSheetOwnHeader()` in setup (from `@flare-im/vue-ui/composables`; the kit's LocationPicker and ContactPicker do); Flutter — the widget `FlareBottomSheet.show(fill: true, builder:)` returns implements `FlareSheetOwnHeader` (FlareLocationPicker and FlareContactPicker do); iOS — the content calls the public View modifier `.flareSheetOwnHeader()` (`flareSheetOwnHeader(false)` withdraws it), reported up through the PreferenceKey `FlareSheetOwnHeaderKey` and read by `BottomSheetView(title:titleHidden:maxHeight:fill:content:)` and `flareBottomSheet(isPresented:|item:, …, fill:)`; Compose — the content calls the public `@Composable fun FlareSheetOwnHeader()`, which registers with the CompositionLocal `BottomSheet(…, fill = true)` provides (internally `LocalFlareSheetHeader`) and unregisters when it leaves the composition, and the sheet keeps title as its paneTitle and accessible name. The kit's LocationPickerView / LocationPicker and ContactPickerView / ContactPicker declare it on both. Without `fill`, nothing changes: the title is drawn unless titleHidden. Vue body-level surfaces follow VisualViewport height and pan while preserving the field, draft and focus. Closing/unmounting removes listeners. Pinch zoom and scoped documentation previews keep browser/host geometry. FormSheet fields scroll with actions visible; physical keyboards and safe areas still need device checks."
+        "zh": "各端统一的短任务承载面，宿主不必再调用系统面板。`presentation=\"auto\"`（四端默认）在手机形态为底部面板，其它形态把内容交给 Modal；长驻的次级内容属于 Drawer，不放这里。Vue 由 `open` 呈现（形态判据是 `platform.capabilities.value.bottomSheet`）。Flutter 用 `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` 与 `FlareBottomSheet.prompt` 呈现；`listenable` 每次通知都重新运行 `builder`，内容里随宿主状态变化的参数（如选择器的 `sending`）随之更新，宿主不必再自己包一层 builder，fill 模式下每次重建都会重新判断内容是否自带标题；形态判据是 `flareCapabilitiesOf(context).bottomSheet`。iOS 用包裹 `BottomSheetView` 的 `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` 呈现（`size: .large` 占满大档位，用于搜索、选择器与自带 NavigationStack 的流程）；presentation 与 dismissible 在这个呈现器上，不在 `BottomSheetView` 上；形态判据是 `@Environment(\\.flareCompactOverlays)`，内容用 `.flareLayerDismissDisabled(_:)` 锁住关闭。Compose 直接组合 `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`，它是对话框窗口，内容自己负责滚动；形态判据是 `flareCompactOverlays()`。DangerConfirm、FormSheet 与提示框在四端遵循同一条 auto 规则。定高模式：`fill` 时面板占满自己的上限，把把手（和标题）下方的剩余高度交给内容，与 Modal 的 `fill` 相同；内容自己负责滚动。自带标题栏（标题加「取消」）的内容要声明这一点，`fill` 时面板就只把 `title` 当可及名称：Vue 由内容在 setup 里调用 `useFlareSheetOwnHeader()`（从 `@flare-im/design-vue/composables` 导入，Kit 的 LocationPicker、ContactPicker 已调用）；Flutter 由 `FlareBottomSheet.show(fill: true, builder:)` 返回的组件实现 `FlareSheetOwnHeader`（FlareLocationPicker、FlareContactPicker 已实现）；iOS 由内容调用公开的 View 修饰符 `.flareSheetOwnHeader()`（`flareSheetOwnHeader(false)` 可撤销），经 PreferenceKey `FlareSheetOwnHeaderKey` 往上报，`BottomSheetView(title:titleHidden:maxHeight:fill:content:)` 与 `flareBottomSheet(isPresented:|item:, …, fill:)` 读取；Compose 由内容调用公开的 `@Composable fun FlareSheetOwnHeader()`，向 `BottomSheet(…, fill = true)` 提供的 CompositionLocal（内部名 `LocalFlareSheetHeader`）登记、离开组合时注销，面板把 title 作为 paneTitle 和可及名称。两端 Kit 的 LocationPickerView / LocationPicker、ContactPickerView / ContactPicker 都声明自带标题。不加 `fill` 时行为不变：除非 titleHidden，标题照画。 Vue 页面级浮层跟随 VisualViewport 的可见高度与平移（软键盘），保持输入节点、草稿和焦点；关闭/卸载清理监听。缩放及文档内嵌预览不套用外层视口。FormSheet 字段区可滚动、操作区保持可见；真实设备仍需检查软键盘和安全区。",
+        "en": "The kit's surface for short, focused tasks on every platform, so hosts never reach for system sheets. `presentation=\"auto\"` (the default on all four platforms) is a bottom sheet on the phone form factor and otherwise shows the content in Modal; long-lived secondary content belongs in Drawer, not here. Vue renders it from `open` (the form factor is `platform.capabilities.value.bottomSheet`). Flutter presents it with `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` and `FlareBottomSheet.prompt`; `builder` runs again whenever `listenable` notifies, so content that takes changing host state (a picker's `sending`) stays current without a builder of the host's own, and in fill mode the own-header check runs on every rebuild; the form factor is `flareCapabilitiesOf(context).bottomSheet`. iOS presents it with `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` around `BottomSheetView` (`size: .large` fills the large detent for search, pickers and flows with their own NavigationStack); presentation and dismissible live on that presenter, not on `BottomSheetView`; the form factor is `@Environment(\\.flareCompactOverlays)`, and content locks dismissal with `.flareLayerDismissDisabled(_:)`. Compose composes `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`, a dialog window whose content owns its scrolling; `flareCompactOverlays()` is its form-factor resolver. DangerConfirm, FormSheet and prompts follow the same auto rule on all four platforms. Fill mode: with `fill` the surface takes its whole cap and hands the content the rest of the height under the grip (and the title), as Modal's `fill` does; the content owns its scrolling. Content that draws its own header row (a title with Cancel) declares it, and with `fill` the sheet then keeps `title` as the accessible name only: Vue — the content calls `useFlareSheetOwnHeader()` in setup (from `@flare-im/design-vue/composables`; the kit's LocationPicker and ContactPicker do); Flutter — the widget `FlareBottomSheet.show(fill: true, builder:)` returns implements `FlareSheetOwnHeader` (FlareLocationPicker and FlareContactPicker do); iOS — the content calls the public View modifier `.flareSheetOwnHeader()` (`flareSheetOwnHeader(false)` withdraws it), reported up through the PreferenceKey `FlareSheetOwnHeaderKey` and read by `BottomSheetView(title:titleHidden:maxHeight:fill:content:)` and `flareBottomSheet(isPresented:|item:, …, fill:)`; Compose — the content calls the public `@Composable fun FlareSheetOwnHeader()`, which registers with the CompositionLocal `BottomSheet(…, fill = true)` provides (internally `LocalFlareSheetHeader`) and unregisters when it leaves the composition, and the sheet keeps title as its paneTitle and accessible name. The kit's LocationPickerView / LocationPicker and ContactPickerView / ContactPicker declare it on both. Without `fill`, nothing changes: the title is drawn unless titleHidden. Vue body-level surfaces follow VisualViewport height and pan while preserving the field, draft and focus. Closing/unmounting removes listeners. Pinch zoom and scoped documentation previews keep browser/host geometry. FormSheet fields scroll with actions visible; physical keyboards and safe areas still need device checks."
       },
       "eventPlatforms": {
         "close": [
@@ -30727,11 +30727,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDrawer"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDrawer"
         },
         "ios": {
@@ -30905,11 +30905,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareModal"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareModal"
         },
         "ios": {
@@ -31078,11 +31078,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareActionMenu"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareActionMenu"
         },
         "ios": {
@@ -31289,7 +31289,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFormSheet"
         },
         "ios": {
@@ -31359,11 +31359,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSettingsRow"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareSettingsRow"
         },
         "ios": {
@@ -31435,11 +31435,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareBrandLogo"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareBrandLogo"
         },
         "ios": {
@@ -31603,7 +31603,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMetricTile"
         }
       },
@@ -31739,7 +31739,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareChartCard"
         }
       },
@@ -31924,7 +31924,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDataTable"
         }
       },
@@ -32063,7 +32063,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlarePermissionTree"
         }
       },
@@ -32193,7 +32193,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFilterBar"
         }
       },
@@ -32273,7 +32273,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSchemaForm"
         }
       },
@@ -32374,7 +32374,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDescriptionList"
         }
       },
@@ -32471,7 +32471,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCodeBlock"
         }
       },
@@ -32580,11 +32580,11 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTag"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareTag"
         }
       },
@@ -32640,12 +32640,12 @@
         }
       ],
       "notes": {
-        "en": "Not a control: no hover, focus or click. Name and account wrap in full instead of being truncated. Vue only: native N/A. It is a console component (wallet and red-packet admin tables and detail drawers, exported from both `@flare-im/vue-ui` and `@flare-im/vue-ui/admin`); no Flutter, SwiftUI or Compose app ships an admin console. See docs/admin-identity-and-icons.md.",
-        "zh": "不是控件：没有悬停、焦点与点击。昵称与账号完整换行，不截断。仅 Vue，原生端 N/A：这是控制台组件（钱包、红包管理表格与详情抽屉，`@flare-im/vue-ui` 与 `@flare-im/vue-ui/admin` 都导出）；Flutter、SwiftUI、Compose 端没有任何 App 提供管理控制台。见 docs/admin-identity-and-icons.md。"
+        "en": "Not a control: no hover, focus or click. Name and account wrap in full instead of being truncated. Vue only: native N/A. It is a console component (wallet and red-packet admin tables and detail drawers, exported from both `@flare-im/design-vue` and `@flare-im/design-vue/admin`); no Flutter, SwiftUI or Compose app ships an admin console. See docs/admin-identity-and-icons.md.",
+        "zh": "不是控件：没有悬停、焦点与点击。昵称与账号完整换行，不截断。仅 Vue，原生端 N/A：这是控制台组件（钱包、红包管理表格与详情抽屉，`@flare-im/design-vue` 与 `@flare-im/design-vue/admin` 都导出）；Flutter、SwiftUI、Compose 端没有任何 App 提供管理控制台。见 docs/admin-identity-and-icons.md。"
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareUserIdentity"
         }
       },
@@ -32817,11 +32817,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareImageUploadSlot"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareImageUploadSlot"
         },
         "compose": {
@@ -33118,11 +33118,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareFileUpload"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareFileUpload"
         }
       },
@@ -33300,11 +33300,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareReauthSheet"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareReauthSheet"
         },
         "ios": {
@@ -33530,7 +33530,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareMediaUpload"
         }
       },
@@ -33638,7 +33638,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCommentComposer"
         }
       },
@@ -33766,11 +33766,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareResultView"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareResultView"
         },
         "ios": {
@@ -33890,11 +33890,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDocumentSlot"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareDocumentSlot"
         },
         "ios": {
@@ -34007,11 +34007,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketReview"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketReview"
         },
         "ios": {
@@ -34101,11 +34101,11 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareCallSurface"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareCallSurface"
         },
         "ios": {
@@ -34186,11 +34186,11 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareRedPacketArch"
         },
         "flutter": {
-          "package": "flare_im_ui",
+          "package": "flare_im_design",
           "symbol": "FlareRedPacketArch"
         },
         "ios": {
@@ -34384,7 +34384,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareNumberInput"
         }
       },
@@ -34507,7 +34507,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareSteps"
         }
       },
@@ -34658,7 +34658,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareDynamicTags"
         }
       },
@@ -34830,7 +34830,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTree"
         }
       },
@@ -35010,7 +35010,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareTreeSelect"
         }
       },
@@ -35069,7 +35069,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/vue-ui",
+          "package": "@flare-im/design-vue",
           "symbol": "FlareInputGroup"
         }
       },

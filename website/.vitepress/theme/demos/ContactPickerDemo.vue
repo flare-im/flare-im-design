@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareContactPicker, FlareSegmentedControl } from "@flare-im/vue-ui/components";
+import { FlareContactPicker, FlareSegmentedControl } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 好友与群成员两组；自己在群成员里显示「（我）」。切到多选看确认键。
 const mode = ref(0);

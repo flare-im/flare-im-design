@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareRadioGroup } from "@flare-im/vue-ui/components";
+import { FlareRadioGroup } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const v = ref("all");
 const opts = [

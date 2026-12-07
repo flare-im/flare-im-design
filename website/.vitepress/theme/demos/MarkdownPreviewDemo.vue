@@ -1,5 +1,5 @@
 <script setup>
-import { FlareMarkdownPreview } from "@flare-im/vue-ui/components";
+import { FlareMarkdownPreview } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const content = `## 新版设计稿

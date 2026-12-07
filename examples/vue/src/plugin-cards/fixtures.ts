@@ -1,5 +1,5 @@
-import type { FlareIconName } from "@flare-im/vue-ui";
-import type { FlarePluginViewModel } from "@flare-im/vue-ui/contracts";
+import type { FlareIconName } from "@flare-im/design-vue";
+import type { FlarePluginViewModel } from "@flare-im/design-vue/contracts";
 
 export interface CardExample { id: string; icon: FlareIconName; sender: string; time: string; self?: boolean; view: FlarePluginViewModel }
 // Explicitly fictional preview content; no SDK, network or message commands.

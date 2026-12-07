@@ -81,7 +81,7 @@ for (const exampleRoot of exampleRoots) {
 
     for (const library of FORBIDDEN_LIBRARIES) {
       const imported = new RegExp(`(?:from|import|require\\()\\s*["'\`]${library.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&")}(?:/[^"'\`]*)?["'\`]`).test(source);
-      if (imported && !isConfig) errors.push(`${rel}: imports ${library} — compose the kit (@flare-im/vue-ui) instead`);
+      if (imported && !isConfig) errors.push(`${rel}: imports ${library} — compose the kit (@flare-im/design-vue) instead`);
     }
     if (/\.(vue|css)$/.test(file)) {
       for (const [library, pattern] of FORBIDDEN_CLASS_PREFIXES) {
@@ -89,7 +89,7 @@ for (const exampleRoot of exampleRoots) {
       }
     }
     if (localKit) {
-      for (const match of source.matchAll(/from\s*["'`](@flare-im\/vue-ui[^"'`]*)["'`]/g)) {
+      for (const match of source.matchAll(/from\s*["'`](@flare-im\/design-vue[^"'`]*)["'`]/g)) {
         const target = match[1];
         if (!entryPoints.has(target)) errors.push(`${rel}: deep import ${target} — only the declared entry points are API (${[...entryPoints].join(", ")})`);
       }

@@ -16,7 +16,7 @@ Group details: name, announcement, your nickname and notification settings, memb
 
 ```vue
 <script setup lang="ts">
-import { FlareGroupDetail, FlareScreen, useFlareConfirm, type FlareGroupDetailModel } from "@flare-im/vue-ui";
+import { FlareGroupDetail, FlareScreen, useFlareConfirm, type FlareGroupDetailModel } from "@flare-im/design-vue";
 
 const confirm = useFlareConfirm();
 

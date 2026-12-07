@@ -1,5 +1,5 @@
 <script setup>
-import { FlareGroupList } from "@flare-im/vue-ui/components";
+import { FlareGroupList } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const items = [

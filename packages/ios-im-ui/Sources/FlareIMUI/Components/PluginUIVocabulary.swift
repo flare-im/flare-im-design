@@ -2,7 +2,7 @@
 
 import Foundation
 
-/// What this kit renders, as the JSON of flare-im-plugin-protocol `UiVocabulary`. The host passes it as
+/// What this kit renders, as the JSON of flare-im-plugin-sdk-protocol `UiVocabulary`. The host passes it as
 /// `kitVocabulary` to the engine (`plugin.set_host_profile`).
 public let PLUGIN_UI_VOCABULARY: String = "{\"version\":3,\"blocks\":[\"banner\",\"chart\",\"choices\",\"divider\",\"entries\",\"fields\",\"hero\",\"image\",\"note\",\"people\",\"progress\",\"protected-media\",\"qr\",\"result\",\"rows\",\"section\",\"stats\",\"status\",\"steps\",\"text\",\"time\",\"timeline\"],\"inputs\":[\"datetime\",\"document\",\"file\",\"image\",\"location\",\"members\",\"money\",\"number\",\"options\",\"password\",\"select\",\"text\",\"textarea\",\"toggle\"],\"formats\":[\"bytes\",\"count\",\"duration\",\"enum\",\"money\",\"percent\",\"person\",\"reference\",\"time\"],\"actions\":[\"native\",\"operation\",\"page\"],\"native\":[\"camera\",\"clipboardWrite\",\"documentCapture\",\"locationOnce\",\"microphone\",\"paymentConfirmation\",\"reauthenticate\",\"selectFile\",\"selectImage\"],\"renderers\":[\"redPacket.card\",\"redPacket.compose\",\"redPacket.detail\",\"redPacket.review\",\"status.card\"],\"kinds\":[\"account-entry\",\"composer-action\",\"conversation-menu\",\"message-action\",\"message-content\",\"page\",\"scan-handler\"]}"
 

@@ -1,6 +1,6 @@
 # 可排序列表
 
-`FlareAdminSortableList`从`@flare-im/vue-ui/admin`导出，是控制台里调整条目顺序的列表，例如「+」面板布局编辑器。它只负责排列与交互：数据、每行显示什么、行尾控件、是否保存，都由宿主决定。
+`FlareAdminSortableList`从`@flare-im/design-vue/admin`导出，是控制台里调整条目顺序的列表，例如「+」面板布局编辑器。它只负责排列与交互：数据、每行显示什么、行尾控件、是否保存，都由宿主决定。
 
 ## 交互
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:extended_text_field/extended_text_field.dart';
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

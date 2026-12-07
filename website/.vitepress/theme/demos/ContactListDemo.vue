@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareContactList } from "@flare-im/vue-ui/components";
+import { FlareContactList } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const opened = ref("");

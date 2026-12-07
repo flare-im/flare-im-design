@@ -36,10 +36,10 @@ Decisions taken with this test:
 |---|---|---|
 | Confirm before a destructive step, with busy and retry | Every IM app | Kit presenter (`useFlareConfirm`); web and Tauri helpers deleted |
 | Transient toast with a bounded queue | Every IM app | Kit presenter (`useFlareToast`) |
-| One message identity for every intent | Every IM app | `resolveMessageId` and `findMessage` on `@flare-im/vue-ui/contracts` |
+| One message identity for every intent | Every IM app | `resolveMessageId` and `findMessage` on `@flare-im/design-vue/contracts` |
 | Tap a reaction to toggle your own | Every IM app | Reaction pills in the kit bubble on all four platforms, interactive only when the host handles reactions |
 | Recalled message notice | Every IM app, defined by the lifecycle spec | Kit bubble on Compose, SwiftUI and Flutter |
-| Mapping flare-proto status codes to a receipt | Every Flare app, but the kit must not know SDK codes | App mapper today; recorded as an SDK gap (the core should project it once) |
+| Mapping flare-im-core-protocol-grpc-types status codes to a receipt | Every Flare app, but the kit must not know SDK codes | App mapper today; recorded as an SDK gap (the core should project it once) |
 | Moments feed, friend requests, reports | IM product features | App composition over kit components (`FlareMomentCard`, `FlareMomentComposer`, form sheets) |
 | Archive action on conversation rows | Only apps with an archived view | App passes the `capabilities` it supports; web leaves archive out |
 | Report a message | An IM product action, but every IM app adds actions of its own | Kit extension point (`actions` on `FlareMessageList`, placed before Delete and gated per message); the app supplies Report and who may see it |
@@ -59,7 +59,7 @@ Decisions taken with this test:
 
 ## 4. What an app must not do
 
-1. Import kit internals. Apps use the published entries only (`@flare-im/vue-ui`, `/components`, `/composables`, `/contracts`, `/theme`, `/i18n`, `/utils`, `/icon-glyphs`, `/style.css`; `package:flare_im_ui/flare_im_ui.dart`; `FlareIMUI`; `com.flare.im.ui`). Gate: `check-kit-reference.mjs` (`deepKitImport`, `privateKitImport`).
+1. Import kit internals. Apps use the published entries only (`@flare-im/design-vue`, `/components`, `/composables`, `/contracts`, `/theme`, `/i18n`, `/utils`, `/icon-glyphs`, `/style.css`; `package:flare_im_design/flare_im_ui.dart`; `FlareIMUI`; `com.flare.im.ui`). Gate: `check-kit-reference.mjs` (`deepKitImport`, `privateKitImport`).
 2. Write visual literals. Gate: the same script (`styleVisualLiteral`, `colorLiteral`, `material3Visual`).
 3. Re-implement a kit surface: rows, bubbles, menus, sheets, confirm, toast. Found by review and the consumption census in `app-component-consumption.md`.
 4. Style kit internals with `:deep` or kit class selectors. Counted by the metrics in `design-quality-report.md`.

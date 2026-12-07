@@ -257,7 +257,7 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
 const IconData flareKitRedPacket = IconData(
   0xE000,
   fontFamily: 'FlareKitIcons',
-  fontPackage: 'flare_im_ui',
+  fontPackage: 'flare_im_design',
 );
 
 /// The rich-text key's "T" — Lucide `Type`, the same geometry the Vue,
@@ -267,7 +267,7 @@ const IconData flareKitRedPacket = IconData(
 const IconData flareKitRichText = IconData(
   0xE001,
   fontFamily: 'FlareKitIcons',
-  fontPackage: 'flare_im_ui',
+  fontPackage: 'flare_im_design',
 );
 
 /// The registry name an icon [name] from data (a plugin, the SDK, host

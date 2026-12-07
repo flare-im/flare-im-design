@@ -1,6 +1,6 @@
 <script setup>
 import {ref,computed} from 'vue';
-import { FlareCallDevicePicker } from "@flare-im/vue-ui/components";
+import { FlareCallDevicePicker } from "@flare-im/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const permission=ref('available'),busy=ref(false),selected=ref('built-in'),removed=ref(false),last=ref('尚未切换');
 const groups=computed(()=>[{kind:'microphone',label:'麦克风',selectedId:selected.value,busy:busy.value,devices:[...(removed.value?[]:[{id:'built-in',label:'内置麦克风'}]),{id:'usb',label:'USB 麦克风'},{id:'unavailable',label:'不可用设备',disabled:true}]}]);

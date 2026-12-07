@@ -2,7 +2,7 @@
 import { ref } from "vue";
 const pane = ref("list");
 const scale = ref(1);
-import { FlareResponsiveLayout } from "@flare-im/vue-ui/components";
+import { FlareResponsiveLayout } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 

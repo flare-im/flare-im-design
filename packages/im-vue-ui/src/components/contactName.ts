@@ -1,5 +1,5 @@
-import { flareDisplayNameFrom } from "@flare-im/vue-ui/contracts";
-import { flareDisplayNameText } from "@flare-im/vue-ui/utils";
+import { flareDisplayNameFrom } from "@flare-im/design-vue/contracts";
+import { flareDisplayNameText } from "@flare-im/design-vue/utils";
 import type { Contact } from "@flare-im/im-typescript-sdk";
 
 /**

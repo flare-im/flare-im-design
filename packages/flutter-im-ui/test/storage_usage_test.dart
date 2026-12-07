@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_storage_usage.dart';
+import 'package:flare_im_design/src/components/flare_storage_usage.dart';
 
 void main() {
   const kb = 1024;

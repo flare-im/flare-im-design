@@ -1,4 +1,4 @@
-# @flare-im/ui-spec — L2 组件契约
+# @flare-im/design-spec — L2 组件契约
 
 [English](README.md) · 中文
 
@@ -8,13 +8,13 @@
 ## 安装
 
 ```bash
-npm install @flare-im/ui-spec
+npm install @flare-im/design-spec
 ```
 
 契约本身是一份 JSON，可直接读取：
 
 ```js
-import components from "@flare-im/ui-spec/components.json" with { type: "json" };
+import components from "@flare-im/design-spec/components.json" with { type: "json" };
 
 console.log(components.length); // 组件数量
 ```
@@ -49,7 +49,7 @@ console.log(components.length); // 组件数量
 ## 组件目录
 
 **111 个组件 / 11 个类目**（源见 [`components.json`](./components.json)；
-props/events 从 `@flare-im/vue-ui` 源码抽取校准）。
+props/events 从 `@flare-im/design-vue` 源码抽取校准）。
 
 > 本段由 `gen-readme-catalog.mjs` 从契约生成，不要手改 —— 手写目录会随契约增长而腐烂。
 
@@ -96,4 +96,4 @@ node signature-report.mjs --baseline            # 差异缩小后重写基线
 ## 关系
 - **L4** 宿主数据/行为：适配、状态、网络和持久化均留在组件库之外。
 - **L3** tokens：[`../tokens`](../tokens)——组件视觉走 `--flare-*`。
-- **L1** 各端包：Vue 已在 `@flare-im/vue-ui`；Flutter/iOS/Compose 待从各端 app 抽取（Phase 4）。
+- **L1** 各端包：Vue 已在 `@flare-im/design-vue`；Flutter/iOS/Compose 待从各端 app 抽取（Phase 4）。

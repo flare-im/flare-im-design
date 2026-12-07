@@ -1,4 +1,4 @@
-import 'package:flare_im_ui/src/components/flare_avatar.dart';
+import 'package:flare_im_design/src/components/flare_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

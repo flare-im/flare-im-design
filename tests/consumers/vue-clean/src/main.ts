@@ -1,18 +1,18 @@
 import { createApp, defineComponent, h, ref } from "vue";
 // primitives + IM component + provider (components entry)
-import { FlareButton, FlareConversationList, FlareUiProvider } from "@flare-im/vue-ui/components";
+import { FlareButton, FlareConversationList, FlareUiProvider } from "@flare-im/design-vue/components";
 // hooks + platform adapter factory (composables entry)
-import { createWebPlatformAdapter, useFlarePlatformProvider, useLongPress } from "@flare-im/vue-ui/composables";
+import { createWebPlatformAdapter, useFlarePlatformProvider, useLongPress } from "@flare-im/design-vue/composables";
 // types incl. PlatformAdapter contract (contracts entry)
-import type { FlareConversationRowModel, FlareNavigationGroup, FlarePlatformAdapter } from "@flare-im/vue-ui/contracts";
+import type { FlareConversationRowModel, FlareNavigationGroup, FlarePlatformAdapter } from "@flare-im/design-vue/contracts";
 // theme + i18n + root entry
-import { imTheme } from "@flare-im/vue-ui/theme";
-import { useFlareI18n } from "@flare-im/vue-ui/i18n";
-import { FlareIcon } from "@flare-im/vue-ui";
+import { imTheme } from "@flare-im/design-vue/theme";
+import { useFlareI18n } from "@flare-im/design-vue/i18n";
+import { FlareIcon } from "@flare-im/design-vue";
 // tokens
-import { flareDesignTokens } from "@flare-im/tokens";
-import "@flare-im/tokens/tokens.css";
-import "@flare-im/vue-ui/style.css";
+import { flareDesignTokens } from "@flare-im/design-tokens";
+import "@flare-im/design-tokens/tokens.css";
+import "@flare-im/design-vue/style.css";
 
 const adapter: FlarePlatformAdapter = createWebPlatformAdapter();
 const navigation: FlareNavigationGroup[] = [{ id: "main", items: [{ id: "chats", label: "Chats", icon: "chats" }] }];

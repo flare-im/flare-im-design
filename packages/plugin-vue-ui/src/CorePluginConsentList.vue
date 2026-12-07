@@ -14,7 +14,7 @@ import {
   useFlareI18n,
   type FlareSettingsItem,
   type FlareSettingsSection,
-} from "@flare-im/vue-ui";
+} from "@flare-im/design-vue";
 
 /** The consent calls of the IM SDK's `plugins`. */
 export interface CorePluginConsentPort {

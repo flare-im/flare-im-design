@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareContactDetail } from "@flare-im/vue-ui/components";
+import { FlareContactDetail } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // Every intent is handled, so the full friend profile renders; a host omits the ones it cannot do.

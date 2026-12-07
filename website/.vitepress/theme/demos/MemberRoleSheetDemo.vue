@@ -1,6 +1,6 @@
 <script setup>
 import { computed, inject, ref } from "vue";
-import { FlareBottomSheet, FlareDangerConfirm, FlareEmptyState, FlareMemberRoleSheet, FlareSettingsRow } from "@flare-im/vue-ui/components";
+import { FlareBottomSheet, FlareDangerConfirm, FlareEmptyState, FlareMemberRoleSheet, FlareSettingsRow } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 import { previewContextKey } from "./preview-context";
 

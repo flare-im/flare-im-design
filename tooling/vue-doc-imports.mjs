@@ -20,7 +20,7 @@ export function publicExports(sourceRoot) {
 
 export function docImports(markdown) {
   const imports = [];
-  for (const match of markdown.matchAll(/import\s+(?:type\s+)?\{[^}]+\}\s*from\s*["']@flare-im\/vue-ui["']/g)) {
+  for (const match of markdown.matchAll(/import\s+(?:type\s+)?\{[^}]+\}\s*from\s*["']@flare-im\/design-vue["']/g)) {
     const source = ts.createSourceFile('example.ts', match[0], ts.ScriptTarget.Latest, true);
     for (const statement of source.statements) {
       if (!ts.isImportDeclaration(statement)) continue;

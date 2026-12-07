@@ -29,9 +29,9 @@ function check(path, required, forbidden) {
 }
 // The profile centre hands whole surfaces to the kit (profile panel, settings sections), so like the
 // IM action host it has no standalone button; guard the composites instead.
-check(`${imApps}/flare-im-flutter-app/lib/screens/profile_center_screen.dart`, [/FlareProfilePanel\(/, /FlareSettingsSection\(/, /package:flare_im_ui/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
+check(`${imApps}/flare-im-flutter-app/lib/screens/profile_center_screen.dart`, [/FlareProfilePanel\(/, /FlareSettingsSection\(/, /package:flare_im_design/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 for (const page of ['moments_screen', 'base_shell']) {
-  check(`${imApps}/flare-im-flutter-app/lib/screens/${page}.dart`, [/FlareButton\(/, /package:flare_im_ui/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
+  check(`${imApps}/flare-im-flutter-app/lib/screens/${page}.dart`, [/FlareButton\(/, /package:flare_im_design/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 }
 // The IM action host now delegates whole contact/group/request/search surfaces to the kit, so
 // it legitimately has no standalone button. Guard the high-level components instead of requiring a
@@ -40,14 +40,14 @@ check(`${imApps}/flare-im-flutter-app/lib/screens/im_action_screens.dart`, [
   /FlareContactDetail\(/,
   /FlareGroupDetail\(/,
   /FlareNewFriendRequests\(/,
-  /package:flare_im_ui/,
+  /package:flare_im_design/,
 ], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 // The Tauri app compiles the web app's pages (its own src holds only host overrides), so the web
 // entries below guard both; the obsolete list at the end keeps it from growing pages of its own again.
 // Settings rows come from the kit, either one row at a time or as a whole settings list.
-check(`${imApps}/flare-im-web-app/src/components/SettingsPanel.vue`, [/FlareSettingsRow|FlareSettingsList/, /@flare-im\/vue-ui/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
+check(`${imApps}/flare-im-web-app/src/components/SettingsPanel.vue`, [/FlareSettingsRow|FlareSettingsList/, /@flare-im\/design-vue/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
 for (const [panel, kit] of [['ContactDetailPanel', /<FlareContactDetail/], ['GroupDetailPanel', /<FlareGroupDetail/]]) {
-  check(`${imApps}/flare-im-web-app/src/components/${panel}.vue`, [kit, /@flare-im\/vue-ui/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
+  check(`${imApps}/flare-im-web-app/src/components/${panel}.vue`, [kit, /@flare-im\/design-vue/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
 }
 for (const page of ['FriendActionScreens', 'MomentsScreen']) {
   // A kit dialog surface: the FormDialog component, or the dialog presenter that replaced it for
@@ -56,7 +56,7 @@ for (const page of ['FriendActionScreens', 'MomentsScreen']) {
 }
 check(`${imApps}/flare-im-ios-app/Sources/FlareIMApp/AuthView.swift`, [/InputView\(/, /FormFieldView\(/, /ButtonView\(/], /\b(?:TextField|SecureField|glassInput|fieldBackground)\s*\(/);
 for (const app of ['web']) {
-  check(`${imApps}/flare-im-${app}-app/src/components/ContactDetailPanel.vue`, [/FlareFormSheet/, /@flare-im\/vue-ui/], /contact-detail-panel__sheet-actions|<FlareBottomSheet/);
+  check(`${imApps}/flare-im-${app}-app/src/components/ContactDetailPanel.vue`, [/FlareFormSheet/, /@flare-im\/design-vue/], /contact-detail-panel__sheet-actions|<FlareBottomSheet/);
 }
 // Same rule as Android's: the form sheet component, or the kit presenter that replaced it for a
 // single prompt (`FlareFeedback.prompt`) with the kit's own sheet.

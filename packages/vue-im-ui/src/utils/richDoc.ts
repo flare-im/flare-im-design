@@ -1,7 +1,7 @@
 import { safeExternalUrl } from "../shared/contracts/url-safety";
 
 /**
- * A rich-text message as it is drawn: the RichDoc v2 document the core stores (`docJson`, flare-proto
+ * A rich-text message as it is drawn: the RichDoc v2 document the core stores (`docJson`, flare-im-core-protocol-grpc-types
  * `RichTextContent.doc_json`) read into blocks and runs. The rule is shared with the three native kits
  * and written down in `spec/rich-doc-vectors.json`, which states it in this very shape.
  */

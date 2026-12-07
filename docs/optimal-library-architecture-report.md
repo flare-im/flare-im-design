@@ -148,8 +148,8 @@ flare-im-design/
 
 | Path | Published identity | Ownership | Validation |
 |---|---|---|---|
-| `packages/vue-im-ui` | `@flare-im/vue-ui@2.0.0-rc.1` | Vue 3 components、contracts、theme provider、i18n、utilities | 245 tests、typecheck、189 SFC compile、pack、browser download |
-| `packages/flutter-im-ui` | `flare_im_ui 2.0.0-rc.1` | Flutter widgets、semantic tokens、assets、goldens | analyze、340 tests、publish dry-run、consumer bundle |
+| `packages/vue-im-ui` | `@flare-im/design-vue@1.0.0` | Vue 3 components、contracts、theme provider、i18n、utilities | 245 tests、typecheck、189 SFC compile、pack、browser download |
+| `packages/flutter-im-ui` | `flare_im_design 2.0.0-rc.1` | Flutter widgets、semantic tokens、assets、goldens | analyze、340 tests、publish dry-run、consumer bundle |
 | `packages/android-im-ui` | `com.flare.im:im-ui-compose:2.0.0-rc.1` | Jetpack Compose components、tokens、unit/instrumentation tests | test、lint、AAR、10 device tests、consumer APK |
 | `packages/ios-im-ui` | SwiftPM product `FlareIMUI` | SwiftUI components、tokens、resources、tests | resolve、build、164 tests、consumer build、simulator example build |
 
@@ -258,7 +258,7 @@ tokens/tokens.json + tokens/themes.json
 ## 17. Examples
 
 - `examples/gallery/`：共享 gallery manifest，不再复制平台 UI 实现。
-- `examples/vue/`：只通过 `@flare-im/vue-ui` 和 `@flare-im/tokens` 公共入口消费。
+- `examples/vue/`：只通过 `@flare-im/design-vue` 和 `@flare-im/design-tokens` 公共入口消费。
 - `examples/flutter/`：独立 Flutter Web app，覆盖组件与六主题选择。
 - `examples/compose/`：独立 Android app，覆盖组件、主题与 Command Palette；`assembleDebug` 通过。
 - `examples/swiftui/`：XcodeGen spec + Swift source，覆盖组件、六主题、Light/Dark 与 Command Palette；iOS Simulator build 通过。

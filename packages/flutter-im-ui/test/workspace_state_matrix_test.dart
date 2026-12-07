@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 
 // DoD 18 —— 四端共用的状态矩阵。Flutter 能真的把界面搭起来，所以这里连渲染一起验：
 // loading 出骨架屏并对读屏播报、empty 出说明+下一步、failure 出原因+重试。

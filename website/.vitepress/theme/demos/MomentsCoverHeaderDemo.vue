@@ -1,5 +1,5 @@
 <script setup>
-import { FlareMomentsCoverHeader } from "@flare-im/vue-ui/components";
+import { FlareMomentsCoverHeader } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

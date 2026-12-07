@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_group_permission_matrix.dart';
-import 'package:flare_im_ui/src/components/flare_switch.dart';
-import 'package:flare_im_ui/src/models/directory_data.dart';
-import 'package:flare_im_ui/src/models/group_management.dart';
-import 'package:flare_im_ui/src/tokens/flare_strings.dart';
+import 'package:flare_im_design/src/components/flare_group_permission_matrix.dart';
+import 'package:flare_im_design/src/components/flare_switch.dart';
+import 'package:flare_im_design/src/models/directory_data.dart';
+import 'package:flare_im_design/src/models/group_management.dart';
+import 'package:flare_im_design/src/tokens/flare_strings.dart';
 
 void main() {
   const settings = FlareGroupPermissionSettings(

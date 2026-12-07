@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { FlareSearchPanel } from "@flare-im/vue-ui/components";
+import { FlareSearchPanel } from "@flare-im/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const criteria = { query: '11', filterId: 'all' };
 const groups = (filterId) => [{ kind: 'message', label: filterId === 'file' ? '文件' : '消息', items: [{ id: filterId, kind: 'message', title: filterId === 'file' ? '报告11.pdf' : '旧文本结果11', subtitle: 'İX · Unicode 高亮验证' }] }];

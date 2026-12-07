@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareInAppNotificationBanner } from "@flare-im/vue-ui/components";
+import { FlareInAppNotificationBanner } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // The three looks: a plain message, a mention standing for three unread messages, and an urgent one.

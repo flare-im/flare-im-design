@@ -29,8 +29,8 @@
   "states": ["pending", "sent", "read", "failed"],
   "events": ["react", "reply", "edit", "delete", "pin", "mark", "preview"],
   "platforms": {
-    "vue": { "package": "@flare-im/vue-ui", "symbol": "MessageBubble" },
-    "flutter": { "package": "flare_im_ui", "symbol": "FlareMessageBubble" },
+    "vue": { "package": "@flare-im/design-vue", "symbol": "MessageBubble" },
+    "flutter": { "package": "flare_im_design", "symbol": "FlareMessageBubble" },
     "ios": { "package": "FlareIMUI", "symbol": "MessageBubbleView" },
     "compose": { "package": "com.flare.im:im-ui-compose", "symbol": "MessageBubble" }
   }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "defaultStatus": "stable",
-  "defaultSince": "2.0.0-rc.1",
+  "defaultSince": "1.0.0",
   "statusValues": [
     "stable",
     "experimental",
@@ -288,12 +288,12 @@
     },
     "ImageUploadSlot": {
       "status": "experimental",
-      "since": "2.0.0-rc.1"
+      "since": "1.0.0"
     },
     "MediaUpload": {
       "scope": "platform-specific",
       "status": "experimental",
-      "since": "2.0.0-rc.1"
+      "since": "1.0.0"
     }
   },
   "preview": {

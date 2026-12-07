@@ -279,7 +279,7 @@ public enum FlarePluginProtectedMedia {
 /// How precise a fix a location input takes.
 public enum PluginLocationPrecision: String, Codable, Sendable, CaseIterable { case coarse, fine }
 
-/// A location input's value (flare-im-plugin-protocol UiLocationValue): what the engine writes into the input when the
+/// A location input's value (flare-im-plugin-sdk-protocol UiLocationValue): what the engine writes into the input when the
 /// viewer's one-time location (locationOnce) completes, already truncated to the input's precision.
 public struct PluginLocationValue: Equatable, Sendable {
     public let latitude: Double

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareDynamicTags } from "@flare-im/vue-ui/components";
+import { FlareDynamicTags } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const hosts = ref(["im.example.com", "api.example.com"]);
 const noSpaces = (value) => (/\s/.test(value) ? "不能包含空格" : null);

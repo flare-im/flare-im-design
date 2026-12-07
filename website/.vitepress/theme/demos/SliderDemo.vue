@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareSlider } from "@flare-im/vue-ui/components";
+import { FlareSlider } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const a = ref(40), b = ref(2);
 </script>

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareContactMessage as C } from "@flare-im/vue-ui/components";
+import { FlareContactMessage as C } from "@flare-im/design-vue/components";
 // 监听 open 时名片可点，回传 userId，宿主进入资料页。
 const opened = ref("");
 </script>

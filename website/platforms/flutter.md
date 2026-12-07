@@ -2,7 +2,7 @@
 
 # Flutter
 
-`flare_im_ui` 覆盖 Flutter mobile 与 desktop，使用 Theme、Semantics、Focus 和原生窗口输入。
+`flare_im_design` 覆盖 Flutter mobile 与 desktop，使用 Theme、Semantics、Focus 和原生窗口输入。
 
 ## Installation
 
@@ -11,7 +11,7 @@
 ## Basic Usage
 
 ~~~dart
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 FlareButton(label: "New message", onPressed: startConversation)
 ~~~
 

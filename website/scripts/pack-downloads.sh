@@ -26,7 +26,7 @@ pack_dir () {
     -czf "$out/$name" "$dir"
 }
 
-pack_dir "packages/flutter-im-ui" "flare_im_ui-flutter-$version.tar.gz"
+pack_dir "packages/flutter-im-ui" "flare_im_design-flutter-$version.tar.gz"
 pack_dir "packages/ios-im-ui"     "FlareIMUI-ios-$version.tar.gz"
 pack_dir "packages/android-im-ui" "flare-im-ui-compose-android-$version.tar.gz"
 

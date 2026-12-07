@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_permission_prompt.dart';
-import 'package:flare_im_ui/src/tokens/flare_strings.dart';
-import 'package:flare_im_ui/src/tokens/flare_strings_english.dart';
+import 'package:flare_im_design/src/components/flare_permission_prompt.dart';
+import 'package:flare_im_design/src/tokens/flare_strings.dart';
+import 'package:flare_im_design/src/tokens/flare_strings_english.dart';
 
 void main() {
   group('FlareStrings defaults', () {

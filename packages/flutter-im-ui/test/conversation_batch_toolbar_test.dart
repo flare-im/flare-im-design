@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_conversation_batch_toolbar.dart';
+import 'package:flare_im_design/src/components/flare_conversation_batch_toolbar.dart';
 
 void main() {
   const caps = FlareConversationBatchCapabilities(

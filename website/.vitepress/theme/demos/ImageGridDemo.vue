@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareImageGrid } from "@flare-im/vue-ui/components";
+import { FlareImageGrid } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // deterministic gradient placeholders (no external images)
 // encodeURIComponent already turns `#` into `%23`; the old `.replace(/#/g, "%23")`

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flare_im_ui/flare_im_ui.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 import 'reference_app.dart';
 
 // Gallery app — the Flutter equivalent of the web docs demos. Every entry renders
-// the REAL flare_im_ui widget with mock data.
+// the REAL flare_im_design widget with mock data.
 void main() => runApp(const GalleryApp());
 
 FlareMessageData _msg(
@@ -38,7 +38,7 @@ class _GalleryAppState extends State<GalleryApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'flare_im_ui gallery',
+      title: 'flare_im_design gallery',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(useMaterial3: true, brightness: Brightness.light),
       darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
@@ -296,7 +296,7 @@ class _Gallery extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('flare_im_ui · 组件 Gallery'),
+        title: const Text('flare_im_design · 组件 Gallery'),
         actions: [
           IconButton(
             tooltip: isDark ? '切换浅色' : '切换深色',
@@ -905,7 +905,7 @@ class _Gallery extends StatelessWidget {
 }
 
 /// Stateful showcase for the interactive Form components (Select sheet, Textarea,
-/// Stepper, Slider, Rating). Each renders the REAL flare_im_ui widget with local
+/// Stepper, Slider, Rating). Each renders the REAL flare_im_design widget with local
 /// state wired through value / onChanged.
 class _FormShowcase extends StatefulWidget {
   const _FormShowcase();

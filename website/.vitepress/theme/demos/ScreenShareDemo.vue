@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { FlareScreenShare } from "@flare-im/vue-ui/components";
+import { FlareScreenShare } from "@flare-im/design-vue/components";
 import DemoStage from './DemoStage.vue';
 
 const states = ['idle', 'requesting', 'sharing', 'viewing', 'unavailable'];

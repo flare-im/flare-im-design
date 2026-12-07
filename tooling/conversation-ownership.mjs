@@ -38,8 +38,8 @@ export function checkConversationOwnership(sdk) {
     // D9 (P0-4) removed FlareConversationListPanel from the kit: the panel COMPOSITION
     // is product code now, so the barrel must point at the local file. What still has to
     // come from the kit is the row/list underneath it, which the panel itself imports.
-    ['../flare-im-core-examples/shared/vue-reference/workbench/app/ui/components.ts', ['../components/ConversationListPanel.vue', '@flare-im/vue-ui/components']],
-    ['../flare-im-core-examples/shared/vue-reference/workbench/app/components/ConversationListPanel.vue', ['FlareConversationList', '@flare-im/vue-ui/components']],
+    ['../flare-im-core-examples/shared/vue-reference/workbench/app/ui/components.ts', ['../components/ConversationListPanel.vue', '@flare-im/design-vue/components']],
+    ['../flare-im-core-examples/shared/vue-reference/workbench/app/components/ConversationListPanel.vue', ['FlareConversationList', '@flare-im/design-vue/components']],
     ['../flare-im-core-examples/shared/vue-reference/workbench/app/components/FlareConversationsPanel.vue', ['<ConversationListPanel']],
     ['../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/conversation_item/conversation_item.dart', ['FlareConversationRow(', 'FlareConversationActionSheet(', 'FlareConversationSwipeAction(']],
     ['../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/ConversationList/ConversationListView.swift', ['FlareIMUI.ConversationRowView(', 'FlareIMUI.ConversationActionSheetView(']],

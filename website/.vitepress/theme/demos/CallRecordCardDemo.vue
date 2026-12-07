@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareCallRecordCard } from "@flare-im/vue-ui/components";
+import { FlareCallRecordCard } from "@flare-im/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 通话记录按查看者视角显示一行状态：主叫看到「对方未接听 / 对方已拒绝」，被叫看到「未接听 / 已拒绝」；
 // 被叫的未接来电用危险色。进行中的群通话、查看者不在其中时显示「加入」，已结束的单聊显示「回拨」；

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_ui/src/components/flare_icon.dart';
-import 'package:flare_im_ui/src/components/flare_screen_share.dart';
-import 'package:flare_im_ui/src/components/flare_status_banner.dart';
+import 'package:flare_im_design/src/components/flare_icon.dart';
+import 'package:flare_im_design/src/components/flare_screen_share.dart';
+import 'package:flare_im_design/src/components/flare_status_banner.dart';
 
 void main() {
   List<FlareScreenShareAction> shown(
