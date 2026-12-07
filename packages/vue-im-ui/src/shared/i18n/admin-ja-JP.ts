@@ -28,6 +28,15 @@ const messages: FlareMessageTree = {
     empty: "記録はありません",
     all: "すべて",
   },
+  pageTabs: {
+    label: "開いているページ",
+    scrollLeft: "左へスクロール",
+    scrollRight: "右へスクロール",
+    close: "{name}を閉じる",
+    pinned: "固定済み",
+    more: "タブの操作",
+    refresh: "ページを再読み込み",
+  },
 };
 
 export function registerFlareAdminJapanese(): void {

@@ -1,5 +1,7 @@
 ## 未发布
 
+- 管理端页签栏：新增 `FlareAdminPageTabs`（admin 入口导出）。宿主给出已打开页面（`fixed` 首页、`pinned` 固定页）、当前页和每个页签的 `FlareActionItem` 菜单；组件负责画页签、左右滚动、×／中键关闭普通页签、右键与「更多」菜单、同组内拖拽排序（只发 `reorder`），可选刷新按钮。路由、页面缓存和固定顺序的保存都留给宿主。文案 `pageTabs.*`（中／英，日文随 `registerFlareAdminJapanese`）。
+
 - 管理表单：`FlareAdminForm` 经 provide 把响应式标签位置（宽屏在左、窄屏在上）和 `labelWidth` 交给内部的 `FlareFormField`，字段自己写的 `labelPlacement`／`labelWidth` 优先；表单直接包着的相邻 `FlareFormField` 之间留 8px（同 `FlareAdminFormGrid` 行距）。`FlareFormField` 新增 `hint` 插槽，放链接或按钮；`hint` 属性仍用于纯文字。
 
 - 插件页 K3（`docs/plugin-experience.md` R2.3、R10）：`FlarePluginFormat` 的 money 新增 `currency`，scale 已知时经付款格式化 `flarePaymentAmountText` 写成「¥1,234.56」「1,234 LABPOINT」，负号留在最前（`spec/plugin-view-vectors.json` formats2）；`rows` 的行唯一动作是打开页面（无 form、非 danger）时整行为一个按钮、行尾 chevron、不画键（新纯规则 `flarePluginRowTap`，向量 rowTap），label rows 照旧。

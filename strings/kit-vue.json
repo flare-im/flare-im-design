@@ -23,7 +23,8 @@
       "namespaces": [
         "filterBar",
         "dataTable",
-        "pluginView"
+        "pluginView",
+        "pageTabs"
       ]
     },
     {
@@ -7060,6 +7061,41 @@
     },
     "storageUsage.fileCount.other": {
       "en-US": "{count} files"
+    },
+    "pageTabs.label": {
+      "zh-CN": "已打开的页面",
+      "en-US": "Open pages",
+      "ja-JP": "開いているページ"
+    },
+    "pageTabs.scrollLeft": {
+      "zh-CN": "向左滚动",
+      "en-US": "Scroll left",
+      "ja-JP": "左へスクロール"
+    },
+    "pageTabs.scrollRight": {
+      "zh-CN": "向右滚动",
+      "en-US": "Scroll right",
+      "ja-JP": "右へスクロール"
+    },
+    "pageTabs.close": {
+      "zh-CN": "关闭「{name}」",
+      "en-US": "Close {name}",
+      "ja-JP": "{name}を閉じる"
+    },
+    "pageTabs.pinned": {
+      "zh-CN": "已固定",
+      "en-US": "Pinned",
+      "ja-JP": "固定済み"
+    },
+    "pageTabs.more": {
+      "zh-CN": "标签操作",
+      "en-US": "Tab actions",
+      "ja-JP": "タブの操作"
+    },
+    "pageTabs.refresh": {
+      "zh-CN": "刷新页面",
+      "en-US": "Reload page",
+      "ja-JP": "ページを再読み込み"
     }
   }
 }

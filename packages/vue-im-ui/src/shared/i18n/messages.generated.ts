@@ -2070,6 +2070,15 @@ export const flareMessagesZhCN: FlareMessageTree = {
     collapse: "收起",
     emojiOption: "表情 {emoji}",
   },
+  pageTabs: {
+    label: "已打开的页面",
+    scrollLeft: "向左滚动",
+    scrollRight: "向右滚动",
+    close: "关闭「{name}」",
+    pinned: "已固定",
+    more: "标签操作",
+    refresh: "刷新页面",
+  },
 };
 
 export const flareMessagesEnUS: FlareMessageTree = {
@@ -4187,5 +4196,14 @@ export const flareMessagesEnUS: FlareMessageTree = {
       one: "{count} more photo needed",
       other: "{count} more photos needed",
     },
+  },
+  pageTabs: {
+    label: "Open pages",
+    scrollLeft: "Scroll left",
+    scrollRight: "Scroll right",
+    close: "Close {name}",
+    pinned: "Pinned",
+    more: "Tab actions",
+    refresh: "Reload page",
   },
 };

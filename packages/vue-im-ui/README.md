@@ -73,6 +73,11 @@ Use `FlareAdminBackButton` for a page-level return action. Pass the localized
 destination as `label` and handle `click` in the host's existing navigation flow.
 Cursor sources display only the actual count on this page and the page number: short
 or filtered pages do not justify a global row offset or an estimated total.
+Use `FlareAdminPageTabs` for a console's open-page bar. The host passes the tabs (`fixed`
+for home, `pinned` for pinned pages), the active key and, per tab, its `FlareActionItem`
+menu; the bar draws them, closes open tabs by ×, middle click or menu, and reports
+`reorder` only inside a group (pinned among pinned, open among open). Routing, page
+caching and saving the pinned order stay with the host.
 Use `FlarePermissionTree selection-mode="independent"` when parents are real grants:
 every code is toggled on its own, never by ancestor/descendant inference. The default
 leaf-selection mode is for grouping-only trees. The host still owns authorization.
