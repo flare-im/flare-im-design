@@ -12,7 +12,6 @@ const settingsOnly = (): MeMenu => ({
 export function createMeMenuState(options: {
   features: () => MenuPort | Promise<MenuPort>;
   platform: MeMenuRequest["platform"];
-  readCached?: (request: MeMenuRequest) => Promise<MeMenu>;
   onError?: (error: unknown) => void;
 }) {
   const meMenu = shallowRef<MeMenu>(settingsOnly());
@@ -35,11 +34,7 @@ export function createMeMenuState(options: {
       const port = await options.features();
       if (mine !== generation) return;
       const request = { platform: options.platform, ...(locale ? { locale } : {}) };
-      if (attempt === 0 && !meMenu.value.complete && options.readCached) {
-        const cached = await options.readCached(request).catch(() => undefined);
-        if (mine !== generation) return;
-        if (cached?.items.length) meMenu.value = cached;
-      }
+      // The SDK reads the account's local snapshots only, so this is the cached menu too.
       const menu = await port.meMenu(request);
       if (mine !== generation) return;
       meMenu.value = { items: Array.isArray(menu?.items) ? menu.items : [], complete: menu?.complete === true };
