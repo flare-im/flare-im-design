@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Grouping, row presentation and date pills (docs/design/message-surface-and-meta.md C4) against
+ * Grouping, row presentation and date pills (docs/message-surface-and-meta.md C4) against
  * spec/message-grouping-vectors.json: every case's rows — date pills by label tier, the unread divider with its count,
  * and each message's run position, avatar, name, gutter, side and tail.
  */

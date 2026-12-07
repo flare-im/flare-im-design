@@ -4,7 +4,7 @@ import 'message_data.dart';
 import 'message_surface.dart';
 
 /// Grouping, row presentation and date pills of a timeline
-/// (`spec/message-grouping-vectors.json`, docs/design/message-surface-and-meta.md
+/// (`spec/message-grouping-vectors.json`, docs/message-surface-and-meta.md
 /// C4). Pure: the list and the shared vectors run the same functions.
 
 enum FlareMessageGroupPosition { single, first, middle, last }

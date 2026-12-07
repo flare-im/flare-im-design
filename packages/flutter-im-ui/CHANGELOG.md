@@ -73,7 +73,7 @@
   - 气泡把自己的前景同时给到两侧的 `messageOutgoingForeground` / `messageIncomingForeground`：失败消息的文本与富文本改用失败前景，不再是失败浅底上的白字。
 
 - 通话：新增 `FlareCallRecordCard` 与 `models/call_record.dart`（`FlareCallRecordScope`、`FlareCallRecordState`、`FlareCallEndReason`、`flareCallRecordStatus` 等，`spec/call-record-vectors.json`），`FlareStrings` 新增 `callRecord*`；`FlareCallView` 新增 `onMinimize`（传入才绘制收起按钮）。**破坏性**：`FlareGroupCallView.state` 由 `String` 改为 `FlareCallState`。
-- 第八轮：消息表面与元信息、回执投影、红包第五版、插件协议 v2（docs/design/message-surface-and-meta.md、red-packet-v5-roles-and-wallet.md、poll-v2-permissions-anonymity.md §6、plugin-platform-v2-trust-lifecycle-admin.md §4）：
+- 第八轮：消息表面与元信息、回执投影、红包第五版、插件协议 v2（docs/message-surface-and-meta.md、red-packet-v5-roles-and-wallet.md、poll-v2-permissions-anonymity.md §6、plugin-platform-v2-trust-lifecycle-admin.md §4）：
   - 新增 `models/message_surface.dart`：`FlareMessageSurface`（bubble / bareMedia / card / centered）与 `flareMessageSurface`、`flareMessageContentKey`、`flareMessageSurfaceInputOf`；`FlareMessageMetaPlacement` 与 `flareMessageMetaPlacement`；`FlareMessageReadSummary`、`flareMessageReceiptPresentation`、`flareMessageAccessibilityLabel`。规则读 `spec/message-surface-vectors.json`、`message-meta-placement-vectors.json`、`message-receipt-vectors.json`。
   - **破坏性**：`FlareContentScope.bareTypes` 与 `FlareContentRegistry.register(bare:)` 删除，改为 `surfaces` / `register(surface:)`，只为 Kit 不认识的内容键登记 `card` 或 `bareMedia`；custom 与全部插件卡片默认就是 card。builder 查找先完整键（`custom:<subtype>`）再 `custom`。
   - card 表面的消息不画任何气泡底、边框、内边距和尾角：`FlarePluginView`、`FlareRedPacketCard`、位置卡自己的外壳就是表面，名片、链接卡、旧投票、任务、日程、小程序、公告等内置卡片体放进新的 `FlareMessageCardShell`；引用回复经 `FlareCardQuote` 画在外壳内部顶部。卡片上的文字用中性色板，不再用发送方气泡色。

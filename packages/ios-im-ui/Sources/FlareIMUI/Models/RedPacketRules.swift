@@ -1,6 +1,6 @@
 import Foundation
 
-// Red packet v5 presentation rules (docs/design/red-packet-v5-roles-and-wallet.md §1–§3). Pure, so
+// Red packet v5 presentation rules (flare-im-plugins-commercial/plugins/redpacket/docs/design.md). Pure, so
 // spec/red-packet-vectors.json runs against them directly; the card, the open sheet and the details page only draw
 // what these return. The server decides every claim, role and amount: the kit never computes eligibility, and an
 // amount the server did not return is never drawn.

@@ -1,5 +1,5 @@
 /**
- * Message runs, row presentation and date pills (docs/design/message-surface-and-meta.md C4). Pure rules, tested
+ * Message runs, row presentation and date pills (docs/message-surface-and-meta.md C4). Pure rules, tested
  * against spec/message-grouping-vectors.json by all four kits. A run is one sender within five minutes; centered rows
  * (system, recall, delete), a switch between card and the other surfaces, date pills and the unread divider break it.
  */

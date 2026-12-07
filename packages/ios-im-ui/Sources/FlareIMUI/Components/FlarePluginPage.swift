@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Plugin page host — a full-screen page for a plugin's `page` contribution (the red packet wallet and its history,
 /// a list). Spec: Message/PluginPage (`FlarePluginPage`), `spec/plugin-view-vectors.json` rules.page, pageRows,
-/// pagePaging and pageFilters; docs/design/red-packet-v5-roles-and-wallet.md §3.2.
+/// pagePaging and pageFilters; flare-im-plugins-commercial/plugins/redpacket/docs/design.md.
 ///
 /// - Heading: the view's title, else `title` (an unavailable page has none, so the host's stays); `onBack` draws the
 ///   back key.

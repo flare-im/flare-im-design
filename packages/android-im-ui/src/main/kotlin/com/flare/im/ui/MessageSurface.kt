@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import java.util.Locale
 
 // The message row's surface, the place its time and receipt take, and the receipt it draws
-// (docs/design/message-surface-and-meta.md C1–C3). Every rule here is a pure function the four kits run against the
+// (docs/message-surface-and-meta.md C1–C3). Every rule here is a pure function the four kits run against the
 // same tables: spec/message-surface-vectors.json, spec/message-meta-placement-vectors.json and
 // spec/message-receipt-vectors.json.
 

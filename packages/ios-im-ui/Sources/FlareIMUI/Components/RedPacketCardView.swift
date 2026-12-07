@@ -9,7 +9,7 @@ import AppKit
 
 /// Red packet card — the festive envelope in the timeline. Spec: Message/RedPacketCard (`RedPacketCardView`).
 ///
-/// Red packet v5 (docs/design/red-packet-v5-roles-and-wallet.md §1): the greeting, the kind badge on the brand line
+/// Red packet v5 (flare-im-plugins-commercial/plugins/redpacket/docs/design.md): the greeting, the kind badge on the brand line
 /// (拼手气 / 专属; normal has none), "给 某某" on an exclusive packet and one status line — never an amount, not even
 /// the viewer's own.
 ///

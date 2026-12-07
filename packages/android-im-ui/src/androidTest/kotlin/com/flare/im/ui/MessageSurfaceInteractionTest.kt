@@ -43,7 +43,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The message surface and meta on a device (docs/design/message-surface-and-meta.md): a plugin card is one container
+ * The message surface and meta on a device (docs/message-surface-and-meta.md): a plugin card is one container
  * (no bubble around PluginView's shell), the meta of a card sits below it, the retry and read-summary keys reach the
  * touch target, the card's ⋯ menu runs its actions, grouping breaks at a card, a read-only copy acts on nothing, and
  * the bubble's avatar loads its URL.

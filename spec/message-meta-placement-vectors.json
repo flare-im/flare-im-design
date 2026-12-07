@@ -1,5 +1,5 @@
 {
-  "$comment": "Message meta placement (docs/design/message-surface-and-meta.md C2): where the time, edited / ephemeral labels, receipt glyph or read summary and the failed retry sit for each surface, and which palette they use. Read by the four kit tests through each kit's messageMetaPlacement pure function (surface + content type) and their MessageMeta / MessageBubble rendering. Change the rules and the cases together.",
+  "$comment": "Message meta placement (docs/message-surface-and-meta.md C2): where the time, edited / ephemeral labels, receipt glyph or read summary and the failed retry sit for each surface, and which palette they use. Read by the four kit tests through each kit's messageMetaPlacement pure function (surface + content type) and their MessageMeta / MessageBubble rendering. Change the rules and the cases together.",
   "version": 1,
   "placements": ["inline", "bubbleFooter", "below", "none"],
   "rules": {

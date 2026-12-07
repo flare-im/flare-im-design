@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 // Which surface a timeline row draws its content on, and where its time and receipt sit
-// (docs/design/message-surface-and-meta.md C1 / C2). Pure rules, run against
+// (docs/message-surface-and-meta.md C1 / C2). Pure rules, run against
 // spec/message-surface-vectors.json and spec/message-meta-placement-vectors.json by all four kits.
 
 /// The surface a message row draws its content on (`spec/message-surface-vectors.json`).

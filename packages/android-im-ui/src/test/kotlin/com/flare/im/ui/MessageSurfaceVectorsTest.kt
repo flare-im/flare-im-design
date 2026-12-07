@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The message surface, meta placement and receipt rules (docs/design/message-surface-and-meta.md C1–C3) against the
+ * The message surface, meta placement and receipt rules (docs/message-surface-and-meta.md C1–C3) against the
  * tables the four kits run: spec/message-surface-vectors.json, spec/message-meta-placement-vectors.json and
  * spec/message-receipt-vectors.json.
  */

@@ -1,5 +1,5 @@
 {
-  "$comment": "Message grouping, row presentation and date pills (docs/design/message-surface-and-meta.md C4). Read by the four kit tests through each kit's messageGroupPosition / messageRowPresentation (and Vue's flareTimelineRows) pure functions. Messages carry their surface (spec/message-surface-vectors.json): recall, delete and system notices are centered. Times are UTC instants; tests pin utcOffsetMinutes and nowMs. Change the rules and the cases together.",
+  "$comment": "Message grouping, row presentation and date pills (docs/message-surface-and-meta.md C4). Read by the four kit tests through each kit's messageGroupPosition / messageRowPresentation (and Vue's flareTimelineRows) pure functions. Messages carry their surface (spec/message-surface-vectors.json): recall, delete and system notices are centered. Times are UTC instants; tests pin utcOffsetMinutes and nowMs. Change the rules and the cases together.",
   "version": 1,
   "timeGapMs": 300000,
   "nowMs": 1792634400000,

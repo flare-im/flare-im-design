@@ -5,7 +5,7 @@ import '../tokens/flare_strings.dart';
 import 'capability_ui.dart' show flareCurrencyPrefix, flarePaymentAmountText;
 import 'plugin_view.dart' show flarePluginRenderPattern;
 
-/// Red packet v5 presentation (docs/design/red-packet-v5-roles-and-wallet.md,
+/// Red packet v5 presentation (flare-im-plugins-commercial/plugins/redpacket/docs/design.md,
 /// facts in `spec/red-packet-vectors.json`). The card never shows an amount;
 /// what each viewer may see is decided by the plugin's server, and the kit
 /// draws only what arrived.

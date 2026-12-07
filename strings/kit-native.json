@@ -4429,7 +4429,7 @@
       "locationOsmAttribution",
       "/// A spinner's accessible name (en: \"Loading…\").",
       "loading",
-      "// Message surface and receipt (docs/design/message-surface-and-meta.md): `{count}` is replaced by the component.",
+      "// Message surface and receipt (docs/message-surface-and-meta.md): `{count}` is replaced by the component.",
       "/// The viewer's group message with members who have not read it.",
       "messageReadSummaryUnread",
       "/// Everyone it was sent to read it.",

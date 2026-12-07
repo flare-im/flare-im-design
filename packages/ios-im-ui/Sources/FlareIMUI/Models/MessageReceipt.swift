@@ -1,7 +1,7 @@
 import Foundation
 
 // The receipt the core SDK projects for a message (MessageReceiptView {status, readSummary?}) and the row's
-// accessible name (docs/design/message-surface-and-meta.md C3 / §6). Pure rules, run against
+// accessible name (docs/message-surface-and-meta.md C3 / §6). Pure rules, run against
 // spec/message-receipt-vectors.json by all four kits; the views only draw what these return.
 
 /// The SDK's group read summary of the viewer's own message (`MessageReceiptView.readSummary`). There is none in

@@ -26,7 +26,7 @@ Future<void> capture(WidgetTester tester, String name) async {
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    await File('/Users/hg/workspace/flare/flare-im/docs/reports/evidence/2026-11-03-flutter-composer-menu/$name.png').writeAsBytes(data!.buffer.asUint8List());
+    await File('/Users/hg/workspace/flare/flare-im/.plans/flutter-composer-menu/evidence/$name.png').writeAsBytes(data!.buffer.asUint8List());
     image.dispose();
   });
 }
@@ -97,7 +97,7 @@ void main() {
     expect(outgoingToolbar.center.dy,closeTo(outgoingCard.center.dy,0.1));
     expect(outgoingCard.left-outgoingToolbar.right,closeTo(8,0.1));
     await capture(tester,'flutter-desktop-menu-outgoing-fixture');
-    await tester.runAsync(() => File('/Users/hg/workspace/flare/flare-im/docs/reports/evidence/2026-11-03-flutter-composer-menu/fixture-menu-geometry.json').writeAsString(jsonEncode({
+    await tester.runAsync(() => File('/Users/hg/workspace/flare/flare-im/.plans/flutter-composer-menu/evidence/fixture-menu-geometry.json').writeAsString(jsonEncode({
       'incoming': {'cardCentreY':incomingCard.center.dy,'toolbarCentreY':incomingToolbar.center.dy,'gap':incomingToolbar.left-incomingCard.right},
       'outgoing': {'cardCentreY':outgoingCard.center.dy,'toolbarCentreY':outgoingToolbar.center.dy,'gap':outgoingCard.left-outgoingToolbar.right},
       'source':'actual Flutter test RenderBox geometry, sample data, not server data',

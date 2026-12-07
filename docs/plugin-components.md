@@ -37,7 +37,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 
 ### 卡片 `RedPacketCard`
 
-红包第五版（`docs/design/red-packet-v5-roles-and-wallet.md` §1）：`blessing`、`kind`（`lucky` / `normal` / `exclusive`）、`recipientName?`、`state`（`unopened` / `viewable` / `claimed` / `finished` / `expired` / `refunded`）、`statusLabel?`、`busy`、`disabled`；回调 `open` / `onOpen`。**卡片永不显示金额**，包括本人领到的。
+红包第五版（`flare-im-plugins-commercial/plugins/redpacket/docs/design.md`）：`blessing`、`kind`（`lucky` / `normal` / `exclusive`）、`recipientName?`、`state`（`unopened` / `viewable` / `claimed` / `finished` / `expired` / `refunded`）、`statusLabel?`、`busy`、`disabled`；回调 `open` / `onOpen`。**卡片永不显示金额**，包括本人领到的。
 
 - 状态由插件公开层（`status`）与本人层（`claimedByMe`、`tapAction`）得出：`flareRedPacketCardState`（vectors → `cardState`）。本人已领 → claimed；completed → finished；expired → expired；refunded → refunded；进行中且 `tapAction` 为 open（或本人层还没到）→ unopened「领取红包」；进行中但发送人或非指定人（`tapAction` 为 details / notEligible）→ viewable「查看红包」。
 - 类型角标在品牌行：拼手气「拼手气」、专属「专属」，普通不标；专属红包在角标后写「给 某某」（`recipientName`，宿主从 IM 目录取；vectors → `cardBadge`）。发送人取 IM 消息的发送者，不取载荷。
@@ -148,7 +148,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 
 ## 第 2 版词汇：新块、新输入、新格式与升级提示
 
-设计见工作区 `docs/design/plugin-client-hot-delivery.md` 6.3 到 6.6。协议真源是 `flare-im-plugin-protocol`（`ui/blocks.rs`、`ui/inputs.rs`、`ui/formats.rs`）；Kit 只画核心 SDK 解析好的视图，不读路径。纯规则与事实在 `spec/plugin-view-vectors.json` 的 `rules.formats2`、`rules.blocks2`、`rules.moneyInput`、`rules.upgradeNotice` 与同名四段，四端测试读同一份。
+设计见 `flare-im-docs/docs/standards/plugin-client-delivery.md`。协议真源是 `flare-im-plugin-protocol`（`ui/blocks.rs`、`ui/inputs.rs`、`ui/formats.rs`）；Kit 只画核心 SDK 解析好的视图，不读路径。纯规则与事实在 `spec/plugin-view-vectors.json` 的 `rules.formats2`、`rules.blocks2`、`rules.moneyInput`、`rules.upgradeNotice` 与同名四段，四端测试读同一份。
 
 ### 词汇常量 `PLUGIN_UI_VOCABULARY`
 
@@ -332,7 +332,7 @@ Flutter 的宿主是联邦插件 `flare_plugin_bundle_host`，放在 `packages/f
 
 ## 插件页面 `PluginPage`
 
-插件的 `page` 贡献（钱包、明细等）用 Kit 的通用页面宿主渲染（`docs/design/red-packet-v5-roles-and-wallet.md` §3.2），五个 app 不再自写钱包页。四端都是 `FlarePluginPage`，按 `spec/components.json` 的 PluginPage 契约实现；渲染事实见 `spec/plugin-view-vectors.json` 的 `rules.page`、`pageRows`、`pagePaging`、`pageFilters` 与 `pageViews`、`pageActions`、`pagePaging`、`pageFilters` 四段。
+插件的 `page` 贡献（钱包、明细等）用 Kit 的通用页面宿主渲染（`flare-im-plugins-commercial/plugins/redpacket/docs/design.md`），五个 app 不再自写钱包页。四端都是 `FlarePluginPage`，按 `spec/components.json` 的 PluginPage 契约实现；渲染事实见 `spec/plugin-view-vectors.json` 的 `rules.page`、`pageRows`、`pagePaging`、`pageFilters` 与 `pageViews`、`pageActions`、`pagePaging`、`pageFilters` 四段。
 
 - **数据来源**：宿主用核心 SDK 读页面（TS `PluginUiSession.page(pluginId, page, {args, filters, page, refresh})`，bindings `capability.plugin_page`），把结果原样作为 `view` 传入。它是详情同形的视图加 `data`（页面解析所依据的数据）。宿主同时传 `page: {pluginId, page}`。回答带 `bundle: true` 时这一页在本端有可用的 Web 包，宿主改用 Web 包宿主（见上文），打不开时仍画这份视图；宿主把页面当 `previous` 传回时可以保留这个标记。
 - **页头**：标题取 `view.title`，没有时取宿主的 `title`。不可用的页面标题为空，所以保留宿主标题。返回键与平台返回一致。

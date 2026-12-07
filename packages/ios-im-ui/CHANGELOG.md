@@ -113,7 +113,7 @@
   - `PluginActionPayload` 新增 `row`（`PluginRowRef`）。`FilterTabsView` 选中项带 `isSelected` 读屏特征。
   - `FilterTabsView` 新增 `enabled`（默认 true）：为假时整行降到禁用透明度、每个标签禁用；`FlarePluginPage` 的筛选改用它。胶囊保持原尺寸，放在至少 `FlareSizes.touchTarget` 见方、居中的格子里接收点击（矩形 contentShape），行的版面因此增高到触达区。
   - `FlareStrings` 新增 pluginViewMaxSelections / pluginViewAll / pluginViewEmpty。
-- 第八轮：消息表面、元信息、回执与插件第二版（docs/design/message-surface-and-meta.md、red-packet-v5-roles-and-wallet.md §1–§3、poll-v2-permissions-anonymity.md §6、plugin-platform-v2-trust-lifecycle-admin.md §4）：
+- 第八轮：消息表面、元信息、回执与插件第二版（docs/message-surface-and-meta.md、red-packet-v5-roles-and-wallet.md §1–§3、poll-v2-permissions-anonymity.md §6、plugin-platform-v2-trust-lifecycle-admin.md §4）：
   - 表面：新增 `FlareMessageSurface`（bubble / bareMedia / card / centered）、`FlareMessageSurfaceInput` 与纯函数 `flareMessageSurface(_:)`、`FlareMessageData.surface(registry:)`。插件卡片、红包、位置、名片、链接卡、旧投票、任务、日程、公告、小程序、合并转发、话题都是 card：`MessageBubbleView` 不再画底色、边框、内边距和尾角，卡片外壳就是表面；Kit 自己的卡片内容画在 Kit 卡片外壳里（radius lg、主背景、发丝线、宽 ≤ `componentRichCardWidth`），引用条画在外壳内顶部（`FlareMessageCardQuoteSlot`，`PluginView` 已放）。`MessageBubbleView` 新增 `surface`。
   - 宿主登记：删除 `flareContentRenderers(_:bare:)` 与 `flareBareContentTypes`，改为 `flareContentRenderers(_:surfaces:)`（`FlareMessageRegisteredSurface`：card / bareMedia，键为 `type:subtype` 或 `type`）；`FlareGenericContent` 新增 `subtype`，渲染器与表面都先查 `type:subtype`。自定义内容默认就是 card，不用登记。
   - 元信息：新增 `FlareMessageMetaPlacement`（inline / bubbleFooter / below / none）、`flareMessageMetaPlacement`、`flareMessageMetaTone`、`flareMessageRetryForm`。文本时间跟在最后一行行尾（放不下时自然换到单独一行）；卡片与裸媒体在下方 spacing xs、尾侧、默认色板；失败时下方是「发送失败，重试」文字键。`MessageMetaView` 新增 `placement`、`tone`、`readSummary`、`conversationKind`、`onReadReceiptOpen`，删除 `tint`；时间文字改用 `messageMetaForeground`。

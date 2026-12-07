@@ -139,7 +139,7 @@ internal fun pluginPageRefreshInterval(previous: Long?, view: PluginPageViewMode
 
 /**
  * Plugin page host — a full-screen page for a plugin's `page` contribution (the red packet wallet and its history, any
- * plugin list). Spec: Message/PluginPage (`PluginPage`), docs/design/red-packet-v5-roles-and-wallet.md §3.2; facts in
+ * plugin list). Spec: Message/PluginPage (`PluginPage`), flare-im-plugins-commercial/plugins/redpacket/docs/design.md; facts in
  * spec/plugin-view-vectors.json (rules.page, pageRows, pagePaging, pageFilters).
  *
  * The kit [FlareScreen] with the heading (the view's title, else [title]; an unavailable page keeps [title]) and, with

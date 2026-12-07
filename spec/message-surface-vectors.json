@@ -1,5 +1,5 @@
 {
-  "$comment": "Message surface (docs/design/message-surface-and-meta.md C1): which surface a timeline row draws its content on. Read by the Vue, Flutter, SwiftUI and Compose kit tests through each kit's messageSurface pure function. Content types use the spec vocabulary (components.json contentTypes.registered plus system, forward, thread, quote, custom); a kit maps its own wire names (rich_text, link_card, ...) onto them. Change the rules and the cases together.",
+  "$comment": "Message surface (docs/message-surface-and-meta.md C1): which surface a timeline row draws its content on. Read by the Vue, Flutter, SwiftUI and Compose kit tests through each kit's messageSurface pure function. Content types use the spec vocabulary (components.json contentTypes.registered plus system, forward, thread, quote, custom); a kit maps its own wire names (rich_text, link_card, ...) onto them. Change the rules and the cases together.",
   "version": 1,
   "surfaces": ["bubble", "bareMedia", "card", "centered"],
   "defaults": {

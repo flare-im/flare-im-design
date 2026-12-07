@@ -1,5 +1,5 @@
 {
-  "$comment": "Shared facts of the plugin host capability components (docs/design/plugin-client-hot-delivery.md 7): FlareCapabilityConsent, FlareDocumentCapture, FlarePaymentConfirmation and the protected media block's address rule. Every kit reads this file in its tests; the rules have the same names in every kit (flareCapability*, flareDocument*, flarePayment*, flareJpegIsStripped, flarePluginProtectedMediaSource).",
+  "$comment": "Shared facts of the plugin host capability components (flare-im-docs/docs/standards/plugin-client-delivery.md): FlareCapabilityConsent, FlareDocumentCapture, FlarePaymentConfirmation and the protected media block's address rule. Every kit reads this file in its tests; the rules have the same names in every kit (flareCapability*, flareDocument*, flarePayment*, flareJpegIsStripped, flarePluginProtectedMediaSource).",
   "consentDecision": {
     "$comment": "What the viewer's choice answers the engine's consent request with: {decision}. The engine keeps only \"always\"; \"once\" lets the current request through and keeps nothing, so the host never revokes anything to emulate it.",
     "cases": [

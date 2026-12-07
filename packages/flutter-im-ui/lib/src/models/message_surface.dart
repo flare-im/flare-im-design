@@ -8,7 +8,7 @@ import 'message_content.dart';
 import 'message_data.dart';
 
 /// The surface a timeline row draws its content on
-/// (`spec/message-surface-vectors.json`, docs/design/message-surface-and-meta.md
+/// (`spec/message-surface-vectors.json`, docs/message-surface-and-meta.md
 /// C1). [bubble] is the coloured bubble; [bareMedia] has no background (the
 /// media is the surface); [card] is the content component's own shell
 /// (plugin cards, red packets, locations, contact cards …) with nothing drawn

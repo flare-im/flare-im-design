@@ -1,5 +1,5 @@
 {
-  "$comment": "Receipt projection (docs/design/message-surface-and-meta.md C3) and the row's accessible name (C6 / §6). The core SDK hands every message a MessageReceiptView {status, readSummary?}; the kit only draws it, apps map nothing. Read by the four kit tests through each kit's messageReceiptPresentation and messageAccessibilityLabel pure functions and their MessageMeta / MessageStatus rendering. Copy keys name strings/*.json fields (Vue: message.<key without the message prefix>). Change the rules and the cases together.",
+  "$comment": "Receipt projection (docs/message-surface-and-meta.md C3) and the row's accessible name (C6 / §6). The core SDK hands every message a MessageReceiptView {status, readSummary?}; the kit only draws it, apps map nothing. Read by the four kit tests through each kit's messageReceiptPresentation and messageAccessibilityLabel pure functions and their MessageMeta / MessageStatus rendering. Copy keys name strings/*.json fields (Vue: message.<key without the message prefix>). Change the rules and the cases together.",
   "version": 1,
   "statuses": [
     "pending",

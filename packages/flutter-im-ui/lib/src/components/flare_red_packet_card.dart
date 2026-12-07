@@ -8,7 +8,7 @@ import 'red_packet_tint.dart';
 /// Red-packet (lucky-money) message card — a tappable envelope with a gold
 /// wax seal, the greeting, one status line and a brand line.
 /// Spec: Message/RedPacketCard (`FlareRedPacketCard`); red packet v5
-/// (docs/design/red-packet-v5-roles-and-wallet.md §1).
+/// (flare-im-plugins-commercial/plugins/redpacket/docs/design.md).
 ///
 /// The card never shows an amount, not even the viewer's own. The brand line
 /// carries the [kind] badge (拼手气, 专属; a normal packet has none) and, on an

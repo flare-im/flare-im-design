@@ -9,7 +9,7 @@ import '../tokens/flare_strings.dart';
 /// Plugin host capability components — pure rules shared by
 /// [FlareCapabilityConsent], [FlareDocumentCapture] and
 /// [FlarePaymentConfirmation] (spec/capability-ui-vectors.json;
-/// docs/design/plugin-client-hot-delivery.md 7).
+/// flare-im-docs/docs/standards/plugin-client-delivery.md).
 ///
 /// The kit draws what the engine asks the host (`plugin.capability_request`:
 /// consent, captureDocument, confirmPayment). It never runs a request itself:

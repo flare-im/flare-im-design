@@ -1,6 +1,6 @@
 /**
  * The receipt the core SDK projects for a message (MessageReceiptView {status, readSummary?}) and the row's
- * accessible name (docs/design/message-surface-and-meta.md C3 / §6). Pure rules, tested against
+ * accessible name (docs/message-surface-and-meta.md C3 / §6). Pure rules, tested against
  * spec/message-receipt-vectors.json by all four kits.
  */
 import type { FlareConversationKind } from "./conversation";

@@ -104,7 +104,7 @@
   - **投票卡片不再重复**：choices 块的页脚不再画 total（它只是百分比的分母，可能是人数也可能是票数之和）：页脚只有多选上限提示与「已结束」，「N 票」只用于选项；参与人数由插件自己的行给出。
   - `useFlareContentSelection` 从公共入口（composables）导出。
 
-- 第八轮消息表面与插件体验（`docs/design/message-surface-and-meta.md`、投票第二版 §6、红包第五版 §1–§3、插件平台第二版 §4）：
+- 第八轮消息表面与插件体验（`docs/message-surface-and-meta.md`、投票第二版 §6、红包第五版 §1–§3、插件平台第二版 §4）：
   - **消息表面**：`./contracts` 新增 `FlareMessageSurface`（bubble / bareMedia / card / centered）与 `flareMessageSurface(input)`，`./utils` 新增 `messageSurfaceOf(message, registry)`（规则见 `spec/message-surface-vectors.json`）。一切 custom / 插件内容（含红包、投票、`custom:flare.plugin.message.v1`）默认是 card：`FlareMessageBubble` 不在外面画底色、边框、内边距、尾角和阴影，卡片外壳就是表面；引用回复的卡片仍是卡片，引用画在外壳顶部（`FlarePluginView` 新增 `quote` 插槽，时间线经注入自动放进去；其余卡片由行画同一条引用）。`FlareMessageBubble` 新增 `surface`（MessageList 传入它分组用的表面）。**删除**内容渲染器登记的 `bare`，改为 `surface: "card" | "bareMedia"`，只给 Kit 不认识的内容类型用；删除 `utils/messageBubbleChromeless`（`isChromelessMediaBubble` / `isChromelessCardBubble`）。
   - **元信息位置**：`FlareMessageMeta` 新增 `placement`（inline / bubbleFooter / below / none，`spec/message-meta-placement-vectors.json`）。**删除** `overlay` 叠加胶囊：卡片与图片的时间都在表面下方、尾侧、默认色板；失败时在下方显示「发送失败，重试」文字键，气泡内仍是失败图标即重试键，命中区都不小于 `layout.touchTarget`；没有 resend 监听时不可点。
   - **回执**：`MessageStatusState` 收为五态 pending / sending / sent / read / failed，**删除** delivered 与 retrying（`lifecycleToMessageStatus` 对 delivered 返回 sent），`FlareMessageStatus` 删除 `bubbleOverlay` 变体。`MessageLike` 新增 `readSummary {readCount, unreadCount, total}`（SDK 的群已读摘要）；群聊本人消息在 sent / read 时以「N 人未读 / 全部已读」替代勾形，宿主监听 `readReceiptOpen` 时可点（`FlareMessageMeta`、`FlareMessageBubble`、`FlareMessageList` 新增该事件）。规则见 `spec/message-receipt-vectors.json`。

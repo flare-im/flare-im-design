@@ -1,6 +1,6 @@
 # 位置与名片组件
 
-发送位置、选人发名片、点开名片进资料页。Kit 只画和管状态：定位、逆地址、周边搜索和静态图由宿主经回调提供（IM 服务端的地图代理），能分享谁、能不能加好友由宿主和服务端决定。设计见根仓 `docs/design/composer-panel-v2-plugins-location-card.md` 的「位置」「名片」两节。
+发送位置、选人发名片、点开名片进资料页。Kit 只画和管状态：定位、逆地址、周边搜索和静态图由宿主经回调提供（IM 服务端的地图代理），能分享谁、能不能加好友由宿主和服务端决定。设计见知识库 `flare-im-engineering` 的 `designs/location-and-contact-card.md`。
 
 ## 四端组件
 

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The row a message draws (docs/design/message-surface-and-meta.md): one
+/// The row a message draws (docs/message-surface-and-meta.md): one
 /// container for cards, the meta where the placement vectors put it, retry
 /// and read-summary keys with a full touch target, the deleted notice,
 /// selection, the desktop menu and toolbar, the pane width and the row's

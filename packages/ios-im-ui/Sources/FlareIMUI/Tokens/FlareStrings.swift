@@ -1325,7 +1325,7 @@ public struct FlareStringsTable: Sendable {
     public var locationOsmAttribution: String = "© OpenStreetMap contributors"
     /// A spinner's accessible name (en: "Loading…").
     public var loading: String = "加载中"
-    // Message surface and receipt (docs/design/message-surface-and-meta.md): `{count}` is replaced by the component.
+    // Message surface and receipt (docs/message-surface-and-meta.md): `{count}` is replaced by the component.
     /// The viewer's group message with members who have not read it.
     public var messageReadSummaryUnread: String = "{count} 人未读"
     /// Everyone it was sent to read it.
