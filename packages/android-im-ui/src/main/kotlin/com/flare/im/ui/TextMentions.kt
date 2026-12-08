@@ -2,7 +2,7 @@ package com.flare.im.ui
 
 /**
  * A mention as the core sends it on a text content (`content.mentions`): [start] and [length] count
- * Unicode code points of the text. [type] is the flare-im-core-protocol-grpc-types MentionType ([USER], [ALL], [ROLE] or
+ * Unicode code points of the text. [type] is the flare-im-core-protocol MentionType ([USER], [ALL], [ROLE] or
  * [MULTI]); [userIds] carries the people of a multi mention.
  */
 data class FlareMentionEntity(

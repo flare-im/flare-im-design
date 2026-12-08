@@ -151,7 +151,7 @@ class FlareMentionEntity {
     this.roleId = '',
   });
 
-  /// flare-im-core-protocol-grpc-types `MentionType`: [typeUser], [typeAll], [typeRole], [typeMulti].
+  /// flare-im-core-protocol `MentionType`: [typeUser], [typeAll], [typeRole], [typeMulti].
   final int type;
   final String userId;
   final List<String> userIds;

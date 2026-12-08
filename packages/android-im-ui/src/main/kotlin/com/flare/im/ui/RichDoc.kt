@@ -1,7 +1,7 @@
 package com.flare.im.ui
 
 /*
- * A rich-text message as it is drawn: the RichDoc v2 document the core stores (`docJson`, flare-im-core-protocol-grpc-types
+ * A rich-text message as it is drawn: the RichDoc v2 document the core stores (`docJson`, flare-im-core-protocol
  * `RichTextContent.doc_json`) read into blocks and runs. The rule is shared with the other three kits and
  * written down in `spec/rich-doc-vectors.json`; Vue implements it in `utils/richDoc.ts`.
  */

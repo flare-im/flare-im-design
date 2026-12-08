@@ -69,7 +69,7 @@ Seven tests in `from_markdown.rs`, each validating its document with `validate_d
 
 Model a vote and a task update the way reactions already work: an operation event with its own RPC, aggregated by the server into state on the message, applied locally by the SDK and published to the apps.
 
-**Protocol (`flare-im-core-protocol-grpc-types`, `flare-im-core-protocol-grpc`)**
+**Protocol (`flare-im-core-protocol`, `flare-im-core-protocol-grpc`)**
 
 - `enum VoteAction { VOTE_ACTION_UNSPECIFIED = 0; VOTE_ACTION_CAST = 1; VOTE_ACTION_RETRACT = 2; }`
 - `message VoteEvent { string server_msg_id = 1; string user_id = 2; repeated uint32 option_indices = 3; VoteAction action = 4; }` — a cast replaces the voter's previous choice, so a single-choice poll is one index and a change of mind is one event.

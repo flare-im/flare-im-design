@@ -1,16 +1,16 @@
 import Foundation
 
 /// A mention entity as the core sends it on text content (`content.mentions`, or
-/// `content.text.mentions`): flare-im-core-protocol-grpc-types `Mention`. `start` and `length` count Unicode code points
+/// `content.text.mentions`): flare-im-core-protocol `Mention`. `start` and `length` count Unicode code points
 /// (scalars) of the text, not UTF-16 units or characters.
 public struct FlareMentionEntity: Equatable, Sendable {
-    /// flare-im-core-protocol-grpc-types `MentionType.USER`: one member.
+    /// flare-im-core-protocol `MentionType.USER`: one member.
     public static let typeUser = 1
-    /// flare-im-core-protocol-grpc-types `MentionType.ALL`: everyone in the conversation.
+    /// flare-im-core-protocol `MentionType.ALL`: everyone in the conversation.
     public static let typeAll = 2
-    /// flare-im-core-protocol-grpc-types `MentionType.ROLE`: a role.
+    /// flare-im-core-protocol `MentionType.ROLE`: a role.
     public static let typeRole = 3
-    /// flare-im-core-protocol-grpc-types `MentionType.MULTI`: several members (`userIds`).
+    /// flare-im-core-protocol `MentionType.MULTI`: several members (`userIds`).
     public static let typeMulti = 4
 
     public let type: Int
