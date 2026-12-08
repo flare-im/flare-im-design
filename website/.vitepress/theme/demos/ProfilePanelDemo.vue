@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareButton, FlareProfilePanel } from "@flare-im/design-vue/components";
+import { FlareButton, FlareProfilePanel } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const mode = ref('default');

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRoute } from "vitepress";
-import { FlareButton, FlareUpdatePrompt } from "@flare-im/design-vue/components";
+import { FlareButton, FlareUpdatePrompt } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 宿主把 update://state 的内容原样交给组件，并执行组件上报的动作：每种状态说什么、有哪些按钮、强制时能不能离开都由
 // 组件库决定。这里用假数据演示各个阶段，动作只关掉提示，不调用 SDK。

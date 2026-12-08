@@ -2,7 +2,7 @@
 
 # Vue
 
-`@flare-im/design-vue` provides the Vue 3 reference implementation, interactive docs demos, and the PC workbench.
+`@flareim/design-vue` provides the Vue 3 reference implementation, interactive docs demos, and the PC workbench.
 
 ## Installation
 
@@ -11,7 +11,7 @@ Use the [installation guide](/en/guide/install) and COMPATIBILITY.md for version
 ## Basic Usage
 
 ~~~vue
-import { FlareButton } from "@flare-im/design-vue/components";
+import { FlareButton } from "@flareim/design-vue/components";
 <FlareButton @click="startConversation">New message</FlareButton>
 ~~~
 

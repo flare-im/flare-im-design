@@ -4,7 +4,7 @@
  * 服务端模糊 300ms debounce 双通道，结果分区展示。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import type { Contact, UserProfile } from "@flare-im/im-typescript-sdk";
+import type { Contact, UserProfile } from "@flareim/im-typescript-sdk";
 import { useFlareSdk } from "../composables/useFlareSdk";
 import FlareImAvatar from "./FlareImAvatar.vue";
 

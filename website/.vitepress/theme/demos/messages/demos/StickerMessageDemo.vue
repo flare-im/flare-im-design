@@ -1,5 +1,5 @@
 <script setup>
-import { FlareStickerMessage as C } from "@flare-im/design-vue/components";
+import { FlareStickerMessage as C } from "@flareim/design-vue/components";
 </script>
 <template>
   <C emoji="🐱" />

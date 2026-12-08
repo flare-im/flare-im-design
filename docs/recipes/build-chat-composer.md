@@ -15,7 +15,7 @@ The composer writes and sends: text, replies, edits, emoji and stickers, attachm
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { FlareComposer, FlareEmojiStickerPicker, type FlareComposerCapabilities } from "@flare-im/design-vue";
+import { FlareComposer, FlareEmojiStickerPicker, type FlareComposerCapabilities } from "@flareim/design-vue";
 
 const draft = ref("");
 const panel = ref<"emoji" | "sticker" | "more" | null>(null);

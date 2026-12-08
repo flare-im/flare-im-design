@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareScrollToLatest } from "@flare-im/design-vue/components";
+import { FlareScrollToLatest } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const count = ref(3);
 </script>

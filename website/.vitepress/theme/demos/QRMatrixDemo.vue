@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FlareQrMatrix } from "@flare-im/design-vue/components";
+import { FlareQrMatrix } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const payload = "https://scan.flare.test/u/vYy5hW5dKbiV8aZraFR4rA";

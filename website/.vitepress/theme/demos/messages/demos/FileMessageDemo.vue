@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareFileMessage as C } from "@flare-im/design-vue/components";
+import { FlareButton, FlareFileMessage as C } from "@flareim/design-vue/components";
 import DemoIcon from "../../DemoIcon.vue";
 const log = ref("");
 // 右侧的键跟着宿主的下载状态走：下载 → 下载中 → 文件夹（在文件夹中显示）；

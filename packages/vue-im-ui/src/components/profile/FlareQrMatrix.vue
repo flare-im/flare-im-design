@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { NQrCode } from "naive-ui";
-import { flareDesignTokens } from "@flare-im/design-tokens";
+import { flareDesignTokens } from "@flareim/design-tokens";
 
 defineProps<{ payload: string; label: string }>();
 

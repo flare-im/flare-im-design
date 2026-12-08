@@ -105,7 +105,7 @@ Vue 的 `strings` 可以是 `useFlareI18n().t`（宿主覆盖的 `displayName.*`
 把投影值转成字符串，交给 Kit 组件，不在 app 里再写「像不像 id」的判断或兜底文案：
 
 ```ts
-import { flareDisplayNameText } from "@flare-im/design-vue/utils";
+import { flareDisplayNameText } from "@flareim/design-vue/utils";
 const { t } = useFlareI18n();
 const title = flareDisplayNameText(conversation.title, t);
 ```

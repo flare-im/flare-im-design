@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareLocationMessage as C } from "@flare-im/design-vue/components";
+import { FlareLocationMessage as C } from "@flareim/design-vue/components";
 // 不监听 open 时卡片按服务商链接到网页地图（OpenStreetMap / 高德）；监听后由宿主打开。
 const opened = ref("");
 </script>

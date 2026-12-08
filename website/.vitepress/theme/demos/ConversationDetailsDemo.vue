@@ -1,5 +1,5 @@
 <script setup>
-import { FlareConversationDetails } from "@flare-im/design-vue/components";
+import { FlareConversationDetails } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const conversation = { conversationId: "c1", displayName: "设计评审组", conversationKind: "group" };

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareMyInvitePanel } from "@flare-im/design-vue/components";
+import { FlareMyInvitePanel } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // The host fetched the code, the stats and a keyset page of invitees; every action is an

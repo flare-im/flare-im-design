@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareModal } from "@flare-im/design-vue/components";
+import { FlareButton, FlareModal } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 模态框承载需要专注完成的任务；busy 期间关闭键、Escape、平台返回与遮罩都不生效。
 const open = ref(false);

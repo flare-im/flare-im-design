@@ -19,7 +19,7 @@ Omitting actions uses defaults. The explicit list drops Camera, Video, Voice, Lo
 ~~~vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { FlareComposer } from "@flare-im/design-vue/components";
+import { FlareComposer } from "@flareim/design-vue/components";
 import { ImageOutline, FolderOpenOutline, ReceiptOutline } from "@vicons/ionicons5";
 const draft = ref("");
 const actions = [

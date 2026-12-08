@@ -1,5 +1,5 @@
 <script setup>
-import { FlareToast } from "@flare-im/design-vue/components";
+import { FlareToast } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

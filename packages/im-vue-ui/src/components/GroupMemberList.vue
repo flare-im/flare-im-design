@@ -4,7 +4,7 @@
  * 角色徽标 + 禁言态；滚动近底部触发 loadMore（游标分页）。
  */
 import { computed, ref } from "vue";
-import { GroupRole, type GroupMember } from "@flare-im/im-typescript-sdk";
+import { GroupRole, type GroupMember } from "@flareim/im-typescript-sdk";
 import FlareImAvatar from "./FlareImAvatar.vue";
 
 const ROW_HEIGHT = 52;

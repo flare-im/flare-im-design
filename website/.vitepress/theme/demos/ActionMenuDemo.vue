@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareActionMenu, FlareIconButton, flareIcons } from "@flare-im/design-vue/components";
+import { FlareActionMenu, FlareIconButton, flareIcons } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const showMuted = ref(true);

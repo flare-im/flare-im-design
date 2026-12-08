@@ -1,5 +1,5 @@
 <script setup>
-import { FlareComposerActionPanel } from "@flare-im/design-vue/components";
+import { FlareComposerActionPanel } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const actions = [

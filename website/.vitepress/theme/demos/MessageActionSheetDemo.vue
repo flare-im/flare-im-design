@@ -1,7 +1,7 @@
 <script setup>
 import { computed, inject, ref } from "vue";
-import { FlareBottomSheet, FlareButton, FlareMessageBubble, FlareMessageActionSheet } from "@flare-im/design-vue/components";
-import { buildMessageContextSheetModel } from "@flare-im/design-vue/utils";
+import { FlareBottomSheet, FlareButton, FlareMessageBubble, FlareMessageActionSheet } from "@flareim/design-vue/components";
+import { buildMessageContextSheetModel } from "@flareim/design-vue/utils";
 import DemoStage from "./DemoStage.vue";
 import { previewContextKey } from "./preview-context";
 

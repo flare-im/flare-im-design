@@ -1,5 +1,5 @@
 <script setup>
-import { FlarePluginUpgradeNotice, FlarePluginView } from "@flare-im/design-vue/components";
+import { FlarePluginUpgradeNotice, FlarePluginView } from "@flareim/design-vue/components";
 // The visual gate of the plugin vocabulary 2 blocks (docs/plugin-components.md): every new block in one card, and
 // the three forms of the upgrade notice. Fixed data and a fixed clock-free timeline, so captures are stable.
 const op = (id, label, extra = {}) => ({ id, label, ...extra });

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareCheckbox } from "@flare-im/design-vue/components";
+import { FlareCheckbox } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const a = ref(true), b = ref(false), c = ref(false);
 </script>

@@ -22,8 +22,8 @@ import {
   type FlareIMAppConfiguration,
   type FlareLayoutChange,
   type MessageLike,
-} from "@flare-im/design-vue";
-import { useFlareI18nProvider } from "@flare-im/design-vue/i18n";
+} from "@flareim/design-vue";
+import { useFlareI18nProvider } from "@flareim/design-vue/i18n";
 import { backend } from "./backend";
 
 useFlareI18nProvider("en-US");

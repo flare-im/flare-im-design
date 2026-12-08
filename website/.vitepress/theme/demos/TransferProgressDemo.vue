@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { FlareTransferProgress } from "@flare-im/design-vue/components";
-import { FlareStatusBanner } from "@flare-im/design-vue/components";
+import { FlareTransferProgress } from "@flareim/design-vue/components";
+import { FlareStatusBanner } from "@flareim/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const state = ref('failed');
 const busy = ref(false);

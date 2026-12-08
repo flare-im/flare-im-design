@@ -22,5 +22,5 @@ html, body, #app { height: 100%; margin: 0; }
 </style>
 
 <script setup>
-import { FlareUiProvider } from "@flare-im/design-vue/components";
+import { FlareUiProvider } from "@flareim/design-vue/components";
 </script>

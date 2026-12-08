@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlarePluginPage } from "@flare-im/design-vue/components";
+import { FlarePluginPage } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // A plugin's page contribution (the red packet wallet) in the kit page host: the balance and escrow fields, the
 // ledger's rows with their kind as a badge, the kind filter tabs, a row action and load more. The host fetches and

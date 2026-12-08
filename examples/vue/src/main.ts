@@ -1,7 +1,7 @@
 import { createApp } from "vue";
 // The one stylesheet — base tokens + component styles. Override --flare-color-*
 // anywhere to re-theme (see the Theming guide).
-import "@flare-im/design-vue/style.css";
+import "@flareim/design-vue/style.css";
 import App from "./App.vue";
 
 createApp(App).mount("#app");

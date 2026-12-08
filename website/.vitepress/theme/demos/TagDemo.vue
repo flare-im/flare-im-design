@@ -1,5 +1,5 @@
 <script setup>
-import { FlareTag } from "@flare-im/design-vue/components";
+import { FlareTag } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 文字承载含义，色调只是重复它：宿主把每个服务端状态映射到一个色调。

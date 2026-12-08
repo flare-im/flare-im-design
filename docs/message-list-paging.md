@@ -225,7 +225,7 @@ FlareMessageList(
 翻页返回的 `revision` 大于已应用的版本时，这一页还没有画到列表里。宿主如果要在 await 之后立刻读到这一页（例如定位编排的 `settle`），先调一次 `snapshot` 换上。
 
 ```ts
-import { flareLocateMessageAround } from "@flare-im/design-vue/utils";
+import { flareLocateMessageAround } from "@flareim/design-vue/utils";
 
 // 打开：应用器从 open 的返回 { viewId, revision, snapshot } 起步，之后每条 view.updated 交给它。
 const opened = await views.open(conversationId);

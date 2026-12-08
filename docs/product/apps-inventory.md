@@ -33,9 +33,9 @@
 
 | App | Platform | Framework / kit package | LOC | Catalog components used | App-local components G / A / H | Features C / P / M | Built at audit time? | Status |
 |---|---|---|---:|---:|---|---|---|---|
-| Web (golden) | Browser, Rust core as WASM | Vue 3.5 + Vite 6; `@flare-im/design-vue` aliased to `kit-vue:` source | 6,248 | 45 | 5 / 9 / 2 (16 UI units) | 50 / 40 / 44 (NS 1) | No: `vue-tsc` 2 errors, blank page | USABLE_PARTIAL |
+| Web (golden) | Browser, Rust core as WASM | Vue 3.5 + Vite 6; `@flareim/design-vue` aliased to `kit-vue:` source | 6,248 | 45 | 5 / 9 / 2 (16 UI units) | 50 / 40 / 44 (NS 1) | No: `vue-tsc` 2 errors, blank page | USABLE_PARTIAL |
 | iOS (second reference) | iOS 16+ iPhone and iPad | SwiftUI; FlareIMUI (`ios-im-ui` path dependency) | 4,803 | 44 | 4 / 20 / 3 (27 views) | 36 / 48 / 49 (NS 2) | No: `xcodebuild` fails | USABLE_PARTIAL |
-| Tauri | Desktop, Tauri 2 WebView | Vue 3.5 + naive-ui + Tauri 2.11; `@flare-im/design-vue` aliased to `kit-vue:` source | 19,697 | 67 | 11 / 13 / 4 (28 .vue) + 14 G TS helper groups | 52 / 49 / 34 (NS 0) | No: `vue-tsc` 5 errors | USABLE_PARTIAL |
+| Tauri | Desktop, Tauri 2 WebView | Vue 3.5 + naive-ui + Tauri 2.11; `@flareim/design-vue` aliased to `kit-vue:` source | 19,697 | 67 | 11 / 13 / 4 (28 .vue) + 14 G TS helper groups | 52 / 49 / 34 (NS 0) | No: `vue-tsc` 5 errors | USABLE_PARTIAL |
 | Flutter | Flutter project, FFI linked on iOS only | Flutter 3.44 / Dart 3.12; `flare_im_design` 2.0.0-rc.1 (path dependency) | 6,134 | 45 | 2 / 13 / 6 (21 units) | 38 / 31 / 64 (NS 2) | No: `flutter analyze` 7 errors | USABLE_PARTIAL |
 | Android | Android 8.0+ (minSdk 26) | Jetpack Compose, material3; `com.flare.im:im-ui-compose` via included build | 4,797 | 44 | 3 / 28 / 4 (35 composables) | 34 / 51 / 48 (NS 2) | No: `compileDebugKotlin` 22 errors | USABLE_PARTIAL |
 
@@ -51,9 +51,9 @@
 
 **Platform:** Browser. The Rust core runs as WASM (`web:im/sdk.ts:11-12`, 12.6 MB `.wasm`); the session token persists in localStorage (`web:im/session.ts:20-32`).
 
-**Framework:** Vue 3.5, vue-router 4, Vite 6, vitest and Playwright. Kit `@flare-im/design-vue` is aliased to the `kit-vue:` 2.0.0-rc.1 source (`flare-im-web-app/vite.config.ts:10-12, 35-52`) while `flare-im-web-app/package.json:13-14` pins ^1.0.9, which lacks IMAppKit, FormSheet and DangerConfirm. One component, `ReportDialog`, comes from `@flare-im/im-vue-ui` (`web:views/MainView.vue:60`).
+**Framework:** Vue 3.5, vue-router 4, Vite 6, vitest and Playwright. Kit `@flareim/design-vue` is aliased to the `kit-vue:` 2.0.0-rc.1 source (`flare-im-web-app/vite.config.ts:10-12, 35-52`) while `flare-im-web-app/package.json:13-14` pins ^1.0.9, which lacks IMAppKit, FormSheet and DangerConfirm. One component, `ReportDialog`, comes from `@flareim/im-vue-ui` (`web:views/MainView.vue:60`).
 
-**Purpose:** Golden reference for the Vue kit: shows a complete IM product (auth, chats, contacts, groups, moments, settings) composed from `@flare-im/design-vue` on the WASM SDK.
+**Purpose:** Golden reference for the Vue kit: shows a complete IM product (auth, chats, contacts, groups, moments, settings) composed from `@flareim/design-vue` on the WASM SDK.
 
 **Current Features:**
 - Password and code login, register, reset password, session restore on boot (`web:views/AuthView.vue:224-236`; `web:im/session.ts:57-73`).
@@ -250,7 +250,7 @@
 
 **Platform:** Desktop through the Tauri 2 WebView; window minimum width 960, so the kit's mobile and tablet branches are unreachable (`flare-im-tauri-app/src-tauri/tauri.conf.json:17-30`).
 
-**Framework:** Vue 3.5, vue-router 4, naive-ui 2.44, Vite 6; Rust `flare-im-sdk-tauri` over IPC. Kit `@flare-im/design-vue` is aliased to the `kit-vue:` source whenever the sibling repo exists (`flare-im-tauri-app/vite.config.ts:69-88`); the published pin ^1.0.9 lacks 22 of the symbols the app uses.
+**Framework:** Vue 3.5, vue-router 4, naive-ui 2.44, Vite 6; Rust `flare-im-sdk-tauri` over IPC. Kit `@flareim/design-vue` is aliased to the `kit-vue:` source whenever the sibling repo exists (`flare-im-tauri-app/vite.config.ts:69-88`); the published pin ^1.0.9 lacks 22 of the symbols the app uses.
 
 **Purpose:** Parity app: the desktop build of the IM product on the Vue kit, exercising the richest chat surface (batch actions, forward, receipts, pinned bar, previews).
 
@@ -290,7 +290,7 @@
 | `tauri:utils/panelToast.ts` | 49 | Per-panel toast state and timer, instantiated for 10 hosts | G | YES: kit toast presenter |
 | `tauri:host/chat/composables/useDangerConfirm.ts` | 43 | Promise-based confirm, 4 hosts | G | YES: kit confirm presenter |
 | `tauri:host/chat/utils/kitMessage.ts`, `messageIdentity.ts`, `messageMutations.ts` | 230 | SDK message to MessageLike, sort, optimistic merge | G | YES: a single kit adapter and identity helper; today stale `seq`, wrong status numbers, reversed id precedence |
-| `tauri:host/chat/utils/` preview, emoji, markdown and media helpers | about 1,900 | Same exported names as kit utils; `emoji-locales.json` is byte-identical to the kit asset | G | YES: import `@flare-im/design-vue/utils` |
+| `tauri:host/chat/utils/` preview, emoji, markdown and media helpers | about 1,900 | Same exported names as kit utils; `emoji-locales.json` is byte-identical to the kit asset | G | YES: import `@flareim/design-vue/utils` |
 | `tauri:views/Auth.vue` | 648 | Login flows and endpoint config | A | NO: login is out of kit scope |
 | `tauri:views/Main.vue` | 404 | Shell, nav config, toast and confirm hosting, logout | A (G fragments) | NO for IA; toast and confirm hosting move to kit presenters |
 | `tauri:components/contacts/ContactsPanel.vue` | 673 | Friends, requests, blocked, add-friend sheet, toast host | A (G fragments) | NO: relation flows |

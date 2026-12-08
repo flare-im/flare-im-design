@@ -1,5 +1,5 @@
 import { reactive, ref, shallowRef } from "vue";
-import type { ImFeaturesApi, MeMenu, MeMenuItem, MeMenuRequest } from "@flare-im/im-typescript-sdk";
+import type { ImFeaturesApi, MeMenu, MeMenuItem, MeMenuRequest } from "@flareim/im-typescript-sdk";
 
 type MenuPort = Pick<ImFeaturesApi, "meMenu" | "meMenuSummary">;
 const RETRY_DELAYS_MS = [1_000, 3_000];

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { FlarePluginFileAction, FlarePluginFileState, FlarePluginInput } from "@flare-im/design-vue";
+import type { FlarePluginFileAction, FlarePluginFileState, FlarePluginInput } from "@flareim/design-vue";
 import { PluginFileUploads, pluginFileSessionData } from "../src/pluginFileUploads";
 import { deferred, fakePort } from "./support";
 import { offerCapturedPhoto, takeCapturedPhoto, watchCapturedPhoto } from "../src/capturedPhotos";

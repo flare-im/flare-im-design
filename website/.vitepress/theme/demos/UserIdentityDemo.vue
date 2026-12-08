@@ -1,5 +1,5 @@
 <script setup>
-import { FlareUserIdentity } from "@flare-im/design-vue/components";
+import { FlareUserIdentity } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 宿主只传投影好的昵称、一个账号和头像；加载中与不可用时组件给出提示文字，不显示内部 ID。

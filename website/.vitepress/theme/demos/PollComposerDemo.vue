@@ -1,5 +1,5 @@
 <script setup>
-import { FlarePollComposer } from "@flare-im/design-vue/components";
+import { FlarePollComposer } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

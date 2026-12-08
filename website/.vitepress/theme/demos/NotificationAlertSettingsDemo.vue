@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareNotificationAlertSettings, FlareSettingsList } from "@flare-im/design-vue/components";
-import { defaultNotificationAlertPreferences } from "@flare-im/design-vue/contracts";
+import { FlareNotificationAlertSettings, FlareSettingsList } from "@flareim/design-vue/components";
+import { defaultNotificationAlertPreferences } from "@flareim/design-vue/contracts";
 import DemoStage from "./DemoStage.vue";
 
 // The host holds the value, writes what `change` reports and saves it; the component keeps no copy.

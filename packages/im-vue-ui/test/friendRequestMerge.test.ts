@@ -1,7 +1,7 @@
 /** 乐观占位归并/回滚（写路径两分法的 UI 侧核心逻辑）。 */
 
 import { describe, expect, it } from "vitest";
-import { FriendRequestStatus, type FriendRequest } from "@flare-im/im-typescript-sdk";
+import { FriendRequestStatus, type FriendRequest } from "@flareim/im-typescript-sdk";
 import {
   isLocalPlaceholder,
   mergeFriendRequest,

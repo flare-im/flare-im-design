@@ -1,4 +1,4 @@
-# @flare-im/design-spec — L2 Component Contracts
+# @flareim/design-spec — L2 Component Contracts
 
 English · [中文](README.zh-CN.md)
 
@@ -8,13 +8,13 @@ This is the neutralized part of the "Ant Design-like component API" — each pla
 ## Install
 
 ```bash
-npm install @flare-im/design-spec
+npm install @flareim/design-spec
 ```
 
 The contract itself is a JSON file and can be read directly:
 
 ```js
-import components from "@flare-im/design-spec/components.json" with { type: "json" };
+import components from "@flareim/design-spec/components.json" with { type: "json" };
 
 console.log(components.length); // number of components
 ```
@@ -49,7 +49,7 @@ Top-level tables shared by every component:
 ## Component catalog
 
 **213 components / 23 categories** (source in [`components.json`](./components.json);
-props/events extracted and calibrated from the `@flare-im/design-vue` source).
+props/events extracted and calibrated from the `@flareim/design-vue` source).
 
 > This section is generated from the contract by `gen-readme-catalog.mjs`; do not edit by hand — a hand-written catalog rots as the contract grows.
 
@@ -120,4 +120,4 @@ node signature-report.mjs --baseline   # rewrite signature-baseline.json (only a
 ## Relationships
 - **L4** host data/behavior: data mapping, state, networking, and persistence remain outside this package.
 - **L3** tokens: [`../tokens`](../tokens) — component visuals go through `--flare-*`.
-- **L1** per-platform packages: Vue is already in `@flare-im/design-vue`; Flutter/iOS/Compose to be extracted from each platform's app (Phase 4).
+- **L1** per-platform packages: Vue is already in `@flareim/design-vue`; Flutter/iOS/Compose to be extracted from each platform's app (Phase 4).

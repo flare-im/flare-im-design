@@ -4,8 +4,8 @@
  */
 
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
-import type { EventSubscription } from "@flare-im/core-sdk";
-import type { Contact } from "@flare-im/im-typescript-sdk";
+import type { EventSubscription } from "@flareim/core-sdk";
+import type { Contact } from "@flareim/im-typescript-sdk";
 import { useFlareSdk } from "./useFlareSdk";
 
 export interface UseContacts {

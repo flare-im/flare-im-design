@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareMessageList } from "@flare-im/design-vue/components";
+import { FlareMessageList } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const me = "me";

@@ -6,8 +6,8 @@ import {
   FlareConversationHeader,
   FlareMessageBatchToolbar,
   FlareUiProvider,
-} from "@flare-im/design-vue/components";
-import { createWebPlatformAdapter } from "@flare-im/design-vue";
+} from "@flareim/design-vue/components";
+import { createWebPlatformAdapter } from "@flareim/design-vue";
 import DemoStage from "./DemoStage.vue";
 
 // 这个 demo 也是浏览器门禁的靶子(website/tests/batch-toolbar.spec.ts):

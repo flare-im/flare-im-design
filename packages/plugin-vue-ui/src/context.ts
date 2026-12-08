@@ -1,8 +1,8 @@
 import type { InjectionKey, Ref } from "vue";
 import type {
   FlarePluginImageSource, FlarePluginMember, FlarePluginResolveUser, FlarePluginUpgradeStatus,
-} from "@flare-im/design-vue";
-import type { NativePluginBridge, PluginBundleEventHub, PluginBundleOpened, PluginBundlePort, PluginUiSession } from "@flare-im/core-sdk/plugin-ui";
+} from "@flareim/design-vue";
+import type { NativePluginBridge, PluginBundleEventHub, PluginBundleOpened, PluginBundlePort, PluginUiSession } from "@flareim/core-sdk/plugin-ui";
 import type { CorePluginPageEntry } from "./pluginPage";
 export const pluginUiSessionKey: InjectionKey<Ref<PluginUiSession | null>> = Symbol("core-plugin-ui-session");
 export const pluginUiNativeKey: InjectionKey<NativePluginBridge> = Symbol("core-plugin-ui-native");

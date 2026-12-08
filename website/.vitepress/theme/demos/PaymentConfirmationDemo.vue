@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlarePaymentConfirmation } from "@flare-im/design-vue/components";
+import { FlareButton, FlarePaymentConfirmation } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // The host shows this for the engine's confirmPayment request. Verifying the viewer is the host's reauthenticate
 // flow; here a short timer stands in for it.

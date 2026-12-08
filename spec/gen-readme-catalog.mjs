@@ -43,7 +43,7 @@ const lines = [
   `## Component catalog`,
   ``,
   `**${total} components / ${ordered.length} categories** (source in [\`components.json\`](./components.json);`,
-  `props/events extracted and calibrated from the \`@flare-im/design-vue\` source).`,
+  `props/events extracted and calibrated from the \`@flareim/design-vue\` source).`,
   ``,
   `> This section is generated from the contract by \`gen-readme-catalog.mjs\`; do not edit by hand — a hand-written catalog rots as the contract grows.`,
   ``,

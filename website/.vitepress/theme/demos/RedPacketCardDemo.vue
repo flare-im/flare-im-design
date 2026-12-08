@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareRedPacketCard } from "@flare-im/design-vue/components";
+import { FlareRedPacketCard } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 卡片永不显示金额：祝福语、类型角标、专属的「给 某某」和一行状态。状态由插件公开层与本人层得出
 // （flareRedPacketCardState）：领取红包 / 查看红包（发送人或非指定人）饱和；已领取 / 已被领完 / 已过期 /

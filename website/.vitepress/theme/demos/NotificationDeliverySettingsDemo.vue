@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { FlareNotificationDeliverySettings, FlareSettingsList } from "@flare-im/design-vue/components";
+import { FlareNotificationDeliverySettings, FlareSettingsList } from "@flareim/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const statuses = ['on', 'off', 'notTurnedOn'];
 const backgrounds = ['unrestricted', 'optimized', 'restricted'];

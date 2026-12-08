@@ -1,6 +1,6 @@
 <script setup>
 // Renders the REAL kit component so the docs cannot drift from the shipped bubble.
-import { FlareMessageBubble } from "@flare-im/design-vue/components";
+import { FlareMessageBubble } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const me = "me";

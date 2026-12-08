@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
-import type { FlarePluginMember } from "@flare-im/design-vue";
+import type { FlarePluginMember } from "@flareim/design-vue";
 import { usePluginMemberSearch } from "../src/memberSearch";
 
 const mounted: Array<{ unmount(): void }> = [];

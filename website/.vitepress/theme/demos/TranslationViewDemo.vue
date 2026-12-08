@@ -1,5 +1,5 @@
 <script setup>
-import { FlareTranslationView } from "@flare-im/design-vue/components";
+import { FlareTranslationView } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

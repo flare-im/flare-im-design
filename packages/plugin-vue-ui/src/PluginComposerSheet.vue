@@ -9,8 +9,8 @@ import {
   FlareBottomSheet, FlareButton, FlareDangerConfirm, FlareDrawer, FlareEmptyState, FlareScreen, FlarePluginForm, FlarePluginView, useFlareI18n,
   type FlarePluginAction, type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginInput,
   type FlarePluginMember, type FlarePluginResolveUser, type FlarePluginViewModel,
-} from "@flare-im/design-vue";
-import type { PluginMessageEnvelope } from "@flare-im/core-sdk/plugin-ui";
+} from "@flareim/design-vue";
+import type { PluginMessageEnvelope } from "@flareim/core-sdk/plugin-ui";
 import { pluginUiDirectoryKey, pluginUiErrorTextKey, pluginUiHostKey, pluginUiSessionKey } from "./context";
 import CorePluginBundle from "./CorePluginBundle.vue";
 import { corePluginBundleResultData } from "./pluginBundle";

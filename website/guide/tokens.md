@@ -47,7 +47,7 @@
 ::: code-group
 
 ```css [Web]
-@import "@flare-im/design-tokens/tokens.css";
+@import "@flareim/design-tokens/tokens.css";
 .self { background: var(--flare-color-message-outgoing-background); }
 ```
 

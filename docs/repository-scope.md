@@ -47,7 +47,7 @@ Flare Product
 | Path | Responsibility |
 |---|---|
 | `tokens/` | Token source, generation, and published output |
-| `strings/` | Component copy sources (`kit-native.json`, `kit-vue.json`) and `build.mjs`, which writes the native kits' `FlareStrings` tables, English presets and resource keys and the Vue kit's message trees; the shared IM app copy (`app/*.json`) and `build-app.mjs`, which writes `FlareAppStrings` for the native kits and the common and native Vue message trees; published as `@flare-im/design-strings` for the example apps' own-copy generator |
+| `strings/` | Component copy sources (`kit-native.json`, `kit-vue.json`) and `build.mjs`, which writes the native kits' `FlareStrings` tables, English presets and resource keys and the Vue kit's message trees; the shared IM app copy (`app/*.json`) and `build-app.mjs`, which writes `FlareAppStrings` for the native kits and the common and native Vue message trees; published as `@flareim/design-strings` for the example apps' own-copy generator |
 | `spec/` | Component, interaction, accessibility, scenario, catalog, and compatibility contracts |
 | `packages/vue-im-ui/` | Vue native implementation and interactive reference |
 | `packages/flutter-im-ui/` | Flutter mobile/desktop implementation |

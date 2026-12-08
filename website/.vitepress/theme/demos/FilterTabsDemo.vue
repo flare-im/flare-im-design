@@ -7,7 +7,7 @@ import {
   ImageOutline,
   VideocamOutline,
 } from "@vicons/ionicons5";
-import { FlareFilterTabs } from "@flare-im/design-vue/components";
+import { FlareFilterTabs } from "@flareim/design-vue/components";
 
 const active = ref("all");
 const options = [

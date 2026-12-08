@@ -1,5 +1,5 @@
 <script setup>
-import { FlareTopicChip } from "@flare-im/design-vue/components";
+import { FlareTopicChip } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

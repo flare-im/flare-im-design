@@ -15,7 +15,7 @@ const appTests = read("website/tests/complete-app.spec.ts");
 const previewTests = read("website/tests/image-preview-mobile.spec.ts");
 const scenarios = JSON.parse(read("spec/scenarios/application.json"));
 
-if (/packages\/vue-im-ui\/src|@flare-im\/design-vue\/src|\.\.\/\.\.\/packages/.test(vue)) {
+if (/packages\/vue-im-ui\/src|@flareim\/design-vue\/src|\.\.\/\.\.\/packages/.test(vue)) {
   errors.push("Vue reference app imports internal package source");
 }
 if (/packages\/flutter-im-ui\/lib\/src|package:flare_im_design\/src|\.\.\/\.\.\/packages/.test(flutter)) {

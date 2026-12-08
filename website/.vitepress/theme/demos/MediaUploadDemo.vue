@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vitepress";
-import { FlareImagePreview, FlareMediaUpload, FlareSegmentedControl } from "@flare-im/design-vue/components";
+import { FlareImagePreview, FlareMediaUpload, FlareSegmentedControl } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const route = useRoute();
 const en = computed(() => route.path.startsWith('/en/'));

@@ -32,7 +32,7 @@ In the SDK and Design System columns, C means the layer exposes what the feature
 ### Columns
 
 - **SDK**: `flare-im-core-sdk` and `flare-im-sdk` as reached through their bindings. Statuses follow section 2 of `audit-sdk.md`. One reinterpretation: that audit rates Message search COMPLETE (local-only); this legend rates local-only as PARTIAL.
-- **Design System**: `@flare-im/design-vue` 2.0.0-rc.1 (used by Web and Tauri) and FlareIMUI (used by iOS), graded from `audit-kit-vue.md` and `audit-native.md` and reconciled with `component-maturity.json`. Source decided every disagreement. Compose and Flutter kit gaps appear in notes only.
+- **Design System**: `@flareim/design-vue` 2.0.0-rc.1 (used by Web and Tauri) and FlareIMUI (used by iOS), graded from `audit-kit-vue.md` and `audit-native.md` and reconciled with `component-maturity.json`. Source decided every disagreement. Compose and Flutter kit gaps appear in notes only.
 - **Web, Tauri, Flutter, iOS, Android**: section H of the matching app audit.
 - **Tests**: `kit` means a Vue kit test (`packages/vue-im-ui/src/**/*.test.ts`) or Flutter kit test (`packages/flutter-im-ui/test`) matches the feature by keyword. `app` means a Web test (`tests/*.test.ts`, `tests/browser/*.spec.ts`), Flutter app test (`test/`) or Android instrumentation test (`androidTest`) touches it. `—` means none. This is a keyword grep, not proof of coverage. Most app tests need a live backend or are stale: 4 of 6 Web Playwright specs are stale, Web vitest passes 10 of 11, 5 of 6 Flutter app tests do not compile, and Tauri and iOS have no tests.
 - **Evidence / note**: at most 25 words and one file:line citation.

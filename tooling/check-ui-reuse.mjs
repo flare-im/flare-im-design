@@ -45,9 +45,9 @@ check(`${imApps}/flare-im-flutter-app/lib/screens/im_action_screens.dart`, [
 // The Tauri app compiles the web app's pages (its own src holds only host overrides), so the web
 // entries below guard both; the obsolete list at the end keeps it from growing pages of its own again.
 // Settings rows come from the kit, either one row at a time or as a whole settings list.
-check(`${imApps}/flare-im-web-app/src/components/SettingsPanel.vue`, [/FlareSettingsRow|FlareSettingsList/, /@flare-im\/design-vue/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
+check(`${imApps}/flare-im-web-app/src/components/SettingsPanel.vue`, [/FlareSettingsRow|FlareSettingsList/, /@flareim\/design-vue/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
 for (const [panel, kit] of [['ContactDetailPanel', /<FlareContactDetail/], ['GroupDetailPanel', /<FlareGroupDetail/]]) {
-  check(`${imApps}/flare-im-web-app/src/components/${panel}.vue`, [kit, /@flare-im\/design-vue/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
+  check(`${imApps}/flare-im-web-app/src/components/${panel}.vue`, [kit, /@flareim\/design-vue/], /SettingsToggleRow|SettingsMenuItem|settings-toggle-row|settings-menu-item/);
 }
 for (const page of ['FriendActionScreens', 'MomentsScreen']) {
   // A kit dialog surface: the FormDialog component, or the dialog presenter that replaced it for
@@ -56,7 +56,7 @@ for (const page of ['FriendActionScreens', 'MomentsScreen']) {
 }
 check(`${imApps}/flare-im-ios-app/Sources/FlareIMApp/AuthView.swift`, [/InputView\(/, /FormFieldView\(/, /ButtonView\(/], /\b(?:TextField|SecureField|glassInput|fieldBackground)\s*\(/);
 for (const app of ['web']) {
-  check(`${imApps}/flare-im-${app}-app/src/components/ContactDetailPanel.vue`, [/FlareFormSheet/, /@flare-im\/design-vue/], /contact-detail-panel__sheet-actions|<FlareBottomSheet/);
+  check(`${imApps}/flare-im-${app}-app/src/components/ContactDetailPanel.vue`, [/FlareFormSheet/, /@flareim\/design-vue/], /contact-detail-panel__sheet-actions|<FlareBottomSheet/);
 }
 // Same rule as Android's: the form sheet component, or the kit presenter that replaced it for a
 // single prompt (`FlareFeedback.prompt`) with the kit's own sheet.

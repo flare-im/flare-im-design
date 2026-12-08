@@ -2,7 +2,7 @@
 import { computed, getCurrentInstance } from "vue";
 import FlareGlyph from "./FlareGlyph.vue";
 import FlareButton from "./FlareButton.vue";
-import { flareDesignTokens } from "@flare-im/design-tokens";
+import { flareDesignTokens } from "@flareim/design-tokens";
 const props = withDefaults(
   defineProps<{
     title: string;

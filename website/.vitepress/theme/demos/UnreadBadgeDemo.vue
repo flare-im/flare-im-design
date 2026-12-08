@@ -1,5 +1,5 @@
 <script setup>
-import { FlareUnreadBadge } from "@flare-im/design-vue/components";
+import { FlareUnreadBadge } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 角标的几种读法：普通计数、超过 99、服务端只数了一页（more）、免打扰（quiet）、无数字的圆点；为 0 时什么都不画。

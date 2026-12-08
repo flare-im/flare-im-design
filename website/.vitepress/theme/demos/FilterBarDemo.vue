@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareButton, FlareFilterBar, FlareFormField, FlareInput, FlareSelect } from "@flare-im/design-vue/components";
+import { FlareButton, FlareFilterBar, FlareFormField, FlareInput, FlareSelect } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 消息检索的查询栏：值全在宿主（这个 demo）里，查询栏只上报「查询」与「重置」。

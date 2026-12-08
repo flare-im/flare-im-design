@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 群目录：我的群列表 + 入群申请角标；解散/加群策略徽标。 */
-import { GroupStatus, JoinPolicy, type GroupInfo } from "@flare-im/im-typescript-sdk";
+import { GroupStatus, JoinPolicy, type GroupInfo } from "@flareim/im-typescript-sdk";
 import FlareImAvatar from "./FlareImAvatar.vue";
 
 withDefaults(

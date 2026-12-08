@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from "vue";
-import { FlareMessageMeta } from "@flare-im/design-vue";
+import { FlareMessageMeta } from "@flareim/design-vue";
 import DemoStage from "./DemoStage.vue";
 
 // Inside an outgoing bubble (bubbleFooter, onOutgoing palette) and below a card (below, default palette: the

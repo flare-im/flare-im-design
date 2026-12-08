@@ -1,5 +1,5 @@
 <script setup>
-import { FlareRichTextMessage as C } from "@flare-im/design-vue/components";
+import { FlareRichTextMessage as C } from "@flareim/design-vue/components";
 const text = (value, ...marks) => (marks.length ? { type: "text", text: value, marks: marks.map((type) => ({ type })) } : { type: "text", text: value });
 const docJson = JSON.stringify({
   type: "doc",

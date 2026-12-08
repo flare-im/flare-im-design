@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
-import { FlareRedPacketDetail, FlareSegmentedControl } from "@flare-im/design-vue/components";
+import { FlareRedPacketDetail, FlareSegmentedControl } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 详情是普通页面的正文；宿主把它放进 FlareScreen。服务端按查看者裁剪：只有发送人拿到总额，本人金额只给本人，
 // 非指定人什么金额都没有。Kit 只画给到的字段，金额按 currencyExponent 格式化。

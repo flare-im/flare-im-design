@@ -1,5 +1,5 @@
 <script setup>
-import { FlareTypingIndicator } from "@flare-im/design-vue/components";
+import { FlareTypingIndicator } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

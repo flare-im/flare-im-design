@@ -12,7 +12,7 @@ Flare UI provides generated design tokens, framework-neutral component and inter
 
 | Platform | Package | Implementation |
 |---|---|---|
-| Vue 3 | `@flare-im/design-vue` | `packages/vue-im-ui/` |
+| Vue 3 | `@flareim/design-vue` | `packages/vue-im-ui/` |
 | Flutter | `flare_im_design` | `packages/flutter-im-ui/` |
 | Android Compose | `com.flare.im:im-ui-compose` | `packages/android-im-ui/` |
 | SwiftUI | `FlareIMUI` | `packages/ios-im-ui/` |
@@ -42,13 +42,13 @@ See [Repository Scope](docs/repository-scope.md), [Repository Inventory](docs/re
 ## Install
 
 ```bash
-npm install @flare-im/design-vue vue naive-ui
+npm install @flareim/design-vue vue naive-ui
 ```
 
 ```vue
 <script setup>
-import { FlareButton, FlareConversationRow, FlareMessageBubble, FlareComposer } from "@flare-im/design-vue";
-import "@flare-im/design-vue/style.css";
+import { FlareButton, FlareConversationRow, FlareMessageBubble, FlareComposer } from "@flareim/design-vue";
+import "@flareim/design-vue/style.css";
 </script>
 ```
 

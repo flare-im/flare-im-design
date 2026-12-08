@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
-import { FlareRecentSearches, FlareSearchPanel } from "@flare-im/design-vue/components";
-import { flareRememberSearch } from "@flare-im/design-vue/contracts";
+import { FlareRecentSearches, FlareSearchPanel } from "@flareim/design-vue/components";
+import { flareRememberSearch } from "@flareim/design-vue/contracts";
 import DemoStage from './DemoStage.vue';
 
 // 搜索页的空闲态:最近搜索放在 page 布局的 FlareSearchPanel 的 idle 插槽里,点一条立即搜索。

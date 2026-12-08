@@ -8,10 +8,10 @@ import {
   type UpdatePromptView,
   type UpdateResourcePack,
   type UpdateStatus,
-} from "@flare-im/core-web-update";
-import { applyFlareResourceOverlay } from "@flare-im/design-vue/i18n";
-import type { EventsApi, NativeBridge } from "@flare-im/core-sdk";
-import { FlareSdkException } from "@flare-im/core-sdk/bridge/flareSdkException";
+} from "@flareim/core-web-update";
+import { applyFlareResourceOverlay } from "@flareim/design-vue/i18n";
+import type { EventsApi, NativeBridge } from "@flareim/core-sdk";
+import { FlareSdkException } from "@flareim/core-sdk/bridge/flareSdkException";
 
 /** The Core client the update runtime rides on: its bridge for `update.*` and its event stream. */
 type UpdatePort = { readonly bridge: NativeBridge; readonly events: EventsApi };

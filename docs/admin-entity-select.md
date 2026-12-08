@@ -1,6 +1,6 @@
 # 管理端身份选择器
 
-`@flare-im/design-vue/admin` 的 `FlareAdminEntitySelect` 使用真实Naive `NSelect`，
+`@flareim/design-vue/admin` 的 `FlareAdminEntitySelect` 使用真实Naive `NSelect`，
 不接业务API、不允许自由输入ID，不持有租户、权限或搜索缓存。
 
 `FlareAdminEntityOption` 的 `value` 为不透明字符串，`label` 为完整可读身份；

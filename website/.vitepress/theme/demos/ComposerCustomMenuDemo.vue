@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { ImageOutline, FolderOpenOutline, LocationOutline, GiftOutline } from "@vicons/ionicons5";
-import { FlareComposer } from "@flare-im/design-vue/components";
+import { FlareComposer } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // An app supplies exactly the "+" actions it supports — its own order,

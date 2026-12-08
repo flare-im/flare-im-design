@@ -1,6 +1,6 @@
 # 管理表单、模态框与详情抽屉标准
 
-Console通过`@flare-im/design-vue/admin`复用`FlareAdminForm`，不再在每个CRUD页面复制标签布局。它实际渲染Naive `NForm`，没有自己的输入／校验／业务实现。
+Console通过`@flareim/design-vue/admin`复用`FlareAdminForm`，不再在每个CRUD页面复制标签布局。它实际渲染Naive `NForm`，没有自己的输入／校验／业务实现。
 
 ## 表单
 

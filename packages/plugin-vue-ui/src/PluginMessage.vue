@@ -10,8 +10,8 @@ import {
   FlareBottomSheet, FlarePluginDetailSheet, FlarePluginView, useFlareI18n,
   type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginMember, type FlarePluginQrRefresh,
   type FlarePluginResolveUser, type FlarePluginViewModel,
-} from "@flare-im/design-vue";
-import type { PluginDetailPresentation } from "@flare-im/core-sdk/plugin-ui";
+} from "@flareim/design-vue";
+import type { PluginDetailPresentation } from "@flareim/core-sdk/plugin-ui";
 import {
   pluginUiConversationKey, pluginUiConversationTypeKey, pluginUiDirectoryKey, pluginUiErrorTextKey, pluginUiHostKey, pluginUiOpenPageKey,
   pluginUiSessionKey, pluginUiStateFeedKey,

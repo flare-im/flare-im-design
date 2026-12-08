@@ -1,6 +1,6 @@
 /**
- * @flare-im/im-vue-ui 全局样式钩子。
- * 组件样式全部 scoped 并引用 --flare-* token（来自 @flare-im/design-vue
+ * @flareim/im-vue-ui 全局样式钩子。
+ * 组件样式全部 scoped 并引用 --flare-* token（来自 @flareim/design-vue
  * design-system 的 generated/flare-design-tokens.css）；宿主未引入 token 时
  * 组件内的回退值兜底。本文件仅提供暗色模式下的补充变量映射位。
  */

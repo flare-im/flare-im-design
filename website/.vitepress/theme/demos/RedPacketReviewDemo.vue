@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareRedPacketReview } from "@flare-im/design-vue/components";
+import { FlareRedPacketReview } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // The send confirmation a red packet plugin declares as presentation.renderer "redPacket.review".
 const busy = ref(false);

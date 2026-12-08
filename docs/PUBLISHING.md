@@ -13,7 +13,7 @@ npm --prefix spec publish
 npm --prefix packages/vue-im-ui publish
 ```
 
-The public packages are `@flare-im/design-tokens`, `@flare-im/design-spec`, and `@flare-im/design-vue`. Validate each archive with `npm pack --dry-run` before publishing.
+The public packages are `@flareim/design-tokens`, `@flareim/design-spec`, and `@flareim/design-vue`. Validate each archive with `npm pack --dry-run` before publishing.
 
 ## Flutter
 

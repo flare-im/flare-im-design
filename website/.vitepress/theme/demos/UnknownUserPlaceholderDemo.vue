@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareUnknownUserPlaceholder } from "@flare-im/design-vue/components";
+import { FlareUnknownUserPlaceholder } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const kinds = ["unknown", "deactivated", "blocked", "unreachable"];

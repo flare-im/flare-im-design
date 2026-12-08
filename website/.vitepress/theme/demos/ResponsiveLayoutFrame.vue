@@ -1,7 +1,7 @@
 <script setup>
 // Full-bleed ResponsiveLayout: wide → triple (list + chat + detail), tablet →
 // dual, phone → single pane with a back bar. Switches on viewport width.
-import { FlareResponsiveLayout } from "@flare-im/design-vue/components";
+import { FlareResponsiveLayout } from "@flareim/design-vue/components";
 </script>
 
 <template>

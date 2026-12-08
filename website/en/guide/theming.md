@@ -40,7 +40,7 @@ import {
   flareThemeNames,
   type FlareThemeMode,
   type FlareThemeName,
-} from "@flare-im/design-tokens/theme";
+} from "@flareim/design-tokens/theme";
 
 const brand: FlareThemeName = "forest";
 const mode: FlareThemeMode = "dark";
@@ -55,7 +55,7 @@ Use the Vue provider for a local subtree:
 
 ```vue
 <script setup lang="ts">
-import { FlareUiProvider, FlareConversationList, FlareMessageList } from "@flare-im/design-vue/components";
+import { FlareUiProvider, FlareConversationList, FlareMessageList } from "@flareim/design-vue/components";
 </script>
 
 <template>
@@ -71,7 +71,7 @@ import { FlareUiProvider, FlareConversationList, FlareMessageList } from "@flare
 A web `CustomTheme` supplies both Light and Dark definitions and must cover primary, surface, text, border, focus, message outgoing, message read, and danger semantics. Start from the closest built-in theme, then override semantic fields:
 
 ```ts
-import { createFlareCustomTheme, flareBuiltInThemes } from "@flare-im/design-tokens/theme";
+import { createFlareCustomTheme, flareBuiltInThemes } from "@flareim/design-tokens/theme";
 
 const mode = (source: typeof flareBuiltInThemes.ocean.light, outgoing: string, read: string) => ({
   colors: {

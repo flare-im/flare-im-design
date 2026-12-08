@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareReadReceiptSheet, FlareSegmentedControl } from "@flare-im/design-vue/components";
+import { FlareReadReceiptSheet, FlareSegmentedControl } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 标签上的数字取宿主传的摘要人数（readSummary），名单按页追加：这里两栏各三页，「加载更多」用定时器模拟。
 const STATES = ["ready", "loading", "error", "unavailable"];

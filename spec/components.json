@@ -1,7 +1,7 @@
 {
   "$schema": "./spec.schema.md",
   "version": "1.0.0",
-  "note": "L2 — framework-neutral component catalogue for the Flare IM UI Kit. Each component is one contract (props/states/events + host-owned data source), realised natively per platform. Grounded in the current @flare-im/design-vue reference implementation (props/events extracted from source).",
+  "note": "L2 — framework-neutral component catalogue for the Flare IM UI Kit. Each component is one contract (props/states/events + host-owned data source), realised natively per platform. Grounded in the current @flareim/design-vue reference implementation (props/events extracted from source).",
   "categories": [
     "General",
     "Layout",
@@ -5200,7 +5200,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAvatar"
         },
         "flutter": {
@@ -5294,7 +5294,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAppLayout"
         },
         "flutter": {
@@ -5404,7 +5404,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAdaptiveNavigation"
         },
         "flutter": {
@@ -5476,7 +5476,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMobileAppShell"
         },
         "flutter": {
@@ -5636,7 +5636,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDesktopAppShell"
         },
         "flutter": {
@@ -5732,7 +5732,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationListContainer"
         },
         "flutter": {
@@ -5846,7 +5846,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFriendListContainer"
         },
         "flutter": {
@@ -5980,7 +5980,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareWorkspaceFrame"
         },
         "flutter": {
@@ -6084,7 +6084,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIMAppKit"
         },
         "flutter": {
@@ -6188,7 +6188,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageStatus"
         },
         "flutter": {
@@ -6334,7 +6334,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageMeta"
         },
         "flutter": {
@@ -6493,7 +6493,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationList"
         },
         "flutter": {
@@ -6650,7 +6650,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationRow"
         },
         "flutter": {
@@ -6776,7 +6776,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationDetails"
         },
         "flutter": {
@@ -6849,7 +6849,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStartConversationDialog"
         },
         "flutter": {
@@ -7075,7 +7075,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageBubble"
         },
         "flutter": {
@@ -7532,7 +7532,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageList"
         },
         "flutter": {
@@ -7760,7 +7760,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationHeader"
         },
         "flutter": {
@@ -7941,7 +7941,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChatWorkspace"
         },
         "flutter": {
@@ -8038,7 +8038,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePinnedMessageBar"
         },
         "flutter": {
@@ -8203,7 +8203,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageContentView"
         },
         "flutter": {
@@ -8317,7 +8317,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTextMessage"
         },
         "flutter": {
@@ -8415,7 +8415,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRichTextMessage"
         },
         "flutter": {
@@ -8554,7 +8554,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageMessage"
         },
         "flutter": {
@@ -8641,7 +8641,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageGroupMessage"
         },
         "flutter": {
@@ -8769,7 +8769,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVideoMessage"
         },
         "flutter": {
@@ -8932,7 +8932,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceMessage"
         },
         "flutter": {
@@ -9076,7 +9076,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFileMessage"
         },
         "flutter": {
@@ -9191,7 +9191,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLocationMessage"
         },
         "flutter": {
@@ -9282,7 +9282,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactMessage"
         },
         "flutter": {
@@ -9398,7 +9398,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLinkCardMessage"
         },
         "flutter": {
@@ -9491,7 +9491,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoteMessage"
         },
         "flutter": {
@@ -9585,7 +9585,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTaskMessage"
         },
         "flutter": {
@@ -9696,7 +9696,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStickerMessage"
         },
         "flutter": {
@@ -9784,7 +9784,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiMessage"
         },
         "flutter": {
@@ -9848,7 +9848,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSystemMessage"
         },
         "flutter": {
@@ -10319,7 +10319,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposer"
         },
         "flutter": {
@@ -10524,7 +10524,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceHoldButton"
         },
         "flutter": {
@@ -10638,7 +10638,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerActionPanel"
         },
         "flutter": {
@@ -10818,7 +10818,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiStickerPicker"
         },
         "flutter": {
@@ -10950,7 +10950,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerMediaPreview"
         }
       },
@@ -11026,7 +11026,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerSendButton"
         },
         "flutter": {
@@ -11155,7 +11155,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerReplyStrip"
         },
         "flutter": {
@@ -11250,7 +11250,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerRichInput"
         },
         "flutter": {
@@ -11441,7 +11441,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageActionSheet"
         },
         "flutter": {
@@ -11641,7 +11641,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImagePreview"
         },
         "flutter": {
@@ -11791,7 +11791,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVideoPreview"
         },
         "flutter": {
@@ -11897,7 +11897,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMarkdownPreview"
         },
         "flutter": {
@@ -12013,7 +12013,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchBar"
         },
         "flutter": {
@@ -12384,7 +12384,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInput"
         },
         "flutter": {
@@ -12532,7 +12532,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePinInput"
         },
         "flutter": {
@@ -12690,7 +12690,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInviteCodeField"
         },
         "flutter": {
@@ -12800,7 +12800,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmptyState"
         },
         "flutter": {
@@ -12921,7 +12921,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStatusBanner"
         },
         "flutter": {
@@ -13009,7 +13009,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConnectionNotice"
         },
         "flutter": {
@@ -13151,7 +13151,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAccessDiagnostics"
         },
         "flutter": {
@@ -13336,7 +13336,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUpdatePrompt"
         },
         "flutter": {
@@ -13429,7 +13429,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProgressBar"
         },
         "flutter": {
@@ -13554,7 +13554,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFilterTabs"
         },
         "flutter": {
@@ -13678,7 +13678,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnreadBadge"
         },
         "flutter": {
@@ -13808,7 +13808,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareActivityList"
         },
         "flutter": {
@@ -13964,7 +13964,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactList"
         },
         "flutter": {
@@ -14107,7 +14107,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactItem"
         },
         "flutter": {
@@ -14214,7 +14214,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactDetail"
         },
         "flutter": {
@@ -14401,7 +14401,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupDetail"
         },
         "flutter": {
@@ -14526,7 +14526,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNewFriendRequests"
         },
         "flutter": {
@@ -14636,7 +14636,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupList"
         },
         "flutter": {
@@ -14755,7 +14755,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfilePanel"
         },
         "flutter": {
@@ -14880,7 +14880,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfileEditor"
         },
         "flutter": {
@@ -14962,7 +14962,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSettingsList"
         },
         "flutter": {
@@ -15064,7 +15064,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVersionPanel"
         },
         "flutter": {
@@ -15297,7 +15297,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallView"
         },
         "flutter": {
@@ -15423,7 +15423,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIncomingCall"
         },
         "flutter": {
@@ -15574,7 +15574,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallControls"
         },
         "flutter": {
@@ -15710,7 +15710,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareResponsiveLayout"
         },
         "flutter": {
@@ -15926,7 +15926,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupCallView"
         },
         "flutter": {
@@ -16128,7 +16128,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallRecordCard"
         },
         "flutter": {
@@ -16224,7 +16224,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTypingIndicator"
         },
         "flutter": {
@@ -16268,7 +16268,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnreadDivider"
         },
         "flutter": {
@@ -16314,7 +16314,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScrollToLatest"
         },
         "flutter": {
@@ -16378,7 +16378,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfileCard"
         },
         "flutter": {
@@ -16503,7 +16503,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupMemberGrid"
         },
         "flutter": {
@@ -16584,7 +16584,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReactionSummary"
         },
         "flutter": {
@@ -16794,7 +16794,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReadReceiptSheet"
         },
         "flutter": {
@@ -16929,7 +16929,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageBatchToolbar"
         },
         "flutter": {
@@ -17024,7 +17024,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMentionPicker"
         },
         "flutter": {
@@ -17096,7 +17096,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQuickPhrases"
         },
         "flutter": {
@@ -17169,7 +17169,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchResults"
         },
         "flutter": {
@@ -17265,7 +17265,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSkeleton"
         },
         "flutter": {
@@ -17380,7 +17380,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareForwardPicker"
         },
         "flutter": {
@@ -17493,7 +17493,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareToast"
         },
         "flutter": {
@@ -17624,7 +17624,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallDock"
         },
         "flutter": {
@@ -17715,7 +17715,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAnnouncementBanner"
         },
         "flutter": {
@@ -17784,7 +17784,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDatePill"
         },
         "flutter": {
@@ -17905,7 +17905,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketCard"
         },
         "flutter": {
@@ -18059,7 +18059,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketOpenSheet"
         },
         "flutter": {
@@ -18189,7 +18189,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketDetail"
         },
         "flutter": {
@@ -18374,7 +18374,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketPage"
         },
         "flutter": {
@@ -18623,7 +18623,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketComposer"
         },
         "flutter": {
@@ -18799,7 +18799,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePaymentConfirmation"
         },
         "flutter": {
@@ -18918,7 +18918,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCapabilityConsent"
         },
         "flutter": {
@@ -19271,7 +19271,7 @@
           "symbol": "FlarePluginBundleHost"
         },
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginBundleHost"
         },
         "ios": {
@@ -19411,7 +19411,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDocumentCapture"
         },
         "flutter": {
@@ -19880,7 +19880,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginView"
         },
         "flutter": {
@@ -20187,7 +20187,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginForm"
         },
         "flutter": {
@@ -20430,7 +20430,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginDetailSheet"
         },
         "flutter": {
@@ -20866,7 +20866,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginPage"
         },
         "flutter": {
@@ -21032,7 +21032,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginUpgradeNotice"
         },
         "flutter": {
@@ -21215,7 +21215,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAccountView"
         },
         "flutter": {
@@ -21289,7 +21289,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSlashCommandMenu"
         },
         "flutter": {
@@ -21379,7 +21379,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTranslationView"
         },
         "flutter": {
@@ -21433,7 +21433,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQrMatrix"
         },
         "flutter": {
@@ -21551,7 +21551,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQRCard"
         },
         "flutter": {
@@ -21712,7 +21712,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMyInvitePanel"
         },
         "flutter": {
@@ -21788,7 +21788,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageGrid"
         },
         "flutter": {
@@ -21878,7 +21878,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceRecordingBar"
         },
         "flutter": {
@@ -21942,7 +21942,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePollComposer"
         },
         "flutter": {
@@ -22098,7 +22098,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLocationPicker"
         },
         "flutter": {
@@ -22264,7 +22264,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactPicker"
         },
         "flutter": {
@@ -22344,7 +22344,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChatWallpaperPicker"
         },
         "flutter": {
@@ -22511,7 +22511,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationActionSheet"
         },
         "flutter": {
@@ -22736,7 +22736,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationBatchToolbar"
         },
         "flutter": {
@@ -22888,7 +22888,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoicePlayer"
         },
         "flutter": {
@@ -23009,7 +23009,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnknownMessage"
         },
         "flutter": {
@@ -23092,7 +23092,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiPicker"
         },
         "flutter": {
@@ -23164,7 +23164,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStickerPanel"
         },
         "flutter": {
@@ -23245,7 +23245,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSegmentedControl"
         },
         "flutter": {
@@ -23333,7 +23333,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreenHeader"
         },
         "flutter": {
@@ -23435,7 +23435,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentCard"
         },
         "flutter": {
@@ -23584,7 +23584,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentComposer"
         },
         "flutter": {
@@ -23707,7 +23707,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentActionPopover"
         },
         "flutter": {
@@ -23810,7 +23810,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentsCoverHeader"
         },
         "flutter": {
@@ -23911,7 +23911,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommentThread"
         },
         "flutter": {
@@ -23977,7 +23977,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTopicChip"
         },
         "flutter": {
@@ -24145,7 +24145,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareButton"
         },
         "flutter": {
@@ -24294,7 +24294,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIconButton"
         },
         "flutter": {
@@ -24453,7 +24453,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFormField"
         },
         "flutter": {
@@ -24550,7 +24550,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSwitch"
         },
         "flutter": {
@@ -24682,7 +24682,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCheckbox"
         },
         "flutter": {
@@ -24777,7 +24777,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRadioGroup"
         },
         "flutter": {
@@ -25019,7 +25019,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSelect"
         },
         "flutter": {
@@ -25228,7 +25228,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTextarea"
         },
         "flutter": {
@@ -25383,7 +25383,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStepper"
         },
         "flutter": {
@@ -25500,7 +25500,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSlider"
         },
         "flutter": {
@@ -25617,7 +25617,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRating"
         },
         "flutter": {
@@ -25735,7 +25735,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTimePicker"
         },
         "flutter": {
@@ -25944,7 +25944,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDatePicker"
         },
         "flutter": {
@@ -26095,7 +26095,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIcon"
         },
         "flutter": {
@@ -26197,7 +26197,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUiProvider"
         }
       },
@@ -26391,7 +26391,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationWorkspace"
         },
         "flutter": {
@@ -26477,7 +26477,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentsVisibilityRuleList"
         },
         "flutter": {
@@ -26558,7 +26558,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactMatchList"
         },
         "flutter": {
@@ -26651,7 +26651,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAnnouncementReadBar"
         },
         "flutter": {
@@ -26757,7 +26757,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentAudienceSheet"
         },
         "flutter": {
@@ -26898,7 +26898,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTransferProgress"
         },
         "flutter": {
@@ -27046,7 +27046,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchPanel"
         },
         "flutter": {
@@ -27153,7 +27153,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRecentSearches"
         },
         "flutter": {
@@ -27262,7 +27262,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTransferQueue"
         },
         "flutter": {
@@ -27357,7 +27357,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCapabilityBoundary"
         },
         "flutter": {
@@ -27509,7 +27509,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDangerConfirm"
         },
         "flutter": {
@@ -27710,7 +27710,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePermissionPrompt"
         },
         "flutter": {
@@ -27784,7 +27784,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInAppNotificationBanner"
         },
         "flutter": {
@@ -27856,7 +27856,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInAppNotificationHost"
         },
         "flutter": {
@@ -28054,7 +28054,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchDateRangeFilter"
         },
         "flutter": {
@@ -28146,7 +28146,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMemberPanel"
         },
         "flutter": {
@@ -28281,7 +28281,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnknownUserPlaceholder"
         },
         "flutter": {
@@ -28444,7 +28444,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRelationActionBar"
         },
         "flutter": {
@@ -28709,7 +28709,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupPermissionMatrix"
         },
         "flutter": {
@@ -28904,7 +28904,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMemberRoleSheet"
         },
         "flutter": {
@@ -29006,7 +29006,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDeviceSessions"
         },
         "flutter": {
@@ -29104,7 +29104,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationPreferences"
         },
         "flutter": {
@@ -29228,7 +29228,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationDeliverySettings"
         },
         "flutter": {
@@ -29349,7 +29349,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationAlertSettings"
         },
         "flutter": {
@@ -29569,7 +29569,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStorageUsage"
         },
         "flutter": {
@@ -29675,7 +29675,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMediaCenter"
         },
         "flutter": {
@@ -29783,7 +29783,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallDevicePicker"
         },
         "flutter": {
@@ -30007,7 +30007,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreenShare"
         },
         "flutter": {
@@ -30139,7 +30139,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommandPalette"
         },
         "flutter": {
@@ -30278,7 +30278,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreen"
         },
         "flutter": {
@@ -30411,7 +30411,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAuthShell"
         },
         "flutter": {
@@ -30573,7 +30573,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareBottomSheet"
         },
         "flutter": {
@@ -30608,8 +30608,8 @@
         "screenReaderSemantics": "Announce the title as the dialog name; the backdrop is inert; the body behind is aria-hidden while open."
       },
       "notes": {
-        "zh": "各端统一的短任务承载面，宿主不必再调用系统面板。`presentation=\"auto\"`（四端默认）在手机形态为底部面板，其它形态把内容交给 Modal；长驻的次级内容属于 Drawer，不放这里。Vue 由 `open` 呈现（形态判据是 `platform.capabilities.value.bottomSheet`）。Flutter 用 `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` 与 `FlareBottomSheet.prompt` 呈现；`listenable` 每次通知都重新运行 `builder`，内容里随宿主状态变化的参数（如选择器的 `sending`）随之更新，宿主不必再自己包一层 builder，fill 模式下每次重建都会重新判断内容是否自带标题；形态判据是 `flareCapabilitiesOf(context).bottomSheet`。iOS 用包裹 `BottomSheetView` 的 `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` 呈现（`size: .large` 占满大档位，用于搜索、选择器与自带 NavigationStack 的流程）；presentation 与 dismissible 在这个呈现器上，不在 `BottomSheetView` 上；形态判据是 `@Environment(\\.flareCompactOverlays)`，内容用 `.flareLayerDismissDisabled(_:)` 锁住关闭。Compose 直接组合 `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`，它是对话框窗口，内容自己负责滚动；形态判据是 `flareCompactOverlays()`。DangerConfirm、FormSheet 与提示框在四端遵循同一条 auto 规则。定高模式：`fill` 时面板占满自己的上限，把把手（和标题）下方的剩余高度交给内容，与 Modal 的 `fill` 相同；内容自己负责滚动。自带标题栏（标题加「取消」）的内容要声明这一点，`fill` 时面板就只把 `title` 当可及名称：Vue 由内容在 setup 里调用 `useFlareSheetOwnHeader()`（从 `@flare-im/design-vue/composables` 导入，Kit 的 LocationPicker、ContactPicker 已调用）；Flutter 由 `FlareBottomSheet.show(fill: true, builder:)` 返回的组件实现 `FlareSheetOwnHeader`（FlareLocationPicker、FlareContactPicker 已实现）；iOS 由内容调用公开的 View 修饰符 `.flareSheetOwnHeader()`（`flareSheetOwnHeader(false)` 可撤销），经 PreferenceKey `FlareSheetOwnHeaderKey` 往上报，`BottomSheetView(title:titleHidden:maxHeight:fill:content:)` 与 `flareBottomSheet(isPresented:|item:, …, fill:)` 读取；Compose 由内容调用公开的 `@Composable fun FlareSheetOwnHeader()`，向 `BottomSheet(…, fill = true)` 提供的 CompositionLocal（内部名 `LocalFlareSheetHeader`）登记、离开组合时注销，面板把 title 作为 paneTitle 和可及名称。两端 Kit 的 LocationPickerView / LocationPicker、ContactPickerView / ContactPicker 都声明自带标题。不加 `fill` 时行为不变：除非 titleHidden，标题照画。 Vue 页面级浮层跟随 VisualViewport 的可见高度与平移（软键盘），保持输入节点、草稿和焦点；关闭/卸载清理监听。缩放及文档内嵌预览不套用外层视口。FormSheet 字段区可滚动、操作区保持可见；真实设备仍需检查软键盘和安全区。",
-        "en": "The kit's surface for short, focused tasks on every platform, so hosts never reach for system sheets. `presentation=\"auto\"` (the default on all four platforms) is a bottom sheet on the phone form factor and otherwise shows the content in Modal; long-lived secondary content belongs in Drawer, not here. Vue renders it from `open` (the form factor is `platform.capabilities.value.bottomSheet`). Flutter presents it with `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` and `FlareBottomSheet.prompt`; `builder` runs again whenever `listenable` notifies, so content that takes changing host state (a picker's `sending`) stays current without a builder of the host's own, and in fill mode the own-header check runs on every rebuild; the form factor is `flareCapabilitiesOf(context).bottomSheet`. iOS presents it with `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` around `BottomSheetView` (`size: .large` fills the large detent for search, pickers and flows with their own NavigationStack); presentation and dismissible live on that presenter, not on `BottomSheetView`; the form factor is `@Environment(\\.flareCompactOverlays)`, and content locks dismissal with `.flareLayerDismissDisabled(_:)`. Compose composes `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`, a dialog window whose content owns its scrolling; `flareCompactOverlays()` is its form-factor resolver. DangerConfirm, FormSheet and prompts follow the same auto rule on all four platforms. Fill mode: with `fill` the surface takes its whole cap and hands the content the rest of the height under the grip (and the title), as Modal's `fill` does; the content owns its scrolling. Content that draws its own header row (a title with Cancel) declares it, and with `fill` the sheet then keeps `title` as the accessible name only: Vue — the content calls `useFlareSheetOwnHeader()` in setup (from `@flare-im/design-vue/composables`; the kit's LocationPicker and ContactPicker do); Flutter — the widget `FlareBottomSheet.show(fill: true, builder:)` returns implements `FlareSheetOwnHeader` (FlareLocationPicker and FlareContactPicker do); iOS — the content calls the public View modifier `.flareSheetOwnHeader()` (`flareSheetOwnHeader(false)` withdraws it), reported up through the PreferenceKey `FlareSheetOwnHeaderKey` and read by `BottomSheetView(title:titleHidden:maxHeight:fill:content:)` and `flareBottomSheet(isPresented:|item:, …, fill:)`; Compose — the content calls the public `@Composable fun FlareSheetOwnHeader()`, which registers with the CompositionLocal `BottomSheet(…, fill = true)` provides (internally `LocalFlareSheetHeader`) and unregisters when it leaves the composition, and the sheet keeps title as its paneTitle and accessible name. The kit's LocationPickerView / LocationPicker and ContactPickerView / ContactPicker declare it on both. Without `fill`, nothing changes: the title is drawn unless titleHidden. Vue body-level surfaces follow VisualViewport height and pan while preserving the field, draft and focus. Closing/unmounting removes listeners. Pinch zoom and scoped documentation previews keep browser/host geometry. FormSheet fields scroll with actions visible; physical keyboards and safe areas still need device checks."
+        "zh": "各端统一的短任务承载面，宿主不必再调用系统面板。`presentation=\"auto\"`（四端默认）在手机形态为底部面板，其它形态把内容交给 Modal；长驻的次级内容属于 Drawer，不放这里。Vue 由 `open` 呈现（形态判据是 `platform.capabilities.value.bottomSheet`）。Flutter 用 `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` 与 `FlareBottomSheet.prompt` 呈现；`listenable` 每次通知都重新运行 `builder`，内容里随宿主状态变化的参数（如选择器的 `sending`）随之更新，宿主不必再自己包一层 builder，fill 模式下每次重建都会重新判断内容是否自带标题；形态判据是 `flareCapabilitiesOf(context).bottomSheet`。iOS 用包裹 `BottomSheetView` 的 `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` 呈现（`size: .large` 占满大档位，用于搜索、选择器与自带 NavigationStack 的流程）；presentation 与 dismissible 在这个呈现器上，不在 `BottomSheetView` 上；形态判据是 `@Environment(\\.flareCompactOverlays)`，内容用 `.flareLayerDismissDisabled(_:)` 锁住关闭。Compose 直接组合 `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`，它是对话框窗口，内容自己负责滚动；形态判据是 `flareCompactOverlays()`。DangerConfirm、FormSheet 与提示框在四端遵循同一条 auto 规则。定高模式：`fill` 时面板占满自己的上限，把把手（和标题）下方的剩余高度交给内容，与 Modal 的 `fill` 相同；内容自己负责滚动。自带标题栏（标题加「取消」）的内容要声明这一点，`fill` 时面板就只把 `title` 当可及名称：Vue 由内容在 setup 里调用 `useFlareSheetOwnHeader()`（从 `@flareim/design-vue/composables` 导入，Kit 的 LocationPicker、ContactPicker 已调用）；Flutter 由 `FlareBottomSheet.show(fill: true, builder:)` 返回的组件实现 `FlareSheetOwnHeader`（FlareLocationPicker、FlareContactPicker 已实现）；iOS 由内容调用公开的 View 修饰符 `.flareSheetOwnHeader()`（`flareSheetOwnHeader(false)` 可撤销），经 PreferenceKey `FlareSheetOwnHeaderKey` 往上报，`BottomSheetView(title:titleHidden:maxHeight:fill:content:)` 与 `flareBottomSheet(isPresented:|item:, …, fill:)` 读取；Compose 由内容调用公开的 `@Composable fun FlareSheetOwnHeader()`，向 `BottomSheet(…, fill = true)` 提供的 CompositionLocal（内部名 `LocalFlareSheetHeader`）登记、离开组合时注销，面板把 title 作为 paneTitle 和可及名称。两端 Kit 的 LocationPickerView / LocationPicker、ContactPickerView / ContactPicker 都声明自带标题。不加 `fill` 时行为不变：除非 titleHidden，标题照画。 Vue 页面级浮层跟随 VisualViewport 的可见高度与平移（软键盘），保持输入节点、草稿和焦点；关闭/卸载清理监听。缩放及文档内嵌预览不套用外层视口。FormSheet 字段区可滚动、操作区保持可见；真实设备仍需检查软键盘和安全区。",
+        "en": "The kit's surface for short, focused tasks on every platform, so hosts never reach for system sheets. `presentation=\"auto\"` (the default on all four platforms) is a bottom sheet on the phone form factor and otherwise shows the content in Modal; long-lived secondary content belongs in Drawer, not here. Vue renders it from `open` (the form factor is `platform.capabilities.value.bottomSheet`). Flutter presents it with `FlareBottomSheet.show(context, title:, titleHidden:, dismissible:, busy:, maxHeight:, presentation:, fill:, listenable:, builder:)` and `FlareBottomSheet.prompt`; `builder` runs again whenever `listenable` notifies, so content that takes changing host state (a picker's `sending`) stays current without a builder of the host's own, and in fill mode the own-header check runs on every rebuild; the form factor is `flareCapabilitiesOf(context).bottomSheet`. iOS presents it with `flareBottomSheet(isPresented:|item:, title:, titleHidden:, presentation:, dismissible:, size:, maxHeight:, onDismiss:, content:)` around `BottomSheetView` (`size: .large` fills the large detent for search, pickers and flows with their own NavigationStack); presentation and dismissible live on that presenter, not on `BottomSheetView`; the form factor is `@Environment(\\.flareCompactOverlays)`, and content locks dismissal with `.flareLayerDismissDisabled(_:)`. Compose composes `BottomSheet(onClose, title, titleHidden, maxHeight, dismissible, presentation) { }`, a dialog window whose content owns its scrolling; `flareCompactOverlays()` is its form-factor resolver. DangerConfirm, FormSheet and prompts follow the same auto rule on all four platforms. Fill mode: with `fill` the surface takes its whole cap and hands the content the rest of the height under the grip (and the title), as Modal's `fill` does; the content owns its scrolling. Content that draws its own header row (a title with Cancel) declares it, and with `fill` the sheet then keeps `title` as the accessible name only: Vue — the content calls `useFlareSheetOwnHeader()` in setup (from `@flareim/design-vue/composables`; the kit's LocationPicker and ContactPicker do); Flutter — the widget `FlareBottomSheet.show(fill: true, builder:)` returns implements `FlareSheetOwnHeader` (FlareLocationPicker and FlareContactPicker do); iOS — the content calls the public View modifier `.flareSheetOwnHeader()` (`flareSheetOwnHeader(false)` withdraws it), reported up through the PreferenceKey `FlareSheetOwnHeaderKey` and read by `BottomSheetView(title:titleHidden:maxHeight:fill:content:)` and `flareBottomSheet(isPresented:|item:, …, fill:)`; Compose — the content calls the public `@Composable fun FlareSheetOwnHeader()`, which registers with the CompositionLocal `BottomSheet(…, fill = true)` provides (internally `LocalFlareSheetHeader`) and unregisters when it leaves the composition, and the sheet keeps title as its paneTitle and accessible name. The kit's LocationPickerView / LocationPicker and ContactPickerView / ContactPicker declare it on both. Without `fill`, nothing changes: the title is drawn unless titleHidden. Vue body-level surfaces follow VisualViewport height and pan while preserving the field, draft and focus. Closing/unmounting removes listeners. Pinch zoom and scoped documentation previews keep browser/host geometry. FormSheet fields scroll with actions visible; physical keyboards and safe areas still need device checks."
       },
       "eventPlatforms": {
         "close": [
@@ -30727,7 +30727,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDrawer"
         },
         "flutter": {
@@ -30905,7 +30905,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareModal"
         },
         "flutter": {
@@ -31078,7 +31078,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareActionMenu"
         },
         "flutter": {
@@ -31289,7 +31289,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFormSheet"
         },
         "ios": {
@@ -31359,7 +31359,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSettingsRow"
         },
         "flutter": {
@@ -31435,7 +31435,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareBrandLogo"
         },
         "flutter": {
@@ -31603,7 +31603,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMetricTile"
         }
       },
@@ -31739,7 +31739,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChartCard"
         }
       },
@@ -31924,7 +31924,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDataTable"
         }
       },
@@ -32063,7 +32063,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePermissionTree"
         }
       },
@@ -32193,7 +32193,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFilterBar"
         }
       },
@@ -32273,7 +32273,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSchemaForm"
         }
       },
@@ -32374,7 +32374,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDescriptionList"
         }
       },
@@ -32471,7 +32471,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCodeBlock"
         }
       },
@@ -32580,7 +32580,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTag"
         },
         "flutter": {
@@ -32640,12 +32640,12 @@
         }
       ],
       "notes": {
-        "en": "Not a control: no hover, focus or click. Name and account wrap in full instead of being truncated. Vue only: native N/A. It is a console component (wallet and red-packet admin tables and detail drawers, exported from both `@flare-im/design-vue` and `@flare-im/design-vue/admin`); no Flutter, SwiftUI or Compose app ships an admin console. See docs/admin-identity-and-icons.md.",
-        "zh": "不是控件：没有悬停、焦点与点击。昵称与账号完整换行，不截断。仅 Vue，原生端 N/A：这是控制台组件（钱包、红包管理表格与详情抽屉，`@flare-im/design-vue` 与 `@flare-im/design-vue/admin` 都导出）；Flutter、SwiftUI、Compose 端没有任何 App 提供管理控制台。见 docs/admin-identity-and-icons.md。"
+        "en": "Not a control: no hover, focus or click. Name and account wrap in full instead of being truncated. Vue only: native N/A. It is a console component (wallet and red-packet admin tables and detail drawers, exported from both `@flareim/design-vue` and `@flareim/design-vue/admin`); no Flutter, SwiftUI or Compose app ships an admin console. See docs/admin-identity-and-icons.md.",
+        "zh": "不是控件：没有悬停、焦点与点击。昵称与账号完整换行，不截断。仅 Vue，原生端 N/A：这是控制台组件（钱包、红包管理表格与详情抽屉，`@flareim/design-vue` 与 `@flareim/design-vue/admin` 都导出）；Flutter、SwiftUI、Compose 端没有任何 App 提供管理控制台。见 docs/admin-identity-and-icons.md。"
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUserIdentity"
         }
       },
@@ -32817,7 +32817,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageUploadSlot"
         },
         "flutter": {
@@ -33118,7 +33118,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFileUpload"
         },
         "flutter": {
@@ -33300,7 +33300,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReauthSheet"
         },
         "flutter": {
@@ -33530,7 +33530,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMediaUpload"
         }
       },
@@ -33638,7 +33638,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommentComposer"
         }
       },
@@ -33766,7 +33766,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareResultView"
         },
         "flutter": {
@@ -33890,7 +33890,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDocumentSlot"
         },
         "flutter": {
@@ -34007,7 +34007,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketReview"
         },
         "flutter": {
@@ -34101,7 +34101,7 @@
       ],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallSurface"
         },
         "flutter": {
@@ -34186,7 +34186,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketArch"
         },
         "flutter": {
@@ -34384,7 +34384,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNumberInput"
         }
       },
@@ -34507,7 +34507,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSteps"
         }
       },
@@ -34658,7 +34658,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDynamicTags"
         }
       },
@@ -34830,7 +34830,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTree"
         }
       },
@@ -35010,7 +35010,7 @@
       },
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTreeSelect"
         }
       },
@@ -35069,7 +35069,7 @@
       "events": [],
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInputGroup"
         }
       },

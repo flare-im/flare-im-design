@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareGroupPermissionMatrix } from "@flare-im/design-vue/components";
+import { FlareGroupPermissionMatrix } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const settings = ref({

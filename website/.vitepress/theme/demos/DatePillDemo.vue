@@ -1,5 +1,5 @@
 <script setup>
-import { FlareDatePill } from "@flare-im/design-vue/components";
+import { FlareDatePill } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

@@ -1,6 +1,6 @@
 # 菜单／按钮权限分配工作台
 
-`FlarePermissionWorkbench` 从 `@flare-im/design-vue/admin` 导出，供权限编辑 Modal 组合。使用真实 Naive UI Input、Radio、Select、Checkbox、Button、Tag；不访问 API，不理解业务权限码，不提供第二套保存栏。
+`FlarePermissionWorkbench` 从 `@flareim/design-vue/admin` 导出，供权限编辑 Modal 组合。使用真实 Naive UI Input、Radio、Select、Checkbox、Button、Tag；不访问 API，不理解业务权限码，不提供第二套保存栏。
 
 - 桌面：模块导航 → 菜单及按需展开的按钮 → 本次新增／移除预览。
 - 手机：模块选择器和单列列表；通过“本次变更”查看改动，外层 Modal 保留固定操作栏。

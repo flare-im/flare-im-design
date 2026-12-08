@@ -19,7 +19,7 @@
  * The native kits carry both tables in one class; Vue carries only the common one: its two apps, the web app and the
  * desktop app that runs the web app's pages, show no native copy.
  *
- * The apps' own copy goes through the same checks and emitters: this directory is the `@flare-im/design-strings` package,
+ * The apps' own copy goes through the same checks and emitters: this directory is the `@flareim/design-strings` package,
  * and flare-im-examples/apps/scripts/generate-app-strings.mjs imports it by that name.
  *
  *   node strings/build-app.mjs            write the four tables

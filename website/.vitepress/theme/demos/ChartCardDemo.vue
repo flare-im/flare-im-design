@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareChartCard, FlareSegmentedControl } from "@flare-im/design-vue/components";
+import { FlareChartCard, FlareSegmentedControl } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 宿主把日期格式化成标签、按时间顺序给出读数;9/24 那天采集失败,传 null —— 柱状图留空、折线断开,不画成 0。

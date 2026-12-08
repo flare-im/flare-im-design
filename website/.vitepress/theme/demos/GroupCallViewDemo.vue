@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareGroupCallView } from "@flare-im/design-vue/components";
+import { FlareGroupCallView } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const participants = ref([

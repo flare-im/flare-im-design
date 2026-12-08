@@ -7,7 +7,7 @@ The four platform packages ship independently with one version (currently **1.0.
 
 | Platform | Package | Channel | Minimum |
 |---|---|---|---|
-| Vue | `@flare-im/design-vue` | npm | Vue 3.5+, Vite (or any toolchain that compiles `.vue`) |
+| Vue | `@flareim/design-vue` | npm | Vue 3.5+, Vite (or any toolchain that compiles `.vue`) |
 | Flutter | `flare_im_design` | git tag / path (pub.dev has 1.0.5; use git until 1.0.0 is published) | Flutter 3.10+ |
 | iOS | `FlareIMUI` | SwiftPM (local path / standalone package artifact) | iOS 16+, Swift 5.9+ |
 | Android | `com.flare.im:im-ui-compose` | JitPack / source module / AAR | minSdk 26, compileSdk 35, JDK 17, Kotlin 2.2.20, Compose BOM 2024.12.01 |
@@ -15,15 +15,15 @@ The four platform packages ship independently with one version (currently **1.0.
 ## Vue
 
 ```bash
-npm i @flare-im/design-vue naive-ui vue
+npm i @flareim/design-vue naive-ui vue
 ```
 
 `naive-ui` and `vue` are **peer dependencies** the host must install. The package ships as source (`.vue` + `.ts`), so the host build must compile `.vue` (Vite + `@vitejs/plugin-vue`, or webpack + vue-loader).
 
 ```vue
 <script setup>
-import { FlareMessageBubble, FlareConversationList } from "@flare-im/design-vue";
-import "@flare-im/design-vue/style.css";
+import { FlareMessageBubble, FlareConversationList } from "@flareim/design-vue";
+import "@flareim/design-vue/style.css";
 </script>
 ```
 
@@ -35,8 +35,8 @@ npm i /path/to/flare-im-design/packages/vue-im-ui
 
 ```bash [Subpath imports]
 # 9 explicit entries: components / theme / i18n / contracts / composables …
-import { FlareButton } from "@flare-im/design-vue/components";
-import "@flare-im/design-vue/style.css";
+import { FlareButton } from "@flareim/design-vue/components";
+import "@flareim/design-vue/style.css";
 ```
 
 :::

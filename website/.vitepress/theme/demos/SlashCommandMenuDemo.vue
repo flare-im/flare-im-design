@@ -1,5 +1,5 @@
 <script setup>
-import { FlareSlashCommandMenu } from "@flare-im/design-vue/components";
+import { FlareSlashCommandMenu } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const commands = [
   { command: "mute", description: "临时禁言某位成员", hint: "@user 10m" },

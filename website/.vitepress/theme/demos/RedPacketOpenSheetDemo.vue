@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, ref } from "vue";
-import { FlareButton, FlareRedPacketOpenSheet } from "@flare-im/design-vue/components";
+import { FlareButton, FlareRedPacketOpenSheet } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 宿主把服务端结论换成 state：点「開」进入 opening 并调 claim，这里用定时器模拟结果。
 const open = ref(false);

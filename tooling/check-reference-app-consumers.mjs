@@ -6,7 +6,7 @@
 // against the kit after removals that the migration record had declared consumer-free.
 //
 // This gate resolves what those apps reference against what the kit defines today:
-//   Vue (web, tauri)  every name imported from an @flare-im/design-vue entry is exported by that entry;
+//   Vue (web, tauri)  every name imported from an @flareim/design-vue entry is exported by that entry;
 //   Compose (android) every `import com.flare.im.ui.X` names a declaration in the package;
 //   Flutter           every Flare-prefixed identifier is declared by the kit, the app or a path dependency;
 //   SwiftUI (ios)     no identifier the duplication register lists as removed for iOS.
@@ -49,7 +49,7 @@ const require = createRequire(join(vuePackage, "package.json"));
 const ts = require("typescript");
 const entryFiles = Object.fromEntries(Object.entries(vueEntries)
   .filter(([, target]) => /\.ts$/.test(target))
-  .map(([subpath, target]) => [subpath === "." ? "@flare-im/design-vue" : `@flare-im/design-vue/${subpath.slice(2)}`, join(vuePackage, target)]));
+  .map(([subpath, target]) => [subpath === "." ? "@flareim/design-vue" : `@flareim/design-vue/${subpath.slice(2)}`, join(vuePackage, target)]));
 const program = ts.createProgram(Object.values(entryFiles), {
   noEmit: true, skipLibCheck: true, target: ts.ScriptTarget.ESNext,
   module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -67,7 +67,7 @@ function vueApp(name) {
   let resolved = 0;
   for (const file of walk(join(appsRoot, name, "src"), [".vue", ".ts"])) {
     const source = stripComments(readFileSync(file, "utf8"));
-    for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@flare-im\/design-vue(?:\/[\w-]+)?)["']/g)) {
+    for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@flareim\/design-vue(?:\/[\w-]+)?)["']/g)) {
       const exported = exportsBySpecifier.get(match[2]);
       if (!exported) {
         errors.push(`${name}/${relative(join(appsRoot, name), file)}:${lineOf(source, match.index)}: imports ${match[2]}, which is not a published entry`);

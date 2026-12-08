@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Contact, DisplayName } from "@flare-im/im-typescript-sdk";
+import type { Contact, DisplayName } from "@flareim/im-typescript-sdk";
 import { contactNameText } from "../src/components/contactName";
 
 /** The contacts of the business list names vectors (sdk-spec/golden/im-list-names.json). */

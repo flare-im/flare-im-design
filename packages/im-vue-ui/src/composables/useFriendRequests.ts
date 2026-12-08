@@ -4,11 +4,11 @@
  */
 
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
-import type { EventSubscription } from "@flare-im/core-sdk";
+import type { EventSubscription } from "@flareim/core-sdk";
 import type {
   FriendRequest,
   SendFriendRequestRequest,
-} from "@flare-im/im-typescript-sdk";
+} from "@flareim/im-typescript-sdk";
 import {
   mergeFriendRequest,
   rollbackFriendRequest,

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { FlareSearchDateRangeFilter } from "@flare-im/design-vue/components";
-import { dayEndMs, dayStartMs, datesFromRange } from "@flare-im/design-vue/contracts";
+import { FlareSearchDateRangeFilter } from "@flareim/design-vue/components";
+import { dayEndMs, dayStartMs, datesFromRange } from "@flareim/design-vue/contracts";
 import DemoStage from './DemoStage.vue';
 
 // The host owns the clock. Presets are built here, in the viewer's own zone, and

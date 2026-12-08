@@ -1,6 +1,6 @@
 # 管理后台用户身份和菜单图标
 
-`@flare-im/design-vue/admin` 提供 `FlareUserIdentity` 与 `FlareAdminIconPicker`。两者仅接收展示数据，均不读取服务、角色或租户状态。
+`@flareim/design-vue/admin` 提供 `FlareUserIdentity` 与 `FlareAdminIconPicker`。两者仅接收展示数据，均不读取服务、角色或租户状态。
 
 ## 用户身份
 

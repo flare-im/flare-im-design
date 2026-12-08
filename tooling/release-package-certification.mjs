@@ -112,16 +112,16 @@ try {
     const dir = join(stage, `consumer-${label}`);
     cpSync(fixture, dir, { recursive: true, filter: (source) => !/[\\/](node_modules|dist|dist-[^\\/]+)$/.test(source) && !/ledger-.*\.json$/.test(source) });
     const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-    manifest.dependencies['@flare-im/design-tokens'] = `file:${tarballs.tokens?.path}`;
-    manifest.dependencies['@flare-im/design-vue'] = `file:${tarballs['vue-ui']?.path}`;
+    manifest.dependencies['@flareim/design-tokens'] = `file:${tarballs.tokens?.path}`;
+    manifest.dependencies['@flareim/design-vue'] = `file:${tarballs['vue-ui']?.path}`;
     Object.assign(manifest.dependencies, pins);
     writeFileSync(join(dir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     const record = { pins };
     record.install = run(dir, 'npm', ['install', '--no-audit', '--no-fund']).ok;
     if (!record.install) { consumerEvidence[label] = record; continue; }
     const lock = JSON.parse(readFileSync(join(dir, 'package-lock.json'), 'utf8')).packages;
-    record.resolved = Object.fromEntries(['@flare-im/design-vue', '@flare-im/design-tokens', 'vue', 'naive-ui', 'vite', 'vue-tsc', 'typescript'].map((name) => [name, lock[`node_modules/${name}`]?.version]));
-    for (const name of ['@flare-im/design-vue', '@flare-im/design-tokens']) {
+    record.resolved = Object.fromEntries(['@flareim/design-vue', '@flareim/design-tokens', 'vue', 'naive-ui', 'vite', 'vue-tsc', 'typescript'].map((name) => [name, lock[`node_modules/${name}`]?.version]));
+    for (const name of ['@flareim/design-vue', '@flareim/design-tokens']) {
       const installed = join(dir, 'node_modules', name);
       const fromTarball = String(lock[`node_modules/${name}`]?.resolved ?? '').endsWith('.tgz') && !lstatSync(installed).isSymbolicLink();
       if (!fromTarball) failures.push(`${label}: ${name} was not installed from the packed tarball`);

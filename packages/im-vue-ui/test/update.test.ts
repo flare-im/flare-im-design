@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { FlareUpdateInstaller, UpdateStatus } from "@flare-im/core-web-update";
-import type { EventSubscription, ExtensionEvent, NativeBridge, NativeCallDescriptor } from "@flare-im/core-sdk";
-import { applyFlareResourceOverlay } from "@flare-im/design-vue/i18n";
+import type { FlareUpdateInstaller, UpdateStatus } from "@flareim/core-web-update";
+import type { EventSubscription, ExtensionEvent, NativeBridge, NativeCallDescriptor } from "@flareim/core-sdk";
+import { applyFlareResourceOverlay } from "@flareim/design-vue/i18n";
 import { createUpdateState } from "../src/composables/update";
 
-vi.mock("@flare-im/design-vue/i18n", () => ({ applyFlareResourceOverlay: vi.fn() }));
+vi.mock("@flareim/design-vue/i18n", () => ({ applyFlareResourceOverlay: vi.fn() }));
 
 const applyOverlay = vi.mocked(applyFlareResourceOverlay);
 

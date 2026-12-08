@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlarePluginDetailSheet } from "@flare-im/design-vue/components";
+import { FlareButton, FlarePluginDetailSheet } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 「查看全部」：先转圈，第一次加载失败可重试，第二次拿到 detail 视图。
 const open = ref(false);

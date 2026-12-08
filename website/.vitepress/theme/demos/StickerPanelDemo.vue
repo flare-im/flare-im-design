@@ -1,5 +1,5 @@
 <script setup>
-import { FlareStickerPanel } from "@flare-im/design-vue/components";
+import { FlareStickerPanel } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const mk = (emojis) => emojis.map((e, i) => ({ id: `${e}-${i}`, placeholder: e }));
 const packs = [

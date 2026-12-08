@@ -5,7 +5,7 @@ import {
   FlareContactMatchList,
   FlareMomentsVisibilityRuleList,
   FlareMomentAudienceSheet,
-} from "@flare-im/design-vue";
+} from "@flareim/design-vue";
 import DemoStage from "./DemoStage.vue";
 
 const props = defineProps({

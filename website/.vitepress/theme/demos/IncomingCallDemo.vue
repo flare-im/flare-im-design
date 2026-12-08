@@ -1,5 +1,5 @@
 <script setup>
-import { FlareIncomingCall } from "@flare-im/design-vue/components";
+import { FlareIncomingCall } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 

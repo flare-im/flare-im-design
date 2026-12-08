@@ -2,7 +2,7 @@ import { defineAsyncComponent } from "vue";
 import DefaultTheme from "vitepress/theme";
 import "./custom.css";
 import "../../../tokens/dist/tokens.css";
-import "@flare-im/design-vue/style.css";
+import "@flareim/design-vue/style.css";
 
 // Demo filenames are their public Markdown component names. Keep presentation
 // next to the page that uses it and load it only when that page is visited.

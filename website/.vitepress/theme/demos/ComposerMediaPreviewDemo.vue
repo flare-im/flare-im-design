@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareComposerMediaPreview } from "@flare-im/design-vue/components";
+import { FlareButton, FlareComposerMediaPreview } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const open = ref(false);

@@ -18,13 +18,13 @@
       "vue": ["./node_modules/vue"],
       "@vue/*": ["./node_modules/@vue/*"],
       "naive-ui": ["./node_modules/naive-ui"],
-      "@flare-im/core-sdk/plugin-ui": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/plugin-ui/index.ts"],
-      "@flare-im/core-sdk/lifecycle": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/lifecycle/index.ts"],
-      "@flare-im/core-sdk/model": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/generated/model/index.ts"],
-      "@flare-im/design-vue": ["../vue-im-ui/src/index.ts"],
-      "@flare-im/design-vue/i18n": ["../vue-im-ui/src/shared/i18n/index.ts"],
-      "@flare-im/design-vue/composables": ["../vue-im-ui/src/composables/index.ts"],
-      "@flare-im/design-vue/*": ["../vue-im-ui/src/*"]
+      "@flareim/core-sdk/plugin-ui": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/plugin-ui/index.ts"],
+      "@flareim/core-sdk/lifecycle": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/lifecycle/index.ts"],
+      "@flareim/core-sdk/model": ["../../../flare-im-core-sdk/packages/flare-core-typescript-sdk/src/generated/model/index.ts"],
+      "@flareim/design-vue": ["../vue-im-ui/src/index.ts"],
+      "@flareim/design-vue/i18n": ["../vue-im-ui/src/shared/i18n/index.ts"],
+      "@flareim/design-vue/composables": ["../vue-im-ui/src/composables/index.ts"],
+      "@flareim/design-vue/*": ["../vue-im-ui/src/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts"]

@@ -4,9 +4,9 @@
 
 | Artifact | Version | Minimum runtime | Compatible contract |
 |---|---|---|---|
-| `@flare-im/design-spec` | 1.0.0 | Node 20 for validation | UI contract 1.0.0 |
-| `@flare-im/design-tokens` | 1.0.0 | Modern CSS variables / generated native constants | UI contract 1.0.0 |
-| `@flare-im/design-vue` | 1.0.0 | Vue 3.5, Naive UI 2.44; Chrome 111, Edge 111, Firefox 113, Safari 16.2 | Spec/tokens 1.0.0 |
+| `@flareim/design-spec` | 1.0.0 | Node 20 for validation | UI contract 1.0.0 |
+| `@flareim/design-tokens` | 1.0.0 | Modern CSS variables / generated native constants | UI contract 1.0.0 |
+| `@flareim/design-vue` | 1.0.0 | Vue 3.5, Naive UI 2.44; Chrome 111, Edge 111, Firefox 113, Safari 16.2 | Spec/tokens 1.0.0 |
 | `flare_im_design` | 1.0.0 | Flutter >=3.10.0 declared; Dart >=3.10.1 is the effective SDK constraint | Spec/tokens 1.0.0 |
 | `com.flare.im:im-ui-compose` | 1.0.0 | Android 26; compile SDK 35; test/lint target SDK 35; Java bytecode 17; Kotlin 2.2.20; Compose BOM 2024.12.01 | Spec/tokens 1.0.0 |
 | `FlareIMUI` | 1.0.0 source artifact | iOS 16 / macOS 13, Swift 5.9 | Spec/tokens 1.0.0 |

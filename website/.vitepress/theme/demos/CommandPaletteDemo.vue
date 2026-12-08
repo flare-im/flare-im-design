@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { FlareButton } from "@flare-im/design-vue/components";
-import { FlareCommandPalette } from "@flare-im/design-vue/components";
+import { FlareButton } from "@flareim/design-vue/components";
+import { FlareCommandPalette } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const open = ref(false);

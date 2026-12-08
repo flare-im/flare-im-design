@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareConversationBatchToolbar } from "@flare-im/design-vue/components";
+import { FlareConversationBatchToolbar } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const rows = [

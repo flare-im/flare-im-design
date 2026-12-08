@@ -1,7 +1,7 @@
 {
-  "name": "@flare-im/design-vue",
+  "name": "@flareim/design-vue",
   "version": "1.0.0",
-  "description": "Cross-platform Flare IM component library for Vue 3, driven by host state and @flare-im/design-tokens.",
+  "description": "Cross-platform Flare IM component library for Vue 3, driven by host state and @flareim/design-tokens.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/flare-im/flare-im-design",
   "repository": {
@@ -48,7 +48,7 @@
     "./icon-glyphs": "./src/shared/icon-glyphs.ts"
   },
   "dependencies": {
-    "@flare-im/design-tokens": "1.0.0",
+    "@flareim/design-tokens": "1.0.0",
     "@types/markdown-it": "^14.1.2",
     "@lucide/vue": "1.44.0",
     "markdown-it": "^14.2.0"

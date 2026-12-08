@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareStatusBanner } from "@flare-im/design-vue/components";
+import { FlareStatusBanner } from "@flareim/design-vue/components";
 
 const log = ref("");
 // 控制台的平台公告：粗体标题在上、正文在下，关闭键上报 dismiss，由宿主记住已关闭的公告。

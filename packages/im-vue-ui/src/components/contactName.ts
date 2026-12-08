@@ -1,6 +1,6 @@
-import { flareDisplayNameFrom } from "@flare-im/design-vue/contracts";
-import { flareDisplayNameText } from "@flare-im/design-vue/utils";
-import type { Contact } from "@flare-im/im-typescript-sdk";
+import { flareDisplayNameFrom } from "@flareim/design-vue/contracts";
+import { flareDisplayNameText } from "@flareim/design-vue/utils";
+import type { Contact } from "@flareim/im-typescript-sdk";
 
 /**
  * What a contact row reads: the IM SDK's `contact.name` (the core names the friend by the remark, else the profile

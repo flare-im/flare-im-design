@@ -1,6 +1,6 @@
 # Final Report: Reference Apps and flare-im-design
 
-Date: 2026-09-16, end of Round 5. Scope: the kit on four platforms (`@flare-im/design-vue`, `flare_im_design`, `FlareIMUI`, `com.flare.im.ui`) and the five flare-im reference apps (web, Tauri, Flutter, iOS, Android).
+Date: 2026-09-16, end of Round 5. Scope: the kit on four platforms (`@flareim/design-vue`, `flare_im_design`, `FlareIMUI`, `com.flare.im.ui`) and the five flare-im reference apps (web, Tauri, Flutter, iOS, Android).
 
 ## Verdict
 

@@ -5,7 +5,7 @@
  * 数据由 useContacts / 上层喂入（缓存首屏 <200ms 的取数责任在 composable）。
  */
 import { computed } from "vue";
-import type { Contact } from "@flare-im/im-typescript-sdk";
+import type { Contact } from "@flareim/im-typescript-sdk";
 import { contactNameText } from "./contactName";
 import FlareImAvatar from "./FlareImAvatar.vue";
 

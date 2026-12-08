@@ -1,4 +1,4 @@
-import { CardErrorReason, cardErrorReasonOf } from "@flare-im/im-typescript-sdk";
+import { CardErrorReason, cardErrorReasonOf } from "@flareim/im-typescript-sdk";
 
 export function cardFailureReasonOf(error: unknown): CardErrorReason | undefined {
   if (!error || typeof error !== "object" || !("machineReason" in error)) return undefined;

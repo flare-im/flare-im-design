@@ -3,7 +3,7 @@
 // asks the provided host (`CorePluginHost`) whether this device is offered the build the entry needs, and its key
 // opens the update flow, which the app's update prompt draws.
 import { computed, inject } from "vue";
-import { FlareBottomSheet, FlarePluginUpgradeNotice } from "@flare-im/design-vue";
+import { FlareBottomSheet, FlarePluginUpgradeNotice } from "@flareim/design-vue";
 import { pluginUiHostKey, type CorePluginHost } from "./context";
 import { useCorePluginUpgrade } from "./upgrade";
 

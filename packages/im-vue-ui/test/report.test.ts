@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ReportReason } from "@flare-im/im-typescript-sdk";
+import { ReportReason } from "@flareim/im-typescript-sdk";
 
 import { REPORT_DESCRIPTION_MAX, REPORT_REASON_ITEMS, validateReportDraft } from "../src/composables/report";
 

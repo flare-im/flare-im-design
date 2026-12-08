@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareButton, FlareCallSurface, FlareCallView } from "@flare-im/design-vue/components";
+import { FlareButton, FlareCallSurface, FlareCallView } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // The surface is a window over the page, so the demo opens it on demand and closes it from the call itself.

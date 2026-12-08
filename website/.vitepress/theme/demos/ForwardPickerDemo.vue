@@ -1,5 +1,5 @@
 <script setup>
-import { FlareForwardPicker } from "@flare-im/design-vue/components";
+import { FlareForwardPicker } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const targets = [
   { id: "ivy", name: "Ivy Chen", subtitle: "在线" },

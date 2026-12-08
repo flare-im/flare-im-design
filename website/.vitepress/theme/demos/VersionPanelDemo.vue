@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRoute } from "vitepress";
-import { FlareButton, FlareVersionPanel } from "@flare-im/design-vue/components";
+import { FlareButton, FlareVersionPanel } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 宿主把 UpdateStatus.current 与 state 原样传入，组件决定最后一行写什么、点了做什么。这里动作只切换假状态，不调用 SDK。
 const route = useRoute();

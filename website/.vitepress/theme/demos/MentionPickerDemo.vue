@@ -2,7 +2,7 @@
 import { ref } from "vue";
 const selected = ref("");
 const closed = ref(false);
-import { FlareMentionPicker } from "@flare-im/design-vue/components";
+import { FlareMentionPicker } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const candidates = [
   { id: "ivy", name: "Ivy Chen", detail: "设计 · 组件组", presence: "online" },

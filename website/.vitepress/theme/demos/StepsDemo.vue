@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareSteps, FlareButton } from "@flare-im/design-vue/components";
+import { FlareSteps, FlareButton } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const items = [{ title: "检查安装包" }, { title: "上传", description: "按分片续传" }, { title: "校验" }, { title: "刷新目录" }];
 const current = ref(1);

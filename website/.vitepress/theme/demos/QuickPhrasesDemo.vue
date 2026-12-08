@@ -1,5 +1,5 @@
 <script setup>
-import { FlareQuickPhrases } from "@flare-im/design-vue/components";
+import { FlareQuickPhrases } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const groups = [
   {

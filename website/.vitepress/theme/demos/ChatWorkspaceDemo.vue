@@ -7,7 +7,7 @@ import {
   FlareMessageList,
   FlareStatusBanner,
   type FlareConversationHeaderAction,
-} from "@flare-im/design-vue";
+} from "@flareim/design-vue";
 import DemoStage from "./DemoStage.vue";
 
 const draft = ref("");

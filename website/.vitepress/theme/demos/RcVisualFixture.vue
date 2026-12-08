@@ -10,7 +10,7 @@ import ConversationRowDemo from "./ConversationRowDemo.vue";
 import InputDemo from "./InputDemo.vue";
 import MessageBubbleDemo from "./MessageBubbleDemo.vue";
 import MessageStatusDemo from "./MessageStatusDemo.vue";
-import { FlareConversationHeader, FlareDesktopAppShell } from "@flare-im/design-vue/components";
+import { FlareConversationHeader, FlareDesktopAppShell } from "@flareim/design-vue/components";
 
 const navigation = [
   { id: "main", items: [

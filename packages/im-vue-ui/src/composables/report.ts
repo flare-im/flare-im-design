@@ -2,7 +2,7 @@
  * 举报表单的理由清单与校验：与服务端 `validate_report` 同口径（描述 ≤ 1000 字、理由必选），
  * 客户端先拦一道只是为了不让用户点了提交才知道。
  */
-import { ReportReason } from "@flare-im/im-typescript-sdk";
+import { ReportReason } from "@flareim/im-typescript-sdk";
 
 export const REPORT_DESCRIPTION_MAX = 1000;
 

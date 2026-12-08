@@ -1,11 +1,11 @@
 <script setup>
 import {ref,computed,defineComponent,h} from 'vue';
-import { FlareMemberPanel } from "@flare-im/design-vue/components";
-import { FlareDeviceSessions } from "@flare-im/design-vue/components";
-import { FlareMediaCenter } from "@flare-im/design-vue/components";
-import { FlareNotificationPreferences } from "@flare-im/design-vue/components";
-import { FlareCapabilityBoundary } from "@flare-im/design-vue/components";
-import { FlareDangerConfirm } from "@flare-im/design-vue/components";
+import { FlareMemberPanel } from "@flareim/design-vue/components";
+import { FlareDeviceSessions } from "@flareim/design-vue/components";
+import { FlareMediaCenter } from "@flareim/design-vue/components";
+import { FlareNotificationPreferences } from "@flareim/design-vue/components";
+import { FlareCapabilityBoundary } from "@flareim/design-vue/components";
+import { FlareDangerConfirm } from "@flareim/design-vue/components";
 import DemoStage from './DemoStage.vue';
 const props=defineProps({mode:{type:String,default:'MemberPanel'}});
 const state=ref('available'),busy=ref(false),error=ref(),last=ref('尚未操作'),open=ref(false),auditOpen=ref(false),confirmed=ref(0),cancelled=ref(0),crash=ref(false),generation=ref(0);

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareLocationPicker, FlareSegmentedControl } from "@flare-im/design-vue/components";
+import { FlareLocationPicker, FlareSegmentedControl } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // 宿主回调用定时器模拟地图代理：定位、逆地址、周边与搜索、静态图。切换场景看「无权限」「地图不可用」。
 const scenario = ref(0);

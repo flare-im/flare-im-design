@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { nextTick, ref } from "vue";
-import type { MessageLike } from "@flare-im/design-vue";
+import type { MessageLike } from "@flareim/design-vue";
 import { CORE_PLUGIN_STATE_CHANNEL, createCorePluginStateFeed, usePluginPostedCards, type CorePluginStateChange } from "../src/index";
 
 describe("createCorePluginStateFeed", () => {

@@ -1,4 +1,4 @@
-// GENERATED. Do not edit by hand. Sources: @flare-im/design-tokens/tokens.json + themes.json
+// GENERATED. Do not edit by hand. Sources: @flareim/design-tokens/tokens.json + themes.json
 import SwiftUI
 
 public struct FlareBrandTheme: Hashable, Sendable, CaseIterable {

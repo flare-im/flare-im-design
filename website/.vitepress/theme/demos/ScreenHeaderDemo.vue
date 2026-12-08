@@ -1,6 +1,6 @@
 <script setup>
 import { SearchOutline, AddCircleOutline } from "@vicons/ionicons5";
-import { FlareIconButton, FlareScreenHeader } from "@flare-im/design-vue/components";
+import { FlareIconButton, FlareScreenHeader } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareInAppNotificationHost, FlareButton } from "@flare-im/design-vue/components";
-import { createFlareInAppNotifications } from "@flare-im/design-vue/composables";
+import { FlareInAppNotificationHost, FlareButton } from "@flareim/design-vue/components";
+import { createFlareInAppNotifications } from "@flareim/design-vue/composables";
 import DemoStage from "./DemoStage.vue";
 
 // The app owns the presenter and feeds it; the host decides what shows, what waits and for how long.

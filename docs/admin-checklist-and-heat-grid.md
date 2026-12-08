@@ -1,6 +1,6 @@
 # 发布检查清单与读数热力表
 
-`FlareAdminChecklist`和`FlareAdminHeatGrid`从`@flare-im/design-vue/admin`导出。两个都只负责展示：检查由谁跑、读数怎么算、文案写什么，都由宿主决定。
+`FlareAdminChecklist`和`FlareAdminHeatGrid`从`@flareim/design-vue/admin`导出。两个都只负责展示：检查由谁跑、读数怎么算、文案写什么，都由宿主决定。
 
 ## 发布检查清单
 

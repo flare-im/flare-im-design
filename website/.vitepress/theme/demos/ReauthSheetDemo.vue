@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareReauthSheet, FlareButton, FlareFilterTabs } from "@flare-im/design-vue/components";
+import { FlareReauthSheet, FlareButton, FlareFilterTabs } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const open = ref(false), mode = ref("ready"), selectedId = ref("email-demo"), code = ref(""), last = ref("");
 const options = ["ready", "cooldown", "error", "busy"].map(value => ({ value, label: value }));

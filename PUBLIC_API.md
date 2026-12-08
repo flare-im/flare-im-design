@@ -20,7 +20,7 @@ An implementation file that is not reachable from a documented facade is interna
 
 ## Vue
 
-`@flare-im/design-vue` exposes only these explicit entry points:
+`@flareim/design-vue` exposes only these explicit entry points:
 
 - `.`
 - `./components`

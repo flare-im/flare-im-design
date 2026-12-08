@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareChatWallpaperPicker } from "@flare-im/design-vue/components";
+import { FlareChatWallpaperPicker } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const options = [
   { id: "default", color: "#f6f5fb", label: "默认" },

@@ -1,10 +1,10 @@
 <script setup>
-import { FlareIcon } from "@flare-im/design-vue/components";
+import { FlareIcon } from "@flareim/design-vue/components";
 import { computed, ref } from "vue";
-import { FlareConversationHeader } from "@flare-im/design-vue/components";
-import { FlareMessageList } from "@flare-im/design-vue/components";
-import { FlareComposer } from "@flare-im/design-vue/components";
-import { FlareEmojiStickerPicker as EmojiStickerPanel } from "@flare-im/design-vue/components";
+import { FlareConversationHeader } from "@flareim/design-vue/components";
+import { FlareMessageList } from "@flareim/design-vue/components";
+import { FlareComposer } from "@flareim/design-vue/components";
+import { FlareEmojiStickerPicker as EmojiStickerPanel } from "@flareim/design-vue/components";
 
 // A real, interactive chat surface: kit ChatHeader + MessageList + Composer, all
 // wired. Type & send → a real bubble; pick an emoji → inline in the next message;

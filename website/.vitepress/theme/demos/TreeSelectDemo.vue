@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareTreeSelect } from "@flare-im/design-vue/components";
+import { FlareTreeSelect } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const nodes = [
   { key: "im", label: "消息", children: [{ key: "im.list", label: "消息列表" }, { key: "im.audit", label: "内容审核" }] },

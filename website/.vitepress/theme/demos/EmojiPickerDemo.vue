@@ -1,5 +1,5 @@
 <script setup>
-import { FlareEmojiPicker } from "@flare-im/design-vue/components";
+import { FlareEmojiPicker } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const categories = [
   { key: "smileys", label: "笑脸", symbol: "😀", emojis: "😀 😁 😂 🤣 😊 😇 🙂 😉 😍 😘 😜 🤪 😎 🤩 🥳 😏 😌 😔 😴 🤤 😪 😷 🤒 🤕 🤢 🤮 🥴 😵 🤯 🤠".split(" ") },

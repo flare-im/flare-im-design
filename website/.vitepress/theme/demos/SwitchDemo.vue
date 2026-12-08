@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareSwitch } from "@flare-im/design-vue/components";
+import { FlareSwitch } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const a = ref(true), b = ref(false), c = ref(true), saving = ref(false);
 function save() { saving.value = true; setTimeout(() => (saving.value = false), 1200); }

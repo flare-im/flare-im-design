@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareConversationList } from "@flare-im/design-vue/components";
+import { FlareConversationList } from "@flareim/design-vue/components";
 import { conversationFixture } from "./conversation-fixture";
 import DemoStage from "./DemoStage.vue";
 

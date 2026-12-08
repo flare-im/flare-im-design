@@ -3,7 +3,7 @@
  * 好友申请收件箱：PENDING 乐观占位（local-*）灰显、失败可重试、
  * 接受/拒绝即时反馈。角标显示走绝对计数（useFriendRequests.pendingBadge）。
  */
-import { FriendRequestStatus, type FriendRequest } from "@flare-im/im-typescript-sdk";
+import { FriendRequestStatus, type FriendRequest } from "@flareim/im-typescript-sdk";
 import { isLocalPlaceholder } from "../composables/friendRequestMerge";
 import FlareImAvatar from "./FlareImAvatar.vue";
 

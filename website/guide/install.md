@@ -7,7 +7,7 @@
 
 | 平台 | 包 | 渠道 | 最低要求 |
 |---|---|---|---|
-| Vue | `@flare-im/design-vue` | npm | Vue 3.5+、Vite（或任何能编译 `.vue` 的构建链） |
+| Vue | `@flareim/design-vue` | npm | Vue 3.5+、Vite（或任何能编译 `.vue` 的构建链） |
 | Flutter | `flare_im_design` | git tag / 路径（pub.dev 上为 1.0.5，1.0.0 发布前请走 git） | Flutter 3.10+ |
 | iOS | `FlareIMUI` | SwiftPM（本地路径 / 独立 package 产物） | iOS 16+、Swift 5.9+ |
 | Android | `com.flare.im:im-ui-compose` | JitPack / 源码模块 / AAR | minSdk 26、compileSdk 35、JDK 17、Kotlin 2.2.20、Compose BOM 2024.12.01 |
@@ -15,15 +15,15 @@
 ## Vue
 
 ```bash
-npm i @flare-im/design-vue naive-ui vue
+npm i @flareim/design-vue naive-ui vue
 ```
 
 `naive-ui` 与 `vue` 是 **peer 依赖**，必须由宿主安装。包以源码（`.vue` + `.ts`）形式发布，宿主构建需要能处理 `.vue`（Vite + `@vitejs/plugin-vue`，或 webpack + vue-loader）。
 
 ```vue
 <script setup>
-import { FlareMessageBubble, FlareConversationList } from "@flare-im/design-vue";
-import "@flare-im/design-vue/style.css";
+import { FlareMessageBubble, FlareConversationList } from "@flareim/design-vue";
+import "@flareim/design-vue/style.css";
 </script>
 ```
 
@@ -35,8 +35,8 @@ npm i /path/to/flare-im-design/packages/vue-im-ui
 
 ```bash [按需引入]
 # 9 个明确入口：components / theme / i18n / contracts / composables …
-import { FlareButton } from "@flare-im/design-vue/components";
-import "@flare-im/design-vue/style.css";
+import { FlareButton } from "@flareim/design-vue/components";
+import "@flareim/design-vue/style.css";
 ```
 
 :::

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { FlareImageUploadSlot, FlareSegmentedControl } from '@flare-im/design-vue/components';
+import { FlareImageUploadSlot, FlareSegmentedControl } from '@flareim/design-vue/components';
 import DemoStage from './DemoStage.vue';
 const index = ref(0);
 const states = ['empty', 'selected', 'uploading', 'uploaded', 'failed'];

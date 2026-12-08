@@ -275,7 +275,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAvatar"
         },
         "flutter": {
@@ -389,7 +389,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAppLayout"
         },
         "flutter": {
@@ -502,7 +502,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAdaptiveNavigation"
         },
         "flutter": {
@@ -602,7 +602,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMobileAppShell"
         },
         "flutter": {
@@ -732,7 +732,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDesktopAppShell"
         },
         "flutter": {
@@ -852,7 +852,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationListContainer"
         },
         "flutter": {
@@ -964,7 +964,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFriendListContainer"
         },
         "flutter": {
@@ -1085,7 +1085,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareWorkspaceFrame"
         },
         "flutter": {
@@ -1202,7 +1202,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIMAppKit"
         },
         "flutter": {
@@ -1334,7 +1334,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageStatus"
         },
         "flutter": {
@@ -1459,7 +1459,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageMeta"
         },
         "flutter": {
@@ -1579,7 +1579,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationList"
         },
         "flutter": {
@@ -1712,7 +1712,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationRow"
         },
         "flutter": {
@@ -1832,7 +1832,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationDetails"
         },
         "flutter": {
@@ -1941,7 +1941,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStartConversationDialog"
         },
         "flutter": {
@@ -2110,7 +2110,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageBubble"
         },
         "flutter": {
@@ -2314,7 +2314,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageList"
         },
         "flutter": {
@@ -2432,7 +2432,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationHeader"
         },
         "flutter": {
@@ -2575,7 +2575,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChatWorkspace"
         },
         "flutter": {
@@ -2678,7 +2678,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePinnedMessageBar"
         },
         "flutter": {
@@ -2799,7 +2799,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageContentView"
         },
         "flutter": {
@@ -2892,7 +2892,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTextMessage"
         },
         "flutter": {
@@ -2985,7 +2985,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRichTextMessage"
         },
         "flutter": {
@@ -3095,7 +3095,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageMessage"
         },
         "flutter": {
@@ -3188,7 +3188,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageGroupMessage"
         },
         "flutter": {
@@ -3296,7 +3296,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVideoMessage"
         },
         "flutter": {
@@ -3391,7 +3391,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceMessage"
         },
         "flutter": {
@@ -3505,7 +3505,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFileMessage"
         },
         "flutter": {
@@ -3606,7 +3606,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLocationMessage"
         },
         "flutter": {
@@ -3699,7 +3699,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactMessage"
         },
         "flutter": {
@@ -3800,7 +3800,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLinkCardMessage"
         },
         "flutter": {
@@ -3893,7 +3893,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoteMessage"
         },
         "flutter": {
@@ -3986,7 +3986,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTaskMessage"
         },
         "flutter": {
@@ -4087,7 +4087,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStickerMessage"
         },
         "flutter": {
@@ -4188,7 +4188,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiMessage"
         },
         "flutter": {
@@ -4278,7 +4278,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSystemMessage"
         },
         "flutter": {
@@ -4478,7 +4478,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposer"
         },
         "flutter": {
@@ -4585,7 +4585,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceHoldButton"
         },
         "flutter": {
@@ -4694,7 +4694,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerActionPanel"
         },
         "flutter": {
@@ -4806,7 +4806,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiStickerPicker"
         },
         "flutter": {
@@ -4913,7 +4913,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerMediaPreview"
         },
         "flutter": {
@@ -5004,7 +5004,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerSendButton"
         },
         "flutter": {
@@ -5110,7 +5110,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerReplyStrip"
         },
         "flutter": {
@@ -5226,7 +5226,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerRichInput"
         },
         "flutter": {
@@ -5341,7 +5341,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageActionSheet"
         },
         "flutter": {
@@ -5459,7 +5459,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImagePreview"
         },
         "flutter": {
@@ -5572,7 +5572,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVideoPreview"
         },
         "flutter": {
@@ -5667,7 +5667,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMarkdownPreview"
         },
         "flutter": {
@@ -5795,7 +5795,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchBar"
         },
         "flutter": {
@@ -5961,7 +5961,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInput"
         },
         "flutter": {
@@ -6071,7 +6071,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePinInput"
         },
         "flutter": {
@@ -6206,7 +6206,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInviteCodeField"
         },
         "flutter": {
@@ -6305,7 +6305,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmptyState"
         },
         "flutter": {
@@ -6415,7 +6415,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStatusBanner"
         },
         "flutter": {
@@ -6550,7 +6550,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConnectionNotice"
         },
         "flutter": {
@@ -6698,7 +6698,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAccessDiagnostics"
         },
         "flutter": {
@@ -6881,7 +6881,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUpdatePrompt"
         },
         "flutter": {
@@ -6996,7 +6996,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProgressBar"
         },
         "flutter": {
@@ -7116,7 +7116,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFilterTabs"
         },
         "flutter": {
@@ -7219,7 +7219,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnreadBadge"
         },
         "flutter": {
@@ -7326,7 +7326,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareActivityList"
         },
         "flutter": {
@@ -7427,7 +7427,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactList"
         },
         "flutter": {
@@ -7529,7 +7529,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactItem"
         },
         "flutter": {
@@ -7644,7 +7644,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactDetail"
         },
         "flutter": {
@@ -7800,7 +7800,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupDetail"
         },
         "flutter": {
@@ -7916,7 +7916,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNewFriendRequests"
         },
         "flutter": {
@@ -8014,7 +8014,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupList"
         },
         "flutter": {
@@ -8127,7 +8127,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfilePanel"
         },
         "flutter": {
@@ -8238,7 +8238,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfileEditor"
         },
         "flutter": {
@@ -8337,7 +8337,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSettingsList"
         },
         "flutter": {
@@ -8485,7 +8485,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVersionPanel"
         },
         "flutter": {
@@ -8634,7 +8634,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallView"
         },
         "flutter": {
@@ -8751,7 +8751,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIncomingCall"
         },
         "flutter": {
@@ -8873,7 +8873,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallControls"
         },
         "flutter": {
@@ -8988,7 +8988,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareResponsiveLayout"
         },
         "flutter": {
@@ -9123,7 +9123,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupCallView"
         },
         "flutter": {
@@ -9237,7 +9237,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallRecordCard"
         },
         "flutter": {
@@ -9342,7 +9342,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTypingIndicator"
         },
         "flutter": {
@@ -9431,7 +9431,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnreadDivider"
         },
         "flutter": {
@@ -9523,7 +9523,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScrollToLatest"
         },
         "flutter": {
@@ -9619,7 +9619,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfileCard"
         },
         "flutter": {
@@ -9716,7 +9716,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupMemberGrid"
         },
         "flutter": {
@@ -9810,7 +9810,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReactionSummary"
         },
         "flutter": {
@@ -9932,7 +9932,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReadReceiptSheet"
         },
         "flutter": {
@@ -10030,7 +10030,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageBatchToolbar"
         },
         "flutter": {
@@ -10124,7 +10124,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMentionPicker"
         },
         "flutter": {
@@ -10218,7 +10218,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQuickPhrases"
         },
         "flutter": {
@@ -10314,7 +10314,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchResults"
         },
         "flutter": {
@@ -10431,7 +10431,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSkeleton"
         },
         "flutter": {
@@ -10528,7 +10528,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareForwardPicker"
         },
         "flutter": {
@@ -10646,7 +10646,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareToast"
         },
         "flutter": {
@@ -10759,7 +10759,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallDock"
         },
         "flutter": {
@@ -10851,7 +10851,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAnnouncementBanner"
         },
         "flutter": {
@@ -10940,7 +10940,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDatePill"
         },
         "flutter": {
@@ -11059,7 +11059,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketCard"
         },
         "flutter": {
@@ -11180,7 +11180,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketOpenSheet"
         },
         "flutter": {
@@ -11293,7 +11293,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketDetail"
         },
         "flutter": {
@@ -11414,7 +11414,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketPage"
         },
         "flutter": {
@@ -11544,7 +11544,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketComposer"
         },
         "flutter": {
@@ -11678,7 +11678,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePaymentConfirmation"
         },
         "flutter": {
@@ -11785,7 +11785,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCapabilityConsent"
         },
         "flutter": {
@@ -11941,7 +11941,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginBundleHost"
         },
         "flutter": {
@@ -12089,7 +12089,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDocumentCapture"
         },
         "flutter": {
@@ -12298,7 +12298,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginView"
         },
         "flutter": {
@@ -12433,7 +12433,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginForm"
         },
         "flutter": {
@@ -12566,7 +12566,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginDetailSheet"
         },
         "flutter": {
@@ -12759,7 +12759,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginPage"
         },
         "flutter": {
@@ -12883,7 +12883,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginUpgradeNotice"
         },
         "flutter": {
@@ -13010,7 +13010,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAccountView"
         },
         "flutter": {
@@ -13104,7 +13104,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSlashCommandMenu"
         },
         "flutter": {
@@ -13198,7 +13198,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTranslationView"
         },
         "flutter": {
@@ -13296,7 +13296,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQrMatrix"
         },
         "flutter": {
@@ -13410,7 +13410,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQRCard"
         },
         "flutter": {
@@ -13543,7 +13543,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMyInvitePanel"
         },
         "flutter": {
@@ -13636,7 +13636,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageGrid"
         },
         "flutter": {
@@ -13738,7 +13738,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceRecordingBar"
         },
         "flutter": {
@@ -13832,7 +13832,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePollComposer"
         },
         "flutter": {
@@ -13965,7 +13965,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLocationPicker"
         },
         "flutter": {
@@ -14079,7 +14079,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactPicker"
         },
         "flutter": {
@@ -14171,7 +14171,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChatWallpaperPicker"
         },
         "flutter": {
@@ -14277,7 +14277,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationActionSheet"
         },
         "flutter": {
@@ -14397,7 +14397,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationBatchToolbar"
         },
         "flutter": {
@@ -14503,7 +14503,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoicePlayer"
         },
         "flutter": {
@@ -14607,7 +14607,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnknownMessage"
         },
         "flutter": {
@@ -14701,7 +14701,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiPicker"
         },
         "flutter": {
@@ -14793,7 +14793,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStickerPanel"
         },
         "flutter": {
@@ -14885,7 +14885,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSegmentedControl"
         },
         "flutter": {
@@ -14975,7 +14975,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreenHeader"
         },
         "flutter": {
@@ -15090,7 +15090,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentCard"
         },
         "flutter": {
@@ -15200,7 +15200,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentComposer"
         },
         "flutter": {
@@ -15298,7 +15298,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentActionPopover"
         },
         "flutter": {
@@ -15392,7 +15392,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentsCoverHeader"
         },
         "flutter": {
@@ -15494,7 +15494,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommentThread"
         },
         "flutter": {
@@ -15586,7 +15586,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTopicChip"
         },
         "flutter": {
@@ -15717,7 +15717,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareButton"
         },
         "flutter": {
@@ -15831,7 +15831,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIconButton"
         },
         "flutter": {
@@ -15935,7 +15935,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFormField"
         },
         "flutter": {
@@ -16029,7 +16029,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSwitch"
         },
         "flutter": {
@@ -16121,7 +16121,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCheckbox"
         },
         "flutter": {
@@ -16222,7 +16222,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRadioGroup"
         },
         "flutter": {
@@ -16343,7 +16343,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSelect"
         },
         "flutter": {
@@ -16437,7 +16437,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTextarea"
         },
         "flutter": {
@@ -16536,7 +16536,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStepper"
         },
         "flutter": {
@@ -16628,7 +16628,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSlider"
         },
         "flutter": {
@@ -16728,7 +16728,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRating"
         },
         "flutter": {
@@ -16833,7 +16833,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTimePicker"
         },
         "flutter": {
@@ -16954,7 +16954,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDatePicker"
         },
         "flutter": {
@@ -17061,7 +17061,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIcon"
         },
         "flutter": {
@@ -17157,7 +17157,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUiProvider"
         },
         "flutter": {
@@ -17287,7 +17287,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationWorkspace"
         },
         "flutter": {
@@ -17402,7 +17402,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentsVisibilityRuleList"
         },
         "flutter": {
@@ -17509,7 +17509,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactMatchList"
         },
         "flutter": {
@@ -17611,7 +17611,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAnnouncementReadBar"
         },
         "flutter": {
@@ -17715,7 +17715,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentAudienceSheet"
         },
         "flutter": {
@@ -17843,7 +17843,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTransferProgress"
         },
         "flutter": {
@@ -17971,7 +17971,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchPanel"
         },
         "flutter": {
@@ -18074,7 +18074,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRecentSearches"
         },
         "flutter": {
@@ -18182,7 +18182,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTransferQueue"
         },
         "flutter": {
@@ -18301,7 +18301,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCapabilityBoundary"
         },
         "flutter": {
@@ -18408,7 +18408,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDangerConfirm"
         },
         "flutter": {
@@ -18557,7 +18557,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePermissionPrompt"
         },
         "flutter": {
@@ -18671,7 +18671,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInAppNotificationBanner"
         },
         "flutter": {
@@ -18777,7 +18777,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInAppNotificationHost"
         },
         "flutter": {
@@ -18891,7 +18891,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchDateRangeFilter"
         },
         "flutter": {
@@ -19003,7 +19003,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMemberPanel"
         },
         "flutter": {
@@ -19114,7 +19114,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnknownUserPlaceholder"
         },
         "flutter": {
@@ -19233,7 +19233,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRelationActionBar"
         },
         "flutter": {
@@ -19345,7 +19345,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupPermissionMatrix"
         },
         "flutter": {
@@ -19461,7 +19461,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMemberRoleSheet"
         },
         "flutter": {
@@ -19572,7 +19572,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDeviceSessions"
         },
         "flutter": {
@@ -19677,7 +19677,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationPreferences"
         },
         "flutter": {
@@ -19827,7 +19827,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationDeliverySettings"
         },
         "flutter": {
@@ -19936,7 +19936,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationAlertSettings"
         },
         "flutter": {
@@ -20067,7 +20067,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStorageUsage"
         },
         "flutter": {
@@ -20184,7 +20184,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMediaCenter"
         },
         "flutter": {
@@ -20298,7 +20298,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallDevicePicker"
         },
         "flutter": {
@@ -20425,7 +20425,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreenShare"
         },
         "flutter": {
@@ -20544,7 +20544,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommandPalette"
         },
         "flutter": {
@@ -20665,7 +20665,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreen"
         },
         "flutter": {
@@ -20771,7 +20771,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAuthShell"
         },
         "flutter": {
@@ -20888,7 +20888,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareBottomSheet"
         },
         "flutter": {
@@ -21015,7 +21015,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDrawer"
         },
         "flutter": {
@@ -21140,7 +21140,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareModal"
         },
         "flutter": {
@@ -21281,7 +21281,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareActionMenu"
         },
         "flutter": {
@@ -21403,7 +21403,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFormSheet"
         },
         "flutter": {
@@ -21511,7 +21511,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSettingsRow"
         },
         "flutter": {
@@ -21622,7 +21622,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareBrandLogo"
         },
         "flutter": {
@@ -21764,7 +21764,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMetricTile"
         },
         "flutter": {
@@ -21890,7 +21890,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChartCard"
         },
         "flutter": {
@@ -22041,7 +22041,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDataTable"
         },
         "flutter": {
@@ -22147,7 +22147,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePermissionTree"
         },
         "flutter": {
@@ -22254,7 +22254,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFilterBar"
         },
         "flutter": {
@@ -22361,7 +22361,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSchemaForm"
         },
         "flutter": {
@@ -22477,7 +22477,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDescriptionList"
         },
         "flutter": {
@@ -22574,7 +22574,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCodeBlock"
         },
         "flutter": {
@@ -22670,7 +22670,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTag"
         },
         "flutter": {
@@ -22764,7 +22764,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUserIdentity"
         },
         "flutter": {
@@ -22878,7 +22878,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageUploadSlot"
         },
         "flutter": {
@@ -23003,7 +23003,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFileUpload"
         },
         "flutter": {
@@ -23118,7 +23118,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReauthSheet"
         },
         "flutter": {
@@ -23267,7 +23267,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMediaUpload"
         },
         "flutter": {
@@ -23369,7 +23369,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommentComposer"
         },
         "flutter": {
@@ -23475,7 +23475,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareResultView"
         },
         "flutter": {
@@ -23605,7 +23605,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDocumentSlot"
         },
         "flutter": {
@@ -23709,7 +23709,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketReview"
         },
         "flutter": {
@@ -23822,7 +23822,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallSurface"
         },
         "flutter": {
@@ -23912,7 +23912,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketArch"
         },
         "flutter": {
@@ -24035,7 +24035,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNumberInput"
         },
         "flutter": {
@@ -24145,7 +24145,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSteps"
         },
         "flutter": {
@@ -24254,7 +24254,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDynamicTags"
         },
         "flutter": {
@@ -24372,7 +24372,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTree"
         },
         "flutter": {
@@ -24477,7 +24477,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTreeSelect"
         },
         "flutter": {
@@ -24562,7 +24562,7 @@
       "platforms": {
         "vue": {
           "support": "supported",
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInputGroup"
         },
         "flutter": {

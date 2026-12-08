@@ -1,4 +1,4 @@
-import { PluginUiSession, type NativePluginBridge, type PluginPageTarget, type PluginPlatform, type PluginUiPort } from "@flare-im/core-sdk/plugin-ui";
+import { PluginUiSession, type NativePluginBridge, type PluginPageTarget, type PluginPlatform, type PluginUiPort } from "@flareim/core-sdk/plugin-ui";
 import { pluginPostedCard, type PluginPostedCard } from "./composerMenu";
 
 /** A terminal posted result may close only the flow owned by this trusted conversation. */

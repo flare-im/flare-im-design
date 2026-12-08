@@ -104,7 +104,7 @@ const code = computed(() => {
   if (selectedPlatform.value === "vue") {
     const declarations = required.map((prop) => "const " + prop.name.replace(/[^a-zA-Z0-9_$]/g, "_") + " = " + placeholder(prop.type, "vue") + ";").join("\n");
     const attrs = required.map((prop) => "  :" + prop.name + "=\"" + prop.name.replace(/[^a-zA-Z0-9_$]/g, "_") + "\"").join("\n");
-    return "<script setup>\nimport { " + symbol + " } from \"@flare-im/design-vue\";" + (declarations ? "\n\n" + declarations : "") + "\n<\/script>\n\n<template>\n  <" + symbol + (attrs ? "\n" + attrs + "\n" : " ") + "/>\n</template>";
+    return "<script setup>\nimport { " + symbol + " } from \"@flareim/design-vue\";" + (declarations ? "\n\n" + declarations : "") + "\n<\/script>\n\n<template>\n  <" + symbol + (attrs ? "\n" + attrs + "\n" : " ") + "/>\n</template>";
   }
   if (selectedPlatform.value === "flutter") {
     const args = required.map((prop) => "  " + prop.name + ": " + placeholder(prop.type, "flutter") + ",").join("\n");

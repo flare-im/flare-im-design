@@ -1,5 +1,5 @@
 <script setup>
-import { FlareConversationList, FlareUiProvider } from "@flare-im/design-vue/components";
+import { FlareConversationList, FlareUiProvider } from "@flareim/design-vue/components";
 import { conversationFixture } from "./conversation-fixture";
 const query = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 const width = Number(query.get("width")) || 320;

@@ -8,7 +8,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAvatar",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareAvatar.vue"
         },
@@ -34,7 +34,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAppLayout",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareAppLayout.vue"
         },
@@ -60,7 +60,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAdaptiveNavigation",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareAdaptiveNavigation.vue"
         },
@@ -86,7 +86,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMobileAppShell",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareMobileAppShell.vue"
         },
@@ -112,7 +112,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDesktopAppShell",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareDesktopAppShell.vue"
         },
@@ -138,7 +138,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationListContainer",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareConversationListContainer.vue"
         },
@@ -164,7 +164,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFriendListContainer",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareFriendListContainer.vue"
         },
@@ -190,7 +190,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareWorkspaceFrame",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareWorkspaceFrame.vue"
         },
@@ -216,7 +216,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIMAppKit",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareIMAppKit.vue"
         },
@@ -242,7 +242,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageStatus",
           "sourcePath": "packages/vue-im-ui/src/components/messages/MessageStatus.vue"
         },
@@ -268,7 +268,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageMeta",
           "sourcePath": "packages/vue-im-ui/src/components/messages/MessageMeta.vue"
         },
@@ -294,7 +294,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationList",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareConversationList.vue"
         },
@@ -320,7 +320,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationRow",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareConversationRow.vue"
         },
@@ -346,7 +346,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationDetails",
           "sourcePath": "packages/vue-im-ui/src/components/shell/ConversationDetails.vue"
         },
@@ -372,7 +372,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStartConversationDialog",
           "sourcePath": "packages/vue-im-ui/src/components/shell/FlareStartConversationDialog.vue"
         },
@@ -398,7 +398,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageBubble",
           "sourcePath": "packages/vue-im-ui/src/components/messages/MessageBubble.vue"
         },
@@ -424,7 +424,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageList",
           "sourcePath": "packages/vue-im-ui/src/components/messages/MessageList.vue"
         },
@@ -450,7 +450,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationHeader",
           "sourcePath": "packages/vue-im-ui/src/components/messages/ConversationHeader.vue"
         },
@@ -476,7 +476,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChatWorkspace",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareChatWorkspace.vue"
         },
@@ -502,7 +502,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePinnedMessageBar",
           "sourcePath": "packages/vue-im-ui/src/components/messages/PinnedMessageBar.vue"
         },
@@ -528,7 +528,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageContentView",
           "sourcePath": "packages/vue-im-ui/src/components/messages/MessageContentView.vue"
         },
@@ -554,7 +554,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTextMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareTextMessage.vue"
         },
@@ -580,7 +580,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRichTextMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareRichTextMessage.vue"
         },
@@ -606,7 +606,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareImageMessage.vue"
         },
@@ -632,7 +632,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageGroupMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareImageGroupMessage.vue"
         },
@@ -658,7 +658,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVideoMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareVideoMessage.vue"
         },
@@ -684,7 +684,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareVoiceMessage.vue"
         },
@@ -710,7 +710,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFileMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareFileMessage.vue"
         },
@@ -736,7 +736,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLocationMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareLocationMessage.vue"
         },
@@ -762,7 +762,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareContactMessage.vue"
         },
@@ -788,7 +788,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLinkCardMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareLinkCardMessage.vue"
         },
@@ -814,7 +814,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoteMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareVoteMessage.vue"
         },
@@ -840,7 +840,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTaskMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareTaskMessage.vue"
         },
@@ -866,7 +866,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStickerMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareStickerMessage.vue"
         },
@@ -892,7 +892,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareEmojiMessage.vue"
         },
@@ -918,7 +918,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSystemMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/standalone/FlareSystemMessage.vue"
         },
@@ -944,7 +944,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposer",
           "sourcePath": "packages/vue-im-ui/src/components/composer/EnhancedComposer.vue"
         },
@@ -970,7 +970,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceHoldButton",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareVoiceHoldButton.vue"
         },
@@ -996,7 +996,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerActionPanel",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareComposerActionPanel.vue"
         },
@@ -1022,7 +1022,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiStickerPicker",
           "sourcePath": "packages/vue-im-ui/src/components/composer/EmojiStickerPicker/index.vue"
         },
@@ -1048,7 +1048,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerMediaPreview",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareComposerMediaPreview.vue"
         }
@@ -1059,7 +1059,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerSendButton",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareComposerSendButton.vue"
         },
@@ -1085,7 +1085,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerReplyStrip",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareComposerReplyStrip.vue"
         },
@@ -1111,7 +1111,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareComposerRichInput",
           "sourcePath": "packages/vue-im-ui/src/components/composer/ComposerRichMarkdownInput.vue"
         },
@@ -1137,7 +1137,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageActionSheet",
           "sourcePath": "packages/vue-im-ui/src/components/messages/MessageActionSheet.vue"
         },
@@ -1163,7 +1163,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImagePreview",
           "sourcePath": "packages/vue-im-ui/src/components/message-preview/ImagePreviewModal.vue"
         },
@@ -1189,7 +1189,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVideoPreview",
           "sourcePath": "packages/vue-im-ui/src/components/message-preview/VideoPlayerModal.vue"
         },
@@ -1215,7 +1215,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMarkdownPreview",
           "sourcePath": "packages/vue-im-ui/src/components/message-preview/MarkdownPreview.vue"
         },
@@ -1241,7 +1241,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchBar",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareSearchBar.vue"
         },
@@ -1267,7 +1267,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInput",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareInput.vue"
         },
@@ -1293,7 +1293,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePinInput",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlarePinInput.vue"
         },
@@ -1319,7 +1319,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInviteCodeField",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareInviteCodeField.vue"
         },
@@ -1345,7 +1345,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmptyState",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareEmptyState.vue"
         },
@@ -1371,7 +1371,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStatusBanner",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareStatusBanner.vue"
         },
@@ -1397,7 +1397,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConnectionNotice",
           "sourcePath": "packages/vue-im-ui/src/components/shell/FlareConnectionNotice.vue"
         },
@@ -1423,7 +1423,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAccessDiagnostics",
           "sourcePath": "packages/vue-im-ui/src/components/shell/FlareAccessDiagnostics.vue"
         },
@@ -1449,7 +1449,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUpdatePrompt",
           "sourcePath": "packages/vue-im-ui/src/components/shell/FlareUpdatePrompt.vue"
         },
@@ -1475,7 +1475,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProgressBar",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareProgressBar.vue"
         },
@@ -1501,7 +1501,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFilterTabs",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareFilterTabs.vue"
         },
@@ -1527,7 +1527,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnreadBadge",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareUnreadBadge.vue"
         },
@@ -1543,7 +1543,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareActivityList",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareActivityList.vue"
         },
@@ -1559,7 +1559,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactList",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareContactList.vue"
         },
@@ -1585,7 +1585,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactItem",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareContactItem.vue"
         },
@@ -1611,7 +1611,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactDetail",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareContactDetail.vue"
         },
@@ -1637,7 +1637,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupDetail",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareGroupDetail.vue"
         },
@@ -1663,7 +1663,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNewFriendRequests",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareNewFriendRequests.vue"
         },
@@ -1689,7 +1689,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupList",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareGroupList.vue"
         },
@@ -1715,7 +1715,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfilePanel",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareProfilePanel.vue"
         },
@@ -1741,7 +1741,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfileEditor",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareProfileEditor.vue"
         },
@@ -1767,7 +1767,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSettingsList",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareSettingsList.vue"
         },
@@ -1793,7 +1793,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVersionPanel",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareVersionPanel.vue"
         },
@@ -1819,7 +1819,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallView",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareCallView.vue"
         },
@@ -1845,7 +1845,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIncomingCall",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareIncomingCall.vue"
         },
@@ -1871,7 +1871,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallControls",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareCallControls.vue"
         },
@@ -1897,7 +1897,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareResponsiveLayout",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareResponsiveLayout.vue"
         },
@@ -1923,7 +1923,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupCallView",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareGroupCallView.vue"
         },
@@ -1949,7 +1949,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallRecordCard",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareCallRecordCard.vue"
         },
@@ -1975,7 +1975,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTypingIndicator",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareTypingIndicator.vue"
         },
@@ -2001,7 +2001,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnreadDivider",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareUnreadDivider.vue"
         },
@@ -2027,7 +2027,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScrollToLatest",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareScrollToLatest.vue"
         },
@@ -2053,7 +2053,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareProfileCard",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareProfileCard.vue"
         },
@@ -2079,7 +2079,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupMemberGrid",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareGroupMemberGrid.vue"
         },
@@ -2105,7 +2105,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReactionSummary",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareReactionSummary.vue"
         },
@@ -2131,7 +2131,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReadReceiptSheet",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareReadReceiptSheet.vue"
         },
@@ -2157,7 +2157,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMessageBatchToolbar",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareMessageBatchToolbar.vue"
         },
@@ -2183,7 +2183,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMentionPicker",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareMentionPicker.vue"
         },
@@ -2209,7 +2209,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQuickPhrases",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareQuickPhrases.vue"
         },
@@ -2235,7 +2235,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchResults",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareSearchResults.vue"
         },
@@ -2261,7 +2261,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSkeleton",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareSkeleton.vue"
         },
@@ -2287,7 +2287,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareForwardPicker",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareForwardPicker.vue"
         },
@@ -2313,7 +2313,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareToast",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareToast.vue"
         },
@@ -2339,7 +2339,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallDock",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareCallDock.vue"
         },
@@ -2365,7 +2365,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAnnouncementBanner",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareAnnouncementBanner.vue"
         },
@@ -2391,7 +2391,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDatePill",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareDatePill.vue"
         },
@@ -2417,7 +2417,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketCard",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareRedPacketCard.vue"
         },
@@ -2443,7 +2443,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketOpenSheet",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareRedPacketOpenSheet.vue"
         },
@@ -2469,7 +2469,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketDetail",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareRedPacketDetail.vue"
         },
@@ -2495,7 +2495,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketPage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareRedPacketPage.vue"
         },
@@ -2521,7 +2521,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketComposer",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareRedPacketComposer.vue"
         },
@@ -2547,7 +2547,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePaymentConfirmation",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlarePaymentConfirmation.vue"
         },
@@ -2573,7 +2573,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCapabilityConsent",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareCapabilityConsent.vue"
         },
@@ -2599,7 +2599,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginBundleHost",
           "sourcePath": "packages/vue-im-ui/src/components/plugin/FlarePluginBundleHost.vue"
         },
@@ -2624,7 +2624,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDocumentCapture",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareDocumentCapture.vue"
         },
@@ -2650,7 +2650,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginView",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlarePluginView.vue"
         },
@@ -2676,7 +2676,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginForm",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlarePluginForm.vue"
         },
@@ -2702,7 +2702,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginDetailSheet",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlarePluginDetailSheet.vue"
         },
@@ -2728,7 +2728,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginPage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlarePluginPage.vue"
         },
@@ -2754,7 +2754,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePluginUpgradeNotice",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlarePluginUpgradeNotice.vue"
         },
@@ -2780,7 +2780,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAccountView",
           "sourcePath": "packages/vue-im-ui/src/components/messages/account/FlareAccountView.vue"
         },
@@ -2806,7 +2806,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSlashCommandMenu",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareSlashCommandMenu.vue"
         },
@@ -2832,7 +2832,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTranslationView",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareTranslationView.vue"
         },
@@ -2858,7 +2858,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQrMatrix",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareQrMatrix.vue"
         },
@@ -2884,7 +2884,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareQRCard",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareQRCard.vue"
         },
@@ -2910,7 +2910,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMyInvitePanel",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareMyInvitePanel.vue"
         },
@@ -2936,7 +2936,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageGrid",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareImageGrid.vue"
         },
@@ -2962,7 +2962,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoiceRecordingBar",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareVoiceRecordingBar.vue"
         },
@@ -2988,7 +2988,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePollComposer",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlarePollComposer.vue"
         },
@@ -3014,7 +3014,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareLocationPicker",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareLocationPicker.vue"
         },
@@ -3040,7 +3040,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactPicker",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareContactPicker.vue"
         },
@@ -3066,7 +3066,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChatWallpaperPicker",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareChatWallpaperPicker.vue"
         },
@@ -3092,7 +3092,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationActionSheet",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareConversationActionSheet.vue"
         },
@@ -3118,7 +3118,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationBatchToolbar",
           "sourcePath": "packages/vue-im-ui/src/components/conversation/FlareConversationBatchToolbar.vue"
         },
@@ -3144,7 +3144,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareVoicePlayer",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareVoicePlayer.vue"
         },
@@ -3170,7 +3170,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnknownMessage",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareUnknownMessage.vue"
         },
@@ -3196,7 +3196,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareEmojiPicker",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareEmojiPicker.vue"
         },
@@ -3222,7 +3222,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStickerPanel",
           "sourcePath": "packages/vue-im-ui/src/components/composer/FlareStickerPanel.vue"
         },
@@ -3248,7 +3248,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSegmentedControl",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareSegmentedControl.vue"
         },
@@ -3274,7 +3274,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreenHeader",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareScreenHeader.vue"
         },
@@ -3300,7 +3300,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentCard",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareMomentCard.vue"
         },
@@ -3326,7 +3326,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentComposer",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareMomentComposer.vue"
         },
@@ -3352,7 +3352,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentActionPopover",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareMomentActionPopover.vue"
         },
@@ -3378,7 +3378,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentsCoverHeader",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareMomentsCoverHeader.vue"
         },
@@ -3404,7 +3404,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommentThread",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareCommentThread.vue"
         },
@@ -3430,7 +3430,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTopicChip",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareTopicChip.vue"
         },
@@ -3456,7 +3456,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareButton",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareButton.vue"
         },
@@ -3482,7 +3482,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIconButton",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareIconButton.vue"
         },
@@ -3508,7 +3508,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFormField",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareFormField.vue"
         },
@@ -3534,7 +3534,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSwitch",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareSwitch.vue"
         },
@@ -3560,7 +3560,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCheckbox",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareCheckbox.vue"
         },
@@ -3586,7 +3586,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRadioGroup",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareRadioGroup.vue"
         },
@@ -3612,7 +3612,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSelect",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareSelect.vue"
         },
@@ -3638,7 +3638,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTextarea",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareTextarea.vue"
         },
@@ -3664,7 +3664,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStepper",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareStepper.vue"
         },
@@ -3690,7 +3690,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSlider",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareSlider.vue"
         },
@@ -3716,7 +3716,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRating",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareRating.vue"
         },
@@ -3742,7 +3742,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTimePicker",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareTimePicker.vue"
         },
@@ -3768,7 +3768,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDatePicker",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareDatePicker.vue"
         },
@@ -3794,7 +3794,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareIcon",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareIcon.vue"
         },
@@ -3820,7 +3820,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUiProvider",
           "sourcePath": "packages/vue-im-ui/src/design-system/provider/FlareUiProvider.vue"
         }
@@ -3831,7 +3831,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareConversationWorkspace",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareConversationWorkspace.vue"
         },
@@ -3857,7 +3857,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentsVisibilityRuleList",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareMomentsVisibilityRuleList.vue"
         },
@@ -3883,7 +3883,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareContactMatchList",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareContactMatchList.vue"
         },
@@ -3909,7 +3909,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAnnouncementReadBar",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareAnnouncementReadBar.vue"
         },
@@ -3935,7 +3935,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMomentAudienceSheet",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareMomentAudienceSheet.vue"
         },
@@ -3961,7 +3961,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTransferProgress",
           "sourcePath": "packages/vue-im-ui/src/components/media/FlareTransferProgress.vue"
         },
@@ -3987,7 +3987,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchPanel",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareSearchPanel.vue"
         },
@@ -4013,7 +4013,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRecentSearches",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareRecentSearches.vue"
         },
@@ -4029,7 +4029,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTransferQueue",
           "sourcePath": "packages/vue-im-ui/src/components/media/FlareTransferQueue.vue"
         },
@@ -4055,7 +4055,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCapabilityBoundary",
           "sourcePath": "packages/vue-im-ui/src/components/scenes/FlareCapabilityBoundary.vue"
         },
@@ -4081,7 +4081,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDangerConfirm",
           "sourcePath": "packages/vue-im-ui/src/components/scenes/FlareDangerConfirm.vue"
         },
@@ -4107,7 +4107,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePermissionPrompt",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlarePermissionPrompt.vue"
         },
@@ -4133,7 +4133,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInAppNotificationBanner",
           "sourcePath": "packages/vue-im-ui/src/components/shell/FlareInAppNotificationBanner.vue"
         },
@@ -4159,7 +4159,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInAppNotificationHost",
           "sourcePath": "packages/vue-im-ui/src/components/shell/FlareInAppNotificationHost.vue"
         },
@@ -4185,7 +4185,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSearchDateRangeFilter",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareSearchDateRangeFilter.vue"
         },
@@ -4211,7 +4211,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMemberPanel",
           "sourcePath": "packages/vue-im-ui/src/components/scenes/FlareMemberPanel.vue"
         },
@@ -4237,7 +4237,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUnknownUserPlaceholder",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareUnknownUserPlaceholder.vue"
         },
@@ -4263,7 +4263,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRelationActionBar",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareRelationActionBar.vue"
         },
@@ -4289,7 +4289,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareGroupPermissionMatrix",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareGroupPermissionMatrix.vue"
         },
@@ -4315,7 +4315,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMemberRoleSheet",
           "sourcePath": "packages/vue-im-ui/src/components/contacts/FlareMemberRoleSheet.vue"
         },
@@ -4341,7 +4341,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDeviceSessions",
           "sourcePath": "packages/vue-im-ui/src/components/scenes/FlareDeviceSessions.vue"
         },
@@ -4367,7 +4367,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationPreferences",
           "sourcePath": "packages/vue-im-ui/src/components/scenes/FlareNotificationPreferences.vue"
         },
@@ -4393,7 +4393,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationDeliverySettings",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareNotificationDeliverySettings.vue"
         },
@@ -4419,7 +4419,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNotificationAlertSettings",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareNotificationAlertSettings.vue"
         },
@@ -4445,7 +4445,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareStorageUsage",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareStorageUsage.vue"
         },
@@ -4471,7 +4471,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMediaCenter",
           "sourcePath": "packages/vue-im-ui/src/components/scenes/FlareMediaCenter.vue"
         },
@@ -4497,7 +4497,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallDevicePicker",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareCallDevicePicker.vue"
         },
@@ -4523,7 +4523,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreenShare",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareScreenShare.vue"
         },
@@ -4549,7 +4549,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommandPalette",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareCommandPalette.vue"
         },
@@ -4575,7 +4575,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareScreen",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareScreen.vue"
         },
@@ -4601,7 +4601,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareAuthShell",
           "sourcePath": "packages/vue-im-ui/src/components/layout/FlareAuthShell.vue"
         },
@@ -4627,7 +4627,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareBottomSheet",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareBottomSheet.vue"
         },
@@ -4653,7 +4653,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDrawer",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareDrawer.vue"
         },
@@ -4679,7 +4679,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareModal",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareModal.vue"
         },
@@ -4705,7 +4705,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareActionMenu",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareActionMenu.vue"
         },
@@ -4731,7 +4731,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFormSheet",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareFormSheet.vue"
         },
@@ -4752,7 +4752,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSettingsRow",
           "sourcePath": "packages/vue-im-ui/src/components/profile/FlareSettingsRow.vue"
         },
@@ -4778,7 +4778,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareBrandLogo",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareBrandLogo.vue"
         },
@@ -4804,7 +4804,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMetricTile",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlareMetricTile.vue"
         }
@@ -4815,7 +4815,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareChartCard",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlareChartCard.vue"
         }
@@ -4826,7 +4826,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDataTable",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlareDataTable.vue"
         }
@@ -4837,7 +4837,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlarePermissionTree",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlarePermissionTree.vue"
         }
@@ -4848,7 +4848,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFilterBar",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareFilterBar.vue"
         }
@@ -4859,7 +4859,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSchemaForm",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareSchemaForm.vue"
         }
@@ -4870,7 +4870,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDescriptionList",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlareDescriptionList.vue"
         }
@@ -4881,7 +4881,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCodeBlock",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlareCodeBlock.vue"
         }
@@ -4892,7 +4892,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTag",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareTag.vue"
         },
@@ -4908,7 +4908,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareUserIdentity",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlareUserIdentity.vue"
         }
@@ -4919,7 +4919,7 @@
       "status": "experimental",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareImageUploadSlot",
           "sourcePath": "packages/vue-im-ui/src/components/media/FlareImageUploadSlot.vue"
         },
@@ -4945,7 +4945,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareFileUpload",
           "sourcePath": "packages/vue-im-ui/src/components/media/FlareFileUpload.vue"
         },
@@ -4961,7 +4961,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareReauthSheet",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareReauthSheet.vue"
         },
@@ -4987,7 +4987,7 @@
       "status": "experimental",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareMediaUpload",
           "sourcePath": "packages/vue-im-ui/src/components/media/FlareMediaUpload.vue"
         }
@@ -4998,7 +4998,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCommentComposer",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareCommentComposer.vue"
         }
@@ -5009,7 +5009,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareResultView",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareResultView.vue"
         },
@@ -5035,7 +5035,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDocumentSlot",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareDocumentSlot.vue"
         },
@@ -5061,7 +5061,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketReview",
           "sourcePath": "packages/vue-im-ui/src/components/messages/FlareRedPacketReview.vue"
         },
@@ -5087,7 +5087,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareCallSurface",
           "sourcePath": "packages/vue-im-ui/src/components/call/FlareCallSurface.vue"
         },
@@ -5113,7 +5113,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareRedPacketArch",
           "sourcePath": "packages/vue-im-ui/src/components/messages/RedPacketArch.vue"
         },
@@ -5139,7 +5139,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareNumberInput",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareNumberInput.vue"
         }
@@ -5150,7 +5150,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareSteps",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareSteps.vue"
         }
@@ -5161,7 +5161,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareDynamicTags",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareDynamicTags.vue"
         }
@@ -5172,7 +5172,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTree",
           "sourcePath": "packages/vue-im-ui/src/components/data/FlareTree.vue"
         }
@@ -5183,7 +5183,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareTreeSelect",
           "sourcePath": "packages/vue-im-ui/src/components/form/FlareTreeSelect.vue"
         }
@@ -5194,7 +5194,7 @@
       "status": "stable",
       "platforms": {
         "vue": {
-          "package": "@flare-im/design-vue",
+          "package": "@flareim/design-vue",
           "symbol": "FlareInputGroup",
           "sourcePath": "packages/vue-im-ui/src/components/general/FlareInputGroup.vue"
         }

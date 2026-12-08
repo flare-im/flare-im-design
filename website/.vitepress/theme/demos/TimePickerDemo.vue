@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareTimePicker } from "@flare-im/design-vue/components";
+import { FlareTimePicker } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const t = ref("09:30");
 </script>

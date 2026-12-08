@@ -1,8 +1,8 @@
 <script setup>
 // Assembled from the real composer parts (each also shown on its own page).
-import { FlareVoiceHoldButton } from "@flare-im/design-vue/components";
-import { FlareComposerActionPanel } from "@flare-im/design-vue/components";
-import { FlareComposerSendButton } from "@flare-im/design-vue/components";
+import { FlareVoiceHoldButton } from "@flareim/design-vue/components";
+import { FlareComposerActionPanel } from "@flareim/design-vue/components";
+import { FlareComposerSendButton } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const actions = [

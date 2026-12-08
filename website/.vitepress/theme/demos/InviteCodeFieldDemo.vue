@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareInviteCodeField } from "@flare-im/design-vue/components";
+import { FlareInviteCodeField } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // The host's half of the contract, simulated locally: it receives `check`, runs the

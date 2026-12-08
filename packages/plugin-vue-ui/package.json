@@ -1,6 +1,6 @@
 {
-  "name": "@flare-im/design-plugin-vue", "version": "1.0.0", "type": "module",
-  "description": "Vue host components for Flare plugin pages, messages, composer sheets and capability prompts, built on @flare-im/design-vue.",
+  "name": "@flareim/design-plugin-vue", "version": "1.0.0", "type": "module",
+  "description": "Vue host components for Flare plugin pages, messages, composer sheets and capability prompts, built on @flareim/design-vue.",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "https://github.com/flare-im/flare-im-design.git", "directory": "packages/plugin-vue-ui" },
   "publishConfig": { "access": "public" },
@@ -10,7 +10,7 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
-  "peerDependencies": { "@flare-im/core-sdk": "^1.0.0", "@flare-im/design-vue": "1.0.0", "vue": "^3.5.0" },
+  "peerDependencies": { "@flareim/core-sdk": "^1.0.0", "@flareim/design-vue": "1.0.0", "vue": "^3.5.0" },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@vitejs/plugin-vue": "^5.2.4",

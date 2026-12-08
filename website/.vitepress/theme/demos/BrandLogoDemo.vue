@@ -1,5 +1,5 @@
 <script setup>
-import { FlareBrandLogo } from "@flare-im/design-vue/components";
+import { FlareBrandLogo } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 </script>
 <template>

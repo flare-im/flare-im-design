@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@flare-im/design-tokens": "1.0.0",
-    "@flare-im/design-vue": "1.0.0",
+    "@flareim/design-tokens": "1.0.0",
+    "@flareim/design-vue": "1.0.0",
     "naive-ui": "^2.44.0",
     "vue": "^3.5.0"
   },

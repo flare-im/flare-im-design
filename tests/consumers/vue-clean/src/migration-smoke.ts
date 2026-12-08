@@ -25,7 +25,7 @@ import {
   FlareTextarea,
   FlareWorkspaceFrame,
   type FlareComposerMediaPreviewItem,
-} from "@flare-im/design-vue/components";
+} from "@flareim/design-vue/components";
 import {
   createWebVoiceRecorderAdapter,
   provideFlareVoiceRecorder,
@@ -33,7 +33,7 @@ import {
   useMarkdownShortcuts,
   useVoiceRecorder,
   type FlareVoiceRecorderAdapter,
-} from "@flare-im/design-vue/composables";
+} from "@flareim/design-vue/composables";
 import {
   FLARE_BREAKPOINT_DESKTOP_MIN,
   FLARE_BREAKPOINT_IPAD_MAX,
@@ -43,29 +43,29 @@ import {
   paneEmptyActionVisible,
   safeExternalUrl,
   type FlareToastVariant,
-} from "@flare-im/design-vue/contracts";
-import type { FlareToastVariant as RootToastVariant } from "@flare-im/design-vue";
+} from "@flareim/design-vue/contracts";
+import type { FlareToastVariant as RootToastVariant } from "@flareim/design-vue";
 // §1 / §1b / public-api-2.0.md §2: removed without aliases.
 // @ts-expect-error FlareTimeStamp was merged into FlareDatePill (D3)
-import { FlareTimeStamp } from "@flare-im/design-vue/components";
+import { FlareTimeStamp } from "@flareim/design-vue/components";
 // @ts-expect-error FlarePrimaryButton was merged into FlareButton size="lg" block (D5)
-import { FlarePrimaryButton } from "@flare-im/design-vue/components";
+import { FlarePrimaryButton } from "@flareim/design-vue/components";
 // @ts-expect-error FlareAppShell was split into FlareMobileAppShell / FlareDesktopAppShell (D12)
-import { FlareAppShell } from "@flare-im/design-vue/components";
+import { FlareAppShell } from "@flareim/design-vue/components";
 // @ts-expect-error FlareDesktopWorkbench became FlareDesktopAppShell (N1)
-import { FlareDesktopWorkbench } from "@flare-im/design-vue/components";
+import { FlareDesktopWorkbench } from "@flareim/design-vue/components";
 // @ts-expect-error FlareAdaptiveWorkbench was retired into FlareAppLayout (D18)
-import { FlareAdaptiveWorkbench } from "@flare-im/design-vue/components";
+import { FlareAdaptiveWorkbench } from "@flareim/design-vue/components";
 // @ts-expect-error FlareChatHeader became FlareConversationHeader (D6)
-import { FlareChatHeader } from "@flare-im/design-vue/components";
+import { FlareChatHeader } from "@flareim/design-vue/components";
 // @ts-expect-error FlareStartConversationSheet became FlareStartConversationDialog (D7)
-import { FlareStartConversationSheet } from "@flare-im/design-vue/components";
+import { FlareStartConversationSheet } from "@flareim/design-vue/components";
 // @ts-expect-error FlareComposerEmojiStickerPanel became FlareEmojiStickerPicker (D14)
-import { FlareComposerEmojiStickerPanel } from "@flare-im/design-vue/components";
+import { FlareComposerEmojiStickerPanel } from "@flareim/design-vue/components";
 // @ts-expect-error FlareContactsWorkspace became FlareWorkspaceFrame (D10)
-import { FlareContactsWorkspace } from "@flare-im/design-vue/components";
+import { FlareContactsWorkspace } from "@flareim/design-vue/components";
 // @ts-expect-error FlareToastVariant is no longer re-exported from ./components (§4c)
-import type { FlareToastVariant as ComponentsToastVariant } from "@flare-im/design-vue/components";
+import type { FlareToastVariant as ComponentsToastVariant } from "@flareim/design-vue/components";
 
 type Props<T> = T extends abstract new (...args: never[]) => { $props: infer P } ? P : never;
 

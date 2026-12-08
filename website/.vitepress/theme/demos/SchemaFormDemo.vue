@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareCheckbox, FlareSchemaForm } from "@flare-im/design-vue/components";
+import { FlareCheckbox, FlareSchemaForm } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 插件配置页：schema 由插件声明，值由宿主（这个 demo）持有；表单每次修改发出新对象。

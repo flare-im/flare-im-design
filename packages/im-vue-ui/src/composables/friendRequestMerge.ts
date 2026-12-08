@@ -8,7 +8,7 @@
  * - 其余按 requestId upsert，同 id 以 updatedAt/状态新者胜（不回退）。
  */
 
-import type { FriendRequest } from "@flare-im/im-typescript-sdk";
+import type { FriendRequest } from "@flareim/im-typescript-sdk";
 
 export interface FriendRequestEventLike extends FriendRequest {
   /** ack 事件对占位的归并指针（wire: replacesRequestId）。 */

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareSearchBar } from "@flare-im/design-vue/components";
+import { FlareSearchBar } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const q = ref("");

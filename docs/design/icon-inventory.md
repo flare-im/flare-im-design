@@ -23,7 +23,7 @@ Root causes:
 
 - **Kit components bypass their own registry.** Components import glyphs directly, so the registry covers a minority of what is drawn.
 - **Public APIs take platform glyph types.** Flutter `IconData`, SwiftUI SF Symbol strings, Compose `ImageVector` and Vue glyph components are the parameter types, which pushes apps onto Material and SF Symbols directly.
-- **The Vue shim is a public entry.** `@flare-im/design-vue/icon-glyphs` exposes Ionicons-style glyph names; Tauri imports 16 of them and the app gate allows it.
+- **The Vue shim is a public entry.** `@flareim/design-vue/icon-glyphs` exposes Ionicons-style glyph names; Tauri imports 16 of them and the app gate allows it.
 - **No native gate.** Only Vue has a package-boundary rule, and it treats shim imports as compliant.
 
 ## 2. The registry

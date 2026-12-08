@@ -1,5 +1,5 @@
 <script setup>
-import { FlareAvatar } from "@flare-im/design-vue/components";
+import { FlareAvatar } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const people = [

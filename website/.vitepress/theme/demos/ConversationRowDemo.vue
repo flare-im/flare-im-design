@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from "vue";
-import { FlareConversationRow } from "@flare-im/design-vue/components";
+import { FlareConversationRow } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const props = defineProps({ previewState: { type: String, default: "default" } });

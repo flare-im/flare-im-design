@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareActivityList, FlareButton } from "@flare-im/design-vue/components";
+import { FlareActivityList, FlareButton } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 宿主持有行与已读状态：点一行就把它标成已读（列表自己不记已读）；页脚放「加载更多」。

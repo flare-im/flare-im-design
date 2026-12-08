@@ -3,7 +3,7 @@
  * 资料卡：资料/个人状态展示 + 关系驱动的动作区
  * （可发消息→发消息；非好友→加好友；被拉黑态禁用）。
  */
-import type { FriendshipCheck, UserProfile } from "@flare-im/im-typescript-sdk";
+import type { FriendshipCheck, UserProfile } from "@flareim/im-typescript-sdk";
 import { formatHandle } from "../composables/username";
 import FlareImAvatar from "./FlareImAvatar.vue";
 

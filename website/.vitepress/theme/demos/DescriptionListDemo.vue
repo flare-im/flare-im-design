@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlareDescriptionList, FlareSegmentedControl, FlareTag } from "@flare-im/design-vue/components";
+import { FlareDescriptionList, FlareSegmentedControl, FlareTag } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 // 控制台消息详情：宿主把每个值格式化好，未知的留空，列表显示「未设置」；

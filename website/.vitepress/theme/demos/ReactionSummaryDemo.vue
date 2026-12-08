@@ -1,6 +1,6 @@
 <script setup>
 import { reactive } from "vue";
-import { FlareReactionSummary } from "@flare-im/design-vue/components";
+import { FlareReactionSummary } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const state = reactive({
   reactions: [

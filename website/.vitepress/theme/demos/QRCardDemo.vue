@@ -1,5 +1,5 @@
 <script setup>
-import { FlareQRCard } from "@flare-im/design-vue/components";
+import { FlareQRCard } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 import { ref } from "vue";
 const phase = ref("ready");

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FlareInput } from "@flare-im/design-vue/components";
+import { FlareInput } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
 const text = ref("Flare IM 组件库");

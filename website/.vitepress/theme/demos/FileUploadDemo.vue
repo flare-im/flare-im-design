@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRoute } from "vitepress";
-import { FlareFileUpload } from "@flare-im/design-vue/components";
+import { FlareFileUpload } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const route = useRoute();
 const english = computed(() => route.path.startsWith("/en/"));

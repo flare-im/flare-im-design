@@ -1,5 +1,5 @@
 import { onBeforeUnmount, shallowRef } from "vue";
-import { PinReauthNativeProvider, type PinReauthProviderOptions, type PinReauthState } from "@flare-im/im-typescript-sdk";
+import { PinReauthNativeProvider, type PinReauthProviderOptions, type PinReauthState } from "@flareim/im-typescript-sdk";
 /** Shared presentation adapter. Applications only inject their existing SDK and platform CAPTCHA host. */
 export function createPinReauthUi(options: PinReauthProviderOptions) {
   const provider = new PinReauthNativeProvider(options);

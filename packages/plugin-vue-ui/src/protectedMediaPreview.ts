@@ -1,4 +1,4 @@
-import { flarePluginProtectedMediaSource } from "@flare-im/design-vue";
+import { flarePluginProtectedMediaSource } from "@flareim/design-vue";
 
 /** Keep local private material addresses out of the DOM; the kit accepts an in-memory blob. */
 export async function protectedMediaPreview(

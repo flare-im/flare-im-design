@@ -9,9 +9,9 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, shallowRef, type Component } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { FlarePluginPage, type FlarePluginPageKind } from "@flare-im/design-vue";
-import { useFlareI18nProvider } from "@flare-im/design-vue/i18n";
-import type { NativePluginBridge, PluginNativeContext, PluginUiPort } from "@flare-im/core-sdk/plugin-ui";
+import { FlarePluginPage, type FlarePluginPageKind } from "@flareim/design-vue";
+import { useFlareI18nProvider } from "@flareim/design-vue/i18n";
+import type { NativePluginBridge, PluginNativeContext, PluginUiPort } from "@flareim/core-sdk/plugin-ui";
 import { CorePluginPage, corePluginPageEntry, provideCorePluginNativeBridge, type CorePluginPageEntry } from "../src/index";
 import { fakePort } from "./support";
 

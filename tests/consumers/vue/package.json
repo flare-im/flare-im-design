@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": { "build": "vite build" },
   "dependencies": {
-    "@flare-im/design-tokens": "file:../../../tokens",
-    "@flare-im/design-vue": "file:../../../packages/vue-im-ui",
+    "@flareim/design-tokens": "file:../../../tokens",
+    "@flareim/design-vue": "file:../../../packages/vue-im-ui",
     "@vitejs/plugin-vue": "^6.0.7",
     "naive-ui": "^2.44.1",
     "vite": "^6.4.3",

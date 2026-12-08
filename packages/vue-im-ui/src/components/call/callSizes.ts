@@ -1,4 +1,4 @@
-import { flareDesignTokens } from "@flare-im/design-tokens";
+import { flareDesignTokens } from "@flareim/design-tokens";
 
 const component = flareDesignTokens.sizes.component;
 /** The call avatar tokens in px: FlareAvatar takes a number, so they are read from the generated tokens, not written. */

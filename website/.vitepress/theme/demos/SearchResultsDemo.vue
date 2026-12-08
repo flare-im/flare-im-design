@@ -1,5 +1,5 @@
 <script setup>
-import { FlareSearchResults } from "@flare-im/design-vue/components";
+import { FlareSearchResults } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 const query = "设计";
 const groups = [
