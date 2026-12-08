@@ -30,7 +30,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text(const FlareStrings().qrCardUnavailable), findsOneWidget);
+    // A code on its way spins; it is not "unavailable".
+    expect(find.text(const FlareStrings().qrCardUnavailable), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
   testWidgets('plugin QR expires without a successful refresh', (tester) async {
     await tester.pumpWidget(

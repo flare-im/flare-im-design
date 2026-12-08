@@ -13,9 +13,14 @@ class FlareQrCodeFrame extends StatefulWidget {
     required this.payload,
     required this.name,
     required this.hint,
+    this.loading = false,
   });
 
   final String? payload;
+
+  /// The payload is on its way: the empty frame spins instead of saying the
+  /// code is unavailable.
+  final bool loading;
   final String name;
   final String? hint;
 
@@ -59,14 +64,19 @@ class _FlareQrCodeFrameState extends State<FlareQrCodeFrame> {
             borderRadius: radius,
             border: border,
           ),
-          child: Text(
-            strings.qrCardUnavailable,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.textTertiary,
-              fontSize: FlareSizes.fontSizeSm,
-            ),
-          ),
+          child: widget.loading
+              ? const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(
+                  strings.qrCardUnavailable,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colors.textTertiary,
+                    fontSize: FlareSizes.fontSizeSm,
+                  ),
+                ),
         ),
       );
     }

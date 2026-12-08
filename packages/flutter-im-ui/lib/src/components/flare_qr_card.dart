@@ -114,7 +114,12 @@ class FlareQRCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: FlareSizes.spacingLg),
-          FlareQrCodeFrame(payload: displayPayload, name: name, hint: hint),
+          FlareQrCodeFrame(
+            payload: displayPayload,
+            name: name,
+            hint: hint,
+            loading: ['loading', 'refreshing'].contains(phase),
+          ),
           Row(
             children: [
               _QrCardAction(
