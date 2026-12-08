@@ -335,12 +335,13 @@ void main() {
       expect(hung, 1);
     });
 
-    testWidgets('phones give hang-up its own row past four keys', (
-      tester,
-    ) async {
+    testWidgets('hang-up stands between microphone and speaker, a third '
+        'of the bar each; the other keys stand above', (tester) async {
       Widget controls() => _host(
         Center(
           child: FlareCallControls(
+            microphoneName: 'EDIFIER Atom Max',
+            speakerName: 'EDIFIER Atom Max',
             onToggleMute: () {},
             onToggleCamera: () {},
             onSwitchCamera: () {},
@@ -350,26 +351,35 @@ void main() {
           ),
         ),
       );
-      await _size(tester, const Size(390, 844));
-      await tester.pumpWidget(controls());
-      final mic = tester.getRect(find.byTooltip(_strings.microphone));
-      var hangup = tester.getRect(find.byTooltip(_strings.hangUp));
-      expect(hangup.top, greaterThan(mic.bottom));
-      expect(hangup.center.dx, closeTo(195, 0.5));
-      expect(hangup.width, FlareSizes.componentCallHangupSize);
-
-      // PC: one row, hang-up last.
-      await _size(tester, const Size(1280, 800));
-      await tester.pumpWidget(controls());
-      hangup = tester.getRect(find.byTooltip(_strings.hangUp));
-      expect(
-        hangup.top,
-        tester.getRect(find.byTooltip(_strings.microphone)).top,
-      );
-      expect(hangup.width, FlareSizes.componentCallControlSize);
+      for (final (size, column) in [
+        (const Size(390, 844), 130.0),
+        // A wide window keeps the three at most three discs apart.
+        (const Size(1280, 800), FlareSizes.componentCallControlSize * 3),
+      ]) {
+        await _size(tester, size);
+        await tester.pumpWidget(controls());
+        final mic = tester.getRect(
+          find.byTooltip('${_strings.microphone} · EDIFIER Atom Max'),
+        );
+        final hangup = tester.getRect(find.byTooltip(_strings.hangUp));
+        final speaker = tester.getRect(
+          find.byTooltip('${_strings.speaker} · EDIFIER Atom Max'),
+        );
+        final camera = tester.getRect(find.byTooltip(_strings.camera));
+        expect(hangup.center.dx, closeTo(size.width / 2, 0.5));
+        expect(hangup.center.dx - mic.center.dx, closeTo(column, 0.5));
+        expect(speaker.center.dx - hangup.center.dx, closeTo(column, 0.5));
+        expect((mic.top, speaker.top), (hangup.top, hangup.top));
+        expect(hangup.width, FlareSizes.componentCallControlSize);
+        expect(camera.bottom, lessThan(hangup.top));
+        // The device name has its column, not the disc's width (the test
+        // font draws it wider than any column).
+        final caption = tester.getRect(find.text('EDIFIER Atom Max').first);
+        expect(caption.width, closeTo(column, 0.5));
+      }
     });
 
-    testWidgets('hang-up has its caption; phone keys stand spacingLg apart', (
+    testWidgets('hang-up has its caption; keys above stand spacingLg apart', (
       tester,
     ) async {
       await _size(tester, const Size(390, 844));
@@ -390,13 +400,11 @@ void main() {
       final caption = tester.getRect(find.text(_strings.hangUp));
       expect(caption.top, hangup.bottom + FlareSizes.spacingXs);
       expect(caption.center.dx, closeTo(hangup.center.dx, 0.5));
-      final mic = tester.getRect(find.byTooltip(_strings.microphone));
-      final speaker = tester.getRect(find.byTooltip(_strings.speaker));
+      final camera = tester.getRect(find.byTooltip(_strings.camera));
       final flip = tester.getRect(find.byTooltip(_strings.flipCamera));
-      expect(speaker.left - mic.right, FlareSizes.spacingLg);
-      expect(hangup.left - flip.right, FlareSizes.spacingLg);
+      expect(flip.left - camera.right, FlareSizes.spacingLg);
       // Centred as a group, not spread over the width.
-      expect(mic.left, closeTo(390 - hangup.right, 0.5));
+      expect(camera.left, closeTo(390 - flip.right, 0.5));
     });
   });
 
@@ -1108,7 +1116,7 @@ void main() {
     List<String> order(WidgetTester tester) =>
         _keys(tester).map((k) => k.tooltip ?? '').toList();
 
-    testWidgets('phone keys: §3.3 order, flip on phones only, one row', (
+    testWidgets('phone keys: §3.3 order, flip on phones only, no wrap', (
       tester,
     ) async {
       Widget controls() => _host(
@@ -1124,16 +1132,19 @@ void main() {
         await _size(tester, Size(width, 800));
         await tester.pumpWidget(controls());
         expect(order(tester), [
-          _strings.microphone,
-          _strings.speaker,
           _strings.camera,
           _strings.flipCamera,
+          _strings.microphone,
           _strings.hangUp,
+          _strings.speaker,
         ]);
+        final camera = tester.getRect(find.byTooltip(_strings.camera));
+        final flip = tester.getRect(find.byTooltip(_strings.flipCamera));
         final mic = tester.getRect(find.byTooltip(_strings.microphone));
-        final hangup = tester.getRect(find.byTooltip(_strings.hangUp));
-        expect(hangup.top, mic.top, reason: 'never wraps at $width');
-        expect(hangup.right, lessThanOrEqualTo(width));
+        final speaker = tester.getRect(find.byTooltip(_strings.speaker));
+        expect(flip.top, camera.top, reason: 'never wraps at $width');
+        expect(mic.left, greaterThanOrEqualTo(0));
+        expect(speaker.right, lessThanOrEqualTo(width));
         expect(tester.takeException(), isNull);
       }
       // PC: no flip.

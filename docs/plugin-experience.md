@@ -341,9 +341,10 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 
 **控件条 `FlareCallControls`**
 
-- 圆键直径 `component.callControlSize` 56，图标 24，标签 12 在键下 `spacing.xs`；键间距手机 `spacing.lg`、PC `spacing.2xl`；控件条距底 `spacing.2xl` + 安全区。
-- 顺序：麦克风（`mic` / `mic-off`）、扬声器（`speaker` / `speaker-off`；设备列表见 3.6）、摄像头（`video` / `camera-off`，视频时）、翻转（`switch-camera`，手机视频时）、切到视频（`video`，语音且允许时）、加人（`person-add`，群）、挂断（`end-call`，红）。
-- 手机 > 4 个开关键：开关键一行，挂断单独一行居中、直径 `component.callHangupSize` 64。PC 一行，挂断最后、前面多一个 `spacing.2xl` 间隔。
+- 圆键直径 `component.callControlSize` 56（挂断同），图标 24，标签 12 在键下 `spacing.xs`；上排键间距手机 `spacing.lg`、PC `spacing.2xl`；控件条距底 `spacing.2xl` + 安全区。
+- 下排三键：麦克风（`mic` / `mic-off`）、挂断（`end-call`，红，居中）、扬声器（`speaker` / `speaker-off`；设备列表见 3.6），三列等宽，每列为控件条宽的三分之一、最多三个键径（168）；键下的设备名在整列宽内显示，放不下才省略。
+- 上排（有才画）居中：摄像头（`video` / `camera-off`，视频时）、翻转（`switch-camera`，手机视频时）、切到视频（`video`，语音且允许时）、加人（`person-add`，群）；不换行，上下排相隔 `spacing.lg`。读屏顺序同画面：上排，再麦克风、挂断、扬声器。
+- 设备名只写设备本身：去掉系统默认项的「Default - 」（列表里写「跟随系统（X）」）、Windows 的「麦克风 (2- …)」外壳与序号、USB 编号、®/™，以及两个词以上的名字末尾重复的「麦克风」「扬声器」（「MacBook Pro麦克风」显示「MacBook Pro」）。
 - 开关键是开关语义（`role=switch` / `aria-checked`；SwiftUI `.accessibilityAddTraits(.isToggle)`；Compose `Role.Switch`），读屏「麦克风，已关闭」。
 - `disabled`（宿主还没建好媒体会话）：除挂断外全部禁用、按 `opacity.disabled`（0.5）透明。Flutter、iOS、Compose 补这个属性（C-04）。
 

@@ -26,39 +26,43 @@ List<String> _keys(WidgetTester tester) => tester
     .toList();
 
 void main() {
-  testWidgets('sits after the speaker in an audio call and asks the host', (
-    tester,
-  ) async {
-    var asked = 0;
-    await tester.pumpWidget(
-      _host(
-        FlareCallControls(
-          mode: FlareCallMode.audio,
-          onToggleMute: () {},
-          onToggleSpeaker: () {},
-          onAddMember: () {},
-          onHangup: () {},
-          onStartVideo: () => asked++,
+  testWidgets(
+    'stands above the microphone row in an audio call, asks the host',
+    (tester) async {
+      var asked = 0;
+      await tester.pumpWidget(
+        _host(
+          FlareCallControls(
+            mode: FlareCallMode.audio,
+            onToggleMute: () {},
+            onToggleSpeaker: () {},
+            onAddMember: () {},
+            onHangup: () {},
+            onStartVideo: () => asked++,
+          ),
         ),
-      ),
-    );
-    expect(_keys(tester), [
-      _strings.microphone,
-      _strings.speaker,
-      _strings.callSwitchToVideo,
-      _strings.addMember,
-      _strings.hangUp,
-    ]);
-    // The video glyph, captioned by the strings table.
-    final key = find.byTooltip(_strings.callSwitchToVideo);
-    expect(
-      find.descendant(of: key, matching: find.byIcon(flareIconGlyph('video'))),
-      findsOneWidget,
-    );
-    expect(find.text(_strings.callSwitchToVideo), findsOneWidget);
-    await tester.tap(key);
-    expect(asked, 1);
-  });
+      );
+      expect(_keys(tester), [
+        _strings.callSwitchToVideo,
+        _strings.addMember,
+        _strings.microphone,
+        _strings.hangUp,
+        _strings.speaker,
+      ]);
+      // The video glyph, captioned by the strings table.
+      final key = find.byTooltip(_strings.callSwitchToVideo);
+      expect(
+        find.descendant(
+          of: key,
+          matching: find.byIcon(flareIconGlyph('video')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(_strings.callSwitchToVideo), findsOneWidget);
+      await tester.tap(key);
+      expect(asked, 1);
+    },
+  );
 
   testWidgets('is not drawn in a video call, nor without onStartVideo', (
     tester,
@@ -73,8 +77,8 @@ void main() {
     );
     expect(_keys(tester), [
       _strings.microphone,
-      _strings.speaker,
       _strings.hangUp,
+      _strings.speaker,
     ]);
   });
 

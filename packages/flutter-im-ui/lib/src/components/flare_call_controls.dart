@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -19,14 +21,14 @@ enum FlareCallMode { audio, video }
 /// own device list; their captions name the device in use. Spec:
 /// Call/CallControls (`FlareCallControls`), docs/plugin-experience.md §3.3.
 ///
-/// Order: microphone, speaker (or devices), camera and flip (flip on phone
-/// video only) or "switch to video" (audio), add member, hang up; every key,
-/// hang-up included, has its 12 caption under it. Keys stand spacingLg apart
-/// on phones and spacing2xl on PC. Phones fit one row and never wrap; with
-/// more than four keys before hang-up, hang-up gets its own centred row. On
-/// desktop,
-/// M toggles the microphone, V the camera and Ctrl/⌘+Shift+H hangs up; the
-/// tooltips say so.
+/// Microphone, hang-up and speaker split the bottom row in three equal
+/// columns, hang-up in the middle, each a third of the bar and at most three
+/// discs wide, so a device name has that much room under its key. Camera and
+/// flip (flip on phone video only) or "switch to video" (audio), and add
+/// member stand in a centred row above, spacingLg apart on phones and
+/// spacing2xl on PC; that row never wraps. Every key, hang-up included, has
+/// its 12 caption under it. On desktop, M toggles the microphone, V the
+/// camera and Ctrl/⌘+Shift+H hangs up; the tooltips say so.
 class FlareCallControls extends StatelessWidget {
   const FlareCallControls({
     super.key,
@@ -102,40 +104,40 @@ class FlareCallControls extends StatelessWidget {
     String named(String label, String? device) =>
         device == null ? label : '$label · $device';
     final gap = phone ? FlareSizes.spacingLg : FlareSizes.spacing2xl;
-    // §3.3 order: microphone, speaker or devices, camera, flip (phone video
-    // only), switch to video, add member, hang up.
-    final toggles = <Widget>[
-      // A device key is named by its device and is "on" while the device
-      // is; the filled look marks the state worth noticing (muted, camera
-      // off, speaker on).
-      Builder(
-        builder: (anchor) => _ctrl(
-          anchor,
-          muted ? 'mic-off' : 'mic',
-          strings.microphone,
-          live(onToggleMute),
-          tooltip: hint(named(strings.microphone, microphoneName), 'M'),
-          caption: microphoneName,
-          active: muted,
-          deviceOn: !muted,
-          onMenu: pick(anchor, FlareCallDeviceKind.microphone),
-        ),
+    // A device key is named by its device and is "on" while the device is;
+    // the filled look marks the state worth noticing (muted, camera off,
+    // speaker on).
+    final microphone = Builder(
+      builder: (anchor) => _ctrl(
+        anchor,
+        muted ? 'mic-off' : 'mic',
+        strings.microphone,
+        live(onToggleMute),
+        tooltip: hint(named(strings.microphone, microphoneName), 'M'),
+        caption: microphoneName,
+        active: muted,
+        deviceOn: !muted,
+        onMenu: pick(anchor, FlareCallDeviceKind.microphone),
       ),
-      Builder(
-        builder: (anchor) => _ctrl(
-          anchor,
-          speakerPicker || speakerOn ? 'speaker' : 'speaker-off',
-          strings.speaker,
-          speakerPicker
-              ? pick(anchor, FlareCallDeviceKind.speaker)
-              : live(onToggleSpeaker),
-          tooltip: named(strings.speaker, speakerName),
-          caption: speakerName,
-          active: !speakerPicker && speakerOn,
-          deviceOn: speakerPicker ? null : speakerOn,
-          onMenu: pick(anchor, FlareCallDeviceKind.speaker),
-        ),
+    );
+    final speaker = Builder(
+      builder: (anchor) => _ctrl(
+        anchor,
+        speakerPicker || speakerOn ? 'speaker' : 'speaker-off',
+        strings.speaker,
+        speakerPicker
+            ? pick(anchor, FlareCallDeviceKind.speaker)
+            : live(onToggleSpeaker),
+        tooltip: named(strings.speaker, speakerName),
+        caption: speakerName,
+        active: !speakerPicker && speakerOn,
+        deviceOn: speakerPicker ? null : speakerOn,
+        onMenu: pick(anchor, FlareCallDeviceKind.speaker),
       ),
+    );
+    // §3.3 order of the row above: camera, flip (phone video only), switch
+    // to video, add member.
+    final extras = <Widget>[
       if (mode == FlareCallMode.video) ...[
         _ctrl(
           context,
@@ -159,67 +161,51 @@ class FlareCallControls extends StatelessWidget {
       if (showAddMember ?? onAddMember != null)
         _ctrl(context, 'person-add', strings.addMember, live(onAddMember)),
     ];
-    final ownRow = phone && toggles.length > 4;
     final hangup = _hangup(
       context,
       strings.hangUp,
       hint(strings.hangUp, mac ? '⌘⇧H' : 'Ctrl+Shift+H'),
-      ownRow
-          ? FlareSizes.componentCallHangupSize
-          : FlareSizes.componentCallControlSize,
     );
-    Widget bar;
-    if (phone) {
-      // Phones never wrap: up to four keys and hang-up in one centred row,
-      // more keys in one row over a centred hang-up. Each column is one gap
-      // wider than its disc, so discs stand spacingLg apart; a screen too
-      // narrow for that shrinks the slack, never the discs.
-      Widget row(List<Widget> keys) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final key in keys)
-            Flexible(
-              child: SizedBox(
-                width: FlareSizes.componentCallControlSize + gap,
-                child: key,
+    Widget bar = LayoutBuilder(
+      builder: (context, constraints) {
+        // A third of the bar, at most three discs wide: a device name gets
+        // the room of its column, and a wide window keeps the three together.
+        const widest = FlareSizes.componentCallControlSize * 3;
+        final third = constraints.maxWidth / 3;
+        final column = third.isFinite ? math.min(third, widest) : widest;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (extras.isNotEmpty) ...[
+              // Each key one gap wider than its disc, so discs stand a gap
+              // apart; a screen too narrow shrinks the slack, never the discs.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final key in extras)
+                    Flexible(
+                      child: SizedBox(
+                        width: FlareSizes.componentCallControlSize + gap,
+                        child: key,
+                      ),
+                    ),
+                ],
               ),
-            ),
-        ],
-      );
-      bar = ownRow
-          ? Column(
+              const SizedBox(height: FlareSizes.spacingLg),
+            ],
+            Row(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                row(toggles),
-                const SizedBox(height: FlareSizes.spacingLg),
-                hangup,
+                for (final key in [microphone, hangup, speaker])
+                  SizedBox(width: column, child: key),
               ],
-            )
-          : row([...toggles, hangup]);
-    } else {
-      // Each key sits in a column one gap wider than its disc, so discs
-      // stand a gap apart and a device name under a key has that room too;
-      // hang-up stands one more gap apart.
-      Widget slot(Widget key) => SizedBox(
-        width: FlareSizes.componentCallControlSize + gap,
-        child: key,
-      );
-      bar = Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.start,
-        runSpacing: FlareSizes.spacingLg,
-        children: [
-          for (final key in toggles) slot(key),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: FlareSizes.spacing2xl,
             ),
-            child: slot(hangup),
-          ),
-        ],
-      );
-    }
+          ],
+        );
+      },
+    );
     if (keyboard) {
       // Single keys only while focus is in the call; hang-up needs three keys
       // so it is never pressed by accident.
@@ -320,15 +306,10 @@ class FlareCallControls extends StatelessWidget {
     ),
   );
 
-  Widget _hangup(
-    BuildContext context,
-    String label,
-    String tooltip,
-    double size,
-  ) {
+  Widget _hangup(BuildContext context, String label, String tooltip) {
     final colors = FlareColors.of(context);
-    // Centred across, its own height down: in the phone row it tops-aligns
-    // with the other keys instead of filling the bar's height.
+    // Centred across, its own height down: it tops-aligns with the keys
+    // beside it instead of filling the bar's height.
     return Center(
       heightFactor: 1,
       child: Opacity(
@@ -341,7 +322,7 @@ class FlareCallControls extends StatelessWidget {
               tooltip: tooltip,
               icon: 'end-call',
               onTap: onHangup,
-              size: size,
+              size: FlareSizes.componentCallControlSize,
               background: colors.callHangup,
               pressed: colors.callHangupPressed,
               foreground: colors.callOnStage,
