@@ -113,4 +113,61 @@ void main() {
     await tester.tap(find.text('电池使用'));
     expect(log, ['language', 'status', 'autoStart', 'battery']);
   });
+
+  testWidgets(
+    'the resident switch flips through the host and brings the battery row',
+    (tester) async {
+      var resident = false;
+      var battery = 0;
+      late StateSetter rebuild;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                rebuild = setState;
+                return FlareNotificationDeliverySettings(
+                  status: FlareNotificationStatus.on,
+                  background: FlareBackgroundDelivery.optimized,
+                  residentMode: resident,
+                  onResidentModeChange: (on) => rebuild(() => resident = on),
+                  onOpenBatterySettings: () => battery++,
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      expect(find.text('后台保持连接'), findsOneWidget);
+      expect(find.textContaining('常驻通知'), findsOneWidget);
+      expect(find.text('关闭电池优化'), findsNothing);
+
+      await tester.tap(find.text('后台保持连接'));
+      await tester.pump();
+      expect(resident, isTrue);
+      await tester.tap(find.text('关闭电池优化'));
+      expect(battery, 1);
+
+      await tester.tap(find.text('后台保持连接'));
+      await tester.pump();
+      expect(resident, isFalse);
+      expect(find.text('关闭电池优化'), findsNothing);
+    },
+  );
+
+  testWidgets('without the mode the group has no resident switch', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: FlareNotificationDeliverySettings(
+            status: FlareNotificationStatus.on,
+            background: FlareBackgroundDelivery.optimized,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('后台保持连接'), findsNothing);
+  });
 }

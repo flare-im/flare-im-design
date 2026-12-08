@@ -59,6 +59,8 @@ String backgroundDeliveryLabel(
 const _statusRow = 'notifications';
 const _backgroundRow = 'backgroundDelivery';
 const _batteryRow = 'batteryUsage';
+const _residentRow = 'residentConnection';
+const _residentBatteryRow = 'residentBattery';
 const _vendorPrefix = 'vendor:';
 
 /// Whether new messages reach the person when the app is not in front, as one
@@ -76,6 +78,15 @@ const _vendorPrefix = 'vendor:';
 /// draws through [FlareSettingsList], so it looks like the settings around it,
 /// and takes a [footer]. It reads nothing from the platform and opens nothing
 /// itself.
+///
+/// Android only: with [residentMode] (not null where the build offers the
+/// resident connection mode, that is where it has no push provider) the group
+/// ends with a switch, "Stay connected in the background", whose change goes
+/// to [onResidentModeChange] (without the callback the switch is disabled); its
+/// explanation is the section footer unless the host gives one. While the
+/// switch is on and [background] is not
+/// [FlareBackgroundDelivery.unrestricted], a battery optimization row follows
+/// and opens [onOpenBatterySettings].
 ///
 /// On its own it draws the group as a list of one section. A settings page
 /// that is already one [FlareSettingsList] passes [sectionBuilder] instead and
@@ -103,6 +114,8 @@ class FlareNotificationDeliverySettings extends StatefulWidget {
     this.footer,
     this.onStatusAction,
     this.onOpenBatterySettings,
+    this.residentMode,
+    this.onResidentModeChange,
     this.sectionBuilder,
   });
 
@@ -125,12 +138,18 @@ class FlareNotificationDeliverySettings extends StatefulWidget {
   final VoidCallback? onStatusAction;
   final VoidCallback? onOpenBatterySettings;
 
+  /// The resident connection switch; null where the build does not offer it.
+  final bool? residentMode;
+  final ValueChanged<bool>? onResidentModeChange;
+
   /// The section form: the host draws the list and gets the group as one
   /// [FlareSettingsSection] with `select`, which runs a row of the group (the
   /// status action, or the background guide in the kit bottom sheet) and
   /// returns whether the row was one; the host handles the rows it returns
-  /// false for. The group's rows are keyed `notifications` and
-  /// `backgroundDelivery`, so the host's own rows keep other keys.
+  /// false for, and hands the group's switch to `select` from its own
+  /// `onToggle`. The group's rows are keyed `notifications`,
+  /// `backgroundDelivery`, `residentConnection` and `residentBattery`, so the
+  /// host's own rows keep other keys.
   final Widget Function(
     BuildContext context,
     FlareSettingsSection section,
@@ -188,6 +207,12 @@ class _FlareNotificationDeliverySettingsState
       case _backgroundRow when widget.background != null:
         unawaited(_openGuide());
         return true;
+      case _residentRow when widget.residentMode != null:
+        widget.onResidentModeChange?.call(!widget.residentMode!);
+        return true;
+      case _residentBatteryRow:
+        widget.onOpenBatterySettings?.call();
+        return true;
     }
     return false;
   }
@@ -197,10 +222,20 @@ class _FlareNotificationDeliverySettingsState
   FlareSettingsSection _section(FlareStrings strings) {
     final background = widget.background;
     final status = widget.status;
+    final resident = widget.residentMode;
+    final battery =
+        resident == true && background != FlareBackgroundDelivery.unrestricted;
     final title = widget.title ?? strings.notificationDeliveryTitle;
     return FlareSettingsSection(
       title: title.isEmpty ? null : title,
-      footer: widget.footer,
+      footer:
+          widget.footer ??
+          (resident == null
+              ? null
+              : [
+                  strings.residentConnectionDescription,
+                  if (battery) strings.residentConnectionBatteryDescription,
+                ].join('\n')),
       items: [
         FlareSettingsItem(
           key: _statusRow,
@@ -220,6 +255,27 @@ class _FlareNotificationDeliverySettingsState
             icon: 'refresh',
             detail: backgroundDeliveryLabel(background, strings: strings),
           ),
+        if (resident != null)
+          FlareSettingsItem(
+            key: _residentRow,
+            label: strings.residentConnectionLabel,
+            icon: 'link',
+            kind: FlareSettingKind.toggle,
+            value: resident,
+            disabled: widget.onResidentModeChange == null,
+          ),
+        if (battery)
+          FlareSettingsItem(
+            key: _residentBatteryRow,
+            label: strings.residentConnectionBattery,
+            icon: 'settings',
+            kind: widget.onOpenBatterySettings == null
+                ? FlareSettingKind.value
+                : FlareSettingKind.navigation,
+            detail: background == null
+                ? null
+                : backgroundDeliveryLabel(background, strings: strings),
+          ),
       ],
     );
   }
@@ -234,6 +290,7 @@ class _FlareNotificationDeliverySettingsState
     return FlareSettingsList(
       shrinkWrap: true,
       onSelect: _select,
+      onToggle: (item, _) => _select(item),
       sections: [section],
     );
   }

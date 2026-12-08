@@ -664,6 +664,10 @@ class FlareStrings {
     this.backgroundDeliveryAutoStartHint = '这台手机还会管理哪些应用能在后台启动，请允许本应用自启动。',
     this.backgroundDeliveryBattery = '电池使用',
     this.backgroundDeliveryAutoStart = '自启动管理',
+    this.residentConnectionLabel = '后台保持连接',
+    this.residentConnectionDescription = '没有推送服务时，用一条常驻通知让应用在后台保持连接，新消息及时送达。会多耗一些电。',
+    this.residentConnectionBattery = '关闭电池优化',
+    this.residentConnectionBatteryDescription = '电池优化开着时，系统可能断开后台连接。',
     // 应用内新消息横幅与个人通知偏好（FlareInAppNotificationBanner / FlareNotificationAlertSettings）
     this.inAppNotificationLabel = '新消息',
     this.inAppNotificationOpenHint = '打开会话',
@@ -2305,6 +2309,10 @@ class FlareStrings {
   final String backgroundDeliveryAutoStartHint;
   final String backgroundDeliveryBattery;
   final String backgroundDeliveryAutoStart;
+  final String residentConnectionLabel;
+  final String residentConnectionDescription;
+  final String residentConnectionBattery;
+  final String residentConnectionBatteryDescription;
   // 应用内新消息横幅与个人通知偏好（FlareInAppNotificationBanner / FlareNotificationAlertSettings）
   final String inAppNotificationLabel;
   final String inAppNotificationOpenHint;
@@ -3869,6 +3877,10 @@ class FlareStrings {
     String? backgroundDeliveryAutoStartHint,
     String? backgroundDeliveryBattery,
     String? backgroundDeliveryAutoStart,
+    String? residentConnectionLabel,
+    String? residentConnectionDescription,
+    String? residentConnectionBattery,
+    String? residentConnectionBatteryDescription,
     String? inAppNotificationLabel,
     String? inAppNotificationOpenHint,
     String? inAppNotificationMention,
@@ -5084,6 +5096,10 @@ class FlareStrings {
       backgroundDeliveryAutoStartHint: backgroundDeliveryAutoStartHint ?? this.backgroundDeliveryAutoStartHint,
       backgroundDeliveryBattery: backgroundDeliveryBattery ?? this.backgroundDeliveryBattery,
       backgroundDeliveryAutoStart: backgroundDeliveryAutoStart ?? this.backgroundDeliveryAutoStart,
+      residentConnectionLabel: residentConnectionLabel ?? this.residentConnectionLabel,
+      residentConnectionDescription: residentConnectionDescription ?? this.residentConnectionDescription,
+      residentConnectionBattery: residentConnectionBattery ?? this.residentConnectionBattery,
+      residentConnectionBatteryDescription: residentConnectionBatteryDescription ?? this.residentConnectionBatteryDescription,
       inAppNotificationLabel: inAppNotificationLabel ?? this.inAppNotificationLabel,
       inAppNotificationOpenHint: inAppNotificationOpenHint ?? this.inAppNotificationOpenHint,
       inAppNotificationMention: inAppNotificationMention ?? this.inAppNotificationMention,

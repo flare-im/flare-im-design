@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
 import 'flare_emoji_sticker_catalog.dart';
-import 'flare_static_asset_image.dart';
 
 const double _kStickerLikeMaxSide = 120;
 
@@ -133,36 +132,31 @@ class FlareStickerPackMessage extends StatelessWidget {
 
     final net = url?.trim() ?? '';
     final hasNet = net.startsWith('http://') || net.startsWith('https://');
+    // A sent sticker plays (the Vue kit's rule); pickers and previews keep
+    // the frozen first frame. Decoded at full size: a scaled decode cannot
+    // build a GIF frame that draws over the one before it, and the sticker
+    // then fell back to its placeholder after the first frame.
+    Widget animated(ImageProvider<Object> image, Widget error) => Image(
+      image: image,
+      width: w,
+      height: h,
+      fit: BoxFit.contain,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => error,
+    );
 
     if (stickerId.trim().isNotEmpty) {
-      return FlareStaticImage(
-        image: FlareEmojiStickerCatalog.instance.stickerImageProvider(
+      return animated(
+        FlareEmojiStickerCatalog.instance.stickerImageProvider(
           stickerId: stickerId,
           packageId: packageId,
-          staticPreview: true,
         ),
-        width: w,
-        height: h,
-        fit: BoxFit.contain,
-        error: hasNet
-            ? FlareStaticImage(
-                image: NetworkImage(net),
-                width: w,
-                height: h,
-                error: _placeholder(colors, w, h),
-              )
+        hasNet
+            ? animated(NetworkImage(net), _placeholder(colors, w, h))
             : _placeholder(colors, w, h),
       );
     }
-    if (hasNet) {
-      return FlareStaticImage(
-        image: NetworkImage(net),
-        width: w,
-        height: h,
-        fit: BoxFit.contain,
-        error: _placeholder(colors, w, h),
-      );
-    }
+    if (hasNet) return animated(NetworkImage(net), _placeholder(colors, w, h));
     return _placeholder(colors, w, h);
   }
 

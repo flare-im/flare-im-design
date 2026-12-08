@@ -9,6 +9,7 @@ import '../tokens/flare_tokens.dart';
 import 'call_stage.dart';
 import 'flare_avatar.dart';
 import 'flare_call_controls.dart';
+import 'flare_call_device_picker.dart';
 import 'flare_call_view.dart';
 import 'flare_icon.dart';
 import 'icon_control.dart';
@@ -42,6 +43,8 @@ class FlareGroupCallView extends StatefulWidget {
     this.controlsDisabled = false,
     this.encrypted = false,
     this.onPickDevices,
+    this.microphoneName,
+    this.speakerName,
     this.onHangup,
     this.onToggleMute,
     this.onToggleCamera,
@@ -84,7 +87,14 @@ class FlareGroupCallView extends StatefulWidget {
 
   /// Shows the lock and `callEncrypted` in the header.
   final bool encrypted;
-  final ValueChanged<BuildContext>? onPickDevices;
+
+  /// Opens a key's device list; see [FlareCallControls.onPickDevices].
+  final void Function(BuildContext anchor, FlareCallDeviceKind kind)?
+  onPickDevices;
+
+  /// The microphone and speaker in use, under their keys.
+  final String? microphoneName;
+  final String? speakerName;
 
   /// Hangs up; in the failed state it is the Close key unless [onClose] is
   /// given.
@@ -357,6 +367,8 @@ class _FlareGroupCallViewState extends State<FlareGroupCallView> {
                           speakerOn: w.speakerOn,
                           speakerPicker: w.speakerPicker,
                           onPickDevices: w.onPickDevices,
+                          microphoneName: w.microphoneName,
+                          speakerName: w.speakerName,
                           mode: w.mode,
                           disabled: w.controlsDisabled || ended,
                           onToggleMute: w.onToggleMute,

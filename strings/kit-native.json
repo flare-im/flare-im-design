@@ -2185,6 +2185,10 @@
       "backgroundDeliveryAutoStartHint",
       "backgroundDeliveryBattery",
       "backgroundDeliveryAutoStart",
+      "residentConnectionLabel",
+      "residentConnectionDescription",
+      "residentConnectionBattery",
+      "residentConnectionBatteryDescription",
       "// 应用内新消息横幅与个人通知偏好（FlareInAppNotificationBanner / FlareNotificationAlertSettings）",
       "inAppNotificationLabel",
       "inAppNotificationOpenHint",
@@ -15489,28 +15493,32 @@
       "zh": "关闭电池优化",
       "en": "Turn off battery optimization",
       "kits": [
-        "android"
+        "android",
+        "flutter"
       ]
     },
     "residentConnectionBatteryDescription": {
       "zh": "电池优化开着时，系统可能断开后台连接。",
       "en": "While battery optimization is on, the system may cut the background connection.",
       "kits": [
-        "android"
+        "android",
+        "flutter"
       ]
     },
     "residentConnectionDescription": {
       "zh": "没有推送服务时，用一条常驻通知让应用在后台保持连接，新消息及时送达。会多耗一些电。",
       "en": "Without a push service, an ongoing notification keeps the app connected in the background so new messages arrive on time. Uses more battery.",
       "kits": [
-        "android"
+        "android",
+        "flutter"
       ]
     },
     "residentConnectionLabel": {
       "zh": "后台保持连接",
       "en": "Stay connected in the background",
       "kits": [
-        "android"
+        "android",
+        "flutter"
       ]
     },
     "retry": {

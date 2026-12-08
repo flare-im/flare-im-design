@@ -342,7 +342,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 **控件条 `FlareCallControls`**
 
 - 圆键直径 `component.callControlSize` 56，图标 24，标签 12 在键下 `spacing.xs`；键间距手机 `spacing.lg`、PC `spacing.2xl`；控件条距底 `spacing.2xl` + 安全区。
-- 顺序：麦克风（`mic` / `mic-off`）、扬声器或设备（`speaker` / `speaker-off`；PC 是设备键，见 3.6）、摄像头（`video` / `camera-off`，视频时）、翻转（`switch-camera`，手机视频时）、切到视频（`video`，语音且允许时）、加人（`person-add`，群）、挂断（`end-call`，红）。
+- 顺序：麦克风（`mic` / `mic-off`）、扬声器（`speaker` / `speaker-off`；设备列表见 3.6）、摄像头（`video` / `camera-off`，视频时）、翻转（`switch-camera`，手机视频时）、切到视频（`video`，语音且允许时）、加人（`person-add`，群）、挂断（`end-call`，红）。
 - 手机 > 4 个开关键：开关键一行，挂断单独一行居中、直径 `component.callHangupSize` 64。PC 一行，挂断最后、前面多一个 `spacing.2xl` 间隔。
 - 开关键是开关语义（`role=switch` / `aria-checked`；SwiftUI `.accessibilityAddTraits(.isToggle)`；Compose `Role.Switch`），读屏「麦克风，已关闭」。
 - `disabled`（宿主还没建好媒体会话）：除挂断外全部禁用、按 `opacity.disabled`（0.5）透明。Flutter、iOS、Compose 补这个属性（C-04）。
@@ -371,9 +371,14 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 
 ### 3.6 设备选择 `FlareCallDevicePicker`
 
-- 只在能枚举设备的平台出现：Web / Tauri、Flutter 桌面。iOS、Android 手机：扬声器键是开关；外接设备由宿主放系统路由选择键（iOS `AVRoutePickerView`、Android 输出切换），通过控件条的 `devices` 插槽放进来（第 10 节平台差异）。
-- PC：点设备键弹出面板，锚定在键上方 `spacing.sm`，宽 280，底 `color.call.popover`（新 token，替代写死的 `#22232b`），`radius.card`，内边距 `spacing.md`。
-- 分组：麦克风 / 扬声器 / 摄像头；组标题 `fontSize.sm` 12 onStageSecondary；选项行高 44，名字 14 单行省略，选中项尾部 `check` 16（替换 `✓` 字符，C-07）；单选语义（`role=radio`）。
+- 麦克风、扬声器各管各的（参照飞书），键上不画角标：长按麦克风键（圆键加键下设备名整块）只弹麦克风列表，长按扬声器键只弹扬声器列表；PC 右键同样弹，鼠标按住不放也算长按。读屏是键上的自定义动作「选择设备」。
+- 单击（点按）仍是键本身的事：麦克风静音；扬声器 PC 点它弹扬声器列表（PC 没有听筒可切），手机只有听筒和扬声器时是开关，接了蓝牙 / 有线耳机后点它弹列表（宿主传 `speakerPicker`）。
+- 不用双击：单击要等双击判定（约 300 ms）才生效，静音会慢半拍，还容易误开列表。带列表的键 tooltip 只在悬停时出（长按归列表）。
+- 键下标签写当前在用的设备名（单行省略，tooltip 为「麦克风 · 设备名」）；宿主不给设备名时写「麦克风 / 扬声器」。
+- 列表内容（宿主整理）：系统默认项写「跟随系统（设备名）」；同名设备只列一次；手机自带的写「听筒 / 扬声器 / 有线耳机 / 本机麦克风」，蓝牙写设备自己的名字；插拔设备后列表自动刷新；选中即关闭。
+- 面板锚定在键上方 `spacing.sm`，宽 280，底 `color.call.popover`，`radius.card`，内边距 `spacing.md`。
+- 一个面板只有一组（麦克风或扬声器）；组标题 `fontSize.sm` 12 onStageSecondary；选项行高 44，名字 14 单行省略，选中项尾部 `check` 16；单选语义（`role=radio`）。摄像头不进列表（手机用翻转键）。
+- 平台：Flutter 已按此实现；Vue、iOS、Compose 仍是旧形态（Vue 一个设备键开合并面板，iOS / Compose 走 `devices` 插槽放系统路由键），待对齐。
 - 权限：未授权时组上方 `CapabilityBoundary`（现状保留）。设备切换中：该组选项禁用、组标题后小转圈。
 - 键盘：上下键在组内移动，Enter 选中，Esc 关闭回到设备键。
 
@@ -891,7 +896,7 @@ B–E 并行；每条线先做 P0 渲染规则（钱包、实名页立刻变好�
 11. **红包卡外观**：以 `spec/components.json` 的 RedPacketCard 为准（整卡 `redPacket.end`、白字说明条、图形 30、busy/disabled 保持未拆面）；§4.4 的渐变 + 28 高说明条 + 36 图形 + busy 转圈作废。
 12. **拆红包 error**：保留「開」键作重试（契约现状）；§4.5「重试」键作废，`reviewOnError` 时键为「查看结果」。opening 时 Esc、返回、遮罩、关闭键都不关闭。
 13. **来电横幅**：不抢焦点（非模态）；全屏来电把焦点放到接听键。
-14. **设备选择**：`speakerPicker` 只在 Vue、Flutter（设备面板）；iOS、Compose 走 `devices` 插槽（系统路由键）。
+14. **设备选择**：长按（PC 也可右键）麦克风、扬声器键各弹自己的列表，单击仍是键本身的事，键下写当前设备名（§3.6）；Flutter 已实现，Vue、iOS、Compose 待对齐。
 15. **开关键填白**：「偏离常态」时填白（已静音、摄像头关、扬声器开），§3.0「开启态」措辞按此理解。
 16. **群通话上限 12**：1–4 人 2×2；5–6 人 PC 3×2、手机 2×3；7–9 人 3×3；10–12 人 PC 4×3、手机 3×4。「N 人已加入」只算已接通的人。
 17. **通话状态文案**：悬浮条用短语（`callDockWaiting` 等待接听、`callReconnectingShort` 正在重连、`callInterrupted` 通话中断）；悬浮条与舞台上的错误文字用 `color.call.errorText`（对 stage 对比度够 4.5:1）。对方静音：状态行后 mic-off 14 + 「对方已静音」文字。挂断键下有「挂断」标签。

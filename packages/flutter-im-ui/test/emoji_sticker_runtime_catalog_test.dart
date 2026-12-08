@@ -93,4 +93,35 @@ void main() {
       expect(find.byType(FlareStaticImage), findsOneWidget);
     },
   );
+
+  testWidgets('a sent sticker plays its animated source, not the preview', (
+    tester,
+  ) async {
+    final animated = memory(5);
+    final preview = memory(6);
+    catalog.registerStickerPacks(<FlareStickerPackRegistration>[
+      FlareStickerPackRegistration(
+        id: 'motion_pack',
+        title: 'Motion',
+        stickers: <FlareStickerAssetRegistration>[
+          FlareStickerAssetRegistration(
+            stickerId: 'spin',
+            image: animated,
+            previewImage: preview,
+          ),
+        ],
+      ),
+    ]);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: FlareStickerPackMessage(stickerId: 'spin', packageId: 'motion_pack'),
+      ),
+    );
+
+    expect(find.byType(FlareStaticImage), findsNothing);
+    // Decoded at full size: a scaled decode fails on GIF frames that build on
+    // the frame before.
+    expect(tester.widget<Image>(find.byType(Image)).image, same(animated));
+  });
 }
