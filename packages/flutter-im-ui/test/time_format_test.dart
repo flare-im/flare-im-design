@@ -141,7 +141,11 @@ void main() {
     });
 
     test('counts from the server clock unless now is given', () {
-      final device = DateTime.now();
+      // Whole milliseconds, like a server instant: the server clock reads
+      // milliseconds, so a microsecond-precise now came out 9m 59.999s ago.
+      final device = DateTime.fromMillisecondsSinceEpoch(
+        DateTime.now().millisecondsSinceEpoch,
+      );
       FlareServerClock.setOffsetMs(10 * 60 * 1000);
       addTearDown(() => FlareServerClock.setOffsetMs(null));
       expect(

@@ -1402,6 +1402,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["previewPlaceholder"] as? String) ?: "[占位]"
     val previewUnknown: String
         get() = (overrides["previewUnknown"] as? String) ?: "[未知]"
+    val systemEventMessageRecalled: String
+        get() = (overrides["systemEventMessageRecalled"] as? String) ?: "消息已撤回"
     val systemEventGroupCreated: String
         get() = (overrides["systemEventGroupCreated"] as? String) ?: "群聊已创建"
     val systemEventGroupMemberJoined: String
@@ -4731,6 +4733,9 @@ class FlareStringsBuilder internal constructor() {
     var previewUnknown: String
         get() = (values["previewUnknown"] as? String) ?: "[未知]"
         set(value) { values["previewUnknown"] = value }
+    var systemEventMessageRecalled: String
+        get() = (values["systemEventMessageRecalled"] as? String) ?: "消息已撤回"
+        set(value) { values["systemEventMessageRecalled"] = value }
     var systemEventGroupCreated: String
         get() = (values["systemEventGroupCreated"] as? String) ?: "群聊已创建"
         set(value) { values["systemEventGroupCreated"] = value }

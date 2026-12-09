@@ -106,6 +106,7 @@ private fun storedTokenText(
  * the events whose words include one.
  */
 private fun kitSystemEventText(eventKey: String, name: String, s: FlareStrings): String = when (eventKey) {
+    "message.recalled" -> s.systemEventMessageRecalled
     "group.created" -> s.systemEventGroupCreated
     "group.member_joined" -> s.systemEventGroupMemberJoined
     "group.member_kicked" -> s.systemEventGroupMemberRemoved

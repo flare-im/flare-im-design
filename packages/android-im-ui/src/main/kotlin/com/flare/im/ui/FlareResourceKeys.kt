@@ -566,6 +566,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "previewCustom",
     "previewPlaceholder",
     "previewUnknown",
+    "systemEventMessageRecalled",
     "systemEventGroupCreated",
     "systemEventGroupMemberJoined",
     "systemEventGroupMemberRemoved",
@@ -1748,6 +1749,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "previewCustom" -> this.previewCustom
     "previewPlaceholder" -> this.previewPlaceholder
     "previewUnknown" -> this.previewUnknown
+    "systemEventMessageRecalled" -> this.systemEventMessageRecalled
     "systemEventGroupCreated" -> this.systemEventGroupCreated
     "systemEventGroupMemberJoined" -> this.systemEventGroupMemberJoined
     "systemEventGroupMemberRemoved" -> this.systemEventGroupMemberRemoved

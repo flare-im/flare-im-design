@@ -824,6 +824,7 @@ extension FlareStrings {
         case "previewCustom": return self.previewCustom
         case "previewPlaceholder": return self.previewPlaceholder
         case "previewUnknown": return self.previewUnknown
+        case "systemEventMessageRecalled": return self.systemEventMessageRecalled
         case "systemEventGroupCreated": return self.systemEventGroupCreated
         case "systemEventGroupMemberJoined": return self.systemEventGroupMemberJoined
         case "systemEventGroupMemberRemoved": return self.systemEventGroupMemberRemoved
@@ -1979,6 +1980,7 @@ extension FlareStrings {
         case "previewCustom": self.previewCustom = value
         case "previewPlaceholder": self.previewPlaceholder = value
         case "previewUnknown": self.previewUnknown = value
+        case "systemEventMessageRecalled": self.systemEventMessageRecalled = value
         case "systemEventGroupCreated": self.systemEventGroupCreated = value
         case "systemEventGroupMemberJoined": self.systemEventGroupMemberJoined = value
         case "systemEventGroupMemberRemoved": self.systemEventGroupMemberRemoved = value

@@ -294,7 +294,7 @@ class RedPacketComponentsTest {
 
     /** Red packets and every other custom card are the card surface: no bubble around them, quoted or not (P0-1). */
     @Test fun aCustomCardIsACardSurfaceWithoutABubble() {
-        val packet = FlareGenericContent(contentType = "custom.flare.redpacket.card", label = "Red packet")
+        val packet = FlareGenericContent(contentType = "custom.plugin.redpacket.card", label = "Red packet")
         val plain = FlareMessageData(id = "m1", senderId = "u1", senderName = "Ann", content = packet)
         assertEquals(FlareMessageSurface.Card, flareMessageSurface(plain), "a custom body is a card by default")
         val chrome = messageSurfaceChrome(flareMessageSurface(plain), tail = true)

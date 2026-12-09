@@ -14,6 +14,16 @@ final class CallDeviceToggleTests: XCTestCase {
         try view.inspect().find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == name })
     }
 
+    /// The key around the button named `name` that opens a device list on a long press.
+    @MainActor
+    private func listKey(_ view: some View, _ name: String) throws -> InspectableView<ViewType.VStack> {
+        try view.inspect().find(ViewType.VStack.self, where: {
+            _ = try $0.simultaneousGesture(LongPressGesture.self)
+            _ = try $0.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == name })
+            return true
+        })
+    }
+
     func testTheStringsTableNamesTheStates() {
         XCTAssertEqual(s.callDeviceOn, "已开启")
         XCTAssertEqual(s.callDeviceOff, "已关闭")
@@ -76,7 +86,8 @@ final class CallDeviceToggleTests: XCTestCase {
     }
 
     /// §3.6: the microphone and speaker carry the devices in use under them, keep their own names, and offer their
-    /// lists as VoiceOver's 「选择设备」 action only when the host gives lists.
+    /// lists only when the host gives lists. ViewInspector cannot read accessibility actions on macOS 13+ / iOS 16+,
+    /// so this reads the long press; VoiceOver's 「选择设备」 action hangs off the same `onList`.
     @MainActor
     func testTheMicrophoneAndSpeakerNameTheirDevicesAndOfferTheirLists() throws {
         let bar = CallControlsView(microphoneName: "MacBook Pro", speakerName: "EDIFIER Atom Max", mode: .audio,
@@ -85,10 +96,11 @@ final class CallDeviceToggleTests: XCTestCase {
         XCTAssertNoThrow(try bar.inspect().find(text: "MacBook Pro"))
         XCTAssertNoThrow(try bar.inspect().find(text: "EDIFIER Atom Max"))
         XCTAssertEqual(try button(bar, s.microphone).accessibilityValue().string(), s.callDeviceOn)
-        XCTAssertNoThrow(try button(bar, s.microphone).callAccessibilityAction(s.selectDevice))
-        XCTAssertNoThrow(try button(bar, s.speaker).callAccessibilityAction(s.selectDevice))
+        XCTAssertNoThrow(try listKey(bar, s.microphone))
+        XCTAssertNoThrow(try listKey(bar, s.speaker))
         let bare = CallControlsView(mode: .audio, onToggleMute: {})
-        XCTAssertThrowsError(try button(bare, s.microphone).callAccessibilityAction(s.selectDevice), "no list, no action")
+        XCTAssertNoThrow(try button(bare, s.microphone))
+        XCTAssertThrowsError(try listKey(bare, s.microphone), "no list, no long press")
         // A speaker that opens its list is an action, not a loudspeaker switch.
         let picker = CallControlsView(speakerPicker: true, mode: .audio, devices: { _, _ in AnyView(EmptyView()) })
         XCTAssertEqual(try button(picker, s.speaker).accessibilityValue().string(), "")

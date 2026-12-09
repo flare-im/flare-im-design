@@ -1090,6 +1090,7 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   systemEventGroupOwnerTransferred: 'Group ownership was transferred',
   systemEventGroupProfileUpdated: 'Group name updated',
   systemEventGroupUnmuted: 'All members were unmuted',
+  systemEventMessageRecalled: 'Message recalled',
   themeDark: 'Dark',
   themeLight: 'Light',
   themeSystem: 'Match system',

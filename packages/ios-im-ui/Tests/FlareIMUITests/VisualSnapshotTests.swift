@@ -4,6 +4,12 @@ import SwiftUI
 import XCTest
 @testable import FlareIMUI
 
+/// Text and shapes rasterise at the window's backing scale, which is the main display's (1x on an external
+/// monitor or a CI runner) whatever `displayScale` says; this window draws at the baselines' scale on any display.
+private final class SnapshotWindow: NSWindow {
+    override var backingScaleFactor: CGFloat { VisualSnapshotTests.snapshotScale }
+}
+
 final class VisualSnapshotTests: XCTestCase {
     private func assertPixelsEqual(_ baseline: Data, _ observed: Data, _ message: String,
                                    file: StaticString = #filePath, line: UInt = #line) throws {
@@ -47,8 +53,8 @@ final class VisualSnapshotTests: XCTestCase {
             .environment(\._accessibilityReduceMotion, false)
             .environment(\.displayScale, Self.snapshotScale)
             .typesettingLanguage(Locale.Language(identifier: "en-US")))
-        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
-                              styleMask: .borderless, backing: .buffered, defer: false)
+        let window = SnapshotWindow(contentRect: NSRect(origin: .zero, size: size),
+                                    styleMask: .borderless, backing: .buffered, defer: false)
         window.colorSpace = .sRGB
         window.contentView = host
         host.setFrameSize(size)

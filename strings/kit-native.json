@@ -735,6 +735,7 @@
       "previewCustom",
       "previewPlaceholder",
       "previewUnknown",
+      "systemEventMessageRecalled",
       "systemEventGroupCreated",
       "systemEventGroupMemberJoined",
       "systemEventGroupMemberRemoved",
@@ -2388,6 +2389,8 @@
       "previewPlaceholder",
       "// en: [Unknown]",
       "previewUnknown",
+      "// en: Message recalled",
+      "systemEventMessageRecalled",
       "// en: Group created",
       "systemEventGroupCreated",
       "// en: A new member joined the group",
@@ -4355,6 +4358,8 @@
       "previewPlaceholder",
       "/// en: \"[Unknown]\"",
       "previewUnknown",
+      "/// en: \"Message recalled\"",
+      "systemEventMessageRecalled",
       "/// en: \"Group created\"",
       "systemEventGroupCreated",
       "/// en: \"A new member joined the group\"",
@@ -16651,6 +16656,15 @@
     "systemEventGroupUnmuted": {
       "zh": "已解除全员禁言",
       "en": "All members were unmuted",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "systemEventMessageRecalled": {
+      "zh": "消息已撤回",
+      "en": "Message recalled",
       "kits": [
         "android",
         "flutter",

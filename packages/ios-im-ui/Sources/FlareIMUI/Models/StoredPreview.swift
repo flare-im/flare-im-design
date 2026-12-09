@@ -143,6 +143,7 @@ private func storedTokenText(
 /// for the events whose words include one.
 private func kitSystemEventText(_ eventKey: String, name: String, _ s: FlareStrings) -> String {
     switch eventKey {
+    case "message.recalled": return s.systemEventMessageRecalled
     case "group.created": return s.systemEventGroupCreated
     case "group.member_joined": return s.systemEventGroupMemberJoined
     case "group.member_kicked": return s.systemEventGroupMemberRemoved

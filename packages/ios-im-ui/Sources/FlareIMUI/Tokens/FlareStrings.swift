@@ -1247,6 +1247,8 @@ public struct FlareStringsTable: Sendable {
     public var previewPlaceholder: String = "[占位]"
     /// en: "[Unknown]"
     public var previewUnknown: String = "[未知]"
+    /// en: "Message recalled"
+    public var systemEventMessageRecalled: String = "消息已撤回"
     /// en: "Group created"
     public var systemEventGroupCreated: String = "群聊已创建"
     /// en: "A new member joined the group"

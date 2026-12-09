@@ -1065,6 +1065,7 @@ public extension FlareStrings {
             copy.systemEventGroupOwnerTransferred = "Group ownership was transferred"
             copy.systemEventGroupProfileUpdated = "Group name updated"
             copy.systemEventGroupUnmuted = "All members were unmuted"
+            copy.systemEventMessageRecalled = "Message recalled"
             copy.timeRange = "Time range"
             copy.today = "Today"
             copy.transferQueue = "Transfers"

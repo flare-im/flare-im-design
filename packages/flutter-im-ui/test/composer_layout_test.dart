@@ -146,7 +146,12 @@ void main() {
               wide ? const Size(34, 36) : const Size(44, 44),
             );
             final iconButton = tester.widget<IconButton>(control);
-            expect(iconButton.iconSize, FlareSizes.iconSizeMd);
+            // Phone rows draw the 24px glyph in 44px targets on every kit
+            // (Vue --studio-action-glyph, SwiftUI/Compose compactOverlays).
+            expect(
+              iconButton.iconSize,
+              wide ? FlareSizes.iconSizeMd : FlareSizes.iconSizeLg,
+            );
           }
           await tester.tap(find.byIcon(flareIconMap['add']!));
           await tester.pump();

@@ -848,6 +848,8 @@ class FlareStrings {
     this.previewPlaceholder = '[占位]',
     // en: [Unknown]
     this.previewUnknown = '[未知]',
+    // en: Message recalled
+    this.systemEventMessageRecalled = '消息已撤回',
     // en: Group created
     this.systemEventGroupCreated = '群聊已创建',
     // en: A new member joined the group
@@ -2512,6 +2514,8 @@ class FlareStrings {
   final String previewPlaceholder;
   // en: [Unknown]
   final String previewUnknown;
+  // en: Message recalled
+  final String systemEventMessageRecalled;
   // en: Group created
   final String systemEventGroupCreated;
   // en: A new member joined the group
@@ -4013,6 +4017,7 @@ class FlareStrings {
     String? previewCustom,
     String? previewPlaceholder,
     String? previewUnknown,
+    String? systemEventMessageRecalled,
     String? systemEventGroupCreated,
     String? systemEventGroupMemberJoined,
     String? systemEventGroupMemberRemoved,
@@ -5232,6 +5237,7 @@ class FlareStrings {
       previewCustom: previewCustom ?? this.previewCustom,
       previewPlaceholder: previewPlaceholder ?? this.previewPlaceholder,
       previewUnknown: previewUnknown ?? this.previewUnknown,
+      systemEventMessageRecalled: systemEventMessageRecalled ?? this.systemEventMessageRecalled,
       systemEventGroupCreated: systemEventGroupCreated ?? this.systemEventGroupCreated,
       systemEventGroupMemberJoined: systemEventGroupMemberJoined ?? this.systemEventGroupMemberJoined,
       systemEventGroupMemberRemoved: systemEventGroupMemberRemoved ?? this.systemEventGroupMemberRemoved,

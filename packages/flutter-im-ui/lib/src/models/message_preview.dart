@@ -276,6 +276,8 @@ String flareStoredPreviewText(
 /// name the event's parameters carry, for the events whose words include one.
 String _kitSystemEventText(String eventKey, String name, FlareStrings strings) {
   switch (eventKey) {
+    case 'message.recalled':
+      return strings.systemEventMessageRecalled;
     case 'group.created':
       return strings.systemEventGroupCreated;
     case 'group.member_joined':

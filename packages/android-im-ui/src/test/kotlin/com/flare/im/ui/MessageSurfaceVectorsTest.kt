@@ -89,7 +89,7 @@ class MessageSurfaceVectorsTest {
             FlareGenericContent("custom", "") to "custom",
         )
         for ((content, type) in expected) assertEquals(type, flareMessageContentType(content).first, content.toString())
-        assertEquals("custom" to "plugin.redpacket.card", flareMessageContentType(FlareGenericContent("custom.flare.redpacket.card", "")))
+        assertEquals("custom" to "plugin.redpacket.card", flareMessageContentType(FlareGenericContent("custom.plugin.redpacket.card", "")))
         assertEquals("custom" to "acme.gif", flareMessageContentType(FlareGenericContent("custom:acme.gif", "")))
         assertEquals("custom" to "flare.plugin.message.v1",
             flareMessageContentType(FlareGenericContent("custom", "", subtype = "flare.plugin.message.v1")))
@@ -101,7 +101,7 @@ class MessageSurfaceVectorsTest {
     /** The double layer of P0-1: every plugin card is a card, so the row draws no bubble around PluginView's shell. */
     @Test fun pluginAndRedPacketCardsAreCardsWithoutRegistering() {
         val plugin = message(FlareGenericContent("custom", "Poll", subtype = "flare.plugin.message.v1"))
-        val packet = message(FlareGenericContent("custom.flare.redpacket.card", "Red packet"))
+        val packet = message(FlareGenericContent("custom.plugin.redpacket.card", "Red packet"))
         val bare = message(FlareGenericContent("custom", "Card"))
         for (m in listOf(plugin, packet, bare)) {
             assertEquals(FlareMessageSurface.Card, flareMessageSurface(m), m.content.type)

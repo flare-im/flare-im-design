@@ -80,18 +80,30 @@ func flareHasInlineEmoji(_ text: String,
     }
 }
 
-private let inlineEmojiCache = NSCache<NSString, FlarePlatformImage>()
+// Text-sized images of a bounded pack, kept in a plain table: an NSCache dropped them whenever the system
+// was under memory pressure, so the same token was decoded again on every draw.
+private let inlineEmojiLock = NSLock()
+private nonisolated(unsafe) var inlineEmojiImages: [String: FlarePlatformImage] = [:]
+// shortcut: emptied whole past this many key/size pairs; make it an LRU if packs grow far past it.
+private let inlineEmojiLimit = 512
 
 /// The image for an emoji-pack key at `side` points, resized once and kept: an inline token sits in a
 /// line of text, where an animation per token would cost far more than it says, so this is the pack
 /// image's first frame at text size.
 func flareInlineEmojiImage(key: String, side: CGFloat) -> FlarePlatformImage? {
     let rounded = max(8, (side * 2).rounded() / 2)
-    let cacheKey = "\(key)@\(rounded)" as NSString
-    if let cached = inlineEmojiCache.object(forKey: cacheKey) { return cached }
+    let cacheKey = "\(key)@\(rounded)"
+    inlineEmojiLock.lock()
+    let cached = inlineEmojiImages[cacheKey]
+    inlineEmojiLock.unlock()
+    if let cached { return cached }
     guard let image = FlareEmojiStickerCatalog.shared.emojiStaticImage(key) else { return nil }
     let resized = flareResized(image, to: rounded)
-    inlineEmojiCache.setObject(resized, forKey: cacheKey, cost: Int(rounded * rounded) * 4)
+    inlineEmojiLock.lock(); defer { inlineEmojiLock.unlock() }
+    if inlineEmojiImages.count >= inlineEmojiLimit { inlineEmojiImages.removeAll() }
+    // Two first draws of one token keep the first image, so every later draw shares it.
+    if let first = inlineEmojiImages[cacheKey] { return first }
+    inlineEmojiImages[cacheKey] = resized
     return resized
 }
 

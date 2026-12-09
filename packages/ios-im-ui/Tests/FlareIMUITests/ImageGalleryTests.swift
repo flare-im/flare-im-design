@@ -206,11 +206,12 @@ final class ImageGalleryHostedTests: XCTestCase {
         spin(0.2)
     }
 
-    /// The preview's keys in a window of `size`: the download key at the top trailing corner, the paging keys at the
-    /// sides, halfway down.
+    /// The preview's keys in a window of `size`: the download key at the trailing end of the top strip (38pt keys in
+    /// `spacingSm` padding), the paging keys at the sides, halfway down the picture below that strip.
+    private static let strip = FlareSizes.spacingSm * 2 + 38
     private static func download(_ size: CGSize) -> CGPoint { CGPoint(x: size.width - 35, y: 35) }
-    private static func previous(_ size: CGSize) -> CGPoint { CGPoint(x: 35, y: size.height / 2) }
-    private static func next(_ size: CGSize) -> CGPoint { CGPoint(x: size.width - 35, y: size.height / 2) }
+    private static func previous(_ size: CGSize) -> CGPoint { CGPoint(x: 35, y: (size.height + strip) / 2) }
+    private static func next(_ size: CGSize) -> CGPoint { CGPoint(x: size.width - 35, y: (size.height + strip) / 2) }
 
     @MainActor
     private static func host(_ view: some View, size: NSSize) -> NSWindow {
