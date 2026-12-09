@@ -4,7 +4,8 @@ import XCTest
 @testable import FlareIMUI
 
 /// An audio call can be switched to video: the control bar draws a "switch to video" key (切换到视频 from the strings
-/// table, the kit's video glyph) after the speaker when the host passes `onStartVideo`, never in a video call; the
+/// table, the kit's video glyph) in the row above the microphone, hang up and speaker when the host passes
+/// `onStartVideo`, never in a video call; the
 /// one-to-one and the group call screens forward it. A group tile asks the host for video only while it shows video,
 /// and keeps the avatar when the host has none.
 final class CallStartVideoTests: XCTestCase {
@@ -26,11 +27,11 @@ final class CallStartVideoTests: XCTestCase {
     }
 
     @MainActor
-    func testTheKeySitsAfterTheSpeakerInAnAudioCallAndAsksTheHost() throws {
+    func testTheKeyStandsInTheRowAboveInAnAudioCallAndAsksTheHost() throws {
         var asked = 0
         let voice = CallControlsView(mode: .audio, onToggleMute: {}, onToggleSpeaker: {}, onHangup: {},
                                      onAddMember: {}, onStartVideo: { asked += 1 })
-        XCTAssertEqual(try names(voice), [s.microphone, s.speaker, s.callSwitchToVideo, s.addMember, s.hangUp])
+        XCTAssertEqual(try names(voice), [s.callSwitchToVideo, s.addMember, s.microphone, s.hangUp, s.speaker])
         let key = try button(voice, s.callSwitchToVideo)
         XCTAssertEqual(try key.labelView().find(ViewType.Image.self).actualImage().name(), flareIconMap["video"])
         XCTAssertEqual(try key.accessibilityValue().string(), "", "an action, not a device toggle")
@@ -43,7 +44,7 @@ final class CallStartVideoTests: XCTestCase {
         let video = CallControlsView(mode: .video, onStartVideo: {})
         XCTAssertFalse(try names(video).contains(s.callSwitchToVideo))
         let plain = CallControlsView(mode: .audio)
-        XCTAssertEqual(try names(plain), [s.microphone, s.speaker, s.hangUp])
+        XCTAssertEqual(try names(plain), [s.microphone, s.hangUp, s.speaker])
     }
 
     @MainActor

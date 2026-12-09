@@ -8837,8 +8837,8 @@
         ]
       },
       "summary": {
-        "en": "Call control bar — mute, camera, speaker, flip camera, switch to video, hang up (adapts to audio/video).",
-        "zh": "通话控制条 —— 静音、摄像头、扬声器、翻转摄像头、切换到视频、挂断（音 / 视频自适应）。"
+        "en": "Call control bar — microphone, hang up and speaker in the bottom row; camera, flip, switch to video and add member above (adapts to audio/video).",
+        "zh": "通话控制条 —— 下排麦克风、挂断、扬声器；上排摄像头、翻转、切换到视频、加人（音 / 视频自适应）。"
       },
       "aliases": [
         "Call",
@@ -8908,7 +8908,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#CallControls",
-      "searchText": "callcontrols call im-ui stable call call 音视频通话 audio video togglemute togglecamera togglespeaker switchcamera hangup addmember startvideo pickdevices supportsconfiguration supportscustomactions supportscapabilities call control bar — mute, camera, speaker, flip camera, switch to video, hang up (adapts to audio/video). 通话控制条 —— 静音、摄像头、扬声器、翻转摄像头、切换到视频、挂断（音 / 视频自适应）。"
+      "searchText": "callcontrols call im-ui stable call call 音视频通话 audio video togglemute togglecamera togglespeaker switchcamera hangup addmember startvideo pickdevices supportsconfiguration supportscustomactions supportscapabilities call control bar — microphone, hang up and speaker in the bottom row; camera, flip, switch to video and add member above (adapts to audio/video). 通话控制条 —— 下排麦克风、挂断、扬声器；上排摄像头、翻转、切换到视频、加人（音 / 视频自适应）。"
     },
     {
       "name": "ResponsiveLayout",

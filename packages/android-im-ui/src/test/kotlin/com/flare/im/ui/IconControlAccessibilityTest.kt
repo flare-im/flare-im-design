@@ -1,5 +1,10 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -197,31 +202,55 @@ class IconControlAccessibilityTest {
     @Test fun videoCallControlsNameEveryKeyAndReportDeviceState() {
         val live = callControlKeys(zh, muted = false, cameraOn = true, speakerOn = false, mode = FlareCallMode.Video, canAddMember = true)
         assertNamedWithRegistryGlyphs(live)
-        // 3.3: the speaker shows in a video call too.
-        assertEquals(listOf("microphone", "speaker", "camera", "flipCamera", "addMember", "hangUp"), live.map { it.id })
-        assertEquals(listOf("mic", "speaker-off", "video", "switch-camera", "person-add", "end-call"), live.map { it.icon })
-        assertEquals(listOf("麦克风", zh.speaker, "摄像头", "翻转", "加成员", "挂断"), labels(live))
-        assertEquals(listOf(true, false, true, null, null, null), live.map { it.checked })
+        // 3.3, in reading order: the row above, then microphone, hang up, speaker (the speaker in a video call too).
+        assertEquals(listOf("camera", "flipCamera", "addMember", "microphone", "hangUp", "speaker"), live.map { it.id })
+        assertEquals(listOf("video", "switch-camera", "person-add", "mic", "end-call", "speaker-off"), live.map { it.icon })
+        assertEquals(listOf("摄像头", "翻转", "加成员", "麦克风", "挂断", zh.speaker), labels(live))
+        assertEquals(listOf(true, null, null, true, null, false), live.map { it.checked })
 
         val muted = callControlKeys(en, muted = true, cameraOn = false, speakerOn = false, mode = FlareCallMode.Video, canAddMember = false)
-        assertEquals(listOf("mic-off", "speaker-off", "camera-off", "switch-camera", "end-call"), muted.map { it.icon })
-        assertEquals(listOf("Microphone", en.speaker, "Camera", "Flip camera", "Hang up"), labels(muted))
-        assertEquals(listOf(false, false, false, null, null), muted.map { it.checked })
+        assertEquals(listOf("camera-off", "switch-camera", "mic-off", "end-call", "speaker-off"), muted.map { it.icon })
+        assertEquals(listOf("Camera", "Flip camera", "Microphone", "Hang up", en.speaker), labels(muted))
+        assertEquals(listOf(false, null, false, null, false), muted.map { it.checked })
 
         // §3.3: a wide window's video bar has no flip (only a phone flips the camera).
         val wide = callControlKeys(zh, muted = false, cameraOn = true, speakerOn = false, mode = FlareCallMode.Video, canAddMember = true, phone = false)
-        assertEquals(listOf("microphone", "speaker", "camera", "addMember", "hangUp"), wide.map { it.id })
+        assertEquals(listOf("camera", "addMember", "microphone", "hangUp", "speaker"), wide.map { it.id })
     }
 
     @Test fun audioCallControlsSwapCameraForSpeaker() {
         val off = callControlKeys(zh, muted = false, cameraOn = true, speakerOn = false, mode = FlareCallMode.Audio, canAddMember = false)
         assertNamedWithRegistryGlyphs(off)
-        assertEquals(listOf("microphone", "speaker", "hangUp"), off.map { it.id })
-        assertEquals("speaker-off" to false, off[1].icon to off[1].checked)
+        assertEquals(listOf("microphone", "hangUp", "speaker"), off.map { it.id })
+        assertEquals("speaker-off" to false, off[2].icon to off[2].checked)
         val on = callControlKeys(zh, muted = false, cameraOn = true, speakerOn = true, mode = FlareCallMode.Audio, canAddMember = false)
-        assertEquals("speaker" to true, on[1].icon to on[1].checked)
-        // Hang up is a button with the end-call glyph, never a toggle.
-        assertEquals(FlareIconControlSpec("hangUp", "end-call", "挂断"), on.last())
+        assertEquals("speaker" to true, on[2].icon to on[2].checked)
+        // Hang up is a button with the end-call glyph, never a toggle, between the microphone and the speaker.
+        assertEquals(FlareIconControlSpec("hangUp", "end-call", "挂断"), on[1])
+        // 3.6: a speaker that opens its list is a button, not a switch.
+        val picker = callControlKeys(zh, muted = false, cameraOn = true, speakerOn = false, mode = FlareCallMode.Audio,
+            canAddMember = false, speakerPicker = true)
+        assertEquals("speaker" to null, picker[2].icon to picker[2].checked)
+    }
+
+    @Test fun theBottomRowSplitsTheBarInThirdsOfAtMostThreeDiscs() {
+        val disc = FlareSizes.componentCallControlSize
+        assertEquals(130.dp, callControlColumn(390.dp))
+        assertEquals(disc * 3, callControlColumn(720.dp))
+        assertEquals(setOf("microphone", "hangUp", "speaker"), callBottomRowKeys)
+    }
+
+    @Test fun aDeviceListStandsAboveItsKeyInsideTheWindow() {
+        val position = CallDeviceListPosition(gap = 8, margin = 8)
+        val window = IntSize(390, 800)
+        val list = IntSize(280, 200)
+        // Centred on a key in the middle, a gap above it.
+        assertEquals(IntOffset(55, 492), position.calculatePosition(IntRect(167, 700, 223, 756), window, LayoutDirection.Ltr, list))
+        // A key at the edge keeps the list inside the window.
+        assertEquals(IntOffset(8, 492), position.calculatePosition(IntRect(10, 700, 66, 756), window, LayoutDirection.Ltr, list))
+        assertEquals(IntOffset(102, 492), position.calculatePosition(IntRect(324, 700, 380, 756), window, LayoutDirection.Ltr, list))
+        // No room above: below the key.
+        assertEquals(IntOffset(55, 108), position.calculatePosition(IntRect(167, 44, 223, 100), window, LayoutDirection.Ltr, list))
     }
 
     @Test fun callDockMuteAndHangUpAreNamedAndStateful() {

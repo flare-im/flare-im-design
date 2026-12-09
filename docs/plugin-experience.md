@@ -379,7 +379,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - 列表内容（宿主整理）：系统默认项写「跟随系统（设备名）」；同名设备只列一次；手机自带的写「听筒 / 扬声器 / 有线耳机 / 本机麦克风」，蓝牙写设备自己的名字；插拔设备后列表自动刷新；选中即关闭。
 - 面板锚定在键上方 `spacing.sm`，宽 280，底 `color.call.popover`，`radius.card`，内边距 `spacing.md`。
 - 一个面板只有一组（麦克风或扬声器）；组标题 `fontSize.sm` 12 onStageSecondary；选项行高 44，名字 14 单行省略，选中项尾部 `check` 16；单选语义（`role=radio`）。摄像头不进列表（手机用翻转键）。
-- 平台：Flutter 已按此实现；Vue、iOS、Compose 仍是旧形态（Vue 一个设备键开合并面板，iOS / Compose 走 `devices` 插槽放系统路由键），待对齐。
+- 平台：四端都按此实现。列表内容由宿主给：Vue 是 `devices` 作用域插槽（`kind`、`close`，打开时发出 `pickDevices(kind)` 供刷新），SwiftUI / Compose 是 `devices(kind, close)`，组件库负责锚定弹出；Flutter 由 `onPickDevices(anchor, kind)` 交给 `FlareCallDevicePicker.showAnchored`。Mac 与带鼠标的 Android 右键同长按。
 - 权限：未授权时组上方 `CapabilityBoundary`（现状保留）。设备切换中：该组选项禁用、组标题后小转圈。
 - 键盘：上下键在组内移动，Enter 选中，Esc 关闭回到设备键。
 

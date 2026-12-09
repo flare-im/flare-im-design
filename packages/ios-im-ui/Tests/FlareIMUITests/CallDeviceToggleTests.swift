@@ -74,4 +74,23 @@ final class CallDeviceToggleTests: XCTestCase {
         XCTAssertEqual(frame.minHeight, FlareSizes.touchTargetMin)
         XCTAssertEqual(frame.minWidth, FlareSizes.touchTargetMin)
     }
+
+    /// §3.6: the microphone and speaker carry the devices in use under them, keep their own names, and offer their
+    /// lists as VoiceOver's 「选择设备」 action only when the host gives lists.
+    @MainActor
+    func testTheMicrophoneAndSpeakerNameTheirDevicesAndOfferTheirLists() throws {
+        let bar = CallControlsView(microphoneName: "MacBook Pro", speakerName: "EDIFIER Atom Max", mode: .audio,
+                                   onToggleMute: {}, onToggleSpeaker: {}, onHangup: {},
+                                   devices: { kind, _ in AnyView(Text("list \(kind)")) })
+        XCTAssertNoThrow(try bar.inspect().find(text: "MacBook Pro"))
+        XCTAssertNoThrow(try bar.inspect().find(text: "EDIFIER Atom Max"))
+        XCTAssertEqual(try button(bar, s.microphone).accessibilityValue().string(), s.callDeviceOn)
+        XCTAssertNoThrow(try button(bar, s.microphone).callAccessibilityAction(s.selectDevice))
+        XCTAssertNoThrow(try button(bar, s.speaker).callAccessibilityAction(s.selectDevice))
+        let bare = CallControlsView(mode: .audio, onToggleMute: {})
+        XCTAssertThrowsError(try button(bare, s.microphone).callAccessibilityAction(s.selectDevice), "no list, no action")
+        // A speaker that opens its list is an action, not a loudspeaker switch.
+        let picker = CallControlsView(speakerPicker: true, mode: .audio, devices: { _, _ in AnyView(EmptyView()) })
+        XCTAssertEqual(try button(picker, s.speaker).accessibilityValue().string(), "")
+    }
 }

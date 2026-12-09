@@ -22,7 +22,7 @@ const switches = (host: ReturnType<typeof mountIn>) =>
 describe("call device toggles", () => {
   it("name each device and report whether it is on", () => {
     const video = mountIn(FlareCallControls as Component, { mode: "video", muted: true, cameraOn: true });
-    expect(switches(video)).toEqual([["麦克风", "false"], ["扬声器", "false"], ["摄像头", "true"]]); // §3.4: mic, speaker, then camera
+    expect(switches(video)).toEqual([["摄像头", "true"], ["麦克风", "false"], ["扬声器", "false"]]); // §3.3: the row above, then mic, speaker
     video.unmount();
     const voice = mountIn(FlareCallControls as Component, { mode: "audio", muted: false, speakerOn: false });
     expect(switches(voice)).toEqual([["麦克风", "true"], ["扬声器", "false"]]);
@@ -30,14 +30,15 @@ describe("call device toggles", () => {
   });
 
   it("desktop speaker selection is an action in video calls, not a muted-speaker switch", async () => {
-    let opened = 0;
-    const view = mountIn(FlareCallControls as Component, {mode: "video", speakerPicker: true, onToggleSpeaker: () => opened++});
+    const onToggleSpeaker = vi.fn(), onPickDevices = vi.fn();
+    const view = mountIn(FlareCallControls as Component, {mode: "video", speakerPicker: true, onToggleSpeaker, onPickDevices});
     const speaker = view.findAll("button").find(b => b.text() === "扬声器")!;
     expect(speaker.attributes("role")).toBe("button");
     expect(speaker.attributes("aria-haspopup")).toBe("dialog");
     expect(speaker.attributes("aria-checked")).toBeUndefined();
     await speaker.trigger("click");
-    expect(opened).toBe(1);
+    // No list to open without the host's devices slot, and never the loudspeaker switch.
+    expect([onToggleSpeaker.mock.calls.length, onPickDevices.mock.calls.length]).toEqual([0, 0]);
     view.unmount();
   });
 
@@ -93,7 +94,7 @@ describe("keyboard shortcuts on a PC", () => {
     press({ key: "v" });
     press({ key: "H", ctrlKey: true, shiftKey: true });
     expect([onToggleMute.mock.calls.length, onToggleCamera.mock.calls.length, onHangup.mock.calls.length]).toEqual([1, 1, 1]);
-    expect(view.get('[role="switch"]').attributes("title")).toBe("麦克风 (M)");
+    expect(view.get('[aria-label="麦克风"]').attributes("title")).toBe("麦克风 (M)");
     view.unmount();
   });
 
@@ -115,12 +116,12 @@ describe("keyboard shortcuts on a PC", () => {
 const captions = (host: ReturnType<typeof mountIn>) => host.findAll(".flare-call-controls .lbl").map((label) => label.text());
 
 describe("switch to video", () => {
-  it("sits after the speaker in an audio call when the host can start video, and asks the host", () => {
+  it("sits in the row above in an audio call when the host can start video, and asks the host", () => {
     let asked = 0;
     const voice = mountIn(FlareCallControls as Component, {
       mode: "audio", canStartVideo: true, showAddMember: true, onStartVideo: () => { asked += 1; },
     });
-    expect(captions(voice)).toEqual(["麦克风", "扬声器", "切换到视频", "加人", "挂断"]);
+    expect(captions(voice)).toEqual(["切换到视频", "加人", "麦克风", "挂断", "扬声器"]);
     const key = voice.findAll("button").find((button) => button.text() === "切换到视频")!;
     // An action, not a device switch.
     expect(key.attributes("role")).toBeUndefined();
@@ -131,18 +132,18 @@ describe("switch to video", () => {
 
   it("is not drawn in a video call, nor when the host cannot start video", () => {
     const video = mountIn(FlareCallControls as Component, { mode: "video", canStartVideo: true });
-    // The speaker (the device key on PC) stays in video too, right after the microphone; flip is a phone key (§3.3).
-    expect(captions(video)).toEqual(["麦克风", "扬声器", "摄像头", "挂断"]);
+    // The speaker (the device key on PC) stays in video too, after hang-up; flip is a phone key (§3.3).
+    expect(captions(video)).toEqual(["摄像头", "麦克风", "挂断", "扬声器"]);
     video.unmount();
     const phoneVideo = mount(defineComponent({ setup() {
       useFlareI18nProvider("zh-CN");
       useFlarePlatformProvider({ capabilities: { bottomSheet: true } });
       return () => h(FlareCallControls as Component, { mode: "video" });
     } }), { attachTo: document.body });
-    expect(captions(phoneVideo)).toEqual(["麦克风", "扬声器", "摄像头", "翻转", "挂断"]);
+    expect(captions(phoneVideo)).toEqual(["摄像头", "翻转", "麦克风", "挂断", "扬声器"]);
     phoneVideo.unmount();
     const plain = mountIn(FlareCallControls as Component, { mode: "audio" });
-    expect(captions(plain)).toEqual(["麦克风", "扬声器", "挂断"]);
+    expect(captions(plain)).toEqual(["麦克风", "挂断", "扬声器"]);
     plain.unmount();
   });
 
@@ -172,15 +173,119 @@ describe("switch to video", () => {
   });
 });
 
-it("keeps the device popup anchored and consumes Escape before the call modal", async () => {
-  const view = mount(defineComponent({setup(){useFlareI18nProvider('zh-CN');return () => h(FlareCallControls, {mode:'video',speakerPicker:true}, {devices: () => h('button', {class:'device-choice'}, 'USB')});}}), {attachTo:document.body});
-  const speaker = view.findAll('button').find(b=>b.text()==='扬声器')!;
-  await speaker.trigger('click');
-  const popup = view.findComponent({name:'Popover'});
-  expect(popup.props('placement')).toBe('top');
-  expect(popup.props('show')).toBe(true);
-  const event = new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true});
-  speaker.element.dispatchEvent(event);await view.vm.$nextTick();
-  expect(event.defaultPrevented).toBe(true);expect(popup.props('show')).toBe(false);
-  expect(document.activeElement).toBe(speaker.element);view.unmount();
+describe("the call bar (§3.3)", () => {
+  const row = (host: ReturnType<typeof mountIn>, part: string) =>
+    host.findAll(`.flare-call-controls__${part} .lbl`).map((label) => label.text());
+
+  it("puts hang-up between the microphone and the speaker, the other keys in the row above", () => {
+    const group = mountIn(FlareCallControls as Component, { mode: "audio", canStartVideo: true, showAddMember: true });
+    expect(row(group, "main")).toEqual(["麦克风", "挂断", "扬声器"]);
+    expect(row(group, "extras")).toEqual(["切换到视频", "加人"]);
+    // Hang-up keeps the size of the keys beside it: no row or size of its own.
+    expect(group.find(".has-hangup-row").exists()).toBe(false);
+    group.unmount();
+    const plain = mountIn(FlareCallControls as Component, { mode: "audio" });
+    expect(plain.find(".flare-call-controls__extras").exists()).toBe(false);
+    plain.unmount();
+  });
+
+  it("captions the microphone and speaker with the devices in use, keeping the keys' names", () => {
+    const view = mountIn(FlareCallControls as Component, { mode: "audio", microphoneName: "MacBook Pro", speakerName: "EDIFIER Atom Max" });
+    expect(row(view, "main")).toEqual(["MacBook Pro", "挂断", "EDIFIER Atom Max"]);
+    const mic = view.get('[aria-label="麦克风"]'), speaker = view.get('[aria-label="扬声器"]');
+    expect([mic.attributes("title"), speaker.attributes("title")]).toEqual(["麦克风 · MacBook Pro (M)", "扬声器 · EDIFIER Atom Max"]);
+    expect(switches(view).map(([, on]) => on)).toEqual(["true", "false"]);
+    view.unmount();
+  });
+});
+
+describe("device lists (§3.6)", () => {
+  function withLists(props: Record<string, unknown>) {
+    const seen: string[] = [];
+    const view = mount(defineComponent({ setup() {
+      useFlareI18nProvider("zh-CN");
+      return () => h(FlareCallControls as Component, { mode: "video", ...props }, {
+        devices: ({ kind, close }: { kind: string; close: () => void }) => {
+          seen.push(kind);
+          return h("button", { class: "device-choice", "data-kind": kind, onClick: close }, kind);
+        },
+      });
+    } }), { attachTo: document.body });
+    return { view, seen };
+  }
+  const popovers = (view: ReturnType<typeof mount>) => view.findAllComponents({ name: "Popover" });
+  const shown = (view: ReturnType<typeof mount>) => popovers(view).map((popover) => popover.props("show"));
+
+  it("a right click on the microphone or speaker opens that key's own list, anchored above it", async () => {
+    const onPickDevices = vi.fn(), onToggleMute = vi.fn();
+    const { view, seen } = withLists({ onPickDevices, onToggleMute });
+    await view.get('[aria-label="麦克风"]').trigger("contextmenu");
+    expect(shown(view)).toEqual([true, false]);
+    expect(popovers(view)[0]!.props("placement")).toBe("top");
+    expect(seen.at(-1)).toBe("microphone");
+    await view.get('[aria-label="扬声器"]').trigger("contextmenu");
+    expect(shown(view)).toEqual([false, true]);
+    expect(seen.at(-1)).toBe("speaker");
+    expect(onPickDevices.mock.calls).toEqual([["microphone"], ["speaker"]]);
+    expect(onToggleMute).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it("a long press opens the list and the release does not also toggle the key", async () => {
+    vi.useFakeTimers();
+    try {
+      const onToggleMute = vi.fn();
+      const { view } = withLists({ onToggleMute });
+      const mic = view.get('[aria-label="麦克风"]');
+      await mic.trigger("pointerdown", { button: 0 });
+      vi.advanceTimersByTime(500);
+      await view.vm.$nextTick();
+      expect(shown(view)).toEqual([true, false]);
+      await mic.trigger("pointerup");
+      await mic.trigger("click");
+      expect(onToggleMute).not.toHaveBeenCalled();
+      vi.runAllTimers();
+      // A short tap is still the key's own: it mutes.
+      await mic.trigger("pointerdown", { button: 0 });
+      await mic.trigger("pointerup");
+      await mic.trigger("click");
+      vi.runAllTimers();
+      expect(onToggleMute).toHaveBeenCalledOnce();
+      expect(shown(view)).toEqual([false, false]);
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("closes on a choice and on Escape, returning focus to the key; never opens while disabled", async () => {
+    const { view } = withLists({});
+    const speaker = view.get('[aria-label="扬声器"]');
+    await speaker.trigger("contextmenu");
+    await view.get(".device-choice").trigger("click");
+    expect(shown(view)).toEqual([false, false]);
+    await speaker.trigger("contextmenu");
+    const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    view.get(".device-choice").element.dispatchEvent(event);
+    await view.vm.$nextTick();
+    expect(event.defaultPrevented).toBe(true);
+    expect(shown(view)).toEqual([false, false]);
+    expect(document.activeElement).toBe(speaker.element);
+    view.unmount();
+    const off = withLists({ disabled: true });
+    await off.view.get('[aria-label="麦克风"]').trigger("contextmenu");
+    expect(shown(off.view)).toEqual([false, false]);
+    off.view.unmount();
+  });
+
+  it("the speaker picker's click opens and closes the speaker list", async () => {
+    const { view } = withLists({ speakerPicker: true });
+    const speaker = view.get('[aria-label="扬声器"]');
+    await speaker.trigger("click");
+    expect(shown(view)).toEqual([false, true]);
+    expect(speaker.attributes("aria-expanded")).toBe("true");
+    await speaker.trigger("click");
+    expect(shown(view)).toEqual([false, false]);
+    view.unmount();
+  });
 });

@@ -40,7 +40,10 @@ public struct GroupCallView: View {
     private let onSelectParticipant: ((String) -> Void)?
     private let controlsDisabled: Bool
     private let encrypted: Bool
-    private let devices: AnyView?
+    private let speakerPicker: Bool
+    private let microphoneName: String?
+    private let speakerName: String?
+    private let devices: ((FlareCallDeviceKind, @escaping () -> Void) -> AnyView)?
     private let onClose: (() -> Void)?
     private let tile: ((CallParticipant) -> AnyView?)?
     @State private var selectedId: String?
@@ -61,7 +64,9 @@ public struct GroupCallView: View {
                 onSwitchCamera: (() -> Void)? = nil, onMinimize: (() -> Void)? = nil, onAddMember: (() -> Void)? = nil,
                 onStartVideo: (() -> Void)? = nil, statusDetail: String? = nil, recoveryText: String? = nil,
                 onRecover: (() -> Void)? = nil, onSelectParticipant: ((String) -> Void)? = nil,
-                controlsDisabled: Bool = false, encrypted: Bool = false, devices: AnyView? = nil,
+                controlsDisabled: Bool = false, encrypted: Bool = false, speakerPicker: Bool = false,
+                microphoneName: String? = nil, speakerName: String? = nil,
+                devices: ((FlareCallDeviceKind, @escaping () -> Void) -> AnyView)? = nil,
                 onClose: (() -> Void)? = nil, tile: ((CallParticipant) -> AnyView?)? = nil) {
         self.onClose = onClose
         self.participants = participants; self.mode = mode; self.state = state; self.title = title
@@ -72,6 +77,7 @@ public struct GroupCallView: View {
         self.statusDetail = statusDetail; self.recoveryText = recoveryText; self.onRecover = onRecover
         self.onSelectParticipant = onSelectParticipant; self.controlsDisabled = controlsDisabled
         self.encrypted = encrypted; self.devices = devices; self.tile = tile
+        self.speakerPicker = speakerPicker; self.microphoneName = microphoneName; self.speakerName = speakerName
     }
 
     /// The host's video for `participant`'s tile. `tile` is asked only when the tile shows video — a video call with
@@ -220,7 +226,8 @@ public struct GroupCallView: View {
             CallFailedActions(redialText: recoveryText ?? strings.callRedial, redialIcon: mode == .video ? "video" : "phone",
                               onClose: onClose ?? onHangup, onRedial: onRecover)
         } else {
-            CallControlsView(muted: muted, cameraOn: cameraOn, speakerOn: speakerOn, mode: mode,
+            CallControlsView(muted: muted, cameraOn: cameraOn, speakerOn: speakerOn, speakerPicker: speakerPicker,
+                             microphoneName: microphoneName, speakerName: speakerName, mode: mode,
                              onToggleMute: onToggleMute, onToggleCamera: onToggleCamera,
                              onToggleSpeaker: onToggleSpeaker, onSwitchCamera: onSwitchCamera,
                              onHangup: state == .ended ? nil : onHangup, onAddMember: onAddMember,

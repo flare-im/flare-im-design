@@ -223,20 +223,28 @@ struct CallFailedActions: View {
 
 // MARK: - Controls
 
-/// Call control bar. Spec: Call/CallControls (`CallControlsView`), docs/plugin-experience.md §3.3.
+/// Call control bar. Spec: Call/CallControls (`CallControlsView`), docs/plugin-experience.md §3.3 and §3.6.
 ///
-/// Order: microphone, speaker (both modes), the host's `devices` key, then camera and flip (video; flip on a phone only)
-/// or "switch to video" (audio), then add member, then hang up with 「挂断」 under it. M and V toggle microphone and
-/// camera, ⌘⇧H (⌃⇧H on iPad) hangs up. `onAddMember` and `onStartVideo` draw their keys only when the host passes
-/// them; "switch to video" is drawn in an audio call only and asks the host to turn the call into a video call.
+/// Microphone, hang up and speaker split the bottom row in three equal columns, hang up in the middle and the size of
+/// the keys beside it; each column is a third of the bar and at most three discs wide, so the device in use
+/// (`microphoneName`, `speakerName`) reads in full under its key. Camera and flip (video; flip on a phone only) or
+/// "switch to video" (audio), then add member, stand in a centred row above that never wraps, `spacingLg` apart on a
+/// phone and `spacing2xl` elsewhere; VoiceOver meets that row first, then microphone, hang up, speaker. M and V toggle
+/// microphone and camera, ⌘⇧H (⌃⇧H on iPad) hangs up. `onAddMember` and `onStartVideo` draw their keys only when the
+/// host passes them; "switch to video" is drawn in an audio call only and asks the host to turn the call into video.
 ///
-/// `devices` is the host's own device key on the control disc — on iOS the system route picker (`AVRoutePickerView`).
-/// `disabled` (no media session yet) turns every key but hang up off. On a phone with more than four keys besides hang
-/// up, hang up takes a row of its own at `componentCallHangupSize`; elsewhere it closes the row one gap further out.
+/// A long press (a right click on the Mac) on the microphone or speaker key opens that key's own list, popped over the
+/// key: `devices` draws the list for the kind it is given and calls `close` once a device is chosen; without it the
+/// keys have no lists. VoiceOver offers the list as the key's 「选择设备」 action. With `speakerPicker` (a Mac, or a
+/// phone with a headset to route to) a tap on the speaker opens its list too. `disabled` (no media session yet) turns
+/// every key but hang up off.
 public struct CallControlsView: View {
     private let muted: Bool
     private let cameraOn: Bool
     private let speakerOn: Bool
+    private let speakerPicker: Bool
+    private let microphoneName: String?
+    private let speakerName: String?
     private let mode: FlareCallMode
     private let onToggleMute: (() -> Void)?
     private let onToggleCamera: (() -> Void)?
@@ -246,7 +254,10 @@ public struct CallControlsView: View {
     private let onAddMember: (() -> Void)?
     private let onStartVideo: (() -> Void)?
     private let disabled: Bool
-    private let devices: AnyView?
+    private let devices: ((FlareCallDeviceKind, @escaping () -> Void) -> AnyView)?
+    @State private var openList: FlareCallDeviceKind?
+    /// A long press opened a list: the tap its release ends with is the list's, not the key's.
+    @State private var listPressed = false
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @ScaledMetric(relativeTo: .caption) private var labelSize = FlareSizes.fontSizeSm
@@ -254,11 +265,14 @@ public struct CallControlsView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
 
-    public init(muted: Bool = false, cameraOn: Bool = true, speakerOn: Bool = false, mode: FlareCallMode = .video,
+    public init(muted: Bool = false, cameraOn: Bool = true, speakerOn: Bool = false, speakerPicker: Bool = false,
+                microphoneName: String? = nil, speakerName: String? = nil, mode: FlareCallMode = .video,
                 onToggleMute: (() -> Void)? = nil, onToggleCamera: (() -> Void)? = nil, onToggleSpeaker: (() -> Void)? = nil,
                 onSwitchCamera: (() -> Void)? = nil, onHangup: (() -> Void)? = nil, onAddMember: (() -> Void)? = nil,
-                onStartVideo: (() -> Void)? = nil, disabled: Bool = false, devices: AnyView? = nil) {
-        self.muted = muted; self.cameraOn = cameraOn; self.speakerOn = speakerOn; self.mode = mode
+                onStartVideo: (() -> Void)? = nil, disabled: Bool = false,
+                devices: ((FlareCallDeviceKind, @escaping () -> Void) -> AnyView)? = nil) {
+        self.muted = muted; self.cameraOn = cameraOn; self.speakerOn = speakerOn; self.speakerPicker = speakerPicker
+        self.microphoneName = microphoneName; self.speakerName = speakerName; self.mode = mode
         self.onToggleMute = onToggleMute; self.onToggleCamera = onToggleCamera; self.onToggleSpeaker = onToggleSpeaker
         self.onSwitchCamera = onSwitchCamera; self.onHangup = onHangup; self.onAddMember = onAddMember
         self.onStartVideo = onStartVideo; self.disabled = disabled; self.devices = devices
@@ -270,19 +284,9 @@ public struct CallControlsView: View {
         on ? strings.callDeviceOn : strings.callDeviceOff
     }
 
-    /// Whether hang up takes a row of its own: on a phone, past four other keys (§3.3).
-    static func hangupOnOwnRow(otherKeys: Int, compact: Bool) -> Bool {
-        compact && otherKeys > 4
-    }
-
     /// The flip key is a phone's (§3.3: "手机视频时"): a video call in a compact width.
     static func showsFlip(mode: FlareCallMode, compact: Bool) -> Bool {
         mode == .video && compact
-    }
-
-    private var otherKeys: Int {
-        (mode == .video ? 3 : 2 + (onStartVideo == nil ? 0 : 1)) + (Self.showsFlip(mode: mode, compact: compact) ? 1 : 0)
-            + (devices == nil ? 0 : 1) + (onAddMember == nil ? 0 : 1)
     }
 
     private var compact: Bool {
@@ -293,47 +297,89 @@ public struct CallControlsView: View {
         #endif
     }
 
+    private var hasRowAbove: Bool {
+        mode == .video || onStartVideo != nil || onAddMember != nil
+    }
+
     public var body: some View {
-        let ownRow = Self.hangupOnOwnRow(otherKeys: otherKeys, compact: compact)
+        let size = FlareSizes.componentCallControlSize
+        let gap = compact ? FlareSizes.spacingLg : FlareSizes.spacing2xl
         VStack(spacing: FlareSizes.spacingLg) {
-            HStack(alignment: .top, spacing: compact ? FlareSizes.spacingLg : FlareSizes.spacing2xl) {
-                ctrl(muted ? "mic-off" : "mic", strings.microphone, muted, onToggleMute,
-                     state: Self.deviceState(on: !muted, strings), key: "m")
-                ctrl(speakerOn ? "speaker" : "speaker-off", strings.speaker, speakerOn, onToggleSpeaker,
-                     state: Self.deviceState(on: speakerOn, strings))
-                if let devices { devicesKey(devices) }
-                if mode == .video {
-                    ctrl(cameraOn ? "video" : "camera-off", strings.camera, !cameraOn, onToggleCamera,
-                         state: Self.deviceState(on: cameraOn, strings), key: "v")
-                    if Self.showsFlip(mode: mode, compact: compact) {
-                        ctrl("switch-camera", strings.flipCamera, false, onSwitchCamera)
+            if hasRowAbove {
+                // Each key one gap wider than its disc, so discs stand a gap apart; a narrow screen shrinks the slack,
+                // never the discs.
+                HStack(alignment: .top, spacing: 0) {
+                    Group {
+                        if mode == .video {
+                            ctrl(cameraOn ? "video" : "camera-off", strings.camera, !cameraOn, onToggleCamera,
+                                 state: Self.deviceState(on: cameraOn, strings), key: "v")
+                            if Self.showsFlip(mode: mode, compact: compact) {
+                                ctrl("switch-camera", strings.flipCamera, false, onSwitchCamera)
+                            }
+                        } else if let onStartVideo {
+                            ctrl("video", strings.callSwitchToVideo, false, onStartVideo)
+                        }
+                        if let onAddMember {
+                            ctrl("person-add", strings.addMember, false, onAddMember)
+                        }
                     }
-                } else if let onStartVideo {
-                    ctrl("video", strings.callSwitchToVideo, false, onStartVideo)
-                }
-                if let onAddMember {
-                    ctrl("person-add", strings.addMember, false, onAddMember)
-                }
-                if !ownRow {
-                    // A desktop bar sets hang up apart by one more gap.
-                    hangup(size: FlareSizes.componentCallControlSize).padding(.leading, compact ? 0 : FlareSizes.spacing2xl)
+                    .frame(minWidth: size, maxWidth: size + gap)
                 }
             }
-            if ownRow { hangup(size: FlareSizes.componentCallHangupSize) }
+            // A third of the bar each, at most three discs wide: flexible frames share the row equally.
+            HStack(alignment: .top, spacing: 0) {
+                Group {
+                    deviceKey(.microphone, muted ? "mic-off" : "mic", strings.microphone, muted, onToggleMute,
+                              state: Self.deviceState(on: !muted, strings), key: "m", caption: microphoneName)
+                    hangup()
+                    deviceKey(.speaker, speakerPicker || speakerOn ? "speaker" : "speaker-off", strings.speaker,
+                              !speakerPicker && speakerOn,
+                              speakerPicker ? (devices == nil ? nil : { openList = .speaker }) : onToggleSpeaker,
+                              state: speakerPicker ? "" : Self.deviceState(on: speakerOn, strings), caption: speakerName)
+                }
+                .frame(maxWidth: size * 3)
+            }
         }
+        .onChange(of: disabled) { if $0 { closeList() } }
+    }
+
+    private func closeList() {
+        openList = nil
+        listPressed = false
+    }
+
+    /// The microphone or speaker key: with `devices`, a long press, a right click or VoiceOver's 「选择设备」 opens
+    /// its `kind`'s list over the key, and its tooltip names the device in use.
+    private func deviceKey(_ kind: FlareCallDeviceKind, _ icon: String, _ label: String, _ on: Bool,
+                           _ action: (() -> Void)?, state: String, key: KeyEquivalent? = nil,
+                           caption: String?) -> some View {
+        let c = FlareColors.of(.dark, brand: flareBrandTheme)
+        let lists = devices != nil && !disabled
+        let shown = Binding(get: { openList == kind }, set: { if !$0 { closeList() } })
+        return ctrl(icon, label, on, action, state: state, key: key, caption: caption,
+                    onList: lists ? { openList = kind } : nil)
+            .popover(isPresented: shown, arrowEdge: .bottom) {
+                devices?(kind) { closeList() }
+                    .environment(\.colorScheme, .dark)
+                    .flareCallListPresentation(c.callPopover)
+            }
     }
 
     /// One control: the kit icon `icon` on the 56pt disc, named by the device or action `label`, with the device's
     /// on/off `state` as the value (a device toggle; an action has none); `on` fills the disc (a muted microphone, a
     /// camera that is off, a speaker that is on). `key` is its hardware-keyboard letter (§3.3: M, V), named in the help
-    /// text, on the full screen and in the window alike.
+    /// text, on the full screen and in the window alike. `caption` (the device in use) replaces the name under the
+    /// disc, on one line. `onList` opens the key's device list on a long press of the whole key, disc and caption.
     private func ctrl(_ icon: String, _ label: String, _ on: Bool, _ action: (() -> Void)?, state: String = "",
-                      key: KeyEquivalent? = nil) -> some View {
+                      key: KeyEquivalent? = nil, caption: String? = nil, onList: (() -> Void)? = nil) -> some View {
         let c = FlareColors.of(.dark, brand: flareBrandTheme)
         let size = FlareSizes.componentCallControlSize
         let off = disabled || action == nil
+        let named = caption.map { "\(label) · \($0)" } ?? label
         return VStack(spacing: FlareSizes.spacingXs) {
-            Button { action?() } label: {
+            Button {
+                if listPressed { listPressed = false } else { action?() }
+            } label: {
                 Image(systemName: flareIconSymbol(icon)).font(.system(size: FlareSizes.fontSize5xl))
                     .foregroundColor(on ? c.callOnControlActive : c.callOnStage)
                     .frame(width: size, height: size)
@@ -345,33 +391,23 @@ public struct CallControlsView: View {
                                          pressed: on ? c.callControlActive : c.callControlHover, size: size))
             .disabled(off)
             .keyboardShortcut(key.map { KeyboardShortcut($0, modifiers: []) })
-            .help(key.map { "\(label) (\(String($0.character).uppercased()))" } ?? label)
+            .help(key.map { "\(named) (\(String($0.character).uppercased()))" } ?? named)
             .accessibilityLabel(label)
             .accessibilityValue(state)
             .flareCallToggle(!state.isEmpty)
-            Text(label).font(.system(size: labelSize)).foregroundColor(c.callOnStageSecondary)
-                .multilineTextAlignment(.center).lineLimit(2)
-                .frame(width: size)
+            .flareCallListAction(strings.selectDevice, onList)
+            Text(caption ?? label).font(.system(size: labelSize)).foregroundColor(c.callOnStageSecondary)
+                .lineLimit(1).truncationMode(.tail)
                 .opacity(off ? FlareOpacity.disabled : 1)
                 .accessibilityHidden(true)
         }
+        .flareCallListPress(onList) { listPressed = true }
     }
 
-    /// The host's device key on the control disc.
-    private func devicesKey(_ devices: AnyView) -> some View {
+    /// Hang up with 「挂断」 under it (§12.17), the size of the keys beside it, as the other keys carry their names.
+    private func hangup() -> some View {
         let c = FlareColors.of(.dark, brand: flareBrandTheme)
         let size = FlareSizes.componentCallControlSize
-        return devices
-            .frame(width: size, height: size)
-            .background(Circle().fill(c.callControl))
-            .clipShape(Circle())
-            .disabled(disabled)
-            .opacity(disabled ? FlareOpacity.disabled : 1)
-    }
-
-    /// Hang up with 「挂断」 under it (§12.17), as the other keys carry their names.
-    private func hangup(size: CGFloat) -> some View {
-        let c = FlareColors.of(.dark, brand: flareBrandTheme)
         return VStack(spacing: FlareSizes.spacingXs) {
             Button { onHangup?() } label: {
                 Image(systemName: flareIconSymbol("end-call")).font(.system(size: FlareSizes.fontSize5xl))
@@ -387,8 +423,7 @@ public struct CallControlsView: View {
             .help("\(strings.hangUp) (\(Self.hangupShortcutLabel))")
             .accessibilityLabel(strings.hangUp)
             Text(strings.hangUp).font(.system(size: labelSize)).foregroundColor(c.callOnStageSecondary)
-                .multilineTextAlignment(.center).lineLimit(2)
-                .frame(width: size)
+                .lineLimit(1).truncationMode(.tail)
                 .opacity(onHangup == nil ? FlareOpacity.disabled : 1)
                 .accessibilityHidden(true)
         }
@@ -403,6 +438,58 @@ public struct CallControlsView: View {
     static let hangupShortcutLabel = "⌃⇧H"
     #endif
 }
+
+private extension View {
+    /// §3.6: VoiceOver's 「选择设备」 action on a device key that has a list.
+    @ViewBuilder func flareCallListAction(_ name: String, _ open: (() -> Void)?) -> some View {
+        if let open { accessibilityAction(named: Text(name), open) } else { self }
+    }
+
+    /// §3.6: a long press on the whole key (a held mouse button too), and on the Mac a right click, opens its list;
+    /// `pressed` marks the long press so the tap its release ends with is not the key's.
+    @ViewBuilder func flareCallListPress(_ open: (() -> Void)?, pressed: @escaping () -> Void) -> some View {
+        if let open {
+            simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in pressed(); open() })
+                #if os(macOS)
+                .overlay(CallSecondaryClick(action: open))
+                #endif
+        } else {
+            self
+        }
+    }
+
+    /// §3.6: the list stays a popover over its key on a phone too, on the call popover colour.
+    @ViewBuilder func flareCallListPresentation(_ background: Color) -> some View {
+        if #available(iOS 16.4, macOS 13.3, *) {
+            presentationCompactAdaptation(.popover).presentationBackground(background)
+        } else {
+            self
+        }
+    }
+}
+
+#if os(macOS)
+/// Takes a right click on the view it covers and lets every other event through to the key underneath.
+private struct CallSecondaryClick: NSViewRepresentable {
+    let action: () -> Void
+
+    func makeNSView(context: Context) -> Catcher { Catcher(action: action) }
+    func updateNSView(_ view: Catcher, context: Context) { view.action = action }
+
+    final class Catcher: NSView {
+        var action: () -> Void
+        init(action: @escaping () -> Void) {
+            self.action = action
+            super.init(frame: .zero)
+        }
+        required init?(coder: NSCoder) { nil }
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            NSApp.currentEvent?.type == .rightMouseDown ? super.hitTest(point) : nil
+        }
+        override func rightMouseDown(with event: NSEvent) { action() }
+    }
+}
+#endif
 
 // MARK: - CallView
 
@@ -421,8 +508,8 @@ public struct CallControlsView: View {
 /// bar, which fades after 4 s without a touch or pointer move (never under reduced motion or VoiceOver).
 ///
 /// `onStartVideo` draws the control bar's "switch to video" key in an audio call; the host turns the call into video.
-/// `controlsDisabled` (no media session yet) turns every key but hang up off; `devices` is the control bar's host
-/// device key. `.failed` swaps the control bar for close (`onClose`, else `onHangup`) and redial (`onRecover`,
+/// `controlsDisabled` (no media session yet) turns every key but hang up off; `speakerPicker`, `microphoneName`,
+/// `speakerName` and `devices` go to the control bar (the microphone's and speaker's lists, ``CallControlsView``). `.failed` swaps the control bar for close (`onClose`, else `onHangup`) and redial (`onRecover`,
 /// `recoveryText` else `callRedial`); `.ended` reads `callEnded` with `durationLabel`, turns every key off and is read
 /// out; the host closes it after 1.5 s.
 public struct CallView: View {
@@ -450,7 +537,10 @@ public struct CallView: View {
     private let onStartVideo: (() -> Void)?
     private let controlsDisabled: Bool
     private let encrypted: Bool
-    private let devices: AnyView?
+    private let speakerPicker: Bool
+    private let microphoneName: String?
+    private let speakerName: String?
+    private let devices: ((FlareCallDeviceKind, @escaping () -> Void) -> AnyView)?
     private let onClose: (() -> Void)?
     @State private var swapped = false
     @State private var previewCorner: Alignment = .topTrailing
@@ -479,7 +569,9 @@ public struct CallView: View {
                 statusDetail: String? = nil, recoveryText: String? = nil, onRecover: (() -> Void)? = nil,
                 onMinimize: (() -> Void)? = nil, peerMuted: Bool = false, peerSpeaking: Bool = false,
                 localVideo: AnyView? = nil, onStartVideo: (() -> Void)? = nil, controlsDisabled: Bool = false,
-                encrypted: Bool = false, devices: AnyView? = nil, onClose: (() -> Void)? = nil) {
+                encrypted: Bool = false, speakerPicker: Bool = false, microphoneName: String? = nil,
+                speakerName: String? = nil, devices: ((FlareCallDeviceKind, @escaping () -> Void) -> AnyView)? = nil,
+                onClose: (() -> Void)? = nil) {
         self.onClose = onClose
         self.statusDetail = statusDetail; self.recoveryText = recoveryText; self.onRecover = onRecover
         self.onMinimize = onMinimize
@@ -489,6 +581,7 @@ public struct CallView: View {
         self.onToggleCamera = onToggleCamera; self.onToggleSpeaker = onToggleSpeaker; self.onSwitchCamera = onSwitchCamera
         self.peerMuted = peerMuted; self.peerSpeaking = peerSpeaking; self.localVideo = localVideo
         self.onStartVideo = onStartVideo; self.controlsDisabled = controlsDisabled; self.encrypted = encrypted
+        self.speakerPicker = speakerPicker; self.microphoneName = microphoneName; self.speakerName = speakerName
         self.devices = devices
     }
 
@@ -704,7 +797,8 @@ public struct CallView: View {
                               onClose: onClose ?? onHangup, onRedial: onRecover)
         } else {
             // Ended: every key is off, hang up too.
-            CallControlsView(muted: muted, cameraOn: cameraOn, speakerOn: speakerOn, mode: mode,
+            CallControlsView(muted: muted, cameraOn: cameraOn, speakerOn: speakerOn, speakerPicker: speakerPicker,
+                             microphoneName: microphoneName, speakerName: speakerName, mode: mode,
                              onToggleMute: onToggleMute, onToggleCamera: onToggleCamera, onToggleSpeaker: onToggleSpeaker,
                              onSwitchCamera: onSwitchCamera, onHangup: state == .ended ? nil : onHangup,
                              onStartVideo: onStartVideo, disabled: controlsDisabled || state == .ended, devices: devices)

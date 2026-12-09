@@ -1,6 +1,9 @@
 package com.flare.im.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,6 +11,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -25,7 +29,12 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import org.junit.Assert.assertEquals
@@ -128,6 +137,34 @@ class IconControlAccessibilityInteractionTest {
         compose.runOnIdle { assertEquals(1, hangUps) }
         // The caption under a key repeats its name and stays out of the accessibility tree.
         compose.onAllNodesWithText(strings.microphone).assertCountEquals(0)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun theMicrophoneAndSpeakerOpenTheirOwnListsOnALongPressOrARightClick() {
+        var muted by mutableStateOf(false)
+        compose.setContent {
+            FlareThemeProvider {
+                CallControls(
+                    muted = muted, mode = FlareCallMode.Audio, onToggleMute = { muted = !muted }, onToggleSpeaker = {}, onHangup = {},
+                    microphoneName = "EDIFIER Atom Max",
+                    devices = { kind, close -> Text("list $kind", Modifier.clickable { close() }) },
+                )
+            }
+        }
+        val longPress = SemanticsMatcher("long press chooses a device") {
+            it.config.getOrNull(SemanticsActions.OnLongClick)?.label == strings.selectDevice
+        }
+        // 3.6: the key keeps its name and switch, and offers its list as its long press.
+        compose.onNodeWithContentDescription(strings.microphone).assertRole(Role.Switch).assertIsOn().assert(longPress)
+            .performTouchInput { longClick() }
+        compose.onNodeWithText("list Microphone").assertExists()
+        // The long press opened the list and nothing else: the microphone is still on.
+        compose.onNodeWithContentDescription(strings.microphone).assertIsOn()
+        compose.onNodeWithText("list Microphone").performClick()
+        compose.onAllNodesWithText("list Microphone").assertCountEquals(0)
+        compose.onNodeWithContentDescription(strings.speaker).performMouseInput { rightClick() }
+        compose.onNodeWithText("list Speaker").assertExists()
+        compose.onAllNodesWithText("list Microphone").assertCountEquals(0)
     }
 
     @Test fun heldCallControlsStayNamedAndReadAsDisabled() {

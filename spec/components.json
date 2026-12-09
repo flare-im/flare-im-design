@@ -15247,8 +15247,28 @@
           "default": "false",
           "platforms": [
             "vue",
-            "flutter"
+            "flutter",
+            "ios",
+            "compose"
           ]
+        },
+        {
+          "name": "microphoneName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "The microphone in use, under the control bar's microphone key (CallControls).",
+            "zh": "当前在用的麦克风，写在控件条麦克风键下（CallControls）。"
+          }
+        },
+        {
+          "name": "speakerName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "The speaker in use, under the control bar's speaker key (CallControls).",
+            "zh": "当前在用的扬声器，写在控件条扬声器键下（CallControls）。"
+          }
         },
         {
           "name": "controlsDisabled",
@@ -15351,17 +15371,19 @@
       },
       "eventPlatforms": {
         "pickDevices": [
+          "vue",
           "flutter"
         ]
       },
       "slotPlatforms": {
         "devices": [
+          "vue",
           "ios",
           "compose"
         ]
       },
       "slotReasons": {
-        "devices": "Phones cannot enumerate audio routes: the host places the system route picker (AVRoutePickerView, the Android output switcher) in this slot; Web, Tauri and Flutter desktop use CallDevicePicker through pickDevices."
+        "devices": "Forwarded to CallControls: the list a long press or right click on the microphone or speaker key opens, for the kind it is given."
       }
     },
     {
@@ -15465,8 +15487,8 @@
       "name": "CallControls",
       "category": "Call",
       "summary": {
-        "en": "Call control bar — mute, camera, speaker, flip camera, switch to video, hang up (adapts to audio/video).",
-        "zh": "通话控制条 —— 静音、摄像头、扬声器、翻转摄像头、切换到视频、挂断（音 / 视频自适应）。"
+        "en": "Call control bar — microphone, hang up and speaker in the bottom row; camera, flip, switch to video and add member above (adapts to audio/video).",
+        "zh": "通话控制条 —— 下排麦克风、挂断、扬声器；上排摄像头、翻转、切换到视频、加人（音 / 视频自适应）。"
       },
       "dataSource": {
         "en": "local RTC device state",
@@ -15512,8 +15534,8 @@
           "required": false,
           "default": "false",
           "description": {
-            "en": "Vue: draw the \"switch to video\" key in an audio call, right after the speaker; pressing it emits startVideo. The native kits draw the key when the host passes onStartVideo.",
-            "zh": "Vue：音频通话时在扬声器键之后显示「切换到视频」键，点击发出 startVideo。原生端在宿主传入 onStartVideo 时显示该键。"
+            "en": "Vue: draw the \"switch to video\" key in the row above in an audio call; pressing it emits startVideo. The native kits draw the key when the host passes onStartVideo.",
+            "zh": "Vue：音频通话时在上排显示「切换到视频」键，点击发出 startVideo。原生端在宿主传入 onStartVideo 时显示该键。"
           },
           "platforms": [
             "vue"
@@ -15534,14 +15556,34 @@
           "type": "boolean",
           "required": false,
           "description": {
-            "en": "The speaker key is a device key that emits pickDevices (PC).",
-            "zh": "扬声器键改为设备键，发出 pickDevices（PC）。"
+            "en": "A tap on the speaker opens the speaker list instead of switching the loudspeaker (a PC, or a phone with a headset to route to); the key is then a button, not a switch.",
+            "zh": "点按扬声器键弹扬声器列表，而不是切换外放（PC，或接了耳机可切路由的手机）；此时它是普通按钮，不是开关。"
           },
           "default": "false",
           "platforms": [
             "vue",
-            "flutter"
+            "flutter",
+            "ios",
+            "compose"
           ]
+        },
+        {
+          "name": "microphoneName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "The microphone in use, as the microphone key's caption (the key keeps its name); absent captions it with its name.",
+            "zh": "当前在用的麦克风，作麦克风键下的标签（键本身仍叫「麦克风」）；缺省写键名。"
+          }
+        },
+        {
+          "name": "speakerName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "The speaker in use, as the speaker key's caption; absent captions it with its name.",
+            "zh": "当前在用的扬声器，作扬声器键下的标签；缺省写键名。"
+          }
         },
         {
           "name": "showAddMember",
@@ -15591,8 +15633,8 @@
         }
       },
       "notes": {
-        "zh": "四端都在挂断键前渲染「加人」键，前提是宿主提供了回调（Vue showAddMember，原生 onAddMember）；GroupCallView 把自己的 onAddMember 转发给控件条。startVideo 请宿主把音频通话升级为视频通话（服务端 plugin.call.update_media）：四端都只在音频模式、且宿主提供了回调时（Vue canStartVideo，原生 onStartVideo）在扬声器键之后渲染「切换到视频」键（视频图标，文案 callSwitchToVideo），顺序为 麦克风、扬声器、切换到视频、加人、挂断；视频模式从不显示。它是普通按钮，不是设备开关。 pickDevices 是 Flutter 桌面/Web 宿主的锚点设备选择回调；移动端扬声器路由继续使用 toggleSpeaker。Vue 通过 devices 插槽提供设备选择器。",
-        "en": "addMember renders an invite key before hang-up on every platform when the host supplies it (Vue showAddMember, natives onAddMember); GroupCallView forwards its own onAddMember to the control bar. startVideo asks the host to turn the audio call into a video call (server op plugin.call.update_media): every platform renders a \"switch to video\" key (the video icon, string callSwitchToVideo) right after the speaker, only in audio mode and only when the host supplies it (Vue canStartVideo, natives onStartVideo), so the audio order is microphone, speaker, switch to video, add member, hang up; video mode never shows it. It is a plain button, not a device switch. pickDevices is the Flutter desktop/Web host callback for an anchored device selector; mobile speaker routing continues through toggleSpeaker. Vue supplies its device selector through the devices slot."
+        "zh": "下排三列等宽：麦克风、挂断（居中，与两侧键同大）、扬声器，每列为控件条宽的三分之一、最多三个键径，键下的设备名在整列宽内单行显示。上排居中、不换行：摄像头、翻转（手机视频）、切换到视频（音频且宿主提供回调：Vue canStartVideo，原生 onStartVideo）、加人（Vue showAddMember，原生 onAddMember）；读屏顺序同画面。长按（触屏，鼠标按住同理）或右键麦克风 / 扬声器键，在该键上方弹出这一种设备的列表，内容由宿主给：Vue devices 插槽（作用域参数 kind、close）、Flutter onPickDevices(anchor, kind) 交给 FlareCallDevicePicker.showAnchored、SwiftUI / Compose 的 devices(kind, close)；读屏为键上的「选择设备」动作。列表打开时 Vue 发出 pickDevices(kind)，供宿主刷新设备。",
+        "en": "The bottom row is three equal columns: microphone, hang up (in the middle, the size of the keys beside it) and speaker, each a third of the bar and at most three discs wide, so the device in use reads on one line under its key. The row above is centred and never wraps: camera, flip (phone video), switch to video (audio, when the host supplies it: Vue canStartVideo, natives onStartVideo) and add member (Vue showAddMember, natives onAddMember); screen readers follow the same order. A long press (touch, or a held mouse button) or a right click on the microphone or speaker key opens that one kind's device list above the key, drawn by the host: the Vue devices slot (scoped kind and close), Flutter onPickDevices(anchor, kind) handed to FlareCallDevicePicker.showAnchored, and devices(kind, close) on SwiftUI and Compose; screen readers get it as the key's \"choose a device\" action. Vue emits pickDevices(kind) when a list opens so the host can refresh its devices."
       },
       "eventPlatforms": {
         "addMember": [
@@ -15602,6 +15644,7 @@
           "compose"
         ],
         "pickDevices": [
+          "vue",
           "flutter"
         ]
       },
@@ -15627,12 +15670,13 @@
       ],
       "slotPlatforms": {
         "devices": [
+          "vue",
           "ios",
           "compose"
         ]
       },
       "slotReasons": {
-        "devices": "Phones cannot enumerate audio routes: the host places the system route picker (AVRoutePickerView, the Android output switcher) in this slot; Web, Tauri and Flutter desktop use CallDevicePicker through pickDevices."
+        "devices": "The list a long press or right click on the microphone or speaker key opens, anchored on that key, for the kind it is given (Vue scoped slot, SwiftUI and Compose closure); Flutter hands the anchor to the host through pickDevices instead."
       }
     },
     {
@@ -15888,8 +15932,28 @@
           "default": "false",
           "platforms": [
             "vue",
-            "flutter"
+            "flutter",
+            "ios",
+            "compose"
           ]
+        },
+        {
+          "name": "microphoneName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "The microphone in use, under the control bar's microphone key (CallControls).",
+            "zh": "当前在用的麦克风，写在控件条麦克风键下（CallControls）。"
+          }
+        },
+        {
+          "name": "speakerName",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "The speaker in use, under the control bar's speaker key (CallControls).",
+            "zh": "当前在用的扬声器，写在控件条扬声器键下（CallControls）。"
+          }
         },
         {
           "name": "controlsDisabled",
@@ -15950,6 +16014,7 @@
           "compose"
         ],
         "pickDevices": [
+          "vue",
           "flutter"
         ]
       },
@@ -15992,12 +16057,13 @@
       },
       "slotPlatforms": {
         "devices": [
+          "vue",
           "ios",
           "compose"
         ]
       },
       "slotReasons": {
-        "devices": "Phones cannot enumerate audio routes: the host places the system route picker (AVRoutePickerView, the Android output switcher) in this slot; Web, Tauri and Flutter desktop use CallDevicePicker through pickDevices."
+        "devices": "Forwarded to CallControls: the list a long press or right click on the microphone or speaker key opens, for the kind it is given."
       }
     },
     {

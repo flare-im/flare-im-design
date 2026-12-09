@@ -111,7 +111,13 @@ fun GroupCallView(
     controlsDisabled: Boolean = false,
     encrypted: Boolean = false,
     onSelectParticipant: ((CallParticipant) -> Unit)? = null,
-    devices: (@Composable () -> Unit)? = null,
+    /** The speaker key opens the speaker list (a headset to route to); see [CallControls]. */
+    speakerPicker: Boolean = false,
+    /** The microphone and speaker in use, under their keys. */
+    microphoneName: String? = null,
+    speakerName: String? = null,
+    /** A key's device list, drawn above the microphone or speaker key it was opened on; see [CallControls]. */
+    devices: (@Composable (kind: FlareCallDeviceKind, close: () -> Unit) -> Unit)? = null,
     /** The failed state's close key. */
     onClose: (() -> Unit)? = null,
 ) {
@@ -212,7 +218,8 @@ fun GroupCallView(
                 onToggleMute = onToggleMute, onToggleCamera = onToggleCamera, onToggleSpeaker = onToggleSpeaker,
                 onSwitchCamera = onSwitchCamera, onHangup = onHangup.takeUnless { state == FlareCallState.Ended },
                 onAddMember = onAddMember, onStartVideo = onStartVideo,
-                disabled = controlsDisabled || state == FlareCallState.Ended, devices = devices)
+                disabled = controlsDisabled || state == FlareCallState.Ended, speakerPicker = speakerPicker,
+                microphoneName = microphoneName, speakerName = speakerName, devices = devices)
         }
     }
 }

@@ -121,7 +121,8 @@ internal fun callViewPeerMarks(
  * start corner; the host shrinks the call into its [CallDock]. [peerMuted] adds mic-off 14 and 对方已静音 after the
  * status line.
  * [localVideoContent] is the host's own camera, a picture-in-picture at the top end corner in video mode.
- * [onStartVideo] draws "switch to video" in an audio call. [devices] is the host's output route key.
+ * [onStartVideo] draws "switch to video" in an audio call. A long press on the microphone or speaker opens [devices]
+ * for that key (see [CallControls]).
  */
 @Composable
 fun CallView(
@@ -151,7 +152,13 @@ fun CallView(
     encrypted: Boolean = false,
     /** The failed state's close key. */
     onClose: (() -> Unit)? = null,
-    devices: (@Composable () -> Unit)? = null,
+    /** The speaker key opens the speaker list (a headset to route to); see [CallControls]. */
+    speakerPicker: Boolean = false,
+    /** The microphone and speaker in use, under their keys. */
+    microphoneName: String? = null,
+    speakerName: String? = null,
+    /** A key's device list, drawn above the microphone or speaker key it was opened on; see [CallControls]. */
+    devices: (@Composable (kind: FlareCallDeviceKind, close: () -> Unit) -> Unit)? = null,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
@@ -226,6 +233,7 @@ fun CallView(
                 onHangup = onHangup.takeUnless { state == FlareCallState.Ended },
                 onStartVideo = onStartVideo,
                 disabled = controlsDisabled || state == FlareCallState.Ended,
+                speakerPicker = speakerPicker, microphoneName = microphoneName, speakerName = speakerName,
                 devices = devices,
             )
         }

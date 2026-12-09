@@ -75,10 +75,13 @@ final class CallStageTests: XCTestCase {
         XCTAssertEqual(CallView.endedText(durationLabel: "", FlareStrings.english), "Call ended")
     }
 
-    func testHangUpTakesItsOwnRowOnlyOnACrowdedPhoneBar() {
-        XCTAssertFalse(CallControlsView.hangupOnOwnRow(otherKeys: 4, compact: true))
-        XCTAssertTrue(CallControlsView.hangupOnOwnRow(otherKeys: 5, compact: true))
-        XCTAssertFalse(CallControlsView.hangupOnOwnRow(otherKeys: 5, compact: false), "a desktop bar stays one row")
+    /// §3.3: hang up stands between the microphone and the speaker, after the row above, in reading order too.
+    @MainActor
+    func testHangUpStandsBetweenTheMicrophoneAndTheSpeaker() throws {
+        let video = CallControlsView(mode: .video, onToggleMute: {}, onToggleCamera: {}, onToggleSpeaker: {}, onHangup: {},
+                                     onAddMember: {})
+        let names = try video.inspect().findAll(ViewType.Button.self).map { try $0.accessibilityLabel().string() }
+        XCTAssertEqual(names, [s.camera, s.addMember, s.microphone, s.hangUp, s.speaker])
     }
 
     func testTheWindowTakesTheModeSizeAndFitsItsContainer() {

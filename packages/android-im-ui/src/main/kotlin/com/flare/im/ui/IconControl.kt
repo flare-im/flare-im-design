@@ -1,7 +1,9 @@
 package com.flare.im.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -17,6 +19,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 
@@ -39,7 +43,8 @@ internal data class FlareIconControlSpec(
  * deliberately denser) that carries [label] as its content description and a button role, or [role]
  * with its on/off state when [checked] is set. [content] is the glyph and any disc behind it, drawn at
  * its own size in the middle of the node; [modifier] places the node and must not size it. Without
- * [onClick] nothing is interactive and nothing is announced: the glyph stays decoration.
+ * [onClick] nothing is interactive and nothing is announced: the glyph stays decoration. [onLongClick] adds a long
+ * press, announced by TalkBack as [onLongClickLabel].
  */
 /**
  * For the [modifier] of a [FlareIconControl] in a dense row: the row reserves only [visual] (the disc the
@@ -74,6 +79,7 @@ internal fun Modifier.flareTouchTargetAround(min: Dp = FlareSizes.touchTarget): 
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 internal fun FlareIconControl(
     label: String,
     onClick: (() -> Unit)?,
@@ -85,13 +91,19 @@ internal fun FlareIconControl(
     minSize: Dp = FlareSizes.touchTarget,
     /** Lets the caller draw its own pressed, hovered and focused looks (the call keys' fills and ring). */
     interactionSource: MutableInteractionSource? = null,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val node = if (onClick == null) {
         Modifier
     } else {
         val indication = LocalIndication.current
-        val action = if (checked != null) {
+        val action = if (onLongClick != null) {
+            Modifier.combinedClickable(interactionSource = interactionSource, indication = indication, enabled = enabled, role = role,
+                onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick)
+                .then(if (checked != null) Modifier.semantics { toggleableState = ToggleableState(checked) } else Modifier)
+        } else if (checked != null) {
             Modifier.toggleable(value = checked, interactionSource = interactionSource, indication = indication, enabled = enabled, role = role) { onClick() }
         } else {
             Modifier.clickable(interactionSource = interactionSource, indication = indication, enabled = enabled, role = role, onClick = onClick)

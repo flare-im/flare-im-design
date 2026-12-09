@@ -32,6 +32,9 @@ const props = withDefaults(
     cameraOn?: boolean;
     speakerOn?: boolean;
     speakerPicker?: boolean;
+    /** The microphone and speaker in use, under their keys. */
+    microphoneName?: string;
+    speakerName?: string;
     /** The host has not yet created a media session; hangup remains available. */
     controlsDisabled?: boolean;
     encrypted?: boolean;
@@ -46,6 +49,8 @@ const emit = defineEmits<{
   (e: "toggleMute"): void;
   (e: "toggleCamera"): void;
   (e: "toggleSpeaker"): void;
+  /** A key's device list opened; see FlareCallControls. */
+  (e: "pickDevices", kind: "microphone" | "speaker"): void;
   (e: "switchCamera"): void;
   (e: "addMember"): void;
   (e: "startVideo"): void;
@@ -165,17 +170,20 @@ const bar = useCallWindow(() => emit("minimize"));
         :camera-on="cameraOn"
         :speaker-on="speakerOn"
         :speaker-picker="speakerPicker"
+        :microphone-name="microphoneName"
+        :speaker-name="speakerName"
         :mode="mode"
         :show-add-member="canAddMember()"
         :can-start-video="canStartVideo"
         @toggle-mute="emit('toggleMute')"
         @toggle-camera="emit('toggleCamera')"
         @toggle-speaker="emit('toggleSpeaker')"
+        @pick-devices="emit('pickDevices', $event)"
         @switch-camera="emit('switchCamera')"
         @add-member="emit('addMember')"
         @start-video="emit('startVideo')"
         @hangup="emit('hangup')"
-      ><template v-if="$slots.devices" #devices><slot name="devices" /></template></FlareCallControls>
+      ><template v-if="$slots.devices" #devices="list"><slot name="devices" v-bind="list" /></template></FlareCallControls>
     </div>
   </div>
 </template>

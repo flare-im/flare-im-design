@@ -19,7 +19,7 @@ public struct CallDevicePickerView:View {
   #if os(macOS)
   panel
   #else
-  // iPhone and iPad route through the host's system key in the control bar's `devices` slot (§12.14).
+  // iPhone and iPad: one system menu picker per group.
   VStack(alignment:.leading,spacing:FlareSizes.spacingMd){
    CapabilityBoundaryView(state:permission,text:permissionText,actionText:actionText,onAction:onPermissionAction){Text(permissionText)}
    ForEach(groups,id:\.kind){group in
@@ -34,7 +34,7 @@ public struct CallDevicePickerView:View {
   #endif
  }
 
- /// §3.6 on a pointer: the panel the host's device key pops over — 280 wide on the call popover colour, radius card,
+ /// §3.6 on a pointer: the panel a microphone or speaker key's list pops over — 280 wide on the call popover colour, radius card,
  /// padding md; per group a 12 title (a spinner after it while the group switches, its rows off) and single-choice
  /// rows 44 high, the name 14 on one line, the chosen one with check 16 at its end.
  private var panel: some View {
