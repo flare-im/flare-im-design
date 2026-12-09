@@ -277,10 +277,8 @@ public struct FlareStickerPackMessage: View {
         let remoteURL = url.flatMap(URL.init(string:)).flatMap {
             ["https", "http"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil
         }
-        return FlareStaticResourceImage(
-            url: bundleURL ?? remoteURL,
-            data: catalog.stickerStaticPreviewData(stickerId: stickerId, packageId: packageId)
-        ) {
+        // The message plays the sticker (a GIF / animated WebP); the picker and previews keep the first frame.
+        return FlareAnimatedBundleImage(url: bundleURL ?? remoteURL) {
             RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
                 .fill(colors.bgHover)
                 .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(colors.borderPrimary))

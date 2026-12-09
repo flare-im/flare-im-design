@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -41,8 +43,9 @@ import kotlin.math.sqrt
  *
  * The kit encodes [qrPayload] itself (byte mode UTF-8, error correction M, smallest version,
  * 4-module quiet zone) and draws crisp modules, dark on a light panel in both themes, so any
- * scanner reads it. Without a payload — or with one too long for a QR code — the frame shows
- * "QR code unavailable" instead; the card never draws a look-alike matrix.
+ * scanner reads it. While [phase] is `loading` or `refreshing` the frame spins; otherwise without a
+ * payload — or with one too long for a QR code — it shows "QR code unavailable" instead; the card
+ * never draws a look-alike matrix.
  */
 @Composable
 fun QRCard(
@@ -78,7 +81,8 @@ fun QRCard(
                 }
             }
         }
-        FlareQrFrame(symbol = symbol, label = "${strings.qrCode}, $name", modifier = Modifier.padding(top = FlareSizes.spacingLg))
+        FlareQrFrame(symbol = symbol, label = "${strings.qrCode}, $name", modifier = Modifier.padding(top = FlareSizes.spacingLg),
+            loading = phase == "loading" || phase == "refreshing")
         if (symbol != null) {
             Text(strings.scanToAddMe, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = FlareSizes.spacingMd),
@@ -117,9 +121,9 @@ fun FlareQrMatrix(payload: String?, label: String, modifier: Modifier = Modifier
     FlareQrFrame(symbol, label, modifier)
 }
 
-/** The scannable square and its light quiet zone, shared by contact and invite cards. */
+/** The scannable square and its light quiet zone, shared by contact and invite cards; a spinner while [loading] a code. */
 @Composable
-internal fun FlareQrFrame(symbol: QrSymbol?, label: String, modifier: Modifier = Modifier) {
+internal fun FlareQrFrame(symbol: QrSymbol?, label: String, modifier: Modifier = Modifier, loading: Boolean = false) {
     val colors = flareColors()
     val strings = flareStrings()
     val frameShape = RoundedCornerShape(FlareSizes.radiusLg)
@@ -129,8 +133,13 @@ internal fun FlareQrFrame(symbol: QrSymbol?, label: String, modifier: Modifier =
             frame.background(colors.bgSecondary).border(1.dp, colors.borderPrimary, frameShape).padding(FlareSizes.spacing2md),
             contentAlignment = Alignment.Center,
         ) {
-            Text(strings.qrCardUnavailable, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
-                textAlign = TextAlign.Center)
+            if (loading) {
+                CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeLg).semantics { contentDescription = strings.loading },
+                    color = colors.primaryText, strokeWidth = 2.dp)
+            } else {
+                Text(strings.qrCardUnavailable, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
+                    textAlign = TextAlign.Center)
+            }
         }
     } else {
         // Scanners expect dark modules on a light ground, whatever the current theme is.

@@ -58,4 +58,20 @@ class EmojiStickerRuntimeCatalogTest {
         assertEquals("file:///tmp/party.webp", FlareEmojiStickerCatalog.stickerAssetUri("party", "my_pack"))
         assertContentEquals(byteArrayOf(9), FlareEmojiStickerCatalog.stickerStaticPreviewBytes("party", "my_pack"))
     }
+
+    @Test
+    fun aStickerMessageReadsItsAnimationFirstThenItsAddress() {
+        assertEquals(
+            listOf("file:///android_asset/emoji-sticker/stickers/default/wave.webp", "https://cdn.example/wave.gif"),
+            flareStickerSources("wave", "gifs", " https://cdn.example/wave.gif "),
+        )
+        FlareEmojiStickerCatalog.registerStickerPacks(
+            listOf(FlareStickerPackRegistration("my_pack", "My Pack", listOf(FlareStickerAssetRegistration("party", "https://cdn.example/party.webp")))),
+        )
+        assertEquals(listOf("https://cdn.example/party.webp"), flareStickerSources("party", "my_pack", "https://cdn.example/party.webp"))
+        // Nothing from the message becomes a path out of the assets, and only a web address is fetched.
+        assertEquals(emptyList(), flareStickerSources("../../secret", null, "file:///data/data/app/secret"))
+        assertEquals(emptyList(), flareStickerSources("wave", "../x", null))
+        assertEquals(listOf("https://cdn.example/a.gif"), flareStickerSources("", null, "https://cdn.example/a.gif"))
+    }
 }

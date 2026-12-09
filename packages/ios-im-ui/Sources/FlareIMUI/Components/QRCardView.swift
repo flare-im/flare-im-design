@@ -9,8 +9,9 @@ import ImageIO
 ///
 /// The kit encodes `qrPayload` with CoreImage (error correction M, UTF-8 bytes, 4-module quiet
 /// zone) and draws it with nearest-neighbour scaling, dark on a light panel in both color
-/// schemes, so any scanner reads it. Without a payload — or with one too long for a QR code —
-/// the frame says "QR code unavailable" instead; the card never draws a look-alike matrix.
+/// schemes, so any scanner reads it. While the code is loading or refreshing the frame spins; without
+/// a payload otherwise — or with one too long for a QR code — it says "QR code unavailable" instead;
+/// the card never draws a look-alike matrix.
 /// Spec: Profile/QRCard (`QRCardView`).
 public struct QRCardView: View {
     private let name: String
@@ -47,7 +48,8 @@ public struct QRCardView: View {
                 Spacer(minLength: 0)
             }
 
-            FlareQRCodeFrame(code: code, label: "\(strings.qrCode), \(name)")
+            FlareQRCodeFrame(code: code, label: "\(strings.qrCode), \(name)",
+                             loading: ["loading", "refreshing"].contains(phase))
                 // The VStack contributes the other 12 points below the identity row.
                 .padding(.top, 4)
 
@@ -116,6 +118,8 @@ public enum FlareQrExport {
 struct FlareQRCodeFrame: View {
     let code: CGImage?
     let label: String
+    /// The code is on its way: the empty frame spins instead of saying the code is unavailable.
+    var loading = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
@@ -135,12 +139,16 @@ struct FlareQRCodeFrame: View {
             } else {
                 Color.clear
                     .aspectRatio(1, contentMode: .fit)
-                    .overlay(
-                        Text(strings.qrCardUnavailable)
-                            .font(.system(size: FlareSizes.fontSizeSm))
-                            .foregroundColor(colors.textTertiary)
-                            .multilineTextAlignment(.center)
-                    )
+                    .overlay {
+                        if loading {
+                            ProgressView().accessibilityLabel(strings.loading)
+                        } else {
+                            Text(strings.qrCardUnavailable)
+                                .font(.system(size: FlareSizes.fontSizeSm))
+                                .foregroundColor(colors.textTertiary)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
                     .padding(FlareSizes.spacing2md)
                     .background(frame.fill(colors.bgSecondary))
             }

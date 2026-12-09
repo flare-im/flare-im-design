@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance } from "vue";
+import { computed, getCurrentInstance, ref, watch } from "vue";
 import FrozenStickerThumb from "../../composer/FrozenStickerThumb/index.vue";
 
 type AssetUrlLoader = () => Promise<string | undefined>;
@@ -23,10 +23,26 @@ const instance = getCurrentInstance();
 // Only a body the host listens to is a button; a sticker in the timeline is plain content.
 const interactive = computed(() => Boolean(instance?.vnode.props?.onClick));
 const hasImage = computed(() => Boolean(props.src || props.loadSrc));
+// An animated sticker known only by its pack and id plays once its address comes back; until then, or if it never
+// does, the frozen first frame stands in.
+const loaded = ref("");
+watch(
+  () => [props.animated, props.src, props.loadSrc] as const,
+  async ([animated, src, load], _previous, onCleanup) => {
+    loaded.value = "";
+    if (!animated || src || !load) return;
+    let live = true;
+    onCleanup(() => { live = false; });
+    const url = (await load().catch(() => undefined))?.trim() ?? "";
+    if (live) loaded.value = url;
+  },
+  { immediate: true },
+);
+const playing = computed(() => (props.animated ? props.src || loaded.value : ""));
 </script>
 <template>
   <component :is="interactive ? 'button' : 'div'" class="fm-sticker" :type="interactive ? 'button' : undefined" @click="interactive && emit('click')">
-    <img v-if="hasImage && animated && src" :src="src" :alt="alt" loading="lazy" decoding="async" />
+    <img v-if="playing" :src="playing" :alt="alt" loading="lazy" decoding="async" />
     <FrozenStickerThumb v-else-if="hasImage" class="fm-sticker__thumb" :src="src" :load-src="loadSrc" :alt="alt" object-fit="contain" />
     <span v-else-if="fallbackText" class="fm-sticker__fallback">{{ fallbackText }}</span>
     <span v-else>{{ emoji }}</span>

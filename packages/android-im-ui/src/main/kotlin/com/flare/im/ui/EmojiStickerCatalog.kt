@@ -152,7 +152,7 @@ object FlareEmojiStickerCatalog {
         return runtimeEmoji.containsKey(normalized) || emojiKeySet.contains(normalized)
     }
 
-    private fun safeComponent(value: String): Boolean = value.matches(Regex("^[A-Za-z0-9_-]+$"))
+    internal fun safeComponent(value: String): Boolean = value.matches(Regex("^[A-Za-z0-9_-]+$"))
 
     /** Adds or replaces per-user emoji assets without changing `[key]` protocol values. */
     @Synchronized

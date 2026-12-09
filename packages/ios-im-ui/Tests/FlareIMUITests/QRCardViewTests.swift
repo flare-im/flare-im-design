@@ -76,6 +76,19 @@ final class QRCardViewTests: XCTestCase {
     }
 
     @MainActor
+    func testWhileTheCodeLoadsOrRefreshesTheFrameSpinsInsteadOfSayingUnavailable() throws {
+        let strings = FlareStrings()
+        for phase in ["loading", "refreshing"] {
+            let card = try QRCardView(name: "Alice", qrPayload: "flare://add/u_1", phase: phase).inspect()
+            XCTAssertNoThrow(try card.find(ViewType.ProgressView.self), phase)
+            XCTAssertThrowsError(try card.find(text: strings.qrCardUnavailable), phase)
+        }
+        let failed = try QRCardView(name: "Alice", qrPayload: nil, phase: "error").inspect()
+        XCTAssertThrowsError(try failed.find(ViewType.ProgressView.self))
+        XCTAssertNoThrow(try failed.find(text: strings.qrCardUnavailable))
+    }
+
+    @MainActor
     func testPayloadShowsALabelledCodeImageAndTheHint() throws {
         let strings = FlareStrings()
         let card = try QRCardView(name: "Alice", qrPayload: "flare://add/u_1").inspect()

@@ -1,5 +1,7 @@
 ## 未发布
 
+- 对齐 Flutter：会话里的贴纸（`FlareStickerPackMessage`）改用 `FlareAnimatedBundleImage` 播放动画（选择器与预览仍为首帧）；`QRCardView` 在 `phase` 为 `loading` / `refreshing` 时框内转圈（读屏「加载中」），不再写「二维码暂不可用」。
+
 - 示例 app 副本收进 Kit：`PluginViewModel.upgradeFloor`（升级提示要问的下限：不需要更新时为 nil，没声明 `minBuild` 时为 0）。
 
 - 钱包首页 PC 版式（`docs/plugin-experience.md` §12.23、§12.24）：`FlareAccountView` 在指针端不画总览标题行（标题留作分组的读屏名），钱包卡两列等宽，每卡只有图标 + 名称、余额与一行「状态 Tag · 查看明细 ›」，卡下一行快捷键、行尾眼睛键；手机不变。money 格式把收入的「+」留在币种前（「+¥5.00」，formats2）。

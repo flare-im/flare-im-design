@@ -40,4 +40,12 @@ final class EmojiStickerRuntimeCatalogTests: XCTestCase {
         XCTAssertEqual(catalog.stickerImageURL(stickerId: "party", packageId: "my_pack"), url)
         XCTAssertEqual(catalog.stickerStaticPreviewData(stickerId: "party", packageId: "my_pack"), Data([9]))
     }
+
+    /// A sticker message plays its animation; the picker and previews keep the first frame.
+    @MainActor
+    func testAStickerMessagePlaysItsAnimation() {
+        let drawn = String(describing: type(of: FlareStickerPackMessage(stickerId: "", url: "https://example.com/party.webp").body))
+        XCTAssertTrue(drawn.contains("FlareAnimatedBundleImage"), drawn)
+        XCTAssertFalse(drawn.contains("FlareStaticResourceImage"), drawn)
+    }
 }

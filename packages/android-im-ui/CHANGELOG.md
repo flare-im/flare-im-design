@@ -1,5 +1,7 @@
 ## 未发布
 
+- 对齐 Flutter：聊天里的贴纸（`StickerMessage` / `FlareStickerPackMessage`）改用 Kit 的动画加载器（`flareEmojiStickerImageLoader`）按原尺寸解码，会动了（多帧 GIF 缩小解码会在后面的帧失败）；来源依次为注册或内置的贴纸、消息里的 http(s) 地址（新内部规则 `flareStickerSources`，非安全文件名的 id 不拼资源路径），都失败画占位。`QRCard` 在 `phase` 为 `loading` / `refreshing` 时框内转圈（读屏「加载中」），不再写「二维码暂不可用」。
+
 - 示例 app 副本收进 Kit：`PluginViewModel.upgradeFloor`（升级提示要问的下限）；`FLARE_PLUGIN_BUNDLE_SHEET_HEIGHT`（480）与 `FLARE_PLUGIN_BUNDLE_SHEET_MAX`（720），`flarePluginBundleSheetHeight` 的上限默认取后者。
 
 - 插件页 K3：带 `currency` 的金额（`PluginValueFormat.Money.currency`）经 `FlarePaymentRules.amountText` 写成「¥1,234.56」「1,234 LABPOINT」（R10，`spec/plugin-view-vectors.json` formats2）；记录行唯一动作是打开页面（无 form、非 danger）时整行为一个按钮、行尾 chevron、不画键（`PluginViewFormat.rowTap`，向量 rowTap）；`RedPacketArch` 改纯色 `redPacketEnd`。

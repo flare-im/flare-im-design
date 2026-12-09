@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,6 +59,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
+import coil.size.Precision
+import coil.size.Size
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -214,8 +218,28 @@ fun FlareEmojiPackMessage(emoji: String, isSelf: Boolean = false) {
 }
 
 /**
- * Sticker message body — resolves a bundled pack sticker by `packageId` +
- * `stickerId`, falling back to a network url, then a placeholder.
+ * Where a sticker message's image is read from, best first: the registered or bundled animation for [stickerId], then
+ * the message's own [url] (http(s) only). An id or pack that is not a plain file name never becomes an asset path.
+ */
+private const val REMOTE_STICKER_MAX_PX = 1024
+
+internal fun flareStickerSources(stickerId: String, packageId: String?, url: String?): List<String> {
+    val sid = stickerId.trim()
+    val net = url?.trim().orEmpty()
+    val bundled = sid.takeIf {
+        FlareEmojiStickerCatalog.safeComponent(it) &&
+            FlareEmojiStickerCatalog.safeComponent(FlareEmojiStickerCatalog.stickerSubdirForPackageId(packageId))
+    }
+    return listOfNotNull(
+        bundled?.let { FlareEmojiStickerCatalog.stickerAssetUri(it, packageId) },
+        net.takeIf { it.startsWith("https://") || it.startsWith("http://") },
+    ).distinct()
+}
+
+/**
+ * Sticker message body — the pack sticker by `packageId` + `stickerId` (registered or bundled), falling back to the
+ * network [url], then a placeholder. It animates: the kit's animated loader, decoded at the image's own size (a
+ * multi-frame GIF scaled down while decoding can fail on its later frames).
  */
 @Composable
 fun FlareStickerPackMessage(
@@ -236,29 +260,41 @@ fun FlareStickerPackMessage(
         h = (h * scale).toInt()
     }
 
-    val net = url?.trim().orEmpty()
-    val sid = stickerId.trim()
-    val preview = FlareEmojiStickerCatalog.stickerStaticPreviewBytes(sid, packageId)
-    FlareStaticCatalogImage(
-        assetPath = if (sid.isNotEmpty() && preview == null) {
-            "${FlareEmojiStickerCatalog.ASSET_ROOT}/stickers/${FlareEmojiStickerCatalog.stickerSubdirForPackageId(packageId)}/$sid.webp"
-        } else null,
-        previewBytes = preview,
-        remoteUrl = FlareEmojiStickerCatalog.stickerRuntimeUri(sid, packageId) ?: net.takeIf(String::isNotEmpty),
+    val context = LocalContext.current
+    val revision by FlareEmojiStickerCatalog.revision.collectAsState()
+    val sources = remember(stickerId, packageId, url, revision) { flareStickerSources(stickerId, packageId, url) }
+    // The next source once one fails to load; past the last, the placeholder.
+    var failed by remember(sources) { mutableIntStateOf(0) }
+    val source = sources.getOrNull(failed)
+    val placeholder = @Composable {
+        Box(
+            Modifier
+                .size(w.dp, h.dp)
+                .clip(RoundedCornerShape(FlareSizes.radiusLg))
+                .background(colors.bgHover)
+                .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusLg)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.SentimentSatisfiedAlt, contentDescription = null, tint = colors.textSecondary)
+        }
+    }
+    if (source == null) {
+        placeholder()
+        return
+    }
+    SubcomposeAsyncImage(
+        // A URL the message carries is someone else's file: decoded no larger than [REMOTE_STICKER_MAX_PX] a side (smaller
+        // ones at their own size), so one huge image cannot exhaust memory. The pack's own stickers decode at their size.
+        model = remember(source) {
+            val size = if (source.startsWith("http")) Size(REMOTE_STICKER_MAX_PX, REMOTE_STICKER_MAX_PX) else Size.ORIGINAL
+            ImageRequest.Builder(context).data(source).size(size).precision(Precision.INEXACT).build()
+        },
+        imageLoader = rememberFlareEmojiStickerLoader(),
         contentDescription = flareStrings().sticker,
         modifier = Modifier.size(w.dp, h.dp),
-        fallback = {
-            Box(
-                Modifier
-                    .size(w.dp, h.dp)
-                    .clip(RoundedCornerShape(FlareSizes.radiusLg))
-                    .background(colors.bgHover)
-                    .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusLg)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Outlined.SentimentSatisfiedAlt, contentDescription = null, tint = colors.textSecondary)
-            }
-        },
+        loading = { placeholder() },
+        error = { placeholder() },
+        onError = { failed += 1 },
     )
 }
 
