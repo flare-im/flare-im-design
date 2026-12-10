@@ -103,7 +103,7 @@ const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open
         >
           <!-- 页头控件标成 overlay chrome:打开时初始焦点先给内容,不落在关闭键上。 -->
           <header v-if="hasHeader" class="flare-modal__header" data-flare-overlay-chrome>
-            <h2 v-if="showTitle" class="flare-modal__title">{{ title }}</h2>
+            <h2 v-if="showTitle" class="flare-modal__title"><slot name="title">{{ title }}</slot></h2>
             <span v-else class="flare-modal__spacer" aria-hidden="true" />
             <div v-if="$slots.actions" class="flare-modal__actions"><slot name="actions" /></div>
             <FlareIconButton

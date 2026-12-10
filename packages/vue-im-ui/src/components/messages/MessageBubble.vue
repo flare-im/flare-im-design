@@ -149,12 +149,9 @@ const isSystemLike = computed(() =>
 );
 // A deleted message is a centred notice in place of its content, like a recall.
 const isDeleted = computed(() => props.message.lifecycle?.mutation === "deleted" && !props.message.isRecalled);
-// System notices ("群聊 X 已创建", "Y 加入群聊") carry a human-readable `body`; show
-// it as centered muted text rather than a chat bubble with a placeholder.
-const systemText = computed(() => {
-  const c = props.message.content as Record<string, unknown> | undefined;
-  return String(c?.body ?? c?.text ?? "").trim();
-});
+const systemText = computed(() => previewTextFromMessageContent(
+  props.message.content, locale.value, props.message.textPreview,
+));
 const isRecalled = computed(() => props.message.isRecalled || isDeleted.value);
 const deliveryStatus = computed(() => resolveMessageStatus(props.message));
 const reactions = computed(() =>

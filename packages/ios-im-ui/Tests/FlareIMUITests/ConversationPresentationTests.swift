@@ -24,13 +24,20 @@ final class ConversationPresentationTests: XCTestCase {
     }
     @MainActor
     func testRowOwnsOneRealButtonAndDoesNotInventAnAction() throws {
-        var selected: String?
         let item = ConversationRowData(id: "one", title: "Chat")
-        let row = ConversationRowView(item: item, onSelect: { selected = $0.id })
-        let buttons = try row.inspect().findAll(ViewType.Button.self)
-        XCTAssertEqual(buttons.count, 1)
-        try buttons[0].tap()
-        XCTAssertEqual(selected, "one")
+        for hasMenu in [false, true] {
+            var selected: [String] = []
+            let row = ConversationRowView(
+                item: item, onSelect: { selected.append($0.id) },
+                onLongPress: hasMenu ? { _ in XCTFail("Button activation cannot open the long-press menu") } : nil
+            )
+            let buttons = try row.inspect().findAll(ViewType.Button.self).filter {
+                (try? $0.labelView().find(text: item.title)) != nil
+            }
+            XCTAssertEqual(buttons.count, 1)
+            try XCTUnwrap(buttons.first).tap()
+            XCTAssertEqual(selected, ["one"])
+        }
         XCTAssertTrue(try ConversationRowView(item: item).inspect().findAll(ViewType.Button.self).isEmpty)
     }
 }

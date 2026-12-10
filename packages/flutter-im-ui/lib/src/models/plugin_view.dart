@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../tokens/flare_strings.dart';
-import 'capability_ui.dart' show flarePaymentAmountText;
 import 'display_name.dart';
 import 'plugin_layout.dart' show flarePluginShowsCounter;
 import '../components/flare_icon.dart' show flareIconNames;

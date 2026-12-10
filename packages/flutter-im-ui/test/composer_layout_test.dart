@@ -241,7 +241,10 @@ void main() {
     );
     await tester.tap(find.byIcon(flareIconMap['rich-text']!));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('composer-format-heading')));
+    final heading = tester.getRect(
+      find.byKey(const ValueKey('composer-format-heading')),
+    );
+    await tester.tapAt(heading.topLeft + const Offset(1, 1));
     await tester.pump();
     for (final id in [
       'paragraph',
@@ -255,11 +258,81 @@ void main() {
       expect(find.byKey(ValueKey('composer-format-$id')), findsOneWidget);
     }
     expect(find.byKey(const ValueKey('composer-format-bold')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('composer-format-heading-3')));
+    final level = tester.getRect(
+      find.byKey(const ValueKey('composer-format-heading-3')),
+    );
+    await tester.tapAt(level.bottomRight - const Offset(1, 1));
     await tester.pump();
     expect(find.text('H3'), findsOneWidget);
     expect(find.byKey(const ValueKey('composer-format-bold')), findsOneWidget);
   });
+
+  for (final (viewport, slotHeight) in [
+    (390.0, FlareSizes.touchTargetMin),
+    (1024.0, FlareSizes.controlHeightSm),
+  ]) {
+    testWidgets(
+      'coarse rich toolbar answers taps across each reserved slot at $viewport',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(viewport, 800);
+        addTearDown(tester.view.reset);
+
+        Widget host({bool disabled = false}) => MaterialApp(
+          home: FlarePlatformScope(
+            adapter: const FlareUnsupportedPlatformAdapter(
+              capabilities: FlarePlatformCapabilities(
+                pointer: FlarePointerKind.coarse,
+              ),
+            ),
+            child: Scaffold(
+              body: FlareComposer(rich: true, disabled: disabled),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(host());
+        final editor = find.byType(ExtendedTextField);
+        TextStyle? editorStyle() =>
+            tester.widget<ExtendedTextField>(editor).style;
+        final bold = find.byKey(const ValueKey('composer-format-bold'));
+        final strike = find.byKey(const ValueKey('composer-format-strike'));
+        final boldRect = tester.getRect(bold);
+        final strikeRect = tester.getRect(strike);
+        expect(boldRect.size, Size(FlareSizes.touchTargetMin, slotHeight));
+        expect(strikeRect.left, boldRect.right);
+        final glyph = find.descendant(of: bold, matching: find.text('B'));
+        expect(
+          (tester.getCenter(glyph) - boldRect.center).distance,
+          lessThan(1),
+        );
+        expect(
+          find.byTooltip(const FlareStrings().composerBold),
+          findsOneWidget,
+        );
+
+        await tester.tapAt(boldRect.topCenter + const Offset(0, 1));
+        await tester.pump();
+        expect(editorStyle()?.fontWeight, FontWeight.bold);
+        expect(editorStyle()?.decoration, isNull);
+
+        await tester.tapAt(boldRect.bottomRight - const Offset(1, 1));
+        await tester.pump();
+        expect(editorStyle()?.fontWeight, FontWeight.normal);
+        expect(editorStyle()?.decoration, isNull);
+
+        await tester.tapAt(strikeRect.topLeft + const Offset(1, 1));
+        await tester.pump();
+        expect(editorStyle()?.fontWeight, FontWeight.normal);
+        expect(editorStyle()?.decoration, TextDecoration.lineThrough);
+
+        await tester.pumpWidget(host(disabled: true));
+        await tester.tapAt(tester.getRect(bold).topCenter + const Offset(0, 1));
+        await tester.pump();
+        expect(editorStyle()?.fontWeight, FontWeight.normal);
+      },
+    );
+  }
 
   testWidgets(
     'desktop rich toolbar starts left and exposes Web P and H labels',

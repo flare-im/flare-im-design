@@ -12,7 +12,7 @@ test("the bundle host runs a sandboxed page over its bridge", async ({ page }) =
   await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
 
   const content = page.frameLocator('iframe[data-bundle-frame="true"]').first();
-  // host.hello, then plugin.query: the page lists what the local bridge answered.
+  // host.hello, then plugin.http: the page lists what the local bridge answered.
   await expect(content.getByText("周五下午全员会议")).toBeVisible();
   await expect(content.getByText("新版考勤制度上线")).toBeVisible();
   // The frame's origin is opaque: it cannot read the host's storage.

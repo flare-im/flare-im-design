@@ -9,30 +9,23 @@
  * - captureDocument: `FlareDocumentCapture` over the camera (`getUserMedia`, the back camera when there is one) and the
  *   file picker; the kit frames, compresses and strips the photo, the engine uploads it.
  * - pickFile: the file picker, checked against the request's `accept` and `maxBytes`.
- * - confirmPayment: `FlarePaymentConfirmation` with the kit's six-cell `FlarePinInput` in its credential slot; the
- *   answer is `{confirmation: {method: "paymentPassword", password}}`, which the payment provider verifies. The password
- *   lives only in this sheet. When the request `reportsOutcome`, the sheet stays up, busy (every key locked, no way
- *   out), after the answer: the engine either asks again for the same order with `error` (the provider refused that
- *   password: shown in the sheet, unlocked for another try) or sends the `paymentSettled` notice, which closes it.
  * - locateOnce: one fix from `navigator.geolocation` (the consent prompt came first; the browser asks its own).
  * Anything else, or a host that cannot, answers `{unavailable: true}`.
  */
-import { computed, inject, onBeforeUnmount, ref, shallowRef, useSlots, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, useSlots, watch } from "vue";
 import CorePluginAudioCapture from "./CorePluginAudioCapture.vue";
+import FlareProtectedViewer from "./FlareProtectedViewer.vue";
+import FlareSealedPanel from "./FlareSealedPanel.vue";
+import CorePluginFlowStack from "./CorePluginFlowStack.vue";
 import {
   FlareCapabilityConsent,
   FlareBottomSheet,
   FlareButton,
   FlareDocumentCapture,
-  FlarePaymentConfirmation,
-  FlarePinInput,
   flareCapabilityConsentAnswer,
-  flarePaymentAmountText,
-  useFlareI18n,
   type FlareCapabilityConsentDecision,
   type FlareCapturedDocument,
   type FlareDocumentSide,
-  type FlarePaymentOrder,
 } from "@flareim/design-vue";
 import {
   browserLocateOnce,
@@ -41,74 +34,45 @@ import {
   corePluginCapabilityMethodKnown,
   type CorePluginCapabilityRequestFeed,
   type CorePluginCapabilityResult,
+  type CorePluginIdentity,
+  type CorePluginReauthenticate,
 } from "./capabilityRequests";
 import { offerCapturedPhoto } from "./capturedPhotos";
-import { pluginUiErrorTextKey, type CorePluginErrorText } from "./context";
+import type { CorePluginFlowHostOptions } from "./context";
 
 const props = defineProps<{
   /** The requests the host forwards (`createCorePluginCapabilityRequestFeed().requests`). */
   requests: CorePluginCapabilityRequestFeed;
   /** `plugin.capability_complete` (the core SDK's `completePluginCapabilityRequest`). */
   complete: (requestId: number, result: CorePluginCapabilityResult) => Promise<void>;
-  /**
-   * The plugin's name as the catalog gives it; the plugin id while unknown. A payment names the order's `requestedBy`
-   * plugin when this knows it, else the requesting plugin.
-   */
-  pluginName?: (pluginId: string) => string | undefined | Promise<string | undefined>;
-  /** The label and placeholder of the payment password in the confirmation sheet (the host's copy). */
-  paymentPasswordLabel: string;
+  pluginIdentity?: (pluginId: string, locale?: string) => CorePluginIdentity | undefined | Promise<CorePluginIdentity | undefined>;
+  flows?: CorePluginFlowHostOptions;
+  reauthenticate?: CorePluginReauthenticate;
+  readProtectedFile?: (requestId: number) => Promise<{ contentType: string; bytes: number[] }>;
   /** One fix at the precision asked; defaults to the browser's location API. */
   locate?: (precision: "coarse" | "fine") => Promise<{ latitude: number; longitude: number; accuracyM?: number } | null>;
   /** The file picker; defaults to the browser's. */
   pickFile?: (accept: readonly string[], capability: string) => Promise<Blob | null>;
   deviceLabels?: { camera: string; image: string; file: string; unavailable: string };
-  /**
-   * The host's words for why the payment provider refused a password (`{reason, machineReason}`: the `sdk.plugin.*` key
-   * and the provider's code); defaults to the one given to `provideCorePluginUi`, then the kit's generic line.
-   */
-  errorText?: CorePluginErrorText;
-}>();
-
-/** A page the viewer asked to open from a capability screen (the payment's top up). */
-type CorePluginCapabilityPageTarget = { pluginId: string; page: string };
-const emit = defineEmits<{
-  /** Top up from an insufficient payment: the request is answered cancelled first; the host opens this page. */
-  openPage: [target: CorePluginCapabilityPageTarget];
 }>();
 const slots = useSlots();
 
 type Pending = { requestId: number; method: string; request: Record<string, unknown> };
 const queue = shallowRef<Pending[]>([]);
 const current = computed(() => queue.value[0]);
-const name = ref("");
+const identity = shallowRef<{ head: Pending; plugin: CorePluginIdentity }>();
+const name = computed(() => identity.value?.head === current.value
+  ? identity.value?.plugin.name ?? "" : text(current.value?.request.pluginId));
+const icon = computed(() => identity.value?.head === current.value ? identity.value?.plugin.icon : undefined);
 const busy = ref(false);
+let reauthScope: AbortController | undefined;
+let openedViewer: Pending | undefined;
 let disposed = false;
 
-const { t } = useFlareI18n();
-const providedErrorText = inject(pluginUiErrorTextKey, () => undefined);
-/** The payment answered with a password whose outcome the engine reports: its sheet stays, busy, until then. */
-let settling: Pending | undefined;
-const orderIdOf = (request: Record<string, unknown>) => text((request.order as Record<string, unknown> | undefined)?.orderId);
-function settled(): void {
-  settling = undefined;
-  queue.value = queue.value.slice(1);
-  busy.value = false;
-}
-
 const stop = props.requests((request) => {
-  const waiting = settling;
-  const sameOrder = (pluginId: unknown, orderId: string) =>
-    !!waiting && text(pluginId) === text(waiting.request.pluginId) && !!orderId && orderId === orderIdOf(waiting.request);
-  // A notice, never queued nor answered: the engine is done with the confirmation the sheet may be waiting on.
-  if (request.method === "paymentSettled") {
-    if (sameOrder(request.request.pluginId, text(request.request.orderId))) settled();
-    return;
-  }
-  // The engine asks again for that order (the provider refused the password): the same sheet, with why.
-  if (request.method === "confirmPayment" && sameOrder(request.request.pluginId, orderIdOf(request.request))) {
-    settling = undefined;
-    queue.value = [request, ...queue.value.slice(1)];
-    busy.value = false;
+  if (request.method === "closeFlow") return;
+  if (request.method === "openFlow") {
+    if (!props.flows) void props.complete(request.requestId, { unavailable: true }).catch(() => undefined);
     return;
   }
   queue.value = [...queue.value, request];
@@ -117,9 +81,12 @@ onBeforeUnmount(() => {
   disposed = true;
   stop();
   stopCamera();
-  password.value = "";
+  reauthScope?.abort();
   // Nothing on screen answers what is still waiting: tell the engine now rather than in ten minutes.
-  for (const pending of queue.value) void props.complete(pending.requestId, { unavailable: true }).catch(() => undefined);
+  for (const pending of queue.value) {
+    if (pending === openedViewer) continue;
+    void props.complete(pending.requestId, { unavailable: true }).catch(() => undefined);
+  }
   queue.value = [];
 });
 
@@ -137,17 +104,34 @@ const list = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is 
 const bytesLimit = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0);
 
 // Each new head request: its plugin's name, then whatever needs no screen runs at once.
-watch(current, async (head) => {
+watch(current, async (head, _before, onCleanup) => {
   stopCamera();
-  password.value = "";
   if (!head) return;
   const pluginId = text(head.request.pluginId);
-  const requestedBy = head.method === "confirmPayment" ? text((head.request.order as Record<string, unknown> | undefined)?.requestedBy) : "";
-  name.value = pluginId;
-  const nameOf = (id: string) => Promise.resolve(id ? props.pluginName?.(id) : undefined).catch(() => undefined);
-  void nameOf(requestedBy).then((by) => by || nameOf(pluginId)).then((resolved) => {
-    if (current.value === head && resolved) name.value = resolved;
-  });
+  identity.value = undefined;
+  if (head.method === "restoreSession") {
+    if (!slots.restoreSession) await answer({ unavailable: true });
+    return;
+  }
+  void Promise.resolve().then(() => pluginId ? props.pluginIdentity?.(pluginId) : undefined).then((resolved) => {
+    if (current.value !== head || !resolved) return;
+    identity.value = { head, plugin: resolved };
+  }).catch(() => undefined);
+  if (head.method === "reauthenticate") {
+    const scope = new AbortController();
+    reauthScope = scope;
+    onCleanup(() => scope.abort());
+    await runReauth(head, scope.signal);
+    return;
+  }
+  if (head.method === "collectSealed" && !sealed.value) {
+    await answer({ unavailable: true });
+    return;
+  }
+  if (head.method === "viewProtected" && !viewer.value) {
+    await answer({ unavailable: true });
+    return;
+  }
   if (!corePluginCapabilityMethodKnown(head.method)) { await answer({ unavailable: true }); return; }
   if (head.method === "scanCode" && !slots.scan) await answer({ unavailable: true });
   else if (head.method === "pickFile" && head.request.capability === "microphone" &&
@@ -157,6 +141,56 @@ watch(current, async (head) => {
   else if (head.method === "locateOnce") await runLocate(head);
   else if (head.method === "captureDocument" || (head.method === "pickFile" && head.request.capability === "camera")) void startCamera();
 }, { flush: "post" });
+
+const sealed = computed(() => {
+  const head = current.value;
+  if (head?.method !== "collectSealed") return undefined;
+  const { pluginId, kind, prompt } = head.request;
+  if (!text(pluginId) || !text(prompt) || (kind !== "pin" && kind !== "password")) return undefined;
+  return {
+    requestId: head.requestId, kind, prompt: text(prompt),
+    submit: (secret: string) => { if (current.value === head) void answer({ secret }); },
+    cancel: () => { if (current.value === head) void answer({ cancelled: true }); },
+  } as const;
+});
+const viewer = computed(() => {
+  const head = current.value;
+  const read = props.readProtectedFile;
+  if (head?.method !== "viewProtected" || !read) return undefined;
+  function finish(result: CorePluginCapabilityResult): void {
+    if (current.value !== head) return;
+    if (openedViewer === head) {
+      openedViewer = undefined;
+      queue.value = queue.value.slice(1);
+    } else void answer(result);
+  }
+  return {
+    requestId: head.requestId,
+    read: () => read(head.requestId),
+    opened: () => {
+      if (current.value !== head || openedViewer === head) return;
+      openedViewer = head;
+      void props.complete(head.requestId, { opened: true }).catch(() => finish({ unavailable: true }));
+    },
+    unavailable: () => finish({ unavailable: true }),
+    close: () => finish({ cancelled: true }),
+  };
+});
+async function runReauth(head: Pending, signal: AbortSignal): Promise<void> {
+  const { pluginId, action, expectedRevision, challenge } = head.request;
+  if (!props.reauthenticate || typeof pluginId !== "string" || !pluginId ||
+      (action !== "setup" && action !== "change" && action !== "reset") ||
+      typeof expectedRevision !== "string" || !/^\d+$/.test(expectedRevision)) {
+    await answer({ unavailable: true });
+    return;
+  }
+  const result = await props.reauthenticate({ pluginId, action, expectedRevision, challenge }, signal).catch(() => undefined);
+  if (signal.aborted || current.value !== head) return;
+  if (result === null) await answer({ cancelled: true });
+  else if (result?.challengeId && result.reauthProof) {
+    await answer({ completion: { challengeId: result.challengeId, reauthProof: result.reauthProof, expectedRevision } });
+  } else await answer({ unavailable: true });
+}
 
 // ---- consent ----
 const consent = computed(() => (current.value?.method === "consent" ? current.value.request : undefined));
@@ -257,80 +291,12 @@ function captureCancelled(): void {
   void answer({ cancelled: true });
 }
 
-// ---- confirmPayment ----
-const payment = computed<FlarePaymentOrder | undefined>(() => {
-  if (current.value?.method !== "confirmPayment") return undefined;
-  const order = current.value.request.order as Partial<FlarePaymentOrder> | undefined;
-  return order && typeof order.orderId === "string" && typeof order.amount === "string" && typeof order.currency === "string"
-    && typeof order.expiresAtMs === "number"
-    ? { orderId: order.orderId, amount: order.amount, currency: order.currency, payee: text(order.payee), title: text(order.title),
-      expiresAtMs: order.expiresAtMs }
-    : undefined;
-});
-// The engine adds both only when the viewer's balance is short: a positive decimal in the order's currency, and the
-// page that tops it up ({kind: "page", page, pluginId?}; the requesting plugin when pluginId is absent).
-const paymentOrder = computed(() => (payment.value ? current.value?.request.order as Record<string, unknown> : undefined));
-const paymentShortfall = computed(() => {
-  const value = paymentOrder.value?.shortfall;
-  if (typeof value !== "string" || !/^\d+(\.\d+)?$/.test(value) || !/[1-9]/.test(value)) return undefined;
-  return flarePaymentAmountText(value, payment.value!.currency) ?? value;
-});
-const paymentTopUp = computed<CorePluginCapabilityPageTarget | undefined>(() => {
-  const target = paymentOrder.value?.topUp as Record<string, unknown> | undefined;
-  if (!target || target.kind !== "page" || !text(target.page)) return undefined;
-  return { pluginId: text(target.pluginId) || text(current.value?.request.pluginId), page: text(target.page) };
-});
-watch([current, payment], ([head, order]) => {
-  // A malformed order cannot be shown, so it cannot be confirmed.
-  if (head?.method === "confirmPayment" && !order) void answer({ unavailable: true });
-});
-const password = ref("");
-const passwordReady = computed(() => /^\d{6}$/.test(password.value));
-// Why the provider refused the last password for this order (a re-asked request's `error`), in the host's words.
-const paymentError = computed(() => {
-  const error = payment.value ? current.value?.request.error : undefined;
-  if (!error || typeof error !== "object" || busy.value) return undefined;
-  const { key, code, message } = error as { key?: unknown; code?: unknown; message?: unknown };
-  if (text(message)) return text(message);
-  const cause = { reason: text(key), machineReason: text(code) || undefined };
-  return (props.errorText ?? providedErrorText)(cause) ?? t("pluginRuntime.rejected");
-});
-function confirmPayment(): void {
-  const head = current.value;
-  if (!passwordReady.value || busy.value || head?.method !== "confirmPayment") return;
-  busy.value = true;
-  const proof = { method: "paymentPassword", password: password.value };
-  password.value = "";
-  // An engine that reports no outcome: answered and closed, as before.
-  if (head.request.reportsOutcome !== true) { void answer({ confirmation: proof }); return; }
-  // §4.3 busy until the engine settles this order or asks again with why.
-  settling = head;
-  void props.complete(head.requestId, { confirmation: proof }).catch(() => {
-    // The engine no longer waits for it: nothing follows.
-    if (settling === head) settled();
-  });
-}
-// The request the sheet shows now: a second event in the same tick (start again, then the sheet's close) must not
-// answer the next queued payment, which the sheet has not drawn yet.
-let paymentShownId: number | undefined;
-watch(payment, (order) => { paymentShownId = order ? current.value?.requestId : undefined; }, { immediate: true });
-/** Cancel, close, or start again after expiry (§4.3): answered cancelled once; the page that asked can send again. */
-function paymentCancelled(): boolean {
-  const head = current.value;
-  if (head?.method !== "confirmPayment" || head.requestId !== paymentShownId || settling === head) return false;
-  paymentShownId = undefined;
-  password.value = "";
-  void answer({ cancelled: true });
-  return true;
-}
-function topUp(): void {
-  const target = paymentTopUp.value;
-  if (!target || busy.value) return;
-  if (paymentCancelled()) emit("openPage", target);
-}
 </script>
 
 <template>
+  <slot v-if="current?.method === 'restoreSession'" name="restoreSession"
+    :key="current.requestId" :request="current.request" :answer="deviceAnswer(current)" />
+  <CorePluginFlowStack v-if="flows" :options="flows" :requests="requests" :complete="complete" :plugin-identity="pluginIdentity" />
   <FlareCapabilityConsent
     v-if="consent"
     :open="true"
@@ -341,6 +307,7 @@ function topUp(): void {
   />
   <FlareDocumentCapture
     v-if="capture"
+    :key="current?.requestId"
     :open="true"
     :side="side"
     :accept="list(capture.accept)"
@@ -355,6 +322,18 @@ function topUp(): void {
       <video v-if="stream" ref="video" class="core-plugin-capability-camera" autoplay playsinline muted />
     </template>
   </FlareDocumentCapture>
+  <FlareSealedPanel
+    v-if="sealed"
+    :key="sealed.requestId"
+    :kind="sealed.kind"
+    :prompt="sealed.prompt"
+    :plugin-name="name"
+    :plugin-icon="icon"
+    :submit="sealed.submit"
+    @cancel="sealed.cancel"
+  />
+  <FlareProtectedViewer v-if="viewer" :key="viewer.requestId" :read="viewer.read"
+    @opened="viewer.opened" @unavailable="viewer.unavailable" @close="viewer.close" />
   <FlareBottomSheet v-if="picking && audioPick" :key="picking.requestId" :open="true" :title="name" @close="answer({ cancelled: true })">
     <CorePluginAudioCapture :accept="list(picking.request.accept)" :max-bytes="bytesLimit(picking.request.maxBytes)"
       :onAnswer="deviceAnswer(picking)" />
@@ -373,25 +352,6 @@ function topUp(): void {
   <FlareBottomSheet v-if="scanning && slots.scan" :key="scanning.requestId" :open="true" :title="name" @close="answer({ cancelled: true })">
     <slot name="scan" :answer="deviceAnswer(scanning)" />
   </FlareBottomSheet>
-  <FlarePaymentConfirmation
-    v-if="payment"
-    :open="true"
-    :order="payment"
-    :plugin-name="name"
-    :busy="busy"
-    :error="paymentError"
-    :confirm-disabled="!passwordReady"
-    :shortfall="paymentShortfall"
-    @confirm="confirmPayment"
-    @cancel="paymentCancelled"
-    @expire="password = ''"
-    @start-again="paymentCancelled"
-    @top-up="topUp"
-  >
-    <template #credential>
-      <FlarePinInput v-model="password" :label="paymentPasswordLabel" :disabled="busy" :error="!!paymentError" />
-    </template>
-  </FlarePaymentConfirmation>
 </template>
 
 <style scoped>

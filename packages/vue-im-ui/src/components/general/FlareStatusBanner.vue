@@ -15,6 +15,7 @@
 import type { FlareTone } from "../../shared/contracts/tone";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import FlareIcon from "./FlareIcon.vue";
+import type { FlareIconName } from "../../shared/icons";
 
 withDefaults(
   defineProps<{
@@ -28,8 +29,10 @@ withDefaults(
     title?: string;
     /** Draw a close key that reports `dismiss`; the host removes the banner and remembers it. */
     dismissible?: boolean;
+    icon?: FlareIconName;
+    announce?: boolean;
   }>(),
-  { tone: "info", dot: true, pulse: false, floating: false, title: undefined, dismissible: false },
+  { tone: "info", dot: true, pulse: false, floating: false, title: undefined, dismissible: false, announce: true },
 );
 const emit = defineEmits<{ (e: "action"): void; (e: "dismiss"): void }>();
 const { t } = useFlareI18nOptional();
@@ -39,11 +42,12 @@ const { t } = useFlareI18nOptional();
   <div
     class="flare-status-banner"
     :class="[`flare-status-banner--${tone}`, { 'is-floating': floating }]"
-    role="status"
-    aria-live="polite"
+    :role="announce ? 'status' : undefined"
+    :aria-live="announce ? 'polite' : undefined"
   >
+    <FlareIcon v-if="icon" :name="icon" />
     <span
-      v-if="dot"
+      v-else-if="dot"
       aria-hidden="true"
       class="flare-status-banner__dot"
       :class="{ 'flare-status-banner__dot--pulse': pulse }"

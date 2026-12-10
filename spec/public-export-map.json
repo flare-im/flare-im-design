@@ -2543,32 +2543,6 @@
       }
     },
     {
-      "name": "PaymentConfirmation",
-      "status": "stable",
-      "platforms": {
-        "vue": {
-          "package": "@flareim/design-vue",
-          "symbol": "FlarePaymentConfirmation",
-          "sourcePath": "packages/vue-im-ui/src/components/messages/FlarePaymentConfirmation.vue"
-        },
-        "flutter": {
-          "package": "flare_im_design",
-          "symbol": "FlarePaymentConfirmation",
-          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_payment_confirmation.dart"
-        },
-        "compose": {
-          "package": "com.flare.im:im-ui-compose",
-          "symbol": "FlarePaymentConfirmation",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlarePaymentConfirmation.kt"
-        },
-        "ios": {
-          "package": "FlareIMUI",
-          "symbol": "FlarePaymentConfirmation",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlarePaymentConfirmation.swift"
-        }
-      }
-    },
-    {
       "name": "CapabilityConsent",
       "status": "stable",
       "platforms": {

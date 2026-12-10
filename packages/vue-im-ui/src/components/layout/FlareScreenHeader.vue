@@ -7,6 +7,7 @@ withDefaults(defineProps<{
   eyebrow?: string;
   meta?: string;
   compact?: boolean;
+  wrap?: boolean;
   appearance?: "destination";
   as?: "header" | "div";
 }>(), { as: "header" });
@@ -14,7 +15,7 @@ const { isH5 } = useFlareAdaptiveSafe();
 </script>
 
 <template>
-  <component :is="as" class="flare-screen-header" :class="{ 'flare-screen-header--compact': compact, 'flare-screen-header--destination': appearance === 'destination', 'flare-screen-header--embedded': as === 'div' }">
+  <component :is="as" class="flare-screen-header" :class="{ 'flare-screen-header--compact': compact, 'flare-screen-header--destination': appearance === 'destination', 'flare-screen-header--embedded': as === 'div', 'flare-screen-header--wrap': wrap }">
     <!-- Back, a profile avatar, a picker: what the screen is reached through, before its title. -->
     <div v-if="$slots.leading" class="flare-screen-header__leading"><slot name="leading" /></div>
     <div class="flare-screen-header__heading">
@@ -73,6 +74,8 @@ const { isH5 } = useFlareAdaptiveSafe();
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.flare-screen-header--wrap .flare-screen-header__title,
+.flare-screen-header--wrap .flare-screen-header__meta { white-space: normal; overflow-wrap: anywhere; }
 .flare-screen-header__actions {
   display: inline-flex;
   align-items: center;

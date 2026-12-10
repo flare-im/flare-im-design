@@ -37,7 +37,9 @@ export interface FlarePluginAction {
 export type FlarePluginActionTarget =
   | { kind: "native"; capability: string; params?: Record<string, unknown>; into?: string }
   | { kind: "operation"; operation: string }
-  | { kind: "page"; page: string; pluginId?: string };
+  | { kind: "page"; page: string; pluginId?: string }
+  | { kind: "flow"; pluginId?: string; flow: string; input?: unknown }
+  | { kind: "complete"; output?: unknown };
 
 /** Host capabilities that write a file into an upload input (file, image, document). */
 export const FLARE_PLUGIN_UPLOAD_CAPABILITIES: ReadonlyArray<string> = ["documentCapture", "selectImage", "camera", "selectFile"];

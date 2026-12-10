@@ -1,13 +1,14 @@
 /**
  * CorePluginCapabilityHost: each engine request answered once, in order, with the kit's screen for it. Consent answers
- * the decision as it is (the engine keeps only "always"); a payment answers the password as the proof and never keeps
- * it; a location and a pick need no screen; an unknown method and an unmounted host answer unavailable.
+ * the decision as it is. A location and a pick need no screen. An unknown method or an unmounted host answers unavailable.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, type Component } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { FlareButton, FlareCapabilityConsent, FlareDocumentCapture, FlarePaymentConfirmation, FlarePinInput } from "@flareim/design-vue";
-import { takeCapturedPhoto } from "../src/capturedPhotos";
+import { FlareButton, FlareCapabilityConsent, FlareDocumentCapture } from "@flareim/design-vue";
+import FlareProtectedViewer from "../src/FlareProtectedViewer.vue";
+import FlareSealedPanel from "../src/FlareSealedPanel.vue";
+import { takeCapturedPhoto, watchCapturedPhoto } from "../src/capturedPhotos";
 import { provideFlareVoiceRecorder, type FlareVoiceCaptureSession, type FlareVoiceRecorderAdapter } from "@flareim/design-vue/composables";
 import { useFlareI18nProvider } from "@flareim/design-vue/i18n";
 import {
@@ -23,8 +24,8 @@ function render(props: Record<string, unknown> = {}, recorder?: FlareVoiceRecord
   const wrapper = mount(defineComponent({ setup() {
     useFlareI18nProvider("en-US");
     if (recorder) provideFlareVoiceRecorder(recorder);
-    return () => h(CorePluginCapabilityHost as Component, { requests: hub.requests, complete, paymentPasswordLabel: "Payment PIN",
-      pluginName: (id: string) => (id === "plugin.sample" ? "Demo" : undefined), ...props });
+    return () => h(CorePluginCapabilityHost as Component, { requests: hub.requests, complete,
+      pluginIdentity: (id: string) => (id === "plugin.sample" ? { name: "Demo", icon: "file" } : undefined), ...props });
   } }), { attachTo: document.body });
   mounted.push(wrapper);
   return { wrapper, hub, complete };
@@ -41,11 +42,11 @@ describe("CorePluginCapabilityHost", () => {
 
   it("answers consent with the viewer's decision as it is, with the plugin's name", async () => {
     const { wrapper, hub, complete } = render();
-    hub.announce({ requestId: 7, method: "consent", request: { pluginId: "plugin.sample", pluginVersion: "0.6.0", capability: "paymentConfirmation" } });
+    hub.announce({ requestId: 7, method: "consent", request: { pluginId: "plugin.sample", pluginVersion: "0.6.0", capability: "documentCapture" } });
     await flushPromises();
     const consent = wrapper.getComponent(FlareCapabilityConsent);
     expect(consent.props("pluginName")).toBe("Demo");
-    expect(consent.props("capability")).toBe("paymentConfirmation");
+    expect(consent.props("capability")).toBe("documentCapture");
     consent.vm.$emit("decide", "once");
     await flushPromises();
     expect(complete).toHaveBeenCalledWith(7, { decision: "once" });
@@ -54,15 +55,139 @@ describe("CorePluginCapabilityHost", () => {
 
   it("hands a captured document photo to the page once, then answers the file", async () => {
     const { wrapper, hub, complete } = render();
-    hub.announce({ requestId: 4, method: "captureDocument", request: { pluginId: "plugin.docs", side: "back" } });
+    const stop = watchCapturedPhoto("plugin.docs", "back", () => {});
+    hub.announce({ requestId: 4, method: "captureDocument", request: { pluginId: "plugin.docs", side: "back", accept: ["image/jpeg"], maxBytes: 64 } });
     await flushPromises();
-    wrapper.getComponent(FlareDocumentCapture).vm.$emit("done", { fileName: "back.jpg", contentType: "image/jpeg", bytes: new Uint8Array([1, 2, 3]) });
+    const panel = wrapper.getComponent(FlareDocumentCapture);
+    expect(panel.props()).toMatchObject({ side: "back", accept: ["image/jpeg"], maxBytes: 64 });
+    panel.vm.$emit("done", { fileName: "back.jpg", contentType: "image/jpeg", bytes: new Uint8Array([1, 2, 3]) });
     await flushPromises();
     const photo = takeCapturedPhoto("plugin.docs", "back");
+    stop();
     expect(photo?.type).toBe("image/jpeg");
     expect(photo?.size).toBe(3);
     expect(takeCapturedPhoto("plugin.docs", "back")).toBeUndefined();
     expect(complete).toHaveBeenCalledWith(4, { file: { fileName: "back.jpg", contentType: "image/jpeg", bytes: [1, 2, 3] } });
+  });
+
+  it("answers a sealed PIN once with digits only and clears the field before the reply", async () => {
+    const { wrapper, hub, complete } = render();
+    hub.announce({ requestId: 52, method: "collectSealed", request: { pluginId: "plugin.sample", kind: "pin", prompt: "Confirm with PIN" } });
+    await flushPromises();
+    const sheet = wrapper.getComponent(FlareSealedPanel);
+    expect(sheet.props()).toMatchObject({ pluginName: "Demo", pluginIcon: "file", prompt: "Confirm with PIN" });
+    const input = document.body.querySelector<HTMLInputElement>(".flare-sealed input")!;
+    expect(input.inputMode).toBe("numeric");
+    input.value = "a1-２3";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(input.value).toBe("13");
+    await sheet.findAllComponents(FlareButton).find((button) => button.props("label") === "7")!.trigger("click");
+    expect(input.value).toBe("137");
+    let inputAtReply: string | undefined;
+    complete.mockImplementationOnce(async () => { inputAtReply = input.value; });
+    await sheet.findAllComponents(FlareButton).find((button) => button.props("label") === "Confirm")!.trigger("click");
+    expect(complete.mock.calls).toEqual([[52, { secret: "137" }]]);
+    expect(inputAtReply).toBe("");
+    expect(input.value).toBe("");
+    expect(wrapper.findComponent(FlareSealedPanel).exists()).toBe(false);
+  });
+
+  it("cancels a sealed password and clears its masked field", async () => {
+    const { wrapper, hub, complete } = render();
+    hub.announce({ requestId: 53, method: "collectSealed", request: { pluginId: "plugin.sample", kind: "password", prompt: "Confirm with password" } });
+    await flushPromises();
+    const sheet = wrapper.getComponent(FlareSealedPanel);
+    const input = document.body.querySelector<HTMLInputElement>(".flare-sealed input")!;
+    expect(input.type).toBe("password");
+    input.value = "test string";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(input.value).toBe("test string");
+    await sheet.findAllComponents(FlareButton).find((button) => button.props("label") === "Cancel")!.trigger("click");
+    expect(complete.mock.calls).toEqual([[53, { cancelled: true }]]);
+    expect(input.value).toBe("");
+  });
+
+  it("answers the engine challenge with a whitelisted completion and the same revision", async () => {
+    const reauthenticate = vi.fn(async () => ({ challengeId: "challenge", reauthProof: "proof", nested: { commandId: "discard" } }));
+    const { hub, complete } = render({ reauthenticate });
+    const challenge = { commandId: "challenge-binding" };
+    hub.announce({ requestId: 54, method: "reauthenticate", request: {
+      pluginId: "plugin.sample", action: "reset", expectedRevision: "9007199254740993", challenge,
+    } });
+    await flushPromises();
+    expect(reauthenticate).toHaveBeenCalledWith({
+      pluginId: "plugin.sample", action: "reset", expectedRevision: "9007199254740993", challenge,
+    }, expect.any(AbortSignal));
+    expect(complete.mock.calls).toEqual([[54, { completion: {
+      challengeId: "challenge", reauthProof: "proof", expectedRevision: "9007199254740993",
+    } }]]);
+  });
+
+  it("reads by request ID and answers opened only after the protected image loads", async () => {
+    const bytes = [1, 2, 3];
+    const readProtectedFile = vi.fn(async () => ({ contentType: "image/jpeg", bytes }));
+    const { wrapper, hub, complete } = render({ readProtectedFile });
+    const visible = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:protected-test");
+    const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    try {
+      hub.announce({ requestId: 55, method: "viewProtected", request: { pluginId: "plugin.sample", fileId: "opaque" } });
+      await flushPromises();
+      expect(readProtectedFile.mock.calls).toEqual([[55]]);
+      expect(complete).not.toHaveBeenCalled();
+      expect(bytes).toEqual([0, 0, 0]);
+      const img = document.querySelector<HTMLImageElement>(".image-preview-modal img")!;
+      expect(img.getAttribute("src")).toBe("blob:protected-test");
+      expect(img.getAttribute("draggable")).toBe("false");
+      Object.defineProperty(img, "naturalWidth", { value: 100 });
+      img.dispatchEvent(new Event("load"));
+      await flushPromises();
+      expect(complete.mock.calls).toEqual([[55, { opened: true }]]);
+      const dialog = img.closest(".image-preview-modal")!;
+      expect(dialog.querySelector("[download], a")).toBeNull();
+      expect([...(dialog.querySelectorAll("button"))].map(button => button.getAttribute("aria-label")).join(" "))
+        .not.toMatch(/download|save|share|copy/i);
+      for (const action of ["copy", "contextmenu"]) {
+        expect(img.dispatchEvent(new Event(action, { cancelable: true, bubbles: true }))).toBe(false);
+      }
+      dialog.querySelector<HTMLButtonElement>('button[aria-label="Close preview"]')!.click();
+      expect(revoke.mock.calls).toEqual([["blob:protected-test"]]);
+      await flushPromises();
+      expect(wrapper.findComponent(FlareProtectedViewer).exists()).toBe(false);
+      expect(complete).toHaveBeenCalledTimes(1);
+    } finally { visible.mockRestore(); create.mockRestore(); revoke.mockRestore(); }
+  });
+
+  it("returns unavailable when the protected read fails", async () => {
+    const readProtectedFile = vi.fn(async () => { throw new Error("unavailable"); });
+    const { wrapper, hub, complete } = render({ readProtectedFile });
+    const visible = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    try {
+      hub.announce({ requestId: 56, method: "viewProtected", request: { pluginId: "plugin.sample", fileId: "opaque" } });
+      await flushPromises();
+      expect(complete.mock.calls).toEqual([[56, { unavailable: true }]]);
+      expect(wrapper.findComponent(FlareProtectedViewer).exists()).toBe(false);
+    } finally { visible.mockRestore(); }
+  });
+
+  it("cancels a protected read on close and drops bytes that arrive later", async () => {
+    let resolve!: (file: { contentType: string; bytes: number[] }) => void;
+    const readProtectedFile = () => new Promise<{ contentType: string; bytes: number[] }>(done => { resolve = done; });
+    const { hub, complete } = render({ readProtectedFile });
+    const visible = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    const create = vi.spyOn(URL, "createObjectURL");
+    try {
+      hub.announce({ requestId: 57, method: "viewProtected", request: { pluginId: "plugin.sample" } });
+      await flushPromises();
+      document.querySelector<HTMLButtonElement>('.image-preview-modal button[aria-label="Close preview"]')!.click();
+      await flushPromises();
+      const bytes = [1, 2, 3];
+      resolve({ contentType: "image/png", bytes });
+      await flushPromises();
+      expect(create).not.toHaveBeenCalled();
+      expect(bytes).toEqual([0, 0, 0]);
+      expect(complete.mock.calls).toEqual([[57, { cancelled: true }]]);
+    } finally { visible.mockRestore(); create.mockRestore(); }
   });
 
   it("answers requests one at a time, in order", async () => {
@@ -76,150 +201,6 @@ describe("CorePluginCapabilityHost", () => {
     wrapper.getComponent(FlareCapabilityConsent).vm.$emit("decide", "always");
     await flushPromises();
     expect(complete.mock.calls).toEqual([[1, { decision: "deny" }], [2, { decision: "always" }]]);
-  });
-
-  it("confirms a payment with the six-digit password as the proof and keeps nothing", async () => {
-    const { wrapper, hub, complete } = render();
-    const order = { orderId: "o-1", amount: "12.50", currency: "CNY", payee: "Alice", title: "Transfer", expiresAtMs: Date.now() + 600000,
-      operation: "plugin.sample.payments.confirm" };
-    hub.announce({ requestId: 9, method: "confirmPayment", request: { pluginId: "plugin.sample", order } });
-    await flushPromises();
-    const sheet = wrapper.getComponent(FlarePaymentConfirmation);
-    expect(sheet.props("order")).toMatchObject({ orderId: "o-1", amount: "12.50", payee: "Alice" });
-    expect(sheet.props("confirmDisabled")).toBe(true);
-    const field = document.body.querySelector("input") as HTMLInputElement;
-    field.value = "123456";
-    field.dispatchEvent(new Event("input"));
-    await flushPromises();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("confirmDisabled")).toBe(false);
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("confirm");
-    await flushPromises();
-    expect(complete).toHaveBeenCalledWith(9, { confirmation: { method: "paymentPassword", password: "123456" } });
-    expect(wrapper.findComponent(FlarePaymentConfirmation).exists()).toBe(false);
-  });
-
-  it("keeps the sheet busy until the engine settles, and shows a refused password in the same sheet for another try", async () => {
-    const errorText = (cause: unknown) => ((cause as { machineReason?: string }).machineReason === "PAYMENT_PASSWORD_INVALID" ? "Wrong PIN" : undefined);
-    const { wrapper, hub, complete } = render({ errorText });
-    const order = { orderId: "o-7", amount: "8.88", currency: "CNY", payee: "Red packet", title: "Lucky", expiresAtMs: Date.now() + 600000 };
-    const type = async (digits: string) => {
-      const field = document.body.querySelector("input") as HTMLInputElement;
-      field.value = digits;
-      field.dispatchEvent(new Event("input"));
-      await flushPromises();
-    };
-    hub.announce({ requestId: 20, method: "confirmPayment", request: { pluginId: "plugin.example", order, reportsOutcome: true } });
-    await flushPromises();
-    // The credential slot is the kit's six cells; five digits keep confirm off.
-    expect(wrapper.findComponent(FlarePinInput).exists()).toBe(true);
-    await type("12345");
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("confirmDisabled")).toBe(true);
-    await type("123456");
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("confirm");
-    await flushPromises();
-    expect(complete).toHaveBeenCalledWith(20, { confirmation: { method: "paymentPassword", password: "123456" } });
-    // Answered, still up: busy, the PIN locked, and no way out.
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("busy")).toBe(true);
-    expect(wrapper.getComponent(FlarePinInput).props("disabled")).toBe(true);
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("cancel");
-    await flushPromises();
-    expect(complete).toHaveBeenCalledTimes(1);
-    // The provider refused it: the engine asks again for the same order, with why.
-    hub.announce({ requestId: 21, method: "confirmPayment", request: { pluginId: "plugin.example", order, reportsOutcome: true,
-      error: { key: "sdk.plugin.rejected", code: "PAYMENT_PASSWORD_INVALID" } } });
-    await flushPromises();
-    const sheet = wrapper.getComponent(FlarePaymentConfirmation);
-    expect(sheet.props("busy")).toBe(false);
-    expect(sheet.props("error")).toBe("Wrong PIN");
-    expect(sheet.props("confirmDisabled")).toBe(true);
-    await type("654321");
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("confirm");
-    await flushPromises();
-    expect(complete).toHaveBeenLastCalledWith(21, { confirmation: { method: "paymentPassword", password: "654321" } });
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("error")).toBeUndefined();
-    // A notice for another order changes nothing; the one for this order closes the sheet, unanswered.
-    hub.announce({ requestId: 22, method: "paymentSettled", request: { pluginId: "plugin.example", orderId: "o-other" } });
-    await flushPromises();
-    expect(wrapper.findComponent(FlarePaymentConfirmation).exists()).toBe(true);
-    hub.announce({ requestId: 23, method: "paymentSettled", request: { pluginId: "plugin.example", orderId: "o-7" } });
-    await flushPromises();
-    expect(wrapper.findComponent(FlarePaymentConfirmation).exists()).toBe(false);
-    expect(complete).toHaveBeenCalledTimes(2);
-  });
-
-  it("shows the provider's words for a refused password over the host's mapping", async () => {
-    const errorText = () => "Wrong PIN";
-    const { wrapper, hub } = render({ errorText });
-    const order = { orderId: "o-8", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 30, method: "confirmPayment", request: { pluginId: "plugin.sample", order, reportsOutcome: true,
-      error: { key: "sdk.plugin.rejected", code: "PAYMENT_PASSWORD_INVALID", message: "支付密码错误，请重新输入" } } });
-    await flushPromises();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("error")).toBe("支付密码错误，请重新输入");
-  });
-
-  it("names the plugin the order is for when the host knows it, else the requesting plugin", async () => {
-    const names: Record<string, string> = { "plugin.sample": "Demo", "acme.gift": "Gift box" };
-    const { wrapper, hub } = render({ pluginName: (id: string) => names[id] });
-    const order = { orderId: "o-9", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 40, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, requestedBy: "acme.gift" } } });
-    await flushPromises();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("pluginName")).toBe("Gift box");
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("cancel");
-    hub.announce({ requestId: 41, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, orderId: "o-10", requestedBy: "acme.unknown" } } });
-    await flushPromises();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("pluginName")).toBe("Demo");
-  });
-
-  it("shows a short balance formatted, and top up answers cancelled then opens the page of the requesting plugin", async () => {
-    const openPage = vi.fn();
-    const { wrapper, hub, complete } = render({ onOpenPage: openPage });
-    const order = { orderId: "o-5", amount: "26.64", currency: "CNY", payee: "Red packet", title: "Lucky", expiresAtMs: Date.now() + 600000,
-      shortfall: "6.64", topUp: { kind: "page", page: "plugin.sample.page.recharge" } };
-    hub.announce({ requestId: 11, method: "confirmPayment", request: { pluginId: "plugin.example", order } });
-    await flushPromises();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("shortfall")).toBe("¥6.64");
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("topUp");
-    await flushPromises();
-    expect(complete).toHaveBeenCalledWith(11, { cancelled: true });
-    // No pluginId on the target: the plugin that asked for the payment.
-    expect(openPage).toHaveBeenCalledWith({ pluginId: "plugin.example", page: "plugin.sample.page.recharge" });
-    expect(complete.mock.invocationCallOrder[0]).toBeLessThan(openPage.mock.invocationCallOrder[0]);
-    expect(wrapper.findComponent(FlarePaymentConfirmation).exists()).toBe(false);
-    // Without the engine's shortfall nothing is short, and a zero or malformed one is ignored.
-    hub.announce({ requestId: 12, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, orderId: "o-6", shortfall: "0.00", topUp: undefined } } });
-    await flushPromises();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("shortfall")).toBeUndefined();
-  });
-
-  it("keeps an expired payment open until the viewer starts again, then answers cancelled once", async () => {
-    const { wrapper, hub, complete } = render();
-    const order = { orderId: "o-2", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 4, method: "confirmPayment", request: { pluginId: "plugin.sample", order } });
-    hub.announce({ requestId: 6, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, orderId: "o-4" } } });
-    await flushPromises();
-    // §4.3: expiry leaves the panel in the kit's expired state; nothing is answered yet.
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("expire");
-    await flushPromises();
-    expect(complete).not.toHaveBeenCalled();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("order")).toMatchObject({ orderId: "o-2" });
-    // Start again (and a close in the same tick) answers this order once; the next queued order is not touched.
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("startAgain");
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("cancel");
-    await flushPromises();
-    expect(complete.mock.calls).toEqual([[4, { cancelled: true }]]);
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("order")).toMatchObject({ orderId: "o-4" });
-  });
-
-  it("cancels a payment the viewer backs out of, and refuses an order it cannot show", async () => {
-    const { wrapper, hub, complete } = render();
-    const order = { orderId: "o-2", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 4, method: "confirmPayment", request: { pluginId: "plugin.sample", order } });
-    await flushPromises();
-    wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("cancel");
-    await flushPromises();
-    hub.announce({ requestId: 5, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { orderId: "o-3" } } });
-    await flushPromises();
-    expect(complete.mock.calls).toEqual([[4, { cancelled: true }], [5, { unavailable: true }]]);
   });
 
   it("locates once at the precision asked, and answers unavailable without a fix", async () => {

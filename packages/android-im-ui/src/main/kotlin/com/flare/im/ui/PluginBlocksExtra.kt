@@ -148,7 +148,7 @@ internal object PluginFormatRules {
         val currency = format.currency ?: return value
         if (format.scale == null) return value
         val sign = value.take(1).takeIf { it == "-" || it == "+" }.orEmpty()
-        return FlarePaymentRules.amountText(value.drop(sign.length), currency)?.let { sign + it } ?: value
+        return FlareCurrencyFormat.amountText(value.drop(sign.length), currency)?.let { sign + it } ?: value
     }
 
     /** The compact units of [units] ("4:万|8:亿": exponent and suffix pairs), largest first; malformed pairs skipped. */
@@ -783,7 +783,7 @@ internal fun PluginStatsBlockView(block: PluginStatsBlock) {
                             fontSize = FlareSizes.fontSize3xl, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = FlareTabularFigures,
                             // A description replaces the merged words, so it carries the label too.
-                            modifier = Modifier.semantics { contentDescription = "${item.label} ${FlarePaymentRules.spokenAmount(text, locale)}" })
+                            modifier = Modifier.semantics { contentDescription = "${item.label} ${FlareCurrencyFormat.spokenAmount(text, locale)}" })
                         item.trend?.takeIf { it.text.isNotEmpty() }?.let { PluginTrendView(it) }
                     }
                 }
@@ -1062,7 +1062,7 @@ internal fun PluginHeroBlockView(block: PluginHeroBlock, busyActionId: String?, 
             modifier = Modifier.semantics {
                 // R11: an amount reads its currency's name, never the bare symbol.
                 contentDescription = if (block.maskable && hidden) strings.accountBalanceHidden
-                else listOfNotNull(block.label, if (block.amount) FlarePaymentRules.spokenAmount(shown, locale) else shown).joinToString(" ")
+                else listOfNotNull(block.label, if (block.amount) FlareCurrencyFormat.spokenAmount(shown, locale) else shown).joinToString(" ")
             },
             style = if (block.amount) androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum") else androidx.compose.ui.text.TextStyle.Default,
         )

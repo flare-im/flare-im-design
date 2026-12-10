@@ -87,13 +87,16 @@ public struct FlarePluginBundleOpenRequest: Equatable {
     public var conversationType: String?
     /// BCP-47 tag the bundle reads its strings by.
     public var locale: String
+    public var flowId: String?
 
     public init(pluginId: String, contributionId: String, route: String? = nil,
                 arguments: [String: PluginJSONValue] = [:], presentation: FlarePluginBundlePresentation = .page,
-                conversationId: String? = nil, conversationType: String? = nil, locale: String) {
+                conversationId: String? = nil, conversationType: String? = nil, locale: String,
+                flowId: String? = nil) {
         self.pluginId = pluginId; self.contributionId = contributionId; self.route = route
         self.arguments = arguments; self.presentation = presentation
         self.conversationId = conversationId; self.conversationType = conversationType; self.locale = locale
+        self.flowId = flowId
     }
 
     /// The route's payload, with the theme mode (`light` or `dark`); the plugin web SDK owns the token defaults.
@@ -105,6 +108,7 @@ public struct FlarePluginBundleOpenRequest: Equatable {
             "theme": ["mode": mode, "tokens": [String: Any]()],
         ]
         if let route, !route.isEmpty { payload["route"] = route }
+        if let flowId, !flowId.isEmpty { payload["flowId"] = flowId }
         if let conversationId, !conversationId.isEmpty {
             payload["conversation"] = ["id": conversationId, "type": conversationType ?? "single"]
         }
@@ -217,8 +221,8 @@ public struct FlarePluginBundleCalls {
 
 /// Where `ui.navigate` asks to go.
 public enum FlarePluginBundleNavigationTarget: Equatable {
-    /// A declarative page of the same plugin.
-    case page(String, arguments: PluginJSONValue)
+    /// An engine-authorized page contribution.
+    case page(pluginId: String, contributionId: String, arguments: PluginJSONValue)
     /// Another route of the same bundle.
     case bundleRoute(String, arguments: PluginJSONValue)
 }
@@ -235,14 +239,14 @@ public enum FlarePluginBundleFallback: Equatable {
 
 /// The app's part: where a navigation goes, what a close does, and what replaces the bundle when it cannot run.
 public struct FlarePluginBundleHostActions {
-    /// Opens the target; false when the app cannot (answered `not_found`).
-    public var navigate: (@MainActor (FlarePluginBundleNavigationTarget) -> Bool)?
+    /// Prepares the navigation. The action runs after the reply; nil answers `not_found`.
+    public var navigate: (@MainActor (FlarePluginBundleNavigationTarget) -> (@MainActor () -> Void)?)?
     /// `ui.close`: the bundle is done; `result` is what it handed back (a composer form's operation result).
     public var close: (@MainActor (_ result: PluginJSONValue?) -> Void)?
     /// The contribution should show its declarative variant instead.
     public var fallback: (@MainActor (FlarePluginBundleFallback) -> Void)?
 
-    public init(navigate: (@MainActor (FlarePluginBundleNavigationTarget) -> Bool)? = nil,
+    public init(navigate: (@MainActor (FlarePluginBundleNavigationTarget) -> (@MainActor () -> Void)?)? = nil,
                 close: (@MainActor (_ result: PluginJSONValue?) -> Void)? = nil,
                 fallback: (@MainActor (FlarePluginBundleFallback) -> Void)? = nil) {
         self.navigate = navigate; self.close = close; self.fallback = fallback
@@ -254,7 +258,7 @@ public struct FlarePluginBundleHostActions {
 /// The host's pure rules: bundle paths, what the scheme handler serves, which navigations it allows.
 public enum FlarePluginBundleRules {
     /// The largest envelope the host forwards (the engine refuses above 64 KiB with the request id).
-    public static let maxEnvelopeBytes = 128 * 1024
+    public static let maxEnvelopeBytes = (1024 + 128) * 1024
     /// How long a touch counts as the user's gesture.
     public static let gestureWindow: TimeInterval = 5
     /// How long a page stays in the background before it is destroyed (design 8.8).
@@ -675,9 +679,9 @@ public final class FlarePluginBundleHostController: ObservableObject {
             let outcome = await perform(method, params: host["params"] as? [String: Any] ?? [:])
             let settled = try await calls.hostResult(sessionId: session.sessionId, id: id,
                                                      result: outcome.result, error: outcome.error)
-            // The reply goes back first; then the host acts on it (`ui.close`).
-            if let after = outcome.after { Task { @MainActor in after() } }
             guard let reply = settled["envelope"] as? String else { return (nil, "unavailable") }
+            // The reply goes back before navigation or dismissal removes the page.
+            if let after = outcome.after { Task { @MainActor in after() } }
             return (reply, nil)
         } catch {
             return (nil, "unavailable")
@@ -735,17 +739,20 @@ public final class FlarePluginBundleHostController: ObservableObject {
             flarePluginBundleCopy(text)
             return .done
         case "ui.navigate":
-            guard let navigate = actions.navigate else { return .failed("unavailable") }
+            guard let navigate = actions.navigate else { return .failed("not_found") }
             let arguments = flarePluginBundleValue(params["arguments"]) ?? .object([:])
             let target: FlarePluginBundleNavigationTarget
-            if let page = params["page"] as? String {
-                target = .page(page, arguments: arguments)
-            } else if let route = params["bundleRoute"] as? String {
+            if let pluginId = params["pluginId"] as? String, !pluginId.isEmpty,
+               let page = params["page"] as? String, !page.isEmpty, params["bundleRoute"] == nil {
+                target = .page(pluginId: pluginId, contributionId: page, arguments: arguments)
+            } else if let route = params["bundleRoute"] as? String, !route.isEmpty,
+                      params["page"] == nil, params["pluginId"] == nil {
                 target = .bundleRoute(route, arguments: arguments)
             } else {
                 return .failed("not_found")
             }
-            return navigate(target) ? .done : .failed("not_found")
+            guard let open = navigate(target) else { return .failed("not_found") }
+            return HostOutcome(result: [:], after: open)
         case "ui.close":
             let result = flarePluginBundleValue(params["result"])
             return HostOutcome(result: [:], error: nil, after: { [weak self] in

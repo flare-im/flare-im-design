@@ -257,7 +257,7 @@ class PluginBlocksExtraTest {
         assertEquals(PluginInputKind.entries.map { it.wire }.toSet(), PluginUiVocabulary.inputs)
         assertTrue("redPacket.card" in PluginUiVocabulary.renderers)
         assertTrue(setOf("redPacket.card", "redPacket.compose", "redPacket.detail", "redPacket.review", "status.card").containsAll(PluginUiVocabulary.renderers))
-        assertTrue(PluginUiVocabulary.native.containsAll(setOf("documentCapture", "paymentConfirmation", "locationOnce")))
+        assertTrue(PluginUiVocabulary.native.containsAll(setOf("documentCapture", "locationOnce")))
         // The renderers this kit draws (its omit list may still hide the newer ones from the engine).
         for (renderer in listOf("redPacket.card", "redPacket.review")) {
             assertTrue(hasResolvedPresentation(PluginViewModel(available = true, title = "x", presentation = mapOf("renderer" to renderer))), renderer)

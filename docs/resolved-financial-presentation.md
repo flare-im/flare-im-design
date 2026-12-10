@@ -20,11 +20,6 @@ The extension cannot load code, call URLs, infer permissions or bypass SDK valid
 | `redPacket.detail` | RedPacketDetail and OpenSheet | `open` |
 | `redPacket.pay`, `payment.confirm` | Retired: drawn as the plain document | — |
 
-Payment is no renderer any more. A plugin operation returns a confirmation order and the
-engine asks the host (`confirmPayment`); the host shows `FlarePaymentConfirmation` and
-verifies the viewer through its reauthenticate flow (docs/plugin-components.md, host
-capability components). Only `redPacket.card` remains a compiled-in renderer.
-
 Funding choices remain strict `{value,label}` records. Display currency metadata
 travels separately; it does not add keys to SDK choices. Amounts use integer strings
 and a 0–12 currency exponent. The server remains authoritative for limits, funding
@@ -32,23 +27,18 @@ eligibility, recipient visibility, expiration, fees, authorization and settlemen
 No cross-currency balance is added. Claims contain only server-projected visible
 records; the Kit never guesses a winner or reveals hidden amounts.
 
-The original SDK action path retains form/confirmation handling and its operation
-journal. An unknown result locks fresh payment/submission and retains original-order
-recovery. Busy, error, read-only and offline signals remain visible. Existing
-`resolveUser` callbacks supply names and avatars with the standard ID fallback.
+Ordinary SDK actions retain their form handling and operation journal. A sealed
+operation whose outcome is unknown returns its original command ID for reconciliation.
+Busy, error, read-only and offline signals remain visible. Existing `resolveUser`
+callbacks supply names and avatars with the standard ID fallback.
 
 Regression sources are `spec/financial-presentation-vectors.json` and
 `spec/red-packet-vectors.json`. Component tests are distinct from deployed UI acceptance.
 
 ## Shared interaction rules
 
-Web/Tauri, Flutter, SwiftUI and Compose use an adaptive confirmation layer for
-`payment.confirm` and `redPacket.pay`: a phone sheet or fitted desktop dialog.
-The first confirmation opens the layer. Cancel, scrim and Escape dismiss it and
-clear the password; the declared confirmation action can reopen it. Busy work
-retains the layer lock. Confirm captures the original opaque action and complete
-payload before clearing the local credential and dispatching through the existing
-runner. Opening or reopening the layer never submits a payment.
+A payment starts the configured provider’s checkout flow. The declared checkout action
+asks the host for sealed input. The panel clears the PIN before replying to the engine.
 
 `redPacket.detail` shows details first. Its declared claim action opens the
 envelope; only the explicit envelope action requests the original server action.

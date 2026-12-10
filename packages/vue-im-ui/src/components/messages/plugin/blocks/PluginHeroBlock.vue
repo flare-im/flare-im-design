@@ -4,7 +4,7 @@ import FlareButton from "../../../general/FlareButton.vue";
 import FlareIconButton from "../../../general/FlareIconButton.vue";
 import { flareIcons } from "../../../../shared/icons";
 import { useFlareI18nOptional, useFlareLocaleOptional } from "../../../../shared/i18n/useFlareI18n";
-import { flareSpokenAmount } from "../../../../shared/contracts/capability-ui";
+import { flareSpokenAmount } from "../../../../shared/contracts/plugin-ui-format";
 import {
   FLARE_PLUGIN_MASKED_VALUE,
   flarePluginHeroTone,

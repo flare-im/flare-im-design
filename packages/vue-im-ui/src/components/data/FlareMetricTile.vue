@@ -43,6 +43,9 @@ const props = withDefaults(defineProps<{
   usage?: boolean;
   /** Make the whole tile a button that emits `select`, e.g. to open the list behind the number. Its name is the label and the value; the change and caption describe it. */
   actionable?: boolean;
+  /** Allow long amounts and labels to flow across lines instead of truncating. */
+  wrap?: boolean;
+  emphasis?: "accent";
 }>(), {
   unit: undefined,
   caption: undefined,
@@ -112,7 +115,7 @@ const deltaSpoken = computed(() => {
   <component
     :is="actionable ? 'button' : 'div'"
     class="flare-metric-tile"
-    :class="[`flare-metric-tile--${appearance}`, { 'flare-metric-tile--actionable': actionable }]"
+    :class="[`flare-metric-tile--${appearance}`, { 'flare-metric-tile--actionable': actionable, 'flare-metric-tile--wrap': wrap, 'is-accent': emphasis === 'accent' }]"
     :data-tone="level"
     :type="actionable ? 'button' : undefined"
     :role="actionable ? undefined : 'group'"
@@ -121,12 +124,17 @@ const deltaSpoken = computed(() => {
     :aria-busy="loading || undefined"
     @click="actionable && emit('select')"
   >
-    <component :is="line" :id="labelId" class="flare-metric-tile__label">{{ label }}</component>
+    <div v-if="$slots['label-action'] && !actionable" class="flare-metric-tile__heading">
+      <p :id="labelId" class="flare-metric-tile__label">{{ label }}</p>
+      <slot name="label-action" />
+    </div>
+    <component v-else :is="line" :id="labelId" class="flare-metric-tile__label">{{ label }}</component>
     <component :is="line" :id="valueId" class="flare-metric-tile__value">
       <template v-if="loading">
         <span class="flare-metric-tile__placeholder" aria-hidden="true"></span>
         <span class="flare-metric-tile__spoken">{{ t("metricTile.loading") }}</span>
       </template>
+      <slot v-else-if="$slots.value && !actionable" name="value" />
       <template v-else-if="empty">
         <span class="flare-metric-tile__number" aria-hidden="true">—</span>
         <span class="flare-metric-tile__spoken">{{ t("metricTile.empty") }}</span>
@@ -152,6 +160,7 @@ const deltaSpoken = computed(() => {
       </span>
       <span v-if="caption" class="flare-metric-tile__caption">{{ caption }}</span>
     </component>
+    <div v-if="$slots.actions && !actionable" class="flare-metric-tile__actions"><slot name="actions" /></div>
   </component>
 </template>
 
@@ -171,6 +180,11 @@ const deltaSpoken = computed(() => {
   background: var(--flare-color-bg-primary);
 }
 .flare-metric-tile p { margin: 0; }
+.flare-metric-tile.is-accent { background: var(--flare-color-bg-selected); }
+.flare-metric-tile__heading, .flare-metric-tile__actions { display: flex; align-items: center; gap: var(--flare-size-spacing-sm); }
+.flare-metric-tile__heading { justify-content: space-between; }
+.flare-metric-tile__actions { flex-wrap: wrap; margin-block-start: var(--flare-size-spacing-sm); }
+.flare-metric-tile__value > :slotted(*) { flex: 1; }
 /* An actionable tile is a real button reset to the tile's own look: native Enter and Space, a focus ring, no chrome. */
 .flare-metric-tile--actionable {
   width: 100%;
@@ -216,6 +230,10 @@ const deltaSpoken = computed(() => {
 }
 .flare-metric-tile[data-tone="warning"] .flare-metric-tile__number { color: var(--flare-color-warning-text); }
 .flare-metric-tile[data-tone="error"] .flare-metric-tile__number { color: var(--flare-color-error-text); }
+.flare-metric-tile--wrap :is(.flare-metric-tile__label, .flare-metric-tile__number) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .flare-metric-tile__unit {
   flex: none;
   color: var(--flare-color-text-secondary);

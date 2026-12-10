@@ -85,6 +85,8 @@ function send() {
 
 示例的 `createdAt: 0` 表示没有时间信息，内存存储成功后显示 `sent`；生产适配器必须映射后端的真实时间与投递状态。`FlareTextMessage` 只渲染正文，不单独拥有气泡外观。
 
+自定义会话列表时，给 `FlareConversationRow` 留出随字号增高的空间。窄屏大字布局优先展示名称和摘要，时间与未读状态可换到下方。用[会话列表预览](/components/conversation-list)检查长名称和未读状态。
+
 ## 就这一点点约定
 
 | 你提供 | 组件给你 |

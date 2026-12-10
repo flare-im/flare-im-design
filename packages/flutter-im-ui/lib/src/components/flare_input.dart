@@ -20,6 +20,7 @@ class FlareInput extends StatefulWidget {
     this.multiline = false,
     this.size = FlareControlSize.md,
     this.secure = false,
+    this.ephemeral = false,
     this.revealable = false,
     this.maxLength,
     this.disabled = false,
@@ -48,6 +49,9 @@ class FlareInput extends StatefulWidget {
 
   /// Mask the value (password entry). Mutually exclusive with [multiline].
   final bool secure;
+
+  /// Disable clipboard actions and IME personalization for sensitive input.
+  final bool ephemeral;
 
   /// A secure field the person can unmask: the field draws the reveal key itself, named by the kit.
   final bool revealable;
@@ -223,7 +227,13 @@ class _FlareInputState extends State<FlareInput> {
                           focusNode: _focus,
                           autofocus: widget.autofocus,
                           keyboardType: widget.keyboardType,
-                          autofillHints: widget.autofillHints,
+                          autofillHints: widget.ephemeral
+                              ? null
+                              : widget.autofillHints,
+                          enableInteractiveSelection: !widget.ephemeral,
+                          enableIMEPersonalizedLearning: !widget.ephemeral,
+                          autocorrect: !widget.ephemeral,
+                          enableSuggestions: !widget.ephemeral,
                           inputFormatters: widget.inputFormatters,
                           enabled: !widget.disabled,
                           minLines: 1,

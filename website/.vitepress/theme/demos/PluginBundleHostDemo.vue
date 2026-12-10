@@ -15,8 +15,8 @@ function call(method,params){const id="d"+(++seq);parent.postMessage({bridge:1,i
 return new Promise((resolve,reject)=>pending.set(id,{resolve,reject}));}
 addEventListener("message",(e)=>{if(e.source!==parent)return;const m=e.data;const p=pending.get(m&&m.id);if(!p)return;
 pending.delete(m.id);m.error?p.reject(m.error):p.resolve(m.result);});
-(async()=>{await call("host.hello");const data=await call("plugin.query",{operation:"example.notice.list",input:{}});
-const list=document.getElementById("list");list.textContent="";for(const item of data.items){const li=document.createElement("li");
+(async()=>{await call("host.hello");const data=await call("plugin.http",{method:"GET",path:"/notices"});
+const list=document.getElementById("list");list.textContent="";for(const item of data.body.items){const li=document.createElement("li");
 li.textContent=item.title;list.appendChild(li);}})();
 document.getElementById("publish").onclick=()=>call("ui.toast",{message:"已发布",kind:"success"});
 <\/script>`;
@@ -32,10 +32,13 @@ const bridge = {
         return answer({
           bridge: 1, pluginId: "example.notice", version: "1.0.0", contributionId: "example.notice.board",
           route: "/", locale: "zh-CN", theme: { mode: "light", tokens: {} }, presentation: "page",
-          permissions: ["plugin.query"], capabilities: [],
+          permissions: ["plugin.http"], capabilities: [], methods: ["plugin.http", "ui.toast"],
         });
-      case "plugin.query":
-        return answer({ items: [{ title: "周五下午全员会议" }, { title: "新版考勤制度上线" }] });
+      case "plugin.http":
+        if (envelope.params.method !== "GET" || envelope.params.path !== "/notices") {
+          return { bridge: 1, id: envelope.id, type: "response", error: { status: 404, code: "not_found", message: "找不到插件接口", retryable: false } };
+        }
+        return answer({ status: 200, body: { items: [{ title: "周五下午全员会议" }, { title: "新版考勤制度上线" }] } });
       case "ui.toast":
         return { host: { id: envelope.id, method: "ui.toast", params: envelope.params } };
       default:

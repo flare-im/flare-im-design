@@ -15,7 +15,7 @@ A complete set of interfaces from composing to claiming. Reuse shared money, sta
 
 ## Compose and confirm payment
 
-Group chats offer lucky, normal, or exclusive kinds. Direct chats receive only normal, without redundant kind or count fields. Keep amount and count together and show the total before the main action. The host composes [PaymentConfirmation](/en/components/payment-confirmation) when needed instead of introducing another confirmation page. Cancel and failure retain inputs. Demo submissions only change local UI and never transfer funds.
+Group chats offer lucky, normal, or exclusive kinds. Direct chats receive only normal, without redundant kind or count fields. Keep amount and count together and show the total before the main action. The app opens the provider’s checkout through a flow. Cancel and failure retain inputs. This demo shows the compose form.
 
 ## Claim and recover
 

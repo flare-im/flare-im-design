@@ -304,6 +304,45 @@ void main() {
       expect(picked, 'mention');
     });
 
+    for (final brightness in Brightness.values) {
+      testWidgets('filled selection is legible in ${brightness.name}', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _host(
+            Builder(
+              builder: (context) => ColoredBox(
+                color: FlareColors.of(context).bgPrimary,
+                child: FlareFilterTabs(
+                  options: options,
+                  selected: 'all',
+                  onSelect: (_) {},
+                ),
+              ),
+            ),
+            brightness: brightness,
+          ),
+        );
+        final label = find.text('All');
+        final colors = FlareColors.of(tester.element(label));
+        final foreground = tester.widget<Text>(label).style!.color!;
+        final pill = tester.widget<Container>(
+          find.ancestor(of: label, matching: find.byType(Container)).first,
+        );
+        final fill = (pill.decoration! as BoxDecoration).color!;
+        final background = Color.alphaBlend(fill, colors.bgPrimary);
+        final luminance = [
+          foreground.computeLuminance(),
+          background.computeLuminance(),
+        ]..sort();
+        expect(foreground, colors.primaryText);
+        expect(
+          (luminance.last + 0.05) / (luminance.first + 0.05),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+    }
+
     testWidgets(
       'a filled pill keeps its size and takes taps over a touch-target cell',
       (tester) async {

@@ -125,7 +125,7 @@ enum PluginFormatRules {
         // The text is already the decimal at its scale.
         guard case .money(_, _?, _, let currency?)? = format else { return value }
         let sign = value.hasPrefix("-") || value.hasPrefix("+") ? String(value.prefix(1)) : ""
-        return FlarePaymentRules.amountText(String(value.dropFirst(sign.count)), currency: currency)
+        return FlareCurrencyFormat.amountText(String(value.dropFirst(sign.count)), currency: currency)
             .map { sign + $0 } ?? value
     }
 

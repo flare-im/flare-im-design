@@ -10,6 +10,17 @@ Vue `FlarePluginDetailSheet.presentation="page"` 使用响应式 Drawer 与 Scre
 
 These presentation and read-recovery additions are Vue-only. Existing native presentation is unchanged. Hosts fetch and merge records; the kit preserves loaded content and draft values, emits retry intents, and never retries a financial command automatically. `formPresentation` and detail `presentation` both default to `sheet`; `PluginPage` opts action forms into `page`. Read-side `pagingToken` is independent of action `settleToken`.
 
+## Vue 插件页面的金额、列表和操作
+
+`FlareSectionTitle` 用于页内的内容分区。它与设置列表标题共用字体和颜色 token，页面负责标题与列表的对齐和间距。
+
+- `FlareAmount` 接受十进制整数 `minor`、`currency` 和小数位 `scale`。金额使用等宽数字和统一的负号。容器变窄时，`hero` 先退到正文字号，再按语言缩写。缩写按钮的可及名称是完整金额，激活后可横向查看完整数值。使用 `value` 可显示遮挡符号，遮挡时建议只传该属性。
+- `FlareAmountInput` 保留字符串模型，使用小数键盘、币种前缀和等宽数字。可用 `action-label` 显示独立的尾部动作，例如「全部」。由业务处理金额范围、币种和小数位，并把校验结果传给 `FlareFormField`。
+- `FlareListRow` 的 `status-icon` 和 `tone` 配合可见的 `subtitle`。`status-filled` 为状态图标提供有对比度的实心底。交互行将主内容和 `trailing` 操作作为独立的键盘目标。尾部内容放不下时移到下一行，选中行保留 `aria-current`。
+- `FlarePluginScreen` 在紧凑宽度用独立的操作栏。滚动区随操作栏实际高度收缩。宽屏操作可放入所属内容列，或用 `footer-max-width` 约束宽屏操作栏。`safe-area` 接受宿主提供的像素内缩，未提供的边使用系统安全区。
+- `FlareButton` 的 `tonal` 用语义色叠加所在表面，并以语义色绘制边框。`FlareActionMenu overlay` 在窄屏用底部弹层，宽屏用静态样式弹窗。`FlareBottomSheet` 的把手支持向下滑动，退出走同一个 `close` 请求，草稿确认由调用方处理。页面已提供固定操作栏时，可以用 `FlareResultView :show-actions="false"` 让结果卡仅呈现状态。
+- `FlareDisclosure` 用原生展开控件承载可选明细。沙箱页面可向 `FlareDescriptionList.copy-text` 传宿主剪贴板方法。`FlareResponsiveLayout preserve-list` 让窄屏详情返回时保留原列表滚动位置。
+
 ## 四端组件
 
 | 用途 | Vue / Web / Tauri | SwiftUI | Compose | Flutter |
@@ -18,7 +29,6 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 | 开红包浮层 | `FlareRedPacketOpenSheet` | `RedPacketOpenSheet` | `RedPacketOpenSheet` | `FlareRedPacketOpenSheet` |
 | 红包详情 | `FlareRedPacketDetail` | `RedPacketDetailView` | `RedPacketDetail` | `FlareRedPacketDetail` |
 | 发红包表单 | `FlareRedPacketComposer` | `RedPacketComposerView` | `RedPacketComposer` | `FlareRedPacketComposer` |
-| 付款确认（宿主能力 paymentConfirmation） | `FlarePaymentConfirmation` | `FlarePaymentConfirmation` | `FlarePaymentConfirmation` | `FlarePaymentConfirmation` |
 | 能力授权 | `FlareCapabilityConsent` | `FlareCapabilityConsent` | `FlareCapabilityConsent` | `FlareCapabilityConsent` |
 | 证件拍摄（宿主能力 documentCapture） | `FlareDocumentCapture` | `FlareDocumentCapture` | `FlareDocumentCapture` | `FlareDocumentCapture` |
 | 通用插件卡片（v1 字段与动作，v2 展示块） | `FlarePluginView` | `PluginView` | `PluginView` | `FlarePluginView` |
@@ -74,10 +84,6 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 - 提交按钮是 Kit Button，只把 primary 改为 `redPacket.end`，文案默认「塞钱进红包」。`busy` 锁定所有字段和按钮并在按钮上显示进度。字段里按 Enter 不提交。
 - `locked`：原命令结果未知、等待核对。所有输入和种类切换只读（读屏标为只读），提交按钮不可点，但不显示加载动画；宿主通常在表单上方用 StatusBanner 说明原因。
 - 种类切换的选中项用 `redPacket.accent`（浅色 #C8291F，深色 #FF7B6B，在深色分段底上 6.2:1），经 Kit 分段控件新增的可选参数 `accent` 传入，其他页面的分段控件不受影响。
-
-### 支付确认
-
-红包与钱包的付款不再是红包组件族的一部分：`RedPacketPayConfirm` 与 `payment.confirm`、`redPacket.pay` 渲染器已删除，改由宿主能力 `paymentConfirmation` 和 `FlarePaymentConfirmation` 承担，见下文「宿主能力组件」。
 
 ### SwiftUI 与 Compose
 
@@ -157,7 +163,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 - 真源：`spec/plugin-ui-vocabulary.json`。`vocabulary` 是四端共同能画的名字；`kits.<kit>.omit` 是某端暂时画不了、因而不能上报的名字（目前三个原生端不画 `protected-media`）。
 - 生成：`node spec/build-plugin-ui-vocabulary.mjs [--kits vue,flutter,android,ios]`；`--check` 进 `check:generated`。生成物：Vue `src/shared/contracts/plugin-ui-vocabulary.ts`（`PLUGIN_UI_VOCABULARY`，从包入口导出）、Flutter `lib/src/models/plugin_ui_vocabulary.dart`（`PLUGIN_UI_VOCABULARY`，`Map<String, Object>`）、Compose `PluginUiVocabulary.kt`（JSON 字符串 `PLUGIN_UI_VOCABULARY` 与 `PluginUiVocabulary` 集合）、SwiftUI `PluginUIVocabulary.swift`（同上）。
 - 只有当一个名字在所有未省略它的 Kit 里都画出来了，才能加进 `vocabulary`。报了画不了的名字，Core 就会把用到它的变体发给这台设备（Review Focus 3）。
-- `native` 只列第 1 版的五个能力；`paymentConfirmation`、`documentCapture`、`locationOnce` 由宿主能力（任务 10）落地后再加。`renderers` 只剩 `redPacket.card`、`redPacket.pay`、`payment.confirm`。
+- `native` 列出可协商的宿主能力，例如 `documentCapture` 和 `locationOnce`。渲染器词表来自同一份规格。
 
 ### 新块
 
@@ -197,13 +203,13 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 
 ### 删除的专用渲染器
 
-`redPacket.pay` 与 `payment.confirm`（改为宿主能力 `paymentConfirmation`，见「宿主能力组件」）、`redPacket.composer`（改为 `money` 输入加现有输入）、`redPacket.detail`（改为 `hero` + `entries` + `banner`）、`account`（改为 `hero` + `stats` + `section` + `rows`）、`flare.qr`（改为 `qr` 块）在 Kit 里不再识别，这些名字的视图按普通文档画。合同迁移在插件仓完成。`FlareRedPacketComposer`、`FlareRedPacketDetail` 组件本身保留给宿主直接组合。`PluginPage.appearance="account"` 仍可由宿主显式选择，但视图不再通过 renderer 选它。
+`redPacket.pay` 与 `payment.confirm`（付款通过资金方旅程）、`redPacket.composer`（改为 `money` 输入加现有输入）、`redPacket.detail`（改为 `hero` + `entries` + `banner`）、`account`（改为 `hero` + `stats` + `section` + `rows`）、`flare.qr`（改为 `qr` 块）在 Kit 里不再识别，这些名字的视图按普通文档画。合同迁移在插件仓完成。`FlareRedPacketComposer`、`FlareRedPacketDetail` 组件本身保留给宿主直接组合。`PluginPage.appearance="account"` 仍可由宿主显式选择，但视图不再通过 renderer 选它。
 
 ## 宿主能力组件（L2，设计 7）
 
 插件经引擎申请宿主能力时，引擎发出事件 `plugin.capability_request {requestId, method, request}`，宿主画 Kit 组件、拿到结果后用 `plugin.capability_complete {requestId, result}` 回答。Kit 只画，不发请求，不存同意记录，不申请系统权限；能力按「做什么」命名，组件里不出现任何插件 ID。四端共享事实表 `spec/capability-ui-vectors.json`，四端测试读同一份。
 
-`PLUGIN_UI_VOCABULARY.native` 现在包含 `documentCapture`、`paymentConfirmation`、`locationOnce`；`renderers` 只剩 `redPacket.card`；`inputs` 新增 `location`；四端都画 `protected-media`。宿主的 `nativeAllowlist` 也要列出它真正接好的能力（引擎取三者交集）。
+`PLUGIN_UI_VOCABULARY.native` 现在包含 `documentCapture`、`locationOnce`；`renderers` 只剩 `redPacket.card`；`inputs` 新增 `location`；四端都画 `protected-media`。宿主的 `nativeAllowlist` 也要列出它真正接好的能力（引擎取三者交集）。
 
 ### 能力授权 `FlareCapabilityConsent`（method `consent`）
 
@@ -217,11 +223,10 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 - Kit 画取景框（正反面 ID-1 比例 1.585，手持 3:4）、提示、处理中、确认与重拍。相机权限与相机本身归宿主（CameraX、AVFoundation、Flutter `camera`、`getUserMedia`）。
 - 压缩与去 EXIF 在 Kit：按 `documentCompression.plan`（最长边 2048→1024，质量 0.86→0.5）逐级编码成 `image/jpeg`，方向先烤进像素；编码器自己加的段（Apple 编码器会写 Exif 与 IPTC）用 `flareJpegStrippingMetadata` 去掉，只留 JFIF 头、ICC 色彩、Adobe 段、量化与霍夫曼表和帧头，再用与引擎一致的 `flareJpegIsStripped` 复查（引擎 `jpeg_is_stripped`：扫描段之前只许这些段，0xFF 填充可跳过；Exif、XMP、MPF、IPTC、注释、截断的头或没有扫描段都不算；证件照只收 JPEG）。Vue 用画布，Flutter 在后台 isolate 用 `image` 包，SwiftUI 用 ImageIO 不带属性的缩略图，Compose 用 `BitmapFactory` + `ExifInterface` + `Bitmap.compress`。`done` 交出 `{fileName: document-<side>.jpg, contentType, bytes}`，即 `captureDocument` 的 `{file}`（字节转成 0–255 数组）。
 
-### 付款确认 `FlarePaymentConfirmation`（method `confirmPayment`）
+### 密封输入（method `collectSealed`）
 
-- 输入：`order {orderId, amount, currency, payee, title, expiresAtMs, operation}`、`pluginName?`、`busy`、`error?`、`confirmDisabled`、`credential`（宿主在面板内收密码时放输入框；Vue 为插槽）；回调 `confirm`、`cancel`、`expire`。Vue 另有 `open`。
-- 金额只取订单：`flarePaymentAmountText` 不经浮点，整数部分三位分组，小数原样，常见币种用符号；不是普通非负小数时不能确认。倒计时按 `FlareServerClock`（服务端时钟），过期后不能确认并提示重新发起。
-- 身份验证沿用宿主已有的 `reauthenticate` 流程（支付密码、生物识别）：`confirm` 只表示用户确认，宿主验证后把凭证作为 `{confirmation}` 回答引擎；`busy` 时所有按钮与关闭方式锁定。
+- 声明式操作和 Web 包共用密封面板。标题取请求里的 `prompt`，来源取插件目录。PIN 使用数字键盘，口令使用掩码输入。
+- 宿主只用 `{secret}` 答复同一个 `requestId`，提交前清空字段，关闭时答复 `{cancelled:true}`。收银台是资金提供方的旅程入口，确认动作通过密封操作完成核验。
 
 ### 位置输入 `location`
 
@@ -384,9 +389,9 @@ Flutter 的宿主是联邦插件 `flare_plugin_bundle_host`，放在 `packages/f
 
 `spec/account-layout-vectors.json` 是独立的纯展示克隆样例，三种 layout 各含中英文，覆盖320／390／603／604／768／880／1360及警告、长金额、原始动作载荷。它不是新的 Rust 解析或数据库输出；旧的44／32等历史向量原文件保持不变。
 
-回归数据见 `spec/wallet-flow-vectors.json`：44 个中英文视图，钱包合同（0.6.0 起）不再声明 `account` renderer，页面层级全部是普通块——钱包页以 `section` 包住 `hero`（可用余额）与 `stats`，各页以 `section` 给出标题、步骤与说明，空列表的标题落在 `rows.emptyText`、说明是列表为空时才显示的 `note`，钱包页另有折叠的收款钱包编号 `qr`。确认付款与 checkout 仍保留 `payment.confirm` renderer，直到付款确认成为宿主能力。`spec/wallet-flow-account-vectors.json` 是同 44 个样例在旧 account renderer 下的形态，只供 `FlareAccountView` 的测试与信息完整性比对（`wallet-flow-vectors.test.ts` 逐例核对旧样例里的每段文字、每个字段与每个动作槽在新样例中都还在）。布局核验不提交真实资金操作。
+回归数据见 `spec/wallet-flow-vectors.json`：44 个中英文视图，钱包合同（0.6.0 起）不再声明 `account` renderer，页面层级全部是普通块——钱包页以 `section` 包住 `hero`（可用余额）与 `stats`，各页以 `section` 给出标题、步骤与说明，空列表的标题落在 `rows.emptyText`、说明是列表为空时才显示的 `note`，钱包页另有折叠的收款钱包编号 `qr`。checkout 由资金提供方的旅程打开，按声明式文档渲染。`spec/wallet-flow-account-vectors.json` 是同 44 个样例在旧 account renderer 下的形态，只供 `FlareAccountView` 的测试与信息完整性比对（`wallet-flow-vectors.test.ts` 逐例核对旧样例里的每段文字、每个字段与每个动作槽在新样例中都还在）。布局核验不提交真实资金操作。
 
-flow 只有一个可见主动作时，可通过 `PluginView.inlineFormActionId` 将资料表单直接放进页面。仅该动作的 `form` 字段顺序生效，输入必须全部可解析、没有密码、无需 confirm、页面可用且非只读；否则保留原按钮与确认／面板链路。组件挂载不执行动作，提交仍走原校验与派发；同步锁定防止重复提交，失败结算保留输入与字段错误，成功结算只重置该表单。`PluginForm.embedded` 去掉面板边距及取消键，保留整宽的原动作提交文案；返回由页面负责。密码、付款确认及行级凭证操作继续原链路。
+flow 只有一个可见主动作时，可通过 `PluginView.inlineFormActionId` 将资料表单直接放进页面。仅该动作的 `form` 字段顺序生效，输入必须全部可解析、没有密码、无需 confirm、页面可用且非只读；否则保留原按钮与确认／面板链路。组件挂载不执行动作，提交仍走原校验与派发；同步锁定防止重复提交，失败结算保留输入与字段错误，成功结算只重置该表单。`PluginForm.embedded` 去掉面板边距及取消键，保留整宽的原动作提交文案；返回由页面负责。密码和行级凭证操作继续走各自的声明式动作。
 
 可选的 `PluginView.inlineFormTitle`／`inlineFormDescription` 在原字段与记录之后、实际内嵌表单之前显示标题与说明；Account flow 从 `presentation.props.formTitle`／`formDescription` 映射。声明有效文案时桌面表单使用现有 `primaryPaneMaxWidth`（420），手机服从可用宽度；两者为空时保留原布局。标题不改变表单准入、字段顺序、草稿或执行器。无宿主 action 回调时不渲染内嵌表单，保留原按钮执行器行为。
 
@@ -493,3 +498,9 @@ Console插件编辑复用Naive模态框，详情复用Drawer；底部保留固�
 **受保护材料。** 块类型 `protected-media`，只能出现在管理页。Kit 只列出条目，查看时先收集原因，再发 `protectedMediaRead`，带 `{action, item, reason, urlPath, formValues}`。宿主通过页面动作接口执行，原因放 `x-audit-reason`，用 `flarePluginProtectedMediaUrl(result, urlPath)` 取地址，取到内容后写入 `protectedMedia[item.id]`（`{url, loading, error}`）。Kit 只显示 `blob:`、`https:` 和 `data:image/` 地址。发布时校验读取操作必须要求原因并声明审计目标；查看者没有该操作权限时，平台不下发这个块。
 
 **外部操作反馈。** 使用全局 Message 的宿主应给 `FlarePluginView` 和 `FlarePluginDetailSheet` 传 `error-presentation="external"`、`note-presentation="plain"`。前者仅移除错误横条，仍须传真实 `error`、`formErrors`、`settleToken`，以保留失败表单及已输入内容；后者把插件静态说明改为无背景正文，不反复弹出消息。默认值保持现有内嵌错误和有色说明，组件本身不依赖宿主的 Message Provider。成功/失败消息的去重、作用域和寿命由宿主持有，关闭消息不得释放未知提交锁或重新生成幂等意图。这是 Vue 管理页呈现能力，不改变插件业务合同或原生消息卡片。
+
+## Vue Web 包页面
+
+`FlarePluginScreen` 按页面容器宽度用 FR-110 计算 `singlePane`、`dualPane`、`triplePane`。它组合 `FlareScreen` 和带返回键的 `FlareScreenHeader`。单栏动作区固定在底部并计入安全区。宽面板将动作放在正文后。`flush` 的独立滚动主从布局可保留固定动作区，`phoneFooter` 将动作区限制在单栏。页面可把 `textScale` 传给 FR-110，以便放大字号时预留阅读空间。
+
+`FlarePageState` 用骨架和状态条表示读取过程及失败，向宿主页面发出重试、返回动作。`FlareSelect` 的 `overlay` 在手机用底部弹层、宽面板用居中弹窗，适用于限制运行时样式的 iframe。长标签用对应组件的 `wrap` 属性。金额使用 `FlareAmount`，保持数字在同一行。

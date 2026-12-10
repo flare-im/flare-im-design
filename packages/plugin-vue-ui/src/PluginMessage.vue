@@ -10,6 +10,7 @@ import {
   FlareBottomSheet, FlarePluginDetailSheet, FlarePluginView, useFlareI18n,
   type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginMember, type FlarePluginQrRefresh,
   type FlarePluginResolveUser, type FlarePluginViewModel,
+  type FlarePluginBundleNavigation,
 } from "@flareim/design-vue";
 import type { PluginDetailPresentation } from "@flareim/core-sdk/plugin-ui";
 import {
@@ -114,6 +115,7 @@ async function runAction(surface: ActionSurface, id: string, payload: FlarePlugi
     else if (outcome.kind === "operation" && outcome.response.success === false) surface.error = outcome.message || t("pluginRuntime.rejected");
     // A host capability that did not run (refused, backed out) changed nothing; one the host could not run says so.
     else if (outcome.kind === "declined") { if (outcome.reason === "unavailable") surface.error = t("pluginRuntime.unavailable"); }
+    else if (outcome.kind === "flow" && outcome.result.status === "failed") surface.error = t("pluginRuntime.unavailable");
     // Core has stored the state the plugin returned on this message: show it without waiting for the event.
     else changed = true;
   } catch (failure) {
@@ -222,22 +224,21 @@ function bundleConversation(): { id: string; type: string } | undefined {
   const id = conversation();
   return id ? { id, type: hostConversationType() ?? "" } : undefined;
 }
-/**
- * The detail bundle's `ui.navigate` to a page of its plugin: the host opens it beside the chat, as an action's page
- * target would (the sheet stays open, as on Flutter). A route inside the bundle (`bundleRoute`) has no page of its own
- * here, and a host without `openPage` keeps the navigation unanswered, as before.
- */
-function bundleNavigate(target: { page?: string; arguments?: Record<string, unknown>; bundleRoute?: string }): void {
+/** Open the target beside the chat while keeping the detail sheet available. */
+function prepareBundleNavigation(target: FlarePluginBundleNavigation): (() => void) | undefined {
   const detail = bundleDetail.value;
-  if (!openPage || !detail || !target.page) return;
+  if (!openPage || !detail || !("page" in target)) return;
   const conversationId = conversation();
-  openPage({
-    pluginId: detail.pluginId,
-    page: target.page,
-    title: displayName.value ?? "",
-    ...(target.arguments ? { args: target.arguments } : {}),
-    ...(conversationId ? { conversationId } : {}),
-  });
+  return () => {
+    if (bundleDetail.value !== detail) return;
+    openPage({
+      pluginId: target.pluginId,
+      page: target.page,
+      title: target.pluginId === detail.pluginId ? displayName.value ?? "" : "",
+      ...(target.arguments ? { args: target.arguments } : {}),
+      ...(conversationId ? { conversationId } : {}),
+    });
+  };
 }
 function closeDetail(): void {
   bundleDetail.value = null;
@@ -275,7 +276,7 @@ onBeforeUnmount(() => { viewGeneration++; actionScope++; detailGeneration++; sto
       :conversation="bundleConversation()"
       @title="(value) => { bundleTitle = value; }"
       @close="bundleDetail = null"
-      @navigate="bundleNavigate"
+      :prepare-navigation="prepareBundleNavigation"
       @fallback="bundleDetailFallback"
     />
   </FlareBottomSheet>

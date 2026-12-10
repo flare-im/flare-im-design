@@ -239,7 +239,7 @@ class RedPacketPageTest {
         assertEquals(listOf("commit"), plan.ownedActionIds)
         assertIs<FlareRedPacketReviewPlan>(redPacketPagePlan(review()))
         assertEquals("拼手气红包 · 3 个", redPacketReviewKindLabel(plan, zh))
-        assertEquals("¥26.64", FlarePaymentRules.amountText(plan.amount, plan.currency!!))
+        assertEquals("¥26.64", FlareCurrencyFormat.amountText(plan.amount, plan.currency!!))
         // The recovery stays a plain key under it.
         assertEquals(listOf("recovery"), redPacketPageRemainder(review(), plan).actions.map { it.id })
         // An unknown original, no bound submit, or a submit behind a confirm: the plain document, without the renderer.

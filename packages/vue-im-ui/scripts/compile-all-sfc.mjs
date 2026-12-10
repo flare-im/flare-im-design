@@ -11,13 +11,13 @@
 // Run: `npm run check:sfc` (or `node scripts/compile-all-sfc.mjs`).
 
 import { readdir, readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { compileScript, compileStyleAsync, compileTemplate, parse } from "@vue/compiler-sfc";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const srcDir = join(root, "src");
+const srcDir = process.argv[2] ? resolve(process.argv[2]) : join(root, "src");
 
 async function collectVueFiles(dir) {
   const out = [];

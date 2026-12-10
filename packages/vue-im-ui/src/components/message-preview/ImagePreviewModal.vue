@@ -8,6 +8,10 @@
       :aria-label="alt || t('mediaMessage.image')"
       aria-modal="true"
       @click.self="requestClose"
+      @contextmenu="blockExport"
+      @copy="blockExport"
+      @cut="blockExport"
+      @dragstart="blockExport"
     >
       <div class="image-preview-modal__toolbar">
         <div class="image-preview-modal__toolbar-left">
@@ -69,7 +73,7 @@
         </span>
         <div class="image-preview-modal__toolbar-right">
           <button
-            v-if="primaryActionIcon"
+            v-if="primaryActionIcon && !protectedContent"
             type="button"
             class="image-preview-modal__icon-btn"
             :disabled="primaryActionDisabled"
@@ -190,6 +194,8 @@ const props = withDefaults(
     imageSrc: string;
     loading?: boolean;
     alt?: string;
+    /** Host-owned private image. Hide export controls and suppress browser image actions. */
+    protectedContent?: boolean;
     /** 下载 / 在文件夹中显示 */
     primaryActionIcon?: Component;
     primaryActionTitle?: string;
@@ -231,6 +237,8 @@ const emit = defineEmits<{
   'update:show': [value: boolean];
   'primary-action': [];
   retry: [];
+  loaded: [];
+  failed: [];
   /** In a gallery: show the image before / after this one. */
   previous: [];
   next: [];
@@ -323,6 +331,9 @@ function onWheel(e: WheelEvent) {
 function requestClose() {
   emit('update:show', false);
 }
+function blockExport(event: Event): void {
+  if (props.protectedContent) event.preventDefault();
+}
 
 // autoFocus 关掉:焦点要落在可滚的图片视口上,放大之后方向键才推得动它。
 // 共用实现默认送到第一个可聚焦元素(工具栏第一颗按钮),那样方向键就不滚图了。
@@ -335,11 +346,14 @@ const { overlayContainer } = useFlareModalSurface({
 });
 
 function onImageLoad() {
-  imageState.value = imageRef.value?.naturalWidth ? 'ready' : 'error';
+  if (!imageRef.value?.naturalWidth) { onImageError(); return; }
+  imageState.value = 'ready';
+  emit('loaded');
 }
 
 function onImageError() {
   imageState.value = 'error';
+  emit('failed');
 }
 
 function retryImage() {

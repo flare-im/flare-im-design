@@ -98,9 +98,9 @@ fun flareRedPacketAmountText(minor: String?, exponent: Int): String? {
     return padded.dropLast(exponent) + "." + padded.takeLast(exponent)
 }
 
-/** [flareRedPacketAmountText] with the currency, by the kit's one amount formatter ([FlarePaymentRules.amountText], R10). */
+/** [flareRedPacketAmountText] with the currency, by the kit's one amount formatter ([FlareCurrencyFormat.amountText], R10). */
 fun flareRedPacketMoney(minor: String?, exponent: Int, currency: String): String? =
-    flareRedPacketAmountText(minor, exponent)?.let { FlarePaymentRules.amountText(it, currency) }
+    flareRedPacketAmountText(minor, exponent)?.let { FlareCurrencyFormat.amountText(it, currency) }
 
 /** What [RedPacketDetail] draws for one viewer (spec/red-packet-vectors.json `detail`). */
 internal data class RedPacketDetailPresentation(

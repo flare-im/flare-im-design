@@ -48,7 +48,7 @@ Top-level tables shared by every component:
 <!-- CATALOG:START -->
 ## Component catalog
 
-**213 components / 23 categories** (source in [`components.json`](./components.json);
+**212 components / 23 categories** (source in [`components.json`](./components.json);
 props/events extracted and calibrated from the `@flareim/design-vue` source).
 
 > This section is generated from the contract by `gen-readme-catalog.mjs`; do not edit by hand — a hand-written catalog rots as the contract grows.
@@ -91,8 +91,8 @@ props/events extracted and calibrated from the `@flareim/design-vue` source).
   `RedPacketArch` · `RedPacketCard` · `RedPacketComposer` · `RedPacketDetail` · `RedPacketOpenSheet` · `RedPacketPage` · `RedPacketReview`
 - **Groups** — 6
   `GroupDetail` · `GroupList` · `GroupMemberGrid` · `GroupPermissionMatrix` · `MemberPanel` · `MemberRoleSheet`
-- **Accounts & verification** — 4
-  `AccountView` · `DocumentCapture` · `DocumentSlot` · `PaymentConfirmation`
+- **Accounts & verification** — 3
+  `AccountView` · `DocumentCapture` · `DocumentSlot`
 - **Patterns** — 2
   `ConversationListContainer` · `FriendListContainer`
 - **AppKit** — 1

@@ -38,7 +38,6 @@ const allowsAlways = computed(() => flareCapabilityConsentAllowsAlways(props.cap
 const ICONS: Record<string, FlareIconName> = {
   documentCapture: "camera",
   camera: "camera",
-  paymentConfirmation: "wallet",
   locationCoarse: "location",
   locationFine: "location",
   microphone: "mic",

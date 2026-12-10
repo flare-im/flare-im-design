@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { flareMessages } from "../i18n/messages";
 import {
-  flareSpokenAmount,
   FLARE_DOCUMENT_COMPRESSION_PLAN,
   flareCapabilityConsentAllowsAlways,
   flareCapabilityConsentAnswer,
@@ -13,12 +12,11 @@ import {
   flareDocumentFrameAspect,
   flareJpegIsStripped,
   flareJpegStrippingMetadata,
-  flarePaymentAmountText,
-  flarePaymentCountdown,
   type FlareCapabilityConsentDecision,
   type FlareDocumentSide,
 } from "./capability-ui";
 import { flarePluginLocationText, flarePluginLocationValue, flarePluginProtectedMediaSource, type FlarePluginLocationPrecision } from "./plugin-ui";
+import { flareCurrencyAmountText, flareSpokenAmount } from "./plugin-ui-format";
 import { PLUGIN_UI_VOCABULARY } from "./plugin-ui-vocabulary";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,7 +24,6 @@ const vectors: any = JSON.parse(readFileSync(resolve(__dirname, "../../../../../
 const hex = (text: string) => Uint8Array.from((text.match(/../g) ?? []).map((pair) => parseInt(pair, 16)));
 const LABEL_KEYS: Record<string, string> = {
   capabilityDocumentCapture: "documentCapture",
-  capabilityPaymentConfirmation: "paymentConfirmation",
   capabilityLocationCoarse: "locationCoarse",
   capabilityLocationFine: "locationFine",
   capabilityCamera: "camera",
@@ -54,11 +51,8 @@ describe("capability components (spec/capability-ui-vectors.json)", () => {
   it("offers always only where it may", () => {
     for (const c of vectors.consentAllowsAlways.cases) expect(flareCapabilityConsentAllowsAlways(c.capability)).toBe(c.always);
   });
-  it("draws the order amount exactly", () => {
-    for (const c of vectors.paymentAmount.cases) expect(flarePaymentAmountText(c.amount, c.currency)).toBe(c.text);
-  });
-  it("counts the order down", () => {
-    for (const c of vectors.paymentCountdown.cases) expect(flarePaymentCountdown(c.remainingMs)).toEqual({ text: c.text, expired: c.expired });
+  it("formats decimal amounts without rounding", () => {
+    for (const c of vectors.paymentAmount.cases) expect(flareCurrencyAmountText(c.amount, c.currency)).toBe(c.text);
   });
   it("frames each side", () => {
     for (const c of vectors.documentFrame.cases) expect(flareDocumentFrameAspect(c.side as FlareDocumentSide)).toBeCloseTo(c.aspect, 3);
@@ -93,7 +87,7 @@ describe("capability components (spec/capability-ui-vectors.json)", () => {
     }
   });
   it("reports the capabilities the kit now serves", () => {
-    for (const name of ["documentCapture", "paymentConfirmation", "locationOnce"]) expect(PLUGIN_UI_VOCABULARY.native).toContain(name);
+    for (const name of ["documentCapture", "locationOnce"]) expect(PLUGIN_UI_VOCABULARY.native).toContain(name);
     expect(PLUGIN_UI_VOCABULARY.renderers).toEqual(expect.arrayContaining(["redPacket.card", "redPacket.compose", "redPacket.detail", "redPacket.review"]));
     expect(PLUGIN_UI_VOCABULARY.inputs).toContain("location");
     expect(PLUGIN_UI_VOCABULARY.blocks).toContain("protected-media");

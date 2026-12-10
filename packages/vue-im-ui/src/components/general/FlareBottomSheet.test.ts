@@ -48,6 +48,20 @@ describe("FlareBottomSheet presentation", () => {
     expect(surface().parentElement!.classList).toContain("flare-overlay-scrim");
   });
 
+  it("gives the first field focus and reports a downward touch dismissal to the host", async () => {
+    let requests = 0;
+    mountSheet({ showClose: true, onClose: () => requests++ }, true);
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement?.textContent).toBe("All messages");
+    const grip = surface().querySelector<HTMLElement>(".flare-sheet__grab-area")!;
+    Object.defineProperty(grip, "setPointerCapture", { value: undefined });
+    grip.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "touch", clientY: 20 }));
+    grip.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "touch", clientY: 100 }));
+    expect(requests).toBe(1);
+    expect(surface()).not.toBeNull();
+  });
+
   it("hands the same content to FlareModal on pointer devices, keeping today's chrome (no close button)", async () => {
     mountSheet({ dialogWidth: "720px", maxHeight: "60vh" }, false);
     await nextTick();

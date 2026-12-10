@@ -367,6 +367,7 @@ export {
   flarePluginTrendDirection,
   flarePluginUpgradeMode,
   flarePluginFormatText,
+  flarePluginMoneyFormatted,
   flarePluginMoneyText,
   flarePluginProtectedMediaSource,
   flarePluginProtectedMediaUrl,

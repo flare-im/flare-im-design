@@ -27,7 +27,7 @@ Search [all components](/en/components/) by name, task, or interaction, then fil
 | Render one message | Message content | Text, image, voice, file, and other content bodies |
 | Edit outgoing content | Composer | Composer, recording, emoji, and member selection |
 | Send or inspect a packet | Red packets | [Compose, card, open, and details](/en/red-packet/) form one journey |
-| Wallet and sensitive confirmation | Accounts & verification | AccountView, PaymentConfirmation, DocumentCapture |
+| Wallet and sensitive confirmation | Accounts & verification | AccountView, DocumentCapture |
 | Host optional capabilities | Plugin interfaces | PluginPage, PluginForm, CapabilityConsent |
 | Relationships and personal content | Contacts, Groups, Profile, Moments | Choose details, settings, or content editing for the task |
 

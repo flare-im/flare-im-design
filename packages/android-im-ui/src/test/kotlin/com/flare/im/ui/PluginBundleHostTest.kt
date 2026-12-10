@@ -186,8 +186,16 @@ class PluginBundleHostTest {
         assertEquals("light", (plain["theme"] as Map<*, *>)["mode"])
     }
 
+    @Test fun aRecoveredFlowResultRemainsAnOpaqueEnvelopeForTheNewSession() {
+        val envelope = """{"bridge":1,"type":"event","event":"flow.result","payload":{"status":"cancelled"}}"""
+        val encoded = pluginJson(mapOf("sessionId" to "reopened", "envelope" to envelope))
+        assertEquals(PluginBundleEvent("reopened", envelope, null), pluginBundleEvent(encoded))
+    }
+
     @Test fun hostRequestShapes() {
-        assertEquals(FlarePluginBundleNavigation.Page("p.history", null), pluginBundleNavigation(mapOf("page" to "p.history")))
+        assertEquals(FlarePluginBundleNavigation.Page("target", "target.page.history", null),
+            pluginBundleNavigation(mapOf("pluginId" to "target", "page" to "target.page.history")))
+        assertNull(pluginBundleNavigation(mapOf("page" to "target.page.history")))
         assertEquals(FlarePluginBundleNavigation.BundleRoute("/week"), pluginBundleNavigation(mapOf("bundleRoute" to "/week")))
         assertNull(pluginBundleNavigation(mapOf("page" to "a", "bundleRoute" to "/b")))
         assertNull(pluginBundleNavigation(emptyMap()))

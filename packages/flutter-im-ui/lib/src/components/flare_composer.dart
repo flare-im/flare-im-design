@@ -707,6 +707,7 @@ class FlareComposerState extends State<FlareComposer> {
     final hitExtent = coarse
         ? FlareSizes.touchTargetMin
         : FlareSizes.controlHeightSm;
+    final radius = BorderRadius.circular(FlareSizes.radiusSm);
     final foreground = widget.disabled
         ? colors.textDisabled
         : active
@@ -722,16 +723,19 @@ class FlareComposerState extends State<FlareComposer> {
           key: ValueKey('composer-format-$id'),
           width: layoutWidth ?? hitExtent,
           height: hitExtent,
-          child: Center(
-            child: Material(
-              color: active ? colors.bgSelected : Colors.transparent,
-              borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
-              child: InkWell(
-                onTap: widget.disabled ? null : onTap,
-                borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
-                child: SizedBox(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: widget.disabled ? null : onTap,
+              borderRadius: radius,
+              child: Center(
+                child: Ink(
                   width: visualWidth ?? visualExtent,
                   height: visualExtent,
+                  decoration: BoxDecoration(
+                    color: active ? colors.bgSelected : Colors.transparent,
+                    borderRadius: radius,
+                  ),
                   child: IconTheme(
                     data: IconThemeData(color: foreground, size: 16),
                     child: DefaultTextStyle.merge(

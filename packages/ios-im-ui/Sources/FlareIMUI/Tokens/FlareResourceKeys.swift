@@ -933,7 +933,6 @@ extension FlareStrings {
         case "capabilityConsentDeny": return self.capabilityConsentDeny
         case "capabilityConsentNote": return self.capabilityConsentNote
         case "capabilityDocumentCapture": return self.capabilityDocumentCapture
-        case "capabilityPaymentConfirmation": return self.capabilityPaymentConfirmation
         case "capabilityLocationCoarse": return self.capabilityLocationCoarse
         case "capabilityLocationFine": return self.capabilityLocationFine
         case "capabilityCamera": return self.capabilityCamera
@@ -959,19 +958,6 @@ extension FlareStrings {
         case "documentCaptureFailed": return self.documentCaptureFailed
         case "documentCaptureFormat": return self.documentCaptureFormat
         case "documentCaptureNotAccepted": return self.documentCaptureNotAccepted
-        case "paymentConfirmationTitle": return self.paymentConfirmationTitle
-        case "paymentConfirmationPayee": return self.paymentConfirmationPayee
-        case "paymentConfirmationItem": return self.paymentConfirmationItem
-        case "paymentConfirmationOrder": return self.paymentConfirmationOrder
-        case "paymentConfirmationRequestedBy": return self.paymentConfirmationRequestedBy
-        case "paymentConfirmationExpiresIn": return self.paymentConfirmationExpiresIn
-        case "paymentConfirmationExpired": return self.paymentConfirmationExpired
-        case "paymentConfirmationInvalid": return self.paymentConfirmationInvalid
-        case "paymentConfirmationConfirm": return self.paymentConfirmationConfirm
-        case "paymentConfirmationVerifying": return self.paymentConfirmationVerifying
-        case "paymentConfirmationInsufficient": return self.paymentConfirmationInsufficient
-        case "paymentConfirmationTopUp": return self.paymentConfirmationTopUp
-        case "paymentConfirmationStartAgain": return self.paymentConfirmationStartAgain
         case "pinInputProgress": return self.pinInputProgress
         case "pluginProtectedMediaReason": return self.pluginProtectedMediaReason
         case "pluginProtectedMediaNotice": return self.pluginProtectedMediaNotice
@@ -2089,7 +2075,6 @@ extension FlareStrings {
         case "capabilityConsentDeny": self.capabilityConsentDeny = value
         case "capabilityConsentNote": self.capabilityConsentNote = value
         case "capabilityDocumentCapture": self.capabilityDocumentCapture = value
-        case "capabilityPaymentConfirmation": self.capabilityPaymentConfirmation = value
         case "capabilityLocationCoarse": self.capabilityLocationCoarse = value
         case "capabilityLocationFine": self.capabilityLocationFine = value
         case "capabilityCamera": self.capabilityCamera = value
@@ -2115,19 +2100,6 @@ extension FlareStrings {
         case "documentCaptureFailed": self.documentCaptureFailed = value
         case "documentCaptureFormat": self.documentCaptureFormat = value
         case "documentCaptureNotAccepted": self.documentCaptureNotAccepted = value
-        case "paymentConfirmationTitle": self.paymentConfirmationTitle = value
-        case "paymentConfirmationPayee": self.paymentConfirmationPayee = value
-        case "paymentConfirmationItem": self.paymentConfirmationItem = value
-        case "paymentConfirmationOrder": self.paymentConfirmationOrder = value
-        case "paymentConfirmationRequestedBy": self.paymentConfirmationRequestedBy = value
-        case "paymentConfirmationExpiresIn": self.paymentConfirmationExpiresIn = value
-        case "paymentConfirmationExpired": self.paymentConfirmationExpired = value
-        case "paymentConfirmationInvalid": self.paymentConfirmationInvalid = value
-        case "paymentConfirmationConfirm": self.paymentConfirmationConfirm = value
-        case "paymentConfirmationVerifying": self.paymentConfirmationVerifying = value
-        case "paymentConfirmationInsufficient": self.paymentConfirmationInsufficient = value
-        case "paymentConfirmationTopUp": self.paymentConfirmationTopUp = value
-        case "paymentConfirmationStartAgain": self.paymentConfirmationStartAgain = value
         case "pinInputProgress": self.pinInputProgress = value
         case "pluginProtectedMediaReason": self.pluginProtectedMediaReason = value
         case "pluginProtectedMediaNotice": self.pluginProtectedMediaNotice = value

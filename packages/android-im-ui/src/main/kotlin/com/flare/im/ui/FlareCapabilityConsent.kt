@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 
 private val consentIcons = mapOf(
-    "capabilityDocumentCapture" to "camera", "capabilityCamera" to "camera", "capabilityPaymentConfirmation" to "wallet",
+    "capabilityDocumentCapture" to "camera", "capabilityCamera" to "camera",
     "capabilityLocationCoarse" to "location", "capabilityLocationFine" to "location", "capabilityMicrophone" to "mic",
     "capabilityRtcSession" to "video",
 )

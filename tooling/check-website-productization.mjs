@@ -83,7 +83,7 @@ for (const category of catalog.categories) {
 }
 const families = {
   RedPacket: ["RedPacketComposer", "RedPacketCard", "RedPacketOpenSheet", "RedPacketDetail"],
-  Account: ["AccountView", "PaymentConfirmation", "DocumentCapture"],
+  Account: ["AccountView", "DocumentCapture"],
   Plugin: ["CapabilityConsent", "PluginBundleHost", "PluginView", "PluginForm", "PluginDetailSheet", "PluginPage", "PluginUpgradeNotice"],
 };
 for (const [category, names] of Object.entries(families)) {

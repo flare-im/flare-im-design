@@ -10,15 +10,6 @@ import java.net.URI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/*
- * Plugin host capability components — pure rules shared by FlareCapabilityConsent, FlareDocumentCapture and
- * FlarePaymentConfirmation (spec/capability-ui-vectors.json; flare-im-docs/docs/standards/plugin-client-delivery.md).
- *
- * The kit draws what the engine asks the host (`plugin.capability_request`: consent, captureDocument,
- * confirmPayment). It never runs a request itself: the host listens, shows the component and answers the engine with
- * what the component hands back.
- */
-
 /** The viewer's answer to a consent prompt. */
 enum class FlareCapabilityConsentDecision(val wire: String) {
     Once("once"), Always("always"), Deny("deny");
@@ -35,7 +26,6 @@ object FlareCapabilityRules {
     /** The FlareStrings field naming what a plugin asks to use; an unknown capability is the generic line. */
     fun labelKey(capability: String, params: Map<String, Any?>? = null): String = when (capability) {
         "documentCapture" -> "capabilityDocumentCapture"
-        "paymentConfirmation" -> "capabilityPaymentConfirmation"
         "locationOnce" -> if (params?.get("precision") == "fine") "capabilityLocationFine" else "capabilityLocationCoarse"
         "camera" -> "capabilityCamera"
         "microphone" -> "capabilityMicrophone"
@@ -46,7 +36,6 @@ object FlareCapabilityRules {
     fun label(strings: FlareStrings, capability: String, params: Map<String, Any?>? = null): String =
         when (labelKey(capability, params)) {
             "capabilityDocumentCapture" -> strings.capabilityDocumentCapture
-            "capabilityPaymentConfirmation" -> strings.capabilityPaymentConfirmation
             "capabilityLocationFine" -> strings.capabilityLocationFine
             "capabilityLocationCoarse" -> strings.capabilityLocationCoarse
             "capabilityCamera" -> strings.capabilityCamera
@@ -57,88 +46,6 @@ object FlareCapabilityRules {
 
     /** Whether the consent offers "Always allow": a one-time location is confirmed every time. */
     fun allowsAlways(capability: String): Boolean = capability != "locationOnce"
-}
-
-// ── payment confirmation ──────────────────────────────────────────────────
-
-/** The order the engine hands the host (`confirmPayment.order`). */
-data class FlarePaymentOrder(
-    val orderId: String,
-    /** Decimal string, up to 18 fraction digits. */
-    val amount: String,
-    val currency: String,
-    val payee: String,
-    val title: String,
-    /** Server clock. */
-    val expiresAtMs: Long,
-    /** The plugin's transient operation; the kit never reads it. */
-    val operation: String? = null,
-) {
-    companion object {
-        /** The engine's `order` map; null when a required field is missing. */
-        fun fromJson(json: Map<String, Any?>): FlarePaymentOrder? {
-            val orderId = json["orderId"] as? String ?: return null
-            val amount = json["amount"] as? String ?: return null
-            val currency = json["currency"] as? String ?: return null
-            val expires = (json["expiresAtMs"] as? Number)?.toLong() ?: return null
-            return FlarePaymentOrder(orderId, amount, currency, json["payee"] as? String ?: "", json["title"] as? String ?: "",
-                expires, json["operation"] as? String)
-        }
-    }
-}
-
-object FlarePaymentRules {
-    /** The currency symbols the kit writes before an amount (R10); any other code goes after the number. One table for every amount. */
-    internal val prefix = mapOf("CNY" to "¥", "USD" to "$", "EUR" to "€", "GBP" to "£", "JPY" to "JP¥", "HKD" to "HK$")
-    private val plain = Regex("^(\\d+)(?:\\.(\\d{1,18}))?$")
-
-    /**
-     * The amount as the confirmation draws it: the currency's symbol (or the code after the number), the integer part
-     * grouped by three, the fraction exactly as written. Never a Double. Null: not a plain non-negative decimal.
-     */
-    fun amountText(amount: String, currency: String): String? {
-        val match = plain.matchEntire(amount) ?: return null
-        val digits = match.groupValues[1]
-        val whole = StringBuilder()
-        digits.forEachIndexed { i, c -> if (i > 0 && (digits.length - i) % 3 == 0) whole.append(','); whole.append(c) }
-        val fraction = match.groups[2]?.value
-        val number = if (fraction == null) whole.toString() else "$whole.$fraction"
-        val code = currency.trim().uppercase()
-        prefix[code]?.let { return it + number }
-        return if (code.isEmpty()) number else "$number $code"
-    }
-
-    /**
-     * R11: the words a screen reader gets for an amount drawn with a currency symbol: the symbol becomes the
-     * currency's name in [locale] after the number ("¥1,000.00" → "1,000.00 人民币"), so the reader never guesses at
-     * "¥"; a text without a known symbol is returned as it is. A leading sign stays in front.
-     */
-    fun spokenAmount(text: String, locale: java.util.Locale): String {
-        val trimmed = text.trim()
-        val sign = trimmed.takeWhile { it == '+' || it == '-' || it == '\u2212' }
-        val rest = trimmed.drop(sign.length)
-        // The longest symbol first: "JP¥" before "¥", "HK$" before "$".
-        val (code, symbol) = prefix.entries.sortedByDescending { it.value.length }.firstOrNull { rest.startsWith(it.value) }
-            ?.let { it.key to it.value } ?: return text
-        val name = runCatching { java.util.Currency.getInstance(code).getDisplayName(locale) }.getOrNull() ?: code
-        return "$sign${rest.removePrefix(symbol).trim()} $name"
-    }
-
-    /** What is left of an order: whole seconds rounded up, mm:ss under an hour, h:mm:ss from an hour on. */
-    fun countdown(remainingMs: Long): Pair<String, Boolean> {
-        if (remainingMs <= 0) return "00:00" to true
-        val total = (remainingMs + 999) / 1000
-        val hours = total / 3600
-        val minutes = (total % 3600) / 60
-        val seconds = total % 60
-        fun two(n: Long) = n.toString().padStart(2, '0')
-        return (if (hours > 0) "$hours:${two(minutes)}:${two(seconds)}" else "${two(minutes)}:${two(seconds)}") to false
-    }
-
-    /** Confirm takes a tap only with a readable amount, time left and nothing running. */
-    fun confirmEnabled(order: FlarePaymentOrder, nowMs: Long, busy: Boolean, confirmDisabled: Boolean): Boolean =
-        !busy && !confirmDisabled && amountText(order.amount, order.currency) != null &&
-            !countdown(order.expiresAtMs - nowMs).second
 }
 
 // ── document capture ─────────────────────────────────────────────────────

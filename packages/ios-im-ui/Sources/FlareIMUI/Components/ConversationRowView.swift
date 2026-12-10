@@ -14,6 +14,7 @@ public struct ConversationRowView: View {
     /// The phone row's title is a step larger (Vue `.im-conv-item--mobile .im-conv-item__title`).
     @ScaledMetric(relativeTo: .headline) private var mobileTitleSize = FlareSizes.fontSize2xl
     @ScaledMetric(relativeTo: .body) private var previewSize = FlareSizes.fontSizeMd
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.flareStrings) private var strings
@@ -35,6 +36,7 @@ public struct ConversationRowView: View {
     }
 
     private var colors: FlareColors { FlareColors.of(scheme, brand: brand) }
+    private var largeText: Bool { typeSize.isAccessibilitySize }
     private var mention: String {
         (mentionLabel ?? strings.conversationRowMention)
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -63,14 +65,12 @@ public struct ConversationRowView: View {
 
     public var body: some View {
         Group {
-            if let onLongPress {
-                // A long press on a Button never fires (the button's own gesture wins), so a row with a menu takes
-                // the tap and the hold as two gestures: a quick tap opens it, a hold opens the menu and not the row.
-                rowBody
-                    .onTapGesture { onSelect?(item) }
-                    .onLongPressGesture(minimumDuration: 0.5) { onLongPress(item) }
+            if let onSelect {
+                selectableRow(onSelect)
+            } else if let onLongPress {
+                rowBody.onLongPressGesture(minimumDuration: 0.5) { onLongPress(item) }
             } else {
-                selectableRow
+                rowBody
             }
         }
         .accessibilityElement(children: .ignore)
@@ -83,12 +83,14 @@ public struct ConversationRowView: View {
         }
     }
 
-    @ViewBuilder private var selectableRow: some View {
-        if let onSelect {
-            Button { onSelect(item) } label: { rowBody }
-                .buttonStyle(.plain).focused($focused)
+    @ViewBuilder private func selectableRow(_ select: @escaping (ConversationRowData) -> Void) -> some View {
+        let button = Button { select(item) } label: { rowBody }
+            .buttonStyle(.plain).focused($focused)
+        if let onLongPress {
+            // A successful hold supersedes the button's pointer selection. The button owns keyboard activation.
+            button.highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in onLongPress(item) })
         } else {
-            rowBody
+            button
         }
     }
 
@@ -100,32 +102,20 @@ public struct ConversationRowView: View {
                 HStack(spacing: 4) {
                     Text(item.title).font(.system(size: compact ? titleSize : mobileTitleSize,
                                                   weight: item.titleEmphasis == "strong" ? .bold : .medium))
-                        .foregroundColor(colors.textPrimary).lineLimit(1)
+                        .foregroundColor(colors.textPrimary).lineLimit(largeText ? 2 : 1)
                     if item.pinned { Image(systemName: "pin").font(.system(size: 12)).foregroundColor(colors.textTertiary).fixedSize() }
                     if item.muted { Image(systemName: "bell.slash").font(.system(size: 12)).foregroundColor(colors.textTertiary).fixedSize() }
                 }
                 (Text(prefix).foregroundColor(item.previewKind == "draft" ? colors.primaryText : colors.errorText)
                     + Text(preview).foregroundColor(colors.textSecondary))
-                    .font(.system(size: previewSize)).lineLimit(1)
+                    .font(.system(size: previewSize)).lineLimit(largeText ? 2 : 1)
+                if largeText && (!item.timestampLabel.isEmpty || item.mentioned || item.hasUnread) {
+                    metadata
+                }
             }.frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(item.timestampLabel).font(.caption2).foregroundColor(active ? colors.textSecondary : colors.textTertiary)
-                    .monospacedDigit().lineLimit(1).frame(maxWidth: FlareSizes.componentConversationRowMetaWidth, alignment: .trailing)
-                HStack(spacing: FlareSizes.spacingXs) {
-                    if item.mentioned {
-                        Text(mention).font(.caption2.weight(.semibold))
-                            .foregroundColor(colors.primaryText).fixedSize()
-                            .padding(.horizontal, FlareSizes.spacingXs).padding(.vertical, 2)
-                            .background(Capsule().fill(colors.bgSelected))
-                    }
-                    if item.hasUnread {
-                        Text(item.unreadLabel).font(.caption2.weight(.semibold)).monospacedDigit()
-                            .foregroundColor(item.muted ? colors.textSecondary : colors.messageOutgoingForeground)
-                            .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 20)
-                            .background(Capsule().fill(item.muted ? colors.bgTertiary : colors.primary))
-                    }
-                }.frame(minHeight: 20)
-            }.frame(minWidth: FlareSizes.componentConversationRowMetaWidth, alignment: .trailing)
+            if !largeText {
+                metadata.frame(minWidth: FlareSizes.componentConversationRowMetaWidth, alignment: .trailing)
+            }
         }
         // Phone: a full-bleed 68 pt row with a hairline under it from the text's edge (Vue `.im-conv-item--mobile`);
         // the desktop list keeps its rounded selected row.
@@ -142,5 +132,42 @@ public struct ConversationRowView: View {
         }
         .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).stroke(focused ? colors.borderSelected : .clear, lineWidth: 2))
         .contentShape(Rectangle()).onHover { hovered = $0 }
+    }
+
+    private var metadata: some View {
+        VStack(alignment: largeText ? .leading : .trailing, spacing: 4) {
+            if !largeText || !item.timestampLabel.isEmpty {
+                Text(item.timestampLabel).font(.caption2)
+                    .foregroundColor(active ? colors.textSecondary : colors.textTertiary)
+                    .monospacedDigit().lineLimit(largeText ? 2 : 1)
+                    .frame(maxWidth: largeText ? nil : FlareSizes.componentConversationRowMetaWidth, alignment: .trailing)
+            }
+            if largeText {
+                if item.mentioned || item.hasUnread {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: FlareSizes.spacingXs) { badges }
+                        VStack(alignment: .leading, spacing: FlareSizes.spacingXs) { badges }
+                    }
+                }
+            } else {
+                HStack(spacing: FlareSizes.spacingXs) { badges }.frame(minHeight: 20)
+            }
+        }
+    }
+
+    @ViewBuilder private var badges: some View {
+        if item.mentioned {
+            Text(mention).font(.caption2.weight(.semibold))
+                .foregroundColor(colors.primaryText)
+                .fixedSize(horizontal: !largeText, vertical: !largeText)
+                .padding(.horizontal, FlareSizes.spacingXs).padding(.vertical, 2)
+                .background(Capsule().fill(colors.bgSelected))
+        }
+        if item.hasUnread {
+            Text(item.unreadLabel).font(.caption2.weight(.semibold)).monospacedDigit()
+                .foregroundColor(item.muted ? colors.textSecondary : colors.messageOutgoingForeground)
+                .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 20)
+                .background(Capsule().fill(item.muted ? colors.bgTertiary : colors.primary))
+        }
     }
 }

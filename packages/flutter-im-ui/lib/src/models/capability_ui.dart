@@ -6,15 +6,8 @@ import 'package:image/image.dart' as img;
 
 import '../tokens/flare_strings.dart';
 
-/// Plugin host capability components — pure rules shared by
-/// [FlareCapabilityConsent], [FlareDocumentCapture] and
-/// [FlarePaymentConfirmation] (spec/capability-ui-vectors.json;
-/// flare-im-docs/docs/standards/plugin-client-delivery.md).
-///
-/// The kit draws what the engine asks the host (`plugin.capability_request`:
-/// consent, captureDocument, confirmPayment). It never runs a request itself:
-/// the host listens, shows the component, and answers the engine with what the
-/// component hands back.
+/// The kind of confidential input an engine-authorized panel collects.
+enum FlareSealedKind { pin, password }
 
 /// The viewer's answer to a consent prompt.
 enum FlareCapabilityConsentDecision { once, always, deny }
@@ -34,7 +27,6 @@ String flareCapabilityLabelKey(
   Map<String, Object?>? params,
 ) => switch (capability) {
   'documentCapture' => 'capabilityDocumentCapture',
-  'paymentConfirmation' => 'capabilityPaymentConfirmation',
   'locationOnce' =>
     params?['precision'] == 'fine'
         ? 'capabilityLocationFine'
@@ -52,7 +44,6 @@ String flareCapabilityLabel(
   Map<String, Object?>? params,
 ) => switch (flareCapabilityLabelKey(capability, params)) {
   'capabilityDocumentCapture' => strings.capabilityDocumentCapture,
-  'capabilityPaymentConfirmation' => strings.capabilityPaymentConfirmation,
   'capabilityLocationFine' => strings.capabilityLocationFine,
   'capabilityLocationCoarse' => strings.capabilityLocationCoarse,
   'capabilityCamera' => strings.capabilityCamera,
@@ -65,105 +56,6 @@ String flareCapabilityLabel(
 /// confirmed every time.
 bool flareCapabilityConsentAllowsAlways(String capability) =>
     capability != 'locationOnce';
-
-// ── payment confirmation ─────────────────────────────────────────────────
-
-/// The order the engine hands the host (`confirmPayment.order`).
-class FlarePaymentOrder {
-  const FlarePaymentOrder({
-    required this.orderId,
-    required this.amount,
-    required this.currency,
-    required this.payee,
-    required this.title,
-    required this.expiresAtMs,
-    this.operation,
-  });
-
-  /// The engine's `order` map; null when a required field is missing.
-  static FlarePaymentOrder? fromJson(Map<String, Object?> json) {
-    final orderId = json['orderId'], amount = json['amount'];
-    final currency = json['currency'], expires = json['expiresAtMs'];
-    if (orderId is! String || amount is! String || currency is! String) {
-      return null;
-    }
-    if (expires is! num) return null;
-    return FlarePaymentOrder(
-      orderId: orderId,
-      amount: amount,
-      currency: currency,
-      payee: json['payee'] is String ? json['payee'] as String : '',
-      title: json['title'] is String ? json['title'] as String : '',
-      expiresAtMs: expires.toInt(),
-      operation: json['operation'] is String
-          ? json['operation'] as String
-          : null,
-    );
-  }
-
-  final String orderId;
-
-  /// Decimal string, up to 18 fraction digits.
-  final String amount;
-  final String currency;
-  final String payee;
-  final String title;
-
-  /// Server clock.
-  final int expiresAtMs;
-
-  /// The plugin's transient operation; the kit never reads it.
-  final String? operation;
-}
-
-/// The currency symbols the kit writes before an amount (R10); any other
-/// code goes after the number ("3 LABPOINT"). One table for every amount.
-const Map<String, String> flareCurrencyPrefix = {
-  'CNY': '¥',
-  'USD': r'$',
-  'EUR': '€',
-  'GBP': '£',
-  'JPY': 'JP¥',
-  'HKD': r'HK$',
-};
-final _plainDecimal = RegExp(r'^(\d+)(?:\.(\d{1,18}))?$');
-
-/// The amount as the confirmation draws it: the currency's symbol (or the
-/// code after the number), the integer part grouped by three, the fraction
-/// exactly as written. Never a double. Null: not a plain non-negative decimal.
-String? flarePaymentAmountText(String amount, String currency) {
-  final match = _plainDecimal.firstMatch(amount);
-  if (match == null) return null;
-  final digits = match.group(1)!;
-  final whole = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) whole.write(',');
-    whole.write(digits[i]);
-  }
-  final fraction = match.group(2);
-  final number = fraction == null ? '$whole' : '$whole.$fraction';
-  final code = currency.trim().toUpperCase();
-  final prefix = flareCurrencyPrefix[code];
-  if (prefix != null) return '$prefix$number';
-  return code.isEmpty ? number : '$number $code';
-}
-
-/// What is left of an order: whole seconds rounded up, mm:ss under an hour,
-/// h:mm:ss from an hour on.
-({String text, bool expired}) flarePaymentCountdown(int remainingMs) {
-  if (remainingMs <= 0) return (text: '00:00', expired: true);
-  final total = (remainingMs + 999) ~/ 1000;
-  final hours = total ~/ 3600;
-  final minutes = (total % 3600) ~/ 60;
-  final seconds = total % 60;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return (
-    text: hours > 0
-        ? '$hours:${two(minutes)}:${two(seconds)}'
-        : '${two(minutes)}:${two(seconds)}',
-    expired: false,
-  );
-}
 
 // ── document capture ──────────────────────────────────────────────────────
 

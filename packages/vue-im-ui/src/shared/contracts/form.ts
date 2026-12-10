@@ -11,9 +11,9 @@
  * 它是配在主按钮旁边的那个「出口」。`text` 用品牌色,两颗都用紫色就分不出主次。
  * 成员四端必须一致,由 spec/validate.mjs 的枚举等值关守。
  */
-export type FlareButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "warning" | "text" | "quiet";
+export type FlareButtonVariant = "primary" | "secondary" | "tonal" | "ghost" | "danger" | "warning" | "text" | "quiet";
 /** 同一份成员,给需要遍历全部变体的地方(测试、文档演示)用。 */
-export const FLARE_BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger", "warning", "text", "quiet"] as const satisfies readonly FlareButtonVariant[];
+export const FLARE_BUTTON_VARIANTS = ["primary", "secondary", "tonal", "ghost", "danger", "warning", "text", "quiet"] as const satisfies readonly FlareButtonVariant[];
 export type FlareControlSize = "sm" | "md" | "lg";
 
 /** A value a select option can carry. */

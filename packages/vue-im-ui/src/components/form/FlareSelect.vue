@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="M extends FlareSelectModel = string">
-import { ref, computed, nextTick, onBeforeUnmount, watch } from "vue";
-import { NIcon } from "naive-ui";
-import { ChevronDownOutline, CheckmarkOutline } from "../../shared/icon-glyphs";
+import { ref, computed, nextTick, onMounted, onUpdated, watch } from "vue";
+import { NSelect, type SelectProps } from "naive-ui";
 import type { FlareSelectOption, FlareSelectOptionGroup, FlareSelectModel, FlareSelectValue, FlareControlSize } from "../../shared/contracts";
 import { useFlareConfig } from "../../shared/useFlareConfig";
 import { useFlareFormControl } from "../../shared/useFlareFormField";
@@ -28,20 +27,20 @@ const props = withDefaults(
     size?: FlareControlSize;
     /** Sheet header title on mobile presentation. */
     title?: string;
-    /** Keep desktop options in layout inside bounded modal forms. */
-    menuPlacement?: "overlay" | "inline";
+    /** Use the kit’s modal surface on desktop. Suitable for sandboxes that disallow runtime styles. */
+    overlay?: boolean;
     /** v-model is an array; picking toggles an option and keeps the menu open. */
     multiple?: boolean;
     /** Draw a clear key while something is chosen. */
     clearable?: boolean;
-    /** A search field above the options narrows them by label. */
+    /** Typing (desktop) or a search field above the options (sheet) narrows them by label. */
     filterable?: boolean;
     /** With `filterable`: a typed text that matches no option can be chosen as a new string value. */
     tag?: boolean;
     /** Options are still arriving: the trigger spins and the menu says so. */
     loading?: boolean;
   }>(),
-  { placeholder: "", disabled: false, menuPlacement: "overlay", multiple: false, clearable: false, filterable: false, tag: false, loading: false },
+  { placeholder: "", disabled: false, multiple: false, clearable: false, filterable: false, tag: false, loading: false },
 );
 const value = defineModel<M>({ default: "" as never });
 const emit = defineEmits<{ (e: "change", value: M): void; (e: "clear"): void }>();
@@ -54,8 +53,10 @@ const rsize = computed(() => props.size ?? config.size.value);
 const valueId = computed(() => (control.value.id ? `${control.value.id}-value` : undefined));
 const labelledBy = computed(() => (control.value.labelId && valueId.value ? `${control.value.labelId} ${valueId.value}` : undefined));
 const adaptive = useFlareAdaptiveSafe();
-// Desktop/tablet → anchored dropdown; phone (H5) / native app → bottom sheet.
-const asSheet = computed(() => adaptive.isH5.value);
+// Desktop/tablet → Naive's NSelect, whose menu floats in a body layer so no clipping ancestor
+// (filter bar, table, drawer) can hide it; phone (H5) / native app → bottom sheet.
+const asSheet = computed(() => adaptive.isH5.value || props.overlay);
+const naiveSize = computed(() => ({ sm: "small", md: "medium", lg: "large" } as const)[rsize.value]);
 
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
@@ -159,37 +160,75 @@ function onTriggerKey(e: KeyboardEvent): void {
 function onSearchEnter(): void {
   if (creatable.value) choose(creatable.value);
 }
-// Outside-click for the DESKTOP dropdown only (the sheet closes via its scrim).
-// Capture phase so a click on another trigger — which stops propagation — still
-// reaches here and closes this instance.
-function onDocPointer(e: MouseEvent): void {
-  if (asSheet.value || !open.value) return;
-  if (root.value && !root.value.contains(e.target as Node)) close();
+// Desktop: NSelect owns the menu, keyboard and filtering; these only map the kit's model and a11y onto it.
+const naiveValue = computed(() => (props.multiple ? chosen.value : (chosen.value[0] ?? null)) as SelectProps["value"]);
+function onNaiveValue(next: FlareSelectValue | FlareSelectValue[] | null): void {
+  commit(next ?? (props.multiple ? [] : typeof value.value === "string" || value.value === undefined ? "" : null));
 }
-// 用掉 Escape 就要 preventDefault:下面可能还有一层上下文层(多选工具条)在听同一下键。
-// 键盘监听挂在捕获阶段:弹层放在 Drawer / Modal 里时,面的冒泡监听比这里先注册,
-// 冒泡阶段它会先把这下 Escape 当成「返回 / 关闭」。捕获阶段先到这里,面看到
-// defaultPrevented 就不再处理。不 stopPropagation —— 别的层还靠 defaultPrevented 判断。
-function onDocKey(e: KeyboardEvent): void {
-  if (e.key === "Escape" && !asSheet.value && open.value) {
+function onNaiveShow(show: boolean): void {
+  open.value = show && !props.disabled;
+}
+const naming = computed(() => ({
+  "aria-label": props.ariaLabel || (labelledBy.value ? undefined : props.title || props.placeholder || display.value || undefined),
+  "aria-labelledby": props.ariaLabel ? undefined : labelledBy.value,
+  "aria-describedby": control.value.describedBy,
+  "aria-invalid": control.value.invalid || undefined,
+}));
+const combobox = computed<Record<string, string | boolean | undefined>>(() => ({
+  ...naming.value,
+  id: control.value.id,
+  role: "combobox",
+  "aria-expanded": open.value,
+  "aria-haspopup": "listbox",
+  "aria-busy": props.loading || undefined,
+}));
+// NSelect's tab stop is an internal element its props cannot reach (input-props only reach the
+// typing field, which is never the tab stop), so the field's id and aria are written onto it here.
+const host = ref<HTMLElement | null>(null);
+function nameTabStop(): void {
+  const stop = host.value?.querySelector<HTMLElement>(".n-base-selection [tabindex]:not(input)");
+  if (!stop) return;
+  for (const [name, v] of Object.entries(combobox.value)) {
+    if (v === undefined || v === false && name !== "aria-expanded") stop.removeAttribute(name);
+    else stop.setAttribute(name, String(v));
+  }
+}
+onMounted(nameTabStop);
+onUpdated(nameTabStop);
+// 用掉 Escape 就要 preventDefault:弹层放在 Drawer / Modal 里时,面的冒泡监听会把这下 Escape
+// 当成「返回 / 关闭」。捕获阶段先到这里,面看到 defaultPrevented 就不再处理;不 stopPropagation,
+// 别的层(多选工具条)还靠 defaultPrevented 判断,NSelect 自己收到也只是再关一次。
+function onNaiveKey(e: KeyboardEvent): void {
+  if (e.key === "Escape" && open.value) {
     e.preventDefault();
     close();
   }
 }
-if (typeof document !== "undefined") {
-  document.addEventListener("click", onDocPointer, true);
-  document.addEventListener("keydown", onDocKey, true);
-}
-onBeforeUnmount(() => {
-  if (typeof document !== "undefined") {
-    document.removeEventListener("click", onDocPointer, true);
-    document.removeEventListener("keydown", onDocKey, true);
-  }
-});
 </script>
 
 <template>
-  <div ref="root" class="flare-select" :class="[`flare-select--${rsize}`, { 'is-open': open, 'is-disabled': disabled, 'is-clearable': clearable && chosen.length > 0 && !disabled }]">
+  <div v-if="!asSheet" ref="host" class="flare-select" :class="`flare-select--${rsize}`" :title="tooltip" @keydown.capture="onNaiveKey">
+    <NSelect
+      :value="naiveValue"
+      :options="(options as SelectProps['options'])"
+      :size="naiveSize"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      :multiple="multiple"
+      :clearable="clearable"
+      :filterable="filterable"
+      :tag="filterable && tag"
+      :loading="loading"
+      :show="open"
+      :virtual-scroll="false"
+      :input-props="naming"
+      @update:show="onNaiveShow"
+      @update:value="onNaiveValue"
+      @clear="emit('clear')"
+    />
+    <span v-if="valueId" :id="valueId" hidden>{{ display }}</span>
+  </div>
+  <div v-else ref="root" class="flare-select" :class="[`flare-select--${rsize}`, { 'is-open': open, 'is-disabled': disabled, 'is-clearable': clearable && chosen.length > 0 && !disabled, 'is-overlay': overlay }]">
     <button
       type="button"
       class="flare-select__trigger"
@@ -208,7 +247,7 @@ onBeforeUnmount(() => {
     >
       <span :id="valueId" class="flare-select__value" :class="{ 'is-placeholder': !chosen.length }">{{ chosen.length ? display : placeholder }}</span>
       <span v-if="loading" class="flare-select__spinner" aria-hidden="true" />
-      <n-icon v-else aria-hidden="true" :size="16" :component="ChevronDownOutline" class="flare-select__chevron" />
+      <FlareIcon v-else name="chevron-down" size="sm" class="flare-select__chevron" />
     </button>
     <button
       v-if="clearable && chosen.length > 0 && !disabled"
@@ -218,15 +257,8 @@ onBeforeUnmount(() => {
       @click.stop="clear"
     ><FlareIcon name="close" :size="14" /></button>
 
-    <!-- One body for both presentations: search, the option sections, and the loading / empty rows. -->
-    <template v-if="open || asSheet">
-      <component
-        :is="asSheet ? FlareBottomSheet : 'div'"
-        v-bind="asSheet ? { open, title: title || placeholder || undefined } : {}"
-        :class="asSheet ? undefined : ['flare-select__menu', { 'flare-select__menu--inline': menuPlacement === 'inline' }]"
-        v-on="asSheet ? { close } : {}"
-      >
-        <div class="flare-select__body" :class="{ 'is-sheet': asSheet }" @keydown="onListKey">
+    <FlareBottomSheet :open="open" :title="title || placeholder || undefined" @close="close">
+        <div class="flare-select__body is-sheet" @keydown="onListKey">
           <input
             v-if="filterable"
             ref="searchField"
@@ -238,7 +270,7 @@ onBeforeUnmount(() => {
             @keydown.enter.prevent="onSearchEnter"
           />
           <div class="flare-select__list" role="listbox" :aria-multiselectable="multiple || undefined" :aria-busy="loading || undefined">
-            <button v-if="creatable" type="button" class="flare-select__option is-create" :class="{ 'is-sheet': asSheet }" role="option" :aria-selected="false" @click="choose(creatable)">
+            <button v-if="creatable" type="button" class="flare-select__option is-create is-sheet" role="option" :aria-selected="false" @click="choose(creatable)">
               <span>{{ t("select.create", { value: creatable }) }}</span>
             </button>
             <div v-for="section in sections" :key="section.key" :role="section.label ? 'group' : undefined" :aria-labelledby="section.label ? `${control.id ?? 'flare-select'}-${section.key}` : undefined">
@@ -248,22 +280,21 @@ onBeforeUnmount(() => {
                 :key="String(o.value)"
                 type="button"
                 class="flare-select__option"
-                :class="{ 'is-selected': isChosen(o.value), 'is-disabled': o.disabled, 'is-sheet': asSheet }"
+                :class="['is-sheet', { 'is-selected': isChosen(o.value), 'is-disabled': o.disabled }]"
                 role="option"
                 :aria-selected="isChosen(o.value)"
                 :disabled="o.disabled"
                 @click="pick(o)"
               >
                 <span>{{ o.label }}</span>
-                <n-icon aria-hidden="true" v-if="isChosen(o.value)" :size="asSheet ? 'var(--flare-size-icon-size-md)' : 'var(--flare-size-icon-size-sm)'" :component="CheckmarkOutline" />
+                <FlareIcon v-if="isChosen(o.value)" name="check" />
               </button>
             </div>
             <p v-if="loading" class="flare-select__note" role="status">{{ t("select.loading") }}</p>
             <p v-else-if="empty" class="flare-select__note">{{ t("select.empty") }}</p>
           </div>
         </div>
-      </component>
-    </template>
+    </FlareBottomSheet>
   </div>
 </template>
 
@@ -299,6 +330,9 @@ onBeforeUnmount(() => {
 .flare-select.is-disabled { opacity: 0.55; }
 .flare-select.is-disabled .flare-select__trigger { cursor: not-allowed; }
 .flare-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flare-select.is-overlay .flare-select__trigger { height: auto; min-height: var(--flare-size-layout-control-height-md); padding-block: var(--flare-size-spacing-xs); }
+.flare-select--lg.is-overlay .flare-select__trigger { min-height: var(--flare-size-layout-control-height-lg); }
+.flare-select.is-overlay .flare-select__value { white-space: normal; overflow-wrap: anywhere; text-align: start; }
 .flare-select__value.is-placeholder { color: var(--flare-color-text-tertiary); }
 .flare-select__chevron { color: var(--flare-color-text-tertiary); flex: 0 0 auto; transition: transform var(--flare-transition-fast); }
 .flare-select.is-open .flare-select__chevron { transform: rotate(180deg); }
@@ -340,22 +374,6 @@ onBeforeUnmount(() => {
 }
 .flare-select__clear:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 1px; }
 
-/* Dropdown menu (desktop) */
-.flare-select__menu {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  padding: 4px;
-  max-height: 240px;
-  overflow-y: auto;
-  border-radius: var(--flare-size-radius-lg);
-  background: var(--flare-color-bg-primary);
-  border: 1px solid var(--flare-color-border-primary);
-  box-shadow: var(--flare-shadow-lg);
-}
-.flare-select__menu--inline { position: relative; top: auto; left: auto; right: auto; margin-top: var(--flare-size-spacing-xs); }
 .flare-select__body.is-sheet { padding: 0 4px 4px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .flare-select__search {
   box-sizing: border-box;

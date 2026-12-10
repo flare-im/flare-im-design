@@ -15,10 +15,9 @@ const fixtures=JSON.parse(readFileSync(resolve(__dirname,'../../../../../../spec
 const mounted:ReturnType<typeof mount>[]=[];afterEach(()=>{mounted.splice(0).forEach(w=>w.unmount());});
 function mountView(view:FlarePluginViewModel,error?:string,extra:Record<string,unknown>={}){const root=mount(defineComponent({setup(){useFlareI18nProvider('zh-CN');return()=>h(FlarePluginView,{view,error,...extra});}}));mounted.push(root);return root.getComponent(FlarePluginView);}
 describe('resolved red packet Kit composition',()=>{
- it('draws the retired payment renderer as its fields and actions, never a pay sheet',()=>{
+ it('draws the checkout fixture as declarative fields and actions',()=>{
   const w=mountView(fixtures.payment);
   expect(w.findComponent(FlareRedPacketCard).exists()).toBe(false);
-  expect(w.find('[data-payment-confirmation]').exists()).toBe(false);
   expect(w.findAll('button').some(b=>b.text()==='确认授权')).toBe(true);
  });
  it('uses the existing red packet card and routes only its declared action',async()=>{

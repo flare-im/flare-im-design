@@ -59,3 +59,18 @@ slot inside the kit sheet with `{ answer }`; the host answers `{ text }` for a d
 `{ cancelled: true }`, and closing the sheet answers cancelled. Without a `#scan` slot the request is
 answered `{ unavailable: true }`. The product layer supplies the scanner component when it composes
 the host, so this package depends on no scan or business package.
+
+### Confidential prompts
+
+Mount `CorePluginCapabilityHost` once per signed-in session and route the engine's capability events to it.
+The host supplies `pluginIdentity(pluginId)` from its catalog and connects `complete` to the SDK.
+`FlareSealedPanel` keeps PIN and password entry local to the input and clears it before completion or cancellation.
+The optional `reauthenticate` callback verifies the supplied challenge with the host's account verification flow.
+The component returns a proof, challenge ID and the original revision to the engine.
+
+`readProtectedFile(requestId)` reads the current protected image request through the SDK.
+`FlareProtectedViewer` answers opened after the image loads and releases the in-memory URL on close,
+backgrounding or unmount. The image preview has no export controls in this mode.
+
+For bundle navigation, the host prepares a route from the engine's resolved plugin ID and full page
+contribution ID. The bundle receives its acknowledgement before the host switches surfaces.

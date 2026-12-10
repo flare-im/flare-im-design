@@ -28,8 +28,10 @@ public struct FlareSearchSnapshot {
     public let state: FlareSearchState
     public let groups: [SearchResultGroup]
     public let error: String?
-    public init(criteria: FlareSearchCriteria, state: FlareSearchState, groups: [SearchResultGroup] = [], error: String? = nil) {
-        self.criteria = criteria; self.state = state; self.groups = groups; self.error = error
+    public let warning: String?
+    public init(criteria: FlareSearchCriteria, state: FlareSearchState, groups: [SearchResultGroup] = [],
+                error: String? = nil, warning: String? = nil) {
+        self.criteria = criteria; self.state = state; self.groups = groups; self.error = error; self.warning = warning
     }
 }
 
@@ -56,6 +58,8 @@ public struct SearchPanelView: View {
     private let layout: Layout
     /// Puts the caret in the field when the panel opens.
     private let autofocus: Bool
+    private let requireQuery: Bool
+    private let onCancel: (() -> Void)?
     @State private var fromTime: Int64?
     @State private var toTime: Int64?
     @State private var query: String
@@ -72,9 +76,11 @@ public struct SearchPanelView: View {
                 onViewAll: ((SearchResultKind) -> Void)? = nil,
                 searchText: String? = nil, idleText: String? = nil,
                 timeRanges: [FlareSearchRangeOption] = [], timeRangeText: String? = nil,
-                filterOrder: [String]? = nil, layout: Layout = .inline, autofocus: Bool = false) {
+                filterOrder: [String]? = nil, layout: Layout = .inline, autofocus: Bool = false,
+                requireQuery: Bool = false, onCancel: (() -> Void)? = nil) {
         self.timeRanges = timeRanges; self.timeRangeTextValue = timeRangeText; self.filterOrder = filterOrder
         self.layout = layout; self.autofocus = autofocus
+        self.requireQuery = requireQuery; self.onCancel = onCancel
         _fromTime = State(initialValue: snapshot.criteria.fromTime); _toTime = State(initialValue: snapshot.criteria.toTime)
         self.snapshot = snapshot; self.filters = filters; self.onSearch = onSearch
         self.onOpen = onOpen; self.onViewAll = onViewAll
@@ -94,8 +100,9 @@ public struct SearchPanelView: View {
                             fromTime: fromTime, toTime: toTime)
     }
     private func isIdle(_ criteria: FlareSearchCriteria) -> Bool {
-        criteria.query.isEmpty && (criteria.filterId.isEmpty || criteria.filterId == filterIds.first)
-            && criteria.fromTime == nil && criteria.toTime == nil
+        criteria.query.isEmpty && (requireQuery
+            || ((criteria.filterId.isEmpty || criteria.filterId == filterIds.first)
+                && criteria.fromTime == nil && criteria.toTime == nil))
     }
     private var waiting: Bool { !isIdle(submitted) && (snapshot.criteria != submitted || snapshot.state == .loading) }
 
@@ -143,8 +150,14 @@ public struct SearchPanelView: View {
 
     private func head(_ colors: FlareColors) -> some View {
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-            SearchBarView(text: $query, placeholder: searchText, loading: waiting, onSubmit: submit)
-                .focused($fieldFocused)
+            HStack(spacing: FlareSizes.spacingSm) {
+                SearchBarView(text: $query, placeholder: searchText, loading: waiting, onSubmit: submit)
+                    .focused($fieldFocused)
+                if let onCancel {
+                    ButtonView(label: strings.cancel, variant: .text, size: .sm, appearance: .text,
+                               maintainTouchTarget: true, action: onCancel)
+                }
+            }
             if filterIds.count > 1 || !ranges.isEmpty {
                 HStack(spacing: FlareSizes.spacingSm) {
                     if filterIds.count > 1 {
@@ -197,7 +210,14 @@ public struct SearchPanelView: View {
                              onAction: { onSearch(submitted) })
                 .padding(.horizontal, gutter)
         } else if snapshot.state == .success {
-            SearchResultsView(groups: snapshot.groups, query: submitted.query, onOpen: onOpen, onViewAll: onViewAll)
+            VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
+                if let warning = snapshot.warning {
+                    StatusBannerView(text: warning, tone: .warning, actionText: strings.retry,
+                                     onAction: { onSearch(submitted) })
+                        .padding(.horizontal, gutter)
+                }
+                SearchResultsView(groups: snapshot.groups, query: submitted.query, onOpen: onOpen, onViewAll: onViewAll)
+            }
         } else {
             status(idleText, colors, gutter: gutter)
         }

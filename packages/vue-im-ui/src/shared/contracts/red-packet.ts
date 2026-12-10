@@ -1,11 +1,11 @@
 /**
  * Red packet presentation contracts (spec RedPacketCard / RedPacketOpenSheet / RedPacketDetail /
- * RedPacketComposer, flare-im-plugins-commercial/plugins/redpacket/docs/design.md; paying is FlarePaymentConfirmation). The kit only draws:
+ * RedPacketComposer, flare-im-plugins-commercial/plugins/redpacket/docs/design.md). The kit only draws:
  * claiming, balances, eligibility and who may see which amount stay with the plugin server, which returns
  * nothing a viewer may not see. The rules here are pure and tested against spec/red-packet-vectors.json.
  */
 import { flarePluginRenderPattern, type FlarePluginAction, type FlarePluginInput, type FlarePluginViewModel } from "./plugin-ui";
-import { flarePaymentAmountText } from "./capability-ui";
+import { flareCurrencyAmountText } from "./plugin-ui-format";
 
 /** Editable composer fields. A form-wide service error is not a field validation error. */
 export type FlareRedPacketField = "amount" | "count" | "greeting" | "recipient";
@@ -147,10 +147,10 @@ export function flareRedPacketAmountText(minor: string | null | undefined, expon
   return `${padded.slice(0, -scale)}.${padded.slice(-scale)}`;
 }
 
-/** The amount with its currency, by the kit's one amount formatter (R10, `flarePaymentAmountText`): "¥1,000.00", "3 LABPOINT". */
+/** The amount with its currency, by the kit's one amount formatter (R10, `flareCurrencyAmountText`): "¥1,000.00", "3 LABPOINT". */
 export function flareRedPacketMoney(minor: string | null | undefined, exponent: number, currency: string): string | null {
   const text = flareRedPacketAmountText(minor, exponent);
-  return text === null ? null : flarePaymentAmountText(text, currency);
+  return text === null ? null : flareCurrencyAmountText(text, currency);
 }
 
 // ── details ──────────────────────────────────────────────────────────────

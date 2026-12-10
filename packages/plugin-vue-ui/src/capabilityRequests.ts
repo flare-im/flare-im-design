@@ -2,7 +2,22 @@
 export const CORE_PLUGIN_CAPABILITY_REQUEST_CHANNEL = "im://plugin_capability_request";
 
 /** What the engine asks the host to do. */
-export type CorePluginCapabilityMethod = "consent" | "captureDocument" | "pickFile" | "scanCode" | "confirmPayment" | "locateOnce";
+export type CorePluginCapabilityMethod = "consent" | "captureDocument" | "pickFile" | "scanCode" | "locateOnce" | "collectSealed" | "reauthenticate" | "restoreSession" | "viewProtected" | "openFlow";
+
+export interface CorePluginIdentity {
+  name: string;
+  icon?: string;
+}
+
+export interface CorePluginReauthRequest {
+  pluginId: string;
+  action: "setup" | "change" | "reset";
+  expectedRevision: string;
+  challenge: unknown;
+}
+
+export type CorePluginReauthenticate = (request: CorePluginReauthRequest, signal: AbortSignal) =>
+  Promise<{ challengeId: string; reauthProof: string } | null>;
 
 /**
  * One request of the engine (`plugin.capability_request`): answer it once with `plugin.capability_complete`
@@ -19,13 +34,19 @@ export interface CorePluginCapabilityRequest {
  * - consent: `{decision: "once" | "always" | "deny"}` (only "always" is kept by the engine);
  * - captureDocument, pickFile: `{file: {fileName, contentType, bytes: [0..255]}}`;
  * - scanCode: `{text}`;
- * - confirmPayment: `{confirmation: {method: "paymentPassword", password}}`, the proof the plugin's server verifies;
  * - locateOnce: `{location: {latitude, longitude, accuracyM?}}`;
+ * - collectSealed: `{secret}`;
+ * - reauthenticate: `{completion: {challengeId, reauthProof, expectedRevision}}`;
+ * - viewProtected: `{opened: true}`;
+ * - openFlow: pending until the entry completes; `{cancelled: true}` or `{unavailable: true}` when the host ends it;
+ * - closeFlow: notice without a response;
  * - any of them: `{cancelled: true}` or `{unavailable: true}`.
  */
 export type CorePluginCapabilityResult = Record<string, unknown>;
 
-const METHODS: ReadonlySet<string> = new Set<CorePluginCapabilityMethod>(["consent", "captureDocument", "pickFile", "scanCode", "confirmPayment", "locateOnce"]);
+const METHODS: ReadonlySet<string> = new Set<CorePluginCapabilityMethod>([
+  "consent", "captureDocument", "pickFile", "scanCode", "locateOnce", "collectSealed", "reauthenticate", "restoreSession", "viewProtected", "openFlow",
+]);
 
 /**
  * An `im://plugin_capability_request` payload as a request, or null when it is not one. A request of a method this

@@ -131,7 +131,7 @@ internal fun notificationDeliverySection(
  * has no push provider) the group ends with a switch, "Stay connected in the background", whose explanation sits
  * under its title and whose change goes to [onResidentModeChange] (without the callback the switch is disabled).
  * While the switch is on and [background] is not [FlareBackgroundDelivery.Unrestricted], a battery optimization row
- * follows that opens [onOpenBatterySettings]. The other kits have no such mode and no such parameters.
+ * follows that opens [onOpenBatterySettings].
  *
  * This form draws the group as a list of its own; a settings page that is already one [SettingsList] places the
  * group among its own sections with the `sectionContent` form.

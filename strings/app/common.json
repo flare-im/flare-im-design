@@ -468,7 +468,6 @@
   "pluginPage.photographCode": { "zh-CN": "拍摄二维码", "en-US": "Photograph QR code" },
   "pluginPage.scanFromLibrary": { "zh-CN": "从相册识别", "en-US": "Scan from photo library" },
   "pluginPage.loadFailed": { "zh-CN": "页面没有加载出来", "en-US": "The page didn't load" },
-  "pluginPage.paymentPassword": { "zh-CN": "六位支付密码", "en-US": "Six-digit payment PIN" },
   "pluginPage.consents": { "zh-CN": "插件权限", "en-US": "Plugin permissions" },
   "pluginPage.consentsEmpty": { "zh-CN": "还没有始终允许的插件权限", "en-US": "No plugin permission is allowed always yet" },
   "pluginPage.consentRevokeTitle": { "zh-CN": "收回这项权限？", "en-US": "Take back this permission?" },

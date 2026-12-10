@@ -18,6 +18,8 @@ export interface CorePluginPageEntry {
   providerName?: string;
   args?: Record<string, unknown>;
   conversationId?: string;
+  /** Issued by the engine for this exact flow entry. */
+  flowId?: string;
   /** A route inside the page's web bundle (a bundle's `ui.navigate` with `bundleRoute`). */
   route?: string;
 }

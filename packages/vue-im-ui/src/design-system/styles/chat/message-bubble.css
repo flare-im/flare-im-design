@@ -857,6 +857,7 @@ button.message-avatar {
   font-size: var(--flare-size-font-size-sm);
   line-height: 1.45;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 @container flare-timeline (max-width: 899px) {

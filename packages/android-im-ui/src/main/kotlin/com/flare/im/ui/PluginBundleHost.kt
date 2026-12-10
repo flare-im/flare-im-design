@@ -156,6 +156,7 @@ data class FlarePluginBundleOpenRequest(
     /** The conversation's type as this host names it (`single`, `group`). */
     val conversationType: String? = null,
     val locale: String = "",
+    val flowId: String? = null,
 ) {
     /** The `plugin_bundle_open` input with the theme of [dark] (the web SDK owns the token defaults). */
     fun toJson(dark: Boolean): String {
@@ -167,6 +168,7 @@ data class FlarePluginBundleOpenRequest(
             "theme" to pluginBundleTheme(dark),
         )
         route?.takeIf { it.isNotBlank() }?.let { request["route"] = it }
+        flowId?.takeIf { it.isNotBlank() }?.let { request["flowId"] = it }
         val arguments = argumentsJson?.let { runCatching { FlareJson.parse(it) }.getOrNull() as? Map<*, *> }
         if (arguments != null) request["arguments"] = arguments
         val conversation = conversationId?.takeIf { it.isNotBlank() }
@@ -346,7 +348,7 @@ data class FlarePluginBundleHostRequest(val id: String, val method: String, val 
 /** How the host answered a [FlarePluginBundleHostRequest]. */
 sealed interface FlarePluginBundleHostAnswer {
     /** Done; [resultJson] is the result object (`{confirmed}` for `ui.confirm`, `{}` otherwise). */
-    data class Done(val resultJson: String = "{}") : FlarePluginBundleHostAnswer
+    data class Done(val resultJson: String = "{}", val after: (() -> Unit)? = null) : FlarePluginBundleHostAnswer
 
     /** Not done: `cancelled`, `unavailable`, `gesture_required`, `timeout` or `not_found`. */
     data class Failed(val code: String) : FlarePluginBundleHostAnswer
@@ -790,7 +792,10 @@ class FlarePluginBundleView(context: Context) : FrameLayout(context) {
             main.post {
                 if (mine != generation || disposed) return@post
                 val envelope = (reply as? FlarePluginBundleResult.Answer)?.let { pluginBundleBridgeAnswer(it.json) }
-                (envelope as? PluginBundleBridgeAnswer.Envelope)?.let { post(it.text) }
+                if (envelope is PluginBundleBridgeAnswer.Envelope) {
+                    post(envelope.text)
+                    (answer as? FlarePluginBundleHostAnswer.Done)?.after?.invoke()
+                }
             }
         }
     }
@@ -990,10 +995,10 @@ internal const val PLUGIN_BUNDLE_PENDING_LIMIT = 64
 internal fun pluginBundleSessionIdOf(json: String): String? =
     ((runCatching { FlareJson.parse(json) }.getOrNull() as? Map<*, *>)?.get("sessionId") as? String)?.takeIf { it.isNotBlank() }
 
-/** Where `ui.navigate` asks to go: a declarative page of the plugin, or a route of the same bundle. */
+/** An engine-authorized page, or a route of the same bundle. */
 @Immutable
 sealed interface FlarePluginBundleNavigation {
-    data class Page(val page: String, val argumentsJson: String?) : FlarePluginBundleNavigation
+    data class Page(val pluginId: String, val page: String, val argumentsJson: String?) : FlarePluginBundleNavigation
     data class BundleRoute(val route: String) : FlarePluginBundleNavigation
 }
 
@@ -1001,10 +1006,11 @@ sealed interface FlarePluginBundleNavigation {
 internal fun pluginBundleNavigation(params: Map<String, Any?>): FlarePluginBundleNavigation? {
     val page = (params["page"] as? String)?.takeIf { it.isNotBlank() }
     val route = (params["bundleRoute"] as? String)?.takeIf { it.isNotBlank() }
+    val pluginId = (params["pluginId"] as? String)?.takeIf { it.isNotBlank() }
     return when {
-        page != null && route == null ->
-            FlarePluginBundleNavigation.Page(page, (params["arguments"] as? Map<*, *>)?.let(::pluginJson))
-        route != null && page == null -> FlarePluginBundleNavigation.BundleRoute(route)
+        page != null && "bundleRoute" !in params && pluginId != null ->
+            FlarePluginBundleNavigation.Page(pluginId, page, (params["arguments"] as? Map<*, *>)?.let(::pluginJson))
+        route != null && "page" !in params && "pluginId" !in params -> FlarePluginBundleNavigation.BundleRoute(route)
         else -> null
     }
 }
@@ -1057,7 +1063,7 @@ fun flarePluginBridgeErrorText(code: String, strings: FlareStrings): String = wh
  *
  * - [onFallback]: show the declarative variant instead (not offered, failed to open, crashed three times, withdrawn).
  * - [onClose]: `ui.close`, with the operation result's JSON for a composer form; also a signed-out session.
- * - [onNavigate]: `ui.navigate`; false answers `not_found`.
+ * - [onNavigate]: prepares `ui.navigate`; the action runs after the reply. Null answers `not_found`.
  * - [onOpenExternal]: opens an `https` link the viewer confirmed; the default is the system browser.
  * - [onHeightChange]: `ui.resize` in a sheet (dp); without it the request is `unavailable`.
  *
@@ -1072,7 +1078,7 @@ fun FlarePluginBundleHost(
     onClose: (resultJson: String?) -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    onNavigate: ((FlarePluginBundleNavigation) -> Boolean)? = null,
+    onNavigate: ((FlarePluginBundleNavigation) -> (() -> Unit)?)? = null,
     onOpenExternal: ((String) -> Unit)? = null,
     onHeightChange: ((Int) -> Unit)? = null,
 ) {
@@ -1166,8 +1172,9 @@ fun FlarePluginBundleHost(
                     }
                     "ui.navigate" -> {
                         val target = pluginBundleNavigation(params)
-                        val handled = target != null && navigate?.invoke(target) == true
-                        respond(if (handled) FlarePluginBundleHostAnswer.Done() else FlarePluginBundleHostAnswer.Failed("not_found"))
+                        val open = target?.let { navigate?.invoke(it) }
+                        respond(if (open != null) FlarePluginBundleHostAnswer.Done(after = open)
+                            else FlarePluginBundleHostAnswer.Failed("not_found"))
                     }
                     "ui.resize" -> {
                         val height = (params["height"] as? Number)?.toInt()
@@ -1177,9 +1184,8 @@ fun FlarePluginBundleHost(
                         } else { handler(height); respond(FlarePluginBundleHostAnswer.Done()) }
                     }
                     "ui.close" -> {
-                        respond(FlarePluginBundleHostAnswer.Done())
                         val result = (params["result"] as? Map<*, *>)?.let(::pluginJson)
-                        close(result)
+                        respond(FlarePluginBundleHostAnswer.Done(after = { close(result) }))
                     }
                     else -> respond(FlarePluginBundleHostAnswer.Failed("unavailable"))
                 }

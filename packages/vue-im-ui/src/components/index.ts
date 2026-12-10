@@ -1,4 +1,11 @@
 export { default as FlareUiProvider } from "../design-system/provider/FlareUiProvider.vue";
+export { default as FlarePluginScreen } from "./layout/FlarePluginScreen.vue";
+export { default as FlareSectionTitle } from "./layout/FlareSectionTitle.vue";
+export { default as FlareAmount } from "./data/FlareAmount.vue";
+export { default as FlareAmountInput } from "./form/FlareAmountInput.vue";
+export { default as FlareListRow } from "./data/FlareListRow.vue";
+export { default as FlareDisclosure } from "./general/FlareDisclosure.vue";
+export { default as FlarePageState } from "./general/FlarePageState.vue";
 export { default as FlareAvatar } from "./conversation/FlareAvatar.vue";
 export type { FlarePresence } from "./conversation/FlareAvatar.vue";
 export { default as FlareConversationList } from "./conversation/FlareConversationList.vue";
@@ -126,7 +133,6 @@ export { default as FlareRedPacketPage } from "./messages/FlareRedPacketPage.vue
 // for the engine's capability requests.
 export { default as FlareCapabilityConsent } from "./messages/FlareCapabilityConsent.vue";
 export { default as FlareDocumentCapture } from "./messages/FlareDocumentCapture.vue";
-export { default as FlarePaymentConfirmation } from "./messages/FlarePaymentConfirmation.vue";
 export { default as FlareDocumentSlot } from "./messages/FlareDocumentSlot.vue";
 export type {
   FlareRedPacketCardState,
@@ -375,7 +381,7 @@ export {
 } from "./plugin/pluginBundleHost";
 export type {
   FlarePluginBundleBridge, FlarePluginBundleBridgeEvent, FlarePluginBundleEnvelope, FlarePluginBundleHostRequest,
-  FlarePluginBundleHostError, FlarePluginBundleAnswer, FlarePluginBundleTheme, FlarePluginBundlePresentation,
+  FlarePluginBundleHostError, FlarePluginBundleAnswer, FlarePluginBundleTheme, FlarePluginBundlePresentation, FlarePluginBundleNavigation,
   FlarePluginBridgeErrorCode,
 } from "./plugin/pluginBundleHost";
 export { default as FlareSchemaForm } from "./form/FlareSchemaForm.vue";

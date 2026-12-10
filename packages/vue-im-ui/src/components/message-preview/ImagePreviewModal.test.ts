@@ -1,12 +1,26 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
+import { defineComponent } from "vue";
 import { setFlareRuntimeLocale } from "../../shared/i18n/messages";
 import ImagePreviewModal from "./ImagePreviewModal.vue";
 
 afterEach(() => setFlareRuntimeLocale('zh-CN'));
 
 describe("image preview opened from a thumbnail", () => {
+  it("suppresses the host's export action and browser context menu for protected images", async () => {
+    const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
+      show: true, imageSrc: 'blob:protected-test', protectedContent: true,
+      primaryActionTitle: 'Export', primaryActionIcon: defineComponent({ render: () => null }),
+    } });
+    try {
+      await flushPromises();
+      const surface = document.querySelector('.image-preview-modal')!;
+      expect(surface.querySelector('button[aria-label=Export]')).toBeNull();
+      const menu = new Event('contextmenu', { bubbles: true, cancelable: true });
+      expect(surface.querySelector('img')!.dispatchEvent(menu)).toBe(false);
+    } finally { wrapper.unmount(); }
+  });
   it("names the viewer and localizes loading, failure and retry without overriding host copy", async () => {
     setFlareRuntimeLocale('zh-CN');
     const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: { show: true, imageSrc: '', loading: true } });

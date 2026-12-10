@@ -2,9 +2,7 @@ import SwiftUI
 
 /// The compiled-in renderers a card or document draws in place: the red packet card and review. The send page and
 /// the details (`redPacket.compose`, `redPacket.detail`) are page renderers ``FlarePluginPage`` draws with
-/// ``RedPacketPageView``. The payment confirmation is the host capability `paymentConfirmation` now
-/// (``FlarePaymentConfirmation``, drawn by the host for the engine's confirmPayment request); `redPacket.pay` and
-/// `payment.confirm` draw as plain views like the account page and the QR renderer.
+/// ``RedPacketPageView``.
 func flareHasResolvedPresentation(_ view: PluginViewModel) -> Bool {
     guard view.available, let p = view.presentation else { return false }
     // A review that does not map (an unconfirmed original command, no send key) reads as its plain document, so the
@@ -31,7 +29,7 @@ struct ResolvedPresentationView: View {
         if view.presentation?.renderer == "redPacket.review" {
             // §4.3: the red packet's own review instead of a purple hero page. A plain decimal with its currency gets
             // the symbol (R10); an amount the plugin already formatted draws as it came.
-            RedPacketReviewView(amount: FlarePaymentRules.amountText(text("amount"), currency: text("currency")) ?? text("amount"),
+            RedPacketReviewView(amount: FlareCurrencyFormat.amountText(text("amount"), currency: text("currency")) ?? text("amount"),
                                 kindLabel: text("kindLabel"), blessing: text("blessing"),
                                 submitLabel: text("submitLabel").isEmpty ? nil : text("submitLabel"),
                                 busy: busy, error: text("error").isEmpty ? nil : text("error"),

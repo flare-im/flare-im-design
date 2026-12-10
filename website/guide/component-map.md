@@ -27,7 +27,7 @@
 | 渲染一条消息 | 消息内容 | 文本、图片、语音、文件等内容体 |
 | 编辑发送内容 | 输入 | Composer、录音、表情与成员选择 |
 | 发放或查看红包 | 红包 | [发送、卡片、领取和详情](/red-packet/)是一组连续界面 |
-| 钱包与敏感确认 | 账户与认证 | AccountView、PaymentConfirmation、DocumentCapture |
+| 钱包与敏感确认 | 账户与认证 | AccountView、DocumentCapture |
 | 承载可选能力 | 插件界面 | PluginPage、PluginForm、CapabilityConsent |
 | 社交关系与个人内容 | 通讯录、群组、个人中心、圈子 | 按当前任务选详情、设置或内容编辑组件 |
 

@@ -399,7 +399,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 
 ## 4. 红包
 
-组件：`FlareRedPacketComposer`、`FlareRedPacketCard`、`FlareRedPacketOpenSheet`、`FlareRedPacketDetail`、`RedPacketArch`、`FlarePaymentConfirmation`；新增 `FlareRedPacketReview`（4.3）。
+组件：`FlareRedPacketComposer`、`FlareRedPacketCard`、`FlareRedPacketOpenSheet`、`FlareRedPacketDetail`、`RedPacketArch`；新增 `FlareRedPacketReview`（4.3）。
 
 ### 4.1 入口
 
@@ -442,17 +442,9 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 
 ### 4.3 确认与付款
 
-目标流程：发红包 → 塞钱进红包 → **付款确认面板**（`FlarePaymentConfirmation`，引擎给订单）→ 宿主验证身份（支付密码 / 生物识别 / `ReauthSheet`）→ 卡片发到会话 → 发红包页关闭。
+发送表单提交后，由引擎打开 `@funds.pay` 的收银台。收银台显示金额、收款方和可用动作。确认操作通过 `collectSealed` 请求 PIN，资金方返回授权后结束旅程。
 
-- 清单若仍声明一个确认页（`flare.redpacket.page.confirm`），它的视图改用新呈现 `presentation.renderer: "redPacket.review"`，由新组件 `FlareRedPacketReview` 画：红包弧 + 总金额 44 + 「拼手气红包 · 3 个」+ 祝福语 + 红色主键「发红包 / Send」。不再是紫色 hero 的通用插件页（问题 R-03，截图 `rp-confirm`）。
-
-**付款确认面板 `FlarePaymentConfirmation`**
-
-- 手机：`BottomSheet`；PC：对话框宽 400。
-- 内容：标题「确认付款 / Confirm payment」15/600 居中；「由 红包 发起 / Requested by Red packet」caption；金额 `component.amountHeroFontSize` 32 居中；明细行（收款方、说明、订单号——订单号默认折叠为「订单号 ›」，点开显示并可复制；四端统一，现状 Flutter 用 ExpansionTile，iOS / Compose 常显，问题 P-06）；倒计时「9:41 内有效」caption（< 60 s 变 `color.warning`）。
-- 主键「确认付款 / Pay」，次要「取消 / Cancel」。凭证插槽（支付密码 6 格）在主键上方。
-- 错误：主键上方 `StatusBanner` danger（如「支付密码错误，还可以再试 2 次」），面板不关。busy：「正在验证身份… / Verifying…」，所有键锁定，不能关。过期：金额灰显，主键换成「重新发起 / Start again」，说明「付款已过期」。
-- 余额不足（新增状态 `insufficient`）：主键禁用，键上方 caption 「余额不足，还差 ¥6.64」+ 次要键「去充值 / Top up」（去向钱包充值页）。
+旅程完成后打开红包确认页。其 `presentation.renderer: "redPacket.review"` 由 `FlareRedPacketReview` 呈现：红包弧、总金额、类型与个数、祝福语及「发红包」按钮。服务端消费授权后发送卡片。
 
 ### 4.4 红包卡片 `FlareRedPacketCard`
 
@@ -544,7 +536,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - 表单前一块「从哪个钱包 / From」：钱包选择卡（钱包名 + 可用余额），只有一个钱包时只读显示。
 - 金额字段：`money` 输入，右侧显示币种；下方 caption「可用 ¥1,000.00」+ 行内文字键「全部 / Max」（只在提现、转账）。
 - 费用与到账（核心回填后）：表单下方 `DescriptionList`：手续费、预计到账；金额变化后 300 ms 防抖更新。
-- 主键文案用动作 label（「转账」「兑换」「提现」）；进行中锁定。提交后进入核对页或付款确认（引擎决定）。
+- 主键文案用动作 label（「转账」「兑换」「提现」）；进行中锁定。提交后进入核对页或收银台（由声明的续接决定）。
 - 充值 / 提现「无可用渠道」「钱包已关闭」：整页 `EmptyState`（图标 `info` / `lock`）+ 清单说明，主键不画（现状向量 `no_channel` / `closed` 有说明块，按此版式）。
 - 上传凭证（充值线下转账）：`FileUpload`，缩略图 + 进度，提交键按 R6「上传中」规则。
 
@@ -584,7 +576,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 ### 5.11 收款码与扫码付款：`collect`、`collect_setup`、`pay_peer`、`pay_confirm`
 
 - 收款码：`QRCard`（码 `component.qrCodeSize` 220，卡宽 `component.qrCardWidth` 320）+ 金额（已设置时 32）+「设置金额 / Set amount」安静键 +「保存图片 / Save image」次要键（`download`）。
-- 向对方付款：任务原型；对方头像 56 + 名字；金额输入 44 居中（R10）；备注；主键「付款 / Pay」→ 付款确认面板（4.3）。
+- 向对方付款：任务原型；对方头像 56 + 名字；金额输入 44 居中（R10）；备注；主键「付款 / Pay」→ 收银台（4.3）。
 - 结果：R7。
 
 ---
@@ -670,8 +662,8 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 
 ### 6.5 能力授权 `FlareCapabilityConsent`
 
-- 第一次拍证件、第一次付款确认、第一次定位前出现。`BottomSheet`（PC 对话框 400）。
-- 内容：图标 48 在 tone 圆里（camera / wallet / location / mic / video，缺省 info，现状保留）；标题「「实名认证」想使用相机 / 实名认证 wants to use the camera」17/600；用途一行 14 secondary（清单 purpose）；三键竖排整宽：「始终允许 / Always allow」（主）、「仅本次 / Only this time」（次要）、「不允许 / Don't allow」（安静）。不支持「始终」的能力只出后两键（现状规则）。
+- 首次申请证件拍摄或定位能力时出现。`BottomSheet`（PC 对话框 400）。
+- 内容：图标 48 在 tone 圆里（camera / location / mic / video，缺省 info，现状保留）；标题「「实名认证」想使用相机 / 实名认证 wants to use the camera」17/600；用途一行 14 secondary（清单 purpose）；三键竖排整宽：「始终允许 / Always allow」（主）、「仅本次 / Only this time」（次要）、「不允许 / Don't allow」（安静）。不支持「始终」的能力只出后两键（现状规则）。
 - 「我 → 插件权限」列表：每个插件一组，行 = 能力名 + 「始终允许」+ 行尾「收回 / Revoke」危险文字键（确认）；空态图标 `lock`、「还没有始终允许的插件权限」+ 说明「插件第一次使用相机、位置等能力时会先问你 / Plugins ask before using the camera, location and more」。
 
 ### 6.6 申请历史 / 申请详情
@@ -723,9 +715,6 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 | redPacket.putMoneyIn | 塞钱进红包 | Put money in |
 | redPacket.refundNotice | 未领取的红包将于 24 小时后退回 | Unclaimed money returns after 24 hours |
 | redPacket.chooseRecipient | 请选择发给谁 | Choose who gets it |
-| payment.insufficient | 余额不足，还差 {amount} | Not enough balance — {amount} short |
-| payment.topUp | 去充值 | Top up |
-| payment.startAgain | 重新发起 | Start again |
 | wallet.setupTitle | 开通钱包 | Set up your wallet |
 | wallet.setupBody | 开通后可充值、提现、收付款和查看账单 | Top up, withdraw, pay and see your bills once it's set up |
 | realname.photosNeeded | 还差 {count} 张照片 | {count} more photo(s) needed |
@@ -784,7 +773,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - P1 新块 `result`（R7）进 `spec/plugin-ui-vocabulary.json`（`blocks` 加 `result`），`PluginView` 加状态与向量；动作新增可选字段 `group`（R2.1）与 `icon`（10.7）；`fields` / `columns` 的 `values` 允许 `{label, tone}`（R3）。
 - P1 `PluginPage` 新属性 `offline: boolean`（R8）。
 - P1 新组件条目：`FlareDocumentSlot`、`FlareRedPacketReview`、`FlareResultView`（`result` 块与独立使用共用）；`FlareCallSurface`（现缺）、`RedPacketArch`（现缺）。
-- P1 补漂移：`CallView` 加 `muted`、`cameraOn`、`speakerOn`、`speakerPicker`、`controlsDisabled`、`encrypted`、`ended` 状态；`CallDock` 加 `state`、`statusDetail` 与状态；`CallControls` 加 `disabled`、`speakerPicker`、`showAddMember`；`RedPacketOpenSheet.reviewOnError`；`RedPacketComposer.errorField`/`focusField`；`RedPacketDetail.nowMs`；`IncomingCall.presentation`（`fullscreen | banner`）；`PaymentConfirmation` 加 `insufficient` 状态。
+- P1 补漂移：`CallView` 加 `muted`、`cameraOn`、`speakerOn`、`speakerPicker`、`controlsDisabled`、`encrypted`、`ended` 状态；`CallDock` 加 `state`、`statusDetail` 与状态；`CallControls` 加 `disabled`、`speakerPicker`、`showAddMember`；`RedPacketOpenSheet.reviewOnError`；`RedPacketComposer.errorField`/`focusField`；`RedPacketDetail.nowMs`；`IncomingCall.presentation`（`fullscreen | banner`）。
 - P1 `docs/ICON-LIBRARY.md` 同步到代码的 111 个名字（`wallet`、`scan`、`flashlight` 已在四端代码里，文档仍写 108）。本文没有新增图标名。
 
 ### 10.2 tokens
@@ -801,7 +790,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - P1 R7 `result` 块 / `FlareResultView`；R8 离线横幅与 300 ms 骨架；R1 刷新键只在数据页；分组标题样式。
 - P1 R12：`appearance` 缺省推导（把 `flareAccountDocument` 的触发条件从 `appearance === "account"` 改成缺省也推导）。
 - P1 通话：`FlareCallView.vue` 语音模式改深色舞台（删 `.flare-call-view--audio` 的浅色变量 :255-264）；`FlareIncomingCall.vue` 去紫色渐变改舞台色并加 `presentation: banner`；`FlareCallControls.vue` 去 `#ff5a5f` 渐变与 popover 写死颜色（:68、:155）；`FlareCallDevicePicker.vue` `✓` 改 `FlareIcon check`；「End-to-end encrypted」进 i18n；`ended` 状态；`FlareCallSurface.vue` 窗口尺寸改用新 token。
-- P1 红包：`FlareRedPacketComposer.vue` 弧移出卡片、主键文案、金额范围提示只在出错时显示、退回提示；新增 `FlareRedPacketReview.vue`；`FlarePaymentConfirmation.vue` 加 `insufficient`、订单号折叠。
+- P1 红包：`FlareRedPacketComposer.vue` 弧移出卡片、主键文案、金额范围提示只在出错时显示、退回提示；新增 `FlareRedPacketReview.vue`。
 - P1 `FlareDocumentSlot.vue`（新）；`FlareDocumentCapture.vue` 取景框比例与角标、提示文案。
 - P2 `FlareScreenShare.vue` 图标改 `screen-share`；PIN 6 格外观。
 
@@ -811,7 +800,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - P0 R12 账户外观推导（Flutter 现无此规则）。
 - P1 R7 `FlareResultView`、R8 离线与骨架（现用平台转圈，改 kit `FlareSkeleton`）、空文档态。
 - P1 通话：`flare_call_view.dart` 语音改舞台色；`flare_call_controls.dart` 加 `disabled`、去 `0xFFEF4444`（:179）；`flare_group_call_view.dart` 加 `statusDetail`、`onRecover`、`controlsDisabled`、`encrypted`、`onSelectParticipant`；`flare_call_dock.dart` 加 `state`/`statusDetail`，`Icons.videocam`/`Icons.call`（:117-118）改 `FlareIcon`；`flare_call_device_picker.dart` 颜色走 token；`flare_screen_share.dart` 文案进 `FlareStrings`、去 `Icons.block`（:379）；来电 banner 形态（桌面）。
-- P1 红包：`flare_red_packet_composer.dart` 加 `errorField`/`focusField`；`flare_red_packet_open_sheet.dart` 加 `reviewOnError`；`red_packet_arch.dart` 加 `compact`；`FlareRedPacketReview`（新）；`flare_payment_confirmation.dart` 订单号折叠改 kit 样式（去 `ExpansionTile`，:222）、`insufficient`。
+- P1 红包：`flare_red_packet_composer.dart` 加 `errorField`/`focusField`；`flare_red_packet_open_sheet.dart` 加 `reviewOnError`；`red_packet_arch.dart` 加 `compact`；`FlareRedPacketReview`（新）。
 - P1 `FlareDocumentSlot`（新）、`flare_document_capture.dart` 取景框。
 - P2 PIN 外观。
 
@@ -824,7 +813,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - P1 R7 / R8（含空文档态）。
 - P1 通话：`CallViews.swift` 语音舞台色改 token（:172 写死 sRGB）、说话色（:181）、来电红绿（:273/:275）、加 `controlsDisabled`、`encrypted`、`ended`；`CallControlsView` 加 `disabled`；`devices` 插槽（放系统路由键）；`GroupCallView.swift` 补 `statusDetail`、recover、`selectParticipant`、舞台色（:99-103）；`CallDockView.swift:49` 改 `IconView`，加 `state`/`statusDetail`；新增 `CallSurfaceView`（与 Vue/Flutter 的 `FlareCallSurface` 对应：iPad 浮窗、iPhone 全屏）。
 - P1 红包：`RedPacketComposerView.swift` 去 `RedPacketActionButton`（`RedPacketCardView.swift:265`）改 `ButtonView`、加红包弧（新增 `RedPacketArchView`）、`errorField`；`RedPacketOpenSheet.swift` 加 `reviewOnError`；`RedPacketDetailView.swift` 改中性页头 + 弧（删 :122-150 红色标题栏与扇形）、补「已存入」行；新增红包淡化色（Flutter `red_packet_tint` 对应）。
-- P1 `FlarePaymentConfirmation.swift` 订单号折叠、`insufficient`；`FlareDocumentSlot`（新）；`FlareDocumentCapture.swift` 取景框。
+- P1 `FlareDocumentSlot`（新）；`FlareDocumentCapture.swift` 取景框。
 
 ### 10.6 Compose（`packages/android-im-ui`）
 
@@ -833,7 +822,7 @@ Tauri 与 Web 同一份页面。Flutter 桌面窗口按窗口宽走同一张表�
 - P1 R7 / R8（含空文档态）。
 - P1 通话：`CallView.kt` 语音舞台色（:118 `0xFF111318`）、自绘头像改 kit `Avatar`（:133-146）、加 `controlsDisabled`、`encrypted`、`ended`；`CallControls.kt` 去 `0xFFEF4444`（:112）、加 `disabled`、`devices` 插槽；`IncomingCall.kt` 红绿改 token（:71-73）、头像改 kit（:48）；`GroupCallView.kt` 补缺项与舞台色（:96）；`CallDock.kt` 加 `state`/`statusDetail`；新增 `CallSurface`。
 - P1 红包：`RedPacketComposer.kt` 加弧（新增 `RedPacketArch`）与 `errorField`；`RedPacketOpenSheet.kt` 加 `reviewOnError`；`RedPacketDetail.kt` 改中性页头 + 弧（删 :232-246 扇形）、补 `nowMs`、「已存入」行。
-- P1 `FlarePaymentConfirmation.kt` 订单号折叠、`insufficient`；`FlareDocumentSlot`（新）；`FlareDocumentCapture.kt` 取景框。
+- P1 `FlareDocumentSlot`（新）；`FlareDocumentCapture.kt` 取景框。
 
 ### 10.7 插件清单（`flare-im-plugins-commercial`、`flare-im-plugin-call`）
 
@@ -902,7 +891,7 @@ B–E 并行；每条线先做 P0 渲染规则（钱包、实名页立刻变好�
 16. **群通话上限 12**：1–4 人 2×2；5–6 人 PC 3×2、手机 2×3；7–9 人 3×3；10–12 人 PC 4×3、手机 3×4。「N 人已加入」只算已接通的人。
 17. **通话状态文案**：悬浮条用短语（`callDockWaiting` 等待接听、`callReconnectingShort` 正在重连、`callInterrupted` 通话中断）；悬浮条与舞台上的错误文字用 `color.call.errorText`（对 stage 对比度够 4.5:1）。对方静音：状态行后 mic-off 14 + 「对方已静音」文字。挂断键下有「挂断」标签。
 18. **悬浮条位置**：PC 右下、距边 `spacing.2xl`；手机顶部右侧，可拖动，吸附左右两边（Flutter 现状）。
-19. **付款确认**：标题 15/600 居中；取消为次要键；PIN 在 320 宽不溢出（格子随容器收缩，最小 36）；不足 6 位时确认键禁用（四端一致）；`shortfall` 只在大于 0 时生效。
+19. **收银台**：余额不足时，入口页按插件声明提供充值导航。密封 PIN 面板可用数字键盘和物理键盘操作。
 20. **§4.5 的「手慢了」英文、「已过期」中文**：以 `spec/red-packet-vectors.json` 为准。
 21. **汇总卡**：写「今年共收到 / 今年共发出」，不写具体年份（插件数据拿不到查看者的语言和时区）。
 22. **焦点环颜色**：`color.focusRing`（35% 透明）在通话舞台和填充键上达不到 3:1，通话圆键、按钮类的焦点环统一用 `color.border.selected`，宽 `component.focusRingWidth` 2、外扩 `component.focusRingOffset` 3；输入框类（Input、Textarea、Select）获焦时为 1px `color.border.selected` 边框（达标的那一层）外加 `color.focusRing` 半透明光晕（装饰），四端同 Vue/Flutter。§3 等处写的「color.focusRing」按此理解。

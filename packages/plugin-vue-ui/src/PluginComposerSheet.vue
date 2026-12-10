@@ -9,9 +9,10 @@ import {
   FlareBottomSheet, FlareButton, FlareDangerConfirm, FlareDrawer, FlareEmptyState, FlareScreen, FlarePluginForm, FlarePluginView, useFlareI18n,
   type FlarePluginAction, type FlarePluginActionPayload, type FlarePluginFormError, type FlarePluginInput,
   type FlarePluginMember, type FlarePluginResolveUser, type FlarePluginViewModel,
+  type FlarePluginBundleNavigation,
 } from "@flareim/design-vue";
 import type { PluginMessageEnvelope } from "@flareim/core-sdk/plugin-ui";
-import { pluginUiDirectoryKey, pluginUiErrorTextKey, pluginUiHostKey, pluginUiSessionKey } from "./context";
+import { pluginUiDirectoryKey, pluginUiErrorTextKey, pluginUiHostKey, pluginUiOpenPageKey, pluginUiSessionKey } from "./context";
 import CorePluginBundle from "./CorePluginBundle.vue";
 import { corePluginBundleResultData } from "./pluginBundle";
 import { composerDirectPage, type ComposerPluginItem, type PluginPostedCard } from "./composerMenu";
@@ -42,6 +43,16 @@ const directory = inject(pluginUiDirectoryKey, {});
 const errorText = inject(pluginUiErrorTextKey, () => undefined);
 const members = computed(() => props.members ?? directory.members?.() ?? []);
 const pluginHost = inject(pluginUiHostKey, {});
+const openPage = inject(pluginUiOpenPageKey, undefined);
+function prepareBundleNavigation(target: FlarePluginBundleNavigation): (() => void) | undefined {
+  if (!openPage || !("page" in target)) return;
+  const mine = generation;
+  return () => {
+    if (mine !== generation) return;
+    openPage({ pluginId: target.pluginId, page: target.page, title: "", args: target.arguments, conversationId: props.conversationId });
+    emit("close");
+  };
+}
 /**
  * A "+" form whose bundle variant Core selected (design 8.9) runs in the kit's bundle host when the host provides
  * bundles: the bundle closes with `ui.close({operationResult})` and the card Core posted is located as for the
@@ -133,6 +144,10 @@ async function invoke(id: string, payload: FlarePluginActionPayload): Promise<bo
     if (outcome.kind === "formErrors") { formErrors.value = outcome.errors; return false; }
     // A payment the viewer did not confirm keeps the sheet; one the host could not run says so.
     if (outcome.kind === "declined") { if (outcome.reason === "unavailable") error.value = t("pluginRuntime.unavailable"); return false; }
+    if (outcome.kind === "flow" && outcome.result.status !== "completed") {
+      if (outcome.result.status === "failed") error.value = t("pluginRuntime.unavailable");
+      return false;
+    }
     if (outcome.kind === "operation") {
       if (outcome.response.success === false) { error.value = outcome.message || t("pluginRuntime.rejected"); return false; }
       if (outcome.response.success !== true) return false;
@@ -189,6 +204,7 @@ watch(() => [props.item, props.conversationId, session.value], () => { void load
       presentation="composerForm"
       :args="{ conversationId }"
       :conversation="{ id: conversationId, type: conversationType ?? '' }"
+      :prepare-navigation="prepareBundleNavigation"
       @title="(value) => { bundleTitle = value; }"
       @close="bundleClosed"
       @fallback="bundleFallback"

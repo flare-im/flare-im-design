@@ -56,7 +56,9 @@
     "actions": [
       "operation",
       "page",
-      "native"
+      "native",
+      "flow",
+      "complete"
     ],
     "native": [
       "selectImage",
@@ -66,7 +68,6 @@
       "clipboardWrite",
       "reauthenticate",
       "documentCapture",
-      "paymentConfirmation",
       "locationOnce"
     ],
     "renderers": [
@@ -83,11 +84,12 @@
       "composer-action",
       "page",
       "account-entry",
-      "scan-handler"
+      "scan-handler",
+      "flow"
     ]
   },
   "kits": {
-    "vue": {},
+    "vue": {"omit": {}},
     "flutter": {},
     "android": {},
     "ios": {}

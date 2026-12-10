@@ -9,7 +9,7 @@
 export const FLARE_PLUGIN_BUNDLE_SANDBOX = "allow-scripts allow-forms";
 
 /** The largest envelope the kit hands on, in UTF-16 code units of its JSON text (the bridge's 64 KiB, with room for escapes). */
-export const FLARE_PLUGIN_BUNDLE_MAX_ENVELOPE_CHARS = 64 * 1024;
+export const FLARE_PLUGIN_BUNDLE_MAX_ENVELOPE_CHARS = (1024 + 128) * 1024;
 
 /** How long a gesture inside the frame (a press or focus moving into it) counts as recent, in ms. */
 export const FLARE_PLUGIN_BUNDLE_GESTURE_MS = 5000;
@@ -23,9 +23,10 @@ export interface FlarePluginBundleEnvelope {
   id?: string;
   type?: "request" | "response" | "event" | string;
   method?: string;
+  commandId?: string;
   params?: unknown;
   result?: unknown;
-  error?: { code: string; messageKey?: string; pluginCode?: string };
+  error?: { code: string; messageKey?: string; pluginCode?: string; status?: number; message?: string; retryable?: boolean };
   event?: string;
   payload?: unknown;
 }
@@ -36,6 +37,11 @@ export interface FlarePluginBundleHostRequest {
   method: string;
   params?: Record<string, unknown>;
 }
+
+/** The engine resolves page navigation to a concrete plugin and full contribution ID. */
+export type FlarePluginBundleNavigation = (
+  { pluginId: string; page: string } | { bundleRoute: string }
+) & { arguments?: Record<string, unknown> };
 
 /** What the bridge answers a message: the envelope to post back, a host request to draw, or nothing (drop it). */
 export type FlarePluginBundleAnswer =

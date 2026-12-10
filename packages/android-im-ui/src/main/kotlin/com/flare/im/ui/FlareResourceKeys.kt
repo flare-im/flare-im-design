@@ -992,7 +992,6 @@ internal val flareStringKeys: Set<String> = setOf(
     "capabilityConsentDeny",
     "capabilityConsentNote",
     "capabilityDocumentCapture",
-    "capabilityPaymentConfirmation",
     "capabilityLocationCoarse",
     "capabilityLocationFine",
     "pluginBundleOpening",
@@ -1045,19 +1044,6 @@ internal val flareStringKeys: Set<String> = setOf(
     "documentCaptureFailed",
     "documentCaptureFormat",
     "documentCaptureNotAccepted",
-    "paymentConfirmationTitle",
-    "paymentConfirmationPayee",
-    "paymentConfirmationItem",
-    "paymentConfirmationOrder",
-    "paymentConfirmationRequestedBy",
-    "paymentConfirmationExpiresIn",
-    "paymentConfirmationExpired",
-    "paymentConfirmationInvalid",
-    "paymentConfirmationConfirm",
-    "paymentConfirmationVerifying",
-    "paymentConfirmationInsufficient",
-    "paymentConfirmationTopUp",
-    "paymentConfirmationStartAgain",
     "pinInputProgress",
     "pluginProtectedMediaReason",
     "pluginProtectedMediaNotice",
@@ -2175,7 +2161,6 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "capabilityConsentDeny" -> this.capabilityConsentDeny
     "capabilityConsentNote" -> this.capabilityConsentNote
     "capabilityDocumentCapture" -> this.capabilityDocumentCapture
-    "capabilityPaymentConfirmation" -> this.capabilityPaymentConfirmation
     "capabilityLocationCoarse" -> this.capabilityLocationCoarse
     "capabilityLocationFine" -> this.capabilityLocationFine
     "pluginBundleOpening" -> this.pluginBundleOpening
@@ -2228,19 +2213,6 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "documentCaptureFailed" -> this.documentCaptureFailed
     "documentCaptureFormat" -> this.documentCaptureFormat
     "documentCaptureNotAccepted" -> this.documentCaptureNotAccepted
-    "paymentConfirmationTitle" -> this.paymentConfirmationTitle
-    "paymentConfirmationPayee" -> this.paymentConfirmationPayee
-    "paymentConfirmationItem" -> this.paymentConfirmationItem
-    "paymentConfirmationOrder" -> this.paymentConfirmationOrder
-    "paymentConfirmationRequestedBy" -> this.paymentConfirmationRequestedBy
-    "paymentConfirmationExpiresIn" -> this.paymentConfirmationExpiresIn
-    "paymentConfirmationExpired" -> this.paymentConfirmationExpired
-    "paymentConfirmationInvalid" -> this.paymentConfirmationInvalid
-    "paymentConfirmationConfirm" -> this.paymentConfirmationConfirm
-    "paymentConfirmationVerifying" -> this.paymentConfirmationVerifying
-    "paymentConfirmationInsufficient" -> this.paymentConfirmationInsufficient
-    "paymentConfirmationTopUp" -> this.paymentConfirmationTopUp
-    "paymentConfirmationStartAgain" -> this.paymentConfirmationStartAgain
     "pinInputProgress" -> this.pinInputProgress
     "pluginProtectedMediaReason" -> this.pluginProtectedMediaReason
     "pluginProtectedMediaNotice" -> this.pluginProtectedMediaNotice

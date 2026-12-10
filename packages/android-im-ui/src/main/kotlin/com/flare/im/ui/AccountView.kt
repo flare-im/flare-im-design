@@ -364,7 +364,7 @@ internal fun AccountViewContent(
                 }
                 Text(if (hidden) PLUGIN_HIDDEN_AMOUNT else first.value, color = colors.textPrimary,
                     fontSize = FlareSizes.componentAmountHeroFontSize.value.sp, fontWeight = FontWeight.Bold, style = FlareTabularFigures,
-                    modifier = Modifier.clearAndSetSemantics { contentDescription = if (hidden) strings.accountBalanceHidden else FlarePaymentRules.spokenAmount(first.value, locale) })
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = if (hidden) strings.accountBalanceHidden else FlareCurrencyFormat.spokenAmount(first.value, locale) })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXl), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
                     view.fields.drop(1).forEach { field -> Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
                         Text(field.label, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
@@ -395,7 +395,7 @@ internal fun AccountViewContent(
                 // R11: the row reads as one line, its amount with the currency's name and its statuses after it.
                 val spoken = listOfNotNull(
                     entry.title, entry.row.badge?.text?.takeIf { entry.separateBadge }, line.takeIf { it.isNotEmpty() },
-                    if (masked) strings.accountBalanceHidden else FlarePaymentRules.spokenAmount(pluginSignedAmount(entry.amount), locale),
+                    if (masked) strings.accountBalanceHidden else FlareCurrencyFormat.spokenAmount(pluginSignedAmount(entry.amount), locale),
                 ) + entry.statusCells.map { cell ->
                     when (val draw = pluginStatusDraw(PluginFormatRules.text(cell.text, cell.format, strings), cell.tone, cell.unmapped, strings)) {
                         is PluginStatusDraw.Tag -> draw.text
@@ -502,7 +502,7 @@ private fun AccountWalletCard(entry: AccountEntry, hidden: Boolean, disabled: Bo
         if (!pc) Text(entry.walletCaption, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
         Text(if (hidden) PLUGIN_HIDDEN_AMOUNT else entry.amount, color = colors.textPrimary, fontSize = FlareSizes.componentAmountHeroFontSize.value.sp,
             fontWeight = FontWeight.Bold, style = FlareTabularFigures,
-            modifier = Modifier.clearAndSetSemantics { contentDescription = if (hidden) strings.accountBalanceHidden else FlarePaymentRules.spokenAmount(entry.amount, locale) })
+            modifier = Modifier.clearAndSetSemantics { contentDescription = if (hidden) strings.accountBalanceHidden else FlareCurrencyFormat.spokenAmount(entry.amount, locale) })
         // §12.23: a PC card ends with one line, its statuses then 「查看明细 ›」 (no balance label, no plain details).
         if (pc) {
             if (entry.walletStatuses.isNotEmpty() || directLabel != null) Row(verticalAlignment = Alignment.CenterVertically,
@@ -594,7 +594,7 @@ private fun AccountWalletRow(entry: AccountEntry, hidden: Boolean, disabled: Boo
         }
         Text(if (hidden) PLUGIN_HIDDEN_AMOUNT else entry.amount, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl,
             fontWeight = FontWeight.SemiBold, style = FlareTabularFigures,
-            modifier = Modifier.clearAndSetSemantics { contentDescription = if (hidden) strings.accountBalanceHidden else FlarePaymentRules.spokenAmount(entry.amount, locale) })
+            modifier = Modifier.clearAndSetSemantics { contentDescription = if (hidden) strings.accountBalanceHidden else FlareCurrencyFormat.spokenAmount(entry.amount, locale) })
         FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = colors.textTertiary)
     }
 }

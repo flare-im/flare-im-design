@@ -17,6 +17,19 @@ class CapabilityUiTest {
     private fun hex(text: String): ByteArray = text.chunked(2).filter { it.length == 2 }.map { it.toInt(16).toByte() }.toByteArray()
     private val en = flareStringsEnglish()
 
+    @Test fun sealedInputAllowsAsciiPinAndBoundsPasswordInUtf8Bytes() {
+        assertTrue(FlareSealedKind.Pin.allows("123456789"))
+        assertFalse(FlareSealedKind.Pin.allows("12a"))
+        assertFalse(FlareSealedKind.Pin.allows("１２"))
+        assertTrue(FlareSealedKind.Password.allows("密码"))
+        assertTrue(FlareSealedKind.Password.allows("é".repeat(2048)))
+        assertFalse(FlareSealedKind.Password.allows("é".repeat(2049)))
+    }
+
+    @Test fun protectedViewerDialogRequestsFlagSecureOnItsOwnWindow() {
+        assertEquals(androidx.compose.ui.window.SecureFlagPolicy.SecureOn, protectedImageDialogProperties.securePolicy)
+    }
+
     @Test fun consentDecisionsAndLabels() {
         for (c in cases("consentDecision")) {
             val d = FlareCapabilityConsentDecision.entries.first { it.wire == c["decision"] }
@@ -30,22 +43,10 @@ class CapabilityUiTest {
         for (c in cases("consentAllowsAlways")) assertEquals(c["always"], FlareCapabilityRules.allowsAlways(c["capability"] as String))
     }
 
-    @Test fun paymentAmountsAndCountdown() {
+    @Test fun currencyAmountFormatting() {
         for (c in cases("paymentAmount")) {
-            assertEquals(c["text"], FlarePaymentRules.amountText(c["amount"] as String, c["currency"] as String), "$c")
+            assertEquals(c["text"], FlareCurrencyFormat.amountText(c["amount"] as String, c["currency"] as String), "$c")
         }
-        for (c in cases("paymentCountdown")) {
-            val (text, expired) = FlarePaymentRules.countdown((c["remainingMs"] as Number).toLong())
-            assertEquals(c["text"], text)
-            assertEquals(c["expired"], expired)
-        }
-        val order = FlarePaymentOrder("o", "1234.50", "CNY", "Wallet", "T", 10_000)
-        assertTrue(FlarePaymentRules.confirmEnabled(order, 5_000, busy = false, confirmDisabled = false))
-        assertFalse(FlarePaymentRules.confirmEnabled(order, 10_000, busy = false, confirmDisabled = false))
-        assertFalse(FlarePaymentRules.confirmEnabled(order.copy(amount = "1e5"), 0, busy = false, confirmDisabled = false))
-        assertEquals(order.copy(operation = "pay"), FlarePaymentOrder.fromJson(mapOf("orderId" to "o", "amount" to "1234.50",
-            "currency" to "CNY", "payee" to "Wallet", "title" to "T", "expiresAtMs" to 10_000, "operation" to "pay")))
-        assertNull(FlarePaymentOrder.fromJson(mapOf("orderId" to "o")))
     }
 
     @Test fun documentRules() {

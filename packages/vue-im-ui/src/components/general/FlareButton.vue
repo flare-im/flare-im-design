@@ -14,6 +14,8 @@ const props = withDefaults(
     disabled?: boolean;
     /** Full-width. */
     block?: boolean;
+    /** Allow the label to wrap and the control to grow with enlarged text. */
+    wrap?: boolean;
     /** A text-only presentation that preserves the variant's semantic color, loading and focus behavior. */
     appearance?: "default" | "text";
     /** Optional leading glyph. */
@@ -37,7 +39,7 @@ const rsize = computed(() => props.size ?? config.size.value);
   <button
     :type="type"
     class="flare-button"
-    :class="[`flare-button--${variant}`, `flare-button--${rsize}`, { 'is-block': block, 'is-loading': loading, 'is-text': appearance === 'text', 'is-circle': circle, 'is-dashed': dashed, 'has-label': Boolean(label || $slots.default) }]"
+    :class="[`flare-button--${variant}`, `flare-button--${rsize}`, { 'is-block': block, 'is-wrap': wrap, 'is-loading': loading, 'is-text': appearance === 'text', 'is-circle': circle, 'is-dashed': dashed, 'has-label': Boolean(label || $slots.default) }]"
     :disabled="disabled || loading"
     :aria-busy="loading"
     @click="emit('click', $event)"
@@ -94,6 +96,8 @@ const rsize = computed(() => props.size ?? config.size.value);
 .flare-button--sm { height: var(--flare-size-layout-control-height-sm); min-height: var(--flare-size-layout-control-height-sm); padding: 0 var(--flare-size-layout-control-pad-xsm); font-size: var(--flare-size-font-size-md); }
 .flare-button--md { height: var(--flare-size-layout-control-height-md); min-height: var(--flare-size-layout-control-height-md); padding: 0 var(--flare-size-layout-control-pad-xmd); font-size: var(--flare-size-font-size-lg); }
 .flare-button--lg { height: var(--flare-size-layout-control-height-lg); min-height: var(--flare-size-layout-control-height-lg); padding: 0 var(--flare-size-layout-control-pad-xlg); font-size: var(--flare-size-font-size-xl); }
+.flare-button.is-wrap { min-width: 0; max-width: 100%; height: auto; padding-block: var(--flare-size-spacing-xs); white-space: normal; overflow-wrap: anywhere; }
+.flare-button.is-wrap .flare-button__label { min-width: 0; }
 
 /* variants */
 .flare-button--primary {
@@ -110,6 +114,11 @@ const rsize = computed(() => props.size ?? config.size.value);
   background: var(--flare-color-bg-secondary);
   color: var(--flare-color-text-primary);
   border-color: var(--flare-color-border-primary);
+}
+.flare-button--tonal {
+  background: color-mix(in srgb, var(--flare-color-primary-text) 14%, transparent);
+  color: var(--flare-color-text-primary);
+  border-color: var(--flare-color-primary-text);
 }
 .flare-button--ghost {
   background: transparent;
@@ -159,6 +168,7 @@ const rsize = computed(() => props.size ?? config.size.value);
 @media (hover: hover) {
   .flare-button--primary:hover:not(:disabled) { background: var(--flare-color-primary-hover); }
   .flare-button--secondary:hover:not(:disabled) { background: var(--flare-color-bg-selected); border-color: var(--flare-color-primary); }
+  .flare-button--tonal:hover:not(:disabled) { background: color-mix(in srgb, var(--flare-color-primary-text) 22%, transparent); }
   .flare-button--ghost:hover:not(:disabled) { background: var(--flare-color-bg-selected); }
   .flare-button--danger:hover:not(:disabled) { background: var(--flare-color-error-hover); }
   .flare-button--warning:hover:not(:disabled) { border-color: var(--flare-color-warning); }

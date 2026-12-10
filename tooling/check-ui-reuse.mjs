@@ -130,11 +130,13 @@ for (const [app, file, wired, forbidden] of [
   check(`${imApps}/${app}/${file}`, [wired], forbidden);
 }
 
-// An ephemeral signal is not "the local store changed". All three native apps re-read the conversation
-// list on every SDK event, typing included — several times a sentence, per peer, for nothing. Each now
-// knows which codes are signals about people; losing that means the reload comes back silently.
+// Reload Web conversations only for events that can change a row. Typing and presence update their own stores.
+check(`${imApps}/flare-im-web-app/src/features/connection/useConnectionViewModel.ts`, [
+  /if \(LIST_CHANNELS\.has\(channel\)\) return true/,
+  /if \(movesConversationRow\(channel, event\.payload\)\) scheduleReload\(0, false\)/,
+], /const LIST_CHANNELS = new Set\(\[[^\]]*"im:\/\/(?:typing|message_typing_aggregate|presence_changed)"/);
+// Native apps keep ephemeral events on their signal paths too.
 for (const [app, file, wired] of [
-  ['flare-im-web-app', 'src/features/connection/useConnectionViewModel.ts', /EPHEMERAL_CHANNELS/],
   // These two subscribe to typed events only, so the guard is that typing goes to the roster and nowhere else.
   ['flare-im-flutter-app', 'lib/features/conversations/conversation_signals.dart', /events\.onInputStatusChanged\(_typing\)/],
   ['flare-im-ios-app', 'Sources/FlareIMApp/App/FlareSession.swift', /listen\(events\.onInputStatusChanged\) \{ \$0\.presence\.applyTyping\(\$1\) \}/],

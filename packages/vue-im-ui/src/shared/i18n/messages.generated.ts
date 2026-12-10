@@ -2,6 +2,9 @@
 import type { FlareMessageTree } from "./messages";
 
 export const flareMessagesZhCN: FlareMessageTree = {
+  sealedPanel: {
+    deleteDigit: "删除一位",
+  },
   reauth: {
     title: "验证身份",
     destination: "验证方式",
@@ -685,7 +688,6 @@ export const flareMessagesZhCN: FlareMessageTree = {
     note: "可以随时在设置里撤销授权",
     label: {
       documentCapture: "相机，用于拍摄证件",
-      paymentConfirmation: "付款，每次付款都需你确认",
       locationCoarse: "你的大致位置（仅本次）",
       locationFine: "你的精确位置（仅本次）",
       camera: "相机",
@@ -711,21 +713,6 @@ export const flareMessagesZhCN: FlareMessageTree = {
     failed: "没有处理成功，请重拍",
     format: "只支持 JPG 和 PNG",
     notAccepted: "这里不接受照片，请联系服务提供方",
-  },
-  paymentConfirmation: {
-    title: "确认付款",
-    payee: "收款方",
-    item: "付款说明",
-    order: "订单号",
-    requestedBy: "由「{plugin}」发起",
-    expiresIn: "{time} 内有效",
-    expired: "付款已过期",
-    invalid: "订单金额无法识别，不能付款",
-    confirm: "确认付款",
-    verifying: "正在验证身份…",
-    insufficient: "余额不足，还差 {amount}",
-    topUp: "去充值",
-    startAgain: "重新发起",
   },
   documentSlot: {
     captured: "已拍摄",
@@ -2082,6 +2069,9 @@ export const flareMessagesZhCN: FlareMessageTree = {
 };
 
 export const flareMessagesEnUS: FlareMessageTree = {
+  sealedPanel: {
+    deleteDigit: "Delete digit",
+  },
   reauth: {
     title: "Verify identity",
     destination: "Verification method",
@@ -2776,7 +2766,6 @@ export const flareMessagesEnUS: FlareMessageTree = {
     note: "You can turn this off in Settings at any time",
     label: {
       documentCapture: "The camera, to photograph a document",
-      paymentConfirmation: "Payments, each confirmed by you",
       locationCoarse: "Your approximate location, this time only",
       locationFine: "Your precise location, this time only",
       camera: "The camera",
@@ -2802,21 +2791,6 @@ export const flareMessagesEnUS: FlareMessageTree = {
     failed: "Couldn't process it. Retake it",
     format: "Only JPG and PNG",
     notAccepted: "Photos are not accepted here. Contact the provider",
-  },
-  paymentConfirmation: {
-    title: "Confirm payment",
-    payee: "Payee",
-    item: "For",
-    order: "Order",
-    requestedBy: "Requested by “{plugin}”",
-    expiresIn: "Valid for {time}",
-    expired: "Payment expired",
-    invalid: "The order amount cannot be read, so it cannot be paid",
-    confirm: "Pay",
-    verifying: "Verifying…",
-    insufficient: "Not enough balance — {amount} short",
-    topUp: "Top up",
-    startAgain: "Start again",
   },
   documentSlot: {
     captured: "Captured",

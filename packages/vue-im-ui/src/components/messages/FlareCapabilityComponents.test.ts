@@ -3,17 +3,12 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
-import { setFlareServerClockOffset } from "../../shared/server-clock";
 import FlareCapabilityConsent from "./FlareCapabilityConsent.vue";
 import FlareDocumentCapture from "./FlareDocumentCapture.vue";
-import FlarePaymentConfirmation from "./FlarePaymentConfirmation.vue";
-import type { FlarePaymentOrder } from "../../shared/contracts/capability-ui";
 
 enableAutoUnmount(afterEach);
 afterEach(() => {
   document.body.innerHTML = "";
-  vi.useRealTimers();
-  setFlareServerClockOffset(null);
 });
 
 function render(component: unknown, props: Record<string, unknown>, slots: Record<string, () => unknown> = {}) {
@@ -52,72 +47,6 @@ describe("FlareCapabilityConsent", () => {
     render(FlareCapabilityConsent, { open: true, pluginName: "X", capability: "teleport" });
     await flushPromises();
     expect(document.body.querySelector("[data-consent-label]")?.textContent).toBe("A capability of this device");
-  });
-});
-
-describe("FlarePaymentConfirmation", () => {
-  const order = (expiresInMs: number): FlarePaymentOrder => ({
-    orderId: "ord-1", amount: "1234.50", currency: "CNY", payee: "Wallet", title: "Red packet", expiresAtMs: Date.now() + expiresInMs, operation: "pay",
-  });
-
-  it("draws the order and confirms only before it expires", async () => {
-    vi.useFakeTimers();
-    const events: string[] = [];
-    render(FlarePaymentConfirmation, { open: true, order: order(3000), pluginName: "Red Packet", onConfirm: () => events.push("confirm"), onExpire: () => events.push("expire") });
-    await flushPromises();
-    expect(document.body.querySelector("[data-payment-amount]")?.textContent).toBe("¥1,234.50");
-    // R11: read with the currency's name, not the symbol.
-    expect(document.body.querySelector("[data-payment-amount]")?.getAttribute("aria-label")).toBe(`1,234.50 ${new Intl.DisplayNames(["en-US"], { type: "currency" }).of("CNY")}`);
-    expect(document.body.querySelector("[data-payment-payee]")?.textContent).toBe("Wallet");
-    expect(document.body.querySelector("[data-payment-countdown]")?.textContent).toContain("00:03");
-    click("[data-payment-confirm]");
-    expect(events).toEqual(["confirm"]);
-    vi.advanceTimersByTime(4000);
-    await flushPromises();
-    expect(document.body.querySelector("[data-payment-expired]")).not.toBeNull();
-    expect(events).toContain("expire");
-    click("[data-payment-confirm]");
-    expect(events.filter((e) => e === "confirm")).toHaveLength(1);
-  });
-
-  it("follows the server clock", async () => {
-    setFlareServerClockOffset(10_000);
-    render(FlarePaymentConfirmation, { open: true, order: order(5000) });
-    await flushPromises();
-    expect(document.body.querySelector("[data-payment-expired]")).not.toBeNull();
-  });
-
-  it("refuses an amount it cannot read, and locks while the host verifies", async () => {
-    const confirms: number[] = [];
-    render(FlarePaymentConfirmation, { open: true, order: { ...order(60000), amount: "1e5" }, onConfirm: () => confirms.push(1) });
-    await flushPromises();
-    click("[data-payment-confirm]");
-    expect(confirms).toEqual([]);
-    document.body.innerHTML = "";
-    const cancels: number[] = [];
-    render(FlarePaymentConfirmation, { open: true, order: order(60000), busy: true, onCancel: () => cancels.push(1) });
-    await flushPromises();
-    expect(document.body.textContent).toContain("Verifying");
-  });
-
-  it("holds the host's credential input in its slot", async () => {
-    render(FlarePaymentConfirmation, { open: true, order: order(60000) }, { credential: () => h("input", { "data-credential": "true" }) });
-    await flushPromises();
-    expect(document.body.querySelector("[data-credential]")).not.toBeNull();
-  });
-
-  it("notifies initial expiry once and allows a new order to expire independently", async () => {
-    vi.useFakeTimers();
-    const expire = vi.fn();
-    const state = reactive({open: true, order: order(-1000), onExpire: expire});
-    render(FlarePaymentConfirmation, state);
-    await flushPromises();
-    expect(expire).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(2000); await flushPromises();
-    expect(expire).toHaveBeenCalledTimes(1);
-    state.order = {...order(2000), orderId: "ord-2"}; await flushPromises();
-    vi.advanceTimersByTime(3000); await flushPromises();
-    expect(expire).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -183,72 +112,5 @@ describe("FlareDocumentCapture", () => {
     const keys = [...document.body.querySelectorAll(".flare-doc-capture__actions button")];
     expect(keys[0]?.hasAttribute("data-doc-shoot")).toBe(true);
     expect(keys[0]?.getAttribute("title")).toContain("(Space)");
-  });
-});
-
-describe("FlarePaymentConfirmation (docs/plugin-experience.md §4.3)", () => {
-  const order = (expiresInMs: number): FlarePaymentOrder => ({
-    orderId: "ord-9", amount: "26.64", currency: "CNY", payee: "Wallet", title: "Red packet", expiresAtMs: Date.now() + expiresInMs, operation: "pay",
-  });
-
-  it("folds the order number behind its row, then shows it with a copy key", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    render(FlarePaymentConfirmation, { open: true, order: order(600000) });
-    await flushPromises();
-    const toggle = document.body.querySelector("[data-payment-order-toggle]") as HTMLButtonElement;
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(document.body.querySelector("[data-payment-order]")).toBeNull();
-    toggle.click(); await flushPromises();
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(document.body.querySelector("[data-payment-order]")?.textContent).toContain("ord-9");
-    const copy = document.body.querySelector("[data-payment-order-copy]") as HTMLButtonElement;
-    expect(copy.getAttribute("aria-label")).toBe("Copy Order");
-    copy.click(); await flushPromises();
-    expect(writeText).toHaveBeenCalledWith("ord-9");
-  });
-
-  it("blocks confirm on a shortfall and offers a top-up instead", async () => {
-    const events: string[] = [];
-    render(FlarePaymentConfirmation, { open: true, order: order(600000), shortfall: "¥6.64", onConfirm: () => events.push("confirm"), onTopUp: () => events.push("topUp") });
-    await flushPromises();
-    expect(document.body.querySelector("[data-payment-shortfall]")?.textContent).toContain("¥6.64");
-    expect((document.body.querySelector("[data-payment-confirm]") as HTMLButtonElement).disabled).toBe(true);
-    click("[data-payment-confirm]");
-    click("[data-payment-top-up]");
-    expect(events).toEqual(["topUp"]);
-  });
-
-  it("warns under a minute, then dims the amount and starts again once expired", async () => {
-    vi.useFakeTimers();
-    const events: string[] = [];
-    render(FlarePaymentConfirmation, { open: true, order: order(59_000), onConfirm: () => events.push("confirm"), onCancel: () => events.push("cancel"), onExpire: () => events.push("expire"), onStartAgain: () => events.push("startAgain") });
-    await flushPromises();
-    expect(document.body.querySelector("[data-payment-countdown]")?.classList.contains("is-closing")).toBe(true);
-    vi.advanceTimersByTime(60_000);
-    await flushPromises();
-    expect(document.body.querySelector("[data-payment-amount]")?.classList.contains("is-expired")).toBe(true);
-    const key = document.body.querySelector("[data-payment-confirm]") as HTMLButtonElement;
-    expect(key.textContent?.trim()).toBe("Start again");
-    expect(key.disabled).toBe(false);
-    key.click();
-    expect(events).toEqual(["expire", "startAgain"]);
-  });
-
-  it("titles itself once, centred in the panel, and cancels with a secondary key (§12.19)", async () => {
-    render(FlarePaymentConfirmation, { open: true, order: order(600000) });
-    await flushPromises();
-    expect(document.body.querySelector("[data-payment-title]")?.textContent).toBe("Confirm payment");
-    expect(document.body.querySelector(".flare-sheet__title, .flare-modal__title")).toBeNull();
-    expect(document.body.querySelector("[data-payment-cancel]")?.classList.contains("flare-button--secondary")).toBe(true);
-  });
-
-  it("shows the host's failure as a danger banner over the keys and keeps the panel open", async () => {
-    render(FlarePaymentConfirmation, { open: true, order: order(600000), error: "Wrong password, 2 tries left" });
-    await flushPromises();
-    const banner = document.body.querySelector(".flare-status-banner--danger");
-    expect(banner?.getAttribute("role")).toBe("alert");
-    expect(banner?.textContent).toContain("Wrong password, 2 tries left");
-    expect(document.body.querySelector("[data-payment-confirmation]")).not.toBeNull();
   });
 });

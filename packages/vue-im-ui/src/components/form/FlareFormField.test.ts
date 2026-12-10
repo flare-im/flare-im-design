@@ -144,7 +144,7 @@ describe("FlareFormField control association", () => {
     }));
     await nextTick();
 
-    const trigger = wrapper.get(".select-field button.flare-select__trigger");
+    const trigger = wrapper.get(".select-field [role=combobox]");
     const selectLabel = wrapper.get(".select-field label");
     expect(selectLabel.attributes("for")).toBe(trigger.attributes("id"));
     expect(trigger.attributes("aria-label")).toBeUndefined();
@@ -166,7 +166,7 @@ describe("FlareFormField control association", () => {
     expect(input.get("input").attributes("aria-label")).toBe("Search");
     expect(input.get("input").attributes("id")).toBeUndefined();
     const select = mount(FlareSelect, { props: { options: [], title: "Filter" } });
-    expect(select.get("button").attributes("aria-label")).toBe("Filter");
-    expect(select.get("button").attributes("aria-labelledby")).toBeUndefined();
+    expect(select.get("[role=combobox]").attributes("aria-label")).toBe("Filter");
+    expect(select.get("[role=combobox]").attributes("aria-labelledby")).toBeUndefined();
   });
 });

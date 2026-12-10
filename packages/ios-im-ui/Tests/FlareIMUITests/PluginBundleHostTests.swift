@@ -258,6 +258,19 @@ final class PluginBundleHostTests: XCTestCase {
     }
 
     @MainActor
+    func testRecoveredFlowEnvelopeRoutesOnlyToTheRegisteredBundleSession() throws {
+        let host = controller()
+        let envelope = #"{"bridge":1,"type":"event","event":"flow.result","payload":{"status":"cancelled"}}"#
+        FlarePluginBundleEvents.register(host, sessionId: "reopened")
+        defer { FlarePluginBundleEvents.unregister(sessionId: "reopened") }
+        XCTAssertFalse(FlarePluginBundleEvents.receive(["sessionId": "previous", "envelope": envelope]))
+        XCTAssertTrue(FlarePluginBundleEvents.receive(["sessionId": "reopened", "envelope": envelope]))
+        let script = try XCTUnwrap(FlarePluginBundleRules.deliveryScript(envelope))
+        XCTAssertTrue(script.contains("flow.result"))
+        XCTAssertTrue(script.contains("cancelled"))
+    }
+
+    @MainActor
     func testTitleAndResize() async {
         let host = controller()
         _ = await host.perform("ui.setTitle", params: ["title": "Board"])
@@ -301,24 +314,35 @@ final class PluginBundleHostTests: XCTestCase {
     }
 
     @MainActor
-    func testNavigationGoesThroughTheApp() async {
+    func testCrossPluginNavigationUsesFullContributionAndAnswersBeforeOpening() async {
         var targets: [FlarePluginBundleNavigationTarget] = []
         let host = controller(actions: FlarePluginBundleHostActions(navigate: { target in
-            targets.append(target)
-            if case .page(let page, _) = target { return page == "p.page.list" }
-            return true
+            if case .page(_, let page, _) = target, page != "target.page.list" { return nil }
+            return { targets.append(target) }
         }))
-        let page = await host.perform("ui.navigate", params: ["page": "p.page.list", "arguments": ["id": "7"]])
+        let page = await host.perform("ui.navigate", params: [
+            "pluginId": "target", "page": "target.page.list", "arguments": ["id": "7"]])
         XCTAssertNil(page.error)
-        let missing = await host.perform("ui.navigate", params: ["page": "p.page.none"])
+        XCTAssertEqual(page.result?.isEmpty, true)
+        XCTAssertTrue(targets.isEmpty)
+        page.after?()
+        let missing = await host.perform("ui.navigate", params: ["page": "target.page.list"])
         XCTAssertEqual(missing.error, "not_found")
         let route = await host.perform("ui.navigate", params: ["bundleRoute": "/week"])
         XCTAssertNil(route.error)
-        XCTAssertEqual(targets, [.page("p.page.list", arguments: .object(["id": .string("7")])),
-                                 .page("p.page.none", arguments: .object([:])),
+        route.after?()
+        XCTAssertEqual(targets, [.page(pluginId: "target", contributionId: "target.page.list", arguments: .object(["id": .string("7")])),
                                  .bundleRoute("/week", arguments: .object([:]))])
-        let unhandled = await controller().perform("ui.navigate", params: ["page": "x"])
-        XCTAssertEqual(unhandled.error, "unavailable")
+        let unhandled = await controller().perform("ui.navigate", params: ["pluginId": "target", "page": "target.page.list"])
+        XCTAssertEqual(unhandled.error, "not_found")
+    }
+
+    func testSealedInputAllowsAsciiPinAndBoundsPasswordInUtf8Bytes() {
+        XCTAssertTrue(FlareSealedKind.pin.allows("123456789"))
+        XCTAssertFalse(FlareSealedKind.pin.allows("12a"))
+        XCTAssertFalse(FlareSealedKind.pin.allows("１２"))
+        XCTAssertTrue(FlareSealedKind.password.allows(String(repeating: "é", count: 2048)))
+        XCTAssertFalse(FlareSealedKind.password.allows(String(repeating: "é", count: 2049)))
     }
 
     @MainActor

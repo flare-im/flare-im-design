@@ -85,6 +85,7 @@ public struct SearchResultsView: View {
                 }
             }
             .padding(.vertical, FlareSizes.spacingSm)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // The full words, not the excerpt.

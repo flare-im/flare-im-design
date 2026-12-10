@@ -2384,15 +2384,6 @@ class FlareAppStrings private constructor(
     /** 此应用不支持插件请求的这项能力 · This app doesn't offer what the plugin asked for */
     val pluginCapabilityNativeUnavailable: String get() = text("pluginCapability.nativeUnavailable")
 
-    /** 订单已过期，请重新发起 · This order has expired. Start again. */
-    val pluginCapabilityOrderExpired: String get() = text("pluginCapability.orderExpired")
-
-    /** 支付密码 · Payment password */
-    val pluginCapabilityPaymentPassword: String get() = text("pluginCapability.paymentPassword")
-
-    /** 请输入 6 位支付密码 · Enter your 6-digit payment password */
-    val pluginCapabilityPaymentPasswordRequired: String get() = text("pluginCapability.paymentPasswordRequired")
-
     /** 插件权限 · Plugin permissions */
     val pluginCapabilityPermissions: String get() = text("pluginCapability.permissions")
 
@@ -2440,9 +2431,6 @@ class FlareAppStrings private constructor(
 
     /** 页面没有加载出来 · The page didn't load */
     val pluginPageLoadFailed: String get() = text("pluginPage.loadFailed")
-
-    /** 六位支付密码 · Six-digit payment PIN */
-    val pluginPagePaymentPassword: String get() = text("pluginPage.paymentPassword")
 
     /** 拍摄二维码 · Photograph QR code */
     val pluginPagePhotographCode: String get() = text("pluginPage.photographCode")
@@ -4693,9 +4681,6 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["pluginCapability.locationFailed"] = "无法获取位置"
     table["pluginCapability.mediaFailed"] = "无法打开，请重试"
     table["pluginCapability.nativeUnavailable"] = "此应用不支持插件请求的这项能力"
-    table["pluginCapability.orderExpired"] = "订单已过期，请重新发起"
-    table["pluginCapability.paymentPassword"] = "支付密码"
-    table["pluginCapability.paymentPasswordRequired"] = "请输入 6 位支付密码"
     table["pluginCapability.permissions"] = "插件权限"
     table["pluginCapability.permissionsEmpty"] = "还没有插件获得长期权限"
     table["pluginCapability.permissionsHint"] = "你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。"
@@ -4712,7 +4697,6 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["pluginPage.consentsEmpty"] = "还没有始终允许的插件权限"
     table["pluginPage.consentsFailed"] = "插件权限没有读到，请稍后再试"
     table["pluginPage.loadFailed"] = "页面没有加载出来"
-    table["pluginPage.paymentPassword"] = "六位支付密码"
     table["pluginPage.photographCode"] = "拍摄二维码"
     table["pluginPage.scanCode"] = "扫一扫"
     table["pluginPage.scanFromLibrary"] = "从相册识别"
@@ -4809,13 +4793,13 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.qrUnavailable"] = "二维码不可用"
     table["profile.removeFromListFailed"] = "没有移出名单，请重试"
     table["profile.requests"] = "申请"
-}
-
-private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["profile.saved"] = "资料已保存"
     table["profile.scanToAdd"] = "扫码添加好友"
     table["profile.sdkCapabilities"] = "SDK 能力"
     table["profile.storageSync"] = "缓存与同步"
+}
+
+private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["profile.thisBrowser"] = "Web · 本机"
     table["profile.thisDevice"] = "Flutter · 本机"
     table["profile.title"] = "个人中心"
@@ -4962,13 +4946,13 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["report.reasonFraud"] = "诈骗"
     table["report.reasonHarassment"] = "骚扰辱骂"
     table["report.reasonIllegal"] = "违法违规"
-}
-
-private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["report.reasonOther"] = "其他"
     table["report.reasonPorn"] = "色情低俗"
     table["report.reasonSpam"] = "垃圾广告"
     table["report.statusDismissed"] = "未成立"
+}
+
+private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["report.statusOpen"] = "处理中"
     table["report.statusResolved"] = "已处理"
     table["report.submit"] = "提交举报"
@@ -5115,13 +5099,13 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["shell.friendRequestBadge"] = "{count} 条好友申请"
     table["shell.friendRequestCancelledGeneric"] = "好友申请已取消"
     table["shell.friendRequestRejectedGeneric"] = "对方已拒绝你的好友申请"
-}
-
-private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
     table["shell.friendRequested"] = "{name} 请求添加你为好友"
     table["shell.gateway"] = "网关"
     table["shell.groupJoinRequestGeneric"] = "有新的入群申请"
     table["shell.groupJoinRequestNamed"] = "「{name}」有新的入群申请"
+}
+
+private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
     table["shell.groups"] = "群组"
     table["shell.groupsLoadFailed"] = "群组列表加载失败"
     table["shell.identityAccessibility"] = "{name}，我的资料 · {status}"
@@ -5204,7 +5188,7 @@ private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2566)
+    val table = HashMap<String, String>(2558)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -6017,9 +6001,6 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["pluginCapability.locationFailed"] = "Couldn't get your location"
     table["pluginCapability.mediaFailed"] = "Couldn't open it. Try again."
     table["pluginCapability.nativeUnavailable"] = "This app doesn't offer what the plugin asked for"
-    table["pluginCapability.orderExpired"] = "This order has expired. Start again."
-    table["pluginCapability.paymentPassword"] = "Payment password"
-    table["pluginCapability.paymentPasswordRequired"] = "Enter your 6-digit payment password"
     table["pluginCapability.permissions"] = "Plugin permissions"
     table["pluginCapability.permissionsEmpty"] = "No plugin has a lasting permission"
     table["pluginCapability.permissionsHint"] = "Permissions you always allow are listed here. After you revoke one, the plugin asks again next time."
@@ -6036,7 +6017,6 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["pluginPage.consentsEmpty"] = "No plugin permission is allowed always yet"
     table["pluginPage.consentsFailed"] = "Plugin permissions couldn't be read. Try again later."
     table["pluginPage.loadFailed"] = "The page didn't load"
-    table["pluginPage.paymentPassword"] = "Six-digit payment PIN"
     table["pluginPage.photographCode"] = "Photograph QR code"
     table["pluginPage.scanCode"] = "Scan QR code"
     table["pluginPage.scanFromLibrary"] = "Scan from photo library"
@@ -6133,13 +6113,13 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.qrUnavailable"] = "QR code unavailable"
     table["profile.removeFromListFailed"] = "Could not remove from the list. Try again."
     table["profile.requests"] = "Requests"
-}
-
-private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["profile.saved"] = "Profile saved"
     table["profile.scanToAdd"] = "Scan to add friend"
     table["profile.sdkCapabilities"] = "SDK capabilities"
     table["profile.storageSync"] = "Storage and sync"
+}
+
+private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["profile.thisBrowser"] = "Web · This device"
     table["profile.thisDevice"] = "Flutter · This device"
     table["profile.title"] = "Profile"
@@ -6286,13 +6266,13 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["report.reasonFraud"] = "Scam"
     table["report.reasonHarassment"] = "Harassment"
     table["report.reasonIllegal"] = "Illegal content"
-}
-
-private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["report.reasonOther"] = "Other"
     table["report.reasonPorn"] = "Adult content"
     table["report.reasonSpam"] = "Spam"
     table["report.statusDismissed"] = "Dismissed"
+}
+
+private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["report.statusOpen"] = "In review"
     table["report.statusResolved"] = "Resolved"
     table["report.submit"] = "Submit report"
@@ -6439,13 +6419,13 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["shell.friendRequestBadge"] = "{count} friend requests"
     table["shell.friendRequestCancelledGeneric"] = "Friend request cancelled"
     table["shell.friendRequestRejectedGeneric"] = "Your friend request was declined"
-}
-
-private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
     table["shell.friendRequested"] = "{name} wants to add you as a friend"
     table["shell.gateway"] = "Gateway"
     table["shell.groupJoinRequestGeneric"] = "New group join request"
     table["shell.groupJoinRequestNamed"] = "New request to join “{name}”"
+}
+
+private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
     table["shell.groups"] = "Groups"
     table["shell.groupsLoadFailed"] = "Could not load groups"
     table["shell.identityAccessibility"] = "{name}, my profile · {status}"
@@ -6528,7 +6508,7 @@ private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2566)
+    val table = HashMap<String, String>(2558)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

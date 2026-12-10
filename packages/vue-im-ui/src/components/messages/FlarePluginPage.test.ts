@@ -104,7 +104,7 @@ it("content slots preserve page bindings and cannot bypass guarded or hidden act
   const action = vi.fn();
   const view: FlarePluginPageViewModel = {available:true,title:"Custom",fields:[],actions:[
     {id:"submit",label:"Submit"},{id:"confirm",label:"Confirm",confirm:"Confirm?"},
-    {id:"native",label:"Native",target:{kind:"native",capability:"paymentConfirmation"}},
+    {id:"native",label:"Native",target:{kind:"native",capability:"documentCapture"}},
     {id:"secret",label:"Secret",form:["pin"]}],inputs:[{id:"pin",kind:"password",label:"PIN"}],data:{opaque:"bound"}};
   let request!: (id:string,payload?:Record<string,unknown>)=>void;
   const wrapper = mount(FlarePluginPage,{props:{page:walletPage,view,contentActionIds:["submit","confirm","native","secret"],onAction:action},slots:{content:scope=>{

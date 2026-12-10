@@ -32,6 +32,7 @@ class FlarePluginBundleOpenRequest {
     this.conversationId,
     this.conversationType,
     this.locale = '',
+    this.flowId,
   });
 
   final String pluginId;
@@ -53,9 +54,10 @@ class FlarePluginBundleOpenRequest {
 
   /// BCP-47 tag the bundle reads its strings by.
   final String locale;
+  final String? flowId;
 
   /// The request without the theme, as the native hosts read it:
-  /// `{pluginId, contributionId, route?, arguments, presentation, conversation?, locale}`.
+  /// `{pluginId, contributionId, route?, arguments, presentation, conversation?, locale, flowId?}`.
   Map<String, Object?> toJson() {
     final conversation = conversationId?.trim() ?? '';
     final bundleRoute = route?.trim() ?? '';
@@ -71,6 +73,7 @@ class FlarePluginBundleOpenRequest {
           'type': conversationType ?? 'single',
         },
       'locale': locale,
+      'flowId': ?flowId,
     };
   }
 
@@ -88,6 +91,7 @@ class FlarePluginBundleOpenRequest {
         conversationId: conversationId,
         conversationType: conversationType,
         locale: locale ?? this.locale,
+        flowId: flowId,
       );
 
   @override
@@ -108,43 +112,53 @@ sealed class FlarePluginBundleNavigation {
   /// What the bundle passes along.
   final Map<String, Object?> arguments;
 
-  /// `ui.navigate` params (`{page | bundleRoute, arguments?}`); null when
-  /// neither or both are given.
+  /// `ui.navigate` params: a resolved plugin page or a route in this bundle.
   static FlarePluginBundleNavigation? of(Map<String, Object?> params) {
     String? text(Object? value) =>
         value is String && value.trim().isNotEmpty ? value.trim() : null;
     final page = text(params['page']);
     final route = text(params['bundleRoute']);
+    final pluginId = text(params['pluginId']);
     final raw = params['arguments'];
     final arguments = raw is Map
         ? Map<String, Object?>.from(raw)
         : const <String, Object?>{};
-    if (page != null && route == null) {
-      return FlarePluginBundlePageTarget(page, arguments: arguments);
+    if (page != null &&
+        route == null &&
+        pluginId != null &&
+        !pluginId.startsWith('@')) {
+      return FlarePluginBundlePageTarget(
+        page,
+        pluginId: pluginId,
+        arguments: arguments,
+      );
     }
-    if (route != null && page == null) {
+    if (route != null && page == null && !params.containsKey('pluginId')) {
       return FlarePluginBundleRouteTarget(route, arguments: arguments);
     }
     return null;
   }
 }
 
-/// A declarative page of the same plugin.
+/// A page contribution of the plugin the engine resolved.
 final class FlarePluginBundlePageTarget extends FlarePluginBundleNavigation {
   const FlarePluginBundlePageTarget(
     this.page, {
+    required this.pluginId,
     Map<String, Object?> arguments = const {},
   }) : super(arguments);
   final String page;
+  final String pluginId;
 
   @override
   bool operator ==(Object other) =>
       other is FlarePluginBundlePageTarget &&
+      other.pluginId == pluginId &&
       other.page == page &&
       jsonEncode(other.arguments) == jsonEncode(arguments);
 
   @override
-  int get hashCode => Object.hash(page, jsonEncode(arguments));
+  int get hashCode => Object.hash(pluginId, page, jsonEncode(arguments));
 }
 
 /// Another route of the same bundle.

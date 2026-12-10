@@ -128,6 +128,7 @@ class FlarePluginBundleHost extends StatefulWidget {
     this.onNavigate,
     this.onOpenExternal,
     this.onHeightChange,
+    this.showHeader = true,
     this.gestureRecognizers,
   });
 
@@ -139,6 +140,7 @@ class FlarePluginBundleHost extends StatefulWidget {
   final bool Function(FlarePluginBundleNavigation target)? onNavigate;
   final Future<bool> Function(Uri url)? onOpenExternal;
   final ValueChanged<double>? onHeightChange;
+  final bool showHeader;
 
   /// Gestures the page claims; by default all of them (it scrolls itself).
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
@@ -538,7 +540,8 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
         ?layer,
       ],
     );
-    if (widget.request.presentation != FlarePluginBundlePresentation.page) {
+    if (!widget.showHeader ||
+        widget.request.presentation != FlarePluginBundlePresentation.page) {
       return body;
     }
     return FlareScreen(

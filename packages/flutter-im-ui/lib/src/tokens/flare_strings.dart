@@ -385,7 +385,6 @@ class FlareStrings {
     this.capabilityConsentDeny = '不允许',
     this.capabilityConsentNote = '可以随时在设置里撤销授权',
     this.capabilityDocumentCapture = '相机，用于拍摄证件',
-    this.capabilityPaymentConfirmation = '付款，每次付款都需你确认',
     this.capabilityLocationCoarse = '你的大致位置（仅本次）',
     this.capabilityLocationFine = '你的精确位置（仅本次）',
     this.capabilityCamera = '相机',
@@ -411,14 +410,6 @@ class FlareStrings {
     this.documentCaptureFailed = '没有处理成功，请重拍',
     this.documentCaptureFormat = '只支持 JPG 和 PNG',
     this.documentCaptureNotAccepted = '这里不接受照片，请联系服务提供方',
-    this.paymentConfirmationTitle = '确认付款',
-    this.paymentConfirmationPayee = '收款方',
-    this.paymentConfirmationItem = '付款说明',
-    this.paymentConfirmationOrder = '订单号',
-    this.paymentConfirmationRequestedBy = '由「{plugin}」发起',
-    this.paymentConfirmationExpiresIn = '{time} 内有效',
-    this.paymentConfirmationExpired = '付款已过期',
-    this.paymentConfirmationInvalid = '订单金额无法识别，不能付款',
     // Plugin web bundle host (L3): its states, the external link confirmation, and the bridge error words.
     this.pluginBundleOpening = '正在打开…',
     this.pluginBundleUnavailable = '页面暂时无法打开',
@@ -447,11 +438,6 @@ class FlareStrings {
     this.pluginBridgeErrorOperationFailed = '操作失败',
     this.pluginBridgeErrorRevoked = '页面已被停用',
     this.pluginBridgeErrorInternal = '出现问题，请稍后再试',
-    this.paymentConfirmationConfirm = '确认付款',
-    this.paymentConfirmationVerifying = '正在验证身份…',
-    this.paymentConfirmationInsufficient = '余额不足，还差 {amount}',
-    this.paymentConfirmationTopUp = '去充值',
-    this.paymentConfirmationStartAgain = '重新发起',
     this.pinInputProgress = '{label}，已输入 {count} 位',
     this.pluginProtectedMediaReason = '查看原因',
     this.pluginProtectedMediaNotice = '查看受保护材料需要说明原因，操作会留下审计记录。',
@@ -2002,7 +1988,6 @@ class FlareStrings {
   final String capabilityConsentDeny;
   final String capabilityConsentNote;
   final String capabilityDocumentCapture;
-  final String capabilityPaymentConfirmation;
   final String capabilityLocationCoarse;
   final String capabilityLocationFine;
   final String capabilityCamera;
@@ -2028,14 +2013,6 @@ class FlareStrings {
   final String documentCaptureFailed;
   final String documentCaptureFormat;
   final String documentCaptureNotAccepted;
-  final String paymentConfirmationTitle;
-  final String paymentConfirmationPayee;
-  final String paymentConfirmationItem;
-  final String paymentConfirmationOrder;
-  final String paymentConfirmationRequestedBy;
-  final String paymentConfirmationExpiresIn;
-  final String paymentConfirmationExpired;
-  final String paymentConfirmationInvalid;
 
   // Plugin web bundle host (L3): its states, the external link confirmation, and the bridge error words.
   final String pluginBundleOpening;
@@ -2065,11 +2042,6 @@ class FlareStrings {
   final String pluginBridgeErrorOperationFailed;
   final String pluginBridgeErrorRevoked;
   final String pluginBridgeErrorInternal;
-  final String paymentConfirmationConfirm;
-  final String paymentConfirmationVerifying;
-  final String paymentConfirmationInsufficient;
-  final String paymentConfirmationTopUp;
-  final String paymentConfirmationStartAgain;
   final String pinInputProgress;
   final String pluginProtectedMediaReason;
   final String pluginProtectedMediaNotice;
@@ -3633,7 +3605,6 @@ class FlareStrings {
     String? capabilityConsentDeny,
     String? capabilityConsentNote,
     String? capabilityDocumentCapture,
-    String? capabilityPaymentConfirmation,
     String? capabilityLocationCoarse,
     String? capabilityLocationFine,
     String? capabilityCamera,
@@ -3659,14 +3630,6 @@ class FlareStrings {
     String? documentCaptureFailed,
     String? documentCaptureFormat,
     String? documentCaptureNotAccepted,
-    String? paymentConfirmationTitle,
-    String? paymentConfirmationPayee,
-    String? paymentConfirmationItem,
-    String? paymentConfirmationOrder,
-    String? paymentConfirmationRequestedBy,
-    String? paymentConfirmationExpiresIn,
-    String? paymentConfirmationExpired,
-    String? paymentConfirmationInvalid,
     String? pluginBundleOpening,
     String? pluginBundleUnavailable,
     String? pluginBundleCrashed,
@@ -3694,11 +3657,6 @@ class FlareStrings {
     String? pluginBridgeErrorOperationFailed,
     String? pluginBridgeErrorRevoked,
     String? pluginBridgeErrorInternal,
-    String? paymentConfirmationConfirm,
-    String? paymentConfirmationVerifying,
-    String? paymentConfirmationInsufficient,
-    String? paymentConfirmationTopUp,
-    String? paymentConfirmationStartAgain,
     String? pinInputProgress,
     String? pluginProtectedMediaReason,
     String? pluginProtectedMediaNotice,
@@ -4853,7 +4811,6 @@ class FlareStrings {
       capabilityConsentDeny: capabilityConsentDeny ?? this.capabilityConsentDeny,
       capabilityConsentNote: capabilityConsentNote ?? this.capabilityConsentNote,
       capabilityDocumentCapture: capabilityDocumentCapture ?? this.capabilityDocumentCapture,
-      capabilityPaymentConfirmation: capabilityPaymentConfirmation ?? this.capabilityPaymentConfirmation,
       capabilityLocationCoarse: capabilityLocationCoarse ?? this.capabilityLocationCoarse,
       capabilityLocationFine: capabilityLocationFine ?? this.capabilityLocationFine,
       capabilityCamera: capabilityCamera ?? this.capabilityCamera,
@@ -4879,14 +4836,6 @@ class FlareStrings {
       documentCaptureFailed: documentCaptureFailed ?? this.documentCaptureFailed,
       documentCaptureFormat: documentCaptureFormat ?? this.documentCaptureFormat,
       documentCaptureNotAccepted: documentCaptureNotAccepted ?? this.documentCaptureNotAccepted,
-      paymentConfirmationTitle: paymentConfirmationTitle ?? this.paymentConfirmationTitle,
-      paymentConfirmationPayee: paymentConfirmationPayee ?? this.paymentConfirmationPayee,
-      paymentConfirmationItem: paymentConfirmationItem ?? this.paymentConfirmationItem,
-      paymentConfirmationOrder: paymentConfirmationOrder ?? this.paymentConfirmationOrder,
-      paymentConfirmationRequestedBy: paymentConfirmationRequestedBy ?? this.paymentConfirmationRequestedBy,
-      paymentConfirmationExpiresIn: paymentConfirmationExpiresIn ?? this.paymentConfirmationExpiresIn,
-      paymentConfirmationExpired: paymentConfirmationExpired ?? this.paymentConfirmationExpired,
-      paymentConfirmationInvalid: paymentConfirmationInvalid ?? this.paymentConfirmationInvalid,
       pluginBundleOpening: pluginBundleOpening ?? this.pluginBundleOpening,
       pluginBundleUnavailable: pluginBundleUnavailable ?? this.pluginBundleUnavailable,
       pluginBundleCrashed: pluginBundleCrashed ?? this.pluginBundleCrashed,
@@ -4914,11 +4863,6 @@ class FlareStrings {
       pluginBridgeErrorOperationFailed: pluginBridgeErrorOperationFailed ?? this.pluginBridgeErrorOperationFailed,
       pluginBridgeErrorRevoked: pluginBridgeErrorRevoked ?? this.pluginBridgeErrorRevoked,
       pluginBridgeErrorInternal: pluginBridgeErrorInternal ?? this.pluginBridgeErrorInternal,
-      paymentConfirmationConfirm: paymentConfirmationConfirm ?? this.paymentConfirmationConfirm,
-      paymentConfirmationVerifying: paymentConfirmationVerifying ?? this.paymentConfirmationVerifying,
-      paymentConfirmationInsufficient: paymentConfirmationInsufficient ?? this.paymentConfirmationInsufficient,
-      paymentConfirmationTopUp: paymentConfirmationTopUp ?? this.paymentConfirmationTopUp,
-      paymentConfirmationStartAgain: paymentConfirmationStartAgain ?? this.paymentConfirmationStartAgain,
       pinInputProgress: pinInputProgress ?? this.pinInputProgress,
       pluginProtectedMediaReason: pluginProtectedMediaReason ?? this.pluginProtectedMediaReason,
       pluginProtectedMediaNotice: pluginProtectedMediaNotice ?? this.pluginProtectedMediaNotice,

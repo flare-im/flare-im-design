@@ -68,7 +68,7 @@ public struct RedPacketPageView: View {
                     StatusBannerView(text: note.text, tone: note.tone == .danger ? .danger : .warning)
                 }
                 RedPacketReviewView(
-                    amount: review.currency.flatMap { FlarePaymentRules.amountText(review.amount, currency: $0) } ?? review.amount,
+                    amount: review.currency.flatMap { FlareCurrencyFormat.amountText(review.amount, currency: $0) } ?? review.amount,
                     kindLabel: Self.reviewKindLabel(review, strings), blessing: review.blessing ?? "",
                     submitLabel: review.action.label, busy: busy, error: actionError,
                     onSubmit: offline ? nil : { () -> Void in onAction(review.action.id, .empty) })

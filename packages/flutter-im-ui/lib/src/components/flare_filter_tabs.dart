@@ -156,9 +156,7 @@ class _FilterTab extends StatelessWidget {
           Text(
             option.label,
             style: TextStyle(
-              color: active
-                  ? (quiet ? colors.primaryText : colors.primary)
-                  : colors.textSecondary,
+              color: active ? colors.primaryText : colors.textSecondary,
               fontSize: compact ? FlareSizes.fontSizeSm : FlareSizes.fontSizeMd,
               fontWeight: active ? FontWeight.w600 : FontWeight.w500,
               height: 1.2,

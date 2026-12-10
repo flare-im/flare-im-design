@@ -23,6 +23,7 @@ const props = withDefaults(
     /** State of the current step. */
     status?: "process" | "error" | "wait";
     orientation?: "horizontal" | "vertical";
+    compact?: boolean;
     /** Accessible name of the list. */
     label?: string;
   }>(),
@@ -39,7 +40,7 @@ const states = computed<FlareStepStatus[]>(() =>
 </script>
 
 <template>
-  <ol class="flare-steps" :class="`flare-steps--${orientation}`" :aria-label="label">
+  <ol class="flare-steps" :class="[`flare-steps--${orientation}`, { 'is-compact': compact }]" :aria-label="label">
     <li
       v-for="(item, index) in items"
       :key="index"
@@ -71,6 +72,10 @@ const states = computed<FlareStepStatus[]>(() =>
   min-width: 0;
 }
 .flare-steps--vertical { flex-direction: column; gap: var(--flare-size-spacing-sm); }
+.flare-steps.is-compact { gap: var(--flare-size-spacing-xs); }
+.flare-steps.is-compact .flare-steps__item { gap: var(--flare-size-spacing-xs); }
+.flare-steps.is-compact .flare-steps__item::after { min-inline-size: var(--flare-size-spacing-xs); }
+.flare-steps.is-compact .flare-steps__title { font-size: var(--flare-text-caption-font-size); }
 .flare-steps__item {
   position: relative;
   display: flex;

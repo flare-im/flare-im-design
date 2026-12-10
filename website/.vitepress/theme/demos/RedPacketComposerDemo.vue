@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { FlarePaymentConfirmation, FlareRedPacketComposer, FlareSegmentedControl, FlareSelect, FlareStatusBanner } from "@flareim/design-vue/components";
+import { FlareRedPacketComposer, FlareSegmentedControl, FlareSelect, FlareStatusBanner } from "@flareim/design-vue/components";
 import { flareRedPacketAmountMinor, flareRedPacketMoney } from "@flareim/design-vue";
 import DemoStage from "./DemoStage.vue";
 // 群聊默认拼手气；单聊只给 normal，表单不显示种类和个数，金额标签为「金额」。
@@ -16,7 +16,7 @@ const kind = ref("lucky");
 const amount = ref("");
 const count = ref(0);
 const greeting = ref("");
-const paying = ref(false);
+const submitted = ref(false);
 const recipient = ref("");
 const recipients = [{ value: "ivy", label: "林夏" }, { value: "su", label: "苏晚晴" }, { value: "zhou", label: "周屿" }];
 // 宿主用整数最小单位算总额，不经浮点。
@@ -36,6 +36,7 @@ const error = computed(() => (Number(amount.value) > 200 ? "单个红包金额�
     </div>
     <div class="frame">
       <FlareStatusBanner v-if="locked" text="上一个红包的结果还在核对，完成前不能再发。" tone="warning" />
+      <FlareStatusBanner v-else-if="submitted" text="已收到表单提交。" tone="success" />
       <FlareRedPacketComposer
         v-model:kind="kind"
         v-model:amount="amount"
@@ -46,20 +47,13 @@ const error = computed(() => (Number(amount.value) > 200 ? "单个红包金额�
         :locked="locked"
         :total="total"
         :error="error || undefined"
-        @submit="paying = true"
+        @submit="submitted = true"
       >
         <template #recipient>
           <FlareSelect v-model="recipient" :options="recipients" title="指定领取人" placeholder="选择成员" size="sm" />
         </template>
       </FlareRedPacketComposer>
     </div>
-    <FlarePaymentConfirmation
-      :open="paying"
-      :order="{ orderId: 'rp-demo', amount: total.replace(/[^0-9.]/g, '') || '0', currency: 'CNY', payee: '钱包', title: '红包', expiresAtMs: Date.now() + 600000 }"
-      plugin-name="红包"
-      @confirm="paying = false"
-      @cancel="paying = false"
-    />
   </DemoStage>
 </template>
 <style scoped>

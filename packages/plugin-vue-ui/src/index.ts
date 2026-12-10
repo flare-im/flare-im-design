@@ -39,6 +39,7 @@ export {
   CORE_PLUGIN_CAPABILITY_REQUEST_CHANNEL, browserLocateOnce, browserPickFile, corePluginCapabilityFile, corePluginCapabilityRequest,
   createCorePluginCapabilityRequestFeed, type CorePluginCapabilityMethod, type CorePluginCapabilityRequest,
   type CorePluginCapabilityRequestFeed, type CorePluginCapabilityRequestHub, type CorePluginCapabilityResult,
+  type CorePluginIdentity, type CorePluginReauthenticate, type CorePluginReauthRequest,
 } from "./capabilityRequests";
 
 export interface CorePluginUiOptions extends CorePluginDirectory {

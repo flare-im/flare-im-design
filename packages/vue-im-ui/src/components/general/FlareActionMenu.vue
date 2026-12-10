@@ -34,6 +34,8 @@ const props = withDefaults(
     /** Anchored action strips may lay out horizontally; sheets stay vertical. */
     orientation?: 'vertical' | 'horizontal';
     presentation?: FlareActionMenuPresentation;
+    /** Use the kit modal on desktop without runtime style injection, and a sheet on compact screens. */
+    overlay?: boolean;
     /** `click`: the trigger toggles the menu. `manual`: the slot is only the anchor and `open` decides. */
     trigger?: "click" | "manual";
   }>(),
@@ -146,8 +148,8 @@ function triggerVNode(): VNode | null {
 </script>
 
 <template>
-  <NPopover
-    v-if="resolvedPresentation === 'anchored'"
+    <NPopover
+    v-if="resolvedPresentation === 'anchored' && !overlay"
     :show="isOpen"
     trigger="manual"
     raw
@@ -177,7 +179,7 @@ function triggerVNode(): VNode | null {
     <component :is="triggerVNode()" v-if="$slots.default" />
     <!-- title-hidden: `label` 仍是这张面板的可及名称,但不画成一行可见标题 ——
          底下每一条都是一句完整的动作,上面再写一遍「新建」只是把刚点的那颗按钮重复一次。 -->
-    <FlareBottomSheet :open="isOpen" presentation="sheet" :title="label" title-hidden @close="close(true)">
+    <FlareBottomSheet :open="isOpen" :presentation="overlay ? 'auto' : 'sheet'" :title="label" title-hidden @close="close(true)">
       <FlareActionMenuList
         v-if="isOpen"
         :menu-id="menuId"

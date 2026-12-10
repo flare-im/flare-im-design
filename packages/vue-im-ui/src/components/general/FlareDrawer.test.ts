@@ -244,9 +244,7 @@ describe("FlareDrawer navigation and closing", () => {
       },
     );
     await nextTick();
-    const trigger = surface().querySelector<HTMLButtonElement>(
-      "button.flare-select__trigger",
-    )!;
+    const trigger = surface().querySelector<HTMLElement>('[role="combobox"]')!;
     trigger.click();
     await nextTick();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");

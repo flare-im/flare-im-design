@@ -166,6 +166,7 @@ class FlareIMAppKit extends StatefulWidget {
     this.onNavigate,
     this.onNavigateWithMode,
     this.onIntent,
+    this.searchAction,
     this.label,
   });
   final FlareIMAppConfiguration configuration;
@@ -182,6 +183,9 @@ class FlareIMAppKit extends StatefulWidget {
   onNavigateWithMode;
   final ValueChanged<String>? onNavigate;
   final ValueChanged<FlareNavigationIntent>? onIntent;
+
+  /// The rail action invoked by Command/Control+K on wide layouts.
+  final String? searchAction;
   final String? label;
 
   @override
@@ -189,6 +193,11 @@ class FlareIMAppKit extends StatefulWidget {
 }
 
 class _FlareIMAppKitState extends State<FlareIMAppKit> {
+  static const _searchShortcuts = [
+    SingleActivator(LogicalKeyboardKey.keyK, meta: true, includeRepeats: false),
+    SingleActivator(LogicalKeyboardKey.keyK, control: true, includeRepeats: false),
+  ];
+
   final List<String> _visited = [];
   final Map<String, ValueNotifier<int>> _depths = {};
   // Keeps the destinations' state when a change of mode moves them to another
@@ -239,6 +248,25 @@ class _FlareIMAppKitState extends State<FlareIMAppKit> {
     if (mounted) setState(() {});
   }
 
+  KeyEventResult _onSearchShortcut(
+    KeyEvent event,
+    String action,
+    ValueChanged<String> navigate,
+  ) {
+    if (!_searchShortcuts.any(
+          (shortcut) => shortcut.accepts(event, HardwareKeyboard.instance),
+        ) ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return KeyEventResult.ignored;
+    }
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused?.findAncestorWidgetOfExactType<EditableText>() != null) {
+      return KeyEventResult.ignored;
+    }
+    navigate(action);
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -259,6 +287,12 @@ class _FlareIMAppKitState extends State<FlareIMAppKit> {
         }
       }
 
+      final searchAction = widget.searchAction;
+      final searchAvailable = !mobile &&
+          searchAction != null &&
+          widget.configuration.navigationActions.any(
+            (action) => action.id == searchAction && action.visible && !action.disabled,
+          );
       final destinations = Stack(
         key: _destinationsKey,
         fit: StackFit.expand,
@@ -277,57 +311,66 @@ class _FlareIMAppKitState extends State<FlareIMAppKit> {
         ],
       );
       final colors = FlareColors.of(context);
+      final shell = Semantics(
+        container: true,
+        label: widget.label,
+        child: Scaffold(
+          backgroundColor: colors.bgPrimary,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              SafeArea(
+                bottom: !mobile || navigationHidden,
+                child: mobile
+                    ? destinations
+                    : Row(
+                        children: [
+                          FlareAdaptiveNavigation(
+                            groups: widget.configuration.navigation,
+                            activeId: active,
+                            responsiveMode: mode,
+                            // The Web app uses the compact 72px rail at every
+                            // non-mobile width; pane density grows in the
+                            // destination instead of widening app chrome.
+                            presentation: FlareNavigationPresentation.rail,
+                            onNavigate: navigate,
+                            label: widget.label,
+                            identity: widget.configuration.identity,
+                            actions: widget.configuration.navigationActions,
+                          ),
+                          const VerticalDivider(width: 1),
+                          Expanded(child: destinations),
+                        ],
+                      ),
+              ),
+              if (widget.overlay != null) widget.overlay!,
+              if (widget.command != null) widget.command!,
+            ],
+          ),
+          bottomNavigationBar: mobile && !navigationHidden
+              ? SafeArea(
+                  top: false,
+                  child: FlareAdaptiveNavigation(
+                    groups: widget.configuration.navigation,
+                    activeId: active,
+                    responsiveMode: mode,
+                    onNavigate: navigate,
+                    label: widget.label,
+                  ),
+                )
+              : null,
+        ),
+      );
       return FlareShellScope(
         responsiveMode: mode,
-        child: Semantics(
-          container: true,
-          label: widget.label,
-          child: Scaffold(
-            backgroundColor: colors.bgPrimary,
-            body: Stack(
-              fit: StackFit.expand,
-              children: [
-                SafeArea(
-                  bottom: !mobile || navigationHidden,
-                  child: mobile
-                      ? destinations
-                      : Row(
-                          children: [
-                            FlareAdaptiveNavigation(
-                              groups: widget.configuration.navigation,
-                              activeId: active,
-                              responsiveMode: mode,
-                              // The Web app uses the compact 72px rail at every
-                              // non-mobile width; pane density grows in the
-                              // destination instead of widening app chrome.
-                              presentation: FlareNavigationPresentation.rail,
-                              onNavigate: navigate,
-                              label: widget.label,
-                              identity: widget.configuration.identity,
-                              actions: widget.configuration.navigationActions,
-                            ),
-                            const VerticalDivider(width: 1),
-                            Expanded(child: destinations),
-                          ],
-                        ),
-                ),
-                if (widget.overlay != null) widget.overlay!,
-                if (widget.command != null) widget.command!,
-              ],
-            ),
-            bottomNavigationBar: mobile && !navigationHidden
-                ? SafeArea(
-                    top: false,
-                    child: FlareAdaptiveNavigation(
-                      groups: widget.configuration.navigation,
-                      activeId: active,
-                      responsiveMode: mode,
-                      onNavigate: navigate,
-                      label: widget.label,
-                    ),
-                  )
-                : null,
-          ),
+        child: Focus(
+          autofocus: searchAvailable,
+          includeSemantics: false,
+          skipTraversal: true,
+          onKeyEvent: searchAvailable
+              ? (_, event) => _onSearchShortcut(event, searchAction, navigate)
+              : null,
+          child: shell,
         ),
       );
     },

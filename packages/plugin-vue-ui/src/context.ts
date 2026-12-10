@@ -2,7 +2,7 @@ import type { InjectionKey, Ref } from "vue";
 import type {
   FlarePluginImageSource, FlarePluginMember, FlarePluginResolveUser, FlarePluginUpgradeStatus,
 } from "@flareim/design-vue";
-import type { NativePluginBridge, PluginBundleEventHub, PluginBundleOpened, PluginBundlePort, PluginUiSession } from "@flareim/core-sdk/plugin-ui";
+import type { NativePluginBridge, PluginBundleEventHub, PluginBundleOpened, PluginBundlePort, PluginPlatform, PluginUiPort, PluginUiSession } from "@flareim/core-sdk/plugin-ui";
 import type { CorePluginPageEntry } from "./pluginPage";
 export const pluginUiSessionKey: InjectionKey<Ref<PluginUiSession | null>> = Symbol("core-plugin-ui-session");
 export const pluginUiNativeKey: InjectionKey<NativePluginBridge> = Symbol("core-plugin-ui-native");
@@ -97,3 +97,10 @@ export interface CorePluginBundleHost {
   openExternal?: (url: string) => void | Promise<void>;
 }
 export const pluginUiHostKey: InjectionKey<CorePluginHost> = Symbol("core-plugin-ui-host");
+
+export interface CorePluginFlowHostOptions {
+  port: PluginUiPort | null;
+  platform: PluginPlatform;
+  host: CorePluginHost;
+  viewerId?: string;
+}

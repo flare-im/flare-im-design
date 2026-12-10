@@ -2,12 +2,6 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Plugin host capability components — pure rules shared by ``FlareCapabilityConsent``, ``FlareDocumentCapture`` and
-/// ``FlarePaymentConfirmation`` (spec/capability-ui-vectors.json; flare-im-docs/docs/standards/plugin-client-delivery.md).
-///
-/// The kit draws what the engine asks the host (`plugin.capability_request`: consent, captureDocument,
-/// confirmPayment). It never runs a request itself: the host listens, shows the component and answers the engine
-/// with what the component hands back.
 public enum FlareCapabilityConsentDecision: String, Sendable, CaseIterable {
     case once, always, deny
 
@@ -22,7 +16,6 @@ public enum FlareCapabilityRules {
     public static func labelKey(capability: String, params: [String: PluginJSONValue]? = nil) -> String {
         switch capability {
         case "documentCapture": return "capabilityDocumentCapture"
-        case "paymentConfirmation": return "capabilityPaymentConfirmation"
         case "locationOnce":
             return params?["precision"]?.stringValue == "fine" ? "capabilityLocationFine" : "capabilityLocationCoarse"
         case "camera": return "capabilityCamera"
@@ -36,7 +29,6 @@ public enum FlareCapabilityRules {
     public static func label(_ strings: FlareStrings, capability: String, params: [String: PluginJSONValue]? = nil) -> String {
         switch labelKey(capability: capability, params: params) {
         case "capabilityDocumentCapture": return strings.capabilityDocumentCapture
-        case "capabilityPaymentConfirmation": return strings.capabilityPaymentConfirmation
         case "capabilityLocationFine": return strings.capabilityLocationFine
         case "capabilityLocationCoarse": return strings.capabilityLocationCoarse
         case "capabilityCamera": return strings.capabilityCamera
@@ -48,67 +40,6 @@ public enum FlareCapabilityRules {
 
     /// Whether the consent offers "Always allow": a one-time location is confirmed every time.
     public static func allowsAlways(_ capability: String) -> Bool { capability != "locationOnce" }
-}
-
-// MARK: Payment confirmation
-
-/// The order the engine hands the host (`confirmPayment.order`).
-public struct FlarePaymentOrder: Codable, Equatable, Sendable {
-    public let orderId: String
-    /// Decimal string, up to 18 fraction digits.
-    public let amount: String
-    public let currency: String
-    public let payee: String
-    public let title: String
-    /// Server clock.
-    public let expiresAtMs: Int64
-    /// The plugin's transient operation; the kit never reads it.
-    public let operation: String?
-
-    public init(orderId: String, amount: String, currency: String, payee: String, title: String, expiresAtMs: Int64,
-                operation: String? = nil) {
-        self.orderId = orderId; self.amount = amount; self.currency = currency; self.payee = payee; self.title = title
-        self.expiresAtMs = expiresAtMs; self.operation = operation
-    }
-}
-
-public enum FlarePaymentRules {
-    /// The currency symbols the kit writes before an amount (R10); any other code goes after the number. One table for
-    /// every amount (red packets read it too).
-    public static let prefix = ["CNY": "¥", "USD": "$", "EUR": "€", "GBP": "£", "JPY": "JP¥", "HKD": "HK$"]
-
-    /// The amount as the confirmation draws it: the currency's symbol (or the code after the number), the integer
-    /// part grouped by three, the fraction exactly as written. Never a Double. nil: not a plain non-negative decimal.
-    public static func amountText(_ amount: String, currency: String) -> String? {
-        let parts = amount.split(separator: ".", omittingEmptySubsequences: false)
-        guard parts.count == 1 || parts.count == 2 else { return nil }
-        let whole = parts[0]
-        guard !whole.isEmpty, whole.utf8.allSatisfy({ (48...57).contains($0) }) else { return nil }
-        var fraction: Substring?
-        if parts.count == 2 {
-            let f = parts[1]
-            guard !f.isEmpty, f.count <= 18, f.utf8.allSatisfy({ (48...57).contains($0) }) else { return nil }
-            fraction = f
-        }
-        var grouped = ""
-        for (i, ch) in whole.enumerated() {
-            if i > 0, (whole.count - i) % 3 == 0 { grouped.append(",") }
-            grouped.append(ch)
-        }
-        let number = fraction.map { "\(grouped).\($0)" } ?? grouped
-        let code = currency.trimmingCharacters(in: .whitespaces).uppercased()
-        if let symbol = prefix[code] { return symbol + number }
-        return code.isEmpty ? number : "\(number) \(code)"
-    }
-
-    /// What is left of an order: whole seconds rounded up, mm:ss under an hour, h:mm:ss from an hour on.
-    public static func countdown(remainingMs: Int64) -> (text: String, expired: Bool) {
-        guard remainingMs > 0 else { return ("00:00", true) }
-        let total = (remainingMs + 999) / 1000
-        let hours = total / 3600, minutes = (total % 3600) / 60, seconds = total % 60
-        let two = { (n: Int64) in n < 10 ? "0\(n)" : "\(n)" }
-        return (hours > 0 ? "\(hours):\(two(minutes)):\(two(seconds))" : "\(two(minutes)):\(two(seconds))", false)
-    }
 }
 
 // MARK: Document capture

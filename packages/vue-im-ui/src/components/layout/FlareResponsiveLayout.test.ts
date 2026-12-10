@@ -33,6 +33,32 @@ async function mountAt(width: number, props: Record<string, unknown> = {}) {
 
 // The same rule as AppLayout (spec/application-layout-vectors.json `panes`): a 320 list beside a 360 chat.
 describe("FlareResponsiveLayout", () => {
+  it("can keep the original compact list and scroll position when returning from a detail", async () => {
+    stubWidth(375);
+    const activePane = ref<"list" | "chat">("list");
+    const wrapper = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        return () => h(FlareResponsiveLayout, { preserveList: true, activePane: activePane.value }, {
+          list: () => h("div", { class: "records" }), chat: () => "Details",
+        });
+      },
+    }), { attachTo: document.body });
+    try {
+      await nextTick();
+      const records = wrapper.get<HTMLElement>(".records").element;
+      records.scrollTop = 52;
+      activePane.value = "chat";
+      await nextTick();
+      expect(wrapper.get<HTMLElement>(".flare-rl__list").element.style.display).toBe("none");
+      activePane.value = "list";
+      await nextTick();
+      expect(wrapper.get(".records").element).toBe(records);
+      expect(records.scrollTop).toBe(52);
+    } finally {
+      wrapper.unmount();
+    }
+  });
   it('preserves the active detail and its draft across single, dual and triple panes', async () => {
     stubWidth(1360);
     let resize: (entries: Array<{ contentRect: { width: number } }>) => void = () => {};

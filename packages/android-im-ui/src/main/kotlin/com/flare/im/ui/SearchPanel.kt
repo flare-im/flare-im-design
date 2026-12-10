@@ -47,6 +47,7 @@ data class FlareSearchSnapshot(
     val state: FlareSearchState,
     val groups: List<SearchResultGroup> = emptyList(),
     val error: String? = null,
+    val warning: String? = null,
 )
 
 /** The pause after typing before the panel searches (Vue `SEARCH_DELAY_MS`). */
@@ -56,9 +57,11 @@ private const val SEARCH_DELAY_MS = 300L
  * With nothing typed, the first type ([defaultFilter]) and no time range there is nothing to look for: the panel rests
  * idle. A type or a time range alone is a search (inside a conversation "no words + 图片" lists every picture).
  */
-internal fun flareSearchIdle(criteria: FlareSearchCriteria, defaultFilter: String): Boolean =
-    criteria.query.isBlank() && (criteria.filterId.isEmpty() || criteria.filterId == defaultFilter) &&
-        criteria.fromTime == null && criteria.toTime == null
+internal fun flareSearchIdle(criteria: FlareSearchCriteria, defaultFilter: String, requireQuery: Boolean = false): Boolean =
+    criteria.query.isBlank() && (requireQuery || (
+        (criteria.filterId.isEmpty() || criteria.filterId == defaultFilter) &&
+            criteria.fromTime == null && criteria.toTime == null
+        ))
 
 /**
  * Search with filters as a whole page (Vue `FlareSearchPanel layout="page"`): the search field, one row of result types
@@ -68,6 +71,7 @@ internal fun flareSearchIdle(criteria: FlareSearchCriteria, defaultFilter: Strin
  * search failed. The last results stay on screen, dimmed, while the next search runs; a failure is a danger banner with
  * a retry of the same criteria. Give it a bounded height (a non-scrolling screen). The time ranges open as a menu
  * anchored to the chip, or as a bottom sheet on the phone form factor; [autofocus] puts the caret in the field on open.
+ * [requireQuery] keeps catalog-wide searches idle until text is entered, and [onCancel] adds an explicit dismissal.
  */
 @Composable
 fun SearchPanel(
@@ -82,6 +86,8 @@ fun SearchPanel(
     timeRanges: List<FlareSearchRangeOption> = emptyList(),
     timeRangeText: String? = null,
     autofocus: Boolean = false,
+    requireQuery: Boolean = false,
+    onCancel: (() -> Unit)? = null,
 ) {
     val strings = flareStrings()
     val colors = flareColors()
@@ -100,14 +106,14 @@ fun SearchPanel(
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (autofocus) runCatching { field.requestFocus() } }
     LaunchedEffect(snapshot) {
-        if (snapshot.state != FlareSearchState.Success) return@LaunchedEffect
+        if (snapshot.state != FlareSearchState.Success || snapshot.criteria != submitted) return@LaunchedEffect
         // Another query's results start at the top.
         if (shown?.criteria != snapshot.criteria) results.scrollTo(0)
         shown = snapshot
     }
     fun submit() {
         val criteria = FlareSearchCriteria(draft.trim(), filter, range.first, range.second)
-        val idle = flareSearchIdle(criteria, defaultFilter)
+        val idle = flareSearchIdle(criteria, defaultFilter, requireQuery)
         if (criteria == submitted && !idle && snapshot.state != FlareSearchState.Failure) return
         submitted = criteria
         if (idle) shown = null else onSearch(criteria)
@@ -118,7 +124,7 @@ fun SearchPanel(
         if (draft.isNotBlank()) delay(SEARCH_DELAY_MS)
         submit()
     }
-    val idle = flareSearchIdle(submitted, defaultFilter)
+    val idle = flareSearchIdle(submitted, defaultFilter, requireQuery)
     val current = submitted == snapshot.criteria
     val waiting = !idle && (!current || snapshot.state == FlareSearchState.Loading)
     val activeRange = ranges.firstOrNull { it.fromTime == range.first && it.toTime == range.second }
@@ -129,8 +135,13 @@ fun SearchPanel(
             Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
             verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
         ) {
-            Box(Modifier.focusRequester(field)) {
-                SearchBar(value = draft, onValueChange = { draft = it }, placeholder = searchText, loading = waiting, onSubmit = ::submit)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                Box(Modifier.weight(1f).focusRequester(field)) {
+                    SearchBar(value = draft, onValueChange = { draft = it }, placeholder = searchText, loading = waiting, onSubmit = ::submit)
+                }
+                onCancel?.let {
+                    Button(label = strings.cancel, variant = FlareButtonVariant.Text, maintainTouchTarget = true, onClick = it)
+                }
             }
             if (filters.size > 1 || ranges.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
@@ -194,7 +205,12 @@ fun SearchPanel(
                 current && snapshot.state == FlareSearchState.Failure -> Box(Modifier.padding(horizontal = FlareSizes.spacingLg)) {
                     StatusBanner(snapshot.error ?: idleText, tone = FlareStatusTone.Danger, actionText = strings.retry, onAction = { onSearch(submitted) })
                 }
-                done != null -> Box(Modifier.flareDimmed(if (waiting) 0.6f else 1f)) {
+                done != null -> Column(Modifier.flareDimmed(if (waiting) 0.6f else 1f)) {
+                    if (!waiting) done.warning?.let { warning ->
+                        Box(Modifier.padding(horizontal = FlareSizes.spacingLg)) {
+                            StatusBanner(warning, tone = FlareStatusTone.Warning, actionText = strings.retry, onAction = { onSearch(submitted) })
+                        }
+                    }
                     SearchResults(done.groups, done.criteria.query, onOpen, onViewAll)
                 }
                 else -> status(strings.searchSearching)

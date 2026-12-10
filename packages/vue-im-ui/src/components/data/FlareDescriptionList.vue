@@ -35,6 +35,8 @@ const props = withDefaults(
     label?: string;
     /** `plain` sits inside a surface the host already drew; `card` draws its own. */
     appearance?: "plain" | "card";
+    /** Host-provided clipboard writer, such as a sandbox bridge. */
+    copyText?: (text: string) => Promise<void>;
   }>(),
   { columns: 2, labelPlacement: "start", label: undefined, appearance: "plain" },
 );
@@ -53,6 +55,10 @@ function copyable(item: FlareDescriptionItem): boolean {
 
 function copy(item: FlareDescriptionItem): void {
   const text = descriptionText(item.value);
+  if (text && props.copyText) {
+    props.copyText(text).then(() => emit("copy", item.key, true), () => emit("copy", item.key, false));
+    return;
+  }
   if (!text || typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
     emit("copy", item.key, false);
     return;

@@ -19,12 +19,41 @@ public struct ScreenHeaderAvatarLink<Destination: View>: View {
 
     public var body: some View {
         NavigationLink(destination: destination) {
-            AvatarView(userId: userId, displayName: displayName, avatarURL: avatarURL, size: FlareSizes.iconSizeXl)
-                .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
-                .contentShape(Rectangle())
+            ScreenHeaderAvatar(userId: userId, displayName: displayName, avatarURL: avatarURL)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+/// Header avatar for apps that switch the active destination through the shell.
+public struct ScreenHeaderAvatarButton: View {
+    private let avatar: ScreenHeaderAvatar
+    private let label: String
+    private let action: () -> Void
+
+    public init(userId: String, displayName: String, avatarURL: String? = nil,
+                label: String, action: @escaping () -> Void) {
+        avatar = ScreenHeaderAvatar(userId: userId, displayName: displayName, avatarURL: avatarURL)
+        self.label = label
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) { avatar }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+    }
+}
+
+private struct ScreenHeaderAvatar: View {
+    let userId: String
+    let displayName: String
+    let avatarURL: String?
+
+    var body: some View {
+        AvatarView(userId: userId, displayName: displayName, avatarURL: avatarURL, size: FlareSizes.iconSizeXl)
+            .flareTouchTarget()
     }
 }
 

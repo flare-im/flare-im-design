@@ -40,6 +40,10 @@
     }
   ],
   "messages": {
+    "sealedPanel.deleteDigit": {
+      "zh-CN": "删除一位",
+      "en-US": "Delete digit"
+    },
     "reauth.title": {
       "zh-CN": "验证身份",
       "en-US": "Verify identity"
@@ -2333,10 +2337,6 @@
       "zh-CN": "相机，用于拍摄证件",
       "en-US": "The camera, to photograph a document"
     },
-    "capability.label.paymentConfirmation": {
-      "zh-CN": "付款，每次付款都需你确认",
-      "en-US": "Payments, each confirmed by you"
-    },
     "capability.label.locationCoarse": {
       "zh-CN": "你的大致位置（仅本次）",
       "en-US": "Your approximate location, this time only"
@@ -2416,58 +2416,6 @@
     "documentCapture.notAccepted": {
       "zh-CN": "这里不接受照片，请联系服务提供方",
       "en-US": "Photos are not accepted here. Contact the provider"
-    },
-    "paymentConfirmation.title": {
-      "zh-CN": "确认付款",
-      "en-US": "Confirm payment"
-    },
-    "paymentConfirmation.payee": {
-      "zh-CN": "收款方",
-      "en-US": "Payee"
-    },
-    "paymentConfirmation.item": {
-      "zh-CN": "付款说明",
-      "en-US": "For"
-    },
-    "paymentConfirmation.order": {
-      "zh-CN": "订单号",
-      "en-US": "Order"
-    },
-    "paymentConfirmation.requestedBy": {
-      "zh-CN": "由「{plugin}」发起",
-      "en-US": "Requested by “{plugin}”"
-    },
-    "paymentConfirmation.expiresIn": {
-      "zh-CN": "{time} 内有效",
-      "en-US": "Valid for {time}"
-    },
-    "paymentConfirmation.expired": {
-      "zh-CN": "付款已过期",
-      "en-US": "Payment expired"
-    },
-    "paymentConfirmation.invalid": {
-      "zh-CN": "订单金额无法识别，不能付款",
-      "en-US": "The order amount cannot be read, so it cannot be paid"
-    },
-    "paymentConfirmation.confirm": {
-      "zh-CN": "确认付款",
-      "en-US": "Pay"
-    },
-    "paymentConfirmation.verifying": {
-      "zh-CN": "正在验证身份…",
-      "en-US": "Verifying…"
-    },
-    "paymentConfirmation.insufficient": {
-      "zh-CN": "余额不足，还差 {amount}",
-      "en-US": "Not enough balance — {amount} short"
-    },
-    "paymentConfirmation.topUp": {
-      "zh-CN": "去充值",
-      "en-US": "Top up"
-    },
-    "paymentConfirmation.startAgain": {
-      "zh-CN": "重新发起",
-      "en-US": "Start again"
     },
     "documentSlot.captured": {
       "zh-CN": "已拍摄",

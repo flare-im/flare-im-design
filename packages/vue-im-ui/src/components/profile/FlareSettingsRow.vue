@@ -7,9 +7,8 @@
  */
 import { computed, useId } from "vue";
 import { useScreenLayout } from "../../shared/screenLayout";
-import { NIcon } from "naive-ui";
-import { ChevronForwardOutline } from "../../shared/icon-glyphs";
 import FlareGlyph from "../general/FlareGlyph.vue";
+import FlareIcon from "../general/FlareIcon.vue";
 import FlareSwitch from "../form/FlareSwitch.vue";
 import FlareTag from "../general/FlareTag.vue";
 import type { FlareSettingsItem } from "../../shared/contracts";
@@ -63,7 +62,7 @@ function activate() {
     @click="activate"
   >
     <span v-if="item.icon || $slots.icon" class="flare-settings__ico"><slot name="icon"><FlareGlyph v-if="item.icon" :icon="item.icon" size="md" /></slot></span>
-    <span :id="toggleDescription ? `${id}-label` : undefined" class="flare-settings__label">{{ item.label }}</span>
+    <span :id="toggleDescription ? `${id}-label` : undefined" class="flare-settings__label" :title="item.label">{{ item.label }}</span>
     <span v-if="toggleDescription" :id="`${id}-description`" class="flare-settings__toggle-description">{{ toggleDescription }}</span>
     <FlareSwitch
       v-if="item.kind === 'toggle'"
@@ -73,11 +72,11 @@ function activate() {
     />
     <template v-else>
       <span v-if="flareCountBadgeDrawn(count, item.badgeMore)" class="flare-settings__badge">{{ flareCountBadgeText(count, item.badgeMore) }}</span>
-      <span v-if="item.detail" class="flare-settings__detail">{{ item.detail }}</span>
+      <span v-if="item.detail" class="flare-settings__detail" :title="item.detail">{{ item.detail }}</span>
       <FlareTag v-if="item.tag?.trim()" class="flare-settings__tag" :label="item.tag.trim()" tone="warning" data-settings-tag="true" />
       <span v-if="dot" class="flare-settings__dot" role="img" :aria-label="t('settingsRow.badge')" />
       <span v-if="loading" class="flare-settings__spinner" aria-hidden="true" data-settings-spinner="true" />
-      <span v-else-if="chevron" class="flare-settings__chev"><n-icon aria-hidden="true" size="var(--flare-size-icon-size-sm)" :component="ChevronForwardOutline" /></span>
+      <span v-else-if="chevron" class="flare-settings__chev"><FlareIcon name="chevron-right" size="sm" /></span>
     </template>
   </component>
 </template>
@@ -85,6 +84,7 @@ function activate() {
 <style scoped>
 .flare-settings__row {
   display: flex; align-items: center; gap: var(--flare-size-spacing-md);
+  box-sizing: border-box;
   width: 100%; min-height: var(--flare-size-layout-touch-target); border: 0; text-align: start; font: inherit;
   padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg); cursor: pointer;
   background: var(--flare-color-bg-primary);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchPostEffect } from "vue";
 import type { FlareConversationListSection, FlareConversationRowModel } from "../../shared/contracts/conversation";
 import type { ConversationActionCapabilities, FlareConversationAction } from "../../shared/contracts/conversation-actions";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
@@ -46,6 +46,11 @@ const root = ref<HTMLElement | null>(null);
 const scrollTop = ref(0);
 const viewportHeight = ref(0);
 let observer: ResizeObserver | undefined;
+let rowObserver: ResizeObserver | undefined;
+let observedRows = new Set<HTMLElement>();
+let measurementWidth = 0;
+let measurementFontSize = "";
+const measuredRowHeights = shallowRef(new Map<string, number>());
 
 type ConversationListEntry =
   | { key: string; kind: "section"; section: FlareConversationListSection }
@@ -69,11 +74,16 @@ const entries = computed<ConversationListEntry[]>(() => {
 });
 const itemCount = computed(() => entries.value.filter((entry) => entry.kind === "item").length);
 const virtualized = computed(() => itemCount.value >= props.virtualizeAbove);
+
+function entryHeight(entry: ConversationListEntry): number {
+  if (entry.kind === "section") return props.estimatedSectionHeight;
+  return measuredRowHeights.value.get(entry.item.id) ?? rowHeight.value;
+}
+
 const entryOffsets = computed(() => {
   const offsets = [0];
   for (const entry of entries.value) {
-    const height = entry.kind === "section" ? props.estimatedSectionHeight : rowHeight.value;
-    offsets.push(offsets[offsets.length - 1] + height);
+    offsets.push(offsets[offsets.length - 1] + entryHeight(entry));
   }
   return offsets;
 });
@@ -114,6 +124,23 @@ function onScroll(): void {
   scrollTop.value = root.value?.scrollTop ?? 0;
 }
 
+async function focusItem(id: string): Promise<boolean> {
+  const index = entries.value.findIndex(entry => entry.kind === "item" && entry.item.id === id);
+  if (index < 0 || !root.value) return false;
+  if (virtualized.value && (index < startIndex.value || index >= endIndex.value)) {
+    root.value.scrollTop = entryOffsets.value[index];
+    onScroll();
+    await nextTick();
+  }
+  const row = Array.from(root.value?.querySelectorAll<HTMLElement>("[data-conversation-id]") ?? [])
+    .find(node => node.dataset.conversationId === id);
+  const button = row?.querySelector<HTMLButtonElement>(".im-conv-item__select");
+  if (!button) return false;
+  button.focus();
+  return button === button.ownerDocument.activeElement;
+}
+defineExpose({ focusItem });
+
 async function onKeydown(event: KeyboardEvent): Promise<void> {
   if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".im-conv-item__select");
@@ -124,16 +151,7 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
   const current = rows.findIndex((entry) => entry.item.id === id);
   const index = event.key === "Home" ? 0 : event.key === "End" ? rows.length - 1 : Math.min(rows.length - 1, Math.max(0, current + (event.key === "ArrowDown" ? 1 : -1)));
   const entry = rows[index];
-  if (!entry || !root.value) return;
-  const targetIndex = entries.value.indexOf(entry);
-  const top = entryOffsets.value[targetIndex];
-  if (virtualized.value && (targetIndex < startIndex.value || targetIndex >= endIndex.value)) {
-    root.value.scrollTop = top;
-    onScroll();
-    await nextTick();
-  }
-  const row = Array.from(root.value.querySelectorAll<HTMLElement>("[data-conversation-id]")).find((node) => node.dataset.conversationId === entry.item.id);
-  row?.querySelector<HTMLButtonElement>(".im-conv-item__select")?.focus();
+  if (entry) await focusItem(entry.item.id);
 }
 
 // Keep the first visible conversation anchored when pin/unread projections reorder.
@@ -141,7 +159,7 @@ watch(entries, async (next, previous) => {
   if (!root.value || scrollTop.value === 0) return;
   let offset = 0;
   const anchor = previous.find((entry) => {
-    const height = entry.kind === "section" ? props.estimatedSectionHeight : rowHeight.value;
+    const height = entryHeight(entry);
     if (offset + height > scrollTop.value) return true;
     offset += height;
     return false;
@@ -153,14 +171,69 @@ watch(entries, async (next, previous) => {
   if (root.value) { root.value.scrollTop = target; onScroll(); }
 });
 
+watch(entries, (next) => {
+  const heights = measuredRowHeights.value;
+  if (!heights.size) return;
+  const survivingHeights = new Map<string, number>();
+  for (const entry of next) {
+    if (entry.kind !== "item") continue;
+    const height = heights.get(entry.item.id);
+    if (height !== undefined) survivingHeights.set(entry.item.id, height);
+  }
+  if (survivingHeights.size !== heights.size) measuredRowHeights.value = survivingHeights;
+});
+
+// Scaled type makes canonical rows variable-height. Keep the virtual window
+// bounded and replace estimates as rows enter it.
+function measureRows(changes: ResizeObserverEntry[]): void {
+  if (!root.value) return;
+  const width = root.value.clientWidth;
+  const fontSize = getComputedStyle(root.value.ownerDocument.documentElement).fontSize;
+  const reset = width !== measurementWidth || fontSize !== measurementFontSize;
+  measurementWidth = width;
+  measurementFontSize = fontSize;
+  const heights = reset ? new Map<string, number>() : new Map(measuredRowHeights.value);
+  let changed = reset && measuredRowHeights.value.size > 0;
+  for (const change of changes) {
+    const row = change.target as HTMLElement;
+    const id = row.dataset.conversationId;
+    const height = change.borderBoxSize?.[0]?.blockSize ?? row.offsetHeight;
+    if (id === undefined || height <= 0 || (heights.get(id) ?? rowHeight.value) === height) continue;
+    heights.set(id, height);
+    changed = true;
+  }
+  if (changed) measuredRowHeights.value = heights;
+}
+
+function syncObservedRows(): void {
+  if (!rowObserver || !root.value) return;
+  const rows = virtualized.value
+    ? root.value.querySelectorAll<HTMLElement>(":scope > .im-conv-item[data-conversation-id]")
+    : [];
+  const nextRows = new Set(rows);
+  for (const row of observedRows) if (!nextRows.has(row)) rowObserver.unobserve(row);
+  for (const row of nextRows) if (!observedRows.has(row)) rowObserver.observe(row, { box: "border-box" });
+  observedRows = nextRows;
+}
+
+watchPostEffect(() => {
+  void visibleEntries.value;
+  syncObservedRows();
+});
+
 onMounted(() => {
   measure();
   if (typeof ResizeObserver !== "undefined" && root.value) {
     observer = new ResizeObserver(measure);
     observer.observe(root.value);
+    rowObserver = new ResizeObserver(measureRows);
+    syncObservedRows();
   }
 });
-onBeforeUnmount(() => observer?.disconnect());
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  rowObserver?.disconnect();
+});
 </script>
 
 <template>

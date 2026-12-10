@@ -4,7 +4,7 @@ import XCTest
 @testable import FlareIMUI
 
 /// docs/plugin-experience.md §4 and §6.3–6.4: the rules behind the red packet review, the composer's field errors,
-/// the open sheet's review-on-error, the payment confirmation's insufficient and countdown states, the document
+/// the open sheet's review-on-error, the document
 /// slot and the capture viewfinder.
 final class RedPacketExperienceTests: XCTestCase {
     private let zh = FlareStrings()
@@ -35,23 +35,6 @@ final class RedPacketExperienceTests: XCTestCase {
         XCTAssertThrowsError(try view.find(button: zh.packetOpenAction), "no second claim")
         try view.find(button: "查看结果").tap()
         XCTAssertEqual(events, ["details"])
-    }
-
-    func testPaymentShortfallTurnsConfirmOffAndSaysHowMuch() {
-        let order = FlarePaymentOrder(orderId: "o1", amount: "26.64", currency: "CNY", payee: "Red packet", title: "",
-                                      expiresAtMs: 10_000)
-        XCTAssertEqual(FlarePaymentConfirmation.insufficientText("¥6.64", strings: zh), "余额不足，还差 ¥6.64")
-        XCTAssertNil(FlarePaymentConfirmation.insufficientText(nil, strings: zh))
-        XCTAssertNil(FlarePaymentConfirmation.insufficientText("", strings: zh))
-        XCTAssertTrue(FlarePaymentConfirmation.confirmEnabled(order: order, nowMs: 0, busy: false, confirmDisabled: false))
-        XCTAssertFalse(FlarePaymentConfirmation.confirmEnabled(order: order, nowMs: 0, busy: false, confirmDisabled: false,
-                                                               shortfall: "¥6.64"))
-    }
-
-    func testCountdownWarnsInItsLastMinute() {
-        XCTAssertTrue(FlarePaymentConfirmation.countdownUrgent(remainingMs: 59_000))
-        XCTAssertFalse(FlarePaymentConfirmation.countdownUrgent(remainingMs: 60_000))
-        XCTAssertFalse(FlarePaymentConfirmation.countdownUrgent(remainingMs: 0), "expired is not urgent, it is over")
     }
 
     func testDocumentSlotIsSixteenByTenAndNeverUnderItsMinimum() {

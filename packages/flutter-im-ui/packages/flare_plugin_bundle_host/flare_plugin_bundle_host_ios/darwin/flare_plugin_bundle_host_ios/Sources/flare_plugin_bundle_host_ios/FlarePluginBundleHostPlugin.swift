@@ -89,11 +89,9 @@ func bundleValueText(_ value: PluginJSONValue) -> String? {
     return String(data: data, encoding: .utf8)
 }
 
-/// The open request the Dart widget sent (`{pluginId, contributionId, route?, arguments, presentation, conversation?,
-/// locale}`); nil when it is not one.
-func bundleOpenRequest(_ text: String?) -> FlarePluginBundleOpenRequest? {
-    guard let text, let object = bundleJSONObject(text),
-          let pluginId = object["pluginId"] as? String, !pluginId.isEmpty,
+/// The open request the Dart widget sent, with the kit's presentation fields.
+func bundleOpenRequest(_ object: [String: Any]) -> FlarePluginBundleOpenRequest? {
+    guard let pluginId = object["pluginId"] as? String, !pluginId.isEmpty,
           let contributionId = object["contributionId"] as? String, !contributionId.isEmpty else { return nil }
     var arguments: [String: PluginJSONValue] = [:]
     if let raw = object["arguments"] as? [String: Any], JSONSerialization.isValidJSONObject(raw),
@@ -127,7 +125,8 @@ func bundleNavigationParams(_ target: FlarePluginBundleNavigationTarget) -> [Str
         return object
     }
     switch target {
-    case .page(let page, let value): return ["page": page, "arguments": arguments(value)]
+    case .page(let pluginId, let page, let value):
+        return ["pluginId": pluginId, "page": page, "arguments": arguments(value)]
     case .bundleRoute(let route, let value): return ["bundleRoute": route, "arguments": arguments(value)]
     }
 }
@@ -200,9 +199,13 @@ final class BundleViewFactory: NSObject, FlutterPlatformViewFactory {
 /// The engine's routes, run by Dart: `engine` `{route, payload}` with the payload as JSON text; Dart answers the
 /// engine's object as JSON text, or an error whose code is the refusal's reason.
 @MainActor
-func bundleCalls(_ engine: FlutterMethodChannel) -> FlarePluginBundleCalls {
+func bundleCalls(_ engine: FlutterMethodChannel, flowId: String? = nil) -> FlarePluginBundleCalls {
     FlarePluginBundleCalls { route, payload in
-        guard let text = bundleJSONText(payload) else { throw BundleEngineError(reason: "invalid_request") }
+        var request = payload
+        if route == FlarePluginBundleCalls.Route.open, let flowId, !flowId.isEmpty {
+            request["flowId"] = flowId
+        }
+        guard let text = bundleJSONText(request) else { throw BundleEngineError(reason: "invalid_request") }
         return try await withCheckedThrowingContinuation { continuation in
             engine.invokeMethod("engine", arguments: ["route": route, "payload": text]) { reply in
                 if let error = reply as? FlutterError {
@@ -242,12 +245,15 @@ final class BundlePlatformView: BundleNativeView {
         channel.setMethodCallHandler { [weak self] call, result in
             MainActor.assumeIsolated { self?.handle(call, result: result) ?? result(FlutterMethodNotImplemented) }
         }
-        guard bundleRuntime != nil, let request = bundleOpenRequest(params["request"] as? String) else {
+        guard bundleRuntime != nil,
+              let raw = params["request"] as? String, let object = bundleJSONObject(raw),
+              let request = bundleOpenRequest(object) else {
             lastState = ["state": "fallback", "reason": "unsupported"]
             return
         }
         let navigable = params["navigable"] as? Bool ?? false
-        let controller = FlarePluginBundleHostController(request: request, calls: bundleCalls(engine))
+        let controller = FlarePluginBundleHostController(
+            request: request, calls: bundleCalls(engine, flowId: object["flowId"] as? String))
         let strings = (params["english"] as? Bool ?? false) ? FlareStrings.english : FlareStrings()
         self.controller = controller
         #if os(iOS)
@@ -263,9 +269,11 @@ final class BundlePlatformView: BundleNativeView {
         setDark(params["dark"] as? Bool ?? false)
         controller.actions = FlarePluginBundleHostActions(
             navigate: { [weak self] target in
-                self?.channel.invokeMethod("navigate", arguments: ["params": bundleJSONText(bundleNavigationParams(target)) ?? "{}"])
-                // The Dart widget opens it; whether it can is known up front.
-                return navigable
+                guard navigable, let self,
+                      let params = bundleJSONText(bundleNavigationParams(target)) else { return nil }
+                return { [weak self] in
+                    self?.channel.invokeMethod("navigate", arguments: ["params": params])
+                }
             },
             close: { [weak self] result in
                 var arguments: [String: Any] = [:]

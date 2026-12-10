@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { mount, flushPromises } from "@vue/test-utils";
 import { afterEach, expect, it } from "vitest";
-import { h } from "vue";
+import { h, nextTick } from "vue";
+import { NSelect } from "naive-ui";
 import FlareAdminEntitySelect from "./FlareAdminEntitySelect.vue";
 import FlarePluginForm from "./FlarePluginForm.vue";
 import FlarePluginView from "../messages/FlarePluginView.vue";
@@ -32,11 +33,14 @@ it("admin dropdowns keep the default and submit the three original values with e
   expect(host.find('[role="radio"]').exists()).toBe(false);
   const select = host.findComponent({ name: "FlareSelect" });
   expect(select.props("modelValue")).toBe("increase");
-  expect(select.props("menuPlacement")).toBe("inline");
   for (const choice of mode.choices!) {
-    await host.get('button[aria-haspopup="listbox"]').trigger("click");
-    expect(host.findAll('[role="option"]').map((o) => o.text())).toEqual(mode.choices!.map((o) => o.label));
-    await host.findAll('[role="option"]').find((o) => o.text() === choice.label)!.trigger("click");
+    select.getComponent(NSelect).vm.$emit("update:show", true);
+    await nextTick();
+    await nextTick();
+    const options = [...document.querySelectorAll<HTMLElement>(".n-base-select-option")];
+    expect(options.map((o) => o.textContent)).toEqual(mode.choices!.map((o) => o.label));
+    options.find((o) => o.textContent === choice.label)!.click();
+    await nextTick();
     await host.get("[data-form-submit]").trigger("click");
   }
   expect(host.emitted("submit")).toEqual([

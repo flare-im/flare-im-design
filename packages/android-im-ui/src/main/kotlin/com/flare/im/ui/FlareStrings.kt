@@ -2340,8 +2340,6 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["capabilityConsentNote"] as? String) ?: "可以随时在设置里撤销授权"
     val capabilityDocumentCapture: String
         get() = (overrides["capabilityDocumentCapture"] as? String) ?: "相机，用于拍摄证件"
-    val capabilityPaymentConfirmation: String
-        get() = (overrides["capabilityPaymentConfirmation"] as? String) ?: "付款，每次付款都需你确认"
     val capabilityLocationCoarse: String
         get() = (overrides["capabilityLocationCoarse"] as? String) ?: "你的大致位置（仅本次）"
     val capabilityLocationFine: String
@@ -2447,32 +2445,6 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["documentCaptureFormat"] as? String) ?: "只支持 JPG 和 PNG"
     val documentCaptureNotAccepted: String
         get() = (overrides["documentCaptureNotAccepted"] as? String) ?: "这里不接受照片，请联系服务提供方"
-    val paymentConfirmationTitle: String
-        get() = (overrides["paymentConfirmationTitle"] as? String) ?: "确认付款"
-    val paymentConfirmationPayee: String
-        get() = (overrides["paymentConfirmationPayee"] as? String) ?: "收款方"
-    val paymentConfirmationItem: String
-        get() = (overrides["paymentConfirmationItem"] as? String) ?: "付款说明"
-    val paymentConfirmationOrder: String
-        get() = (overrides["paymentConfirmationOrder"] as? String) ?: "订单号"
-    val paymentConfirmationRequestedBy: String
-        get() = (overrides["paymentConfirmationRequestedBy"] as? String) ?: "由「{plugin}」发起"
-    val paymentConfirmationExpiresIn: String
-        get() = (overrides["paymentConfirmationExpiresIn"] as? String) ?: "{time} 内有效"
-    val paymentConfirmationExpired: String
-        get() = (overrides["paymentConfirmationExpired"] as? String) ?: "付款已过期"
-    val paymentConfirmationInvalid: String
-        get() = (overrides["paymentConfirmationInvalid"] as? String) ?: "订单金额无法识别，不能付款"
-    val paymentConfirmationConfirm: String
-        get() = (overrides["paymentConfirmationConfirm"] as? String) ?: "确认付款"
-    val paymentConfirmationVerifying: String
-        get() = (overrides["paymentConfirmationVerifying"] as? String) ?: "正在验证身份…"
-    val paymentConfirmationInsufficient: String
-        get() = (overrides["paymentConfirmationInsufficient"] as? String) ?: "余额不足，还差 {amount}"
-    val paymentConfirmationTopUp: String
-        get() = (overrides["paymentConfirmationTopUp"] as? String) ?: "去充值"
-    val paymentConfirmationStartAgain: String
-        get() = (overrides["paymentConfirmationStartAgain"] as? String) ?: "重新发起"
     val pinInputProgress: String
         get() = (overrides["pinInputProgress"] as? String) ?: "{label}，已输入 {count} 位"
     val pluginProtectedMediaReason: String
@@ -6108,9 +6080,6 @@ class FlareStringsBuilder internal constructor() {
     var capabilityDocumentCapture: String
         get() = (values["capabilityDocumentCapture"] as? String) ?: "相机，用于拍摄证件"
         set(value) { values["capabilityDocumentCapture"] = value }
-    var capabilityPaymentConfirmation: String
-        get() = (values["capabilityPaymentConfirmation"] as? String) ?: "付款，每次付款都需你确认"
-        set(value) { values["capabilityPaymentConfirmation"] = value }
     var capabilityLocationCoarse: String
         get() = (values["capabilityLocationCoarse"] as? String) ?: "你的大致位置（仅本次）"
         set(value) { values["capabilityLocationCoarse"] = value }
@@ -6268,45 +6237,6 @@ class FlareStringsBuilder internal constructor() {
     var documentCaptureNotAccepted: String
         get() = (values["documentCaptureNotAccepted"] as? String) ?: "这里不接受照片，请联系服务提供方"
         set(value) { values["documentCaptureNotAccepted"] = value }
-    var paymentConfirmationTitle: String
-        get() = (values["paymentConfirmationTitle"] as? String) ?: "确认付款"
-        set(value) { values["paymentConfirmationTitle"] = value }
-    var paymentConfirmationPayee: String
-        get() = (values["paymentConfirmationPayee"] as? String) ?: "收款方"
-        set(value) { values["paymentConfirmationPayee"] = value }
-    var paymentConfirmationItem: String
-        get() = (values["paymentConfirmationItem"] as? String) ?: "付款说明"
-        set(value) { values["paymentConfirmationItem"] = value }
-    var paymentConfirmationOrder: String
-        get() = (values["paymentConfirmationOrder"] as? String) ?: "订单号"
-        set(value) { values["paymentConfirmationOrder"] = value }
-    var paymentConfirmationRequestedBy: String
-        get() = (values["paymentConfirmationRequestedBy"] as? String) ?: "由「{plugin}」发起"
-        set(value) { values["paymentConfirmationRequestedBy"] = value }
-    var paymentConfirmationExpiresIn: String
-        get() = (values["paymentConfirmationExpiresIn"] as? String) ?: "{time} 内有效"
-        set(value) { values["paymentConfirmationExpiresIn"] = value }
-    var paymentConfirmationExpired: String
-        get() = (values["paymentConfirmationExpired"] as? String) ?: "付款已过期"
-        set(value) { values["paymentConfirmationExpired"] = value }
-    var paymentConfirmationInvalid: String
-        get() = (values["paymentConfirmationInvalid"] as? String) ?: "订单金额无法识别，不能付款"
-        set(value) { values["paymentConfirmationInvalid"] = value }
-    var paymentConfirmationConfirm: String
-        get() = (values["paymentConfirmationConfirm"] as? String) ?: "确认付款"
-        set(value) { values["paymentConfirmationConfirm"] = value }
-    var paymentConfirmationVerifying: String
-        get() = (values["paymentConfirmationVerifying"] as? String) ?: "正在验证身份…"
-        set(value) { values["paymentConfirmationVerifying"] = value }
-    var paymentConfirmationInsufficient: String
-        get() = (values["paymentConfirmationInsufficient"] as? String) ?: "余额不足，还差 {amount}"
-        set(value) { values["paymentConfirmationInsufficient"] = value }
-    var paymentConfirmationTopUp: String
-        get() = (values["paymentConfirmationTopUp"] as? String) ?: "去充值"
-        set(value) { values["paymentConfirmationTopUp"] = value }
-    var paymentConfirmationStartAgain: String
-        get() = (values["paymentConfirmationStartAgain"] as? String) ?: "重新发起"
-        set(value) { values["paymentConfirmationStartAgain"] = value }
     var pinInputProgress: String
         get() = (values["pinInputProgress"] as? String) ?: "{label}，已输入 {count} 位"
         set(value) { values["pinInputProgress"] = value }

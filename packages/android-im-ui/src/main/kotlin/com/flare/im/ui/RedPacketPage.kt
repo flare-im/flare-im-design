@@ -124,7 +124,7 @@ private fun RedPacketReviewPage(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
         RedPacketNotes(view)
         RedPacketReview(
-            amount = plan.currency?.let { FlarePaymentRules.amountText(plan.amount, it) } ?: plan.amount,
+            amount = plan.currency?.let { FlareCurrencyFormat.amountText(plan.amount, it) } ?: plan.amount,
             kindLabel = redPacketReviewKindLabel(plan, strings), blessing = plan.blessing, submitLabel = plan.action.label,
             busy = busy, error = error?.takeIf { it.isNotEmpty() },
             onSubmit = onAction?.let { emit -> { if (!busy) emit(plan.action.id, PluginActionPayload.Empty) } },
@@ -194,7 +194,7 @@ private fun RedPacketComposePage(
                     onClick = { if (!busy) { picking = true; onMemberSearch?.invoke("") } })
             },
             errorField = issue?.field, focusField = focus,
-            currencySymbol = FlarePaymentRules.prefix[plan.currency.uppercase(java.util.Locale.ROOT)],
+            currencySymbol = FlareCurrencyFormat.prefix[plan.currency.uppercase(java.util.Locale.ROOT)],
             memberCount = redPacketMemberCount(plan, memberCount),
         )
         // A failure may have landed anyway: reading the page again shows where it stands.

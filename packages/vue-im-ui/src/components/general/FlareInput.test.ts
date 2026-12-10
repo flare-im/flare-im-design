@@ -4,6 +4,15 @@ import { mount } from '@vue/test-utils';
 import Input from './FlareInput.vue';
 
 describe('shared input interactions', () => {
+  it('keeps a private entry out of its model events and markup', async () => {
+    const wrapper = mount(Input, { props: { secure: true, privateEntry: true } });
+    const input = wrapper.get('input');
+    await input.setValue('sensitive sample');
+    expect(input.element.value).toBe('sensitive sample');
+    expect(input.attributes('value')).toBeUndefined();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    wrapper.unmount();
+  });
   it('retains email semantics and a length limit without displaying an auth-field counter', async () => {
     const wrapper = mount(Input, { props: { type: 'email', maxLength: 254, showCount: false } });
     expect(wrapper.get('input').attributes('type')).toBe('email');

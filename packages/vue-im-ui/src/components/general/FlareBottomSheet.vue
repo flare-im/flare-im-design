@@ -16,6 +16,7 @@ import { useFlareVisibleViewport } from "../../shared/useVisibleViewport";
 import { useFlareModalSurface } from "../../shared/useModalSurface";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import { provideFlareSheetHeader } from "../../shared/sheetHeader";
+import { flareLayout } from "../../design-system/theme/layout-tokens";
 
 /** How the surface appears: `auto` is a bottom sheet on phones and a FlareModal elsewhere; `sheet` always a sheet. */
 export type FlareSheetPresentation = "auto" | "sheet";
@@ -108,6 +109,18 @@ const { overlayContainer, stackIndex } = useFlareModalSurface({
   onRequestClose: () => emit("close"),
 });
 const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open && resolvedPresentation.value === "sheet" && (overlayContainer.value === "body" || (typeof document !== "undefined" && overlayContainer.value === document.body)));
+let drag: { pointerId: number; startY: number } | undefined;
+function startSwipe(event: PointerEvent) {
+  if (!props.dismissible || event.pointerType === "mouse") return;
+  drag = { pointerId: event.pointerId, startY: event.clientY };
+  (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+}
+function endSwipe(event: PointerEvent) {
+  if (drag?.pointerId !== event.pointerId) return;
+  const distance = event.clientY - drag.startY;
+  drag = undefined;
+  if (props.dismissible && distance >= flareLayout.touchTarget) emit("close");
+}
 </script>
 
 <template>
@@ -142,8 +155,10 @@ const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open
           data-flare-presentation="sheet"
           @click.stop
         >
-          <div class="flare-sheet__grip" aria-hidden="true" />
-          <div v-if="showClose" class="flare-sheet__header">
+          <div class="flare-sheet__grab-area" aria-hidden="true" @pointerdown="startSwipe" @pointerup="endSwipe" @pointercancel="drag = undefined">
+            <div class="flare-sheet__grip" />
+          </div>
+          <div v-if="showClose" class="flare-sheet__header" data-flare-overlay-chrome>
             <div v-if="title && !headingHidden" class="flare-sheet__title">{{ title }}</div>
             <FlareIconButton class="flare-sheet__close" :icon="flareIcons.close" :ariaLabel="t('common.close')" size="sm" :disabled="!dismissible" @click="emit('close')" />
           </div>
@@ -192,7 +207,8 @@ const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open
 .flare-sheet--fill { overflow: hidden; }
 .flare-sheet__fill { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
 .flare-sheet__fill > :deep(*) { flex: 1 1 auto; min-height: 0; }
-.flare-sheet__grip { width: 36px; height: 4px; border-radius: 999px; background: var(--flare-color-border-primary); margin: 6px auto 8px; flex: 0 0 auto; }
+.flare-sheet__grab-area { flex: none; display: grid; place-items: center; min-height: var(--flare-size-spacing-lg); touch-action: none; }
+.flare-sheet__grip { width: 36px; height: 4px; border-radius: 999px; background: var(--flare-color-border-primary); }
 .flare-sheet__header { display: flex; align-items: center; padding-inline: var(--flare-size-spacing-sm); }
 .flare-sheet__close { margin-inline-start: auto; }
 .flare-sheet__header .flare-sheet__title { flex: 1; padding-inline-start: var(--flare-size-layout-control-height-sm); }

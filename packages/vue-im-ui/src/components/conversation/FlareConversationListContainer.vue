@@ -191,6 +191,7 @@ function refresh(): void {
 .flare-list-container__archived,
 .flare-list-container__footer { flex: none; }
 .flare-list-container__filters { padding-inline: var(--flare-size-spacing-sm); }
+.flare-list-container__filters:first-child { padding-inline-start: 0; }
 .flare-list-container[data-appearance="workspace"] .flare-list-container__search {
   margin: 0 var(--flare-size-spacing-lg) var(--flare-size-spacing-sm);
 }
@@ -203,6 +204,10 @@ function refresh(): void {
 /* The refresh key on pointer devices: at the end of the filters row, or a slim row of its own above the rows. */
 .flare-list-container__filters.has-refresh { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); }
 .flare-list-container__filters-slot { flex: 1; min-width: 0; }
+.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters:first-child .flare-list-container__filters-slot {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+}
 .flare-list-container__refresh { display: flex; flex: none; justify-content: flex-end; padding-inline: var(--flare-size-spacing-sm); }
 .flare-list-container__refresh-key { flex: none; }
 /* Pull to refresh: the band grows with the finger and says what letting go will do. */

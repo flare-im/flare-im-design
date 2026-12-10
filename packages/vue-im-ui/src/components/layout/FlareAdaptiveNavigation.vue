@@ -29,9 +29,11 @@ const props = withDefaults(defineProps<{
    * 但和导航项一样通过 `navigate` 把 id 交回宿主,宿主按 id 路由。
    */
   actions?: readonly FlareNavigationItem[];
+  /** The action activated by the application shell's search shortcut. */
+  searchAction?: string;
 }>(), { label: "" });
 
-const emit = defineEmits<{ (event: "navigate", id: string): void }>();
+const emit = defineEmits<{ (event: "navigate", id: string, source?: MouseEvent): void }>();
 
 /** 侧栏才有身份/动作这一段:手机底栏是一行图标,塞不下也不该塞。 */
 const showLeading = computed(
@@ -123,6 +125,11 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     target?.focus();
   }
 }
+
+function onActionClick(id: string, source: MouseEvent): void {
+  if (id === props.searchAction) emit("navigate", id, source);
+  else emit("navigate", id);
+}
 </script>
 
 <template>
@@ -135,9 +142,9 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         class="flare-adaptive-navigation__identity"
         :aria-label="identity.accessibilityLabel || identity.displayName"
         :title="identity.displayName"
-        @click="emit('navigate', 'profile')"
+        @click="emit('navigate', 'profile', $event)"
       >
-        <FlareAvatar :user-id="identity.userId" :display-name="identity.displayName" :src="identity.avatarUrl" :size="44" />
+        <FlareAvatar :user-id="identity.userId" :display-name="identity.displayName" :avatar-url="identity.avatarUrl" :size="44" />
       </button>
       <template v-for="action in visibleActions" :key="action.id">
         <!-- 一组动作:菜单锚在这个按钮上。宿主拿不到这个按钮,锚不了,所以锚由侧栏自己做;
@@ -169,8 +176,9 @@ function onKeydown(event: KeyboardEvent, index: number): void {
           class="flare-adaptive-navigation__item flare-adaptive-navigation__action"
           :disabled="action.disabled"
           :aria-label="action.accessibilityLabel || itemLabel(action)"
+          :aria-keyshortcuts="action.id === searchAction ? 'Control+K Meta+K' : undefined"
           :title="itemLabel(action)"
-          @click="emit('navigate', action.id)"
+          @click="onActionClick(action.id, $event)"
         >
           <span class="flare-adaptive-navigation__icon">
             <FlareGlyph :icon="action.icon || 'add'" :size="20" />
@@ -358,13 +366,6 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 .flare-adaptive-navigation[data-presentation="rail"] .flare-adaptive-navigation__item.is-active .flare-adaptive-navigation__label {
   color: var(--flare-color-primary-text);
   font-weight: 600;
-}
-.flare-adaptive-navigation[data-appearance="workspace"][data-presentation="rail"] {
-  border-inline-end: 0;
-}
-.flare-adaptive-navigation[data-appearance="workspace"][data-presentation="rail"] .flare-adaptive-navigation__item.is-active {
-  background: var(--flare-color-bg-selected);
-  box-shadow: inset 0 0 0 1px var(--flare-color-border-primary);
 }
 .flare-adaptive-navigation[data-appearance="workspace"][data-presentation="bottom"] .flare-adaptive-navigation__icon {
   width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-spacing-sm));

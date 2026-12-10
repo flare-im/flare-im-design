@@ -1,11 +1,4 @@
-/**
- * Plugin host capability components — pure rules shared by FlareCapabilityConsent, FlareDocumentCapture and
- * FlarePaymentConfirmation (spec/capability-ui-vectors.json; flare-im-docs/docs/standards/plugin-client-delivery.md).
- *
- * The kit draws what the engine asks the host (`plugin.capability_request`: consent, captureDocument,
- * confirmPayment). It never runs a request itself: the host listens, shows the component, and answers the engine
- * with what the component hands back. Capabilities are named by what they do; no plugin id appears here.
- */
+/** Consent and document capture rules used by the host capability panels. */
 
 /** The viewer's answer to a consent prompt. */
 export type FlareCapabilityConsentDecision = "once" | "always" | "deny";
@@ -26,7 +19,6 @@ export function flareCapabilityConsentAnswer(decision: FlareCapabilityConsentDec
 /** The copy key (`capability.label.*`) naming what a plugin asks to use; an unknown capability is the generic line. */
 export type FlareCapabilityLabelKey =
   | "documentCapture"
-  | "paymentConfirmation"
   | "locationCoarse"
   | "locationFine"
   | "camera"
@@ -38,8 +30,6 @@ export function flareCapabilityLabelKey(capability: string, params?: Readonly<Re
   switch (capability) {
     case "documentCapture":
       return "documentCapture";
-    case "paymentConfirmation":
-      return "paymentConfirmation";
     case "locationOnce":
       return params?.precision === "fine" ? "locationFine" : "locationCoarse";
     case "camera":
@@ -56,85 +46,6 @@ export function flareCapabilityLabelKey(capability: string, params?: Readonly<Re
 /** Whether the consent offers "Always allow": a one-time location is confirmed every time. */
 export function flareCapabilityConsentAllowsAlways(capability: string): boolean {
   return capability !== "locationOnce";
-}
-
-// ── payment confirmation ───────────────────────────────────────────────────
-
-/** The order the engine hands the host (`confirmPayment.order`, flare-im-plugin-sdk-protocol PaymentConfirmationOrder). */
-export interface FlarePaymentOrder {
-  orderId: string;
-  /** Decimal string, up to 18 fraction digits. */
-  amount: string;
-  /** ISO 4217 code. */
-  currency: string;
-  payee: string;
-  title: string;
-  /** Server clock. */
-  expiresAtMs: number;
-  /** The plugin's transient operation the engine runs after the viewer confirms; the kit never reads it. */
-  operation?: string;
-}
-
-const CURRENCY_PREFIX: Readonly<Record<string, string>> = {
-  CNY: "¥",
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  JPY: "JP¥",
-  HKD: "HK$",
-};
-const PLAIN_DECIMAL = /^(\d+)(?:\.(\d{1,18}))?$/;
-
-/**
- * The amount as the confirmation draws it: the currency's symbol (or the code after the number), the integer part
- * grouped by three, the fraction exactly as written. Never a float. null: not a plain non-negative decimal.
- */
-export function flarePaymentAmountText(amount: string, currency: string): string | null {
-  const match = PLAIN_DECIMAL.exec(amount);
-  if (!match) return null;
-  const whole = match[1].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const number = match[2] === undefined ? whole : `${whole}.${match[2]}`;
-  const code = currency.trim().toUpperCase();
-  const prefix = CURRENCY_PREFIX[code];
-  if (prefix) return `${prefix}${number}`;
-  return code ? `${number} ${code}` : number;
-}
-
-/**
- * R11: an amount as a screen reader should say it — the number, then the currency's name from the platform
- * (`Intl.DisplayNames`, no string table), falling back to the code; a symbol is never left to the reader to guess.
- * `text` is the drawn amount ("¥1,000.00", "−¥5.00", "100.00 XYZ"); `currency` the code when the caller knows it,
- * else it is read from the kit's symbol or a trailing code. With no currency found the text is returned as it is.
- */
-export function flareSpokenAmount(text: string, locale: string, currency?: string): string {
-  const trimmed = text.trim();
-  const sign = /^[+\-\u2212]/.exec(trimmed)?.[0] ?? "";
-  let body = trimmed.slice(sign.length).trim();
-  let code = currency?.trim().toUpperCase() || undefined;
-  const symbol = Object.entries(CURRENCY_PREFIX).sort(([, a], [, b]) => b.length - a.length)
-    .find(([key, prefix]) => body.startsWith(prefix) && (!code || key === code));
-  const trailing = /^(.+?)\s+([A-Za-z]{3})$/.exec(body);
-  if (symbol) { code ??= symbol[0]; body = body.slice(symbol[1].length).trim(); }
-  else if (trailing && (!code || trailing[2].toUpperCase() === code)) { code ??= trailing[2].toUpperCase(); body = trailing[1]; }
-  if (!code) return text;
-  let name = code;
-  try {
-    name = new Intl.DisplayNames([locale], { type: "currency" }).of(code) ?? code;
-  } catch {
-    name = code;
-  }
-  return `${sign}${body} ${name}`;
-}
-
-/** What is left of an order: whole seconds rounded up, mm:ss under an hour, h:mm:ss from an hour on. */
-export function flarePaymentCountdown(remainingMs: number): { text: string; expired: boolean } {
-  if (!Number.isFinite(remainingMs) || remainingMs <= 0) return { text: "00:00", expired: true };
-  const total = Math.ceil(remainingMs / 1000);
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  const two = (n: number) => String(n).padStart(2, "0");
-  return { text: hours > 0 ? `${hours}:${two(minutes)}:${two(seconds)}` : `${two(minutes)}:${two(seconds)}`, expired: false };
 }
 
 // ── document capture ───────────────────────────────────────────────────────

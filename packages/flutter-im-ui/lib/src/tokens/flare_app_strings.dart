@@ -2401,15 +2401,6 @@ class FlareAppStrings {
   /// 此应用不支持插件请求的这项能力 · This app doesn't offer what the plugin asked for
   String get pluginCapabilityNativeUnavailable => _text('pluginCapability.nativeUnavailable');
 
-  /// 订单已过期，请重新发起 · This order has expired. Start again.
-  String get pluginCapabilityOrderExpired => _text('pluginCapability.orderExpired');
-
-  /// 支付密码 · Payment password
-  String get pluginCapabilityPaymentPassword => _text('pluginCapability.paymentPassword');
-
-  /// 请输入 6 位支付密码 · Enter your 6-digit payment password
-  String get pluginCapabilityPaymentPasswordRequired => _text('pluginCapability.paymentPasswordRequired');
-
   /// 插件权限 · Plugin permissions
   String get pluginCapabilityPermissions => _text('pluginCapability.permissions');
 
@@ -2457,9 +2448,6 @@ class FlareAppStrings {
 
   /// 页面没有加载出来 · The page didn't load
   String get pluginPageLoadFailed => _text('pluginPage.loadFailed');
-
-  /// 六位支付密码 · Six-digit payment PIN
-  String get pluginPagePaymentPassword => _text('pluginPage.paymentPassword');
 
   /// 拍摄二维码 · Photograph QR code
   String get pluginPagePhotographCode => _text('pluginPage.photographCode');
@@ -4694,9 +4682,6 @@ const Map<String, String> _zhCN = {
   'pluginCapability.locationFailed': '无法获取位置',
   'pluginCapability.mediaFailed': '无法打开，请重试',
   'pluginCapability.nativeUnavailable': '此应用不支持插件请求的这项能力',
-  'pluginCapability.orderExpired': '订单已过期，请重新发起',
-  'pluginCapability.paymentPassword': '支付密码',
-  'pluginCapability.paymentPasswordRequired': '请输入 6 位支付密码',
   'pluginCapability.permissions': '插件权限',
   'pluginCapability.permissionsEmpty': '还没有插件获得长期权限',
   'pluginCapability.permissionsHint': '你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。',
@@ -4713,7 +4698,6 @@ const Map<String, String> _zhCN = {
   'pluginPage.consentsEmpty': '还没有始终允许的插件权限',
   'pluginPage.consentsFailed': '插件权限没有读到，请稍后再试',
   'pluginPage.loadFailed': '页面没有加载出来',
-  'pluginPage.paymentPassword': '六位支付密码',
   'pluginPage.photographCode': '拍摄二维码',
   'pluginPage.scanCode': '扫一扫',
   'pluginPage.scanFromLibrary': '从相册识别',
@@ -5980,9 +5964,6 @@ const Map<String, String> _enUS = {
   'pluginCapability.locationFailed': 'Couldn\'t get your location',
   'pluginCapability.mediaFailed': 'Couldn\'t open it. Try again.',
   'pluginCapability.nativeUnavailable': 'This app doesn\'t offer what the plugin asked for',
-  'pluginCapability.orderExpired': 'This order has expired. Start again.',
-  'pluginCapability.paymentPassword': 'Payment password',
-  'pluginCapability.paymentPasswordRequired': 'Enter your 6-digit payment password',
   'pluginCapability.permissions': 'Plugin permissions',
   'pluginCapability.permissionsEmpty': 'No plugin has a lasting permission',
   'pluginCapability.permissionsHint': 'Permissions you always allow are listed here. After you revoke one, the plugin asks again next time.',
@@ -5999,7 +5980,6 @@ const Map<String, String> _enUS = {
   'pluginPage.consentsEmpty': 'No plugin permission is allowed always yet',
   'pluginPage.consentsFailed': 'Plugin permissions couldn\'t be read. Try again later.',
   'pluginPage.loadFailed': 'The page didn\'t load',
-  'pluginPage.paymentPassword': 'Six-digit payment PIN',
   'pluginPage.photographCode': 'Photograph QR code',
   'pluginPage.scanCode': 'Scan QR code',
   'pluginPage.scanFromLibrary': 'Scan from photo library',

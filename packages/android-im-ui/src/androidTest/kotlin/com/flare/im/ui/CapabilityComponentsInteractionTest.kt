@@ -3,7 +3,6 @@ package com.flare.im.ui
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.ExifInterface
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -60,25 +59,6 @@ class CapabilityComponentsInteractionTest {
         content { FlareCapabilityConsentBody("locationOnce", {}, params = mapOf("precision" to "fine")) }
         compose.onNodeWithText(en.capabilityConsentAllowAlways).assertDoesNotExist()
         compose.onNodeWithText(en.capabilityLocationFine).assertExists()
-    }
-
-    @Test fun anExpiredOrderCannotBeConfirmed() {
-        var confirms = 0
-        val order = FlarePaymentOrder("o", "1234.50", "CNY", "Wallet", "Red packet", expiresAtMs = 1_000)
-        content { FlarePaymentConfirmationBody(order, { confirms++ }, {}, nowMs = { 2_000 }) }
-        compose.onNodeWithText("¥1,234.50").assertExists()
-        compose.onNodeWithTag("flare-payment-expired").assertExists()
-        compose.onNodeWithText(en.paymentConfirmationConfirm).assertIsNotEnabled()
-        compose.runOnIdle { assertEquals(0, confirms) }
-    }
-
-    @Test fun anOpenOrderConfirmsOnce() {
-        var confirms = 0
-        val order = FlarePaymentOrder("o", "5.00", "CNY", "Wallet", "", expiresAtMs = 120_000)
-        content { FlarePaymentConfirmationBody(order, { confirms++ }, {}, nowMs = { 0 }) }
-        compose.onNodeWithTag("flare-payment-countdown").assertExists()
-        compose.onNodeWithText(en.paymentConfirmationConfirm).performClick()
-        compose.runOnIdle { assertEquals(1, confirms) }
     }
 
     @Test fun theCaptureFramesTheSideAndOffersTheAlbumWhenTheCameraIsOut() {

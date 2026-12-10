@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -44,6 +45,9 @@ fun ConversationRow(
 ) {
     val colors = flareColors()
     val strings = flareStrings()
+    val largeText = LocalDensity.current.fontScale >= 1.3f
+    val textLines = if (largeText) 2 else 1
+    val hasBadges = item.mentioned || item.hasUnread
     var focused by remember { mutableStateOf(false) }
     val mention = (mentionLabel ?: strings.conversationRowMention).trim().removeSurrounding("[", "]")
     val prefix = when (item.previewKind) {
@@ -81,7 +85,7 @@ fun ConversationRow(
         Spacer(Modifier.width(if (compact) FlareSizes.spacing2sm else FlareSizes.spacingMd))
         Column(Modifier.weight(1f).clearAndSetSemantics {}) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                Text(item.title, maxLines = textLines, overflow = TextOverflow.Ellipsis,
                     color = colors.textPrimary, fontSize = if (compact) FlareSizes.fontSizeLg else FlareSizes.fontSize2xl, lineHeight = 20.sp,
                     fontWeight = if (item.titleEmphasis == "strong") FontWeight.Bold else FontWeight.Medium,
                     modifier = Modifier.weight(1f, fill = false))
@@ -92,25 +96,51 @@ fun ConversationRow(
             Text(buildAnnotatedString {
                 withStyle(SpanStyle(color = if (item.previewKind == "draft") colors.primaryText else colors.errorText)) { append(prefix) }
                 append(preview)
-            }, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = FlareSizes.fontSizeMd, lineHeight = 20.sp, color = colors.textSecondary)
+            }, maxLines = textLines, overflow = TextOverflow.Ellipsis, fontSize = FlareSizes.fontSizeMd, lineHeight = 20.sp, color = colors.textSecondary)
+            if (largeText && (item.timestampLabel.isNotEmpty() || hasBadges)) {
+                Spacer(Modifier.height(FlareSizes.spacingXs))
+                ConversationRowMetadata(item, mention, active, largeText = true, colors)
+            }
         }
-        Spacer(Modifier.width(FlareSizes.spacingSm))
-        Column(Modifier.widthIn(min = FlareSizes.componentConversationRowMetaWidth).clearAndSetSemantics {}, horizontalAlignment = Alignment.End) {
-            Text(item.timestampLabel, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        if (!largeText) {
+            Spacer(Modifier.width(FlareSizes.spacingSm))
+            ConversationRowMetadata(item, mention, active, largeText = false, colors)
+        }
+    }
+}
+
+@Composable
+private fun ConversationRowMetadata(
+    item: ConversationRowData,
+    mention: String,
+    active: Boolean,
+    largeText: Boolean,
+    colors: FlareColors,
+) {
+    val columnWidth = if (largeText) Modifier else Modifier.widthIn(min = FlareSizes.componentConversationRowMetaWidth)
+    Column(columnWidth.clearAndSetSemantics {}, horizontalAlignment = if (largeText) Alignment.Start else Alignment.End) {
+        if (!largeText || item.timestampLabel.isNotEmpty()) {
+            Text(item.timestampLabel, maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis,
                 color = if (active) colors.textSecondary else colors.textTertiary, fontSize = FlareSizes.fontSizeXs,
-                lineHeight = 20.sp, modifier = Modifier.widthIn(max = FlareSizes.componentConversationRowMetaWidth))
-            Spacer(Modifier.height(FlareSizes.spacingXs))
+                lineHeight = 20.sp, modifier = if (largeText) Modifier else Modifier.widthIn(max = FlareSizes.componentConversationRowMetaWidth))
+        }
+        if (!largeText || item.mentioned || item.hasUnread) {
+            if (!largeText || item.timestampLabel.isNotEmpty()) {
+                Spacer(Modifier.height(FlareSizes.spacingXs))
+            }
             Row(Modifier.heightIn(min = 20.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
                 if (item.mentioned) {
-                    Text(mention, Modifier.clip(RoundedCornerShape(FlareSizes.radiusFull))
+                    val width = if (largeText) Modifier.weight(1f, fill = false) else Modifier
+                    Text(mention, width.clip(RoundedCornerShape(FlareSizes.radiusFull))
                         .background(colors.bgSelected).padding(horizontal = FlareSizes.spacingXs),
+                        maxLines = if (largeText) 2 else Int.MAX_VALUE,
+                        overflow = if (largeText) TextOverflow.Ellipsis else TextOverflow.Clip,
                         color = colors.primaryText, fontSize = FlareSizes.fontSizeXs, fontWeight = FontWeight.SemiBold)
                 }
                 if (item.hasUnread) {
                     val quiet = item.muted
-                    // An 18 × 18 circle that widens for more digits, as on the web.
-                    Box(Modifier.defaultMinSize(minWidth = 18.dp).height(18.dp).clip(RoundedCornerShape(FlareSizes.radiusFull))
+                    Box(Modifier.defaultMinSize(minWidth = 18.dp, minHeight = 18.dp).clip(RoundedCornerShape(FlareSizes.radiusFull))
                         .background(if (quiet) colors.bgTertiary else colors.primary).padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
                         Text(item.unreadLabel, fontSize = FlareSizes.fontSizeXs, fontWeight = FontWeight.SemiBold,
                             color = if (quiet) colors.textSecondary else colors.messageOutgoingForeground)

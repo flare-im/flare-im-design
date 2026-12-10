@@ -13,7 +13,7 @@ import FlareRedPacketComposer from "./FlareRedPacketComposer.vue";
 import FlareRedPacketDetail from "./FlareRedPacketDetail.vue";
 import FlareRedPacketOpenSheet from "./FlareRedPacketOpenSheet.vue";
 import FlareRedPacketReview from "./FlareRedPacketReview.vue";
-import { flarePaymentAmountText } from "../../shared/contracts/capability-ui";
+import { flareCurrencyAmountText } from "../../shared/contracts/plugin-ui-format";
 import {
   flarePluginCheckInput,
   flarePluginFormValues,
@@ -168,7 +168,7 @@ const notes = computed<FlarePluginViewModel>(() => ({ ...props.view, presentatio
   actions: [], menuActions: [] }));
 
 // ── review ───────────────────────────────────────────────────────────────
-const reviewAmount = computed(() => review.value ? (review.value.currency ? flarePaymentAmountText(review.value.amount, review.value.currency) : null) ?? review.value.amount : "");
+const reviewAmount = computed(() => review.value ? (review.value.currency ? flareCurrencyAmountText(review.value.amount, review.value.currency) : null) ?? review.value.amount : "");
 const reviewKind = computed(() => {
   const active = review.value;
   if (!active || active.kindLabel) return active?.kindLabel;

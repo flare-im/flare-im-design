@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<{
   configuration: FlareIMAppConfiguration;
   activeNavigationId: string;
   label?: string;
-  /** Frame desktop destinations and give the active mobile icon its own surface. */
+  /** Give the workspace rail and active mobile icon their own surfaces. */
   appearance?: "default" | "workspace";
   /** Dispatch this navigation action on Control/Command+K on pointer layouts. */
   searchAction?: string;
@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
-  (event: "navigate", id: string): void;
+  (event: "navigate", id: string, source?: MouseEvent): void;
   (event: "intent", intent: FlareNavigationIntent): void;
 }>();
 
@@ -43,6 +43,7 @@ defineSlots<{
 }>();
 
 const root = ref<HTMLElement | null>(null);
+const rail = ref<HTMLElement | null>(null);
 const width = ref<number>();
 let observer: ResizeObserver | undefined;
 const keyboardViewportHeight = ref<number>();
@@ -71,6 +72,11 @@ function onSearchShortcut(event: KeyboardEvent): void {
   const action = props.configuration.navigationActions?.find(({ id }) => id === props.searchAction);
   if (!action || action.disabled) return;
   event.preventDefault();
+  const active = document.activeElement;
+  // Give the search surface a usable return target when a shortcut starts from the document.
+  if (!active || active === document.body || active === document.documentElement) {
+    rail.value?.querySelector<HTMLElement>('[aria-keyshortcuts~="Meta+K"]')?.focus({ preventScroll: true });
+  }
   emit("navigate", action.id);
 }
 function measure(): void {
@@ -114,6 +120,9 @@ function onDepth(id: string, depth: number): void {
 }
 const navigationHidden = computed(() => mobile.value &&
   ((depths.value[props.activeNavigationId] ?? 0) > 0 || keyboardViewportHeight.value !== undefined));
+function forwardNavigation(...args: [id: string, source?: MouseEvent]): void {
+  emit("navigate", ...args);
+}
 const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
 </script>
 
@@ -130,7 +139,7 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
     @focusout="measureAfterFocus"
   >
     <header v-if="mobile && $slots.appBar" class="flare-im-app-kit__app-bar"><slot name="appBar" /></header>
-    <div v-if="responsiveMode && !mobile" class="flare-im-app-kit__rail">
+    <div v-if="responsiveMode && !mobile" ref="rail" class="flare-im-app-kit__rail">
       <FlareAdaptiveNavigation
         :groups="configuration.navigation"
         :active-id="activeNavigationId"
@@ -139,8 +148,9 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
         :label="label"
         :identity="configuration.identity"
         :actions="configuration.navigationActions"
+        :search-action="searchAction"
         :appearance="appearance"
-        @navigate="emit('navigate', $event)"
+        @navigate="forwardNavigation"
       />
     </div>
     <div class="flare-im-app-kit__destinations">
@@ -199,12 +209,6 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
 .flare-im-app-kit__bottom { grid-area: bottom; }
 .flare-im-app-kit[data-appearance="workspace"]:not([data-responsive-mode="mobile"]) {
   background: var(--flare-color-bg-secondary);
-}
-.flare-im-app-kit[data-appearance="workspace"]:is([data-responsive-mode="desktop"], [data-responsive-mode="wideDesktop"]) .flare-im-app-kit__destinations {
-  margin: var(--flare-size-spacing-sm) var(--flare-size-spacing-sm) var(--flare-size-spacing-sm) 0;
-  border: 1px solid var(--flare-color-border-primary);
-  border-radius: var(--flare-size-radius-xl);
-  background: var(--flare-color-bg-primary);
 }
 .flare-im-app-kit[data-appearance="workspace"] .flare-im-app-kit__bottom {
   padding-block-start: var(--flare-size-spacing-sm);

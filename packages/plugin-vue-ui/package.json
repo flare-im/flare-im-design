@@ -7,6 +7,7 @@
   "files": ["src", "README.md", "!src/**/*.test.ts", "!src/**/*.spec.ts"],
   "exports": { ".": "./src/index.ts" },
   "scripts": {
+    "build": "npm run typecheck && node ../vue-im-ui/scripts/compile-all-sfc.mjs src",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },

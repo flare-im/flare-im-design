@@ -1,10 +1,7 @@
 <script setup lang="ts">
 /** Composes compiled-in Kit components over inert, already-resolved props. No SDK or target interpretation. */
 // The compiled-in renderers: redPacket.card (the envelope) and redPacket.review (the send confirmation, §4.3 of
-// docs/plugin-experience.md). The payment confirmation is no renderer any more:
-// it is the host capability paymentConfirmation (FlarePaymentConfirmation, drawn by the host for the engine's
-// confirmPayment request), and redPacket.pay / payment.confirm draw as the plain document like every other
-// retired renderer name.
+// docs/plugin-experience.md).
 import { computed } from "vue";
 import FlareRedPacketCard from "../FlareRedPacketCard.vue";
 import FlareRedPacketReview from "../FlareRedPacketReview.vue";

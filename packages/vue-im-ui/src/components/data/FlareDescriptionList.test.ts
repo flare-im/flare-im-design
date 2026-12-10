@@ -128,6 +128,16 @@ describe("FlareDescriptionList", () => {
     expect(list.emitted("copy")).toEqual([["userId", true], ["userId", false]]);
   });
 
+  it("uses the sandbox host clipboard for a copy action when supplied", async () => {
+    const copyText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", {});
+    const list = mountList({ items: user, copyText });
+    await list.get(".flare-description-list__copy").trigger("click");
+    await flushPromises();
+    expect(copyText).toHaveBeenCalledExactlyOnceWith("u_10086");
+    expect(list.emitted("copy")).toEqual([["userId", true]]);
+  });
+
   it("draws no copy key on a value that is not set, and reports a missing clipboard as not copied", async () => {
     expect(mountList({ items: [{ key: "a", label: "A", value: "", copyable: true }] }).find(".flare-description-list__copy").exists()).toBe(false);
     vi.stubGlobal("navigator", {});

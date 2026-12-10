@@ -59,10 +59,39 @@ String flarePluginDurationText(
       (next != null && next.$1 > 0 ? ' ${unit(next.$2, next.$1)}' : '');
 }
 
-/// The text of a value with its resolved format: count and duration in the
-/// viewer's language, money with its currency as the payment confirmation
-/// writes it (R10), everything else (percent, bytes, money without a currency
-/// or scale, an unknown format) the plain text the core SDK wrote.
+/// The currency symbols the kit writes before an amount (R10); any other
+/// code goes after the number ("3 LABPOINT"). One table for every amount.
+const Map<String, String> flareCurrencyPrefix = {
+  'CNY': '¥',
+  'USD': r'$',
+  'EUR': '€',
+  'GBP': '£',
+  'JPY': 'JP¥',
+  'HKD': r'HK$',
+};
+final _plainDecimal = RegExp(r'^(\d+)(?:\.(\d{1,18}))?$');
+
+/// Formats a non-negative decimal with grouped digits and a currency symbol
+/// or code. Preserves the fraction as given. Returns null for invalid input.
+String? flareCurrencyAmountText(String amount, String currency) {
+  final match = _plainDecimal.firstMatch(amount);
+  if (match == null) return null;
+  final digits = match.group(1)!;
+  final whole = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) whole.write(',');
+    whole.write(digits[i]);
+  }
+  final fraction = match.group(2);
+  final number = fraction == null ? '$whole' : '$whole.$fraction';
+  final code = currency.trim().toUpperCase();
+  final prefix = flareCurrencyPrefix[code];
+  if (prefix != null) return '$prefix$number';
+  return code.isEmpty ? number : '$number $code';
+}
+
+/// Applies locale-aware count and duration formats, or a currency format.
+/// For other formats, returns the plain text supplied by the engine.
 String flarePluginFormatText(
   String text,
   Map<String, Object?>? format,
@@ -77,7 +106,7 @@ String flarePluginFormatText(
       }
       // A leading minus, or the explicit plus of money in, stays in front.
       final sign = text.startsWith('-') || text.startsWith('+') ? text[0] : '';
-      final amount = flarePaymentAmountText(
+      final amount = flareCurrencyAmountText(
         text.substring(sign.length),
         currency,
       );

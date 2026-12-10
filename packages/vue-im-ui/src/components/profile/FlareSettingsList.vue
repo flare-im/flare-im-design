@@ -2,6 +2,7 @@
 import { computed, useId } from "vue";
 import { useScreenLayout } from "../../shared/screenLayout";
 import FlareSettingsRow from "./FlareSettingsRow.vue";
+import FlareSectionTitle from "../layout/FlareSectionTitle.vue";
 import type { FlareSettingsSection, FlareSettingsItem } from "../../shared/contracts";
 
 const props = withDefaults(
@@ -15,6 +16,8 @@ const props = withDefaults(
      * 入口用内缩卡、索引和联系人行通栏，同一屏上就出现了两套槽宽。
      */
     surface?: "card" | "flush";
+    /** Within an already-inset page, align row content and headings to its common edge. */
+    alignContent?: boolean;
   }>(),
   { surface: "card" },
 );
@@ -29,10 +32,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flare-settings" :class="[`flare-settings--${surface}`, { 'is-detail': detail, 'is-sectioned': sectioned }]">
+  <div class="flare-settings" :class="[`flare-settings--${surface}`, { 'is-detail': detail, 'is-sectioned': sectioned, 'is-aligned': alignContent }]">
     <div class="flare-settings__sections" :class="{ 'is-multi': surface === 'card' && visibleSections.length > 1 }">
       <div v-for="(section, si) in visibleSections" :key="si" class="flare-settings__section">
-        <h2 v-if="section.title && !repeatedTitle(section)" :id="`${id}-section-${si}`" class="flare-settings__title">{{ section.title }}</h2>
+        <FlareSectionTitle v-if="section.title && !repeatedTitle(section)" :id="`${id}-section-${si}`"
+          class="flare-settings__title" :title="section.title" />
         <div v-if="section.items.length" class="flare-settings__group" :role="section.title ? 'group' : undefined" :aria-labelledby="section.title && !repeatedTitle(section) ? `${id}-section-${si}` : undefined" :aria-label="repeatedTitle(section) ? section.title : undefined">
           <FlareSettingsRow
             v-for="item in section.items"
@@ -58,13 +62,9 @@ const emit = defineEmits<{
   border-radius: 0;
   background: var(--flare-color-bg-primary);
 }
+.flare-settings.is-aligned, .flare-settings.is-aligned :is(.flare-settings__title, .flare-settings__footer), .flare-settings.is-aligned :deep(.flare-settings__row) { padding-inline: 0; }
 .flare-settings__title {
-  margin: 0;
   padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm) var(--flare-size-spacing-sm);
-  font-size: var(--flare-size-font-size-sm);
-  font-weight: var(--flare-size-font-weight-medium);
-  line-height: var(--flare-size-line-height-normal);
-  color: var(--flare-color-text-secondary);
 }
 .flare-settings__footer {
   margin: 0;

@@ -130,6 +130,7 @@ void main() {
     testWidgets('conversation fits $width with combined state and large text', (
       tester,
     ) async {
+      const previewText = 'Long sender: an even longer preview';
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -143,11 +144,12 @@ void main() {
                 child: SizedBox(
                   width: width,
                   child: const FlareConversationRow(
+                    mentionLabel: 'Someone mentioned you in this conversation',
                     item: ConversationRowData(
                       id: 'one',
                       title: 'Very long localized conversation title',
-                      preview: 'Long sender: an even longer preview',
-                      timestampLabel: 'Yesterday',
+                      preview: previewText,
+                      timestampLabel: 'Yesterday at 11:59 PM',
                       pinned: true,
                       muted: true,
                       mentioned: true,
@@ -161,7 +163,17 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('999+'), findsOneWidget);
+      final preview = tester.getRect(
+        find.text(previewText, findRichText: true),
+      );
+      final count = tester.getSize(find.text('999+'));
+      final badge = tester.getRect(find.byType(FlareUnreadBadge));
+      final row = tester.getRect(find.byType(FlareConversationRow));
+      expect(preview.height, greaterThanOrEqualTo(2 * FlareSizes.fontSizeMd));
+      expect(preview.width, greaterThanOrEqualTo(2 * FlareSizes.fontSizeMd));
+      expect(count.height, greaterThanOrEqualTo(2 * FlareSizes.fontSizeXs));
+      expect(badge.top, greaterThanOrEqualTo(preview.bottom));
+      expect(badge.right, row.right - FlareSizes.spacingSm);
     });
   }
 }

@@ -224,21 +224,21 @@ describe("CorePluginPage", () => {
   it("inherits an approved host bridge and invalidates its context when hidden", async () => {
     const pending = deferred<unknown>();
     let context: PluginNativeContext | undefined;
-    const native: NativePluginBridge = { capabilities: ["reauthenticate"], invoke: vi.fn(async (_capability, _payload, current) => { context = current; return pending.promise; }) };
-    const invoke = vi.fn(async () => ({ kind: "host", target: { kind: "native", capability: "reauthenticate" }, payload: { intentId: "opaque-intent" } }));
+    const native: NativePluginBridge = { capabilities: ["clipboardWrite"], invoke: vi.fn(async (_capability, _payload, current) => { context = current; return pending.promise; }) };
+    const invoke = vi.fn(async () => ({ kind: "host", target: { kind: "native", capability: "clipboardWrite" }, payload: { text: "Example" } }));
     const port = pagePort(async () => page(), invoke);
     const { host, visibleRef } = render(port, {}, native); await flushPromises();
-    host().vm.$emit("action", "reauth", { page: host().props("page"), data: {} }); await flushPromises();
+    host().vm.$emit("action", "copy", { page: host().props("page"), data: {} }); await flushPromises();
     expect(invoke).toHaveBeenCalledWith(expect.objectContaining({ pluginId: root.pluginId, page: root.page }));
-    expect(context).toMatchObject({ pluginId: root.pluginId, page: root.page, actionId: "reauth" }); expect(context?.isCurrent()).toBe(true);
+    expect(context).toMatchObject({ pluginId: root.pluginId, page: root.page, actionId: "copy" }); expect(context?.isCurrent()).toBe(true);
     visibleRef.value = false; await nextTick(); expect(context?.isCurrent()).toBe(false);
     pending.resolve({ status: "cancelled" }); await flushPromises(); expect(calls(port)).toHaveLength(1);
   });
   it("refreshes the same page after a completed native capability without storing its result", async () => {
-    const native: NativePluginBridge = { capabilities: ["reauthenticate"], invoke: vi.fn(async () => ({ status: "complete" })) };
-    const port = pagePort(async () => page(), async () => ({ kind: "host", target: { kind: "native", capability: "reauthenticate" }, payload: {} }));
+    const native: NativePluginBridge = { capabilities: ["clipboardWrite"], invoke: vi.fn(async () => ({ status: "complete" })) };
+    const port = pagePort(async () => page(), async () => ({ kind: "host", target: { kind: "native", capability: "clipboardWrite" }, payload: {} }));
     const { host } = render(port, {}, native); await flushPromises();
-    host().vm.$emit("action", "reauth", { page: host().props("page"), data: {} }); await flushPromises();
+    host().vm.$emit("action", "copy", { page: host().props("page"), data: {} }); await flushPromises();
     // The kit asks for the re-read once the action settles cleanly (refresh "action"); the host adds none of its own.
     expect(calls(port)).toHaveLength(1);
     host().vm.$emit("refresh", "action"); await flushPromises();
@@ -623,7 +623,7 @@ describe("CorePluginPage", () => {
       if (machineReason === "PAYMENT_PASSWORD_INVALID") return "Wrong payment password";
       return typeof message === "string" && message.includes("sdk.plugin.rate_limited") ? "Too many tries" : undefined;
     };
-    const native: NativePluginBridge = { capabilities: ["reauthenticate"], invoke: vi.fn(async () => ({ success: false, error: "sdk.plugin.rate_limited" })) };
+    const native: NativePluginBridge = { capabilities: ["clipboardWrite"], invoke: vi.fn(async () => ({ success: false, error: "sdk.plugin.rate_limited" })) };
     const port = pagePort(async () => page());
     const { host } = render(port, { errorText }, native);
     await flushPromises();
@@ -635,7 +635,7 @@ describe("CorePluginPage", () => {
     };
     expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "PAYMENT_PASSWORD_INVALID" } } })).toBe("Wrong payment password");
     expect(await refusal({ kind: "operation", response: { success: false, error: "sdk.plugin.rate_limited" } })).toBe("Too many tries");
-    expect(await refusal({ kind: "host", target: { kind: "native", capability: "reauthenticate" }, payload: {} })).toBe("Too many tries");
+    expect(await refusal({ kind: "host", target: { kind: "native", capability: "clipboardWrite" }, payload: {} })).toBe("Too many tries");
     expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "PLUGIN_EXAMPLE_FROZEN" } } }))
       .toBe("Plugin command rejected. Check permission and business state.");
     // The plugin's own words for the code come first, over the host's mapping and the kit's line.

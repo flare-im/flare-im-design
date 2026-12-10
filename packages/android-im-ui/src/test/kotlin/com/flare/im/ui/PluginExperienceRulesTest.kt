@@ -67,12 +67,12 @@ class PluginExperienceRulesTest {
     @Test fun anAmountReadsItsCurrencyByName() {
         val locale = java.util.Locale.US
         val yuan = java.util.Currency.getInstance("CNY").getDisplayName(locale)
-        assertEquals("1,000.00 $yuan", FlarePaymentRules.spokenAmount("¥1,000.00", locale))
-        assertEquals("+88.88 $yuan", FlarePaymentRules.spokenAmount("+¥88.88", locale))
+        assertEquals("1,000.00 $yuan", FlareCurrencyFormat.spokenAmount("¥1,000.00", locale))
+        assertEquals("+88.88 $yuan", FlareCurrencyFormat.spokenAmount("+¥88.88", locale))
         // The longer symbol wins: JP¥ is yen, HK$ is not dollars.
-        assertEquals("5 ${java.util.Currency.getInstance("JPY").getDisplayName(locale)}", FlarePaymentRules.spokenAmount("JP¥5", locale))
-        assertEquals("7.00 ${java.util.Currency.getInstance("HKD").getDisplayName(locale)}", FlarePaymentRules.spokenAmount("HK$7.00", locale))
-        assertEquals("100.00 XYZ", FlarePaymentRules.spokenAmount("100.00 XYZ", locale))
+        assertEquals("5 ${java.util.Currency.getInstance("JPY").getDisplayName(locale)}", FlareCurrencyFormat.spokenAmount("JP¥5", locale))
+        assertEquals("7.00 ${java.util.Currency.getInstance("HKD").getDisplayName(locale)}", FlareCurrencyFormat.spokenAmount("HK$7.00", locale))
+        assertEquals("100.00 XYZ", FlareCurrencyFormat.spokenAmount("100.00 XYZ", locale))
     }
 
     @Test fun documentSlotsSitTwoOrThreeARowAndSayWhatATapDoes() {

@@ -51,8 +51,7 @@ class FlareCapabilityConsent extends StatelessWidget {
     final decision =
         await FlareBottomSheet.show<FlareCapabilityConsentDecision>(
           context,
-          // §6.5: off the phone a 400 dialog, the payment sheet's width.
-          dialogWidth: FlareSizes.componentPaymentDialogWidth,
+          dialogWidth: FlareSizes.componentSheetDialogWidth,
           titleBuilder: (inner) => FlareStrings.of(
             inner,
           ).capabilityConsentTitle.replaceAll('{plugin}', pluginName),
@@ -70,7 +69,6 @@ class FlareCapabilityConsent extends StatelessWidget {
   static const _icons = {
     'capabilityDocumentCapture': 'camera',
     'capabilityCamera': 'camera',
-    'capabilityPaymentConfirmation': 'wallet',
     'capabilityLocationCoarse': 'location',
     'capabilityLocationFine': 'location',
     'capabilityMicrophone': 'mic',

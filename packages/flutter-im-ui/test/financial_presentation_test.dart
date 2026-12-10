@@ -153,24 +153,7 @@ void main() {
     expect(events, ['commit']);
   });
   test('page decode retains the presentation just like card decode', () {
-    final page = FlarePluginPageViewModel.fromJson(fixture('payment'));
-    expect(page.presentation?['renderer'], 'payment.confirm');
+    final page = FlarePluginPageViewModel.fromJson(fixture('card'));
+    expect(page.presentation?['renderer'], 'redPacket.card');
   });
-  testWidgets(
-    'the retired payment renderers draw their document, never a pay sheet',
-    (tester) async {
-      for (final renderer in ['payment.confirm', 'redPacket.pay']) {
-        final raw = fixture('payment');
-        (raw['presentation'] as Map)['renderer'] = renderer;
-        final view = FlarePluginViewModel.fromJson(raw);
-        expect(flareHasResolvedPresentation(view), isFalse);
-        await tester.pumpWidget(
-          host(FlarePluginView(view: view, onAction: (_, _) {})),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(FlarePaymentConfirmation), findsNothing);
-        expect(find.text('确认授权'), findsOneWidget);
-      }
-    },
-  );
 }

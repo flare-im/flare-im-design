@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../models/capability_ui.dart';
 import '../models/contact_picker.dart';
 import '../models/directory_data.dart'
     show FlareButtonVariant, FlareControlSize;
@@ -466,7 +465,7 @@ class _FlareRedPacketPageState extends State<FlareRedPacketPage> {
         ?_notes(),
         FlareRedPacketReview(
           amount:
-              flarePaymentAmountText(plan.amount, plan.currency ?? '') ??
+              flareCurrencyAmountText(plan.amount, plan.currency ?? '') ??
               plan.amount,
           kindLabel: kindLabel,
           blessing: plan.blessing,

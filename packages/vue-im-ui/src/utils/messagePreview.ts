@@ -6,7 +6,11 @@ import { imageInfoIsMotion } from "./motionImage";
 import { markdownToPlainText } from "./markdown";
 import { resolveFlareMessage } from "../shared/i18n/messages";
 
-export function getContentDecodedPreview(decoded: ContentElem | null | undefined, locale?: string): string {
+export function getContentDecodedPreview(
+  decoded: ContentElem | null | undefined,
+  locale?: string,
+  storedNoticePreview?: string | null,
+): string {
   if (!decoded) return "";
   const type = decoded.contentType;
   const root = asRecord(decoded);
@@ -107,13 +111,13 @@ export function getContentDecodedPreview(decoded: ContentElem | null | undefined
         : resolveFlareMessage(locale, "preview.imageGroup");
     }
     case "system":
-      return readString(pickNestedPayload(decoded, "system"), "body", "text") || resolveFlareMessage(locale, "preview.system");
-    case "notification":
-      return (
-        readString(pickNestedPayload(decoded, "notification"), "body", "text") ||
-        readString(pickNestedPayload(decoded, "notification"), "title") ||
-        resolveFlareMessage(locale, "preview.notification")
-      );
+    case "notification": {
+      const fields = type === "system" ? ["body", "text"] : ["body", "text", "title"];
+      return readString(root, ...fields)
+        || readString(pickNestedPayload(decoded, type), ...fields)
+        || displayTextFromStoredPreview(storedNoticePreview, locale)
+        || resolveFlareMessage(locale, type === "system" ? "preview.system" : "preview.notification");
+    }
     case "vote":
       return resolveFlareMessage(locale, "preview.vote");
     case "task":
@@ -349,9 +353,13 @@ function formatPreviewText(text: string, locale?: string): string {
   return formatPackKeysInPlainTextForPreview(markdownToPlainText(text), locale);
 }
 
-export function previewTextFromMessageContent(content?: MessageContentLike | null, locale?: string): string {
+export function previewTextFromMessageContent(
+  content?: MessageContentLike | null,
+  locale?: string,
+  storedNoticePreview?: string | null,
+): string {
   if (!content) return "";
-  return getContentDecodedPreview(normalizeToContentElem(content), locale);
+  return getContentDecodedPreview(normalizeToContentElem(content), locale, storedNoticePreview);
 }
 
 export function hasRenderableMessageContent(content?: MessageContentLike | null): boolean {

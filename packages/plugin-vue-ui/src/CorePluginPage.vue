@@ -18,8 +18,7 @@ defineOptions({ inheritAttrs: false });
  *
  * Host capabilities go through the engine (`invokeCapability`): a document input's key captures and uploads into it
  * (`documentCapture` with `into`), a location input's key writes one fix into it (`locationOnce` with `into`), a native
- * action writing into an input fills it the same way, and a payment order an operation returns is confirmed by the
- * host's confirmation (`paymentConfirmation`). The prompts themselves are the host's (`CorePluginCapabilityHost`).
+ * action writing into an input fills it the same way. The host draws engine prompts through `CorePluginCapabilityHost`.
  * Protected media read one item at a time through its declared (owner-scoped) action; the address lives only in
  * memory and is dropped with the page.
  */
@@ -29,6 +28,7 @@ import {
   FlareImagePreview,
   useFlareI18n,
   type FlarePluginFormError,
+  type FlarePluginBundleNavigation,
   type FlarePluginFileAction,
   type FlarePluginFileState,
   type FlarePluginPageAppearance,
@@ -58,7 +58,7 @@ import {
 } from "@flareim/core-sdk/plugin-ui";
 import { pluginUiDirectoryKey, pluginUiHostKey, pluginUiNativeKey, type CorePluginErrorText, type CorePluginHost } from "./context";
 import { useCorePluginUpgrade } from "./upgrade";
-import { corePluginPageSession, pluginPagePostedCard, type CorePluginPageEntry, type CorePluginPagePromptPolicy } from "./pluginPage";
+import { corePluginPageEntry, corePluginPageSession, pluginPagePostedCard, type CorePluginPageEntry, type CorePluginPagePromptPolicy } from "./pluginPage";
 import CorePluginBundle from "./CorePluginBundle.vue";
 import type { PluginPostedCard } from "./composerMenu";
 import { PluginFileUploads, choosePluginFile, pluginFileSessionData } from "./pluginFileUploads";
@@ -100,7 +100,13 @@ const props = withDefaults(defineProps<{
   /** Upgrade notices and image blocks; defaults to the one provided above (`provideCorePluginHost`). */
   host?: CorePluginHost;
 }>(), { visible: true });
-const emit = defineEmits<{ surfaceHints: [hints: { secure: boolean; maxBrightness: boolean }]; back: []; posted: [card: PluginPostedCard, owner: CorePluginPageEntry] }>();
+const emit = defineEmits<{
+  surfaceHints: [hints: { secure: boolean; maxBrightness: boolean }];
+  back: [];
+  posted: [card: PluginPostedCard, owner: CorePluginPageEntry];
+  flowComplete: [];
+  flowUnavailable: [];
+}>();
 
 const directory = inject(pluginUiDirectoryKey, {});
 const native = inject(pluginUiNativeKey, undefined);
@@ -179,17 +185,20 @@ const bundleShown = computed(() => Boolean(bundles.value) && view.value?.bundle 
   && !declarative.value.has(entryKey(top.value)));
 function bundleFallback(): void {
   declarative.value = new Set([...declarative.value, entryKey(top.value)]);
+  if (top.value.flowId && !view.value?.available) emit("flowUnavailable");
 }
-/** A bundle's `ui.navigate`: a declarative page of its plugin, or another route of the same bundle. */
-function bundleNavigate(target: { page?: string; arguments?: Record<string, unknown>; bundleRoute?: string }): void {
+function prepareBundleNavigation(target: FlarePluginBundleNavigation): () => void {
   const entry = top.value;
-  cover();
-  if (target.page) {
-    stack.value = [...stack.value, pageFrame({ pluginId: entry.pluginId, page: target.page, title: entry.title,
-      ...(entry.conversationId ? { conversationId: entry.conversationId } : {}), ...(target.arguments ? { args: target.arguments } : {}) })];
-  } else if (target.bundleRoute) {
-    stack.value = [...stack.value, pageFrame({ ...entry, route: target.bundleRoute, ...(target.arguments ? { args: target.arguments } : {}) })];
-  }
+  const args = target.arguments ? { args: target.arguments } : {};
+  const destination = "page" in target
+    ? corePluginPageEntry({ pluginId: target.pluginId, page: target.page, conversationId: entry.conversationId },
+        target.arguments, entry.pluginId === target.pluginId ? entry.title : "")
+    : { ...entry, route: target.bundleRoute, ...args };
+  return () => {
+    if (top.value !== entry || props.visible === false) return;
+    cover();
+    stack.value = [...stack.value, pageFrame(destination)];
+  };
 }
 // A page this build cannot draw (D-18): the whole-page notice asks whether the build it needs is offered here.
 const upgrade = useCorePluginUpgrade(() => view.value, pluginHost);
@@ -411,6 +420,7 @@ async function load(mode: "open" | "filter" | "refresh" | "return" = "open", req
   }
   try {
     const next = await active.page(entry.pluginId, entry.page, {
+      ...(entry.flowId ? { flowId: entry.flowId } : {}),
       ...(entry.conversationId ? { conversationId: entry.conversationId } : {}),
       ...(entry.args ? { args: entry.args } : {}),
       ...(Object.keys(filters).length ? { filters } : {}),
@@ -418,9 +428,14 @@ async function load(mode: "open" | "filter" | "refresh" | "return" = "open", req
     });
     if (mine === generation) {
       view.value = next;
+      if (mode === "open" && entry.flowId && !next.available && !(next.bundle && bundles.value)) emit("flowUnavailable");
       if (requestedFilters) stack.value = [...stack.value.slice(0, -1), { ...top.value, filters }];
     }
   } catch (cause) {
+    if (mine === generation && mode === "open" && entry.flowId) {
+      emit("flowUnavailable");
+      return;
+    }
     console.warn("[plugin-page] load failed", cause instanceof Error ? cause.message : String(cause));
     if (mine === generation) error.value = failure(cause);
   } finally {
@@ -440,7 +455,7 @@ async function load(mode: "open" | "filter" | "refresh" | "return" = "open", req
   }
 }
 // Getters only: the stack array among the sources would make the watcher fire on every stack write (a filter, say).
-watch([() => props.root, () => session.value, () => top.value.pluginId, () => top.value.page, () => top.value.conversationId, () => JSON.stringify(top.value.args), () => stack.value.length, () => top.value.route], () => {
+watch([() => props.root, () => session.value, () => top.value.pluginId, () => top.value.page, () => top.value.conversationId, () => JSON.stringify(top.value.args), () => stack.value.length, () => top.value.route, () => top.value.flowId], () => {
   // Invalidate both old UI settlement and the session's automatic page navigation. The SDK command journal lives
   // in the port; resetting this presentation session does not cancel, repeat or acknowledge a financial command.
   actionTicket++;
@@ -466,6 +481,7 @@ async function loadMore(cursor: string): Promise<void> {
   paginationError.value = "";
   try {
     const merged = await active.page(entry.pluginId, entry.page, {
+      ...(entry.flowId ? { flowId: entry.flowId } : {}),
       ...(entry.conversationId ? { conversationId: entry.conversationId } : {}),
       ...(entry.args ? { args: entry.args } : {}),
       filters: entry.filters,
@@ -504,6 +520,7 @@ async function action(actionId: string, payload: FlarePluginPageActionPayload): 
   try {
     const outcome = await active.invokePageAction(entry.pluginId, entry.page, actionId, {
       userGesture: true,
+      ...(entry.flowId ? { flowId: entry.flowId } : {}),
       ...(entry.conversationId ? { conversationId: entry.conversationId } : {}),
       ...(payload.data ? { data: payload.data } : {}),
       ...(payload.row ? { row: payload.row as { key: string; input: Record<string, unknown> } } : {}),
@@ -512,7 +529,13 @@ async function action(actionId: string, payload: FlarePluginPageActionPayload): 
       ...(entry.args ? { arguments: entry.args } : {}),
     });
     if (!current()) return;
-    if (outcome.kind === "formErrors") formErrors.value = outcome.errors;
+    if (outcome.kind === "flowComplete") {
+      if (entry.flowId) emit("flowComplete");
+      return;
+    }
+    if (outcome.kind === "flow") {
+      if (outcome.result.status === "failed" && top.value === entry) actionError.value = t("pluginRuntime.unavailable");
+    } else if (outcome.kind === "formErrors") formErrors.value = outcome.errors;
     // A native action wrote into one of the page's inputs: a document's reference or a location fix.
     else if (outcome.kind === "input") {
       const fix = locationFix(outcome.value);
@@ -562,6 +585,7 @@ function tab(page: string): void {
   pendingPrompt = undefined;
   const { pluginId, title, providerName, args, conversationId } = top.value;
   stack.value = [...stack.value.slice(0, -1), pageFrame({ pluginId, page, title,
+    ...(props.root.flowId && page === props.root.page && pluginId === props.root.pluginId ? { flowId: props.root.flowId } : {}),
     ...(providerName ? { providerName } : {}), ...(args ? { args } : {}), ...(conversationId ? { conversationId } : {}) })];
 }
 function back(): void {
@@ -592,16 +616,18 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     :host="bundles"
     :plugin-id="top.pluginId"
     :contribution-id="top.page"
+    :flow-id="top.flowId"
     presentation="page"
     :route="top.route"
     :args="top.args"
     :conversation="top.conversationId ? { id: top.conversationId, type: '' } : undefined"
     :title="top.title"
-    back
+    :back="!top.flowId"
     @back="back"
     @close="back"
-    @navigate="bundleNavigate"
+    :prepare-navigation="prepareBundleNavigation"
     @fallback="bundleFallback"
+    @unavailable="emit('flowUnavailable')"
   />
   <FlarePluginPage
     v-bind="$attrs"
@@ -609,7 +635,7 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     class="core-plugin-page"
     :page="{ pluginId: top.pluginId, page: top.page }"
     :title="top.title"
-    :provider-name="props.root.providerName"
+    :provider-name="top.providerName ?? (top.pluginId === root.pluginId ? root.providerName : undefined)"
     :visible="visible"
     :encode-plugin-code="encodePluginCode ?? directory.encodePluginCode"
     @surface-hints="hints => emit('surfaceHints', hints)"
@@ -623,7 +649,7 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     :refreshing="refreshing"
     :loading-more="loadingMore"
     :paging-token="pagingToken"
-    back
+    :back="!top.flowId"
     :resolve-user="resolveUser"
     :viewer-id="viewerId"
     :members="members"

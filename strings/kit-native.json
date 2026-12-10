@@ -1236,7 +1236,6 @@
       "capabilityConsentDeny",
       "capabilityConsentNote",
       "capabilityDocumentCapture",
-      "capabilityPaymentConfirmation",
       "capabilityLocationCoarse",
       "capabilityLocationFine",
       "// 插件 Web 包宿主（设计 8.4）与桥错误码（8.6）",
@@ -1290,19 +1289,6 @@
       "documentCaptureFailed",
       "documentCaptureFormat",
       "documentCaptureNotAccepted",
-      "paymentConfirmationTitle",
-      "paymentConfirmationPayee",
-      "paymentConfirmationItem",
-      "paymentConfirmationOrder",
-      "paymentConfirmationRequestedBy",
-      "paymentConfirmationExpiresIn",
-      "paymentConfirmationExpired",
-      "paymentConfirmationInvalid",
-      "paymentConfirmationConfirm",
-      "paymentConfirmationVerifying",
-      "paymentConfirmationInsufficient",
-      "paymentConfirmationTopUp",
-      "paymentConfirmationStartAgain",
       "pinInputProgress",
       "pluginProtectedMediaReason",
       "pluginProtectedMediaNotice",
@@ -1877,7 +1863,6 @@
       "capabilityConsentDeny",
       "capabilityConsentNote",
       "capabilityDocumentCapture",
-      "capabilityPaymentConfirmation",
       "capabilityLocationCoarse",
       "capabilityLocationFine",
       "capabilityCamera",
@@ -1903,14 +1888,6 @@
       "documentCaptureFailed",
       "documentCaptureFormat",
       "documentCaptureNotAccepted",
-      "paymentConfirmationTitle",
-      "paymentConfirmationPayee",
-      "paymentConfirmationItem",
-      "paymentConfirmationOrder",
-      "paymentConfirmationRequestedBy",
-      "paymentConfirmationExpiresIn",
-      "paymentConfirmationExpired",
-      "paymentConfirmationInvalid",
       "",
       "// Plugin web bundle host (L3): its states, the external link confirmation, and the bridge error words.",
       "pluginBundleOpening",
@@ -1940,11 +1917,6 @@
       "pluginBridgeErrorOperationFailed",
       "pluginBridgeErrorRevoked",
       "pluginBridgeErrorInternal",
-      "paymentConfirmationConfirm",
-      "paymentConfirmationVerifying",
-      "paymentConfirmationInsufficient",
-      "paymentConfirmationTopUp",
-      "paymentConfirmationStartAgain",
       "pinInputProgress",
       "pluginProtectedMediaReason",
       "pluginProtectedMediaNotice",
@@ -4502,7 +4474,6 @@
       "capabilityConsentDeny",
       "capabilityConsentNote",
       "capabilityDocumentCapture",
-      "capabilityPaymentConfirmation",
       "capabilityLocationCoarse",
       "capabilityLocationFine",
       "capabilityCamera",
@@ -4528,19 +4499,6 @@
       "documentCaptureFailed",
       "documentCaptureFormat",
       "documentCaptureNotAccepted",
-      "paymentConfirmationTitle",
-      "paymentConfirmationPayee",
-      "paymentConfirmationItem",
-      "paymentConfirmationOrder",
-      "paymentConfirmationRequestedBy",
-      "paymentConfirmationExpiresIn",
-      "paymentConfirmationExpired",
-      "paymentConfirmationInvalid",
-      "paymentConfirmationConfirm",
-      "paymentConfirmationVerifying",
-      "paymentConfirmationInsufficient",
-      "paymentConfirmationTopUp",
-      "paymentConfirmationStartAgain",
       "pinInputProgress",
       "pluginProtectedMediaReason",
       "pluginProtectedMediaNotice",
@@ -6360,15 +6318,6 @@
     "capabilityMicrophone": {
       "zh": "麦克风",
       "en": "The microphone",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "capabilityPaymentConfirmation": {
-      "zh": "付款，每次付款都需你确认",
-      "en": "Payments, each confirmed by you",
       "kits": [
         "android",
         "flutter",
@@ -12678,123 +12627,6 @@
     "pause": {
       "zh": "暂停",
       "en": "Pause",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationConfirm": {
-      "zh": "确认付款",
-      "en": "Pay",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationExpired": {
-      "zh": "付款已过期",
-      "en": "Payment expired",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationExpiresIn": {
-      "zh": "{time} 内有效",
-      "en": "Valid for {time}",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationInsufficient": {
-      "zh": "余额不足，还差 {amount}",
-      "en": "Not enough balance — {amount} short",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationInvalid": {
-      "zh": "订单金额无法识别，不能付款",
-      "en": "The order amount cannot be read, so it cannot be paid",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationItem": {
-      "zh": "付款说明",
-      "en": "For",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationOrder": {
-      "zh": "订单号",
-      "en": "Order",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationPayee": {
-      "zh": "收款方",
-      "en": "Payee",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationRequestedBy": {
-      "zh": "由「{plugin}」发起",
-      "en": "Requested by “{plugin}”",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationStartAgain": {
-      "zh": "重新发起",
-      "en": "Start again",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationTitle": {
-      "zh": "确认付款",
-      "en": "Confirm payment",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationTopUp": {
-      "zh": "去充值",
-      "en": "Top up",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "paymentConfirmationVerifying": {
-      "zh": "正在验证身份…",
-      "en": "Verifying…",
       "kits": [
         "android",
         "flutter",

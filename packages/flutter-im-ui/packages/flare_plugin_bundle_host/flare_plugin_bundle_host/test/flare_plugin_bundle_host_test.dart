@@ -20,10 +20,14 @@ void main() {
   });
 
   /// A native host calling the engine through Dart.
-  Future<Object?> nativeCall(String method, Object? arguments) async {
+  Future<Object?> nativeCall(
+    String method,
+    Object? arguments, {
+    String? channel,
+  }) async {
     final reply = Completer<ByteData?>();
     await messenger.handlePlatformMessage(
-      FlarePluginBundleBindings.channel.name,
+      channel ?? FlarePluginBundleBindings.channel.name,
       codec.encodeMethodCall(MethodCall(method, arguments)),
       reply.complete,
     );
@@ -31,6 +35,32 @@ void main() {
   }
 
   group('open request', () {
+    test('a flow entry keeps its binding at the top level', () {
+      const request = FlarePluginBundleOpenRequest(
+        pluginId: 'example.provider',
+        contributionId: 'example.provider.entry',
+        arguments: {
+          'flowId': 'journey',
+          'input': {'item': 7},
+        },
+        flowId: 'journey',
+      );
+      expect(request.toJson()['flowId'], 'journey');
+      expect(request.toJson()['presentation'], 'page');
+      expect(request.copyWith(locale: 'en-US').flowId, 'journey');
+      expect(
+        jsonDecode(
+          flarePluginBundleCreationParams(
+                request,
+                dark: false,
+                navigable: true,
+                resizable: false,
+              )['request']!
+              as String,
+        ),
+        request.toJson(),
+      );
+    });
     test(
       'carries the conversation only with an id, the route only when set',
       () {
@@ -121,10 +151,15 @@ void main() {
     test('navigation names a page or a bundle route, never both', () {
       expect(
         FlarePluginBundleNavigation.of({
-          'page': 'detail',
+          'pluginId': 'acme.target',
+          'page': 'acme.target.detail',
           'arguments': {'id': 1},
         }),
-        const FlarePluginBundlePageTarget('detail', arguments: {'id': 1}),
+        const FlarePluginBundlePageTarget(
+          'acme.target.detail',
+          pluginId: 'acme.target',
+          arguments: {'id': 1},
+        ),
       );
       expect(
         FlarePluginBundleNavigation.of({'bundleRoute': '/stats'}),
@@ -135,6 +170,10 @@ void main() {
         isNull,
       );
       expect(FlarePluginBundleNavigation.of({'page': ' '}), isNull);
+      expect(
+        FlarePluginBundleNavigation.of({'page': 'acme.target.detail'}),
+        isNull,
+      );
       expect(FlarePluginBundleNavigation.of(const {}), isNull);
     });
 
@@ -225,6 +264,60 @@ void main() {
         );
       }
     });
+  });
+
+  testWidgets('host forwards cross-plugin page navigation and answers empty', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    String? channel;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      messenger.setMockMethodCallHandler(SystemChannels.platform_views, null);
+    });
+    messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
+      call,
+    ) async {
+      if (call.method != 'create') return null;
+      final id = (call.arguments as Map)['id'];
+      channel = '$flarePluginBundleViewType/view_$id';
+      return 0;
+    });
+    FlarePluginBundleNavigation? target;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: FlarePluginBundleHost(
+          request: const FlarePluginBundleOpenRequest(
+            pluginId: 'acme.source',
+            contributionId: 'acme.source.entry',
+          ),
+          title: 'Example',
+          onNavigate: (value) {
+            target = value;
+            return true;
+          },
+          onFallback: (reason) => fail(reason),
+          onClose: (_) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(channel, isNotNull);
+    final reply = await nativeCall('hostRequest', {
+      'method': 'ui.navigate',
+      'params': '{"pluginId":"acme.target","page":"acme.target.detail"}',
+    }, channel: channel);
+    expect(reply, {'result': '{}'});
+    expect(
+      target,
+      const FlarePluginBundlePageTarget(
+        'acme.target.detail',
+        pluginId: 'acme.target',
+      ),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    debugDefaultTargetPlatformOverride = null;
   });
 
   group('engine bindings', () {
@@ -373,6 +466,27 @@ void main() {
       expect(await FlarePluginBundleEvents.dispatch('nope'), isFalse);
     });
 
+    test('a resumed journey event reaches the native bundle unchanged', () async {
+      const envelope =
+          '{"bridge":1,"type":"event","event":"flow.result","payload":{"status":"cancelled"}}';
+      Object? forwarded;
+      messenger.setMockMethodCallHandler(FlarePluginBundleBindings.channel, (
+        call,
+      ) async {
+        if (call.method != 'event') return null;
+        forwarded = jsonDecode((call.arguments as Map)['payload'] as String);
+        return true;
+      });
+      expect(
+        await FlarePluginBundleEvents.dispatch({
+          'sessionId': 'resumed-caller',
+          'envelope': envelope,
+        }),
+        isTrue,
+      );
+      expect(forwarded, {'sessionId': 'resumed-caller', 'envelope': envelope});
+    });
+
     test('bundle storage follows the signed-in user', () async {
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(FlarePluginBundleBindings.channel, (
@@ -395,7 +509,7 @@ void main() {
   });
 
   testWidgets('falls back at once where no native host runs', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     String? reason;
     await tester.pumpWidget(
       Directionality(
@@ -420,7 +534,10 @@ void main() {
   test('a sheet bundle opens at 480 and resizes within 1 to 720', () {
     expect(FlarePluginBundleSheet.initialHeight, 480);
     expect(FlarePluginBundleSheet.heightOf(320), 320);
-    expect(FlarePluginBundleSheet.heightOf(5000), FlarePluginBundleSheet.maxHeight);
+    expect(
+      FlarePluginBundleSheet.heightOf(5000),
+      FlarePluginBundleSheet.maxHeight,
+    );
     expect(FlarePluginBundleSheet.heightOf(0), 1);
   });
 }

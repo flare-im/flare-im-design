@@ -275,7 +275,7 @@ final class PluginBlocksExtraTests: XCTestCase {
         // Version 3 adds the red packet page renderers (§4) and the status card (6.1) to the message card.
         XCTAssertEqual(FlarePluginUIVocabulary.renderers,
                        ["redPacket.card", "redPacket.compose", "redPacket.detail", "redPacket.review", "status.card"])
-        XCTAssertTrue(FlarePluginUIVocabulary.native.isSuperset(of: ["documentCapture", "paymentConfirmation", "locationOnce"]))
+        XCTAssertTrue(FlarePluginUIVocabulary.native.isSuperset(of: ["documentCapture", "locationOnce"]))
         func view(_ renderer: String) -> PluginViewModel {
             PluginViewModel(available: true, title: "x",
                             presentation: PluginPresentation(renderer: renderer, props: [:], actions: [:]))

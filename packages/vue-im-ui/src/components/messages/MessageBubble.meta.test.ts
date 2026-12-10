@@ -42,6 +42,22 @@ function setup(
 
 afterEach(() => hosts.splice(0).forEach(host => host.unmount()));
 
+describe("timeline notices", () => {
+  it("uses the stored event label when the system notice carries just an event kind", () => {
+    const bubble = setup({ contentType: "system", data: { eventKind: "group.created" } }, false, "pc", {
+      textPreview: JSON.stringify({ k: "im.preview.system", a: { ek: "group.created", fb: "群聊「周末计划」已创建" } }),
+    });
+    expect(bubble.get(".message-recalled-hint").text()).toBe("群聊「周末计划」已创建");
+  });
+
+  it("keeps the full notification body ahead of its preview", () => {
+    const bubble = setup({ contentType: "notification", data: { body: "较完整的通知正文" } }, false, "h5", {
+      textPreview: "较短的预览",
+    });
+    expect(bubble.get(".message-recalled-hint").text()).toBe("较完整的通知正文");
+  });
+});
+
 describe("media message metadata", () => {
   it("keeps pin indicators with the time for compact text, media and reaction footers", () => {
     for (const layout of ["pc", "h5"] as const) {

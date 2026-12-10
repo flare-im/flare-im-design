@@ -659,12 +659,9 @@
   "pluginCapability.revoke": { "zh-CN": "撤销", "en-US": "Revoke" },
   "pluginCapability.revokeConfirm": { "zh-CN": "撤销后，{plugin} 下次使用时会再次询问。", "en-US": "{plugin} will ask again the next time it needs this." },
   "pluginCapability.revokeFailed": { "zh-CN": "撤销失败，请重试", "en-US": "Couldn't revoke. Try again." },
-  "pluginCapability.paymentPassword": { "zh-CN": "支付密码", "en-US": "Payment password" },
-  "pluginCapability.paymentPasswordRequired": { "zh-CN": "请输入 6 位支付密码", "en-US": "Enter your 6-digit payment password" },
   "pluginCapability.locationFailed": { "zh-CN": "无法获取位置", "en-US": "Couldn't get your location" },
   "pluginCapability.unavailable": { "zh-CN": "此设备无法完成这项操作", "en-US": "This device can't do that" },
   "pluginCapability.mediaFailed": { "zh-CN": "无法打开，请重试", "en-US": "Couldn't open it. Try again." },
   "pluginCapability.denied": { "zh-CN": "你没有允许插件使用这项能力", "en-US": "You didn't allow the plugin to use this" },
-  "pluginCapability.orderExpired": { "zh-CN": "订单已过期，请重新发起", "en-US": "This order has expired. Start again." },
   "pluginCapability.nativeUnavailable": { "zh-CN": "此应用不支持插件请求的这项能力", "en-US": "This app doesn't offer what the plugin asked for" }
 }

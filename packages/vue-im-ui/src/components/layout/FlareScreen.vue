@@ -154,10 +154,12 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
   display: flex;
   align-items: center;
   gap: var(--flare-size-spacing-sm);
-  min-height: calc(var(--flare-size-layout-touch-target) + var(--flare-size-spacing-sm) * 2 + env(safe-area-inset-top, 0px));
+  min-height: calc(var(--flare-size-layout-touch-target) + var(--flare-size-spacing-sm) * 2 + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
   box-sizing: border-box;
   padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md);
-  padding-top: calc(var(--flare-size-spacing-sm) + env(safe-area-inset-top, 0px));
+  padding-top: calc(var(--flare-size-spacing-sm) + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
+  padding-left: max(var(--flare-size-spacing-md), var(--flare-screen-safe-left, env(safe-area-inset-left)));
+  padding-right: max(var(--flare-size-spacing-md), var(--flare-screen-safe-right, env(safe-area-inset-right)));
   position: relative;
   z-index: 1;
 }
@@ -210,7 +212,9 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
 .flare-screen__body.is-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .flare-screen__body.is-padded {
   padding: 16px;
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  padding-bottom: max(var(--flare-size-spacing-md), var(--flare-screen-safe-bottom, env(safe-area-inset-bottom)));
+  padding-left: max(var(--flare-size-spacing-md), var(--flare-screen-safe-left, env(safe-area-inset-left)));
+  padding-right: max(var(--flare-size-spacing-md), var(--flare-screen-safe-right, env(safe-area-inset-right)));
 }
 .flare-screen__body.is-sectioned {
   display: flex;
@@ -234,7 +238,9 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
 
 .flare-screen__footer {
   flex: none;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--flare-screen-safe-bottom, env(safe-area-inset-bottom));
+  padding-left: var(--flare-screen-safe-left, env(safe-area-inset-left));
+  padding-right: var(--flare-screen-safe-right, env(safe-area-inset-right));
   background: var(--flare-color-bg-primary);
   border-top: 1px solid var(--flare-color-border-primary);
 }

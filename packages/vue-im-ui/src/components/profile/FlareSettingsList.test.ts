@@ -12,6 +12,7 @@ describe("FlareSettingsList groups", () => {
       { title: "Account", items: [{ key: "name", label: "Name" }] },
     ] } });
     expect(host.findAll("h2").map(el => el.text())).toEqual(["Account"]);
+    expect(host.get("h2").classes()).toContain("flare-section-title");
     expect(host.get('[role="group"]').attributes("aria-labelledby")).toBe(host.get("h2").attributes("id"));
     host.unmount();
   });

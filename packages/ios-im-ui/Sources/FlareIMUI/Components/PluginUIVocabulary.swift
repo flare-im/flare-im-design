@@ -4,7 +4,7 @@ import Foundation
 
 /// What this kit renders, as the JSON of flare-im-plugin-sdk-protocol `UiVocabulary`. The host passes it as
 /// `kitVocabulary` to the engine (`plugin.set_host_profile`).
-public let PLUGIN_UI_VOCABULARY: String = "{\"version\":3,\"blocks\":[\"banner\",\"chart\",\"choices\",\"divider\",\"entries\",\"fields\",\"hero\",\"image\",\"note\",\"people\",\"progress\",\"protected-media\",\"qr\",\"result\",\"rows\",\"section\",\"stats\",\"status\",\"steps\",\"text\",\"time\",\"timeline\"],\"inputs\":[\"datetime\",\"document\",\"file\",\"image\",\"location\",\"members\",\"money\",\"number\",\"options\",\"password\",\"select\",\"text\",\"textarea\",\"toggle\"],\"formats\":[\"bytes\",\"count\",\"duration\",\"enum\",\"money\",\"percent\",\"person\",\"reference\",\"time\"],\"actions\":[\"native\",\"operation\",\"page\"],\"native\":[\"camera\",\"clipboardWrite\",\"documentCapture\",\"locationOnce\",\"microphone\",\"paymentConfirmation\",\"reauthenticate\",\"selectFile\",\"selectImage\"],\"renderers\":[\"redPacket.card\",\"redPacket.compose\",\"redPacket.detail\",\"redPacket.review\",\"status.card\"],\"kinds\":[\"account-entry\",\"composer-action\",\"conversation-menu\",\"message-action\",\"message-content\",\"page\",\"scan-handler\"]}"
+public let PLUGIN_UI_VOCABULARY: String = "{\"version\":3,\"blocks\":[\"banner\",\"chart\",\"choices\",\"divider\",\"entries\",\"fields\",\"hero\",\"image\",\"note\",\"people\",\"progress\",\"protected-media\",\"qr\",\"result\",\"rows\",\"section\",\"stats\",\"status\",\"steps\",\"text\",\"time\",\"timeline\"],\"inputs\":[\"datetime\",\"document\",\"file\",\"image\",\"location\",\"members\",\"money\",\"number\",\"options\",\"password\",\"select\",\"text\",\"textarea\",\"toggle\"],\"formats\":[\"bytes\",\"count\",\"duration\",\"enum\",\"money\",\"percent\",\"person\",\"reference\",\"time\"],\"actions\":[\"complete\",\"flow\",\"native\",\"operation\",\"page\"],\"native\":[\"camera\",\"clipboardWrite\",\"documentCapture\",\"locationOnce\",\"microphone\",\"reauthenticate\",\"selectFile\",\"selectImage\"],\"renderers\":[\"redPacket.card\",\"redPacket.compose\",\"redPacket.detail\",\"redPacket.review\",\"status.card\"],\"kinds\":[\"account-entry\",\"composer-action\",\"conversation-menu\",\"flow\",\"message-action\",\"message-content\",\"page\",\"scan-handler\"]}"
 
 /// The same vocabulary as sets.
 public enum FlarePluginUIVocabulary {
@@ -12,8 +12,8 @@ public enum FlarePluginUIVocabulary {
     public static let blocks: Set<String> = ["banner", "chart", "choices", "divider", "entries", "fields", "hero", "image", "note", "people", "progress", "protected-media", "qr", "result", "rows", "section", "stats", "status", "steps", "text", "time", "timeline"]
     public static let inputs: Set<String> = ["datetime", "document", "file", "image", "location", "members", "money", "number", "options", "password", "select", "text", "textarea", "toggle"]
     public static let formats: Set<String> = ["bytes", "count", "duration", "enum", "money", "percent", "person", "reference", "time"]
-    public static let actions: Set<String> = ["native", "operation", "page"]
-    public static let native: Set<String> = ["camera", "clipboardWrite", "documentCapture", "locationOnce", "microphone", "paymentConfirmation", "reauthenticate", "selectFile", "selectImage"]
+    public static let actions: Set<String> = ["complete", "flow", "native", "operation", "page"]
+    public static let native: Set<String> = ["camera", "clipboardWrite", "documentCapture", "locationOnce", "microphone", "reauthenticate", "selectFile", "selectImage"]
     public static let renderers: Set<String> = ["redPacket.card", "redPacket.compose", "redPacket.detail", "redPacket.review", "status.card"]
-    public static let kinds: Set<String> = ["account-entry", "composer-action", "conversation-menu", "message-action", "message-content", "page", "scan-handler"]
+    public static let kinds: Set<String> = ["account-entry", "composer-action", "conversation-menu", "flow", "message-action", "message-content", "page", "scan-handler"]
 }

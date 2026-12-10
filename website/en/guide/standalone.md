@@ -88,6 +88,8 @@ comes from and how messages are sent is entirely yours.
 
 Here `createdAt: 0` means no timestamp is available and `sent` represents acceptance by the in-memory store. Production adapters must map actual backend timestamps and delivery states. `FlareTextMessage` renders content only, not bubble chrome.
 
+When composing a custom list, allow `FlareConversationRow` to grow with the text size. In compact large-text layouts, the title and preview take priority, and the time and unread status can move below them. Use the [ConversationList preview](/en/components/conversation-list) to check long names and unread states.
+
 ## The whole contract
 
 | You provide | Components give you |

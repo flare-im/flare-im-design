@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, type Component } from "vue";
-import { NIcon } from "naive-ui";
+import FlareIcon from "./FlareIcon.vue";
 import type { FlareControlSize } from "../../shared/contracts";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlareConfig } from "../../shared/useFlareConfig";
@@ -64,7 +64,7 @@ const overrideStyle = computed(() => {
     :disabled="disabled"
     @click="emit('click')"
   >
-    <n-icon aria-hidden="true" :component="icon" />
+    <FlareIcon :glyph="icon" size="inherit" />
     <span v-if="dot" class="flare-icon-button__dot" aria-hidden="true" />
   </button>
 </template>

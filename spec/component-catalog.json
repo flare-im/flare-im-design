@@ -142,10 +142,10 @@
     "supportsDensity": "The component takes a density of its own (its prop says what the values mean); the kit has no global density scale."
   },
   "counts": {
-    "total": 213,
-    "stable": 211,
+    "total": 212,
+    "stable": 210,
     "general": 74,
-    "im": 134
+    "im": 133
   },
   "specializedMessageGroups": {
     "Text": [
@@ -11582,140 +11582,6 @@
       "searchText": "redpacketcomposer redpacket im-ui stable redpacket red packets 红包 lucky normal exclusive error busy locked submit update:kind update:amount update:count update:greeting supportsconfiguration send-a-packet form — kind switch, amount, quantity, exclusive recipient slot, greeting, the total drawn large and the submit button. 发红包表单 —— 种类分段、金额、个数、专属收款人插槽、祝福语、大字总额和「塞钱进红包」。"
     },
     {
-      "name": "PaymentConfirmation",
-      "slug": "payment-confirmation",
-      "category": "Account",
-      "layer": "im-ui",
-      "scope": "public-library",
-      "status": "stable",
-      "since": "1.0.0",
-      "replacement": null,
-      "supportsConfiguration": true,
-      "supportsCustomActions": false,
-      "supportsCustomContent": false,
-      "supportsSlots": false,
-      "supportsCapabilities": false,
-      "supportsDensity": false,
-      "supportsResponsive": false,
-      "previewMode": "single",
-      "previewViewports": [
-        "desktop"
-      ],
-      "previewPresentation": "isolated",
-      "previewOpener": null,
-      "docsSections": {
-        "configuration": true,
-        "variants": true,
-        "states": true,
-        "interaction": true,
-        "responsive": false,
-        "keyboard": true,
-        "density": false,
-        "slots": false,
-        "customization": false
-      },
-      "docExamples": {
-        "variants": [
-          {
-            "name": "credential",
-            "values": [
-              "slot",
-              "Widget",
-              "AnyView",
-              "@Composable"
-            ]
-          }
-        ],
-        "states": [
-          "ready",
-          "expired",
-          "invalid",
-          "busy",
-          "insufficient"
-        ]
-      },
-      "summary": {
-        "en": "Payment confirmation — the panel a host shows for the engine's confirmPayment request: the order's amount drawn large, payee, what it is for, order number, a server-clock countdown, confirm and cancel. The viewer is verified by the host's own reauthenticate flow.",
-        "zh": "付款确认 —— 宿主收到引擎 confirmPayment 请求后弹出的面板：大字金额、收款方、付款说明、订单号、按服务端时钟的倒计时、确认与取消。身份验证走宿主已有的 reauthenticate 流程。"
-      },
-      "aliases": [
-        "payment confirmation",
-        "confirm payment",
-        "pay",
-        "确认付款",
-        "支付确认",
-        "付款",
-        "Account",
-        "Accounts & verification",
-        "账户与认证",
-        "ready",
-        "expired",
-        "invalid",
-        "busy",
-        "insufficient",
-        "confirm",
-        "cancel",
-        "expire",
-        "topUp",
-        "startAgain"
-      ],
-      "states": [
-        "ready",
-        "expired",
-        "invalid",
-        "busy",
-        "insufficient"
-      ],
-      "interactions": [
-        "confirm",
-        "cancel",
-        "expire",
-        "topUp",
-        "startAgain"
-      ],
-      "accessibility": "accessibility-contract",
-      "responsive": "application-layout-vectors",
-      "platforms": {
-        "vue": {
-          "support": "supported",
-          "package": "@flareim/design-vue",
-          "symbol": "FlarePaymentConfirmation"
-        },
-        "flutter": {
-          "support": "supported",
-          "package": "flare_im_design",
-          "symbol": "FlarePaymentConfirmation"
-        },
-        "compose": {
-          "support": "supported",
-          "package": "com.flare.im:im-ui-compose",
-          "symbol": "FlarePaymentConfirmation"
-        },
-        "ios": {
-          "support": "supported",
-          "package": "FlareIMUI",
-          "symbol": "FlarePaymentConfirmation"
-        }
-      },
-      "sourcePaths": {
-        "vue": "packages/vue-im-ui/src/components/messages/FlarePaymentConfirmation.vue",
-        "flutter": "packages/flutter-im-ui/lib/src/components/flare_payment_confirmation.dart",
-        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlarePaymentConfirmation.kt",
-        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlarePaymentConfirmation.swift"
-      },
-      "docs": {
-        "zh": "website/components/payment-confirmation.md",
-        "en": "website/en/components/payment-confirmation.md"
-      },
-      "examples": {
-        "live": true,
-        "code": true,
-        "gallery": false
-      },
-      "sourceOfTruth": "spec/components.json#PaymentConfirmation",
-      "searchText": "paymentconfirmation account im-ui stable payment confirmation confirm payment pay 确认付款 支付确认 付款 account accounts & verification 账户与认证 ready expired invalid busy insufficient confirm cancel expire topup startagain supportsconfiguration payment confirmation — the panel a host shows for the engine's confirmpayment request: the order's amount drawn large, payee, what it is for, order number, a server-clock countdown, confirm and cancel. the viewer is verified by the host's own reauthenticate flow. 付款确认 —— 宿主收到引擎 confirmpayment 请求后弹出的面板：大字金额、收款方、付款说明、订单号、按服务端时钟的倒计时、确认与取消。身份验证走宿主已有的 reauthenticate 流程。"
-    },
-    {
       "name": "CapabilityConsent",
       "slug": "capability-consent",
       "category": "Plugin",
@@ -16306,13 +16172,6 @@
             "name": "size",
             "values": [
               "FlareControlSize"
-            ]
-          },
-          {
-            "name": "menuPlacement",
-            "values": [
-              "overlay",
-              "inline"
             ]
           }
         ],

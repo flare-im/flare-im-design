@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../tokens/flare_strings.dart';
-import 'capability_ui.dart' show flareCurrencyPrefix, flarePaymentAmountText;
-import 'plugin_view.dart' show flarePluginRenderPattern;
+import 'plugin_view.dart'
+    show flareCurrencyAmountText, flareCurrencyPrefix, flarePluginRenderPattern;
 
 /// Red packet v5 presentation (flare-im-plugins-commercial/plugins/redpacket/docs/design.md,
 /// facts in `spec/red-packet-vectors.json`). The card never shows an amount;
@@ -184,10 +184,10 @@ String? flareRedPacketMinorText(String? minor, int exponent) {
 }
 
 /// [flareRedPacketMinorText] with its currency, by the kit's one amount
-/// formatter ([flarePaymentAmountText], R10): "¥1,000.00", "3 LABPOINT".
+/// formatter ([flareCurrencyAmountText], R10): "¥1,000.00", "3 LABPOINT".
 String? flareRedPacketMoney(String? minor, int exponent, String currency) {
   final text = flareRedPacketMinorText(minor, exponent);
-  return text == null ? null : flarePaymentAmountText(text, currency);
+  return text == null ? null : flareCurrencyAmountText(text, currency);
 }
 
 // ── details (vectors → detail) ─────────────────────────────────────────────

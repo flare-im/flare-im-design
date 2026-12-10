@@ -78,7 +78,7 @@ fun Input(
     /** Draw the value in the platform's monospaced face (codes, identifiers); the field's geometry does not change. */
     monospace: Boolean = false,
     size: FlareControlSize = FlareControlSize.Md,
-    /** On-screen keyboard (spec `inputmode`); ignored on a secure field. */
+    /** A numeric secure field uses the numeric password keyboard. */
     inputMode: FlareInputMode = FlareInputMode.Text,
     onSubmit: (() -> Unit)? = null,
     /** The value is wrong: the field's edge takes the error colour (the form says why under it). */
@@ -134,7 +134,12 @@ fun Input(
                     cursorBrush = SolidColor(colors.primary),
                     visualTransformation = if (masked) PasswordVisualTransformation() else VisualTransformation.None,
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = if (secure) KeyboardType.Password else inputMode.keyboardType(),
+                        keyboardType = when {
+                            secure && inputMode == FlareInputMode.Numeric -> KeyboardType.NumberPassword
+                            secure -> KeyboardType.Password
+                            else -> inputMode.keyboardType()
+                        },
+                        autoCorrectEnabled = if (secure) false else null,
                         imeAction = when {
                             multiline && !secure -> ImeAction.Default
                             inputMode == FlareInputMode.Search -> ImeAction.Search

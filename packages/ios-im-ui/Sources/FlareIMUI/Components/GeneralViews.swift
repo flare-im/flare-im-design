@@ -177,6 +177,7 @@ public struct InputView: View {
     private let disabled: Bool
     private let clearable: Bool
     private let secure: Bool
+    private let numeric: Bool
     private let revealable: Bool
     /// Draw the value in the platform's monospaced face (codes, identifiers); the field's geometry does not change.
     private let monospace: Bool
@@ -197,6 +198,7 @@ public struct InputView: View {
                 maxLength: Int? = nil, disabled: Bool = false, clearable: Bool = false,
                 /// Mask the value (password entry). Forces single-line.
                 secure: Bool = false,
+                numeric: Bool = false,
                 /// A secure field the person can unmask: the field draws the reveal key itself, named by the kit.
                 revealable: Bool = false,
                 monospace: Bool = false,
@@ -206,7 +208,7 @@ public struct InputView: View {
         self.focusRequest = focusRequest
         self._text = text; self.placeholder = placeholder; self.multiline = multiline; self.size = size
         self.maxLength = maxLength; self.disabled = disabled; self.clearable = clearable
-        self.secure = secure; self.revealable = revealable; self.monospace = monospace; self.onSubmit = onSubmit
+        self.secure = secure; self.numeric = numeric; self.revealable = revealable; self.monospace = monospace; self.onSubmit = onSubmit
     }
 
     private var minimumHeight: CGFloat {
@@ -233,7 +235,14 @@ public struct InputView: View {
                     }
                     Group {
                         if secure && !revealed {
-                            SecureField("", text: $text).focused($focused).onSubmit { onSubmit?() }
+                            SecureField("", text: $text)
+                                #if os(iOS)
+                                .keyboardType(numeric ? .numberPad : .default)
+                                .textInputAutocapitalization(.never)
+                                #endif
+                                .autocorrectionDisabled()
+                                .focused($focused)
+                                .onSubmit { onSubmit?() }
                         } else if multiline {
                             TextField("", text: $text, axis: .vertical).lineLimit(1...6).focused($focused)
                         } else {

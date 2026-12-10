@@ -8,12 +8,7 @@ import androidx.compose.ui.Modifier
 private fun Any?.props(): Map<*, *> = this as? Map<*, *> ?: emptyMap<Any, Any>()
 private fun Any?.words(): String = this as? String ?: ""
 /**
- * The compiled-in renderer this kit still draws (its vocabulary's `renderers`): the red packet card. The payment
- * confirmation is the host capability `paymentConfirmation` now ([FlarePaymentConfirmation], drawn by the host for the
- * engine's confirmPayment request); `redPacket.pay` and `payment.confirm` draw as plain views like the composer, the
- * detail and the account page. A scan code page (`flare.qr`) is a plain view too, with its code drawn above it
- * ([pluginQrPresentationProps], [PluginQrPresentation]). The page renderers `redPacket.compose` and `redPacket.detail`
- * are not drawn here: [FlarePluginPage] draws them as [RedPacketPage] ([redPacketPagePlan]).
+ * The compiled-in renderer this kit still draws (its vocabulary's `renderers`): the red packet card.
  */
 internal fun hasResolvedPresentation(view: PluginViewModel): Boolean =
  view.available && view.presentation?.get("renderer") in setOf("redPacket.card", "redPacket.review")

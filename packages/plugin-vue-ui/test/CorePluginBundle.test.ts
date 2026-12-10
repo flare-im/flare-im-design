@@ -13,6 +13,13 @@ import { CorePluginMessage, CorePluginPage, PluginComposerSheet, corePluginBundl
 import { cardContent, fakePort, mountWithSession, unmountAll } from "./support";
 import CorePluginBundle from "../src/CorePluginBundle.vue";
 
+function navigateFrame(wrapper: ReturnType<typeof mount>, params: Record<string, unknown>): void {
+  const source = (wrapper.get("iframe[data-bundle-frame]").element as HTMLIFrameElement).contentWindow as Window;
+  window.dispatchEvent(new MessageEvent("message", {
+    source, data: { bridge: 1, type: "request", id: "nav", method: "ui.navigate", params },
+  }));
+}
+
 const root: CorePluginPageEntry = { pluginId: "plugin.task", page: "task.dashboard", title: "Tasks" };
 const mounted: Array<{ unmount(): void }> = [];
 afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); unmountAll(); resetCorePluginBundleFailures(); });
@@ -20,20 +27,25 @@ afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); unm
 function bundlePort(open: PluginBundlePort["pluginBundleOpen"]): PluginBundlePort {
   return {
     pluginBundleOpen: vi.fn(open),
-    pluginBundleBridge: vi.fn(async () => ({ envelope: "{}" })),
-    pluginBundleHostResult: vi.fn(async () => ({ envelope: "{}" })),
+    pluginBundleBridge: vi.fn(async ({ envelope }) => {
+      const message = JSON.parse(envelope);
+      return { host: { id: message.id, method: message.method, params: message.params } };
+    }),
+    pluginBundleHostResult: vi.fn(async ({ id, result, error }) => ({
+      envelope: JSON.stringify({ bridge: 1, id, type: "response", ...(error ? { error: { code: error } } : { result }) }),
+    })),
     pluginBundleHostEvent: vi.fn(async () => ({ deliveries: [] })),
     pluginBundleClose: vi.fn(async () => ({ closed: true })),
   };
 }
 
-function render(bundles: CorePluginBundleHost, bundle = true) {
+function render(bundles: CorePluginBundleHost, bundle = true, attachTo?: HTMLElement) {
   const port = { ...fakePort(), pluginPage: vi.fn(async () => ({ available: true, title: "Tasks", fields: [], actions: [], ...(bundle ? { bundle: true } : {}) })) };
   const Host = defineComponent({ setup() {
     provideCorePluginHost({ bundles });
     return () => h(CorePluginPage as Component, { root, port, platform: "web", loadFailedText: "failed" });
   } });
-  const wrapper = mount(defineComponent({ setup() { useFlareI18nProvider("en-US"); return () => h(Host as Component); } }));
+  const wrapper = mount(defineComponent({ setup() { useFlareI18nProvider("en-US"); return () => h(Host as Component); } }), { attachTo });
   mounted.push(wrapper);
   return { wrapper, port };
 }
@@ -82,6 +94,25 @@ describe("CorePluginPage with web bundles", () => {
     expect(wrapper.findComponent(FlarePluginBundleHost).exists()).toBe(false);
     expect(port.pluginBundleOpen).not.toHaveBeenCalled();
     expect(pagePort.pluginPage).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([false, true])("opens another plugin's full page ID using its catalog variant (bundle: %s)", async (targetBundle) => {
+    const port = bundlePort(async ({ pluginId }) => ({ ...opened, sessionId: pluginId }));
+    const { wrapper, port: pagePort } = render({
+      port, events: createPluginBundleEventHub(), theme: () => ({ mode: "light" }), files: () => "about:blank",
+    }, true, document.body);
+    await flushPromises();
+    pagePort.pluginPage.mockResolvedValueOnce({ available: true, title: "Target", fields: [], actions: [], bundle: targetBundle });
+    navigateFrame(wrapper, { pluginId: "plugin.target", page: "plugin.target.page.home", arguments: { itemId: "a" } });
+    await flushPromises();
+    expect(port.pluginBundleHostResult).toHaveBeenCalledWith({ sessionId: "plugin.task", id: "nav", result: {} });
+    expect(pagePort.pluginPage).toHaveBeenLastCalledWith(expect.objectContaining({
+      pluginId: "plugin.target", page: "plugin.target.page.home", arguments: { itemId: "a" },
+    }));
+    if (targetBundle) expect(port.pluginBundleOpen).toHaveBeenLastCalledWith(expect.objectContaining({
+      pluginId: "plugin.target", contributionId: "plugin.target.page.home",
+    }));
+    else expect(wrapper.findComponent(FlarePluginPage).exists()).toBe(true);
   });
 
   it("falls back to the view already read when the open fails", async () => {
@@ -194,22 +225,23 @@ describe("forms and card details with web bundles", () => {
     await flushPromises();
     wrapper.getComponent(FlarePluginView).vm.$emit("openDetail");
     await flushPromises();
-    const frame = wrapper.getComponent(FlarePluginBundleHost);
-    frame.vm.$emit("navigate", { page: "acme.poll.results", arguments: { pollId: "p1" } });
-    frame.vm.$emit("navigate", { bundleRoute: "/inner" });
+    const prepare = wrapper.getComponent(FlarePluginBundleHost).props("prepareNavigation")!;
+    prepare({ pluginId: "plugin.target", page: "plugin.target.page.home", arguments: { itemId: "a" } })?.();
+    expect(prepare({ bundleRoute: "/inner" })).toBeUndefined();
     await flushPromises();
-    expect(opened).toEqual([{ pluginId: "acme.poll", page: "acme.poll.results", title: "", args: { pollId: "p1" }, conversationId: "conv-1" }]);
+    expect(opened).toEqual([{ pluginId: "plugin.target", page: "plugin.target.page.home", title: "", args: { itemId: "a" }, conversationId: "conv-1" }]);
     expect(wrapper.findComponent(FlarePluginBundleHost).exists()).toBe(true);
   });
 
-  it("leaves a detail bundle's navigation unanswered without openPage, as before", async () => {
+  it("declines a detail bundle's navigation without openPage", async () => {
     const host = bundles();
     const { wrapper } = mountWithSession(markedPort(), () => h(CorePluginMessage, { content: cardContent(pollCard), messageId: "srv-1" }), undefined,
       { plugin: { bundles: host } });
     await flushPromises();
     wrapper.getComponent(FlarePluginView).vm.$emit("openDetail");
     await flushPromises();
-    expect(() => wrapper.getComponent(FlarePluginBundleHost).vm.$emit("navigate", { page: "acme.poll.results" })).not.toThrow();
+    const prepare = wrapper.getComponent(FlarePluginBundleHost).props("prepareNavigation")!;
+    expect(prepare({ pluginId: "plugin.target", page: "plugin.target.page.home" })).toBeUndefined();
     expect(wrapper.findComponent(FlarePluginBundleHost).exists()).toBe(true);
   });
 });

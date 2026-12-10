@@ -31,7 +31,7 @@ public struct FlareCapabilityConsent: View {
     }
 
     private static let icons = [
-        "capabilityDocumentCapture": "camera", "capabilityCamera": "camera", "capabilityPaymentConfirmation": "wallet",
+        "capabilityDocumentCapture": "camera", "capabilityCamera": "camera",
         "capabilityLocationCoarse": "location", "capabilityLocationFine": "location", "capabilityMicrophone": "mic",
         "capabilityRtcSession": "video",
     ]

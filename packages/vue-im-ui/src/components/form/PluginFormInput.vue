@@ -527,7 +527,6 @@ function filePolicyHint(input: FlarePluginInput): string {
       :title="input.label"
       :disabled="state.busy"
       :size="state.presentation === 'filters' ? 'sm' : undefined"
-      :menu-placement="state.presentation === 'filters' ? 'overlay' : 'inline'"
       @update:model-value="(v: string) => state.set(input.id, v)"
     />
     <FlareRadioGroup

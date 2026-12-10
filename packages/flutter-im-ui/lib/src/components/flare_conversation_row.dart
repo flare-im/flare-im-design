@@ -130,6 +130,81 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
       '$prefix$preview',
       widget.item.timestampLabel,
     ].where((value) => value.isNotEmpty).join(', ');
+    // At accessibility sizes the preview gets its own width; the metadata
+    // moves below it so the timestamp and badges cannot crowd it out.
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(FlareSizes.fontSizeMd) >=
+        2 * FlareSizes.fontSizeMd;
+    final timestamp = widget.item.timestampLabel.isEmpty
+        ? null
+        : Text(
+            widget.item.timestampLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: FlareSizes.fontSizeXs,
+              color: widget.active ? colors.textSecondary : colors.textTertiary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          );
+    final previewText = Text.rich(
+      TextSpan(style: base, children: spans),
+      maxLines: largeText ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    final mentionBadge = widget.item.mentioned
+        ? Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: FlareSizes.spacingXs,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.bgSelected,
+                borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FlareSizes.spacingXs,
+                ),
+                child: Text(
+                  mention,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: FlareSizes.fontSizeXs,
+                    fontWeight: FontWeight.w600,
+                    color: colors.primaryText,
+                  ),
+                ),
+              ),
+            ),
+          )
+        : null;
+    final unreadBadge = [
+      if (widget.item.hasUnread) ...[
+        const SizedBox(width: FlareSizes.spacingSm),
+        FlareUnreadBadge(
+          count: widget.item.unreadCount,
+          maxCount: 999,
+          quiet: widget.item.muted,
+        ),
+      ],
+    ];
+    final inlinePreview = mentionBadge == null
+        ? previewText
+        : LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                Expanded(child: previewText),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth / 2,
+                  ),
+                  child: mentionBadge,
+                ),
+              ],
+            ),
+          );
     final row = Semantics(
       label: label,
       selected: widget.active,
@@ -183,9 +258,6 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Vue `__top` / `__bottom`: the time ends the title
-                          // line and the unread pill ends the preview line, so
-                          // the preview runs on under the time.
                           Row(
                             children: [
                               Expanded(
@@ -230,80 +302,55 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
                                   ],
                                 ),
                               ),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: FlareSizes
-                                      .componentConversationRowMetaWidth,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: FlareSizes.spacingSm,
+                              if (!largeText && timestamp != null)
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: FlareSizes
+                                        .componentConversationRowMetaWidth,
                                   ),
-                                  child: Text(
-                                    widget.item.timestampLabel,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: FlareSizes.fontSizeXs,
-                                      color: widget.active
-                                          ? colors.textSecondary
-                                          : colors.textTertiary,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                  child: Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: FlareSizes.spacingSm,
                                     ),
+                                    child: timestamp,
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                           const SizedBox(height: 4),
-                          SizedBox(
-                            height: 20,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text.rich(
-                                    TextSpan(style: base, children: spans),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                          if (largeText) ...[
+                            previewText,
+                            if (timestamp != null ||
+                                mentionBadge != null ||
+                                unreadBadge.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: timestamp ?? const SizedBox.shrink(),
                                   ),
-                                ),
-                                if (widget.item.mentioned) ...[
-                                  const SizedBox(width: FlareSizes.spacingXs),
-                                  DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: colors.bgSelected,
-                                      borderRadius: BorderRadius.circular(
-                                        FlareSizes.radiusFull,
+                                  if (mentionBadge != null)
+                                    Expanded(
+                                      child: Align(
+                                        alignment:
+                                            AlignmentDirectional.centerEnd,
+                                        child: mentionBadge,
                                       ),
                                     ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: FlareSizes.spacingXs,
-                                      ),
-                                      child: Text(
-                                        mention,
-                                        style: TextStyle(
-                                          fontSize: FlareSizes.fontSizeXs,
-                                          fontWeight: FontWeight.w600,
-                                          color: colors.primaryText,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                  ...unreadBadge,
                                 ],
-                                if (widget.item.hasUnread) ...[
-                                  const SizedBox(width: FlareSizes.spacingSm),
-                                  FlareUnreadBadge(
-                                    count: widget.item.unreadCount,
-                                    maxCount: 999,
-                                    quiet: widget.item.muted,
-                                  ),
+                              ),
+                            ],
+                          ] else
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 20),
+                              child: Row(
+                                children: [
+                                  Expanded(child: inlinePreview),
+                                  ...unreadBadge,
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),

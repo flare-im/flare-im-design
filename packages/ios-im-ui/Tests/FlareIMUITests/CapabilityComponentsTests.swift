@@ -44,15 +44,10 @@ final class CapabilityComponentsTests: XCTestCase {
         }
     }
 
-    func testPaymentRules() throws {
+    func testCurrencyAmountFormatting() throws {
         for c in try cases("paymentAmount") {
-            XCTAssertEqual(FlarePaymentRules.amountText(c["amount"] as! String, currency: c["currency"] as! String),
+            XCTAssertEqual(FlareCurrencyFormat.amountText(c["amount"] as! String, currency: c["currency"] as! String),
                            c["text"] as? String, "\(c)")
-        }
-        for c in try cases("paymentCountdown") {
-            let r = FlarePaymentRules.countdown(remainingMs: Int64((c["remainingMs"] as! NSNumber).int64Value))
-            XCTAssertEqual(r.text, c["text"] as? String)
-            XCTAssertEqual(r.expired, c["expired"] as? Bool)
         }
     }
 
@@ -194,29 +189,5 @@ final class CapabilityComponentsTests: XCTestCase {
                                                   params: ["precision": .string("fine")]).inspect()
         XCTAssertThrowsError(try location.find(button: strings.capabilityConsentAllowAlways))
         XCTAssertNoThrow(try location.find(button: strings.capabilityConsentAllowOnce))
-    }
-
-    func testPaymentConfirmOnlyBeforeExpiry() {
-        let order = FlarePaymentOrder(orderId: "o", amount: "1234.50", currency: "CNY", payee: "Wallet", title: "T",
-                                      expiresAtMs: 10_000)
-        XCTAssertTrue(FlarePaymentConfirmation.confirmEnabled(order: order, nowMs: 5_000, busy: false, confirmDisabled: false))
-        XCTAssertFalse(FlarePaymentConfirmation.confirmEnabled(order: order, nowMs: 10_000, busy: false, confirmDisabled: false))
-        XCTAssertFalse(FlarePaymentConfirmation.confirmEnabled(order: order, nowMs: 5_000, busy: true, confirmDisabled: false))
-        let bad = FlarePaymentOrder(orderId: "o", amount: "1e5", currency: "CNY", payee: "P", title: "", expiresAtMs: 10_000)
-        XCTAssertFalse(FlarePaymentConfirmation.confirmEnabled(order: bad, nowMs: 0, busy: false, confirmDisabled: false))
-    }
-
-    /// §12.19: a shortfall counts only above zero.
-    func testPaymentShortfallCountsOnlyAboveZero() {
-        let order = FlarePaymentOrder(orderId: "o", amount: "10.00", currency: "CNY", payee: "P", title: "", expiresAtMs: 10_000)
-        for none in ["0", "0.00", "¥0.00", "-¥1.00"] {
-            XCTAssertFalse(FlarePaymentConfirmation.owing(none), none)
-            XCTAssertNil(FlarePaymentConfirmation.insufficientText(none, strings: FlareStrings()), none)
-            XCTAssertTrue(FlarePaymentConfirmation.confirmEnabled(order: order, nowMs: 0, busy: false, confirmDisabled: false,
-                                                                  shortfall: none), none)
-        }
-        XCTAssertTrue(FlarePaymentConfirmation.owing("¥0.01"))
-        XCTAssertFalse(FlarePaymentConfirmation.confirmEnabled(order: order, nowMs: 0, busy: false, confirmDisabled: false,
-                                                               shortfall: "¥6.64"))
     }
 }

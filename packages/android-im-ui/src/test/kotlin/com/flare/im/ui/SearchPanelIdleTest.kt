@@ -13,4 +13,9 @@ class SearchPanelIdleTest {
         assertFalse(flareSearchIdle(FlareSearchCriteria("", "image"), "all"))
         assertFalse(flareSearchIdle(FlareSearchCriteria("", "all", fromTime = 1L), "all"))
     }
+
+    @Test fun requiredQueryKeepsScopedSearchIdleWithoutText() {
+        assertTrue(flareSearchIdle(FlareSearchCriteria("  ", "contacts"), "all", requireQuery = true))
+        assertFalse(flareSearchIdle(FlareSearchCriteria("Alex", "contacts"), "all", requireQuery = true))
+    }
 }

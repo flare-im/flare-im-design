@@ -79,7 +79,7 @@ const labelFor = computed(
       :invalid="!!error"
     />
     <template #feedback>
-      <span v-if="error" :id="errorId">{{ error }}</span>
+      <span v-if="error" :id="errorId"><slot name="error">{{ error }}</slot></span>
       <template v-else><span v-if="hasHint" :id="hintId"><slot name="hint">{{ hint }}</slot></span><span v-if="counter" :id="counterId" class="flare-form-field__counter">{{ counter }}</span></template>
     </template>
   </NFormItem>
@@ -114,7 +114,7 @@ const labelFor = computed(
     <!-- R6: under the control — the error (icon 16 + caption) or the help, and the counter at the end. -->
     <div v-if="error || hasHint || counter" class="flare-form-field__footer">
       <p v-if="error" :id="errorId" class="flare-form-field__error">
-        <FlareIcon name="error" size="sm" aria-hidden="true" /><span>{{ error }}</span>
+        <FlareIcon name="error" size="sm" aria-hidden="true" /><span><slot name="error">{{ error }}</slot></span>
       </p>
       <p v-else-if="hasHint" :id="hintId" class="flare-form-field__hint" :class="{ 'is-warning': hintTone === 'warning', 'is-success': hintTone === 'success' }" :role="hintTone ? 'status' : undefined">
         <slot name="hint">{{ hint }}</slot>

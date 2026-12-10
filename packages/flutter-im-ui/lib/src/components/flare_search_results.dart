@@ -122,9 +122,9 @@ class FlareSearchResults extends StatelessWidget {
   }
 
   Widget _row(FlareColors colors, FlareSearchResultItem item) {
-    return GestureDetector(
-      onTap: () => onOpen?.call(item),
-      behavior: HitTestBehavior.opaque,
+    return _SearchResultAction(
+      colors: colors,
+      onTap: onOpen == null ? null : () => onOpen!(item),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: FlareSizes.spacingLg,
@@ -195,9 +195,9 @@ class FlareSearchResults extends StatelessWidget {
     FlareColors colors,
     FlareSearchResultGroup g,
   ) {
-    return GestureDetector(
-      onTap: () => onViewAll?.call(g.kind),
-      behavior: HitTestBehavior.opaque,
+    return _SearchResultAction(
+      colors: colors,
+      onTap: onViewAll == null ? null : () => onViewAll!(g.kind),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: FlareSizes.spacingLg,
@@ -216,6 +216,35 @@ class FlareSearchResults extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchResultAction extends StatelessWidget {
+  const _SearchResultAction({
+    required this.colors,
+    required this.onTap,
+    required this.child,
+  });
+
+  final FlareColors colors;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: onTap != null,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          canRequestFocus: onTap != null,
+          hoverColor: colors.bgHover,
+          focusColor: colors.bgSelected,
+          child: child,
         ),
       ),
     );

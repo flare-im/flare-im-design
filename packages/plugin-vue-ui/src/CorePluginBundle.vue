@@ -7,7 +7,7 @@
  * the page (withdrawn, suspended, disabled, replaced, evicted, signed out), or the frame failed three times this session.
  */
 import { onBeforeUnmount, shallowRef, watch } from "vue";
-import { FlarePluginBundleHost, useFlareI18n, type FlarePluginBundleBridge } from "@flareim/design-vue";
+import { FlarePluginBundleHost, useFlareI18n, type FlarePluginBundleBridge, type FlarePluginBundleNavigation } from "@flareim/design-vue";
 import { openPluginBundle, type PluginBundleOpened, type PluginBundlePresentation, type PluginBundleSession } from "@flareim/core-sdk/plugin-ui";
 import type { CorePluginBundleHost } from "./context";
 import { corePluginBundleFailed, corePluginBundleGaveUp } from "./pluginBundle";
@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<{
   host: CorePluginBundleHost;
   pluginId: string;
   contributionId: string;
+  flowId?: string;
   presentation?: PluginBundlePresentation;
   /** A route inside the bundle (`ui.navigate` with `bundleRoute`); the contribution's own route otherwise. */
   route?: string;
@@ -23,13 +24,14 @@ const props = withDefaults(defineProps<{
   conversation?: { id: string; type: string };
   title?: string;
   back?: boolean;
+  prepareNavigation?: (target: FlarePluginBundleNavigation) => (() => void) | undefined;
 }>(), { presentation: "page", route: undefined, args: undefined, conversation: undefined, title: "", back: false });
 const emit = defineEmits<{
   /** Draw the declarative variant instead. */
   fallback: [];
+  unavailable: [];
   back: [];
   close: [result?: unknown];
-  navigate: [target: { page?: string; arguments?: Record<string, unknown>; bundleRoute?: string }];
   title: [title: string];
   resize: [height: number];
 }>();
@@ -66,6 +68,7 @@ async function open(): Promise<void> {
     next = await openPluginBundle(props.host.port, {
       pluginId: props.pluginId,
       contributionId: props.contributionId,
+      ...(props.flowId ? { flowId: props.flowId } : {}),
       ...(props.route ? { route: props.route } : {}),
       ...(props.args ? { arguments: props.args } : {}),
       presentation: props.presentation,
@@ -75,16 +78,26 @@ async function open(): Promise<void> {
       ...(hostOrigin ? { hostOrigin } : {}),
     }, props.host.events);
   } catch {
-    if (mine === generation) error.value = t("pluginBundle.failed");
+    if (mine === generation) {
+      if (props.flowId) emit("unavailable");
+      else error.value = t("pluginBundle.failed");
+    }
     return;
   }
   if (mine !== generation) { next?.close(); return; }
   if (!next) { emit("fallback"); return; }
-  if (corePluginBundleGaveUp(key(next.opened.root))) { next.close(); emit("fallback"); return; }
+  if (!props.flowId && corePluginBundleGaveUp(key(next.opened.root))) { next.close(); emit("fallback"); return; }
   let base: string;
   try {
     base = await (props.host.files?.(next.opened) ?? next.opened.root);
   } catch {
+    if (mine === generation && props.flowId) {
+      // Keep its engine session until the host settles the open request.
+      session = next;
+      opened = next.opened;
+      emit("unavailable");
+      return;
+    }
     next.close();
     if (mine === generation) error.value = t("pluginBundle.failed");
     return;
@@ -107,15 +120,17 @@ async function open(): Promise<void> {
 
 function closed(): void {
   release();
-  emit("fallback");
+  if (!props.flowId) emit("fallback");
 }
 function failed(): void {
-  if (opened && corePluginBundleFailed(key(opened.root))) { release(); emit("fallback"); }
+  if (props.flowId) emit("unavailable");
+  else if (opened && corePluginBundleFailed(key(opened.root))) { release(); emit("fallback"); }
 }
 
 watch([
   () => props.pluginId,
   () => props.contributionId,
+  () => props.flowId,
   () => props.route,
   () => JSON.stringify(props.args ?? null),
   () => props.presentation,
@@ -140,9 +155,9 @@ onBeforeUnmount(() => { generation++; release(); });
     :back="back"
     :error="error"
     :open-external="host.openExternal"
+    :prepare-navigation="prepareNavigation"
     @back="emit('back')"
     @close="(result) => emit('close', result)"
-    @navigate="(target) => emit('navigate', target)"
     @title="(value) => emit('title', value)"
     @resize="(value) => emit('resize', value)"
     @closed="closed"

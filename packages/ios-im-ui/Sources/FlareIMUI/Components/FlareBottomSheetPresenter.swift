@@ -322,15 +322,3 @@ private struct FlareSheetFeedback: ViewModifier {
         }
     }
 }
-
-public extension View {
-    /// Presents ``FlarePaymentConfirmation`` the kit's way (§4.3): a bottom sheet on a phone, a dialog of
-    /// `component.paymentDialogWidth` in a regular size class. Hosts present it with this, not a width of their own.
-    func flarePaymentConfirmation<Item: Identifiable, Content: View>(
-        item: Binding<Item?>, title: String? = nil, dismissible: Bool = false,
-        @ViewBuilder content: @escaping (Item) -> Content
-    ) -> some View {
-        flareBottomSheet(item: item, title: title, titleHidden: true, dismissible: dismissible,
-                         width: FlareSizes.componentPaymentDialogWidth, content: content)
-    }
-}

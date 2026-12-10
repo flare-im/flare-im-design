@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../models/capability_ui.dart';
 import '../models/plugin_view.dart';
 import '../models/red_packet.dart';
 import '../models/red_packet_page.dart';
@@ -17,11 +16,7 @@ Map<String, Object?> _map(Object? v) => v is Map
 String _text(Object? v) => v is String ? v : '';
 
 /// Whether [view] is drawn by a compiled-in renderer: the red packet card and
-/// the red packet review (the send confirm page). The payment confirmation is
-/// the host capability paymentConfirmation now ([FlarePaymentConfirmation],
-/// drawn by the host for the engine's confirmPayment request);
-/// `redPacket.pay` and `payment.confirm` draw as the plain document like every
-/// retired renderer. A review that does not map (an unconfirmed original
+/// the red packet review. A review that does not map (an unconfirmed original
 /// command, no send key) draws the plain document, which keeps the page's
 /// note, status and recovery ([flareRedPacketReviewPlan]).
 bool flareHasResolvedPresentation(FlarePluginViewModel view) =>
@@ -85,7 +80,7 @@ class FlareResolvedPresentation extends StatelessWidget {
       final review = FlareRedPacketReview(
         // A plain decimal with its currency gets the symbol (R10); an amount
         // the plugin already formatted is drawn as it came.
-        amount: flarePaymentAmountText(amount, _text(p['currency'])) ?? amount,
+        amount: flareCurrencyAmountText(amount, _text(p['currency'])) ?? amount,
         kindLabel: _text(p['kindLabel']),
         blessing: _text(p['blessing']),
         submitLabel: _text(p['submitLabel']).isEmpty

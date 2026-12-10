@@ -1,8 +1,58 @@
 /** Plugin view text rules: time, countdown, money, format and vocabulary-2 block rules (see plugin-ui.ts). */
 
-import { flarePaymentAmountText } from "./capability-ui";
 import { flareIdTail } from "./display-name";
 import type { FlarePluginBannerTone, FlarePluginBlock, FlarePluginChartBlock, FlarePluginChartPoint, FlarePluginEntryGroup, FlarePluginFormIssue, FlarePluginFormat, FlarePluginHeroTone, FlarePluginInput, FlarePluginQrBlock, FlarePluginReference, FlarePluginRowsBlock, FlarePluginStepState, FlarePluginStrings, FlarePluginTrendDirection, FlarePluginUnavailableReason, FlarePluginViewModel } from "./plugin-ui-model";
+
+const CURRENCY_PREFIX: Readonly<Record<string, string>> = {
+  CNY: "¥",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  JPY: "JP¥",
+  HKD: "HK$",
+};
+const PLAIN_DECIMAL = /^(\d+)(?:\.(\d{1,18}))?$/;
+
+/**
+ * Formats a decimal amount: the currency's symbol (or the code after the number), the integer part
+ * grouped by three, the fraction exactly as written. Never a float. null: not a plain non-negative decimal.
+ */
+export function flareCurrencyAmountText(amount: string, currency: string): string | null {
+  const match = PLAIN_DECIMAL.exec(amount);
+  if (!match) return null;
+  const whole = match[1].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const number = match[2] === undefined ? whole : `${whole}.${match[2]}`;
+  const code = currency.trim().toUpperCase();
+  const prefix = CURRENCY_PREFIX[code];
+  if (prefix) return `${prefix}${number}`;
+  return code ? `${number} ${code}` : number;
+}
+
+/**
+ * R11: an amount as a screen reader should say it — the number, then the currency's name from the platform
+ * (`Intl.DisplayNames`, no string table), falling back to the code; a symbol is never left to the reader to guess.
+ * `text` is the drawn amount ("¥1,000.00", "−¥5.00", "100.00 XYZ"); `currency` the code when the caller knows it,
+ * else it is read from the kit's symbol or a trailing code. With no currency found the text is returned as it is.
+ */
+export function flareSpokenAmount(text: string, locale: string, currency?: string): string {
+  const trimmed = text.trim();
+  const sign = /^[+\-\u2212]/.exec(trimmed)?.[0] ?? "";
+  let body = trimmed.slice(sign.length).trim();
+  let code = currency?.trim().toUpperCase() || undefined;
+  const symbol = Object.entries(CURRENCY_PREFIX).sort(([, a], [, b]) => b.length - a.length)
+    .find(([key, prefix]) => body.startsWith(prefix) && (!code || key === code));
+  const trailing = /^(.+?)\s+([A-Za-z]{3})$/.exec(body);
+  if (symbol) { code ??= symbol[0]; body = body.slice(symbol[1].length).trim(); }
+  else if (trailing && (!code || trailing[2].toUpperCase() === code)) { code ??= trailing[2].toUpperCase(); body = trailing[1]; }
+  if (!code) return text;
+  let name = code;
+  try {
+    name = new Intl.DisplayNames([locale], { type: "currency" }).of(code) ?? code;
+  } catch {
+    name = code;
+  }
+  return `${sign}${body} ${name}`;
+}
 
 const MONTHS = [
   "Jan",
@@ -315,7 +365,7 @@ export function flarePluginMoneyText(minor: string, scale: number): string {
 
 /**
  * A money value as drawn (spec formats2 money, R10): at its scale (the format's, else the one the host knows for its
- * asset), through the payment formatter when it names its currency ("¥1,234.56", "1,234 LABPOINT"), a leading minus
+ * asset), through the currency formatter when it names its currency ("¥1,234.56", "1,234 LABPOINT"), a leading minus
  * or a ledger line's explicit plus kept in front. While the scale is unknown, or for anything but money, the text as sent.
  */
 export function flarePluginMoneyFormatted(
@@ -329,7 +379,7 @@ export function flarePluginMoneyFormatted(
   const amount = format.scale === undefined ? flarePluginMoneyText(format.minor, scale) : text;
   if (!format.currency) return amount;
   const sign = /^[+-]/.test(amount) ? amount[0] : "";
-  const written = flarePaymentAmountText(amount.slice(sign.length), format.currency);
+  const written = flareCurrencyAmountText(amount.slice(sign.length), format.currency);
   return written === null ? amount : `${sign}${written}`;
 }
 

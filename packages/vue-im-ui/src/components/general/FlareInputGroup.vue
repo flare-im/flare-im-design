@@ -27,12 +27,12 @@ defineProps<{
 .flare-input-group > .flare-input { flex: 1 1 auto; width: auto; }
 .flare-input-group > :not(:first-child) { margin-inline-start: -1px; }
 .flare-input-group > :not(:first-child):is(.flare-button, .flare-select, .flare-dp),
-.flare-input-group > :not(:first-child) :is(.flare-input__field, .flare-select__trigger, .flare-dp__trigger) {
+.flare-input-group > :not(:first-child) :is(.flare-input__field, .flare-select__trigger, .n-base-selection, .flare-dp__trigger) {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
 .flare-input-group > :not(:last-child):is(.flare-button, .flare-select, .flare-dp),
-.flare-input-group > :not(:last-child) :is(.flare-input__field, .flare-select__trigger, .flare-dp__trigger) {
+.flare-input-group > :not(:last-child) :is(.flare-input__field, .flare-select__trigger, .n-base-selection, .flare-dp__trigger) {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }

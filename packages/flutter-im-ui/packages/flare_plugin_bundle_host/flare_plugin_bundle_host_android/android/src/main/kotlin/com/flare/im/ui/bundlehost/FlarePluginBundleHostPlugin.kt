@@ -62,7 +62,7 @@ class FlarePluginBundleHostPlugin : FlutterPlugin, MethodChannel.MethodCallHandl
         this.channel = channel
         binding.platformViewRegistry.registerViewFactory(
             BUNDLE_VIEW_TYPE,
-            BundleViewFactory(binding.binaryMessenger, DartBundleEngine(channel)),
+            BundleViewFactory(binding.binaryMessenger, channel),
         )
     }
 
@@ -115,7 +115,10 @@ internal fun unmeteredNetwork(context: Context): Boolean {
  * engine's object as JSON text, or an error whose code is the refusal's reason. Calls go out on the main thread and
  * may come from any.
  */
-internal class DartBundleEngine(private val channel: MethodChannel) : FlarePluginBundleChannel {
+internal class DartBundleEngine(
+    private val channel: MethodChannel,
+    private val flowId: String?,
+) : FlarePluginBundleChannel {
     private val main = Handler(Looper.getMainLooper())
 
     private fun call(route: String, payload: () -> JSONObject, answer: ((FlarePluginBundleResult) -> Unit)?) {
@@ -145,7 +148,11 @@ internal class DartBundleEngine(private val channel: MethodChannel) : FlarePlugi
     }
 
     override fun open(requestJson: String, answer: (FlarePluginBundleResult) -> Unit) =
-        call("plugin_bundle_open", { JSONObject(requestJson) }, answer)
+        call("plugin_bundle_open", {
+            JSONObject(requestJson).apply {
+                flowId?.let { put("flowId", it) }
+            }
+        }, answer)
 
     override fun bridge(sessionId: String, envelope: String, userGesture: Boolean, answer: (FlarePluginBundleResult) -> Unit) =
         call(
@@ -189,8 +196,7 @@ internal fun engineFailureReason(code: String?): String =
     code?.takeIf { it.isNotEmpty() && it.all { c -> c in 'a'..'z' || c == '_' } } ?: "unavailable"
 
 /** The open request the Dart widget sent (the request without the theme, as JSON text); null when it is not one. */
-internal fun bundleOpenRequestOf(text: String?): FlarePluginBundleOpenRequest? {
-    val json = runCatching { JSONObject(text ?: return null) }.getOrNull() ?: return null
+internal fun bundleOpenRequestOf(json: JSONObject): FlarePluginBundleOpenRequest? {
     val pluginId = json.optString("pluginId").takeIf { it.isNotBlank() } ?: return null
     val contributionId = json.optString("contributionId").takeIf { it.isNotBlank() } ?: return null
     val presentation = bundlePresentationOf(json.optString("presentation"))
@@ -231,7 +237,7 @@ internal fun bundleHostAnswerOf(answer: Any?): FlarePluginBundleHostAnswer {
 
 internal class BundleViewFactory(
     private val messenger: BinaryMessenger,
-    private val engine: FlarePluginBundleChannel,
+    private val engine: MethodChannel,
 ) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView =
         BundlePlatformView(context, MethodChannel(messenger, "$BUNDLE_VIEW_TYPE/view_$viewId"), engine, args as? Map<*, *>)
@@ -244,7 +250,7 @@ internal class BundleViewFactory(
 internal class BundlePlatformView(
     private val context: Context,
     private val channel: MethodChannel,
-    engine: FlarePluginBundleChannel,
+    engine: MethodChannel,
     params: Map<*, *>?,
 ) : PlatformView, MethodChannel.MethodCallHandler, FlarePluginBundleHostDelegate {
     private val view = FlarePluginBundleView(context)
@@ -258,11 +264,15 @@ internal class BundlePlatformView(
 
     init {
         channel.setMethodCallHandler(this)
-        val request = bundleOpenRequestOf(params?.get("request") as? String)
+        val json = (params?.get("request") as? String)?.let { text ->
+            runCatching { JSONObject(text) }.getOrNull()
+        }
+        val request = json?.let(::bundleOpenRequestOf)
+        val flowId = json?.optString("flowId")?.takeIf { it.isNotBlank() }
         when {
             request == null -> onStateChanged(FlarePluginBundleState.Fallback("invalid_request"))
             Build.VERSION.SDK_INT < BUNDLE_MIN_SDK -> onStateChanged(FlarePluginBundleState.Fallback("unsupported"))
-            else -> view.start(request, engine, this, params?.get("dark") == true)
+            else -> view.start(request, DartBundleEngine(engine, flowId), this, params?.get("dark") == true)
         }
     }
 

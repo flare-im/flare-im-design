@@ -8,8 +8,11 @@ const watchers = new Map<string, Set<() => void>>();
 const key = (pluginId: string, side: string) => `${pluginId}\u0000${side}`;
 
 export function offerCapturedPhoto(pluginId: string, side: string, photo: Blob): void {
-  photos.set(key(pluginId, side), photo);
-  for (const handedOver of [...(watchers.get(key(pluginId, side)) ?? [])]) handedOver();
+  const at = key(pluginId, side);
+  const listeners = watchers.get(at);
+  if (!listeners?.size) return;
+  photos.set(at, photo);
+  for (const handedOver of [...listeners]) handedOver();
 }
 
 /** Call `handedOver` each time the capture panel hands over a photo for this plugin and side; returns the unsubscribe. */

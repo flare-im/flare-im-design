@@ -127,16 +127,16 @@ for (const brand of ["violet", "ocean", "forest", "sunset", "rose", "graphite"])
 for (const [slug, trigger, popover] of [
   ["date-picker", ".flare-dp__trigger", ".flare-dp__pop"],
   ["time-picker", ".flare-tp__trigger", ".flare-tp__pop"],
-  ["select", ".flare-select__trigger", ".flare-select__menu"],
+  ["select", '.flare-select [aria-haspopup="listbox"]', ".n-base-select-menu"],
 ]) test(`picker uses only its selected platform: ${slug}`, async ({ page }) => {
   await page.goto(`/components/${slug}`);
   const preview = page.locator(".component-preview");
   const frame = preview.frameLocator("iframe");
-  await frame.locator(trigger).click();
+  await frame.locator(trigger).first().click();
   await expect(frame.locator(popover)).toBeVisible();
   await expect(frame.locator(".flare-bottom-sheet")).toHaveCount(0);
   await preview.getByRole("button", { name: "移动端", exact: true }).click();
-  await frame.locator(trigger).click();
+  await frame.locator(trigger).first().click();
   await expect(frame.getByRole("dialog")).toBeVisible();
   await expect(frame.locator(popover)).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);

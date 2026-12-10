@@ -33,6 +33,7 @@ import {
   type FlarePluginBundleEnvelope,
   type FlarePluginBundleHostError,
   type FlarePluginBundleHostRequest,
+  type FlarePluginBundleNavigation,
   type FlarePluginBundlePresentation,
   type FlarePluginBundleTheme,
 } from "./pluginBundleHost";
@@ -62,6 +63,8 @@ const props = withDefaults(
     openExternal?: (url: string) => void | Promise<void>;
     /** Write text to the clipboard; defaults to `navigator.clipboard.writeText`. */
     writeClipboard?: (text: string) => Promise<void>;
+    /** Accepts a resolved destination and prepares the navigation to run after the source receives its reply. */
+    prepareNavigation?: (target: FlarePluginBundleNavigation) => (() => void) | undefined;
     /** A host-side failure to show instead of the frame (opening failed); `retry` asks the host to open again. */
     error?: string;
   }>(),
@@ -71,8 +74,6 @@ const emit = defineEmits<{
   back: [];
   /** `ui.close`: the page is done; on a composer form `result` is the operation result. */
   close: [result?: unknown];
-  /** `ui.navigate`: open a declarative page of this plugin (`page`, `arguments`) or a route of this bundle (`bundleRoute`). */
-  navigate: [target: { page?: string; arguments?: Record<string, unknown>; bundleRoute?: string }];
   /** `ui.setTitle`. */
   title: [title: string];
   /** `ui.resize` (half-height sheets only): the height the bundle asks for, in CSS pixels. */
@@ -115,13 +116,16 @@ function post(envelope: FlarePluginBundleEnvelope | undefined): void {
   if (envelope && target) target.postMessage(envelope, "*");
 }
 
-async function answerHost(request: FlarePluginBundleHostRequest, outcome: { result?: Record<string, unknown>; error?: FlarePluginBundleHostError }): Promise<void> {
+async function answerHost(request: FlarePluginBundleHostRequest, outcome: { result?: Record<string, unknown>; error?: FlarePluginBundleHostError }): Promise<boolean> {
   const bridge = props.bridge;
-  if (!bridge || closed) return;
-  if (!bridge.hostResult) { post(flarePluginBundleHostResponse(request, outcome)); return; }
+  if (!bridge || closed) return false;
+  if (!bridge.hostResult) { post(flarePluginBundleHostResponse(request, outcome)); return !outcome.error; }
   try {
-    post(flarePluginBundleAnswer(await bridge.hostResult(request.id, outcome)).envelope);
-  } catch { /* The session ended meanwhile; the page learns it from its next request. */ }
+    const { envelope } = flarePluginBundleAnswer(await bridge.hostResult(request.id, outcome));
+    if (closed || props.bridge !== bridge) return false;
+    post(envelope);
+    return envelope?.type === "response" && !envelope.error;
+  } catch { return false; }
 }
 
 function showToast(message: string, variant: "info" | "success" | "error"): void {
@@ -132,7 +136,7 @@ function showToast(message: string, variant: "info" | "success" | "error"): void
 }
 
 /** The requests the engine leaves to the host. Each is answered exactly once. */
-async function draw(request: FlarePluginBundleHostRequest): Promise<void> {
+async function draw(request: FlarePluginBundleHostRequest): Promise<boolean | void> {
   const params = request.params ?? {};
   switch (request.method) {
     case "ui.toast":
@@ -177,14 +181,15 @@ async function draw(request: FlarePluginBundleHostRequest): Promise<void> {
       }
     }
     case "ui.navigate": {
-      const target = {
-        ...(typeof params.page === "string" ? { page: params.page } : {}),
-        ...(typeof params.bundleRoute === "string" ? { bundleRoute: params.bundleRoute } : {}),
-        ...(params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments)
-          ? { arguments: params.arguments as Record<string, unknown> } : {}),
-      };
-      await answerHost(request, { result: {} });
-      emit("navigate", target);
+      const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments)
+        ? { arguments: params.arguments as Record<string, unknown> } : {};
+      const target = typeof params.page === "string" && params.page && typeof params.pluginId === "string" && params.pluginId
+        ? { pluginId: params.pluginId, page: params.page, ...args }
+        : typeof params.bundleRoute === "string" && params.bundleRoute ? { bundleRoute: params.bundleRoute, ...args } : undefined;
+      if (!target) return answerHost(request, { error: "not_found" });
+      const navigate = props.prepareNavigation?.(target);
+      if (!navigate) return answerHost(request, { error: "unavailable" });
+      if (await answerHost(request, { result: {} })) navigate();
       return;
     }
     case "ui.close":

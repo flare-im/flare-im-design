@@ -10,7 +10,7 @@ import FlareButton from "../general/FlareButton.vue";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareDescriptionList from "../data/FlareDescriptionList.vue";
 import { useFlareI18nOptional, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
-import { flareSpokenAmount } from "../../shared/contracts/capability-ui";
+import { flareSpokenAmount } from "../../shared/contracts/plugin-ui-format";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import { flarePluginBadgeTone, type FlarePluginField } from "../../shared/contracts/plugin-ui";
 import { flarePluginResultIcon, flarePluginSplitReferences } from "../../shared/contracts/plugin-experience";
@@ -26,8 +26,10 @@ const props = withDefaults(
     doneLabel?: string;
     secondaryLabel?: string;
     busy?: boolean;
+    announce?: boolean;
+    showActions?: boolean;
   }>(),
-  { tone: "info", amount: undefined, description: undefined, details: () => [], doneLabel: undefined, secondaryLabel: undefined, busy: false },
+  { tone: "info", amount: undefined, description: undefined, details: () => [], doneLabel: undefined, secondaryLabel: undefined, busy: false, announce: true, showActions: true },
 );
 const emit = defineEmits<{ done: []; secondary: [] }>();
 const { t } = useFlareI18nOptional();
@@ -41,7 +43,7 @@ const icon = computed(() => flarePluginResultIcon(shownTone.value));
 // R3: reference fields (fund and order numbers) leave the details for the folded 「单号与凭据」 group.
 const split = computed(() => flarePluginSplitReferences(props.details));
 const items = computed(() => split.value.main.map((field, index) => ({ key: String(index), label: field.label, value: field.value })));
-const announce = computed(() => [props.title, props.description].filter(Boolean).join(" "));
+const announcement = computed(() => [props.title, props.description].filter(Boolean).join(" "));
 </script>
 
 <template>
@@ -51,10 +53,10 @@ const announce = computed(() => [props.title, props.description].filter(Boolean)
     <p v-if="amount" class="flare-result__amount" :aria-label="spokenAmount" data-result-amount="true">{{ amount }}</p>
     <p v-if="description" class="flare-result__description">{{ description }}</p>
     <!-- One polite announcement per outcome: the key re-creates the node when the words change. -->
-    <p :key="announce" class="flare-result__spoken" role="status" aria-live="polite">{{ announce }}</p>
+    <p v-if="announce" :key="announcement" class="flare-result__spoken" role="status" aria-live="polite">{{ announcement }}</p>
     <FlareDescriptionList v-if="items.length" class="flare-result__details" :items="items" :columns="1" appearance="card" />
     <PluginFieldList v-if="split.references.length" class="flare-result__references" :fields="split.references" />
-    <div class="flare-result__keys" :class="{ 'is-pinned': phone }" data-result-keys="true">
+    <div v-if="showActions" class="flare-result__keys" :class="{ 'is-pinned': phone }" data-result-keys="true">
       <FlareButton
         class="flare-result__key"
         :label="doneLabel ?? t('pluginView.done')"

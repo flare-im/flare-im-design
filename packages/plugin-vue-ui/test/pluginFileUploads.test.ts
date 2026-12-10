@@ -145,8 +145,8 @@ describe("host file uploads", () => {
     stop();
     offerCapturedPhoto("test", "back", photo);
     expect(seen).toHaveBeenCalledOnce();
-    takeCapturedPhoto("test", "back");
-    takeCapturedPhoto("test", "front");
+    expect(takeCapturedPhoto("test", "back")).toBeUndefined();
+    expect(takeCapturedPhoto("test", "front")).toBeUndefined();
   });
   it("shows a captured document uploading only once the capture panel handed its photo over", async () => {
     const h = harness();

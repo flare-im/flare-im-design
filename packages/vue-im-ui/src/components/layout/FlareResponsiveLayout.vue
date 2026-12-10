@@ -24,6 +24,8 @@ const props = withDefaults(
      * shows ONE header instead of a redundant "‹ Back" bar stacked above it.
      */
     hideMobileBar?: boolean;
+    /** Keep the hidden compact list mounted, preserving the host list's scroll position. */
+    preserveList?: boolean;
   }>(),
   { hasDetail: false, activePane: "list", hideMobileBar: false, listWidth: flareLayout.primaryPaneDefaultWidth, detailWidth: flareLayout.detailPaneDefaultWidth, textScale: 1},
 );
@@ -83,7 +85,7 @@ const columns = computed(() => ({ '--list-width': `${Math.max(0, props.listWidth
           <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="ChevronBackOutline" /><span>{{ strings.backLabel }}</span>
         </button>
       </div>
-    <div v-if="listVisible" key="list" class="flare-rl__list"><slot name="list" /></div>
+    <div v-if="listVisible || preserveList" v-show="listVisible" key="list" class="flare-rl__list"><slot name="list" /></div>
     <div v-if="chatVisible" key="chat" class="flare-rl__chat"><slot name="chat" /></div>
     <!-- The detail has one stable keyed location. Moving between inline and routed
          layouts changes its dimensions, not its component or its navigation stack. -->

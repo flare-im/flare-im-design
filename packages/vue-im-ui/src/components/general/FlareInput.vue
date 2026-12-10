@@ -23,6 +23,8 @@ const props = withDefaults(
     clearable?: boolean;
     /** Mask the value (password entry). Ignored when `multiline`. */
     secure?: boolean;
+    /** Uncontrolled secure entry. The value stays in the DOM and no model update is emitted. */
+    privateEntry?: boolean;
     /** A secure input the person can unmask: the field draws the reveal key itself, named by the kit. */
     revealable?: boolean;
     autofocus?: boolean;
@@ -34,6 +36,8 @@ const props = withDefaults(
     ariaDescribedby?: string;
     /** Autofill hint for the browser / password manager (e.g. "username", "current-password", "url"). */
     autocomplete?: string;
+    autocapitalize?: "none" | "off" | "on" | "sentences" | "words" | "characters";
+    tabular?: boolean;
     /** On-screen-keyboard hint. */
     inputmode?: "text" | "none" | "search" | "url" | "numeric" | "tel" | "email" | "decimal";
     /** Form control name. */
@@ -126,6 +130,7 @@ function submit(event: KeyboardEvent) {
   if (!props.disabled && !event.isComposing && event.keyCode !== 229) emit("submit");
 }
 function onInput(e: Event) {
+  if (props.privateEntry && props.secure && !props.multiline) return;
   const el = e.target as HTMLInputElement | HTMLTextAreaElement;
   const v = limit(el.value);
   // A truncated entry leaves the model where it was, so repaint the element ourselves.
@@ -136,7 +141,7 @@ function onInput(e: Event) {
 
 <template>
   <div class="flare-input" :class="`flare-input--${rsize}`">
-    <div class="flare-input__field" :class="{ 'is-single-line': !multiline, 'is-disabled': disabled, 'has-prefix': Boolean($slots.prefix), 'is-monospace': monospace, 'is-invalid': Boolean(control.invalid), 'is-readonly': readonly, [`is-${status}`]: Boolean(status) && status !== 'error', 'is-autosize': multiline && Boolean(autosize) }">
+    <div class="flare-input__field" :class="{ 'is-single-line': !multiline, 'is-disabled': disabled, 'has-prefix': Boolean($slots.prefix), 'has-action': Boolean($slots.action), 'is-monospace': monospace, 'is-tabular': tabular, 'is-invalid': Boolean(control.invalid), 'is-readonly': readonly, [`is-${status}`]: Boolean(status) && status !== 'error', 'is-autosize': multiline && Boolean(autosize) }">
       <span v-if="$slots.prefix" class="flare-input__prefix" aria-hidden="true"><slot name="prefix" /></span>
       <textarea
         v-if="multiline"
@@ -154,6 +159,7 @@ function onInput(e: Event) {
         :required="required || undefined"
         :readonly="readonly || undefined"
         :autocomplete="autocomplete"
+        :autocapitalize="autocapitalize"
         :inputmode="inputmode"
         :spellcheck="spellcheck"
         :disabled="disabled"
@@ -169,7 +175,7 @@ function onInput(e: Event) {
         :type="secure ? (masked ? 'password' : 'text') : type"
         :id="control.id"
         :name="name"
-        :value="modelValue"
+        v-bind="privateEntry && secure ? {} : { value: modelValue }"
         :placeholder="placeholder"
         :aria-label="accessibleName"
         :aria-describedby="control.describedBy"
@@ -178,6 +184,7 @@ function onInput(e: Event) {
         :required="required || undefined"
         :readonly="readonly || undefined"
         :autocomplete="autocomplete"
+        :autocapitalize="autocapitalize"
         :inputmode="inputmode"
         :spellcheck="spellcheck"
         :disabled="disabled"
@@ -189,6 +196,7 @@ function onInput(e: Event) {
       />
       <!-- A unit after the value (a money input's currency, §5.5); the control's name carries it for readers. -->
       <span v-if="$slots.suffix" class="flare-input__suffix" aria-hidden="true"><slot name="suffix" /></span>
+      <span v-if="$slots.action" class="flare-input__action"><slot name="action" /></span>
       <button
         type="button"
         :aria-label="t('input.clear')"
@@ -245,6 +253,10 @@ function onInput(e: Event) {
 }
 .flare-input__field.is-disabled { opacity: var(--flare-opacity-disabled); }
 .flare-input__suffix { flex: none; color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-lg); }
+.flare-input__action { flex: none; }
+.flare-input__field.has-action { padding-block: 0; padding-inline-end: var(--flare-size-spacing-xs); }
+.flare-input__field.is-tabular { font-variant-numeric: tabular-nums; }
+.flare-input__field.is-tabular .flare-input__el { font-variant-numeric: inherit; }
 /* R6: a field in error is outlined in color.error, focused or not (the focus ring stays). */
 .flare-input__field.is-invalid,
 .flare-input__field.is-invalid:focus-within { border-color: var(--flare-color-error); }

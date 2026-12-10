@@ -1,5 +1,5 @@
 {
-  "$comment": "Shared facts of the plugin host capability components (flare-im-docs/docs/standards/plugin-client-delivery.md): FlareCapabilityConsent, FlareDocumentCapture, FlarePaymentConfirmation and the protected media block's address rule. Every kit reads this file in its tests; the rules have the same names in every kit (flareCapability*, flareDocument*, flarePayment*, flareJpegIsStripped, flarePluginProtectedMediaSource).",
+  "$comment": "Shared Kit test vectors for capability consent, document capture, exact amounts, and protected media addresses.",
   "consentDecision": {
     "$comment": "What the viewer's choice answers the engine's consent request with: {decision}. The engine keeps only \"always\"; \"once\" lets the current request through and keeps nothing, so the host never revokes anything to emulate it.",
     "cases": [
@@ -32,10 +32,6 @@
           "side": "front"
         },
         "key": "capabilityDocumentCapture"
-      },
-      {
-        "capability": "paymentConfirmation",
-        "key": "capabilityPaymentConfirmation"
       },
       {
         "capability": "locationOnce",
@@ -81,10 +77,6 @@
         "always": true
       },
       {
-        "capability": "paymentConfirmation",
-        "always": true
-      },
-      {
         "capability": "locationOnce",
         "always": false
       },
@@ -95,7 +87,7 @@
     ]
   },
   "paymentAmount": {
-    "$comment": "The order's amount as the confirmation draws it, and every red packet amount (R10, red-packet-vectors amount.money): the currency's symbol (or, for a code with no symbol, the number, a space and the code: \"3 LABPOINT\"), the integer part grouped by three with commas, the fraction exactly as the order wrote it. Never parsed as a float. An amount that is not a plain non-negative decimal (at most 18 fraction digits) draws nothing and cannot be confirmed (null).",
+    "$comment": "Exact decimal amounts displayed by the kit (R10, red-packet-vectors amount.money): the currency's symbol (or, for a code with no symbol, the number, a space and the code: \"3 LABPOINT\"), the integer part grouped by three with commas, the fraction exactly as supplied. Never parsed as a float. An amount that is not a plain non-negative decimal (at most 18 fraction digits) draws nothing (null).",
     "cases": [
       {
         "amount": "5.00",
@@ -181,41 +173,6 @@
         "amount": "0.1234567890123456789",
         "currency": "CNY",
         "text": null
-      }
-    ]
-  },
-  "paymentCountdown": {
-    "$comment": "What is left of an order (expiresAtMs minus the server's now): whole seconds rounded up, mm:ss under an hour, h:mm:ss from an hour on. At zero or below the order has expired and confirm is off.",
-    "cases": [
-      {
-        "remainingMs": 125000,
-        "text": "02:05",
-        "expired": false
-      },
-      {
-        "remainingMs": 3725000,
-        "text": "1:02:05",
-        "expired": false
-      },
-      {
-        "remainingMs": 999,
-        "text": "00:01",
-        "expired": false
-      },
-      {
-        "remainingMs": 60000,
-        "text": "01:00",
-        "expired": false
-      },
-      {
-        "remainingMs": 0,
-        "text": "00:00",
-        "expired": true
-      },
-      {
-        "remainingMs": -5000,
-        "text": "00:00",
-        "expired": true
       }
     ]
   },

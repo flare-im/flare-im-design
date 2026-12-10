@@ -6488,8 +6488,8 @@
         "contextMenu"
       ],
       "notes": {
-        "en": "Default rows use the canonical ConversationRow. Pinned rows precede normal rows, preserving order within each group. Vue emits select/action/toggleSelect; rows present their own menu from `capabilities` (dropdown at the pointer, action sheet on phones), so hosts never open a second one. Its item slot receives item, active and selected. Native platforms expose onSelect/onLongPress and the host presents ConversationActionSheet; Flutter also exposes onLoadMore. Vue virtualization shares the row density tokens (64px desktop / 68px mobile); custom item slots should provide their matching estimatedRowHeight.",
-        "zh": "默认行使用 canonical ConversationRow；置顶优先，组内保持宿主顺序。Vue 提供 select/action/toggleSelect；行根据 `capabilities` 自己呈现菜单（指针处下拉，手机上为操作面板），宿主不再另开菜单。item 插槽接收 item、active、selected。原生端提供 onSelect/onLongPress，由宿主呈现 ConversationActionSheet，Flutter 另有 onLoadMore。 Vue 默认虚拟行高与行组件共享设计 token（PC 64px / Mobile 68px），自定义 item 插槽应提供对应 estimatedRowHeight。"
+        "en": "Default rows use ConversationRow. Pinned rows precede normal rows, preserving order within each group. Vue emits select/action/toggleSelect; rows present their own menu from `capabilities` (dropdown at the pointer, action sheet on phones). Its item slot receives item, active and selected. The Vue instance exposes `focusItem(id)`, which scrolls a virtual list as needed and returns whether the default row received focus. Native platforms expose onSelect/onLongPress and the host presents ConversationActionSheet; Flutter also exposes onLoadMore. Vue virtualization shares the row density tokens (64px desktop / 68px mobile); custom item slots should provide their matching estimatedRowHeight.",
+        "zh": "默认行使用 ConversationRow。置顶优先，组内保持宿主顺序。Vue 提供 select/action/toggleSelect，行根据 `capabilities` 在指针处显示下拉菜单，手机上显示操作面板。item 插槽接收 item、active、selected。Vue 实例提供 `focusItem(id)`，按需滚动虚拟列表，并返回默认会话行是否拿到焦点。原生端提供 onSelect/onLongPress，由宿主呈现 ConversationActionSheet，Flutter 另有 onLoadMore。Vue 默认虚拟行高与行组件共享设计 token（桌面 64px / 手机 68px），自定义 item 插槽应提供对应 estimatedRowHeight。"
       },
       "platforms": {
         "vue": {
@@ -6645,8 +6645,8 @@
         "contextMenu"
       ],
       "notes": {
-        "en": "Title weight has two tiers: medium by default, bold only when the row needs attention — unread and not quiet (muted without a mention). The unread count uses the same rule, so a bold title and a strong count always agree. Tiers are 500/700 on every platform because common CJK system fonts ship no 600 (PingFang) or no 600 distinct from 700 (Noto Sans CJK). Vue rows use 64px desktop / 68px narrow density. Time aligns with the title and unread with the preview, without a fixed metadata column.",
-        "zh": "标题字重只有两档：默认 medium，仅在该行需要处理时 bold —— 有未读且不是静默（免打扰且未被 @）。未读计数沿用同一规则，因此加粗标题与醒目计数永远一致。四端统一用 500/700，因为常见中文系统字体没有 600（苹方）或 600 与 700 不可区分（思源黑体）。 Vue 会话行使用 64px 桌面 / 68px 窄屏密度；时间随标题、未读数随摘要对齐，不为右侧元信息预留固定空列。"
+        "en": "Title weight has two tiers: medium by default, bold only when the row needs attention — unread and not quiet (muted without a mention). The unread count uses the same rule, so a bold title and a strong count always agree. Tiers are 500/700 on every platform because common CJK system fonts ship no 600 (PingFang) or no 600 distinct from 700 (Noto Sans CJK). Vue uses a minimum row height of 64px on desktop and 68px in compact layouts. At standard text size Vue aligns time with the title and unread with the preview. Rows and badges grow with text. At large sizes in limited space, time and badges move below the title and preview. The accessibility label includes untruncated text.",
+        "zh": "标题字重只有两档：默认 medium，仅在该行需要处理时 bold —— 有未读且不是静默（免打扰且未被 @）。未读计数沿用同一规则，因此加粗标题与醒目计数永远一致。四端统一用 500/700，因为常见中文系统字体没有 600（苹方）或 600 与 700 不可区分（思源黑体）。Vue 会话行在桌面的最小高度为 64px，在紧凑布局为 68px。标准字号下，Vue 的时间随标题、未读数随摘要对齐。会话行和徽标随字号增高。大字且空间有限时，时间和徽标移到标题与摘要下方。无障碍标签保留未截断的文本。"
       },
       "platforms": {
         "vue": {
@@ -12549,8 +12549,8 @@
         }
       },
       "notes": {
-        "en": "§6 / R6 of docs/plugin-experience.md: a plugin form's password input with maxLength 6 and digits only renders as this; PaymentConfirmation's credential slot uses it. Cells component.pinCellWidth × component.pinCellHeight on the kit radius; filling the sixth digit emits complete.",
-        "zh": "见 docs/plugin-experience.md §6 / R6：插件表单里 maxLength 6 且全数字的 password 输入渲染为本组件；付款确认的凭证插槽也用它。格子 component.pinCellWidth × component.pinCellHeight、kit 圆角；填满第 6 位发 complete。"
+        "en": "§6 / R6 of docs/plugin-experience.md: a plugin form's password input with maxLength 6 and digits only renders as this. Cells component.pinCellWidth × component.pinCellHeight on the kit radius; filling the sixth digit emits complete.",
+        "zh": "见 docs/plugin-experience.md §6 / R6：插件表单里 maxLength 6 且全数字的 password 输入渲染为本组件。格子 component.pinCellWidth × component.pinCellHeight、kit 圆角；填满第 6 位发 complete。"
       },
       "accessibility": {
         "role": "textbox",
@@ -18755,156 +18755,6 @@
       }
     },
     {
-      "name": "PaymentConfirmation",
-      "category": "Account",
-      "summary": {
-        "en": "Payment confirmation — the panel a host shows for the engine's confirmPayment request: the order's amount drawn large, payee, what it is for, order number, a server-clock countdown, confirm and cancel. The viewer is verified by the host's own reauthenticate flow.",
-        "zh": "付款确认 —— 宿主收到引擎 confirmPayment 请求后弹出的面板：大字金额、收款方、付款说明、订单号、按服务端时钟的倒计时、确认与取消。身份验证走宿主已有的 reauthenticate 流程。"
-      },
-      "dataSource": {
-        "en": "the engine's confirmPayment request (plugin.capability_request): order {orderId, amount, currency, payee, title, expiresAtMs, operation}; the kit formats the amount itself (flarePaymentAmountText) and never parses it as a float",
-        "zh": "引擎 confirmPayment 请求（plugin.capability_request）的 order：{orderId, amount, currency, payee, title, expiresAtMs, operation}；金额由 Kit 自己格式化（flarePaymentAmountText），从不按浮点解析"
-      },
-      "props": [
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": true,
-          "platforms": [
-            "vue"
-          ],
-          "description": {
-            "en": "Whether the panel is shown (Vue; native kits present it on the kit sheet).",
-            "zh": "是否显示（Vue；原生端放在 Kit 底部面板里呈现）。"
-          }
-        },
-        {
-          "name": "order",
-          "type": "FlarePaymentOrder",
-          "required": true,
-          "description": {
-            "en": "The engine's order. Amount, payee, title and order id are drawn only from it, so a plugin cannot change the panel.",
-            "zh": "引擎给的订单。金额、收款方、说明、订单号只取订单字段，插件改不了面板。"
-          }
-        },
-        {
-          "name": "pluginName",
-          "type": "string",
-          "required": false,
-          "description": {
-            "en": "The plugin's display name: \"Requested by …\".",
-            "zh": "插件显示名：「由〈插件〉发起」。"
-          }
-        },
-        {
-          "name": "busy",
-          "type": "boolean",
-          "required": false,
-          "default": "false",
-          "description": {
-            "en": "The host is verifying the viewer (its reauthenticate flow): every key and way out is locked; confirm reads \"Verifying\".",
-            "zh": "宿主正在验证身份（reauthenticate 流程）：所有按钮和关闭方式锁定，确认键显示「正在验证身份」。"
-          }
-        },
-        {
-          "name": "error",
-          "type": "string",
-          "required": false,
-          "description": {
-            "en": "The host's last failure, such as a wrong password; the panel stays open.",
-            "zh": "宿主上一次的失败（如密码错误）；面板保持打开。"
-          }
-        },
-        {
-          "name": "confirmDisabled",
-          "type": "boolean",
-          "required": false,
-          "default": "false",
-          "description": {
-            "en": "The host's own gate on confirm, for example a password not complete in the credential slot.",
-            "zh": "宿主自己的确认门槛，例如凭证插槽里的密码还没输完。"
-          }
-        },
-        {
-          "name": "credential",
-          "type": "slot | Widget | AnyView | @Composable",
-          "required": false,
-          "description": {
-            "en": "Where a host that asks for the payment password inside the panel puts its field. Biometrics stay outside the kit. Vue: the credential slot.",
-            "zh": "宿主在面板内收支付密码时放输入框的位置。生物识别不进 Kit。Vue 为 credential 插槽。"
-          },
-          "platforms": [
-            "flutter",
-            "ios",
-            "compose"
-          ]
-        },
-        {
-          "name": "shortfall",
-          "type": "string",
-          "required": false,
-          "description": {
-            "en": "Insufficient balance: the formatted missing amount. Confirm is disabled, payment.insufficient reads above it, and a secondary payment.topUp key emits topUp. Hosts read it from the request's order.shortfall (a decimal string) and format it with the kit's payment amount formatter and order.currency.",
-            "zh": "余额不足：差额（已格式化）。确认键禁用，键上方写 payment.insufficient，并显示次要键 payment.topUp（发出 topUp）。宿主从请求的 order.shortfall（十进制字符串）读取，用 kit 的付款金额格式化函数加 order.currency 格式化。"
-          }
-        }
-      ],
-      "states": [
-        "ready",
-        "expired",
-        "invalid",
-        "busy",
-        "insufficient"
-      ],
-      "events": [
-        "confirm",
-        "cancel",
-        "expire",
-        "topUp",
-        "startAgain"
-      ],
-      "platforms": {
-        "vue": {
-          "package": "@flareim/design-vue",
-          "symbol": "FlarePaymentConfirmation"
-        },
-        "flutter": {
-          "package": "flare_im_design",
-          "symbol": "FlarePaymentConfirmation"
-        },
-        "ios": {
-          "package": "FlareIMUI",
-          "symbol": "FlarePaymentConfirmation"
-        },
-        "compose": {
-          "package": "com.flare.im:im-ui-compose",
-          "symbol": "FlarePaymentConfirmation"
-        }
-      },
-      "accessibility": {
-        "role": "dialog",
-        "labelRequired": true,
-        "focusable": "descendants",
-        "keyboardBehavior": [
-          "Tab is trapped inside the panel",
-          "Enter or Space activates confirm and cancel",
-          "Escape and the platform back cancel unless busy"
-        ],
-        "touchTarget": {
-          "minWidth": 48,
-          "minHeight": 48,
-          "unit": "logicalPx",
-          "appliesTo": "interactiveTargets"
-        },
-        "reducedMotionBehavior": "The panel appears without the slide; the countdown changes text only.",
-        "screenReaderSemantics": "Dialog named \"Confirm payment\"; each order row reads as one line; the expiry and failures are polite live regions; confirm is busy while the host verifies."
-      },
-      "notes": {
-        "en": "See flare-im-docs/docs/standards/plugin-client-delivery.md. Converted from the retired payment.confirm and redPacket.pay renderers (and the RedPacketPayConfirm component): a payment is a host capability now, not a renderer. Confirm is off once the order expires (server clock) or when the amount is not a plain decimal. The host answers the engine with the proof its reauthenticate flow returns ({confirmation}); the kit never sees a password or biometric result unless the host puts its own field in the credential slot. Facts in spec/capability-ui-vectors.json (paymentAmount, paymentCountdown). Vue and Flutter use md action buttons and disclose the order number on demand. An order already expired on opening also notifies the host once; each new order expires independently. Errors never confirm a payment implicitly. The order number is folded behind an \"order number ›\" row on every kit; an expired order dims the amount and the confirm key reads payment.startAgain. topUp: the host answers the confirmation as cancelled, then opens order.topUp ({kind: page, page, pluginId?}; pluginId defaults to the requesting plugin). Host protocol: when the confirmPayment request carries reportsOutcome, the host answers the credential but keeps the panel open in busy; a new confirmPayment for the same plugin and order shows its error in this panel (unlocked, PIN cleared); a paymentSettled notice closes it without an answer. Without reportsOutcome (older engines) the host closes on answer.",
-        "zh": "见 flare-im-docs/docs/standards/plugin-client-delivery.md。由已删除的 payment.confirm、redPacket.pay 渲染器（以及 RedPacketPayConfirm 组件）改造：付款现在是宿主能力，不再是渲染器。订单过期（服务端时钟）或金额不是普通小数时不能确认。宿主用 reauthenticate 流程返回的凭证回答引擎（{confirmation}）；除非宿主把自己的输入框放进 credential 插槽，Kit 看不到密码或生物识别结果。事实见 spec/capability-ui-vectors.json（paymentAmount、paymentCountdown）。 Vue / Flutter 使用 md 操作按钮；订单号在可展开详情中。打开时已过期的订单也通知宿主一次，每个新订单独立计时；错误不隐式确认付款。 订单号四端统一折叠为「订单号 ›」行；过期时金额灰显，确认键改为 payment.startAgain。topUp：宿主先以取消应答本次确认，再打开 order.topUp（{kind: page, page, pluginId?}；pluginId 缺省为发起插件）。宿主协议：confirmPayment 请求带 reportsOutcome 时，宿主作答凭证但面板保持 busy；同插件同订单的新 confirmPayment 在本面板显示其 error（解锁、清空 PIN）；paymentSettled 通知关闭面板且不作答。不带 reportsOutcome（旧引擎）时作答即关闭。"
-      }
-    },
-    {
       "name": "CapabilityConsent",
       "category": "Plugin",
       "summary": {
@@ -18942,8 +18792,8 @@
           "type": "string",
           "required": true,
           "description": {
-            "en": "What the plugin asks for (documentCapture, paymentConfirmation, locationOnce, camera, microphone, rtcSession). An unknown one reads as \"a capability of this device\", never its raw name.",
-            "zh": "插件申请的能力（documentCapture、paymentConfirmation、locationOnce、camera、microphone、rtcSession）。未知能力显示「设备上的一项能力」，不显示原名。"
+            "en": "What the plugin asks for (documentCapture, locationOnce, camera, microphone, rtcSession). An unknown one reads as \"a capability of this device\", never its raw name.",
+            "zh": "插件申请的能力（documentCapture、locationOnce、camera、microphone、rtcSession）。未知能力显示「设备上的一项能力」，不显示原名。"
           }
         },
         {
@@ -25008,8 +24858,8 @@
             "vue"
           ],
           "description": {
-            "en": "A search field above the options narrows them by label.",
-            "zh": "选项上方的搜索框按标签过滤。"
+            "en": "Filter options by label by typing into the desktop control or the mobile sheet's search field.",
+            "zh": "在桌面控件或移动端面板的搜索框中输入文字，按选项标签过滤。"
           }
         },
         {
@@ -25060,19 +24910,6 @@
           "description": {
             "en": "Hover hint (native title) only; never the accessible name.",
             "zh": "仅悬停提示（原生 title），不作为无障碍名称。"
-          }
-        },
-        {
-          "name": "menuPlacement",
-          "type": "\"overlay\" | \"inline\"",
-          "required": false,
-          "default": "\"overlay\"",
-          "platforms": [
-            "vue"
-          ],
-          "description": {
-            "en": "Keep desktop options in layout inside bounded modal forms.",
-            "zh": "在有边界的弹窗表单里让桌面选项占位排布。"
           }
         }
       ],
@@ -25130,8 +24967,8 @@
         ]
       },
       "notes": {
-        "en": "Vue: option values may be string, number or boolean; groups are `{ type: 'group', key, label, children }`. Arrow keys walk the open list. Native kits (Flutter / SwiftUI / Compose) keep the single string-valued select: multiple, clearable, filterable / tag, loading, groups, non-string values, ariaLabel and tooltip are not yet implemented there.",
-        "zh": "Vue：选项值可为 string、number、boolean；分组为 `{ type: 'group', key, label, children }`；方向键在打开的列表中移动。原生三端（Flutter / SwiftUI / Compose）仍是单值字符串选择器：多选、可清空、可搜索 / 新建、加载态、分组、非字符串值、ariaLabel、tooltip 尚未实现。"
+        "en": "Vue opens a dropdown in a document body layer on desktop and a bottom sheet on mobile. Option values may be string, number or boolean; groups are `{ type: 'group', key, label, children }`. Arrow keys walk the open list. Native kits (Flutter / SwiftUI / Compose) keep the single string-valued select: multiple, clearable, filterable / tag, loading, groups, non-string values, ariaLabel and tooltip are not yet implemented there.",
+        "zh": "Vue 在桌面端通过 document.body 弹层显示下拉菜单，在移动端打开底部面板。选项值可为 string、number、boolean；分组为 `{ type: 'group', key, label, children }`；方向键在打开的列表中移动。原生三端（Flutter / SwiftUI / Compose）仍是单值字符串选择器：多选、可清空、可搜索 / 新建、加载态、分组、非字符串值、ariaLabel、tooltip 尚未实现。"
       }
     },
     {
@@ -27065,11 +26902,7 @@
           "description": {
             "en": "Put the caret in the search field when the panel opens.",
             "zh": "面板打开时把光标放进搜索框。"
-          },
-          "platforms": [
-            "vue",
-            "flutter"
-          ]
+          }
         },
         {
           "name": "layout",
@@ -27081,8 +26914,20 @@
           },
           "platforms": [
             "vue",
-            "flutter"
+            "flutter",
+            "ios"
           ]
+        },
+        {
+          "name": "filterOrder",
+          "type": "string[]",
+          "platforms": [
+            "ios"
+          ],
+          "description": {
+            "en": "Explicit IDs to present, in order. Omit this property to show all filter IDs in sorted order.",
+            "zh": "按指定顺序展示列出的筛选 ID。省略该属性时，展示排序后的全部筛选 ID。"
+          }
         },
         {
           "name": "requireQuery",
@@ -27093,7 +26938,9 @@
             "zh": "只选类型或时间范围不算一次搜索：没输入之前面板保持空闲。用于跨类型的全局搜索——「某一类的全部」是别的页面的事。"
           },
           "platforms": [
-            "vue"
+            "vue",
+            "ios",
+            "compose"
           ]
         }
       ],
@@ -27150,8 +26997,8 @@
         "idle"
       ],
       "notes": {
-        "en": "A host that listens for `cancel` gets the search bar's own way out beside the field; on the native kits a search page is pushed onto the platform's navigation stack, whose bar already carries the way out, so the event is Vue only. The Vue `idle` slot replaces the idle line and is handed `search(term)`, which searches for a term at once and puts the caret back in the field, and `focusField()` for a slot action that removes what had focus — [RecentSearches](/en/components/recent-searches) goes here; put `v-if` on the `<template #idle>` itself, because a slot that renders nothing still replaces the idle line. A result group with `hasMore` draws a countless more row (\"See more\" on Vue, the existing `more` string on the native kits). On Vue, when its kind is also a type id the panel switches to that type itself and still reports `viewAll`; the native panels only report `onViewAll` (their chosen type is private state too, so a host remounts the panel keyed on the new `criteria.filterId`, or pushes its own list). `snapshot.warning` (Vue only; the native snapshots have no such field yet) is said above results that came back incomplete, with a retry. `layout=\"page\"` (Vue and Flutter `FlareSearchPanelLayout.page`) needs a height from its host: a non-scrolling screen gives one, a sheet or Modal only caps its own, so inside one wrap the panel in a box with a height or use Modal `fill`.",
-        "zh": "宿主监听 `cancel` 时，搜索框旁边出现它自带的出口（取消）；原生端的搜索页是压进平台导航栈的，导航栏本来就带着出口，所以这个事件仅 Vue。Vue 的 `idle` 插槽替换空闲提示并拿到 `search(term)`（立即搜索这个词并把光标放回输入框）与 `focusField()`（插槽里的动作把持有焦点的东西移走时调用）——[RecentSearches](/components/recent-searches) 放在这里；`v-if` 要写在 `<template #idle>` 上，因为渲染为空的插槽同样会顶掉空闲提示。结果分组带 `hasMore` 时画一条不带数的更多行（Vue 是「查看更多」，原生三端用既有的 `more` 字符串）。在 Vue 上，分组的 kind 同时也是类型 id 时面板自己切到该类型，并照旧上报 `viewAll`；原生面板只上报 `onViewAll`（它们的类型同样是私有状态，宿主用新的 `criteria.filterId` 作 key 重建面板，或推入自己的列表）。`snapshot.warning`（仅 Vue；原生快照还没有这个字段）写在不完整的结果上方，带重试。`layout=\"page\"`（Vue 与 Flutter `FlareSearchPanelLayout.page`）需要宿主给高度：不滚动的整页给得了，面板或 Modal 只封顶自己，所以放进去时要用一个定高的盒子包住面板，或用 Modal 的 `fill`。"
+        "en": "Vue, iOS and Compose show the search bar's Cancel beside the field when the host provides a cancel handler. The Vue `idle` slot replaces the idle line and receives `search(term)` to search and focus the field, plus `focusField()` for an action that removes the focused control. Put [RecentSearches](/en/components/recent-searches) here and apply `v-if` to the slot template itself. A result group with `hasMore` draws a more row without a count. When its kind matches a type ID, Vue selects that type and reports `viewAll`. The native panels report `onViewAll`; the host can remount with the new `criteria.filterId` or open its own list. Vue, iOS and Compose show `snapshot.warning` above partial results with a retry action. Give the page layout a height in a sheet or dialog, for example by filling the modal or wrapping the panel in a box with a height.",
+        "zh": "Vue、iOS 和 Compose 在宿主提供取消回调时，在搜索框旁显示「取消」。Vue 的 `idle` 插槽替换空闲提示，提供 `search(term)` 立即搜索并聚焦输入框，以及 `focusField()`，供移除当前焦点控件的动作调用。将 [RecentSearches](/components/recent-searches) 放入该插槽，`v-if` 写在插槽模板上。结果带 `hasMore` 时显示不带数量的查看更多行。分组与筛选 ID 对应时，Vue 切换到该筛选并上报 `viewAll`。原生面板上报 `onViewAll`，宿主可以用新的 `criteria.filterId` 重建面板，或打开自己的列表。Vue、iOS 和 Compose 在部分结果上方显示 `snapshot.warning`，并提供重试。整页布局放在弹层时需要高度，例如填满弹层，或套有高度的容器。"
       },
       "slotPlatforms": {
         "idle": [
@@ -27163,7 +27010,9 @@
       },
       "eventPlatforms": {
         "cancel": [
-          "vue"
+          "vue",
+          "ios",
+          "compose"
         ]
       }
     },
@@ -29262,11 +29111,12 @@
           "name": "residentMode",
           "type": "boolean | null",
           "platforms": [
+            "flutter",
             "compose"
           ],
           "description": {
-            "en": "Android only: the resident connection switch (\"Stay connected in the background\", with its explanation under the title). Pass it only where the build offers the mode, that is where it has no push provider; null draws no switch. While it is on and `background` is not unrestricted, a battery optimization row follows that runs openBatterySettings. The other kits have no such mode.",
-            "zh": "仅 Android：常驻连接开关（「后台保持连接」，说明在标题下方）。只在构建提供这种模式时传，也就是没有配置推送通道时；null 不画开关。开关打开且 `background` 不是不受限制时，后面跟一行关闭电池优化，执行 openBatterySettings。其他端的 Kit 没有这种模式。"
+            "en": "The Android resident connection switch (\"Stay connected in the background\"), available in the Flutter and Compose kits. Pass it where the build offers the mode without a push provider. Null hides the switch. Without the change callback the switch is disabled. While enabled and `background` is not unrestricted, a battery optimization row follows and runs openBatterySettings.",
+            "zh": "Flutter 和 Compose 提供的 Android 常驻连接开关（「后台保持连接」）。宿主没有配置推送通道且提供常驻模式时传入该值。null 隐藏开关，缺少变更回调时禁用开关。开关打开且 `background` 不是不受限制时，后面显示关闭电池优化行，由 openBatterySettings 处理。"
           }
         }
       ],
@@ -29289,6 +29139,7 @@
       ],
       "eventPlatforms": {
         "residentModeChange": [
+          "flutter",
           "compose"
         ]
       },
@@ -29348,8 +29199,8 @@
         }
       },
       "notes": {
-        "en": "Rows: \"New message notifications\" with the status (statusAction: the host asks for the permission while it can, otherwise opens the system settings; without the callback the row is information only) and, with `background`, \"Receive messages in the background\", which opens a guide in BottomSheet: why background running matters, \"Battery usage\" with the same value (openBatterySettings) and the host's vendorActions after a hint to allow auto-start. The section draws through SettingsList, whose sections take a `footer`. Without the section slot the component draws the group as a list of its own. A settings page that is already one SettingsList takes the section form instead (Vue `#section`, Flutter `sectionBuilder`, SwiftUI and Compose `sectionContent`): it receives the group as one SettingsSection and `select(item)`, which runs a row of the group (the status action, or the guide, which the component still presents) and returns whether the row was one; the page lists the section among its own and hands its rows to `select` first. The group's rows are keyed `notifications` and `backgroundDelivery`, so the page's own rows keep other keys. Pair it with PermissionPrompt(softAsk) for the first ask and NotificationPreferences for in-app switches. Label helpers on the native kits: notificationStatusLabel, backgroundDeliveryLabel. Android only (Compose): `residentMode` adds the resident connection switch, keyed `residentConnection`, and while it is on the battery optimization row `residentBattery` (residentModeChange gets the new value; the battery row runs openBatterySettings). The switch is a toggle row: a page using the section form hands it to `select` from its `onToggle` too, and `select` flips it. The row's explanation is the SettingsItem `description`, a Compose field. The other kits need neither the row nor the field: only Android has a resident connection mode.",
-        "zh": "行：「新消息通知」及其状态（statusAction：能申请时由宿主申请权限，否则打开系统设置；不传回调时该行只是信息），传了 `background` 时还有「后台接收消息」，点开为 BottomSheet 引导：为什么要后台运行、同值的「电池使用」（openBatterySettings），以及提示允许自启动后宿主给的 vendorActions。分组经 SettingsList 绘制，其分组支持 `footer`。不用 section 插槽时组件自己画成一份只有这一组的列表。设置页本身已是一个 SettingsList 时改用分组形态（Vue `#section`，Flutter `sectionBuilder`，SwiftUI 与 Compose `sectionContent`）：拿到作为一个 SettingsSection 的这一组和 `select(item)`，后者执行这一组的行（状态动作，或仍由组件呈现的引导）并返回该行是否属于这一组；设置页把这一组排进自己的分组，行先交给 `select`。这一组的行 key 为 `notifications` 与 `backgroundDelivery`，设置页自己的行用别的 key。首次询问配合 PermissionPrompt(softAsk)，应用内开关用 NotificationPreferences。原生端文案函数：notificationStatusLabel、backgroundDeliveryLabel。 仅 Android（Compose）：`residentMode` 加上常驻连接开关，key 为 `residentConnection`，开着时还有关闭电池优化行 `residentBattery`（residentModeChange 收到新值；电池那一行执行 openBatterySettings）。开关是 toggle 行：用分组形态的设置页在自己的 `onToggle` 里也先交给 `select`，由 `select` 翻转它。这一行的说明来自 SettingsItem 的 `description`，是 Compose 的字段。其他端的 Kit 不需要这一行，也不需要这个字段：只有 Android 有常驻连接模式。"
+        "en": "Rows: \"New message notifications\" with the status (statusAction: the host asks for the permission while it can, otherwise opens the system settings; without the callback the row is information only) and, with `background`, \"Receive messages in the background\", which opens a guide in BottomSheet: why background running matters, \"Battery usage\" with the same value (openBatterySettings) and the host's vendorActions after a hint to allow auto-start. The section draws through SettingsList, whose sections take a `footer`. Without the section slot the component draws the group as a list of its own. A settings page that is already one SettingsList takes the section form instead (Vue `#section`, Flutter `sectionBuilder`, SwiftUI and Compose `sectionContent`): it receives the group as one SettingsSection and `select(item)`, which runs a row of the group (the status action, or the guide, which the component still presents) and returns whether the row was one; the page lists the section among its own and hands its rows to `select` first. The group's rows are keyed `notifications` and `backgroundDelivery`, so the page's own rows keep other keys. Pair it with PermissionPrompt(softAsk) for the first ask and NotificationPreferences for in-app switches. Label helpers on the native kits: notificationStatusLabel, backgroundDeliveryLabel. For Android (Flutter and Compose), `residentMode` adds the resident connection switch, keyed `residentConnection`, and while it is on the battery optimization row `residentBattery` can appear. The `residentModeChange` callback receives the new boolean value. The battery row runs `openBatterySettings`. A page using the section form forwards the toggle from its own `onToggle` to `select`. Compose places the explanation under the row title. Flutter uses it as the section footer unless the host provides one.",
+        "zh": "行：「新消息通知」及其状态（statusAction：能申请时由宿主申请权限，否则打开系统设置；不传回调时该行只是信息），传了 `background` 时还有「后台接收消息」，点开为 BottomSheet 引导：为什么要后台运行、同值的「电池使用」（openBatterySettings），以及提示允许自启动后宿主给的 vendorActions。分组经 SettingsList 绘制，其分组支持 `footer`。不用 section 插槽时组件自己画成一份只有这一组的列表。设置页本身已是一个 SettingsList 时改用分组形态（Vue `#section`，Flutter `sectionBuilder`，SwiftUI 与 Compose `sectionContent`）：拿到作为一个 SettingsSection 的这一组和 `select(item)`，后者执行这一组的行（状态动作，或仍由组件呈现的引导）并返回该行是否属于这一组；设置页把这一组排进自己的分组，行先交给 `select`。这一组的行 key 为 `notifications` 与 `backgroundDelivery`，设置页自己的行用别的 key。首次询问配合 PermissionPrompt(softAsk)，应用内开关用 NotificationPreferences。原生端文案函数：notificationStatusLabel、backgroundDeliveryLabel。Android（Flutter 和 Compose）通过 `residentMode` 显示常驻连接开关，key 为 `residentConnection`，开着时可显示关闭电池优化行 `residentBattery`。回调 `residentModeChange` 收到新的布尔值，电池行执行 `openBatterySettings`。用分组形态的设置页在自己的 `onToggle` 里也先把开关行交给 `select`。Compose 将说明放在行标题下方。Flutter 在宿主未传入自定义页脚时用说明作为分组页脚。"
       }
     },
     {
