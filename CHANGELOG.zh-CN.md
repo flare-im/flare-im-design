@@ -6,6 +6,8 @@
 
 ### 设计系统与跨端组件
 
+- 四端图标库新增统计图表 `chart` 和礼物 `gift`，在契约顺序中分别位于第 112 和 113 位。
+
 - **Web IM 应用对齐 Flutter：Vue 应用原先自己画的部件进 Kit**（Vue Kit 与契约；Flutter 已有）。
   - 新增 `UnreadBadge`（Vue / Flutter `FlareUnreadBadge`：`count`、`dot`、`quiet`、`maxCount`，Vue 另有 `more`，文字走 `flareCountBadgeText`）与 `ActivityList`（Vue / Flutter `FlareActivityList` 与 `FlareActivityItem`：`items`、`emptyText`，绑定时才有 `select`，`footer` 插槽）。
   - Vue `useFlareLoadMoreWhenVisible(target, onVisible, { rootMargin = "400px", enabled, root })`：用 IntersectionObserver 实现 Flutter 的「离底 400px 读下一页」；没有 IntersectionObserver 时什么都不做。

@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { flareIconNames, flareIcons, type FlareIconName } from "./icons";
 
 describe("semantic icon registry", () => {
-  it("holds the 111-name contract shared by the four kits", () => {
-    expect(flareIconNames).toHaveLength(111);
+  it("holds the 113-name contract shared by the four kits", () => {
+    expect(flareIconNames).toHaveLength(113);
     for (const name of ["recall", "unpin", "merge-forward", "multi-select", "read", "mark-unread", "clear-history", "end-call", "remove-member", "transfer-owner", "silence", "report", "mini-app"] as FlareIconName[]) {
       expect(flareIconNames).toContain(name);
     }
     expect(flareIconNames).not.toContain("heart-filled" as FlareIconName);
     expect(flareIconNames).not.toContain("bookmark" as FlareIconName);
-    expect(flareIconNames.slice(99)).toEqual(["pin-self", "diagnostics", "card", "id", "join-request", "storage", "red-packet", "plugin", "locate", "wallet", "scan", "flashlight"]);
+    expect(flareIconNames.slice(99)).toEqual(["pin-self", "diagnostics", "card", "id", "join-request", "storage", "red-packet", "plugin", "locate", "wallet", "scan", "flashlight", "chart", "gift"]);
   });
 
   it("has the generic plugin glyph, a line puzzle piece", () => {
@@ -25,8 +25,14 @@ describe("semantic icon registry", () => {
 
   it("extends the stable wallet position with scanner controls", () => {
     expect(flareIconNames[108]).toBe("wallet");
-    expect(flareIconNames.slice(-2)).toEqual(["scan", "flashlight"]);
+    expect(flareIconNames.slice(109, 111)).toEqual(["scan", "flashlight"]);
     expect((flareIcons.wallet as { displayName?: string }).displayName).toBe("Wallet");
+  });
+
+  it("ends with the chart and gift glyphs", () => {
+    expect(flareIconNames.slice(-2)).toEqual(["chart", "gift"]);
+    expect((flareIcons.chart as { displayName?: string }).displayName).toBe("ChartColumn");
+    expect((flareIcons.gift as { displayName?: string }).displayName).toBe("Gift");
   });
 
   it("draws the kit's own red packet glyph, which no icon library has", () => {

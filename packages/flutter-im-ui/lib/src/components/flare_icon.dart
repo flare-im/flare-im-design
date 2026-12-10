@@ -124,6 +124,8 @@ const List<String> flareIconNames = <String>[
   'wallet',
   'scan',
   'flashlight',
+  'chart',
+  'gift',
 ];
 
 /// Maps each semantic name in [flareIconNames] to the closest Material glyph.
@@ -248,6 +250,8 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'wallet': Icons.account_balance_wallet_outlined,
   'scan': Icons.qr_code_scanner,
   'flashlight': Icons.flashlight_on_outlined,
+  'chart': Icons.bar_chart_outlined,
+  'gift': Icons.card_giftcard_outlined,
 };
 
 /// The red packet as a line glyph — the card's small envelope (rounded body,

@@ -59,7 +59,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The icon registry contract: the same 111 kebab-case names, in the same order, as the other three kits. */
+/** The icon registry contract: the same 113 kebab-case names, in the same order, as the other three kits. */
 class IconLibraryTest {
     private val canonical = listOf(
         "search", "send", "more", "back", "close", "check", "add", "remove", "edit", "delete",
@@ -73,11 +73,12 @@ class IconLibraryTest {
         "end-call", "switch-camera", "screen-share", "play", "pause", "expand", "collapse", "zoom-in", "zoom-out", "rotate",
         "group", "admin", "remove-member", "transfer-owner", "silence", "report", "chevron-up", "chevron-left", "keyboard", "mini-app",
         "pin-self", "diagnostics", "card", "id", "join-request", "storage",
-        "red-packet", "plugin", "locate", "wallet", "scan", "flashlight",
+        "red-packet", "plugin", "locate", "wallet", "scan", "flashlight", "chart", "gift",
     )
 
     @Test fun kebabCaseNamesInCanonicalOrder() {
-        assertEquals(111, flareIconNames.size)
+        assertEquals(113, flareIconNames.size)
+        assertEquals(listOf("chart", "gift"), flareIconNames.takeLast(2))
         assertEquals(canonical, flareIconNames)
         assertEquals(flareIconNames.size, flareIconNames.toSet().size, "names are unique")
         for (name in flareIconNames) assertTrue(Regex("^[a-z]+(-[a-z]+)*$").matches(name), "$name is kebab-case")

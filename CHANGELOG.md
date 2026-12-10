@@ -6,6 +6,8 @@ This is the target Stable release, not a published version. Package metadata rem
 
 ### Design System And Packages
 
+- The four icon registries now include `chart` for analytics and `gift` for rewards. They occupy positions 112 and 113 in the shared order.
+
 - **Vue plugin details and long forms:** optional page presentation uses the shared responsive drawer and screen; page forms keep a scrolling body and persistent submit footer. Loaded details survive read failures and refreshes, with a separate next-page error and repeatable retry signal. Empty documents have an explicit empty state, sole settings forms open directly, service navigation is separated from direct commands, and narrow record rows place actions below their content. Contact search distinguishes no matches from an empty directory. Native UI is unchanged.
 
 - **Web IM parity with Flutter: the kit pieces the Vue app was drawing itself** (Vue kit, contract; Flutter already had them).

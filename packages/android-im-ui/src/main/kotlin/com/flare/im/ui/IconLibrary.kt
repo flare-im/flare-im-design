@@ -94,6 +94,8 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.FlashlightOn
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Report
@@ -187,7 +189,7 @@ internal val FlareRichTextGlyph: ImageVector =
         .build()
 
 /**
- * Cross-platform icon-library composable. Maps a fixed set of 111 semantic
+ * Cross-platform icon-library composable. Maps a fixed set of 113 semantic
  * names to the closest Material [ImageVector]s so every Flare platform can
  * share one naming contract. Outlined where Material has an outlined glyph;
  * the auto-mirrored variant wherever Material ships one, so the glyph follows
@@ -312,9 +314,11 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "locate" to Icons.Outlined.MyLocation,
     // The 我 page's wallet entry (the red packet plugin's account-entry).
     "wallet" to Icons.Outlined.AccountBalanceWallet,
+    "chart" to Icons.Outlined.BarChart,
+    "gift" to Icons.Outlined.CardGiftcard,
 )
 
-/** The 109 semantic icon names, in canonical order (the order of the Vue registry). */
+/** The 113 semantic icon names, in canonical order (the order of the Vue registry). */
 val flareIconNames: List<String> = listOf(
     "search", "send", "more", "back", "close", "check", "add", "remove",
     "edit", "delete", "heart", "comment", "chats", "moments", "share", "camera",
@@ -335,7 +339,7 @@ val flareIconNames: List<String> = listOf(
     "group", "admin", "remove-member", "transfer-owner", "silence", "report",
     "chevron-up", "chevron-left", "keyboard", "mini-app",
     "pin-self", "diagnostics", "card", "id", "join-request", "storage",
-    "red-packet", "plugin", "locate", "wallet", "scan", "flashlight",
+    "red-packet", "plugin", "locate", "wallet", "scan", "flashlight", "chart", "gift",
 )
 
 /** The glyph a name outside the registry draws: the neutral extension glyph, never a question mark or a blank. */

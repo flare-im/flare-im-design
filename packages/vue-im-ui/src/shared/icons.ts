@@ -102,6 +102,7 @@ import {
   AppsOutline,
   AlertCircleOutline,
   BarChartOutline,
+  GiftOutline,
   GlobeOutline,
   BookmarkOutline,
   BugOutline,
@@ -235,6 +236,8 @@ export const flareIcons = {
   wallet: WalletOutline,
   scan: ScanOutline,
   flashlight: FlashlightOutline,
+  chart: BarChartOutline,
+  gift: GiftOutline,
 } satisfies Record<string, Component>;
 
 export type FlareIconName = keyof typeof flareIcons;

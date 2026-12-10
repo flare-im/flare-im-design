@@ -14,9 +14,12 @@ final class IconRegistryTests: XCTestCase {
         "mini-app",
     ]
 
-    func testTheRegistryHas111NamesAndEveryNameResolves() {
-        XCTAssertEqual(flareIconNames.count, 111)
-        XCTAssertEqual(flareIconNames.suffix(4), ["locate", "wallet", "scan", "flashlight"], "shared registry order includes scanning controls")
+    func testTheRegistryHas113NamesAndEveryNameResolves() {
+        XCTAssertEqual(flareIconNames.count, 113)
+        XCTAssertEqual(flareIconNames.suffix(6), ["locate", "wallet", "scan", "flashlight", "chart", "gift"])
+        XCTAssertEqual(flareIconNames.suffix(2), ["chart", "gift"])
+        XCTAssertEqual(flareIconMap["chart"], "chart.bar")
+        XCTAssertEqual(flareIconMap["gift"], "gift")
         XCTAssertEqual(Set(flareIconNames).count, flareIconNames.count, "names are unique")
         XCTAssertEqual(Set(flareIconMap.keys), Set(flareIconNames), "every name has exactly one symbol")
         XCTAssertEqual(added.count, 40)

@@ -6,16 +6,21 @@ import 'package:flutter_test/flutter_test.dart';
 // The semantic icon registry: one fixed vocabulary, the same names in the same
 // order on Vue / Flutter / SwiftUI / Compose, each name drawn by one glyph.
 void main() {
-  test('the registry holds 111 unique names, each with a glyph, in order', () {
-    expect(flareIconNames, hasLength(111));
-    expect(flareIconNames.toSet(), hasLength(111));
+  test('the registry holds 113 unique names, each with a glyph, in order', () {
+    expect(flareIconNames, hasLength(113));
+    expect(flareIconNames.toSet(), hasLength(113));
     // Stable positions precede the scanner controls added to all four kits.
     expect(flareIconNames.sublist(107), [
       'locate',
       'wallet',
       'scan',
       'flashlight',
+      'chart',
+      'gift',
     ]);
+    expect(flareIconNames.sublist(111), ['chart', 'gift']);
+    expect(flareIconMap['chart'], Icons.bar_chart_outlined);
+    expect(flareIconMap['gift'], Icons.card_giftcard_outlined);
     expect(flareIconMap['wallet'], Icons.account_balance_wallet_outlined);
     expect(flareIconMap.keys.toList(), flareIconNames);
     // The shared prefix of the contract order: chats and moments follow comment.
