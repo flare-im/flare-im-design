@@ -57,7 +57,7 @@ class FlarePluginSectionHeader extends StatelessWidget {
               // R1: textRole.section in secondary text, never the brand.
               style: TextStyle(
                 fontSize: FlareTextRoles.section.fontSize,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: colors.textSecondary,
               ),
             ),

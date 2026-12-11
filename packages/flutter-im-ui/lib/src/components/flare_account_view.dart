@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart'
-    show FlareButtonVariant, FlareControlSize;
+    show
+        FlareButtonVariant,
+        FlareControlSize,
+        FlareSettingKind,
+        FlareSettingsItem;
 import '../models/plugin_layout.dart';
 import '../models/plugin_view.dart';
 import '../tokens/flare_strings.dart';
@@ -13,6 +17,7 @@ import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_plugin_view.dart';
 import 'flare_result_view.dart' show FlareDescriptionRows;
+import 'flare_settings_list.dart' show FlareSettingsRow;
 import 'flare_status_banner.dart';
 import 'flare_tag.dart';
 
@@ -321,8 +326,10 @@ class _FlareAccountViewState extends State<FlareAccountView> {
     String? inlineFormTitle,
     String? inlineFormDescription,
     bool showError = true,
+    Widget? listLead,
   }) => FlarePluginView(
     key: key,
+    listLead: listLead,
     resolveUser: widget.resolveUser,
     viewerId: widget.viewerId,
     fileStates: widget.fileStates,
@@ -397,11 +404,12 @@ class _FlareAccountViewState extends State<FlareAccountView> {
     child: child,
   );
 
+  // The flow's stage (填写信息 / 核对信息) is emphasised by weight only: brand colour stays with actions and links.
   Widget _copy(String key, FlareColors colors, {bool emphasis = false}) => Text(
     _presentation[key] as String,
     style: TextStyle(
-      color: emphasis ? colors.primaryText : colors.textSecondary,
-      fontWeight: emphasis ? FontWeight.w600 : FontWeight.w400,
+      color: colors.textSecondary,
+      fontWeight: emphasis ? FontWeight.w500 : FontWeight.w400,
       fontSize: FlareSizes.fontSizeSm,
     ),
   );
@@ -430,38 +438,61 @@ class _FlareAccountViewState extends State<FlareAccountView> {
   }
 
   Widget _sectionTitle(String title, FlareColors colors) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: FlareSizes.spacingMd),
+    padding: const EdgeInsets.only(
+      top: FlareSizes.spacingMd,
+      bottom: FlareSizes.spacingSm,
+    ),
     child: Semantics(
       header: true,
-      child: Text(
-        title,
-        style: TextStyle(
-          color: colors.textPrimary,
-          fontWeight: FontWeight.w600,
-          fontSize: FlareSizes.fontSizeXl,
-        ),
-      ),
+      child: Text(title, style: _groupTitleStyle(colors)),
     ),
   );
 
+  /// A group's title (账户与安全 / 账单明细 / a flow's section): one quiet label over its group, as the Vue kit's
+  /// account view and plugin list titles — the host's bar already carries the page title.
+  TextStyle _groupTitleStyle(FlareColors colors) => TextStyle(
+    color: colors.textSecondary,
+    fontWeight: FontWeight.w500,
+    fontSize: FlareSizes.fontSizeSm,
+  );
+
   /// The service list (R2.1): list cards by `group`, the danger rows in a
-  /// card of their own, last, every one confirmed.
-  Widget _services(List<FlarePluginAction> actions, FlareColors colors) =>
-      Column(
-        key: const ValueKey('flare-account-services'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_hasCopy('servicesTitle'))
-            _sectionTitle(_presentation['servicesTitle'] as String, colors)
-          else
-            const SizedBox(height: FlareSizes.spacingLg),
+  /// card of their own, last, every one confirmed. The account information
+  /// ([information], W-06) is the first row of its first untitled card.
+  Widget _services(
+    List<FlarePluginAction> actions,
+    Widget? information,
+    FlareColors colors,
+  ) {
+    if (actions.isEmpty && information == null) return const SizedBox.shrink();
+    return Column(
+      key: const ValueKey('flare-account-services'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_hasCopy('servicesTitle'))
+          _sectionTitle(_presentation['servicesTitle'] as String, colors)
+        else
+          const SizedBox(height: FlareSizes.spacingLg),
+        if (actions.isEmpty)
+          Container(
+            decoration: BoxDecoration(
+              color: colors.bgPrimary,
+              borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
+              border: Border.all(color: colors.borderSecondary),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: information,
+          )
+        else
           _actions(
             _projection(actions: actions),
             layout: FlarePluginActionLayout.list,
             showError: false,
+            listLead: information,
           ),
-        ],
-      );
+      ],
+    );
+  }
 
   Widget _shortcuts(List<FlarePluginAction> actions, FlareColors colors) =>
       Column(
@@ -609,22 +640,20 @@ class _FlareAccountViewState extends State<FlareAccountView> {
                 _hasCopy('sectionTitle')
                     ? _presentation['sectionTitle'] as String
                     : strings.accountTransactions,
-                style: TextStyle(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: FlareSizes.fontSize3xl,
-                ),
+                style: _groupTitleStyle(colors),
               ),
             ),
           ),
         ..._ledger(colors, strings),
-        ..._informationWidgets(
-          structured ? fields.skip(1).toList() : const [],
-          information,
+        _services(
+          services,
+          _informationRow(
+            structured ? fields.skip(1).toList() : const [],
+            information,
+            strings,
+          ),
           colors,
-          strings,
         ),
-        if (services.isNotEmpty) _services(services, colors),
       ],
     );
   }

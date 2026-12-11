@@ -139,19 +139,33 @@ extension _FlarePluginViewPlacements on FlarePluginViewState {
       for (final action in actions)
         if (action.style == FlarePluginActionStyle.danger) action,
     ];
+    final groups = flarePluginListGroups([
+      for (final action in actions)
+        if (!danger.contains(action)) action,
+    ]);
+    String? titleOf(String? group) => switch (group) {
+      'common' => strings.pluginViewGroupCommon,
+      'records' => strings.pluginViewGroupRecords,
+      _ => null,
+    };
+    final lead = widget.listLead;
+    final leadsFirst =
+        lead != null &&
+        groups.isNotEmpty &&
+        titleOf(groups.first.group) == null;
     final cards = [
-      for (final group in flarePluginListGroups([
-        for (final action in actions)
-          if (!danger.contains(action)) action,
-      ]))
+      if (lead != null && !leadsFirst)
+        _listCard(
+          const [],
+          key: const ValueKey('flare-plugin-list-lead'),
+          lead: lead,
+        ),
+      for (final (index, group) in groups.indexed)
         _listCard(
           group.actions,
           key: ValueKey('flare-plugin-list-${group.group ?? 'all'}'),
-          title: switch (group.group) {
-            'common' => strings.pluginViewGroupCommon,
-            'records' => strings.pluginViewGroupRecords,
-            _ => null,
-          },
+          title: titleOf(group.group),
+          lead: index == 0 && leadsFirst ? lead : null,
         ),
       if (danger.isNotEmpty)
         _listCard(
@@ -168,12 +182,13 @@ extension _FlarePluginViewPlacements on FlarePluginViewState {
     ];
   }
 
-  /// A titled list card of actions (R2.1–R2.3).
+  /// A titled list card of actions (R2.1–R2.3), after an optional [lead] row.
   Widget _listCard(
     List<FlarePluginAction> actions, {
     Key? key,
     String? title,
     bool danger = false,
+    Widget? lead,
   }) {
     final colors = FlareColors.of(context);
     return Column(
@@ -190,7 +205,7 @@ extension _FlarePluginViewPlacements on FlarePluginViewState {
                 title,
                 style: TextStyle(
                   fontSize: FlareTextRoles.section.fontSize,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   color: colors.textSecondary,
                 ),
               ),
@@ -206,7 +221,16 @@ extension _FlarePluginViewPlacements on FlarePluginViewState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            children: _listRows(actions, danger: danger),
+            children: [
+              ?lead,
+              if (lead != null && actions.isNotEmpty)
+                Divider(
+                  height: 1,
+                  indent: FlareSizes.spacingMd,
+                  color: colors.borderSecondary,
+                ),
+              ..._listRows(actions, danger: danger),
+            ],
           ),
         ),
       ],

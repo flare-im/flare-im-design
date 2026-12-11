@@ -78,13 +78,16 @@ internal fun PluginActionListCard(
     disabled: Boolean,
     onRun: (PluginViewAction) -> Unit,
     busyActionId: String? = null,
+    /** A row before the actions in the same card (the account information, W-06). */
+    lead: (@Composable () -> Unit)? = null,
 ) {
-    if (actions.isEmpty()) return
+    if (actions.isEmpty() && lead == null) return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
         title?.let { PluginSectionTitle(it) }
         Column(Modifier.pluginListCard()) {
+            lead?.invoke()
             actions.forEachIndexed { index, action ->
-                if (index > 0) FlareGroupedCardDivider()
+                if (index > 0 || lead != null) FlareGroupedCardDivider()
                 SettingsRow(
                     item = SettingsItem(
                         key = action.id, label = action.label, icon = action.icon,

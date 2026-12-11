@@ -396,7 +396,7 @@ public struct FlareAccountView: View {
                     if entries.isEmpty { walletSetup } else { walletOverview }
                     if !presentation.shortcuts.isEmpty {
                         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-                            if let title = view.presentation?.props["shortcutsTitle"]?.stringValue, !title.isEmpty { sectionHeading(title) }
+                            if let title = view.presentation?.props["shortcutsTitle"]?.stringValue, !title.isEmpty { groupHeading(title) }
                             actions(projection(actions: presentation.shortcuts), layout: .compact)
                         }
                     }
@@ -408,7 +408,7 @@ public struct FlareAccountView: View {
                     flowIntroduction
                     if let result = FlareAccountFlowResult(view) { StatusBannerView(text: result.text, tone: result.tone) }
                     VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
-                        if let title = view.presentation?.props["sectionTitle"]?.stringValue { sectionHeading(title) }
+                        if let title = view.presentation?.props["sectionTitle"]?.stringValue { groupHeading(title) }
                         actions(projection(fields: view.fields, actions: presentation.primary, blocks: view.blocks),
                                 layout: .compact, showError: presentation.services.isEmpty, inlineId: flowInlineId)
                         if offline, !presentation.primary.isEmpty { offlineCaption }
@@ -432,8 +432,7 @@ public struct FlareAccountView: View {
                         if !urgent.isEmpty { actions(projection(blocks: urgent)) }
                         if showsErrorBanner, let error, !error.isEmpty { StatusBannerView(text: error, tone: .danger) }
                     }
-                    if !view.fields.isEmpty || view.presentation?.props["sectionTitle"] != nil { Text(view.presentation?.props["sectionTitle"]?.stringValue ?? strings.accountTransactions).font(.system(size: FlareSizes.fontSize3xl * scale, weight: .semibold))
-                        .foregroundColor(colors.textPrimary).accessibilityAddTraits(.isHeader) }
+                    if !view.fields.isEmpty || view.presentation?.props["sectionTitle"] != nil { groupHeading(view.presentation?.props["sectionTitle"]?.stringValue ?? strings.accountTransactions) }
                     if entries.isEmpty, let clearFilters {
                         // 5.8: nothing under the filter: say so and offer to clear it.
                         EmptyStateView(title: strings.pluginViewFilterEmpty, icon: "clock",
@@ -486,9 +485,10 @@ public struct FlareAccountView: View {
         Text(title).font(.system(size: FlareSizes.fontSizeXl * scale, weight: .semibold))
             .foregroundColor(colors.textPrimary).accessibilityAddTraits(.isHeader)
     }
-    /// R1: a group's title (13/600, secondary).
+    /// R1: a group's title (我的钱包 / 账户与安全 / 账单明细 / a flow's section) — one quiet label over its group, as the
+    /// Vue kit's: the host's bar already carries the page title.
     private func groupHeading(_ title: String) -> some View {
-        Text(title).font(.system(size: FlareSizes.fontSizeMd * scale, weight: .semibold))
+        Text(title).font(.system(size: FlareSizes.fontSizeSm * scale, weight: .medium))
             .foregroundColor(colors.textSecondary).accessibilityAddTraits(.isHeader)
     }
     private func dayHeading(_ label: String) -> some View {
@@ -527,9 +527,12 @@ public struct FlareAccountView: View {
     }
     private var listDivider: some View { Divider().overlay(colors.borderSecondary) }
     /// R2.1: the list cards — common, then records and settings when the actions declare groups, else one card under
-    /// the services title — closing with the account information row (5.1).
+    /// the services title — the account information row (W-06) first in the first ungrouped card, else in a card of its
+    /// own before them, as the Vue and Flutter kits.
     @ViewBuilder private func listCards(_ list: [PluginViewAction], information: Bool) -> some View {
         let groups = PluginExperienceRules.listGroups(list)
+        let leadsFirst = information && groups.first.map { $0.group == nil } == true
+        if information, !leadsFirst { listCard { informationRow } }
         ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
             VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
                 if let title = group.group.map({ $0 == "records" ? strings.pluginViewGroupRecords : strings.pluginViewGroupCommon })
@@ -537,15 +540,14 @@ public struct FlareAccountView: View {
                     groupHeading(title)
                 }
                 listCard {
+                    if leadsFirst, index == 0 { informationRow }
                     ForEach(Array(group.actions.enumerated()), id: \.element.id) { row, action in
-                        if row > 0 { listDivider }
+                        if row > 0 || (leadsFirst && index == 0) { listDivider }
                         listRow(action)
                     }
-                    if information, index == groups.count - 1 { listDivider; informationRow }
                 }
             }
         }
-        if information, groups.isEmpty { listCard { informationRow } }
     }
     /// The kit settings row (the action's icon in the leading slot, chevron on a destination); an action with a
     /// confirmation or a form stays a ``PluginView`` row so its guards run.
@@ -666,7 +668,7 @@ public struct FlareAccountView: View {
         return VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
             if phone {
                 FlareAccountHeaderLayout {
-                    sectionHeading(title)
+                    groupHeading(title)
                     eyeKey
                 }
             }
@@ -795,7 +797,7 @@ public struct FlareAccountView: View {
     private var flowIntroduction: some View {
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             if let step = view.presentation?.props["stepLabel"]?.stringValue, !step.isEmpty {
-                Text(step).font(.system(size: FlareSizes.fontSizeSm * scale, weight: .semibold)).foregroundColor(colors.primaryText)
+                Text(step).font(.system(size: FlareSizes.fontSizeSm * scale, weight: .medium)).foregroundColor(colors.textSecondary)
             }
             if let title = view.presentation?.props["summaryTitle"]?.stringValue, !title.isEmpty { sectionHeading(title) }
             if let description = view.presentation?.props["description"]?.stringValue, !description.isEmpty {
@@ -818,7 +820,7 @@ public struct FlareAccountView: View {
     }
     @ViewBuilder private var legacyIntroduction: some View {
         if let step = view.presentation?.props["stepLabel"]?.stringValue, !step.isEmpty {
-            Text(step).font(.system(size: FlareSizes.fontSizeSm * scale, weight: .semibold)).foregroundColor(colors.primaryText)
+            Text(step).font(.system(size: FlareSizes.fontSizeSm * scale, weight: .medium)).foregroundColor(colors.textSecondary)
         }
         if let title = view.presentation?.props["summaryTitle"]?.stringValue, !title.isEmpty { sectionHeading(title) }
         if let description = view.presentation?.props["description"]?.stringValue, !description.isEmpty {

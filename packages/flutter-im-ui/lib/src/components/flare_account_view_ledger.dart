@@ -106,14 +106,10 @@ extension _FlareAccountViewLedger on _FlareAccountViewState {
                   header: true,
                   child: Text(
                     _presentation['sectionTitle'] as String,
-                    style: TextStyle(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: FlareSizes.fontSizeXl,
-                    ),
+                    style: _groupTitleStyle(colors),
                   ),
                 ),
-                const SizedBox(height: FlareSizes.spacingMd),
+                const SizedBox(height: FlareSizes.spacingSm),
               ],
               _actions(
                 _projection(
@@ -137,7 +133,7 @@ extension _FlareAccountViewLedger on _FlareAccountViewState {
           colors,
           key: const ValueKey('flare-account-receipt'),
         ),
-        if (remaining.isNotEmpty) _services(remaining, colors),
+        _services(remaining, null, colors),
         if (inlineAction == null && (widget.error?.isNotEmpty ?? false)) ...[
           const SizedBox(height: FlareSizes.spacingMd),
           FlareStatusBanner(text: widget.error!, tone: FlareStatusTone.danger),
@@ -147,64 +143,28 @@ extension _FlareAccountViewLedger on _FlareAccountViewState {
   }
 
   /// W-06: account information is a row of a list card ("账户信息 ›") that
-  /// opens its details as a description list in a panel.
-  List<Widget> _informationWidgets(
+  /// opens its details as a description list in a panel; the service list
+  /// draws it first ([_services]).
+  Widget? _informationRow(
     List<FlarePluginField> fields,
     List<FlarePluginBlock> blocks,
-    FlareColors colors,
     FlareStrings strings,
   ) {
-    if (fields.isEmpty && blocks.isEmpty) return const [];
+    if (fields.isEmpty && blocks.isEmpty) return null;
     final title = _hasCopy('informationTitle')
         ? _presentation['informationTitle'] as String
         : strings.accountInformation;
-    return [
-      const SizedBox(height: FlareSizes.spacingLg),
-      Container(
-        decoration: BoxDecoration(
-          color: colors.bgPrimary,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
-          border: Border.all(color: colors.borderSecondary),
+    return KeyedSubtree(
+      key: const ValueKey('flare-account-information'),
+      child: FlareSettingsRow(
+        item: FlareSettingsItem(
+          key: 'information',
+          label: title,
+          kind: FlareSettingKind.navigation,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Semantics(
-          button: true,
-          child: InkWell(
-            key: const ValueKey('flare-account-information'),
-            onTap: () => _information(title, fields, blocks),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: FlareSizes.touchTarget,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: FlareSizes.spacingMd,
-                  vertical: FlareSizes.spacingMd,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          color: colors.textPrimary,
-                          fontSize: FlareSizes.fontSizeLg,
-                        ),
-                      ),
-                    ),
-                    FlareIcon(
-                      'chevron-right',
-                      size: FlareSizes.iconSizeSm,
-                      color: colors.textTertiary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        onSelect: (_) => _information(title, fields, blocks),
       ),
-    ];
+    );
   }
 
   Future<void> _information(

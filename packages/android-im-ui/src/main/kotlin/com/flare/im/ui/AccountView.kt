@@ -210,8 +210,8 @@ internal fun AccountViewContent(
     }
     fun projection(fields: List<PluginViewField> = emptyList(), actions: List<PluginViewAction> = emptyList(), blocks: List<PluginBlock> = emptyList()) =
         view.copy(fields = fields, actions = actions, blocks = blocks, menuActions = emptyList(), detail = false, nextCursor = null, presentation = null)
-    val actions: @Composable (PluginViewModel, AccountEntry?, PluginViewActionLayout, Boolean) -> Unit = { projected, entry, layout, showError ->
-        PluginView(view = projected, embedded = true, busy = offline,
+    val actionsLed: @Composable (PluginViewModel, AccountEntry?, PluginViewActionLayout, Boolean, (@Composable () -> Unit)?) -> Unit = { projected, entry, layout, showError, lead ->
+        PluginView(view = projected, embedded = true, busy = offline, listLead = lead,
             actionLayout = layout, showError = showError, resolveUser = resolveUser, viewerId = viewerId,
             labelRows = account.layout == AccountLayout.Flow,
             inlineFormActionId = flowInlineId.takeIf { entry == null && projected.actions == account.primary },
@@ -224,6 +224,13 @@ internal fun AccountViewContent(
                 if (entry != null && binding != null && entry.block.actions.firstOrNull { it.id == id }?.form.isNullOrEmpty()) selectedId = null
                 emit(id, if (entry == null || binding == null) payload else payload.copy(row = PluginActionRow(entry.row.key, binding.input)))
             } })
+    }
+    val actions: @Composable (PluginViewModel, AccountEntry?, PluginViewActionLayout, Boolean) -> Unit = { projected, entry, layout, showError ->
+        actionsLed(projected, entry, layout, showError, null)
+    }
+    // W-06: the account information is the first row of the service list's first card (the information panel opens).
+    val informationRow: @Composable () -> Unit = {
+        AccountInformationRow(presentation["informationTitle"] as? String ?: strings.accountInformation) { information = true }
     }
     if (!view.available) { actions(view, null, PluginViewActionLayout.Inline, true); return }
     val maxContentWidth = flareContentMaxWidth(contentMaxWidth)
@@ -241,21 +248,22 @@ internal fun AccountViewContent(
         if (account.layout == AccountLayout.Flow) {
             item(key = "account:introduction") {
                 Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                    (presentation["stepLabel"] as? String)?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.primaryText, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.SemiBold) }
+                    (presentation["stepLabel"] as? String)?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.Medium) }
                     (presentation["summaryTitle"] as? String)?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
                     (presentation["description"] as? String)?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm) }
                 }
             }
             accountFlowResult(view)?.let { result -> item(key = "account:result") { StatusBanner(text = result.text, tone = result.tone) } }
             item(key = "account:flow") {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(FlareSizes.radiusLg)).background(colors.bgSecondary).padding(FlareSizes.spacingLg), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
-                    (presentation["sectionTitle"] as? String)?.let { Text(it, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
+                // The flow sits on the page (no filled box): one surface, groups are the list cards.
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
+                    (presentation["sectionTitle"] as? String)?.let { PluginSectionTitle(it) }
                     actions(projection(fields = view.fields, actions = account.primary, blocks = view.blocks), null, PluginViewActionLayout.Compact, account.services.isEmpty())
                 }
             }
             if (account.services.isNotEmpty()) item(key = "account:services") {
-                Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
-                    (presentation["servicesTitle"] as? String)?.let { Text(it, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
+                Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                    (presentation["servicesTitle"] as? String)?.let { PluginSectionTitle(it) }
                     // R2.1: list cards by group, danger in its own card.
                     actions(projection(actions = account.services), null, PluginViewActionLayout.Groups, flowInlineId == null)
                 }
@@ -267,7 +275,7 @@ internal fun AccountViewContent(
                 val pc = !phone && entries.isNotEmpty()
                 Column(if (pc) Modifier.semantics { contentDescription = title } else Modifier, verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
                     if (!pc) AccountHeader {
-                        Text(title, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                        PluginSectionTitle(title)
                         // 5.2: no wallet, no balance to hide.
                         if (entries.isNotEmpty()) AccountMaskKey(hidden) { hidden = !hidden }
                     }
@@ -318,7 +326,7 @@ internal fun AccountViewContent(
             }
             if (account.shortcuts.isNotEmpty()) item(key = "account:shortcuts") {
                 Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                    (presentation["shortcutsTitle"] as? String)?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
+                    (presentation["shortcutsTitle"] as? String)?.takeIf { it.isNotEmpty() }?.let { PluginSectionTitle(it) }
                     actions(projection(actions = account.shortcuts), null, PluginViewActionLayout.Compact, false)
                 }
             }
@@ -331,14 +339,13 @@ internal fun AccountViewContent(
                     keys = if (account.primary.isEmpty()) null else ({ quickKeys(projection(actions = account.primary), actions, offline, strings) }),
                 )
             }
-            if (view.fields.isNotEmpty() || otherBlocks.isNotEmpty()) item(key = "account:info") {
-                AccountInformationRow(presentation["informationTitle"] as? String ?: strings.accountInformation) { information = true }
-            }
-            if (account.services.isNotEmpty()) item(key = "account:services") {
-                Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
-                    (presentation["servicesTitle"] as? String)?.let { Text(it, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
+            val informed = view.fields.isNotEmpty() || otherBlocks.isNotEmpty()
+            if (account.services.isNotEmpty() || informed) item(key = "account:services") {
+                Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                    (presentation["servicesTitle"] as? String)?.let { PluginSectionTitle(it) }
                     // R2.1: list cards by group (`group`, the row icon), chevrons on destinations only, danger in its own centred card.
-                    actions(projection(actions = account.services), null, PluginViewActionLayout.Groups, false)
+                    if (account.services.isEmpty()) Column(Modifier.pluginListCard()) { informationRow() }
+                    else actionsLed(projection(actions = account.services), null, PluginViewActionLayout.Groups, false, informationRow.takeIf { informed })
                 }
             }
         } else {
@@ -377,7 +384,7 @@ internal fun AccountViewContent(
         if (presentation["layout"] != "ledger") {
             if (urgent.isNotEmpty()) item(key = "account:notices") { actions(projection(blocks = urgent), null, PluginViewActionLayout.Inline, false) }
         }
-        if (view.fields.isNotEmpty() || presentation["sectionTitle"] is String) item(key = "account:heading") { Text(((view.presentation?.get("props") as? Map<*, *>)?.get("sectionTitle") as? String) ?: strings.accountTransactions, color = colors.textPrimary, fontSize = FlareSizes.fontSize3xl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
+        if (view.fields.isNotEmpty() || presentation["sectionTitle"] is String) item(key = "account:heading") { PluginSectionTitle(((view.presentation?.get("props") as? Map<*, *>)?.get("sectionTitle") as? String) ?: strings.accountTransactions) }
         // R8 / 5.8: the records' empty state is the compact one with the clock.
         if (entries.isEmpty()) item(key = "account:empty") { EmptyState(title = presentation["emptyTitle"] as? String ?: strings.accountEmpty, description = presentation["emptyDescription"] as? String ?: strings.accountEmptyDescription, icon = "clock", compact = true) }
         entries.forEachIndexed { index, entry ->
@@ -425,13 +432,12 @@ internal fun AccountViewContent(
                 }
             }
         }
-        if (otherBlocks.isNotEmpty()) item(key = "account:info") {
-            AccountInformationRow(presentation["informationTitle"] as? String ?: strings.accountInformation) { information = true }
-        }
-        if ((view.actions + view.menuActions).isNotEmpty()) item(key = "account:services") {
-            Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
-                (presentation["servicesTitle"] as? String)?.let { Text(it, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
-                actions(projection(actions = view.actions + view.menuActions), null, PluginViewActionLayout.Groups, false)
+        val services = view.actions + view.menuActions
+        if (services.isNotEmpty() || otherBlocks.isNotEmpty()) item(key = "account:services") {
+            Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                (presentation["servicesTitle"] as? String)?.let { PluginSectionTitle(it) }
+                if (services.isEmpty()) Column(Modifier.pluginListCard()) { informationRow() }
+                else actionsLed(projection(actions = services), null, PluginViewActionLayout.Groups, false, informationRow.takeIf { otherBlocks.isNotEmpty() })
             }
         }
         }
@@ -599,12 +605,10 @@ private fun AccountWalletRow(entry: AccountEntry, hidden: Boolean, disabled: Boo
     }
 }
 
-/** The account information row (5.1): one list row that opens the information panel. */
+/** The account information row (5.1, W-06): the service list's first row; it opens the information panel. */
 @Composable
 private fun AccountInformationRow(title: String, onOpen: () -> Unit) {
-    Column(Modifier.pluginListCard()) {
-        SettingsRow(SettingsItem("account-information", title, icon = "info"), onSelect = { onOpen() })
-    }
+    SettingsRow(SettingsItem("account-information", title, icon = "info"), onSelect = { onOpen() })
 }
 
 /**

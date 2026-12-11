@@ -128,7 +128,7 @@ extension PluginView {
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             if let title {
                 Text(title)
-                    .font(.system(size: FlareTextRoles.section.fontSize * textScale, weight: .semibold))
+                    .font(.system(size: FlareTextRoles.section.fontSize * textScale, weight: .medium))
                     .foregroundColor(colors.textSecondary)
                     .accessibilityAddTraits(.isHeader)
             }

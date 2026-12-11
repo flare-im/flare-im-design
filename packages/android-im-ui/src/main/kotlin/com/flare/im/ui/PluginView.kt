@@ -168,6 +168,11 @@ fun PluginView(
     offline: Boolean = false,
     /** A result view's done key (R7). */
     onDone: (() -> Unit)? = null,
+    /**
+     * A row drawn first in the [PluginViewActionLayout.Groups] layout's first untitled card, above its actions (the
+     * account view's "账户信息 ›", W-06); with no such card it gets a card of its own, first.
+     */
+    listLead: (@Composable () -> Unit)? = null,
 ) = PluginViewContent(
     view = view, icon = icon, busy = busy, busyActionId = busyActionId, error = error, embedded = embedded, inset = inset,
     resolveUser = resolveUser, members = members, membersLoading = membersLoading, membersError = membersError, onMemberSearch = onMemberSearch, onMembersRetry = onMembersRetry, membersRevision = membersRevision,  formErrors = formErrors, settleToken = settleToken, displayName = displayName,
@@ -175,7 +180,7 @@ fun PluginView(
     fileStates = fileStates, onFileAction = onFileAction, onInteractionChanged = onInteractionChanged,
     upgradeStatus = upgradeStatus, upgradeBusy = upgradeBusy, onUpdate = onUpdate, resolveImage = resolveImage, onQrRefresh = onQrRefresh,
     locationStates = locationStates, onLocationAction = onLocationAction, protectedMedia = protectedMedia, onProtectedMediaRead = onProtectedMediaRead,
-    offline = offline, onDone = onDone,
+    offline = offline, onDone = onDone, listLead = listLead,
 )
 
 /**
@@ -251,6 +256,8 @@ internal fun PluginViewContent(
     visible: Boolean = true,
     /** A page filter is applied: an empty rows block says so and offers to clear the filters (5.8). */
     onClearFilters: (() -> Unit)? = null,
+    /** [PluginView]'s list lead. */
+    listLead: (@Composable () -> Unit)? = null,
 ) {
     // A read-only copy acts on nothing, whatever the host passed.
     val onAction = onAction.takeUnless { PluginViewFormat.readOnly(view) }
@@ -607,8 +614,12 @@ internal fun PluginViewContent(
                 val off = locked || onAction == null
                 // R1: groups stand 2xl apart; the danger card is the last of them.
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xl)) {
-                    pluginActionLists(part.actions - danger.toSet()).forEach { group ->
-                        PluginActionListCard(pluginActionListTitle(group.group, strings), group.actions, off, { run(it, PluginActionPayload.Empty) }, busyActionId)
+                    val groups = pluginActionLists(part.actions - danger.toSet())
+                    val leadsFirst = listLead != null && groups.firstOrNull()?.let { pluginActionListTitle(it.group, strings) == null } == true
+                    if (listLead != null && !leadsFirst) PluginActionListCard(null, emptyList(), off, {}, lead = listLead)
+                    groups.forEachIndexed { index, group ->
+                        PluginActionListCard(pluginActionListTitle(group.group, strings), group.actions, off, { run(it, PluginActionPayload.Empty) }, busyActionId,
+                            lead = listLead.takeIf { index == 0 && leadsFirst })
                     }
                     PluginDangerCard(danger, off) { run(it, PluginActionPayload.Empty) }
                 }

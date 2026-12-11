@@ -674,20 +674,13 @@ extension _FlareAccountViewWallet on _FlareAccountViewState {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      color: colors.textPrimary,
-                      fontSize: FlareSizes.fontSizeXl,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text(title, style: _groupTitleStyle(colors)),
                 ),
               ),
               _eye(strings),
             ],
           ),
-          const SizedBox(height: FlareSizes.spacingMd),
+          const SizedBox(height: FlareSizes.spacingSm),
           LayoutBuilder(
             builder: (context, bounds) {
               final columns = columnsOf(bounds.maxWidth);
@@ -715,7 +708,7 @@ extension _FlareAccountViewWallet on _FlareAccountViewState {
                           strings.accountOtherWallets,
                           style: TextStyle(
                             fontSize: FlareTextRoles.section.fontSize,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: colors.textSecondary,
                           ),
                         ),
@@ -774,13 +767,15 @@ extension _FlareAccountViewWallet on _FlareAccountViewState {
           ),
         ],
         if (shortcuts.isNotEmpty) _shortcuts(shortcuts, colors),
-        ..._informationWidgets(
-          entries.isEmpty ? const [] : _view.fields,
-          information,
+        _services(
+          services,
+          _informationRow(
+            entries.isEmpty ? const [] : _view.fields,
+            information,
+            strings,
+          ),
           colors,
-          strings,
         ),
-        if (services.isNotEmpty) _services(services, colors),
       ],
     );
   }

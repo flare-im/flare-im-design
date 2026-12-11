@@ -423,10 +423,27 @@ void main() {
             tester.getBottomLeft(entry).dy,
             lessThanOrEqualTo(tester.getTopLeft(information).dy),
           );
+          // W-06: the information is the first row of the service list's card.
           expect(
-            tester.getBottomLeft(information).dy,
-            lessThanOrEqualTo(tester.getTopLeft(services).dy),
+            find.descendant(of: services, matching: information),
+            findsOneWidget,
           );
+          final firstAction = find.descendant(
+            of: services,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith(
+                    'flare-plugin-action-',
+                  ),
+            ),
+          );
+          if (firstAction.evaluate().isNotEmpty) {
+            expect(
+              tester.getBottomLeft(information).dy,
+              lessThanOrEqualTo(tester.getTopLeft(firstAction.first).dy),
+            );
+          }
         } else if (id == 'openings') {
           for (final label in ['模板', '状态', '原因']) {
             expect(find.text(label), findsOneWidget);

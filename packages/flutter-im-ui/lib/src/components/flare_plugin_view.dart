@@ -101,6 +101,7 @@ class FlarePluginView extends StatefulWidget {
     this.inlineFormDescription,
     this.showError = true,
     this.inset = FlarePluginViewInset.none,
+    this.listLead,
     this.resolveUser,
     this.members = const [],
     this.membersLoading = false,
@@ -200,6 +201,11 @@ class FlarePluginView extends StatefulWidget {
   /// body, available or not, and a card shell kept in a sheet (around the
   /// shell, which keeps its own padding).
   final FlarePluginViewInset inset;
+
+  /// A row drawn first in the [FlarePluginActionLayout.list] layout's first
+  /// untitled card, above its actions (the account view's "账户信息 ›", W-06);
+  /// with no such card it gets a card of its own, first.
+  final Widget? listLead;
   final FlarePluginResolveUser? resolveUser;
 
   /// Candidates for members inputs in action forms.
