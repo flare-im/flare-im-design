@@ -1987,7 +1987,7 @@ public struct FlareTextRole: Sendable {
 /// Flare IM text roles.
 public enum FlareTextRoles {
     public static let title = FlareTextRole(fontSize: 20, lineHeight: 1.2, weight: 700)
-    public static let section = FlareTextRole(fontSize: 13, lineHeight: 1.2, weight: 600)
+    public static let section = FlareTextRole(fontSize: 13, lineHeight: 1.2, weight: 500)
     public static let body = FlareTextRole(fontSize: 14, lineHeight: 1.5, weight: 400)
     public static let caption = FlareTextRole(fontSize: 12, lineHeight: 1.5, weight: 400)
     public static let message = FlareTextRole(fontSize: 15, lineHeight: 1.45, weight: 400)

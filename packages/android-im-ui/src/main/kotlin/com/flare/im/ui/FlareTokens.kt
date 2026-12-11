@@ -1527,7 +1527,7 @@ data class FlareTextRole(val fontSize: TextUnit, val lineHeight: Float, val weig
 /** Flare IM text roles. */
 object FlareTextRoles {
     val Title = FlareTextRole(20.sp, 1.2f, 700)
-    val Section = FlareTextRole(13.sp, 1.2f, 600)
+    val Section = FlareTextRole(13.sp, 1.2f, 500)
     val Body = FlareTextRole(14.sp, 1.5f, 400)
     val Caption = FlareTextRole(12.sp, 1.5f, 400)
     val Message = FlareTextRole(15.sp, 1.45f, 400)

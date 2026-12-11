@@ -1856,7 +1856,7 @@ class FlareTextRole {
 /// Flare IM text roles.
 abstract final class FlareTextRoles {
   static const FlareTextRole title = FlareTextRole(fontSize: 20.0, lineHeight: 1.2, weight: 700);
-  static const FlareTextRole section = FlareTextRole(fontSize: 13.0, lineHeight: 1.2, weight: 600);
+  static const FlareTextRole section = FlareTextRole(fontSize: 13.0, lineHeight: 1.2, weight: 500);
   static const FlareTextRole body = FlareTextRole(fontSize: 14.0, lineHeight: 1.5, weight: 400);
   static const FlareTextRole caption = FlareTextRole(fontSize: 12.0, lineHeight: 1.5, weight: 400);
   static const FlareTextRole message = FlareTextRole(fontSize: 15.0, lineHeight: 1.45, weight: 400);

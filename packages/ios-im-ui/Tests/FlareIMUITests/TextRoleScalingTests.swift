@@ -14,7 +14,7 @@ final class TextRoleScalingTests: XCTestCase {
         XCTAssertEqual(FlareTextRoles.body.font(scaledBy: 1.5),
                        Font.system(size: FlareTextRoles.body.fontSize * 1.5, weight: .regular))
         XCTAssertEqual(FlareTextRoles.section.font(scaledBy: 2),
-                       Font.system(size: FlareTextRoles.section.fontSize * 2, weight: .semibold))
+                       Font.system(size: FlareTextRoles.section.fontSize * 2, weight: .medium))
         XCTAssertEqual(FlareTextRoles.title.font(scaledBy: 1.25),
                        Font.system(size: FlareTextRoles.title.fontSize * 1.25, weight: .bold))
         for invalid in [CGFloat.zero, -1, .nan, .infinity] {

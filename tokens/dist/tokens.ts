@@ -508,7 +508,7 @@ export const flareDesignTokens = {
       "section": {
         "fontSize": "13px",
         "lineHeight": "1.2",
-        "weight": "600"
+        "weight": "500"
       },
       "body": {
         "fontSize": "14px",
