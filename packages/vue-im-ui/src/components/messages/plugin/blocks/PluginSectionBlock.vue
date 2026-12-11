@@ -42,8 +42,8 @@ const { t } = useFlareI18nOptional();
 .flare-plugin-section__label {
   min-width: 0;
   margin: 0;
-  font-size: var(--flare-size-font-size-md);
-  font-weight: var(--flare-size-font-weight-semibold);
+  font-size: var(--flare-size-font-size-sm);
+  font-weight: var(--flare-size-font-weight-medium);
   color: var(--flare-color-text-secondary);
   overflow-wrap: anywhere;
 }

@@ -315,13 +315,15 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
     </section>
     <section v-if="(isWallet ? walletActions.length : secondaryActions.length) || (!isFlow && hasInformation)" class="flare-account-view__navigation">
       <h2 v-if="presentation.servicesTitle">{{ presentation.servicesTitle }}</h2>
-      <!-- W-06: the account information is a row of the destination list that opens its panel, not a floating fold. -->
-      <div v-if="!isFlow && hasInformation" class="flare-account-view__card-list">
-        <FlareSettingsRow :item="{ key: 'information', label: String(presentation.informationTitle ?? t('account.information')), kind: 'navigation' }" data-account-information="true" @select="informationOpen = true" />
+      <!-- W-06 / R2.1: the account information is the first row of the destination list that opens its panel, not a
+           card of its own: the wallet's list cards lead with it; elsewhere it shares one card with the actions. -->
+      <FlarePluginView v-if="isWallet && walletActions.length" :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="walletView" embedded action-layout="roles" overview-part="lists" :busy-action-id="busyActionId" :error="error" :show-error="false" :form-errors="formErrors" :settle-token="settleToken" :members="members" :members-loading="membersLoading" :members-revision="membersRevision" :members-error="membersError" :on-member-search="instance?.vnode.props?.onMemberSearch ? forwardMemberSearch : undefined" :on-members-retry="instance?.vnode.props?.onMembersRetry ? forwardMembersRetry : undefined" :offline="offline" :onAction="instance?.vnode.props?.onAction ? forwardAction : undefined">
+        <template v-if="!isFlow && hasInformation" #listLead><FlareSettingsRow :item="{ key: 'information', label: String(presentation.informationTitle ?? t('account.information')), kind: 'navigation' }" data-account-information="true" @select="informationOpen = true" /></template>
+      </FlarePluginView>
+      <div v-else-if="(!isFlow && hasInformation) || (!isWallet && secondaryActions.length)" class="flare-account-view__card-list">
+        <FlareSettingsRow v-if="!isFlow && hasInformation" :item="{ key: 'information', label: String(presentation.informationTitle ?? t('account.information')), kind: 'navigation' }" data-account-information="true" @select="informationOpen = true" />
+        <FlarePluginView v-if="!isWallet && secondaryActions.length" :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="actionsView" embedded action-layout="list" :busy-action-id="busyActionId" :error="error" :show-error="false" :form-errors="formErrors" :settle-token="settleToken" :members="members" :members-loading="membersLoading" :members-revision="membersRevision" :members-error="membersError" :on-member-search="instance?.vnode.props?.onMemberSearch ? forwardMemberSearch : undefined" :on-members-retry="instance?.vnode.props?.onMembersRetry ? forwardMembersRetry : undefined" :offline="offline" :onAction="instance?.vnode.props?.onAction ? forwardAction : undefined" />
       </div>
-      <!-- R2.1: the wallet's list cards by group (common, records and settings) with each action's icon, then the danger card. -->
-      <FlarePluginView v-if="isWallet && walletActions.length" :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="walletView" embedded action-layout="roles" overview-part="lists" :busy-action-id="busyActionId" :error="error" :show-error="false" :form-errors="formErrors" :settle-token="settleToken" :members="members" :members-loading="membersLoading" :members-revision="membersRevision" :members-error="membersError" :on-member-search="instance?.vnode.props?.onMemberSearch ? forwardMemberSearch : undefined" :on-members-retry="instance?.vnode.props?.onMembersRetry ? forwardMembersRetry : undefined" :offline="offline" :onAction="instance?.vnode.props?.onAction ? forwardAction : undefined" />
-      <FlarePluginView v-else-if="!isWallet && secondaryActions.length" :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="actionsView" embedded action-layout="list" :busy-action-id="busyActionId" :error="error" :show-error="false" :form-errors="formErrors" :settle-token="settleToken" :members="members" :members-loading="membersLoading" :members-revision="membersRevision" :members-error="membersError" :on-member-search="instance?.vnode.props?.onMemberSearch ? forwardMemberSearch : undefined" :on-members-retry="instance?.vnode.props?.onMembersRetry ? forwardMembersRetry : undefined" :offline="offline" :onAction="instance?.vnode.props?.onAction ? forwardAction : undefined" />
     </section>
     <FlareBottomSheet :open="informationOpen" :title="String(presentation.informationTitle ?? t('account.information'))" show-close max-height="80vh" @close="informationOpen = false">
       <div v-if="informationOpen" class="flare-account-view__detail" data-account-information-panel="true"><FlarePluginView :file-states="fileStates" :onFileAction="instance?.vnode.props?.onFileAction ? forwardFileAction : undefined" :view="extraView" embedded :resolve-user="resolveUser" :viewer-id="viewerId" /></div>
@@ -334,7 +336,8 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
 
 <style scoped>
 .flare-account-view { display: grid; gap: var(--flare-size-spacing-md); width: 100%; max-width: var(--flare-size-layout-directory-content-max-width); margin-inline: auto; min-width: 0; }
-.flare-account-view__balance, .flare-account-view__flow { padding: var(--flare-size-spacing-lg); border-radius: var(--flare-size-radius-lg); background: var(--flare-color-bg-secondary); }
+/* The balance and the flow sit on the page itself (no filled box): one surface per page, groups are the list cards. */
+.flare-account-view__balance, .flare-account-view__flow { min-width: 0; }
 .flare-account-view__wallet-overview { display: grid; gap: var(--flare-size-spacing-sm); min-width: 0; }
 .flare-account-view__wallet-header { display: flex; align-items: center; flex-wrap: wrap; gap: var(--flare-size-spacing-xs); }
 /* R2.1 / §5.1: the wallet and its quick keys; on a phone one card (bg.primary, radius.card), the wallet flat inside it. */
@@ -353,7 +356,9 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
 .flare-account-view__wallet-overview:not(.is-phone) .flare-account-view__setup-keys :deep(.flare-plugin-view__quick > .flare-button),
 .flare-account-view__wallet-overview:not(.is-phone) .flare-account-view__setup-progress { width: var(--flare-size-component-account-setup-action-width); }
 .is-phone .flare-account-view__setup > .flare-plugin-view, .is-phone .flare-account-view__setup-progress { justify-self: stretch; }
-.flare-account-view__wallet-header h2, .flare-account-view__navigation h2, .flare-account-view__shortcuts h2 { margin: 0; font-size: var(--flare-size-font-size-xl); font-weight: var(--flare-size-font-weight-semibold); }
+/* Group titles (我的钱包 / 账单与记录 / 账户与安全 / a flow's section / 账单明细): one quiet label over its group, as
+   PluginViewActions' list titles and PluginSectionBlock — the host's bar already carries the page title. */
+.flare-account-view__wallet-header h2, .flare-account-view__navigation h2, .flare-account-view__shortcuts h2 { margin: 0; font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-medium); color: var(--flare-color-text-secondary); }
 .flare-account-view__wallet-cards { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--flare-size-layout-primary-pane-min-width), calc((100% - var(--flare-size-spacing-md)) / 2))), 1fr)); gap: var(--flare-size-spacing-sm); }
 .flare-account-view__wallet-card { display: grid; min-width: 0; width: 100%; gap: var(--flare-size-spacing-sm); padding: var(--flare-size-spacing-lg); border: 1px solid var(--flare-color-border-secondary); border-radius: var(--flare-size-radius-card); background: var(--flare-color-bg-primary); color: var(--flare-color-text-primary); font: inherit; text-align: start; cursor: pointer; }
 .flare-account-view__wallet-card:hover { border-color: var(--flare-color-border-primary); }
@@ -382,14 +387,15 @@ button.flare-account-view__wallet-card-entry { width: 100%; margin: 0; padding-i
 button.flare-account-view__wallet-card-entry:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 button.flare-account-view__wallet-card-entry:disabled { cursor: default; opacity: var(--flare-opacity-disabled); }
 .flare-account-view__shortcuts { min-width: 0; }
-.flare-account-view__shortcuts h2 { margin-bottom: var(--flare-size-spacing-md); }
+.flare-account-view__shortcuts h2 { margin-bottom: var(--flare-size-spacing-sm); }
 .flare-account-view__context { margin: 0; color: var(--flare-color-text-primary); font-size: var(--flare-size-font-size-md); font-weight: var(--flare-size-font-weight-medium); overflow-wrap: anywhere; }
 .flare-account-view__wallet-notices { margin-top: var(--flare-size-spacing-md); }
 .flare-account-view__flow-intro, .flare-account-view__ledger-intro { display: grid; gap: var(--flare-size-spacing-sm); }
 .flare-account-view__result { white-space: pre-line; }
 .flare-account-view__flow-intro h2 { margin: 0; font-size: var(--flare-size-font-size-xl); font-weight: var(--flare-size-font-weight-semibold); }
-.flare-account-view__flow > h2 { margin: 0 0 var(--flare-size-spacing-md); font-size: var(--flare-size-font-size-xl); font-weight: var(--flare-size-font-weight-semibold); }
-.flare-account-view__step { margin: 0; color: var(--flare-color-primary-text); font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-semibold); }
+.flare-account-view__flow > h2 { margin: 0 0 var(--flare-size-spacing-sm); font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-medium); color: var(--flare-color-text-secondary); }
+/* The flow's stage (填写信息 / 核对信息): a quiet label, not a brand-coloured eyebrow. */
+.flare-account-view__step { margin: 0; color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-medium); }
 .flare-account-view__description { margin: 0; color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); line-height: var(--flare-size-line-height-relaxed); overflow-wrap: anywhere; }
 .flare-account-view__balance-label { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-md); }
 .flare-account-view__amount { margin: var(--flare-size-spacing-xs) 0 0; color: var(--flare-color-text-primary); font-size: var(--flare-size-component-amount-hero-font-size); font-weight: var(--flare-size-font-weight-bold); line-height: var(--flare-size-line-height-snug); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -397,10 +403,14 @@ button.flare-account-view__wallet-card-entry:disabled { cursor: default; opacity
 .flare-account-view__stats dt { color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); }
 .flare-account-view__stats dd { margin: var(--flare-size-spacing-xs) 0 0; font-size: var(--flare-size-font-size-lg); font-weight: var(--flare-size-font-weight-medium); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .flare-account-view__navigation { min-width: 0; }
-.flare-account-view__navigation > .flare-plugin-view:not(.has-actions-roles) { padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-lg); border-radius: var(--flare-size-radius-lg); background: var(--flare-color-bg-secondary); }
-.flare-account-view__navigation h2 { margin-bottom: var(--flare-size-spacing-md); }
+/* The actions in the information row's card: the rows' own inset, one hairline after the information row. */
+.flare-account-view__card-list > .flare-plugin-view { padding: 0 var(--flare-size-spacing-lg); }
+.flare-account-view__card-list > * + .flare-plugin-view { border-top: 1px solid var(--flare-color-border-secondary); }
+.flare-account-view__navigation h2 { margin-bottom: var(--flare-size-spacing-sm); }
+/* The title already spaces the group: its first list card does not add the 24 that separates list cards. */
+.flare-account-view__navigation > .flare-plugin-view :deep(.flare-plugin-view__list:first-child) { margin-top: 0; }
 .flare-account-view__ledger { min-width: 0; }
-.flare-account-view__ledger h2 { margin: 0 0 var(--flare-size-spacing-md); font-size: var(--flare-size-font-size-3xl); font-weight: var(--flare-size-font-weight-semibold); }
+.flare-account-view__ledger h2 { margin: 0 0 var(--flare-size-spacing-sm); font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-medium); color: var(--flare-color-text-secondary); }
 /* Day headings stay while their entries scroll under them (§5.8). */
 .flare-account-view__date { position: sticky; top: 0; z-index: 1; margin: var(--flare-size-spacing-lg) 0 var(--flare-size-spacing-xs); padding-block: var(--flare-size-spacing-xs); background: var(--flare-color-bg-primary); font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-semibold); color: var(--flare-color-text-secondary); }
 .flare-account-view__date:first-of-type { margin-top: 0; }
@@ -421,7 +431,6 @@ button.flare-account-view__wallet-card-entry:disabled { cursor: default; opacity
 .flare-account-view__entry-value b.is-positive { color: var(--flare-color-success-text); }
 .flare-account-view__entry-main time { color: var(--flare-color-text-tertiary); font-size: var(--flare-size-font-size-sm); }
 .flare-account-view__card-list { display: grid; overflow: hidden; border: 1px solid var(--flare-color-border-secondary); border-radius: var(--flare-size-radius-card); background: var(--flare-color-bg-primary); }
-.flare-account-view__card-list + .flare-plugin-view { margin-top: var(--flare-size-spacing-md); }
 .flare-account-view__other-wallets { display: grid; gap: var(--flare-size-spacing-sm); margin-top: var(--flare-size-spacing-lg); }
 .flare-account-view__other-wallets h3 { margin: 0; font-size: var(--flare-size-font-size-md); font-weight: var(--flare-size-font-weight-semibold); color: var(--flare-color-text-secondary); }
 .flare-account-view__other-wallet { display: flex; align-items: center; gap: var(--flare-size-spacing-md); width: 100%; min-height: var(--flare-size-layout-touch-target); padding: var(--flare-size-spacing-md) var(--flare-size-spacing-lg); border: 0; background: transparent; color: var(--flare-color-text-primary); font: inherit; text-align: start; cursor: pointer; }

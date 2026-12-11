@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // FlarePluginView's inline form, page places and footers, drawn from the view's context (usePluginView).
-import { toRefs } from "vue";
+import { computed, toRefs } from "vue";
 import FlareButton from "../../general/FlareButton.vue";
 import FlareIcon from "../../general/FlareIcon.vue";
 import FlarePluginForm from "../../form/FlarePluginForm.vue";
@@ -66,6 +66,17 @@ const {
   formChangeActions,
   selectionLabels,
 } = toRefs(ctx.props);
+// R2.2 list cards in order: the role groups (常用 / 记录 titled, the rest untitled), then 更多操作.
+const listGroups = computed(() => {
+  const p = places.value;
+  if (!p) return [];
+  return [
+    ...p.list.map((item) => ({ key: item.group ?? "list", title: item.group === "common" ? t("pluginView.groupCommon") : item.group === "records" ? t("pluginView.groupRecords") : "", actions: placed(item.actions) })),
+    { key: "more", title: t("pluginView.moreActions"), actions: placed(p.more) },
+  ].filter((item) => item.actions.length);
+});
+// The lead row joins the first card only when that card has no title of its own; otherwise it is a card before it.
+const leadsFirstList = computed(() => listGroups.value.length > 0 && !listGroups.value[0].title);
 </script>
 
 <template>
@@ -191,8 +202,10 @@ const {
       <p v-for="action in whyOf(placed(places.commands))" :id="whyId(action)" :key="`why-${action.id}`" class="flare-plugin-view__why" data-disabled-reason="true">{{ action.disabledReason }}</p>
       <p v-if="offlineCaption === 'commands'" class="flare-plugin-view__offline" data-offline-caption="true">{{ t("pluginView.availableOnline") }}</p>
     </div>
+    <!-- The host's own lead row (FlareAccountView's 账户信息) opens the first untitled list card: one group, one card. -->
+    <div v-if="$slots.listLead && !leadsFirstList" class="flare-plugin-view__list-card" role="group"><slot name="listLead" /></div>
     <section
-      v-for="group in [...places.list.map((item) => ({ key: item.group ?? 'list', title: item.group === 'common' ? t('pluginView.groupCommon') : item.group === 'records' ? t('pluginView.groupRecords') : '', actions: placed(item.actions) })), { key: 'more', title: t('pluginView.moreActions'), actions: placed(places.more) }].filter((item) => item.actions.length)"
+      v-for="(group, index) in listGroups"
       :key="group.key"
       class="flare-plugin-view__list"
       :data-place="group.key === 'more' ? 'more' : 'list'"
@@ -200,6 +213,7 @@ const {
     >
       <h2 v-if="group.title" class="flare-plugin-view__list-title">{{ group.title }}</h2>
       <div class="flare-plugin-view__list-card" role="group" :aria-label="group.title || undefined">
+        <slot v-if="index === 0 && leadsFirstList" name="listLead" />
         <FlareSettingsRow
           v-for="action in group.actions"
           :key="action.id"
@@ -462,8 +476,8 @@ const {
 .flare-plugin-view__list { display: grid; gap: var(--flare-size-spacing-sm); margin-top: var(--flare-size-spacing-2xl); }
 .flare-plugin-view__list-title {
   margin: 0;
-  font-size: var(--flare-size-font-size-md);
-  font-weight: var(--flare-size-font-weight-semibold);
+  font-size: var(--flare-size-font-size-sm);
+  font-weight: var(--flare-size-font-weight-medium);
   color: var(--flare-color-text-secondary);
 }
 .flare-plugin-view__list-card {

@@ -450,7 +450,7 @@ const {
         </template>
       </OverviewCard>
       </template>
-      <PluginViewActions />
+      <PluginViewActions><template v-if="$slots.listLead" #listLead><slot name="listLead" /></template></PluginViewActions>
       <!-- A forwarded or forged copy (unbound_copy): readable, read-only, and it says so. -->
       <p
         v-if="reasonLine"

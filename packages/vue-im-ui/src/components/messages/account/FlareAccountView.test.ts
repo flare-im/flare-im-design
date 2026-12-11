@@ -355,6 +355,11 @@ describe("account presentation", () => {
     expect(wrapper.text()).toContain("+¥88.88");
     expect(wrapper.find("[data-account-information]").exists()).toBe(true);
     expect(document.body.querySelector("[data-account-information-panel]")).toBeNull();
+    // Not a wallet: the information row and the page's actions share one card (no second card under one title).
+    const cards = wrapper.findAll(".flare-account-view__navigation .flare-account-view__card-list");
+    expect(cards).toHaveLength(1);
+    expect(cards[0].find("[data-account-information]").exists()).toBe(true);
+    expect(cards[0].find("[data-action-id]").exists()).toBe(true);
   });
   it("opens record details even without a packet action, and never invents funding controls", async () => {
     const { wrapper, actions } = render();
@@ -482,8 +487,11 @@ describe("account presentation", () => {
     expect(wrapper.findAll("[data-account-balance]").map(node => node.text())).toEqual(["1000.00", "88.50"]);
     expect(wrapper.get(".flare-account-view__wallet-header h2").text()).toBe("我的钱包");
     expect(wrapper.get(".flare-account-view__wallet-overview").attributes("aria-label")).toBe("我的钱包");
-    // The information is the first row of the destination list (W-06).
-    expect(wrapper.find(".flare-account-view__navigation [data-account-information]").exists()).toBe(true);
+    // The information is the first row of the destination list (W-06): in the same card as the actions, first.
+    const information = wrapper.get(".flare-account-view__navigation [data-account-information]").element;
+    const card = information.closest(".flare-plugin-view__list-card, .flare-account-view__card-list");
+    expect(card?.querySelector("[data-action-id]")).not.toBeNull();
+    expect(card?.firstElementChild).toBe(information);
     await wrapper.get('[data-account-entry="usd-wallet"]').trigger("click");
     await flushPromises();
     expect(actions[0]).toEqual(["wallet", {page: {pluginId: "example", page: "wallet"}, row: {key: "usd-wallet", input: {walletId: "usd-wallet"}}}]);
