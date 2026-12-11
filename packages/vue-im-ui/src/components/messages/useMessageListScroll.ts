@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { TIMELINE_FOCUS_KEYS } from "./timelineFocus";
 import type { MessageLike } from "./MessageBubble.vue";
 import { findMessage, resolveMessageId } from "../../shared/contracts/messageRow";
-import { countAppendedItems, countPrependedItems, restorePrependScrollTop } from "../../utils";
+import { countAppendedItems, countPrependedItems, normalizeToContentElem, pickNestedPayload, readString, restorePrependScrollTop } from "../../utils";
 import type { ScrollAnchorSnapshot } from "../../utils";
 import { FLARE_MESSAGE_LIST_BOTTOM_WITHIN_PX, FlareMessageListBottomReport, flareMessageListLatestEntry, flareMessageListFillsViewport, flareMessageListRequests, flareMessageListWindowReplaced } from "./messageListPaging";
 import type { MessageListEmit, MessageListProps } from "./useMessageList";
@@ -545,8 +545,10 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
    * the host listens for the ones it is not. A quote that can reach neither is text, not a control.
    */
   function quoteLocatable(message: MessageLike): boolean {
-    const quoted = String((message.content as { quote?: { quotedMessageId?: unknown } } | undefined)?.quote?.quotedMessageId
-      ?? (message.content as { quotedMessageId?: unknown } | undefined)?.quotedMessageId ?? "").trim();
+    // Read as QuoteView reads it: Core's content envelope (`data`), a nested `quote` or a flat one.
+    const content = normalizeToContentElem(message.content);
+    const quote = content ? pickNestedPayload(content, "quote") : {};
+    const quoted = readString(Object.keys(quote).length ? quote : content ?? {}, "quotedMessageId").trim();
     if (!quoted) return false;
     return locatableRow(quoted) || Boolean(instance?.vnode.props?.onLocateMessage);
   }

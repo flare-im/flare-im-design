@@ -34,6 +34,14 @@ function quoteOf(id: string, quotedId: string, minute: number): MessageLike {
   } as unknown as MessageLike["content"]);
 }
 
+/** The same reply as Core hands it to the host: the payload in the content envelope's `data`. */
+function coreQuoteOf(id: string, quotedId: string, minute: number): MessageLike {
+  return message(id, "me", minute, {
+    contentType: "quote",
+    data: { quotedMessageId: quotedId, quotedSenderId: "me", quotedTextPreview: "message 2", currentContent: { contentType: "text", text: "back to this" } },
+  } as unknown as MessageLike["content"]);
+}
+
 function mountList(props: Record<string, unknown> = {}, listeners: Record<string, unknown> = {}) {
   const messages = [message("1", "ivy", 0), message("2", "me", 1), quoteOf("3", "server-2", 2)];
   const host = mount(FlareUiProvider, {
@@ -44,6 +52,17 @@ function mountList(props: Record<string, unknown> = {}, listeners: Record<string
 }
 
 describe("MessageList locating a quoted message", () => {
+  it("lets a quote in Core's content envelope jump to the row it names", async () => {
+    const onLocateMessage = vi.fn();
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+      slots: { default: () => h(MessageList as Component, { currentUserId: "me", messages: [message("1", "ivy", 0), message("2", "me", 1), coreQuoteOf("3", "server-2", 2)], onLocateMessage }) },
+    });
+    await host.get(".im-quote__source--clickable").trigger("click");
+    expect(onLocateMessage).not.toHaveBeenCalled();
+    host.unmount();
+  });
+
   it("finds a row by the core's id for it, not only the id it is drawn with", async () => {
     const { host } = mountList();
     const list = host.findComponent(MessageList as Component);
