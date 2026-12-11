@@ -21,7 +21,8 @@ final class WalletFlowVectorsTests: XCTestCase {
                 return [block]
             }
             for block in blocks {
-                if case .hero(let hero) = block { XCTAssertTrue(hero.maskable, "\(id): the balance hides") }
+                // The balance hides; an amount to pay stays in view.
+                if case .hero(let hero) = block, sample["id"]?.stringValue != "checkout" { XCTAssertTrue(hero.maskable, "\(id): the balance hides") }
                 if case .rows(let rows) = block, sample["page"]?.stringValue == "plugin.wallet.page.history" {
                     XCTAssertTrue(rows.groupByDay, "\(id): grouped by day")
                 }

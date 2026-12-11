@@ -1,11 +1,10 @@
 {
-  "description": "Consumer wallet views as the Rust wallet contract resolves them with plain blocks (hero, stats, section, rows, qr); display values are fixtures, never calculated by the UI. Rewritten from wallet-flow-account-vectors.json (the retired account renderer's samples); the information test checks that no field was lost.",
   "cases": [
     {
       "id": "home",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.home",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -29,6 +28,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "card",
             "id": "payoutProfiles",
             "input": {},
             "label": "收款方式",
@@ -38,6 +39,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "add",
             "id": "rechargeHistory",
             "input": {},
             "label": "充值记录",
@@ -47,6 +50,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "download",
             "id": "withdrawalHistory",
             "input": {},
             "label": "提现记录",
@@ -56,6 +61,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "lock",
             "id": "paymentSecurity",
             "input": {},
             "label": "支付密码",
@@ -65,6 +72,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "clock",
             "id": "transactionHistory",
             "input": {},
             "label": "交易记录",
@@ -74,6 +83,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "clock",
             "id": "openings",
             "input": {},
             "label": "开户进度",
@@ -109,7 +120,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -136,58 +151,47 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.wallets.open"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "余额钱包",
-            "collapsed": false,
             "blocks": [
               {
+                "amount": true,
+                "format": {
+                  "currency": "CNY",
+                  "kind": "money",
+                  "minor": "100000",
+                  "scale": 2
+                },
                 "kind": "hero",
                 "label": "可用余额",
-                "value": "1000.00",
-                "amount": true,
+                "maskable": true,
                 "tone": "brand",
-                "maskable": true
+                "value": "1000.00"
               },
               {
-                "kind": "stats",
                 "items": [
                   {
                     "label": "资金类型与币种",
                     "value": "CNY · cash"
                   },
                   {
+                    "format": {
+                      "kind": "enum",
+                      "raw": "primary"
+                    },
                     "label": "当前钱包",
-                    "value": "primary"
+                    "value": "余额钱包"
                   }
-                ]
+                ],
+                "kind": "stats"
               }
-            ]
-          },
-          {
-            "kind": "section",
-            "label": "我的钱包",
+            ],
             "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "余额、充值与提现统一管理。",
-                "tone": "info"
-              }
-            ]
+            "kind": "section",
+            "label": "余额钱包"
           },
           {
             "items": [],
@@ -230,6 +234,7 @@
             ],
             "emptyText": "尚未开通钱包",
             "filters": [],
+            "icon": "wallet",
             "kind": "rows",
             "rows": [
               {
@@ -243,6 +248,12 @@
                 ],
                 "cells": [
                   {
+                    "format": {
+                      "currency": "CNY",
+                      "kind": "money",
+                      "minor": "100000",
+                      "scale": 2
+                    },
                     "text": "1000.00"
                   },
                   {
@@ -252,7 +263,8 @@
                     "text": "CNY · cash"
                   },
                   {
-                    "text": "正常"
+                    "text": "正常",
+                    "tone": "success"
                   }
                 ],
                 "key": "wallet-fixture"
@@ -272,14 +284,16 @@
             ],
             "id": "definitionId",
             "kind": "select",
-            "label": "模板",
+            "label": "钱包方案",
             "required": true
           },
           {
+            "help": "英文、数字或 _ : - .，最多 128 个字符",
             "id": "instanceKey",
             "kind": "text",
-            "label": "实例名称",
+            "label": "钱包标识",
             "maxLength": 128,
+            "placeholder": "personal-wallet",
             "required": true
           }
         ],
@@ -288,9 +302,9 @@
     },
     {
       "id": "home",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.home",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -314,6 +328,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "card",
             "id": "payoutProfiles",
             "input": {},
             "label": "Payout methods",
@@ -323,6 +339,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "add",
             "id": "rechargeHistory",
             "input": {},
             "label": "Recharge history",
@@ -332,6 +350,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "download",
             "id": "withdrawalHistory",
             "input": {},
             "label": "Withdrawal history",
@@ -341,6 +361,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "lock",
             "id": "paymentSecurity",
             "input": {},
             "label": "Payment password",
@@ -350,6 +372,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "clock",
             "id": "transactionHistory",
             "input": {},
             "label": "Transactions",
@@ -359,6 +383,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "clock",
             "id": "openings",
             "input": {},
             "label": "Opening requests",
@@ -394,7 +420,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -421,58 +451,47 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.wallets.open"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Wallet balance",
-            "collapsed": false,
             "blocks": [
               {
+                "amount": true,
+                "format": {
+                  "currency": "CNY",
+                  "kind": "money",
+                  "minor": "100000",
+                  "scale": 2
+                },
                 "kind": "hero",
                 "label": "Available balance",
-                "value": "1000.00",
-                "amount": true,
+                "maskable": true,
                 "tone": "brand",
-                "maskable": true
+                "value": "1000.00"
               },
               {
-                "kind": "stats",
                 "items": [
                   {
                     "label": "Fund type and currency",
                     "value": "CNY · cash"
                   },
                   {
+                    "format": {
+                      "kind": "enum",
+                      "raw": "primary"
+                    },
                     "label": "Current wallet",
-                    "value": "primary"
+                    "value": "Wallet balance"
                   }
-                ]
+                ],
+                "kind": "stats"
               }
-            ]
-          },
-          {
-            "kind": "section",
-            "label": "My wallets",
+            ],
             "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "Manage your balance, recharges and withdrawals in one place.",
-                "tone": "info"
-              }
-            ]
+            "kind": "section",
+            "label": "Wallet balance"
           },
           {
             "items": [],
@@ -515,6 +534,7 @@
             ],
             "emptyText": "No wallets yet",
             "filters": [],
+            "icon": "wallet",
             "kind": "rows",
             "rows": [
               {
@@ -528,6 +548,12 @@
                 ],
                 "cells": [
                   {
+                    "format": {
+                      "currency": "CNY",
+                      "kind": "money",
+                      "minor": "100000",
+                      "scale": 2
+                    },
                     "text": "1000.00"
                   },
                   {
@@ -537,7 +563,8 @@
                     "text": "CNY · cash"
                   },
                   {
-                    "text": "Active"
+                    "text": "Active",
+                    "tone": "success"
                   }
                 ],
                 "key": "wallet-fixture"
@@ -557,14 +584,16 @@
             ],
             "id": "definitionId",
             "kind": "select",
-            "label": "Template",
+            "label": "Wallet plan",
             "required": true
           },
           {
+            "help": "Letters, digits or _ : - ., up to 128 characters",
             "id": "instanceKey",
             "kind": "text",
-            "label": "Instance name",
+            "label": "Wallet identifier",
             "maxLength": 128,
+            "placeholder": "personal-wallet",
             "required": true
           }
         ],
@@ -573,50 +602,23 @@
     },
     {
       "id": "openings",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.openings",
+      "variant": "default",
       "view": {
-        "actions": [
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
-          }
-        ],
+        "actions": [],
         "available": true,
         "blocks": [
-          {
-            "kind": "section",
-            "label": "查看审核进度",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "开户申请",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "查看钱包开户申请的审核进度与结果。",
-                "tone": "info"
-              }
-            ]
-          },
           {
             "actions": [],
             "columns": [
               {
                 "format": "text",
-                "label": "实例名称"
+                "label": "钱包标识"
               },
               {
                 "format": "text",
-                "label": "模板"
+                "label": "钱包方案"
               },
               {
                 "format": "text",
@@ -641,7 +643,8 @@
                     "text": "definition-fixture"
                   },
                   {
-                    "text": "pending"
+                    "text": "待审核",
+                    "tone": "info"
                   },
                   {
                     "text": "等待审核"
@@ -659,50 +662,23 @@
     },
     {
       "id": "openings",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.openings",
+      "variant": "default",
       "view": {
-        "actions": [
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
-          }
-        ],
+        "actions": [],
         "available": true,
         "blocks": [
-          {
-            "kind": "section",
-            "label": "Track review progress",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Opening requests",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Track the review and outcome of wallet opening requests.",
-                "tone": "info"
-              }
-            ]
-          },
           {
             "actions": [],
             "columns": [
               {
                 "format": "text",
-                "label": "Instance name"
+                "label": "Wallet identifier"
               },
               {
                 "format": "text",
-                "label": "Template"
+                "label": "Wallet plan"
               },
               {
                 "format": "text",
@@ -727,7 +703,8 @@
                     "text": "definition-fixture"
                   },
                   {
-                    "text": "pending"
+                    "text": "Pending review",
+                    "tone": "info"
                   },
                   {
                     "text": "等待审核"
@@ -745,9 +722,9 @@
     },
     {
       "id": "wallet",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.wallet",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -771,6 +748,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "card",
             "id": "payoutProfiles",
             "input": {},
             "label": "收款方式",
@@ -780,6 +759,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "clock",
             "id": "cashflowHistory",
             "input": {},
             "label": "充值与提现记录",
@@ -789,6 +770,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "add",
             "id": "rechargeHistory",
             "input": {},
             "label": "充值记录",
@@ -798,6 +781,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "download",
             "id": "withdrawalHistory",
             "input": {},
             "label": "提现记录",
@@ -807,6 +792,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "lock",
             "id": "paymentSecurity",
             "input": {},
             "label": "支付密码",
@@ -816,6 +803,21 @@
             }
           },
           {
+            "group": "common",
+            "icon": "qr",
+            "id": "collect",
+            "input": {
+              "walletId": "/walletId"
+            },
+            "label": "收款码",
+            "target": {
+              "kind": "page",
+              "page": "plugin.wallet.page.collect"
+            }
+          },
+          {
+            "group": "common",
+            "icon": "send",
             "id": "transfer",
             "input": {
               "walletId": "/walletId"
@@ -827,6 +829,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "refresh",
             "id": "exchange",
             "input": {
               "walletId": "/walletId"
@@ -838,6 +842,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "lock",
             "id": "hold",
             "input": {
               "walletId": "/walletId"
@@ -849,6 +855,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "clock",
             "id": "history",
             "input": {
               "walletId": "/walletId"
@@ -860,6 +868,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "info",
             "id": "lots",
             "input": {
               "walletId": "/walletId"
@@ -897,7 +907,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -910,6 +924,7 @@
               },
               "page": "plugin.wallet.page.result"
             },
+            "group": "records",
             "id": "default",
             "input": {
               "action": "/actions/setDefault",
@@ -949,7 +964,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "confirm": "确认关闭空钱包？",
@@ -975,34 +994,27 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.manage"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "余额钱包",
-            "collapsed": false,
             "blocks": [
               {
+                "amount": true,
+                "format": {
+                  "currency": "CNY",
+                  "kind": "money",
+                  "minor": "100000",
+                  "scale": 2
+                },
                 "kind": "hero",
                 "label": "可用余额",
-                "value": "1000.00",
-                "amount": true,
+                "maskable": true,
                 "tone": "brand",
-                "maskable": true
+                "value": "1000.00"
               },
               {
-                "kind": "stats",
                 "items": [
                   {
                     "label": "资金类型与币种",
@@ -1016,21 +1028,13 @@
                     "label": "可提现金额",
                     "value": "1000.00"
                   }
-                ]
+                ],
+                "kind": "stats"
               }
-            ]
-          },
-          {
-            "kind": "section",
-            "label": "资金账户",
+            ],
             "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "查看可用余额，管理当前钱包的资金。",
-                "tone": "info"
-              }
-            ]
+            "kind": "section",
+            "label": "余额钱包"
           },
           {
             "actions": [],
@@ -1085,17 +1089,17 @@
             "source": "plugin.wallet.ui.wallet"
           },
           {
-            "kind": "section",
-            "label": "收款钱包编号",
-            "collapsed": true,
             "blocks": [
               {
+                "caption": "转账时请对方在「收款钱包」中填写此编号。",
                 "kind": "qr",
                 "value": "wallet-fixture",
-                "caption": "转账时请对方在「收款钱包」中填写此编号。",
                 "valuePath": "/walletId"
               }
-            ]
+            ],
+            "collapsed": true,
+            "kind": "section",
+            "label": "收款钱包编号"
           }
         ],
         "fields": [],
@@ -1104,9 +1108,9 @@
     },
     {
       "id": "wallet",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.wallet",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -1130,6 +1134,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "card",
             "id": "payoutProfiles",
             "input": {},
             "label": "Payout methods",
@@ -1139,6 +1145,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "clock",
             "id": "cashflowHistory",
             "input": {},
             "label": "Recharge and withdrawal history",
@@ -1148,6 +1156,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "add",
             "id": "rechargeHistory",
             "input": {},
             "label": "Recharge history",
@@ -1157,6 +1167,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "download",
             "id": "withdrawalHistory",
             "input": {},
             "label": "Withdrawal history",
@@ -1166,6 +1178,8 @@
             }
           },
           {
+            "group": "records",
+            "icon": "lock",
             "id": "paymentSecurity",
             "input": {},
             "label": "Payment password",
@@ -1175,6 +1189,21 @@
             }
           },
           {
+            "group": "common",
+            "icon": "qr",
+            "id": "collect",
+            "input": {
+              "walletId": "/walletId"
+            },
+            "label": "Collect code",
+            "target": {
+              "kind": "page",
+              "page": "plugin.wallet.page.collect"
+            }
+          },
+          {
+            "group": "common",
+            "icon": "send",
             "id": "transfer",
             "input": {
               "walletId": "/walletId"
@@ -1186,6 +1215,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "refresh",
             "id": "exchange",
             "input": {
               "walletId": "/walletId"
@@ -1197,6 +1228,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "lock",
             "id": "hold",
             "input": {
               "walletId": "/walletId"
@@ -1208,6 +1241,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "clock",
             "id": "history",
             "input": {
               "walletId": "/walletId"
@@ -1219,6 +1254,8 @@
             }
           },
           {
+            "group": "common",
+            "icon": "info",
             "id": "lots",
             "input": {
               "walletId": "/walletId"
@@ -1256,7 +1293,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -1269,6 +1310,7 @@
               },
               "page": "plugin.wallet.page.result"
             },
+            "group": "records",
             "id": "default",
             "input": {
               "action": "/actions/setDefault",
@@ -1308,7 +1350,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "confirm": "Close this empty wallet?",
@@ -1334,34 +1380,27 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.manage"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Wallet balance",
-            "collapsed": false,
             "blocks": [
               {
+                "amount": true,
+                "format": {
+                  "currency": "CNY",
+                  "kind": "money",
+                  "minor": "100000",
+                  "scale": 2
+                },
                 "kind": "hero",
                 "label": "Available balance",
-                "value": "1000.00",
-                "amount": true,
+                "maskable": true,
                 "tone": "brand",
-                "maskable": true
+                "value": "1000.00"
               },
               {
-                "kind": "stats",
                 "items": [
                   {
                     "label": "Fund type and currency",
@@ -1375,21 +1414,13 @@
                     "label": "Withdrawable amount",
                     "value": "1000.00"
                   }
-                ]
+                ],
+                "kind": "stats"
               }
-            ]
-          },
-          {
-            "kind": "section",
-            "label": "Fund account",
+            ],
             "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "View the available balance and manage funds in this wallet.",
-                "tone": "info"
-              }
-            ]
+            "kind": "section",
+            "label": "Wallet balance"
           },
           {
             "actions": [],
@@ -1444,17 +1475,17 @@
             "source": "plugin.wallet.ui.wallet"
           },
           {
-            "kind": "section",
-            "label": "Wallet number for receiving",
-            "collapsed": true,
             "blocks": [
               {
+                "caption": "Ask the sender to enter this number as the recipient wallet of a transfer.",
                 "kind": "qr",
                 "value": "wallet-fixture",
-                "caption": "Ask the sender to enter this number as the recipient wallet of a transfer.",
                 "valuePath": "/walletId"
               }
-            ]
+            ],
+            "collapsed": true,
+            "kind": "section",
+            "label": "Wallet number for receiving"
           }
         ],
         "fields": [],
@@ -1463,9 +1494,9 @@
     },
     {
       "id": "transfer",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.transfer",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -1495,7 +1526,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -1524,35 +1559,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.transfers.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "填写信息",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "转账信息",
-                "style": "title"
+                "style": "title",
+                "text": "转账信息"
               },
               {
                 "kind": "note",
                 "text": "选择规则并填写收款钱包与金额，下一步核对费用。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "填写信息"
           },
           {
             "kind": "note",
@@ -1599,9 +1625,9 @@
     },
     {
       "id": "transfer",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.transfer",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -1631,7 +1657,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -1660,35 +1690,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.transfers.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Enter details",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Transfer details",
-                "style": "title"
+                "style": "title",
+                "text": "Transfer details"
               },
               {
                 "kind": "note",
                 "text": "Choose a policy and enter the recipient wallet and amount. Review fees next.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Enter details"
           },
           {
             "kind": "note",
@@ -1735,9 +1756,9 @@
     },
     {
       "id": "exchange",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.exchange",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -1767,7 +1788,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -1796,35 +1821,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.exchanges.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "填写信息",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "兑换信息",
-                "style": "title"
+                "style": "title",
+                "text": "兑换信息"
               },
               {
                 "kind": "note",
                 "text": "选择兑换规则并填写目标钱包与金额，下一步核对到账金额。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "填写信息"
           },
           {
             "kind": "note",
@@ -1871,9 +1887,9 @@
     },
     {
       "id": "exchange",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.exchange",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -1903,7 +1919,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -1932,35 +1952,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.exchanges.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Enter details",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Exchange details",
-                "style": "title"
+                "style": "title",
+                "text": "Exchange details"
               },
               {
                 "kind": "note",
                 "text": "Choose an exchange pair and enter the target wallet and amount. Review the amount received next.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Enter details"
           },
           {
             "kind": "note",
@@ -2007,9 +2018,9 @@
     },
     {
       "id": "hold",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.hold",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -2039,7 +2050,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -2070,35 +2085,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.holds.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "填写信息",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "冻结信息",
-                "style": "title"
+                "style": "title",
+                "text": "冻结信息"
               },
               {
                 "kind": "note",
                 "text": "填写收款钱包、金额与冻结时长，下一步核对冻结详情。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "填写信息"
           },
           {
             "kind": "note",
@@ -2154,9 +2160,9 @@
     },
     {
       "id": "hold",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.hold",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -2186,7 +2192,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -2217,35 +2227,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.holds.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Enter details",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Hold details",
-                "style": "title"
+                "style": "title",
+                "text": "Hold details"
               },
               {
                 "kind": "note",
                 "text": "Enter the recipient wallet, amount and hold duration. Review the hold next.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Enter details"
           },
           {
             "kind": "note",
@@ -2301,9 +2302,9 @@
     },
     {
       "id": "intent",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.intent",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -2333,7 +2334,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -2357,35 +2362,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "核对信息",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "资金明细",
-                "style": "title"
+                "style": "title",
+                "text": "资金明细"
               },
               {
                 "kind": "note",
                 "text": "核对收款钱包、扣款、费用与有效期后，继续验证。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "核对信息"
           },
           {
             "atMs": 1999999999999,
@@ -2425,9 +2421,9 @@
     },
     {
       "id": "intent",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.intent",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -2457,7 +2453,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -2481,35 +2481,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Review details",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Fund details",
-                "style": "title"
+                "style": "title",
+                "text": "Fund details"
               },
               {
                 "kind": "note",
                 "text": "Review the recipient wallet, debit, fees and expiry, then continue verification.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Review details"
           },
           {
             "atMs": 1999999999999,
@@ -2549,63 +2540,28 @@
     },
     {
       "id": "confirm",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.confirm",
+      "variant": "default",
       "view": {
         "actions": [
           {
-            "command": {
-              "mode": "submit",
-              "slot": "plugin.wallet.workflow",
-              "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID"
-              ]
-            },
-            "confirm": "确认前请核对收款钱包、资产、扣款、费用和有效期。",
             "continuation": {
               "input": {
-                "authorizationId": "/arguments/authorizationId",
-                "commandId": "/arguments/commandId",
-                "holdId": "/arguments/holdId",
-                "intentId": "/arguments/intentId",
-                "walletId": "/arguments/walletId"
+                "commandId": "/commandId",
+                "holdId": "/holdId"
               },
               "page": "plugin.wallet.page.result"
             },
             "id": "pay",
             "input": {
-              "action": "/actions/confirm",
-              "authorizationId": "/authorizationId",
-              "expectedRevision": "/revision"
+              "intentId": "/intentId"
             },
             "label": "确认并支付",
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.submit"
+              "operation": "plugin.wallet.payments.confirm"
             }
           },
           {
@@ -2635,7 +2591,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -2659,35 +2619,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "验证并确认",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "付款明细",
-                "style": "title"
+                "style": "title",
+                "text": "付款明细"
               },
               {
                 "kind": "note",
                 "text": "核对付款信息并完成验证后确认支付。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "验证并确认"
           },
           {
             "atMs": 1999999999999,
@@ -2744,63 +2695,28 @@
     },
     {
       "id": "confirm",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.confirm",
+      "variant": "default",
       "view": {
         "actions": [
           {
-            "command": {
-              "mode": "submit",
-              "slot": "plugin.wallet.workflow",
-              "terminalErrorCodes": [
-                "INVALID_REQUEST",
-                "IDENTITY_UNAVAILABLE",
-                "ACCESS_DENIED",
-                "NOT_FOUND",
-                "COMMAND_CONFLICT",
-                "RULE_VIOLATION",
-                "VERSION_CONFLICT",
-                "AUTHORIZATION_EXPIRED",
-                "AUTHORIZATION_REQUIRED",
-                "QUOTE_EXPIRED",
-                "INSUFFICIENT_FUNDS",
-                "INVENTORY_INSUFFICIENT",
-                "HOLD_CLOSED",
-                "BUSINESS_CONFLICT",
-                "WALLET_NOT_ACTIVE",
-                "WALLET_LIMIT",
-                "MODE_DENIED",
-                "ALREADY_DECIDED",
-                "ACCOUNT_UNAVAILABLE",
-                "BALANCE_LIMIT_EXCEEDED",
-                "BINDING_DENIED",
-                "ESCROW_CLOSED",
-                "ALREADY_PAID"
-              ]
-            },
-            "confirm": "Review the recipient wallet, asset, debit, fees and expiry before confirming.",
             "continuation": {
               "input": {
-                "authorizationId": "/arguments/authorizationId",
-                "commandId": "/arguments/commandId",
-                "holdId": "/arguments/holdId",
-                "intentId": "/arguments/intentId",
-                "walletId": "/arguments/walletId"
+                "commandId": "/commandId",
+                "holdId": "/holdId"
               },
               "page": "plugin.wallet.page.result"
             },
             "id": "pay",
             "input": {
-              "action": "/actions/confirm",
-              "authorizationId": "/authorizationId",
-              "expectedRevision": "/revision"
+              "intentId": "/intentId"
             },
             "label": "Confirm and pay",
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.submit"
+              "operation": "plugin.wallet.payments.confirm"
             }
           },
           {
@@ -2830,7 +2746,11 @@
                 "BALANCE_LIMIT_EXCEEDED",
                 "BINDING_DENIED",
                 "ESCROW_CLOSED",
-                "ALREADY_PAID"
+                "ALREADY_PAID",
+                "COLLECT_CODE_CONSUMED",
+                "COLLECT_CODE_EXPIRED",
+                "COLLECT_ATTEMPTS_EXHAUSTED",
+                "RISK_DENIED"
               ]
             },
             "continuation": {
@@ -2854,35 +2774,26 @@
               "kind": "operation",
               "operation": "plugin.wallet.ui.submit"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Verify and confirm",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Payment details",
-                "style": "title"
+                "style": "title",
+                "text": "Payment details"
               },
               {
                 "kind": "note",
                 "text": "Review payment details and complete verification before confirming payment.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Verify and confirm"
           },
           {
             "atMs": 1999999999999,
@@ -2939,46 +2850,26 @@
     },
     {
       "id": "result",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.result",
+      "variant": "default",
       "view": {
-        "actions": [
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
-          }
-        ],
+        "actions": [],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "查看结果",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "处理详情",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "以当前处理状态为准；结果待确认时请先查看原操作。",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "以当前处理状态为准；结果待确认时请先查看原操作。",
+            "tone": "info"
+          },
+          {
+            "kind": "result",
+            "state": "prepared",
+            "title": "待确认",
+            "tone": "info"
           }
         ],
         "fields": [
-          {
-            "label": "状态",
-            "value": "prepared"
-          },
           {
             "label": "资产",
             "value": "CNY"
@@ -2998,46 +2889,26 @@
     },
     {
       "id": "result",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.result",
+      "variant": "default",
       "view": {
-        "actions": [
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
-          }
-        ],
+        "actions": [],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "View outcome",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Operation details",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Check the current operation status. If the outcome is unconfirmed, review the original request first.",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "Check the current operation status. If the outcome is unconfirmed, review the original request first.",
+            "tone": "info"
+          },
+          {
+            "kind": "result",
+            "state": "prepared",
+            "title": "Awaiting confirmation",
+            "tone": "info"
           }
         ],
         "fields": [
-          {
-            "label": "Status",
-            "value": "prepared"
-          },
           {
             "label": "Asset",
             "value": "CNY"
@@ -3057,35 +2928,13 @@
     },
     {
       "id": "lots",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.lots",
+      "variant": "default",
       "view": {
-        "actions": [
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
-          }
-        ],
+        "actions": [],
         "available": true,
         "blocks": [
-          {
-            "kind": "section",
-            "label": "资金使用规则",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "查看各笔资金的可用用途与有效期。",
-                "tone": "info"
-              }
-            ]
-          },
           {
             "actions": [],
             "columns": [
@@ -3158,35 +3007,13 @@
     },
     {
       "id": "lots",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.lots",
+      "variant": "default",
       "view": {
-        "actions": [
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
-          }
-        ],
+        "actions": [],
         "available": true,
         "blocks": [
-          {
-            "kind": "section",
-            "label": "Fund usage rules",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "Review the allowed uses and expiry of each fund.",
-                "tone": "info"
-              }
-            ]
-          },
           {
             "actions": [],
             "columns": [
@@ -3259,9 +3086,9 @@
     },
     {
       "id": "history",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.history",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -3274,34 +3101,13 @@
               "kind": "page",
               "page": "plugin.wallet.page.wallet"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "账单明细",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "primary · CNY · cash"
-              },
-              {
-                "kind": "note",
-                "text": "查看资金变动与处理结果。",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "primary · CNY · cash"
           },
           {
             "actions": [
@@ -3329,30 +3135,20 @@
                 "label": "业务"
               },
               {
-                "format": "text",
-                "label": "钱包与资产"
-              },
-              {
                 "format": "time",
                 "label": "时间"
               },
               {
                 "format": "text",
                 "label": "钱包"
-              },
-              {
-                "format": "text",
-                "label": "资金单"
-              },
-              {
-                "format": "text",
-                "label": "原业务单"
               }
             ],
             "emptyText": "暂无账单",
             "filters": [
               "direction"
             ],
+            "groupByDay": true,
+            "icon": "wallet",
             "kind": "rows",
             "rows": [
               {
@@ -3372,33 +3168,29 @@
                 },
                 "cells": [
                   {
+                    "format": {
+                      "currency": "CNY",
+                      "kind": "money",
+                      "minor": "-10000",
+                      "scale": 2
+                    },
                     "text": "-100.00"
                   },
                   {
                     "text": "资金变动"
                   },
                   {
-                    "text": "primary · CNY · cash"
-                  },
-                  {
                     "text": "1794099600000",
                     "timeMs": 1794099600000
                   },
                   {
-                    "text": ""
-                  },
-                  {
-                    "text": "order-fixture"
-                  },
-                  {
-                    "text": ""
+                    "text": "余额钱包"
                   }
                 ],
                 "key": "transaction-fixture"
               }
             ],
-            "source": "plugin.wallet.ui.history",
-            "groupByDay": true
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],
@@ -3424,9 +3216,9 @@
     },
     {
       "id": "history",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.history",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -3439,34 +3231,13 @@
               "kind": "page",
               "page": "plugin.wallet.page.wallet"
             }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
-            }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Transaction details",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "primary · CNY · cash"
-              },
-              {
-                "kind": "note",
-                "text": "Review fund movements and their outcomes.",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "primary · CNY · cash"
           },
           {
             "actions": [
@@ -3494,30 +3265,20 @@
                 "label": "Activity"
               },
               {
-                "format": "text",
-                "label": "Wallet and asset"
-              },
-              {
                 "format": "time",
                 "label": "Time"
               },
               {
                 "format": "text",
                 "label": "Wallet"
-              },
-              {
-                "format": "text",
-                "label": "Funds order reference"
-              },
-              {
-                "format": "text",
-                "label": "Original business reference"
               }
             ],
             "emptyText": "No transactions yet",
             "filters": [
               "direction"
             ],
+            "groupByDay": true,
+            "icon": "wallet",
             "kind": "rows",
             "rows": [
               {
@@ -3537,33 +3298,29 @@
                 },
                 "cells": [
                   {
+                    "format": {
+                      "currency": "CNY",
+                      "kind": "money",
+                      "minor": "-10000",
+                      "scale": 2
+                    },
                     "text": "-100.00"
                   },
                   {
                     "text": "Fund movement"
                   },
                   {
-                    "text": "primary · CNY · cash"
-                  },
-                  {
                     "text": "1794099600000",
                     "timeMs": 1794099600000
                   },
                   {
-                    "text": ""
-                  },
-                  {
-                    "text": "order-fixture"
-                  },
-                  {
-                    "text": ""
+                    "text": "Wallet balance"
                   }
                 ],
                 "key": "transaction-fixture"
               }
             ],
-            "source": "plugin.wallet.ui.history",
-            "groupByDay": true
+            "source": "plugin.wallet.ui.history"
           }
         ],
         "fields": [],
@@ -3589,9 +3346,9 @@
     },
     {
       "id": "recovery",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.recovery",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -3612,23 +3369,6 @@
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "确认原操作",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "原操作详情",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "查询或重试仅处理原请求，请勿重复发起资金操作。",
-                "tone": "info"
-              }
-            ]
-          },
-          {
             "kind": "note",
             "text": "原资金操作已保存，查询或重试只处理原请求。",
             "tone": "info"
@@ -3646,7 +3386,8 @@
           },
           {
             "label": "结果已知",
-            "value": "false"
+            "tone": "warning",
+            "value": "待确认"
           }
         ],
         "title": "待确认操作"
@@ -3654,9 +3395,9 @@
     },
     {
       "id": "recovery",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.recovery",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -3677,23 +3418,6 @@
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Review original operation",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Original operation details",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Queries and retries use the original request. Do not submit another fund operation.",
-                "tone": "info"
-              }
-            ]
-          },
-          {
             "kind": "note",
             "text": "The original operation is retained. Retry always uses that request.",
             "tone": "info"
@@ -3711,7 +3435,8 @@
           },
           {
             "label": "Result known",
-            "value": "false"
+            "tone": "warning",
+            "value": "Awaiting confirmation"
           }
         ],
         "title": "Recover operation"
@@ -3719,9 +3444,9 @@
     },
     {
       "id": "recharge",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.recharge",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -3747,8 +3472,11 @@
               ]
             },
             "continuation": {
-              "input": {},
-              "page": "plugin.wallet.page.cashflow_history"
+              "input": {
+                "recordId": "/data/id",
+                "walletId": "/data/walletId"
+              },
+              "page": "plugin.wallet.page.cashflow_detail"
             },
             "form": [
               "walletId",
@@ -3766,7 +3494,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.recharges.submit"
             }
           },
           {
@@ -3775,49 +3503,54 @@
             "label": "充值记录",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.recharge_history"
+            }
+          },
+          {
+            "id": "payoutProfiles",
+            "input": {},
+            "label": "收款方式",
+            "target": {
+              "kind": "page",
+              "page": "plugin.wallet.page.payout_profiles"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "填写并提交审核",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "充值信息",
-                "style": "title"
+                "style": "title",
+                "text": "充值信息"
               },
               {
                 "kind": "note",
                 "text": "选择到账钱包与充值渠道，再填写金额和付款凭证。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "填写并提交审核"
           },
           {
-            "kind": "section",
-            "label": "填写充值信息",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "选择到账钱包与充值渠道，按真实转账信息提交申请。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "填写充值信息"
           },
           {
             "kind": "note",
             "text": "请按渠道说明转账，填写真实付款单号并上传付款凭证。审核确认收到款项后入账。",
             "tone": "info"
-          },
-          {
-            "kind": "note",
-            "text": "当前没有可用充值渠道，已有记录仍可查看。"
           },
           {
             "actions": [],
@@ -3834,7 +3567,20 @@
             "emptyText": "暂无可用渠道",
             "filters": [],
             "kind": "rows",
-            "rows": [],
+            "rows": [
+              {
+                "actions": [],
+                "cells": [
+                  {
+                    "text": "人工充值"
+                  },
+                  {
+                    "text": "提交真实付款信息并保留凭证，工作人员核验后处理。"
+                  }
+                ],
+                "key": "channel-fixture"
+              }
+            ],
             "source": "plugin.wallet.ui.recharge"
           }
         ],
@@ -3852,8 +3598,8 @@
           {
             "choices": [
               {
-                "label": "暂无可用选项",
-                "value": "unavailable"
+                "label": "余额钱包",
+                "value": "wallet-fixture"
               }
             ],
             "id": "walletId",
@@ -3865,7 +3611,7 @@
             "choices": [
               {
                 "label": "人民币",
-                "value": "CNY"
+                "value": "cny"
               }
             ],
             "id": "assetId",
@@ -3876,8 +3622,8 @@
           {
             "choices": [
               {
-                "label": "暂无可用选项",
-                "value": "unavailable"
+                "label": "人工充值",
+                "value": "channel-fixture"
               }
             ],
             "id": "channelId",
@@ -3924,9 +3670,9 @@
     },
     {
       "id": "recharge",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.recharge",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -3952,8 +3698,11 @@
               ]
             },
             "continuation": {
-              "input": {},
-              "page": "plugin.wallet.page.cashflow_history"
+              "input": {
+                "recordId": "/data/id",
+                "walletId": "/data/walletId"
+              },
+              "page": "plugin.wallet.page.cashflow_detail"
             },
             "form": [
               "walletId",
@@ -3971,7 +3720,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.recharges.submit"
             }
           },
           {
@@ -3980,49 +3729,54 @@
             "label": "Recharge history",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.recharge_history"
+            }
+          },
+          {
+            "id": "payoutProfiles",
+            "input": {},
+            "label": "Payout methods",
+            "target": {
+              "kind": "page",
+              "page": "plugin.wallet.page.payout_profiles"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Enter details and submit for review",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Recharge details",
-                "style": "title"
+                "style": "title",
+                "text": "Recharge details"
               },
               {
                 "kind": "note",
                 "text": "Choose the receiving wallet and recharge channel, then enter the amount and payment proof.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Enter details and submit for review"
           },
           {
-            "kind": "section",
-            "label": "Recharge details",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "Choose the receiving wallet and recharge channel, then submit the actual payment information.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Recharge details"
           },
           {
             "kind": "note",
             "text": "Follow the channel instructions, enter the actual payment reference and upload payment evidence. Funds are credited after receipt verification.",
             "tone": "info"
-          },
-          {
-            "kind": "note",
-            "text": "No recharge channels are available. Existing records remain available."
           },
           {
             "actions": [],
@@ -4039,7 +3793,20 @@
             "emptyText": "No channels available",
             "filters": [],
             "kind": "rows",
-            "rows": [],
+            "rows": [
+              {
+                "actions": [],
+                "cells": [
+                  {
+                    "text": "人工充值"
+                  },
+                  {
+                    "text": "提交真实付款信息并保留凭证，工作人员核验后处理。"
+                  }
+                ],
+                "key": "channel-fixture"
+              }
+            ],
             "source": "plugin.wallet.ui.recharge"
           }
         ],
@@ -4057,8 +3824,8 @@
           {
             "choices": [
               {
-                "label": "No options available",
-                "value": "unavailable"
+                "label": "余额钱包",
+                "value": "wallet-fixture"
               }
             ],
             "id": "walletId",
@@ -4070,7 +3837,7 @@
             "choices": [
               {
                 "label": "人民币",
-                "value": "CNY"
+                "value": "cny"
               }
             ],
             "id": "assetId",
@@ -4081,8 +3848,8 @@
           {
             "choices": [
               {
-                "label": "No options available",
-                "value": "unavailable"
+                "label": "人工充值",
+                "value": "channel-fixture"
               }
             ],
             "id": "channelId",
@@ -4129,9 +3896,9 @@
     },
     {
       "id": "withdrawal",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.withdrawal",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -4177,7 +3944,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.withdrawals.prepare"
             }
           },
           {
@@ -4186,49 +3953,54 @@
             "label": "提现记录",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.withdrawal_history"
+            }
+          },
+          {
+            "id": "payoutProfiles",
+            "input": {},
+            "label": "收款方式",
+            "target": {
+              "kind": "page",
+              "page": "plugin.wallet.page.payout_profiles"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "填写信息",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "提现信息",
-                "style": "title"
+                "style": "title",
+                "text": "提现信息"
               },
               {
                 "kind": "note",
                 "text": "选择付款钱包、渠道与收款账户，下一步核对金额和费用。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "填写信息"
           },
           {
-            "kind": "section",
-            "label": "填写提现信息",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "选择付款钱包与收款方式，下一步核对费用并验证支付密码。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "填写提现信息"
           },
           {
             "kind": "note",
             "text": "请核对固定收款账户、金额与费用。审核通过后由工作人员处理付款。",
             "tone": "info"
-          },
-          {
-            "kind": "note",
-            "text": "当前没有可用提现渠道，已有记录仍可查看。"
           },
           {
             "actions": [],
@@ -4245,7 +4017,20 @@
             "emptyText": "暂无可用渠道",
             "filters": [],
             "kind": "rows",
-            "rows": [],
+            "rows": [
+              {
+                "actions": [],
+                "cells": [
+                  {
+                    "text": "人工提现"
+                  },
+                  {
+                    "text": "提交真实收款信息，工作人员核验后处理。"
+                  }
+                ],
+                "key": "channel-fixture"
+              }
+            ],
             "source": "plugin.wallet.ui.withdrawal"
           }
         ],
@@ -4263,8 +4048,8 @@
           {
             "choices": [
               {
-                "label": "暂无可用选项",
-                "value": "unavailable"
+                "label": "余额钱包",
+                "value": "wallet-fixture"
               }
             ],
             "id": "walletId",
@@ -4276,7 +4061,7 @@
             "choices": [
               {
                 "label": "人民币",
-                "value": "CNY"
+                "value": "cny"
               }
             ],
             "id": "assetId",
@@ -4287,8 +4072,8 @@
           {
             "choices": [
               {
-                "label": "暂无可用选项",
-                "value": "unavailable"
+                "label": "人工提现",
+                "value": "channel-fixture"
               }
             ],
             "id": "channelId",
@@ -4306,8 +4091,8 @@
           {
             "choices": [
               {
-                "label": "暂无可用选项",
-                "value": "unavailable"
+                "label": "收款账户 · 1234",
+                "value": "profile-fixture"
               }
             ],
             "id": "profileId",
@@ -4321,9 +4106,9 @@
     },
     {
       "id": "withdrawal",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.withdrawal",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -4369,7 +4154,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.withdrawals.prepare"
             }
           },
           {
@@ -4378,49 +4163,54 @@
             "label": "Withdrawal history",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.withdrawal_history"
+            }
+          },
+          {
+            "id": "payoutProfiles",
+            "input": {},
+            "label": "Payout methods",
+            "target": {
+              "kind": "page",
+              "page": "plugin.wallet.page.payout_profiles"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Enter details",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Withdrawal details",
-                "style": "title"
+                "style": "title",
+                "text": "Withdrawal details"
               },
               {
                 "kind": "note",
                 "text": "Choose the source wallet, channel and payout account. Review the amount and fees next.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Enter details"
           },
           {
-            "kind": "section",
-            "label": "Withdrawal details",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "Choose the paying wallet and payout method, then review fees and verify your payment password.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Withdrawal details"
           },
           {
             "kind": "note",
             "text": "Check the fixed payout account, amount and fee. Staff process payment after review.",
             "tone": "info"
-          },
-          {
-            "kind": "note",
-            "text": "No withdrawal channels are available. Existing records remain available."
           },
           {
             "actions": [],
@@ -4437,7 +4227,20 @@
             "emptyText": "No channels available",
             "filters": [],
             "kind": "rows",
-            "rows": [],
+            "rows": [
+              {
+                "actions": [],
+                "cells": [
+                  {
+                    "text": "人工提现"
+                  },
+                  {
+                    "text": "提交真实收款信息，工作人员核验后处理。"
+                  }
+                ],
+                "key": "channel-fixture"
+              }
+            ],
             "source": "plugin.wallet.ui.withdrawal"
           }
         ],
@@ -4455,8 +4258,8 @@
           {
             "choices": [
               {
-                "label": "No options available",
-                "value": "unavailable"
+                "label": "余额钱包",
+                "value": "wallet-fixture"
               }
             ],
             "id": "walletId",
@@ -4468,7 +4271,7 @@
             "choices": [
               {
                 "label": "人民币",
-                "value": "CNY"
+                "value": "cny"
               }
             ],
             "id": "assetId",
@@ -4479,8 +4282,8 @@
           {
             "choices": [
               {
-                "label": "No options available",
-                "value": "unavailable"
+                "label": "人工提现",
+                "value": "channel-fixture"
               }
             ],
             "id": "channelId",
@@ -4498,8 +4301,8 @@
           {
             "choices": [
               {
-                "label": "No options available",
-                "value": "unavailable"
+                "label": "收款账户 · 1234",
+                "value": "profile-fixture"
               }
             ],
             "id": "profileId",
@@ -4513,9 +4316,9 @@
     },
     {
       "id": "withdrawal_authorization",
-      "variant": "prepared",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.withdrawal_authorization",
+      "variant": "prepared",
       "view": {
         "actions": [
           {
@@ -4545,40 +4348,40 @@
             "label": "提现记录",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "核对并验证",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "提现明细",
-                "style": "title"
+                "style": "title",
+                "text": "提现明细"
               },
               {
                 "kind": "note",
                 "text": "核对收款账户与实际到账金额，验证支付密码后提交申请。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "核对并验证"
           },
           {
-            "kind": "section",
-            "label": "验证并确认",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "先验证支付密码，再核对并确认当前申请。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "验证并确认"
           },
           {
             "atMs": 1999999999999,
@@ -4614,6 +4417,7 @@
           },
           {
             "label": "状态",
+            "tone": "info",
             "value": "待验证"
           }
         ],
@@ -4631,9 +4435,9 @@
     },
     {
       "id": "withdrawal_authorization",
-      "variant": "authorized",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.withdrawal_authorization",
+      "variant": "authorized",
       "view": {
         "actions": [
           {
@@ -4660,8 +4464,11 @@
             },
             "confirm": "请核对固定收款账户、金额与费用。审核通过后由工作人员处理付款。",
             "continuation": {
-              "input": {},
-              "page": "plugin.wallet.page.cashflow_history"
+              "input": {
+                "recordId": "/data/id",
+                "walletId": "/data/walletId"
+              },
+              "page": "plugin.wallet.page.cashflow_detail"
             },
             "id": "create",
             "input": {
@@ -4671,7 +4478,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.withdrawals.create"
+              "operation": "plugin.wallet.ui.withdrawals.confirm"
             }
           },
           {
@@ -4680,40 +4487,40 @@
             "label": "提现记录",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "核对并验证",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "提现明细",
-                "style": "title"
+                "style": "title",
+                "text": "提现明细"
               },
               {
                 "kind": "note",
                 "text": "核对收款账户与实际到账金额，验证支付密码后提交申请。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "核对并验证"
           },
           {
-            "kind": "section",
-            "label": "验证并确认",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "先验证支付密码，再核对并确认当前申请。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "验证并确认"
           },
           {
             "atMs": 1999999999999,
@@ -4749,6 +4556,7 @@
           },
           {
             "label": "状态",
+            "tone": "info",
             "value": "已验证，待提交"
           }
         ],
@@ -4766,9 +4574,9 @@
     },
     {
       "id": "withdrawal_authorization",
-      "variant": "prepared",
       "locale": "en-US",
       "page": "plugin.wallet.page.withdrawal_authorization",
+      "variant": "prepared",
       "view": {
         "actions": [
           {
@@ -4798,40 +4606,40 @@
             "label": "Withdrawal history",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Review and verify",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Withdrawal details",
-                "style": "title"
+                "style": "title",
+                "text": "Withdrawal details"
               },
               {
                 "kind": "note",
                 "text": "Review the payout account and amount received, then verify your payment password and submit the request.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Review and verify"
           },
           {
-            "kind": "section",
-            "label": "Verify and confirm",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "Verify your payment password, then review and confirm this request.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Verify and confirm"
           },
           {
             "atMs": 1999999999999,
@@ -4867,6 +4675,7 @@
           },
           {
             "label": "Status",
+            "tone": "info",
             "value": "Awaiting verification"
           }
         ],
@@ -4884,9 +4693,9 @@
     },
     {
       "id": "withdrawal_authorization",
-      "variant": "authorized",
       "locale": "en-US",
       "page": "plugin.wallet.page.withdrawal_authorization",
+      "variant": "authorized",
       "view": {
         "actions": [
           {
@@ -4913,8 +4722,11 @@
             },
             "confirm": "Check the fixed payout account, amount and fee. Staff process payment after review.",
             "continuation": {
-              "input": {},
-              "page": "plugin.wallet.page.cashflow_history"
+              "input": {
+                "recordId": "/data/id",
+                "walletId": "/data/walletId"
+              },
+              "page": "plugin.wallet.page.cashflow_detail"
             },
             "id": "create",
             "input": {
@@ -4924,7 +4736,7 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.withdrawals.create"
+              "operation": "plugin.wallet.ui.withdrawals.confirm"
             }
           },
           {
@@ -4933,40 +4745,40 @@
             "label": "Withdrawal history",
             "target": {
               "kind": "page",
-              "page": "plugin.wallet.page.cashflow_history"
+              "page": "plugin.wallet.page.withdrawal_history"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Review and verify",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "text",
-                "text": "Withdrawal details",
-                "style": "title"
+                "style": "title",
+                "text": "Withdrawal details"
               },
               {
                 "kind": "note",
                 "text": "Review the payout account and amount received, then verify your payment password and submit the request.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Review and verify"
           },
           {
-            "kind": "section",
-            "label": "Verify and confirm",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "Verify your payment password, then review and confirm this request.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Verify and confirm"
           },
           {
             "atMs": 1999999999999,
@@ -5002,6 +4814,7 @@
           },
           {
             "label": "Status",
+            "tone": "info",
             "value": "Verified, ready to submit"
           }
         ],
@@ -5019,9 +4832,9 @@
     },
     {
       "id": "payout_profiles",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.payout_profiles",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -5055,6 +4868,7 @@
               "accountName",
               "accountNumber",
               "bankName",
+              "qrCodeFile",
               "address"
             ],
             "id": "save",
@@ -5063,43 +4877,38 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.payout_profiles.save"
+              "operation": "plugin.wallet.ui.payout_profiles.save"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "管理收款方式",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "已添加的收款方式",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "添加并管理提现收款账户，审核通过后可用于提现。",
-                "tone": "info"
-              }
-            ]
-          },
-          {
-            "kind": "section",
-            "label": "添加收款方式",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "填写本人收款信息，审核通过后可用于提现；银行卡需填写银行名称。",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "添加收款方式"
           },
           {
             "actions": [
+              {
+                "id": "profileDetail",
+                "input": {
+                  "recordId": "/id",
+                  "resource": "/resource"
+                },
+                "label": "查看收款材料",
+                "target": {
+                  "kind": "page",
+                  "page": "plugin.wallet.page.payout_profile_material"
+                }
+              },
               {
                 "command": {
                   "mode": "submit",
@@ -5130,7 +4939,7 @@
                 "label": "设为默认",
                 "target": {
                   "kind": "operation",
-                  "operation": "plugin.wallet.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
@@ -5155,15 +4964,17 @@
                     "RULE_VIOLATION"
                   ]
                 },
+                "confirm": "确认删除此收款方式？",
                 "id": "remove",
                 "input": {
                   "expectedRevision": "/revision",
                   "id": "/id"
                 },
                 "label": "删除",
+                "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "plugin.wallet.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -5219,13 +5030,8 @@
               {
                 "label": "微信",
                 "value": "wechat"
-              },
-              {
-                "label": "收款地址",
-                "value": "address"
               }
             ],
-            "default": "bankCard",
             "id": "kind",
             "kind": "select",
             "label": "类型",
@@ -5236,26 +5042,81 @@
             "kind": "text",
             "label": "姓名或户名",
             "maxLength": 128,
-            "required": true
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "bankCard",
+                "alipay",
+                "wechat"
+              ],
+              "field": "kind"
+            }
           },
           {
             "id": "accountNumber",
             "kind": "text",
             "label": "账号或卡号",
             "maxLength": 128,
-            "required": true
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "bankCard",
+                "alipay",
+                "wechat"
+              ],
+              "field": "kind"
+            }
           },
           {
             "id": "bankName",
             "kind": "text",
             "label": "银行名称",
-            "maxLength": 128
+            "maxLength": 128,
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "bankCard"
+              ],
+              "field": "kind"
+            }
+          },
+          {
+            "file": {
+              "accept": [
+                "image/png",
+                "image/jpeg"
+              ],
+              "maxBytes": 5242880,
+              "upload": {
+                "completeOperation": "plugin.wallet.materials.complete",
+                "prepareOperation": "plugin.wallet.materials.prepare",
+                "purpose": "payoutCode"
+              }
+            },
+            "id": "qrCodeFile",
+            "kind": "file",
+            "label": "上传收款码",
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "alipay",
+                "wechat"
+              ],
+              "field": "kind"
+            }
           },
           {
             "id": "address",
-            "kind": "text",
+            "kind": "textarea",
             "label": "收款地址",
-            "maxLength": 128
+            "maxLength": 512,
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "address"
+              ],
+              "field": "kind"
+            }
           }
         ],
         "title": "收款方式"
@@ -5263,9 +5124,9 @@
     },
     {
       "id": "payout_profiles",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.payout_profiles",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -5299,6 +5160,7 @@
               "accountName",
               "accountNumber",
               "bankName",
+              "qrCodeFile",
               "address"
             ],
             "id": "save",
@@ -5307,43 +5169,38 @@
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.payout_profiles.save"
+              "operation": "plugin.wallet.ui.payout_profiles.save"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Manage payout methods",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Saved payout methods",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Add and manage payout accounts. Approved accounts can be used for withdrawals.",
-                "tone": "info"
-              }
-            ]
-          },
-          {
-            "kind": "section",
-            "label": "Add a payout method",
-            "collapsed": false,
             "blocks": [
               {
                 "kind": "note",
                 "text": "Enter your own payout details for review before withdrawals. Bank cards require a bank name.",
                 "tone": "info"
               }
-            ]
+            ],
+            "collapsed": false,
+            "kind": "section",
+            "label": "Add a payout method"
           },
           {
             "actions": [
+              {
+                "id": "profileDetail",
+                "input": {
+                  "recordId": "/id",
+                  "resource": "/resource"
+                },
+                "label": "View payout material",
+                "target": {
+                  "kind": "page",
+                  "page": "plugin.wallet.page.payout_profile_material"
+                }
+              },
               {
                 "command": {
                   "mode": "submit",
@@ -5374,7 +5231,7 @@
                 "label": "Set default",
                 "target": {
                   "kind": "operation",
-                  "operation": "plugin.wallet.payout_profiles.set_default"
+                  "operation": "plugin.wallet.ui.payout_profiles.set_default"
                 }
               },
               {
@@ -5399,15 +5256,17 @@
                     "RULE_VIOLATION"
                   ]
                 },
+                "confirm": "Delete this payout method?",
                 "id": "remove",
                 "input": {
                   "expectedRevision": "/revision",
                   "id": "/id"
                 },
                 "label": "Remove",
+                "style": "danger",
                 "target": {
                   "kind": "operation",
-                  "operation": "plugin.wallet.payout_profiles.remove"
+                  "operation": "plugin.wallet.ui.payout_profiles.remove"
                 }
               }
             ],
@@ -5463,13 +5322,8 @@
               {
                 "label": "WeChat",
                 "value": "wechat"
-              },
-              {
-                "label": "Payout address",
-                "value": "address"
               }
             ],
-            "default": "bankCard",
             "id": "kind",
             "kind": "select",
             "label": "Type",
@@ -5480,26 +5334,81 @@
             "kind": "text",
             "label": "Name or account holder",
             "maxLength": 128,
-            "required": true
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "bankCard",
+                "alipay",
+                "wechat"
+              ],
+              "field": "kind"
+            }
           },
           {
             "id": "accountNumber",
             "kind": "text",
             "label": "Account or card number",
             "maxLength": 128,
-            "required": true
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "bankCard",
+                "alipay",
+                "wechat"
+              ],
+              "field": "kind"
+            }
           },
           {
             "id": "bankName",
             "kind": "text",
             "label": "Bank name",
-            "maxLength": 128
+            "maxLength": 128,
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "bankCard"
+              ],
+              "field": "kind"
+            }
+          },
+          {
+            "file": {
+              "accept": [
+                "image/png",
+                "image/jpeg"
+              ],
+              "maxBytes": 5242880,
+              "upload": {
+                "completeOperation": "plugin.wallet.materials.complete",
+                "prepareOperation": "plugin.wallet.materials.prepare",
+                "purpose": "payoutCode"
+              }
+            },
+            "id": "qrCodeFile",
+            "kind": "file",
+            "label": "Upload payout QR code",
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "alipay",
+                "wechat"
+              ],
+              "field": "kind"
+            }
           },
           {
             "id": "address",
-            "kind": "text",
+            "kind": "textarea",
             "label": "Payout address",
-            "maxLength": 128
+            "maxLength": 512,
+            "required": true,
+            "showWhen": {
+              "anyOf": [
+                "address"
+              ],
+              "field": "kind"
+            }
           }
         ],
         "title": "Payout methods"
@@ -5507,9 +5416,9 @@
     },
     {
       "id": "cashflow_history",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.cashflow_history",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -5525,18 +5434,6 @@
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "充值与提现明细",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "查看申请进度、到账金额与审核结果。",
-                "tone": "info"
-              }
-            ]
-          },
-          {
             "actions": [
               {
                 "id": "detail",
@@ -5551,44 +5448,15 @@
                 }
               },
               {
-                "command": {
-                  "mode": "submit",
-                  "slot": "plugin.wallet.cashflows",
-                  "terminalErrorCodes": [
-                    "INVALID_REQUEST",
-                    "ACCESS_DENIED",
-                    "COMMAND_CONFLICT",
-                    "VERSION_CONFLICT",
-                    "FEATURE_DISABLED",
-                    "CHANNEL_UNAVAILABLE",
-                    "PAYOUT_PROFILE_REQUIRED",
-                    "PAYOUT_PROFILE_UNAVAILABLE",
-                    "CASHFLOW_LIMIT",
-                    "KYC_REQUIRED",
-                    "PAYOUT_PAUSED",
-                    "INSUFFICIENT_FUNDS",
-                    "AUTHORIZATION_EXPIRED",
-                    "INVALID_TRANSITION",
-                    "RULE_VIOLATION"
-                  ]
-                },
-                "continuation": {
-                  "input": {},
-                  "page": "plugin.wallet.page.cashflow_history"
-                },
-                "form": [
-                  "proofUrl"
-                ],
                 "id": "proof",
                 "input": {
-                  "expectedRevision": "/revision",
-                  "id": "/id",
-                  "paymentReference": "/paymentReference"
+                  "recordId": "/id",
+                  "walletId": "/walletId"
                 },
                 "label": "补交或修改付款凭证",
                 "target": {
-                  "kind": "operation",
-                  "operation": "plugin.wallet.ui.recharges.proof"
+                  "kind": "page",
+                  "page": "plugin.wallet.page.cashflow_detail"
                 }
               }
             ],
@@ -5602,44 +5470,8 @@
                 "label": "业务"
               },
               {
-                "format": "text",
-                "label": "币种"
-              },
-              {
                 "format": "time",
                 "label": "时间"
-              },
-              {
-                "format": "text",
-                "label": "手续费"
-              },
-              {
-                "format": "text",
-                "label": "到账金额"
-              },
-              {
-                "format": "text",
-                "label": "钱包编号"
-              },
-              {
-                "format": "text",
-                "label": "渠道编号"
-              },
-              {
-                "format": "text",
-                "label": "付款单号"
-              },
-              {
-                "format": "text",
-                "label": "付款凭证文件"
-              },
-              {
-                "format": "text",
-                "label": "外部付款单号"
-              },
-              {
-                "format": "text",
-                "label": "原因"
               }
             ],
             "emptyText": "暂无充值或提现记录",
@@ -5647,51 +5479,39 @@
               "direction",
               "status"
             ],
+            "icon": "wallet",
             "kind": "rows",
             "rows": [
               {
-                "actions": [],
+                "actions": [
+                  {
+                    "id": "detail",
+                    "input": {
+                      "recordId": "cashflow-fixture",
+                      "walletId": "wallet-fixture"
+                    }
+                  }
+                ],
                 "badge": {
                   "text": "待审核",
                   "tone": "warning"
                 },
                 "cells": [
                   {
+                    "format": {
+                      "currency": "CNY",
+                      "kind": "money",
+                      "minor": "10000",
+                      "scale": 2
+                    },
                     "text": "100.00"
                   },
                   {
                     "text": "提现"
                   },
                   {
-                    "text": "CNY"
-                  },
-                  {
                     "text": "1794099600000",
                     "timeMs": 1794099600000
-                  },
-                  {
-                    "text": "1.00"
-                  },
-                  {
-                    "text": "99.00"
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": "payment-fixture"
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": "等待审核"
                   }
                 ],
                 "key": "cashflow-fixture"
@@ -5758,9 +5578,9 @@
     },
     {
       "id": "cashflow_history",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.cashflow_history",
+      "variant": "default",
       "view": {
         "actions": [
           {
@@ -5776,18 +5596,6 @@
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Recharge and withdrawal details",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "note",
-                "text": "Review request progress, amounts received and review outcomes.",
-                "tone": "info"
-              }
-            ]
-          },
-          {
             "actions": [
               {
                 "id": "detail",
@@ -5802,44 +5610,15 @@
                 }
               },
               {
-                "command": {
-                  "mode": "submit",
-                  "slot": "plugin.wallet.cashflows",
-                  "terminalErrorCodes": [
-                    "INVALID_REQUEST",
-                    "ACCESS_DENIED",
-                    "COMMAND_CONFLICT",
-                    "VERSION_CONFLICT",
-                    "FEATURE_DISABLED",
-                    "CHANNEL_UNAVAILABLE",
-                    "PAYOUT_PROFILE_REQUIRED",
-                    "PAYOUT_PROFILE_UNAVAILABLE",
-                    "CASHFLOW_LIMIT",
-                    "KYC_REQUIRED",
-                    "PAYOUT_PAUSED",
-                    "INSUFFICIENT_FUNDS",
-                    "AUTHORIZATION_EXPIRED",
-                    "INVALID_TRANSITION",
-                    "RULE_VIOLATION"
-                  ]
-                },
-                "continuation": {
-                  "input": {},
-                  "page": "plugin.wallet.page.cashflow_history"
-                },
-                "form": [
-                  "proofUrl"
-                ],
                 "id": "proof",
                 "input": {
-                  "expectedRevision": "/revision",
-                  "id": "/id",
-                  "paymentReference": "/paymentReference"
+                  "recordId": "/id",
+                  "walletId": "/walletId"
                 },
                 "label": "Add or update payment proof",
                 "target": {
-                  "kind": "operation",
-                  "operation": "plugin.wallet.ui.recharges.proof"
+                  "kind": "page",
+                  "page": "plugin.wallet.page.cashflow_detail"
                 }
               }
             ],
@@ -5853,44 +5632,8 @@
                 "label": "Activity"
               },
               {
-                "format": "text",
-                "label": "Asset"
-              },
-              {
                 "format": "time",
                 "label": "Time"
-              },
-              {
-                "format": "text",
-                "label": "Fee"
-              },
-              {
-                "format": "text",
-                "label": "Amount received"
-              },
-              {
-                "format": "text",
-                "label": "Wallet ID"
-              },
-              {
-                "format": "text",
-                "label": "Channel ID"
-              },
-              {
-                "format": "text",
-                "label": "Payment reference"
-              },
-              {
-                "format": "text",
-                "label": "Payment evidence file"
-              },
-              {
-                "format": "text",
-                "label": "External payment reference"
-              },
-              {
-                "format": "text",
-                "label": "Reason"
               }
             ],
             "emptyText": "No recharge or withdrawal records",
@@ -5898,51 +5641,39 @@
               "direction",
               "status"
             ],
+            "icon": "wallet",
             "kind": "rows",
             "rows": [
               {
-                "actions": [],
+                "actions": [
+                  {
+                    "id": "detail",
+                    "input": {
+                      "recordId": "cashflow-fixture",
+                      "walletId": "wallet-fixture"
+                    }
+                  }
+                ],
                 "badge": {
                   "text": "Pending review",
                   "tone": "warning"
                 },
                 "cells": [
                   {
+                    "format": {
+                      "currency": "CNY",
+                      "kind": "money",
+                      "minor": "10000",
+                      "scale": 2
+                    },
                     "text": "100.00"
                   },
                   {
                     "text": "Withdraw"
                   },
                   {
-                    "text": "CNY"
-                  },
-                  {
                     "text": "1794099600000",
                     "timeMs": 1794099600000
-                  },
-                  {
-                    "text": "1.00"
-                  },
-                  {
-                    "text": "99.00"
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": "payment-fixture"
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": ""
-                  },
-                  {
-                    "text": "等待审核"
                   }
                 ],
                 "key": "cashflow-fixture"
@@ -6009,11 +5740,26 @@
     },
     {
       "id": "cashflow_recovery",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.cashflow_recovery",
+      "variant": "default",
       "view": {
         "actions": [
+          {
+            "command": {
+              "mode": "observe",
+              "slot": "plugin.wallet.cashflows",
+              "terminalErrorCodes": []
+            },
+            "id": "observe",
+            "input": {},
+            "label": "查询原操作结果",
+            "style": "primary",
+            "target": {
+              "kind": "operation",
+              "operation": "plugin.wallet.ui.cashflows.observe"
+            }
+          },
           {
             "command": {
               "mode": "retry",
@@ -6025,28 +5771,16 @@
             "label": "处理原操作",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.recharges.submit"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "确认原操作",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "原操作详情",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "查询或重试仅处理原请求，请勿重复发起资金操作。",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "查询或重试仅处理原请求，请勿重复发起资金操作。",
+            "tone": "info"
           },
           {
             "kind": "note",
@@ -6065,11 +5799,26 @@
     },
     {
       "id": "cashflow_recovery",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.cashflow_recovery",
+      "variant": "default",
       "view": {
         "actions": [
+          {
+            "command": {
+              "mode": "observe",
+              "slot": "plugin.wallet.cashflows",
+              "terminalErrorCodes": []
+            },
+            "id": "observe",
+            "input": {},
+            "label": "Check the original outcome",
+            "style": "primary",
+            "target": {
+              "kind": "operation",
+              "operation": "plugin.wallet.ui.cashflows.observe"
+            }
+          },
           {
             "command": {
               "mode": "retry",
@@ -6081,28 +5830,16 @@
             "label": "Recover original operation",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.ui.cashflows.submit"
+              "operation": "plugin.wallet.ui.recharges.submit"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Review original operation",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Original operation details",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Queries and retries use the original request. Do not submit another fund operation.",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "Queries and retries use the original request. Do not submit another fund operation.",
+            "tone": "info"
           },
           {
             "kind": "note",
@@ -6121,72 +5858,63 @@
     },
     {
       "id": "checkout",
-      "variant": "default",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.checkout",
+      "variant": "default",
       "view": {
         "actions": [
           {
             "continuation": {
-              "actionId": "commit",
               "input": {
-                "authorizationId": "/authorizationId",
-                "packetId": "/businessRef"
+                "input": "/input"
               },
-              "page": "plugin.redpacket.page.confirm",
-              "pluginId": "plugin.redpacket"
+              "page": "plugin.wallet.page.checkout"
             },
             "id": "authorize",
             "input": {
               "intentId": "/intentId"
             },
-            "label": "验证并发送红包",
+            "label": "继续支付",
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.payments.order"
+              "operation": "plugin.wallet.payments.confirm"
             }
           },
           {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
+            "id": "complete",
+            "input": {
+              "authorizationId": "/authorizationId"
+            },
+            "label": "继续",
+            "style": "primary",
             "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
+              "kind": "complete"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "验证并确认",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "付款明细",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "核对付款信息并完成验证后确认支付。",
-                "tone": "info"
-              }
-            ]
+            "amount": true,
+            "format": {
+              "currency": "CNY",
+              "kind": "money",
+              "minor": "10000",
+              "scale": 2
+            },
+            "kind": "hero",
+            "label": "待支付金额",
+            "tone": "brand",
+            "value": "100.00"
           },
           {
             "kind": "note",
-            "text": "核对金额后验证支付密码，验证成功后立即发送红包。支付密码连续输错五次将暂时锁定。",
+            "text": "核对金额后验证支付密码。",
             "tone": "info"
           }
         ],
         "fields": [
-          {
-            "label": "金额",
-            "value": "100.00"
-          },
           {
             "label": "付款方式",
             "value": "余额钱包"
@@ -6196,79 +5924,70 @@
             "value": "1.00"
           }
         ],
-        "title": "支付验证"
+        "title": "钱包付款"
       }
     },
     {
       "id": "checkout",
-      "variant": "default",
       "locale": "en-US",
       "page": "plugin.wallet.page.checkout",
+      "variant": "default",
       "view": {
         "actions": [
           {
             "continuation": {
-              "actionId": "commit",
               "input": {
-                "authorizationId": "/authorizationId",
-                "packetId": "/businessRef"
+                "input": "/input"
               },
-              "page": "plugin.redpacket.page.confirm",
-              "pluginId": "plugin.redpacket"
+              "page": "plugin.wallet.page.checkout"
             },
             "id": "authorize",
             "input": {
               "intentId": "/intentId"
             },
-            "label": "Verify and send red packet",
+            "label": "Continue to payment",
             "style": "primary",
             "target": {
               "kind": "operation",
-              "operation": "plugin.wallet.payments.order"
+              "operation": "plugin.wallet.payments.confirm"
             }
           },
           {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
+            "id": "complete",
+            "input": {
+              "authorizationId": "/authorizationId"
+            },
+            "label": "Continue",
+            "style": "primary",
             "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
+              "kind": "complete"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Verify and confirm",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Payment details",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Review payment details and complete verification before confirming payment.",
-                "tone": "info"
-              }
-            ]
+            "amount": true,
+            "format": {
+              "currency": "CNY",
+              "kind": "money",
+              "minor": "10000",
+              "scale": 2
+            },
+            "kind": "hero",
+            "label": "Amount to pay",
+            "tone": "brand",
+            "value": "100.00"
           },
           {
             "kind": "note",
-            "text": "Review the amount and verify your payment password. The red packet is sent immediately after successful verification. Five incorrect attempts temporarily lock payment verification.",
+            "text": "核对金额后验证支付密码。",
             "tone": "info"
           }
         ],
         "fields": [
           {
-            "label": "Amount",
-            "value": "100.00"
-          },
-          {
-            "label": "Payment method",
+            "label": "Payee",
             "value": "余额钱包"
           },
           {
@@ -6276,74 +5995,48 @@
             "value": "1.00"
           }
         ],
-        "title": "Payment verification"
+        "title": "Pay with wallet"
       }
     },
     {
       "id": "security",
-      "variant": "set",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.security",
+      "variant": "set",
       "view": {
         "actions": [
           {
-            "continuation": {
-              "input": {
-                "intentId": "/arguments/intentId"
-              },
-              "page": "plugin.wallet.page.checkout",
-              "when": {
-                "exists": true,
-                "path": "/arguments/intentId"
-              }
-            },
             "form": [
               "password",
               "confirmation"
             ],
             "id": "set",
             "input": {
-              "intentId": "/intentId"
+              "action": "/reauth/setupAction",
+              "challengeOperation": "/reauth/challengeOperation",
+              "completeOperation": "/reauth/completeOperation",
+              "expectedRevision": "/credentialRevision",
+              "intentId": "/intentId",
+              "purpose": "/reauth/purpose"
             },
             "label": "设置支付密码",
             "style": "primary",
             "target": {
-              "kind": "operation",
-              "operation": "plugin.wallet.payment_password.set"
-            }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
+              "capability": "reauthenticate",
+              "kind": "native"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "设置与验证",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "支付安全",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "使用六位支付密码验证资金操作，请勿与登录密码混用。",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "使用六位支付密码验证资金操作，请勿与登录密码混用。",
+            "tone": "info"
           },
           {
             "kind": "note",
-            "text": "设置或修改六位支付密码。密码重置后，原支付授权将失效，请本人重新设置。",
+            "text": "设置或修改支付密码需要验证已绑定的登录键。忘记支付密码可验证后重置，重置后24小时内不可扫码付款。",
             "tone": "info"
           }
         ],
@@ -6376,9 +6069,9 @@
     },
     {
       "id": "security",
-      "variant": "change",
       "locale": "zh-CN",
       "page": "plugin.wallet.page.security",
+      "variant": "change",
       "view": {
         "actions": [
           {
@@ -6389,47 +6082,52 @@
             ],
             "id": "change",
             "input": {
-              "intentId": "/intentId"
+              "action": "/reauth/changeAction",
+              "challengeOperation": "/reauth/challengeOperation",
+              "completeOperation": "/reauth/completeOperation",
+              "expectedRevision": "/credentialRevision",
+              "intentId": "/intentId",
+              "purpose": "/reauth/purpose"
             },
             "label": "修改支付密码",
             "style": "primary",
             "target": {
-              "kind": "operation",
-              "operation": "plugin.wallet.payment_password.set"
+              "capability": "reauthenticate",
+              "kind": "native"
             }
           },
           {
-            "id": "recovery",
-            "input": {},
-            "label": "查看待确认操作",
+            "form": [
+              "password",
+              "confirmation"
+            ],
+            "id": "reset",
+            "input": {
+              "action": "/reauth/resetAction",
+              "challengeOperation": "/reauth/challengeOperation",
+              "completeOperation": "/reauth/completeOperation",
+              "expectedRevision": "/credentialRevision",
+              "intentId": "/intentId",
+              "purpose": "/reauth/purpose"
+            },
+            "label": "忘记支付密码",
+            "style": "primary",
             "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
+              "capability": "reauthenticate",
+              "kind": "native"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "设置与验证",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "支付安全",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "使用六位支付密码验证资金操作，请勿与登录密码混用。",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "使用六位支付密码验证资金操作，请勿与登录密码混用。",
+            "tone": "info"
           },
           {
             "kind": "note",
-            "text": "设置或修改六位支付密码。密码重置后，原支付授权将失效，请本人重新设置。",
+            "text": "设置或修改支付密码需要验证已绑定的登录键。忘记支付密码可验证后重置，重置后24小时内不可扫码付款。",
             "tone": "info"
           }
         ],
@@ -6462,69 +6160,43 @@
     },
     {
       "id": "security",
-      "variant": "set",
       "locale": "en-US",
       "page": "plugin.wallet.page.security",
+      "variant": "set",
       "view": {
         "actions": [
           {
-            "continuation": {
-              "input": {
-                "intentId": "/arguments/intentId"
-              },
-              "page": "plugin.wallet.page.checkout",
-              "when": {
-                "exists": true,
-                "path": "/arguments/intentId"
-              }
-            },
             "form": [
               "password",
               "confirmation"
             ],
             "id": "set",
             "input": {
-              "intentId": "/intentId"
+              "action": "/reauth/setupAction",
+              "challengeOperation": "/reauth/challengeOperation",
+              "completeOperation": "/reauth/completeOperation",
+              "expectedRevision": "/credentialRevision",
+              "intentId": "/intentId",
+              "purpose": "/reauth/purpose"
             },
             "label": "Set payment password",
             "style": "primary",
             "target": {
-              "kind": "operation",
-              "operation": "plugin.wallet.payment_password.set"
-            }
-          },
-          {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
-            "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
+              "capability": "reauthenticate",
+              "kind": "native"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Set up and verify",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Payment security",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Verify fund operations with a six-digit payment password, separate from your sign-in password.",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "Verify fund operations with a six-digit payment password, separate from your sign-in password.",
+            "tone": "info"
           },
           {
             "kind": "note",
-            "text": "Set or change your six-digit payment password. Resetting invalidates previous payment approvals; only you can set the new password.",
+            "text": "Verify an owned login key to set or change the payment password. You can reset a forgotten password after verification; scan payments are unavailable for 24 hours after reset.",
             "tone": "info"
           }
         ],
@@ -6557,9 +6229,9 @@
     },
     {
       "id": "security",
-      "variant": "change",
       "locale": "en-US",
       "page": "plugin.wallet.page.security",
+      "variant": "change",
       "view": {
         "actions": [
           {
@@ -6570,47 +6242,52 @@
             ],
             "id": "change",
             "input": {
-              "intentId": "/intentId"
+              "action": "/reauth/changeAction",
+              "challengeOperation": "/reauth/challengeOperation",
+              "completeOperation": "/reauth/completeOperation",
+              "expectedRevision": "/credentialRevision",
+              "intentId": "/intentId",
+              "purpose": "/reauth/purpose"
             },
             "label": "Change payment password",
             "style": "primary",
             "target": {
-              "kind": "operation",
-              "operation": "plugin.wallet.payment_password.set"
+              "capability": "reauthenticate",
+              "kind": "native"
             }
           },
           {
-            "id": "recovery",
-            "input": {},
-            "label": "Review pending operation",
+            "form": [
+              "password",
+              "confirmation"
+            ],
+            "id": "reset",
+            "input": {
+              "action": "/reauth/resetAction",
+              "challengeOperation": "/reauth/challengeOperation",
+              "completeOperation": "/reauth/completeOperation",
+              "expectedRevision": "/credentialRevision",
+              "intentId": "/intentId",
+              "purpose": "/reauth/purpose"
+            },
+            "label": "Forgot payment password",
+            "style": "primary",
             "target": {
-              "kind": "page",
-              "page": "plugin.wallet.page.recovery"
+              "capability": "reauthenticate",
+              "kind": "native"
             }
           }
         ],
         "available": true,
         "blocks": [
           {
-            "kind": "section",
-            "label": "Set up and verify",
-            "collapsed": false,
-            "blocks": [
-              {
-                "kind": "text",
-                "text": "Payment security",
-                "style": "title"
-              },
-              {
-                "kind": "note",
-                "text": "Verify fund operations with a six-digit payment password, separate from your sign-in password.",
-                "tone": "info"
-              }
-            ]
+            "kind": "note",
+            "text": "Verify fund operations with a six-digit payment password, separate from your sign-in password.",
+            "tone": "info"
           },
           {
             "kind": "note",
-            "text": "Set or change your six-digit payment password. Resetting invalidates previous payment approvals; only you can set the new password.",
+            "text": "Verify an owned login key to set or change the payment password. You can reset a forgotten password after verification; scan payments are unavailable for 24 hours after reset.",
             "tone": "info"
           }
         ],
@@ -6641,5 +6318,6 @@
         "title": "Payment password"
       }
     }
-  ]
+  ],
+  "description": "Consumer wallet views as the Rust wallet contract resolves them with plain blocks (hero, stats, section, rows, qr); display values are fixtures, never calculated by the UI. Generated by flare-im-plugins-commercial/plugins/wallet/contract/tests/flow_vectors.rs from its fixture data, in the order of wallet-flow-account-vectors.json (the retired account renderer's samples); the information test checks that no field was lost."
 }

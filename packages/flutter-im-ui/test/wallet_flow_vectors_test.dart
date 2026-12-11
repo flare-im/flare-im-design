@@ -37,7 +37,8 @@ void main() {
         reason: id,
       );
       for (final block in flat(page.blocks)) {
-        if (block is FlarePluginHeroBlock) {
+        // The balance hides; an amount to pay stays in view.
+        if (block is FlarePluginHeroBlock && sample['id'] != 'checkout') {
           expect(block.maskable, isTrue, reason: '$id: the balance hides');
         }
         if (block is FlarePluginRowsBlock &&

@@ -31,7 +31,8 @@ class WalletFlowVectorsTest {
             assertEquals((raw["blocks"] as? List<*>)?.size ?: 0, view.blocks.size, id)
             val blocks = view.blocks.flatMap { if (it is PluginSectionBlock) listOf(it) + it.blocks else listOf(it) }
             for (block in blocks) {
-                if (block is PluginHeroBlock) assertTrue(block.maskable, "$id: the balance hides")
+                // The balance hides; an amount to pay stays in view.
+                if (block is PluginHeroBlock && sample["id"] != "checkout") assertTrue(block.maskable, "$id: the balance hides")
                 if (block is PluginRowsBlock && sample["page"] == "plugin.wallet.page.history") assertTrue(block.groupByDay, "$id: grouped by day")
             }
         }
