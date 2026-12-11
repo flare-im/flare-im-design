@@ -156,6 +156,7 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
   String? _title;
   bool _dark = false;
   bool _themeRead = false;
+  bool _routeVisible = true;
 
   /// The fallback or close was reported: nothing more goes to the app.
   bool _finished = false;
@@ -182,6 +183,11 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final routeVisible = ModalRoute.isCurrentOf(context) ?? true;
+    if (routeVisible != _routeVisible) {
+      _routeVisible = routeVisible;
+      unawaited(_call('setVisible', {'visible': routeVisible}));
+    }
     final dark = FlareColors.of(context).bgPrimary.computeLuminance() < 0.5;
     if (_themeRead && dark == _dark) return;
     final changed = _themeRead;
@@ -245,6 +251,7 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
     _view?.setMethodCallHandler(null);
     _view = view;
     view.setMethodCallHandler(_onViewCall);
+    if (!_routeVisible) unawaited(_call('setVisible', {'visible': false}));
     unawaited(_attach(view));
   }
 

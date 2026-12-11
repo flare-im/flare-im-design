@@ -505,6 +505,7 @@ class FlarePluginBundleView(context: Context) : FrameLayout(context) {
     private var generation = 0
     private var crashes = 0
     private var paused = false
+    private var visible = true
     private var disposed = false
 
     @Volatile
@@ -575,7 +576,14 @@ class FlarePluginBundleView(context: Context) : FrameLayout(context) {
             return
         }
         webView?.onResume()
-        sendHostEvent("visibility.changed", mapOf("visible" to true))
+        sendHostEvent("visibility.changed", mapOf("visible" to visible))
+    }
+
+    /** A route covered or uncovered the page while the app stays in the foreground. */
+    fun setVisible(visible: Boolean) {
+        if (disposed || this.visible == visible) return
+        this.visible = visible
+        sendHostEvent("visibility.changed", mapOf("visible" to (visible && !paused)))
     }
 
     /** The host's theme changed. */
@@ -885,7 +893,10 @@ class FlarePluginBundleView(context: Context) : FrameLayout(context) {
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
-            if (view === webView && state == FlarePluginBundleState.Opening) moveTo(FlarePluginBundleState.Ready)
+            if (view === webView && state == FlarePluginBundleState.Opening) {
+                moveTo(FlarePluginBundleState.Ready)
+                if (!visible || paused) sendHostEvent("visibility.changed", mapOf("visible" to false))
+            }
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail?): Boolean {

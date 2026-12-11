@@ -347,6 +347,9 @@ final class BundlePlatformView: BundleNativeView {
         case "setLocale":
             if let locale = args["locale"] as? String, !locale.isEmpty { controller?.setLocale(locale) }
             result(nil)
+        case "setVisible":
+            if let visible = args["visible"] as? Bool { controller?.setVisible(visible) }
+            result(nil)
         case "reload":
             if let controller { Task { await controller.reload() } }
             result(nil)

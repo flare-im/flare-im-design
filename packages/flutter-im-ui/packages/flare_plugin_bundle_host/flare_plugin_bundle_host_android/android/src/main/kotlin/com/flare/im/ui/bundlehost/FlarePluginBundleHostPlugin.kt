@@ -311,6 +311,7 @@ internal class BundlePlatformView(
             "attach" -> result.success(bundleStateArguments(lastState))
             "pause" -> { view.onHostPause(); result.success(null) }
             "resume" -> { view.onHostResume(); result.success(null) }
+            "setVisible" -> { view.setVisible(call.argument<Boolean>("visible") == true); result.success(null) }
             "setDark" -> { view.setDark(call.argument<Boolean>("dark") == true); result.success(null) }
             "setLocale" -> {
                 call.argument<String>("locale")?.takeIf { it.isNotBlank() }?.let(view::setLocale)

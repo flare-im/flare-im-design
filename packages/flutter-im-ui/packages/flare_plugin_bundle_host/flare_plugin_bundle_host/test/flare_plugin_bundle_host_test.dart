@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flare_plugin_bundle_host/flare_plugin_bundle_host.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -266,14 +267,20 @@ void main() {
     });
   });
 
-  testWidgets('host forwards cross-plugin page navigation and answers empty', (
+  testWidgets('host forwards page navigation and restores bundle visibility', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     String? channel;
+    final visibility = <bool>[];
+    final navigator = GlobalKey<NavigatorState>();
     addTearDown(() {
       debugDefaultTargetPlatformOverride = null;
       messenger.setMockMethodCallHandler(SystemChannels.platform_views, null);
+      final name = channel;
+      if (name != null) {
+        messenger.setMockMethodCallHandler(MethodChannel(name), null);
+      }
     });
     messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
       call,
@@ -281,13 +288,20 @@ void main() {
       if (call.method != 'create') return null;
       final id = (call.arguments as Map)['id'];
       channel = '$flarePluginBundleViewType/view_$id';
+      messenger.setMockMethodCallHandler(MethodChannel(channel!), (call) async {
+        if (call.method == 'attach') return {'state': 'ready'};
+        if (call.method == 'setVisible') {
+          visibility.add(call.arguments['visible'] as bool);
+        }
+        return null;
+      });
       return 0;
     });
     FlarePluginBundleNavigation? target;
     await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: FlarePluginBundleHost(
+      MaterialApp(
+        navigatorKey: navigator,
+        home: FlarePluginBundleHost(
           request: const FlarePluginBundleOpenRequest(
             pluginId: 'acme.source',
             contributionId: 'acme.source.entry',
@@ -295,6 +309,15 @@ void main() {
           title: 'Example',
           onNavigate: (value) {
             target = value;
+            unawaited(
+              navigator.currentState!.push<void>(
+                PageRouteBuilder<void>(
+                  pageBuilder: (_, _, _) => const SizedBox.shrink(),
+                  transitionDuration: Duration.zero,
+                  reverseTransitionDuration: Duration.zero,
+                ),
+              ),
+            );
             return true;
           },
           onFallback: (reason) => fail(reason),
@@ -316,6 +339,11 @@ void main() {
         pluginId: 'acme.target',
       ),
     );
+    await tester.pumpAndSettle();
+    expect(visibility, [false]);
+    navigator.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(visibility, [false, true]);
     await tester.pumpWidget(const SizedBox.shrink());
     debugDefaultTargetPlatformOverride = null;
   });
