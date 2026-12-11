@@ -38,14 +38,12 @@ class FlareAnnouncementReadBar extends StatelessWidget {
     final showCount = memberCount > 0;
     final allRead = memberCount > 0 && readCount >= memberCount;
 
-    return Container(
+    // A caption under the announcement it counts, not a box of its own: no
+    // fill, the card's own inset, text actions (Vue `FlareAnnouncementReadBar`).
+    return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: FlareSizes.spacingMd,
-        vertical: FlareSizes.spacingSm,
-      ),
-      decoration: BoxDecoration(
-        color: colors.bgSecondary,
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+        vertical: FlareSizes.spacingXs,
       ),
       child: Row(
         children: [
@@ -119,7 +117,8 @@ class FlareAnnouncementReadBar extends StatelessWidget {
 /// Copy for [FlareAnnouncementReadBar].
 class FlareAnnouncementReadLabels {
   const FlareAnnouncementReadLabels({
-    this.confirmRead = '已读',
+    // Not 「已读」: the count beside it already ends in 已读, and this is the action.
+    this.confirmRead = '标为已读',
     this.viewUnread = '查看未读',
     this.readCount = _defaultReadCount,
   });

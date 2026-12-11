@@ -778,7 +778,7 @@ public struct FlareGroupDetail: View {
                 let perms = permsItems(m)
                 if !perms.isEmpty { card(copy.sectionPerms, perms, colors) }
                 bottomActions(colors, m)
-                if let footer { footer.padding(.horizontal, FlareSizes.spacingLg) }
+                if let footer { footer.padding(.horizontal, FlareSizes.spacingMd) }
             }
             .padding(.vertical, FlareSizes.spacingLg)
         }
@@ -834,14 +834,17 @@ public struct FlareGroupDetail: View {
 
     /// A titled grouped card of ``FlareSettingsRow`` — rendered inline (not a nested List) so it
     /// composes inside the outer ScrollView, mirroring ``ProfilePanelView``'s card style.
-    private func card(_ title: String, _ items: [FlareSettingsItem], _ colors: FlareColors) -> some View {
+    private func card(_ title: String?, _ items: [FlareSettingsItem], _ colors: FlareColors,
+                      onSelect: ((FlareSettingsItem) -> Void)? = nil) -> some View {
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-            Text(title).font(.system(size: FlareSizes.fontSizeSm, weight: .semibold))
-                .foregroundColor(colors.textTertiary).padding(.horizontal, FlareSizes.spacingLg)
+            if let title {
+                Text(title).font(.system(size: FlareSizes.fontSizeSm, weight: .medium))
+                    .foregroundColor(colors.textSecondary).padding(.horizontal, FlareSizes.spacingLg)
+            }
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                     if i > 0 { Divider().padding(.leading, FlareSizes.spacingMd) }
-                    FlareSettingsRow(item: item, onToggle: onRowToggle, onSelect: onRowSelect)
+                    FlareSettingsRow(item: item, onToggle: onRowToggle, onSelect: onSelect ?? onRowSelect)
                         .padding(.horizontal, FlareSizes.spacingMd)
                         .frame(minHeight: 48)
                 }
@@ -967,20 +970,21 @@ public struct FlareGroupDetail: View {
 
     // MARK: - Message / leave
 
+    private static let leaveKey = "flare.groupDetail.leave"
+    private static let extraPrefix = "flare.groupDetail.extra:"
+
+    /// The page's closing actions as one untitled group of action rows (Vue / Flutter `footSections`):
+    /// the host's extra actions, then leaving (or dissolving) last, in red.
     private func bottomActions(_ colors: FlareColors, _ m: FlareGroupDetailModel) -> some View {
-        VStack(spacing: FlareSizes.spacingSm) {
-            ForEach(extraActions) { action in
-                ButtonView(label: action.label, variant: action.danger ? .danger : .secondary, size: .lg, block: true, maintainTouchTarget: true) {
-                    onExtraAction?(action.id)
-                }
-            }
+        let items = extraActions.map {
+            FlareSettingsItem(key: Self.extraPrefix + $0.id, label: $0.label, kind: .action, danger: $0.danger)
+        } + [FlareSettingsItem(key: Self.leaveKey, label: can(.dissolve) ? copy.dissolve : copy.leave,
+                               kind: .action, danger: true)]
+        return card(nil, items, colors) { item in
             // Leaving is the host's to confirm: the tap is the intent.
-            ButtonView(label: can(.dissolve) ? copy.dissolve : copy.leave, variant: .danger, size: .lg, block: true, maintainTouchTarget: true) {
-                onLeave?()
-            }
+            if item.key == Self.leaveKey { onLeave?() }
+            else if item.key.hasPrefix(Self.extraPrefix) { onExtraAction?(String(item.key.dropFirst(Self.extraPrefix.count))) }
         }
-        .padding(.horizontal, FlareSizes.spacingLg)
-        .padding(.top, FlareSizes.spacingSm)
     }
 
     // MARK: - Member action buttons

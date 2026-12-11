@@ -59,13 +59,15 @@ class FlareGroupMemberGrid extends StatelessWidget {
     final openMembers = onOpenMembers;
     final header = Row(
       children: [
+        // Reads as a section title like 群信息 / 我在本群 (the settings list's
+        // titles); the count and chevron make it the roster's entry.
         Expanded(
           child: Text(
             title,
             style: TextStyle(
-              color: colors.textPrimary,
-              fontSize: FlareSizes.fontSizeLg,
-              fontWeight: FontWeight.w600,
+              color: colors.textSecondary,
+              fontSize: FlareSizes.fontSizeSm,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),

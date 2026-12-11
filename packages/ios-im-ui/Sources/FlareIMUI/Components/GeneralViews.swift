@@ -459,7 +459,8 @@ public struct EmptyStateView: View {
             }
             Text(title).font(compact ? .system(size: FlareSizes.fontSizeLg * textScale, weight: .semibold)
                                      : .system(size: FlareSizes.fontSize2xl))
-                .foregroundColor(isError ? colors.errorText : colors.textPrimary)
+                // The title keeps the body color; only the icon carries the error tone (as in Vue).
+                .foregroundColor(colors.textPrimary)
                 .multilineTextAlignment(.center)
             if let description {
                 Text(description).font(.system(size: FlareSizes.fontSizeMd))

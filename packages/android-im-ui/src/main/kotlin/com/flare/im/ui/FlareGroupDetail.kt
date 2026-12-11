@@ -701,23 +701,27 @@ fun FlareGroupDetail(
                 }
             }
 
-            // Management actions stay with the page content.
+            // The page's closing actions: one untitled group of action rows (Vue / Flutter / SwiftUI
+            // `footSections`), the host's extra actions first, leaving (or dissolving) last, in red.
             Spacer(Modifier.height(FlareSizes.spacingLg))
-            Column(Modifier.fillMaxWidth().padding(FlareSizes.spacingLg), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm)) {
-                for (action in extraActions) {
-                    Button(
-                        label = action.label,
-                        variant = if (action.danger) FlareButtonVariant.Danger else FlareButtonVariant.Secondary,
-                        size = FlareControlSize.Lg, block = true, maintainTouchTarget = true,
-                        onClick = { onExtraAction?.invoke(action.id) },
+            FlareGroupedCard {
+                extraActions.forEachIndexed { index, action ->
+                    if (index > 0) FlareGroupedCardDivider()
+                    SettingsRow(
+                        item = SettingsItem("extra:${action.id}", action.label, kind = FlareSettingKind.Action, danger = action.danger),
+                        onSelect = { onExtraAction?.invoke(action.id) },
                     )
                 }
-                Button(
-                    label = if (can(FlareGroupManagementEntry.Dissolve)) labels.dissolve else labels.leave,
-                    variant = FlareButtonVariant.Danger, size = FlareControlSize.Lg, block = true,
-                    maintainTouchTarget = true, onClick = onLeave,
+                if (extraActions.isNotEmpty()) FlareGroupedCardDivider()
+                // Leaving is the host's to confirm: the tap is the intent.
+                SettingsRow(
+                    item = SettingsItem("leave", if (can(FlareGroupManagementEntry.Dissolve)) labels.dissolve else labels.leave,
+                        kind = FlareSettingKind.Action, danger = true),
+                    onSelect = { onLeave() },
                 )
-                footer?.invoke()
+            }
+            footer?.let { slot ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingLg)) { slot() }
             }
         }
         onOpenChat?.let { openChat ->

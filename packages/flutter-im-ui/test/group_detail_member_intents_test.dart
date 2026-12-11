@@ -101,7 +101,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     expect(log, ['remove u2']);
 
-    final leave = find.widgetWithText(FlareButton, _labels.dissolve);
+    final leave = find.widgetWithText(FlareSettingsRow, _labels.dissolve);
     await tester.scrollUntilVisible(
       leave,
       200,
@@ -246,7 +246,11 @@ void main() {
         find.byType(FlareGroupMemberGrid),
       );
       final dissolve = find
-          .widgetWithText(FlareButton, _labels.dissolve, skipOffstage: false)
+          .widgetWithText(
+            FlareSettingsRow,
+            _labels.dissolve,
+            skipOffstage: false,
+          )
           .evaluate()
           .isNotEmpty;
       return (keys, grid.showAdd, dissolve);

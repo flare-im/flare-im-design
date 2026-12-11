@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.filled.CheckCircle
@@ -288,8 +287,8 @@ fun AnnouncementReadBar(
 
     Row(
         Modifier.fillMaxWidth()
-            .background(colors.bgSecondary, RoundedCornerShape(FlareSizes.radiusMd))
-            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+            // A caption under the announcement it counts, not a box of its own: no fill, the card's own inset.
+            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

@@ -77,8 +77,9 @@ fun GroupMemberGrid(
             Modifier.heightIn(min = FlareSizes.touchTarget).clickable(role = Role.Button, onClick = onViewAll)
         } else Modifier
         Row(Modifier.fillMaxWidth().then(header), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = colors.textPrimary, fontWeight = FontWeight.SemiBold,
-                fontSize = FlareSizes.fontSizeLg.value.sp, modifier = Modifier.weight(1f))
+            // Same voice as the page's section titles: a label, not a heading.
+            Text(title, color = colors.textSecondary, fontWeight = FontWeight.Medium,
+                fontSize = FlareSizes.fontSizeSm.value.sp, modifier = Modifier.weight(1f))
             Text(memberCountText(total ?: members.size), color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp)
             if (onViewAll != null) {
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,

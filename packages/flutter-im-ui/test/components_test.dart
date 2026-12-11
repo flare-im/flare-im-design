@@ -553,7 +553,7 @@ void main() {
   });
 
   group('FlareEmptyState', () {
-    testWidgets('tone:error tints the title with the error color and shows '
+    testWidgets('tone:error keeps the title in the body color and shows '
         'a long description', (tester) async {
       const longDescription =
           'Failed to load: connection reset by peer while fetching '
@@ -573,9 +573,10 @@ void main() {
       expect(find.text('Something went wrong'), findsOneWidget);
       expect(find.text(longDescription), findsOneWidget);
 
-      final errorColor = FlareColors.of(Brightness.light).error;
+      // Only the icon carries the error tone; red title text reads as alarm.
+      final colors = FlareColors.of(Brightness.light);
       final titleText = tester.widget<Text>(find.text('Something went wrong'));
-      expect(titleText.style?.color, errorColor);
+      expect(titleText.style?.color, colors.textPrimary);
     });
   });
 

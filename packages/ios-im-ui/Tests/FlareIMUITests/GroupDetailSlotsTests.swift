@@ -40,8 +40,9 @@ final class GroupDetailSlotsTests: XCTestCase {
         XCTAssertEqual(try afterInfo.padding(), EdgeInsets(top: 0, leading: FlareSizes.spacingMd,
                                                             bottom: 0, trailing: FlareSizes.spacingMd))
         let footer = try detail.inspect().find(ViewType.AnyView.self, where: { try $0.text().string() == "REPORT" })
-        XCTAssertEqual(try footer.padding(), EdgeInsets(top: 0, leading: FlareSizes.spacingLg,
-                                                         bottom: 0, trailing: FlareSizes.spacingLg))
+        // Both slots line up with the section cards' edge.
+        XCTAssertEqual(try footer.padding(), EdgeInsets(top: 0, leading: FlareSizes.spacingMd,
+                                                         bottom: 0, trailing: FlareSizes.spacingMd))
     }
 
     @MainActor

@@ -73,7 +73,8 @@ public struct GroupMemberGridView: View {
 
     private func header(_ colors: FlareColors) -> some View {
         HStack {
-            Text(title).font(.system(size: FlareSizes.fontSizeLg, weight: .semibold)).foregroundColor(colors.textPrimary)
+            // Same voice as the page's section titles (SettingsListView): a label, not a heading.
+            Text(title).font(.system(size: FlareSizes.fontSizeSm, weight: .medium)).foregroundColor(colors.textSecondary)
             Spacer()
             Text(memberCountText(total ?? members.count)).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
             if onViewAll != nil {

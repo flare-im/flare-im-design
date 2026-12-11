@@ -151,10 +151,54 @@ void main() {
       'report',
     ]);
     final items = flareMessagePointerMenuItems(entries, strings);
-    expect(items.map((i) => i.id), entries.map((e) => e.id));
-    expect(items.map((i) => i.label), entries.map((e) => e.label));
-    expect(items.last.danger, isTrue);
+    // Reply and copy first; delete then the host's destructive report close the menu as one danger group.
+    expect(items.map((i) => i.id), [
+      'reply',
+      'copy',
+      'mark',
+      'delete',
+      'report',
+    ]);
+    expect(items.where((i) => i.danger).map((i) => i.id), ['delete', 'report']);
+    expect(
+      items.where((i) => i.danger).every((i) => i.group == 'danger'),
+      isTrue,
+    );
+    expect(items.where((i) => !i.danger).every((i) => i.group == null), isTrue);
   });
+
+  test(
+    'the pointer menu reads in order of use and ends with recall and delete as one danger group',
+    () {
+      final entries = messageMenuEntries(
+        const FlareMessageActionAvailability(
+          canReply: true,
+          canForward: true,
+          canRecall: true,
+          canDelete: true,
+          canCopy: true,
+          canPin: true,
+        ),
+        strings,
+        content: const FlareTextContent('hi'),
+      );
+      final items = flareMessagePointerMenuItems(entries, strings);
+      expect(items.map((i) => i.id), [
+        'reply',
+        'copy',
+        'forward',
+        'pin',
+        'pinSelf',
+        'mark',
+        'recall',
+        'delete',
+      ]);
+      expect(items.where((i) => i.danger).map((i) => i.id), [
+        'recall',
+        'delete',
+      ]);
+    },
+  );
 
   test('without a snapshot the pointer menu is one disabled loading entry', () {
     expect(source.entriesFor(_msg('m2', 'two'), strings), isNull);

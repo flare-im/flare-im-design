@@ -333,10 +333,9 @@ public struct AnnouncementReadBarView: View {
                 .buttonStyle(.plain)
             }
         }
+        // A caption under the announcement it counts, not a box of its own: no fill, the card's own inset.
         .padding(.horizontal, FlareSizes.spacingMd)
-        .padding(.vertical, FlareSizes.spacingSm)
-        .background(colors.bgSecondary)
-        .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusMd, style: .continuous))
+        .padding(.vertical, FlareSizes.spacingXs)
     }
 }
 

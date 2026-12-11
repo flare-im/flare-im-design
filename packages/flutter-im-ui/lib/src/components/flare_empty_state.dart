@@ -7,8 +7,9 @@ import 'flare_button.dart';
 
 /// Visual tone for [FlareEmptyState].
 ///
-/// [normal] is the default look; [error] tints the title and the default
-/// icon/spinner with the danger color for surfacing failures.
+/// [normal] is the default look; [error] tints the default icon/spinner with
+/// the danger color for surfacing failures. The title stays in the body color:
+/// red title text reads as alarm and loses contrast (Vue `FlareEmptyState`).
 enum FlareEmptyStateTone { normal, error }
 
 /// Empty-state placeholder — icon + title + description + optional action.
@@ -55,8 +56,8 @@ class FlareEmptyState extends StatelessWidget {
   /// implied — [loading] still wins) when non-null.
   final Widget? iconWidget;
 
-  /// Visual tone. When [FlareEmptyStateTone.error], the title and the default
-  /// icon/spinner use the danger color. A caller-supplied [iconWidget] is
+  /// Visual tone. When [FlareEmptyStateTone.error], the default icon/spinner
+  /// uses the danger color; the title keeps the body color. A caller-supplied [iconWidget] is
   /// never recolored.
   final FlareEmptyStateTone tone;
 
@@ -105,7 +106,7 @@ class FlareEmptyState extends StatelessWidget {
             title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isError ? colors.error : colors.textPrimary,
+              color: colors.textPrimary,
               fontSize: compact
                   ? FlareSizes.fontSizeLg
                   : FlareSizes.fontSize2xl,

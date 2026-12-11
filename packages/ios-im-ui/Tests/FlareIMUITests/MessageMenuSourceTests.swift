@@ -35,10 +35,10 @@ final class MessageMenuSourceTests: XCTestCase {
         XCTAssertFalse(entries.contains { $0.id == "pinSelf" }, "hidden actions are left out")
         XCTAssertEqual(entries.last?.id, "report", "extra actions follow")
         let pointer = menu.pointerSections(for: message("m"), strings: zh)
-        XCTAssertEqual(pointer, messageMenuGroups(entries).map { $0.map(FlareMessageMenuSource.PointerItem.entry) },
-                       "the same entries, groups and order as the sheet")
-        XCTAssertEqual(pointer.last?.compactMap { if case .entry(let e) = $0 { return e.id }; return nil },
-                       ["delete", "report"])
+        let ids = pointer.map { $0.compactMap { item -> String? in if case .entry(let e) = item { return e.id }; return nil } }
+        XCTAssertEqual(Set(ids.flatMap { $0 }), Set(entries.map(\.id)), "the same entries as the sheet")
+        XCTAssertEqual(ids, [["reply", "copy", "forward", "pin", "mark"], ["delete", "report"]],
+                       "in order of use, then the danger section last")
         XCTAssertEqual(FlareMessageMenuSource.role(entries.first { $0.id == "delete" }!), .destructive)
         XCTAssertNil(FlareMessageMenuSource.role(entries[0]))
         #if os(macOS)

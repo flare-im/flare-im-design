@@ -183,6 +183,9 @@ class FlareGroupDetail extends StatefulWidget {
 }
 
 class _FlareGroupDetailState extends State<FlareGroupDetail> {
+  static const _leaveKey = 'flare.groupDetail.leave';
+  static const _extraPrefix = 'flare.groupDetail.extra:';
+
   FlareGroupDetailModel? get _m => widget.model;
 
   /// The management entries the host's capabilities name; nothing else is
@@ -364,44 +367,51 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
           settings(sections.skip(1).toList()),
         ],
 
-        // Bottom actions.
-        Padding(
-          padding: const EdgeInsets.all(FlareSizes.spacingLg),
-          child: Column(
-            children: [
-              for (final action in widget.extraActions) ...[
-                FlareButton(
-                  block: true,
-                  size: FlareControlSize.lg,
-                  maintainTouchTarget: true,
-                  variant: action.danger
-                      ? FlareButtonVariant.danger
-                      : FlareButtonVariant.secondary,
-                  label: action.label,
-                  onPressed: () => widget.onExtraAction?.call(action.id),
+        // The page's own actions close it as rows, like signing out in Me:
+        // leaving (or dissolving) last and in red, not large filled buttons
+        // (HIG menus: destructive items last; Vue `__foot`).
+        FlareSettingsList(
+          sections: [
+            FlareSettingsSection(
+              items: [
+                for (final action in widget.extraActions)
+                  FlareSettingsItem(
+                    key: '$_extraPrefix${action.id}',
+                    label: action.label,
+                    kind: FlareSettingKind.action,
+                    danger: action.danger,
+                  ),
+                FlareSettingsItem(
+                  key: _leaveKey,
+                  label: _can(FlareGroupManagementEntry.dissolve)
+                      ? _l.dissolve
+                      : _l.leave,
+                  kind: FlareSettingKind.action,
+                  danger: true,
                 ),
               ],
-              FlareButton(
-                block: true,
-                size: FlareControlSize.lg,
-                maintainTouchTarget: true,
-                variant: FlareButtonVariant.danger,
-                label: _can(FlareGroupManagementEntry.dissolve)
-                    ? _l.dissolve
-                    : _l.leave,
-                // Leaving is the host's to confirm: the tap is the intent.
-                onPressed: () => widget.onLeave?.call(),
-              ),
-            ],
-          ),
+            ),
+          ],
+          onSelect: (item) {
+            // Leaving is the host's to confirm: the tap is the intent.
+            if (item.key == _leaveKey) {
+              widget.onLeave?.call();
+            } else if (item.key.startsWith(_extraPrefix)) {
+              widget.onExtraAction?.call(
+                item.key.substring(_extraPrefix.length),
+              );
+            }
+          },
+          shrinkWrap: true,
         ),
 
         if (footer != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              FlareSizes.spacingLg,
+            // Lined up with the section cards above it.
+            padding: EdgeInsets.fromLTRB(
+              FlareScreen.detailOf(context) ? 0 : FlareSizes.spacingMd,
               0,
-              FlareSizes.spacingLg,
+              FlareScreen.detailOf(context) ? 0 : FlareSizes.spacingMd,
               FlareSizes.spacingLg,
             ),
             child: footer,

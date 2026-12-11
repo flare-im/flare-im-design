@@ -316,6 +316,8 @@ fun ConnectionNotice(
                 actionText = if (perform != null) model.action?.label(strings) else null,
                 onAction = perform,
                 floating = floating,
+                // Above the shell, the banner is a strip across the window, not a card floating in it.
+                strip = !floating,
             )
         }
     }

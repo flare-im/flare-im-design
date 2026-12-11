@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon_button.dart';
@@ -19,6 +20,10 @@ enum FlareStatusTone { info, success, warning, danger, neutral }
 /// shows straight through it and the two sets of words collide. The floating form
 /// puts the tint on an opaque surface and adds the elevation that says it is above
 /// the page.
+///
+/// [strip] draws it as a strip across the window above the page (the shell's
+/// connection notice): no corner radius and only a bottom hairline, not a card
+/// floating in the page (Vue `FlareConnectionNotice`).
 class FlareStatusBanner extends StatefulWidget {
   const FlareStatusBanner({
     super.key,
@@ -30,6 +35,7 @@ class FlareStatusBanner extends StatefulWidget {
     this.onAction,
     this.actionDisabled = false,
     this.floating = false,
+    this.strip = false,
     this.dismissible = false,
     this.onDismiss,
   });
@@ -47,6 +53,7 @@ class FlareStatusBanner extends StatefulWidget {
   final VoidCallback? onAction;
   final bool actionDisabled;
   final bool floating;
+  final bool strip;
 
   @override
   State<FlareStatusBanner> createState() => _FlareStatusBannerState();
@@ -115,6 +122,10 @@ class _FlareStatusBannerState extends State<FlareStatusBanner>
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final tone = _toneColor(colors);
+    // A mouse or trackpad needs a 28 pt key, not a 48 pt touch target that makes
+    // a one-line banner twice as tall (HIG: desktop controls default to 28 pt).
+    final fine = flareCapabilitiesOf(context).pointer == FlarePointerKind.fine;
+    final hairline = tone.withValues(alpha: 0.24);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: FlareSizes.spacing2md,
@@ -122,8 +133,12 @@ class _FlareStatusBannerState extends State<FlareStatusBanner>
       ),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-        border: Border.all(color: tone.withValues(alpha: 0.24)),
+        borderRadius: widget.strip
+            ? null
+            : BorderRadius.circular(FlareSizes.radiusLg),
+        border: widget.strip
+            ? Border(bottom: BorderSide(color: hairline))
+            : Border.all(color: hairline),
       ),
       child: Row(
         children: [
@@ -153,7 +168,13 @@ class _FlareStatusBannerState extends State<FlareStatusBanner>
               child: TextButton(
                 onPressed: widget.actionDisabled ? null : widget.onAction,
                 style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
+                  minimumSize: fine ? const Size(0, 28) : const Size(48, 48),
+                  tapTargetSize: fine
+                      ? MaterialTapTargetSize.shrinkWrap
+                      : MaterialTapTargetSize.padded,
+                  padding: fine
+                      ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+                      : null,
                   foregroundColor: colors.textPrimary,
                   disabledForegroundColor: colors.textTertiary,
                 ),

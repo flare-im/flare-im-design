@@ -26,6 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -39,7 +42,9 @@ enum class FlareStatusTone { Info, Success, Warning, Danger, Neutral }
  * A compact status strip (connection / sync / runtime state) with an optional
  * pulsing dot and an optional inline action. Spec: General/StatusBanner
  * (`StatusBanner`). [dismissible] draws a close key (named `close`) that calls [onDismiss]; the host removes the
- * banner and remembers it (R8 of docs/plugin-experience.md: an action's failure).
+ * banner and remembers it (R8 of docs/plugin-experience.md: an action's failure). [strip] draws it as a strip across
+ * the window above the page (the shell's connection notice): no corner radius and only a bottom hairline, not a card
+ * floating in the page (Vue `FlareConnectionNotice`).
  */
 @Composable
 fun StatusBanner(
@@ -50,13 +55,15 @@ fun StatusBanner(
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
     floating: Boolean = false,
+    strip: Boolean = false,
     dismissible: Boolean = false,
     onDismiss: (() -> Unit)? = null,
     actionDisabled: Boolean = false,
 ) {
     val colors = flareColors()
     val toneColor = statusToneColor(colors, tone)
-    val shape = RoundedCornerShape(FlareSizes.radiusLg)
+    val shape = if (strip) RectangleShape else RoundedCornerShape(FlareSizes.radiusLg)
+    val hairline = toneColor.copy(alpha = 0.24f)
     Row(
         modifier = Modifier
             // 浮层形态：色调 10% 单独用在内容之上是透的，底下的字会透上来 ——
@@ -65,7 +72,16 @@ fun StatusBanner(
             .clip(shape)
             .then(if (floating) Modifier.background(colors.bgElevated) else Modifier)
             .background(toneColor.copy(alpha = 0.10f))
-            .border(1.dp, toneColor.copy(alpha = 0.24f), RoundedCornerShape(FlareSizes.radiusLg))
+            .then(
+                if (strip) {
+                    Modifier.drawBehind {
+                        val y = size.height - 0.5.dp.toPx()
+                        drawLine(hairline, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                    }
+                } else {
+                    Modifier.border(1.dp, hairline, shape)
+                },
+            )
             .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

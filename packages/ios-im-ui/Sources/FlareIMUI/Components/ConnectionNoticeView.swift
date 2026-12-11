@@ -60,7 +60,9 @@ public struct ConnectionNoticeView: View {
             if model.visible {
                 StatusBannerView(text: model.bannerText(strings), tone: model.tone ?? .info, pulse: model.pulse,
                                  actionText: perform == nil ? nil : model.action?.label(strings),
-                                 onAction: perform, floating: floating)
+                                 onAction: perform, floating: floating,
+                                 // Above the shell, the banner is a strip across the window, not a card in it.
+                                 strip: !floating)
             }
         }
         .task(id: status) { await follow(status) }

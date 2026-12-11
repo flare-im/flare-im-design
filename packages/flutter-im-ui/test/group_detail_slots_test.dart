@@ -90,7 +90,7 @@ void main() {
     expect(tester.getTopLeft(slot).dy, greaterThan(before));
   });
 
-  testWidgets('footer follows the leave buttons, inset like them', (
+  testWidgets('footer follows the leave rows, inset like the section cards', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -105,13 +105,14 @@ void main() {
     await _scrollToEnd(tester);
     final slot = tester.getRect(find.byKey(_footer));
     final leave = tester.getRect(
-      find.widgetWithText(FlareButton, _labels.dissolve),
+      find.widgetWithText(FlareSettingsRow, _labels.dissolve),
     );
     // 发消息 leads the page under the title (Vue), not the footer.
     expect(slot.top, greaterThanOrEqualTo(leave.bottom));
-    expect(slot.left, FlareSizes.spacingLg);
-    expect(slot.left, leave.left);
-    expect(slot.right, leave.right);
+    // The rows sit inside their card's 1 px border; the slot lines up with the card.
+    expect(slot.left, FlareSizes.spacingMd);
+    expect(slot.left, leave.left - 1);
+    expect(slot.right, leave.right + 1);
     expect(
       find.descendant(of: _page, matching: find.byKey(_footer)),
       findsOneWidget,
@@ -127,16 +128,21 @@ void main() {
     await tester.pumpWidget(
       _host(FlareGroupDetail(model: _model, onOpenChat: (_, _) {})),
     );
-    // The settings stay one list: nothing is spliced in after 群信息.
-    expect(find.byType(FlareSettingsList), findsOneWidget);
+    // The settings stay one list (nothing is spliced in after 群信息); the
+    // page's closing actions (leave, a host's report) are a one-section list
+    // of their own further down.
+    final lists = tester.widgetList<FlareSettingsList>(
+      find.byType(FlareSettingsList),
+    );
+    expect(lists.where((list) => list.sections.length > 1), hasLength(1));
     await _scrollToEnd(tester);
     final leave = tester.getRect(
-      find.widgetWithText(FlareButton, _labels.dissolve),
+      find.widgetWithText(FlareSettingsRow, _labels.dissolve),
     );
-    // Nothing after the buttons but their own inset.
+    // Nothing after the leave row but its card's border, margin and the list's padding.
     expect(
       tester.getRect(_page).bottom - leave.bottom,
-      closeTo(FlareSizes.spacingLg, 0.01),
+      closeTo(1 + FlareSizes.spacingLg + FlareSizes.spacingSm, 0.01),
     );
   });
 
@@ -146,7 +152,10 @@ void main() {
     await tester.pumpWidget(_host(const FlareGroupDetail(model: _model)));
     expect(find.widgetWithText(FlareButton, _labels.message), findsNothing);
     await _scrollToEnd(tester);
-    expect(find.widgetWithText(FlareButton, _labels.dissolve), findsOneWidget);
+    expect(
+      find.widgetWithText(FlareSettingsRow, _labels.dissolve),
+      findsOneWidget,
+    );
 
     final opened = <(List<String>, String)>[];
     await tester.pumpWidget(

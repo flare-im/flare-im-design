@@ -57,14 +57,29 @@ public struct FlareMessageMenuSource {
         case loading
     }
 
-    /// The pointer menu for `message`, in sections: the sheet's groups and order, or the one loading item.
+    /// The pointer menu's reading order for the kit's own non-destructive actions (Vue `DROPDOWN_ORDER`); host
+    /// entries follow them in their own order.
+    private static let pointerOrder = ["reply", "copy", "forward", "resend", "edit", "pin", "pinSelf", "unpin", "mark",
+                                       "preview", "save", "showInFolder", "multiSelect"]
+
+    /// Recall, delete and the host's destructive entries: the pointer menu's trailing danger section.
+    static func pointerDanger(_ entry: FlareMessageMenuEntry) -> Bool { entry.id == "recall" || entry.group == .destructive }
+
+    /// The pointer menu for `message`, as the Vue dropdown reads: one section in order of use (reply, copy, forward
+    /// first), then recall, delete and the host's destructive entries as the last section (menus.md: destructive items
+    /// last and grouped); or the one loading item. The long-press sheet keeps its own groups and quick row.
     func pointerSections(for message: FlareMessageData, strings: FlareStrings) -> [[PointerItem]] {
         guard let entries = entries(for: message, strings: strings) else { return [[.loading]] }
-        return messageMenuGroups(entries).map { $0.map(PointerItem.entry) }
+        let rank = { (id: String) in Self.pointerOrder.firstIndex(of: id) ?? Self.pointerOrder.count }
+        let main = entries.enumerated().filter { !Self.pointerDanger($0.element) }
+            .sorted { (rank($0.element.id), $0.offset) < (rank($1.element.id), $1.offset) }
+            .map(\.element)
+        let danger = entries.filter(Self.pointerDanger)
+        return [main, danger].filter { !$0.isEmpty }.map { $0.map(PointerItem.entry) }
     }
 
-    /// A destructive entry takes the destructive role.
-    static func role(_ entry: FlareMessageMenuEntry) -> ButtonRole? { entry.group == .destructive ? .destructive : nil }
+    /// A pointer menu's danger entry (recall, delete, a destructive host entry) takes the destructive role.
+    static func role(_ entry: FlareMessageMenuEntry) -> ButtonRole? { pointerDanger(entry) ? .destructive : nil }
 
     /// Whether a row's long press opens the sheet: not where the pointer menu takes the long press.
     static func longPressOpensSheet(pointerMenu: Bool) -> Bool { !pointerMenu }

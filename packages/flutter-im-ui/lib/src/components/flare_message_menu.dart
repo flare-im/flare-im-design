@@ -81,10 +81,34 @@ class FlareMessageMenuSource {
   }
 }
 
-/// The pointer menu's items for [entries] (from [FlareMessageMenuSource.entriesFor]):
-/// one item per entry, in order, its group kept and the destructive group in
-/// the danger tone; null [entries] (no snapshot yet) give the one disabled
-/// messageMenuLoading item.
+/// The pointer menu's reading order for the kit's own non-destructive actions
+/// (Vue `DROPDOWN_ORDER`); host entries follow them in their own order.
+const List<String> _pointerOrder = [
+  'reply',
+  'copy',
+  'forward',
+  'resend',
+  'edit',
+  'pin',
+  'pinSelf',
+  'unpin',
+  'mark',
+  'preview',
+  'save',
+  'multiSelect',
+];
+
+/// Whether [entry] belongs in the pointer menu's trailing danger group: recall,
+/// delete and the host's destructive entries.
+bool _pointerDanger(FlareMessageMenuEntry entry) =>
+    entry.id == 'recall' || entry.group == FlareMessageMenuGroup.destructive;
+
+/// The pointer menu's items for [entries] (from [FlareMessageMenuSource.entriesFor]),
+/// as the Vue dropdown reads: in order of use (reply, copy, forward first), then
+/// recall, delete and the host's destructive entries as one danger group after a
+/// separator (menus.md: destructive items last and grouped). The long-press
+/// sheet keeps its own quick row. Null [entries] (no snapshot yet) give the one
+/// disabled messageMenuLoading item.
 List<FlareActionItem> flareMessagePointerMenuItems(
   List<FlareMessageMenuEntry>? entries,
   FlareStrings strings,
@@ -98,15 +122,41 @@ List<FlareActionItem> flareMessagePointerMenuItems(
       ),
     ];
   }
-  return [
+  int rank(String id) {
+    final at = _pointerOrder.indexOf(id);
+    return at < 0 ? _pointerOrder.length : at;
+  }
+
+  final main = [
     for (final entry in entries)
+      if (!_pointerDanger(entry)) entry,
+  ];
+  // Dart's sort is not stable: ties keep their original place by index.
+  final ordered = [...main]
+    ..sort((a, b) {
+      final byRank = rank(a.id) - rank(b.id);
+      return byRank != 0 ? byRank : main.indexOf(a) - main.indexOf(b);
+    });
+  final danger = [
+    for (final entry in entries)
+      if (_pointerDanger(entry)) entry,
+  ];
+  return [
+    for (final entry in ordered)
       FlareActionItem(
         id: entry.id,
         label: entry.label,
         icon: entry.icon,
-        group: entry.group.name,
         enabled: entry.enabled,
-        danger: entry.group == FlareMessageMenuGroup.destructive,
+      ),
+    for (final entry in danger)
+      FlareActionItem(
+        id: entry.id,
+        label: entry.label,
+        icon: entry.icon,
+        group: 'danger',
+        enabled: entry.enabled,
+        danger: true,
       ),
   ];
 }

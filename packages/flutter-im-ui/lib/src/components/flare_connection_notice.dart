@@ -179,6 +179,8 @@ class _FlareConnectionNoticeState extends State<FlareConnectionNotice> {
                 : flareConnectionActionLabel(model.action!, strings),
             onAction: perform,
             floating: widget.floating,
+            // Above the shell, the banner is a strip across the window, not a card floating in it.
+            strip: !widget.floating,
           ),
       ],
     );

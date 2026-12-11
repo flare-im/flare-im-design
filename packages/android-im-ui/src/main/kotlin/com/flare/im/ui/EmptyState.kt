@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
-/** Empty-state tone — `normal` (default look) or `error` (danger-colored title/icon). */
+/** Empty-state tone — `normal` (default look) or `error` (danger-colored icon; the title keeps the body color, as in Vue). */
 enum class FlareEmptyStateTone { Normal, Error }
 
 /**
@@ -66,7 +66,7 @@ fun EmptyState(
             else -> FlareIcon(name = icon, size = iconSize, tint = defaultIconTint)
         }
         Spacer(Modifier.height(FlareSizes.spacingSm))
-        Text(title, color = if (isError) colors.errorText else colors.textPrimary,
+        Text(title, color = colors.textPrimary,
             fontSize = if (compact) FlareSizes.fontSizeLg else FlareSizes.fontSize2xl,
             fontWeight = if (compact) androidx.compose.ui.text.font.FontWeight.SemiBold else null, textAlign = TextAlign.Center)
         if (description != null) {
