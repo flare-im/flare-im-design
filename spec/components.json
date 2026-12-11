@@ -11627,10 +11627,18 @@
         "previous",
         "next",
         "retry",
+        "loaded",
+        "failed",
         "reveal"
       ],
       "eventPlatforms": {
         "retry": [
+          "vue"
+        ],
+        "loaded": [
+          "vue"
+        ],
+        "failed": [
           "vue"
         ],
         "reveal": [
@@ -19083,6 +19091,18 @@
           }
         },
         {
+          "name": "prepareNavigation",
+          "type": "(target: FlarePluginBundleNavigation) => (() => void) | undefined",
+          "required": false,
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Vue: ui.navigate. Takes the resolved destination (pluginId + page, or bundleRoute, with arguments) and returns the navigation to run once the page has its reply; undefined answers unavailable.",
+            "zh": "Vue：ui.navigate。接收解析好的目标（pluginId + page，或 bundleRoute，带 arguments），返回页面收到应答后再执行的跳转；返回 undefined 则应答 unavailable。"
+          }
+        },
+        {
           "name": "error",
           "type": "string",
           "required": false,
@@ -19156,7 +19176,6 @@
           "flutter"
         ],
         "navigate": [
-          "vue",
           "compose",
           "flutter"
         ],

@@ -5438,6 +5438,8 @@
         "previous",
         "next",
         "retry",
+        "loaded",
+        "failed",
         "reveal"
       ],
       "states": [
@@ -5452,6 +5454,8 @@
         "previous",
         "next",
         "retry",
+        "loaded",
+        "failed",
         "reveal"
       ],
       "accessibility": "accessibility-contract",
@@ -5494,7 +5498,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ImagePreviewModal",
-      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry reveal supportsconfiguration supportsresponsive full-screen image viewer — zoom/pan, download with progress. 全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
+      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry loaded failed reveal supportsconfiguration supportsresponsive full-screen image viewer — zoom/pan, download with progress. 全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
     },
     {
       "name": "VideoPlayerModal",
@@ -11743,6 +11747,13 @@
             "values": [
               "(url: string) => void",
               "Promise<void>"
+            ]
+          },
+          {
+            "name": "prepareNavigation",
+            "values": [
+              "(target: FlarePluginBundleNavigation) => (() => void)",
+              "undefined"
             ]
           }
         ],
