@@ -111,7 +111,7 @@ public extension FlareStrings {
             copy.addReaction = "Add reaction"
             copy.allowMultiple = "Allow multiple answers"
             copy.announcementBannerDismiss = "Dismiss announcement"
-            copy.announcementReadBarConfirmRead = "Got it"
+            copy.announcementReadBarConfirmRead = "Mark as read"
             copy.announcementReadBarViewUnread = "See who hasn't read"
             copy.back = "Back"
             copy.backgroundDeliveryAutoStart = "Auto-start settings"

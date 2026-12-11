@@ -741,7 +741,7 @@ export const flareMessagesZhCN: FlareMessageTree = {
     collapse: "收起",
     close: "关闭",
     readCount: "{read}/{total} 人已读",
-    confirmRead: "已读",
+    confirmRead: "标为已读",
     viewUnread: "查看未读",
   },
   pluginRuntime: {
@@ -936,16 +936,16 @@ export const flareMessagesZhCN: FlareMessageTree = {
     done: "完成",
   },
   momentsHistoryRange: {
-    title: "允许朋友查看朋友圈的范围",
+    title: "允许朋友查看圈子的范围",
     all: "全部",
     threeDays: "最近三天",
     oneMonth: "最近一个月",
     sixMonths: "最近半年",
   },
   momentsVisibility: {
-    hideFromTitle: "不让他看我的朋友圈",
+    hideFromTitle: "不让他看我的圈子",
     hideFromHint: "名单内的人看不到你发的动态",
-    muteTitle: "不看他的朋友圈",
+    muteTitle: "不看他的圈子",
     muteHint: "名单内的人发的动态不会出现在你的圈子里",
     empty: "名单为空",
     remove: "移出",

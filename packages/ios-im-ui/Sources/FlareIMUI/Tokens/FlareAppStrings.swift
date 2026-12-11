@@ -2370,7 +2370,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 取消赞没有成功，请重试 · Couldn't remove your like. Try again.
     public var momentsUnlikeFailed: String { text("moments.unlikeFailed") }
 
-    /// 朋友圈权限加载失败 · Couldn't load moments privacy
+    /// 圈子权限加载失败 · Couldn't load moments privacy
     public var momentsVisibilityLoadFailed: String { text("moments.visibilityLoadFailed") }
 
     /// 消息 · Chats
@@ -2535,7 +2535,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 只约束别人看你，你看自己的动态永远不受限 · This limits what others see; your own moments are always visible to you
     public var privacyMomentsRangeHint: String { text("privacy.momentsRangeHint") }
 
-    /// 朋友圈可见范围 · Moments visibility
+    /// 圈子可见范围 · Moments visibility
     public var privacyMomentsVisibility: String { text("privacy.momentsVisibility") }
 
     /// 没有可选的好友 · No friends available
@@ -2610,6 +2610,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 已连接 · Connected
     public var profileConnectedShort: String { text("profile.connectedShort") }
 
+    /// 连接状态 · Connection status
+    public var profileConnectionStatus: String { text("profile.connectionStatus") }
+
     /// 会话缓存 · Conversation cache
     public var profileConversationCache: String { text("profile.conversationCache") }
 
@@ -2673,16 +2676,16 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 媒体文件 · Media files
     public var profileMediaFiles: String { text("profile.mediaFiles") }
 
-    /// 朋友圈权限加载失败，请重试 · Could not load moments privacy. Try again.
+    /// 圈子权限加载失败，请重试 · Could not load moments privacy. Try again.
     public var profileMomentsPrivacyLoadFailed: String { text("profile.momentsPrivacyLoadFailed") }
 
-    /// 朋友圈范围 · Moments history
+    /// 圈子范围 · Moments history
     public var profileMomentsRange: String { text("profile.momentsRange") }
 
-    /// 朋友圈范围加载失败，请重试 · Could not load the moments range. Try again.
+    /// 圈子范围加载失败，请重试 · Could not load the moments range. Try again.
     public var profileMomentsRangeLoadFailed: String { text("profile.momentsRangeLoadFailed") }
 
-    /// 允许朋友查看朋友圈的范围 · How much of your moments friends can see
+    /// 允许朋友查看圈子的范围 · How much of your moments friends can see
     public var profileMomentsRangeTitle: String { text("profile.momentsRangeTitle") }
 
     /// 我的资料 · My profile
@@ -2741,9 +2744,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 扫码添加好友 · Scan to add friend
     public var profileScanToAdd: String { text("profile.scanToAdd") }
-
-    /// SDK 能力 · SDK capabilities
-    public var profileSdkCapabilities: String { text("profile.sdkCapabilities") }
 
     /// 缓存与同步 · Storage and sync
     public var profileStorageSync: String { text("profile.storageSync") }
@@ -3405,7 +3405,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 下载位置 · Download location
     public var settingsDownloadLocation: String { text("settings.downloadLocation") }
 
-    /// 由浏览器决定（通常是「下载」文件夹） · Chosen by the browser (usually Downloads)
+    /// 浏览器默认 · Browser default
     public var settingsDownloadLocationBrowser: String { text("settings.downloadLocationBrowser") }
 
     /// 选择文件夹 · Choose a folder
@@ -3438,10 +3438,10 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 重新测量 · Measure again
     public var settingsMeasureAgain: String { text("settings.measureAgain") }
 
-    /// 朋友圈权限 · Moments privacy
+    /// 圈子权限 · Moments privacy
     public var settingsMomentsPrivacy: String { text("settings.momentsPrivacy") }
 
-    /// 朋友圈范围没有更新，请重试 · The moments range was not updated. Try again.
+    /// 圈子范围没有更新，请重试 · The moments range was not updated. Try again.
     public var settingsMomentsRangeSaveFailed: String { text("settings.momentsRangeSaveFailed") }
 
     /// 没有可添加的好友 · No friends left to add
@@ -4673,7 +4673,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "moments.reportTarget": "动态：{name}",
     "moments.signature": "记录生活的每一刻",
     "moments.unlikeFailed": "取消赞没有成功，请重试",
-    "moments.visibilityLoadFailed": "朋友圈权限加载失败",
+    "moments.visibilityLoadFailed": "圈子权限加载失败",
     "nav.chats": "消息",
     "nav.contacts": "通讯录",
     "nav.me": "我",
@@ -4728,7 +4728,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "privacy.messagesTitle": "消息接收",
     "privacy.mobileVisibility": "手机号可见范围",
     "privacy.momentsRangeHint": "只约束别人看你，你看自己的动态永远不受限",
-    "privacy.momentsVisibility": "朋友圈可见范围",
+    "privacy.momentsVisibility": "圈子可见范围",
     "privacy.noFriendsToPick": "没有可选的好友",
     "privacy.nobody": "不可见",
     "privacy.profileVisibility": "资料可见范围",
@@ -4753,6 +4753,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.clearCacheFailed": "缓存没有清除，请重试",
     "profile.connected": "IM 已连接",
     "profile.connectedShort": "已连接",
+    "profile.connectionStatus": "连接状态",
     "profile.conversationCache": "会话缓存",
     "profile.copyToken": "复制 token",
     "profile.data": "数据",
@@ -4774,10 +4775,10 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.localDataStatus": "本地数据状态",
     "profile.mediaCache": "图片与文件缓存",
     "profile.mediaFiles": "媒体文件",
-    "profile.momentsPrivacyLoadFailed": "朋友圈权限加载失败，请重试",
-    "profile.momentsRange": "朋友圈范围",
-    "profile.momentsRangeLoadFailed": "朋友圈范围加载失败，请重试",
-    "profile.momentsRangeTitle": "允许朋友查看朋友圈的范围",
+    "profile.momentsPrivacyLoadFailed": "圈子权限加载失败，请重试",
+    "profile.momentsRange": "圈子范围",
+    "profile.momentsRangeLoadFailed": "圈子范围加载失败，请重试",
+    "profile.momentsRangeTitle": "允许朋友查看圈子的范围",
     "profile.myProfile": "我的资料",
     "profile.nameAndBio": "昵称 · 签名",
     "profile.nicknameHint": "好友列表中展示",
@@ -4797,7 +4798,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.requests": "申请",
     "profile.saved": "资料已保存",
     "profile.scanToAdd": "扫码添加好友",
-    "profile.sdkCapabilities": "SDK 能力",
     "profile.storageSync": "缓存与同步",
     "profile.thisBrowser": "Web · 本机",
     "profile.thisDevice": "Flutter · 本机",
@@ -5018,7 +5018,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "settings.deviceRevoked": "设备已下线",
     "settings.devices": "多设备登录",
     "settings.downloadLocation": "下载位置",
-    "settings.downloadLocationBrowser": "由浏览器决定（通常是「下载」文件夹）",
+    "settings.downloadLocationBrowser": "浏览器默认",
     "settings.downloadLocationPick": "选择文件夹",
     "settings.downloadLocationPickFailed": "没能使用这个文件夹，请重试",
     "settings.downloadLocationReset": "改回浏览器下载",
@@ -5029,8 +5029,8 @@ private let flareAppStringsZhCN: [String: String] = [
     "settings.languageSaveFailed": "语言设置保存失败，请重试。",
     "settings.loadingContacts": "正在加载好友",
     "settings.measureAgain": "重新测量",
-    "settings.momentsPrivacy": "朋友圈权限",
-    "settings.momentsRangeSaveFailed": "朋友圈范围没有更新，请重试",
+    "settings.momentsPrivacy": "圈子权限",
+    "settings.momentsRangeSaveFailed": "圈子范围没有更新，请重试",
     "settings.noContactsToAdd": "没有可添加的好友",
     "settings.noDevices": "暂无登录设备",
     "settings.notLoaded": "未读取",
@@ -6035,6 +6035,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "profile.clearCacheFailed": "Could not clear the cache. Try again.",
     "profile.connected": "IM connected",
     "profile.connectedShort": "Connected",
+    "profile.connectionStatus": "Connection status",
     "profile.conversationCache": "Conversation cache",
     "profile.copyToken": "Copy token",
     "profile.data": "Data",
@@ -6079,7 +6080,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "profile.requests": "Requests",
     "profile.saved": "Profile saved",
     "profile.scanToAdd": "Scan to add friend",
-    "profile.sdkCapabilities": "SDK capabilities",
     "profile.storageSync": "Storage and sync",
     "profile.thisBrowser": "Web · This device",
     "profile.thisDevice": "Flutter · This device",
@@ -6300,7 +6300,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "settings.deviceRevoked": "Device signed out",
     "settings.devices": "Devices",
     "settings.downloadLocation": "Download location",
-    "settings.downloadLocationBrowser": "Chosen by the browser (usually Downloads)",
+    "settings.downloadLocationBrowser": "Browser default",
     "settings.downloadLocationPick": "Choose a folder",
     "settings.downloadLocationPickFailed": "Could not use that folder. Try again.",
     "settings.downloadLocationReset": "Use the browser's downloads",

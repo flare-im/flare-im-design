@@ -1612,11 +1612,11 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
 
     // 朋友圈可见规则 / 通讯录匹配 / 公告已读（Labels）
     val momentsVisibilityRuleListHideFromTitle: String
-        get() = (overrides["momentsVisibilityRuleListHideFromTitle"] as? String) ?: "不让他看我的朋友圈"
+        get() = (overrides["momentsVisibilityRuleListHideFromTitle"] as? String) ?: "不让他看我的圈子"
     val momentsVisibilityRuleListHideFromHint: String
         get() = (overrides["momentsVisibilityRuleListHideFromHint"] as? String) ?: "名单中的人看不到你发的内容"
     val momentsVisibilityRuleListMuteTitle: String
-        get() = (overrides["momentsVisibilityRuleListMuteTitle"] as? String) ?: "不看他的朋友圈"
+        get() = (overrides["momentsVisibilityRuleListMuteTitle"] as? String) ?: "不看他的圈子"
     val momentsVisibilityRuleListMuteHint: String
         get() = (overrides["momentsVisibilityRuleListMuteHint"] as? String) ?: "你不会看到名单中的人发的内容"
     val momentsVisibilityRuleListEmpty: String
@@ -1631,7 +1631,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val contactMatchListEmpty: String
         get() = (overrides["contactMatchListEmpty"] as? String) ?: "通讯录里还没有已注册的联系人"
     val announcementReadBarConfirmRead: String
-        get() = (overrides["announcementReadBarConfirmRead"] as? String) ?: "已读"
+        get() = (overrides["announcementReadBarConfirmRead"] as? String) ?: "标为已读"
     val announcementReadBarViewUnread: String
         get() = (overrides["announcementReadBarViewUnread"] as? String) ?: "查看未读"
     val announcementReadBarReadCount: (Int, Int) -> String
@@ -5013,13 +5013,13 @@ class FlareStringsBuilder internal constructor() {
 
     // 朋友圈可见规则 / 通讯录匹配 / 公告已读（Labels）
     var momentsVisibilityRuleListHideFromTitle: String
-        get() = (values["momentsVisibilityRuleListHideFromTitle"] as? String) ?: "不让他看我的朋友圈"
+        get() = (values["momentsVisibilityRuleListHideFromTitle"] as? String) ?: "不让他看我的圈子"
         set(value) { values["momentsVisibilityRuleListHideFromTitle"] = value }
     var momentsVisibilityRuleListHideFromHint: String
         get() = (values["momentsVisibilityRuleListHideFromHint"] as? String) ?: "名单中的人看不到你发的内容"
         set(value) { values["momentsVisibilityRuleListHideFromHint"] = value }
     var momentsVisibilityRuleListMuteTitle: String
-        get() = (values["momentsVisibilityRuleListMuteTitle"] as? String) ?: "不看他的朋友圈"
+        get() = (values["momentsVisibilityRuleListMuteTitle"] as? String) ?: "不看他的圈子"
         set(value) { values["momentsVisibilityRuleListMuteTitle"] = value }
     var momentsVisibilityRuleListMuteHint: String
         get() = (values["momentsVisibilityRuleListMuteHint"] as? String) ?: "你不会看到名单中的人发的内容"
@@ -5041,7 +5041,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["contactMatchListEmpty"] as? String) ?: "通讯录里还没有已注册的联系人"
         set(value) { values["contactMatchListEmpty"] = value }
     var announcementReadBarConfirmRead: String
-        get() = (values["announcementReadBarConfirmRead"] as? String) ?: "已读"
+        get() = (values["announcementReadBarConfirmRead"] as? String) ?: "标为已读"
         set(value) { values["announcementReadBarConfirmRead"] = value }
     var announcementReadBarViewUnread: String
         get() = (values["announcementReadBarViewUnread"] as? String) ?: "查看未读"

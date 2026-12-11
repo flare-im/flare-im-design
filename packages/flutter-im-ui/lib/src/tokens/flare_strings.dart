@@ -897,7 +897,7 @@ class FlareStrings {
     this.qrCardHint = '扫一扫，加我为好友',
     this.qrCardUnavailable = '二维码暂不可用',
     // AnnouncementReadBar
-    this.announcementReadBarConfirmRead = '已读',
+    this.announcementReadBarConfirmRead = '标为已读',
     this.announcementReadBarViewUnread = '查看未读',
     this.announcementReadBarReadCount = _announcementReadBarReadCount,
     // Contacts：NewFriendRequests / ContactMatchList / StartConversationSheet / UnknownUserPlaceholder
@@ -1186,9 +1186,9 @@ class FlareStrings {
     this.momentAudienceSheetPick = '选择朋友',
     this.momentAudienceSheetDone = '完成',
     this.momentAudienceSheetSelected = _momentAudienceSheetSelected,
-    this.momentsVisibilityHideFromTitle = '不让他看我的朋友圈',
+    this.momentsVisibilityHideFromTitle = '不让他看我的圈子',
     this.momentsVisibilityHideFromHint = '名单中的人看不到你发的内容',
-    this.momentsVisibilityMuteTitle = '不看他的朋友圈',
+    this.momentsVisibilityMuteTitle = '不看他的圈子',
     this.momentsVisibilityMuteHint = '你不会看到名单中的人发的内容',
     this.momentsVisibilityEmpty = '名单为空',
     this.momentsVisibilityRemove = '移出',

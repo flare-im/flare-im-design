@@ -2481,7 +2481,7 @@
       "en-US": "{read}/{total} read"
     },
     "announcement.confirmRead": {
-      "zh-CN": "已读",
+      "zh-CN": "标为已读",
       "en-US": "Mark as read"
     },
     "announcement.viewUnread": {
@@ -3108,7 +3108,7 @@
       "en-US": "Done"
     },
     "momentsHistoryRange.title": {
-      "zh-CN": "允许朋友查看朋友圈的范围",
+      "zh-CN": "允许朋友查看圈子的范围",
       "en-US": "Moments visible to friends"
     },
     "momentsHistoryRange.all": {
@@ -3128,7 +3128,7 @@
       "en-US": "Last 6 months"
     },
     "momentsVisibility.hideFromTitle": {
-      "zh-CN": "不让他看我的朋友圈",
+      "zh-CN": "不让他看我的圈子",
       "en-US": "Hide my moments from"
     },
     "momentsVisibility.hideFromHint": {
@@ -3136,7 +3136,7 @@
       "en-US": "People on this list cannot see what you post"
     },
     "momentsVisibility.muteTitle": {
-      "zh-CN": "不看他的朋友圈",
+      "zh-CN": "不看他的圈子",
       "en-US": "Do not show their moments"
     },
     "momentsVisibility.muteHint": {

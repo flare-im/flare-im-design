@@ -113,7 +113,7 @@ const FlareStrings flareStringsEnglish = FlareStrings(
   addOption: 'Add option',
   addReaction: 'Add reaction',
   allowMultiple: 'Allow multiple answers',
-  announcementReadBarConfirmRead: 'Got it',
+  announcementReadBarConfirmRead: 'Mark as read',
   announcementReadBarViewUnread: 'See who hasn\'t read',
   back: 'Back',
   backgroundDeliveryAutoStart: 'Auto-start settings',

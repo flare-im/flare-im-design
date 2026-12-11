@@ -2354,7 +2354,7 @@ class FlareAppStrings private constructor(
     /** 取消赞没有成功，请重试 · Couldn't remove your like. Try again. */
     val momentsUnlikeFailed: String get() = text("moments.unlikeFailed")
 
-    /** 朋友圈权限加载失败 · Couldn't load moments privacy */
+    /** 圈子权限加载失败 · Couldn't load moments privacy */
     val momentsVisibilityLoadFailed: String get() = text("moments.visibilityLoadFailed")
 
     /** 消息 · Chats */
@@ -2519,7 +2519,7 @@ class FlareAppStrings private constructor(
     /** 只约束别人看你，你看自己的动态永远不受限 · This limits what others see; your own moments are always visible to you */
     val privacyMomentsRangeHint: String get() = text("privacy.momentsRangeHint")
 
-    /** 朋友圈可见范围 · Moments visibility */
+    /** 圈子可见范围 · Moments visibility */
     val privacyMomentsVisibility: String get() = text("privacy.momentsVisibility")
 
     /** 没有可选的好友 · No friends available */
@@ -2594,6 +2594,9 @@ class FlareAppStrings private constructor(
     /** 已连接 · Connected */
     val profileConnectedShort: String get() = text("profile.connectedShort")
 
+    /** 连接状态 · Connection status */
+    val profileConnectionStatus: String get() = text("profile.connectionStatus")
+
     /** 会话缓存 · Conversation cache */
     val profileConversationCache: String get() = text("profile.conversationCache")
 
@@ -2657,16 +2660,16 @@ class FlareAppStrings private constructor(
     /** 媒体文件 · Media files */
     val profileMediaFiles: String get() = text("profile.mediaFiles")
 
-    /** 朋友圈权限加载失败，请重试 · Could not load moments privacy. Try again. */
+    /** 圈子权限加载失败，请重试 · Could not load moments privacy. Try again. */
     val profileMomentsPrivacyLoadFailed: String get() = text("profile.momentsPrivacyLoadFailed")
 
-    /** 朋友圈范围 · Moments history */
+    /** 圈子范围 · Moments history */
     val profileMomentsRange: String get() = text("profile.momentsRange")
 
-    /** 朋友圈范围加载失败，请重试 · Could not load the moments range. Try again. */
+    /** 圈子范围加载失败，请重试 · Could not load the moments range. Try again. */
     val profileMomentsRangeLoadFailed: String get() = text("profile.momentsRangeLoadFailed")
 
-    /** 允许朋友查看朋友圈的范围 · How much of your moments friends can see */
+    /** 允许朋友查看圈子的范围 · How much of your moments friends can see */
     val profileMomentsRangeTitle: String get() = text("profile.momentsRangeTitle")
 
     /** 我的资料 · My profile */
@@ -2725,9 +2728,6 @@ class FlareAppStrings private constructor(
 
     /** 扫码添加好友 · Scan to add friend */
     val profileScanToAdd: String get() = text("profile.scanToAdd")
-
-    /** SDK 能力 · SDK capabilities */
-    val profileSdkCapabilities: String get() = text("profile.sdkCapabilities")
 
     /** 缓存与同步 · Storage and sync */
     val profileStorageSync: String get() = text("profile.storageSync")
@@ -3389,7 +3389,7 @@ class FlareAppStrings private constructor(
     /** 下载位置 · Download location */
     val settingsDownloadLocation: String get() = text("settings.downloadLocation")
 
-    /** 由浏览器决定（通常是「下载」文件夹） · Chosen by the browser (usually Downloads) */
+    /** 浏览器默认 · Browser default */
     val settingsDownloadLocationBrowser: String get() = text("settings.downloadLocationBrowser")
 
     /** 选择文件夹 · Choose a folder */
@@ -3422,10 +3422,10 @@ class FlareAppStrings private constructor(
     /** 重新测量 · Measure again */
     val settingsMeasureAgain: String get() = text("settings.measureAgain")
 
-    /** 朋友圈权限 · Moments privacy */
+    /** 圈子权限 · Moments privacy */
     val settingsMomentsPrivacy: String get() = text("settings.momentsPrivacy")
 
-    /** 朋友圈范围没有更新，请重试 · The moments range was not updated. Try again. */
+    /** 圈子范围没有更新，请重试 · The moments range was not updated. Try again. */
     val settingsMomentsRangeSaveFailed: String get() = text("settings.momentsRangeSaveFailed")
 
     /** 没有可添加的好友 · No friends left to add */
@@ -4671,7 +4671,7 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["moments.reportTarget"] = "动态：{name}"
     table["moments.signature"] = "记录生活的每一刻"
     table["moments.unlikeFailed"] = "取消赞没有成功，请重试"
-    table["moments.visibilityLoadFailed"] = "朋友圈权限加载失败"
+    table["moments.visibilityLoadFailed"] = "圈子权限加载失败"
     table["nav.chats"] = "消息"
     table["nav.contacts"] = "通讯录"
     table["nav.me"] = "我"
@@ -4726,7 +4726,7 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["privacy.messagesTitle"] = "消息接收"
     table["privacy.mobileVisibility"] = "手机号可见范围"
     table["privacy.momentsRangeHint"] = "只约束别人看你，你看自己的动态永远不受限"
-    table["privacy.momentsVisibility"] = "朋友圈可见范围"
+    table["privacy.momentsVisibility"] = "圈子可见范围"
     table["privacy.noFriendsToPick"] = "没有可选的好友"
     table["privacy.nobody"] = "不可见"
     table["privacy.profileVisibility"] = "资料可见范围"
@@ -4751,6 +4751,7 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.clearCacheFailed"] = "缓存没有清除，请重试"
     table["profile.connected"] = "IM 已连接"
     table["profile.connectedShort"] = "已连接"
+    table["profile.connectionStatus"] = "连接状态"
     table["profile.conversationCache"] = "会话缓存"
     table["profile.copyToken"] = "复制 token"
     table["profile.data"] = "数据"
@@ -4772,10 +4773,10 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.localDataStatus"] = "本地数据状态"
     table["profile.mediaCache"] = "图片与文件缓存"
     table["profile.mediaFiles"] = "媒体文件"
-    table["profile.momentsPrivacyLoadFailed"] = "朋友圈权限加载失败，请重试"
-    table["profile.momentsRange"] = "朋友圈范围"
-    table["profile.momentsRangeLoadFailed"] = "朋友圈范围加载失败，请重试"
-    table["profile.momentsRangeTitle"] = "允许朋友查看朋友圈的范围"
+    table["profile.momentsPrivacyLoadFailed"] = "圈子权限加载失败，请重试"
+    table["profile.momentsRange"] = "圈子范围"
+    table["profile.momentsRangeLoadFailed"] = "圈子范围加载失败，请重试"
+    table["profile.momentsRangeTitle"] = "允许朋友查看圈子的范围"
     table["profile.myProfile"] = "我的资料"
     table["profile.nameAndBio"] = "昵称 · 签名"
     table["profile.nicknameHint"] = "好友列表中展示"
@@ -4795,7 +4796,6 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.requests"] = "申请"
     table["profile.saved"] = "资料已保存"
     table["profile.scanToAdd"] = "扫码添加好友"
-    table["profile.sdkCapabilities"] = "SDK 能力"
     table["profile.storageSync"] = "缓存与同步"
 }
 
@@ -5022,7 +5022,7 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["settings.deviceRevoked"] = "设备已下线"
     table["settings.devices"] = "多设备登录"
     table["settings.downloadLocation"] = "下载位置"
-    table["settings.downloadLocationBrowser"] = "由浏览器决定（通常是「下载」文件夹）"
+    table["settings.downloadLocationBrowser"] = "浏览器默认"
     table["settings.downloadLocationPick"] = "选择文件夹"
     table["settings.downloadLocationPickFailed"] = "没能使用这个文件夹，请重试"
     table["settings.downloadLocationReset"] = "改回浏览器下载"
@@ -5033,8 +5033,8 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["settings.languageSaveFailed"] = "语言设置保存失败，请重试。"
     table["settings.loadingContacts"] = "正在加载好友"
     table["settings.measureAgain"] = "重新测量"
-    table["settings.momentsPrivacy"] = "朋友圈权限"
-    table["settings.momentsRangeSaveFailed"] = "朋友圈范围没有更新，请重试"
+    table["settings.momentsPrivacy"] = "圈子权限"
+    table["settings.momentsRangeSaveFailed"] = "圈子范围没有更新，请重试"
     table["settings.noContactsToAdd"] = "没有可添加的好友"
     table["settings.noDevices"] = "暂无登录设备"
     table["settings.notLoaded"] = "未读取"
@@ -6071,6 +6071,7 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.clearCacheFailed"] = "Could not clear the cache. Try again."
     table["profile.connected"] = "IM connected"
     table["profile.connectedShort"] = "Connected"
+    table["profile.connectionStatus"] = "Connection status"
     table["profile.conversationCache"] = "Conversation cache"
     table["profile.copyToken"] = "Copy token"
     table["profile.data"] = "Data"
@@ -6115,7 +6116,6 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.requests"] = "Requests"
     table["profile.saved"] = "Profile saved"
     table["profile.scanToAdd"] = "Scan to add friend"
-    table["profile.sdkCapabilities"] = "SDK capabilities"
     table["profile.storageSync"] = "Storage and sync"
 }
 
@@ -6342,7 +6342,7 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["settings.deviceRevoked"] = "Device signed out"
     table["settings.devices"] = "Devices"
     table["settings.downloadLocation"] = "Download location"
-    table["settings.downloadLocationBrowser"] = "Chosen by the browser (usually Downloads)"
+    table["settings.downloadLocationBrowser"] = "Browser default"
     table["settings.downloadLocationPick"] = "Choose a folder"
     table["settings.downloadLocationPickFailed"] = "Could not use that folder. Try again."
     table["settings.downloadLocationReset"] = "Use the browser's downloads"

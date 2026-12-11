@@ -765,9 +765,9 @@ public struct FlareStringsTable: Sendable {
     public var momentAudienceSheetDone: String = "完成"
     public var momentAudienceSheetSelected: @Sendable (Int) -> String = { count in "已选 \(count) 人" }
     // MomentsVisibilityRuleListView
-    public var momentsVisibilityRuleListHideFromTitle: String = "不让他看我的朋友圈"
+    public var momentsVisibilityRuleListHideFromTitle: String = "不让他看我的圈子"
     public var momentsVisibilityRuleListHideFromHint: String = "名单中的人看不到你发的内容"
-    public var momentsVisibilityRuleListMuteTitle: String = "不看他的朋友圈"
+    public var momentsVisibilityRuleListMuteTitle: String = "不看他的圈子"
     public var momentsVisibilityRuleListMuteHint: String = "你不会看到名单中的人发的内容"
     public var momentsVisibilityRuleListEmpty: String = "名单为空"
     public var momentsVisibilityRuleListRemove: String = "移出"
@@ -775,7 +775,7 @@ public struct FlareStringsTable: Sendable {
     public var contactMatchListAdd: String = "添加"
     public var contactMatchListEmpty: String = "通讯录里还没有已注册的联系人"
     // AnnouncementReadBarView
-    public var announcementReadBarConfirmRead: String = "已读"
+    public var announcementReadBarConfirmRead: String = "标为已读"
     public var announcementReadBarViewUnread: String = "查看未读"
     public var announcementReadBarReadCount: @Sendable (Int, Int) -> String = { read, total in "\(read)/\(total) 人已读" }
     // FlareContactDetail

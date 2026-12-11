@@ -19,7 +19,7 @@ function mountBar(locale: "zh-CN" | "en-US", props: Record<string, unknown>) {
 it("shows localized copy instead of message keys", () => {
   const zh = mountBar("zh-CN", { readCount: 3, memberCount: 4, selfRead: false });
   expect(zh.text()).toContain("3/4 人已读");
-  expect(zh.text()).toContain("已读");
+  expect(zh.text()).toContain("标为已读");
   expect(zh.text()).not.toContain("announcement.");
   zh.unmount();
   const en = mountBar("en-US", { readCount: 3, memberCount: 4, selfRead: false });

@@ -517,7 +517,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "reportTarget": "动态：{name}",
       "signature": "记录生活的每一刻",
       "unlikeFailed": "取消赞没有成功，请重试",
-      "visibilityLoadFailed": "朋友圈权限加载失败"
+      "visibilityLoadFailed": "圈子权限加载失败"
     },
     "nav": {
       "chats": "消息",
@@ -549,6 +549,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
     "profile": {
       "avatarUpdated": "头像已更新",
       "connectedShort": "已连接",
+      "connectionStatus": "连接状态",
       "data": "数据",
       "disconnectedShort": "未连接",
       "friends": "好友",
@@ -564,7 +565,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "profileAndAvatar": "资料与头像",
       "requests": "申请",
       "scanToAdd": "扫码添加好友",
-      "sdkCapabilities": "SDK 能力",
       "thisBrowser": "Web · 本机",
       "title": "个人中心",
       "warning": "告警"
@@ -622,14 +622,14 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "currentDownloadLocation": "当前保存位置",
       "devices": "多设备登录",
       "downloadLocation": "下载位置",
-      "downloadLocationBrowser": "由浏览器决定（通常是「下载」文件夹）",
+      "downloadLocationBrowser": "浏览器默认",
       "downloadLocationPick": "选择文件夹",
       "downloadLocationPickFailed": "没能使用这个文件夹，请重试",
       "downloadLocationReset": "改回浏览器下载",
       "downloadLocationUnsupported": "这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。",
       "loadingContacts": "正在加载好友",
-      "momentsPrivacy": "朋友圈权限",
-      "momentsRangeSaveFailed": "朋友圈范围没有更新，请重试",
+      "momentsPrivacy": "圈子权限",
+      "momentsRangeSaveFailed": "圈子范围没有更新，请重试",
       "noContactsToAdd": "没有可添加的好友",
       "notificationSettingsLoadFailed": "通知设置没有读取到",
       "notificationSettingsSaveFailed": "通知设置没有保存，请重试",
@@ -1258,6 +1258,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
     "profile": {
       "avatarUpdated": "Avatar updated",
       "connectedShort": "Connected",
+      "connectionStatus": "Connection status",
       "data": "Data",
       "disconnectedShort": "Disconnected",
       "friends": "Friends",
@@ -1273,7 +1274,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "profileAndAvatar": "Profile and avatar",
       "requests": "Requests",
       "scanToAdd": "Scan to add friend",
-      "sdkCapabilities": "SDK capabilities",
       "thisBrowser": "Web · This device",
       "title": "Profile",
       "warning": "Warning"
@@ -1331,7 +1331,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "currentDownloadLocation": "Current save location",
       "devices": "Devices",
       "downloadLocation": "Download location",
-      "downloadLocationBrowser": "Chosen by the browser (usually Downloads)",
+      "downloadLocationBrowser": "Browser default",
       "downloadLocationPick": "Choose a folder",
       "downloadLocationPickFailed": "Could not use that folder. Try again.",
       "downloadLocationReset": "Use the browser's downloads",
