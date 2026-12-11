@@ -99,7 +99,12 @@ const props = withDefaults(defineProps<{
   loadFailedText: string;
   /** Upgrade notices and image blocks; defaults to the one provided above (`provideCorePluginHost`). */
   host?: CorePluginHost;
-}>(), { visible: true });
+  /**
+   * The root page draws a back key. A split pane's first-level page passes false: the sidebar already shows where it
+   * is (HIG split views); the pages it opens still go back to it.
+   */
+  rootBack?: boolean;
+}>(), { visible: true, rootBack: true });
 const emit = defineEmits<{
   surfaceHints: [hints: { secure: boolean; maxBrightness: boolean }];
   back: [];
@@ -622,7 +627,7 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     :args="top.args"
     :conversation="top.conversationId ? { id: top.conversationId, type: '' } : undefined"
     :title="top.title"
-    :back="!top.flowId"
+    :back="!top.flowId && (stack.length > 1 || rootBack)"
     @back="back"
     @close="back"
     :prepare-navigation="prepareBundleNavigation"
@@ -649,7 +654,7 @@ const contentPresentation = computed(() => view.value && props.pageContent?.(
     :refreshing="refreshing"
     :loading-more="loadingMore"
     :paging-token="pagingToken"
-    :back="!top.flowId"
+    :back="!top.flowId && (stack.length > 1 || rootBack)"
     :resolve-user="resolveUser"
     :viewer-id="viewerId"
     :members="members"

@@ -385,6 +385,20 @@ describe("CorePluginPage", () => {
       back: true, view: { title: "Demo", data: { balanceText: "¥12.30" }, nextCursor: "c2" } });
   });
 
+  it("draws no back key on a split pane's root page (rootBack false), and one on every page it opens", async () => {
+    const invoke = vi.fn(async (request: Record<string, unknown>) => request.page === root.page
+      ? { kind: "host", target: { kind: "page", page: "records" }, payload: {} }
+      : { kind: "operation", response: { success: true, data: {} } });
+    const port = pagePort(async () => page(), invoke);
+    const { host } = render(port, { rootBack: false });
+    await flushPromises();
+    expect(host().props("back")).toBe(false);
+    host().vm.$emit("action", "prepare", { page: host().props("page"), data: {} });
+    await flushPromises();
+    expect(host().props("page")).toEqual({ pluginId: "plugin.example", page: "records" });
+    expect(host().props("back")).toBe(true);
+  });
+
   it("loads more with the cursor and the shown page, filters from the first page, refreshes with the shown page", async () => {
     const port = pagePort(async () => page());
     const { host } = render(port);
