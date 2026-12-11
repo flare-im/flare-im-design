@@ -190,18 +190,21 @@ class GroupDetailInteractionTest {
         val afterInfo = compose.onNodeWithTag("afterInfo").performScrollTo().assertIsDisplayed()
         afterInfo.assertLeftPositionInRootIsEqualTo(FlareSizes.spacingLg)
         val afterInfoBounds = afterInfo.getUnclippedBoundsInRoot()
-        val members = compose.onNode(hasText(labels.members) and hasText("3")).getUnclippedBoundsInRoot()
+        // The info section is the announcement row: the name is the hero and the members are the grid above it.
+        val announcement = compose.onNode(hasText(labels.announcement) and hasText("周五评审")).getUnclippedBoundsInRoot()
         val myInGroup = compose.onNodeWithText(labels.myInGroupSection).getUnclippedBoundsInRoot()
-        assertTrue("afterInfo follows the info section", afterInfoBounds.top >= members.bottom)
+        assertTrue("afterInfo follows the info section", afterInfoBounds.top >= announcement.bottom)
         assertTrue("afterInfo precedes the next section", afterInfoBounds.bottom <= myInGroup.top)
 
         val footer = compose.onNodeWithTag("footer").performScrollTo().assertIsDisplayed()
-        footer.assertLeftPositionInRootIsEqualTo(FlareSizes.spacingLg)
+        // The footer lines up with the cards above it.
+        footer.assertLeftPositionInRootIsEqualTo(FlareSizes.spacingMd)
         val footerBounds = footer.getUnclippedBoundsInRoot()
         val leave = compose.onNodeWithText(labels.dissolve).getUnclippedBoundsInRoot()
         val message = compose.onNodeWithText(labels.message).getUnclippedBoundsInRoot()
-        assertTrue("the message button precedes leave", message.bottom <= leave.top)
-        assertTrue("footer follows the leave button", footerBounds.top >= leave.bottom)
+        assertTrue("footer follows the leave row", footerBounds.top >= leave.bottom)
+        // The message button is pinned under the scrolling page, not one of its rows.
+        assertTrue("the message button sits under the page", message.top >= footerBounds.bottom)
     }
 
     @Test fun theMessageButtonIsDrawnOnlyWhenTheHostOpensChats() {
@@ -216,7 +219,8 @@ class GroupDetailInteractionTest {
         compose.onNodeWithText(labels.dissolve).performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithText(labels.message).assertCountEquals(0)
         handlesChats = true
-        compose.onNodeWithText(labels.message).performScrollTo().performClick()
+        // Pinned under the page, the button is on screen without scrolling.
+        compose.onNodeWithText(labels.message).assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(listOf(listOf("me", "ann", "bob") to "设计评审组"), opened) }
     }
 
@@ -304,7 +308,8 @@ class GroupDetailInteractionTest {
                 if (fail) error("群聊名称保存失败，请重试。")
             })
         } }
-        compose.onNode(hasText(labels.name) and hasText("设计评审组")).performScrollTo().performClick()
+        // The hero's pencil opens the name editor; there is no 群聊名称 row.
+        compose.onNodeWithContentDescription(labels.editName).performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("设计评审群")
         compose.onNodeWithText(labels.save).performClick()
         compose.onNodeWithText("群聊名称保存失败，请重试。").assertIsDisplayed()

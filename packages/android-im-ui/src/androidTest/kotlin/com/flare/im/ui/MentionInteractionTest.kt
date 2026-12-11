@@ -83,7 +83,9 @@ class MentionInteractionTest {
         } }
         compose.onNode(hasSetTextAction()).performTextInput("@")
         compose.waitForIdle()
-        compose.onNodeWithContentDescription(strings.searchMembers).assertIsFocused()
+        // Opened by typing, the picker reads its query from the editor: no search field of its own, focus stays in the editor.
+        compose.onNodeWithContentDescription(strings.searchMembers).assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).assertIsFocused()
         compose.onNodeWithText("陈默").performClick()
         compose.waitForIdle()
         assertEquals("@陈默 ", text)
