@@ -173,6 +173,21 @@ describe("CorePluginMessage", () => {
     }
   });
 
+  it("keeps the latest present when an earlier one, which read the card before the change, answers after it", async () => {
+    const port = fakePort({ presentMessage: vi.fn(async () => card()) });
+    const { view, feed } = renderCard(port);
+    await flushPromises();
+    const stale = deferred<unknown>(), fresh = deferred<unknown>();
+    port.presentMessage.mockReturnValueOnce(stale.promise).mockReturnValueOnce(fresh.promise);
+    feed.announce("srv-1");
+    feed.announce("srv-1");
+    fresh.resolve(card({ blocks: [{ ...choices, voted: true }] }));
+    await flushPromises();
+    stale.resolve(card());
+    await flushPromises();
+    expect(view().props("view")).toMatchObject({ blocks: [{ voted: true }] });
+  });
+
   it("names the plugin an inert card is from, as the platform wrote it on the card", async () => {
     const port = fakePort({ presentMessage: vi.fn(async () => ({ available: false, unavailableReason: "disabled", title: "", fields: [], actions: [], stateVersion: 0 })) });
     const { view } = renderCard(port, { content: cardContent({ ...envelope, displayName: "Poll" }) });
