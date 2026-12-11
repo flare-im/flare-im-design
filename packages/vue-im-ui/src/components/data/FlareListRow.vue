@@ -31,9 +31,10 @@ const emit = defineEmits<{ select: [] }>();
 </template>
 
 <style scoped>
-.flare-list-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--flare-size-spacing-xs) var(--flare-size-spacing-md); padding-block: var(--flare-size-spacing-xs); min-inline-size: 0; border-block-end: 1px solid var(--flare-color-border-secondary); }
+.flare-list-row { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: var(--flare-size-spacing-xs) var(--flare-size-spacing-md); padding-block: var(--flare-size-spacing-xs); min-inline-size: 0; border-block-end: 1px solid var(--flare-color-border-secondary); }
 .flare-list-row.is-selected { background: var(--flare-color-bg-selected); border-radius: var(--flare-size-radius-md); }
-.flare-list-row:has(button.flare-list-row__main:hover) { background: var(--flare-color-bg-hover); }
+/* Hovering the main key tints the whole row. Drawn from the key, not asked with :has(), which is past the Firefox 113 floor. */
+button.flare-list-row__main:hover::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--flare-color-bg-hover); }
 .flare-list-row__main { flex: 1 1 min(54%, 12rem); min-inline-size: 0; min-block-size: var(--flare-size-layout-touch-target); display: flex; align-items: center; gap: var(--flare-size-spacing-sm); padding: 0; border: 0; border-radius: var(--flare-size-radius-md); background: transparent; color: var(--flare-color-text-primary); font: inherit; text-align: start; }
 button.flare-list-row__main { cursor: pointer; }
 button.flare-list-row__main:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }

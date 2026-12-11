@@ -30,6 +30,7 @@ it("keeps the exact amount accessible when a narrow container needs a compact va
     const toggle = wrapper.get("button");
     expect(toggle.attributes("aria-label")).toBe("−¥12,345,678,901.23");
     expect(toggle.text()).not.toBe(toggle.attributes("aria-label"));
+    expect(toggle.text()).toBe("−¥123.5亿");
     await toggle.trigger("click");
     expect(toggle.attributes("aria-expanded")).toBe("true");
     expect(wrapper.get(".flare-amount__value").text()).toBe("−¥12,345,678,901.23");

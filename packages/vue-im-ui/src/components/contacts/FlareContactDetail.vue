@@ -163,7 +163,7 @@ function onToggle(item: FlareSettingsItem, value: boolean) {
       <div class="flare-contact-detail__identity">
         <div class="flare-contact-detail__heading">
           <h2 class="flare-contact-detail__name">{{ contact.name }}</h2>
-          <span v-if="starred" class="flare-contact-detail__star" :aria-label="t('contact.star')"><n-icon aria-hidden="true" :size="16" :component="flareIcons.star" /></span>
+          <span v-if="starred" class="flare-contact-detail__star" role="img" :aria-label="t('contact.star')"><n-icon aria-hidden="true" :size="16" :component="flareIcons.star" /></span>
         </div>
         <div v-if="presenceLabel" class="flare-contact-detail__presence" :class="`is-${contact.presence}`">
           <span class="dot" />{{ presenceLabel }}

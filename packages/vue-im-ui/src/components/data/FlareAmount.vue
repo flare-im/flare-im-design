@@ -23,12 +23,9 @@ const compact = computed(() => {
   if (props.minor === undefined || props.value !== undefined) return "";
   const amount = Number(flarePluginMoneyText(props.minor, props.scale));
   if (!Number.isFinite(amount)) return "";
-  const format = new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 });
   const sign = amount < 0 ? "−" : props.minor.startsWith("+") ? "+" : "";
-  const magnitude = Math.abs(amount);
-  const abbreviated = locale.value.startsWith("zh") && magnitude >= 10000
-    ? magnitude >= 1e8 ? `${format.format(magnitude / 1e8)}亿` : `${format.format(magnitude / 1e4)}万`
-    : new Intl.NumberFormat(locale.value, { notation: "compact", maximumFractionDigits: 1 }).format(magnitude);
+  // The locale's own compact units: 万 / 亿 in zh-Hans, 萬 / 億 in zh-Hant, K / M / B in en.
+  const abbreviated = new Intl.NumberFormat(locale.value, { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(amount));
   const currencyExample = props.currency ? flarePluginMoneyFormatted("0", { kind: "money", minor: "0", currency: props.currency, scale: 0 }) : "0";
   return `${sign}${currencyExample.replace("0", abbreviated)}`;
 });

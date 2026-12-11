@@ -192,8 +192,10 @@ function refresh(): void {
 .flare-list-container__footer { flex: none; }
 .flare-list-container__filters { padding-inline: var(--flare-size-spacing-sm); }
 .flare-list-container__filters:first-child { padding-inline-start: 0; }
-/* Entry rows placed above the list (a flush settings list) carry the rows' own inset, not the tabs'. */
-.flare-list-container__filters:has(.flare-settings--flush) { padding-inline: 0; }
+/* Entry rows placed above the list (a flush settings list) carry the rows' own inset, not the tabs': the list is pulled
+   out over the padding, since :has() is past the Firefox 113 floor. */
+.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters > :deep(.flare-settings--flush) { margin-inline: calc(-1 * var(--flare-size-spacing-sm)); }
+.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters:first-child > :deep(.flare-settings--flush) { margin-inline-start: 0; }
 .flare-list-container[data-appearance="workspace"] .flare-list-container__search {
   margin: 0 var(--flare-size-spacing-lg) var(--flare-size-spacing-sm);
 }

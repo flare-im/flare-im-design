@@ -169,7 +169,7 @@ const rsize = computed(() => props.size ?? config.size.value);
 @media (hover: hover) {
   .flare-button--primary:hover:not(:disabled) { background: var(--flare-color-primary-hover); }
   .flare-button--secondary:hover:not(:disabled) { background: var(--flare-color-bg-selected); border-color: var(--flare-color-primary); }
-  .flare-button--tonal:hover:not(:disabled) { background: color-mix(in srgb, var(--flare-color-primary-text) 22%, transparent); }
+  .flare-button--tonal:hover:not(:disabled) { background: color-mix(in srgb, var(--flare-color-primary) 16%, transparent); }
   .flare-button--ghost:hover:not(:disabled) { background: var(--flare-color-bg-selected); }
   .flare-button--danger:hover:not(:disabled) { background: var(--flare-color-error-hover); }
   .flare-button--warning:hover:not(:disabled) { border-color: var(--flare-color-warning); }
