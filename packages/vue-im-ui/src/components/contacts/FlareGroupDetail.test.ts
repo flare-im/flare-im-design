@@ -9,6 +9,16 @@ import FlareInput from "../general/FlareInput.vue";
 import FlareSettingsList from "../profile/FlareSettingsList.vue";
 import FlareGroupMemberGrid from "./FlareGroupMemberGrid.vue";
 import FlareButton from "../general/FlareButton.vue";
+import type { VueWrapper } from "@vue/test-utils";
+
+/** The page's settings lists, without the closing action rows (report, leave). */
+function pageSettings(wrapper: VueWrapper) {
+  return wrapper.findAllComponents(FlareSettingsList).filter((list) => !list.classes().includes("flare-group-detail__foot"));
+}
+/** The labels of the closing action rows. */
+function footLabels(wrapper: VueWrapper) {
+  return [...wrapper.element.querySelectorAll(".flare-group-detail__foot .flare-settings__row")].map((row) => row.textContent?.trim());
+}
 import FlareRadioGroup from "../form/FlareRadioGroup.vue";
 import FlareSearchBar from "../general/FlareSearchBar.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
@@ -129,16 +139,15 @@ it("offers the message button only to a host that opens the chat, and places hos
     });
   } }), { attachTo: document.body });
   await flushPromises();
-  const footButtons = host.findAll(".flare-group-detail__foot button");
-  expect(footButtons.map((button) => button.text())).toEqual(["退出群聊"]);
+  expect(footLabels(host)).toEqual(["退出群聊"]);
   // The read bar sits between the group information and the viewer's own settings.
-  const lists = host.findAllComponents(FlareSettingsList);
+  const lists = pageSettings(host);
   expect(lists).toHaveLength(2);
   expect((lists[0]!.props("sections") as Array<{ title?: string }>).map((section) => section.title)).toEqual(["群信息"]);
   // 比的是**顺序**，不是完整 class 串：FlareSettingsList 现在还带一个形态类
   // （flare-settings--card / --flush），把整串拿来相等比，加个变体就会红。
   const order = [...host.element.querySelectorAll(".flare-settings, .read-bar, .flare-group-detail__foot, .report")]
-    .map((node) => node.className.split(/\s+/)[0]);
+    .map((node) => node.classList.contains("flare-group-detail__foot") ? "flare-group-detail__foot" : node.className.split(/\s+/)[0]);
   expect(order).toEqual(["flare-settings", "read-bar", "flare-settings", "flare-group-detail__foot", "report"]);
 });
 
@@ -151,7 +160,7 @@ it("reads an unknown join policy as not set and only saves a picked one", async 
     });
   } }), { attachTo: document.body });
   await flushPromises();
-  const list = host.findAllComponents(FlareSettingsList).at(-1)!;
+  const list = pageSettings(host).at(-1)!;
   const manage = (list.props("sections") as Array<{ items: Array<{ key: string; detail?: string }> }>)
     .flatMap((section) => section.items).find((item) => item.key === "joinPolicy");
   expect(manage?.detail).toBe("未设置");
@@ -176,7 +185,7 @@ it("emits the requested public-search state from the discoverability switch", as
         capabilities: OWNER, memberActions: {}, discoverable: false },
     });
   } }), { attachTo: document.body });
-  const list = host.findAllComponents(FlareSettingsList).at(-1)!;
+  const list = pageSettings(host).at(-1)!;
   const discoverable = (list.props("sections") as Array<{ items: Array<{ key: string; value?: boolean }> }>)
     .flatMap((section) => section.items).find((item) => item.key === "discoverable");
   expect(discoverable).toMatchObject({ value: false });
@@ -265,7 +274,7 @@ it("gives the rows the viewer can change a chevron and leaves the rest as values
   expect(Object.keys(chevrons())).not.toContain("群成员");
   // 不能管理的人,标题只是标题:没有改名入口。
   expect(host.find(".flare-group-detail__title").classes()).not.toContain("is-interactive");
-  host.findAllComponents(FlareSettingsList).at(-1)!.vm.$emit("select", { key: "myNickname" });
+  pageSettings(host).at(-1)!.vm.$emit("select", { key: "myNickname" });
   await flushPromises();
   expect(host.findComponent(FlareFormSheet).props("open")).toBe(false);
   host.unmount();
@@ -308,7 +317,7 @@ it("claims no state for my notification and pin settings when they could not be 
     });
   } }), { attachTo: document.body });
   await flushPromises();
-  const sections = host.findAllComponents(FlareSettingsList).at(-1)!.props("sections") as Array<{ items: Array<{ key: string; kind?: string; detail?: string }> }>;
+  const sections = pageSettings(host).at(-1)!.props("sections") as Array<{ items: Array<{ key: string; kind?: string; detail?: string }> }>;
   const items = sections.flatMap((section) => section.items);
   expect(items.find((item) => item.key === "notif")).toMatchObject({ kind: "value", detail: "暂时无法读取" });
   expect(items.find((item) => item.key === "pin")).toMatchObject({ kind: "value", detail: "暂时无法读取" });
@@ -387,11 +396,11 @@ it("shows each management row only for the capability that names it", async () =
           discoverable: false, members: [{ id: "own", name: "Owner" }] },
       });
     } }), { attachTo: document.body });
-    const sections = host.findAllComponents(FlareSettingsList).flatMap(list => list.props("sections")) as { title: string; items: { key: string }[] }[];
+    const sections = pageSettings(host).flatMap(list => list.props("sections")) as { title: string; items: { key: string }[] }[];
     return {
       rows: sections.slice(2).flatMap((section) => section.items.map((item) => item.key)),
       add: host.findComponent(FlareGroupMemberGrid).props("showAdd"),
-      leave: host.findAllComponents(FlareButton).at(-1)?.text(),
+      leave: footLabels(host).at(-1),
     };
   };
   // An admin with the join permission alone sees the join requests and nothing else to manage.

@@ -11,7 +11,7 @@ const props = withDefaults(
     icon?: string;
     /** When true, render a brand spinner in place of the icon. */
     loading?: boolean;
-    /** Visual tone: 'normal' (default) or 'error' (danger-colored title/icon). */
+    /** Visual tone: 'normal' (default) or 'error' (the icon carries it; the title stays body text). */
     tone?: "normal" | "error";
     /** In-block empty state (plugin pages, R8): icon 32, title 14/600, description 13, less padding. */
     compact?: boolean;
@@ -86,7 +86,6 @@ function onRootKeydown(event: KeyboardEvent) {
 .flare-empty__glyph { display: inline-flex; align-items: center; justify-content: center; }
 .flare-empty__glyph--error { color: var(--flare-color-error-text); }
 .flare-empty__title { font-size: 16px; color: var(--flare-color-text-primary); }
-.flare-empty.is-error .flare-empty__title { color: var(--flare-color-error-text); }
 .flare-empty__desc { font-size: 13px; color: var(--flare-color-text-tertiary); max-width: 260px; }
 .flare-empty.is-error .flare-empty__desc { overflow-wrap: anywhere; word-break: break-word; }
 .flare-empty__action { margin-top: var(--flare-size-spacing-xs); }

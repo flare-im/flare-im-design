@@ -255,10 +255,17 @@ export function buildMessageMenuSheetItems(
 /**
  * The message menu as action items for a dropdown. It lists every available action; `omit`
  * names the ones the surface hosting the menu already shows as its own controls (the
- * desktop hover toolbar has a reply button), and nothing else is left out. Delete and the
- * destructive host actions after it form the trailing danger group, which the menu separates
- * from the rest; recall stays red in the main group.
+ * desktop hover toolbar has a reply button), and nothing else is left out. The list reads in
+ * order of use (reply, copy, forward first); recall, delete and the destructive host actions
+ * form the trailing danger group, which the menu separates from the rest (menus.md: destructive
+ * items last and grouped). The phone sheet keeps its own quick row (buildMessageContextSheetModel).
  */
+/** The dropdown's reading order for the kit's own non-destructive actions; host actions follow them. */
+const DROPDOWN_ORDER = [
+  "reply", "copy", "forward", "resend", "edit", "pin", "pinSelf", "unpin", "mark",
+  "preview", "downloadMedia", "openMediaFolder", "multi-select",
+];
+
 export function buildMessageMenuItems(
   message: MessageLike,
   currentUserId: string,
@@ -267,27 +274,23 @@ export function buildMessageMenuItems(
   omit: readonly string[] = [],
   extensions: readonly MessageMenuExtension[] = [],
 ): FlareActionItem<Component>[] {
-  const items: FlareActionItem<Component>[] = [];
-  let dangerTail = false;
-  for (const item of buildMessageMenuSheetItems(
-    message,
-    currentUserId,
-    config,
-    t,
-    extensions,
-  )) {
-    if (omit.includes(item.key)) continue;
-    if (!dangerTail && (item.key === "delete" || (item.danger && item.key.startsWith(EXTENSION_KEY_PREFIX)))) dangerTail = true;
-    items.push({
-      id: item.key,
-      label: item.label,
-      icon: messageMenuGlyph(item.icon),
-      danger: item.danger,
-      enabled: item.disabled ? false : undefined,
-      group: dangerTail ? "danger" : undefined,
-    });
-  }
-  return items;
+  const sheetItems = buildMessageMenuSheetItems(message, currentUserId, config, t, extensions)
+    .filter((item) => !omit.includes(item.key));
+  // Array.prototype.sort is stable: keys left out of the order keep their place after the known ones.
+  const rank = (key: string) => {
+    const at = DROPDOWN_ORDER.indexOf(key);
+    return at < 0 ? DROPDOWN_ORDER.length : at;
+  };
+  const main = sheetItems.filter((item) => !item.danger).sort((a, b) => rank(a.key) - rank(b.key));
+  const danger = sheetItems.filter((item) => item.danger);
+  return [...main, ...danger].map((item) => ({
+    id: item.key,
+    label: item.label,
+    icon: messageMenuGlyph(item.icon),
+    danger: item.danger,
+    enabled: item.disabled ? false : undefined,
+    group: item.danger ? "danger" : undefined,
+  }));
 }
 
 export function resolveMessageMenuAction(

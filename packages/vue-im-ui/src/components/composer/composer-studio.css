@@ -265,6 +265,15 @@
   --studio-action-height: var(--flare-size-layout-touch-target-min);
   --studio-action-glyph: var(--flare-size-icon-size-lg);
 }
+/* Pointer layouts group the tools at the start with a fixed gap and keep send at the end: spreading
+   seven keys across a wide row is the phone layout stretched, and it puts each tool far from the next. */
+.composer-studio.composer:not(.composer--phone) .composer-toolbar {
+  justify-content: flex-start;
+  gap: var(--flare-size-spacing-xs);
+}
+.composer-studio.composer:not(.composer--phone) .composer-toolbar > .composer-toolbar__send {
+  margin-inline-start: auto;
+}
 
 .composer-studio.composer .composer-format-strip::after,
 .composer-studio.composer .composer-status-hint::after,

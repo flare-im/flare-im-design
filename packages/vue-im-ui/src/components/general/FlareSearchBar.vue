@@ -220,7 +220,8 @@ function cancel() {
 /* quiet:去掉那块浅色底和圆角,其余一律不动 —— 放大镜、占位文字、44px 触达区、按下反馈都在,
    所以它仍然一眼看得出是个可以点的搜索。 */
 .flare-search.is-quiet {
-  padding-inline: var(--flare-size-spacing-sm);
+  /* The magnifier lines up with the avatars of the rows it searches. */
+  padding-inline: var(--flare-size-spacing-2md);
   border-color: transparent;
   border-radius: 0;
   background: transparent;

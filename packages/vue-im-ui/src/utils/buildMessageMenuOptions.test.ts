@@ -20,6 +20,15 @@ describe("buildMessageMenuItems", () => {
     expect(keys()).toEqual(expect.arrayContaining(["reply", "forward"]));
   });
 
+  it("reads in order of use and gathers recall and delete into the trailing danger group", () => {
+    const all = { actions: { reply: true, forward: true, copy: true, recall: true, delete: true, multiSelect: true } };
+    const own = { ...message, senderId: "me" };
+    const drawn = actionMenuEntries(buildMessageMenuItems(own, "me", all))
+      .map((entry) => (entry.kind === "item" ? entry.item.id : "|"));
+    expect(drawn.slice(0, 3)).toEqual(["reply", "copy", "forward"]);
+    expect(drawn.slice(drawn.indexOf("|"))).toEqual(["|", "recall", "delete"]);
+  });
+
   it("leaves out only what the hosting surface already shows", () => {
     const hoverMore = keys(["reply"]);
     expect(hoverMore).not.toContain("reply");

@@ -222,6 +222,8 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
   min-height: var(--flare-size-layout-header-height);
   padding-block: var(--flare-size-spacing-2xs);
   padding-block-start: calc(var(--flare-size-spacing-2xs) + env(safe-area-inset-top));
+  /* Same inset as FlareScreenHeader's destination row, so every destination's title starts at one x. */
+  padding-left: max(var(--flare-size-spacing-lg), var(--flare-screen-safe-left, env(safe-area-inset-left)));
 }
 
 .flare-screen__body {

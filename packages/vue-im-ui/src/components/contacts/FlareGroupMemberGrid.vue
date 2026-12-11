@@ -95,7 +95,8 @@ const gridStyle = computed(() => ({ gridTemplateColumns: `repeat(${props.columns
   gap: var(--flare-size-spacing-xs);
   width: 100%;
   margin-bottom: var(--flare-size-spacing-xs);
-  padding: 0;
+  /* The same inset as the settings sections' titles above and below it. */
+  padding: 0 var(--flare-size-spacing-sm);
   border: 0;
   background: none;
   font: inherit;
@@ -111,14 +112,15 @@ const gridStyle = computed(() => ({ gridTemplateColumns: `repeat(${props.columns
   outline-offset: 2px;
   border-radius: var(--flare-size-radius-sm);
 }
+/* Reads as a section title like 群信息 / 我在本群 (FlareSectionTitle); the count and chevron make it the roster's entry. */
 .flare-member-grid__title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--flare-color-text-primary);
+  font-size: var(--flare-size-font-size-sm);
+  font-weight: var(--flare-size-font-weight-medium);
+  color: var(--flare-color-text-secondary);
 }
 .flare-member-grid__count {
   margin-inline-start: auto;
-  font-size: 12px;
+  font-size: var(--flare-size-font-size-sm);
   color: var(--flare-color-text-tertiary);
 }
 .flare-member-grid__chev {

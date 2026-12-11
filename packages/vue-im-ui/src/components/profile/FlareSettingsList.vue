@@ -57,6 +57,8 @@ const emit = defineEmits<{
 .flare-settings__section { break-inside: avoid; margin: 0 0 var(--flare-size-spacing-lg); }
 .flare-settings--flush { padding: 0; }
 .flare-settings--flush .flare-settings__section { margin: 0; }
+/* Flush rows are rows of the list under them: the same inset as a contact or conversation row. */
+.flare-settings--flush :deep(.flare-settings__row) { padding-inline: var(--flare-size-spacing-2md); }
 .flare-settings--flush .flare-settings__group {
   border: 0;
   border-radius: 0;

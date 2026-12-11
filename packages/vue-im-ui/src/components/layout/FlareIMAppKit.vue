@@ -43,7 +43,6 @@ defineSlots<{
 }>();
 
 const root = ref<HTMLElement | null>(null);
-const rail = ref<HTMLElement | null>(null);
 const width = ref<number>();
 let observer: ResizeObserver | undefined;
 const keyboardViewportHeight = ref<number>();
@@ -73,9 +72,12 @@ function onSearchShortcut(event: KeyboardEvent): void {
   if (!action || action.disabled) return;
   event.preventDefault();
   const active = document.activeElement;
-  // Give the search surface a usable return target when a shortcut starts from the document.
+  // Give the search surface a usable return target when a shortcut starts from the document: the key that
+  // advertises the shortcut, in the rail or in a destination's title row.
   if (!active || active === document.body || active === document.documentElement) {
-    rail.value?.querySelector<HTMLElement>('[aria-keyshortcuts~="Meta+K"]')?.focus({ preventScroll: true });
+    const visible = (el: HTMLElement) => el.getClientRects().length > 0;
+    const keys = [...(root.value?.querySelectorAll<HTMLElement>('[aria-keyshortcuts~="Meta+K"]') ?? [])];
+    keys.find(visible)?.focus({ preventScroll: true });
   }
   emit("navigate", action.id);
 }
@@ -139,7 +141,7 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
     @focusout="measureAfterFocus"
   >
     <header v-if="mobile && $slots.appBar" class="flare-im-app-kit__app-bar"><slot name="appBar" /></header>
-    <div v-if="responsiveMode && !mobile" ref="rail" class="flare-im-app-kit__rail">
+    <div v-if="responsiveMode && !mobile" class="flare-im-app-kit__rail">
       <FlareAdaptiveNavigation
         :groups="configuration.navigation"
         :active-id="activeNavigationId"

@@ -131,6 +131,11 @@ function perform() {
   flex-direction: column;
   gap: var(--flare-size-spacing-xs);
 }
+/* Placed above the shell, the banner is a strip across the window, not a card floating in it. */
+.flare-connection-notice > .flare-status-banner:not(.is-floating) {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
 .flare-connection-notice__badge {
   align-self: flex-end;
 }

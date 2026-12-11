@@ -140,14 +140,16 @@ defineExpose({ focusFirst, focusLast, focusContact });
 @media (pointer: coarse) { .flare-contact-list__chip::after { content: ""; position: absolute; inset-inline: 0; top: 50%; transform: translateY(-50%); height: var(--flare-size-layout-touch-target); } }
 
 .flare-contact-list.is-indexed .flare-contact-list__scroll { padding-inline-end: var(--flare-size-spacing-lg); box-sizing: border-box; }
+/* A letter heads its rows in the list's own background: a grey band per letter striped a short list. */
 .flare-contact-list__head {
   position: sticky;
   top: 0;
-  padding: 4px var(--flare-size-spacing-2md);
+  z-index: 1;
+  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-2md) var(--flare-size-spacing-3xs);
   font-size: 12px;
   font-weight: 600;
   color: var(--flare-color-text-tertiary);
-  background: var(--flare-color-bg-secondary);
+  background: var(--flare-screen-background, var(--flare-color-bg-primary));
 }
 .flare-contact-list__idx {
   position: absolute;

@@ -152,6 +152,10 @@ const { t } = useFlareI18nOptional();
 }
 
 .flare-status-banner__action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* A mouse or trackpad needs a 28 pt key, not a 48 pt touch target that makes a one-line banner twice as tall. */
+@media (pointer: fine) {
+  .flare-status-banner__action { min-width: 0; min-height: 28px; padding: 4px 8px; }
+}
 
 .flare-status-banner__body {
   display: flex;

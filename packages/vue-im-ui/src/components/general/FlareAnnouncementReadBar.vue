@@ -52,17 +52,17 @@ const allRead = computed(
     <div class="flare-announcement-read-bar__actions">
       <NButton
         v-if="!selfRead"
-        size="tiny"
+        size="small"
         type="primary"
-        secondary
+        text
         @click="emit('confirm')"
       >
         {{ t("announcement.confirmRead") }}
       </NButton>
       <NButton
         v-if="offersViewUnread && !allRead"
-        size="tiny"
-        quaternary
+        size="small"
+        text
         @click="emit('viewUnread')"
       >
         {{ t("announcement.viewUnread") }}
@@ -72,13 +72,13 @@ const allRead = computed(
 </template>
 
 <style scoped>
+/* A caption under the announcement it counts, not a box of its own: no fill, the card's own inset, and text
+   actions (a tinted pill beside "x/y read" read as a second status, not as an action). */
 .flare-announcement-read-bar {
   display: flex;
   align-items: center;
   gap: var(--flare-size-spacing-sm);
-  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md);
-  border-radius: var(--flare-size-radius-md);
-  background: var(--flare-color-bg-tertiary);
+  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md);
   font-size: var(--flare-size-font-size-md);
   color: var(--flare-color-text-secondary);
 }
@@ -98,7 +98,7 @@ const allRead = computed(
 
 .flare-announcement-read-bar__actions {
   display: flex;
-  gap: var(--flare-size-spacing-xs);
+  gap: var(--flare-size-spacing-md);
   flex: none;
 }
 </style>

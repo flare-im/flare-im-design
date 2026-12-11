@@ -258,6 +258,17 @@ function onSettingSelect(item: FlareSettingsItem) {
     inviteLinkOpen.value = true;
   }
 }
+const LEAVE_KEY = "leave";
+const footSections = computed<FlareSettingsSection[]>(() => [{
+  items: [
+    ...(props.extraActions ?? []).map((action) => ({ key: `extra:${action.id}`, label: action.label, kind: "action" as const, danger: action.danger })),
+    { key: LEAVE_KEY, label: can("dissolve") ? t("group.dissolve") : t("group.leave"), kind: "action" as const, danger: true },
+  ],
+}]);
+function onFootSelect(item: FlareSettingsItem) {
+  if (item.key === LEAVE_KEY) emit("leave");
+  else if (item.key.startsWith("extra:")) emit("extraAction", item.key.slice("extra:".length));
+}
 function onSettingToggle(item: FlareSettingsItem, value: boolean) {
   if (item.key === "notif") return emit("toggleMyMuted", value);
   if (item.key === "pin") return emit("toggleMyPinned", value);
@@ -464,19 +475,9 @@ function submitInvite() {
 
       <FlareSettingsList :sections="settingsSections.slice(1)" @select="onSettingSelect" @toggle="onSettingToggle" />
 
-      <div class="flare-group-detail__foot">
-
-        <FlareButton
-          v-for="action in extraActions ?? []"
-          :key="action.id"
-          size="lg" block
-          :variant="action.danger ? 'danger' : 'secondary'"
-          @click="emit('extraAction', action.id)"
-        >{{ action.label }}</FlareButton>
-        <FlareButton variant="danger" size="lg" block @click="emit('leave')">
-          {{ can("dissolve") ? t("group.dissolve") : t("group.leave") }}
-        </FlareButton>
-      </div>
+      <!-- The page's own actions close it as rows, like signing out in Me: leaving (or dissolving) last and in red,
+           not two large filled buttons (HIG menus: destructive items last; buttons: one prominent action). -->
+      <FlareSettingsList class="flare-group-detail__foot" :sections="footSections" @select="onFootSelect" />
       <div v-if="$slots.footer" class="flare-group-detail__footer">
         <slot name="footer" />
       </div>
@@ -682,7 +683,6 @@ function submitInvite() {
   outline: 2px solid var(--flare-color-border-selected);
   outline-offset: 2px;
 }
-.flare-group-detail__foot { display: flex; flex-direction: column; gap: var(--flare-size-spacing-2sm); padding: 16px; }
 .flare-group-detail__slot { margin: 0 var(--flare-size-spacing-md); }
 .flare-group-detail__footer { display: flex; flex-direction: column; align-items: center; gap: var(--flare-size-spacing-sm); padding: 0 var(--flare-size-spacing-lg) var(--flare-size-spacing-lg); }
 .flare-group-detail__sheet { padding: 8px 12px 16px; display: flex; flex-direction: column; gap: var(--flare-size-spacing-2md); }
@@ -713,11 +713,4 @@ function submitInvite() {
 .flare-group-detail.is-detail .flare-group-detail__hero { padding: 0 0 var(--flare-size-spacing-md); }
 .flare-group-detail.is-detail .flare-group-detail__actions { padding-inline: 0; }
 .flare-group-detail.is-detail .flare-group-detail__slot { margin-inline: 0; }
-.flare-group-detail.is-detail .flare-group-detail__foot { flex-direction: row; flex-wrap: wrap; padding-inline: 0; }
-.flare-group-detail.is-detail .flare-group-detail__foot > * { width: auto; }
-@media (pointer: coarse) {
-  .flare-group-detail__foot {
-    row-gap: calc(var(--flare-size-layout-touch-target) - var(--flare-size-layout-control-height-sm));
-  }
-}
 </style>
