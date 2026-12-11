@@ -127,7 +127,7 @@ const items = computed(() =>
       >{{ item.day }}</li>
       <li
         class="flare-plugin-rows__item"
-        :class="{ 'is-single-action': item.actions.length === 1 && !labelRows, 'is-record': Boolean(item.record), 'is-tap': Boolean(item.tap) }"
+        :class="{ 'is-single-action': item.actions.length === 1 && !labelRows, 'is-multi-action': item.actions.length > 1 && !labelRows, 'is-record': Boolean(item.record), 'is-tap': Boolean(item.tap) }"
         :data-row-key="item.row.key"
       >
         <!-- rules.rowTap: the row's content is its only action's button; any other row keeps a layout-neutral wrapper. -->
@@ -275,7 +275,7 @@ const items = computed(() =>
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--flare-color-bg-primary);
+  background: var(--flare-screen-background, var(--flare-color-bg-primary));
   padding-block: var(--flare-size-spacing-sm) var(--flare-size-spacing-xs);
   font-size: var(--flare-size-font-size-sm);
   font-weight: var(--flare-size-font-weight-semibold);
@@ -462,6 +462,21 @@ const items = computed(() =>
   .flare-plugin-rows__item.is-single-action > .flare-plugin-rows__actions :deep(button) {
     min-height: var(--flare-size-layout-touch-target-min);
   }
+  /* A record with several keys keeps its icon, lines and amount on one line and puts the keys on the next,
+     under the title: side by side they squeezed the title to an ellipsis. */
+  .flare-plugin-rows__item.is-record.is-multi-action {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--flare-size-spacing-sm);
+    row-gap: var(--flare-size-spacing-xs);
+  }
+  .flare-plugin-rows__item.is-record.is-multi-action > .flare-plugin-rows__actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+  /* Its own track sizes the amount here; half of that track would be circular. */
+  .flare-plugin-rows__item.is-record.is-multi-action .flare-plugin-rows__end { max-width: none; }
 }
 .flare-plugin-rows__statuses { display: flex; flex-wrap: wrap; gap: var(--flare-size-spacing-xs); margin-top: var(--flare-size-spacing-3xs); }
 </style>

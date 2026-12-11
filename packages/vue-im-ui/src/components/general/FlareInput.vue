@@ -285,6 +285,8 @@ function onInput(e: Event) {
 .flare-input__reveal { border: 0; background: none; padding: var(--flare-size-spacing-xs); display: inline-flex; color: var(--flare-color-text-tertiary); cursor: pointer; }
 .flare-input__reveal[aria-pressed="true"] { color: var(--flare-color-text-secondary); }
 @media (pointer: coarse) {
+  /* Touch browsers zoom the page into any field under 16px; every size reads at 16 on a touch screen. */
+  .flare-input__el { font-size: max(16px, var(--flare-size-font-size-lg)); }
   .flare-input__field.is-single-line > .flare-input__suffix { padding-inline-end: var(--flare-size-spacing-md); }
   .flare-input:not(.flare-input--lg) .flare-input__field.is-single-line {
     min-height: var(--flare-size-layout-touch-target-min);

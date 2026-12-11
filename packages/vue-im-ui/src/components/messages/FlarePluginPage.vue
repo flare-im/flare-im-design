@@ -29,6 +29,7 @@ import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import { flareLayout } from "../../design-system/theme/layout-tokens";
 import { flarePluginMayRefresh, type FlarePluginRefreshReason } from "../../shared/contracts/plugin-refresh";
+import { useFlareHostChrome } from "../../shared/hostChrome";
 import {
   FLARE_PLUGIN_RESULT_POLL_FOR_MS,
   FLARE_PLUGIN_RESULT_POLL_MS,
@@ -218,6 +219,8 @@ onBeforeUnmount(() => { clearInterval(refreshTimer); clearInterval(pollTimer); c
 const visibleRefreshing = computed(() => props.refreshing && !automatic.value);
 const encodeQr = computed(() => props.encodePluginCode ? (token: string) => props.encodePluginCode!(props.page.pluginId, token) : undefined);
 const heading = computed(() => props.view?.title || props.title);
+// Opened as a host page: the host's bar shows the heading and the way back.
+const hostChrome = useFlareHostChrome(heading);
 // R12: the account layout follows the view's structure unless the host names one (never by plugin id).
 const appearance = computed(() => flarePluginPageAppearanceOf(props.view, props.appearance));
 // The account appearance composes vocabulary-2 wallet heads and rows through the Kit account grid. Other block
@@ -441,10 +444,10 @@ function forwardQrRefresh(request: FlarePluginQrRefresh): void { emit("qrRefresh
 <template>
   <FlareScreen
     class="flare-plugin-page"
-    :title="heading"
+    :title="hostChrome ? undefined : heading"
     :class="{ 'is-account': isAccount, 'is-phone': phone }"
     :surface="isAccount ? 'surface' : 'canvas'"
-    :back="back"
+    :back="back && !hostChrome"
     :scroll="false"
     :content-max-width="contentMaxWidth"
     :aria-label="heading || undefined"

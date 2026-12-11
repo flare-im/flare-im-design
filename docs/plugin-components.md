@@ -18,7 +18,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 - `FlareAmountInput` 保留字符串模型，使用小数键盘、币种前缀和等宽数字。可用 `action-label` 显示独立的尾部动作，例如「全部」。由业务处理金额范围、币种和小数位，并把校验结果传给 `FlareFormField`。
 - `FlareListRow` 的 `status-icon` 和 `tone` 配合可见的 `subtitle`。`status-filled` 为状态图标提供有对比度的实心底。交互行将主内容和 `trailing` 操作作为独立的键盘目标。尾部内容放不下时移到下一行，选中行保留 `aria-current`。
 - `FlarePluginScreen` 在紧凑宽度用独立的操作栏。滚动区随操作栏实际高度收缩。宽屏操作可放入所属内容列，或用 `footer-max-width` 约束宽屏操作栏。`safe-area` 接受宿主提供的像素内缩，未提供的边使用系统安全区。
-- `FlareButton` 的 `tonal` 用语义色叠加所在表面，并以语义色绘制边框。`FlareActionMenu overlay` 在窄屏用底部弹层，宽屏用静态样式弹窗。`FlareBottomSheet` 的把手支持向下滑动，退出走同一个 `close` 请求，草稿确认由调用方处理。页面已提供固定操作栏时，可以用 `FlareResultView :show-actions="false"` 让结果卡仅呈现状态。
+- `FlareButton` 的 `tonal` 用主色 12% 叠加所在表面、文字取主色文本色，不画边框，作主操作旁的次操作。`FlareActionMenu overlay` 在窄屏用底部弹层，宽屏用静态样式弹窗。`FlareBottomSheet` 的把手支持向下滑动，退出走同一个 `close` 请求，草稿确认由调用方处理。页面已提供固定操作栏时，可以用 `FlareResultView :show-actions="false"` 让结果卡仅呈现状态。
 - `FlareDisclosure` 用原生展开控件承载可选明细。沙箱页面可向 `FlareDescriptionList.copy-text` 传宿主剪贴板方法。`FlareResponsiveLayout preserve-list` 让窄屏详情返回时保留原列表滚动位置。
 
 ## 四端组件

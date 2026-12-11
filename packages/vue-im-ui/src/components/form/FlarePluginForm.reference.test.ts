@@ -126,11 +126,10 @@ describe("reference inputs", () => {
         choices: [{ value: "transfer", label: "Transfer" }],
       },
     ]);
-    const select = wrapper.findComponent(FlareAdminEntitySelect);
-    expect(select.props("multiple")).toBe(true);
-    expect(select.props("options")).toEqual([
-      { value: "transfer", label: "Transfer" },
-    ]);
+    // A short fixed list is a row of toggles, not a search select.
+    expect(wrapper.findComponent(FlareAdminEntitySelect).exists()).toBe(false);
+    const chips = wrapper.findAll("[data-option-chips] [data-choice]");
+    expect(chips.map((chip) => [chip.attributes("data-choice"), chip.text()])).toEqual([["transfer", "Transfer"]]);
     expect(requests).toEqual([]);
   });
 

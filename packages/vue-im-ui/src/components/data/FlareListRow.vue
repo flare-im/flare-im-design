@@ -38,7 +38,8 @@ const emit = defineEmits<{ select: [] }>();
 button.flare-list-row__main { cursor: pointer; }
 button.flare-list-row__main:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 .flare-list-row__copy { display: grid; min-inline-size: 0; gap: var(--flare-size-spacing-3xs); overflow-wrap: anywhere; }
-.flare-list-row__subtitle { color: var(--flare-color-text-secondary); }
+.flare-list-row__title { font-size: var(--flare-text-body-font-size); line-height: 1.35; }
+.flare-list-row__subtitle { color: var(--flare-color-text-secondary); font-size: var(--flare-text-caption-font-size); line-height: 1.35; }
 .flare-list-row__icon { --flare-row-icon-tone: var(--flare-color-text-secondary); color: var(--flare-row-icon-tone); }
 .flare-list-row.is-success .flare-list-row__icon { --flare-row-icon-tone: var(--flare-color-success-text); }
 .flare-list-row.is-warning .flare-list-row__icon { --flare-row-icon-tone: var(--flare-color-warning-text); }

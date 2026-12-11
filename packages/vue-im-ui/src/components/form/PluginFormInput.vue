@@ -87,6 +87,19 @@ function setCustomValue(value: unknown): void {
   if (!customDisabled.value) props.state.set(props.input.id, value);
 }
 const { t } = useFlareI18nOptional();
+/** A short fixed list (weekdays, purposes) is a row of toggles in its declared order, one tap each: the search
+ *  select is pointer-sized and, in a plugin bundle, not themed for the viewer's appearance. */
+const chipChoices = computed(() => {
+  const { input, state } = props;
+  if (props.native || state.presentation !== "form" || input.kind !== "options" || !input.choices?.length
+    || input.choices.length > 12) return undefined;
+  return state.directoryOptions(input);
+});
+const picked = computed(() => props.state.rowsOf(props.input.id));
+function toggleChoice(value: string): void {
+  const next = picked.value.includes(value) ? picked.value.filter((item) => item !== value) : [...picked.value, value];
+  props.state.set(props.input.id, (chipChoices.value ?? []).map((choice) => choice.value).filter((item) => next.includes(item)));
+}
 const allChoiceValues = computed(() => {
   const { input, state } = props;
   if (
@@ -306,8 +319,21 @@ function filePolicyHint(input: FlarePluginInput): string {
     :hint="help"
     :data-input-id="input.id"
   >
-    <div class="flare-plugin-form__selection" :class="{ 'has-bulk-action': allChoiceValues.length }">
+    <div class="flare-plugin-form__selection" :class="{ 'has-bulk-action': allChoiceValues.length, 'has-chips': chipChoices }">
+      <div v-if="chipChoices" class="flare-plugin-form__chips" role="group" :aria-label="input.label" data-option-chips="true">
+        <FlareButton
+          v-for="choice in chipChoices"
+          :key="choice.value"
+          :variant="picked.includes(choice.value) ? 'tonal' : 'secondary'"
+          :label="choice.label"
+          :aria-pressed="picked.includes(choice.value)"
+          :disabled="state.busy || (!picked.includes(choice.value) && picked.length >= flarePluginMaxItems(input))"
+          :data-choice="choice.value"
+          @click="toggleChoice(choice.value)"
+        />
+      </div>
       <FlareAdminEntitySelect
+        v-else
         :label="input.label"
         :multiple="input.kind === 'options' || input.kind === 'members'"
         :value="
@@ -667,6 +693,7 @@ function filePolicyHint(input: FlarePluginInput): string {
 </template>
 
 <style scoped>
+.flare-plugin-form__chips { display: flex; flex: 1; flex-wrap: wrap; gap: var(--flare-size-spacing-sm); min-width: 0; }
 .flare-plugin-form__selection {
   display: contents;
 }
@@ -677,6 +704,7 @@ function filePolicyHint(input: FlarePluginInput): string {
   min-width: 0;
   width: 100%;
 }
+.flare-plugin-form__selection.has-chips { align-items: flex-start; }
 .flare-plugin-form__toggle {
   display: flex;
   align-items: center;

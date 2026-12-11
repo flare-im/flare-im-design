@@ -26,6 +26,7 @@ import { useFlareDestinationDepth } from "../../composables/useFlareShell";
 import { useFlareSheetOwnHeader } from "../../shared/sheetHeader";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 import FlareScreenHeader from "./FlareScreenHeader.vue";
+import { useFlareHostChrome } from "../../shared/hostChrome";
 
 const props = withDefaults(
   defineProps<{
@@ -88,7 +89,11 @@ useFlareSheetOwnHeader({ active: hasBackKey, back: goBack });
 useFlareDestinationDepth(() => props.back);
 
 const slots = useSlots();
-const hasHeader = computed(() => Boolean(props.title) || props.back || Boolean(slots.header));
+// Inside a host's page the host draws the bar: no second title or back key here.
+const hostChrome = useFlareHostChrome(() => props.title);
+const hasHeader = computed(() => !hostChrome && (Boolean(props.title) || props.back || Boolean(slots.header)));
+// Without a header, the page's actions keep a row of their own at the top of the body.
+const hasToolbar = computed(() => !hasHeader.value && Boolean(slots.actions));
 const destinationHeader = computed(() => props.headerAppearance === "destination" && Boolean(props.title) && !props.back);
 const contentWidth = computed(() => typeof props.contentMaxWidth === "number" && Number.isFinite(props.contentMaxWidth) && props.contentMaxWidth > 0 ? props.contentMaxWidth : undefined);
 </script>
@@ -118,6 +123,7 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
     </header>
 
     <div class="flare-screen__body" :class="{ 'is-scroll': scroll, 'is-padded': padded || sectioned, 'is-sectioned': sectioned }">
+      <div v-if="hasToolbar" class="flare-screen__toolbar" role="toolbar"><slot name="actions" /></div>
       <slot />
     </div>
 
@@ -127,16 +133,24 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
 
 <style scoped>
 .flare-screen {
+  /* The page sets its own type: a Web view's default is a 16px serif (WKWebView), never the kit's. */
+  font-family: var(--flare-component-font-family);
+  font-size: var(--flare-text-body-font-size);
+  line-height: var(--flare-text-body-line-height);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
   min-height: 0;
   position: relative;
-  background: var(--flare-color-bg-secondary);
+  /* The page's own background, for content that must cover what scrolls under it (sticky headings). */
+  --flare-screen-background: var(--flare-color-bg-secondary);
+  background: var(--flare-screen-background);
   color: var(--flare-color-text-primary);
 }
-.flare-screen--surface { background: var(--flare-color-bg-primary); }
+.flare-screen--surface { --flare-screen-background: var(--flare-color-bg-primary); }
 /* A restrained wash derived from the current semantic primary color. */
 .flare-screen--brand::before {
   content: "";
@@ -189,6 +203,14 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.flare-screen__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--flare-size-spacing-xs);
+  min-block-size: var(--flare-size-layout-touch-target-min);
 }
 .flare-screen__actions {
   flex: 0 0 auto;

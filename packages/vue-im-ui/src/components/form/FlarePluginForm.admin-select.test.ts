@@ -78,18 +78,21 @@ it("selects every allowed purpose in a single edit and retains individual select
     props: { inputs: [purposes] },
   });
   hosts.push(host);
+  // A short fixed list is a row of toggles, in the declared order.
   const action = host.get('button[aria-label$=" · Allowed purposes"]');
-  const select = host.getComponent(FlareAdminEntitySelect);
-  expect(select.props("values")).toEqual(["transfer"]);
+  const pressed = () => host.findAll("[data-option-chips] [data-choice]")
+    .filter(chip => chip.attributes("aria-pressed") === "true").map(chip => chip.attributes("data-choice"));
+  expect(host.findComponent(FlareAdminEntitySelect).exists()).toBe(false);
+  expect(pressed()).toEqual(["transfer"]);
   await action.trigger("click");
-  expect(select.props("values")).toEqual(values);
+  expect(pressed()).toEqual(values);
   expect(action.attributes("disabled")).toBeDefined();
   expect(host.emitted("submit")).toBeUndefined();
   await host.get("[data-form-submit]").trigger("click");
   expect(host.emitted("submit")).toEqual([[{ allowedPurposes: values }]]);
 
-  select.vm.$emit("update:values", values.slice(1));
-  await flushPromises();
+  await host.get('[data-choice="transfer"]').trigger("click");
+  expect(pressed()).toEqual(values.slice(1));
   expect(action.attributes("disabled")).toBeUndefined();
   await host.setProps({ busy: true });
   expect(action.attributes("disabled")).toBeDefined();

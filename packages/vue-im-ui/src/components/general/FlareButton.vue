@@ -115,11 +115,12 @@ const rsize = computed(() => props.size ?? config.size.value);
   color: var(--flare-color-text-primary);
   border-color: var(--flare-color-border-primary);
 }
+/* A soft companion to the primary action: the brand tint without an outline, the label in the brand's text colour. */
 .flare-button--tonal {
-  background: color-mix(in srgb, var(--flare-color-primary-text) 14%, transparent);
-  color: var(--flare-color-text-primary);
-  border-color: var(--flare-color-primary-text);
+  background: color-mix(in srgb, var(--flare-color-primary) 12%, transparent);
+  color: var(--flare-color-primary-text);
 }
+.flare-button--tonal:not(.is-text):active:not(:disabled) { background: color-mix(in srgb, var(--flare-color-primary) 20%, transparent); }
 .flare-button--ghost {
   background: transparent;
   color: var(--flare-color-primary-text);

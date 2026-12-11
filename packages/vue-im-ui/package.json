@@ -45,6 +45,7 @@
     "./components": "./src/components/index.ts",
     "./utils": "./src/utils/index.ts",
     "./style.css": "./src/design-system/styles/index.css",
+    "./component-tokens.css": "./src/design-system/styles/component-tokens.css",
     "./icon-glyphs": "./src/shared/icon-glyphs.ts"
   },
   "dependencies": {

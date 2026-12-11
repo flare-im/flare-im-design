@@ -7,6 +7,7 @@ import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { ArrowBackOutline } from "../../shared/icon-glyphs";
 import { useFlarePlatformProvider } from "../../shared/platform/useFlarePlatform";
 import { provideFlareConfig, useFlareConfig } from "../../shared/useFlareConfig";
+import { useFlareHostChrome } from "../../shared/hostChrome";
 import FlareIconButton from "../general/FlareIconButton.vue";
 import FlareButton from "../general/FlareButton.vue";
 import FlareScreen from "./FlareScreen.vue";
@@ -25,6 +26,8 @@ const props = withDefaults(defineProps<{
 }>(), { textScale: 1, flush: false, phoneFooter: false });
 const emit = defineEmits<{ back: [] }>();
 const { t } = useFlareI18nOptional();
+// Opened as a host page: the host's bar shows the title and the way back.
+const hostChrome = useFlareHostChrome(() => props.title);
 const root = ref<HTMLElement>();
 const width = ref(0);
 const mode = computed(() => resolvePaneMode(width.value, true, { textScale: props.textScale }));
@@ -50,7 +53,7 @@ onScopeDispose(() => observer?.disconnect());
 <template>
   <main ref="root" class="flare-plugin-screen" :data-pane-mode="mode" :style="insets">
     <FlareScreen :padded="!flush" :scroll="!flush" surface="surface" :content-max-width="contentMaxWidth ?? flareLayout.messageTimelineContentMaxWidth">
-      <template #header>
+      <template v-if="!hostChrome" #header>
         <FlareScreenHeader as="div" :title="title" wrap>
           <template #leading>
             <FlareButton v-if="backLabel" variant="text" wrap @click="emit('back')">{{ backLabel }}</FlareButton>
@@ -59,6 +62,7 @@ onScopeDispose(() => observer?.disconnect());
           <template v-if="$slots.actions" #actions><slot name="actions" /></template>
         </FlareScreenHeader>
       </template>
+      <template v-if="hostChrome && $slots.actions" #actions><slot name="actions" /></template>
       <slot :mode="mode" :phone="phone" />
       <div v-if="$slots.footer && !phone && !phoneFooter && !flush" class="flare-plugin-screen__actions is-inline"
         :style="{ maxInlineSize: footerMaxWidth === undefined ? undefined : `${footerMaxWidth}px` }">
@@ -73,6 +77,11 @@ onScopeDispose(() => observer?.disconnect());
 
 <style scoped>
 .flare-plugin-screen { height: 100%; min-height: 0; overflow-wrap: anywhere; }
+/* A phone-width plugin page reads at arm's length: rows and copy one step up, like the host's own lists. */
+.flare-plugin-screen[data-pane-mode="singlePane"] {
+  --flare-text-body-font-size: var(--flare-size-font-size-xl);
+  --flare-text-caption-font-size: var(--flare-size-font-size-md);
+}
 .flare-plugin-screen__actions {
   display: flex;
   flex-wrap: wrap;
