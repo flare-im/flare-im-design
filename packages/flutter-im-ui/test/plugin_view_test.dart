@@ -1825,6 +1825,29 @@ void main() {
         'Carol',
       );
     });
+
+    testWidgets('picking members from a typed field leaves the keyboard down', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(formHost());
+      await tester.showKeyboard(find.byType(EditableText).first);
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(
+        find.byKey(const ValueKey('flare-plugin-members-choose-owner')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Carol').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(FlareContactPicker), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(
+        FocusManager.instance.primaryFocus?.context?.widget,
+        isNot(isA<EditableText>()),
+      );
+    });
   });
 
   group('FlarePluginDetailSheet', () {

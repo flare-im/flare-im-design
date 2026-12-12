@@ -5,6 +5,9 @@ extension _FlarePluginFormFields on FlarePluginFormState {
     // fill: the picker takes the sheet's height and brings its own header, so
     // the sheet's title is its accessible name only.
     if (widget.busy) return;
+    // Closing the sheet would hand focus back to a typed field and raise the
+    // touch keyboard again.
+    FocusManager.instance.primaryFocus?.unfocus();
     final revision = widget.membersRevision;
     widget.onMemberSearch?.call('');
     final picked = await FlareBottomSheet.show<List<FlareContactPickerEntry>>(
