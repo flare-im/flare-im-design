@@ -160,3 +160,22 @@ it("in the console's dialog (FlareAdminModal) draws the panel inside the dialog 
   expect(surface.querySelector(".flare-admin-modal__body")!.contains(panel)).toBe(false);
   expect(panel.contains(active())).toBe(true);
 });
+
+it("titles the month in the i18n provider's language when no FlareUiProvider is mounted (a plugin page)", async () => {
+  const wrapper = inDialog(FlareDatePicker, { modelValue: "2026-12-01" });
+  await wrapper.get(".flare-dp__trigger").trigger("click");
+  await nextTick();
+  expect(document.querySelector(".flare-cal__label")?.textContent?.trim()).toBe("December 2026");
+});
+
+it.each([
+  ["date", FlareDatePicker, ".flare-dp__trigger"],
+  ["time", FlareTimePicker, ".flare-tp__trigger"],
+] as const)("opens the %s overlay on desktop as a 320 wide dialog, so the whole calendar fits a plugin dialog", async (_, picker, trigger) => {
+  const wrapper = inDialog(picker, { modelValue: "", overlay: true });
+  await wrapper.get(trigger).trigger("click");
+  await nextTick();
+  const modal = document.querySelector<HTMLElement>(".flare-modal");
+  expect(modal).not.toBeNull();
+  expect(modal!.style.getPropertyValue("--flare-modal-width")).toBe("320px");
+});

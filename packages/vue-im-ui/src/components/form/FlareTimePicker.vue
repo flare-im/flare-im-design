@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
     </NPopover>
 
     <!-- Phone / native app: bottom sheet -->
-    <FlareBottomSheet v-if="asSheet" :open="open" :title="title || placeholder || undefined" max-height="82vh" @close="close">
+    <FlareBottomSheet v-if="asSheet" :open="open" :title="title || placeholder || undefined" max-height="82vh" dialog-width="320px" @close="close">
       <FlareTimeChoice v-if="open" sheet :value="value" :minute-step="minuteStep" @confirm="confirm" @cancel="close" />
     </FlareBottomSheet>
   </div>
