@@ -214,7 +214,7 @@ public struct RedPacketComposerView<Recipient: View>: View {
         let shown = Self.shownKind(kind, kinds: kinds)
         let amountLabel = Self.amountLabel(kind: shown, kinds: kinds, strings: strings)
         VStack(spacing: 0) {
-            RedPacketArchView(compact: true)
+            RedPacketArchView()
             VStack(spacing: FlareSizes.spacingLg) {
                 if kinds.count > 1 {
                     SegmentedControlView(options: kinds.map { Self.kindLabel($0, strings: strings) },

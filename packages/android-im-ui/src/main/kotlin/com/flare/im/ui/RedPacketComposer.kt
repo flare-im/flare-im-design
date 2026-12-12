@@ -255,7 +255,7 @@ fun RedPacketComposer(
     }
     Column(modifier.fillMaxWidth()) {
     // 4.2: the arch runs the page's full width right under the header, never clipped inside a card.
-    RedPacketArch(compact = true)
+    RedPacketArch()
     Column(
         Modifier.fillMaxWidth().padding(FlareSizes.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally,

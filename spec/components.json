@@ -34112,8 +34112,8 @@
           "type": "boolean",
           "required": false,
           "description": {
-            "en": "32 high (composer, review) instead of component.redPacketDetailHeaderHeight (detail).",
-            "zh": "高 32（发红包、核对），否则 component.redPacketDetailHeaderHeight（详情）。"
+            "en": "32 high (review) instead of component.redPacketDetailHeaderHeight (composer, detail).",
+            "zh": "高 32（核对），否则 component.redPacketDetailHeaderHeight（发红包、详情）。"
           },
           "default": "false"
         }

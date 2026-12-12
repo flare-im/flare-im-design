@@ -176,7 +176,7 @@ function requestSubmit(): void {
     :aria-busy="busy || undefined"
     :data-kind="activeKind"
   >
-    <RedPacketArch compact />
+    <RedPacketArch />
     <FlareStatusBanner v-if="formError" :id="errorId" class="flare-rp-composer__banner" role="alert" tone="danger" :text="error!" />
     <fieldset class="flare-rp-composer__fields" :disabled="busy || unavailable" :aria-describedby="error ? errorId : undefined">
       <fieldset v-if="kinds.length > 1" class="flare-rp-composer__set" :disabled="locked">

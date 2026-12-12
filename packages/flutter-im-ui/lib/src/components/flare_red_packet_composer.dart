@@ -271,7 +271,7 @@ class _FlareRedPacketComposerState extends State<FlareRedPacketComposer> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Spans the page right under its header, never clipped in a card.
-        const FlareRedPacketArch(compact: true),
+        const FlareRedPacketArch(),
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(

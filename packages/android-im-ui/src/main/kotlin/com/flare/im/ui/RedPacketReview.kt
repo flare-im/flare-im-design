@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 /**
  * Red packet arch — the decorative red arch under the header of red packet pages (composer, review, detail). Spec:
  * RedPacket/RedPacketArch (`RedPacketArch`). Full width, solid `colors.redPacketEnd` with a bowed bottom edge;
- * [compact] is 32 high (composer, review), else `component.redPacketDetailHeaderHeight` (detail). Decoration only: it is
+ * [compact] is 32 high (review), else `component.redPacketDetailHeaderHeight` (composer, detail). Decoration only: it is
  * never read out.
  */
 @Composable

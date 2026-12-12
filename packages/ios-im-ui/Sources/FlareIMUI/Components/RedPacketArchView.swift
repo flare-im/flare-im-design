@@ -4,7 +4,7 @@ import SwiftUI
 /// details). Spec: RedPacketArch (`RedPacketArchView`); Vue `RedPacketArch`, Flutter `FlareRedPacketArch`.
 ///
 /// It spans its container's width — place it straight under the header, never inside a clipped card — and is
-/// hidden from VoiceOver. `compact` is the composer's and review's 32pt arch; the details page uses the full
+/// hidden from VoiceOver. `compact` is the review's 32pt arch; the composer and the details page use the full
 /// ``FlareSizes/componentRedPacketDetailHeaderHeight``.
 public struct RedPacketArchView: View {
     private let compact: Bool
@@ -13,7 +13,7 @@ public struct RedPacketArchView: View {
 
     public init(compact: Bool = false) { self.compact = compact }
 
-    /// The arch's height: compact (composer, review) or the details header's.
+    /// The arch's height: compact (review) or the details header's (composer, details).
     static func height(compact: Bool) -> CGFloat {
         compact ? FlareSizes.componentRedPacketArchCompactHeight : FlareSizes.componentRedPacketDetailHeaderHeight
     }

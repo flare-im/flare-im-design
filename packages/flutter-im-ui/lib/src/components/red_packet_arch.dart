@@ -8,9 +8,8 @@ import '../tokens/flare_tokens.dart';
 class FlareRedPacketArch extends StatelessWidget {
   const FlareRedPacketArch({super.key, this.compact = false});
 
-  /// [FlareSizes.componentRedPacketArchCompactHeight] (composer, review)
-  /// instead of
-  /// [FlareSizes.componentRedPacketDetailHeaderHeight] (detail).
+  /// [FlareSizes.componentRedPacketArchCompactHeight] (review) instead of
+  /// [FlareSizes.componentRedPacketDetailHeaderHeight] (composer, detail).
   final bool compact;
 
   @override

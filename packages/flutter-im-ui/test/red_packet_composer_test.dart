@@ -420,13 +420,15 @@ void main() {
     },
   );
 
-  testWidgets('the compact arch spans the top, outside any card', (
-    tester,
-  ) async {
+  testWidgets('the full arch, as on the detail page, spans the top, outside '
+      'any card', (tester) async {
     await tester.pumpWidget(host(const _Harness()));
     final arch = find.byType(FlareRedPacketArch);
-    expect(tester.widget<FlareRedPacketArch>(arch).compact, isTrue);
-    expect(tester.getSize(arch).height, 32);
+    expect(tester.widget<FlareRedPacketArch>(arch).compact, isFalse);
+    expect(
+      tester.getSize(arch).height,
+      FlareSizes.componentRedPacketDetailHeaderHeight,
+    );
     expect(
       tester.getSize(arch).width,
       tester.getSize(find.byType(FlareRedPacketComposer)).width,

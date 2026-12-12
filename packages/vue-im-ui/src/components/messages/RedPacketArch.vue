@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Decorative packet family mark; never carries text or hides an action. */
 defineProps<{
-  /** 32 high (composer, review) instead of component.redPacketDetailHeaderHeight (detail). */
+  /** 32 high (review) instead of component.redPacketDetailHeaderHeight (composer, detail). */
   compact?: boolean;
 }>();
 </script>
@@ -20,6 +20,6 @@ defineProps<{
   border-radius: 0 0 50% 50% / 0 0 40% 40%;
   pointer-events: none;
 }
-/* 32 high in the composer and the review (§4.2); it spans its container and is never clipped by a card. */
+/* 32 high in the review sheet; it spans its container and is never clipped by a card. */
 .flare-packet-arch.is-compact { height: var(--flare-size-component-red-packet-arch-compact-height); }
 </style>

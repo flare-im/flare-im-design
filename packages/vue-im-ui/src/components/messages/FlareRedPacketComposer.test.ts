@@ -366,7 +366,8 @@ describe("red packet composer layout (docs/plugin-experience.md §4.2)", () => {
   it("puts the arch outside every card, defaults the key to 塞钱进红包 and notes the 24-hour refund", () => {
     const { wrapper } = mountComposer();
     const arch = wrapper.get(".flare-packet-arch");
-    expect(arch.classes()).toContain("is-compact");
+    // The full arch, as on the detail page: the compact one read as a thin strip under the header.
+    expect(arch.classes()).not.toContain("is-compact");
     expect(arch.element.closest(".flare-rp-composer__group")).toBeNull();
     expect(arch.element.parentElement?.classList.contains("flare-rp-composer")).toBe(true);
     expect(wrapper.get(".flare-rp-composer__submit button").text()).toBe("塞钱进红包");
