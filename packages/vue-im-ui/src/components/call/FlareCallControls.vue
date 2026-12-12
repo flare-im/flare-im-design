@@ -297,12 +297,16 @@ const popover = {
   background: var(--flare-color-call-hangup);
 }
 .flare-call-controls__btn:active .ico--end { background: var(--flare-color-call-hangup-pressed); }
-/* One line in the key's width; a device name gets the whole column before it is cut. */
+/* Up to two lines in the key's width ("Switch to video" on a phone); a device name gets the whole column before it is cut. */
 .lbl {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  text-align: center;
   font-size: var(--flare-size-font-size-sm);
   color: var(--flare-color-call-on-stage-secondary);
 }

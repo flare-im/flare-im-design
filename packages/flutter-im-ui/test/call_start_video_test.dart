@@ -1,6 +1,11 @@
+import 'dart:io';
+import 'dart:typed_data' show ByteData;
+
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flare_im_design/src/components/action_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 
 // An audio call can be switched to video: the call keys draw a "switch to
@@ -93,6 +98,42 @@ void main() {
     expect(_strings.callSwitchToVideo, '切换到视频');
     expect(find.byTooltip('Switch to video'), findsOneWidget);
   });
+
+  // Measured in Roboto from the Flutter SDK: the test font draws every glyph
+  // a full em wide, so no caption would fit.
+  final roboto = File(
+    '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
+    'material_fonts/Roboto-Regular.ttf',
+  );
+  testWidgets(
+    'its English caption is never cut on a 360 wide phone',
+    skip: !roboto.existsSync(),
+    (tester) async {
+      await tester.runAsync(
+        () => (FontLoader(
+          'Roboto',
+        )..addFont(roboto.readAsBytes().then(ByteData.sublistView))).load(),
+      );
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _host(
+          FlareCallControls(
+            mode: FlareCallMode.audio,
+            onAddMember: () {},
+            onStartVideo: () {},
+          ),
+          strings: flareStringsEnglish,
+        ),
+      );
+      final caption = tester.renderObject<RenderParagraph>(
+        find.text('Switch to video'),
+      );
+      // A key-wide slot fits it on two lines rather than "Switch to v…".
+      expect(caption.didExceedMaxLines, isFalse);
+    },
+  );
 
   testWidgets('the call screens forward it in audio calls only', (
     tester,

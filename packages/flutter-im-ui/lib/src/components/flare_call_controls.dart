@@ -291,13 +291,13 @@ class FlareCallControls extends StatelessWidget {
     );
   }
 
-  /// A key's caption under its disc, one line; the key itself carries the
-  /// name.
+  /// A key's caption under its disc, up to two lines ("Switch to video" in a
+  /// phone's key-wide slot); the key itself carries the name.
   Widget _label(FlareColors colors, String label) => ExcludeSemantics(
     child: Text(
       label,
       textAlign: TextAlign.center,
-      maxLines: 1,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: colors.callOnStageSecondary,
