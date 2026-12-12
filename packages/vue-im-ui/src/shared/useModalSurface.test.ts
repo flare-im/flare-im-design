@@ -156,8 +156,8 @@ describe("modal surfaces trap Tab", () => {
 });
 
 /** 一张带关闭键的模态框,内容里两个控件 —— 页头的 × 画在内容前面。 */
-function mountModal(state: { open: boolean; mounted: boolean; items: string[] }, props: Record<string, unknown> = {}) {
-  const opener = document.createElement("button");
+function mountModal(state: { open: boolean; mounted: boolean; items: string[] }, props: Record<string, unknown> = {}, openerTag = "button") {
+  const opener = document.createElement(openerTag);
   opener.textContent = "Open";
   document.body.appendChild(opener);
   opener.focus();
@@ -253,5 +253,16 @@ describe("modal surfaces and focus", () => {
     // 打开它的那颗键已经不在文档里:不去聚焦一个脱离文档的元素。
     expect(opener.isConnected).toBe(false);
     expect(document.activeElement).not.toBe(opener);
+  });
+
+  it.each(["input", "textarea"])("does not hand focus back to the %s it was opened from, so a touch keyboard stays down", async (tag) => {
+    const state = reactive({ open: true, mounted: true, items: ["first"] });
+    const field = mountModal(state, {}, tag);
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).not.toBe(field);
+    state.open = false;
+    await nextTick();
+    expect(document.activeElement).not.toBe(field);
   });
 });

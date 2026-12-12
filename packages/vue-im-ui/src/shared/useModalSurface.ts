@@ -31,6 +31,9 @@ let lockCount = 0;
 let priorOverflow = "";
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+/** Fields that raise a touch keyboard when focused. */
+const EDITABLE =
+  'textarea, [contenteditable]:not([contenteditable="false"]), input:not([type="button"], [type="checkbox"], [type="radio"], [type="submit"], [type="reset"], [type="range"], [type="color"], [type="file"], [type="image"], [type="hidden"])';
 
 /**
  * 模态面页头控件(关闭、返回、页头 actions 的容器)上的标记:打开时的初始焦点跳过它们,
@@ -192,6 +195,11 @@ export function useFlareModalSurface(options: FlareModalSurfaceOptions): FlareMo
           });
         }
         opener = document.activeElement as HTMLElement | null;
+        // 从输入框打开(点了别处的选人、选日期):焦点不还给它,否则关面时触屏键盘又弹出来。
+        if (opener?.matches(EDITABLE)) {
+          opener.blur();
+          opener = null;
+        }
         lockScroll();
         document.addEventListener("keydown", onKeydown);
         if (toValue(options.autoFocus ?? true)) {
