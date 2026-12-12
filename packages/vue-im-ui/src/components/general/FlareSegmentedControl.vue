@@ -55,9 +55,9 @@ function navigate(event: KeyboardEvent, index: number): void {
   background: var(--flare-color-bg-secondary);
   border: 1px solid var(--flare-color-border-primary);
 }
+/* Equal shares, but never narrower than the longest word: beside another element a label wraps between words, never inside one. */
 .flare-segmented__seg {
   flex: 1;
-  min-width: 0;
   min-height: var(--flare-size-layout-control-height-sm);
   padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm);
   border: none;
@@ -68,7 +68,9 @@ function navigate(event: KeyboardEvent, index: number): void {
   font-weight: var(--flare-size-font-weight-medium);
   cursor: pointer;
   white-space: normal;
-  overflow-wrap: anywhere;
+  /* Set, not inherited: a page that breaks words anywhere must not reach the labels. */
+  overflow-wrap: normal;
+  word-break: normal;
   line-height: var(--flare-size-line-height-snug);
   transition: background var(--flare-transition-fast), color var(--flare-transition-fast);
 }

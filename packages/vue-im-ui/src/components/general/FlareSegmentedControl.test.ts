@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import FlareSegmentedControl from "./FlareSegmentedControl.vue";
+import source from "./FlareSegmentedControl.vue?raw";
 
 /**
  * A segmented control is a tab list: exactly one segment is selected, and a screen reader is told
@@ -67,5 +68,15 @@ describe("FlareSegmentedControl", () => {
     expect(mount(FlareSegmentedControl, { props: { options } }).attributes("style")).toBeUndefined();
     const tinted = mount(FlareSegmentedControl, { props: { options, accent: "var(--flare-color-red-packet-accent)" } });
     expect(tinted.attributes("style")).toContain("--flare-segmented-accent: var(--flare-color-red-packet-accent)");
+  });
+
+  // Beside another element (the purse Transactions header) a squeezed control split "Incom/e": a segment may shrink
+  // to its longest word and no further, and wraps only between words even under a page that breaks anywhere.
+  it("never breaks a label inside a word", () => {
+    const rule = source.match(/\.flare-segmented__seg \{[^}]*\}/)?.[0] ?? "";
+    expect(rule).toContain("flex: 1;");
+    expect(rule).not.toMatch(/min-width:\s*0/);
+    expect(rule).toMatch(/overflow-wrap:\s*normal/);
+    expect(rule).toMatch(/word-break:\s*normal/);
   });
 });
