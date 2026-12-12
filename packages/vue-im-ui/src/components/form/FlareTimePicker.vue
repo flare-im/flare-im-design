@@ -19,8 +19,10 @@ const props = withDefaults(
     minuteStep?: number;
     /** Sheet header title on mobile (defaults to placeholder). */
     title?: string;
+    /** Draw the kit sheet (a kit modal on desktop) instead of Naive's popover: for a sandbox that disallows runtime styles. */
+    overlay?: boolean;
   }>(),
-  { placeholder: "", disabled: false, minuteStep: 5 },
+  { placeholder: "", disabled: false, minuteStep: 5, overlay: false },
 );
 /** v-model as "HH:mm". */
 const value = defineModel<string>({ default: "" });
@@ -29,7 +31,7 @@ const emit = defineEmits<{ (e: "change", value: string): void }>();
 const config = useFlareConfig();
 const rsize = computed(() => props.size ?? config.size.value);
 const adaptive = useFlareAdaptiveSafe();
-const asSheet = computed(() => adaptive.isH5.value);
+const asSheet = computed(() => adaptive.isH5.value || props.overlay);
 
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);

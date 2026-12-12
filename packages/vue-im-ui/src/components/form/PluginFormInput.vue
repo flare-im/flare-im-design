@@ -7,6 +7,8 @@ import type { FlarePluginInput, FlarePluginFileActionKind, FlarePluginFileState,
 export interface PluginFormInputState {
   presentation: "form" | "filters";
   selectPresentation: "radio" | "dropdown";
+  /** Kit sheets and modals only, no Naive popover (FlarePluginForm `overlay`). */
+  overlay: boolean;
   busy: boolean;
   fileEnabled: boolean;
   fileState(input: FlarePluginInput): FlarePluginFileState;
@@ -515,6 +517,7 @@ function filePolicyHint(input: FlarePluginInput): string {
       :options="[]"
       :placeholder="t('pluginView.noOptions')"
       :title="input.label"
+      :overlay="state.overlay"
       disabled
       data-select-empty="true"
     />
@@ -551,6 +554,7 @@ function filePolicyHint(input: FlarePluginInput): string {
       "
       :placeholder="input.placeholder || input.label"
       :title="input.label"
+      :overlay="state.overlay"
       :disabled="state.busy"
       :size="state.presentation === 'filters' ? 'sm' : undefined"
       @update:model-value="(v: string) => state.set(input.id, v)"
@@ -598,6 +602,7 @@ function filePolicyHint(input: FlarePluginInput): string {
         :model-value="state.dateParts[input.id]?.date ?? ''"
         :placeholder="t('pluginForm.date')"
         :title="input.label"
+        :overlay="state.overlay"
         :disabled="state.busy"
         @update:model-value="
           (v: string) => state.setDatePart(input.id, 'date', v)
@@ -608,6 +613,7 @@ function filePolicyHint(input: FlarePluginInput): string {
         :model-value="state.dateParts[input.id]?.time ?? ''"
         :placeholder="t('pluginForm.time')"
         :title="input.label"
+        :overlay="state.overlay"
         :disabled="state.busy"
         @update:model-value="
           (v: string) => state.setDatePart(input.id, 'time', v)

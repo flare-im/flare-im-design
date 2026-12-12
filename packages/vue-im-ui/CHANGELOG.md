@@ -1,5 +1,7 @@
 ## 未发布
 
+- 插件表单：`FlarePluginForm` 新增 `overlay`，`FlareDatePicker`、`FlareTimePicker` 也新增 `overlay`（同 `FlareSelect`）。打开后下拉、日期、时间都用 kit 的底部面板（桌面为 kit 弹窗），不再用 Naive 的下拉和浮层。插件 Web 包的 CSP 不允许运行时 `<style>`，Naive 的样式注入会被丢掉，手机上下拉箭头会画成整屏大，日期和时间面板会溢出屏幕。插件包里的表单要传 `overlay`。
+
 - 管理端确认弹层：`FlareAdminPopconfirm` 从 `FlareActionMenu` 菜单项打开时，锚在拥有这个菜单的触发按钮上，不再锚在选完即卸载的菜单项上；此前任何滚动（包括原因输入框文字溢出时的横向滚动）都会把弹层当成锚点消失而取消，确定发不出请求。
 
 - 管理端页签栏：新增 `FlareAdminPageTabs`（admin 入口导出）。宿主给出已打开页面（`fixed` 首页、`pinned` 固定页）、当前页和每个页签的 `FlareActionItem` 菜单；组件负责画页签、左右滚动、×／中键关闭普通页签、右键与「更多」菜单、同组内拖拽排序（只发 `reorder`），可选刷新按钮。路由、页面缓存和固定顺序的保存都留给宿主。文案 `pageTabs.*`（中／英，日文随 `registerFlareAdminJapanese`）。

@@ -47,8 +47,10 @@ const props = withDefaults(
     minuteStep?: number;
     /** Draw a clear key while a value is chosen; clearing sets v-model to null in every mode. */
     clearable?: boolean;
+    /** Draw the kit sheet (a kit modal on desktop) instead of Naive's popover: for a sandbox that disallows runtime styles. */
+    overlay?: boolean;
   }>(),
-  { placeholder: "", disabled: false, mode: "date", range: false, valueType: "string", minuteStep: 5, clearable: false },
+  { placeholder: "", disabled: false, mode: "date", range: false, valueType: "string", minuteStep: 5, clearable: false, overlay: false },
 );
 /** v-model: see `valueType` and `range`. */
 const value = defineModel<V>({ default: "" as never });
@@ -59,7 +61,7 @@ const { t } = useFlareI18nOptional();
 const rsize = computed(() => props.size ?? config.size.value);
 const locale = computed(() => config.locale.value);
 const adaptive = useFlareAdaptiveSafe();
-const asSheet = computed(() => adaptive.isH5.value);
+const asSheet = computed(() => adaptive.isH5.value || props.overlay);
 
 const now = new Date();
 const todayStr = dayOf(now);

@@ -43,3 +43,33 @@ it("saves a date picked without a time as 00:00 that day, shows that time, and c
   form().submit();
   expect(submits[2]).toEqual({});
 });
+
+it("with overlay (a plugin bundle) opens its pickers as kit sheets, never as a Naive select or popover", async () => {
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        return () =>
+          h(FlarePluginForm as never, {
+            overlay: true,
+            inputs: [
+              { id: "visibility", kind: "select", label: "结果可见",
+                choices: ["a", "b", "c", "d", "e"].map((value) => ({ value, label: value })) },
+              { id: "startsAtMs", kind: "datetime", label: "开始时间" },
+            ],
+          });
+      },
+    }),
+    { attachTo: document.body },
+  );
+  expect(wrapper.find(".n-base-selection").exists()).toBe(false);
+  expect(wrapper.find(".flare-select__trigger").exists()).toBe(true);
+  await wrapper.find(".flare-dp__trigger").trigger("click");
+  await flushPromises();
+  const sheets = wrapper.findAllComponents({ name: "FlareBottomSheet" });
+  expect(sheets.some((sheet) => sheet.props("open") === true)).toBe(true);
+  expect(document.querySelector(".v-binder-follower-content")).toBeNull();
+  await wrapper.find(".flare-tp__trigger").trigger("click");
+  await flushPromises();
+  expect(wrapper.findComponent(FlareTimePicker).findComponent({ name: "FlareBottomSheet" }).props("open")).toBe(true);
+});

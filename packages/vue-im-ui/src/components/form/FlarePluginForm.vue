@@ -67,6 +67,8 @@ const props = withDefaults(
     presentation?: "form" | "filters";
     /** Host-only control presentation for administrative action forms; not a plugin wire field. */
     selectPresentation?: "radio" | "dropdown";
+    /** Pickers open kit sheets and modals, never a Naive popover: for a plugin bundle, whose CSP drops runtime styles. */
+    overlay?: boolean;
     /** Optional host layout. Unlisted fields remain visible; empty sections disappear. */
     sections?: readonly FlarePluginFormSection[];
     columns?: 1 | 2;
@@ -102,6 +104,7 @@ const props = withDefaults(
     submitLabel: undefined,
     presentation: "form",
     selectPresentation: "radio",
+    overlay: false,
     columns: 1,
     embedded: false,
     layout: "content",
@@ -477,6 +480,9 @@ const fieldState: PluginFormInputState = {
   },
   get selectPresentation() {
     return props.selectPresentation;
+  },
+  get overlay() {
+    return props.overlay;
   },
   get busy() {
     return props.busy;
