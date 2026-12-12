@@ -343,13 +343,23 @@ function resolveSystemEventText(args: Record<string, unknown>, locale?: string):
 }
 
 /**
- * A system content's line in the reader's language: the kit's words for its `eventKind` when the kit names that kind,
- * or "" so the server's stored line (written in the server's language) is shown instead.
+ * Kinds whose stored line carries a parameter the kit's words lack: the server writes 群聊「{{name}}」已创建,
+ * 群聊「{{name}}」已被解散 and {{new_owner_id}} 已成为新群主. Their stored line stays.
+ */
+const STORED_TEXT_KINDS = new Set(["group.created", "group.dissolved", "group.owner_transferred"]);
+
+/**
+ * A system content's line in the reader's language: the kit's words for its `eventKind` when they say all the stored
+ * line says, or "" so the server's stored line (written in the server's language) is shown instead.
  */
 function systemContentEventText(decoded: ContentElem, root: Record<string, unknown>, locale?: string): string {
   const system = pickNestedPayload(decoded, "system");
   const ek = readString(system, "eventKind", "event_kind") || readString(root, "eventKind", "event_kind");
-  return resolveSystemEventText({ ek, p: system.data ?? root.data }, locale);
+  if (STORED_TEXT_KINDS.has(ek)) return "";
+  const p = asRecord(system.data ?? root.data);
+  // A profile change reads in the kit's words only as a rename to the name it carries.
+  if (ek === "group.profile_updated" && !readString(p, "display_name", "name").trim()) return "";
+  return resolveSystemEventText({ ek, p }, locale);
 }
 
 function readBool(record: Record<string, unknown>, key: string): boolean {

@@ -172,6 +172,31 @@ void main() {
       // A kind the kit does not name keeps the stored text.
       const other = FlareNotificationContent('群主已变更', eventKind: 'x.y');
       expect(flareNotificationText(other, flareStringsEnglish), '群主已变更');
+      // A line naming what the kit's words cannot keeps that name, in any
+      // language; with nothing stored it still reads as the kit's words.
+      for (final strings in [s, flareStringsEnglish]) {
+        for (final (kind, text) in [
+          ('group.created', '群聊「周末计划」已创建'),
+          ('group.dissolved', '群聊「周末计划」已被解散'),
+          ('group.owner_transferred', 'u-2 已成为新群主'),
+          ('group.profile_updated', '群资料已更新'),
+        ]) {
+          expect(
+            flareNotificationText(
+              FlareNotificationContent(text, eventKind: kind),
+              strings,
+            ),
+            text,
+          );
+        }
+      }
+      expect(
+        flareNotificationText(
+          const FlareNotificationContent('', eventKind: 'group.created'),
+          flareStringsEnglish,
+        ),
+        flareStringsEnglish.systemEventGroupCreated,
+      );
     });
 
     test('a forwarded bundle of one reads as that one message', () {

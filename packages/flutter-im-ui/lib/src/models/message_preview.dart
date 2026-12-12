@@ -271,15 +271,29 @@ String flareStoredPreviewText(
 }
 
 /// A system line in the reader's language: the kit's words for its
-/// [FlareNotificationContent.eventKind] when the kit names that kind, else the
-/// stored text.
+/// [FlareNotificationContent.eventKind] when they say all the stored text
+/// says, else the stored text.
 String flareNotificationText(
   FlareNotificationContent content,
   FlareStrings strings,
-) => _or(
-  _kitSystemEventText(content.eventKind ?? '', '', strings),
-  content.text,
-);
+) {
+  final kind = content.eventKind ?? '';
+  final kit = _kitSystemEventText(kind, '', strings);
+  return _storedTextKinds.contains(kind)
+      ? _or(content.text, kit)
+      : _or(kit, content.text);
+}
+
+/// Kinds whose stored line carries a parameter the kit's words lack: the
+/// server writes 群聊「{{name}}」已创建, 群聊「{{name}}」已被解散 and
+/// {{new_owner_id}} 已成为新群主, and a profile change names the new name,
+/// which [FlareNotificationContent] does not carry. Their stored line stays.
+const _storedTextKinds = {
+  'group.created',
+  'group.dissolved',
+  'group.owner_transferred',
+  'group.profile_updated',
+};
 
 /// The kit's words for a system event key (`spec/message-preview-vectors.json`,
 /// Vue's `systemEvent.*`), or '' for a key it does not name. The keys are the

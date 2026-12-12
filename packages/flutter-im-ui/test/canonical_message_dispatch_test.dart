@@ -73,25 +73,32 @@ void main() {
     }
   });
 
-  testWidgets('a friend-added line reads in the app\'s language', (
-    tester,
-  ) async {
+  testWidgets('a friend-added line reads in the app\'s language, a group '
+      'creation line keeps its name', (tester) async {
+    Widget line(FlareNotificationContent content) => MaterialApp(
+      home: FlareStringsScope(
+        strings: flareStringsEnglish,
+        child: Scaffold(body: FlareMessageContentView(content: content)),
+      ),
+    );
     await tester.pumpWidget(
-      MaterialApp(
-        home: FlareStringsScope(
-          strings: flareStringsEnglish,
-          child: const Scaffold(
-            body: FlareMessageContentView(
-              content: FlareNotificationContent(
-                '你们已成为好友，可以开始聊天了',
-                eventKind: 'relation.friendship_established',
-              ),
-            ),
-          ),
+      line(
+        const FlareNotificationContent(
+          '你们已成为好友，可以开始聊天了',
+          eventKind: 'relation.friendship_established',
         ),
       ),
     );
     expect(find.text('You are now friends. Say hi!'), findsOneWidget);
+    await tester.pumpWidget(
+      line(
+        const FlareNotificationContent(
+          '群聊「周末计划」已创建',
+          eventKind: 'group.created',
+        ),
+      ),
+    );
+    expect(find.text('群聊「周末计划」已创建'), findsOneWidget);
   });
 
   testWidgets(
