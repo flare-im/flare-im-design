@@ -73,8 +73,9 @@ describe("FlareSegmentedControl", () => {
   // Beside another element (the purse Transactions header) a squeezed control split "Incom/e": a segment may shrink
   // to its longest word and no further, and wraps only between words even under a page that breaks anywhere.
   it("never breaks a label inside a word", () => {
+    const box = source.match(/\.flare-segmented \{[^}]*\}/)?.[0] ?? "";
+    expect(box).toMatch(/grid-auto-columns:\s*1fr/);
     const rule = source.match(/\.flare-segmented__seg \{[^}]*\}/)?.[0] ?? "";
-    expect(rule).toContain("flex: 1;");
     expect(rule).not.toMatch(/min-width:\s*0/);
     expect(rule).toMatch(/overflow-wrap:\s*normal/);
     expect(rule).toMatch(/word-break:\s*normal/);

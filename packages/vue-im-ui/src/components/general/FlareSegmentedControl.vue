@@ -49,15 +49,17 @@ function navigate(event: KeyboardEvent, index: number): void {
 
 <style scoped>
 .flare-segmented {
-  display: inline-flex;
+  /* Equal columns as wide as the longest label: equal flex shares overflowed the box beside a long label. */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: var(--flare-size-spacing-3xs);
   border-radius: var(--flare-size-radius-lg);
   background: var(--flare-color-bg-secondary);
   border: 1px solid var(--flare-color-border-primary);
 }
-/* Equal shares, but never narrower than the longest word: beside another element a label wraps between words, never inside one. */
+/* A column never goes narrower than its longest word: squeezed, a label wraps between words, never inside one. */
 .flare-segmented__seg {
-  flex: 1;
   min-height: var(--flare-size-layout-control-height-sm);
   padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm);
   border: none;
