@@ -70,8 +70,15 @@ function rememberTrigger(event: Event) {
   const control = element?.closest<HTMLElement>(
     'button, [role="button"], [role="switch"], input, textarea',
   );
-  if (control && !control.closest(".flare-admin-popconfirm"))
-    lastTrigger = control;
+  if (!control || control.closest(".flare-admin-popconfirm")) return;
+  // A chosen menu item unmounts with its menu: anchor on the control that owns the menu.
+  const menu = control.closest<HTMLElement>('[role="menu"][id]');
+  lastTrigger =
+    (menu &&
+      document.querySelector<HTMLElement>(
+        `[data-action-menu-trigger="${menu.id}"]`,
+      )) ||
+    control;
 }
 function restoreFocus() {
   if (

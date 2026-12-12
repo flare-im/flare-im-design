@@ -126,6 +126,39 @@ describe("FlareAdminPopconfirm", () => {
     expect(host.emitted("cancel")).toEqual([[1]]);
     expect(host.emitted("confirm")).toBeUndefined();
   });
+  it("anchors on the menu's owner when opened from a menu item that then unmounts", async () => {
+    const drawer = document.createElement("section");
+    drawer.dataset.flarePresentation = "drawer";
+    const owner = document.createElement("button");
+    owner.dataset.actionMenuTrigger = "more-1";
+    drawer.append(owner);
+    const menu = document.createElement("div");
+    menu.id = "more-1";
+    menu.setAttribute("role", "menu");
+    const item = document.createElement("button");
+    item.setAttribute("role", "menuitem");
+    menu.append(item);
+    document.body.append(drawer, menu);
+    vi.spyOn(owner, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(40, 200, 80, 32),
+    );
+    const host = mount(FlareAdminPopconfirm, {
+      attachTo: document.body,
+      props: { open: false, requestKey: 1, title: "Confirm", description: "" },
+    });
+    hosts.push(host);
+    item.click();
+    menu.remove();
+    await host.setProps({ open: true });
+    await flushPromises();
+    const native = host.findComponent(NPopconfirm);
+    expect(native.props("to")).toBe(drawer);
+    document.dispatchEvent(new Event("scroll"));
+    window.dispatchEvent(new Event("resize"));
+    expect(host.emitted("cancel")).toBeUndefined();
+    expect(native.props("show")).toBe(true);
+    expect(native.props("y")).toBe(232);
+  });
   it("removes capture listeners on disposal rather than intercepting later drawer Escape", async () => {
     const { host } = await setup();
     host.unmount();
