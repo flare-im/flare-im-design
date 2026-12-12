@@ -3,6 +3,7 @@ import { computed, nextTick, watch } from "vue";
 import { useFlareConfig } from "../../shared/useFlareConfig";
 import type { FlareControlSize } from "../../shared/contracts";
 import { resolveFlareMessage } from "../../shared/i18n/messages";
+import { useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlareFormControl } from "../../shared/useFlareFormField";
 import { ref, onMounted } from "vue";
 import FlareIcon from "./FlareIcon.vue";
@@ -82,7 +83,8 @@ const isRequired = computed(() => props.required || control.value.required);
 const rsize = computed(() => props.size ?? config.size.value);
 // A labelled field names the input; the placeholder is only the fallback name.
 const accessibleName = computed(() => props.ariaLabel || (control.value.labelId ? undefined : props.placeholder || undefined));
-const t = (key: string) => resolveFlareMessage(config.locale.value, key);
+const locale = useFlareLocaleOptional();
+const t = (key: string) => resolveFlareMessage(locale.value, key);
 const input = ref<HTMLInputElement | HTMLTextAreaElement | null>(null);
 // Unmasking is the person's own, momentary choice: it belongs to the field and is never reported or stored.
 const revealed = ref(false);

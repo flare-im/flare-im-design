@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { defineComponent, h } from 'vue';
+import { useFlareI18nProvider } from '../../shared/i18n/useFlareI18n';
+import { resolveFlareMessage } from '../../shared/i18n/messages';
 import Input from './FlareInput.vue';
 
 describe('shared input interactions', () => {
@@ -43,6 +46,17 @@ describe('shared input interactions', () => {
     expect(clear.attributes('aria-label')).toBeTruthy();
     await clear.trigger('click');
     expect(wrapper.emitted('update:modelValue')).toEqual([['']]);
+    wrapper.unmount();
+  });
+  it('names its keys in the i18n provider\'s language when no FlareUiProvider is mounted (a plugin page)', () => {
+    const wrapper = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider('en-US', { persist: false });
+        return () => h(Input, { modelValue: 'draft', clearable: true });
+      },
+    }));
+    expect(wrapper.get('button.flare-input__clear').attributes('aria-label')).toBe(resolveFlareMessage('en-US', 'input.clear'));
+    expect(resolveFlareMessage('en-US', 'input.clear')).not.toBe(resolveFlareMessage('zh-CN', 'input.clear'));
     wrapper.unmount();
   });
 });

@@ -4,7 +4,7 @@ import { NIcon, NPopover } from "naive-ui";
 import { CalendarOutline } from "../../shared/icon-glyphs";
 import type { FlareControlSize } from "../../shared/contracts";
 import { useFlareConfig } from "../../shared/useFlareConfig";
-import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
+import { useFlareI18nOptional, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 import { useFlareAnchoredPanel } from "../../shared/useAnchoredPanel";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
@@ -59,7 +59,8 @@ const emit = defineEmits<{ (e: "change", value: V): void; (e: "clear"): void }>(
 const config = useFlareConfig();
 const { t } = useFlareI18nOptional();
 const rsize = computed(() => props.size ?? config.size.value);
-const locale = computed(() => config.locale.value);
+// The words around the calendar decide its language: a plugin page mounts the i18n provider, not FlareUiProvider.
+const locale = useFlareLocaleOptional();
 const adaptive = useFlareAdaptiveSafe();
 const asSheet = computed(() => adaptive.isH5.value || props.overlay);
 
@@ -215,7 +216,8 @@ onBeforeUnmount(() => {
     </button>
 
     <!-- Phone / native app: bottom sheet -->
-    <FlareBottomSheet v-if="asSheet" :open="open" :title="title || placeholder || undefined" max-height="80vh" @close="close">
+    <!-- 320 wide on desktop: square day cells in the default 480 box grow taller than a plugin dialog. -->
+    <FlareBottomSheet v-if="asSheet" :open="open" :title="title || placeholder || undefined" max-height="80vh" dialog-width="320px" @close="close">
       <div class="flare-dp__sheet">
         <p v-if="stepLabel" class="flare-dp__step" aria-live="polite">{{ stepLabel }}</p>
         <FlareTimeChoice v-if="open && timing" :key="stage" sheet :value="timeValue" :minute-step="minuteStep" @confirm="pickTime" @cancel="close" />
