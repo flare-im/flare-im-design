@@ -113,7 +113,8 @@ export function getContentDecodedPreview(
     case "system":
     case "notification": {
       const fields = type === "system" ? ["body", "text"] : ["body", "text", "title"];
-      return readString(root, ...fields)
+      return (type === "system" ? systemContentEventText(decoded, root, locale) : "")
+        || readString(root, ...fields)
         || readString(pickNestedPayload(decoded, type), ...fields)
         || displayTextFromStoredPreview(storedNoticePreview, locale)
         || resolveFlareMessage(locale, type === "system" ? "preview.system" : "preview.notification");
@@ -339,6 +340,16 @@ function resolveSystemEventText(args: Record<string, unknown>, locale?: string):
   const key = `systemEvent.${ek}`;
   const resolved = resolveFlareMessage(locale, key);
   return resolved === key ? "" : resolved;
+}
+
+/**
+ * A system content's line in the reader's language: the kit's words for its `eventKind` when the kit names that kind,
+ * or "" so the server's stored line (written in the server's language) is shown instead.
+ */
+function systemContentEventText(decoded: ContentElem, root: Record<string, unknown>, locale?: string): string {
+  const system = pickNestedPayload(decoded, "system");
+  const ek = readString(system, "eventKind", "event_kind") || readString(root, "eventKind", "event_kind");
+  return resolveSystemEventText({ ek, p: system.data ?? root.data }, locale);
 }
 
 function readBool(record: Record<string, unknown>, key: string): boolean {

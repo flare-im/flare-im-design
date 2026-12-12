@@ -15,6 +15,7 @@ import 'flare_media_image.dart';
 import 'flare_message_card_shell.dart';
 import 'flare_storage_usage.dart' show formatBytes;
 import '../models/message_data.dart';
+import '../models/message_preview.dart' show flareNotificationText;
 import '../models/message_surface.dart';
 import '../models/url_safety.dart';
 import '../tokens/flare_strings.dart';
@@ -659,7 +660,9 @@ class FlareMessageContentView extends StatelessWidget {
         icon: const Icon(Icons.campaign_outlined),
         onOpen: action(c),
       ),
-      FlareNotificationContent c => FlareSystemMessage(text: c.text),
+      FlareNotificationContent c => FlareSystemMessage(
+        text: flareNotificationText(c, FlareStrings.of(context)),
+      ),
       FlarePlaceholderContent c => FlareSystemMessage(text: c.label),
       FlareForwardContent c => FlareForwardMessage(
         record: c,

@@ -229,7 +229,7 @@ class FlareMessageBubble extends StatelessWidget {
     }
     if (message.isDeleted) return strings.messageDeleted;
     return switch (message.content) {
-      FlareNotificationContent c => c.text,
+      FlareNotificationContent c => flareNotificationText(c, strings),
       FlareGenericContent c when c.label.trim().isNotEmpty => c.label,
       final content => flareMessageReplySummary(content, strings),
     };

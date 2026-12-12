@@ -158,6 +158,22 @@ void main() {
       expect(summary(generic('system')), s.previewSystem);
     });
 
+    test('a system line of a kind the kit names reads in the reader\'s '
+        'language, not the stored text', () {
+      const friends = FlareNotificationContent(
+        '你们已成为好友，可以开始聊天了',
+        eventKind: 'relation.friendship_established',
+      );
+      expect(
+        flareNotificationText(friends, flareStringsEnglish),
+        'You are now friends. Say hi!',
+      );
+      expect(summary(friends), s.systemEventFriendshipEstablished);
+      // A kind the kit does not name keeps the stored text.
+      const other = FlareNotificationContent('群主已变更', eventKind: 'x.y');
+      expect(flareNotificationText(other, flareStringsEnglish), '群主已变更');
+    });
+
     test('a forwarded bundle of one reads as that one message', () {
       expect(summary(generic('forward', label: '明天见')), '明天见');
       expect(

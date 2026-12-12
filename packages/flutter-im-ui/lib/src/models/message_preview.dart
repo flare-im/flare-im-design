@@ -112,7 +112,7 @@ String flareMessagePreviewText(
         strings.previewAnnouncement,
       );
     case FlareNotificationContent c:
-      return _or(c.text, strings.previewSystem);
+      return _or(flareNotificationText(c, strings), strings.previewSystem);
     case FlarePlaceholderContent c:
       return _or(c.label, strings.previewPlaceholder);
     case FlareForwardContent c:
@@ -269,6 +269,17 @@ String flareStoredPreviewText(
       )
       .trim();
 }
+
+/// A system line in the reader's language: the kit's words for its
+/// [FlareNotificationContent.eventKind] when the kit names that kind, else the
+/// stored text.
+String flareNotificationText(
+  FlareNotificationContent content,
+  FlareStrings strings,
+) => _or(
+  _kitSystemEventText(content.eventKind ?? '', '', strings),
+  content.text,
+);
 
 /// The kit's words for a system event key (`spec/message-preview-vectors.json`,
 /// Vue's `systemEvent.*`), or '' for a key it does not name. The keys are the

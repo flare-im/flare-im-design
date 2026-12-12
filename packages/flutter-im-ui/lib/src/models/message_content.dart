@@ -428,8 +428,15 @@ class FlareLinkCardContent extends FlareMessageContent {
 /// System / notification line (recall, member joined, pin changed…). Rendered
 /// centred without a bubble.
 class FlareNotificationContent extends FlareMessageContent {
-  const FlareNotificationContent(this.text);
+  const FlareNotificationContent(this.text, {this.eventKind});
+
+  /// The stored line, in the language the server wrote it in.
   final String text;
+
+  /// The system content's `eventKind` (`SystemContent.event_kind`, e.g.
+  /// `relation.friendship_established`). A kind the kit names reads in the
+  /// reader's language instead of [text] ([flareNotificationText]).
+  final String? eventKind;
   @override
   String get type => 'notification';
 }

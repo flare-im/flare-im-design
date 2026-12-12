@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { useFlareI18nProvider } from "../../../../shared/i18n/useFlareI18n";
+import { resolveFlareMessage } from "../../../../shared/i18n/messages";
 import SystemView from "./SystemView.vue";
 
 const muted = JSON.stringify({ k: "im.preview.system", a: { ek: "group.muted", ik: "im.group.muted", p: { group_id: "g-1", mute_all: "true" } } });
@@ -35,5 +36,20 @@ it("names a timeline event without the server's words in the reader's language",
 it("shows the server's own words for the event when it sends them", () => {
   const en = render("en-US", withWords);
   expect(en.text()).toBe("群已开启全员禁言");
+  en.unmount();
+});
+
+it("names a friend-added line in the reader's language, not the Chinese the server stored", () => {
+  const en = mount(defineComponent({
+    setup() {
+      useFlareI18nProvider("en-US");
+      return () => h(SystemView, {
+        content: { contentType: "system", system: { eventKind: "relation.friendship_established", body: "你们已成为好友，可以开始聊天了" } } as never,
+        isSelf: false,
+      });
+    },
+  }));
+  expect(en.text()).not.toContain("好友");
+  expect(en.text()).toBe(resolveFlareMessage("en-US", "systemEvent.relation.friendship_established"));
   en.unmount();
 });

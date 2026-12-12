@@ -73,6 +73,27 @@ void main() {
     }
   });
 
+  testWidgets('a friend-added line reads in the app\'s language', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FlareStringsScope(
+          strings: flareStringsEnglish,
+          child: const Scaffold(
+            body: FlareMessageContentView(
+              content: FlareNotificationContent(
+                '你们已成为好友，可以开始聊天了',
+                eventKind: 'relation.friendship_established',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('You are now friends. Say hi!'), findsOneWidget);
+  });
+
   testWidgets(
     'unknown poll results stay unknown and business bodies fit narrow panes',
     (tester) async {

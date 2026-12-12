@@ -43,9 +43,16 @@ function setup(
 afterEach(() => hosts.splice(0).forEach(host => host.unmount()));
 
 describe("timeline notices", () => {
-  it("uses the stored event label when the system notice carries just an event kind", () => {
+  it("names a system notice of a kind the kit knows in the reader's words, ahead of the server's stored line", () => {
     const bubble = setup({ contentType: "system", data: { eventKind: "group.created" } }, false, "pc", {
       textPreview: JSON.stringify({ k: "im.preview.system", a: { ek: "group.created", fb: "群聊「周末计划」已创建" } }),
+    });
+    expect(bubble.get(".message-recalled-hint").text()).toBe("群聊已创建");
+  });
+
+  it("uses the stored event label when the kit does not name the notice's event kind", () => {
+    const bubble = setup({ contentType: "system", data: { eventKind: "x.y" } }, false, "pc", {
+      textPreview: JSON.stringify({ k: "im.preview.system", a: { ek: "x.y", fb: "群聊「周末计划」已创建" } }),
     });
     expect(bubble.get(".message-recalled-hint").text()).toBe("群聊「周末计划」已创建");
   });
