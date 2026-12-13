@@ -1512,6 +1512,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 没有置顶 · Could not pin
     public var conversationPinFailed: String { text("conversation.pinFailed") }
 
+    /// {name}：{text} · {name}: {text}
+    public func conversationSenderPreview(name: Any, text: Any) -> String { format("conversation.senderPreview", [("name", name), ("text", text)]) }
+
     /// 没有关闭免打扰 · Could not unmute
     public var conversationUnmuteFailed: String { text("conversation.unmuteFailed") }
 
@@ -4387,6 +4390,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "conversation.muteFailed": "没有开启免打扰",
     "conversation.official": "官方",
     "conversation.pinFailed": "没有置顶",
+    "conversation.senderPreview": "{name}：{text}",
     "conversation.unmuteFailed": "没有关闭免打扰",
     "conversation.unpinFailed": "没有取消置顶",
     "createGroup.confirm": "创建",
@@ -5669,6 +5673,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "conversation.muteFailed": "Could not mute",
     "conversation.official": "Official",
     "conversation.pinFailed": "Could not pin",
+    "conversation.senderPreview": "{name}: {text}",
     "conversation.unmuteFailed": "Could not unmute",
     "conversation.unpinFailed": "Could not unpin",
     "createGroup.confirm": "Create",

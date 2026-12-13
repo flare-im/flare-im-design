@@ -1513,6 +1513,9 @@ class FlareAppStrings {
   /// 没有置顶 · Could not pin
   String get conversationPinFailed => _text('conversation.pinFailed');
 
+  /// {name}：{text} · {name}: {text}
+  String conversationSenderPreview({required Object name, required Object text}) => _format('conversation.senderPreview', {'name': name, 'text': text});
+
   /// 没有关闭免打扰 · Could not unmute
   String get conversationUnmuteFailed => _text('conversation.unmuteFailed');
 
@@ -4386,6 +4389,7 @@ const Map<String, String> _zhCN = {
   'conversation.muteFailed': '没有开启免打扰',
   'conversation.official': '官方',
   'conversation.pinFailed': '没有置顶',
+  'conversation.senderPreview': '{name}：{text}',
   'conversation.unmuteFailed': '没有关闭免打扰',
   'conversation.unpinFailed': '没有取消置顶',
   'createGroup.confirm': '创建',
@@ -5668,6 +5672,7 @@ const Map<String, String> _enUS = {
   'conversation.muteFailed': 'Could not mute',
   'conversation.official': 'Official',
   'conversation.pinFailed': 'Could not pin',
+  'conversation.senderPreview': '{name}: {text}',
   'conversation.unmuteFailed': 'Could not unmute',
   'conversation.unpinFailed': 'Could not unpin',
   'createGroup.confirm': 'Create',

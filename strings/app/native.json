@@ -477,6 +477,7 @@
   "download.failedStatus": { "zh-CN": "下载失败（{status}）", "en-US": "Download failed ({status})" },
   "common.copied": { "zh-CN": "已复制!", "en-US": "Copied!" },
   "conversation.draftPreview": { "zh-CN": "草稿：{text}", "en-US": "Draft: {text}" },
+  "conversation.senderPreview": { "zh-CN": "{name}：{text}", "en-US": "{name}: {text}" },
   "conversation.mentionPreview": { "zh-CN": "[有人@你] {text}", "en-US": "[Mentioned you] {text}" },
   "conversation.bot": { "zh-CN": "机器人", "en-US": "Bot" },
   "conversation.official": { "zh-CN": "官方", "en-US": "Official" },
