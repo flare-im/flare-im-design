@@ -2,10 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   resolveApplicationResponsiveMode,
+  resolveNavigationVisit,
   type FlareApplicationResponsiveMode,
   type FlareIMAppConfiguration,
   type FlareNavigationIntent,
 } from "../../shared/contracts/application";
+import { resolveDesktopShortcut, type DesktopShortcutAction } from "../../shared/contracts/interaction-state";
 import { provideFlareShell } from "../../composables/useFlareShell";
 import { hasFlareModalSurface } from "../../shared/useModalSurface";
 import FlareAdaptiveNavigation from "./FlareAdaptiveNavigation.vue";
@@ -24,13 +26,27 @@ const props = withDefaults(defineProps<{
   appearance?: "default" | "workspace";
   /** Dispatch this navigation action on Control/Command+K on pointer layouts. */
   searchAction?: string;
+  /** The navigation action drawn as the brand ＋; Control/Command+N opens its menu. */
+  newAction?: string;
+  /**
+   * The desktop shortcuts (resolveDesktopShortcut names) this shell takes on pointer layouts; the rest stay the
+   * browser's. `commandPalette` dispatches `searchAction`, `newConversation` opens the `newAction` menu, and any
+   * other is handed to the host as `shortcut`.
+   */
+  shortcuts?: readonly DesktopShortcutAction[];
 }>(), {
   label: "",
+  shortcuts: () => ["commandPalette"],
 });
 
 const emit = defineEmits<{
+  /**
+   * A destination, an action or a menu entry was chosen. The root already shown, chosen again while it shows a page
+   * beyond its root, arrives here too: the host returns that root to its root page (drafts stay).
+   */
   (event: "navigate", id: string, source?: MouseEvent): void;
   (event: "intent", intent: FlareNavigationIntent): void;
+  (event: "shortcut", action: DesktopShortcutAction): void;
 }>();
 
 defineSlots<{
@@ -64,10 +80,23 @@ function measureKeyboard(): void {
   }
 }
 const measureAfterFocus = () => queueMicrotask(measureKeyboard);
-function onSearchShortcut(event: KeyboardEvent): void {
-  if (!props.searchAction || !responsiveMode.value || mobile.value || hasFlareModalSurface()) return;
-  if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey) return;
-  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
+const rail = ref<InstanceType<typeof FlareAdaptiveNavigation> | null>(null);
+function onShortcut(event: KeyboardEvent): void {
+  if (!responsiveMode.value || mobile.value || hasFlareModalSurface()) return;
+  if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)) return;
+  const shortcut = resolveDesktopShortcut({ key: event.key, primary: true });
+  if (!shortcut || !props.shortcuts.includes(shortcut)) return;
+  if (shortcut === "commandPalette") openSearch(event);
+  else if (shortcut === "newConversation") {
+    if (!props.newAction) return;
+    event.preventDefault();
+    void rail.value?.openMenu(props.newAction);
+  } else {
+    event.preventDefault();
+    emit("shortcut", shortcut);
+  }
+}
+function openSearch(event: KeyboardEvent): void {
   const action = props.configuration.navigationActions?.find(({ id }) => id === props.searchAction);
   if (!action || action.disabled) return;
   event.preventDefault();
@@ -88,7 +117,7 @@ onMounted(() => {
   measure();
   measureKeyboard();
   window.addEventListener("resize", measureKeyboard);
-  document.addEventListener("keydown", onSearchShortcut);
+  document.addEventListener("keydown", onShortcut);
   window.visualViewport?.addEventListener("resize", measureKeyboard);
   if (typeof ResizeObserver !== "undefined" && root.value) {
     observer = new ResizeObserver(measure);
@@ -98,7 +127,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   observer?.disconnect();
   window.removeEventListener("resize", measureKeyboard);
-  document.removeEventListener("keydown", onSearchShortcut);
+  document.removeEventListener("keydown", onShortcut);
   window.visualViewport?.removeEventListener("resize", measureKeyboard);
 });
 
@@ -107,13 +136,21 @@ const responsiveMode = computed<FlareApplicationResponsiveMode | undefined>(() =
 provideFlareShell(responsiveMode);
 const mobile = computed(() => responsiveMode.value === "mobile");
 
-// Every destination opened so far stays mounted; one whose navigation item is gone is dropped.
+// Every destination opened so far stays mounted; one whose navigation item is gone is dropped, and when that was the
+// active one the host is asked to show the root resolveNavigationVisit picks (spec/navigation-visit-vectors.json).
+const navigationIds = computed(() => props.configuration.navigation.flatMap((group) =>
+  group.items.filter((item) => item.visible !== false).map((item) => item.id)));
 const visited = ref<string[]>([]);
-const knownIds = computed(() => new Set(props.configuration.navigation.flatMap((group) => group.items.map((item) => item.id))));
-watch([() => props.activeNavigationId, knownIds], ([id, known]) => {
-  const kept = visited.value.filter((entry) => entry === id || known.has(entry));
-  visited.value = kept.includes(id) ? kept : [...kept, id];
+watch([() => props.activeNavigationId, navigationIds], ([id, items]) => {
+  const visit = resolveNavigationVisit(items, id, visited.value);
+  visited.value = visit.visited;
+  if (visit.active !== id) emit("navigate", visit.active);
 }, { immediate: true });
+// Mounted in navigation order, not visit order: moving a kept destination in the DOM would lose its scroll positions.
+const mounted = computed(() => [
+  ...navigationIds.value.filter((id) => visited.value.includes(id)),
+  ...visited.value.filter((id) => !navigationIds.value.includes(id)),
+]);
 
 // Pages beyond the root, per destination. The phone navigation steps aside while the active one has any.
 const depths = ref<Record<string, number>>({});
@@ -123,7 +160,19 @@ function onDepth(id: string, depth: number): void {
 const navigationHidden = computed(() => mobile.value &&
   ((depths.value[props.activeNavigationId] ?? 0) > 0 || keyboardViewportHeight.value !== undefined));
 function forwardNavigation(...args: [id: string, source?: MouseEvent]): void {
-  emit("navigate", ...args);
+  const [id] = args;
+  // The active root again: while it shows a page beyond its root, `navigate` to it asks the host for its root page;
+  // at its root page the shell scrolls it to the top instead. Drafts are left alone.
+  if (id === props.activeNavigationId && navigationIds.value.includes(id) && !(depths.value[id] ?? 0)) scrollToTop(id);
+  else emit("navigate", ...args);
+}
+/** Scrolls the root page's own scroll areas to the top; a chat open beside the list (the frame's main pane) keeps its place. */
+function scrollToTop(id: string): void {
+  const destination = [...(root.value?.querySelectorAll<HTMLElement>("[data-destination]") ?? [])].find((el) => el.dataset.destination === id);
+  for (const element of destination?.querySelectorAll<HTMLElement>("*") ?? []) {
+    const owner = element.closest('main, [role="main"]');
+    if (element.scrollTop > 0 && !(owner && owner !== destination && destination!.contains(owner))) element.scrollTop = 0;
+  }
 }
 const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
 </script>
@@ -143,6 +192,7 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
     <header v-if="mobile && $slots.appBar" class="flare-im-app-kit__app-bar"><slot name="appBar" /></header>
     <div v-if="responsiveMode && !mobile" class="flare-im-app-kit__rail">
       <FlareAdaptiveNavigation
+        ref="rail"
         :groups="configuration.navigation"
         :active-id="activeNavigationId"
         :responsive-mode="responsiveMode"
@@ -151,13 +201,14 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
         :identity="configuration.identity"
         :actions="configuration.navigationActions"
         :search-action="searchAction"
+        :new-action="newAction"
         :appearance="appearance"
         @navigate="forwardNavigation"
       />
     </div>
     <div class="flare-im-app-kit__destinations">
       <FlareShellDestination
-        v-for="id in visited"
+        v-for="id in mounted"
         :key="id"
         :data-destination="id"
         :active="id === activeNavigationId"
@@ -175,7 +226,7 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
       presentation="bottom"
       :label="label"
       :appearance="appearance"
-      @navigate="emit('navigate', $event)"
+      @navigate="forwardNavigation"
     />
     <div class="flare-im-app-kit__overlay"><slot name="overlay" /></div>
     <div class="flare-im-app-kit__floating"><slot name="floating" /></div>

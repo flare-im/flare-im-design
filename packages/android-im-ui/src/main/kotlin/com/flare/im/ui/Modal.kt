@@ -44,8 +44,8 @@ private const val FLARE_MODAL_ENTER_SCALE = 0.96f
  * Composing it shows it; the host removes it in [onClose], which runs after the exit animation (at once
  * under reduced motion). It opens a full-display dialog window whose platform dim is off: the scrim is
  * `colors.scrim`, and the box is [width] wide (default `FlareSizes.componentSheetDialogWidth`) but never
- * closer than spacing-xl to the window's sides, and at most [maxHeight] tall (default 72% of the window
- * after the keyboard and the safe area). With [fill] it always takes that whole height, so page-like
+ * closer than spacing-xl to the window's sides. The tighter of [maxHeight] and [maxHeightRatio] limits
+ * the height after keyboard and safe area insets (default 72%). With [fill] it takes that height, so page-like
  * content does not resize as results arrive.
  *
  * The header row is `title … [actions] [close?]` and is left out when there is nothing to show; [footer]
@@ -71,6 +71,7 @@ fun Modal(
     scrollable: Boolean = true,
     actions: (@Composable RowScope.() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    maxHeightRatio: Float? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     FlareModalLayer(
@@ -82,6 +83,7 @@ fun Modal(
         fallbackLabel = flareStrings().modalLabel,
         width = width,
         maxHeight = maxHeight,
+        maxHeightRatio = maxHeightRatio,
         fill = fill,
         dismissible = dismissible,
         showClose = showClose,
@@ -116,6 +118,8 @@ internal fun FlareModalLayer(
     actions: (@Composable RowScope.() -> Unit)?,
     footer: (@Composable () -> Unit)?,
     bodyPadding: PaddingValues,
+    onClosing: (() -> Unit)? = null,
+    maxHeightRatio: Float? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = flareColors()
@@ -126,6 +130,7 @@ internal fun FlareModalLayer(
     val depth = flareShadowElevation(flareShadows().xl)
     FlareOverlayScaffold(
         kind = FlareOverlaySurfaceKind.Modal,
+        onClosing = onClosing,
         onClose = onClose,
         dismissible = open,
         scrim = colors.scrim,
@@ -144,7 +149,7 @@ internal fun FlareModalLayer(
     ) { close, bounds ->
         val boxWidth = flareModalWidth(width, bounds.width)
         val room = bounds.height - FlareSizes.spacingXl * 2
-        val cap = flareOverlayMaxHeight(maxHeight, available = bounds.height, ceiling = room)
+        val cap = flareOverlayMaxHeight(maxHeight, available = bounds.height, ceiling = room, maxHeightRatio = maxHeightRatio)
         Column(
             modifier.width(boxWidth)
                 .then(if (fill) Modifier.height(cap) else Modifier.heightIn(max = cap))
@@ -183,4 +188,25 @@ internal fun FlareModalLayer(
             }
         }
     }
+}
+
+/**
+ * Wide global search uses the shared 720 dp window width. Cancel in-flight navigation in
+ * [onClosing] before the exit animation, and release the page in [onClose].
+ */
+@Composable
+fun GlobalSearchModal(
+    title: String,
+    onClosing: () -> Unit,
+    onClose: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    FlareModalLayer(
+        title = title, titleHidden = true, fallbackLabel = title, label = null,
+        modifier = Modifier, width = FlareSizes.componentGlobalSearchModalWidth, maxHeight = null,
+        fill = true, dismissible = true, showClose = false, busy = false, scrollable = false,
+        actions = null, footer = null,
+        bodyPadding = PaddingValues(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
+        onClosing = onClosing, onClose = onClose, content = content,
+    )
 }

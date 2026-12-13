@@ -2,7 +2,7 @@
 /**
  * Lenient icon renderer for host-supplied `icon` strings. A canonical Flare semantic name renders its line glyph via
  * FlareIcon; any other word renders the shared fallback glyph (`plugin`), with a development warning once per name —
- * never the word itself, never a blank (spec/me-menu-vectors.json iconFallback). An emoji or a single character still
+ * never the word itself, never a blank (spec/icon-fallback-vectors.json). An emoji or a single character still
  * renders as given, hidden from assistive technology like every icon.
  */
 import { computed } from "vue";

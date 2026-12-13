@@ -432,4 +432,33 @@ void main() {
     expect(find.byKey(FlareReadReceiptSheet.rowKey('r1')), findsOneWidget);
     expect(selected, ['r2', 'u1']);
   });
+
+  testWidgets('with unread members the list opens on the unread tab', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        FlareReadReceiptSheet(
+          readers: _people('r', 2),
+          unread: _people('u', 3),
+          readCount: 2,
+          unreadCount: 3,
+        ),
+      ),
+    );
+    expect(find.byKey(FlareReadReceiptSheet.rowKey('u1')), findsOneWidget);
+    expect(find.byKey(FlareReadReceiptSheet.rowKey('r1')), findsNothing);
+    await tester.pumpWidget(
+      _host(
+        FlareReadReceiptSheet(
+          key: const ValueKey('all-read'),
+          readers: _people('r', 2),
+          unread: const [],
+          readCount: 2,
+          unreadCount: 0,
+        ),
+      ),
+    );
+    expect(find.byKey(FlareReadReceiptSheet.rowKey('r1')), findsOneWidget);
+  });
 }

@@ -189,6 +189,61 @@ void main() {
     },
   );
 
+  // spec/global-search-layout-vectors.json: the lookup row closes the page,
+  // under the results or under the empty text, and only a tap on it reaches
+  // the host; a service row shows its icon, not an avatar.
+  testWidgets('the lookup row comes last, also under the empty text', (
+    tester,
+  ) async {
+    var lookups = 0;
+    Widget page(List<FlareSearchResultGroup> groups) => MaterialApp(
+      home: Scaffold(
+        body: FlareSearchResults(
+          query: '钱',
+          groups: groups,
+          emptyText: '只搜索了本机内容',
+          onLookup: () => lookups++,
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      page(const [
+        FlareSearchResultGroup(
+          kind: FlareSearchResultKind.service,
+          label: '服务',
+          items: [
+            FlareSearchResultItem(
+              id: 's1',
+              kind: FlareSearchResultKind.service,
+              title: '零钱',
+              icon: 'wallet',
+            ),
+          ],
+        ),
+      ]),
+    );
+    final lookup = find.text(FlareAppStrings.zhCN.searchLookupRemote);
+    expect(
+      tester.getTopLeft(lookup).dy,
+      greaterThan(tester.getTopLeft(find.text('零钱')).dy),
+    );
+    expect(find.byType(FlareAvatar), findsNothing);
+    expect(
+      find.byWidgetPredicate((w) => w is FlareIcon && w.name == 'wallet'),
+      findsOneWidget,
+    );
+    expect(lookups, 0);
+    await tester.tap(lookup);
+    expect(lookups, 1);
+
+    await tester.pumpWidget(page(const []));
+    expect(find.text('只搜索了本机内容'), findsOneWidget);
+    expect(
+      tester.getTopLeft(lookup).dy,
+      greaterThan(tester.getTopLeft(find.text('只搜索了本机内容')).dy),
+    );
+  });
+
   group('page layout', () {
     FlareSearchSnapshot results(int count, {String query = 'a'}) =>
         FlareSearchSnapshot(

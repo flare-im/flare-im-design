@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flare_im_design/src/components/flare_conversation_batch_toolbar.dart';
+import 'package:flare_im_design/flare_im_ui.dart';
 
 void main() {
   const caps = FlareConversationBatchCapabilities(
@@ -8,6 +8,42 @@ void main() {
     mute: true,
     delete: true,
   );
+
+  testWidgets('localized batch summaries and explicit host templates', (
+    tester,
+  ) async {
+    Widget toolbar({bool custom = false}) => FlareStringsScope(
+      strings: flareStringsEnglish,
+      child: MaterialApp(
+        home: Scaffold(
+          body: FlareConversationBatchToolbar(
+            selectedIds: const ['a', 'b'],
+            capabilities: caps,
+            maxSelection: 1,
+            result: const FlareConversationBatchResult(
+              succeeded: ['a', 'b'],
+              failed: [
+                FlareConversationBatchFailure(
+                  id: 'c',
+                  title: 'C',
+                  reason: 'Offline',
+                ),
+              ],
+            ),
+            maxSelectionText: custom ? 'Limit {n}' : null,
+            succeededSummaryText: custom ? 'OK {n}' : null,
+            failedSummaryText: custom ? 'Retry {n}' : null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(toolbar());
+    expect(find.text('Select up to 1 item'), findsOneWidget);
+    expect(find.text('1 failed · 2 succeeded'), findsOneWidget);
+    await tester.pumpWidget(toolbar(custom: true));
+    expect(find.text('Limit 1'), findsOneWidget);
+    expect(find.text('Retry 1 · OK 2'), findsOneWidget);
+  });
 
   group('batchActionsAvailable', () {
     test('canonical order, capability filtered', () {

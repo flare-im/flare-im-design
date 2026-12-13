@@ -36,19 +36,12 @@ void main() {
 
   test('the thresholds are the shared ones', () {
     final thresholds = table['thresholds'] as Map<String, dynamic>;
-    expect(
-      FlareConnectionNoticeTracker.syncingDelayMs,
-      thresholds['syncingDelayMs'],
-    );
-    expect(
-      FlareConnectionNoticeTracker.switchingDelayMs,
-      thresholds['switchingDelayMs'],
-    );
-    expect(
-      FlareConnectionNoticeTracker.reconnectingMinShownMs,
-      thresholds['reconnectingMinShownMs'],
-    );
-    expect(cases.length, greaterThanOrEqualTo(23));
+    expect(thresholds, {
+      'switchingDelayMs': FlareConnectionNoticeTracker.switchingDelayMs,
+      'reconnectingMinShownMs':
+          FlareConnectionNoticeTracker.reconnectingMinShownMs,
+    });
+    expect(cases.length, greaterThanOrEqualTo(21));
   });
 
   for (final vector in cases) {
@@ -69,7 +62,6 @@ void main() {
           'tone': model.tone?.name,
           'pulse': model.pulse,
           'countdown': model.countdown,
-          'progress': model.progress,
           'action': model.action?.name,
           'badge': model.badge,
           'next': tracker.nextChangeAt(at),
@@ -80,7 +72,6 @@ void main() {
           'tone': want['tone'],
           'pulse': want['pulse'] ?? false,
           'countdown': want['countdown'],
-          'progress': (want['progress'] as num?)?.toDouble(),
           'action': want['action'],
           'badge': want['badge'] ?? false,
           'next': want['next'],
@@ -132,7 +123,7 @@ void main() {
     expect(FlareConnectionActionReason.parse('drain'), isNull);
   });
 
-  test('the banner says the message, then the countdown or the progress', () {
+  test('the banner says the message and the reconnection countdown', () {
     const zh = FlareStrings();
     expect(
       const FlareConnectionNoticeModel(
@@ -141,14 +132,6 @@ void main() {
         countdown: 5,
       ).bannerText(zh),
       '连接已断开，正在重连… 5 秒后重试',
-    );
-    expect(
-      const FlareConnectionNoticeModel(
-        visible: true,
-        text: FlareConnectionNoticeText.syncing,
-        progress: 0.426,
-      ).bannerText(zh),
-      '正在同步消息… 43%',
     );
     // What a screen reader is told leaves the countdown out.
     expect(
@@ -188,6 +171,28 @@ void main() {
   });
 
   Widget host(Widget child) => MaterialApp(home: Scaffold(body: child));
+
+  testWidgets('syncing replaces connecting without a banner or progress', (
+    tester,
+  ) async {
+    const connecting = FlareConnectionStatus(
+      phase: FlareConnectionPhase.connecting,
+    );
+    await tester.pumpWidget(
+      host(const FlareConnectionNotice(status: connecting)),
+    );
+    expect(find.byType(FlareStatusBanner), findsOneWidget);
+    for (final progress in [0.42, 1.0]) {
+      final status = FlareConnectionStatus(
+        phase: FlareConnectionPhase.syncing,
+        progress: progress,
+      );
+      await tester.pumpWidget(host(FlareConnectionNotice(status: status)));
+      expect(find.byType(FlareStatusBanner), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.byType(Text), findsNothing);
+    }
+  });
 
   testWidgets(
     'draws the banner with its action only while the host handles it',

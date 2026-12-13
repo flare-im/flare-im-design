@@ -42,7 +42,7 @@ const label = (index: number) =>
 <template>
   <div v-if="count" class="fm-album" :class="{ 'is-self': self }" role="group" :aria-label="t('message.imageGroupLabel', { count })">
     <div class="fm-album__grid" :style="{ '--fm-album-columns': String(layout.columns) }">
-      <div v-for="(image, index) in tiles" :key="index" class="fm-album__tile">
+      <div v-for="(image, index) in tiles" :key="index" class="fm-album__tile" :data-album-index="index">
         <slot name="image" :image="image" :index="index">
           <img v-if="image.thumbnailSrc || image.src" :src="image.thumbnailSrc || image.src" :alt="image.alt ?? ''" loading="lazy" decoding="async" />
           <span v-else class="fm-album__placeholder"><MsgIcon name="image" size="lg" /></span>

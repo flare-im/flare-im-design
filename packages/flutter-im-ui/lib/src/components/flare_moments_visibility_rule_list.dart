@@ -85,7 +85,7 @@ class FlareMomentsVisibilityRuleList extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onAdd,
-                tooltip: FlareStrings.of(context).momentsVisibilityAdd,
+                tooltip: FlareStrings.of(context).momentsVisibilityRuleListAdd,
                 constraints: const BoxConstraints(
                   minWidth: FlareSizes.touchTarget,
                   minHeight: FlareSizes.touchTarget,

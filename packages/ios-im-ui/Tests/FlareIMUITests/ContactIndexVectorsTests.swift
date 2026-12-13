@@ -20,6 +20,13 @@ final class ContactIndexVectorsTests: XCTestCase {
         return try JSONDecoder().decode(Vectors.self, from: Data(contentsOf: url))
     }
 
+    func testEveryNamedGroupIsCoveredByTheCharacterTable() throws {
+        let table = try vectors()
+        let characters = Set(table.groups.values.flatMap { $0.map { String($0) } })
+        XCTAssertFalse(characters.isEmpty)
+        XCTAssertEqual(characters, Set(table.letters.keys))
+    }
+
     func testReadsEveryCharacterTheWayTheSharedTableSays() throws {
         let table = try vectors()
         var wrong: [String] = []

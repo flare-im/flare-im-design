@@ -4157,8 +4157,8 @@
           "type": "{ minBuild?: number } | null",
           "required": false,
           "description": {
-            "en": "The SDK's upgrade placeholder: this build cannot open the plugin's page yet (`minBuild`, when known, is the first build that can). flareMeMenuSections keeps the row and gives it the pluginUpgradeBadge tag; the host opens its upgrade notice.",
-            "zh": "SDK 的升级占位：当前构建还打不开该插件页面（已知时 `minBuild` 是第一个能打开的构建号）。flareMeMenuSections 保留这一行并加上 pluginUpgradeBadge 标签；宿主点击时打开升级提示。"
+            "en": "The SDK's upgrade placeholder: this build cannot open the plugin's page yet (`minBuild`, when known, is the first build that can). flareMePage keeps the row and gives it the pluginUpgradeBadge tag; the host opens its upgrade notice.",
+            "zh": "SDK 的升级占位：当前构建还打不开该插件页面（已知时 `minBuild` 是第一个能打开的构建号）。flareMePage 保留这一行并加上 pluginUpgradeBadge 标签；宿主点击时打开升级提示。"
           }
         }
       ],
@@ -4179,8 +4179,8 @@
       "symbol": "FlareMeMenu",
       "kind": "interface",
       "summary": {
-        "en": "The IM SDK's features.meMenu result; flareMeMenuSections(menu, labels, summaries) turns it into SettingsList sections (spec/me-menu-vectors.json).",
-        "zh": "IM SDK features.meMenu 的结果；flareMeMenuSections(menu, labels, summaries) 把它变成 SettingsList 的分组（spec/me-menu-vectors.json）。"
+        "en": "The IM SDK's features.meMenu result; flareMePage(menu, labels, summaries, locale) turns it into the Me page's services, records and settings (spec/me-page-vectors.json).",
+        "zh": "IM SDK features.meMenu 的结果；flareMePage(menu, labels, summaries, locale) 把它变成「我」页的服务、本人记录和设置（spec/me-page-vectors.json）。"
       },
       "fields": [
         {
@@ -5703,6 +5703,17 @@
           }
         },
         {
+          "name": "surface",
+          "type": "\"surface\" | \"canvas\"",
+          "required": false,
+          "default": "\"surface\"",
+          "platforms": ["vue"],
+          "description": {
+            "en": "Use canvas for grouped rows on a page. The default is the primary list surface.",
+            "zh": "分组列表用 canvas 与页面底色一致，默认使用普通列表底色。"
+          }
+        },
+        {
           "name": "refreshing",
           "type": "boolean",
           "required": false,
@@ -6059,13 +6070,18 @@
       "events": [
         "navigate",
         "navigateWithMode",
-        "intent"
+        "intent",
+        "shortcut"
       ],
       "eventPlatforms": {
         "navigateWithMode": [
           "flutter"
         ],
         "intent": [
+          "vue",
+          "flutter"
+        ],
+        "shortcut": [
           "vue",
           "flutter"
         ]
@@ -6141,7 +6157,7 @@
       "name": "MessageStatus",
       "category": "Message",
       "summary": {
-        "en": "Lifecycle projection — pending/sending progress, sent check, compact delivered/read double-check, and retryable failure.",
+        "en": "Lifecycle projection (spec/message-receipt-vectors.json marks and labels): pending three dots, sending a static clock, sent check, direct read double-check, group read ring with its read/unread label, and a failed mark.",
         "zh": "生命周期视觉投影 —— 等待/发送进度、已发送单勾、已送达/已读紧凑双勾与可重试失败。"
       },
       "dataSource": {
@@ -6226,7 +6242,7 @@
       "name": "MessageMeta",
       "category": "Message",
       "summary": {
-        "en": "Stable metadata row composing timestamp, edited and ephemeral labels, delivery status, and retry.",
+        "en": "Stable metadata row composing timestamp, edited and ephemeral labels and delivery status. A failed own message shows a red badge outside the bubble (MessageBubble), never a text retry in the meta.",
         "zh": "稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
       },
       "dataSource": {
@@ -6293,7 +6309,7 @@
           "type": "FlareMessageMetaPlacement",
           "required": false,
           "description": {
-            "en": "Where the meta sits (spec/message-meta-placement-vectors.json): inline, bubbleFooter, below or none. below uses the default palette at the trailing edge and turns a failure into the text key messageSendFailedRetry.",
+            "en": "Where the meta sits (spec/message-meta-placement-vectors.json): inline, bubbleFooter, below or none. below uses the default palette at the trailing edge.",
             "zh": "元信息的位置（spec/message-meta-placement-vectors.json）：inline、bubbleFooter、below 或 none。below 用默认色板、靠尾侧，失败时显示文字键「发送失败，重试」。"
           },
           "default": "\"bubbleFooter\""
@@ -6332,6 +6348,13 @@
         "resend",
         "readReceiptOpen"
       ],
+      "eventPlatforms": {
+        "resend": [
+          "flutter",
+          "ios",
+          "compose"
+        ]
+      },
       "platforms": {
         "vue": {
           "package": "@flareim/design-vue",
@@ -9278,6 +9301,17 @@
             "en": "The person the card names (CardContent.id of a cardType \"user\" card); `open` reports it so the host opens the profile.",
             "zh": "名片里的用户（cardType 为 user 的 CardContent.id）；`open` 回传它，宿主据此进入资料页。"
           }
+        },
+        {
+          "name": "kind",
+          "type": "'personal' | 'group' | 'generic'",
+          "required": false,
+          "default": "\"personal\"",
+          "platforms": ["vue", "flutter", "ios", "compose"],
+          "description": {
+            "en": "A person's card (about 300 wide, a 48 avatar, the footer \"Contact card ›\"), a group's read-only card (\"Group card · view only\", never opens) or a card of a type the kit does not know (no kind line, no action). The raw type string is never shown (P6-10).",
+            "zh": "个人名片（宽约 300、头像 48、底沿「个人名片 ›」）、群名片（只读「群名片 · 仅供查看」，不可点）或套件不认识的类型（不画类型行、不可点）。原始类型串不显示（P6-10）。"
+          }
         }
       ],
       "platforms": {
@@ -10272,6 +10306,18 @@
           }
         },
         {
+          "name": "recentEmoji",
+          "type": "string[]",
+          "default": "[]",
+          "platforms": [
+            "flutter"
+          ],
+          "description": {
+            "en": "The host's recent emoji keys for this app and account, newest first (spec/emoji-recent-vectors.json). The emoji panel reads them when it opens; each insert reports the new list through recentEmojiChange, and the open panel's row stays until it opens again.",
+            "zh": "宿主保存的本应用、本账号最近使用表情 key，新的在前（spec/emoji-recent-vectors.json）。表情面板打开时读取；每次插入经 recentEmojiChange 回报新列表，已打开面板的这一行到下次打开才更新。"
+          }
+        },
+        {
           "name": "formFactor",
           "type": "\"mobile\" | \"desktop\"",
           "default": "desktop",
@@ -10315,7 +10361,8 @@
         "filesDrop",
         "update:richTitle",
         "update:sendAsRichDoc",
-        "actionsOpen"
+        "actionsOpen",
+        "recentEmojiChange"
       ],
       "platforms": {
         "vue": {
@@ -10347,6 +10394,9 @@
         "actionsOpen": [
           "flutter",
           "compose"
+        ],
+        "recentEmojiChange": [
+          "flutter"
         ],
         "sendRich": [
           "flutter",
@@ -10723,6 +10773,19 @@
           "description": {
             "en": "Hide the sticker pack bar.",
             "zh": "隐藏底部贴纸包切换条。"
+          }
+        },
+        {
+          "name": "recentEmoji",
+          "type": "string[]",
+          "default": "[]",
+          "platforms": [
+            "flutter",
+            "vue"
+          ],
+          "description": {
+            "en": "Recent emoji keys, newest first, read once when the picker opens; keys the resources no longer have are skipped.",
+            "zh": "最近使用的表情 key，新的在前，选择器打开时读取一次；资源里已没有的 key 跳过。"
           }
         },
         {
@@ -11629,7 +11692,8 @@
         "retry",
         "loaded",
         "failed",
-        "reveal"
+        "reveal",
+        "select"
       ],
       "eventPlatforms": {
         "retry": [
@@ -11645,6 +11709,9 @@
           "flutter",
           "ios",
           "compose"
+        ],
+        "select": [
+          "vue"
         ]
       },
       "platforms": {
@@ -14203,6 +14270,17 @@
             "en": "Host actions the kit cannot know about (report, share, an admin tool), drawn with the ones the kit owns.",
             "zh": "套件不可能知道的宿主操作（举报、分享名片、后台工具），与套件自带的按钮画在一起。"
           }
+        },
+        {
+          "name": "contextLines",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "platforms": ["vue", "flutter", "ios", "compose"],
+          "description": {
+            "en": "Short host lines about how this profile was reached, under the signature: \"This is you\" on the user's own card, \"Shared by X\" for a shared card (P6-11). Empty lines are dropped.",
+            "zh": "宿主给的几行来历说明，画在签名下面：点自己的名片时「这是我」，分享来的名片「由 X 推荐」（P6-11）。空行不画。"
+          }
         }
       ],
       "states": [
@@ -14759,7 +14837,8 @@
         "qr",
         "action",
         "toggle",
-        "logout"
+        "logout",
+        "allServices"
       ],
       "platforms": {
         "vue": {
@@ -14803,6 +14882,10 @@
       "eventPlatforms": {
         "logout": [
           "vue"
+        ],
+        "allServices": [
+          "vue",
+          "flutter"
         ]
       },
       "accessibility": {
@@ -14880,7 +14963,8 @@
       ],
       "eventPlatforms": {
         "draftChange": [
-          "compose"
+          "compose",
+          "flutter"
         ],
         "update:draft": [
           "vue"
@@ -15004,8 +15088,8 @@
         "screenReaderSemantics": "Expose a named group and meaningful descendant roles, values, states, availability, and progress. Decorative imagery is hidden."
       },
       "notes": {
-        "en": "The 我 page: flareMeMenuSections(menu, labels?, summaries?) turns the IM SDK's features.meMenu result into sections — everything but settings in the SDK's order, then settings alone; built-in labels from the kit (meMenuMoments / Reports / Invite / Settings) unless overridden, plugin titles (meMenuPluginFallback when blank), icons through flareIconNameOrFallback, the subtitle the host gives by item id (summaries: a plugin item's meMenuSummary, a built-in page's own copy) as its detail (spec/me-menu-vectors.json). Row icons outside the registry draw the plugin glyph, never a question mark. Vue groups match ProfilePanel with one quiet border, lg radius and token spacing, without card shadows. Sections with neither rows nor an explanation are omitted. A footer explanation remains visible without rows, with no empty card. Level-two headings name their groups through unique IDs. The flush surface has no outer margins or border for continuous sheet choices. Use SettingsItem.current for a selected choice, keeping its label aligned with the other options. With multiple nonempty sections, card mode uses two whole-section columns at a 640px content width; narrow panes and flush lists stay in one column. DOM and keyboard order flow down each column. Long row labels balance their lines to reduce orphan characters without truncating the label. Inside Vue Screen detail, avoid a second outer inset, keep sections in one column and use spacing.md between groups. Vue omits a section heading identical to its parent Screen title, retaining the group name through aria-label and preserving row intents.",
-        "zh": "「我」页：flareMeMenuSections(menu, labels?, summaries?) 把IM SDK 的 features.meMenu 结果变成分组 —— 除设置外按 SDK 顺序，设置单独成组在最后；内置项文案取 Kit（meMenuMoments / Reports / Invite / Settings）或宿主覆盖，插件项取标题（为空时 meMenuPluginFallback），图标经 flareIconNameOrFallback，宿主按项 id 给的副标题（summaries：插件项的 meMenuSummary、内置页自己的文案）作为副标题（spec/me-menu-vectors.json）。行图标不在注册表里时画 plugin 字形，不画问号。 Vue 分组与 ProfilePanel 共用轻边框、lg 圆角及 token 间距，不叠加卡片阴影；既无设置项也无说明的空分组不绘制；没有设置项时仍保留 footer 说明，不绘制空卡。标题为二级标题，组通过唯一 id 关联标题。flush 表面无外边距或边框，继续用于面板内的连续选择列表；当前选择沿用 SettingsItem.current，与其它选项保持相同文本起点。 card 表面有多个非空分组且组件内容宽度达到 640px 时，按完整分组分两栏；窄栏与 flush 保持单列，DOM 与键盘顺序沿每栏从上到下。长行标题均衡换行，减少孤字，不截断标签。 在 Vue Screen 的 detail 布局中不重复增加外边距，分组保持单列，组间距使用 spacing.md。 Vue 隐去与父 Screen 同名的重复分区标题，通过 aria-label 保留分组名称，行操作意图不变。"
+        "en": "The 我 page draws the records and settings of flareMePage(menu, labels?, summaries?, locale?) through it (spec/me-page-vectors.json). Row icons outside the registry draw the plugin glyph (spec/icon-fallback-vectors.json), never a question mark. Vue groups match ProfilePanel with one quiet border, lg radius and token spacing, without card shadows. Sections with neither rows nor an explanation are omitted. A footer explanation remains visible without rows, with no empty card. Level-two headings name their groups through unique IDs. The flush surface has no outer margins or border for continuous sheet choices. Use SettingsItem.current for a selected choice, keeping its label aligned with the other options. With multiple nonempty sections, card mode uses two whole-section columns at a 640px content width; narrow panes and flush lists stay in one column. DOM and keyboard order flow down each column. Long row labels balance their lines to reduce orphan characters without truncating the label. Inside Vue Screen detail, avoid a second outer inset, keep sections in one column and use spacing.md between groups. Vue omits a section heading identical to its parent Screen title, retaining the group name through aria-label and preserving row intents.",
+        "zh": "「我」页用它画 flareMePage(menu, labels?, summaries?, locale?) 的本人记录和设置（spec/me-page-vectors.json）。行图标不在注册表里时画 plugin 字形（spec/icon-fallback-vectors.json），不画问号。 Vue 分组与 ProfilePanel 共用轻边框、lg 圆角及 token 间距，不叠加卡片阴影；既无设置项也无说明的空分组不绘制；没有设置项时仍保留 footer 说明，不绘制空卡。标题为二级标题，组通过唯一 id 关联标题。flush 表面无外边距或边框，继续用于面板内的连续选择列表；当前选择沿用 SettingsItem.current，与其它选项保持相同文本起点。 card 表面有多个非空分组且组件内容宽度达到 640px 时，按完整分组分两栏；窄栏与 flush 保持单列，DOM 与键盘顺序沿每栏从上到下。长行标题均衡换行，减少孤字，不截断标签。 在 Vue Screen 的 detail 布局中不重复增加外边距，分组保持单列，组间距使用 spacing.md。 Vue 隐去与父 Screen 同名的重复分区标题，通过 aria-label 保留分组名称，行操作意图不变。"
       }
     },
     {
@@ -17239,7 +17323,8 @@
       "events": [
         "open",
         "viewAll",
-        "focusSearch"
+        "focusSearch",
+        "lookup"
       ],
       "platforms": {
         "vue": {
@@ -17284,6 +17369,10 @@
       "eventPlatforms": {
         "focusSearch": [
           "vue"
+        ],
+        "lookup": [
+          "vue",
+          "flutter"
         ]
       }
     },
@@ -26974,7 +27063,8 @@
         "search",
         "open",
         "viewAll",
-        "cancel"
+        "cancel",
+        "lookup"
       ],
       "platforms": {
         "vue": {
@@ -27032,6 +27122,9 @@
           "vue",
           "ios",
           "compose"
+        ],
+        "lookup": [
+          "vue"
         ]
       }
     },
@@ -31409,6 +31502,120 @@
       }
     },
     {
+      "name": "RestoreScreen",
+      "category": "Account",
+      "summary": {
+        "en": "The app's own account-restore pages (P7): waiting while the identity is not known yet, the retryable failure and the expired session.",
+        "zh": "应用自己的账号恢复页（P7）：身份还没确定时的等待页、可再试的失败页和登录失效页。"
+      },
+      "dataSource": {
+        "en": "The host's real restore outcome, resolved by flareResolveRestoreScreen(state, elapsedMs) (spec/restore-screen-vectors.json); a timer only decides when the wait is slow, never that it failed.",
+        "zh": "宿主真实的恢复结果，经 flareResolveRestoreScreen(state, elapsedMs) 得出（spec/restore-screen-vectors.json）；计时只决定「等得久」，不判定失败。"
+      },
+      "props": [
+        {
+          "name": "screen",
+          "type": "FlareRestoreScreen",
+          "required": true,
+          "platforms": ["vue", "flutter", "ios"],
+          "description": {
+            "en": "The resolved page, status and action; draws nothing for none and signIn (the host shows its destination or sign-in form).",
+            "zh": "解析出的页面、状态和动作；none 与 signIn 时不画（宿主显示目的页或登录表单）。"
+          }
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "required": true,
+          "platforms": ["vue", "compose"],
+          "description": {
+            "en": "The app's name, under the logo while waiting.",
+            "zh": "应用名，等待时画在标志下面。"
+          }
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "platforms": ["compose"],
+          "description": {
+            "en": "The waiting line the host chose for the current phase (Compose draws the waiting page only; the error pages are EmptyState).",
+            "zh": "宿主按当前阶段给的等待文字（Compose 只画等待页，两个错误页用 EmptyState）。"
+          }
+        },
+        {
+          "name": "copy",
+          "type": "FlareRestoreCopy",
+          "required": true,
+          "platforms": ["vue"],
+          "description": {
+            "en": "The host's words for each status, signing in again and signing in with another account (strings/app/common.json restore.*); retry is the kit's own word.",
+            "zh": "宿主给的各状态文案、「重新登录」和「使用其他账号登录」（strings/app/common.json 的 restore.*）；「重试」用 kit 自己的文案。"
+          }
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "platforms": ["vue", "flutter"],
+          "description": {
+            "en": "Why the session ended, under the expiry title when it says more than the title (kicked by another sign-in).",
+            "zh": "会话为什么结束，比标题多说了什么时画在失效标题下（如被其他设备顶下线）。"
+          }
+        }
+      ],
+      "states": [
+        "restoring",
+        "restoringSlow",
+        "restoreFailed",
+        "sessionExpired"
+      ],
+      "events": [
+        "action"
+      ],
+      "eventPlatforms": {
+        "action": ["vue", "flutter", "ios"]
+      },
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareRestoreScreenView"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareRestoreScreenView"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "FlareRestoreScreenView"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "RestoreProgress"
+        }
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": false,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab visits the page's actions in visual order; the waiting page has none"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "The indeterminate ring slows down; the status line still says what is happening.",
+        "screenReaderSemantics": "The logo and the ring are hidden. While waiting, one polite status line announces each phase (restoring, taking longer). An error page moves focus to its title (a heading) and offers its actions."
+      },
+      "notes": {
+        "en": "Shown only while the identity is not known yet, or for the two terminal outcomes; restoring never offers retry. Retry runs again from the failure page and keeps the saved credentials; both sign-in actions emit action signIn, the host's normal sign-in. The page surface is the theme's own surface.",
+        "zh": "只在身份还没确定时、或两种终态时出现；恢复进行中不给重试。失败页的「重试」保留已存凭据再试一次；两个登录动作都发 action signIn，走宿主的正式登录。页面底色是主题自身的表面色。"
+      }
+    },
+    {
       "name": "MetricTile",
       "category": "DataDisplay",
       "summary": {
@@ -33526,6 +33733,18 @@
           }
         },
         {
+          "name": "replyDescription",
+          "type": "string",
+          "platforms": [
+            "flutter",
+            "ios"
+          ],
+          "description": {
+            "zh": "动态列表评论底板上固定的回复对象说明。",
+            "en": "Description of the fixed recipient in the feed comment sheet."
+          }
+        },
+        {
           "name": "busy",
           "type": "boolean",
           "description": {
@@ -33570,12 +33789,31 @@
       ],
       "events": [
         "submit",
-        "cancelReply"
+        "cancelReply",
+        "cancel"
       ],
+      "eventPlatforms": {
+        "cancel": [
+          "flutter",
+          "ios"
+        ]
+      },
       "platforms": {
         "vue": {
           "package": "@flareim/design-vue",
           "symbol": "FlareCommentComposer"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareCommentComposer"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "CommentComposerView"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "CommentComposer"
         }
       },
       "accessibility": {
@@ -33596,8 +33834,8 @@
         "screenReaderSemantics": "Field name identifies the reply recipient, error is an alert, and busy state is announced."
       },
       "notes": {
-        "zh": "仅 Vue：在 Modal 的 footer 插槽中使用，正文由 Modal body 独立滚动。软键盘避让由 Modal / BottomSheet 的 VisualViewport 适配提供；输入可收缩，回复条与错误保留。成功时由宿主清空草稿并更新列表；写入成功后的读取失败只能重试刷新，不得重新发送。原生继续使用已有评论入口，本轮不改变原生操作或业务接口。",
-        "en": "Vue only. Place in Modal footer while the body scrolls separately. Modal/BottomSheet VisualViewport adaptation handles keyboard avoidance and the input can shrink. The host clears successful drafts and updates the list. After a successful write, a failed read must only retry refresh, never repost. Native entry points and service interfaces are unchanged."
+        "zh": "详情底部的评论输入与正文分开滚动。取消回复只清除回复对象。Flutter 和 iOS 也支持动态列表的评论底板，回复对象固定，取消时关闭底板。宿主面板负责避让软键盘，Vue 使用 Modal 的 footer 插槽和 VisualViewport 适配。发送失败保留草稿和错误。发送成功后由宿主清空草稿并更新列表，若读取失败只重试刷新。",
+        "en": "Keep the composer in the detail footer as the body scrolls. Cancel reply clears the recipient. Flutter and iOS also support a feed sheet with a fixed recipient and a cancel action that closes the form. The host handles keyboard avoidance. Vue uses the Modal footer slot and VisualViewport adaptation. Keep the draft and error after a failed send. The host clears successful drafts and updates the list. If the read fails after a successful write, retry the refresh only."
       }
     },
     {

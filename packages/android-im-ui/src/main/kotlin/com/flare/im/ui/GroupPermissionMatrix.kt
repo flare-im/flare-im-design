@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -309,11 +308,7 @@ fun GroupPermissionMatrix(
                     Spacer(Modifier.width(FlareSizes.spacingSm))
                     if (row.busy) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(
-                                Modifier.size(FlareSizes.spacing2md),
-                                color = colors.textTertiary,
-                                strokeWidth = 2.dp,
-                            )
+                            BusySpinner(FlareSizes.iconSizeSm, colors.textTertiary)
                             Spacer(Modifier.width(5.dp))
                             Text(busyText, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp)
                             Spacer(Modifier.width(FlareSizes.spacingSm))

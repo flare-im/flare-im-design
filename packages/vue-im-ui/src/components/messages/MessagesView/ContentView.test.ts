@@ -65,6 +65,17 @@ describe("timeline content bodies are the contract bodies", () => {
     expect(w.text()).toContain("Ivy Chen");
     expect(w.text()).toContain("设计");
   });
+  it("card → a group's card is read-only and never shows its raw type", () => {
+    const w = mountContent({ contentType: "card", data: { title: "设计组", cardType: "group", id: "g1", userId: "u9" } }, { onCardOpen: () => {} });
+    expect(w.get(".fm-contact__kind").text()).toBe("群名片 · 仅供查看");
+    expect(w.find("button.fm-contact").exists()).toBe(false);
+    expect(w.text()).not.toContain("group");
+    const person = mountContent({ contentType: "card", data: { title: "Ivy Chen", cardType: "user", id: "u2" } });
+    expect(person.get(".fm-contact__kind").text()).toBe("个人名片");
+    const unknown = mountContent({ contentType: "card", data: { title: "某张卡", cardType: "app_card_x", id: "x1" } }, { onCardOpen: () => {} });
+    expect(unknown.find(".fm-contact__kind").exists()).toBe(false);
+    expect(unknown.text()).not.toContain("app_card_x");
+  });
   it("app_card shows the envelope title and summary without a profile action", () => {
     const w = mountContent({
       contentType: "app_card", title: "项目更新", summary: "周五交付", cardType: "user", payload: [255],

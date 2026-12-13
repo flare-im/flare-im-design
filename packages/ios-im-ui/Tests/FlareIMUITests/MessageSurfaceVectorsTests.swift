@@ -106,8 +106,11 @@ final class MessageSurfaceVectorsTests: XCTestCase {
             XCTAssertEqual(placement.rawValue, string(expect["placement"]), "\(id) placement")
             XCTAssertEqual(flareMessageMetaTone(placement: placement, isSelf: isSelf, status: status).rawValue,
                            string(expect["tone"]), "\(id) tone")
-            XCTAssertEqual(flareMessageRetryForm(placement: placement, isSelf: isSelf, status: status)?.rawValue,
-                           string(expect["retry"]), "\(id) retry")
+            // P5 draws the single failure badge outside every surface, including cards.
+            let receipt = flareMessageReceiptPresentation(conversationKind: .single, isSelf: isSelf,
+                                                          status: status, readSummary: nil)
+            XCTAssertEqual(placement != .none && receipt.mark == .failed, expect["failedBadge"] == .bool(true),
+                           "\(id) failed badge")
         }
         XCTAssertEqual(zh.messageSendFailedRetry, "发送失败，重试")
     }
@@ -182,43 +185,47 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         let table = try table("message-receipt-vectors.json")
         XCTAssertEqual((table["statuses"]?.arrayValue ?? []).compactMap(\.stringValue),
                        FlareMessageDeliveryStatus.allCases.map(\.rawValue), "five states, no delivered")
-        for (status, glyph) in table["glyphs"]?.objectValue ?? [:] {
-            let state = try XCTUnwrap(FlareMessageDeliveryStatus(rawValue: status), status)
-            XCTAssertEqual(flareMessageReceiptGlyph(state).rawValue, glyph.stringValue, status)
+        let rules = try XCTUnwrap(table["markRules"]?.objectValue)
+        for key in ["mark", "ring", "ringLabel", "labels"] {
+            XCTAssertFalse(try XCTUnwrap(rules[key]?.stringValue).isEmpty, key)
         }
-        let cases = table["cases"]?.arrayValue ?? []
-        XCTAssertGreaterThanOrEqual(cases.count, 14)
-        for vector in cases {
-            let id = string(vector["id"]) ?? "?"
+        let marks = try XCTUnwrap(table["marks"]?.arrayValue)
+        XCTAssertEqual(marks.count, 20)
+        for vector in marks {
+            let id = try XCTUnwrap(string(vector["id"]))
             let receipt = flareMessageReceiptPresentation(
                 conversationKind: try XCTUnwrap(FlareConversationKind(rawValue: string(vector["conversationKind"]) ?? ""), id),
-                isSelf: bool(vector["self"]),
+                isSelf: try XCTUnwrap(vector["self"]?.boolValue, id),
                 status: try XCTUnwrap(FlareMessageDeliveryStatus(rawValue: string(vector["status"]) ?? ""), id),
                 readSummary: readSummary(vector["readSummary"]))
-            let expect = vector["expect"] ?? .null
-            XCTAssertEqual(receipt.glyph?.rawValue, string(expect["glyph"]), "\(id) glyph")
-            let summary = expect["summary"]
-            if let summary, summary != .null {
-                let line = try XCTUnwrap(receipt.summary, id)
-                XCTAssertEqual(line.allRead, bool(summary["allRead"]), id)
-                XCTAssertEqual(line.count, int(summary["count"]), id)
-                XCTAssertEqual(line.text(zh), string(summary["zh"]), "\(id) zh")
-                XCTAssertEqual(line.text(en), string(summary["en"]), "\(id) en")
+            let expect = try XCTUnwrap(vector["expect"], id)
+            XCTAssertEqual(receipt.mark?.rawValue, string(try XCTUnwrap(expect["mark"])), "\(id) mark")
+            let ring = try XCTUnwrap(expect["ring"], id)
+            if ring.isNull {
+                XCTAssertNil(receipt.ring, id)
             } else {
-                XCTAssertNil(receipt.summary, id)
+                let got = try XCTUnwrap(receipt.ring, id)
+                XCTAssertEqual(got.state.rawValue, string(ring["state"]), id)
+                XCTAssertEqual(got.fraction, try XCTUnwrap(ring["fraction"]?.numberValue), accuracy: 0.000001, id)
+                for (language, strings) in [("zh", zh), ("en", en)] {
+                    let locale = Locale(identifier: language)
+                    XCTAssertEqual(got.label(strings), string(ring["label"]?[language]), "\(id) \(language)")
+                    XCTAssertEqual(got.buttonLabel(strings, locale: locale), string(ring["button"]?[language]), id)
+                }
             }
         }
     }
 
     private func readSummary(_ value: PluginJSONValue?) -> FlareMessageReadSummary? {
-        guard let value, value != .null else { return nil }
-        return FlareMessageReadSummary(readCount: int(value["readCount"]) ?? 0,
-                                       unreadCount: int(value["unreadCount"]) ?? 0, total: int(value["total"]) ?? 0)
+        guard let value, let read = value["readCount"]?.numberValue.flatMap(Int.init(exactly:)),
+              let unread = value["unreadCount"]?.numberValue.flatMap(Int.init(exactly:)),
+              let total = value["total"]?.numberValue.flatMap(Int.init(exactly:)) else { return nil }
+        return FlareMessageReadSummary(readCount: read, unreadCount: unread, total: total)
     }
 
     func testTheRowsReadingUnitFollowsTheSharedTable() throws {
-        let cases = try table("message-receipt-vectors.json")["accessibility"]?.arrayValue ?? []
-        XCTAssertGreaterThanOrEqual(cases.count, 5)
+        let cases = try XCTUnwrap(try table("message-receipt-vectors.json")["labels"]?.arrayValue)
+        XCTAssertEqual(cases.count, 12)
         for vector in cases {
             let id = string(vector["id"]) ?? "?"
             let locale = string(vector["locale"]) ?? "zh-CN"
@@ -236,7 +243,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         let message = FlareMessageData(id: "m", senderId: "me", senderName: "我", content: FlareTextContent("好的"),
                                        timeLabel: "09:06", status: .read)
         XCTAssertEqual(MessageBubbleView.accessibilityLabel(message, isSelf: true, conversationKind: .single, strings: zh,
-                                                            locale: Locale(identifier: "zh_CN")), "我，好的，09:06，已读")
+                                                            locale: Locale(identifier: "zh_CN")), "我，好的，09:06，对方已读")
     }
 
     func testTheRowsActionsAreReplyTheMenuAndRetryWhileFailed() {
@@ -252,6 +259,20 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         let sent = FlareMessageData(id: "n", senderId: "me", senderName: "我", content: FlareTextContent("x"))
         XCTAssertEqual(MessageListView.accessibilityActions(sent, currentUserId: "me", strings: zh, reply: nil,
                                                             menu: { _ in }, resend: { _ in }).map(\.kind), [.menu])
+        let outgoing = FlareMessageData(id: "g", senderId: "me", senderName: "Me", content: FlareTextContent("x"),
+                                        status: .sent, readSummary: .init(readCount: 0, unreadCount: 4, total: 4))
+        func receipts(_ message: FlareMessageData, viewer: String, kind: FlareConversationKind) -> [MessageListView.RowAction] {
+            MessageListView.accessibilityActions(message, currentUserId: viewer, strings: zh, reply: nil, menu: nil,
+                                                 resend: nil, conversationKind: kind, readReceipt: { log.append($0.id) })
+        }
+        XCTAssertTrue(receipts(sent, viewer: "me", kind: .group).isEmpty)
+        XCTAssertTrue(receipts(outgoing, viewer: "other", kind: .group).isEmpty)
+        XCTAssertTrue(receipts(outgoing, viewer: "me", kind: .single).isEmpty)
+        let ring = receipts(outgoing, viewer: "me", kind: .group)
+        XCTAssertEqual(ring.map(\.kind), [.readReceipt])
+        XCTAssertEqual(ring.map(\.name), [zh.messageReadRingOpen])
+        ring.first?.perform()
+        XCTAssertEqual(log.last, outgoing.id)
     }
 
     // MARK: Grouping (C4)
@@ -337,7 +358,9 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         XCTAssertEqual(bubble.metaPlacement, .below)
         let tree = try bubble.inspect()
         XCTAssertEqual(try tree.find(MessageMetaView.self).actualView().placement, .below)
-        try tree.find(button: zh.messageSendFailedRetry).tap()
+        XCTAssertThrowsError(try tree.find(text: zh.messageSendFailedRetry))
+        XCTAssertThrowsError(try tree.find(MessageMetaView.self).find(MessageStatusView.self))
+        try tree.find(MessageStatusView.self).find(ViewType.Button.self).tap()
         XCTAssertEqual(resent, 1)
         // A text bubble keeps its meta inside, at the end of the last line.
         let text = MessageBubbleView(message: message(FlareTextContent("hello")), currentUserId: "me")
@@ -356,21 +379,24 @@ final class MessageSurfaceVectorsTests: XCTestCase {
                                       currentUserId: "me", conversationKind: .group,
                                       onReadReceiptOpen: { opened.append($0.id) })
         let tree = try group.inspect()
-        let control = try tree.find(ViewType.Button.self, where: {
-            (try? $0.accessibilityLabel().string()) == "3 人未读"
-        })
+        let control = try tree.find(MessageMetaView.self).find(ViewType.Button.self)
+        // Inspection evaluates an unhosted view with SwiftUI's default environment.
+        // Its locale can differ from the process locale. Both locales' exact
+        // separators are independently asserted against the shared marks above.
+        XCTAssertEqual(try control.accessibilityLabel().string(),
+                       try XCTUnwrap(FlareMessageReadRing(summary)).buttonLabel(zh, locale: EnvironmentValues().locale))
         try control.tap()
         XCTAssertEqual(opened, ["m1"])
-        XCTAssertNoThrow(try control.labelView().find(MessageStatusView.self))
-        XCTAssertThrowsError(try tree.find(text: "3 人未读"))
+        XCTAssertEqual(try control.labelView().find(MessageReadRingView.self).actualView().ring.state, .partial)
+        XCTAssertThrowsError(try tree.find(text: "2 人已读，3 人未读"))
         let single = try MessageBubbleView(message: message(FlareTextContent("x"), readSummary: summary),
                                            currentUserId: "me").inspect()
-        XCTAssertThrowsError(try single.find(text: "3 人未读"))
+        XCTAssertThrowsError(try single.find(MessageReadRingView.self))
         let plain = try MessageBubbleView(message: message(FlareTextContent("x"), readSummary: summary), currentUserId: "me",
                                           conversationKind: .group).inspect()
-        XCTAssertNoThrow(try plain.find(MessageStatusView.self))
-        XCTAssertThrowsError(try plain.find(text: "3 人未读"))
-        XCTAssertThrowsError(try plain.find(button: "3 人未读"))
+        XCTAssertNoThrow(try plain.find(MessageReadRingView.self))
+        XCTAssertThrowsError(try plain.find(text: "2 人已读，3 人未读"))
+        XCTAssertThrowsError(try plain.find(ViewType.Button.self))
     }
 
     @MainActor
@@ -447,12 +473,13 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         XCTAssertNil(FlareContentContext(isSelf: false).senderId, "outside a message row there is no sender")
     }
 
-    /// The failed glyph sits on the failure surface, never on the outgoing fill: at least 3:1 (WCAG 1.4.11) in every
-    /// brand and mode. On the outgoing fill it was about 1.5:1.
+    /// The badge remains legible on the chat canvas and the message on its failure surface.
     func testTheFailedGlyphKeepsItsContrastOnTheFailureSurface() {
         for brand in FlareBrandTheme.allCases {
             for scheme in [ColorScheme.light, .dark] {
                 let colors = FlareColors.of(scheme, brand: brand)
+                XCTAssertGreaterThanOrEqual(RedPacketPalette.contrast(colors.messageStatusFailed, colors.bgPrimary),
+                                            3, "\(brand) \(scheme) canvas")
                 XCTAssertGreaterThanOrEqual(RedPacketPalette.contrast(colors.messageStatusFailed, colors.messageFailedBackground),
                                             3, "\(brand) \(scheme)")
                 XCTAssertGreaterThanOrEqual(RedPacketPalette.contrast(colors.messageFailedForeground, colors.messageFailedBackground),
@@ -508,7 +535,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         XCTAssertEqual(outside.value, 0, "beyond the target nothing retries")
     }
 
-    /// The text key under a failed card and the read summary both take taps 20pt above and below their line.
+    /// The standalone failure badge and read ring both take taps across their targets.
     @MainActor
     func testTheMetaKeysTakeTapsAcrossTheTouchTarget() {
         final class Count { var value = 0 }
@@ -517,7 +544,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
             let resent = Count(), opened = Count()
             click(MessageMetaView(timestamp: "09:05", status: .failed, placement: .below,
                                   onResend: { resent.value += 1 }), size: size,
-                  at: CGPoint(x: size.width / 2 - 30, y: size.height / 2 + dy))
+                  at: CGPoint(x: size.width / 2 - 20, y: size.height / 2 + dy))
             XCTAssertEqual(resent.value, 1, "retry dy \(dy)")
             click(MessageMetaView(timestamp: "09:05", status: .sent, placement: .below,
                                   readSummary: FlareMessageReadSummary(readCount: 1, unreadCount: 4, total: 5),

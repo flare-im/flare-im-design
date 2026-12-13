@@ -1,35 +1,37 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 /**
  * Directory — contacts grouped A-Z with sticky group headers and a side index
- * bar for quick jump. Spec: Contacts/ContactList (`ContactList`). Virtualised.
+ * bar for quick jump. When space is tight, drag over the index or use its accessibility
+ * actions to reach letters between the visible labels. Spec: Contacts/ContactList (`ContactList`).
  *
  * Chinese names index by the pinyin initial of their first character and Latin names by their letter; anything
  * else goes under "#", listed last. Names are ordered by pinyin inside a letter. [Contact.indexKey] overrides both.
@@ -60,20 +62,23 @@ fun ContactList(
     selectedItems: List<Contact> = emptyList(),
     /** The contact shown beside the list, drawn selected (Vue `active-id`). */
     activeId: String? = null,
+    /** The same anchor is used by the index, root navigation and the list itself. */
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val colors = flareColors()
     if (selectable && selectedItems.isNotEmpty()) {
         Column(Modifier.fillMaxSize()) {
             ContactSelectionStrip(selectedItems, onToggleSelect)
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                ContactList(items, indexed, loading, onSelect, selectable, selectedIds, onToggleSelect, trailing, empty, activeId = activeId)
+                ContactList(items, indexed, loading, onSelect, selectable, selectedIds, onToggleSelect, trailing, empty,
+                    activeId = activeId, listState = listState)
             }
         }
         return
     }
     if (items.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (loading) androidx.compose.material3.CircularProgressIndicator()
+            if (loading) BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
             else if (empty != null) empty()
             else EmptyState(title = flareStrings().noContacts)
         }
@@ -81,68 +86,37 @@ fun ContactList(
     }
 
     val grouped = remember(items) { contactIndexGroups(items) }
-    val letters = grouped.map { it.first }
-
-    // flat entries so we can map a letter → its header item index for jump
-    data class Entry(val letter: String?, val contact: Contact?)
-    val entries = ArrayList<Entry>()
-    val headerIndexOf = HashMap<String, Int>()
-    for ((letter, people) in grouped) {
-        headerIndexOf[letter] = entries.size
-        entries.add(Entry(letter, null))
-        for (p in people) entries.add(Entry(null, p))
-    }
-
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-            entries.forEachIndexed { i, e ->
-                if (e.letter != null) {
-                    stickyHeader(key = "h-${e.letter}") {
-                        Text(
-                            e.letter,
-                            color = colors.textTertiary,
-                            fontSize = FlareSizes.fontSizeSm.value.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.fillMaxWidth().background(colors.bgSecondary)
-                                .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
-                        )
-                    }
-                } else {
-                    item(key = e.contact!!.id) {
-                        val contact = e.contact
-                        ContactItem(
-                            item = contact,
-                            onSelect = onSelect?.let { cb -> { cb(contact) } },
-                            selectable = selectable,
-                            selected = contact.id in selectedIds,
-                            onToggleSelect = onToggleSelect?.let { cb -> { cb(contact) } },
-                            trailing = trailing?.let { slot -> { slot(contact) } },
-                            active = contact.id == activeId,
-                        )
-                    }
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxSize()) {
+            for ((letter, people) in grouped) {
+                stickyHeader(key = "h-$letter") {
+                    Text(
+                        letter,
+                        color = colors.textTertiary,
+                        fontSize = FlareSizes.fontSizeSm,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.fillMaxWidth().background(colors.bgSecondary)
+                            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
+                    )
+                }
+                items(people, key = { it.id }) { contact ->
+                    ContactItem(
+                        item = contact,
+                        onSelect = onSelect?.let { cb -> { cb(contact) } },
+                        selectable = selectable,
+                        selected = contact.id in selectedIds,
+                        onToggleSelect = onToggleSelect?.let { cb -> { cb(contact) } },
+                        trailing = trailing?.let { slot -> { slot(contact) } },
+                        active = contact.id == activeId,
+                    )
                 }
             }
         }
-
-        if (indexed && letters.size > 1) {
-            Column(
-                Modifier.align(Alignment.CenterEnd).padding(end = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                for (l in letters) {
-                    Text(
-                        l,
-                        color = colors.primaryText,
-                        fontSize = FlareSizes.fontSize2xs,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(vertical = 1.dp).clickable {
-                            headerIndexOf[l]?.let { idx -> scope.launch { listState.scrollToItem(idx) } }
-                        },
-                    )
-                }
+        if (indexed && grouped.size > 1) {
+            val headers = remember(grouped) { contactHeaderIndices(grouped) }
+            val scope = rememberCoroutineScope()
+            ContactIndexBar(headers.keys.toList()) { letter ->
+                scope.launch { listState.scrollToItem(headers.getValue(letter)) }
             }
         }
     }
@@ -153,7 +127,7 @@ fun ContactList(
 private fun ContactSelectionStrip(selected: List<Contact>, onToggleSelect: ((Contact) -> Unit)?) {
     val colors = flareColors()
     val label = flareStrings().selectedCount(selected.size)
-    androidx.compose.foundation.layout.Row(
+    Row(
         Modifier.fillMaxWidth()
             .horizontalScroll(androidx.compose.foundation.rememberScrollState())
             .semantics { contentDescription = label }
@@ -161,7 +135,7 @@ private fun ContactSelectionStrip(selected: List<Contact>, onToggleSelect: ((Con
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(FlareSizes.spacingXs),
     ) {
         for (c in selected) {
-            androidx.compose.foundation.layout.Row(
+            Row(
                 Modifier.widthIn(max = 180.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(FlareSizes.radiusFull))
                     .background(colors.bgSecondary)
@@ -170,12 +144,15 @@ private fun ContactSelectionStrip(selected: List<Contact>, onToggleSelect: ((Con
                         value = true, enabled = onToggleSelect != null, role = androidx.compose.ui.semantics.Role.Checkbox,
                         onValueChange = { onToggleSelect?.invoke(c) },
                     )
-                    .padding(start = 2.dp, end = FlareSizes.spacingSm, top = 2.dp, bottom = 2.dp),
+                    .padding(
+                        start = FlareSizes.spacing3xs, end = FlareSizes.spacingSm,
+                        top = FlareSizes.spacing3xs, bottom = FlareSizes.spacing3xs,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(FlareSizes.spacingXs),
             ) {
-                Avatar(userId = c.id, displayName = c.name, size = 24.dp, avatarUrl = c.avatarUrl)
-                Text(c.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeSm.value.sp, maxLines = 1,
+                Avatar(userId = c.id, displayName = c.name, size = FlareSizes.iconSizeLg, avatarUrl = c.avatarUrl)
+                Text(c.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeSm, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 FlareIcon(name = "close", size = FlareSizes.iconSizeXs, tint = colors.textTertiary)
             }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../components/flare_icon.dart';
+import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_strings.dart';
 import 'directory_data.dart';
 
@@ -101,75 +102,126 @@ class FlareMeMenu {
   final bool complete;
 }
 
-/// The 我 page's settings sections from the SDK's [menu]
-/// (`spec/me-menu-vectors.json`):
+/// The 我 page's services ([FlareMePage.services]): one is a single row with
+/// its own name; two or more get the 常用服务 heading and the 全部服务 link,
+/// and [items] holds the first three in the SDK's order.
+@immutable
+class FlareMeServices {
+  const FlareMeServices({
+    required this.items,
+    required this.catalog,
+    this.heading = false,
+    this.all = false,
+  });
+
+  /// The services the 我 page shows: the one, or the first three.
+  final List<FlareSettingsItem> items;
+
+  /// Every service in the SDK's order, for the 全部服务 page.
+  final List<FlareSettingsItem> catalog;
+
+  /// Draw the 常用服务 heading.
+  final bool heading;
+
+  /// Draw the 全部服务 › link.
+  final bool all;
+}
+
+/// The 我 page below the identity row (`spec/me-page-vectors.json`).
+@immutable
+class FlareMePage {
+  const FlareMePage({this.services, this.records = const [], this.settings});
+
+  /// The plugin items, or null when there are none (the section is left out).
+  final FlareMeServices? services;
+
+  /// The built-in items other than settings, in the SDK's order.
+  final List<FlareSettingsItem> records;
+
+  /// The settings item, drawn last as the plain 设置 row, or null.
+  final FlareSettingsItem? settings;
+}
+
+/// The 我 page from the SDK's [menu] (`spec/me-page-vectors.json`):
 ///
-/// - section one holds every item but `settings`, in the SDK's order (the kit
-///   never re-sorts); `settings` alone is section two, last; an empty section
-///   is left out;
-/// - a built-in item's label is [labels]`[id]`, else the kit copy
-///   (meMenuMoments / Reports / Invite / Settings); a built-in id the kit does
-///   not know is dropped;
-/// - a plugin item's label is its title trimmed, else meMenuPluginFallback;
-/// - an item's detail is [summaries]`[id]` trimmed when not empty: a plugin
-///   item's meMenuSummary text, or the host's subtitle for a built-in page
-///   (what 我的邀请 holds);
+/// - services: the plugin items, or null when there are none; one item is a
+///   single row with its own name, two or more get the heading and the link
+///   and show the first three in the SDK's order. A service never shows a
+///   summary: no balance or other detail is read on the 我 page;
+/// - records: the built-in items other than settings, in the SDK's order (the
+///   kit never re-sorts), with [summaries]`[id]` trimmed as the detail when
+///   not empty (the host's line, such as 处理进度);
+/// - settings: the settings item, or null;
+/// - a built-in label is [labels]`[id]`, else the kit copy (我的动态 is
+///   [FlareAppStrings.meMyMoments]; 我的举报 / 我的邀请 / 设置 are
+///   meMenuReports / Invite / Settings); a built-in id the kit does not know
+///   is dropped;
+/// - a plugin label is its title trimmed, else meMenuPluginFallback; an item
+///   with the SDK's `upgrade` carries the pluginUpgradeBadge tag;
 /// - the icon is [flareIconNameOrFallback] of the item's icon, `plugin` when
-///   it has none;
-/// - of two items with one id the first is kept.
+///   it has none; of two items with one id the first is kept.
 ///
-/// Every row is a navigation row keyed by the item id: the host routes a
-/// built-in id itself and opens a plugin item's page.
-List<FlareSettingsSection> flareMeMenuSections(
+/// Every row is keyed by the item id: the host routes a built-in id itself
+/// and opens a plugin item's page.
+FlareMePage flareMePage(
   FlareMeMenu menu, {
   Map<String, String> labels = const {},
   Map<String, String> summaries = const {},
   FlareStrings strings = const FlareStrings(),
+  FlareAppStrings appStrings = FlareAppStrings.zhCN,
 }) {
   final seen = <String>{};
-  final main = <FlareSettingsItem>[];
+  final services = <FlareSettingsItem>[];
+  final records = <FlareSettingsItem>[];
   FlareSettingsItem? settings;
   for (final item in menu.items) {
     if (!seen.add(item.id)) continue;
     final icon = flareIconNameOrFallback(item.icon) ?? 'plugin';
-    final summary = summaries[item.id]?.trim() ?? '';
-    final detail = summary.isEmpty ? null : summary;
     switch (item.kind) {
       case FlareMeMenuItemKind.builtin:
         final copy = switch (item.id) {
-          'moments' => strings.meMenuMoments,
+          'moments' => appStrings.meMyMoments,
           'reports' => strings.meMenuReports,
           'invite' => strings.meMenuInvite,
           'settings' => strings.meMenuSettings,
           _ => null,
         };
         if (copy == null) continue;
+        final summary = summaries[item.id]?.trim() ?? '';
         final row = FlareSettingsItem(
           key: item.id,
           label: labels[item.id] ?? copy,
           icon: icon,
-          detail: detail,
+          detail: summary.isEmpty ? null : summary,
         );
         if (item.id == 'settings') {
           settings = row;
         } else {
-          main.add(row);
+          records.add(row);
         }
       case FlareMeMenuItemKind.plugin:
         final title = item.title?.trim() ?? '';
-        main.add(
+        services.add(
           FlareSettingsItem(
             key: item.id,
             label: title.isEmpty ? strings.meMenuPluginFallback : title,
             icon: icon,
-            detail: detail,
             tag: item.upgrade == null ? null : strings.pluginUpgradeBadge,
           ),
         );
     }
   }
-  return [
-    if (main.isNotEmpty) FlareSettingsSection(items: main),
-    if (settings != null) FlareSettingsSection(items: [settings]),
-  ];
+  final many = services.length > 1;
+  return FlareMePage(
+    services: services.isEmpty
+        ? null
+        : FlareMeServices(
+            items: services.take(3).toList(),
+            catalog: services,
+            heading: many,
+            all: many,
+          ),
+    records: records,
+    settings: settings,
+  );
 }

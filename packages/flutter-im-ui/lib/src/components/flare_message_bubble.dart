@@ -16,11 +16,10 @@ import '../models/message_surface.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
-import 'flare_action_menu.dart';
 import 'flare_avatar.dart';
 import 'flare_hit_slop.dart';
 import 'flare_icon_button.dart';
-import 'flare_message_action_sheet.dart' show flareQuickReactions;
+import 'flare_message_reaction_picker.dart';
 import 'flare_message_card_shell.dart';
 import 'flare_message_content_view.dart';
 import 'flare_locate_highlight_scope.dart';
@@ -91,8 +90,10 @@ class FlareMessageBubble extends StatelessWidget {
     this.onOpenFile,
     this.onOpenLink,
     this.onResend,
+    this.resendDisabledReason,
     this.onToggleSelect,
     this.onReact,
+    this.canReact = true,
     this.onReply,
     this.onReadReceiptOpen,
     this.onLocateMessage,
@@ -150,20 +151,31 @@ class FlareMessageBubble extends StatelessWidget {
   /// A link tapped in a text body or on a link card; the kit only reports an
   /// address that passed `safeExternalUrl` and never opens it itself.
   final void Function(FlareMessageData message, String url)? onOpenLink;
+
+  /// The viewer's own failed message retries through it: the red round badge
+  /// outside the bubble and the row's retry action.
   final void Function(FlareMessageData message)? onResend;
+
+  /// Why a retry cannot run now (offline, say): the failed badge stays, does
+  /// not retry and says this on hover, on a tap and in the row's name.
+  final String? resendDisabledReason;
   final void Function(FlareMessageData message)? onToggleSelect;
 
   /// Tapping a reaction pill toggles the current user's reaction; without it
-  /// the pills are display-only. The hover toolbar's react key picks one of
-  /// the quick reactions through it too.
+  /// the pills are display-only. The hover toolbar's react key opens the
+  /// reaction picker, which reacts through it too.
   final void Function(FlareMessageData message, String emoji)? onReact;
+
+  /// The message can take a reaction now (the core's `canReact`): without it
+  /// the hover toolbar has no react key. The pills follow [onReact] alone.
+  final bool canReact;
 
   /// The hover toolbar's reply key and the row's reply action for screen
   /// readers; without it neither is offered.
   final void Function(FlareMessageData message)? onReply;
 
-  /// The read summary was tapped: the host opens the read receipt sheet for
-  /// the message. Without it the glyph is passive.
+  /// The read ring was tapped: the host opens the read receipt sheet for the
+  /// message. Without it the ring is an image.
   final void Function(FlareMessageData message)? onReadReceiptOpen;
 
   /// A tapped poll option, by its index; without it, or in multi-select mode
@@ -203,6 +215,9 @@ class FlareMessageBubble extends StatelessWidget {
 
   /// The surface a bubble-surface row paints (tests).
   static const Key bubbleSurfaceKey = ValueKey('flare-message-bubble-surface');
+
+  /// The red failed badge outside the viewer's own failed message (tests).
+  static const Key failedBadgeKey = ValueKey('flare-message-failed-badge');
 
   bool get _self => message.senderId == currentUserId;
 
@@ -271,6 +286,19 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
 
   bool get _hasMenu => b.onContextMenu != null || b.onLongPress != null;
 
+  // Under a 900 window the toolbar keeps only more (message-menu.css): react
+  // and reply wait in the menu.
+  bool get _wideWindow =>
+      MediaQuery.sizeOf(context).width >= FlareSizes.appShellCompactMinWidth;
+  bool get _toolbarReact => _wideWindow && b.canReact && b.onReact != null;
+  bool get _toolbarReply => _wideWindow && b.onReply != null;
+  int get _toolbarCount =>
+      (_toolbarReact ? 1 : 0) + (_toolbarReply ? 1 : 0) + (_hasMenu ? 1 : 0);
+
+  /// The viewer's own failed message: its red badge sits outside the bubble.
+  bool get _failedBadge =>
+      _self && _status == FlareMessageDeliveryStatus.failed;
+
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
@@ -285,33 +313,25 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
         b.groupPosition == FlareMessageGroupPosition.single ||
         b.groupPosition == FlareMessageGroupPosition.last;
     final selecting = b.multiSelectMode;
-    // Vue hides the beside-bubble toolbar under a 900px window (message-menu.css):
-    // a phone-width window opens the menu by right-click or long-press instead.
     final toolbarAvailable =
-        capabilities.hover &&
-        MediaQuery.sizeOf(context).width >=
-            FlareSizes.appShellCompactMinWidth &&
-        !selecting &&
-        (b.onReact != null || b.onReply != null || _hasMenu);
-    final actionCount =
-        (b.onReact == null ? 0 : 1) +
-        (b.onReply == null ? 0 : 1) +
-        (_hasMenu ? 1 : 0);
+        capabilities.hover && !selecting && _toolbarCount > 0;
     final toolbar = !toolbarAvailable
         ? null
         : SizedBox.fromSize(
-            size: _HoverToolbar.sizeFor(actionCount),
+            size: _HoverToolbar.sizeFor(_toolbarCount),
             // Keep the same room while hidden: hovering must never reflow a
             // long message, its timestamp, or the rows below it.
             child: _hovered || _focused
                 ? _HoverToolbar(
                     key: FlareMessageBubble.hoverToolbarKey,
-                    onReact: b.onReact == null
-                        ? null
-                        : (emoji) => b.onReact!(message, emoji),
-                    onReply: b.onReply == null
-                        ? null
-                        : () => b.onReply!(message),
+                    selected: {
+                      for (final group in message.reactions)
+                        if (group.reactedBySelf) group.emoji,
+                    },
+                    onReact: _toolbarReact
+                        ? (emoji) => b.onReact!(message, emoji)
+                        : null,
+                    onReply: _toolbarReply ? () => b.onReply!(message) : null,
                     onMore: _hasMenu ? _openMenuAt : null,
                   )
                 : null,
@@ -422,6 +442,7 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       locale: locale,
       group: _group,
       readSummary: message.readSummary,
+      resendDisabledReason: b.resendDisabledReason,
     );
     final selecting = b.multiSelectMode;
     final receipt = flareMessageReceiptPresentation(
@@ -438,13 +459,13 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
         CustomSemanticsAction(label: strings.messageActionSheetLabel): () =>
             b.onLongPress!(message),
       if (!selecting &&
-          _self &&
-          _status == FlareMessageDeliveryStatus.failed &&
-          b.onResend != null)
+          _failedBadge &&
+          b.onResend != null &&
+          b.resendDisabledReason == null)
         CustomSemanticsAction(label: strings.messageSendFailedRetry): () =>
             b.onResend!(message),
-      if (!selecting && receipt.summary != null && b.onReadReceiptOpen != null)
-        CustomSemanticsAction(label: receipt.summary!.text(strings)): () =>
+      if (!selecting && receipt.ring != null && b.onReadReceiptOpen != null)
+        CustomSemanticsAction(label: strings.messageReadRingOpen): () =>
             b.onReadReceiptOpen!(message),
     };
     return Semantics(
@@ -553,12 +574,9 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       _self;
 
   Widget _reactionFooter(FlareColors colors, Widget? toolbar) {
-    final layout = FlareMessageMetaLayout(
+    const layout = FlareMessageMetaLayout(
       placement: FlareMessageMetaPlacement.below,
       tone: FlareMessageMetaTone.standard,
-      retry: _self && _status == FlareMessageDeliveryStatus.failed
-          ? FlareMessageRetryKind.text
-          : null,
     );
     final actionRoom = _belowKeyRoom(layout);
     return Padding(
@@ -578,31 +596,43 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     );
   }
 
-  Widget _withActions(Widget surface, Widget? toolbar) => toolbar == null
-      ? surface
-      : Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_self) ...[
-              toolbar,
-              const SizedBox(width: FlareSizes.spacingSm),
-            ],
-            Flexible(child: surface),
-            if (!_self) ...[
-              const SizedBox(width: FlareSizes.spacingSm),
-              toolbar,
-            ],
-          ],
-        );
-
-  double _toolbarSpace(Widget? toolbar) {
-    if (toolbar == null) return 0;
-    final actionCount =
-        (b.onReact == null ? 0 : 1) +
-        (b.onReply == null ? 0 : 1) +
-        (_hasMenu ? 1 : 0);
-    return _HoverToolbar.sizeFor(actionCount).width + FlareSizes.spacingSm;
+  /// The surface with what sits outside it: the hover toolbar on the outer
+  /// side and, for the viewer's own failed message, the red badge between
+  /// the two (spec `markRules.mark`).
+  Widget _withActions(Widget surface, Widget? toolbar) {
+    if (toolbar == null && !_failedBadge) return surface;
+    const gap = SizedBox(width: FlareSizes.spacingSm);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_self && toolbar != null) ...[toolbar, gap],
+        if (_failedBadge) ...[_failedStatus(), gap],
+        Flexible(child: surface),
+        if (!_self && toolbar != null) ...[gap, toolbar],
+      ],
+    );
   }
+
+  /// The failed badge: a retry control, or with [FlareMessageBubble.resendDisabledReason]
+  /// a badge that says why it cannot retry. Read in the row's label; retry is
+  /// the row's custom action.
+  Widget _failedStatus() => ExcludeSemantics(
+    child: FlareMessageStatus(
+      key: FlareMessageBubble.failedBadgeKey,
+      status: FlareMessageDeliveryStatus.failed,
+      onResend: b.onResend == null || b.multiSelectMode
+          ? null
+          : () => b.onResend!(message),
+      resendDisabledReason: b.resendDisabledReason,
+    ),
+  );
+
+  /// The room beside the surface: the toolbar's and the failed badge's.
+  double _toolbarSpace(Widget? toolbar) =>
+      (toolbar == null
+          ? 0
+          : _HoverToolbar.sizeFor(_toolbarCount).width + FlareSizes.spacingSm) +
+      (_failedBadge ? FlareSizes.iconSizeMd + FlareSizes.spacingSm : 0);
 
   /// Incoming controls sit after the frame, but its footer still ends at the
   /// frame's edge. Outgoing footers already share their frame's trailing edge.

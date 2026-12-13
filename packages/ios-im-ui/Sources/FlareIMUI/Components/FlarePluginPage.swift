@@ -253,8 +253,8 @@ public struct FlarePluginPage: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let screen = FlareScreen(title: Self.heading(view: view, title: title), onBack: onBack, surface: .surface,
-                                 actions: headerActions, contentMaxWidth: contentMaxWidth) {
+        FlareScreen(title: Self.heading(view: view, title: title), onBack: onBack, surface: .surface,
+                    actions: headerActions, contentMaxWidth: contentMaxWidth) {
             VStack(alignment: .leading, spacing: FlareSizes.spacingLg) {
                 tabRow
                 pageBody(colors)
@@ -263,6 +263,7 @@ public struct FlarePluginPage: View {
                 .padding(.top, FlareSizes.spacingMd)
                 .padding(.bottom, FlareSizes.spacingXl)
         }
+        .pullToRefresh(enabled: canRefresh && !Self.refreshKeyInHeader, perform: pull)
         .overlay(alignment: .top) {
             // R1: a 2-high bar under the header while a read the viewer asked for runs.
             if refreshing && !automaticRefresh && phase == .loaded {
@@ -277,13 +278,6 @@ public struct FlarePluginPage: View {
         .onPreferenceChange(PluginPageChromeKey.self) { chrome = $0 }
         .onPreferenceChange(PluginFormSubmitKey.self) { formSubmit = $0 }
         .onPreferenceChange(PluginFormOpenKey.self) { formOpen = $0 }
-        Group {
-            if canRefresh, !Self.refreshKeyInHeader {
-                screen.refreshable { await pull() }
-            } else {
-                screen
-            }
-        }
         // A failure, the host stopping or a page read again frees the load-more key; a merged page moves it on.
         .onChange(of: loadingMore) { loading in if !loading { paging.release() } }
         .onChange(of: settleToken) { _ in
@@ -422,6 +416,7 @@ public struct FlarePluginPage: View {
     /// A pull asks the host and holds the indicator until `refreshing` has been set and cleared (or a short wait
     /// passed without the host ever setting it).
     private func pull() async {
+        guard !refreshing, !loadingMore else { return }
         requestRefresh(.pull)
         var waited = 0
         while !Task.isCancelled {

@@ -73,10 +73,38 @@ public struct FlareMeMenu: Sendable, Equatable, Decodable {
     }
 }
 
-/// The built-in items the kit knows, with their copy.
-private func flareMeMenuBuiltinLabel(_ id: String, _ strings: FlareStrings) -> String? {
+/// The service shortcuts below the identity row. A single service opens directly.
+public struct FlareMeServices: Sendable {
+    private static let shortcutLimit = 3
+
+    public let items: [FlareSettingsItem]
+    public var heading: Bool { items.count > 1 }
+    public var all: Bool { heading }
+
+    fileprivate init?(_ directory: [FlareSettingsItem]) {
+        guard !directory.isEmpty else { return nil }
+        items = Array(directory.prefix(Self.shortcutLimit))
+    }
+}
+
+/// The Me page and its searchable directory share the same service rows and dispatch keys.
+public struct FlareMePage: Sendable {
+    public let allServices: [FlareSettingsItem]
+    public var services: FlareMeServices? { FlareMeServices(allServices) }
+    public let records: [FlareSettingsItem]
+    public let settings: FlareSettingsItem?
+
+    /// Search only the visible service names, preserving the SDK order and upgrade tags.
+    public func services(matching query: String) -> [FlareSettingsItem] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return allServices }
+        return allServices.filter { $0.label.localizedCaseInsensitiveContains(term) }
+    }
+}
+
+private func flareMeMenuBuiltinLabel(_ id: String, _ strings: FlareStrings, _ appStrings: FlareAppStrings) -> String? {
     switch id {
-    case "moments": return strings.meMenuMoments
+    case "moments": return appStrings.meMyMoments
     case "reports": return strings.meMenuReports
     case "invite": return strings.meMenuInvite
     case "settings": return strings.meMenuSettings
@@ -84,43 +112,33 @@ private func flareMeMenuBuiltinLabel(_ id: String, _ strings: FlareStrings) -> S
     }
 }
 
-/// The 我 page menu as settings sections (spec/me-menu-vectors.json), the same function on every kit:
-///
-/// - Section one holds every item but `settings`, in the SDK's order (the SDK orders the menu; the kit never sorts by
-///   `order`); `settings` alone is section two, last. An empty section is left out.
-/// - A built-in item's label is `labels[id]`, else the kit copy (`meMenuMoments`, `meMenuReports`, `meMenuInvite`,
-///   `meMenuSettings`); a built-in id the kit does not know is dropped.
-/// - A plugin item's label is its title trimmed, else `meMenuPluginFallback`.
-/// - An item's detail is `summaries[id]` trimmed, when not empty: a plugin item's `features.meMenuSummary` text, or the
-///   host's subtitle for a built-in page (what 我的邀请 holds).
-/// - The icon goes through ``flareIconNameOrFallback(_:)``; an item without one draws `plugin`.
-/// - A plugin item with `upgrade` (a build too old for its page) carries the tag `pluginUpgradeBadge` (「需更新」).
-/// - Of two items with one id the first is kept. Every row is a navigation row keyed by the item's id.
-///
-/// The host still dispatches by key (its own route for a built-in item, ``FlarePluginPage`` for a plugin item) and
-/// decides when to read the menu again.
-public func flareMeMenuSections(_ menu: FlareMeMenu, labels: [String: String] = [:],
-                                summaries: [String: String] = [:],
-                                strings: FlareStrings = FlareStrings()) -> [FlareSettingsSection] {
+/// Projects the SDK menu in its original order (spec/me-page-vectors.json). Supply both copy tables
+/// in the same locale. Host details apply only to personal records. Service summaries stay private.
+public func flareMePage(_ menu: FlareMeMenu, labels: [String: String] = [:],
+                        summaries: [String: String] = [:], strings: FlareStrings = FlareStrings(),
+                        appStrings: FlareAppStrings = .forEnglish(false)) -> FlareMePage {
     var seen = Set<String>()
-    var main: [FlareSettingsItem] = []
-    var settings: [FlareSettingsItem] = []
+    var services: [FlareSettingsItem] = []
+    var records: [FlareSettingsItem] = []
+    var settings: FlareSettingsItem?
     for item in menu.items where seen.insert(item.id).inserted {
-        let label: String
+        let icon = flareIconNameOrFallback(item.icon) ?? "plugin"
         switch item.kind {
-        case .builtin:
-            guard let copy = flareMeMenuBuiltinLabel(item.id, strings) else { continue }
-            label = labels[item.id] ?? copy
         case .plugin:
             let title = item.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            label = title.isEmpty ? strings.meMenuPluginFallback : title
+            services.append(FlareSettingsItem(key: item.id, label: title.isEmpty ? strings.meMenuPluginFallback : title,
+                                              icon: icon, tag: item.upgrade == nil ? nil : strings.pluginUpgradeBadge))
+        case .builtin:
+            guard let copy = flareMeMenuBuiltinLabel(item.id, strings, appStrings) else { continue }
+            let label = labels[item.id] ?? copy
+            if item.id == "settings" {
+                settings = FlareSettingsItem(key: item.id, label: label, icon: icon)
+            } else {
+                let detail = summaries[item.id]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                records.append(FlareSettingsItem(key: item.id, label: label, icon: icon,
+                                                 detail: detail.isEmpty ? nil : detail))
+            }
         }
-        let summary = summaries[item.id]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let detail: String? = summary.isEmpty ? nil : summary
-        let tag: String? = item.kind == .plugin && item.upgrade != nil ? strings.pluginUpgradeBadge : nil
-        let row = FlareSettingsItem(key: item.id, label: label, icon: flareIconNameOrFallback(item.icon) ?? "plugin",
-                                    kind: .navigation, detail: detail, tag: tag)
-        if item.kind == .builtin, item.id == "settings" { settings.append(row) } else { main.append(row) }
     }
-    return [main, settings].filter { !$0.isEmpty }.map { FlareSettingsSection(items: $0) }
+    return FlareMePage(allServices: services, records: records, settings: settings)
 }

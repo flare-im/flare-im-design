@@ -4,29 +4,27 @@ import SwiftUI
 import XCTest
 @testable import FlareIMUI
 
-/// End to end on a hosted view: clicking an image body with no host media handler presents the kit
-/// viewer (a sheet on the macOS host, the full-screen cover on iOS — the same presentation state).
+/// Clicking a picture registers the kit's modal layer in the same window.
 /// The pictures are ``TestPicture``: one that has loaded, so the click opens it rather than retrying a load.
 final class MediaPresentationHostedTests: XCTestCase {
-    /// Hosts `view` in a titled window, clicks `at` (from the top left; the centre by default), and returns
-    /// how many sheets the window shows.
+    /// Click from the top left, at the centre by default, and count the kit layers.
     @MainActor
-    private func sheetsAfterClicking(_ view: some View, size: NSSize = NSSize(width: 320, height: 320),
-                                     at point: CGPoint? = nil) throws -> Int {
+    private func previewsAfterClicking(_ view: some View, size: NSSize = NSSize(width: 320, height: 320),
+                                       at point: CGPoint? = nil) throws -> Int {
         _ = NSApplication.shared
-        let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        let feedback = FlareFeedback(announce: { _ in })
+        let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height)
+            .environment(\.flareFeedback, feedback))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled],
                               backing: .buffered, defer: false)
         window.contentView = host
         host.setFrameSize(size)
         host.layoutSubtreeIfNeeded()
         window.orderFront(nil)
-        defer {
-            window.sheets.forEach { window.endSheet($0) }
-            window.orderOut(nil)
-        }
+        defer { window.orderOut(nil) }
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
         XCTAssertTrue(window.sheets.isEmpty, "nothing is presented before the click")
+        XCTAssertTrue(feedback.layers.isEmpty)
 
         // AppKit window coordinates start at the bottom left.
         let target = point.map { NSPoint(x: $0.x, y: size.height - $0.y) } ?? NSPoint(x: size.width / 2, y: size.height / 2)
@@ -38,17 +36,14 @@ final class MediaPresentationHostedTests: XCTestCase {
             window.sendEvent(event)
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         }
-        let deadline = Date().addingTimeInterval(1.5)
-        while window.sheets.isEmpty && Date() < deadline {
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        }
-        return window.sheets.count
+        XCTAssertTrue(window.sheets.isEmpty, "previews stay in the existing window")
+        return feedback.layers.filter { $0.kind == .modal }.count
     }
 
     @MainActor
     func testClickingAnImageBodyPresentsTheKitViewer() throws {
         let image = FlareImageContent(url: "https://invalid.invalid/full.jpg", alt: "海边", localPath: TestPicture.path())
-        XCTAssertEqual(try sheetsAfterClicking(MessageContentView(content: image)), 1, "the kit viewer is presented")
+        XCTAssertEqual(try previewsAfterClicking(MessageContentView(content: image)), 1, "the kit viewer is presented")
     }
 
     @MainActor
@@ -60,7 +55,7 @@ final class MediaPresentationHostedTests: XCTestCase {
                                        content: FlareImageContent(url: "https://invalid.invalid/full.jpg", alt: "海边", localPath: TestPicture.path()),
                                        sentAtMs: Int64(Date().timeIntervalSince1970 * 1000))
         let list = MessageListView(messages: [message], currentUserId: "me")
-        XCTAssertEqual(try sheetsAfterClicking(list, size: NSSize(width: 320, height: 600), at: CGPoint(x: 188, y: 480)), 1)
+        XCTAssertEqual(try previewsAfterClicking(list, size: NSSize(width: 320, height: 600), at: CGPoint(x: 188, y: 480)), 1)
     }
 
     @MainActor
@@ -69,7 +64,7 @@ final class MediaPresentationHostedTests: XCTestCase {
         let counter = Counter()
         let image = FlareImageContent(url: "https://invalid.invalid/full.jpg", alt: "海边", localPath: TestPicture.path())
         let view = MessageContentView(content: image, onMediaAction: { _ in counter.taps += 1 })
-        XCTAssertEqual(try sheetsAfterClicking(view), 0, "the host handler keeps control")
+        XCTAssertEqual(try previewsAfterClicking(view), 0, "the host handler keeps control")
         XCTAssertEqual(counter.taps, 1)
     }
 }

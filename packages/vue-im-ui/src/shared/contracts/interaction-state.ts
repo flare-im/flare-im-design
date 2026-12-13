@@ -138,24 +138,6 @@ export function resolveMessageCapabilities(input: MessageCapabilityInput): Reado
   return capabilities;
 }
 
-export type MessageActionGroup = "primary" | "organize" | "message" | "destructive";
-export type MessageActionPresentation = "contextMenu" | "hoverToolbar" | "commandPalette" | "actionSheet" | "bottomSheet";
-export interface MessageAction { id: MessageCapability; group: MessageActionGroup; destructive: boolean; promoted: boolean }
-
-const primaryActions = new Set<MessageCapability>(["reply", "reaction", "copy", "forward", "openThread"]);
-const organizeActions = new Set<MessageCapability>(["pin", "unpin", "save", "translate", "multiSelect", "mergeForward"]);
-const destructiveActions = new Set<MessageCapability>(["recall", "delete", "report"]);
-
-/** Presentation projects one capability result; it never owns availability. */
-export function resolveMessageActions(input: MessageCapabilityInput, presentation: MessageActionPresentation): MessageAction[] {
-  return [...resolveMessageCapabilities(input)].map((id) => ({
-    id,
-    group: destructiveActions.has(id) ? "destructive" : organizeActions.has(id) ? "organize" : primaryActions.has(id) ? "primary" : "message",
-    destructive: destructiveActions.has(id),
-    promoted: presentation === "hoverToolbar" && primaryActions.has(id),
-  }));
-}
-
 export interface SelectionState { selectedIds: ReadonlySet<string>; anchorId?: string }
 export type SelectionEvent =
   | { type: "toggle"; id: string }
@@ -181,7 +163,7 @@ export function reduceSelection(state: SelectionState, event: SelectionEvent): S
 export type DesktopShortcutAction =
   | "search" | "commandPalette" | "newConversation" | "focusComposer" | "send"
   | "newline" | "closeOverlay" | "previousConversation" | "nextConversation"
-  | "toggleDetails" | "reply" | "edit" | "delete" | "copy" | "forward" | "openThread";
+  | "toggleDetails" | "reply" | "edit" | "delete" | "copy" | "forward" | "openThread" | "openSettings";
 
 export interface DesktopShortcutInput {
   key: string;
@@ -198,6 +180,7 @@ export function resolveDesktopShortcut(input: DesktopShortcutInput): DesktopShor
   if (input.primary && key === "f") return "search";
   if (input.primary && key === "n") return "newConversation";
   if (input.primary && input.shift && key === "d") return "toggleDetails";
+  if (input.primary && key === ",") return "openSettings";
   if (input.alt && key === "arrowup") return "previousConversation";
   if (input.alt && key === "arrowdown") return "nextConversation";
   if (input.scope === "composer" && key === "enter") return input.primary ? "send" : "newline";

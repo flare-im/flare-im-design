@@ -50,6 +50,35 @@ class FlareOverlayTest {
         assertEquals(720.dp, flareModalWidth(720.dp, 1280.dp))
     }
 
+    @Test fun theCommandPaletteFitsShortAndNarrowWindowsAndStopsAtItsOwnLimits() {
+        val width = FlareSizes.componentCommandPaletteMaxWidth
+        val height = FlareSizes.componentCommandPaletteMaxHeight
+        val margin = FlareSizes.spacingXl * 2
+        assertEquals(width, flareModalWidth(width, width + margin))
+        assertEquals(width - margin, flareModalWidth(width, width))
+        assertEquals(height, flareOverlayMaxHeight(height, height + margin))
+        assertEquals(height - margin, flareOverlayMaxHeight(height, height, ceiling = height - margin))
+    }
+
+    @Test fun createGroupUsesTheLowerLimitBothAsASheetAndAsACenteredModal() {
+        val max = FlareSizes.componentCreateGroupSheetMaxHeight
+        val ratio = FlareSizes.componentCreateGroupSheetMaxHeightRatio
+        for (usable in listOf(0.dp, 400.dp, 800.dp, 1200.dp)) {
+            val expected = minOf(max, usable * ratio)
+            assertEquals(expected, flareSheetHeightCap(max, usable, ratio))
+            assertEquals(expected, flareOverlayMaxHeight(max, usable, maxHeightRatio = ratio))
+        }
+    }
+
+    @Test fun activityDetailUsesTheAvailableHeightAboveTheKeyboardAndKeepsMargins() {
+        val ratio = FlareSizes.componentMomentActivityDetailMaxHeightRatio
+        val margin = FlareSizes.spacingXl * 2
+        for (usable in listOf(0.dp, 200.dp, 400.dp, 1200.dp)) {
+            val expected = minOf(usable * ratio, (usable - margin).coerceAtLeast(0.dp))
+            assertEquals(expected, flareOverlayMaxHeight(null, usable, ceiling = usable - margin, maxHeightRatio = ratio))
+        }
+    }
+
     @Test fun theHeightCapDefaultsTo72PercentAndNeverPassesTheCeiling() {
         assertEquals(720.dp, flareOverlayMaxHeight(null, available = 1000.dp))
         assertEquals(400.dp, flareOverlayMaxHeight(400.dp, available = 1000.dp))

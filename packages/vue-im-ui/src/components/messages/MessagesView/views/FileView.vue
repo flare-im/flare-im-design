@@ -56,12 +56,15 @@ const fileRequest = computed(() =>
 );
 const resolvedFile = useResolvedMediaUrl(fileRequest);
 
-const lifecycle = computed<MessageMediaDownloadUiState>(() => {
+type CardState = Exclude<MessageMediaDownloadUiState, "moved" | "failed">;
+const lifecycle = computed<CardState>(() => {
+  // A moved file or a failed download is said by the bubble's issue row; the card's key is a download again.
+  if (props.mediaState === "moved" || props.mediaState === "failed") return "idle";
   if (props.mediaState) return props.mediaState;
   if (props.mediaAction === "openFolder") return "openFolder";
   return "idle";
 });
-const state = computed<MessageMediaDownloadUiState | "unavailable">(() => {
+const state = computed<CardState | "unavailable">(() => {
   if (lifecycle.value !== "idle") return lifecycle.value;
   if (!props.mediaAction && !resolvedFile.url.value && !resolvedFile.loading.value) return "unavailable";
   return "idle";

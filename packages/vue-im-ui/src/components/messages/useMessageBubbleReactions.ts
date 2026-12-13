@@ -35,7 +35,7 @@ export function useMessageBubbleReactions(
     deliveryStatus: ComputedRef<MessageStatusState>;
     metaPlacement: ComputedRef<FlareMessageMetaPlacement>;
     readSummary: ComputedRef<MessageLike["readSummary"]>;
-    metaListeners: ComputedRef<{ onResend?: () => void; onReadReceiptOpen?: () => void }>;
+    metaListeners: ComputedRef<{ onReadReceiptOpen?: () => void }>;
     onReact: (emoji: string) => void;
   },
 ) {

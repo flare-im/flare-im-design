@@ -43,8 +43,7 @@ final class VisualSnapshotTests: XCTestCase {
     @MainActor
     private func nativeSnapshot<Content: View>(_ view: Content, size: NSSize, name: String) throws -> Data {
         _ = NSApplication.shared
-        // Two host settings change the drawing, so the snapshot fixes both. Reduce Motion turns the sending
-        // spinner into a clock (CI runners have it on). The system's preferred language picks the glyph of
+        // Fix the host settings for all baselines. The system's preferred language picks the glyph of
         // East Asian ambiguous punctuation: a zh-Hans system draws the meta row's "·" from the CJK font, wider
         // than an en-US system's. Typeset as en-US, both systems draw the narrow one (a zh-Hans typesetting
         // language does not bring the CJK glyph back on an en-US system), so the baselines are drawn with
@@ -96,8 +95,8 @@ final class VisualSnapshotTests: XCTestCase {
         let png = try nativeSnapshot(view, size: NSSize(width: 420, height: 80), name: "swiftui-message-meta")
 
         var root = URL(fileURLWithPath: #filePath)
-        for _ in 0..<5 { root.deleteLastPathComponent() }
-        let baseline = root.appendingPathComponent("tests/visual/ios/baselines/swiftui-message-meta.png")
+        for _ in 0..<3 { root.deleteLastPathComponent() }
+        let baseline = root.appendingPathComponent("Snapshots/swiftui-message-meta.png")
         if ProcessInfo.processInfo.environment["UPDATE_GOLDENS"] == "1" {
             try FileManager.default.createDirectory(at: baseline.deletingLastPathComponent(), withIntermediateDirectories: true)
             try png.write(to: baseline)

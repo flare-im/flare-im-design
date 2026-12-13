@@ -22,9 +22,40 @@ final class SheetFillAndPickerHostTests: XCTestCase {
         XCTAssertFalse(BottomSheetView<EmptyView>.drawsTitle(title: nil, titleHidden: false, fill: true, ownHeader: false))
     }
 
+    @MainActor
     func testAFilledSheetTakesItsWholeCap() {
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.fillDetents(cap: 540), [.height(540)])
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.fillDetents(cap: nil), [.large], "no host to measure: large")
+        typealias Panel = MessageSheetOverlay<EmptyView>
+        let viewport = CGSize(width: 390, height: 800)
+        let limits = Panel.panelLimit(available: viewport, requested: 540)
+        XCTAssertEqual(Panel.panelHeight(fill: true, measured: 120, cap: limits.height), 540)
+        XCTAssertEqual(Panel.panelLimit(available: viewport).height, 576)
+        XCTAssertEqual(Panel.panelLimit(available: viewport, requested: 900).height, 576)
+    }
+
+    @MainActor
+    func testCreateGroupCapAppliesBothLimitsInSheetAndDialogForms() {
+        typealias Panel = MessageSheetOverlay<EmptyView>
+        let maximum = FlareSizes.componentCreateGroupSheetMaxHeight
+        let ratio = FlareSizes.componentCreateGroupSheetMaxHeightRatio
+        for height: CGFloat in [0, 500, 800, 1200] {
+            let expected = min(maximum, height * ratio)
+            let limit = Panel.panelLimit(available: CGSize(width: 390, height: height), requested: maximum, ratio: ratio)
+            XCTAssertEqual(limit.height, expected)
+            XCTAssertEqual(FlareOverlayRules.maxHeight(requested: maximum, available: height, ratio: ratio), expected)
+        }
+        let detailRatio = FlareSizes.componentMomentActivityDetailMaxHeightRatio
+        XCTAssertEqual(FlareOverlayRules.maxHeight(requested: nil, available: 1000, ratio: detailRatio), 880)
+        XCTAssertEqual(FlareOverlayRules.maxHeight(requested: nil, available: 500, ratio: 2), 500)
+        XCTAssertEqual(FlareOverlayRules.maxHeight(requested: nil, available: 500, ratio: -1), 0)
+    }
+
+    @MainActor
+    func testCommandPaletteCapsTheSurfaceOnBothAxes() throws {
+        let palette = CommandPaletteView(open: true, query: "", groups: [], label: "Actions", placeholder: "Search",
+                                         emptyText: "Empty", onQueryChange: { _ in }, onInvoke: { _ in }, onClose: {})
+        let frame = try palette.inspect().find(ViewType.VStack.self).flexFrame()
+        XCTAssertEqual(frame.maxWidth, FlareSizes.componentCommandPaletteMaxWidth)
+        XCTAssertEqual(frame.maxHeight, FlareSizes.componentCommandPaletteMaxHeight)
     }
 
     @MainActor

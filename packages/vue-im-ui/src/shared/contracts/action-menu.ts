@@ -31,6 +31,8 @@ export interface FlareActionItem<TIcon = string> {
   pressed?: boolean;
   /** Destructive: drawn in the error text colour. */
   danger?: boolean;
+  /** Opens a panel of its own in place of the menu (a message's 表情回应 ›): drawn with a chevron. Vue only so far. */
+  submenu?: boolean;
 }
 
 /** How a menu appears: `auto` is a bottom sheet on phones and a menu anchored to its trigger elsewhere. */

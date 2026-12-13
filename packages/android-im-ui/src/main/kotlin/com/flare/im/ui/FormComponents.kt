@@ -21,7 +21,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,39 +39,30 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -78,19 +73,26 @@ internal fun FlareControlSize.visualHeight(): Dp = when (this) {
     FlareControlSize.Lg -> FlareSizes.controlHeightLg
 }
 
+internal val FlareControlSize.fieldFont: TextUnit
+    get() = when (this) {
+        FlareControlSize.Sm -> FlareSizes.fontSizeMd
+        FlareControlSize.Md -> FlareSizes.fontSizeLg
+        FlareControlSize.Lg -> FlareSizes.fontSizeXl
+    }
+
+internal val FlareControlSize.fieldInset: Dp
+    get() = when (this) {
+        FlareControlSize.Sm -> FlareSizes.spacing2sm
+        FlareControlSize.Md -> FlareSizes.spacingMd
+        FlareControlSize.Lg -> FlareSizes.spacing2md
+    }
+
 private data class SizeSpec(val hPad: Dp, val font: Int)
 
 private fun sizeSpec(size: FlareControlSize) = when (size) {
     FlareControlSize.Sm -> SizeSpec(FlareSizes.controlPadXSm, FlareSizes.fontSizeMd.value.toInt())
     FlareControlSize.Md -> SizeSpec(FlareSizes.controlPadXMd, FlareSizes.fontSizeLg.value.toInt())
     FlareControlSize.Lg -> SizeSpec(FlareSizes.controlPadXLg, FlareSizes.fontSizeXl.value.toInt())
-}
-
-/** Select trigger uses input-style (tighter) horizontal padding, not button padding. */
-private fun selectHPad(size: FlareControlSize) = when (size) {
-    FlareControlSize.Sm -> 10
-    FlareControlSize.Md -> 12
-    FlareControlSize.Lg -> 14
 }
 
 // MARK: - Button
@@ -141,7 +143,7 @@ fun Button(
     // Hover only ever comes from a pointer (mouse, stylus), so touch never sees the hover fill.
     val hovered by interactionSource.collectIsHoveredAsState()
     val textFocus = appearance == FlareButtonAppearance.Text && focused && !off
-    val background = if (textFocus) fg.copy(alpha = 0.1f) else fill
+    val background = if (textFocus) fg.copy(alpha = FlareOpacity.tintWeak) else fill
     val (hoverFill, pressedFill) = buttonFeedbackFills(variant, appearance, colors)
     // §7 / §12.10: pressed takes the pressed fill and 0.98 (`transitions.fast`); reduced motion keeps the colour only.
     val shownFill by animateColorAsState(
@@ -158,7 +160,7 @@ fun Button(
         .defaultMinSize(minHeight = if (appearance == FlareButtonAppearance.Text) FlareSizes.touchTarget else size.visualHeight(), minWidth = if (appearance == FlareButtonAppearance.Text) FlareSizes.touchTarget else 0.dp)
         .graphicsLayer { scaleX = scale; scaleY = scale }
         // Before the fill: a disabled button fades whole, fill and label, like the web's `opacity`.
-        .flareDimmed(if (disabled || onClick == null) 0.5f else 1f)
+        .flareDimmed(if (disabled || onClick == null) FlareOpacity.disabled else 1f)
         .clip(shape).background(shownFill)
         .border(1.dp, borderColor, shape)
     m = m.clickable(interactionSource = interactionSource, indication = androidx.compose.foundation.LocalIndication.current,
@@ -172,7 +174,7 @@ fun Button(
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs, Alignment.CenterHorizontally),
     ) {
         if (loading) {
-            CircularProgressIndicator(Modifier.size(15.dp), color = fg, strokeWidth = 2.dp)
+            BusySpinner(FlareSizes.iconSizeSm, fg, flareStrings().loading)
         } else if (icon != null) {
             FlareIcon(name = icon, size = (spec.font + 4).dp, tint = fg)
         }
@@ -282,7 +284,8 @@ fun IconButton(
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(dimDp).graphicsLayer { scaleX = scale; scaleY = scale }.flareDimmed(if (disabled) 0.45f else 1f).clip(shape).background(bg),
+            Modifier.size(dimDp).graphicsLayer { scaleX = scale; scaleY = scale }
+                .flareDimmed(if (disabled) FlareOpacity.disabled else 1f).clip(shape).background(bg),
             contentAlignment = Alignment.Center,
         ) { FlareIcon(name = icon, size = glyphDp, tint = fg, contentDescription = contentDescription) }
         if (dot) Box(
@@ -310,7 +313,7 @@ fun FormField(
         if (label != null || counter != null) {
             Row(Modifier.fillMaxWidth()) {
                 if (label != null) Text(label, color = colors.textSecondary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeMd)
-                if (required) Text("*", color = colors.errorText, fontSize = FlareSizes.fontSizeMd, modifier = Modifier.padding(start = 2.dp))
+                if (required) Text("*", color = colors.errorText, fontSize = FlareSizes.fontSizeMd, modifier = Modifier.padding(start = FlareSizes.spacing3xs))
                 if (counter != null) {
                     Spacer(Modifier.weight(1f))
                     Text(counter, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
@@ -333,7 +336,7 @@ fun Switch(value: Boolean, disabled: Boolean = false, onChange: ((Boolean) -> Un
     Box(
         Modifier.sizeIn(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget)
             .toggleable(value = value, enabled = !disabled && onChange != null, role = Role.Switch) { onChange?.invoke(it) }
-            .flareDimmed(if (disabled) 0.5f else 1f),
+            .flareDimmed(if (disabled) FlareOpacity.disabled else 1f),
         contentAlignment = Alignment.Center,
     ) { FlareSwitchTrack(value) }
 }
@@ -376,7 +379,7 @@ fun Checkbox(
     val on = value || indeterminate
     Row(
         Modifier.sizeIn(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget)
-            .flareDimmed(if (disabled) 0.5f else 1f)
+            .flareDimmed(if (disabled) FlareOpacity.disabled else 1f)
             .triStateToggleable(
                 state = when { indeterminate -> ToggleableState.Indeterminate; value -> ToggleableState.On; else -> ToggleableState.Off },
                 enabled = !disabled && onChange != null,
@@ -466,7 +469,7 @@ fun RadioGroup(
         val on = o.value == value
         Row(
             Modifier.sizeIn(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget)
-                .flareDimmed(if (o.disabled) 0.5f else 1f)
+                .flareDimmed(if (o.disabled) FlareOpacity.disabled else 1f)
                 .selectable(selected = on, enabled = !o.disabled && onSelect != null, role = Role.RadioButton) { onSelect?.invoke(o.value) },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
         ) {
@@ -482,14 +485,7 @@ fun RadioGroup(
     else Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(18.dp)) { options.forEach { row(it) } }
 }
 
-// MARK: - Select
-
-/**
- * Select — adaptive: on a native app (always mobile) it presents its options as
- * a bottom sheet. The trigger is a token-styled pill; the sheet lists options
- * with the selected row on brand primary + a check. Spec: Form/Select.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Single choice in a scrollable kit sheet, with the selected row and disabled options announced. */
 @Composable
 fun Select(
     options: List<FlareSelectOption>,
@@ -500,81 +496,41 @@ fun Select(
     title: String? = null,
     onChange: ((String) -> Unit)? = null,
 ) {
-    val colors = flareColors()
-    var open by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val spec = sizeSpec(size)
     val current = options.firstOrNull { it.value == value }
-    val shape = RoundedCornerShape(FlareSizes.radiusLg)
-    val source = remember { MutableInteractionSource() }
-    val active = (open || source.collectIsFocusedAsState().value) && !disabled
-    val halo = colors.focusRing
-
-    Row(
-        Modifier.height(size.visualHeight()).defaultMinSize(minWidth = 160.dp)
-            // §12.22: open or focused, a 1px `borderSelected` edge plus a 3px `focusRing` halo (Vue Select).
-            .drawBehind {
-                if (active) {
-                    val width = 3.dp.toPx()
-                    drawRoundRect(halo, topLeft = androidx.compose.ui.geometry.Offset(-width / 2, -width / 2),
-                        size = androidx.compose.ui.geometry.Size(this.size.width + width, this.size.height + width),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(FlareSizes.radiusLg.toPx() + width / 2),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width))
+    PickerField(current?.label, placeholder, size, disabled, PickerFieldKind.Select) { dismiss ->
+        BottomSheet(onClose = dismiss, title = title ?: placeholder, presentation = FlareSheetPresentation.Sheet) {
+            val state = rememberLazyListState(initialFirstVisibleItemIndex = options.indexOfFirst { it.value == value }.coerceAtLeast(0))
+            LazyColumn(
+                Modifier.fillMaxWidth().selectableGroup(), state = state,
+                contentPadding = PaddingValues(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+            ) {
+                items(options) { option ->
+                    SelectOption(option, option.value == value) {
+                        dismiss()
+                        onChange?.invoke(option.value)
+                    }
                 }
             }
-            .clip(shape).background(colors.bgSecondary)
-            .border(1.dp, if (active) colors.borderSelected else colors.borderPrimary, shape)
-            .flareDimmed(if (disabled) 0.55f else 1f)
-            // 停用要写进 clickable 里,而不是把整条 clickable 换掉 —— 换掉就连
-            // Role.Button 和 disabled 状态一起丢了,读屏会把它念成普通一行文字。
-            .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current,
-                enabled = !disabled, role = Role.Button) { open = true }
-            .padding(horizontal = selectHPad(size).dp),
+        }
+    }
+}
+
+@Composable
+private fun SelectOption(option: FlareSelectOption, selected: Boolean, onSelect: () -> Unit) {
+    val colors = flareColors()
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacing3xs)
+            .heightIn(min = FlareSizes.touchTarget).clip(RoundedCornerShape(FlareSizes.radiusLg))
+            .flareDimmed(if (option.disabled) FlareOpacity.disabled else 1f)
+            .selectable(selected, enabled = !option.disabled, role = Role.RadioButton, onClick = onSelect)
+            .padding(horizontal = FlareSizes.spacingLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            current?.label ?: (placeholder ?: ""),
-            color = if (current != null) colors.textPrimary else colors.textTertiary,
-            fontSize = spec.font.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            option.label, color = if (selected) colors.primaryText else colors.textPrimary,
+            fontSize = FlareSizes.fontSize2xl, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(FlareSizes.spacingSm))
-        Icon(Icons.Outlined.ExpandMore, contentDescription = null, tint = colors.textTertiary,
-            modifier = Modifier.size(FlareSizes.iconSizeSm).rotate(if (open) 180f else 0f))
-    }
-
-    if (open) {
-        ModalBottomSheet(
-            onDismissRequest = { open = false },
-            sheetState = sheetState,
-            containerColor = colors.bgPrimary,
-        ) {
-            val heading = title ?: placeholder
-            if (heading != null) {
-                Text(
-                    heading,
-                    color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = FlareSizes.spacing2sm), textAlign = TextAlign.Center,
-                )
-            }
-            Column(Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs)) {
-                options.forEach { o ->
-                    val selected = o.value == value
-                    Row(
-                        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(FlareSizes.radiusLg))
-                            .flareDimmed(if (o.disabled) 0.4f else 1f)
-                            .clickable(enabled = !o.disabled, role = Role.Button) { onChange?.invoke(o.value); open = false }
-                            .padding(horizontal = FlareSizes.spacingLg),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(o.label, color = if (selected) colors.primaryText else colors.textPrimary,
-                            fontSize = FlareSizes.fontSize2xl, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            modifier = Modifier.weight(1f))
-                        if (selected) Icon(Icons.Outlined.Check, contentDescription = null, tint = colors.primaryText, modifier = Modifier.size(19.dp))
-                    }
-                }
-                Spacer(Modifier.height(FlareSizes.spacingSm))
-            }
-        }
+        if (selected) FlareIcon("check", FlareSizes.iconSizeMd, colors.primaryText)
     }
 }

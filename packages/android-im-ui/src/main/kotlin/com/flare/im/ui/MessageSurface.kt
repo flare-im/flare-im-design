@@ -48,7 +48,10 @@ enum class FlareMessageMetaPlacement(val wire: String) {
  * The core SDK's group read summary of the viewer's own message (`MessageReceiptView.readSummary`). Spec: dataTypes
  * `MessageReadSummary`. Absent in single chats, in groups above the large-group threshold and before the SDK has data.
  */
-data class FlareMessageReadSummary(val readCount: Int, val unreadCount: Int, val total: Int)
+data class FlareMessageReadSummary(val readCount: Int, val unreadCount: Int, val total: Int) {
+    /** Subtract after checking the bounds to avoid overflow on malformed summaries. */
+    val valid: Boolean get() = readCount >= 0 && unreadCount >= 0 && total > 0 && readCount == total - unreadCount
+}
 
 /**
  * The facts [flareMessageSurface] reads. [contentType] is the spec vocabulary (`text`, `richText`, `image`,
@@ -251,9 +254,6 @@ internal fun flareIsSingleEmoji(text: String): Boolean {
 /** The colour family of the meta: the outgoing bubble's foreground, or the default palette. */
 enum class FlareMessageMetaTone { Default, OnOutgoing }
 
-/** What the retry is when an outgoing message failed: the failed glyph, or the "Failed to send. Retry" text key. */
-enum class FlareMessageRetryControl { Glyph, Text }
-
 /**
  * Where the meta of a row sits (spec/message-meta-placement-vectors.json `rules.placement`): a text bubble inline after
  * its last line, any other bubble in its own footer row, bare media and cards below the surface, centred rows nowhere.
@@ -296,74 +296,79 @@ fun flareMessageMetaTone(placement: FlareMessageMetaPlacement, self: Boolean, st
         (placement == FlareMessageMetaPlacement.Inline || placement == FlareMessageMetaPlacement.BubbleFooter)
     ) FlareMessageMetaTone.OnOutgoing else FlareMessageMetaTone.Default
 
-/** The retry of a failed outgoing message: the glyph inside a bubble, the text key below a surface; none otherwise. */
-fun flareMessageRetryControl(placement: FlareMessageMetaPlacement, self: Boolean, status: FlareMessageDeliveryStatus): FlareMessageRetryControl? {
-    if (!self || status != FlareMessageDeliveryStatus.Failed) return null
-    return when (placement) {
-        FlareMessageMetaPlacement.Inline, FlareMessageMetaPlacement.BubbleFooter -> FlareMessageRetryControl.Glyph
-        FlareMessageMetaPlacement.Below -> FlareMessageRetryControl.Text
-        FlareMessageMetaPlacement.None -> null
+// ── receipt ─────────────────────────────────────────────────────────────────
+
+/** The marks in spec/message-receipt-vectors.json. Failed belongs outside the message. */
+enum class FlareMessageReceiptMark(val wire: String) {
+    Dots("dots"), Clock("clock"), Check("check"), DoubleCheck("doubleCheck"), Failed("failed"), Ring("ring"),
+}
+
+/** A validated group receipt. Both the sector and its accessible name come from the same snapshot. */
+class FlareMessageReadRing internal constructor(private val summary: FlareMessageReadSummary) {
+    enum class State { None, Partial, All }
+
+    val state = when {
+        summary.readCount == 0 -> State.None
+        summary.unreadCount == 0 -> State.All
+        else -> State.Partial
+    }
+    val fraction: Float = summary.readCount.toFloat() / summary.total
+
+    fun label(strings: FlareStrings): String = if (state == State.All) strings.messageReadSummaryAllRead
+        else strings.messageReadRing
+            .replace("{read}", summary.readCount.toString())
+            .replace("{unread}", summary.unreadCount.toString())
+
+    fun buttonLabel(strings: FlareStrings, locale: Locale): String =
+        label(strings) + receiptSeparator(locale) + strings.messageReadRingOpen
+}
+
+private fun receiptSeparator(locale: Locale) = if (locale.language == "zh") "，" else ", "
+
+/** No mark for an incoming message. Only a validated [ring] can open the group read list. */
+class FlareMessageReceiptPresentation internal constructor(
+    val mark: FlareMessageReceiptMark?,
+    val ring: FlareMessageReadRing? = null,
+) {
+    /** A timeline row reserves the failure for its external retry control. */
+    internal val metaMark: FlareMessageReceiptMark? get() = mark?.takeUnless { it == FlareMessageReceiptMark.Failed }
+
+    fun label(strings: FlareStrings, resendDisabledReason: String? = null): String = when (mark) {
+        null -> ""
+        FlareMessageReceiptMark.Dots -> strings.messagePending
+        FlareMessageReceiptMark.Clock -> strings.messageSending
+        FlareMessageReceiptMark.Check -> strings.messageSent
+        FlareMessageReceiptMark.DoubleCheck -> strings.messagePeerRead
+        FlareMessageReceiptMark.Failed -> resendDisabledReason ?: strings.messageSendFailedRetry
+        FlareMessageReceiptMark.Ring -> requireNotNull(ring).label(strings)
     }
 }
 
-// ── receipt ─────────────────────────────────────────────────────────────────
-
-/** The receipt glyphs; delivered has none (a single check is the server, a double check is read). */
-enum class FlareMessageReceiptGlyph(val wire: String) {
-    Clock("clock"), Spinner("spinner"), Check("check"), DoubleCheck("doubleCheck"), Alert("alert");
-}
-
-/** The read summary that replaces the check glyph: "{count} unread", or "read by all" when [unreadCount] is 0. */
-data class FlareMessageReadSummaryText(val unreadCount: Int) {
-    val allRead: Boolean get() = unreadCount == 0
-
-    fun text(strings: FlareStrings): String =
-        if (allRead) strings.messageReadSummaryAllRead else strings.messageReadSummaryUnread.replace("{count}", unreadCount.toString())
-}
-
-/** What the receipt of one row draws: a glyph, a read summary, or nothing (incoming messages). */
-data class FlareMessageReceiptPresentation(val glyph: FlareMessageReceiptGlyph?, val summary: FlareMessageReadSummaryText?)
-
-fun flareMessageReceiptGlyph(status: FlareMessageDeliveryStatus): FlareMessageReceiptGlyph = when (status) {
-    FlareMessageDeliveryStatus.Pending -> FlareMessageReceiptGlyph.Clock
-    FlareMessageDeliveryStatus.Sending -> FlareMessageReceiptGlyph.Spinner
-    FlareMessageDeliveryStatus.Sent -> FlareMessageReceiptGlyph.Check
-    FlareMessageDeliveryStatus.Read -> FlareMessageReceiptGlyph.DoubleCheck
-    FlareMessageDeliveryStatus.Failed -> FlareMessageReceiptGlyph.Alert
-}
-
-/**
- * The receipt of one row (spec/message-receipt-vectors.json): incoming messages draw none; the viewer's own messages in a
- * group with an SDK read summary, sent or read, draw the summary in place of the glyph; every other own message draws
- * its status glyph. A single chat never shows a summary, whatever the SDK passed.
- */
+/** A group without a usable summary cannot assert a peer read, even with a read status. */
 fun flareMessageReceiptPresentation(
     conversationKind: FlareConversationKind,
     self: Boolean,
     status: FlareMessageDeliveryStatus,
     readSummary: FlareMessageReadSummary?,
 ): FlareMessageReceiptPresentation {
-    if (!self) return FlareMessageReceiptPresentation(null, null)
-    val summarised = readSummary != null && conversationKind == FlareConversationKind.Group &&
-        (status == FlareMessageDeliveryStatus.Sent || status == FlareMessageDeliveryStatus.Read)
-    if (summarised) return FlareMessageReceiptPresentation(null, FlareMessageReadSummaryText(readSummary!!.unreadCount.coerceAtLeast(0)))
-    return FlareMessageReceiptPresentation(flareMessageReceiptGlyph(status), null)
+    if (!self) return FlareMessageReceiptPresentation(null)
+    val group = conversationKind == FlareConversationKind.Group
+    val mark = when (status) {
+        FlareMessageDeliveryStatus.Pending -> FlareMessageReceiptMark.Dots
+        FlareMessageDeliveryStatus.Sending -> FlareMessageReceiptMark.Clock
+        FlareMessageDeliveryStatus.Failed -> FlareMessageReceiptMark.Failed
+        FlareMessageDeliveryStatus.Sent, FlareMessageDeliveryStatus.Read -> when {
+            group && readSummary?.valid == true -> return FlareMessageReceiptPresentation(
+                FlareMessageReceiptMark.Ring, FlareMessageReadRing(readSummary),
+            )
+            !group && status == FlareMessageDeliveryStatus.Read -> FlareMessageReceiptMark.DoubleCheck
+            else -> FlareMessageReceiptMark.Check
+        }
+    }
+    return FlareMessageReceiptPresentation(mark)
 }
 
-/** The spoken name of a receipt glyph. */
-fun flareMessageStatusLabel(status: FlareMessageDeliveryStatus, strings: FlareStrings): String = when (status) {
-    FlareMessageDeliveryStatus.Pending -> strings.messagePending
-    FlareMessageDeliveryStatus.Sending -> strings.messageSending
-    FlareMessageDeliveryStatus.Sent -> strings.messageSent
-    FlareMessageDeliveryStatus.Read -> strings.messageRead
-    FlareMessageDeliveryStatus.Failed -> strings.messageFailed
-}
-
-/**
- * One reading unit per row (spec/message-receipt-vectors.json `rules.accessibilityLabel`): the sender, the content
- * summary, the time and — for the viewer's own messages — the status ("Failed to send. Retry" when it failed) or the read
- * summary that replaces the glyph. Empty parts are skipped; parts are joined with the locale's list separator.
- */
+/** One spoken name per message, using the same presentation as the visible mark. */
 fun flareMessageAccessibilityLabel(
     sender: String,
     preview: String,
@@ -374,14 +379,9 @@ fun flareMessageAccessibilityLabel(
     locale: Locale,
     conversationKind: FlareConversationKind = FlareConversationKind.Single,
     readSummary: FlareMessageReadSummary? = null,
+    resendDisabledReason: String? = null,
 ): String {
     val receipt = flareMessageReceiptPresentation(conversationKind, self, status, readSummary)
-    val state = when {
-        !self -> ""
-        receipt.summary != null -> receipt.summary.text(strings)
-        status == FlareMessageDeliveryStatus.Failed -> strings.messageSendFailedRetry
-        else -> flareMessageStatusLabel(status, strings)
-    }
-    val separator = if (locale.language == "zh") "，" else ", "
-    return listOf(sender, preview, time, state).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(separator)
+    return listOf(sender, preview, time, receipt.label(strings, resendDisabledReason))
+        .map { it.trim() }.filter { it.isNotEmpty() }.joinToString(receiptSeparator(locale))
 }

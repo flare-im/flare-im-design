@@ -1,15 +1,33 @@
 package com.flare.im.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+
+/** Prefer the actual tile when pictures look alike. A detached ambiguous selection cannot be saved. */
+fun FlareImageGroupContent.indexOfPicture(picked: FlareImageContent): Int? {
+    val exact = images.indexOfFirst { it === picked }
+    if (exact >= 0) return exact.takeIf { it == images.indexOfLast { image -> image === picked } }
+    return images.indexOf(picked).takeIf { it >= 0 && it == images.lastIndexOf(picked) }
+}
+
+internal fun albumDownloadStateKey(messageId: String, index: Int) = "${messageId}#image:$index"
 
 /** Download state for one item, including each picture in an album. */
 fun flareMediaDownloadStateKey(message: FlareMessageData, picked: FlareMessageContent): String? {
+    if (!message.canShowMedia) return null
     val album = message.content as? FlareImageGroupContent
     if (album != null) {
-        val index = (picked as? FlareImageContent)?.let(album.images::indexOf) ?: -1
-        return if (index >= 0) "${message.id}#image:$index" else null
+        val index = (picked as? FlareImageContent)?.let(album::indexOfPicture) ?: return null
+        return albumDownloadStateKey(message.id, index)
     }
-    return if (picked is FlareImageContent || picked is FlareVideoContent || picked is FlareFileContent) message.id else null
+    if (picked != message.content) return null
+    return when (picked) {
+        is FlareImageContent, is FlareVideoContent, is FlareFileContent, is FlareAudioContent -> message.id
+        else -> null
+    }
 }
 
 /*
@@ -17,26 +35,51 @@ fun flareMediaDownloadStateKey(message: FlareMessageData, picked: FlareMessageCo
  * is shared with the other three kits (`spec/image-gallery-vectors.json`).
  */
 
-/** One picture of the gallery: the message it belongs to, its place in that message, and the picture. */
-data class FlareImageGalleryItem(val messageId: String, val index: Int, val image: FlareImageContent) {
+/** A gallery page retains its original album index and the display labels of its own message. */
+data class FlareImageGalleryItem(
+    val messageId: String,
+    val index: Int,
+    val image: FlareImageContent,
+    val senderName: String = "",
+    val timeLabel: String = "",
+) {
     /** The address the preview loads: the picture's local copy, else the full-size image, else its thumbnail ([flarePictureSource]). */
     val source: String get() = flarePictureSource(image, preferThumbnail = false).src
+
+    /** The strip follows the same local-copy preference and URL policy as the image body. */
+    internal val thumbnailSource: String? get() = flarePlayableMediaUrl(flarePictureSource(image).src)
+
+    internal val selection: FlareMediaPresentation.Gallery get() = FlareMediaPresentation.Gallery(messageId, index)
+
+    /** Recover this tile from the latest row before handing anything to the host, including equal-looking photos. */
+    internal fun currentPicture(owner: FlareMessageData): FlareImageContent? {
+        if (owner.id != messageId || !owner.canShowMedia) return null
+        val current = when (val content = owner.content) {
+            is FlareImageContent -> content.takeIf { index == 0 }
+            is FlareImageGroupContent -> content.images.getOrNull(index)
+            else -> null
+        }
+        return current?.takeIf { it == image }
+    }
 }
 
+internal val FlareMessageData.canShowMedia: Boolean
+    get() = !isSystem && !isRecalled && !isDeleted && (lifecycle?.ephemeral ?: FlareMessageEphemeralState.None) == FlareMessageEphemeralState.None
+
 /**
- * Every picture of every image and album message in [messages] (timeline order, oldest first), skipping recalled
+ * Every picture of every image and album message in [messages] (timeline order, oldest first), skipping removed
  * messages and pictures with nothing to load.
  */
 fun flareImageGalleryItems(messages: List<FlareMessageData>): List<FlareImageGalleryItem> = buildList {
     for (message in messages) {
-        if (message.isRecalled) continue
+        if (!message.canShowMedia) continue
         val images = when (val content = message.content) {
             is FlareImageContent -> listOf(content)
             is FlareImageGroupContent -> content.images
             else -> emptyList()
         }
         images.forEachIndexed { index, image ->
-            val item = FlareImageGalleryItem(message.id, index, image)
+            val item = FlareImageGalleryItem(message.id, index, image, message.senderName, message.timeLabel)
             if (item.source.isNotBlank()) add(item)
         }
     }
@@ -53,13 +96,62 @@ fun flareImageGalleryStart(items: List<FlareImageGalleryItem>, messageId: String
  */
 internal class FlareTimelineGallery(
     val items: List<FlareImageGalleryItem>,
-    val reveal: ((FlareImageGalleryItem) -> Unit)? = null,
-    val stateKey: (FlareImageGalleryItem) -> String = { it.messageId },
-    val download: ((FlareImageGalleryItem) -> Unit)?,
+    private val reveal: ((FlareImageGalleryItem) -> Unit)? = null,
+    private val stateKey: (FlareImageGalleryItem) -> String? = { it.messageId },
+    private val download: ((FlareImageGalleryItem) -> Unit)?,
+) {
+    /** Resolve the original message and tile again after every timeline change. Never fall through to a neighbour. */
+    fun page(selection: FlareMediaPresentation.Gallery): GalleryPage? {
+        val index = flareImageGalleryStart(items, selection.messageId, selection.index) ?: return null
+        val item = items[index]
+        return GalleryPage(
+            index, item, stateKey(item),
+            onDownload = download?.let { save -> { save(item) } },
+            onReveal = if (download == null) null else reveal?.let { show -> { show(item) } },
+        )
+    }
+}
+
+internal data class GalleryPage(
+    val index: Int,
+    val item: FlareImageGalleryItem,
+    val stateKey: String?,
+    val onDownload: (() -> Unit)?,
+    val onReveal: (() -> Unit)?,
 )
 
 /** The gallery of the enclosing [MessageList]; null outside one. */
 internal val LocalFlareImageGallery = staticCompositionLocalOf<FlareTimelineGallery?> { null }
+
+/** Look up the live row when a control is pressed, even if its old and new image objects compare equal. */
+@Composable
+internal fun rememberTimelineGallery(
+    messages: List<FlareMessageData>,
+    onDownload: ((FlareMessageData, FlareMessageContent) -> Unit)?,
+    onReveal: ((FlareMessageData, FlareMessageContent) -> Unit)?,
+): FlareTimelineGallery {
+    val pictures = remember(messages) { flareImageGalleryItems(messages) }
+    val current by rememberUpdatedState(messages)
+    val download by rememberUpdatedState(onDownload)
+    val reveal by rememberUpdatedState(onReveal)
+    return remember(pictures, onDownload != null, onReveal != null) {
+        fun <T> withPicture(item: FlareImageGalleryItem, use: (FlareMessageData, FlareImageContent) -> T): T? {
+            val owner = current.firstOrNull { it.id == item.messageId } ?: return null
+            val picture = item.currentPicture(owner) ?: return null
+            return use(owner, picture)
+        }
+        FlareTimelineGallery(
+            pictures,
+            reveal = if (onReveal == null) null else ({ item ->
+                withPicture(item) { owner, picture -> reveal?.invoke(owner, picture) }
+            }),
+            download = if (onDownload == null) null else ({ item ->
+                withPicture(item) { owner, picture -> download?.invoke(owner, picture) }
+            }),
+            stateKey = { item -> withPicture(item, ::flareMediaDownloadStateKey) },
+        )
+    }
+}
 
 /**
  * What a tap on a picture opens: the timeline's gallery starting at it when the picture is in [gallery], each page
@@ -77,15 +169,6 @@ internal fun flareImagePresentation(
 ): FlareMediaPresentation {
     val alone = FlareMediaPresentation.Image(fallback, onDownload, messageId, onReveal)
     if (gallery == null || messageId == null) return alone
-    val items = gallery.items
-    val start = flareImageGalleryStart(items, messageId, index) ?: return alone
-    val download = gallery.download
-    val reveal = gallery.reveal
-    return FlareMediaPresentation.Gallery(
-        sources = items.map { it.source },
-        index = start,
-        onDownload = download?.let { save -> { page -> save(items[page]) } },
-        messageIds = items.map(gallery.stateKey),
-        onReveal = if (download == null) null else reveal?.let { show -> { page -> show(items[page]) } },
-    )
+    val start = flareImageGalleryStart(gallery.items, messageId, index) ?: return alone
+    return gallery.items[start].selection
 }

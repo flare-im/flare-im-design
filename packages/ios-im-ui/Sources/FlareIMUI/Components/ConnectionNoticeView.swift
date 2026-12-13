@@ -55,7 +55,7 @@ public struct ConnectionNoticeView: View {
                     .foregroundColor(colors.warningText)
                     .padding(.horizontal, FlareSizes.spacingSm)
                     .padding(.vertical, FlareSizes.spacing3xs)
-                    .background(Capsule().fill(colors.warning.opacity(0.10)))
+                    .background(Capsule().fill(colors.warning.opacity(FlareOpacity.tintWeak)))
             }
             if model.visible {
                 StatusBannerView(text: model.bannerText(strings), tone: model.tone ?? .info, pulse: model.pulse,

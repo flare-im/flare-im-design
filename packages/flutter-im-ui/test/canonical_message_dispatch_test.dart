@@ -20,12 +20,17 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(FlareVoiceMessage), findsOneWidget);
-    expect(find.text('7"'), findsOneWidget);
-    await tester.tap(find.text('7"'));
+    expect(find.byType(FlareVoicePlayer), findsOneWidget);
+    expect(find.text('0:07'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FlareVoicePlayer),
+        matching: find.byType(FlareIcon),
+      ),
+    );
     expect(opened, same(content));
     final body = find.descendant(
-      of: find.byType(FlareVoiceMessage),
+      of: find.byType(FlareVoicePlayer),
       matching: find.byType(Container),
     );
     for (final widget in tester.widgetList<Container>(body)) {
@@ -156,7 +161,7 @@ void main() {
     );
     expect(find.byType(FlareMessageMeta), findsOneWidget);
     expect(find.text('12:34'), findsOneWidget);
-    final text = tester.widget<Text>(find.text('7"'));
+    final text = tester.widget<Text>(find.text('0:07'));
     expect(
       text.style!.color,
       FlareColors.light.messageOutgoingForeground.withValues(alpha: 0.8),

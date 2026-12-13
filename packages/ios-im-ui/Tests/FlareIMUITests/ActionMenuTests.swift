@@ -130,7 +130,7 @@ final class ActionMenuTests: XCTestCase {
             FlareActionItem(id: "leave", label: "Leave", icon: "logout", group: "danger", danger: true),
         ]
         let sections = ActionMenuRules.sections(items)
-        let inspected = try menu.sheet(sections).inspect()
+        let inspected = try menu.panel(.openActions).rows.inspect()
         XCTAssertEqual(try inspected.accessibilityLabel().string(), "More")
         XCTAssertEqual(sections.count, 3, "one section per group run")
         // The drawn surface keeps the host's order — the reason the kit stopped using the system
@@ -151,10 +151,8 @@ final class ActionMenuTests: XCTestCase {
 
         // Destructive is the error colour now that the row is the kit's, not a system menu role.
         let colors = FlareColors.of(.light)
-        let leaveRow = try menu.row(items[2], colors).inspect()
-        XCTAssertEqual(try leaveRow.find(text: "Leave").attributes().foregroundColor(), colors.error)
-        let searchRow = try menu.row(items[0], colors).inspect()
-        XCTAssertEqual(try searchRow.find(text: "Search").attributes().foregroundColor(), colors.textPrimary,
+        XCTAssertEqual(try inspected.find(text: "Leave").attributes().foregroundColor(), colors.error)
+        XCTAssertEqual(try inspected.find(text: "Search").attributes().foregroundColor(), colors.textPrimary,
                        "a normal item is not tinted as destructive")
 
         try inspected.find(button: "Leave").tap()
@@ -167,11 +165,7 @@ final class ActionMenuTests: XCTestCase {
             FlareActionItem(id: "requests", label: "Requests", badge: "3", accessibilityLabel: "3 new requests"),
             FlareActionItem(id: "plain", label: "Plain"),
         ], accessibilityLabel: "Contacts", onSelect: { _ in }) { Text("Open") }
-        let sections = ActionMenuRules.sections([
-            FlareActionItem(id: "requests", label: "Requests", badge: "3", accessibilityLabel: "3 new requests"),
-            FlareActionItem(id: "plain", label: "Plain"),
-        ])
-        let inspected = try menu.sheet(sections).inspect()
+        let inspected = try menu.panel(.openActions).rows.inspect()
         XCTAssertEqual(try inspected.find(button: "Requests  3").accessibilityLabel().string(), "3 new requests")
         XCTAssertThrowsError(try inspected.find(button: "Plain").accessibilityLabel(), "no override, the row's own text stays")
     }
@@ -190,4 +184,9 @@ final class ActionMenuTests: XCTestCase {
         XCTAssertThrowsError(try hidden.inspect().find(ViewType.Menu.self))
         XCTAssertThrowsError(try hidden.inspect().find(button: "Hidden"))
     }
+}
+
+extension AnchoredMenuControl {
+    /// A fresh open menu for each independent row dispatch in component tests.
+    static var openActions: Self { Self(selected: .constant(.actions), restoreFocus: { _ in }) }
 }

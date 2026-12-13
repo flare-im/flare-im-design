@@ -180,6 +180,9 @@ class _FlareIconButtonState extends State<FlareIconButton> {
     return Opacity(
       opacity: off ? 0.45 : 1,
       child: Semantics(
+        // Its own node: a lone key in a header would otherwise fold into the
+        // surrounding container and read as one button with the page's words.
+        container: true,
         label: widget.semanticLabel,
         button: true,
         toggled: widget.toggled,

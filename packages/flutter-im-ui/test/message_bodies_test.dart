@@ -101,11 +101,15 @@ void main() {
       expect(find.text('Beijing'), findsOneWidget);
     });
 
-    testWidgets('contact derives initials from name', (tester) async {
+    testWidgets('contact draws the kit avatar for the name', (tester) async {
       await tester.pumpWidget(
         _host(const FlareContactMessage(name: 'Ivy Chen', subtitle: '@ivy')),
       );
-      expect(find.text('IC'), findsOneWidget);
+      // The kit avatar's initial (P6-10: the card's avatar is FlareAvatar).
+      expect(
+        find.descendant(of: find.byType(FlareAvatar), matching: find.text('I')),
+        findsOneWidget,
+      );
       expect(find.text('Ivy Chen'), findsOneWidget);
     });
 

@@ -87,4 +87,43 @@ describe("FlareSearchResults", () => {
     await more[0].trigger("click");
     expect(results.emitted("viewAll")?.[0]).toEqual(["contact"]);
   });
+
+  // P4-5 (spec/global-search-layout-vectors.json): the remote lookup is the last row, also under an empty local
+  // result, and only for a host that runs it.
+  function mountLookup(groups: FlareSearchResultGroup[], listen: boolean) {
+    const lookups: number[] = [];
+    const host = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("en-US");
+        return () => h(FlareSearchResults as Component, {
+          groups, query: "ship", lookupText: "Find a user or group ID", emptyText: "Only content on this device was searched",
+          ...(listen ? { onLookup: () => lookups.push(1) } : {}),
+        });
+      },
+    }), { attachTo: document.body });
+    hosts.push(host);
+    return { results: host.findComponent(FlareSearchResults), lookups };
+  }
+
+  it("ends with the lookup row, which arrow keys reach and which reports lookup", async () => {
+    const { results, lookups } = mountLookup([{ kind: "contact", label: "Friends", items: [{ id: "a", kind: "contact", title: "a" }] }], true);
+    const rows = results.findAll(".flare-search-row");
+    expect(rows.at(-1)!.text()).toBe("Find a user or group ID");
+    (rows[0].element as HTMLElement).focus();
+    await rows[0].trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(rows[1].element);
+    await rows[1].trigger("click");
+    expect(lookups).toHaveLength(1);
+  });
+
+  it("says only this device was searched and still offers the lookup when nothing local matched", () => {
+    const { results } = mountLookup([{ kind: "contact", label: "Friends", items: [] }], true);
+    expect(results.text()).toContain("Only content on this device was searched");
+    expect(results.get(".flare-search-lookup").text()).toBe("Find a user or group ID");
+  });
+
+  it("draws no lookup row for a host that does not run the remote search", () => {
+    const { results } = mountLookup([{ kind: "contact", label: "Friends", items: [] }], false);
+    expect(results.find(".flare-search-lookup").exists()).toBe(false);
+  });
 });

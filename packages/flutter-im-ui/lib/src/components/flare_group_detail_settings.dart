@@ -313,17 +313,17 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
 
   Future<void> _editName() => _edit(
     FlareGroupEditKind.name,
-    _l.editName,
+    _l._editName ?? _strings.groupDetailEditName,
     _m?.name ?? '',
     report: widget.onUpdateName,
-    placeholder: _l.name,
+    placeholder: _l._name ?? _strings.groupDetailName,
     maxLength: 30,
     allowEmpty: false,
   );
 
   Future<void> _editAnnouncement() => _edit(
     FlareGroupEditKind.announcement,
-    _l.editAnnouncement,
+    _l._editAnnouncement ?? _strings.groupDetailEditAnnouncement,
     _m?.announcement ?? '',
     report: widget.onUpdateAnnouncement,
     placeholder: _l.announcement,
@@ -352,7 +352,8 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
     _l.myNickname,
     _m?.myNickname ?? '',
     report: widget.onUpdateMyNickname,
-    placeholder: _l.nicknamePlaceholder,
+    placeholder:
+        _l._nicknamePlaceholder ?? _strings.groupDetailNicknamePlaceholder,
     maxLength: 20,
   );
 }

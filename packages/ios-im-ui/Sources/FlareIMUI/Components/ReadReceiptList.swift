@@ -218,7 +218,7 @@ public extension ReadReceiptSheetView {
     /// list it reads as loading.
     @MainActor
     init(list: FlareReadReceiptListState, readCount: Int? = nil, unreadCount: Int? = nil,
-         initialTab: FlareReadReceiptColumn = .read, dismissible: Bool = false,
+         initialTab: FlareReadReceiptColumn? = nil, dismissible: Bool = false,
          onSelect: ((String) -> Void)? = nil, onClose: (() -> Void)? = nil) {
         let pages = list.pages ?? FlareReadReceiptPages(state: .loading)
         self.init(readers: pages.read.people, unread: pages.unread.people, readCount: readCount,
@@ -228,5 +228,44 @@ public extension ReadReceiptSheetView {
                   onSelect: onSelect, onClose: onClose,
                   onLoadMore: { [weak list] column in list?.loadMore(column) },
                   onRetry: { [weak list] in list?.retry() })
+    }
+}
+
+/// A list belongs to the particular message that opened it. Hand this value to
+/// the timeline with `flareReadReceiptFocus(_:)` and restore after dismissal,
+/// including Escape, when the underlying window accepts focus again.
+public struct FlareReadReceiptFocus: Equatable, Sendable {
+    private var source: String?
+    private(set) var target: String?
+
+    public init() {}
+
+    public mutating func prepare(_ messageID: String) {
+        source = messageID
+        target = nil
+    }
+
+    public mutating func restore() {
+        guard let source else { return }
+        target = source
+        self.source = nil
+    }
+}
+
+private enum ReadReceiptTargetKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
+extension EnvironmentValues {
+    var flareReadReceiptTarget: String? {
+        get { self[ReadReceiptTargetKey.self] }
+        set { self[ReadReceiptTargetKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// Request focus on the receipt ring that opened the current list.
+    func flareReadReceiptFocus(_ focus: FlareReadReceiptFocus) -> some View {
+        environment(\.flareReadReceiptTarget, focus.target)
     }
 }

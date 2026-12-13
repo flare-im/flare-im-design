@@ -23,7 +23,6 @@ FlareStrings english() {
           as Map<String, dynamic>;
   String of(String key) => (en[key] as Map<String, dynamic>)['en'] as String;
   return flareStringsEnglish.copyWith(
-    messageReadSummaryUnread: of('messageReadSummaryUnread'),
     messageReadSummaryAllRead: of('messageReadSummaryAllRead'),
     messageSendFailedRetry: of('messageSendFailedRetry'),
   );
@@ -234,7 +233,17 @@ void main() {
               : 'default',
           expected['tone'],
         );
-        expect(got.retry?.name, expected['retry']);
+        // P5's one failure badge outside the bubble (receipt
+        // `markRules.mark`) is drawn exactly for the viewer's own failed
+        // message.
+        expect(
+          expected['failedBadge'] as bool,
+          flareMessageReceiptPresentation(
+                self: v['self'] as bool,
+                status: statusOf(v['status'] as String),
+              ).mark ==
+              FlareMessageReceiptMark.failed,
+        );
       });
     }
   });
@@ -242,53 +251,69 @@ void main() {
   group('message-receipt-vectors', () {
     final table = _read('message-receipt-vectors.json');
     final en = english();
+    FlareMessageReadSummary? summaryOf(Map<String, dynamic> v) {
+      final summary = v['readSummary'] as Map<String, dynamic>?;
+      return summary == null
+          ? null
+          : FlareMessageReadSummary(
+              readCount: summary['readCount'] as int,
+              unreadCount: summary['unreadCount'] as int,
+              total: summary['total'] as int,
+            );
+    }
 
-    test('five statuses, no delivered, and their glyphs', () {
+    test('five statuses, no delivered, and 20 marks', () {
       expect(
         FlareMessageDeliveryStatus.values.map((s) => s.name),
         table['statuses'],
       );
-      final glyphs = table['glyphs'] as Map<String, dynamic>;
-      for (final entry in glyphs.entries) {
-        expect(flareMessageReceiptGlyph(statusOf(entry.key)).name, entry.value);
-      }
+      expect(table['marks'] as List, hasLength(20));
+      expect(table['labels'] as List, hasLength(12));
     });
 
-    for (final v in (table['cases'] as List).cast<Map<String, dynamic>>()) {
-      test('receipt ${v['id']}', () {
-        final summary = v['readSummary'] as Map<String, dynamic>?;
+    for (final v in (table['marks'] as List).cast<Map<String, dynamic>>()) {
+      test('mark ${v['id']}', () {
         final got = flareMessageReceiptPresentation(
           self: v['self'] as bool,
           status: statusOf(v['status'] as String),
           group: v['conversationKind'] == 'group',
-          readSummary: summary == null
-              ? null
-              : FlareMessageReadSummary(
-                  readCount: summary['readCount'] as int,
-                  unreadCount: summary['unreadCount'] as int,
-                  total: summary['total'] as int,
-                ),
+          readSummary: summaryOf(v),
         );
         final expected = v['expect'] as Map<String, dynamic>;
-        expect(got.glyph?.name, expected['glyph']);
-        final want = expected['summary'] as Map<String, dynamic>?;
+        expect(got.mark?.name, expected['mark']);
+        final want = expected['ring'] as Map<String, dynamic>?;
         if (want == null) {
-          expect(got.summary, isNull);
+          expect(got.ring, isNull);
+          if (got.mark case final mark?) {
+            // Every non-ring mark has its accessible name (markRules.mark).
+            expect(
+              flareMessageMarkLabel(mark, const FlareStrings()),
+              isNotEmpty,
+            );
+          }
         } else {
-          expect(got.summary, isNotNull);
-          expect(got.summary!.allRead, want['allRead']);
-          expect(got.summary!.count, want['count']);
-          expect(got.summary!.text(const FlareStrings()), want['zh']);
-          expect(got.summary!.text(en), want['en']);
+          final ring = got.ring!;
+          expect(ring.state.name, want['state']);
+          expect(
+            ring.fraction,
+            closeTo((want['fraction'] as num).toDouble(), 1e-9),
+          );
+          final label = want['label'] as Map<String, dynamic>;
+          final button = want['button'] as Map<String, dynamic>;
+          expect(ring.label(const FlareStrings()), label['zh']);
+          expect(ring.label(en), label['en']);
+          expect(
+            ring.button(const FlareStrings(), locale: 'zh-CN'),
+            button['zh'],
+          );
+          expect(ring.button(en, locale: 'en'), button['en']);
         }
       });
     }
 
-    for (final v
-        in (table['accessibility'] as List).cast<Map<String, dynamic>>()) {
+    for (final v in (table['labels'] as List).cast<Map<String, dynamic>>()) {
       test('reading unit ${v['id']}', () {
         final locale = v['locale'] as String;
-        final summary = v['readSummary'] as Map<String, dynamic>?;
         expect(
           flareMessageAccessibilityLabel(
             sender: v['sender'] as String,
@@ -299,17 +324,45 @@ void main() {
             strings: locale.startsWith('zh') ? const FlareStrings() : en,
             locale: locale,
             group: v['conversationKind'] == 'group',
-            readSummary: summary == null
-                ? null
-                : FlareMessageReadSummary(
-                    readCount: summary['readCount'] as int,
-                    unreadCount: summary['unreadCount'] as int,
-                    total: summary['total'] as int,
-                  ),
+            readSummary: summaryOf(v),
           ),
           v['expect'],
         );
       });
     }
+
+    test('the mark names are the markRules keys', () {
+      const zh = FlareStrings();
+      expect(
+        {
+          for (final mark in FlareMessageReceiptMark.values)
+            if (mark != FlareMessageReceiptMark.ring)
+              mark.name: flareMessageMarkLabel(mark, zh),
+        },
+        {
+          'dots': zh.messagePending,
+          'clock': zh.messageSending,
+          'failed': zh.messageSendFailedRetry,
+          'check': zh.messageSent,
+          'doubleCheck': zh.messagePeerRead,
+        },
+      );
+    });
+
+    test('an offline failed message says why instead of retry', () {
+      expect(
+        flareMessageAccessibilityLabel(
+          sender: '我',
+          preview: '好的',
+          time: '09:06',
+          self: true,
+          status: FlareMessageDeliveryStatus.failed,
+          strings: const FlareStrings(),
+          locale: 'zh-CN',
+          resendDisabledReason: '网络未连接',
+        ),
+        '我，好的，09:06，${const FlareStrings().messageFailed}，网络未连接',
+      );
+    });
   });
 }

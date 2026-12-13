@@ -342,6 +342,14 @@
       "zh-CN": "[名片] {label}",
       "en-US": "[Contact] {label}"
     },
+    "card.personal": {
+      "zh-CN": "个人名片",
+      "en-US": "Contact card"
+    },
+    "card.groupReadOnly": {
+      "zh-CN": "群名片 · 仅供查看",
+      "en-US": "Group card · view only"
+    },
     "preview.sticker": {
       "zh-CN": "[贴纸]",
       "en-US": "[Sticker]"
@@ -3283,6 +3291,10 @@
       "zh-CN": "该表情包暂无贴纸",
       "en-US": "No stickers in this pack"
     },
+    "sticker.tapToSend": {
+      "zh-CN": "点按即发送",
+      "en-US": "Tap to send"
+    },
     "forwardSourceMissing": {
       "zh-CN": "转发失败：本地找不到消息 {id}，请先同步该会话",
       "en-US": "Forward failed: message {id} is not in the local timeline; sync this conversation first"
@@ -4523,6 +4535,14 @@
       "zh-CN": "录音太短",
       "en-US": "Recording too short"
     },
+    "composer.voiceMaxDuration": {
+      "zh-CN": "最长 {seconds} 秒",
+      "en-US": "Up to {seconds} s"
+    },
+    "composer.voiceDiscardConfirm": {
+      "zh-CN": "放弃这段录音？",
+      "en-US": "Discard this recording?"
+    },
     "composer.voiceFailed": {
       "zh-CN": "录音失败",
       "en-US": "Recording failed"
@@ -4728,21 +4748,25 @@
       "zh-CN": "已过期",
       "en-US": "Expired"
     },
-    "message.resendAria": {
-      "zh-CN": "发送失败，点击重试",
-      "en-US": "Send failed — tap to retry"
-    },
     "message.sendFailedRetry": {
       "zh-CN": "发送失败，重试",
       "en-US": "Failed to send. Retry"
     },
-    "message.readSummaryUnread": {
-      "zh-CN": "{count} 人未读",
-      "en-US": "{count} unread"
-    },
     "message.readSummaryAllRead": {
       "zh-CN": "全部已读",
       "en-US": "Read by all"
+    },
+    "message.peerRead": {
+      "zh-CN": "对方已读",
+      "en-US": "Seen"
+    },
+    "message.readRing": {
+      "zh-CN": "{read} 人已读，{unread} 人未读",
+      "en-US": "{read} read, {unread} unread"
+    },
+    "message.readRingOpen": {
+      "zh-CN": "查看群消息回执",
+      "en-US": "View read receipts"
     },
     "message.readReceiptAria": {
       "zh-CN": "查看已读详情：{summary}",
@@ -4763,6 +4787,22 @@
     "messageMenu.recall": {
       "zh-CN": "撤回",
       "en-US": "Recall"
+    },
+    "messageMenu.deleteSelf": {
+      "zh-CN": "为自己删除",
+      "en-US": "Delete for me"
+    },
+    "messageMenu.deleteForMembers": {
+      "zh-CN": "为群成员删除",
+      "en-US": "Delete for members"
+    },
+    "messageMenu.locate": {
+      "zh-CN": "查看保存位置",
+      "en-US": "Show saved location"
+    },
+    "messageMenu.scan": {
+      "zh-CN": "扫一扫",
+      "en-US": "Scan"
     },
     "messageMenu.resend": {
       "zh-CN": "重新发送",
@@ -5655,6 +5695,18 @@
       "zh-CN": "在文件夹中显示",
       "en-US": "Show in folder"
     },
+    "common.fileMoved": {
+      "zh-CN": "文件已移走",
+      "en-US": "File moved"
+    },
+    "common.resave": {
+      "zh-CN": "重新保存",
+      "en-US": "Save again"
+    },
+    "common.downloadFailed": {
+      "zh-CN": "下载失败",
+      "en-US": "Download failed"
+    },
     "common.report": {
       "zh-CN": "举报",
       "en-US": "Report"
@@ -5685,12 +5737,8 @@
     },
     "listRefresh": {
       "comment": [
-        "// Pull to refresh and the refresh key of a list (FlareConversationListContainer)."
+        "// Pull to refresh of a list (FlareConversationListContainer)."
       ]
-    },
-    "listRefresh.refresh": {
-      "zh-CN": "刷新",
-      "en-US": "Refresh"
     },
     "listRefresh.pull": {
       "zh-CN": "下拉刷新",

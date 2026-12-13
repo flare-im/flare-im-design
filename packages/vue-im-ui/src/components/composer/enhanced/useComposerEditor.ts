@@ -27,13 +27,6 @@ export function useComposerEditor(context: {
   const inputFocused = ref(false);
   const richInputRef = ref<InstanceType<typeof ComposerRichMarkdownInput> | null>(null);
   const plainInputResetKey = ref(0);
-  const isMultiline = computed(
-    () =>
-      inputExpanded.value
-      || richActive.value
-      || value.value.includes("\n")
-      || value.value.length > 56,
-  );
   const inputRows = computed(() => ({
     minRows: inputExpanded.value ? 6 : 1,
     maxRows: inputExpanded.value ? 14 : 6,
@@ -162,7 +155,7 @@ export function useComposerEditor(context: {
     richFormatState.value = next;
   }
   return {
-    richFormatState, inputFocused, richInputRef, plainInputResetKey, isMultiline, inputRows, textarea, touchKeyboard,
+    richFormatState, inputFocused, richInputRef, plainInputResetKey, inputRows, textarea, touchKeyboard,
     dismissTouchKeyboard, focusInput, onInputRowMousedown, insertAtCursor, resetInput, applyFormat, applyHeadingLevel,
     updateRichFormatState,
   };

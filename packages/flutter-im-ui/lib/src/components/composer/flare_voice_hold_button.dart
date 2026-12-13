@@ -37,7 +37,8 @@ class FlareVoiceHoldButton extends StatefulWidget {
 }
 
 class _FlareVoiceHoldButtonState extends State<FlareVoiceHoldButton> {
-  String get _label => widget.label ?? FlareStrings.of(context).composerVoice;
+  String get _label =>
+      widget.label ?? FlareStrings.of(context).voiceHoldButtonLabel;
   String get _recordingLabel =>
       widget.recordingLabel ?? FlareStrings.of(context).composerVoiceRecording;
   String get _cancelLabel =>

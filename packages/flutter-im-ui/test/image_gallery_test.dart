@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The shared gallery table (`spec/image-gallery-vectors.json`) and the paging
@@ -95,7 +96,8 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.text('2 / 3'), findsOneWidget);
-      expect(find.bySemanticsLabel('第 2 张，共 3 张'), findsOneWidget);
+      // The position at the top, and the marked thumbnail in the strip.
+      expect(find.bySemanticsLabel('第 2 张，共 3 张'), findsNWidgets(2));
       await tester.tap(find.bySemanticsLabel('下一张'));
       await tester.pump();
       expect(find.text('3 / 3'), findsOneWidget);
@@ -107,6 +109,129 @@ void main() {
       await tester.tap(find.bySemanticsLabel('上一张'));
       await tester.pump();
       expect(find.text('1 / 3'), findsOneWidget);
+    });
+
+    Future<void> open(WidgetTester tester, {int initialIndex = 0}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => FlareImagePreview.presentGallery(
+                context,
+                images: images,
+                initialIndex: initialIndex,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('← and → page like the side keys, stopping at the ends; Esc '
+        'closes', (tester) async {
+      await open(tester, initialIndex: 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 3'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 3'), findsOneWidget);
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('1 / 3'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(FlareImagePreview), findsNothing);
+    });
+
+    testWidgets('the strip marks the image on screen; a thumbnail opens its '
+        'image', (tester) async {
+      await open(tester);
+      final handle = tester.ensureSemantics();
+      final third = find.bySemanticsLabel('第 3 张，共 3 张');
+      expect(
+        tester.getSemantics(third),
+        matchesSemantics(
+          label: '第 3 张，共 3 张',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: false,
+          hasTapAction: true,
+        ),
+      );
+      await tester.tap(third.last);
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 3'), findsOneWidget);
+      // The page and the strip agree, and keys still reach the new page.
+      expect(
+        tester.getSemantics(third.last),
+        matchesSemantics(
+          label: '第 3 张，共 3 张',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          hasTapAction: true,
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 3'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a timeline gallery names who sent the picture and when', (
+      tester,
+    ) async {
+      final messages = [
+        FlareMessageData(
+          id: 'm1',
+          senderId: 'u',
+          senderName: '安娜',
+          timeLabel: '09:41',
+          content: FlareImageGroupContent(images: [images[0], images[1]]),
+        ),
+        FlareMessageData(
+          id: 'm2',
+          senderId: 'v',
+          senderName: '本',
+          timeLabel: '10:05',
+          content: FlareImageGroupContent(images: [images[2], images[0]]),
+        ),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FlareMessageList(messages: messages, currentUserId: 'me'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('第 2 张图片')).first);
+      await tester.pumpAndSettle();
+      Finder top(String text) => find.descendant(
+        of: find.byType(FlareImagePreview),
+        matching: find.text(text),
+      );
+      Future<void> press(LogicalKeyboardKey key) async {
+        for (var i = 0; i < 3; i++) {
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+        }
+      }
+
+      await press(LogicalKeyboardKey.arrowRight);
+      expect(find.text('4 / 4'), findsOneWidget);
+      expect(top('本'), findsOneWidget);
+      expect(top('10:05'), findsOneWidget);
+      await press(LogicalKeyboardKey.arrowLeft);
+      expect(find.text('1 / 4'), findsOneWidget);
+      expect(top('安娜'), findsOneWidget);
+      expect(top('09:41'), findsOneWidget);
     });
 
     testWidgets('a sideways swipe pages', (tester) async {

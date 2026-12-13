@@ -160,8 +160,8 @@ void main() {
     Widget composer(List<FlareComposerAction> actions) =>
         _host(SizedBox(width: 390, child: FlareComposer(actions: actions)));
     await tester.pumpWidget(composer(_actions(1)));
-    expect(find.byTooltip('更多'), findsOneWidget);
+    expect(find.byTooltip('更多功能'), findsOneWidget);
     await tester.pumpWidget(composer(const []));
-    expect(find.byTooltip('更多'), findsNothing);
+    expect(find.byTooltip('更多功能'), findsNothing);
   });
 }

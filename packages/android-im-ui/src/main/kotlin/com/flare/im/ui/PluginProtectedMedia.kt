@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,11 +20,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import coil.compose.SubcomposeAsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
@@ -126,7 +121,7 @@ internal fun PluginProtectedMediaBlockView(
                                 modifier = Modifier.fillMaxSize().blur(12.dp),
                             )
                             when {
-                                state?.loading == true -> CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeMd), strokeWidth = 2.dp, color = colors.textSecondary)
+                                state?.loading == true -> BusySpinner(FlareSizes.iconSizeMd, colors.textSecondary, flareStrings().loading)
                                 else -> FlareIcon(if (item.isImage) "eye" else "file", size = FlareSizes.iconSizeMd, tint = colors.textSecondary)
                             }
                         }
@@ -168,7 +163,7 @@ internal fun PluginProtectedMediaBlockView(
                         model = remember(source) { pluginProtectedImageRequest(context, source) },
                         contentDescription = item.label,
                         contentScale = ContentScale.Fit,
-                        loading = { CircularProgressIndicator(color = colors.mediaOnStage) },
+                        loading = { BusySpinner(FlareSizes.iconSizeXl, colors.mediaOnStage, flareStrings().loading) },
                         error = { Text(strings.pluginProtectedMediaUnavailable, color = colors.mediaOnStage, fontSize = FlareSizes.fontSizeMd) },
                         modifier = Modifier.fillMaxSize().testTag("plugin-media-${item.id}-image"),
                     )

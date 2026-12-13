@@ -2,6 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// A voice length as the kits show it: minutes and two-digit seconds (`0:08`).
+///
+/// Internal: not exported from the package.
+String flareVoiceClock(int seconds) {
+  final safe = seconds < 0 ? 0 : seconds;
+  return '${safe ~/ 60}:${(safe % 60).toString().padLeft(2, '0')}';
+}
+
 /// A voice waveform: [levels] (0–1) drawn as rounded bars spread across the
 /// width it is given, the first [filled] bars in [filledColor].
 ///

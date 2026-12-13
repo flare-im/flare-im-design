@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,7 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -144,9 +141,7 @@ fun FlareDocumentSlot(
                 }
             }
             FlareDocumentSlotState.Uploading -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing3xs)) {
-                val fraction = progress?.coerceIn(0, 100)?.div(100f)
-                if (fraction != null) CircularProgressIndicator(progress = { fraction }, modifier = Modifier.size(FlareSizes.iconSizeXl), color = colors.primaryText, strokeWidth = 3.dp)
-                else CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeXl), color = colors.primaryText, strokeWidth = 3.dp)
+                BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, value = transferFraction(progress))
                 progress?.let { Text("${it.coerceIn(0, 100)}%", color = colors.textPrimary, fontSize = FlareSizes.fontSizeSm, style = FlareTabularFigures) }
             }
             FlareDocumentSlotState.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing3xs)) {

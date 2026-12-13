@@ -12,10 +12,12 @@ import { resolveMessageId, type MessageLike } from "../shared/contracts/messageR
 import { resolveMessageStatus } from "./messageStatus";
 import { messageMenuGlyph } from "./messageMenuIcons";
 import type { FlareActionItem } from "../shared/contracts/action-menu";
-import { hasDownloadableMessageMedia } from "./messageMedia";
+import { listMessageMediaDownloadSources } from "./messageMedia";
 import { messageActionAvailability } from "./messageActionAvailability";
 import { translateFlare } from "../shared/i18n/messages";
 import { resolveMessageActionExtensions, type FlareMessageActionExtension } from "../shared/contracts/application";
+import { flareLayoutMessageMenu } from "../shared/contracts/message-menu-layout";
+import { flareIcons } from "../shared/icons";
 
 /** A host action appended to the message menu (report, translate, ...); `available` and `enabled` receive the menu context. */
 export type MessageMenuExtension = FlareMessageActionExtension<MessageMenuResolveContext>;
@@ -40,6 +42,7 @@ export type MessageMenuSheetIcon =
   | "folder"
   | "delete";
 
+/** One action of the sheet or the menu. `key` is a kit action id, or "action:" and a host action id. */
 export type MessageMenuSheetItem = {
   key: string;
   label: string;
@@ -47,12 +50,19 @@ export type MessageMenuSheetItem = {
   icon?: MessageMenuSheetIcon | (string & {});
   danger?: boolean;
   disabled?: boolean;
+  /** Why the action is unavailable (retry while offline); shown and announced with it. */
+  disabledReason?: string;
 };
 
+/**
+ * One message's actions in the three sections of spec/message-menu-layout-vectors.json (`flareLayoutMessageMenu`):
+ * the quick row (at most four), the neutral list and the red danger section, plus whether the reactions show.
+ */
 export type MessageContextSheetModel = {
   showReactions: boolean;
-  quickActions: MessageMenuSheetItem[];
-  listActions: MessageMenuSheetItem[];
+  quick: MessageMenuSheetItem[];
+  list: MessageMenuSheetItem[];
+  danger: MessageMenuSheetItem[];
 };
 
 export type MessageMenuTranslator = (
@@ -65,7 +75,7 @@ const MENU_LABEL_KEY: Record<string, string> = {
   forward: "messageMenu.forward",
   recall: "messageMenu.recall",
   resend: "messageMenu.resend",
-  "multi-select": "messageMenu.multiSelect",
+  multiSelect: "messageMenu.multiSelect",
   mark: "messageMenu.mark",
   pin: "messageMenu.pin",
   pinSelf: "messageMenu.pinSelf",
@@ -73,10 +83,28 @@ const MENU_LABEL_KEY: Record<string, string> = {
   copy: "common.copy",
   edit: "messageMenu.edit",
   preview: "messageMenu.preview",
-  downloadMedia: "messageMenu.downloadMedia",
-  openMediaFolder: "common.showInFolder",
-  delete: "common.delete",
+  save: "messageMenu.downloadMedia",
+  locate: "messageMenu.locate",
+  deleteSelf: "messageMenu.deleteSelf",
   noop: "messageMenu.noActions",
+};
+
+const MENU_ICON: Record<string, MessageMenuSheetIcon> = {
+  reply: "reply",
+  forward: "forward",
+  recall: "recall",
+  resend: "resend",
+  multiSelect: "multi-select",
+  mark: "mark",
+  pin: "pin",
+  pinSelf: "pin-self",
+  unpin: "unpin",
+  copy: "copy",
+  edit: "edit",
+  preview: "preview",
+  save: "download",
+  locate: "folder",
+  deleteSelf: "delete",
 };
 
 function menuLabel(key: string, t?: MessageMenuTranslator): string {
@@ -93,33 +121,19 @@ function isPinned(message: MessageLike): boolean {
   return message.pinned === true;
 }
 
-
-function iconForKey(key: string): MessageMenuSheetIcon | undefined {
-  const map: Record<string, MessageMenuSheetIcon> = {
-    reply: "reply",
-    forward: "forward",
-    recall: "recall",
-    "multi-select": "multi-select",
-    mark: "mark",
-    pin: "pin",
-    pinSelf: "pin-self",
-    unpin: "unpin",
-    copy: "copy",
-    edit: "edit",
-    preview: "preview",
-    downloadMedia: "download",
-    openMediaFolder: "folder",
-    delete: "delete",
-    resend: "resend",
-  };
-  return map[key];
-}
-
+/** The menu's facts for one message. `pictureIndex`: the album picture it was opened on (P6-8). */
 export function buildMessageMenuContext(
   message: MessageLike,
   currentUserId: string,
+  pictureIndex?: number,
 ): MessageMenuResolveContext {
   const isSelf = message.senderId === currentUserId;
+  const sources = listMessageMediaDownloadSources(message, { currentUserId });
+  // An album saves the pressed picture only; without one (a keyboard-opened menu) it offers no save at all.
+  const album = sources.some((source) => source.imageIndex !== undefined);
+  const hasDownloadableMedia = album
+    ? pictureIndex !== undefined && sources.some((source) => source.imageIndex === pictureIndex)
+    : sources.length > 0;
   return {
     message,
     currentUserId,
@@ -130,48 +144,27 @@ export function buildMessageMenuContext(
     canEdit: false,
     isPinned: isPinned(message),
     isFailed: resolveMessageStatus(message) === "failed",
-    hasDownloadableMedia: hasDownloadableMessageMedia(message, { currentUserId }),
+    hasDownloadableMedia,
+    ...(album && pictureIndex !== undefined ? { pictureIndex } : {}),
   };
 }
 
-function enabled(
-  config: MessageMenuConfig,
-  actionId: MessageMenuActionId,
-  ctx: MessageMenuResolveContext,
-): boolean {
-  return isMessageMenuActionEnabled(config, actionId, ctx);
-}
-
+/**
+ * The legal actions of a message in the three sections the sheet and the pointer menu draw (P5-1). The kit offers
+ * only the actions its rule, the host's config and the core's availability snapshot all allow; host actions follow
+ * by their id (a kit action of the same id wins), so `deleteForMembers` joins the danger section and `report` or
+ * `scan` the list. `flareLayoutMessageMenu` places every one of them; nothing fills the quick row.
+ */
 export function buildMessageContextSheetModel(
   message: MessageLike,
   currentUserId: string,
   config?: MessageMenuConfig,
   t?: MessageMenuTranslator,
   extensions: readonly MessageMenuExtension[] = [],
+  pictureIndex?: number,
 ): MessageContextSheetModel {
   const merged = mergeMessageMenuConfig(config);
-  const ctx = buildMessageMenuContext(message, currentUserId);
-  const quickActions: MessageMenuSheetItem[] = [];
-  const listActions: MessageMenuSheetItem[] = [];
-
-  const pushQuick = (key: string, danger = false) => {
-    quickActions.push({
-      key,
-      label: menuLabel(key, t),
-      icon: iconForKey(key),
-      danger,
-    });
-  };
-
-  const pushList = (key: string, danger = false) => {
-    listActions.push({
-      key,
-      label: menuLabel(key, t),
-      icon: iconForKey(key),
-      danger,
-    });
-  };
-
+  const ctx = buildMessageMenuContext(message, currentUserId, pictureIndex);
   // Availability is resolved by the package-owned presentation policy and
   // pinned by spec/scenarios/message-action-availability.json.
   // menuConfig 仍可**关掉**某个动作（宿主定制），但不能打开规则不允许的动作。
@@ -188,84 +181,54 @@ export function buildMessageContextSheetModel(
     }),
     merged.availability?.(message),
   );
-
-  if (can.canReply && enabled(merged, "reply", ctx)) pushQuick("reply");
-  if (can.canForward && enabled(merged, "forward", ctx)) pushQuick("forward");
-  if (can.canRecall && enabled(merged, "recall", ctx)) pushQuick("recall", true);
-  if (can.canResend && enabled(merged, "resend", ctx)) pushQuick("resend");
-
-  if (can.canMultiSelect && enabled(merged, "multiSelect", ctx)) pushList("multi-select");
-  if (can.canDelete && enabled(merged, "mark", ctx)) pushList("mark");
-  if (can.canPin && enabled(merged, "pin", ctx)) pushList("pin");
-  if (can.canPin && enabled(merged, "pinSelf", ctx)) pushList("pinSelf");
-  if (can.canUnpin && enabled(merged, "unpin", ctx)) pushList("unpin");
-  if (can.canCopy && enabled(merged, "copy", ctx)) pushList("copy");
-  if (can.canMultiSelect && enabled(merged, "preview", ctx)) pushList("preview");
-  const mediaAction = can.canSave && ctx.hasDownloadableMedia
-    ? merged.resolveMediaAction?.(ctx)
-    : null;
-  if (mediaAction && enabled(merged, mediaAction, ctx)) pushList(mediaAction);
-  if (can.canEdit && enabled(merged, "edit", ctx)) pushList("edit");
-  if (can.canDelete && enabled(merged, "delete", ctx)) pushList("delete", true);
-
-  // Host actions join the list: ordinary ones before delete, destructive ones after it.
-  const hostItems: MessageMenuSheetItem[] = resolveMessageActionExtensions(extensions, ctx).map((action) => ({
-    key: `${EXTENSION_KEY_PREFIX}${action.id}`,
-    label: action.label,
-    icon: action.icon,
-    danger: Boolean(action.destructive || action.group === "destructive"),
-    disabled: action.enabled === false,
-  }));
-  const deleteIndex = listActions.findIndex((item) => item.key === "delete");
-  listActions.splice(deleteIndex < 0 ? listActions.length : deleteIndex, 0, ...hostItems.filter((item) => !item.danger));
-  listActions.push(...hostItems.filter((item) => item.danger));
-
-  if (quickActions.length === 0 && listActions.length === 0) {
-    listActions.push({
-      key: "noop",
-      label: menuLabel("noop", t),
-      disabled: true,
-    });
+  const mediaAction = can.canSave && ctx.hasDownloadableMedia ? merged.resolveMediaAction?.(ctx) : null;
+  const offered: Array<[MessageMenuActionId, boolean]> = [
+    ["resend", can.canResend],
+    ["reply", can.canReply],
+    ["forward", can.canForward],
+    ["save", mediaAction === "save"],
+    ["locate", mediaAction === "locate"],
+    ["copy", can.canCopy],
+    ["multiSelect", can.canMultiSelect],
+    ["pin", can.canPin],
+    ["unpin", can.canUnpin],
+    ["edit", can.canEdit],
+    ["preview", can.canMultiSelect],
+    ["mark", can.canDelete],
+    ["pinSelf", can.canPin],
+    ["recall", can.canRecall],
+    ["deleteSelf", can.canDelete],
+  ];
+  const items = new Map<string, MessageMenuSheetItem>();
+  for (const [id, allowed] of offered) {
+    if (!allowed || !isMessageMenuActionEnabled(merged, id, ctx)) continue;
+    const blocked = id === "resend" ? merged.retryUnavailableReason : undefined;
+    items.set(id, { key: id, label: menuLabel(id, t), icon: MENU_ICON[id], ...(blocked ? { disabled: true, disabledReason: blocked } : {}) });
   }
-
+  for (const action of resolveMessageActionExtensions(extensions, ctx)) {
+    if (items.has(action.id)) continue;
+    items.set(action.id, { key: `${EXTENSION_KEY_PREFIX}${action.id}`, label: action.label, icon: action.icon, disabled: action.enabled === false });
+  }
+  const layout = flareLayoutMessageMenu([...items.keys()]);
+  const pick = (ids: readonly string[]) => ids.map((id) => items.get(id)!);
+  const list = pick(layout.list);
+  if (items.size === 0) list.push({ key: "noop", label: menuLabel("noop", t), disabled: true });
   return {
-    showReactions: !ctx.isRecalled && enabled(merged, "react", ctx),
-    quickActions,
-    listActions,
+    showReactions: !ctx.isRecalled && isMessageMenuActionEnabled(merged, "react", ctx),
+    quick: pick(layout.quick),
+    list,
+    danger: pick(layout.danger).map((item) => ({ ...item, danger: true })),
   };
 }
 
-export function buildMessageMenuSheetItems(
-  message: MessageLike,
-  currentUserId: string,
-  config?: MessageMenuConfig,
-  t?: MessageMenuTranslator,
-  extensions: readonly MessageMenuExtension[] = [],
-): MessageMenuSheetItem[] {
-  const model = buildMessageContextSheetModel(
-    message,
-    currentUserId,
-    config,
-    t,
-    extensions,
-  );
-  return [...model.quickActions, ...model.listActions];
-}
+/** The menu key of the 表情回应 row of the pointer menu: it opens the reaction picker, it is not an action. */
+export const MESSAGE_MENU_REACTIONS_KEY = "reactions";
 
 /**
- * The message menu as action items for a dropdown. It lists every available action; `omit`
- * names the ones the surface hosting the menu already shows as its own controls (the
- * desktop hover toolbar has a reply button), and nothing else is left out. The list reads in
- * order of use (reply, copy, forward first); recall, delete and the destructive host actions
- * form the trailing danger group, which the menu separates from the rest (menus.md: destructive
- * items last and grouped). The phone sheet keeps its own quick row (buildMessageContextSheetModel).
+ * The pointer menu (right-click, …): the sheet's three sections with a separator between them, and after the first
+ * the 表情回应 › row when the message takes reactions (P5-3). `omit` names the actions the hosting surface already
+ * shows as its own controls (the hover toolbar's reply); nothing else is left out.
  */
-/** The dropdown's reading order for the kit's own non-destructive actions; host actions follow them. */
-const DROPDOWN_ORDER = [
-  "reply", "copy", "forward", "resend", "edit", "pin", "pinSelf", "unpin", "mark",
-  "preview", "downloadMedia", "openMediaFolder", "multi-select",
-];
-
 export function buildMessageMenuItems(
   message: MessageLike,
   currentUserId: string,
@@ -273,24 +236,34 @@ export function buildMessageMenuItems(
   t?: MessageMenuTranslator,
   omit: readonly string[] = [],
   extensions: readonly MessageMenuExtension[] = [],
+  pictureIndex?: number,
 ): FlareActionItem<Component>[] {
-  const sheetItems = buildMessageMenuSheetItems(message, currentUserId, config, t, extensions)
-    .filter((item) => !omit.includes(item.key));
-  // Array.prototype.sort is stable: keys left out of the order keep their place after the known ones.
-  const rank = (key: string) => {
-    const at = DROPDOWN_ORDER.indexOf(key);
-    return at < 0 ? DROPDOWN_ORDER.length : at;
-  };
-  const main = sheetItems.filter((item) => !item.danger).sort((a, b) => rank(a.key) - rank(b.key));
-  const danger = sheetItems.filter((item) => item.danger);
-  return [...main, ...danger].map((item) => ({
-    id: item.key,
-    label: item.label,
-    icon: messageMenuGlyph(item.icon),
-    danger: item.danger,
-    enabled: item.disabled ? false : undefined,
-    group: item.danger ? "danger" : undefined,
-  }));
+  const model = buildMessageContextSheetModel(message, currentUserId, config, t, extensions, pictureIndex);
+  const item = (entry: MessageMenuSheetItem, group: string): FlareActionItem<Component> => ({
+    id: entry.key,
+    // A pointer's menu shows a saved file in its folder; the phone sheet says where it was saved.
+    label: entry.key === "locate" ? menuLabelText("common.showInFolder", t) : entry.label,
+    icon: messageMenuGlyph(entry.icon),
+    danger: entry.danger,
+    enabled: entry.disabled ? false : undefined,
+    disabledReason: entry.disabledReason,
+    group,
+  });
+  const kept = (entries: MessageMenuSheetItem[]) => entries.filter((entry) => !omit.includes(entry.key));
+  const reactions: FlareActionItem<Component>[] = model.showReactions && !omit.includes(MESSAGE_MENU_REACTIONS_KEY)
+    ? [{ id: MESSAGE_MENU_REACTIONS_KEY, label: menuLabelText("messageMenu.reactionsAria", t), icon: flareIcons.reaction, submenu: true, group: "quick" }]
+    : [];
+  return [
+    ...kept(model.quick).map((entry) => item(entry, "quick")),
+    ...reactions,
+    ...kept(model.list).map((entry) => item(entry, "list")),
+    ...kept(model.danger).map((entry) => item(entry, "danger")),
+  ];
+}
+
+function menuLabelText(key: string, t?: MessageMenuTranslator): string {
+  const resolved = t?.(key);
+  return resolved && resolved !== key ? resolved : translateFlare(key);
 }
 
 export function resolveMessageMenuAction(
@@ -308,7 +281,7 @@ export function resolveMessageMenuAction(
       return { type: "emit", event: "reply", payload: id };
     case "forward":
       return { type: "emit", event: "forward", payload: id };
-    case "multi-select":
+    case "multiSelect":
       return { type: "emit", event: "multiSelect", payload: id };
     case "edit":
       return { type: "emit", event: "edit", payload: id };
@@ -328,13 +301,13 @@ export function resolveMessageMenuAction(
       return { type: "emit", event: "pin", payload: { id, pinned: false, scope: "conversation" } };
     case "preview":
       return { type: "emit", event: "preview", payload: id };
-    case "downloadMedia":
+    case "save":
       return {
         type: "emit",
         event: "mediaAction",
         payload: { id, action: "download" },
       };
-    case "openMediaFolder":
+    case "locate":
       return {
         type: "emit",
         event: "mediaAction",
@@ -344,7 +317,7 @@ export function resolveMessageMenuAction(
       return { type: "emit", event: "copy", payload: id };
     case "mark":
       return { type: "emit", event: "mark", payload: id };
-    case "delete":
+    case "deleteSelf":
       return { type: "emit", event: "delete", payload: id };
     default:
       return { type: "noop" };

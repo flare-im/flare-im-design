@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/conversation_summary.dart';
+import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_avatar.dart';
@@ -34,7 +35,7 @@ class FlareConversationDetails extends StatelessWidget {
 
   final FlareConversationSummary conversation;
 
-  /// Row copy — defaults keep today's English text; hosts localize by passing their own.
+  /// Explicit row labels take precedence over the kit copy.
   final FlareConversationDetailsLabels labels;
   final String? connectionText;
   final FlareConnectionTone connectionTone;
@@ -98,7 +99,7 @@ class FlareConversationDetails extends StatelessWidget {
         _sectionGap(colors),
         if (onMute != null)
           _switchRow(
-            labels.mute,
+            labels._mute ?? FlareStrings.of(context).conversationDetailsMute,
             Icons.notifications_off_outlined,
             c.muted,
             onMute!,
@@ -290,7 +291,7 @@ class FlareConversationDetails extends StatelessWidget {
 class FlareConversationDetailsLabels {
   const FlareConversationDetailsLabels({
     this.messages = '消息',
-    this.mute = '消息免打扰',
+    String? mute,
     this.pin = '置顶会话',
     this.markRead = '标为已读',
     this.markUnread = '标为未读',
@@ -299,10 +300,11 @@ class FlareConversationDetailsLabels {
     this.unarchive = '取消归档',
     this.clearHistory = '清空聊天记录',
     this.delete = '删除会话',
-  });
+  }) : _mute = mute;
 
   final String messages;
-  final String mute;
+  final String? _mute;
+  String get mute => _mute ?? const FlareStrings().conversationDetailsMute;
   final String pin;
   final String markRead;
   final String markUnread;

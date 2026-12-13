@@ -1,10 +1,8 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -46,7 +43,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -125,11 +121,8 @@ internal fun messageSurfaceChrome(surface: FlareMessageSurface, tail: Boolean): 
  * Meta (spec/message-meta-placement-vectors.json): a text bubble ends its last line with the time and receipt and moves
  * them to their own row when they do not fit; other bubbles keep them in a footer row; bare media and cards have them
  * under the surface at the trailing edge in the default palette. Reacted messages share that footer with their pills.
- * In the default palette a failed message reads "Failed to send. Retry".
- * The retry — that key, or the failed glyph inside a bubble, which is then the failure surface with its red edge — takes [onResend] with a hit
- * area of at least the touch target. The receipt is the SDK's (spec/message-receipt-vectors.json): five states, no
- * delivered, and in a group the viewer's own messages show [FlareMessageData.readSummary] as "N unread" / "Read by all",
- * a key that hands the message's core id to [onReadReceiptOpen].
+ * A failed message has a retry badge outside the surface. [resendDisabledReason] explains why retry is
+ * unavailable. A valid group summary becomes a read ring that opens the list via [onReadReceiptOpen].
  *
  * The time is [FlareMessageData.timeLabel], else the clock of [FlareMessageData.sentAtMs] in the kit's locale
  * ([flareLocale]) — never the device's. The bubble is at most the timeline pane's width times the bubble ratio, capped by
@@ -182,6 +175,7 @@ fun MessageBubble(
     onReadReceiptOpen: ((String) -> Unit)? = null,
     /** A tapped avatar: the host opens the sender's profile. */
     onAvatarTap: ((FlareMessageData) -> Unit)? = null,
+    resendDisabledReason: String? = null,
 ) {
     val row: @Composable () -> Unit = {
         MessageBubbleRow(
@@ -191,7 +185,7 @@ fun MessageBubble(
             onReact = onReact, onLocateMessage = onLocateMessage, onOpenFile = onOpenFile, onOpenLink = onOpenLink, onVote = onVote,
             onTaskToggle = onTaskToggle, onMediaDownload = onMediaDownload, onMediaReveal = onMediaReveal, onCardOpen = onCardOpen,
             onLocationOpen = onLocationOpen, onReadReceiptOpen = onReadReceiptOpen, onAvatarTap = onAvatarTap,
-            onLongPress = null, onReply = null,
+            onLongPress = null, onReply = null, messageMenu = null, resendDisabledReason = resendDisabledReason,
         )
     }
     // Outside a list the bubble measures its own row as the pane.
@@ -205,7 +199,6 @@ fun MessageBubble(
  * [MessageBubble] as a [MessageList] draws it: [onLongPress] opens the message menu (and is the row's "open menu"
  * accessibility action), [onReply] is the row's "reply" action (the swipe's twin).
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MessageBubbleRow(
     message: FlareMessageData,
@@ -232,8 +225,10 @@ internal fun MessageBubbleRow(
     onLocationOpen: ((FlareMessageData, FlareLocationContent) -> Unit)?,
     onReadReceiptOpen: ((String) -> Unit)?,
     onAvatarTap: ((FlareMessageData) -> Unit)?,
-    onLongPress: (() -> Unit)?,
+    onLongPress: ((Int?) -> Unit)?,
     onReply: (() -> Unit)?,
+    messageMenu: (@Composable FlareMessageMenuScope.(FlareMessageData) -> FlareMessageMenu?)?,
+    resendDisabledReason: String?,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
@@ -246,10 +241,7 @@ internal fun MessageBubbleRow(
         return
     }
 
-    val showAvatar = rowPresentation.showAvatar
-    val groupStart = groupPosition == MessageGroupPosition.Single || groupPosition == MessageGroupPosition.First
     val groupEnd = groupPosition == MessageGroupPosition.Single || groupPosition == MessageGroupPosition.Last
-    val selection = messageSelectionUi(multiSelectMode, selected, onToggleSelect != null)
     val onLocateQuote = messageQuoteLocateId(message.replyTo, onLocateMessage != null, multiSelectMode)
         ?.let { id -> { onLocateMessage?.invoke(id); Unit } }
     val status = message.lifecycle?.visualStatus ?: message.status
@@ -260,40 +252,102 @@ internal fun MessageBubbleRow(
         preview = flareMessagePreviewText(message.content, strings, locale.toLanguageTag()),
         time = time, self = self, status = status, strings = strings, locale = locale,
         conversationKind = conversationKind, readSummary = message.readSummary,
+        resendDisabledReason = resendDisabledReason,
     )
-    val resend = onResend?.takeIf { self && status == FlareMessageDeliveryStatus.Failed }
-    val actions = buildList {
-        if (!multiSelectMode) {
-            onReply?.let { reply -> add(CustomAccessibilityAction(strings.messageActionReply) { reply(); true }) }
-            onLongPress?.let { open -> add(CustomAccessibilityAction(strings.actionMenuLabel) { open(); true }) }
-            resend?.let { retry -> add(CustomAccessibilityAction(strings.retry) { retry(message); true }) }
-        }
+    val failed = receipt.mark == FlareMessageReceiptMark.Failed
+    val retry = onResend?.takeIf { failed && !multiSelectMode && resendDisabledReason == null }?.let { cb -> { cb(message) } }
+    val openList = onReadReceiptOpen?.takeIf { receipt.ring != null && !multiSelectMode }
+        ?.let { cb -> { cb(message.serverId ?: message.id) } }
+    val actions = messageRowActions(strings, multiSelectMode, onReply, onLongPress?.let { open -> { open(null) } }, retry, openList)
+    MessageRowFrame(
+        message, self, groupPosition, rowPresentation, multiSelectMode, selected, onToggleSelect,
+        label, actions, onLongPress, onAvatarTap, messageMenu, failed, retry, resendDisabledReason,
+    ) {
+        val intents = MessageBodyIntents(
+            vote = onVote?.takeUnless { multiSelectMode }?.let { cb -> { index -> cb(message, index) } },
+            taskToggle = onTaskToggle?.takeUnless { multiSelectMode }?.let { cb -> { done -> cb(message, done) } },
+            cardOpen = onCardOpen?.let { cb -> { userId -> cb(message, userId) } },
+            locationOpen = onLocationOpen?.let { cb -> { location -> cb(message, location) } },
+        )
+        MessageSurfaceBody(
+            message = message, self = self, surface = resolved,
+            tail = groupEnd && (self || rowPresentation.reserveAvatarSpace),
+            colors = colors, mediaState = mediaState, time = time, status = status, receipt = receipt,
+            onMediaAction = onMediaAction, onMediaDownload = onMediaDownload, onMediaReveal = onMediaReveal,
+            onOpenFile = onOpenFile, onOpenLink = onOpenLink, onLocateQuote = onLocateQuote, intents = intents,
+            selectionMode = multiSelectMode,
+            onToggleReaction = onReact?.takeUnless { multiSelectMode }?.let { cb -> { emoji -> cb(message, emoji) } },
+            onReadReceiptOpen = openList,
+        )
     }
+}
+
+internal fun messageRowActions(
+    strings: FlareStrings,
+    selecting: Boolean,
+    reply: (() -> Unit)?,
+    menu: (() -> Unit)?,
+    retry: (() -> Unit)?,
+    receipts: (() -> Unit)?,
+): List<CustomAccessibilityAction> = buildList {
+    if (selecting) return@buildList
+    fun offer(label: String, intent: (() -> Unit)?) {
+        if (intent != null) add(CustomAccessibilityAction(label) { intent(); true })
+    }
+    offer(strings.messageActionReply, reply)
+    offer(strings.actionMenuLabel, menu)
+    offer(strings.retry, retry)
+    offer(strings.messageReadRingOpen, receipts)
+}
+
+@Composable
+private fun MessageRowFrame(
+    message: FlareMessageData,
+    self: Boolean,
+    groupPosition: MessageGroupPosition,
+    rowPresentation: MessageRowPresentation,
+    multiSelectMode: Boolean,
+    selected: Boolean,
+    onToggleSelect: ((String) -> Unit)?,
+    label: String,
+    actions: List<CustomAccessibilityAction>,
+    onLongPress: ((Int?) -> Unit)?,
+    onAvatarTap: ((FlareMessageData) -> Unit)?,
+    messageMenu: (@Composable FlareMessageMenuScope.(FlareMessageData) -> FlareMessageMenu?)?,
+    failed: Boolean,
+    retry: (() -> Unit)?,
+    resendDisabledReason: String?,
+    body: @Composable () -> Unit,
+) {
+    val strings = flareStrings()
+    val colors = flareColors()
+    val showAvatar = rowPresentation.showAvatar
+    val groupStart = groupPosition == MessageGroupPosition.Single || groupPosition == MessageGroupPosition.First
+    val groupEnd = groupPosition == MessageGroupPosition.Single || groupPosition == MessageGroupPosition.Last
+    val selection = messageSelectionUi(multiSelectMode, selected, onToggleSelect != null)
     val toggle = onToggleSelect?.let { cb -> { cb(message.id) } }
     val currentToggle by rememberUpdatedState(toggle)
     val rowGesture = when {
         selection.toggles -> Modifier.selectable(selected = selected, onClick = { toggle?.invoke() })
-        onLongPress != null && !multiSelectMode ->
-            Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress, onLongClickLabel = strings.actionMenuLabel)
         else -> Modifier.semantics(mergeDescendants = true) {}
     }
-    Box(
-        // Group-aware rhythm (matches Flutter/iOS/web): a clear breath before a new sender's run, tight within a run.
-        Modifier.fillMaxWidth()
+    MessagePointerFrame(
+        message = message, self = self, menu = if (multiSelectMode) null else messageMenu,
+        onLongPress = onLongPress.takeUnless { multiSelectMode },
+        modifier = Modifier.fillMaxWidth()
             .then(if (selection.highlighted) Modifier.background(colors.messageSelectedBackground) else Modifier)
             .then(rowGesture)
             .semantics {
                 contentDescription = label
                 if (actions.isNotEmpty()) customActions = actions
             },
-    ) {
+    ) { rowModifier ->
         Row(
-            Modifier.fillMaxWidth()
-                .padding(
+            rowModifier.padding(
                     start = FlareSizes.spacingMd,
                     end = FlareSizes.spacingMd,
-                    top = if (groupStart) FlareSizes.spacingSm else 2.dp,
-                    bottom = if (groupEnd) FlareSizes.spacingSm else 2.dp,
+                    top = if (groupStart) FlareSizes.spacingSm else FlareSizes.componentMessageRowPaddingBlock,
+                    bottom = if (groupEnd) FlareSizes.spacingSm else FlareSizes.componentMessageRowPaddingBlock,
                 ),
             horizontalArrangement = if (self) Arrangement.End else Arrangement.Start,
             verticalAlignment = Alignment.Top,
@@ -312,30 +366,18 @@ internal fun MessageBubbleRow(
                 MessageAvatarSlot(message, showAvatar, onAvatarTap.takeUnless { multiSelectMode })
                 Spacer(Modifier.width(FlareSizes.spacingSm))
             }
+            if (failed) MessageFailureBadge(
+                onResend = retry,
+                disabledReason = resendDisabledReason.takeUnless { multiSelectMode },
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
             Column(horizontalAlignment = if (self) Alignment.End else Alignment.Start) {
                 if (rowPresentation.showSenderName) {
                     // Vue `.message-meta__name`: xs, secondary, 600, nudged in by xs.
                     Text(message.senderName, color = colors.textSecondary, fontSize = FlareSizes.fontSizeXs.value.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = FlareSizes.spacingXs))
                 }
-                // Multi-select taps select the row: a poll or a task is not a control then.
-                val intents = MessageBodyIntents(
-                    vote = onVote?.takeIf { !multiSelectMode }?.let { cb -> { index -> cb(message, index) } },
-                    taskToggle = onTaskToggle?.takeIf { !multiSelectMode }?.let { cb -> { done -> cb(message, done) } },
-                    cardOpen = onCardOpen?.let { cb -> { userId -> cb(message, userId) } },
-                    locationOpen = onLocationOpen?.let { cb -> { location -> cb(message, location) } },
-                )
-                MessageSurfaceBody(
-                    message = message, self = self, surface = resolved,
-                    // A received tail hangs into the avatar gutter (Vue `--avatar-gutter`); without one it has no room.
-                    tail = groupEnd && (self || rowPresentation.reserveAvatarSpace),
-                    colors = colors, mediaState = mediaState, time = time, status = status, receipt = receipt,
-                    onResend = resend, onMediaAction = onMediaAction, onMediaDownload = onMediaDownload, onMediaReveal = onMediaReveal,
-                    onOpenFile = onOpenFile, onOpenLink = onOpenLink, onLocateQuote = onLocateQuote, intents = intents,
-                    selectionMode = multiSelectMode,
-                    onToggleReaction = onReact?.takeUnless { multiSelectMode }?.let { cb -> { emoji -> cb(message, emoji) } },
-                    onReadReceiptOpen = onReadReceiptOpen?.takeIf { !multiSelectMode }?.let { cb -> { cb(message.serverId ?: message.id) } },
-                )
+                body()
             }
             if (self && rowPresentation.reserveAvatarSpace) {
                 Spacer(Modifier.width(FlareSizes.spacingSm))
@@ -425,7 +467,6 @@ private fun MessageSurfaceBody(
     time: String,
     status: FlareMessageDeliveryStatus,
     receipt: FlareMessageReceiptPresentation,
-    onResend: ((FlareMessageData) -> Unit)?,
     onMediaAction: ((FlareMessageData, FlareMessageContent) -> Unit)?,
     onMediaDownload: ((FlareMessageData, FlareMessageContent) -> Unit)?,
     onMediaReveal: ((FlareMessageData, FlareMessageContent) -> Unit)?,
@@ -484,8 +525,7 @@ private fun MessageSurfaceBody(
             density = FlareMessageMetaDensity.Compact,
             placement = metaPlacement,
             outgoing = self,
-            readSummary = message.readSummary.takeIf { receipt.summary != null },
-            onResend = onResend?.takeUnless { hasReactions && selectionMode }?.let { cb -> { cb(message) } },
+            receipt = receipt,
             onReadReceiptOpen = onReadReceiptOpen,
             modifier = modifier,
             inRow = true,
@@ -500,8 +540,7 @@ private fun MessageSurfaceBody(
                 outgoing = self,
                 onToggle = onToggleReaction,
                 modifier = Modifier.widthIn(max = maxWidth),
-                metadataNeedsOwnRow = (onResend != null && !selectionMode) ||
-                    (receipt.summary != null && onReadReceiptOpen != null),
+                metadataNeedsOwnRow = onReadReceiptOpen != null,
                 body = messageBody,
                 metadata = {
                     if (hasMeta && metaPlacement != FlareMessageMetaPlacement.None) meta(Modifier)
@@ -520,15 +559,11 @@ private fun MessageSurfaceBody(
                 modifier = Modifier.widthIn(max = maxWidth),
                 horizontalAlignment = if (self) Alignment.End else Alignment.Start,
             ) {
-                Box(Modifier.locateMark(message.id, markShape, colors.primary)) { body() }
-                if (self) message.uploadProgress?.let { progress ->
-                    LinearProgressIndicator(
-                        progress = { progress / 100f },
-                        modifier = Modifier.width(112.dp).padding(top = FlareSizes.spacingXs),
-                        // Same pair as the iOS bubble's tint: the brand fill is below 3:1 on the dark surface.
-                        color = colors.primaryText,
-                    )
-                }
+                MessageTransferSurface(
+                    progress = message.uploadProgress.takeIf { self },
+                    modifier = Modifier.locateMark(message.id, markShape, colors.primary),
+                    content = body,
+                )
                 if (hasMeta && !hasReactions) meta(Modifier.align(Alignment.End).padding(top = FlareSizes.spacingXs))
             }
         }
@@ -599,53 +634,6 @@ private fun DrawScope.drawBubbleTail(left: Boolean, fill: Color) {
 }
 
 /**
- * A text bubble's body with its meta after the last line (spec/message-meta-placement-vectors.json `rules.inline`): when
- * the last line leaves room for the meta beside it, the meta sits at the bubble's bottom trailing corner on that line and
- * the bubble widens to hold both; otherwise — a full last line, right-to-left text, or a body that reports no line — it
- * takes its own trailing row under the body (bubbleFooter).
- */
-@Composable
-private fun InlineMetaLayout(body: @Composable () -> Unit, meta: @Composable () -> Unit, alignEnd: Boolean) {
-    val probe = remember { FlareTextLastLineProbe() }
-    val gap = FlareSizes.spacingSm
-    val footerGap = 3.dp
-    CompositionLocalProvider(LocalFlareTextLastLine provides probe) {
-        Layout(contents = listOf(body, meta)) { (bodyMeasurables, metaMeasurables), constraints ->
-            val loose = constraints.copy(minWidth = 0, minHeight = 0)
-            val bodies = bodyMeasurables.map { it.measure(loose) }
-            val metas = metaMeasurables.map { it.measure(loose) }
-            val bodyWidth = bodies.maxOfOrNull { it.width } ?: 0
-            val bodyHeight = bodies.sumOf { it.height }
-            val metaWidth = metas.maxOfOrNull { it.width } ?: 0
-            val metaHeight = metas.sumOf { it.height }
-            val gapPx = gap.roundToPx()
-            // Where the last line ends inside the bubble: the text sits at the body's end in an outgoing bubble whose
-            // quote is wider than it, at its start otherwise.
-            val lineEnd = if (probe.lastLineEnd < 0) -1 else (if (alignEnd) bodyWidth - probe.textWidth else 0) + probe.lastLineEnd
-            val beside = lineEnd >= 0 && lineEnd + gapPx + metaWidth <= constraints.maxWidth
-            if (beside) {
-                val width = maxOf(bodyWidth, lineEnd + gapPx + metaWidth).coerceIn(constraints.minWidth, constraints.maxWidth)
-                val height = maxOf(bodyHeight, metaHeight)
-                layout(width, height) {
-                    var y = 0
-                    bodies.forEach { it.placeRelative(0, y); y += it.height }
-                    metas.forEach { it.placeRelative(width - it.width, height - metaHeight) }
-                }
-            } else {
-                val width = maxOf(bodyWidth, metaWidth).coerceIn(constraints.minWidth, constraints.maxWidth)
-                val spacing = footerGap.roundToPx()
-                layout(width, bodyHeight + spacing + metaHeight) {
-                    var y = 0
-                    bodies.forEach { it.placeRelative(if (alignEnd) width - it.width else 0, y); y += it.height }
-                    y += spacing
-                    metas.forEach { it.placeRelative(width - it.width, y) }
-                }
-            }
-        }
-    }
-}
-
-/**
  * The ring a row wears after a jump landed on it (`spec/locate-highlight-vectors.json`), around a bubble, a picture or
  * a card alike. Only the marked row draws it, and the clock is read inside the draw lambda, so a running mark repaints
  * one surface instead of recomposing the rows in the viewport.
@@ -664,30 +652,6 @@ private fun Modifier.locateMark(messageId: String, shape: Shape, tint: Color): M
             this,
         )
         translate(-spread, -spread) { drawOutline(outline, color = tint, alpha = mark.alpha) }
-    }
-}
-
-/**
- * The quote above the bubble body. The quote spans at least the body's width (the body keeps
- * its own), measured without intrinsics so every content renderer can sit under a quote.
- */
-@Composable
-private fun QuotedBody(quote: @Composable () -> Unit, body: @Composable () -> Unit) {
-    val gap = FlareSizes.spacingSm
-    Layout(contents = listOf(quote, body)) { (quoteMeasurables, bodyMeasurables), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val bodies = bodyMeasurables.map { it.measure(loose) }
-        val bodyWidth = bodies.maxOfOrNull { it.width } ?: 0
-        val quotes = quoteMeasurables.map { it.measure(loose.copy(minWidth = bodyWidth)) }
-        val width = maxOf(bodyWidth, quotes.maxOfOrNull { it.width } ?: 0)
-        val spacing = gap.roundToPx()
-        layout(width, quotes.sumOf { it.height } + spacing + bodies.sumOf { it.height }) {
-            var y = 0
-            quotes.forEach { it.placeRelative(0, y); y += it.height }
-            y += spacing
-            // The reply starts under the quote, as on Vue — the bubble's side is not the text's.
-            bodies.forEach { it.placeRelative(0, y); y += it.height }
-        }
     }
 }
 

@@ -1,4 +1,5 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -59,6 +60,20 @@ void main() {
     expect(
       resolveDesktopShortcut('k', primary: true),
       FlareDesktopShortcutAction.commandPalette,
+    );
+    // Primary+Comma opens settings (interaction-contracts reserved shortcut).
+    expect(
+      resolveDesktopShortcut(',', primary: true),
+      FlareDesktopShortcutAction.openSettings,
+    );
+    expect(resolveDesktopShortcut(','), isNull);
+    expect(
+      flarePrimaryShortcutLabel('K', platform: TargetPlatform.macOS),
+      '⌘K',
+    );
+    expect(
+      flarePrimaryShortcutLabel('K', platform: TargetPlatform.windows),
+      'Ctrl K',
     );
     expect(
       resolveSwipeIntent(deltaX: 80, deltaY: 70, message: true),
@@ -138,9 +153,12 @@ void main() {
       actions.singleWhere((a) => a.id == FlareMessageCapability.reply).promoted,
       isTrue,
     );
+    // Report sits in the plain list (P5-1); only recall and delete are red.
     expect(
-      actions.singleWhere((a) => a.id == FlareMessageCapability.report).group,
-      FlareMessageActionGroup.destructive,
+      actions
+          .singleWhere((a) => a.id == FlareMessageCapability.report)
+          .destructive,
+      isFalse,
     );
   });
 }

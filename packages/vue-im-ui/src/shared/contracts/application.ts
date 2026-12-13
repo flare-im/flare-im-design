@@ -214,7 +214,6 @@ export interface FlareMessageActionExtension<TContext = unknown> {
   id: string;
   label: string;
   icon?: string;
-  group?: "primary" | "organize" | "message" | "destructive";
   order?: number;
   visible?: boolean;
   enabled?: boolean | ((context: TContext) => boolean);
@@ -222,7 +221,6 @@ export interface FlareMessageActionExtension<TContext = unknown> {
   intent?: string;
   accessibilityLabel?: string;
   disabledReason?: string;
-  destructive?: boolean;
   available?: (context: TContext) => boolean;
 }
 
@@ -258,6 +256,23 @@ export function resolveNavigationItems(
       (left.item.order ?? left.index) - (right.item.order ?? right.index)
       || left.index - right.index)
     .map(({ item }) => item);
+}
+
+/**
+ * The root to show and the roots kept, oldest first with the shown one last (`spec/navigation-visit-vectors.json`, the
+ * same table on four kits). A root whose item is gone is dropped; if it was the active one, the most recently visited
+ * root that still exists takes over, else the first item. With no items the active root is kept. A result whose
+ * `active` differs from the input is where the shell asks the host to navigate.
+ */
+export function resolveNavigationVisit(
+  items: readonly string[],
+  active: string,
+  visited: readonly string[],
+): { active: string; visited: string[] } {
+  const known = new Set(items);
+  const kept = visited.filter((id) => id !== active && (!items.length || known.has(id)));
+  const next = !items.length || known.has(active) ? active : kept[kept.length - 1] ?? items[0];
+  return { active: next, visited: [...kept.filter((id) => id !== next), next] };
 }
 
 export function flareFeatureEnabled(features: FlareFeatureSet, id: string): boolean {

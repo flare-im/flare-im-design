@@ -165,18 +165,25 @@ public struct FlareEmojiContent: FlareMessageContent {
     public var type: String { "emoji" }
 }
 
-/// A contact card. `userId` is the person the card shares (the card's `id` when its type is `user`); a tap on the card
-/// hands it to the host, which opens that person's profile.
+/// A personal or group card, or a plain fallback for another card body.
 public struct FlareCardContent: FlareMessageContent {
+    public enum Kind: Sendable {
+        case personal, group, unknown, generic
+    }
+
+    public let kind: Kind
     public let title: String
     public let subtitle: String?
     public let imageURL: String?
+    /// A display-safe line supplied by the host. A contact's raw subtitle can contain an account handle.
     public let sourceLabel: String?
     public let userId: String?
     public init(title: String, subtitle: String? = nil, imageURL: String? = nil, sourceLabel: String? = nil,
-                userId: String? = nil) {
+                userId: String? = nil, kind: Kind? = nil) {
         self.title = title; self.subtitle = subtitle; self.imageURL = imageURL; self.sourceLabel = sourceLabel
-        self.userId = userId
+        self.kind = kind ?? (userId == nil ? .generic : .personal)
+        let id = userId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.userId = self.kind == .personal && id?.isEmpty == false ? id : nil
     }
     public var type: String { "card" }
 }
@@ -295,15 +302,17 @@ public struct FlareGenericContent: FlareMessageContent {
 
 /// Where a message's picture, video or file stands on this device, as the host knows it: not saved (`idle`, or
 /// `failed` — a save that can be tried again), being saved (`downloading`), or saved (`done`). A saved one's key is a
-/// folder that shows it where it was saved (`onMediaReveal`); a host that finds the saved file gone passes `idle`
-/// again, and the key is a download once more.
-public enum FlareMediaDownloadStatus: Sendable, Equatable { case idle, downloading, done, failed }
+/// folder that shows it where it was saved. A missing copy stays visibly moved until the user saves it again.
+public enum FlareMediaDownloadStatus: Sendable, Equatable { case idle, downloading, done, failed, moved }
 
 public struct FlareMediaDownloadState: Sendable, Equatable {
     public let status: FlareMediaDownloadStatus
     /// How far a save under way is, 0–100.
     public let progressPct: Int
-    public init(status: FlareMediaDownloadStatus = .idle, progressPct: Int = 0) {
+    /// An optional localized explanation for assistive technology on a failed save.
+    public let failureHint: String?
+    public init(status: FlareMediaDownloadStatus = .idle, progressPct: Int = 0, failureHint: String? = nil) {
+        self.failureHint = failureHint
         self.status = status; self.progressPct = progressPct
     }
     public var isDownloading: Bool { status == .downloading }

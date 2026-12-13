@@ -122,10 +122,10 @@ internal fun resolveCompactOverlays(
 /** The form a [BottomSheet] takes once its presentation is resolved. */
 internal enum class FlareResolvedOverlay { Sheet, Modal }
 
-/** Auto is a sheet on the phone form factor and a [Modal] elsewhere; Sheet is always a sheet. */
+/** Automatic sheets adapt to the form factor. Explicit and message sheets always stay at the bottom. */
 internal fun resolveOverlayPresentation(requested: FlareSheetPresentation, compact: Boolean): FlareResolvedOverlay =
     when (requested) {
-        FlareSheetPresentation.Sheet -> FlareResolvedOverlay.Sheet
+        FlareSheetPresentation.Sheet, FlareSheetPresentation.Message -> FlareResolvedOverlay.Sheet
         FlareSheetPresentation.Auto -> if (compact) FlareResolvedOverlay.Sheet else FlareResolvedOverlay.Modal
     }
 
@@ -137,16 +137,19 @@ internal fun flareDrawerWidth(requested: Dp, available: Dp): Dp =
 internal fun flareModalWidth(requested: Dp, available: Dp): Dp =
     minOf(requested, available - FlareSizes.spacingXl * 2).coerceAtLeast(0.dp)
 
-/** Share of the available height an overlay takes when the host gives no maxHeight (Vue's 72vh). */
-internal const val FLARE_OVERLAY_HEIGHT_SHARE = 0.72f
-
 /**
- * The height cap of an overlay surface: the host's [requested] cap, else 72% of [available] (the window after
- * the keyboard and the safe area), and never more than [ceiling].
+ * Cap the safe height above the keyboard by both host limits and the surrounding margins.
+ * Without a host limit the default is 72% of [available].
  */
-internal fun flareOverlayMaxHeight(requested: Dp?, available: Dp, ceiling: Dp = available): Dp {
-    val limit = ceiling.coerceAtLeast(0.dp)
-    return (requested ?: available * FLARE_OVERLAY_HEIGHT_SHARE).coerceIn(0.dp, limit)
+internal fun flareOverlayMaxHeight(
+    requested: Dp?,
+    available: Dp,
+    ceiling: Dp = available,
+    maxHeightRatio: Float? = null,
+): Dp {
+    val ratio = maxHeightRatio ?: if (requested == null) FlareSizes.componentMessageSheetMaxHeightRatio else 1f
+    val cap = available * ratio.coerceIn(0f, 1f)
+    return minOf(requested ?: cap, cap, ceiling).coerceAtLeast(0.dp)
 }
 
 /**
@@ -242,9 +245,11 @@ internal fun FlareOverlayScaffold(
     lightStatusBars: Boolean? = null,
     boundsModifier: Modifier = Modifier,
     focusKey: Any? = null,
+    onClosing: (() -> Unit)? = null,
     surface: @Composable (close: () -> Unit, bounds: FlareOverlayBounds) -> Unit,
 ) {
     val currentOnClose by rememberUpdatedState(onClose)
+    val currentOnClosing by rememberUpdatedState(onClosing)
     val currentOnBack by rememberUpdatedState(onBack)
     val currentDismissible by rememberUpdatedState(dismissible)
     // Hidden first under reduced motion too: the panel then fades in and out (§7), it never appears at once.
@@ -254,7 +259,11 @@ internal fun FlareOverlayScaffold(
     // Remembered, so the content's local below stays one value for the life of the overlay.
     val finish: () -> Unit = remember {
         {
-            if (!closing) { closing = true; shown.targetState = false }
+            if (!closing) {
+                closing = true
+                currentOnClosing?.invoke()
+                shown.targetState = false
+            }
         }
     }
     val close: () -> Unit = { if (currentDismissible) finish() }

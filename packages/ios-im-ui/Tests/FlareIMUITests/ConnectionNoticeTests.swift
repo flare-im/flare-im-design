@@ -6,7 +6,7 @@ import XCTest
 /// notice shows at each moment out. The Vue, Flutter and Compose kits run the same file.
 final class ConnectionNoticeTests: XCTestCase {
     private struct Table: Decodable {
-        struct Thresholds: Decodable { let syncingDelayMs: Int64; let switchingDelayMs: Int64; let reconnectingMinShownMs: Int64 }
+        struct Thresholds: Decodable { let switchingDelayMs: Int64; let reconnectingMinShownMs: Int64 }
         let thresholds: Thresholds
         let cases: [Vector]
     }
@@ -27,7 +27,6 @@ final class ConnectionNoticeTests: XCTestCase {
         let tone: String?
         let pulse: Bool?
         let countdown: Int?
-        let progress: Double?
         let action: String?
         let badge: Bool?
         let next: Int64?
@@ -74,10 +73,9 @@ final class ConnectionNoticeTests: XCTestCase {
 
     func testTheThresholdsAreTheSharedOnes() throws {
         let table = try table()
-        XCTAssertEqual(FlareConnectionNoticeTracker.syncingDelayMs, table.thresholds.syncingDelayMs)
         XCTAssertEqual(FlareConnectionNoticeTracker.switchingDelayMs, table.thresholds.switchingDelayMs)
         XCTAssertEqual(FlareConnectionNoticeTracker.reconnectingMinShownMs, table.thresholds.reconnectingMinShownMs)
-        XCTAssertGreaterThanOrEqual(table.cases.count, 23, "the shared table lost cases")
+        XCTAssertGreaterThanOrEqual(table.cases.count, 21, "the shared table lost cases")
     }
 
     func testEveryMomentShowsWhatTheSharedTableSays() throws {
@@ -92,7 +90,6 @@ final class ConnectionNoticeTests: XCTestCase {
                 XCTAssertEqual(model.tone?.rawValue, step.expect.tone, label)
                 XCTAssertEqual(model.pulse, step.expect.pulse ?? false, label)
                 XCTAssertEqual(model.countdown, step.expect.countdown, label)
-                XCTAssertEqual(model.progress, step.expect.progress, label)
                 XCTAssertEqual(model.action?.rawValue, step.expect.action, label)
                 XCTAssertEqual(model.badge, step.expect.badge ?? false, label)
                 XCTAssertEqual(tracker.nextChangeAt(nowMs: step.at), step.expect.next, label)
@@ -100,12 +97,25 @@ final class ConnectionNoticeTests: XCTestCase {
         }
     }
 
-    func testTheBannerSaysTheMessageThenTheCountdownOrTheProgress() {
+    func testSyncingHasNoBannerOrAnnouncementEvenWhenProgressChanges() {
+        let tracker = FlareConnectionNoticeTracker()
+        tracker.observe(.init(phase: .connecting), nowMs: 0)
+        XCTAssertTrue(tracker.present(nowMs: 0).visible)
+        for (tick, progress) in [(100, 0.426), (20_000, 1.0)] {
+            let now = Int64(tick)
+            tracker.observe(.init(phase: .syncing, progress: progress), nowMs: now)
+            let model = tracker.present(nowMs: now)
+            XCTAssertFalse(model.visible)
+            XCTAssertEqual(model.bannerText(FlareStrings()), "")
+            XCTAssertNil(model.message(.english))
+            XCTAssertNil(tracker.nextChangeAt(nowMs: now))
+        }
+    }
+
+    func testTheBannerSaysTheMessageThenTheRetryCountdown() {
         let zh = FlareStrings()
         XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .reconnecting, countdown: 5).bannerText(zh),
                        "连接已断开，正在重连… 5 秒后重试")
-        XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .syncing, progress: 0.426).bannerText(zh),
-                       "正在同步消息… 43%")
         XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .kicked).bannerText(zh), "已在其他设备登录")
         XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .reconnecting, countdown: 5).message(zh),
                        "连接已断开，正在重连…", "the countdown is not part of what is announced")
@@ -119,7 +129,7 @@ final class ConnectionNoticeTests: XCTestCase {
     }
 
     func testEveryMessageAndActionHasChineseAndEnglishCopy() {
-        let texts: [FlareConnectionNoticeText] = [.connecting, .syncing, .switching, .reconnecting, .waitingForNetwork,
+        let texts: [FlareConnectionNoticeText] = [.connecting, .switching, .reconnecting, .waitingForNetwork,
                                                   .serviceUnavailable, .kicked, .expired, .upgradeRequired,
                                                   .appUnavailable]
         let actions: [FlareConnectionNoticeAction] = [.retry, .signIn, .update, .diagnose]

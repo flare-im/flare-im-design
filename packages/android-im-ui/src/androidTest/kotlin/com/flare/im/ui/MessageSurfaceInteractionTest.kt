@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -36,6 +37,7 @@ import coil.ImageLoader
 import coil.intercept.Interceptor
 import coil.request.ErrorResult
 import coil.request.ImageResult
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -102,7 +104,7 @@ class MessageSurfaceInteractionTest {
         assertEquals("at the card's trailing edge", card.right.value, time.right.value, 1f)
     }
 
-    /** C2 / C3: the failed card's "Failed to send. Retry" and the failed bubble's glyph both reach the touch target. */
+    /** Failed cards and text messages both have an external badge with its own touch target. */
     @Test fun retryKeysReachTheTouchTarget() {
         var resent = 0
         content {
@@ -118,17 +120,34 @@ class MessageSurfaceInteractionTest {
                 }
             }
         }
-        val text = compose.onNodeWithContentDescription(zh.messageSendFailedRetry, useUnmergedTree = true)
-        val (w, h) = text.size()
-        assertTrue("text key $w × $h", w >= FlareSizes.touchTarget && h >= FlareSizes.touchTarget)
-        text.performClick()
-        val glyph = compose.onNodeWithContentDescription("${zh.messageFailed}, ${zh.retry}", useUnmergedTree = true)
-        val (gw, gh) = glyph.size()
-        // The glyph's hit area reaches past its 16dp layout box, so its bounds carry px→dp float noise (47.99998).
-        val target = FlareSizes.touchTarget - 0.001.dp
-        assertTrue("glyph key $gw × $gh", gw >= target && gh >= target)
-        glyph.performClick()
+        compose.onNodeWithText(zh.messageSendFailedRetry).assertDoesNotExist()
+        val keys = compose.onAllNodesWithContentDescription(zh.messageSendFailedRetry, useUnmergedTree = true)
+        keys.assertCountEquals(2)
+        val surfaces = listOf(compose.onNodeWithTag("card", useUnmergedTree = true), compose.onNodeWithText("hello", useUnmergedTree = true))
+        val target = FlareSizes.touchTarget - 0.001.dp // px-to-dp rounding
+        for ((index, surface) in surfaces.withIndex()) {
+            val key = keys[index]
+            val (width, height) = key.size()
+            assertTrue("retry $index $width × $height", width >= target && height >= target)
+            assertTrue("badge beside message $index", key.getUnclippedBoundsInRoot().right <= surface.getUnclippedBoundsInRoot().left)
+            key.performClick()
+        }
         compose.runOnIdle { assertEquals(2, resent) }
+    }
+
+    @Test fun aDisabledBadgeExplainsWhyWithoutRetrying() {
+        var resent = 0
+        content {
+            MessageStatus(
+                status = FlareMessageDeliveryStatus.Failed,
+                onResend = { resent++ },
+                resendDisabledReason = zh.presenceOffline,
+            )
+        }
+        val key = compose.onNodeWithContentDescription(zh.presenceOffline)
+        key.assertIsNotEnabled().performTouchInput { click(center) }
+        compose.onNodeWithText(zh.presenceOffline, useUnmergedTree = true).assertExists()
+        compose.runOnIdle { assertEquals(0, resent) }
     }
 
     /** How many pixels of [tag]'s capture are [color], within [tolerance] per channel. */
@@ -174,20 +193,21 @@ class MessageSurfaceInteractionTest {
     @Test fun theReadSummaryOpensTheReadList() {
         val opened = mutableListOf<String>()
         content {
-            MessageBubble(
-                message = FlareMessageData(id = "c1", serverId = "s1", senderId = "me", senderName = "我", content = FlareTextContent("开会了"),
-                    timeLabel = "10:00", readSummary = FlareMessageReadSummary(2, 3, 5)),
-                currentUserId = "me", conversationKind = FlareConversationKind.Group, onReadReceiptOpen = { opened += it },
-            )
+            CompositionLocalProvider(LocalFlareLocale provides Locale.CHINA) {
+                MessageBubble(
+                    message = FlareMessageData(id = "c1", serverId = "s1", senderId = "me", senderName = "我", content = FlareTextContent("开会了"),
+                        timeLabel = "10:00", readSummary = FlareMessageReadSummary(2, 3, 5)),
+                    currentUserId = "me", conversationKind = FlareConversationKind.Group, onReadReceiptOpen = { opened += it },
+                )
+            }
         }
-        val key = compose.onNodeWithContentDescription("3 人未读", useUnmergedTree = true)
+        val key = compose.onNodeWithContentDescription("2 人已读，3 人未读，查看群消息回执", useUnmergedTree = true)
         val (w, h) = key.size()
-        assertTrue("summary key $w × $h", w >= FlareSizes.touchTarget && h >= FlareSizes.touchTarget)
+        assertTrue("ring key $w × $h", w >= FlareSizes.touchTarget && h >= FlareSizes.touchTarget)
+        compose.onNodeWithText("2 人已读，3 人未读").assertDoesNotExist()
         key.performClick()
         compose.runOnIdle { assertEquals(listOf("s1"), opened) }
-        compose.onNodeWithText("3 人未读").assertDoesNotExist()
-        // The visible check has one accessible name, supplied by the receipt control.
-        compose.onAllNodesWithContentDescription(zh.messageSent, useUnmergedTree = true).assertCountEquals(1)
+        compose.onAllNodesWithContentDescription(zh.messageSent, useUnmergedTree = true).assertCountEquals(0)
         compose.onAllNodesWithContentDescription(zh.messageSent).assertCountEquals(0)
     }
 

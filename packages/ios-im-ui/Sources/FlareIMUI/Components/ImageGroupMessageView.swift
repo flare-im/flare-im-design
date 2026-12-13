@@ -14,6 +14,7 @@ public struct ImageGroupMessageView: View {
     private let isSelf: Bool
     private let width: CGFloat
     private let onOpen: ((Int) -> Void)?
+    @Environment(\.messageAlbumMenu) private var menu
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
@@ -83,8 +84,26 @@ public struct ImageGroupMessageView: View {
         if let onOpen {
             Button { onOpen(index) } label: { picture }
                 .buttonStyle(.plain)
+                .modifier(AlbumTileMenu(index: index, label: strings.messageActionSheetLabel, open: menu))
         } else {
             picture
+        }
+    }
+}
+
+private struct AlbumTileMenu: ViewModifier {
+    let index: Int
+    let label: String
+    let open: ((Int) -> Void)?
+
+    func body(content: Content) -> some View {
+        if let open {
+            content
+                .anchorPreference(key: MessageAlbumTiles.self, value: .bounds) { [index: $0] }
+                .highPriorityGesture(LongPressGesture().onEnded { _ in open(index) })
+                .accessibilityAction(named: Text(label)) { open(index) }
+        } else {
+            content
         }
     }
 }

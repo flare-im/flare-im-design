@@ -35,6 +35,25 @@ Widget host({
 );
 
 void main() {
+  testWidgets('the palette caps both dimensions on a large screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    final surface = find.byWidgetPredicate(
+      (widget) =>
+          widget is ConstrainedBox &&
+          widget.constraints.maxWidth ==
+              FlareSizes.componentCommandPaletteMaxWidth &&
+          widget.constraints.maxHeight ==
+              FlareSizes.componentCommandPaletteMaxHeight,
+    );
+    expect(surface, findsOneWidget);
+    expect(
+      tester.getSize(surface).width,
+      FlareSizes.componentCommandPaletteMaxWidth,
+    );
+  });
+
   testWidgets('initial open focuses search and keyboard invokes selection', (
     tester,
   ) async {

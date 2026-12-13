@@ -1,6 +1,5 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,8 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -278,14 +274,14 @@ fun PermissionPrompt(
                 }
             }
             if (actions.dismiss && onDismiss != null) {
-                OutlinedButton(
+                Button(
+                    label = dismissText,
+                    variant = FlareButtonVariant.Secondary,
+                    size = FlareControlSize.Lg,
+                    maintainTouchTarget = true,
+                    disabled = !actions.enabled,
                     onClick = onDismiss,
-                    enabled = actions.enabled,
-                    shape = RoundedCornerShape(FlareSizes.radiusLg),
-                    border = BorderStroke(1.dp, colors.borderPrimary),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textPrimary),
-                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-                ) { Text(dismissText, fontSize = FlareSizes.fontSizeXl.value.sp, fontWeight = FontWeight.SemiBold) }
+                )
             }
         }
     }

@@ -102,55 +102,111 @@ public struct NotificationPreferencesView:View {
  let items:[FlareNotificationPreference];let permission:FlareCapabilityState;let permissionText:String;let permissionActionText:String?;let title:String?;let onChange:((String,Bool)->Void)?;let onPermissionAction:(()->Void)?
  @Environment(\.flareStrings) private var strings
  public init(items:[FlareNotificationPreference],permission:FlareCapabilityState,permissionText:String,permissionActionText:String?=nil,title:String?=nil,onChange:((String,Bool)->Void)?=nil,onPermissionAction:(()->Void)?=nil){self.items=items;self.permission=permission;self.permissionText=permissionText;self.permissionActionText=permissionActionText;self.title=title;self.onChange=onChange;self.onPermissionAction=onPermissionAction}
- public var body:some View {VStack(alignment:.leading,spacing:12){Text(title ?? strings.notificationSettings).font(.headline);CapabilityBoundaryView(state:permission,text:permissionText,actionText:permissionActionText,onAction:onPermissionAction){Text(permissionText)}
- ForEach(items){i in Toggle(isOn:Binding(get:{i.value},set:{onChange?(i.id,$0)})){VStack(alignment:.leading){Text(i.title);Text(i.detail).font(.caption)}}.frame(minHeight:48).disabled(permission != .available || !i.enabled || i.busy || onChange == nil)}
- }}
+    public var body: some View {
+        VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
+            Text(title ?? strings.notificationSettings).font(.headline)
+            CapabilityBoundaryView(state: permission, text: permissionText, actionText: permissionActionText,
+                                   onAction: onPermissionAction) { Text(permissionText) }
+            ForEach(items) { item in
+                Toggle(isOn: Binding(get: { item.value }, set: { onChange?(item.id, $0) })) {
+                    VStack(alignment: .leading) {
+                        Text(item.title)
+                        Text(item.detail).font(.caption)
+                    }
+                }
+                .toggleStyle(FlareSwitchStyle(size: .sm, fillsRow: true))
+                .disabled(permission != .available || !item.enabled || item.busy || onChange == nil)
+            }
+        }
+    }
 }
+
 /// Present inside a kit bottom sheet (auto: a sheet on the phone form factor, a Modal otherwise); host keeps it
 /// open after failures. Dismissing the layer that holds it is blocked while busy (``SwiftUI/View/flareLayerDismissDisabled(_:)``).
 /// ``FlareFeedback/confirm(_:)`` presents it for you. An empty `target` shows no target line.
-public struct DangerConfirmView:View {
- let title:String;let description:String;let target:String;let busy:Bool;let error:String?;let confirmText:String?;let cancelText:String?;let onConfirm:()->Void;let onCancel:()->Void
- @Environment(\.flareStrings) private var strings
- @Environment(\.colorScheme) private var scheme
- @Environment(\.flareBrandTheme) private var flareBrandTheme
- @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
- public init(title:String,description:String,target:String,busy:Bool=false,error:String?=nil,confirmText:String?=nil,cancelText:String?=nil,onConfirm:@escaping ()->Void,onCancel:@escaping ()->Void){self.title=title;self.description=description;self.target=target;self.busy=busy;self.error=error;self.confirmText=confirmText;self.cancelText=cancelText;self.onConfirm=onConfirm;self.onCancel=onCancel}
+public struct DangerConfirmView: View {
+    let title: String
+    let description: String
+    let target: String
+    let busy: Bool
+    let error: String?
+    let confirmText: String?
+    let cancelText: String?
+    let onConfirm: () -> Void
+    let onCancel: () -> Void
 
- /// The sheet's insets (md on top, lg at the sides, xl at the bottom), the same as the other kit sheet bodies.
- static let insets = EdgeInsets(top: FlareSizes.spacingMd, leading: FlareSizes.spacingLg, bottom: FlareSizes.spacingXl,
-                                trailing: FlareSizes.spacingLg)
+    public init(title: String, description: String, target: String, busy: Bool = false, error: String? = nil,
+                confirmText: String? = nil, cancelText: String? = nil,
+                onConfirm: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        self.title = title
+        self.description = description
+        self.target = target
+        self.busy = busy
+        self.error = error
+        self.confirmText = confirmText
+        self.cancelText = cancelText
+        self.onConfirm = onConfirm
+        self.onCancel = onCancel
+    }
 
- public var body: some View {
-  let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-  ScrollView {
-   VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
-    Text(title)
-     .font(.system(size: FlareSizes.fontSizeXl * textScale, weight: .semibold))
-     .foregroundColor(colors.textPrimary)
-     .accessibilityAddTraits(.isHeader)
-    if !description.isEmpty {
-     Text(description).font(.system(size: FlareSizes.fontSizeLg * textScale)).foregroundColor(colors.textPrimary)
+    @Environment(\.flareStrings) private var strings
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var flareBrandTheme
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+    @Environment(\.flareBottomSheetHosted) private var hosted
+    @Environment(\.flareModalSheetBody) private var inModal
+    @Environment(\.flareCompactOverlays) private var compact
+    @AccessibilityFocusState private var focused: Bool
+
+    static let insets = EdgeInsets(top: FlareSizes.spacingXs, leading: FlareSizes.spacingLg,
+                                   bottom: FlareSizes.spacingLg, trailing: FlareSizes.spacingLg)
+
+    public var body: some View {
+        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+        let stacked = compact && !inModal
+        let caption = hosted && stacked
+        VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
+            Text(title)
+                .font(.system(size: (caption ? FlareSizes.fontSizeMd : FlareSizes.fontSizeXl) * textScale,
+                              weight: caption ? .medium : .semibold))
+                .foregroundColor(caption ? colors.textTertiary : colors.textPrimary)
+                .multilineTextAlignment(caption ? .center : .leading)
+                .frame(maxWidth: .infinity, alignment: caption ? .center : .leading)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($focused)
+            if !description.isEmpty {
+                Text(description).font(.system(size: FlareSizes.fontSizeLg * textScale))
+                    .foregroundColor(colors.textSecondary)
+            }
+            if !target.isEmpty {
+                Text(target).font(.system(size: FlareSizes.fontSizeLg * textScale, weight: .semibold))
+                    .foregroundColor(colors.textPrimary)
+            }
+            if let error, !error.isEmpty {
+                Text(error).font(.system(size: FlareSizes.fontSizeMd * textScale))
+                    .foregroundColor(colors.errorText)
+                    .onAppear { flareAnnounce(error) }
+            }
+            Group {
+                if stacked {
+                    VStack(spacing: FlareSizes.spacingSm) { buttons }
+                } else {
+                    HStack(spacing: FlareSizes.spacingMd) { buttons }
+                }
+            }
+            .padding(.top, FlareSizes.spacingSm)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Self.insets)
+        .onAppear { focused = true }
+        .flareLayerDismissDisabled(busy)
     }
-    if !target.isEmpty {
-     Text(target).font(.system(size: FlareSizes.fontSizeLg * textScale, weight: .semibold))
-      .foregroundColor(colors.textPrimary)
+
+    @ViewBuilder
+    private var buttons: some View {
+        ButtonView(label: cancelText ?? strings.cancel, variant: .secondary, size: .lg,
+                   disabled: busy, block: true, action: onCancel)
+        ButtonView(label: confirmText ?? strings.confirm, variant: .danger, size: .lg,
+                   loading: busy, disabled: busy, block: true, action: onConfirm)
     }
-    if let error, !error.isEmpty {
-     Text(error).font(.system(size: FlareSizes.fontSizeMd * textScale)).foregroundColor(colors.errorText)
-    }
-    // The kit keys, stacked full width in the sheet: cancel first, the destructive one under it.
-    VStack(spacing: FlareSizes.spacingSm) {
-     ButtonView(label: cancelText ?? strings.cancel, variant: .secondary, disabled: busy, block: true, action: onCancel)
-     ButtonView(label: confirmText ?? strings.confirmAction, variant: .danger, loading: busy, block: true,
-                action: onConfirm)
-    }
-    .padding(.top, FlareSizes.spacingSm)
-   }
-   // The whole width of the sheet: a ScrollView centres content narrower than itself.
-   .frame(maxWidth: .infinity, alignment: .leading)
-   .padding(Self.insets)
-  }
-  .flareLayerDismissDisabled(busy)
- }
 }

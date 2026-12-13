@@ -10,6 +10,7 @@ import type {
   FlareWorkspaceDetailPresentation,
   FlareWorkspacePaneMode,
 } from "../../shared/contracts/application";
+import { resolveDesktopShortcut, type DesktopShortcutAction } from "../../shared/contracts/interaction-state";
 import FlareAdaptiveNavigation from "./FlareAdaptiveNavigation.vue";
 import FlareAppLayout from "./FlareAppLayout.vue";
 
@@ -43,17 +44,18 @@ const mode = computed(() => props.responsiveMode as FlareApplicationResponsiveMo
 // A desktop shell is told its presentation rather than measuring for it; the layout inside reads it from here.
 provideFlareShell(mode);
 
+// The kit's one shortcut table (resolveDesktopShortcut) names the key; the shell only words it as a command.
+const SHELL_COMMANDS: Partial<Record<DesktopShortcutAction, FlareDesktopShellCommand>> = {
+  closeOverlay: "closeOverlay",
+  commandPalette: "openCommandPalette",
+  search: "openSearch",
+  newConversation: "newConversation",
+  toggleDetails: "toggleDetails",
+  openSettings: "openSettings",
+};
 function onKeydown(event: KeyboardEvent): void {
-  const primary = event.metaKey || event.ctrlKey;
-  const key = event.key.toLowerCase();
-  const command = key === "escape" ? "closeOverlay"
-    : primary && key === "k" ? "openCommandPalette"
-    : primary && key === "f" ? "openSearch"
-    : primary && key === "n" ? "newConversation"
-    : primary && event.shiftKey && key === "d" ? "toggleDetails"
-    : primary && key === "," ? "openSettings"
-    : event.altKey && key === "/" ? "moreActions"
-    : undefined;
+  const shortcut = resolveDesktopShortcut({ key: event.key, primary: event.metaKey || event.ctrlKey, alt: event.altKey, shift: event.shiftKey });
+  const command = (shortcut && SHELL_COMMANDS[shortcut]) ?? (event.altKey && event.key === "/" ? "moreActions" : undefined);
   if (!command) return;
   event.preventDefault();
   emit("command", command);

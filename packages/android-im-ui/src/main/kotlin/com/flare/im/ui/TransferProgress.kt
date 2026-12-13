@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,8 +45,7 @@ fun TransferProgress(name: String, state: FlareTransferState, statusText: String
         .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusLg)).padding(FlareSizes.spacingMd), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
         Text(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
         Text(statusText, fontSize = 13.sp, color = colors.textSecondary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        if (value != null) LinearProgressIndicator(progress = { value }, modifier = Modifier.fillMaxWidth(), color = colors.primaryText)
-        else if (state == FlareTransferState.Transferring) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = colors.primaryText)
+        if (value != null || state == FlareTransferState.Transferring) ProgressBar(value?.toDouble(), label = name)
         val actions = state.actions.filter { !actionLabels[it].isNullOrBlank() && onAction != null }
         if (actions.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
             actions.forEach { action ->

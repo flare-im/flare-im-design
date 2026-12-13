@@ -43,10 +43,10 @@ void main() {
       for (final tooltip in [
         strings.composerEmoji,
         strings.composerMention,
-        strings.composerVoiceInput,
+        strings.composerVoice,
         strings.actionImage,
         strings.composerRichText,
-        strings.more,
+        strings.composerMore,
       ]) {
         expect(find.byTooltip(tooltip), findsNothing);
       }
@@ -68,7 +68,7 @@ void main() {
       availableToolIds: {},
     );
     await tester.pumpWidget(host(controller, all));
-    await tester.tap(find.byTooltip(const FlareStrings().more));
+    await tester.tap(find.byTooltip(const FlareStrings().composerMore));
     await tester.pumpAndSettle();
     expect(find.text(const FlareStrings().actionFile), findsWidgets);
     await tester.pumpWidget(host(controller, none));

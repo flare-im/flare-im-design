@@ -50,25 +50,26 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     FlareMessageMetaLayout layout, {
     bool wrap = false,
   }) {
-    final self = _self;
+    // The failed badge sits outside the bubble (_withActions), so the meta of
+    // a failed message shows no mark.
+    final receipt = _self && !_failedBadge;
     final onBubble = layout.tone == FlareMessageMetaTone.onOutgoing;
     // Read in the row's label; its keys are the row's custom actions.
     return ExcludeSemantics(
       child: FlareMessageMeta(
         timestamp: message.timeLabel,
-        edited: message.edited,
-        status: self ? message.status : null,
-        lifecycle: self ? message.lifecycle : null,
+        edited:
+            message.edited ||
+            message.lifecycle?.mutation == FlareMessageMutationState.edited,
+        status: receipt ? message.status : null,
+        lifecycle: receipt ? message.lifecycle : null,
         ephemeral:
             message.lifecycle?.ephemeral ?? FlareMessageEphemeralState.none,
         placement: layout.placement,
         wrap: wrap,
-        readSummary: self && _group ? message.readSummary : null,
+        group: _group,
+        readSummary: receipt && _group ? message.readSummary : null,
         tint: onBubble ? colors.messageStatusOnOutgoing : null,
-        readTint: onBubble ? colors.messageStatusReadOnOutgoing : null,
-        onResend: b.onResend == null || b.multiSelectMode
-            ? null
-            : () => b.onResend!(message),
         onReadReceiptOpen: b.onReadReceiptOpen == null || b.multiSelectMode
             ? null
             : () => b.onReadReceiptOpen!(message),
@@ -76,30 +77,30 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     );
   }
 
-  /// Room under a below-the-surface meta that holds a key (the retry text or
-  /// the read summary), so the key's `layout.touchTarget` square stays inside
-  /// this row — under the last row of a run there is only the row's own
-  /// padding, and a square must not reach into the next message.
+  /// Room under a below-the-surface meta that holds the read ring button, so
+  /// its `layout.touchTarget` square stays inside this row — under the last
+  /// row of a run there is only the row's own padding, and a square must not
+  /// reach into the next message.
   double _belowKeyRoom(FlareMessageMetaLayout layout) {
-    final retry =
-        layout.retry == FlareMessageRetryKind.text && b.onResend != null;
-    final summary =
+    final ring =
+        layout.placement == FlareMessageMetaPlacement.below &&
         b.onReadReceiptOpen != null &&
         flareMessageReceiptPresentation(
               self: _self,
               status: _status,
               group: _group,
               readSummary: message.readSummary,
-            ).summary !=
+            ).ring !=
             null;
-    if (b.multiSelectMode || (!retry && !summary)) return 0;
+    if (b.multiSelectMode || !ring) return 0;
     final groupEnd =
         b.groupPosition == FlareMessageGroupPosition.single ||
         b.groupPosition == FlareMessageGroupPosition.last;
     final rowPadding = groupEnd ? FlareSizes.spacingSm : 2.0;
     return math.max(
       0,
-      (FlareSizes.touchTarget - FlareSizes.iconSizeSm) / 2 - rowPadding,
+      (FlareSizes.touchTarget - FlareSizes.componentReadReceiptRingSize) / 2 -
+          rowPadding,
     );
   }
 

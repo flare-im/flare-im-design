@@ -42,16 +42,14 @@ public struct ResponsiveLayoutView: View {
             Group {
                 if paneMode == .triplePane, let detail {
                     HStack(spacing: 0) {
-                        list.frame(width: listWidth)
-                        Divider()
+                        list.frame(width: listWidth).overlay(alignment: .trailing) { Divider() }
                         chat.frame(maxWidth: .infinity)
                         Divider()
                         detail.frame(width: detailWidth)
                     }
                 } else if paneMode == .dualPane {
                     HStack(spacing: 0) {
-                        list.frame(width: listWidth)
-                        Divider()
+                        list.frame(width: listWidth).overlay(alignment: .trailing) { Divider() }
                         if activePane == .detail, let detail { detail.frame(maxWidth: .infinity) }
                         else { chat.frame(maxWidth: .infinity) }
                     }

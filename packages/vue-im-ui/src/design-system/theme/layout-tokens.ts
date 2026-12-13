@@ -11,6 +11,8 @@ export const flareLayout = {
   "chatMinWidth": 360,
   "navigationRailWidth": 72,
   "navigationRailMinWidth": 600,
+  "navigationRailDividerWidth": 32,
+  "navigationRailNewSize": 28,
   "workbenchResizeHandleWidth": 8,
   "primaryPaneMinWidth": 280,
   "primaryPaneDefaultWidth": 320,

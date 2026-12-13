@@ -1,23 +1,26 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class MessageActionSheetTest {
-    private val reply = FlareMessageMenuEntry("reply", "回复", "reply", FlareMessageMenuGroup.Primary)
-    private val pin = FlareMessageMenuEntry("pin", "置顶", "pin")
-    private val delete = FlareMessageMenuEntry("delete", "删除", "delete", FlareMessageMenuGroup.Destructive, enabled = false)
+    private val strings = FlareStrings()
+    private val reply = FlareMessageMenuEntry("reply", strings.messageActionReply, "reply")
+    private val pin = FlareMessageMenuEntry("pin", strings.messageActionPin, "pin")
+    private val delete = FlareMessageMenuEntry("deleteSelf", strings.messageActionDeleteSelf, "delete", enabled = false)
 
-    @Test fun groupsRenderInContractOrderAndDropEmptyGroups() {
-        val groups = messageMenuGroups(listOf(delete, pin, reply))
-        assertEquals(listOf(listOf("reply"), listOf("pin"), listOf("delete")), groups.map { g -> g.map { it.id } })
-        assertEquals(listOf(listOf("pin")), messageMenuGroups(listOf(pin)).map { g -> g.map { it.id } })
-        assertTrue(messageMenuGroups(emptyList()).isEmpty())
+    @Test fun sectionsFollowPriorityWhilePreservingEntryState() {
+        val sections = messageMenuSections(listOf(delete, pin, reply))
+        assertEquals(listOf(reply, pin), sections.quick)
+        assertTrue(sections.list.isEmpty())
+        assertEquals(listOf(delete), sections.danger)
+        assertEquals(listOf(pin), messageMenuSections(listOf(pin)).quick)
+        assertTrue(messageMenuSections(emptyList()).isEmpty)
     }
 
-    @Test fun entryDefaultsToOrganizeAndEnabled() {
-        assertEquals(FlareMessageMenuGroup.Organize, pin.group)
+    @Test fun entryDefaultsToEnabledAndSheetHasAccessibleDefaults() {
         assertTrue(pin.enabled)
         assertEquals("暂无可用操作", FlareStrings().messageActionSheetEmpty)
         assertEquals("消息操作", FlareStrings().messageActionSheetLabel)
@@ -33,16 +36,16 @@ class MessageActionSheetTest {
     private fun ids(availability: FlareMessageActionAvailability, hidden: Set<String> = emptySet(), content: FlareMessageContent? = text) =
         messageMenuActions(availability, FlareStrings(), hidden, content).map { it.id }
 
-    @Test fun standardActionsFollowTheCoreFlagsInContractOrder() {
+    @Test fun standardActionsIncludeOnlyWhatTheCoreAllows() {
         assertEquals(
-            listOf("reply", "forward", "recall", "resend", "multiSelect", "mark", "pin", "pinSelf", "unpin", "copy", "preview", "save", "edit", "delete"),
-            ids(everything),
+            listOf("reply", "forward", "recall", "resend", "multiSelect", "mark", "pin", "pinSelf", "unpin", "copy", "preview", "save", "edit", "deleteSelf").sorted(),
+            ids(everything).sorted(),
         )
         assertTrue(ids(FlareMessageActionAvailability()).isEmpty())
     }
 
     @Test fun eachStandardActionHangsOnItsCoreFlag() {
-        assertEquals(listOf("mark", "delete"), ids(FlareMessageActionAvailability(canDelete = true)))
+        assertEquals(listOf("mark", "deleteSelf"), ids(FlareMessageActionAvailability(canDelete = true)))
         assertEquals(listOf("pin", "pinSelf"), ids(FlareMessageActionAvailability(canPin = true)))
         assertEquals(listOf("multiSelect", "preview"), ids(FlareMessageActionAvailability(canMultiSelect = true)))
         assertEquals(listOf("unpin"), ids(FlareMessageActionAvailability(canUnpin = true)))
@@ -52,8 +55,11 @@ class MessageActionSheetTest {
 
     @Test fun groupsAndLabelsBelongToTheKit() {
         val entries = messageMenuActions(everything, FlareStrings(), content = text)
-        assertEquals(listOf("reply", "forward", "recall", "resend"), entries.filter { it.group == FlareMessageMenuGroup.Primary }.map { it.id })
-        assertEquals(listOf("delete"), entries.filter { it.group == FlareMessageMenuGroup.Destructive }.map { it.id })
+        val sections = messageMenuSections(entries)
+        assertEquals(listOf("resend", "reply", "forward", "save"), sections.quick.map { it.id })
+        assertEquals(listOf("edit", "copy", "multiSelect", "preview", "mark", "pin", "pinSelf", "unpin"), sections.list.map { it.id })
+        assertEquals(listOf("recall", "deleteSelf"), sections.danger.map { it.id })
+        assertEquals(strings.messageActionDeleteSelf, sections.danger.last().label)
         assertEquals("撤回", entries.single { it.id == "recall" }.label)
         val english = FlareStrings { messageActionRecall = "Recall" }
         assertEquals("Recall", messageMenuActions(everything, english, content = text).single { it.id == "recall" }.label)
@@ -92,7 +98,7 @@ class MessageActionSheetTest {
         val registry = mapOf(
             "reply" to "reply", "forward" to "forward", "recall" to "recall", "resend" to "refresh",
             "multiSelect" to "multi-select", "mark" to "mark", "pin" to "pin", "unpin" to "unpin",
-            "copy" to "copy", "preview" to "eye", "save" to "download", "edit" to "edit", "delete" to "delete",
+            "copy" to "copy", "preview" to "eye", "save" to "download", "edit" to "edit", "deleteSelf" to "delete",
         )
         for ((id, name) in registry) assertEquals(name, icons[id], "$id draws `$name`")
         // Every name is one the registry really has, so no standard action draws the fallback glyph.
@@ -100,5 +106,51 @@ class MessageActionSheetTest {
         // Recall is not reply, and unpin is not pin.
         assertTrue(icons["recall"] != icons["reply"])
         assertTrue(icons["unpin"] != icons["pin"])
+    }
+
+    @Test fun hostActionsKeepTheirLabelsAndFollowTheSharedLayout() {
+        val extras = FlareMessageHostAction.entries.reversed().map { it.entry(strings) }
+        val menu = messageMenuSections(extras + listOf(delete, reply))
+        assertEquals(listOf(reply), menu.quick)
+        assertEquals(listOf("scan", "report"), menu.list.map { it.id })
+        assertEquals(listOf(strings.messageActionScan, strings.report), menu.list.map { it.label })
+        assertEquals(listOf("deleteSelf", "deleteForMembers"), menu.danger.map { it.id })
+        assertEquals(strings.messageActionDeleteForMembers, menu.danger.last().label)
+        for (entry in extras) assertTrue(entry.icon in flareIconNames)
+    }
+
+    @Test fun repeatedExtrasDoNotAddRowsOrReenableAnAction() {
+        val plugin = FlareMessageMenuEntry("plugin.test.save", strings.messageActionSave, "download")
+        val menu = messageMenuSections(listOf(plugin, delete, plugin, delete.copy(enabled = true)))
+        assertEquals(listOf(plugin), menu.list)
+        assertEquals(listOf(delete), menu.danger)
+        assertEquals(listOf(plugin.id), flareLayoutMessageMenu(listOf(plugin.id, plugin.id)).list)
+    }
+
+    @Test fun aSavedFileReplacesSaveWithLocateOnlyWhenAllowed() {
+        val allowed = FlareMessageActionAvailability(canSave = true)
+        val entries = messageMenuActions(allowed, strings, mediaSaved = true)
+        assertEquals(listOf(FlareMessageMenuEntry("locate", strings.messageActionLocate, "folder")), entries)
+        assertTrue(messageMenuActions(allowed, strings, hidden = setOf("locate"), mediaSaved = true).isEmpty())
+        assertTrue(messageMenuActions(FlareMessageActionAvailability(), strings, mediaSaved = true).isEmpty())
+    }
+
+    @Test fun quickColumnsRespectTextSizeAndSpaceForAnIcon() {
+        val width = FlareSizes.componentMessageSheetMaxWidth
+        val usual = FlareSizes.fontSizeMd.value.dp
+        for (count in 1..4) assertEquals(count, messageQuickColumns(count, usual, width))
+        assertEquals(2, messageQuickColumns(4, FlareSizes.fontSize2xl.value.dp, width))
+        assertEquals(1, messageQuickColumns(4, usual, FlareSizes.componentMessageQuickBlockSize))
+    }
+
+    @Test fun messagePanelsStayAtTheBottomOnWideScreensAndHonorTheHeightCap() {
+        val available = FlareSizes.componentMessageSheetMaxWidth
+        val cap = available * FlareSizes.componentMessageSheetMaxHeightRatio
+        for (compact in listOf(true, false)) {
+            assertEquals(FlareResolvedOverlay.Sheet, resolveOverlayPresentation(FlareSheetPresentation.Message, compact))
+        }
+        assertEquals(cap, flareSheetHeightCap(null, available))
+        assertEquals(cap, flareSheetHeightCap(available, available))
+        assertEquals(FlareSizes.headerHeight, flareSheetHeightCap(FlareSizes.headerHeight, available))
     }
 }

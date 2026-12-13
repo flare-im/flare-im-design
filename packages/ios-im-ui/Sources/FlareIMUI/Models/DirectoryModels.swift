@@ -50,6 +50,11 @@ public enum FriendRequestDirection: String, Sendable {
     case incoming, outgoing
 }
 
+/// Only pending requests offer an answer or withdrawal.
+public enum FlareFriendRequestStatus: Sendable, Equatable {
+    case pending, accepted, rejected, cancelled, expired, unknown
+}
+
 public struct FriendRequest: Identifiable, Sendable {
     public let id: String
     public let name: String
@@ -57,6 +62,7 @@ public struct FriendRequest: Identifiable, Sendable {
     public let message: String?
     /// Incoming requests are accepted or declined; outgoing ones wait (and can be withdrawn).
     public let direction: FriendRequestDirection
+    public let status: FlareFriendRequestStatus
     /// Where the request came from, worded by the host ("Added from a contact card, shared by X"): its own line under
     /// the message, never on the message's line.
     public let source: String?
@@ -64,9 +70,11 @@ public struct FriendRequest: Identifiable, Sendable {
     /// their profile from the row; nil when the host does not know it.
     public let userId: String?
     public init(id: String, name: String, avatarURL: String? = nil, message: String? = nil,
-                direction: FriendRequestDirection = .incoming, source: String? = nil, userId: String? = nil) {
+                direction: FriendRequestDirection = .incoming, source: String? = nil, userId: String? = nil,
+                status: FlareFriendRequestStatus = .pending) {
         self.id = id; self.name = name; self.avatarURL = avatarURL; self.message = message
         self.direction = direction; self.source = source; self.userId = userId
+        self.status = status
     }
 }
 
@@ -115,6 +123,10 @@ public struct FlareSettingsItem: Identifiable, Sendable {
     public let danger: Bool
     /// A red dot before the chevron: something here is new (an update waiting in About). A toggle row draws none.
     public let badge: Bool
+    /// A count takes the dot's place when positive or when the server reports more.
+    /// Toggle rows reserve their trailing space for the switch.
+    public let badgeCount: Int?
+    public let badgeMore: Bool
     /// A short warning tag before the chevron (「需更新」 on a plugin entry this build cannot open yet). It is words,
     /// read with the row; a toggle row draws none.
     public let tag: String?
@@ -123,11 +135,12 @@ public struct FlareSettingsItem: Identifiable, Sendable {
     public var current: Bool
     public init(key: String, label: String, icon: String? = nil,
                 kind: FlareSettingKind = .navigation, value: Bool = false, detail: String? = nil,
-                disabled: Bool = false, danger: Bool = false, badge: Bool = false, tag: String? = nil,
-                current: Bool = false) {
+                disabled: Bool = false, danger: Bool = false, badge: Bool = false, badgeCount: Int? = nil,
+                badgeMore: Bool = false, tag: String? = nil, current: Bool = false) {
         self.key = key; self.label = label; self.icon = icon
         self.kind = kind; self.value = value; self.detail = detail
-        self.disabled = disabled; self.danger = danger; self.badge = badge; self.tag = tag
+        self.disabled = disabled; self.danger = danger; self.badge = badge
+        self.badgeCount = badgeCount; self.badgeMore = badgeMore; self.tag = tag
         self.current = current
     }
 }
@@ -147,8 +160,27 @@ public struct ReactionGroup: Identifiable, Sendable { public var id: String { em
 public struct MentionCandidate: Identifiable, Sendable { public let id: String; public let name: String; public let avatarURL: String?; public let detail: String?; public let isEveryone: Bool; public init(id: String, name: String, avatarURL: String? = nil, detail: String? = nil, isEveryone: Bool = false) { self.id = id; self.name = name; self.avatarURL = avatarURL; self.detail = detail; self.isEveryone = isEveryone } }
 public struct QuickPhrase: Identifiable, Sendable { public let id: String; public let text: String; public init(id: String, text: String) { self.id = id; self.text = text } }
 public struct QuickPhraseGroup: Identifiable, Sendable { public var id: String { key }; public let key: String; public let title: String; public let phrases: [QuickPhrase]; public init(key: String, title: String, phrases: [QuickPhrase] = []) { self.key = key; self.title = title; self.phrases = phrases } }
-public enum SearchResultKind: String, Sendable { case contact, group, message }
-public struct SearchResultItem: Identifiable, Sendable { public let id: String; public let kind: SearchResultKind; public let title: String; public let subtitle: String?; public let avatarURL: String?; public let meta: String?; public init(id: String, kind: SearchResultKind, title: String, subtitle: String? = nil, avatarURL: String? = nil, meta: String? = nil) { self.id = id; self.kind = kind; self.title = title; self.subtitle = subtitle; self.avatarURL = avatarURL; self.meta = meta } }
+public enum SearchResultKind: String, Sendable { case contact, group, message, service }
+public struct SearchResultItem: Identifiable, Sendable {
+    public let id: String
+    public let kind: SearchResultKind
+    public let title: String
+    public let subtitle: String?
+    public let avatarURL: String?
+    public let meta: String?
+    public let icon: String?
+
+    public init(id: String, kind: SearchResultKind, title: String, subtitle: String? = nil,
+                avatarURL: String? = nil, meta: String? = nil, icon: String? = nil) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.subtitle = subtitle
+        self.avatarURL = avatarURL
+        self.meta = meta
+        self.icon = icon
+    }
+}
 /// `total` is the match count when the list is truncated and the host knows it; `hasMore` says the list is
 /// truncated when it does not (a search that takes a limit and returns no count). `total` wins.
 public struct SearchResultGroup: Identifiable, Sendable { public var id: String { kind.rawValue }; public let kind: SearchResultKind; public let label: String; public let items: [SearchResultItem]; public let total: Int?; public let hasMore: Bool; public init(kind: SearchResultKind, label: String, items: [SearchResultItem] = [], total: Int? = nil, hasMore: Bool = false) { self.kind = kind; self.label = label; self.items = items; self.total = total; self.hasMore = hasMore }

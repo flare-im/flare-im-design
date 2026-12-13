@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watchEffect } from "vue";
 import { DownloadOutline } from "../../../../shared/icon-glyphs";
+import { flareIcons } from "../../../../shared/icons";
 import type { ContentElem } from "../../../../utils/contentElem";
 import { pickNestedPayload } from "../../../../utils/contentElem";
 import { asRecord, readArray, readString } from "../../../../utils/contentData";
@@ -13,8 +14,15 @@ import { injectTimelineImageGallery } from "../../timelineImageGallery";
 
 // Timeline adapter: the core's image group → the public album body, each tile resolving its own image. In a
 // message list a tile opens the list's gallery at its image, which each tile's resolution is reported to;
-// outside one it opens this album's preview of the image. Either preview can save it.
-const props = defineProps<{ content: ContentElem; isSelf: boolean; messageId?: string }>();
+// outside one it opens this album's preview of the image. Either preview can save it: through the host's save
+// (`pictureMediaAction`, P6-8 — the key becomes the picture's folder once saved), else by the browser.
+const props = defineProps<{
+  content: ContentElem;
+  isSelf: boolean;
+  messageId?: string;
+  pictureMediaAction?: (index: number) => "download" | "openFolder" | null;
+}>();
+const emit = defineEmits<{ (event: "media-action", action: "download" | "openFolder", index: number): void }>();
 const { t } = useFlareI18n();
 
 const payload = computed(() => {
@@ -38,16 +46,25 @@ const reported = new Set<number>();
 
 function onResolved(value: ImageGroupCellResolution): void {
   resolved.set(value.index, value);
+}
+
+// Reported again whenever the host's save state of a picture changes, so the gallery's key follows it.
+watchEffect(() => {
   const messageId = props.messageId;
   if (!gallery || !messageId) return;
-  gallery.report(messageId, value.index, {
-    fullUrl: value.fullUrl,
-    alt: value.alt,
-    download: value.fullUrl ? () => void downloadUrlWithFileName(value.fullUrl, value.fileName) : null,
-    downloading: false,
-  });
-  reported.add(value.index);
-}
+  for (const value of resolved.values()) {
+    const action = props.pictureMediaAction?.(value.index) ?? null;
+    const browser = !action && value.fullUrl ? () => void downloadUrlWithFileName(value.fullUrl, value.fileName) : null;
+    gallery.report(messageId, value.index, {
+      fullUrl: value.fullUrl,
+      alt: value.alt,
+      download: action === "download" ? () => emit("media-action", "download", value.index) : browser,
+      reveal: action === "openFolder" ? () => emit("media-action", "openFolder", value.index) : null,
+      downloading: false,
+    });
+    reported.add(value.index);
+  }
+});
 
 onBeforeUnmount(() => {
   const messageId = props.messageId;
@@ -59,9 +76,11 @@ function openTile(index: number): void {
   openIndex.value = index;
 }
 
+const openedAction = computed(() => (openIndex.value == null ? null : props.pictureMediaAction?.(openIndex.value) ?? null));
 async function download(): Promise<void> {
   const item = opened.value;
-  if (item?.fullUrl) await downloadUrlWithFileName(item.fullUrl, item.fileName);
+  if (openedAction.value && item) emit("media-action", openedAction.value, item.index);
+  else if (item?.fullUrl) await downloadUrlWithFileName(item.fullUrl, item.fileName);
 }
 </script>
 
@@ -76,8 +95,8 @@ async function download(): Promise<void> {
       v-model:show="previewOpen"
       :image-src="opened?.fullUrl ?? ''"
       :alt="opened?.alt || t('mediaMessage.image')"
-      :primary-action-icon="DownloadOutline"
-      :primary-action-title="t('media.downloadImage')"
+      :primary-action-icon="openedAction === 'openFolder' ? flareIcons.folder : DownloadOutline"
+      :primary-action-title="openedAction === 'openFolder' ? t('common.showInFolder') : t('media.downloadImage')"
       @primary-action="download"
     />
   </div>

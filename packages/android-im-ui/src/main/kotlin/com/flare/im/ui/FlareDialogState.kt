@@ -222,7 +222,7 @@ private fun FlarePromptDialog(
     FormDialog(
         title = options.title,
         // After a failed submit the same key tries again, and says so (Vue form sheets: 「重试」).
-        confirmLabel = if (error != null) strings.retry else options.confirmText ?: strings.confirmAction,
+        confirmLabel = if (error != null) strings.retry else options.confirmText ?: strings.confirm,
         cancelLabel = options.cancelText ?: strings.cancel,
         onClose = onCancel,
         onConfirm = { onConfirm(draft) },

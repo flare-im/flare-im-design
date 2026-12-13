@@ -141,7 +141,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.error_outline));
+      await tester.tap(find.byIcon(Icons.error_rounded));
       expect(resent, isTrue);
     });
   });

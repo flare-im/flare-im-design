@@ -38,6 +38,10 @@ import kotlin.math.abs
 class MediaDownloadStateInteractionTest {
     @get:Rule val compose = createComposeRule()
     private val strings = FlareStrings()
+    private val locate: String get() {
+        val config = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.resources.configuration
+        return if (config.screenWidthDp < FlareSizes.navigationRailMinWidth.value) strings.messageActionLocate else strings.showInFolder
+    }
 
     private fun message(id: String, content: FlareMessageContent, timeLabel: String = "", replyTo: FlareReplyTarget? = null) =
         FlareMessageData(id = id, senderId = "ann", senderName = "Ann", content = content, timeLabel = timeLabel, replyTo = replyTo)
@@ -83,7 +87,7 @@ class MediaDownloadStateInteractionTest {
                 )
             }
         }
-        compose.onNodeWithContentDescription(strings.showInFolder).assertDoesNotExist()
+        compose.onNodeWithContentDescription(locate).assertDoesNotExist()
         compose.onNodeWithContentDescription(strings.download).assertButton().assertTouchTarget().performClick()
 
         compose.runOnIdle { state = downloading }
@@ -95,15 +99,21 @@ class MediaDownloadStateInteractionTest {
         compose.runOnIdle { state = saved }
         compose.onNodeWithText("8.5 KB · TXT").assertExists()
         compose.onNodeWithContentDescription(strings.download).assertDoesNotExist()
-        compose.onNodeWithContentDescription(strings.showInFolder).assertButton().assertTouchTarget().performClick()
+        compose.onNodeWithContentDescription(locate).assertButton().assertTouchTarget().performClick()
 
-        // The file deleted since: the host passes idle again and the key downloads once more.
+        // Only an explicit re-save retries the moved file. A download failure has its own message.
+        compose.runOnIdle { state = FlareMediaDownloadState(FlareMediaDownloadStatus.Moved) }
+        val moved = "${strings.mediaFileMoved} · ${strings.mediaResave}"
+        compose.onNodeWithText(moved).assertIsDisplayed().performClick()
+        compose.runOnIdle { state = FlareMediaDownloadState(FlareMediaDownloadStatus.Failed) }
+        compose.onNodeWithText(moved).assertDoesNotExist()
+        compose.onNodeWithText("${strings.mediaDownloadFailed} · ${strings.retry}").assertIsDisplayed().performClick()
         compose.runOnIdle { state = FlareMediaDownloadState() }
-        compose.onNodeWithContentDescription(strings.showInFolder).assertDoesNotExist()
+        compose.onNodeWithContentDescription(locate).assertDoesNotExist()
         compose.onNodeWithContentDescription(strings.download).assertButton()
         // The card itself still opens the file.
         compose.onNodeWithText("连调测试.txt").performClick()
-        compose.runOnIdle { assertEquals(listOf("download", "reveal", "open"), intents) }
+        compose.runOnIdle { assertEquals(listOf("download", "reveal", "download", "download", "open"), intents) }
     }
 
     @Test fun aFileCardWithoutADownloadHandlerDrawsNoKey() {
@@ -111,7 +121,7 @@ class MediaDownloadStateInteractionTest {
             FlareThemeProvider { FileMessage(name = "spec.pdf", size = "2 MB", downloadState = saved, onReveal = {}) }
         }
         compose.onNodeWithContentDescription(strings.download).assertDoesNotExist()
-        compose.onNodeWithContentDescription(strings.showInFolder).assertDoesNotExist()
+        compose.onNodeWithContentDescription(locate).assertDoesNotExist()
     }
 
     @Test fun aTimelineFileCardHandsTheHostTheMessageAndTheFile() {
@@ -133,7 +143,7 @@ class MediaDownloadStateInteractionTest {
         compose.onNodeWithContentDescription(strings.download).performClick()
         compose.onNodeWithContentDescription(strings.downloading).assertExists()
         compose.runOnIdle { states = mapOf("f1" to saved) }
-        compose.onNodeWithContentDescription(strings.showInFolder).performClick()
+        compose.onNodeWithContentDescription(locate).performClick()
         compose.onNodeWithText("spec.pdf").performClick()
         compose.runOnIdle { assertEquals(listOf("download f1 spec.pdf", "reveal f1 spec.pdf", "open f1"), intents) }
     }
@@ -162,7 +172,7 @@ class MediaDownloadStateInteractionTest {
         compose.onNodeWithContentDescription(strings.close).assertIsDisplayed()
         compose.runOnIdle { states = mapOf("v1" to saved) }
         compose.onNodeWithContentDescription(strings.downloading).assertDoesNotExist()
-        compose.onNodeWithContentDescription(strings.showInFolder).assertButton().assertTouchTarget().performClick()
+        compose.onNodeWithContentDescription(locate).assertButton().assertTouchTarget().performClick()
         compose.onNodeWithContentDescription(strings.close).assertIsDisplayed()
         compose.runOnIdle { assertEquals(listOf("download v1", "reveal v1 https://example.invalid/v.mp4"), intents) }
     }
@@ -189,10 +199,10 @@ class MediaDownloadStateInteractionTest {
         compose.onNodeWithContentDescription(strings.download).performClick()
         compose.onNodeWithContentDescription(strings.downloading).assertIsDisplayed()
         compose.runOnIdle { states = mapOf("i1" to saved) }
-        compose.onNodeWithContentDescription(strings.showInFolder).assertButton().performClick()
+        compose.onNodeWithContentDescription(locate).assertButton().performClick()
         // The next page is another message, not saved: its key is a download.
         compose.onNodeWithContentDescription(strings.imagePreviewNext).performClick()
-        compose.onNodeWithContentDescription(strings.showInFolder).assertDoesNotExist()
+        compose.onNodeWithContentDescription(locate).assertDoesNotExist()
         compose.onNodeWithContentDescription(strings.download).assertButton()
         compose.runOnIdle { assertEquals(listOf("download i1", "reveal i1 https://example.invalid/1.jpg"), intents) }
     }
@@ -204,7 +214,8 @@ class MediaDownloadStateInteractionTest {
             FlareThemeProvider {
                 MessageList(
                     messages = listOf(
-                        message("t1", FlareTextContent("这是一条比时间宽得多的收到的消息，正文仍然从左边开始"), timeLabel = "09:41"),
+                        // Exercise the wrapped case even when a wide window can fit the original line and its time.
+                        message("t1", FlareTextContent("这是一条比时间宽得多的收到的消息，正文仍然从左边开始".repeat(2)), timeLabel = "09:41"),
                         message("t2", FlareTextContent("嗯"), timeLabel = "09:42"),
                         message("t3", FlareTextContent("好"), timeLabel = "09:43", replyTo = FlareReplyTarget(messageId = null, senderName = "Bo", summary = "一条比回复和时间都宽得多的被引用消息")),
                     ),

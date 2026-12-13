@@ -53,8 +53,8 @@ public struct StartConversationView: View {
                 Button {
                     if allowGroup { toggle(c.id) } else { onConfirm?([c.id]) }
                 } label: {
-                    HStack {
-                        AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: 40)
+                    HStack(spacing: FlareSizes.spacingMd) {
+                        AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: FlareSizes.avatarSize)
                         VStack(alignment: .leading) {
                             Text(c.name).foregroundColor(colors.textPrimary)
                             if let sub = c.subtitle {

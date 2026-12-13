@@ -44,8 +44,9 @@ const Counter = defineComponent({
 async function mountShell(width: number, props: Record<string, unknown>, destination: (id: string) => unknown) {
   stubWidth(width);
   mounts.length = 0;
-  const active = ref(props.activeNavigationId as string);
-  const configurationRef = ref(configuration);
+  const { activeNavigationId, configuration: initial, ...rest } = props;
+  const active = ref(activeNavigationId as string);
+  const configurationRef = ref((initial as FlareIMAppConfiguration | undefined) ?? configuration);
   const wrapper = mount(defineComponent({
     setup() {
       useFlareI18nProvider("en-US");
@@ -53,7 +54,8 @@ async function mountShell(width: number, props: Record<string, unknown>, destina
         configuration: configurationRef.value,
         activeNavigationId: active.value,
         label: "Reference IM",
-        onNavigate: (id: string) => { active.value = id; },
+        ...rest,
+        onNavigate: (id: string) => { active.value = id; (rest.onNavigate as ((id: string) => void) | undefined)?.(id); },
       }, { destination: ({ id }: { id: string }) => destination(id) });
     },
   }), { attachTo: document.body });
@@ -198,5 +200,83 @@ describe("FlareIMAppKit", () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.get(".flare-app-layout").attributes("data-responsive-mode")).toBe("desktop");
     wrapper.unmount();
+  });
+
+  it("moves to the root resolveNavigationVisit picks when the shown root is removed, and tells the host", async () => {
+    const navigated: string[] = [];
+    const three: FlareIMAppConfiguration = { ...configuration, navigation: [{ id: "primary", items: [
+      ...configuration.navigation[0].items,
+      { id: "moments", label: "Moments", icon: "moments" },
+    ] }] };
+    const shell = await mountShell(1200, { activeNavigationId: "contacts", configuration: three, onNavigate: (id: string) => navigated.push(id) }, (id) => h("p", id));
+    shell.active.value = "moments";
+    await shell.vm.$nextTick();
+    shell.configurationRef.value = configuration;
+    await shell.vm.$nextTick();
+    await shell.vm.$nextTick();
+    expect(navigated).toEqual(["contacts"]);
+    expect(shell.active.value).toBe("contacts");
+    expect(shell.find('[data-destination="moments"]').exists()).toBe(false);
+    shell.unmount();
+  });
+
+  it("takes the active root chosen again back to its root page first, and only from there to the top", async () => {
+    const popped: string[] = [];
+    const page = ref(true);
+    // The host reads `navigate` to the root it already shows as "back to its root page".
+    const shell = await mountShell(1200, { activeNavigationId: "contacts", onNavigate: (id: string) => { popped.push(id); page.value = false; } }, (id) => id === "contacts"
+      ? h("div", [h("div", { class: "rows", style: "overflow:auto" }), page.value ? h(FlareScreen as Component, { title: "Ivy Chen", back: true }) : null])
+      : h("p", id));
+    const contacts = shell.findAll(".flare-adaptive-navigation__item").find((item) => item.attributes("aria-label") === "Contacts")!;
+    const rows = shell.get(".rows").element as HTMLElement;
+    rows.scrollTop = 120;
+    await contacts.trigger("click");
+    await shell.vm.$nextTick();
+    expect(popped).toEqual(["contacts"]);
+    expect(rows.scrollTop).toBe(120);
+    expect(shell.active.value).toBe("contacts");
+
+    await shell.vm.$nextTick();
+    await contacts.trigger("click");
+    expect(popped).toEqual(["contacts"]);
+    expect(rows.scrollTop).toBe(0);
+    shell.unmount();
+  });
+
+  it("takes only the shortcuts the host lists, and none while composing or behind a modal", async () => {
+    const shortcuts: string[] = [];
+    const navigated: string[] = [];
+    const withActions: FlareIMAppConfiguration = { ...configuration, navigationActions: [
+      { id: "new", label: "New", icon: "add", menu: [{ id: "new:start", label: "Start" }] },
+      { id: "search", label: "Search", icon: "search" },
+    ] };
+    const press = (init: KeyboardEventInit) => {
+      const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
+      document.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const browser = await mountShell(1200, { activeNavigationId: "chats", configuration: withActions, searchAction: "search", newAction: "new", onNavigate: (id: string) => navigated.push(id) }, (id) => h("p", id));
+    // A browser keeps N, F and Comma: only Primary+K is the shell's by default.
+    expect(press({ key: "k", metaKey: true })).toBe(true);
+    expect(navigated).toEqual(["search"]);
+    for (const key of ["n", "f", ","]) expect(press({ key, ctrlKey: true })).toBe(false);
+    browser.unmount();
+
+    const desktop = await mountShell(1200, {
+      activeNavigationId: "chats", configuration: withActions, searchAction: "search", newAction: "new",
+      shortcuts: ["commandPalette", "newConversation", "search", "openSettings"],
+      onShortcut: (action: string) => shortcuts.push(action),
+    }, (id) => h("p", id));
+    expect(press({ key: "f", ctrlKey: true })).toBe(true);
+    expect(press({ key: ",", metaKey: true })).toBe(true);
+    expect(shortcuts).toEqual(["search", "openSettings"]);
+    expect(press({ key: "n", metaKey: true })).toBe(true);
+    await desktop.vm.$nextTick();
+    await desktop.vm.$nextTick();
+    expect(desktop.get('[data-rail-action="new"]').classes()).toContain("is-open");
+    expect(press({ key: "f", ctrlKey: true, isComposing: true })).toBe(false);
+    expect(press({ key: "f", ctrlKey: true, shiftKey: true })).toBe(false);
+    expect(shortcuts).toEqual(["search", "openSettings"]);
+    desktop.unmount();
   });
 });

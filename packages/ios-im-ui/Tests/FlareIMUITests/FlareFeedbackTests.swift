@@ -439,14 +439,17 @@ final class FlareFeedbackTests: XCTestCase {
     }
     #endif
 
-    func testSheetDetentFitsTheMeasuredContent() {
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.detents(forHeight: 0), [.medium])
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.detents(forHeight: 320), [.height(320)])
+    @MainActor
+    func testSheetUsesMeasuredContentAndSharedHandleHitArea() {
+        typealias Panel = MessageSheetOverlay<EmptyView>
+        let cap = Panel.panelLimit(available: CGSize(width: 390, height: 800)).height
+        XCTAssertEqual(Panel.panelHeight(fill: false, measured: .zero, cap: cap), FlareSizes.touchTargetMin)
+        XCTAssertEqual(Panel.panelHeight(fill: false, measured: 320, cap: cap), 320 + FlareSizes.touchTargetMin)
     }
 
     #if os(macOS)
     @MainActor
-    func testSheetContentIsHostedSoFormSheetsLeaveDetentsToThePresenter() {
+    func testSheetContentIsHostedSoFormSheetsLeaveScrollingToThePresenter() {
         final class Seen { var hosted: [Bool] = [] }
         struct Probe: View {
             @Environment(\.flareBottomSheetHosted) private var hosted
@@ -464,7 +467,8 @@ final class FlareFeedbackTests: XCTestCase {
             host.layoutSubtreeIfNeeded()
         }
         let inSheet = Seen(), outside = Seen()
-        render(FlareBottomSheetFrame(title: "Report", presence: UUID()) { Probe(seen: inSheet) })
+        render(FlareBottomSheetFrame(title: "Report", titleHidden: false, size: .fitted, fill: false,
+                                     maxHeight: nil, dismissible: true, onDismiss: {}) { Probe(seen: inSheet) })
         render(Probe(seen: outside))
         XCTAssertEqual(inSheet.hosted.last, true)
         XCTAssertEqual(outside.hosted.last, false)

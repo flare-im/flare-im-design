@@ -14,8 +14,10 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -127,9 +129,9 @@ fun <T> composerPanelPages(actions: List<T>, rows: Int, columns: Int): List<List
 fun composerPanelPage(current: Int, pages: Int): Int = current.coerceIn(0, (pages - 1).coerceAtLeast(0))
 
 /**
- * The composer's bottom function area (下方功能区) — an inline grid of attachment
- * actions. Composable part; wrap in `AnimatedVisibility` to expand under the
- * input, or use standalone. Shares [FlareComposerAction] with the action sheet.
+ * The composer's attachment grid, shown below the editor on phones and in an anchored panel on wide screens.
+ * The enclosing composer owns initial focus, dismissal and the return to its trigger.
+ * Arrow keys move between enabled tiles and Enter activates the same action as tapping.
  *
  * Items are ordered by `order`, then by position. On a phone ([formFactor] Mobile) the grid pages sideways,
  * [rows] × [columns] per page, with page dots; on a desktop it shows at most [rows] rows and scrolls. A new list keeps
@@ -137,7 +139,6 @@ fun composerPanelPage(current: Int, pages: Int): Int = current.coerceIn(0, (page
  * motion). While [loading] (the plugin items are still being read) skeleton tiles stand where they will go, so the
  * panel opens at once (4.1 of docs/plugin-experience.md).
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FlareComposerActionPanel(
     actions: List<FlareComposerAction>? = null,
@@ -149,13 +150,34 @@ fun FlareComposerActionPanel(
     onAction: ((FlareComposerAction) -> Unit)? = null,
     loading: Boolean = false,
 ) {
-    val colors = flareColors()
-    val strings = flareStrings()
-    val reducedMotion = flareReducedMotion()
     val resolvedActions = resolveComposerActions(defaultComposerActions(), capabilities, actions)
+    ComposerActionGrid(resolvedActions, formFactor, loading, onAction, onDismiss = null, columns = columns, rows = rows)
+}
+
+/** The composer already resolved these actions when deciding whether to show its trigger. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun ComposerActionGrid(
+    resolvedActions: List<FlareComposerAction>,
+    formFactor: FlareComposerPanelFormFactor,
+    loading: Boolean,
+    onAction: ((FlareComposerAction) -> Unit)?,
+    onDismiss: (() -> Unit)?,
+    columns: Int = 4,
+    rows: Int? = null,
+) {
+    val colors = flareColors()
+    val reducedMotion = flareReducedMotion()
     val paged = formFactor == FlareComposerPanelFormFactor.Mobile
     val rowCount = (rows ?: if (paged) 2 else 3).coerceAtLeast(1)
     val gridHeight = FlareComposerPanelRowHeight * rowCount + FlareSizes.spacingLg * (rowCount - 1)
+    // Skeletons occupy layout slots only. The keyboard follows the same resolved actions as a tap.
+    val placeholders = if (!loading) 0 else (columns - resolvedActions.size % columns).takeIf { it in 1 until columns } ?: columns
+    val shownItems: List<FlareComposerAction?> = resolvedActions + List(placeholders) { null }
+    val pages = if (paged) composerPanelPages(shownItems, rowCount, columns) else emptyList()
+    val pageCount = pages.size
+    val pager = if (paged) rememberPagerState { pageCount } else null
+    val keyboard = composerPanelKeyboard(resolvedActions, columns, rowCount, pager, pageCount, onAction, onDismiss)
     // Ids drawn so far: a tile not among them fades in. The first frame draws without a fade.
     val seen = remember { mutableSetOf<String>() }
     val drawn = remember { booleanArrayOf(false) }
@@ -165,50 +187,10 @@ fun FlareComposerActionPanel(
         seen.addAll(resolvedActions.map { it.id })
         drawn[0] = true
     }
-    @Composable
-    fun tile(action: FlareComposerAction, modifier: Modifier) {
-        val label = action.resolvedLabel(strings)
-        val shown = remember { MutableTransitionState(action.id !in fresh || reducedMotion).apply { targetState = true } }
-        AnimatedVisibility(shown, modifier, enter = fadeIn(tween(FlareMotion.fast)), exit = ExitTransition.None) {
-            Column(
-                Modifier.height(FlareComposerPanelRowHeight).flareDimmed(if (action.enabled) 1f else FlareOpacity.disabled)
-                    .clickable(enabled = action.enabled) { onAction?.invoke(action) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    Modifier.size(FlareSizes.componentComposerActionWidth).clip(RoundedCornerShape(FlareSizes.radiusLg))
-                        .background(Color.Transparent),
-                    contentAlignment = Alignment.Center,
-                ) { FlareIcon(name = action.resolvedIcon, size = 20.dp, tint = colors.textPrimary, contentDescription = action.accessibilityLabel ?: label) }
-                Spacer(Modifier.size(FlareSizes.spacingXs))
-                Text(label, color = colors.textSecondary, fontSize = FlareSizes.fontSizeXs.value.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-    // The places the plugin items will take while they load: the rest of the row, at least one tile.
-    val placeholders = if (!loading) 0 else (columns - resolvedActions.size % columns).takeIf { it in 1 until columns } ?: columns
-    @Composable
-    fun grid(items: List<FlareComposerAction?>) {
-        Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg)) {
-            items.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg)) {
-                    row.forEachIndexed { index, action ->
-                        if (action == null) Box(Modifier.weight(1f).height(FlareComposerPanelRowHeight).clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
-                            Skeleton(SkeletonVariant.Tile, still = reducedMotion)
-                        } else key(action.id) { tile(action, Modifier.weight(1f)) }
-                    }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-    val shownItems: List<FlareComposerAction?> = resolvedActions + List(placeholders) { null }
-    Column(Modifier.fillMaxWidth().background(colors.bgPrimary).padding(FlareSizes.spacingLg)) {
-        if (paged) {
-            val pages = composerPanelPages(shownItems, rowCount, columns)
-            val pager = rememberPagerState { pages.size }
+    Column(Modifier.fillMaxWidth().background(colors.bgPrimary).then(keyboard.panel).padding(FlareSizes.spacingLg)) {
+        if (pager != null) {
             HorizontalPager(pager, Modifier.fillMaxWidth().height(gridHeight), verticalAlignment = Alignment.Top) { index ->
-                grid(pages.getOrElse(index) { emptyList() })
+                ComposerPanelGrid(pages.getOrNull(index).orEmpty(), columns, keyboard, fresh, reducedMotion, onAction)
             }
             if (pages.size > 1) {
                 val current = composerPanelPage(pager.currentPage, pages.size)
@@ -227,7 +209,71 @@ fun FlareComposerActionPanel(
                 }
             }
         } else {
-            Box(Modifier.fillMaxWidth().heightIn(max = gridHeight).verticalScroll(rememberScrollState())) { grid(shownItems) }
+            Box(Modifier.fillMaxWidth().heightIn(max = gridHeight).verticalScroll(rememberScrollState())) {
+                ComposerPanelGrid(shownItems, columns, keyboard, fresh, reducedMotion, onAction)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComposerPanelGrid(
+    items: List<FlareComposerAction?>,
+    columns: Int,
+    keyboard: ComposerPanelKeyboard,
+    fresh: Set<String>,
+    reducedMotion: Boolean,
+    onAction: ((FlareComposerAction) -> Unit)?,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg)) {
+        items.chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg)) {
+                row.forEachIndexed { index, action ->
+                    key(action?.id ?: index) {
+                        ComposerPanelTile(action, keyboard, action != null && action.id in fresh, reducedMotion, Modifier.weight(1f), onAction)
+                    }
+                }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComposerPanelTile(
+    action: FlareComposerAction?,
+    keyboard: ComposerPanelKeyboard,
+    fresh: Boolean,
+    reducedMotion: Boolean,
+    modifier: Modifier,
+    onAction: ((FlareComposerAction) -> Unit)?,
+) {
+    if (action == null) {
+        Box(modifier.height(FlareComposerPanelRowHeight).clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
+            Skeleton(SkeletonVariant.Tile, still = reducedMotion)
+        }
+        return
+    }
+    val colors = flareColors()
+    val label = action.resolvedLabel(flareStrings())
+    val shown = remember { MutableTransitionState(!fresh || reducedMotion).apply { targetState = true } }
+    AnimatedVisibility(shown, modifier, enter = fadeIn(tween(FlareMotion.fast)), exit = ExitTransition.None) {
+        Column(
+            Modifier.fillMaxWidth().height(FlareComposerPanelRowHeight)
+                .flareDimmed(if (action.enabled) 1f else FlareOpacity.disabled)
+                .then(keyboard.tile(action.id))
+                .clickable(enabled = action.enabled, role = Role.Button) { onAction?.invoke(action) },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier.size(FlareSizes.componentComposerActionWidth).clip(RoundedCornerShape(FlareSizes.radiusLg)),
+                contentAlignment = Alignment.Center,
+            ) {
+                FlareIcon(name = action.resolvedIcon, size = FlareSizes.iconSizeMd, tint = colors.textPrimary,
+                    contentDescription = action.accessibilityLabel ?: label)
+            }
+            Spacer(Modifier.size(FlareSizes.spacingXs))
+            Text(label, color = colors.textSecondary, fontSize = FlareSizes.fontSizeXs, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -250,7 +296,8 @@ fun FlareComposerActionPanel(
 fun FlareComposerSendButton(active: Boolean, label: String? = null, onSend: (() -> Unit)? = null) {
     val colors = flareColors()
     Box(
-        Modifier.size(FlareSizes.componentComposerActionWidth).clickable(enabled = active) { onSend?.invoke() },
+        Modifier.size(if (flareCompactOverlays()) FlareSizes.componentComposerActionWidth else FlareSizes.componentComposerToolbarIcon)
+            .clickable(enabled = active) { onSend?.invoke() },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -277,11 +324,11 @@ fun FlareComposerReplyStrip(
     val label = label ?: strings.composerReplyStripLabel
     val colors = flareColors()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(FlareSizes.radiusMd))
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(FlareSizes.radiusMd))
             .background(colors.messageReplyBackground),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(3.dp).height(36.dp).background(colors.messageReplyBorder))
+        Box(Modifier.width(3.dp).fillMaxHeight().background(colors.messageReplyBorder))
         Column(
             Modifier.weight(1f).padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
         ) {
@@ -291,9 +338,8 @@ fun FlareComposerReplyStrip(
             )
             Text(summary, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp, maxLines = 1)
         }
-        Box(
-            Modifier.padding(end = FlareSizes.spacingSm).size(18.dp).clickable { onCancel?.invoke() },
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.Close, flareStrings().cancelReply, Modifier.size(18.dp), tint = colors.textTertiary) }
+        FlareIconControl(label = strings.cancelReply, onClick = onCancel) {
+            FlareIcon("close", size = 18.dp, tint = colors.textTertiary)
+        }
     }
 }

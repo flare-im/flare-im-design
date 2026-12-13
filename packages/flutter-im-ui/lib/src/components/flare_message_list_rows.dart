@@ -49,7 +49,9 @@ class FlareMessageSliverList extends StatelessWidget {
         child: loading
             ? const Center(child: CircularProgressIndicator())
             : (emptyPlaceholder ??
-                  Center(child: _Empty(FlareStrings.of(context).noMessages))),
+                  Center(
+                    child: _Empty(FlareStrings.of(context).messageListEmpty),
+                  )),
       );
     }
     return SliverPadding(
@@ -251,47 +253,148 @@ extension _FlareMessageListRows on _FlareMessageListState {
     final menu = widget.menu;
     if (menu == null) return;
     final availability = menu.availability(message);
+    final picture = _pressedPictureOf(message);
     if (availability == null) {
       // The host reads, then the sheet opens (didUpdateWidget).
-      _pendingSheet = (id: message.id, at: DateTime.now());
+      _pendingSheet = (id: message.id, at: DateTime.now(), picture: picture);
       menu.prefetch?.call([message.id]);
       return;
     }
     _pendingSheet = null;
-    unawaited(_showMenuSheet(menu, message, availability));
+    unawaited(_showMenuSheet(menu, message, availability, picture: picture));
   }
 
   Future<void> _showMenuSheet(
     FlareMessageMenuSource menu,
     FlareMessageData message,
-    FlareMessageActionAvailability availability,
-  ) async {
+    FlareMessageActionAvailability availability, {
+    int? picture,
+  }) async {
     final selection = await FlareMessageActionSheet.show(
       context,
       availability: availability,
       content: message.content,
-      hiddenActions: menu.hiddenActions,
+      saved: _mediaSaved(message, picture),
+      hiddenActions: {...menu.hiddenActions, ..._albumHidden(message, picture)},
       actions: menu.extraActionsFor(message),
+      selectedReactions: _ownReactions(message),
     );
     if (selection == null || !mounted) return;
     final actionId = selection.actionId;
     final reaction = selection.reaction;
     if (actionId != null) {
-      widget.menu?.perform(message, actionId);
+      _performMenuAction(message, actionId, picture);
     } else if (reaction != null) {
       widget.onReact?.call(message, reaction);
     }
   }
 
-  /// The pointer menu where the secondary click landed: the same entries as
-  /// the sheet, or one disabled "loading" entry while there is no snapshot.
-  void _openPointerMenu(FlareMessageData message, Offset position) {
+  /// The album picture a press on [message] is on, if any.
+  int? _pressedPictureOf(FlareMessageData message) {
+    final pressed = _pressedPicture;
+    return pressed != null &&
+            pressed.id == message.id &&
+            message.content is FlareImageGroupContent
+        ? pressed.index
+        : null;
+  }
+
+  /// An album's menu saves one picture: opened off its pictures (from the
+  /// keyboard, or on the album's caption) it offers neither save nor locate.
+  Set<String> _albumHidden(FlareMessageData message, int? picture) =>
+      message.content is FlareImageGroupContent && picture == null
+      ? const {'save', 'locate'}
+      : const {};
+
+  /// An album's save and locate act on the picture the menu was opened on,
+  /// through the timeline's media handlers; every other action goes to the
+  /// menu source.
+  void _performMenuAction(
+    FlareMessageData message,
+    String actionId,
+    int? picture,
+  ) {
+    if (message.content case FlareImageGroupContent(
+      :final images,
+    ) when picture != null && picture < images.length) {
+      final handler = switch (actionId) {
+        'save' => widget.onMediaDownload,
+        'locate' => widget.onMediaReveal,
+        _ => null,
+      };
+      if (handler != null) {
+        handler(message, images[picture]);
+        return;
+      }
+    }
+    widget.menu?.perform(message, actionId);
+  }
+
+  /// Whether [message]'s media — for an album, its [picture] — has a saved
+  /// copy on this device (its download state is done): its menus offer
+  /// locate in place of save.
+  bool _mediaSaved(FlareMessageData message, [int? picture]) {
+    final key = switch (message.content) {
+      FlareImageGroupContent(:final images)
+          when picture != null && picture < images.length =>
+        flareMediaDownloadStateKey(message, images[picture]),
+      final content => flareMediaDownloadStateKey(message, content),
+    };
+    return key != null &&
+        widget.mediaDownloadStates[key]?.status ==
+            FlareMediaDownloadStatus.done;
+  }
+
+  /// The reactions the viewer put on [message], outlined in the pickers.
+  Set<String> _ownReactions(FlareMessageData message) => {
+    for (final group in message.reactions)
+      if (group.reactedBySelf) group.emoji,
+  };
+
+  /// The pointer menu's entries for [message] (null without a snapshot) and
+  /// its items: the reactions row only when the core lets it take one.
+  ({List<FlareMessageMenuEntry>? entries, List<FlareActionItem> items})
+  _pointerMenuOf(
+    FlareMessageMenuSource menu,
+    FlareMessageData message,
+    FlareStrings strings,
+  ) {
+    final picture = _pointerPicture;
+    final entries = menu.entriesFor(
+      message,
+      strings,
+      saved: _mediaSaved(message, picture),
+      compact: flareCapabilitiesOf(context).bottomSheet,
+      hidden: _albumHidden(message, picture),
+    );
+    return (
+      entries: entries,
+      items: flareMessagePointerMenuItems(
+        entries,
+        strings,
+        reactions:
+            entries != null &&
+            widget.onReact != null &&
+            menu.availability(message)?.canReact == true,
+      ),
+    );
+  }
+
+  /// The pointer menu where the secondary click landed (or under the hover
+  /// toolbar's more key): the same entries as the sheet, or one disabled
+  /// "loading" entry while there is no snapshot.
+  void _openPointerMenu(
+    FlareMessageData message,
+    Offset position, {
+    int? picture,
+  }) {
     final menu = widget.menu;
     if (menu == null) return;
     final strings = FlareStrings.of(context);
-    final entries = menu.entriesFor(message, strings);
+    _pointerPicture = picture ?? _pressedPictureOf(message);
+    final shownPicture = _pointerPicture;
+    final (:entries, :items) = _pointerMenuOf(menu, message, strings);
     if (entries == null) menu.prefetch?.call([message.id]);
-    final items = flareMessagePointerMenuItems(entries, strings);
     _pointerMessage = message;
     _pointerAsked = entries == null;
     _pointerItems.value = items;
@@ -303,21 +406,47 @@ extension _FlareMessageListRows on _FlareMessageListState {
         presentation: FlareActionMenuPresentation.anchored,
         items: items,
         updates: _pointerItems,
+        width: FlareSizes.componentMessageContextMenuWidth,
       ).then((picked) {
         // The message as the menu last drew it: the host may have replaced it.
         final current = _pointerMessage ?? message;
         if (_pointerMessage?.id == message.id) {
           _pointerMessage = null;
           _pointerAsked = false;
+          _pointerPicture = null;
         }
         if (picked == null ||
             picked == FlareMessageMenuSource.loadingEntryId ||
             !mounted) {
           return;
         }
-        widget.menu?.perform(current, picked);
+        if (picked == FlareMessageMenuSource.reactionsEntryId) {
+          unawaited(_openReactionPicker(current, position, shownPicture));
+          return;
+        }
+        _performMenuAction(current, picked, shownPicture);
       }),
     );
+  }
+
+  /// The reactions row's picker, where the menu was; Escape goes back to the
+  /// menu.
+  Future<void> _openReactionPicker(
+    FlareMessageData message,
+    Offset position,
+    int? picture,
+  ) async {
+    final emoji = await FlareMessageReactionPicker.show(
+      context,
+      anchor: Rect.fromLTWH(position.dx, position.dy, 0, 0),
+      selected: _ownReactions(message),
+    );
+    if (!mounted || emoji == null) return;
+    if (emoji == FlareMessageReactionPicker.escaped) {
+      _openPointerMenu(message, position, picture: picture);
+      return;
+    }
+    widget.onReact?.call(message, emoji);
   }
 
   /// The open pointer menu follows the host: when the snapshot of its message
@@ -338,14 +467,13 @@ extension _FlareMessageListRows on _FlareMessageListState {
     final message = listed ?? open;
     _pointerMessage = message;
     final strings = FlareStrings.of(context);
-    final entries = menu.entriesFor(message, strings);
+    final (:entries, :items) = _pointerMenuOf(menu, message, strings);
     if (entries != null) {
       _pointerAsked = false;
     } else if (!_pointerAsked && listed != null) {
       _pointerAsked = true;
       _requestPrefetch(message.id);
     }
-    final items = flareMessagePointerMenuItems(entries, strings);
     if (listEquals(items, _pointerItems.value)) return;
     // The menu is a route of its own, outside this subtree: it rebuilds on the
     // next frame rather than in the middle of this one.
@@ -484,8 +612,14 @@ extension _FlareMessageListRows on _FlareMessageListState {
       onCardOpen: widget.onCardOpen,
       onLocationOpen: widget.onLocationOpen,
       onResend: widget.onResend,
+      resendDisabledReason: widget.resendDisabledReason,
       onToggleSelect: widget.onToggleSelect,
       onReact: widget.onReact,
+      // The hover toolbar's ☺ follows the core's answer when the list owns
+      // the menus.
+      canReact:
+          widget.menu == null ||
+          widget.menu!.availability(msg)?.canReact == true,
       onReply: widget.onReply ?? widget.onSwipeReply,
       onReadReceiptOpen: widget.onReadReceiptOpen,
       // Loaded quotes scroll here; others go to the host when it can load them.

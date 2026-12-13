@@ -8,9 +8,8 @@ import {
   type FlareNavigationItem,
   type FlareNavigationPresentation,
 } from "../../shared/contracts/application";
-import FlareActionMenu from "../general/FlareActionMenu.vue";
-import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareGlyph from "../general/FlareGlyph.vue";
+import NavigationRailHeader from "./NavigationRailHeader.vue";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { safeNavigationHref } from "../../shared/contracts/url-safety";
 import { flareCountBadgeText } from "../../shared/contracts/count-badge";
@@ -31,6 +30,8 @@ const props = withDefaults(defineProps<{
   actions?: readonly FlareNavigationItem[];
   /** The action activated by the application shell's search shortcut. */
   searchAction?: string;
+  /** The action drawn as the brand ＋ whose menu the shell's new shortcut opens. */
+  newAction?: string;
 }>(), { label: "" });
 
 const emit = defineEmits<{ (event: "navigate", id: string, source?: MouseEvent): void }>();
@@ -40,8 +41,16 @@ const showLeading = computed(
   () => resolvedPresentation.value !== "bottom" && (!!props.identity || visibleActions.value.length > 0),
 );
 const visibleActions = computed(() => (props.actions ?? []).filter((a) => a.visible !== false));
-/** 每个带菜单的动作各自的开合;按 id 存,增删动作不会把开着的那个记错。 */
-const openMenus = ref<Record<string, boolean>>({});
+const headerActions = computed(() => visibleActions.value.map((action) => ({ ...action, label: itemLabel(action) })));
+const header = ref<InstanceType<typeof NavigationRailHeader> | null>(null);
+/** Opens an action's menu as its button would (the shell's new shortcut); false when there is none to open. */
+function openMenu(id: string): Promise<boolean> {
+  return header.value?.openMenu(id) ?? Promise.resolve(false);
+}
+defineExpose({ openMenu });
+function forwardNavigation(...args: [id: string, source?: MouseEvent]): void {
+  emit("navigate", ...args);
+}
 const { t } = useFlareI18nOptional();
 
 /**
@@ -125,67 +134,20 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     target?.focus();
   }
 }
-
-function onActionClick(id: string, source: MouseEvent): void {
-  if (id === props.searchAction) emit("navigate", id, source);
-  else emit("navigate", id);
-}
 </script>
 
 <template>
   <nav class="flare-adaptive-navigation" :data-presentation="resolvedPresentation" :data-appearance="appearance" :aria-label="label || undefined">
     <!-- 身份 → 新建 / 搜索 → 导航。手机底栏是一行图标,没有这个纵向位置,所以只在侧栏画。 -->
-    <div v-if="showLeading" class="flare-adaptive-navigation__leading">
-      <button
-        v-if="identity"
-        type="button"
-        class="flare-adaptive-navigation__identity"
-        :aria-label="identity.accessibilityLabel || identity.displayName"
-        :title="identity.displayName"
-        @click="emit('navigate', 'profile', $event)"
-      >
-        <FlareAvatar :user-id="identity.userId" :display-name="identity.displayName" :avatar-url="identity.avatarUrl" :size="44" />
-      </button>
-      <template v-for="action in visibleActions" :key="action.id">
-        <!-- 一组动作:菜单锚在这个按钮上。宿主拿不到这个按钮,锚不了,所以锚由侧栏自己做;
-             选中的条目照样以 navigate 交回宿主。 -->
-        <FlareActionMenu
-          v-if="action.menu?.length"
-          v-model:open="openMenus[action.id]"
-          :items="[...action.menu]"
-          :label="itemLabel(action)"
-          placement="right-start"
-          @select="emit('navigate', $event)"
-        >
-          <button
-            type="button"
-            class="flare-adaptive-navigation__item flare-adaptive-navigation__action"
-            :class="{ 'is-open': openMenus[action.id] }"
-            :disabled="action.disabled"
-            :aria-label="action.accessibilityLabel || itemLabel(action)"
-            :title="itemLabel(action)"
-          >
-            <span class="flare-adaptive-navigation__icon">
-              <FlareGlyph :icon="action.icon || 'add'" :size="20" />
-            </span>
-          </button>
-        </FlareActionMenu>
-        <button
-          v-else
-          type="button"
-          class="flare-adaptive-navigation__item flare-adaptive-navigation__action"
-          :disabled="action.disabled"
-          :aria-label="action.accessibilityLabel || itemLabel(action)"
-          :aria-keyshortcuts="action.id === searchAction ? 'Control+K Meta+K' : undefined"
-          :title="itemLabel(action)"
-          @click="onActionClick(action.id, $event)"
-        >
-          <span class="flare-adaptive-navigation__icon">
-            <FlareGlyph :icon="action.icon || 'add'" :size="20" />
-          </span>
-        </button>
-      </template>
-    </div>
+    <NavigationRailHeader
+      v-if="showLeading"
+      ref="header"
+      :identity="identity"
+      :actions="headerActions"
+      :search-action="searchAction"
+      :new-action="newAction"
+      @navigate="forwardNavigation"
+    />
     <div
       v-for="(group, groupIndex) in visibleGroups"
       :key="group.id"
@@ -247,8 +209,6 @@ function onActionClick(id: string, source: MouseEvent): void {
   scrollbar-width: none;
 }
 .flare-adaptive-navigation:not([data-presentation="bottom"])::-webkit-scrollbar { width: 0; }
-/* 身份那一段不参与压缩:要挤也是导航组去滚,不是头像被压扁。 */
-.flare-adaptive-navigation__leading { flex: none; }
 .flare-adaptive-navigation[data-presentation="rail"] { gap: var(--flare-size-spacing-md); background: var(--flare-color-bg-secondary); }
 .flare-adaptive-navigation[data-presentation="sidebar"],
 .flare-adaptive-navigation[data-presentation="expandedSidebar"] { width: var(--flare-size-layout-primary-pane-min-width); padding-inline: var(--flare-size-spacing-sm); }
@@ -303,45 +263,6 @@ function onActionClick(id: string, source: MouseEvent): void {
   padding-block: var(--flare-size-spacing-xs);
   padding-inline: 2px;
 }
-/* 身份 → 新建 / 搜索 → 导航:桌面左栏顶部的一条固定纵向路径。
-   这三样以前散在内容区的页头里,同一个入口在手机上和桌面上位置不同。 */
-.flare-adaptive-navigation__leading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--flare-size-spacing-sm);
-  padding-block-end: var(--flare-size-spacing-md);
-  border-block-end: 1px solid var(--flare-color-border-primary);
-}
-.flare-adaptive-navigation[data-presentation="sidebar"] .flare-adaptive-navigation__leading,
-.flare-adaptive-navigation[data-presentation="expandedSidebar"] .flare-adaptive-navigation__leading {
-  align-items: stretch;
-}
-.flare-adaptive-navigation__identity {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--flare-size-radius-full);
-  background: transparent;
-  cursor: pointer;
-}
-.flare-adaptive-navigation__identity:focus-visible {
-  outline: 2px solid var(--flare-color-border-selected);
-  outline-offset: 2px;
-}
-/* 动作不是目的地:没有选中态,只有 hover / focus。 */
-.flare-adaptive-navigation__action { flex: 0 0 auto; }
-/* 也不带文字,所以不需要导航项那 60px 的两行高度 —— 收到触达区本身那么高就够,
-   身份 → 新建 → 搜索 这一段才不会比它下面整组导航还占地方。 */
-.flare-adaptive-navigation[data-presentation="rail"] .flare-adaptive-navigation__action {
-  width: var(--flare-size-layout-touch-target);
-  height: var(--flare-size-layout-touch-target);
-}
-/* 菜单开着的时候按钮要看得出是它开的（和会话列表里那个「+」同一套表达）。 */
-.flare-adaptive-navigation__action.is-open { color: var(--flare-color-primary-text); background: var(--flare-color-bg-selected); }
-
 .flare-adaptive-navigation__item:hover:not(:disabled) { background: var(--flare-color-bg-hover); }
 /* 活跃态只由图标和文字的颜色表达。底部栏原来还在活跃项外面画一块 bg-selected 胶囊 ——
    一行四项里只有一项带底色,那块色块比它要标示的图标还显眼,而且 iOS 一直是只用颜色。

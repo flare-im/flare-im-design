@@ -187,9 +187,8 @@ func composerPanelPages<T>(_ items: [T], rows: Int, columns: Int) -> [[T]] {
 /// The page a reader stays on when the list changes: the same one, clamped when pages go away.
 func composerPanelPage(_ current: Int, pages: Int) -> Int { min(max(0, current), max(0, pages - 1)) }
 
-/// The composer's inline grid of attachment actions. The composer positions it
-/// for the available width. This is the one
-/// attachment grid; the message long-press sheet is ``MessageActionSheetView``.
+/// The composer's grid of attachment actions. Arrows move between available
+/// buttons and Return performs the focused action. Its host handles Escape.
 ///
 /// Items are ordered by `order`, then by position. On a phone (`formFactor` `.mobile`) the grid pages sideways,
 /// `rows` × `columns` per page, with page dots; on a desktop it shows at most `rows` rows and scrolls. A new list keeps
@@ -208,6 +207,8 @@ public struct FlareComposerActionPanel: View {
     @Environment(\.flareStrings) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
+    @State private var highlighted: String?
+    @FocusState private var focused: String?
     @GestureState private var drag: CGFloat = 0
 
     /// Height of one row of tiles.
@@ -256,9 +257,17 @@ public struct FlareComposerActionPanel: View {
     public static let defaultActions: [FlareComposerAction] = actions(for: FlareStrings())
 
     private var paged: Bool { formFactor == .mobile }
-    private var rowCount: Int { max(1, rows ?? (paged ? 2 : 3)) }
-    private var gridHeight: CGFloat {
-        CGFloat(rowCount) * Self.rowHeight + CGFloat(rowCount - 1) * FlareSizes.spacingLg
+    private static let desktopRows = 3
+    private var rowCount: Int { max(1, rows ?? (paged ? 2 : Self.desktopRows)) }
+    private var gridHeight: CGFloat { Self.gridHeight(rows: rowCount) }
+
+    private static func gridHeight(rows: Int) -> CGFloat {
+        CGFloat(rows) * rowHeight + CGFloat(rows - 1) * FlareSizes.spacingLg
+    }
+
+    /// Preferred height of the anchored desktop panel, including both insets.
+    static var defaultDesktopHeight: CGFloat {
+        gridHeight(rows: desktopRows) + 2 * FlareSizes.spacingLg
     }
 
     public var body: some View {
@@ -271,66 +280,115 @@ public struct FlareComposerActionPanel: View {
         let actions = resolved + (loading ? (0..<Self.loadingSlots(after: resolved.count, columns: columns)).map {
             FlareComposerAction(id: Self.loadingIDPrefix + String($0), icon: "", enabled: false)
         } : [])
+        let keyboard = ComposerPanelKeyboard(actions: actions, columns: columns, rowsPerPage: paged ? rowCount : nil)
         Group {
             if paged {
-                let pages = composerPanelPages(actions, rows: rowCount, columns: columns)
-                let current = composerPanelPage(page, pages: pages.count)
-                VStack(spacing: FlareSizes.spacingSm) {
-                    GeometryReader { geometry in
-                        let width = geometry.size.width
-                        HStack(alignment: .top, spacing: 0) {
-                            ForEach(pages.indices, id: \.self) { index in
-                                grid(pages[index], colors)
-                                    .frame(width: width, height: gridHeight, alignment: .top)
-                                    // Another page is off screen: VoiceOver pages with a scroll instead.
-                                    .accessibilityHidden(index != current)
-                            }
-                        }
-                        .offset(x: -CGFloat(current) * width + drag)
-                        .animation(reduceMotion ? nil : .easeOut(duration: FlareMotion.fast), value: current)
-                        .contentShape(Rectangle())
-                        .gesture(
-                            DragGesture(minimumDistance: 10)
-                                .updating($drag) { value, state, _ in state = value.translation.width }
-                                .onEnded { value in
-                                    let threshold = width / 4
-                                    if value.translation.width < -threshold { page = min(current + 1, pages.count - 1) }
-                                    if value.translation.width > threshold { page = max(current - 1, 0) }
-                                }
-                        )
-                    }
-                    .frame(height: gridHeight)
-                    .clipped()
-                    .accessibilityElement(children: .contain)
-                    .accessibilityScrollAction { edge in
-                        switch edge {
-                        case .trailing: page = min(current + 1, pages.count - 1)
-                        case .leading: page = max(current - 1, 0)
-                        default: break
-                        }
-                    }
-                    if pages.count > 1 {
-                        // The pager carries paging for VoiceOver; the dots only show where the reader is.
-                        HStack(spacing: FlareSizes.spacingXs) {
-                            ForEach(pages.indices, id: \.self) { index in
-                                Capsule()
-                                    .fill(index == current ? colors.primary : colors.borderPrimary)
-                                    .frame(width: index == current ? 12 : 5, height: 5)
-                            }
-                        }
-                        .animation(reduceMotion ? nil : .easeOut(duration: FlareMotion.fast), value: current)
-                        .accessibilityHidden(true)
-                    }
-                }
+                mobileGrid(actions, colors)
             } else {
-                ScrollView(showsIndicators: true) { grid(actions, colors) }
-                    .frame(maxHeight: gridHeight)
+                ScrollViewReader { proxy in
+                    ScrollView(showsIndicators: true) { grid(actions, colors) }
+                        .frame(maxHeight: gridHeight)
+                        .onChange(of: highlighted) { id in
+                            if let id { proxy.scrollTo(id) }
+                        }
+                        .onChange(of: keyboard) { menu in
+                            if let id = menu.current(on: page, keeping: highlighted) { proxy.scrollTo(id) }
+                        }
+                }
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: FlareMotion.fast), value: actions.map(\.id))
         .padding(FlareSizes.spacingLg)
         .frame(maxWidth: .infinity)
         .background(colors.bgPrimary)
+        .background { if onAction != nil { shortcuts(keyboard, actions) } }
+        .onAppear { restoreFocus(keyboard) }
+        .onChange(of: keyboard) { restoreFocus($0) }
+        .onChange(of: page) { _ in restoreFocus(keyboard) }
+        .onChange(of: focused) { id in
+            if let id, keyboard.current(on: page, keeping: id) == id { highlighted = id }
+        }
+    }
+
+    private func mobileGrid(_ actions: [FlareComposerAction], _ colors: FlareColors) -> some View {
+        let pages = composerPanelPages(actions, rows: rowCount, columns: columns)
+        let current = composerPanelPage(page, pages: pages.count)
+        return VStack(spacing: FlareSizes.spacingSm) {
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(pages.indices, id: \.self) { index in
+                        grid(pages[index], colors)
+                            .frame(width: width, height: gridHeight, alignment: .top)
+                            // Another page is off screen: VoiceOver pages with a scroll instead.
+                            .disabled(index != current)
+                            .accessibilityHidden(index != current)
+                    }
+                }
+                .offset(x: -CGFloat(current) * width + drag)
+                .animation(reduceMotion ? nil : .easeOut(duration: FlareMotion.fast), value: current)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 10)
+                        .updating($drag) { value, state, _ in state = value.translation.width }
+                        .onEnded { value in
+                            let threshold = width / 4
+                            if value.translation.width < -threshold { page = min(current + 1, pages.count - 1) }
+                            if value.translation.width > threshold { page = max(current - 1, 0) }
+                        }
+                )
+            }
+            .frame(height: gridHeight)
+            .clipped()
+            .accessibilityElement(children: .contain)
+            .accessibilityScrollAction { edge in
+                switch edge {
+                case .trailing: page = min(current + 1, pages.count - 1)
+                case .leading: page = max(current - 1, 0)
+                default: break
+                }
+            }
+            if pages.count > 1 {
+                // The pager carries paging for VoiceOver; the dots only show where the reader is.
+                HStack(spacing: FlareSizes.spacingXs) {
+                    ForEach(pages.indices, id: \.self) { index in
+                        Capsule()
+                            .fill(index == current ? colors.primary : colors.borderPrimary)
+                            .frame(width: index == current ? 12 : 5, height: 5)
+                    }
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: FlareMotion.fast), value: current)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func restoreFocus(_ keyboard: ComposerPanelKeyboard) {
+        page = keyboard.clampedPage(page)
+        guard onAction != nil else { return }
+        highlighted = keyboard.current(on: page, keeping: highlighted)
+        focused = highlighted
+    }
+
+    /// Hardware commands are scoped to the mounted panel, including on iOS 16.
+    /// Escape belongs to the surrounding layer, which also restores the trigger.
+    private func shortcuts(_ keyboard: ComposerPanelKeyboard, _ actions: [FlareComposerAction]) -> some View {
+        ForEach(ComposerPanelKeyboard.Key.allCases, id: \.self) { key in
+            Button {
+                switch keyboard.command(key, active: highlighted, page: page) {
+                case .focus(let id, let destination):
+                    highlighted = id
+                    if destination == page { focused = id }
+                    else { page = destination }
+                case .select(let id):
+                    if let action = actions.first(where: { $0.id == id && $0.enabled }) { onAction?(action) }
+                case nil: break
+                }
+            } label: { EmptyView() }
+            .keyboardShortcut(key.equivalent, modifiers: [])
+            .frame(width: .zero, height: .zero)
+            .accessibilityHidden(true)
+        }
     }
 
     private func grid(_ items: [FlareComposerAction], _ colors: FlareColors) -> some View {
@@ -370,10 +428,19 @@ public struct FlareComposerActionPanel: View {
             .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .top)
         }
         .buttonStyle(.plain)
-        .disabled(!action.enabled)
-        .opacity(action.enabled ? 1 : FlareOpacity.disabled)
         .accessibilityLabel(action.accessibilityLabel ?? label)
         .accessibilityHint(action.enabled ? "" : (action.disabledReason ?? ""))
+        .flareComposerFocus($focused, equals: action.id) {
+            if action.enabled { onAction?(action) }
+        }
+        .disabled(!action.enabled)
+        .background {
+            if highlighted == action.id && action.enabled {
+                RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(colors.bgSelected)
+            }
+        }
+        .opacity(action.enabled ? 1 : FlareOpacity.disabled)
+        .id(action.id)
         .transition(.opacity)
     }
 }

@@ -10,9 +10,11 @@ extension _FlareComposerLayout on FlareComposerState {
     bool active = false,
     bool enabled = true,
     bool compact = false,
+    FocusNode? focusNode,
   }) {
     final colors = FlareColors.of(context);
     return IconButton(
+      focusNode: focusNode,
       tooltip: label,
       onPressed: widget.disabled || !enabled ? null : action,
       // Desktop uses a denser footprint, not a smaller glyph. Web keeps the
@@ -57,6 +59,7 @@ extension _FlareComposerLayout on FlareComposerState {
           () => _onEmoji(m),
           active: _panel == _ComposerPanel.emoji,
           compact: m.wide,
+          focusNode: _emojiTrigger,
         ),
       if (widget.enableMentions && _allowsTool('mention'))
         _tool(
@@ -69,7 +72,7 @@ extension _FlareComposerLayout on FlareComposerState {
       if (_voiceTool)
         _tool(
           flareIconGlyph('mic'),
-          s.composerVoiceInput,
+          s.composerVoice,
           widget.onVoiceSend == null
               ? null
               : () {
@@ -100,10 +103,11 @@ extension _FlareComposerLayout on FlareComposerState {
       if (_plusShown)
         _tool(
           flareIconGlyph(_panel == _ComposerPanel.more ? 'close' : 'add'),
-          s.more,
+          s.composerMore,
           () => _onPlus(m),
           active: _panel == _ComposerPanel.more,
           compact: m.wide,
+          focusNode: _moreTrigger,
         ),
       FlareComposerSendButton(
         active:
@@ -125,6 +129,8 @@ extension _FlareComposerLayout on FlareComposerState {
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: m.toolInset),
         child: Row(
+          // Beside or under a wide field the keys take only their own width.
+          mainAxisSize: m.wide ? MainAxisSize.min : MainAxisSize.max,
           // Spread across the band when there are keys; the send key alone
           // sits at the end, not at the start.
           mainAxisAlignment: m.wide || keys.length == 1
@@ -139,8 +145,8 @@ extension _FlareComposerLayout on FlareComposerState {
   Widget _resizeTool(_Metrics m) {
     final colors = FlareColors.of(context);
     final label = _expanded
-        ? FlareStrings.of(context).collapse
-        : FlareStrings.of(context).expand;
+        ? FlareStrings.of(context).composerCollapseInput
+        : FlareStrings.of(context).composerExpandInput;
     return IconButton(
       key: const ValueKey('composer-resize-action'),
       tooltip: label,
@@ -178,6 +184,9 @@ extension _FlareComposerLayout on FlareComposerState {
     return Padding(
       padding: m.text,
       child: Focus(
+        // Only sees the field's keys; Tab goes straight to the field (P6-2).
+        canRequestFocus: false,
+        skipTraversal: true,
         onKeyEvent: (_, event) {
           if (_panel != null &&
               event is KeyDownEvent &&
@@ -204,67 +213,72 @@ extension _FlareComposerLayout on FlareComposerState {
               _focusNode.unfocus();
               dismissPanel();
             },
-            child: ExtendedTextField(
-              // Keep the editable state and its platform text-input connection
-              // alive while the async catalog arrives. Re-keying this field used
-              // to discard the first keystroke on a cold composer. The rebuilt
-              // span builder below is enough to repaint restored `[key]` drafts.
-              key: const ValueKey('composer-input'),
-              specialTextSpanBuilder: FlareComposerEmojiSpanBuilder(
-                delegate: widget.specialTextSpanBuilder,
-                locale: Localizations.localeOf(context).toLanguageTag(),
-              ),
-              controller: _controller,
-              focusNode: _focusNode,
-              groupId: _focusNode,
-              onTap: dismissPanel,
-              onTapAlwaysCalled: true,
-              onTapOutside: (_) {},
-              enabled: !widget.disabled,
-              minLines: _expanded ? 6 : 1,
-              maxLines: _expanded ? 14 : 6,
-              maxLength: widget.maxLength,
-              textInputAction: TextInputAction.newline,
-              onSubmitted: (_) => _send(),
-              buildCounter:
-                  (
-                    _, {
-                    required currentLength,
-                    maxLength,
-                    required isFocused,
-                  }) => null,
-              style: TextStyle(
-                color: inline.contains(RichComposerInlineStyle.link)
-                    ? colors.primary
-                    : colors.textPrimary,
-                fontSize: 15,
-                height: 1.45,
-                fontWeight: inline.contains(RichComposerInlineStyle.bold)
-                    ? FontWeight.bold
-                    : FontWeight.normal,
-                fontStyle: inline.contains(RichComposerInlineStyle.italic)
-                    ? FontStyle.italic
-                    : FontStyle.normal,
-                decoration:
-                    inline.contains(RichComposerInlineStyle.strike) ||
-                        inline.contains(RichComposerInlineStyle.underline) ||
-                        inline.contains(RichComposerInlineStyle.link)
-                    ? TextDecoration.combine([
-                        if (inline.contains(RichComposerInlineStyle.strike))
-                          TextDecoration.lineThrough,
-                        if (inline.contains(
-                              RichComposerInlineStyle.underline,
-                            ) ||
-                            inline.contains(RichComposerInlineStyle.link))
-                          TextDecoration.underline,
-                      ])
-                    : null,
-              ),
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                hintText: _placeholder,
-                hintStyle: TextStyle(color: colors.textTertiary),
+            child: Listener(
+              onPointerDown: _fieldPointerDown,
+              child: ExtendedTextField(
+                // Keep the editable state and its platform text-input connection
+                // alive while the async catalog arrives. Re-keying this field used
+                // to discard the first keystroke on a cold composer. The rebuilt
+                // span builder below is enough to repaint restored `[key]` drafts.
+                key: const ValueKey('composer-input'),
+                specialTextSpanBuilder: FlareComposerEmojiSpanBuilder(
+                  delegate: widget.specialTextSpanBuilder,
+                  locale: Localizations.localeOf(context).toLanguageTag(),
+                ),
+                controller: _controller,
+                focusNode: _focusNode,
+                groupId: _focusNode,
+                onTap: dismissPanel,
+                onTapAlwaysCalled: true,
+                onTapOutside: (_) {},
+                enabled: !widget.disabled,
+                minLines: _expanded ? 6 : 1,
+                maxLines: _expanded ? 14 : 6,
+                maxLength: widget.maxLength,
+                textInputAction: TextInputAction.newline,
+                onSubmitted: (_) => _send(),
+                buildCounter:
+                    (
+                      _, {
+                      required currentLength,
+                      maxLength,
+                      required isFocused,
+                    }) => null,
+                style: TextStyle(
+                  color: inline.contains(RichComposerInlineStyle.link)
+                      ? colors.primary
+                      : colors.textPrimary,
+                  fontSize: 15,
+                  height: 1.45,
+                  fontWeight: inline.contains(RichComposerInlineStyle.bold)
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  fontStyle: inline.contains(RichComposerInlineStyle.italic)
+                      ? FontStyle.italic
+                      : FontStyle.normal,
+                  decoration:
+                      inline.contains(RichComposerInlineStyle.strike) ||
+                          inline.contains(RichComposerInlineStyle.underline) ||
+                          inline.contains(RichComposerInlineStyle.link)
+                      ? TextDecoration.combine([
+                          if (inline.contains(RichComposerInlineStyle.strike))
+                            TextDecoration.lineThrough,
+                          if (inline.contains(
+                                RichComposerInlineStyle.underline,
+                              ) ||
+                              inline.contains(RichComposerInlineStyle.link))
+                            TextDecoration.underline,
+                        ])
+                      : null,
+                ),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  border: InputBorder.none,
+                  hintText: _placeholder,
+                  hintStyle: TextStyle(color: colors.textTertiary),
+                  // The field row measures the text alone, not the hint.
+                  maintainHintSize: false,
+                ),
               ),
             ),
           ),
@@ -300,22 +314,13 @@ extension _FlareComposerLayout on FlareComposerState {
     );
   }
 
+  /// The panel drawn in the composer itself: the mention list, and on a phone
+  /// the emoji and "+" panels below the tools. A desktop opens those two as
+  /// popovers at their keys instead ([_openPopover]).
   Widget? _panelContent(_Metrics m) => switch (_panel) {
-    _ComposerPanel.emoji => FlareEmojiStickerPicker(
-      height: 240,
-      onInsertEmoji: (key) => _insert('[$key]'),
-      onSendSticker: widget.onSendSticker,
-    ),
     _ComposerPanel.mention => _mentionPanel(),
-    _ComposerPanel.more => FlareComposerActionPanel(
-      actions: _resolvedActions,
-      onAction: _activatePanelAction,
-      loading: widget.actionPanelLoading,
-      formFactor: m.mobile
-          ? FlareComposerPanelFormFactor.mobile
-          : FlareComposerPanelFormFactor.desktop,
-    ),
-    null => null,
+    final panel? when m.mobile => _inlinePanel(panel),
+    _ => null,
   };
 }
 

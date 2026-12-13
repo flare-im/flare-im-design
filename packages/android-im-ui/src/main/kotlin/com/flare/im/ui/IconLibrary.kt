@@ -347,8 +347,7 @@ const val FLARE_ICON_FALLBACK = "plugin"
 
 /**
  * A registry name for an icon name that came in as data (a plugin, the SDK, host configuration): the name trimmed when
- * the registry has it, [FLARE_ICON_FALLBACK] for any other name (reported once in the log), null for none
- * (spec/me-menu-vectors.json `iconFallback`).
+ * the registry has it, [FLARE_ICON_FALLBACK] for any other name (reported once in the log), null for none.
  */
 fun flareIconNameOrFallback(name: String?): String? {
     val trimmed = name?.trim().orEmpty()

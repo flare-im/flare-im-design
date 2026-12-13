@@ -282,206 +282,37 @@ public struct MomentActionPopoverView: View {
 
 // MARK: - MomentsCoverHeader
 
-/// Cover header for a user's moments — cover photo, name / signature and avatar.
-/// Spec: Moments/MomentsCoverHeader (`MomentsCoverHeaderView`).
-///
-/// With a cover image the photo is tall, with a scrim under white text, and the avatar overhangs the photo's
-/// bottom edge.
-///
-/// Without one the header is a **compact identity row** on the tertiary surface, read left to right: avatar,
-/// then name and signature. It used to keep the photo geometry — a 140pt band with the name right-aligned and
-/// pulled up onto where the scrim would be — but right alignment, the overlap and the overhang only mean
-/// something when there is a photo under them. With no photo they left ~110pt of empty band above a name glued
-/// to its bottom-right corner, which read as floating text rather than as this person's header. The band is now
-/// sized by its content.
-///
-/// The change-cover chip and the avatar are controls only with their handlers.
+/// A compact identity row or a header with an overlapping avatar and cover.
+/// A host-provided local photo takes precedence over the remote address.
+/// The change-cover and avatar controls appear only with their callbacks.
 public struct MomentsCoverHeaderView: View {
-    private let userId: String
-    private let name: String
-    private let coverURL: String?
-    private let avatarURL: String?
-    private let signature: String?
-    private let onEditCover: (() -> Void)?
-    private let onAvatar: (() -> Void)?
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.flareStrings) private var strings
+    let userId: String
+    let name: String
+    let coverURL: String?
+    let coverImage: Image?
+    let avatarURL: String?
+    let signature: String?
+    let onEditCover: (() -> Void)?
+    let onAvatar: (() -> Void)?
+    @Environment(\.colorScheme) var scheme
+    @Environment(\.flareBrandTheme) var flareBrandTheme
+    @Environment(\.flareStrings) var strings
 
-    public init(userId: String, name: String, coverURL: String? = nil, avatarURL: String? = nil,
-                signature: String? = nil, onEditCover: (() -> Void)? = nil, onAvatar: (() -> Void)? = nil) {
-        self.userId = userId; self.name = name; self.coverURL = coverURL; self.avatarURL = avatarURL
-        self.signature = signature; self.onEditCover = onEditCover; self.onAvatar = onAvatar
+    public init(userId: String, name: String, coverURL: String? = nil, coverImage: Image? = nil,
+                avatarURL: String? = nil, signature: String? = nil,
+                onEditCover: (() -> Void)? = nil, onAvatar: (() -> Void)? = nil) {
+        self.userId = userId
+        self.name = name
+        self.coverURL = coverURL
+        self.coverImage = coverImage
+        self.avatarURL = avatarURL
+        self.signature = signature
+        self.onEditCover = onEditCover
+        self.onAvatar = onAvatar
     }
 
-    /// The cover photo's height. Without a photo there is no band to reserve: the header is the identity
-    /// row itself, so the height is whatever that row needs.
-    static func coverHeight(hasImage: Bool) -> CGFloat { hasImage ? 240 : 0 }
-
-    /// The cover image's address, when there is one to load.
-    private var coverImageURL: URL? {
-        guard let coverURL, !coverURL.isEmpty else { return nil }
-        return URL(string: coverURL)
-    }
-
-    private static let scrimColor = Color(.sRGB, red: 15 / 255, green: 12 / 255, blue: 25 / 255, opacity: 0.42)
-
-    public var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let image = coverImageURL
-        if image == nil {
-            // No photo: the header IS the identity row. No reserved band, no negative offsets, no right
-            // alignment — nothing here is positioned relative to a picture that does not exist.
-            compactIdentity(colors)
-        } else {
-            VStack(spacing: 0) {
-                cover(colors, image: image)
-                identity(colors, onImage: true)
-                    .padding(.horizontal, FlareSizes.spacingLg)
-                    .offset(y: -30)
-            }
-            .padding(.bottom, 20 - 30)
-        }
-    }
-
-    /// The no-cover header (Vue `--empty`): a 48pt avatar, then name and signature, in reading order on the primary
-    /// surface with a hairline under it; 换封面 is a quiet text key at the end of the row.
-    private func compactIdentity(_ colors: FlareColors) -> some View {
-        HStack(spacing: FlareSizes.spacingMd) {
-            compactAvatar
-            VStack(alignment: .leading, spacing: 5) {
-                Text(name)
-                    .font(.system(size: FlareSizes.fontSizeLg, weight: .bold))
-                    .foregroundColor(colors.textPrimary)
-                    .lineLimit(1)
-                if let signature {
-                    Text(signature)
-                        .font(.system(size: 12.5))
-                        .foregroundColor(colors.textSecondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: FlareSizes.spacingSm)
-            if let onEditCover {
-                Button(action: onEditCover) {
-                    Text(strings.changeCover).font(.system(size: FlareSizes.fontSizeSm))
-                        .foregroundColor(colors.textSecondary)
-                        .padding(.horizontal, FlareSizes.spacingSm).padding(.vertical, FlareSizes.spacingXs)
-                        .flareTouchTarget()
-                }
-                .buttonStyle(.plain)
-                .flareCompactLayout(height: 26)
-            }
-        }
-        .padding(FlareSizes.spacingLg)
-        .frame(maxWidth: .infinity)
-        .background(colors.bgPrimary)
-        .overlay(alignment: .bottom) { Rectangle().fill(colors.borderSecondary).frame(height: 1) }
-    }
-
-    @ViewBuilder private var compactAvatar: some View {
-        let picture = AvatarView(userId: userId, displayName: name, avatarURL: avatarURL, size: 48)
-        if let onAvatar {
-            Button(action: onAvatar) { picture }.buttonStyle(.plain)
-        } else {
-            picture
-        }
-    }
-
-    private func cover(_ colors: FlareColors, image: URL?) -> some View {
-        ZStack(alignment: .topTrailing) {
-            Group {
-                if let image {
-                    AsyncImage(url: image) { img in
-                        img.resizable().scaledToFill()
-                    } placeholder: {
-                        colors.bgTertiary
-                    }
-                    // Bottom scrim so the white name + signature stay legible over any cover.
-                    .overlay(LinearGradient(colors: [.clear, .clear, Self.scrimColor], startPoint: .top, endPoint: .bottom))
-                } else {
-                    colors.bgTertiary
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: Self.coverHeight(hasImage: image != nil))
-            .clipped()
-
-            if let onEditCover {
-                // Change-cover affordance at the top-right, clear of the avatar: glass over a photo, a quiet chip
-                // on the band.
-                Button(action: onEditCover) {
-                    HStack(spacing: FlareSizes.spacingXs) {
-                        Image(systemName: flareIconSymbol("image")).font(.system(size: FlareSizes.fontSizeXs))
-                        Text(strings.changeCover).font(.system(size: FlareSizes.fontSizeSm))
-                    }
-                    .foregroundColor(image != nil ? Color.white.opacity(0.92) : colors.textSecondary)
-                    .padding(.horizontal, 11).padding(.vertical, 5)
-                    .background(Capsule().fill(image != nil
-                        ? Color(.sRGB, red: 15 / 255, green: 12 / 255, blue: 25 / 255, opacity: 0.32)
-                        : colors.bgElevated))
-                    .overlay(Capsule().stroke(image != nil ? Color.clear : colors.borderSecondary, lineWidth: 1))
-                    // A 44pt target around the chip; the smaller top inset keeps the chip where it was drawn.
-                    .flareTouchTarget()
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing, FlareSizes.spacing2md).padding(.top, FlareSizes.spacingXs)
-            }
-        }
-    }
-
-    private func identity(_ colors: FlareColors, onImage: Bool) -> some View {
-        HStack(alignment: .bottom, spacing: FlareSizes.spacingMd) {
-            Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 5) {
-                if onImage {
-                    // Legible over the cover's dark scrim — white with a soft shadow.
-                    Text(name)
-                        .font(.system(size: FlareSizes.fontSize3xl, weight: .bold))
-                        .foregroundColor(.white)
-                        .shadow(color: Color.black.opacity(0.45), radius: 6, y: 1)
-                        .lineLimit(1)
-                    if let signature {
-                        Text(signature)
-                            .font(.system(size: 12.5))
-                            .foregroundColor(Color.white.opacity(0.88))
-                            .shadow(color: Color.black.opacity(0.4), radius: 4, y: 1)
-                            .lineLimit(1)
-                    }
-                } else {
-                    // No image to lift the text off: the normal text colours, no shadow.
-                    Text(name)
-                        .font(.system(size: FlareSizes.fontSize3xl, weight: .bold))
-                        .foregroundColor(colors.textPrimary)
-                        .lineLimit(1)
-                    if let signature {
-                        Text(signature)
-                            .font(.system(size: 12.5))
-                            .foregroundColor(colors.textSecondary)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            .padding(.bottom, 20)
-            .offset(y: -24)
-
-            avatar
-        }
-    }
-
-    /// No white frame around the cover avatar — a rounded square with a soft shadow; a control only with
-    /// `onAvatar`.
-    @ViewBuilder
-    private var avatar: some View {
-        let picture = AvatarView(userId: userId, displayName: name, avatarURL: avatarURL, size: 66)
-            .clipShape(RoundedRectangle(cornerRadius: 15))
-            .shadow(color: Color(.sRGB, red: 21 / 255, green: 18 / 255, blue: 32 / 255, opacity: 0.28),
-                    radius: 9, y: 6)
-        if let onAvatar {
-            Button(action: onAvatar) { picture }.buttonStyle(.plain)
-        } else {
-            picture
-        }
+    static func coverHeight(hasImage: Bool) -> CGFloat {
+        hasImage ? FlareSizes.componentRichCardCompactWidth : .zero
     }
 }
 
@@ -508,68 +339,50 @@ public struct MomentComposerView: View {
     private let onPickLocation: (() -> Void)?
     private let onPickVisibility: (() -> Void)?
     private let imageUpload: AnyView?
+    private let locationInput: Binding<String>?
+    private let locationPlaceholder: String?
+    private let submitError: String?
+    private let submitDisabled: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
-    @State private var text = ""
 
+    /// With a location binding, the row edits in place. A failed submit keeps
+    /// the draft and offers a retry. Blocking just submission leaves Cancel available.
     public init(images: [String] = [], maxImages: Int = 9, location: String? = nil,
                 visibility: String? = nil, busy: Bool = false,
                 onSubmit: ((String) -> Void)? = nil, onCancel: (() -> Void)? = nil,
                 onAddImage: (() -> Void)? = nil, onRemoveImage: ((Int) -> Void)? = nil,
                 onPickLocation: (() -> Void)? = nil, onPickVisibility: (() -> Void)? = nil,
-                imageUpload: AnyView? = nil, layout: MomentComposerLayout = .card) {
+                imageUpload: AnyView? = nil, layout: MomentComposerLayout = .card,
+                locationInput: Binding<String>? = nil, locationPlaceholder: String? = nil,
+                submitError: String? = nil, submitDisabled: Bool = false) {
         self.layout = layout
         self.images = images; self.maxImages = maxImages; self.location = location
         self.visibility = visibility; self.busy = busy
         self.onSubmit = onSubmit; self.onCancel = onCancel; self.onAddImage = onAddImage
         self.onRemoveImage = onRemoveImage; self.onPickLocation = onPickLocation
         self.onPickVisibility = onPickVisibility; self.imageUpload = imageUpload
-    }
-
-    private var canPost: Bool {
-        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !images.isEmpty
+        self.locationInput = locationInput
+        self.locationPlaceholder = locationPlaceholder
+        self.submitError = submitError
+        self.submitDisabled = submitDisabled
     }
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        VStack(alignment: .leading, spacing: 0) {
-            header(colors)
-            Rectangle().fill(colors.borderPrimary).frame(height: 1)
-
-            TextField(strings.momentTextHint, text: $text, axis: .vertical)
-                .lineLimit(4...)
-                .font(.system(size: 15))
-                .foregroundColor(colors.textPrimary)
-                .textFieldStyle(.plain)
-                .padding(FlareSizes.spacing2md)
-
+        MomentComposerEditor(layout: layout, colors: colors, busy: busy, hasImages: !images.isEmpty,
+                             submitDisabled: submitDisabled, submitError: submitError,
+                             location: location, locationPlaceholder: locationPlaceholder, visibility: visibility,
+                             onSubmit: onSubmit, onCancel: onCancel, onPickLocation: onPickLocation,
+                             locationInput: locationInput, onPickVisibility: onPickVisibility) {
             if let imageUpload {
-                imageUpload.padding(.horizontal, FlareSizes.spacing2md).padding(.bottom, 12)
+                imageUpload.padding(.horizontal, FlareSizes.spacing2md).padding(.bottom, FlareSizes.spacingMd)
             } else {
-                grid(colors)
+                grid(colors).disabled(busy)
             }
-
-            Rectangle().fill(colors.borderPrimary).frame(height: 1)
-            row(colors, icon: flareIconSymbol("location"), label: location ?? strings.pickLocation, onTap: onPickLocation)
-            Rectangle().fill(colors.borderPrimary).frame(height: 1)
-            row(colors, icon: "globe", label: visibility ?? strings.pickVisibility, onTap: onPickVisibility)
-            if layout == .page { Rectangle().fill(colors.borderPrimary).frame(height: 1) }
         }
         .modifier(MomentComposerFrame(layout: layout, colors: colors))
-    }
-
-    /// 取消 (ghost) and 发表 (primary), the kit's small buttons (Vue `__head`).
-    private func header(_ colors: FlareColors) -> some View {
-        HStack {
-            ButtonView(label: strings.cancel, variant: .ghost, size: .sm, disabled: busy, maintainTouchTarget: true,
-                       action: onCancel)
-            Spacer(minLength: 0)
-            ButtonView(label: strings.post, size: .sm, disabled: !canPost || busy, maintainTouchTarget: true) {
-                onSubmit?(text.trimmingCharacters(in: .whitespacesAndNewlines))
-            }
-        }
-        .padding(.horizontal, FlareSizes.spacing2md).padding(.vertical, FlareSizes.spacingSm)
     }
 
     @ViewBuilder
@@ -636,17 +449,6 @@ public struct MomentComposerView: View {
         .accessibilityLabel(strings.addImage)
     }
 
-    private func row(_ colors: FlareColors, icon: String, label: String, onTap: (() -> Void)?) -> some View {
-        Button { onTap?() } label: {
-            HStack(spacing: FlareSizes.spacing2sm) {
-                Image(systemName: icon).font(.system(size: 18)).foregroundColor(colors.textSecondary)
-                Text(label).font(.system(size: 14)).foregroundColor(colors.textSecondary)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, FlareSizes.spacing2md).padding(.vertical, 13)
-            .contentShape(Rectangle())
-        }.buttonStyle(.plain)
-    }
 }
 
 // MARK: - MomentCard

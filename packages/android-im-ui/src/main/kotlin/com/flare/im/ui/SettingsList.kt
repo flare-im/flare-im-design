@@ -171,12 +171,12 @@ private fun SettingsRowCount(count: Int?) {
 }
 
 /**
- * The kit's red count capsule (Vue `FlareUnreadBadge`): 99+ above 99 (`spec/count-badge-vectors.json`); nothing for 0.
+ * The kit's count capsule. Above 99 or with [more] it shows 99+, otherwise zero draws nothing.
  * Decorative: the control it sits on says the count.
  */
 @Composable
-fun UnreadBadge(count: Int?) {
-    if (!flareCountBadgeDrawn(count)) return
+fun UnreadBadge(count: Int?, more: Boolean = false) {
+    if (!flareCountBadgeDrawn(count, more)) return
     Box(
         Modifier.defaultMinSize(minWidth = 18.dp)
             .height(18.dp)
@@ -185,7 +185,7 @@ fun UnreadBadge(count: Int?) {
             .padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(flareCountBadgeText(count), color = androidx.compose.ui.graphics.Color.White, fontSize = FlareSizes.fontSizeXs.value.sp,
+        Text(flareCountBadgeText(count, more), color = flareColors().messageOutgoingForeground, fontSize = FlareSizes.fontSizeXs,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
     }
 }
@@ -349,8 +349,5 @@ private fun SettingsRowTrailing(item: SettingsItem) {
 @Composable
 internal fun SettingsRowSpinner() {
     val label = flareStrings().loading
-    androidx.compose.material3.CircularProgressIndicator(
-        Modifier.size(FlareSizes.iconSizeSm).semantics { contentDescription = label },
-        color = flareColors().textTertiary, strokeWidth = 2.dp,
-    )
+    BusySpinner(FlareSizes.iconSizeSm, flareColors().textTertiary, label)
 }

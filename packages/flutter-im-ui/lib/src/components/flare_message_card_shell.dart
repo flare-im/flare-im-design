@@ -25,8 +25,9 @@ class FlareCardQuote extends InheritedWidget {
 /// card, poll, task, schedule, mini program, announcement or any built-in
 /// card body that has no shell of its own (spec message-surface-vectors
 /// rules.cardShell). Primary background, `radius.lg`, a hairline border and
-/// `spacing.md` padding, at most `richCardWidth` wide (constrained by the
-/// parent). The timeline draws nothing around it: this is the one container.
+/// `spacing.md` padding, at most [maxWidth] wide (`richCardWidth`; a
+/// personal or group card's is `personalCardWidth`), constrained by the
+/// parent. The timeline draws nothing around it: this is the one container.
 ///
 /// A [quote] (by default the nearest [FlareCardQuote]) is drawn inside the
 /// shell above the content.
@@ -36,9 +37,11 @@ class FlareMessageCardShell extends StatelessWidget {
     required this.child,
     this.quote,
     this.padding = const EdgeInsets.all(FlareSizes.spacingMd),
+    this.maxWidth = FlareSizes.componentRichCardWidth,
   });
 
   final Widget child;
+  final double maxWidth;
 
   /// The quote slot; null reads [FlareCardQuote].
   final Widget? quote;
@@ -52,9 +55,7 @@ class FlareMessageCardShell extends StatelessWidget {
     final colors = FlareColors.of(context);
     final quote = this.quote ?? FlareCardQuote.maybeOf(context);
     final card = ConstrainedBox(
-      constraints: const BoxConstraints(
-        maxWidth: FlareSizes.componentRichCardWidth,
-      ),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: DecoratedBox(
         key: surfaceKey,
         decoration: BoxDecoration(

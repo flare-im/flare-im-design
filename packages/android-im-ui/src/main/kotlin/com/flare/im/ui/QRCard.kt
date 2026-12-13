@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -134,8 +133,7 @@ internal fun FlareQrFrame(symbol: QrSymbol?, label: String, modifier: Modifier =
             contentAlignment = Alignment.Center,
         ) {
             if (loading) {
-                CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeLg).semantics { contentDescription = strings.loading },
-                    color = colors.primaryText, strokeWidth = 2.dp)
+                BusySpinner(FlareSizes.iconSizeLg, colors.primaryText, strings.loading)
             } else {
                 Text(strings.qrCardUnavailable, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
                     textAlign = TextAlign.Center)

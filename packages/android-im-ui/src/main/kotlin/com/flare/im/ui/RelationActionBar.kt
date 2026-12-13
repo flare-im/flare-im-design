@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -369,7 +368,7 @@ private fun RelationButton(
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
     ) {
         if (inProgress) {
-            CircularProgressIndicator(Modifier.size(FlareSizes.spacing2md), color = fg, strokeWidth = 2.dp)
+            BusySpinner(FlareSizes.iconSizeSm, fg, flareStrings().loading)
         } else {
             Icon(iconFor(entry.action), contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
         }

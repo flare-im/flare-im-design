@@ -25,9 +25,10 @@ const avatar = computed(() => readString(payload.value, "avatar", "avatarUrl"));
 const subtitle = computed(() => readString(payload.value, "subtitle"));
 // The card's `id` is a user id for a person's card (`cardType` "user", or a card that names no type).
 const cardType = computed(() => readString(payload.value, "cardType") || readString(asRecord(payload.value.attributes), "cardType"));
-const userId = computed(() =>
-  readString(payload.value, "userId") || (!cardType.value || cardType.value === "user" ? readString(payload.value, "id") : ""),
-);
+// A person's card (`user`, or no type), a group's read-only card, or a card of a type the kit does not draw as either.
+// The raw type string is only read here, never shown.
+const kind = computed(() => (!cardType.value || cardType.value === "user" ? "personal" : cardType.value === "group" ? "group" : "generic"));
+const userId = computed(() => (kind.value === "personal" ? readString(payload.value, "userId") || readString(payload.value, "id") : ""));
 const listeners = computed(() =>
   userId.value && instance?.vnode.props?.onCardOpen ? { open: (id: string) => emit("cardOpen", id) } : {},
 );
@@ -35,7 +36,7 @@ const listeners = computed(() =>
 
 <template>
   <div class="im-contact-card" role="group" :aria-label="[name, subtitle].filter(Boolean).join(', ')">
-    <FlareContactMessage :name="name" :avatar-url="avatar" :subtitle="subtitle" :user-id="userId" v-on="listeners" />
+    <FlareContactMessage :name="name" :avatar-url="avatar" :subtitle="subtitle" :user-id="userId" :kind="kind" v-on="listeners" />
   </div>
 </template>
 

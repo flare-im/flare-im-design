@@ -506,6 +506,35 @@ button.message-avatar {
   color: #fff;
 }
 
+/* P6-8: what happened to a saved or downloading file, said on the message with the way back. */
+.message-media-issue {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-top: var(--flare-size-spacing-2xs);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--flare-color-warning-text);
+  font: inherit;
+  font-size: var(--flare-size-font-size-xs);
+  cursor: pointer;
+}
+
+.message-media-issue--failed {
+  color: var(--flare-color-error-text);
+}
+
+.message-media-issue__action {
+  color: var(--flare-color-primary-text);
+  font-weight: 600;
+}
+
+.message-media-issue:focus-visible {
+  outline: var(--flare-size-component-focus-ring-width) solid var(--flare-color-border-selected);
+  outline-offset: 2px;
+}
+
 .message-media-hover-action {
   position: absolute;
   top: var(--flare-size-spacing-2sm);

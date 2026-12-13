@@ -268,7 +268,7 @@ function flareDevelopmentBuild(): boolean {
 /**
  * A registry name for an icon name that came in as data (a plugin, the SDK, host configuration): the name itself
  * when the registry has it, `plugin` for any other name (a development build warns once per name), null for none
- * (spec/me-menu-vectors.json iconFallback).
+ * (spec/icon-fallback-vectors.json).
  */
 export function flareIconNameOrFallback(name: string | null | undefined): FlareIconName | null {
   const trimmed = typeof name === "string" ? name.trim() : "";

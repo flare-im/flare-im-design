@@ -1,7 +1,6 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,13 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.input.TextFieldValue
 import kotlinx.coroutines.delay
 
 data class FlareSearchCriteria(val query: String, val filterId: String, val fromTime: Long? = null, val toTime: Long? = null)
@@ -96,12 +93,11 @@ fun SearchPanel(
     val timeRangeText = timeRangeText ?: strings.timeRange
     val defaultFilter = filters.keys.firstOrNull().orEmpty()
     val ranges = timeRanges.filter { it.isValid }
-    var draft by remember { mutableStateOf(snapshot.criteria.query) }
+    var draft by remember { mutableStateOf(TextFieldValue(snapshot.criteria.query)) }
     var filter by remember { mutableStateOf(snapshot.criteria.filterId) }
     var range by remember { mutableStateOf(snapshot.criteria.fromTime to snapshot.criteria.toTime) }
     var submitted by remember { mutableStateOf(snapshot.criteria) }
     var shown by remember { mutableStateOf(snapshot.takeIf { it.state == FlareSearchState.Success }) }
-    var rangeMenuOpen by remember { mutableStateOf(false) }
     val results = rememberScrollState()
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (autofocus) runCatching { field.requestFocus() } }
@@ -112,37 +108,29 @@ fun SearchPanel(
         shown = snapshot
     }
     fun submit() {
-        val criteria = FlareSearchCriteria(draft.trim(), filter, range.first, range.second)
+        val criteria = FlareSearchCriteria(draft.flareCommittedSearchQuery() ?: return, filter, range.first, range.second)
         val idle = flareSearchIdle(criteria, defaultFilter, requireQuery)
         if (criteria == submitted && !idle && snapshot.state != FlareSearchState.Failure) return
         submitted = criteria
         if (idle) shown = null else onSearch(criteria)
     }
-    LaunchedEffect(draft) {
-        if (draft.trim() == submitted.query && filter == submitted.filterId && range == (submitted.fromTime to submitted.toTime)) return@LaunchedEffect
+    LaunchedEffect(draft.text, draft.composition) {
+        val query = draft.flareCommittedSearchQuery() ?: return@LaunchedEffect
+        if (query == submitted.query && filter == submitted.filterId && range == (submitted.fromTime to submitted.toTime)) return@LaunchedEffect
         // Clearing the field searches at once; typing waits for a pause.
-        if (draft.isNotBlank()) delay(SEARCH_DELAY_MS)
+        if (query.isNotBlank()) delay(SEARCH_DELAY_MS)
         submit()
     }
     val idle = flareSearchIdle(submitted, defaultFilter, requireQuery)
     val current = submitted == snapshot.criteria
     val waiting = !idle && (!current || snapshot.state == FlareSearchState.Loading)
-    val activeRange = ranges.firstOrNull { it.fromTime == range.first && it.toTime == range.second }
-    val narrowed = activeRange != null && activeRange.id != ranges.firstOrNull()?.id
 
     Column(modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
             verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                Box(Modifier.weight(1f).focusRequester(field)) {
-                    SearchBar(value = draft, onValueChange = { draft = it }, placeholder = searchText, loading = waiting, onSubmit = ::submit)
-                }
-                onCancel?.let {
-                    Button(label = strings.cancel, variant = FlareButtonVariant.Text, maintainTouchTarget = true, onClick = it)
-                }
-            }
+            SearchPanelField(draft, { draft = it }, field, searchText, waiting, ::submit, onCancel)
             if (filters.size > 1 || ranges.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     if (filters.size > 1) FilterTabs(
@@ -151,52 +139,16 @@ fun SearchPanel(
                         onSelect = { filter = it; submit() },
                     )
                 }
-                // The time range is a filter of the filter: one chip at the end of the row, not a row of its own.
-                if (ranges.isNotEmpty()) Box {
-                    val shape = RoundedCornerShape(FlareSizes.radiusFull)
-                    Row(
-                        Modifier.padding(start = FlareSizes.spacingSm).heightIn(min = 30.dp)
-                            .background(if (narrowed) colors.primary.copy(alpha = 0.12f) else colors.bgSecondary, shape)
-                            .border(1.dp, if (narrowed) colors.primary.copy(alpha = 0.26f) else Color.Transparent, shape)
-                            .clickable(role = Role.Button) { rangeMenuOpen = true }
-                            .semantics { contentDescription = timeRangeText }
-                            .padding(horizontal = FlareSizes.spacingSm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            if (narrowed) activeRange!!.label else timeRangeText,
-                            color = if (narrowed) colors.primaryText else colors.textSecondary,
-                            fontSize = FlareSizes.fontSizeSm.value.sp,
-                            fontWeight = if (narrowed) FontWeight.SemiBold else FontWeight.Medium,
-                        )
-                        Box(Modifier.width(4.dp))
-                        FlareIcon(name = "chevron-down", size = 16.dp, tint = if (narrowed) colors.primaryText else colors.textSecondary)
-                    }
-                    val choose = { id: String ->
-                        rangeMenuOpen = false
-                        ranges.firstOrNull { it.id == id }?.let { range = it.fromTime to it.toTime; submit() }
-                    }
-                    if (!flareCompactOverlays()) ActionMenu(
-                        expanded = rangeMenuOpen,
-                        items = ranges.map { FlareActionItem(id = it.id, label = it.label) },
-                        onDismiss = { rangeMenuOpen = false },
-                        onSelect = { choose(it) },
-                        label = timeRangeText,
-                    )
-                    else if (rangeMenuOpen) BottomSheet(onClose = { rangeMenuOpen = false }, title = timeRangeText) {
-                        SettingsList(
-                            sections = listOf(SettingsSection(items = ranges.map { SettingsItem(it.id, it.label, kind = FlareSettingKind.Action) })),
-                            onSelect = { choose(it.key) },
-                            scrollable = false,
-                        )
-                    }
+                if (ranges.isNotEmpty()) SearchTimeRange(ranges, range, timeRangeText) {
+                    range = it.fromTime to it.toTime
+                    submit()
                 }
             }
         }
-        HorizontalDivider(thickness = 1.dp, color = colors.borderSecondary)
+        HorizontalDivider(color = colors.borderSecondary)
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(results).padding(vertical = FlareSizes.spacingSm)) {
             val status: @Composable (String) -> Unit = { text ->
-                Text(text, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd.value.sp,
+                Text(text, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd,
                     modifier = Modifier.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm))
             }
             val done = shown
@@ -215,6 +167,85 @@ fun SearchPanel(
                 }
                 else -> status(strings.searchSearching)
             }
+        }
+    }
+}
+
+@Composable
+private fun SearchTimeRange(
+    ranges: List<FlareSearchRangeOption>,
+    range: Pair<Long?, Long?>,
+    timeRangeText: String,
+    onSelect: (FlareSearchRangeOption) -> Unit,
+) {
+    val colors = flareColors()
+    var rangeMenuOpen by remember { mutableStateOf(false) }
+    val activeRange = ranges.firstOrNull { it.fromTime == range.first && it.toTime == range.second }
+    val narrowed = activeRange != null && activeRange.id != ranges.firstOrNull()?.id
+
+    Box {
+        val shape = RoundedCornerShape(FlareSizes.radiusFull)
+        Row(
+            Modifier.padding(start = FlareSizes.spacingSm).heightIn(min = FlareSizes.touchTargetMin)
+                .background(if (narrowed) colors.bgSelected else colors.bgSecondary, shape)
+                .clickable(role = Role.Button) { rangeMenuOpen = true }
+                .semantics { contentDescription = timeRangeText }
+                .padding(horizontal = FlareSizes.spacingSm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                if (narrowed) activeRange!!.label else timeRangeText,
+                color = if (narrowed) colors.primaryText else colors.textSecondary,
+                fontSize = FlareSizes.fontSizeSm,
+                fontWeight = if (narrowed) FontWeight.SemiBold else FontWeight.Medium,
+            )
+            Box(Modifier.width(FlareSizes.spacingXs))
+            FlareIcon(name = "chevron-down", size = FlareSizes.iconSizeSm, tint = if (narrowed) colors.primaryText else colors.textSecondary)
+        }
+        val choose = { id: String ->
+            rangeMenuOpen = false
+            ranges.firstOrNull { it.id == id }?.let(onSelect)
+        }
+        if (!flareCompactOverlays()) ActionMenu(
+            expanded = rangeMenuOpen,
+            items = ranges.map { FlareActionItem(id = it.id, label = it.label) },
+            onDismiss = { rangeMenuOpen = false },
+            onSelect = { choose(it) },
+            label = timeRangeText,
+        )
+        else if (rangeMenuOpen) BottomSheet(onClose = { rangeMenuOpen = false }, title = timeRangeText) {
+            SettingsList(
+                sections = listOf(SettingsSection(items = ranges.map { SettingsItem(it.id, it.label, kind = FlareSettingKind.Action) })),
+                onSelect = { choose(it.key) },
+                scrollable = false,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SearchPanelField(
+    value: TextFieldValue,
+    onChange: (TextFieldValue) -> Unit,
+    field: FocusRequester,
+    placeholder: String,
+    waiting: Boolean,
+    onSubmit: () -> Unit,
+    onCancel: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+    ) {
+        Box(Modifier.weight(1f)) {
+            SearchBar(
+                value = value, onValueChange = onChange, placeholder = placeholder,
+                loading = waiting, onSubmit = onSubmit, inputModifier = modifier.focusRequester(field),
+            )
+        }
+        if (onCancel != null) {
+            Button(label = flareStrings().cancel, variant = FlareButtonVariant.Text, maintainTouchTarget = true, onClick = onCancel)
         }
     }
 }

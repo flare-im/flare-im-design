@@ -1,23 +1,34 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, getCurrentInstance, ref } from "vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareEmptyState from "./FlareEmptyState.vue";
+import FlareIcon from "./FlareIcon.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import type { FlareSearchResultGroup, FlareSearchResultItem } from "../../shared/contracts";
 
+/**
+ * With a `lookup` listener and `lookupText` the last row (also under the empty state) is the remote lookup
+ * (查找用户或群号): the host searches the directory only when it is chosen (spec/global-search-layout-vectors.json).
+ * `emptyText` replaces the empty state's hint, e.g. to say only this device was searched.
+ */
 const props = defineProps<{
   groups: FlareSearchResultGroup[];
   /** The active query — matched runs are highlighted in titles / subtitles. */
   query: string;
+  lookupText?: string;
+  emptyText?: string;
 }>();
 const emit = defineEmits<{
   (e: "open", item: FlareSearchResultItem): void;
   (e: "viewAll", kind: FlareSearchResultGroup["kind"]): void;
   (e: "focusSearch"): void;
+  (e: "lookup"): void;
 }>();
 
 const { t } = useFlareI18n();
+const instance = getCurrentInstance();
 const isEmpty = computed(() => props.groups.every((g) => g.items.length === 0));
+const showLookup = computed(() => Boolean(props.lookupText && instance?.vnode.props?.onLookup));
 const root = ref<HTMLElement | null>(null);
 function resultButtons(): HTMLButtonElement[] {
   return Array.from(root.value?.querySelectorAll<HTMLButtonElement>('.flare-search-row, .flare-search-more') ?? [])
@@ -90,7 +101,7 @@ function segments(text: string): { text: string; hit: boolean }[] {
 <template>
   <div ref="root" class="flare-search-results" @keydown="onKeydown">
     <template v-if="!isEmpty">
-      <section v-for="group in groups" v-show="group.items.length" :key="group.kind" class="flare-search-group">
+      <section v-for="(group, index) in groups" v-show="group.items.length" :key="`${group.kind}:${index}`" class="flare-search-group">
         <div class="flare-search-group__label">{{ group.label }}</div>
         <button
           v-for="item in group.items"
@@ -123,7 +134,11 @@ function segments(text: string): { text: string; hit: boolean }[] {
         </button>
       </section>
     </template>
-    <FlareEmptyState v-else :title="t('search.empty')" :description="t('search.emptyHint')" icon="search" />
+    <FlareEmptyState v-else :title="t('search.empty')" :description="emptyText || t('search.emptyHint')" icon="search" />
+    <button v-if="showLookup" type="button" class="flare-search-row flare-search-lookup" @click="emit('lookup')">
+      <span class="flare-search-lookup__icon" aria-hidden="true"><FlareIcon name="search" /></span>
+      <span class="flare-search-lookup__text">{{ lookupText }}</span>
+    </button>
   </div>
 </template>
 
@@ -217,4 +232,6 @@ function segments(text: string): { text: string; hit: boolean }[] {
   cursor: pointer;
 }
 .flare-search-more:hover { text-decoration: underline; }
+.flare-search-lookup__icon { display: grid; flex: none; place-items: center; width: 38px; height: 38px; color: var(--flare-color-primary-text); font-size: var(--flare-size-icon-size-lg); }
+.flare-search-lookup__text { flex: 1; min-width: 0; color: var(--flare-color-primary-text); font-size: var(--flare-size-font-size-lg); overflow-wrap: anywhere; }
 </style>

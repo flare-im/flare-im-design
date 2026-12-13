@@ -11,8 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
@@ -29,7 +31,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.Density
+import org.junit.Assert.assertEquals
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
@@ -48,8 +61,12 @@ class ComposerPanelPlacementTest {
     private val action = FlareComposerAction("test-attachment", label = "Test attachment", icon = "file")
 
     @Test fun phonePanelsStayBelowTheEditorAndToolsAndAreMutuallyExclusive() {
-        compose.setContent { MaterialTheme { subject() } }
-        val editor = compose.onNode(hasSetTextAction(), useUnmergedTree = true)
+        compose.setContent {
+            CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile) {
+                MaterialTheme { subject() }
+            }
+        }
+        val editor = compose.onNode(hasSetTextAction() and !hasContentDescription(strings.searchEmoji), useUnmergedTree = true)
         // The open panel's emoji tab reads the same name; the composer's key is the toggle.
         val emoji = compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable())
         val mention = compose.onNodeWithContentDescription(strings.composerMention)
@@ -116,20 +133,59 @@ class ComposerPanelPlacementTest {
         compose.onNodeWithText(member.name).assertDoesNotExist()
     }
 
-    @Test fun wideAndroidComposerKeepsTheActivePanelBelowTheEditorAndTools() {
+    @Test fun widePanelsOpenAboveTheirTriggersAndReturnFocusWithoutMovingTheEditor() {
+        lateinit var timeline: LazyListState
+        lateinit var windowDensity: Density
         compose.setContent {
             val density = LocalDensity.current
-            // Use the device's viewport as a wide logical layout without requiring a tablet emulator.
-            CompositionLocalProvider(LocalDensity provides Density(density.density / 2, density.fontScale)) {
-                MaterialTheme { subject() }
+            // The dialog uses its own window density. Only the simulated chat pane is scaled.
+            windowDensity = density
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density / 2, density.fontScale),
+                LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Tablet,
+            ) {
+                MaterialTheme {
+                    Column(Modifier.fillMaxSize()) {
+                        timeline = rememberLazyListState(initialFirstVisibleItemIndex = 25, initialFirstVisibleItemScrollOffset = 3)
+                        LazyColumn(Modifier.weight(1f), state = timeline) {
+                            items(500) { Text("Message $it") }
+                        }
+                        subject()
+                    }
+                }
             }
         }
         val more = compose.onNodeWithContentDescription(strings.composerMore)
+        val emoji = compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable())
+        val editor = compose.onNode(hasSetTextAction() and !hasContentDescription(strings.searchEmoji), useUnmergedTree = true)
+        val original = editor.fetchSemanticsNode().boundsInWindow
+        fun scrollAnchor() = compose.runOnIdle { timeline.firstVisibleItemIndex to timeline.firstVisibleItemScrollOffset }
+        val anchor = scrollAnchor()
+        assertEquals(25 to 3, anchor)
         more.performClick()
         val tile = compose.onNodeWithText(action.label!!)
-        val editor = compose.onNode(hasSetTextAction(), useUnmergedTree = true)
-        assertBelow(editor, more)
-        assertBelow(more, tile)
+        assertTrue(tile.fetchSemanticsNode().boundsInWindow.bottom <= more.fetchSemanticsNode().boundsInWindow.top)
+        assertEquals(original, editor.fetchSemanticsNode().boundsInWindow)
+        assertEquals(anchor, scrollAnchor())
+        tile.performKeyInput { pressKey(Key.Escape) }
+        tile.assertDoesNotExist()
+        more.assertIsFocused()
+        emoji.performClick()
+        val search = compose.onNodeWithContentDescription(strings.searchEmoji)
+        val panel = compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, strings.composerEmoji))
+        val size = panel.fetchSemanticsNode().size
+        val outside = compose.onNodeWithContentDescription(strings.close)
+        val window = outside.fetchSemanticsNode().size
+        with(windowDensity) {
+            assertEquals(minOf(window.width, FlareSizes.componentEmojiPanelWidth.roundToPx()), size.width)
+            assertEquals(FlareSizes.componentEmojiPanelHeight.roundToPx(), size.height)
+        }
+        assertTrue(search.fetchSemanticsNode().boundsInWindow.bottom <= emoji.fetchSemanticsNode().boundsInWindow.top)
+        outside.performClick()
+        search.assertDoesNotExist()
+        emoji.assertIsFocused()
+        assertEquals(original, editor.fetchSemanticsNode().boundsInWindow)
+        assertEquals(anchor, scrollAnchor())
     }
 
     @Test fun tappingAToolReplacesTheImeWhileATypedMentionLeavesItOpen() {

@@ -13,14 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -163,7 +161,7 @@ internal fun pluginPageRefreshInterval(previous: Long?, view: PluginPageViewMode
  *   the first page with them and passes back the view and the filters. The tabs wait while [refreshing] or
  *   [loadingMore].
  * - Refresh (R1, R4 of docs/plugin-experience.md): pull down on touch, or the header's refresh key on a fine pointer,
- *   only on a loaded data page ([pluginPageIsDataPage]); while [refreshing] a 2-high bar under the header, the body
+ *   only on a loaded data page ([pluginPageIsDataPage]); while [refreshing] a spinner for pulls or a bar under the header, the body
  *   kept. [onRefresh] says why: pull, key, timer (a pending result, and the page's own interval without
  *   [onAutoRefresh]) and action — an action this page ran settled with no error and no form errors while the page is
  *   visible. `return` is the host's own: it reads a page again when the page above it pops.
@@ -184,7 +182,6 @@ internal fun pluginPageRefreshInterval(previous: Long?, view: PluginPageViewMode
  * The host fetches everything — refresh, retry, load more and filter are requests; the kit calls nothing — and the kit
  * draws nothing the view does not declare. The page is a lazy list, so long ledgers stay cheap.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FlarePluginPage(
     page: PluginPageRef,
@@ -360,10 +357,9 @@ fun FlarePluginPage(
             }
         }),
     ) {
-        val body: @Composable () -> Unit = {
+        PluginPageRefresh(page, refreshing, visualRefreshing, onRefresh.takeIf { refreshes && !refreshKey }) { showBar ->
             Column(Modifier.fillMaxSize().semantics { paneTitle = heading }) {
-                // R1: refreshing draws a 2-high bar under the header and keeps the body.
-                PluginRefreshBar(visualRefreshing)
+                PluginRefreshBar(showBar)
                 if (tabs.isNotEmpty()) SegmentedControl(
                     options = tabs.map { it.label },
                     selectedIndex = tabs.indexOfFirst { it.selected },
@@ -515,13 +511,34 @@ fun FlarePluginPage(
                 }
             }
         }
-        if (refreshes) {
-            // The pull only asks; the bar under the header shows the read (R1), so the pull indicator retracts.
-            PullToRefreshBox(isRefreshing = false, onRefresh = { onRefresh?.invoke(PluginRefreshReason.Pull) }, modifier = Modifier.fillMaxSize()) { body() }
-        } else {
-            body()
+    }
+    }
+}
+
+/** A pull has its own spinner. The header bar is reserved for other visible reads. */
+@Composable
+private fun PluginPageRefresh(
+    page: PluginPageRef,
+    refreshing: Boolean,
+    visualRefreshing: Boolean,
+    onPull: ((PluginRefreshReason) -> Unit)?,
+    content: @Composable (showBar: Boolean) -> Unit,
+) {
+    var pulled by remember(page) { mutableStateOf(false) }
+    LaunchedEffect(pulled, refreshing) {
+        // A host may finish the read within a frame without ever showing a busy state.
+        if (pulled && !refreshing) {
+            withFrameNanos { }
+            pulled = false
         }
     }
+    PullRefresh(
+        refreshing = visualRefreshing && pulled,
+        onRefresh = onPull?.takeUnless { refreshing || pulled }?.let { refresh ->
+            { pulled = true; refresh(PluginRefreshReason.Pull) }
+        },
+    ) {
+        content(visualRefreshing && !pulled)
     }
 }
 

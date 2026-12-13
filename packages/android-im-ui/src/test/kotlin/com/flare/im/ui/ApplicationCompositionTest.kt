@@ -130,7 +130,7 @@ class ApplicationCompositionTest {
     fun navigationDefaultsAreLabelledFromTheStringsTableAndDrawRegistryIcons() {
         // Chinese out of the box — no English label reaches a Chinese UI.
         assertEquals(listOf("消息", "通讯录", "我"), flareDefaultIMNavigation().map { it.label })
-        assertEquals(listOf("好友", "群聊", "新的朋友", "收藏"), flareDefaultContactNavigation().map { it.label })
+        assertEquals(listOf("好友", "群组", "新的朋友", "收藏"), flareDefaultContactNavigation().map { it.label })
         // A host that translates the kit gets its own wording here too.
         val english = FlareStrings {
             navigationChats = "Chats"; navigationContacts = "Contacts"; navigationProfile = "Me"

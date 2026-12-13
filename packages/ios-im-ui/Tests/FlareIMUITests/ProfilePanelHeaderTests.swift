@@ -3,8 +3,7 @@ import ViewInspector
 import XCTest
 @testable import FlareIMUI
 
-/// Batch 4 P2 (G18): the profile header is a quiet identity card — the list groups' surface and text colours,
-/// not the brand bubble colour — with the identity row and the QR key as two separate, named controls.
+/// Identity and QR are separately named controls on the profile surface.
 final class ProfilePanelHeaderTests: XCTestCase {
     private let s = FlareStrings()
     private let colors = FlareColors.of(.light, brand: .violet)
@@ -26,6 +25,7 @@ final class ProfilePanelHeaderTests: XCTestCase {
     func testTheIdentityRowAndTheQrKeyAreSeparateNamedControls() throws {
         var events: [String] = []
         let panel = ProfilePanelView(user: user, onEdit: { events.append("edit") }, onQr: { events.append("qr") })
+        XCTAssertEqual(ProfilePanelView.avatarSize, FlareSizes.componentMeIdentityAvatarSize)
         let identity = try button(panel, "林夏，编辑资料")
         XCTAssertTrue(try identity.labelView().findAll(ViewType.Button.self).isEmpty, "the QR key is not nested inside the identity row")
         let identityText = try identity.labelView().find(ViewType.VStack.self, where: { (try? $0.find(text: "林夏")) != nil })
@@ -33,16 +33,16 @@ final class ProfilePanelHeaderTests: XCTestCase {
         XCTAssertNoThrow(try identity.labelView().find(ViewType.Image.self, where: { try $0.actualImage().name() == "chevron.right" }))
         XCTAssertGreaterThanOrEqual(try identity.labelView().flexFrame().minHeight, FlareSizes.touchTargetMin)
 
-        let qr = try button(panel, s.myQrCode)
-        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minWidth, FlareSizes.touchTargetMin)
-        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minHeight, FlareSizes.touchTargetMin)
+        let qr = try button(panel, FlareAppStrings.zhCN.meMyQrCode)
+        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minWidth, FlareSizes.touchTarget)
+        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minHeight, FlareSizes.touchTarget)
         try qr.tap()
         try identity.tap()
         XCTAssertEqual(events, ["qr", "edit"])
     }
 
     @MainActor
-    func testTheCardUsesTheListTextColoursNotTheBrandBubbleColours() throws {
+    func testTheIdentityUsesTheListTextColoursNotTheBrandBubbleColours() throws {
         let panel = ProfilePanelView(user: user, onEdit: {}, onQr: {})
         let view = try panel.inspect()
         XCTAssertEqual(try view.find(text: "林夏").attributes().foregroundColor(), colors.textPrimary)
@@ -60,7 +60,7 @@ final class ProfilePanelHeaderTests: XCTestCase {
     func testWithoutHandlersTheIdentityIsContentAndThereIsNoQrKey() throws {
         let panel = ProfilePanelView(user: user)
         XCTAssertThrowsError(try button(panel, "林夏，编辑资料"), "no editor, no control")
-        XCTAssertThrowsError(try button(panel, s.myQrCode), "no QR handler, no QR key")
+        XCTAssertThrowsError(try button(panel, FlareAppStrings.zhCN.meMyQrCode), "no QR handler, no QR key")
         func chevrons(_ view: ProfilePanelView) throws -> Int {
             try view.inspect().findAll(ViewType.Image.self, where: { try $0.actualImage().name() == "chevron.right" }).count
         }

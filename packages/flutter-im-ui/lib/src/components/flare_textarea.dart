@@ -22,6 +22,7 @@ class FlareTextarea extends StatefulWidget {
     this.maxlength,
     this.disabled = false,
     this.autofocus = false,
+    this.focusNode,
     this.semanticLabel,
     this.error,
     this.onChanged,
@@ -44,6 +45,9 @@ class FlareTextarea extends StatefulWidget {
   final bool disabled;
   final bool autofocus;
 
+  /// Optional focus managed by the host, for example when choosing a reply.
+  final FocusNode? focusNode;
+
   /// Accessible field name when the visual label is drawn outside the input.
   final String? semanticLabel;
 
@@ -61,16 +65,12 @@ class FlareTextarea extends StatefulWidget {
 
 class _FlareTextareaState extends State<FlareTextarea> {
   late final TextEditingController _controller;
-  final FocusNode _focusNode = FocusNode();
   bool _focused = false;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.value);
-    _focusNode.addListener(() {
-      if (mounted) setState(() => _focused = _focusNode.hasFocus);
-    });
   }
 
   @override
@@ -91,28 +91,27 @@ class _FlareTextareaState extends State<FlareTextarea> {
   @override
   void dispose() {
     _controller.dispose();
-    _focusNode.dispose();
     super.dispose();
   }
 
   double get _fontSize => switch (widget.size) {
-    FlareControlSize.sm => 13,
-    FlareControlSize.md => 14,
-    FlareControlSize.lg => 15,
+    FlareControlSize.sm => FlareSizes.fontSizeMd,
+    FlareControlSize.md => FlareSizes.fontSizeLg,
+    FlareControlSize.lg => FlareSizes.fontSizeXl,
   };
 
   EdgeInsets get _padding => switch (widget.size) {
     FlareControlSize.sm => const EdgeInsets.symmetric(
       horizontal: FlareSizes.spacing2sm,
-      vertical: 8,
+      vertical: FlareSizes.spacingSm,
     ),
     FlareControlSize.md => const EdgeInsets.symmetric(
-      horizontal: 12,
+      horizontal: FlareSizes.spacingMd,
       vertical: FlareSizes.spacing2sm,
     ),
     FlareControlSize.lg => const EdgeInsets.symmetric(
       horizontal: FlareSizes.spacing2md,
-      vertical: 12,
+      vertical: FlareSizes.spacingMd,
     ),
   };
 
@@ -124,7 +123,8 @@ class _FlareTextareaState extends State<FlareTextarea> {
           pressed.contains(LogicalKeyboardKey.metaRight) ||
           pressed.contains(LogicalKeyboardKey.controlLeft) ||
           pressed.contains(LogicalKeyboardKey.controlRight);
-      if (meta) {
+      final composing = _controller.value.composing;
+      if (meta && !widget.disabled && composing.isCollapsed) {
         widget.onSubmit?.call();
         return KeyEventResult.handled;
       }
@@ -135,12 +135,12 @@ class _FlareTextareaState extends State<FlareTextarea> {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final count = widget.value.runes.length;
+    final count = widget.value.characters.length;
 
     return Opacity(
-      opacity: widget.disabled ? 0.55 : 1,
+      opacity: widget.disabled ? FlareOpacity.disabled : 1,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: FlareMotion.fast,
         decoration: BoxDecoration(
           color: _focused ? colors.bgPrimary : colors.bgSecondary,
           borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
@@ -173,10 +173,13 @@ class _FlareTextareaState extends State<FlareTextarea> {
                       ? SemanticsValidationResult.invalid
                       : SemanticsValidationResult.none,
                   child: Focus(
+                    canRequestFocus: false,
+                    onFocusChange: (focused) =>
+                        setState(() => _focused = focused),
                     onKeyEvent: _onKey,
                     child: TextField(
                       controller: _controller,
-                      focusNode: _focusNode,
+                      focusNode: widget.focusNode,
                       enabled: !widget.disabled,
                       autofocus: widget.autofocus,
                       minLines: widget.rows,
@@ -212,13 +215,16 @@ class _FlareTextareaState extends State<FlareTextarea> {
             ),
             if (widget.showCount)
               Positioned(
-                right: 10,
-                bottom: 6,
+                right: FlareSizes.spacing2sm,
+                bottom: FlareSizes.spacing2xs,
                 child: Text(
                   widget.maxlength != null
                       ? '$count / ${widget.maxlength}'
                       : '$count',
-                  style: TextStyle(fontSize: 12, color: colors.textTertiary),
+                  style: TextStyle(
+                    fontSize: FlareSizes.fontSizeSm,
+                    color: colors.textTertiary,
+                  ),
                 ),
               ),
           ],

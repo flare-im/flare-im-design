@@ -30,6 +30,7 @@ class FlareActionItem {
     this.disabledReason,
     this.pressed,
     this.danger = false,
+    this.submenu = false,
   });
 
   /// Stable id, reported when the item is selected.
@@ -67,6 +68,10 @@ class FlareActionItem {
   /// Destructive: the label and icon use the error text colour.
   final bool danger;
 
+  /// Selecting it opens a second panel (the message menu's reactions row): a
+  /// trailing chevron says so.
+  final bool submenu;
+
   @override
   bool operator ==(Object other) =>
       other is FlareActionItem &&
@@ -80,7 +85,8 @@ class FlareActionItem {
       other.accessibilityLabel == accessibilityLabel &&
       other.disabledReason == disabledReason &&
       other.pressed == pressed &&
-      other.danger == danger;
+      other.danger == danger &&
+      other.submenu == submenu;
 
   @override
   int get hashCode => Object.hash(
@@ -95,6 +101,7 @@ class FlareActionItem {
     disabledReason,
     pressed,
     danger,
+    submenu,
   );
 }
 
@@ -164,6 +171,9 @@ class FlareActionMenu extends StatefulWidget {
   /// replaces the items in place, so the menu neither closes nor moves, and
   /// keyboard focus stays on the item it was on while that item is still
   /// there. A list with no visible item closes the menu, as a dismissal does.
+  ///
+  /// [width] fixes an anchored menu's width (grown with the text scale) in
+  /// place of the 8em–20em range its labels pick.
   static Future<String?> show(
     BuildContext context, {
     required List<FlareActionItem> items,
@@ -171,6 +181,7 @@ class FlareActionMenu extends StatefulWidget {
     Rect? anchor,
     FlareActionMenuPresentation presentation = FlareActionMenuPresentation.auto,
     ValueListenable<List<FlareActionItem>>? updates,
+    double? width,
   }) {
     List<FlareActionItem> visibleOf(List<FlareActionItem> all) => [
       for (final item in all)
@@ -192,18 +203,7 @@ class FlareActionMenu extends StatefulWidget {
       FlareActionMenuPresentation.anchored => false,
       FlareActionMenuPresentation.auto => capabilities.bottomSheet,
     };
-    // Routes are built under the navigator, above any FlareTheme the trigger
-    // sits in: carry it over so the menu keeps the trigger's brand and mode.
-    final flareTheme = FlareTheme.maybeOf(context);
-    Widget themed(Widget child) => flareTheme == null
-        ? child
-        : FlareTheme(
-            brand: flareTheme.brand,
-            mode: flareTheme.mode,
-            colors: flareTheme.colors,
-            darkColors: flareTheme.darkColors,
-            child: child,
-          );
+    final themed = _themeOf(context);
     // Opened from a key (Enter or Space on the trigger): the first item's
     // focus is drawn at once. Opened by a click it is drawn from the first key
     // press, as a browser's :focus-visible would.
@@ -228,28 +228,58 @@ class FlareActionMenu extends StatefulWidget {
         ),
       );
     }
-    final navigator = Navigator.of(context);
-    final themes = InheritedTheme.capture(from: context, to: navigator.context);
-    return navigator.push<String>(
-      _ActionMenuRoute(
-        anchor: _overlayRect(navigator, anchor ?? _globalRect(context)),
-        barrierLabel: FlareStrings.of(context).close,
-        reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
-        builder: (_) => themes.wrap(
-          themed(
-            live(
-              (items) => _ActionMenuPanel(
-                items: items,
-                label: label,
-                sheet: false,
-                touch: capabilities.pointer != FlarePointerKind.fine,
-                byKeyboard: byKeyboard,
-              ),
-            ),
-          ),
+    return showPanel<String>(
+      context,
+      anchor: anchor,
+      builder: (_) => live(
+        (items) => _ActionMenuPanel(
+          items: items,
+          label: label,
+          sheet: false,
+          touch: capabilities.pointer != FlarePointerKind.fine,
+          byKeyboard: byKeyboard,
+          width: width,
         ),
       ),
     );
+  }
+
+  /// Presents [builder]'s own panel where an anchored menu opens — the same
+  /// placement, dismissal (a tap outside, Escape through the panel, system
+  /// back) and focus scope — and completes with what the panel pops. Without
+  /// an [anchor] the panel anchors to [context]'s own box.
+  static Future<T?> showPanel<T>(
+    BuildContext context, {
+    required WidgetBuilder builder,
+    Rect? anchor,
+  }) {
+    final navigator = Navigator.of(context);
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    final themed = _themeOf(context);
+    return navigator.push<T>(
+      _ActionMenuRoute<T>(
+        anchor: _overlayRect(navigator, anchor ?? _globalRect(context)),
+        barrierLabel: FlareStrings.of(context).close,
+        reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+        builder: (routeContext) => themes.wrap(themed(builder(routeContext))),
+      ),
+    );
+  }
+
+  /// Routes are built under the navigator, above any FlareTheme the trigger
+  /// sits in: this carries it over so a menu keeps the trigger's brand and
+  /// mode.
+  static Widget Function(Widget) _themeOf(BuildContext context) {
+    final flareTheme = FlareTheme.maybeOf(context);
+    return (child) => flareTheme == null
+        ? child
+        : FlareTheme(
+            brand: flareTheme.brand,
+            mode: flareTheme.mode,
+            colors: flareTheme.colors,
+            darkColors: flareTheme.darkColors,
+            child: child,
+          );
   }
 
   static Rect? _globalRect(BuildContext context) {
@@ -305,7 +335,7 @@ class _ActionMenuOpen extends InheritedWidget {
 
 /// The anchored presentation: no scrim, closed by a tap outside, Escape or
 /// system back; focus stays inside while it is open.
-class _ActionMenuRoute extends PopupRoute<String> {
+class _ActionMenuRoute<T> extends PopupRoute<T> {
   _ActionMenuRoute({
     required this.anchor,
     required this.barrierLabel,
@@ -469,6 +499,7 @@ class _ActionMenuPanel extends StatefulWidget {
     required this.sheet,
     required this.touch,
     required this.byKeyboard,
+    this.width,
   });
 
   /// The visible items, in host order; a menu that follows its host's
@@ -482,6 +513,9 @@ class _ActionMenuPanel extends StatefulWidget {
 
   /// The menu was opened from a key, so focus is drawn from the start.
   final bool byKeyboard;
+
+  /// A fixed width (before text scaling) in place of the 8em–20em range.
+  final double? width;
 
   @override
   State<_ActionMenuPanel> createState() => _ActionMenuPanelState();
@@ -668,10 +702,15 @@ class _ActionMenuPanelState extends State<_ActionMenuPanel> {
     final radius = BorderRadius.circular(FlareSizes.radiusLg);
     // 12em to 22em of the menu's own text, so the width follows text scaling.
     final em = MediaQuery.textScalerOf(context).scale(FlareSizes.fontSizeLg);
+    final width = widget.width;
     return ConstrainedBox(
       // 内容定宽，只夹住两头。8em/20em = 14px 基准下的 112/280，与 Android / iOS / Vue
       // 同一组数；原来的 12em/22em 让两三个两字动作也撑出半屏宽。
-      constraints: BoxConstraints(minWidth: 8 * em, maxWidth: 20 * em),
+      constraints: width == null
+          ? BoxConstraints(minWidth: 8 * em, maxWidth: 20 * em)
+          : BoxConstraints.tightFor(
+              width: MediaQuery.textScalerOf(context).scale(width),
+            ),
       child: IntrinsicWidth(
         child: Material(
           type: MaterialType.transparency,
@@ -810,6 +849,14 @@ class _ActionMenuRowState extends State<_ActionMenuRow> {
             Icons.check_rounded,
             size: FlareSizes.iconSizeMd,
             color: colors.primaryText,
+          ),
+        ],
+        if (item.submenu) ...[
+          const SizedBox(width: FlareSizes.spacingSm),
+          Icon(
+            flareIconGlyph('chevron-right'),
+            size: FlareSizes.iconSizeMd,
+            color: iconColor,
           ),
         ],
       ],

@@ -1,20 +1,27 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref } from "vue";
+import { NPopover } from "naive-ui";
 import type { MessageMenuPresentation } from "../../composables/chat/useMessageMenuInteraction";
 import type { MessageMenuConfig } from "../../shared/config/messageMenu";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import { getMessageText } from "../../utils/messagePreview";
+import { flareAlbumPictureIndex } from "../../utils/messageMedia";
 import {
   buildMessageContextSheetModel,
   buildMessageMenuItems,
+  MESSAGE_MENU_REACTIONS_KEY,
   resolveMessageMenuAction,
   type MessageMenuExtension,
 } from "../../utils/buildMessageMenuOptions";
 import FlareBottomSheet from "../general/FlareBottomSheet.vue";
 import MessageActionSheet from "./MessageActionSheet.vue";
+import MessageEmojiPickerPanel from "./MessageEmojiPickerPanel.vue";
 import FlareActionMenu from "../general/FlareActionMenu.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 
+// A message's actions (P5-1..P5-3): on touch the long-press sheet (MessageActionSheet in the message variant of
+// FlareBottomSheet), on a pointer the messageContextMenuWidth menu with the same three sections and, after the first,
+// the 表情回应 › row that opens the messageReactionPickerWidth picker in place (Esc goes back to the menu).
 const props = withDefaults(
   defineProps<{
     message: MessageLike;
@@ -49,7 +56,8 @@ const emit = defineEmits<{
   (event: "resend", clientMsgId: string): void;
   (event: "pin", messageId: string, pinned: boolean, scope: "conversation" | "self"): void;
   (event: "preview", messageId: string): void;
-  (event: "mediaAction", messageId: string, action: "download" | "openFolder"): void;
+  /** `pictureIndex`: the album picture the menu was opened on; save and locate act on it alone (P6-8). */
+  (event: "mediaAction", messageId: string, action: "download" | "openFolder", pictureIndex?: number): void;
   (event: "delete", messageId: string): void;
   (event: "react", emoji: string): void;
   (event: "mark", messageId: string): void;
@@ -60,6 +68,11 @@ const emit = defineEmits<{
 
 const menuOpen = ref(false);
 const sheetOpen = ref(false);
+const pickerOpen = ref(false);
+const pickerMounted = ref(false);
+const pickerRef = ref<HTMLElement | null>(null);
+/** Where focus goes back when the reaction picker closes: what had it when the menu opened. */
+let pickerReturn: HTMLElement | null = null;
 // The menu and the sheet mount the first time someone opens them. Every message of a timeline
 // renders a MessageMenu, so building a popover or drawer per message up front multiplied the
 // mount cost of a long conversation by thousands of instances nobody opened.
@@ -67,44 +80,20 @@ const menuMounted = ref(false);
 const sheetMounted = ref(false);
 const anchorRef = ref<HTMLElement | null>(null);
 const menuPoint = ref<{ x: number; y: number } | null>(null);
-const emojiPanelExpanded = ref(false);
+/** The album picture this opening of the menu was pressed on, if any (P6-8). */
+const pressedPicture = ref<number | undefined>(undefined);
 const { t } = useFlareI18n();
 
 const sheetModel = computed(() =>
-  buildMessageContextSheetModel(props.message, props.currentUserId, props.menuConfig, t, props.actions),
+  buildMessageContextSheetModel(props.message, props.currentUserId, props.menuConfig, t, props.actions, pressedPicture.value),
 );
 const dropdownItems = computed(() =>
-  buildMessageMenuItems(props.message, props.currentUserId, props.menuConfig, t, props.omitActions, props.actions),
+  buildMessageMenuItems(props.message, props.currentUserId, props.menuConfig, t, props.omitActions, props.actions, pressedPicture.value),
 );
 
 const useBottomSheet = computed(() => props.presentation === "bottomSheet");
-
-// 面自己按内容撑开,这里只给上限 —— 从前是 naive 抽屉的一个固定高度,内容短了留白、
-// 长了被切(表情面板展开那一档尤其明显)。
-const sheetMaxHeight = computed(() => {
-  if (typeof window === "undefined") return "auto";
-  const vh = window.innerHeight;
-  const react = sheetModel.value.showReactions ? 72 : 0;
-  if (emojiPanelExpanded.value) {
-    const emojiPanel = 200;
-    return `${Math.min(react + emojiPanel + 20, Math.round(vh * 0.42))}px`;
-  }
-  const quick = sheetModel.value.quickActions.length > 0 ? 100 : 0;
-  const list = sheetModel.value.listActions.length * 54 + 16;
-  const px = Math.min(react + quick + list + 24, Math.round(vh * 0.62));
-  return `${Math.max(px, 220)}px`;
-});
-
-function onEmojiExpanded(expanded: boolean): void {
-  emojiPanelExpanded.value = expanded;
-}
-
-// 滚动锁、焦点、Escape 和平台返回键都由 FlareBottomSheet 走共用的模态栈 —— 从前这张
-// 面是 naive 的底部抽屉:自己锁 documentElement 的 overflow(组件库锁的是 body,两把锁
-// 互相看不见),z-index 落在锚定层 2000(比所有模态都高),返回键还得在这里再接一次。
-watch(sheetOpen, (open) => {
-  if (!open) emojiPanelExpanded.value = false;
-});
+// At most the messageSheetMaxHeightRatio of the visible height; the sheet grows with its content below that.
+const SHEET_MAX_HEIGHT = "calc(var(--flare-size-component-message-sheet-max-height-ratio) * 100dvh)";
 
 function dispatch(key: string): void {
   const action = resolveMessageMenuAction(props.message, key);
@@ -138,7 +127,8 @@ function dispatch(key: string): void {
       break;
     case "mediaAction": {
       const p = action.payload as { id: string; action: "download" | "openFolder" };
-      emit("mediaAction", p.id, p.action);
+      if (pressedPicture.value === undefined) emit("mediaAction", p.id, p.action);
+      else emit("mediaAction", p.id, p.action, pressedPicture.value);
       break;
     }
     case "copy": {
@@ -170,9 +160,14 @@ function dispatch(key: string): void {
 function closeMenus(): void {
   menuOpen.value = false;
   sheetOpen.value = false;
+  closePicker();
 }
 
 function onSelect(key: string): void {
+  if (key === MESSAGE_MENU_REACTIONS_KEY) {
+    void openPicker();
+    return;
+  }
   closeMenus();
   dispatch(key);
 }
@@ -182,6 +177,37 @@ function onReact(emoji: string): void {
   emit("react", emoji);
 }
 
+/** 表情回应 ›: the menu gives way to the picker at the same point; focus moves to its first emoji. */
+async function openPicker(): Promise<void> {
+  menuOpen.value = false;
+  // The menu hands focus back to what had it when it opened before it unmounts.
+  await nextTick();
+  pickerReturn = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+  pickerMounted.value = true;
+  pickerOpen.value = true;
+  await nextTick();
+  pickerRef.value?.querySelector<HTMLElement>("[role=option]")?.focus({ preventScroll: true });
+}
+
+function closePicker(restoreFocus = false): void {
+  if (!pickerOpen.value) return;
+  pickerOpen.value = false;
+  if (restoreFocus && pickerReturn?.isConnected) pickerReturn.focus({ preventScroll: true });
+}
+
+/** Esc or 收起 in the picker: back to the menu, which records the message as where focus returns. */
+function backToMenu(): void {
+  closePicker(true);
+  menuOpen.value = true;
+}
+
+function onPickerKeydown(event: KeyboardEvent): void {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  event.stopPropagation();
+  backToMenu();
+}
+
 /** Where the dropdown opens: the given point (a right-click), otherwise the bubble's edge for the placement. */
 function anchorPoint(): { x: number; y: number } | null {
   const rect = anchorRef.value?.getBoundingClientRect();
@@ -189,8 +215,10 @@ function anchorPoint(): { x: number; y: number } | null {
   return props.dropdownPlacement === "right-start" ? { x: rect.right, y: rect.top } : { x: rect.left, y: rect.bottom };
 }
 
-function openMenu(point?: { x: number; y: number }): void {
+/** Opens the menu; `pressed` is what the press landed on, so an album's menu knows which picture it is about. */
+function openMenu(point?: { x: number; y: number }, pressed?: EventTarget | null): void {
   if (props.suppressMenu) return;
+  pressedPicture.value = flareAlbumPictureIndex(pressed);
   if (useBottomSheet.value) {
     sheetMounted.value = true;
     sheetOpen.value = true;
@@ -204,7 +232,7 @@ function openMenu(point?: { x: number; y: number }): void {
 function onContextMenu(event: MouseEvent): void {
   if (!props.enableContextMenu || props.suppressMenu) return;
   event.preventDefault();
-  openMenu({ x: event.clientX, y: event.clientY });
+  openMenu({ x: event.clientX, y: event.clientY }, event.target);
 }
 
 defineExpose({ openMenu });
@@ -222,31 +250,53 @@ defineExpose({ openMenu });
       v-if="useBottomSheet && sheetMounted"
       :open="sheetOpen"
       presentation="sheet"
-      :max-height="sheetMaxHeight"
+      variant="message"
+      :max-height="SHEET_MAX_HEIGHT"
       :title="t('message.menuAria')"
       title-hidden
       @close="sheetOpen = false"
     >
-      <MessageActionSheet
-        :model="sheetModel"
-        :show-grabber="false"
-        @action="onSelect"
-        @react="onReact"
-        @emoji-expanded="onEmojiExpanded"
-      />
+      <MessageActionSheet :model="sheetModel" :show-grabber="false" @action="onSelect" @react="onReact" />
     </FlareBottomSheet>
-    <FlareActionMenu
-      v-else-if="!useBottomSheet && menuMounted"
-      :open="menuOpen"
-      trigger="manual"
-      presentation="anchored"
-      :x="menuPoint?.x"
-      :y="menuPoint?.y"
-      :placement="dropdownPlacement"
-      :items="dropdownItems"
-      :label="t('message.menuAria')"
-      @select="onSelect"
-      @update:open="menuOpen = $event"
-    />
+    <template v-else-if="!useBottomSheet && menuMounted">
+      <FlareActionMenu
+        :open="menuOpen"
+        trigger="manual"
+        presentation="anchored"
+        :x="menuPoint?.x"
+        :y="menuPoint?.y"
+        :placement="dropdownPlacement"
+        :items="dropdownItems"
+        :label="t('message.menuAria')"
+        width="var(--flare-size-component-message-context-menu-width)"
+        @select="onSelect"
+        @update:open="menuOpen = $event"
+      />
+      <NPopover
+        v-if="pickerMounted"
+        :show="pickerOpen"
+        trigger="manual"
+        raw
+        :show-arrow="false"
+        :x="menuPoint?.x"
+        :y="menuPoint?.y"
+        :placement="dropdownPlacement"
+        @clickoutside="closePicker()"
+      >
+        <div ref="pickerRef" class="message-menu-reactions" data-message-reaction-picker @keydown="onPickerKeydown">
+          <MessageEmojiPickerPanel @select="onReact" @collapse="backToMenu" />
+        </div>
+      </NPopover>
+    </template>
   </template>
 </template>
+
+<style scoped>
+/* The pointer menu's reaction picker: the messageReactionPickerWidth panel at the menu's point. */
+.message-menu-reactions {
+  width: var(--flare-size-component-message-reaction-picker-width);
+  border-radius: var(--flare-size-radius-lg);
+  box-shadow: var(--flare-shadow-lg);
+}
+.message-menu-reactions :deep(.msg-ctx-emoji-panel__grid) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+</style>

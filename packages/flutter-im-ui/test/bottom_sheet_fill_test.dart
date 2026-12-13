@@ -63,6 +63,41 @@ class _Sending extends StatelessWidget implements FlareSheetOwnHeader {
 }
 
 void main() {
+  for (final window in [_phone, _desktop]) {
+    testWidgets(
+      'a capped sheet follows keyboard, insets and resize at $window',
+      (tester) async {
+        final context = await _pumpHost(tester, window);
+        const ratio = FlareSizes.componentCreateGroupSheetMaxHeightRatio;
+        FlareBottomSheet.show<void>(
+          context,
+          fill: true,
+          maxHeight: FlareSizes.componentCreateGroupSheetMaxHeight,
+          maxHeightRatio: ratio,
+          builder: (_) => const SizedBox.expand(),
+        );
+        await tester.pumpAndSettle();
+        // On desktop the outer decoration includes the two modal hairlines.
+        final content = find.byType(FlareOverlaySurface);
+        final surface = window == _phone
+            ? content
+            : find
+                  .ancestor(of: content, matching: find.byType(DecoratedBox))
+                  .first;
+        double height() => tester.getSize(surface).height;
+        expect(height(), FlareSizes.componentCreateGroupSheetMaxHeight);
+        tester.view.padding = const FakeViewPadding(top: 20, bottom: 12);
+        tester.view.physicalSize = Size(window.width, 620);
+        await tester.pumpAndSettle();
+        expect(height(), closeTo((620 - 20 - 12) * ratio, 0.01));
+        tester.view.padding = const FakeViewPadding(top: 20);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+        await tester.pumpAndSettle();
+        expect(height(), closeTo((620 - 20 - 220) * ratio, 0.01));
+      },
+    );
+  }
+
   testWidgets('fill takes the whole cap and hands the content the rest', (
     tester,
   ) async {

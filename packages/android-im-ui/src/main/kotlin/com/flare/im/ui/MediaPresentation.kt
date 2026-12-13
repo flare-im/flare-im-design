@@ -1,17 +1,12 @@
 package com.flare.im.ui
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -80,8 +75,9 @@ internal fun flareContentTap(
 /** The built-in bodies a media handler receives taps from (a link card is a link, see [flareContentTap]). */
 private fun acceptsMediaAction(content: FlareMessageContent): Boolean = when (content) {
     is FlareEmojiContent, is FlareStickerContent, is FlareImageContent, is FlareImageGroupContent, is FlareVideoContent, is FlareAudioContent,
-    is FlareFileContent, is FlareLocationContent, is FlareCardContent, is FlareCalendarContent,
+    is FlareFileContent, is FlareLocationContent, is FlareCalendarContent,
     is FlareMiniAppContent, is FlareAnnouncementContent -> true
+    is FlareCardContent -> content.acceptsTap
     else -> false
 }
 
@@ -175,7 +171,7 @@ internal fun flarePictureModel(picture: FlarePictureSource): Any? = when {
 
 /**
  * A full-screen presentation the kit owns. Each names the message its media belongs to ([Image.messageId],
- * [Gallery.messageIds] by page, [Video.messageId]; null outside a list), so its download key follows that message's
+ * [Gallery.messageId] by page, [Video.messageId]; null outside a list), so its download key follows that message's
  * download state while it is open ([FlareMediaOverlay]).
  */
 internal sealed interface FlareMediaPresentation {
@@ -186,17 +182,8 @@ internal sealed interface FlareMediaPresentation {
         val messageId: String? = null,
         val onReveal: (() -> Unit)? = null,
     ) : FlareMediaPresentation
-    /**
-     * A gallery of [sources], starting at [index]; [onDownload] downloads the picture of a page, and there is no key
-     * without it. [messageIds] are the messages of the pages, in the same order; [onReveal] shows a saved page's file.
-     */
-    data class Gallery(
-        val sources: List<String>,
-        val index: Int,
-        val onDownload: ((Int) -> Unit)? = null,
-        val messageIds: List<String> = emptyList(),
-        val onReveal: ((Int) -> Unit)? = null,
-    ) : FlareMediaPresentation
+    /** Only the tapped message and its original album index are retained. The timeline supplies the current pages. */
+    data class Gallery(val messageId: String, val index: Int) : FlareMediaPresentation
     /** A video; [onDownload] is the player's download key, and there is none without it. [onReveal] is the key once the video is saved. */
     data class Video(
         val src: String,
@@ -223,132 +210,6 @@ internal fun flareVideoPresentation(
     messageId,
     onReveal?.let { reveal -> { reveal(content) } },
 )
-
-internal enum class FlareVoicePhase { Idle, Preparing, Playing, Paused, Failed }
-
-/** One audio player. [FlareVoicePlayback] drives it; tests drive a fake. */
-internal interface FlareVoiceEngine {
-    /** Starts loading [url]. [onPrepared] or [onError] follows (possibly at once), and [onCompleted] at the end. */
-    fun open(url: String, onPrepared: (durationMs: Int) -> Unit, onCompleted: () -> Unit, onError: () -> Unit)
-    fun start()
-    fun pause()
-    val positionMs: Int
-    fun release()
-}
-
-/**
- * Voice playback for a list: one voice at a time. [toggle] plays, pauses and resumes the voice at a key
- * and stops any other; a failure leaves that voice failed until it is tapped again (retry). The state is
- * snapshot state, so a bubble recomposes when its own voice changes.
- */
-@Stable
-internal class FlareVoicePlayback(private val newEngine: () -> FlareVoiceEngine) {
-    var activeKey: String? by mutableStateOf(null)
-        private set
-    var phase: FlareVoicePhase by mutableStateOf(FlareVoicePhase.Idle)
-        private set
-    var positionMs: Int by mutableIntStateOf(0)
-        private set
-
-    /** Durations learnt from the player, by key, for voices whose message carries none. */
-    val durations = mutableStateMapOf<String, Int>()
-
-    private var engine: FlareVoiceEngine? = null
-
-    fun phaseOf(key: String): FlareVoicePhase = if (activeKey == key) phase else FlareVoicePhase.Idle
-
-    fun toggle(key: String, src: String) {
-        if (key == activeKey) {
-            when (phase) {
-                FlareVoicePhase.Playing -> { engine?.pause(); phase = FlareVoicePhase.Paused; return }
-                FlareVoicePhase.Paused -> { engine?.start(); phase = FlareVoicePhase.Playing; return }
-                FlareVoicePhase.Preparing -> { stop(); return }
-                FlareVoicePhase.Idle, FlareVoicePhase.Failed -> Unit
-            }
-        }
-        play(key, src)
-    }
-
-    private fun play(key: String, src: String) {
-        stop()
-        activeKey = key
-        val url = flarePlayableMediaUrl(src)
-        if (url == null) {
-            phase = FlareVoicePhase.Failed
-            return
-        }
-        phase = FlareVoicePhase.Preparing
-        val current = newEngine()
-        engine = current
-        current.open(
-            url,
-            onPrepared = { duration ->
-                if (engine === current) {
-                    if (duration > 0) durations[key] = duration
-                    current.start()
-                    phase = FlareVoicePhase.Playing
-                }
-            },
-            onCompleted = { if (engine === current) stop() },
-            onError = {
-                if (engine === current) {
-                    releaseEngine()
-                    phase = FlareVoicePhase.Failed
-                }
-            },
-        )
-    }
-
-    /** Reads the playing position; called on a short interval while playing. */
-    fun tick() {
-        if (phase == FlareVoicePhase.Playing) engine?.let { positionMs = it.positionMs }
-    }
-
-    /** Stops and forgets the voice playing, if any. */
-    fun stop() {
-        releaseEngine()
-        activeKey = null
-        phase = FlareVoicePhase.Idle
-        positionMs = 0
-    }
-
-    private fun releaseEngine() {
-        val current = engine ?: return
-        engine = null
-        current.release()
-    }
-}
-
-/** [FlareVoiceEngine] on the platform [MediaPlayer]. Created and called on the main thread, which receives its callbacks. */
-private class MediaPlayerVoiceEngine(private val context: Context) : FlareVoiceEngine {
-    private val player = MediaPlayer()
-
-    override fun open(url: String, onPrepared: (durationMs: Int) -> Unit, onCompleted: () -> Unit, onError: () -> Unit) {
-        player.setAudioAttributes(
-            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
-        )
-        player.setOnPreparedListener { onPrepared(runCatching { it.duration }.getOrDefault(0)) }
-        player.setOnCompletionListener { onCompleted() }
-        player.setOnErrorListener { _, _, _ -> onError(); true }
-        try {
-            player.setDataSource(context, Uri.parse(url))
-            player.prepareAsync()
-        } catch (e: Exception) {
-            onError()
-        }
-    }
-
-    override fun start() { runCatching { player.start() } }
-
-    override fun pause() { runCatching { player.pause() } }
-
-    override val positionMs: Int get() = runCatching { player.currentPosition }.getOrDefault(0)
-
-    override fun release() {
-        runCatching { player.reset() }
-        player.release()
-    }
-}
 
 /** The media a list presents: the full-screen preview or player, and its voice playback. */
 @Stable
@@ -418,7 +279,11 @@ internal fun rememberFlareMediaHost(): FlareMediaHost {
  * progress and then into the folder without closing it.
  */
 @Composable
-internal fun FlareMediaOverlay(host: FlareMediaHost, stateOf: (String?) -> FlareMediaDownloadState? = { null }) {
+internal fun FlareMediaOverlay(
+    host: FlareMediaHost,
+    gallery: FlareTimelineGallery? = null,
+    stateOf: (String?) -> FlareMediaDownloadState? = { null },
+) {
     val presentation = host.presentation ?: return
     Dialog(
         onDismissRequest = host::dismiss,
@@ -432,17 +297,18 @@ internal fun FlareMediaOverlay(host: FlareMediaHost, stateOf: (String?) -> Flare
                     show = true, imageSrc = presentation.src, onClose = host::dismiss, onDownload = presentation.onDownload,
                     downloading = state?.isDownloading == true, progressPct = state?.progressPct ?: 0,
                     saved = state?.isSaved == true, onReveal = presentation.onReveal,
+                    footer = { MediaDownloadFeedback(state, presentation.onDownload) },
                 )
             }
             is FlareMediaPresentation.Gallery ->
-                ImageGalleryPreview(
-                    presentation.sources, presentation.index, onClose = host::dismiss, onDownload = presentation.onDownload,
-                    onReveal = presentation.onReveal, stateOf = { page -> stateOf(presentation.messageIds.getOrNull(page)) },
-                )
+                ImageGalleryPreview(gallery, presentation, onClose = host::dismiss, stateOf = stateOf)
             is FlareMediaPresentation.Video -> {
                 val state = stateOf(presentation.messageId)
                 VideoPlayer(
                     show = true, videoSrc = presentation.src, onClose = host::dismiss, onDownload = presentation.onDownload,
+                    downloadFeedback = if (mediaDownloadNotice(state, flareStrings()) == null) null else {
+                        { MediaDownloadFeedback(state, presentation.onDownload) }
+                    },
                     downloading = state?.isDownloading == true, progressPct = state?.progressPct ?: 0,
                     saved = state?.isSaved == true, onReveal = presentation.onReveal,
                 )

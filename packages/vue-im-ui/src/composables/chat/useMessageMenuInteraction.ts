@@ -7,8 +7,10 @@ export type MessageMenuPresentation = "dropdown" | "bottomSheet";
 /** 各端消息菜单交互契约（对齐 shared-im-ui，按触达方式区分） */
 export type MessageMenuInteractionProfile = {
   mode: ViewportMode;
-  /** PC：气泡上方悬停工具条（反应 / 快捷回复 / 更多） */
+  /** 指针：气泡旁悬停 / 聚焦工具条（反应 / 快捷回复 / 更多）；平板接鼠标也有 */
   showHoverToolbar: boolean;
+  /** 900 以下的工具条只留「…」(P5-3) */
+  compactHoverToolbar: boolean;
   /** 平板 / 手机：不显示「⋯」，仅长按（平板接鼠标可右键） */
   showBubbleMoreButton: boolean;
   /** PC（含 iPad 接鼠标）：右键打开下拉菜单 */
@@ -34,6 +36,7 @@ export function useMessageMenuInteraction(): {
       return {
         mode: "desktop",
         showHoverToolbar: true,
+        compactHoverToolbar: false,
         showBubbleMoreButton: false,
         enableContextMenu: true,
         enableLongPress: false,
@@ -45,7 +48,8 @@ export function useMessageMenuInteraction(): {
     if (isTablet.value) {
       return {
         mode: "tablet",
-        showHoverToolbar: false,
+        showHoverToolbar: finePointer.value,
+        compactHoverToolbar: true,
         showBubbleMoreButton: false,
         enableContextMenu: finePointer.value,
         enableLongPress: true,
@@ -57,6 +61,7 @@ export function useMessageMenuInteraction(): {
     return {
       mode: "mobile",
       showHoverToolbar: false,
+      compactHoverToolbar: true,
       showBubbleMoreButton: true,
       enableContextMenu: false,
       enableLongPress: true,

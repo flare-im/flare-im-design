@@ -86,7 +86,7 @@ class FlareGroupList extends StatelessWidget {
                       userId: g.id,
                       displayName: g.name,
                       avatarUrl: g.avatarUrl,
-                      size: 40,
+                      size: FlareSizes.avatarSize,
                     ),
                     const SizedBox(width: FlareSizes.spacingMd),
                     Expanded(

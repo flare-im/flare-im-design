@@ -18,6 +18,7 @@ import '../models/message_preview.dart';
 import '../models/message_surface.dart';
 import '../models/swipe_reply.dart';
 import '../models/time_format.dart';
+import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_date_pill.dart';
@@ -30,6 +31,7 @@ import 'flare_message_content_view.dart';
 import 'flare_action_menu.dart';
 import 'flare_message_action_sheet.dart';
 import 'flare_message_menu.dart';
+import 'flare_message_reaction_picker.dart';
 import 'flare_scroll_to_latest.dart';
 import 'flare_unread_divider.dart';
 
@@ -120,6 +122,7 @@ class FlareMessageList extends StatefulWidget {
     this.onCardOpen,
     this.onLocationOpen,
     this.onResend,
+    this.resendDisabledReason,
     this.onToggleSelect,
     this.onSwipeReply,
     this.onReply,
@@ -259,7 +262,14 @@ class FlareMessageList extends StatefulWidget {
   /// to [onOpenLink]; without either the card only displays.
   final void Function(FlareMessageData message, FlareLocationContent location)?
   onLocationOpen;
+
+  /// A failed message's retry: its red badge outside the bubble and the row's
+  /// retry action.
   final void Function(FlareMessageData message)? onResend;
+
+  /// Why a retry cannot run now (offline, say): the failed badges stay, their
+  /// retry is off and they say this instead.
+  final String? resendDisabledReason;
   final void Function(FlareMessageData message)? onToggleSelect;
   final void Function(FlareMessageData message)? onSwipeReply;
 
@@ -267,11 +277,11 @@ class FlareMessageList extends StatefulWidget {
   /// action for screen readers; defaults to [onSwipeReply], the same intent.
   final void Function(FlareMessageData message)? onReply;
 
-  /// Reaction pill tap (toggle the current user's reaction), and the hover
-  /// toolbar's quick reactions.
+  /// Reaction pill tap (toggle the current user's reaction), the hover
+  /// toolbar's reaction picker and the menus' reactions.
   final void Function(FlareMessageData message, String emoji)? onReact;
 
-  /// The read summary of the viewer's own group message was tapped: the host
+  /// The read ring of the viewer's own group message was tapped: the host
   /// fills the read receipt sheet for it.
   final void Function(FlareMessageData message)? onReadReceiptOpen;
 
@@ -399,7 +409,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   String get _loadOlderText =>
       widget.loadOlderText ?? FlareStrings.of(context).messageListLoadOlder;
   String get _emptyText =>
-      widget.emptyText ?? FlareStrings.of(context).noMessages;
+      widget.emptyText ?? FlareStrings.of(context).messageListEmpty;
   final _ownedHandle = FlareMessageListController();
 
   /// The scroll view runs bottom to top (`reverse`), so offset 0 puts its
@@ -700,8 +710,14 @@ class _FlareMessageListState extends State<FlareMessageList>
   bool _prefetchScheduled = false;
 
   /// A long press that found no snapshot: the sheet opens when the host's
-  /// snapshot for this row arrives, if it does soon.
-  ({String id, DateTime at})? _pendingSheet;
+  /// snapshot for this row arrives, if it does soon — for the album picture
+  /// the press was on, if any.
+  ({String id, DateTime at, int? picture})? _pendingSheet;
+
+  /// The album picture a press is on while it lasts (see
+  /// [FlareMediaScope.pressPicture]): the menu that press opens saves or
+  /// locates that picture only.
+  ({String id, int index})? _pressedPicture;
   static const _pendingSheetWindow = Duration(seconds: 5);
 
   /// The items of the open pointer menu, and the message it is open for: the
@@ -711,6 +727,9 @@ class _FlareMessageListState extends State<FlareMessageList>
     const [],
   );
   FlareMessageData? _pointerMessage;
+
+  /// The album picture the open pointer menu acts on, if any.
+  int? _pointerPicture;
 
   /// Whether the open pointer menu has asked the host for its message's
   /// snapshot since it last showed entries: it asks once each time it is left
@@ -737,7 +756,11 @@ class _FlareMessageListState extends State<FlareMessageList>
     if (availability == null) return;
     _pendingSheet = null;
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_showMenuSheet(menu, message, availability));
+      if (mounted) {
+        unawaited(
+          _showMenuSheet(menu, message, availability, picture: pending.picture),
+        );
+      }
     });
   }
 
@@ -807,6 +830,8 @@ class _FlareMessageListState extends State<FlareMessageList>
       child: FlareMediaScope(
         controller: _media,
         downloadStates: _downloadStates,
+        pressPicture: (id, index) =>
+            _pressedPicture = index == null ? null : (id: id, index: index),
         child: FlareImageGalleryScope(
           items: _gallery(),
           download: widget.onMediaDownload == null

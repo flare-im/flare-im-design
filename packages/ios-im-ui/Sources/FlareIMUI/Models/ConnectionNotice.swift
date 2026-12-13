@@ -21,7 +21,7 @@ public struct FlareConnectionStatus: Equatable, Sendable {
     public var phase: FlareConnectionPhase
     /// online: the line's quality.
     public var quality: FlareConnectionQuality?
-    /// syncing: how far the catch-up has come, 0 to 1.
+    /// SDK input only. The shell owns the compact syncing label.
     public var progress: Double?
     /// reconnecting: when the next attempt starts, epoch milliseconds on the device clock.
     public var nextRetryAt: Int64?
@@ -50,7 +50,7 @@ public struct FlareConnectionStatus: Equatable, Sendable {
 
 /// The message a visible connection notice says.
 public enum FlareConnectionNoticeText: String, Sendable {
-    case connecting, syncing, switching, reconnecting, waitingForNetwork, serviceUnavailable
+    case connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable
     case kicked, expired, upgradeRequired, appUnavailable
 }
 
@@ -68,17 +68,15 @@ public struct FlareConnectionNoticeModel: Equatable, Sendable {
     public var pulse: Bool
     /// reconnecting: whole seconds to the next attempt, rounded up.
     public var countdown: Int?
-    /// syncing: 0 to 1.
-    public var progress: Double?
     public var action: FlareConnectionNoticeAction?
     /// Draw the development mode badge.
     public var badge: Bool
 
     public init(visible: Bool, text: FlareConnectionNoticeText? = nil, tone: FlareStatusTone? = nil, pulse: Bool = false,
-                countdown: Int? = nil, progress: Double? = nil, action: FlareConnectionNoticeAction? = nil,
+                countdown: Int? = nil, action: FlareConnectionNoticeAction? = nil,
                 badge: Bool = false) {
         self.visible = visible; self.text = text; self.tone = tone; self.pulse = pulse
-        self.countdown = countdown; self.progress = progress; self.action = action; self.badge = badge
+        self.countdown = countdown; self.action = action; self.badge = badge
     }
 
     static let hidden = FlareConnectionNoticeModel(visible: false)
@@ -87,15 +85,12 @@ public struct FlareConnectionNoticeModel: Equatable, Sendable {
 /// Tracks the connection status over time and answers what the notice shows, the same as the Vue, Flutter
 /// and Compose kits (`spec/connection-notice-vectors.json`):
 ///
-/// - idle and online show nothing; connecting, reconnecting, waitingForNetwork, serviceUnavailable and
-///   actionRequired show at once;
-/// - syncing shows once it has lasted 1 s and switching once it has lasted 2 s; until then a banner that
-///   was already up keeps what it showed;
-/// - a reconnecting banner stays up at least 1.5 s;
-/// - reconnecting counts down and offers retry, serviceUnavailable offers diagnose, actionRequired offers
-///   sign in (kicked, expired) or update (upgradeRequired); a reason it does not explain reads as expired.
+/// - Idle, online and syncing have no banner. The shell alone indicates syncing.
+/// - Switching keeps any outgoing banner for 2 s before displaying its own.
+/// - Reconnecting holds the last visible banner for at least 1.5 s, even during syncing.
+/// - Other phases show at once. Reconnecting offers retry, serviceUnavailable offers diagnostics,
+///   and actionRequired names the reason or defaults to expired.
 public final class FlareConnectionNoticeTracker {
-    public static let syncingDelayMs: Int64 = 1000
     public static let switchingDelayMs: Int64 = 2000
     public static let reconnectingMinShownMs: Int64 = 1500
 
@@ -135,7 +130,7 @@ public final class FlareConnectionNoticeTracker {
             let base = base(status, nowMs: nowMs)
             if base.visible {
                 model = base
-            } else if let lastShown, belowDelay(status, nowMs: nowMs) || held(nowMs: nowMs) {
+            } else if let lastShown, status.phase == .switching || held(nowMs: nowMs) {
                 model = FlareConnectionNoticeModel(visible: true, text: lastShown.text, tone: lastShown.tone,
                                                    pulse: lastShown.pulse)
             }
@@ -148,7 +143,9 @@ public final class FlareConnectionNoticeTracker {
     public func nextChangeAt(nowMs: Int64) -> Int64? {
         guard let status, status.phase != .idle else { return nil }
         var candidates: [Int64] = []
-        if let delay = Self.delay(status.phase), nowMs < phaseSince + delay { candidates.append(phaseSince + delay) }
+        if status.phase == .switching, nowMs < phaseSince + Self.switchingDelayMs {
+            candidates.append(phaseSince + Self.switchingDelayMs)
+        }
         if status.phase == .reconnecting, let at = status.nextRetryAt,
            let countdown = flareConnectionCountdown(nextRetryAt: at, nowMs: nowMs) {
             candidates.append(at - Int64(countdown - 1) * 1000)
@@ -159,19 +156,6 @@ public final class FlareConnectionNoticeTracker {
         return candidates.min()
     }
 
-    private static func delay(_ phase: FlareConnectionPhase) -> Int64? {
-        switch phase {
-        case .syncing: return syncingDelayMs
-        case .switching: return switchingDelayMs
-        default: return nil
-        }
-    }
-
-    private func belowDelay(_ status: FlareConnectionStatus, nowMs: Int64) -> Bool {
-        guard let delay = Self.delay(status.phase) else { return false }
-        return nowMs - phaseSince < delay
-    }
-
     private func held(nowMs: Int64) -> Bool {
         guard let holdUntil else { return false }
         return nowMs < holdUntil
@@ -179,16 +163,12 @@ public final class FlareConnectionNoticeTracker {
 
     private func base(_ status: FlareConnectionStatus, nowMs: Int64) -> FlareConnectionNoticeModel {
         switch status.phase {
-        case .idle, .online:
+        case .idle, .online, .syncing:
             return .hidden
         case .connecting:
             return FlareConnectionNoticeModel(visible: true, text: .connecting, tone: .info, pulse: true)
-        case .syncing:
-            if belowDelay(status, nowMs: nowMs) { return .hidden }
-            return FlareConnectionNoticeModel(visible: true, text: .syncing, tone: .info, pulse: true,
-                                              progress: status.progress.map { min(1, max(0, $0)) })
         case .switching:
-            if belowDelay(status, nowMs: nowMs) { return .hidden }
+            if nowMs < phaseSince + Self.switchingDelayMs { return .hidden }
             return FlareConnectionNoticeModel(visible: true, text: .switching, tone: .info, pulse: true)
         case .reconnecting:
             return FlareConnectionNoticeModel(
@@ -222,11 +202,10 @@ public func flareConnectionCountdown(nextRetryAt: Int64, nowMs: Int64) -> Int? {
 }
 
 public extension FlareConnectionNoticeModel {
-    /// The banner's words in `strings`: the message, then the countdown or the sync progress.
+    /// The banner's message and optional retry countdown.
     func bannerText(_ strings: FlareStrings) -> String {
         guard let message = message(strings) else { return "" }
         if let countdown { return "\(message) \(strings.connectionRetryIn(countdown))" }
-        if let progress { return "\(message) \(Int((progress * 100).rounded()))%" }
         return message
     }
 
@@ -234,7 +213,6 @@ public extension FlareConnectionNoticeModel {
     func message(_ strings: FlareStrings) -> String? {
         switch text {
         case .connecting: return strings.connectionConnecting
-        case .syncing: return strings.connectionSyncing
         case .switching: return strings.connectionSwitching
         case .reconnecting: return strings.connectionReconnecting
         case .waitingForNetwork: return strings.connectionWaitingForNetwork

@@ -22,12 +22,15 @@ class SceneInteractionTest {
                 permission=permission.value,permissionText="权限说明",onSelect={_,id->chosen=id},
             )
         } }
-        compose.onNodeWithText("选择设备").assertIsNotEnabled()
+        compose.onNodeWithText(FlareStrings().selectDevice).assertIsDisplayed()
+        compose.onNodeWithText("权限说明").assertIsDisplayed()
+        compose.onNodeWithText("USB 麦克风").assertIsNotEnabled()
         compose.runOnIdle { permission.value=FlareCapabilityState.Available }
-        compose.onNodeWithText("选择设备").performClick()
-        compose.onNodeWithText("USB 麦克风").performClick()
+        compose.onNodeWithText("权限说明").assertDoesNotExist()
+        compose.onNodeWithText("USB 麦克风").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals("usb",chosen); busy.value=true }
-        compose.onNodeWithText("选择设备").assertIsNotEnabled()
+        compose.onNodeWithText("USB 麦克风").assertIsNotEnabled()
+        compose.onNodeWithContentDescription(FlareStrings().loading).assertIsDisplayed()
     }
 
     @Test fun currentSessionCannotBeRevoked() {

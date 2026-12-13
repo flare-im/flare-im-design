@@ -82,8 +82,8 @@ public struct ContactItemView: View {
                 CheckboxView(isOn: .constant(selected)).allowsHitTesting(false).accessibilityHidden(true)
             }
             AvatarView(userId: item.id, displayName: item.name, avatarURL: item.avatarURL,
-                       size: 40, presence: showPresence ? item.presence : nil)
-            VStack(alignment: .leading, spacing: 2) {
+                       size: FlareSizes.avatarSize, presence: showPresence ? item.presence : nil)
+            VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
                 Text(item.name).font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))
                     .foregroundColor(current ? colors.primaryText : colors.textPrimary)
                 if let s = item.signature, !s.isEmpty {
@@ -98,6 +98,7 @@ public struct ContactItemView: View {
 
 /// Directory grouped A-Z with a side index. Spec: Contacts/ContactList (`ContactListView`).
 public struct ContactListView: View {
+    private let scrollToTop: Int
     private let items: [Contact]
     private let indexed: Bool
     private let loading: Bool
@@ -116,6 +117,7 @@ public struct ContactListView: View {
     @Environment(\.flareStrings) private var strings
 
     /// - Parameters:
+    ///   - scrollToTop: Change this value to return to the first section without rebuilding the list.
     ///   - activeId: The contact the detail pane beside the list shows (Vue `activeId`): that row on the selected
     ///     ground, its name in the primary colour and semibold, read as selected. Ignored in a selectable list.
     ///   - selection: In a selectable list, the picked contacts as a strip of removable chips above the rows (Vue
@@ -135,7 +137,9 @@ public struct ContactListView: View {
                 empty: AnyView? = nil,
                 onSelect: ((Contact) -> Void)? = nil, onToggleSelect: ((Contact) -> Void)? = nil,
                 selection: [Contact] = [], selectionLabel: String? = nil,
-                removeSelectionLabel: ((String) -> String)? = nil, activeId: String? = nil) {
+                removeSelectionLabel: ((String) -> String)? = nil, activeId: String? = nil,
+                scrollToTop: Int = 0) {
+        self.scrollToTop = scrollToTop
         self.items = items; self.indexed = indexed; self.loading = loading
         self.selectable = selectable; self.selectedIds = selectedIds; self.trailing = trailing
         self.empty = empty
@@ -204,10 +208,6 @@ public struct ContactListView: View {
         return latin
     }
 
-    private var groups: [(letter: String, people: [Contact])] {
-        Self.indexGroups(items)
-    }
-
     public var body: some View {
         VStack(spacing: 0) {
             if selectable && !selection.isEmpty { selectionStrip }
@@ -256,8 +256,9 @@ public struct ContactListView: View {
                 EmptyStateView(title: strings.noContacts, icon: "people")
             }
         } else {
+            let groups = Self.indexGroups(items)
             ScrollViewReader { proxy in
-                ZStack(alignment: .trailing) {
+                HStack(spacing: 0) {
                     ScrollView {
                         LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                             ForEach(groups, id: \.letter) { g in
@@ -285,20 +286,13 @@ public struct ContactListView: View {
                             }
                         }
                     }
+                    .onChange(of: scrollToTop) { _ in
+                        if let first = groups.first { proxy.scrollTo(first.letter, anchor: .top) }
+                    }
                     if indexed && groups.count > 1 {
-                        VStack(spacing: 2) {
-                            ForEach(groups, id: \.letter) { g in
-                                Text(g.letter)
-                                    .font(.system(size: FlareSizes.fontSize2xs, weight: .semibold))
-                                    .foregroundColor(colors.primaryText)
-                                    .onTapGesture { withAnimation { proxy.scrollTo(g.letter, anchor: .top) } }
-                                    .accessibilityLabel(strings.contactJumpTo.replacingOccurrences(of: "{letter}", with: g.letter))
-                                    .accessibilityAddTraits(.isButton)
-                            }
+                        ContactIndexView(letters: groups.map(\.letter)) { letter in
+                            proxy.scrollTo(letter, anchor: .top)
                         }
-                        .padding(.trailing, 2)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel(strings.contactIndex)
                     }
                 }
             }
@@ -323,6 +317,7 @@ public struct NewFriendRequestsView: View {
     private let retryLabel: String?
     private let onRetry: ((FriendRequest) -> Void)?
     private let empty: AnyView?
+    @Environment(\.flareAppStrings) private var copy
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
@@ -330,8 +325,7 @@ public struct NewFriendRequestsView: View {
     /// - Parameters:
     ///   - onView: Tapping the row (outside its buttons) opens the request's detail; called with
     ///     the request id. Without a handler the row is inert (Flutter/Compose `onView` parity).
-    ///   - onWithdraw: Withdraws an outgoing request. Outgoing rows show a pending status instead
-    ///     of accept/decline, and a withdraw button only with this handler.
+    ///   - onWithdraw: Only a pending outgoing request shows this action.
     ///   - pending: Answers under way, by request id (Vue `pending`): the answer being sent spins, and both of
     ///     that row's buttons take no taps; other rows stay usable.
     ///   - errors: A failed answer's text, by request id: a danger banner under that row, with `retryLabel` /
@@ -361,26 +355,49 @@ public struct NewFriendRequestsView: View {
     enum RowControl: Equatable { case decline, accept, withdraw }
 
     static func rowControls(_ direction: FriendRequestDirection, hasAccept: Bool, hasReject: Bool,
-                            hasWithdraw: Bool) -> [RowControl] {
+                            hasWithdraw: Bool, status: FlareFriendRequestStatus = .pending) -> [RowControl] {
+        guard status == .pending else { return [] }
         switch direction {
         case .incoming: return (hasReject ? [.decline] : []) + (hasAccept ? [.accept] : [])
         case .outgoing: return hasWithdraw ? [.withdraw] : []
         }
     }
 
-    /// Conditionally make the row tappable (only with an `onView` handler).
-    private struct RowTap: ViewModifier {
-        let action: (() -> Void)?
-        func body(content: Content) -> some View {
-            if let action {
-                content.contentShape(Rectangle()).onTapGesture(perform: action)
-                    .accessibilityAddTraits(.isButton)
-            } else { content }
+    private func statusText(_ request: FriendRequest) -> String? {
+        switch request.status {
+        case .pending: return request.direction == .outgoing ? strings.newFriendRequestsPending : nil
+        case .accepted: return copy.contactsAccepted
+        case .rejected: return copy.contactsRejected
+        case .cancelled: return copy.contactsCancelled
+        case .expired: return strings.messageExpired
+        case .unknown: return nil
         }
     }
 
-    public var body: some View {
+    /// Only the identity opens a profile. The answer and withdrawal buttons keep their own taps.
+    private func identity(_ req: FriendRequest) -> some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+        return HStack(spacing: FlareSizes.spacingMd) {
+            AvatarView(userId: req.userId ?? req.id, displayName: req.name, avatarURL: req.avatarURL, size: FlareSizes.avatarSize)
+            VStack(alignment: .leading) {
+                Text(req.name).font(.system(size: FlareSizes.fontSizeLg, weight: .medium)).foregroundColor(colors.textPrimary)
+                if let message = req.message, !message.isEmpty {
+                    Text(message).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary).lineLimit(1)
+                }
+                if let source = req.source, !source.isEmpty {
+                    Text(source).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
+                        .lineLimit(1).truncationMode(.tail)
+                }
+            }
+            Spacer()
+            if let text = statusText(req) {
+                Text(text).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    public var body: some View {
         if items.isEmpty {
             if let empty { empty } else { EmptyStateView(title: emptyText ?? strings.newFriendRequestsEmpty, icon: "person-add") }
         } else {
@@ -390,25 +407,13 @@ public struct NewFriendRequestsView: View {
                         let answering = pending[req.id]
                         VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
                             HStack(spacing: FlareSizes.spacingMd) {
-                                AvatarView(userId: req.userId ?? req.id, displayName: req.name, avatarURL: req.avatarURL, size: 40)
-                                VStack(alignment: .leading) {
-                                    Text(req.name).font(.system(size: FlareSizes.fontSizeLg, weight: .medium)).foregroundColor(colors.textPrimary)
-                                    if let m = req.message, !m.isEmpty {
-                                        Text(m).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary).lineLimit(1)
-                                    }
-                                    // The source is a line of its own, in the same quiet style, never beside the message.
-                                    if let source = req.source, !source.isEmpty {
-                                        Text(source).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
-                                            .lineLimit(1).truncationMode(.tail)
-                                    }
-                                }
-                                Spacer()
-                                if req.direction == .outgoing {
-                                    Text(strings.newFriendRequestsPending)
-                                        .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
+                                if let open = Self.rowTap(id: req.id, onView: onView) {
+                                    Button(action: open) { identity(req) }.buttonStyle(.plain)
+                                } else {
+                                    identity(req)
                                 }
                                 ForEach(Self.rowControls(req.direction, hasAccept: onAccept != nil, hasReject: onReject != nil,
-                                                         hasWithdraw: onWithdraw != nil), id: \.self) { control in
+                                                         hasWithdraw: onWithdraw != nil, status: req.status), id: \.self) { control in
                                     switch control {
                                     // 出口用 .quiet 而不是 .secondary:secondary 是填充+描边,
                                     // 分量和旁边的接受按钮相当,一行里两颗都想被点。
@@ -423,7 +428,6 @@ public struct NewFriendRequestsView: View {
                                     }
                                 }
                             }
-                            .modifier(RowTap(action: Self.rowTap(id: req.id, onView: onView)))
                             if let error = errors[req.id] {
                                 StatusBannerView(text: error, tone: .danger,
                                                  actionText: answering == nil ? (retryLabel ?? strings.retry) : nil,
@@ -474,7 +478,7 @@ public struct GroupListView: View {
                         let current = activeId != nil && g.id == activeId
                         Button { onSelect?(g) } label: {
                             HStack(spacing: FlareSizes.spacingMd) {
-                                AvatarView(userId: g.id, displayName: g.name, avatarURL: g.avatarURL, size: 40)
+                                AvatarView(userId: g.id, displayName: g.name, avatarURL: g.avatarURL, size: FlareSizes.avatarSize)
                                 VStack(alignment: .leading) {
                                     Text(g.name).font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))
                                         .foregroundColor(current ? colors.primaryText : colors.textPrimary)

@@ -7,8 +7,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +31,6 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -43,23 +40,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
@@ -506,141 +498,6 @@ private fun VideoPlayGlyph() {
     }
 }
 
-/** The play control of a [VoiceMessage], named for what a tap does next: retry after a failure, pause while playing, else play. */
-internal fun voiceMessageControl(strings: FlareStrings, playing: Boolean, failed: Boolean): FlareIconControlSpec = when {
-    failed -> FlareIconControlSpec("voice", "refresh", strings.retry)
-    playing -> FlareIconControlSpec("voice", "pause", strings.pause)
-    else -> FlareIconControlSpec("voice", "play", strings.play)
-}
-
-/** What a [VoiceMessage] shows beside its waveform, and what TalkBack reads when that differs ([spoken]). */
-internal data class VoiceMessageTime(val text: String, val spoken: String? = null)
-
-/**
- * The failure; elapsed / total while playing or paused part-way; the duration (`12"`, read as seconds)
- * otherwise; the word for a voice message while the duration is still unknown.
- */
-internal fun voiceMessageTime(strings: FlareStrings, seconds: Int, elapsedSeconds: Int, playing: Boolean, failed: Boolean): VoiceMessageTime = when {
-    failed -> VoiceMessageTime(strings.voicePlaybackFailed)
-    (playing || elapsedSeconds > 0) && seconds > 0 -> VoiceMessageTime("${voiceClock(elapsedSeconds.coerceIn(0, seconds))} / ${voiceClock(seconds)}")
-    seconds > 0 -> VoiceMessageTime("$seconds\"", strings.voiceDuration(seconds))
-    else -> VoiceMessageTime(strings.voiceMessage)
-}
-
-private fun voiceClock(seconds: Int): String = "%d:%02d".format(seconds / 60, seconds % 60)
-
-private const val VOICE_BARS = 9
-
-/**
- * audio / voice — a play control, a waveform and the time. With [onPlay] the control is a button named
- * for what a tap does next (play; pause while [playing]; retry once [failed]) with a 48 dp target that
- * reaches past its disc, and a tap anywhere on the row does the same. While playing, or paused part-way
- * ([elapsedSeconds] > 0), the waveform fills to the elapsed share and the time reads elapsed / total.
- * Without [onPlay] the row is display-only.
- */
-@Composable
-fun VoiceMessage(
-    seconds: Int = 1,
-    playing: Boolean = false,
-    onPlay: (() -> Unit)? = null,
-    elapsedSeconds: Int = 0,
-    failed: Boolean = false,
-) {
-    val colors = flareColors()
-    val strings = flareStrings()
-    val control = voiceMessageControl(strings, playing, failed)
-    val time = voiceMessageTime(strings, seconds, elapsedSeconds, playing, failed)
-    val started = !failed && (playing || elapsedSeconds > 0)
-    val lit = if (started && seconds > 0) (elapsedSeconds.coerceIn(0, seconds) * VOICE_BARS + seconds / 2) / seconds else VOICE_BARS
-    // The row keeps one tap detector while playback recomposes it; the tap reaches the current handler.
-    val play by rememberUpdatedState(onPlay)
-    Row(
-        if (onPlay != null) Modifier.pointerInput(Unit) { detectTapGestures { play?.invoke() } } else Modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-    ) {
-        FlareIconControl(
-            label = control.label,
-            onClick = onPlay,
-            // The disc keeps its place in the row; the 48 dp target reaches past it into the bubble's padding.
-            modifier = if (onPlay != null) Modifier.flareTouchTargetBeyond(FlareSizes.controlHeightSm) else Modifier,
-            minSize = if (onPlay != null) FlareSizes.touchTarget else 0.dp,
-        ) {
-            Box(Modifier.size(FlareSizes.controlHeightSm).clip(CircleShape).background(colors.primary.copy(alpha = FlareOpacity.tintWeak)))
-            Icon(flareIconVector(control.icon), null, Modifier.size(FlareSizes.iconSizeSm), tint = if (failed) colors.textSecondary else colors.primaryText)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            for (n in 1..VOICE_BARS) {
-                Box(
-                    Modifier.size(2.dp, (4 + (n * 5) % 13).dp).clip(RoundedCornerShape(2.dp))
-                        .background(if (n <= lit) colors.primary else colors.primary.copy(alpha = FlareOpacity.tintStrong)),
-                )
-            }
-        }
-        Text(
-            time.text, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp, maxLines = 1,
-            modifier = time.spoken?.let { spoken -> Modifier.semantics { contentDescription = spoken } } ?: Modifier,
-        )
-    }
-}
-
-/** The type a file's [name] ends in, as a file card shows it (`PDF`): one to five letters or digits after the last dot, else null. */
-fun flareFileExtension(name: String): String? =
-    Regex("\\.([A-Za-z0-9]{1,5})$").find(name.trim())?.groupValues?.get(1)?.uppercase()
-
-/** The size and type beneath the filename. The download control shows its state. */
-internal fun fileMessageSubtitle(size: String, ext: String?): String =
-    listOfNotNull(size, ext).filter { it.isNotBlank() }.joinToString(" · ")
-
-/**
- * file — icon / name / size · type, and a trailing download key; emits [onOpen] (the card). The key is there only
- * with [onDownload] and follows [downloadState] ([mediaDownloadKey]): a download, a ring while the file downloads,
- * and once it is saved on this device a folder that calls [onReveal] (the host shows the file in its folder). The
- * key is a named button with a 48 dp target. Override the leading [icon] slot to show a per-file-type glyph.
- */
-@Composable
-fun FileMessage(
-    name: String,
-    size: String = "",
-    ext: String? = null,
-    icon: (@Composable () -> Unit)? = null,
-    onOpen: (() -> Unit)? = null,
-    onDownload: (() -> Unit)? = null,
-    downloadState: FlareMediaDownloadState? = null,
-    onReveal: (() -> Unit)? = null,
-) {
-    val colors = flareColors()
-    val strings = flareStrings()
-    val downloading = onDownload != null && downloadState?.isDownloading == true
-    val key = mediaDownloadKey(strings, canDownload = onDownload != null, downloading = downloading,
-        saved = downloadState?.isSaved == true, canReveal = onReveal != null)
-    Row(
-        // A card of its own width: the key sits at its trailing edge whatever the name's length.
-        Modifier.widthIn(min = FlareSizes.componentMediaCardMinWidth, max = 300.dp).onClickIf(onOpen),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm),
-    ) {
-        if (icon != null) icon() else Icon(flareIconVector("file"), null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.primaryText)
-        Column(Modifier.weight(1f)) {
-            Text(name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp,
-                fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(fileMessageSubtitle(size, ext), color = colors.textTertiary, fontSize = 11.sp,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        when {
-            downloading -> DownloadProgressRing(downloadState?.progressPct ?: 0, tint = colors.primaryText, ringSize = FlareSizes.iconSizeMd, showPercent = false)
-            key?.id == "reveal" -> FlareIconControl(label = key.label, onClick = onReveal) {
-                // The saved file's folder, in the accent on a faint disc: the one thing on the card that goes elsewhere.
-                Box(Modifier.size(FlareSizes.controlHeightSm).clip(CircleShape).background(colors.primary.copy(alpha = FlareOpacity.tintWeak)))
-                Icon(flareIconVector(key.icon), null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.primaryText)
-            }
-            key != null -> FlareIconControl(label = key.label, onClick = onDownload) {
-                Icon(flareIconVector(key.icon), null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.textTertiary)
-            }
-        }
-    }
-}
-
 /**
  * location — the static map over title / address. Spec: Message/LocationMessage (`LocationMessage`).
  *
@@ -754,13 +611,7 @@ private val MAP_STREETS = listOf(
     (0f to 1f) to (0.46f to 0f),
 )
 
-/**
- * contact / business card — avatar (image or pastel initials) + name / subtitle. Spec: Message/ContactMessage
- * (`ContactMessage`).
- *
- * A tap calls [onOpen] with [userId], the person the card shares, for the host to open their profile; without
- * [onOpen] the card has no tap. A card that names no one passes an empty id.
- */
+/** A personal card only opens with a resolved [userId] and [onOpen]. Group cards are always read-only. */
 @Composable
 fun ContactMessage(
     name: String,
@@ -769,25 +620,10 @@ fun ContactMessage(
     userId: String? = null,
     onOpen: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    kind: FlareCardKind = FlareCardKind.Personal,
 ) {
-    val colors = flareColors()
-    val tint = seedTint(name)
-    Row(
-        modifier.widthIn(min = 240.dp).onClickIf(onOpen?.let { open -> { open(userId.orEmpty()) } }),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
-    ) {
-        NetImage(avatarUrl, Modifier.size(FlareSizes.avatarSize).clip(RoundedCornerShape(FlareSizes.radiusLg)).background(tint.first)) {
-            Text(initials(name), color = tint.second, fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSizeLg)
-        }
-        Column(Modifier.weight(1f, fill = modifier != Modifier)) {
-            Text(name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, fontWeight = FontWeight.SemiBold)
-            if (!subtitle.isNullOrEmpty()) {
-                Text(subtitle, color = colors.textTertiary, fontSize = FlareSizes.fontSizeXs, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = colors.textTertiary)
-    }
+    val open = onOpen?.takeIf { kind.acceptsTap(userId) }?.let { action -> { action(userId.orEmpty()) } }
+    ContactMessageBody(name, subtitle, avatarUrl, kind, open, modifier)
 }
 
 /** link card — thumbnail + title + optional description + domain; emits [onOpen]. */

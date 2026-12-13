@@ -1,5 +1,5 @@
 {
-  "$comment": "Receipt projection (docs/message-surface-and-meta.md C3) and the row's accessible name (C6 / §6). The core SDK hands every message a MessageReceiptView {status, readSummary?}; the kit only draws it, apps map nothing. Read by the four kit tests through each kit's messageReceiptPresentation and messageAccessibilityLabel pure functions and their MessageMeta / MessageStatus rendering. Copy keys name strings/*.json fields (Vue: message.<key without the message prefix>). Change the rules and the cases together.",
+  "$comment": "Receipt projection (docs/message-surface-and-meta.md C3) and the row's accessible name (C6 / §6). The core SDK hands every message a MessageReceiptView {status, readSummary?}; the kit only draws it, apps map nothing. Read by the four kit tests: `marks` (the mark and the group read ring for a status and summary), `labels` (the row's accessible name) and `markRules` (the rules both follow). Copy keys name strings/*.json fields (Vue: message.<key without the message prefix>). Change markRules, marks and labels together.",
   "version": 1,
   "statuses": [
     "pending",
@@ -8,31 +8,15 @@
     "read",
     "failed"
   ],
-  "glyphs": {
-    "pending": "clock",
-    "sending": "spinner",
-    "sent": "check",
-    "read": "doubleCheck",
-    "failed": "alert"
-  },
-  "rules": {
-    "status": "Five visual states. There is no delivered state: a single check means the server has the message, a double check means it was read (single chats). A host never maps a delivered state; the SDK projection does not have one.",
-    "glyph": "pending clock, sending spinner (reduced motion: static), sent single check, read double check in status.read (never the same shape as sent), failed alert. Glyph accessible names: messagePending, messageSending, messageSent, messageRead, messageFailed.",
-    "readSummary": "readSummary {readCount, unreadCount, total} exists only on the viewer's own messages in group conversations and only when the SDK has the data (empty for conversations above the large-group threshold). With a summary and status sent or read, the summary text replaces the check glyph: unreadCount > 0 → messageReadSummaryUnread with {count: unreadCount} (\"{count} 人未读\" / \"{count} unread\"); unreadCount == 0 → messageReadSummaryAllRead (\"全部已读\" / \"Read by all\"). pending, sending and failed keep their glyph and show no summary. No summary (single chats, big groups, no data yet): the glyph only; never a made-up number.",
-    "readSummaryTap": "When the host listens for readReceiptOpen the summary is a text button (hit area at least layout.touchTarget) that emits readReceiptOpen(messageId); otherwise it is plain text. Its accessible name is its text.",
-    "summaryColour": "unreadCount > 0: the meta text colour of its placement (onOutgoing tone inside an outgoing bubble, message.metaForeground elsewhere). All read: status.read (status.readOnOutgoing inside an outgoing bubble).",
-    "incoming": "Incoming messages never show a status glyph or a read summary.",
-    "accessibilityLabel": "One reading unit per message row, parts in this order, empty parts skipped: sender display name; content summary (the message preview, spec/message-preview-vectors.json); time (the bubble's clock text); for the viewer's own messages the status text (the glyph name above, or messageSendFailedRetry when failed) or, when a read summary replaces the glyph, the summary text. Parts are joined with the locale's list separator: \"，\" in zh, \", \" elsewhere. Custom accessibility actions on the row: reply, open menu, and retry while failed."
-  },
-  "cases": [
+  "marks": [
     {
       "id": "single-pending",
       "conversationKind": "single",
       "self": true,
       "status": "pending",
       "expect": {
-        "glyph": "clock",
-        "summary": null
+        "mark": "dots",
+        "ring": null
       }
     },
     {
@@ -41,8 +25,8 @@
       "self": true,
       "status": "sending",
       "expect": {
-        "glyph": "spinner",
-        "summary": null
+        "mark": "clock",
+        "ring": null
       }
     },
     {
@@ -51,8 +35,8 @@
       "self": true,
       "status": "sent",
       "expect": {
-        "glyph": "check",
-        "summary": null
+        "mark": "check",
+        "ring": null
       }
     },
     {
@@ -61,8 +45,8 @@
       "self": true,
       "status": "read",
       "expect": {
-        "glyph": "doubleCheck",
-        "summary": null
+        "mark": "doubleCheck",
+        "ring": null
       }
     },
     {
@@ -71,8 +55,8 @@
       "self": true,
       "status": "failed",
       "expect": {
-        "glyph": "alert",
-        "summary": null
+        "mark": "failed",
+        "ring": null
       }
     },
     {
@@ -86,8 +70,8 @@
         "total": 1
       },
       "expect": {
-        "glyph": "check",
-        "summary": null
+        "mark": "check",
+        "ring": null
       }
     },
     {
@@ -96,12 +80,12 @@
       "self": false,
       "status": "read",
       "expect": {
-        "glyph": null,
-        "summary": null
+        "mark": null,
+        "ring": null
       }
     },
     {
-      "id": "group-incoming-no-summary",
+      "id": "group-incoming-no-ring",
       "conversationKind": "group",
       "self": false,
       "status": "sent",
@@ -111,8 +95,8 @@
         "total": 5
       },
       "expect": {
-        "glyph": null,
-        "summary": null
+        "mark": null,
+        "ring": null
       }
     },
     {
@@ -121,12 +105,48 @@
       "self": true,
       "status": "sent",
       "expect": {
-        "glyph": "check",
-        "summary": null
+        "mark": "check",
+        "ring": null
       }
     },
     {
-      "id": "group-unread",
+      "id": "group-read-no-summary",
+      "conversationKind": "group",
+      "self": true,
+      "status": "read",
+      "expect": {
+        "mark": "check",
+        "ring": null
+      }
+    },
+    {
+      "id": "group-none-read",
+      "conversationKind": "group",
+      "self": true,
+      "status": "sent",
+      "readSummary": {
+        "readCount": 0,
+        "unreadCount": 4,
+        "total": 4
+      },
+      "expect": {
+        "mark": "ring",
+        "ring": {
+          "state": "none",
+          "fraction": 0.0,
+          "label": {
+            "zh": "0 人已读，4 人未读",
+            "en": "0 read, 4 unread"
+          },
+          "button": {
+            "zh": "0 人已读，4 人未读，查看群消息回执",
+            "en": "0 read, 4 unread, View read receipts"
+          }
+        }
+      }
+    },
+    {
+      "id": "group-partial",
       "conversationKind": "group",
       "self": true,
       "status": "sent",
@@ -136,13 +156,18 @@
         "total": 5
       },
       "expect": {
-        "glyph": null,
-        "summary": {
-          "key": "messageReadSummaryUnread",
-          "count": 3,
-          "zh": "3 人未读",
-          "en": "3 unread",
-          "allRead": false
+        "mark": "ring",
+        "ring": {
+          "state": "partial",
+          "fraction": 0.4,
+          "label": {
+            "zh": "2 人已读，3 人未读",
+            "en": "2 read, 3 unread"
+          },
+          "button": {
+            "zh": "2 人已读，3 人未读，查看群消息回执",
+            "en": "2 read, 3 unread, View read receipts"
+          }
         }
       }
     },
@@ -157,13 +182,18 @@
         "total": 5
       },
       "expect": {
-        "glyph": null,
-        "summary": {
-          "key": "messageReadSummaryAllRead",
-          "count": null,
-          "zh": "全部已读",
-          "en": "Read by all",
-          "allRead": true
+        "mark": "ring",
+        "ring": {
+          "state": "all",
+          "fraction": 1.0,
+          "label": {
+            "zh": "全部已读",
+            "en": "Read by all"
+          },
+          "button": {
+            "zh": "全部已读，查看群消息回执",
+            "en": "Read by all, View read receipts"
+          }
         }
       }
     },
@@ -178,18 +208,83 @@
         "total": 4
       },
       "expect": {
-        "glyph": null,
-        "summary": {
-          "key": "messageReadSummaryAllRead",
-          "count": null,
-          "zh": "全部已读",
-          "en": "Read by all",
-          "allRead": true
+        "mark": "ring",
+        "ring": {
+          "state": "all",
+          "fraction": 1.0,
+          "label": {
+            "zh": "全部已读",
+            "en": "Read by all"
+          },
+          "button": {
+            "zh": "全部已读，查看群消息回执",
+            "en": "Read by all, View read receipts"
+          }
         }
       }
     },
     {
-      "id": "group-sending-keeps-glyph",
+      "id": "group-sum-mismatch-falls-back",
+      "conversationKind": "group",
+      "self": true,
+      "status": "sent",
+      "readSummary": {
+        "readCount": 1,
+        "unreadCount": 1,
+        "total": 4
+      },
+      "expect": {
+        "mark": "check",
+        "ring": null
+      }
+    },
+    {
+      "id": "group-zero-total-falls-back",
+      "conversationKind": "group",
+      "self": true,
+      "status": "read",
+      "readSummary": {
+        "readCount": 0,
+        "unreadCount": 0,
+        "total": 0
+      },
+      "expect": {
+        "mark": "check",
+        "ring": null
+      }
+    },
+    {
+      "id": "group-negative-falls-back",
+      "conversationKind": "group",
+      "self": true,
+      "status": "sent",
+      "readSummary": {
+        "readCount": -1,
+        "unreadCount": 5,
+        "total": 4
+      },
+      "expect": {
+        "mark": "check",
+        "ring": null
+      }
+    },
+    {
+      "id": "group-pending-keeps-dots",
+      "conversationKind": "group",
+      "self": true,
+      "status": "pending",
+      "readSummary": {
+        "readCount": 0,
+        "unreadCount": 4,
+        "total": 4
+      },
+      "expect": {
+        "mark": "dots",
+        "ring": null
+      }
+    },
+    {
+      "id": "group-sending-keeps-clock",
       "conversationKind": "group",
       "self": true,
       "status": "sending",
@@ -199,12 +294,12 @@
         "total": 4
       },
       "expect": {
-        "glyph": "spinner",
-        "summary": null
+        "mark": "clock",
+        "ring": null
       }
     },
     {
-      "id": "group-failed-keeps-glyph",
+      "id": "group-failed-keeps-badge",
       "conversationKind": "group",
       "self": true,
       "status": "failed",
@@ -214,12 +309,12 @@
         "total": 4
       },
       "expect": {
-        "glyph": "alert",
-        "summary": null
+        "mark": "failed",
+        "ring": null
       }
     }
   ],
-  "accessibility": [
+  "labels": [
     {
       "id": "incoming-text",
       "locale": "zh-CN",
@@ -228,17 +323,41 @@
       "time": "09:05",
       "self": false,
       "status": "sent",
+      "conversationKind": "single",
       "expect": "Alice，明天见，09:05"
     },
     {
-      "id": "outgoing-read",
+      "id": "outgoing-pending",
+      "locale": "zh-CN",
+      "sender": "我",
+      "preview": "好的",
+      "time": "09:06",
+      "self": true,
+      "status": "pending",
+      "conversationKind": "single",
+      "expect": "我，好的，09:06，等待发送"
+    },
+    {
+      "id": "outgoing-sent",
+      "locale": "zh-CN",
+      "sender": "我",
+      "preview": "好的",
+      "time": "09:06",
+      "self": true,
+      "status": "sent",
+      "conversationKind": "single",
+      "expect": "我，好的，09:06，已发送"
+    },
+    {
+      "id": "outgoing-peer-read",
       "locale": "zh-CN",
       "sender": "我",
       "preview": "好的",
       "time": "09:06",
       "self": true,
       "status": "read",
-      "expect": "我，好的，09:06，已读"
+      "conversationKind": "single",
+      "expect": "我，好的，09:06，对方已读"
     },
     {
       "id": "outgoing-failed",
@@ -248,10 +367,11 @@
       "time": "09:07",
       "self": true,
       "status": "failed",
+      "conversationKind": "single",
       "expect": "我，[图片]，09:07，发送失败，重试"
     },
     {
-      "id": "outgoing-group-summary",
+      "id": "outgoing-group-ring",
       "locale": "zh-CN",
       "sender": "我",
       "preview": "开会了",
@@ -264,17 +384,95 @@
         "unreadCount": 3,
         "total": 5
       },
-      "expect": "我，开会了，10:00，3 人未读"
+      "expect": "我，开会了，10:00，2 人已读，3 人未读"
     },
     {
-      "id": "outgoing-en",
+      "id": "outgoing-group-none",
+      "locale": "zh-CN",
+      "sender": "我",
+      "preview": "开会了",
+      "time": "10:00",
+      "self": true,
+      "status": "sent",
+      "conversationKind": "group",
+      "readSummary": {
+        "readCount": 0,
+        "unreadCount": 4,
+        "total": 4
+      },
+      "expect": "我，开会了，10:00，0 人已读，4 人未读"
+    },
+    {
+      "id": "outgoing-group-all",
+      "locale": "zh-CN",
+      "sender": "我",
+      "preview": "开会了",
+      "time": "10:00",
+      "self": true,
+      "status": "read",
+      "conversationKind": "group",
+      "readSummary": {
+        "readCount": 5,
+        "unreadCount": 0,
+        "total": 5
+      },
+      "expect": "我，开会了，10:00，全部已读"
+    },
+    {
+      "id": "outgoing-group-no-summary-read",
+      "locale": "zh-CN",
+      "sender": "我",
+      "preview": "开会了",
+      "time": "10:00",
+      "self": true,
+      "status": "read",
+      "conversationKind": "group",
+      "expect": "我，开会了，10:00，已发送"
+    },
+    {
+      "id": "outgoing-en-sent",
       "locale": "en",
       "sender": "Me",
       "preview": "See you",
       "time": "9:06 AM",
       "self": true,
       "status": "sent",
+      "conversationKind": "single",
       "expect": "Me, See you, 9:06 AM, Sent"
+    },
+    {
+      "id": "outgoing-en-seen",
+      "locale": "en",
+      "sender": "Me",
+      "preview": "See you",
+      "time": "9:06 AM",
+      "self": true,
+      "status": "read",
+      "conversationKind": "single",
+      "expect": "Me, See you, 9:06 AM, Seen"
+    },
+    {
+      "id": "outgoing-en-group-ring",
+      "locale": "en",
+      "sender": "Me",
+      "preview": "Meeting",
+      "time": "10:00 AM",
+      "self": true,
+      "status": "sent",
+      "conversationKind": "group",
+      "readSummary": {
+        "readCount": 2,
+        "unreadCount": 3,
+        "total": 5
+      },
+      "expect": "Me, Meeting, 10:00 AM, 2 read, 3 unread"
     }
-  ]
+  ],
+  "markRules": {
+    "note": "P5 (five-app UI alignment) replaces glyphs, cases, accessibility and the rules glyph, readSummary, readSummaryTap and summaryColour. Kits read marks and labels; the older keys are deleted once all four kits have moved.",
+    "mark": "Own messages only; incoming messages show nothing. pending dots, sending a static clock (no animation), failed a red round exclamation badge outside the bubble (tap retries in place; offline keeps the badge, disables retry and says why), sent a single check, read a double check in status.read. Glyph accessible names: messagePending, messageSending, messageSendFailedRetry, messageSent, messagePeerRead.",
+    "ring": "Group, own, status sent or read, with a valid readSummary: readCount, unreadCount and total are non-negative integers, total > 0 and readCount + unreadCount == total. The mark is a 17 (sizes.component.readReceiptRingSize) read ring after the time: state none (readCount 0) an empty ring, partial a sector growing clockwise from 12 o'clock by fraction = readCount / total, all (unreadCount 0) a solid circle with a check. White inside an outgoing bubble, the brand accent on surfaces. Any other summary (missing, contradictory, zero total) falls back to the send status, and a group message without a ring always shows a single check (never a double check), with no list entry.",
+    "ringLabel": "label: messageReadRing {read, unread} (\"2 人已读，3 人未读\" / \"2 read, 3 unread\"), or messageReadSummaryAllRead when unreadCount is 0. Shown on hover or focus. When the host listens for readReceiptOpen the ring is a button (hit area at least layout.touchTarget) named button = label + list separator + messageReadRingOpen; click, Enter or Space opens the two-tab list, defaulting to the unread tab when unreadCount > 0 and to the read tab otherwise; Esc returns focus to the ring. Without the listener the ring is an image named by label.",
+    "labels": "Row accessible name, parts joined by the locale list separator (\"，\" zh, \", \" elsewhere), empty parts skipped: sender; content summary (spec/message-preview-vectors.json); time; then for own messages the mark's accessible name, or the ring label when a ring is drawn. Custom actions: reply, open menu, retry while failed, and open read receipts while a ring button is drawn."
+  }
 }

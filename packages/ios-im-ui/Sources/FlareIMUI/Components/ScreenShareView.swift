@@ -174,15 +174,13 @@ public struct ScreenShareView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let tint = toneColor(colors)
-        let active = state == .sharing
-        // Visibility ignores busy (buttons stay in place); busy only disables them.
         let actions = screenShareActions(state, hasStart: onStart != nil, hasStop: onStop != nil,
-                                         hasCancel: onCancel != nil, busy: false)
+                                         hasCancel: onCancel != nil, busy: busy)
         VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
             Text(copy.title).font(.system(size: FlareSizes.fontSize2xl, weight: .semibold)).foregroundColor(colors.textPrimary)
 
             HStack(alignment: .top, spacing: FlareSizes.spacingMd) {
-                IconView(screenShareIconName(state), size: 20, color: tint).accessibilityHidden(true)
+                IconView(screenShareIconName(state), size: FlareSizes.iconSizeMd, color: tint).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
                     Text(stateText).font(.system(size: FlareSizes.fontSizeLg, weight: .semibold)).foregroundColor(colors.textPrimary)
                     if !trimmedDetail.isEmpty {
@@ -192,8 +190,8 @@ public struct ScreenShareView: View {
                 Spacer(minLength: 0)
             }
             .padding(FlareSizes.spacingMd)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(tint.opacity(active ? 0.16 : 0.10)))
-            .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(tint.opacity(active ? 0.44 : 0.24), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(tint.opacity(FlareOpacity.tintWeak)))
+            .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(tint.opacity(FlareOpacity.tintStrong), lineWidth: 1))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.updatesFrequently)
 
@@ -208,19 +206,15 @@ public struct ScreenShareView: View {
                 }
             }
 
-            if !actions.isEmpty {
-                HStack(spacing: FlareSizes.spacingSm) {
-                    if actions.start {
-                        primaryButton(copy.startText, icon: "screen-share", colors: colors) { onStart?() }
-                    }
-                    if actions.stop {
-                        // Start and stop share one glyph (§3.9); the label and the error tint tell them apart.
-                        outlinedButton(copy.stopText, icon: "screen-share", tint: colors.error, colors: colors) { onStop?() }
-                    }
-                    if actions.cancel {
-                        outlinedButton(copy.cancelText, icon: nil, tint: colors.textPrimary, colors: colors) { onCancel?() }
-                    }
-                }
+            if actions.start {
+                ButtonView(label: copy.startText, size: .lg, disabled: !actions.enabled,
+                           icon: "screen-share", action: onStart)
+            } else if actions.stop {
+                ButtonView(label: copy.stopText, variant: .danger, size: .lg, disabled: !actions.enabled,
+                           icon: "screen-share", action: onStop)
+            } else if actions.cancel {
+                ButtonView(label: copy.cancelText, variant: .secondary, size: .lg,
+                           disabled: !actions.enabled, action: onCancel)
             }
         }
         .padding(FlareSizes.spacingLg)
@@ -232,45 +226,10 @@ public struct ScreenShareView: View {
 
     @ViewBuilder
     private func metaRow(_ label: String, _ value: String, colors: FlareColors) -> some View {
-        HStack(alignment: .top, spacing: FlareSizes.spacingLg) {
+        HStack(alignment: .top, spacing: FlareSizes.spacingMd) {
             Text(label).font(.system(size: bodySize)).foregroundColor(colors.textSecondary)
-                .frame(width: 88, alignment: .leading)
             Text(value).font(.system(size: bodySize)).foregroundColor(colors.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    private func primaryButton(_ text: String, icon: String, colors: FlareColors,
-                               action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: FlareSizes.spacingXs) {
-                IconView(icon, size: 16, color: busy ? colors.textDisabled : .white).accessibilityHidden(true)
-                Text(text).font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
-            }
-            .foregroundColor(busy ? colors.textDisabled : .white)
-            .padding(.horizontal, FlareSizes.spacingMd)
-            .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(busy ? colors.bgDisabled : colors.primary))
-        }
-        .buttonStyle(.plain)
-        .disabled(busy)
-    }
-
-    private func outlinedButton(_ text: String, icon: String?, tint: Color, colors: FlareColors,
-                                action: @escaping () -> Void) -> some View {
-        let content = busy ? colors.textDisabled : tint
-        return Button(action: action) {
-            HStack(spacing: FlareSizes.spacingXs) {
-                if let icon { IconView(icon, size: 16, color: content).accessibilityHidden(true) }
-                Text(text).font(.system(size: FlareSizes.fontSizeLg))
-            }
-            .foregroundColor(content)
-            .padding(.horizontal, FlareSizes.spacingMd)
-            .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(busy ? colors.bgDisabled : colors.bgPrimary))
-            .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).stroke(busy ? colors.borderPrimary : content, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .disabled(busy)
     }
 }

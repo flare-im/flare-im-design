@@ -142,8 +142,8 @@
     "supportsDensity": "The component takes a density of its own (its prop says what the values mean); the kit has no global density scale."
   },
   "counts": {
-    "total": 212,
-    "stable": 210,
+    "total": 213,
+    "stable": 211,
     "general": 74,
     "im": 133
   },
@@ -411,7 +411,7 @@
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/layout/FlareAppLayout.vue",
         "flutter": "packages/flutter-im-ui/lib/src/application/application_composition_shells.dart",
-        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ApplicationComposition.kt",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/AppLayout.kt",
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift"
       },
       "docs": {
@@ -794,7 +794,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": true,
         "interaction": true,
         "responsive": true,
@@ -804,7 +804,15 @@
         "customization": true
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "surface",
+            "values": [
+              "surface",
+              "canvas"
+            ]
+          }
+        ],
         "states": [
           "loading",
           "ready",
@@ -1182,7 +1190,8 @@
         "capabilityUnavailable",
         "navigate",
         "navigateWithMode",
-        "intent"
+        "intent",
+        "shortcut"
       ],
       "states": [
         "mobile",
@@ -1195,7 +1204,8 @@
       "interactions": [
         "navigate",
         "navigateWithMode",
-        "intent"
+        "intent",
+        "shortcut"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -1223,7 +1233,7 @@
       },
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/layout/FlareIMAppKit.vue",
-        "flutter": "packages/flutter-im-ui/lib/src/application/application_composition_workspace.dart",
+        "flutter": "packages/flutter-im-ui/lib/src/application/application_composition_app_kit.dart",
         "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ApplicationComposition.kt",
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift"
       },
@@ -1237,7 +1247,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#IMAppKit",
-      "searchText": "imappkit appkit appkit stable appkit appkit 应用套件 mobile tablet desktop widedesktop featuredisabled capabilityunavailable navigate navigatewithmode intent supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive top-level host-neutral im application assembler. 顶层、宿主中立的 im 应用装配器。"
+      "searchText": "imappkit appkit appkit stable appkit appkit 应用套件 mobile tablet desktop widedesktop featuredisabled capabilityunavailable navigate navigatewithmode intent shortcut supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive top-level host-neutral im application assembler. 顶层、宿主中立的 im 应用装配器。"
     },
     {
       "name": "MessageStatus",
@@ -1301,7 +1311,7 @@
         ]
       },
       "summary": {
-        "en": "Lifecycle projection — pending/sending progress, sent check, compact delivered/read double-check, and retryable failure.",
+        "en": "Lifecycle projection (spec/message-receipt-vectors.json marks and labels): pending three dots, sending a static clock, sent check, direct read double-check, group read ring with its read/unread label, and a failed mark.",
         "zh": "生命周期视觉投影 —— 等待/发送进度、已发送单勾、已送达/已读紧凑双勾与可重试失败。"
       },
       "aliases": [
@@ -1369,7 +1379,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#MessageStatus",
-      "searchText": "messagestatus message im-ui stable read receipt delivery status double check 已读回执 双勾 message message 消息 pending sending sent read failed resend supportsconfiguration lifecycle projection — pending/sending progress, sent check, compact delivered/read double-check, and retryable failure. 生命周期视觉投影 —— 等待/发送进度、已发送单勾、已送达/已读紧凑双勾与可重试失败。"
+      "searchText": "messagestatus message im-ui stable read receipt delivery status double check 已读回执 双勾 message message 消息 pending sending sent read failed resend supportsconfiguration lifecycle projection (spec/message-receipt-vectors.json marks and labels): pending three dots, sending a static clock, sent check, direct read double-check, group read ring with its read/unread label, and a failed mark. 生命周期视觉投影 —— 等待/发送进度、已发送单勾、已送达/已读紧凑双勾与可重试失败。"
     },
     {
       "name": "MessageMeta",
@@ -1423,7 +1433,7 @@
         ]
       },
       "summary": {
-        "en": "Stable metadata row composing timestamp, edited and ephemeral labels, delivery status, and retry.",
+        "en": "Stable metadata row composing timestamp, edited and ephemeral labels and delivery status. A failed own message shows a red badge outside the bubble (MessageBubble), never a text retry in the meta.",
         "zh": "稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
       },
       "aliases": [
@@ -1494,7 +1504,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#MessageMeta",
-      "searchText": "messagemeta message im-ui stable message metadata timestamp delivery metadata read receipt 消息元数据 已读回执 message message 消息 default edited ephemeral failed readsummary resend readreceiptopen supportsconfiguration supportsdensity stable metadata row composing timestamp, edited and ephemeral labels, delivery status, and retry. 稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
+      "searchText": "messagemeta message im-ui stable message metadata timestamp delivery metadata read receipt 消息元数据 已读回执 message message 消息 default edited ephemeral failed readsummary resend readreceiptopen supportsconfiguration supportsdensity stable metadata row composing timestamp, edited and ephemeral labels and delivery status. a failed own message shows a red badge outside the bubble (messagebubble), never a text retry in the meta. 稳定的消息元数据行，组合时间、编辑/临时状态、送达状态与重试入口。"
     },
     {
       "name": "ConversationList",
@@ -3413,7 +3423,7 @@
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/messages/standalone/FlareVoiceMessage.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_message_bodies_media.dart",
-        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageBodies.kt",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/VoiceMessage.kt",
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
       },
       "docs": {
@@ -3527,7 +3537,7 @@
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/messages/standalone/FlareFileMessage.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_message_bodies_media.dart",
-        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageBodies.kt",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FileMessage.kt",
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
       },
       "docs": {
@@ -3667,7 +3677,7 @@
       "previewOpener": null,
       "docsSections": {
         "configuration": true,
-        "variants": false,
+        "variants": true,
         "states": false,
         "interaction": true,
         "responsive": false,
@@ -3677,7 +3687,16 @@
         "customization": false
       },
       "docExamples": {
-        "variants": [],
+        "variants": [
+          {
+            "name": "kind",
+            "values": [
+              "personal",
+              "group",
+              "generic"
+            ]
+          }
+        ],
         "states": []
       },
       "summary": {
@@ -4438,7 +4457,8 @@
         "filesDrop",
         "update:richTitle",
         "update:sendAsRichDoc",
-        "actionsOpen"
+        "actionsOpen",
+        "recentEmojiChange"
       ],
       "states": [
         "idle",
@@ -4471,7 +4491,8 @@
         "filesDrop",
         "update:richTitle",
         "update:sendAsRichDoc",
-        "actionsOpen"
+        "actionsOpen",
+        "recentEmojiChange"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -4513,7 +4534,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#Composer",
-      "searchText": "composer composer im-ui stable message input send message 输入框 消息编辑器 composer composer 输入 idle replying editing uploading offline readonly sendblocked send sendrich attach image emoji sendsticker typing cancelreply action voicesend voicestart voiceend voicecancel togglepanel togglerichmode clearedit retryupload removeupload filesdrop update:richtitle update:sendasrichdoc actionsopen supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive the input — rich or plain text, emoji, format bar, attachments, reply strip. emits built content; send is optimistic. 输入框 —— 富文本 / 纯文本、表情、格式条、附件、回复条。产出内容；发送为乐观。"
+      "searchText": "composer composer im-ui stable message input send message 输入框 消息编辑器 composer composer 输入 idle replying editing uploading offline readonly sendblocked send sendrich attach image emoji sendsticker typing cancelreply action voicesend voicestart voiceend voicecancel togglepanel togglerichmode clearedit retryupload removeupload filesdrop update:richtitle update:sendasrichdoc actionsopen recentemojichange supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive the input — rich or plain text, emoji, format bar, attachments, reply strip. emits built content; send is optimistic. 输入框 —— 富文本 / 纯文本、表情、格式条、附件、回复条。产出内容；发送为乐观。"
     },
     {
       "name": "VoiceHoldButton",
@@ -5440,7 +5461,8 @@
         "retry",
         "loaded",
         "failed",
-        "reveal"
+        "reveal",
+        "select"
       ],
       "states": [
         "loading",
@@ -5456,7 +5478,8 @@
         "retry",
         "loaded",
         "failed",
-        "reveal"
+        "reveal",
+        "select"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5498,7 +5521,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ImagePreviewModal",
-      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry loaded failed reveal supportsconfiguration supportsresponsive full-screen image viewer — zoom/pan, download with progress. 全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
+      "searchText": "imagepreviewmodal media im-ui stable media media & uploads 媒体与上传 loading ready zoomed downloading update:show primaryaction previous next retry loaded failed reveal select supportsconfiguration supportsresponsive full-screen image viewer — zoom/pan, download with progress. 全屏图片查看器 —— 缩放 / 拖动，带进度下载。"
     },
     {
       "name": "VideoPlayerModal",
@@ -8114,7 +8137,8 @@
         "qr",
         "action",
         "toggle",
-        "logout"
+        "logout",
+        "allServices"
       ],
       "states": [
         "default"
@@ -8124,7 +8148,8 @@
         "qr",
         "action",
         "toggle",
-        "logout"
+        "logout",
+        "allServices"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -8166,7 +8191,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ProfilePanel",
-      "searchText": "profilepanel profile im-ui stable profile profile 个人中心 default edit qr action toggle logout supportsconfiguration supportsresponsive account identity and host-provided destinations, with independent profile and qr actions and responsive whole-section columns. 账户身份与宿主配置的功能入口，资料与二维码独立操作，宽屏按完整分组分栏展示。"
+      "searchText": "profilepanel profile im-ui stable profile profile 个人中心 default edit qr action toggle logout allservices supportsconfiguration supportsresponsive account identity and host-provided destinations, with independent profile and qr actions and responsive whole-section columns. 账户身份与宿主配置的功能入口，资料与二维码独立操作，宽屏按完整分组分栏展示。"
     },
     {
       "name": "ProfileEditor",
@@ -10305,13 +10330,15 @@
         "状态与反馈",
         "open",
         "viewAll",
-        "focusSearch"
+        "focusSearch",
+        "lookup"
       ],
       "states": [],
       "interactions": [
         "open",
         "viewAll",
-        "focusSearch"
+        "focusSearch",
+        "lookup"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -10353,7 +10380,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#SearchResults",
-      "searchText": "searchresults feedback general-ui stable feedback feedback 状态与反馈 open viewall focussearch supportsconfiguration supportsslots search results — contact/group/message groups + highlight. 全局搜索结果 —— 联系人/群聊/聊天记录分组 + 高亮。"
+      "searchText": "searchresults feedback general-ui stable feedback feedback 状态与反馈 open viewall focussearch lookup supportsconfiguration supportsslots search results — contact/group/message groups + highlight. 全局搜索结果 —— 联系人/群聊/聊天记录分组 + 高亮。"
     },
     {
       "name": "Skeleton",
@@ -17821,7 +17848,8 @@
         "search",
         "open",
         "viewAll",
-        "cancel"
+        "cancel",
+        "lookup"
       ],
       "states": [
         "idle",
@@ -17834,7 +17862,8 @@
         "search",
         "open",
         "viewAll",
-        "cancel"
+        "cancel",
+        "lookup"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -17876,7 +17905,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#SearchPanel",
-      "searchText": "searchpanel overlay im-ui stable message search search workspace 聊天搜索 overlay overlays 浮层与弹窗 idle loading success failure stalesnapshot search open viewall cancel supportsconfiguration supportsslots supportsresponsive search field, filters, result snapshot and recovery in one panel. 组合搜索输入、筛选、结果快照与失败恢复。"
+      "searchText": "searchpanel overlay im-ui stable message search search workspace 聊天搜索 overlay overlays 浮层与弹窗 idle loading success failure stalesnapshot search open viewall cancel lookup supportsconfiguration supportsslots supportsresponsive search field, filters, result snapshot and recovery in one panel. 组合搜索输入、筛选、结果快照与失败恢复。"
     },
     {
       "name": "RecentSearches",
@@ -21530,6 +21559,112 @@
       "searchText": "brandlogo general general-ui stable general general 通用 gradient plate supportsconfiguration brand logo — the forward-leaning geometric f (skewx -9°) in two variants, gradient (brand gradient plate + white f) or plate (white plate + gradient f); one geometry on all four platforms. 品牌 logo —— 前倾几何 f（skewx -9°），gradient（品牌渐变底 + 白 f）或 plate（白底 + 渐变 f）两种变体；四端共用同一几何。"
     },
     {
+      "name": "RestoreScreen",
+      "slug": "restore-screen",
+      "category": "Account",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "restoring",
+          "restoringSlow",
+          "restoreFailed",
+          "sessionExpired"
+        ]
+      },
+      "summary": {
+        "en": "The app's own account-restore pages (P7): waiting while the identity is not known yet, the retryable failure and the expired session.",
+        "zh": "应用自己的账号恢复页（P7）：身份还没确定时的等待页、可再试的失败页和登录失效页。"
+      },
+      "aliases": [
+        "Account",
+        "Accounts & verification",
+        "账户与认证",
+        "restoring",
+        "restoringSlow",
+        "restoreFailed",
+        "sessionExpired",
+        "action"
+      ],
+      "states": [
+        "restoring",
+        "restoringSlow",
+        "restoreFailed",
+        "sessionExpired"
+      ],
+      "interactions": [
+        "action"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareRestoreScreenView"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareRestoreScreenView"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "RestoreProgress"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "FlareRestoreScreenView"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/layout/FlareRestoreScreenView.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_restore_screen_view.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/RestoreProgress.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareRestoreScreenView.swift"
+      },
+      "docs": {
+        "zh": null,
+        "en": null
+      },
+      "examples": {
+        "live": false,
+        "code": false,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#RestoreScreen",
+      "searchText": "restorescreen account  stable account accounts & verification 账户与认证 restoring restoringslow restorefailed sessionexpired action supportsconfiguration the app's own account-restore pages (p7): waiting while the identity is not known yet, the retryable failure and the expired session. 应用自己的账号恢复页（p7）：身份还没确定时的等待页、可再试的失败页和登录失效页。"
+    },
+    {
       "name": "MetricTile",
       "slug": "metric-tile",
       "category": "DataDisplay",
@@ -23221,7 +23356,8 @@
         "error",
         "disabled",
         "submit",
-        "cancelReply"
+        "cancelReply",
+        "cancel"
       ],
       "states": [
         "default",
@@ -23232,7 +23368,8 @@
       ],
       "interactions": [
         "submit",
-        "cancelReply"
+        "cancelReply",
+        "cancel"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -23243,17 +23380,26 @@
           "symbol": "FlareCommentComposer"
         },
         "flutter": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareCommentComposer"
         },
         "compose": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "CommentComposer"
         },
         "ios": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "CommentComposerView"
         }
       },
       "sourcePaths": {
-        "vue": "packages/vue-im-ui/src/components/moments/FlareCommentComposer.vue"
+        "vue": "packages/vue-im-ui/src/components/moments/FlareCommentComposer.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_comment_composer.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/CommentComposer.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/CommentComposerView.swift"
       },
       "docs": {
         "zh": "website/components/comment-composer.md",
@@ -23265,7 +23411,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#CommentComposer",
-      "searchText": "commentcomposer moments im-ui stable moments moments 圈子 default reply sending error disabled submit cancelreply supportsconfiguration detail comment composer with compact multiline input, reply context, send state and retained-draft retry. 详情底部评论输入 —— 紧凑多行、回复上下文、发送和保留草稿的失败重试。"
+      "searchText": "commentcomposer moments im-ui stable moments moments 圈子 default reply sending error disabled submit cancelreply cancel supportsconfiguration detail comment composer with compact multiline input, reply context, send state and retained-draft retry. 详情底部评论输入 —— 紧凑多行、回复上下文、发送和保留草稿的失败重试。"
     },
     {
       "name": "ResultView",

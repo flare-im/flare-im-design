@@ -294,7 +294,8 @@
       "reply",
       "edit",
       "delete",
-      "copy"
+      "copy",
+      "openSettings"
     ],
     "reserved": {
       "commandPalette": "Primary+K",
@@ -304,7 +305,8 @@
       "closeOverlay": "Escape",
       "previousConversation": "Alt+ArrowUp",
       "nextConversation": "Alt+ArrowDown",
-      "toggleDetails": "Primary+Shift+D"
+      "toggleDetails": "Primary+Shift+D",
+      "openSettings": "Primary+Comma"
     },
     "platformMapping": {
       "vue": "KeyboardEvent.metaKey || ctrlKey",

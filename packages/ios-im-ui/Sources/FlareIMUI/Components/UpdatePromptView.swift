@@ -237,8 +237,7 @@ private func flareAnnounceAtOnce(_ message: String) {
 }
 
 public extension View {
-    /// Presents `prompt` while `isPresented`: the kit's bottom sheet, its modal, or a page over a full-screen cover (a
-    /// system sheet below iOS 16.4 and on macOS, where it cannot be swiped away), by the prompt's form. A new `prompt`
+    /// Presents a kit bottom sheet, modal or full-screen prompt. An updated prompt
     /// updates the open layer in place.
     ///
     /// The scrim, the swipe and Escape call the prompt's `onLater`, and nothing else does: `isPresented` stays the host's,
@@ -281,7 +280,7 @@ struct FlareUpdatePromptPresenter: ViewModifier {
                         dismissible: prompt.dismissible, showClose: false) { prompt }
             .modifier(FlareLayerPresenter(
                 isPresented: shown(.fullscreen), presence: presence, coverKind: .modal, registers: true,
-                dismissible: false, compact: nil, allowsPush: false,
+                compact: nil, allowsPush: false,
                 resolve: { _ in .cover }, onDismiss: nil,
                 sheetLayer: { EmptyView() },
                 coverLayer: { FlareUpdatePromptPage(prompt: prompt, title: title) },
@@ -302,6 +301,5 @@ private struct FlareUpdatePromptPage: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
             .accessibilityAddTraits(.isModal)
-            .interactiveDismissDisabled(true)
     }
 }

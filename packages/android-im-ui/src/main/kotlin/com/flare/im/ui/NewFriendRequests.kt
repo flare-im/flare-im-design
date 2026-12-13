@@ -1,6 +1,7 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * New friends — friend requests with a note: incoming ones with accept / reject,
- * outgoing ones with their pending status and withdraw.
+ * outgoing ones with their pending status and withdraw. Resolved requests show their outcome without action buttons.
  * Spec: Contacts/NewFriendRequests (`NewFriendRequests`).
  *
  * [onView] receives the request id when the row itself is tapped (open the
@@ -56,61 +55,33 @@ fun NewFriendRequests(
     val declineLabel = declineLabel ?: strings.newFriendRequestsDecline
     val withdrawLabel = withdrawLabel ?: strings.newFriendRequestsWithdraw
     val colors = flareColors()
+    val app = LocalFlareAppStrings.current
     if (items.isEmpty()) {
         EmptyState(title = emptyText)
         return
     }
     LazyColumn(Modifier.fillMaxWidth()) {
         items(items, key = { it.id }) { req ->
-          val answering = pending[req.id]
-          androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
-            Row(
-                Modifier.fillMaxWidth()
-                    .then(if (newFriendRequestRowTappable(onView != null)) Modifier.clickable { onView?.invoke(req.id) } else Modifier)
-                    .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Avatar(userId = req.userId ?: req.id, displayName = req.name, avatarUrl = req.avatarUrl, size = FlareSizes.avatarSize)
-                Spacer(Modifier.width(FlareSizes.spacingMd))
-                Column(Modifier.weight(1f)) {
-                    Text(req.name, color = colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeLg.value.sp)
-                    // The message, then the source: each on a line of its own.
-                    for (line in newFriendRequestLines(req)) {
-                        Text(line, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                when (req.direction) {
-                    FriendRequestDirection.Incoming -> {
-                        // 两颗都走 kit 自己的 Button。从前这里是 Material 的 OutlinedButton +
-                        // Button:一是 kit 没有「中性的低强度」这一档(现在有了 Quiet),二是
-                        // `import androidx.compose.material3.Button` 和本包自己声明的 Button
-                        // 重名,重载按参数名静默选中 —— 写 `colors =` 就悄悄走了 Material 那个。
-                        if (onReject != null) {
-                            Button(label = declineLabel, variant = FlareButtonVariant.Quiet,
-                                size = FlareControlSize.Sm, disabled = answering != null,
-                                loading = answering == FriendRequestAnswer.Reject, onClick = { onReject(req) })
-                        }
-                        if (onReject != null && onAccept != null) Spacer(Modifier.width(FlareSizes.spacingSm))
-                        if (onAccept != null) {
-                            Button(label = acceptLabel, variant = FlareButtonVariant.Primary,
-                                size = FlareControlSize.Sm, disabled = answering != null,
-                                loading = answering == FriendRequestAnswer.Accept, onClick = { onAccept(req) })
-                        }
-                    }
-                    FriendRequestDirection.Outgoing -> {
-                        // Waiting on the other side: the status in words, withdraw only when the host can.
-                        Text(strings.newFriendRequestsPending, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp)
+            val answering = pending[req.id]
+            val outcome = requestOutcome(req.state, app, strings)
+            RequestRow(req, onView) {
+                when {
+                    outcome != null -> Text(outcome, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
+                    req.direction == FriendRequestDirection.Incoming ->
+                        IncomingActions(req, answering, acceptLabel, declineLabel, onAccept, onReject)
+                    else -> {
+                        Text(strings.newFriendRequestsPending, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
                         if (onWithdraw != null) {
                             Spacer(Modifier.width(FlareSizes.spacingSm))
                             Button(label = withdrawLabel, variant = FlareButtonVariant.Quiet,
-                                size = FlareControlSize.Sm, onClick = { onWithdraw(req) })
+                                size = FlareControlSize.Sm, disabled = answering != null,
+                                loading = answering == FriendRequestAnswer.Withdraw, onClick = { onWithdraw(req) })
                         }
                     }
                 }
             }
-            errors[req.id]?.let { message ->
-                androidx.compose.foundation.layout.Box(Modifier.padding(start = FlareSizes.spacingMd, end = FlareSizes.spacingMd, bottom = FlareSizes.spacingSm)) {
+            errors[req.id]?.takeIf { outcome == null }?.let { message ->
+                Box(Modifier.padding(start = FlareSizes.spacingMd, end = FlareSizes.spacingMd, bottom = FlareSizes.spacingSm)) {
                     StatusBanner(
                         text = message, tone = FlareStatusTone.Danger,
                         actionText = retryLabel?.takeIf { answering == null && onRetry != null },
@@ -118,10 +89,61 @@ fun NewFriendRequests(
                     )
                 }
             }
-          }
         }
     }
 }
+
+@Composable
+private fun RequestRow(req: FriendRequest, onView: ((String) -> Unit)?, actions: @Composable () -> Unit) {
+    val colors = flareColors()
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (newFriendRequestRowTappable(onView != null)) Modifier.clickable { onView?.invoke(req.id) } else Modifier)
+            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(userId = req.userId ?: req.id, displayName = req.name, avatarUrl = req.avatarUrl, size = FlareSizes.avatarSize)
+        Spacer(Modifier.width(FlareSizes.spacingMd))
+        Column(Modifier.weight(1f)) {
+            Text(req.name, color = colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeLg)
+            for (line in newFriendRequestLines(req)) {
+                Text(line, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        actions()
+    }
+}
+
+@Composable
+private fun IncomingActions(
+    req: FriendRequest, answering: FriendRequestAnswer?, acceptLabel: String, declineLabel: String,
+    onAccept: ((FriendRequest) -> Unit)?, onReject: ((FriendRequest) -> Unit)?,
+) {
+    if (onReject != null) {
+        Button(label = declineLabel, variant = FlareButtonVariant.Quiet,
+            size = FlareControlSize.Sm, disabled = answering != null,
+            loading = answering == FriendRequestAnswer.Reject, onClick = { onReject(req) })
+    }
+    if (onReject != null && onAccept != null) Spacer(Modifier.width(FlareSizes.spacingSm))
+    if (onAccept != null) {
+        Button(label = acceptLabel, variant = FlareButtonVariant.Primary,
+            size = FlareControlSize.Sm, disabled = answering != null,
+            loading = answering == FriendRequestAnswer.Accept, onClick = { onAccept(req) })
+    }
+}
+
+/** Only a pending row can be answered or withdrawn. Unknown states have no action. */
+internal fun requestOutcome(state: FriendRequestState, app: FlareAppStrings, strings: FlareStrings): String? =
+    when (state) {
+        FriendRequestState.Sending -> strings.messageSending
+        FriendRequestState.Pending -> null
+        FriendRequestState.Accepted -> app.contactsAccepted
+        FriendRequestState.Rejected -> app.contactsRejected
+        FriendRequestState.Cancelled -> app.contactsCancelled
+        FriendRequestState.Expired -> strings.messageExpired
+        FriendRequestState.Unknown -> app.previewUnknown
+    }
 
 /** Row-level tap is only wired when the host supplied [NewFriendRequests]' `onView`. */
 internal fun newFriendRequestRowTappable(hasOnView: Boolean): Boolean = hasOnView

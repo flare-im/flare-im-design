@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import '../models/directory_data.dart';
+import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_contact_item.dart';
@@ -22,6 +26,12 @@ import 'flare_empty_state.dart';
 /// a reason only the host knows (a filter, a permission, an invitation to add someone).
 /// [activeId] is the contact a neighbouring pane is showing; its row is marked
 /// current so a two-pane layout shows which row the detail belongs to.
+///
+/// The index bar gives every letter a target at least
+/// [FlareSizes.touchTargetMin] square that grows with the text scale and reads
+/// 跳到 {letter}. When the letters do not fit at that size, a target stands for
+/// a run of letters (the rest of the run are its accessibility actions) and a
+/// vertical drag over the bar reaches every letter.
 class FlareContactList extends StatefulWidget {
   const FlareContactList({
     super.key,
@@ -177,31 +187,132 @@ class _FlareContactListState extends State<FlareContactList> {
         if (widget.indexed && groups.length > 1)
           Align(
             alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 2),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final g in groups)
-                    GestureDetector(
-                      onTap: () => _jump(g.key),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 1),
+            child: _ContactIndexBar(
+              letters: [for (final g in groups) g.key],
+              onJump: _jump,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The side index: [letters] spread over as many targets as fit, each at least
+/// the touch target minimum (and as tall as the scaled letter), each a run of
+/// letters labelled by its first, middle or last one.
+class _ContactIndexBar extends StatefulWidget {
+  const _ContactIndexBar({required this.letters, required this.onJump});
+
+  final List<String> letters;
+  final ValueChanged<String> onJump;
+
+  @override
+  State<_ContactIndexBar> createState() => _ContactIndexBarState();
+}
+
+class _ContactIndexBarState extends State<_ContactIndexBar> {
+  /// The letter the current drag is on, so a drag jumps once per letter.
+  String? _dragged;
+
+  static List<({List<String> run, String label})> _slots(
+    List<String> letters,
+    int count,
+  ) => [
+    for (var i = 0; i < count; i++)
+      () {
+        final run = letters.sublist(
+          i * letters.length ~/ count,
+          (i + 1) * letters.length ~/ count,
+        );
+        final label = i == 0
+            ? run.first
+            : i == count - 1
+            ? run.last
+            : run[(run.length - 1) ~/ 2];
+        return (run: run, label: label);
+      }(),
+  ];
+
+  void _dragTo(
+    double y,
+    List<({List<String> run, String label})> slots,
+    double side,
+  ) {
+    final index = (y / side).floor().clamp(0, slots.length - 1);
+    final run = slots[index].run;
+    final letter =
+        run[((y - index * side) * run.length / side).floor().clamp(
+          0,
+          run.length - 1,
+        )];
+    if (letter == _dragged) return;
+    _dragged = letter;
+    widget.onJump(letter);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final strings = FlareAppStrings.of(context);
+    final side = math.max(
+      FlareSizes.touchTargetMin,
+      MediaQuery.textScalerOf(context).scale(FlareSizes.fontSize2xs) *
+          FlareSizes.lineHeightNormal,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final count = math.min(
+          widget.letters.length,
+          (constraints.maxHeight / side).floor(),
+        );
+        if (count <= 0) return const SizedBox.shrink();
+        final slots = _slots(widget.letters, count);
+        return GestureDetector(
+          onVerticalDragStart: (d) {
+            _dragged = null;
+            _dragTo(d.localPosition.dy, slots, side);
+          },
+          onVerticalDragUpdate: (d) => _dragTo(d.localPosition.dy, slots, side),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final slot in slots)
+                Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: strings.contactsIndexLetter(letter: slot.label),
+                  onTap: () => widget.onJump(slot.label),
+                  customSemanticsActions: {
+                    for (final other in slot.run)
+                      if (other != slot.label)
+                        CustomSemanticsAction(
+                          label: strings.contactsIndexLetter(letter: other),
+                        ): () =>
+                            widget.onJump(other),
+                  },
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => widget.onJump(slot.label),
+                    child: SizedBox.square(
+                      dimension: side,
+                      child: Center(
                         child: Text(
-                          g.key,
+                          slot.label,
                           style: TextStyle(
                             color: colors.primaryText,
                             fontSize: FlareSizes.fontSize2xs,
                             fontWeight: FontWeight.w600,
+                            height: FlareSizes.lineHeightNormal,
                           ),
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
+                  ),
+                ),
+            ],
           ),
-      ],
+        );
+      },
     );
   }
 }

@@ -36,6 +36,23 @@
   container: flare-composer / inline-size;
 }
 
+/* P6-2: editor focus speaks through the bar's one top line. Pointer focus only strengthens it a
+   little; keyboard focus draws the 2px brand line over it. Neither changes the bar's size. */
+.composer.composer-studio.composer--focus-pointer {
+  border-block-start-color: var(--flare-color-border-hover);
+}
+
+.composer.composer-studio.composer--focus-keyboard::before {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: -1px;
+  z-index: 1;
+  height: var(--flare-size-component-focus-ring-width);
+  background: var(--studio-accent);
+  content: "";
+  pointer-events: none;
+}
+
 .composer-studio,
 .composer-studio *,
 .composer-studio *::before,
@@ -124,6 +141,28 @@
 
 .composer-studio.composer .composer-input-row::before {
   content: none;
+}
+
+/* P6-1: a hidden one-line copy of the draft at the editor's font; useComposerRows reads its width.
+   Its inline padding is the one-row chrome: the input row's own on a narrow composer, and on a wide
+   one the one-row input inset plus the toolbar's inset. */
+.composer-studio.composer .composer-row-measure {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: none;
+  padding-block: 0;
+  padding-inline: inherit;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: pre;
+  font-family: var(--flare-component-font-family);
+  font-size: var(--flare-size-font-size-xl);
+}
+
+.composer-studio.composer--wide .composer-row-measure {
+  padding-inline: calc(var(--flare-size-spacing-md) + var(--flare-size-spacing-2xs));
 }
 
 .composer-studio.composer .composer-editor-area > .composer-format-strip,
@@ -562,8 +601,9 @@
   display: none;
 }
 
-.composer-studio.composer--wide .composer-field--multiline .composer-editor-area,
-.composer-studio.composer--wide .composer-field--context .composer-editor-area {
+/* P6-1: two rows only when the draft does not fit beside the buttons or holds a line break
+   (useComposerRows). A reply, an edit, rich mode or an enlarged input no longer force them. */
+.composer-studio.composer--wide .composer-field--multiline .composer-editor-area {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -572,8 +612,7 @@
   padding: 9px var(--flare-size-spacing-2md);
 }
 
-.composer-studio.composer--wide .composer-field--multiline .composer-toolbar,
-.composer-studio.composer--wide .composer-field--context .composer-toolbar {
+.composer-studio.composer--wide .composer-field--multiline .composer-toolbar {
   grid-column: 1;
   justify-self: stretch;
   justify-content: flex-end;
@@ -626,6 +665,42 @@
 .composer-studio.composer--panels-above .composer-media-surface :deep(.panel-tabbar) {
   flex: 0 0 auto;
   padding: 2px var(--flare-size-spacing-2sm);
+}
+
+/* An enlarged input on one row keeps its buttons at the bottom, next to where the text ends. */
+.composer.composer-studio.composer--wide.composer--input-expanded .composer-toolbar {
+  align-self: end;
+}
+
+/* P6-4: on a pointer layout the emoji and "+" panels are popovers over the messages, opened upward from
+   their own key (useComposerPopover measures it): end edges aligned, then clamped into the composer's
+   width. They shrink with a narrow window and with the room above the key. @ stays the strip above. */
+.composer-studio.composer--panels-above .composer-popover {
+  --composer-panel-width: var(--flare-size-component-composer-panel-width);
+  inset-block-end: calc(var(--composer-panel-bottom, 100%) + var(--flare-size-spacing-xs));
+  inset-inline-start: auto;
+  inset-inline-end: clamp(var(--flare-size-spacing-sm), var(--composer-panel-end, 0px), calc(100% - var(--composer-panel-width) - var(--flare-size-spacing-sm)));
+  width: min(var(--composer-panel-width), calc(100% - 2 * var(--flare-size-spacing-sm)));
+  max-height: calc(var(--composer-panel-room, 40dvh) - 2 * var(--flare-size-spacing-sm));
+  border-block-end: 1px solid var(--flare-component-composer-border);
+  border-radius: var(--studio-radius);
+  box-shadow: var(--flare-shadow-lg);
+}
+
+.composer-studio.composer--panels-above .composer-media-surface.composer-popover {
+  --composer-panel-width: var(--flare-size-component-emoji-panel-width);
+  height: min(var(--flare-size-component-emoji-panel-height), calc(var(--composer-panel-room, 40dvh) - 2 * var(--flare-size-spacing-sm)));
+  max-height: none;
+}
+
+.composer-studio.composer--panels-above .composer-media-surface.composer-popover :deep(.composer-emoji-sticker-panel) {
+  height: 100%;
+  max-height: none;
+  border-top: 0;
+}
+
+.composer-studio.composer--panels-above .composer-media-surface.composer-popover :deep(.panel-scroll) {
+  height: auto;
 }
 
 .composer.composer-studio.composer--wide.composer--input-expanded .composer-editor-area {

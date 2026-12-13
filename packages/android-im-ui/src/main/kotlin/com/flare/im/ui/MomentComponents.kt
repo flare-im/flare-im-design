@@ -24,28 +24,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Public
@@ -174,7 +161,7 @@ fun CommentThread(
             if (foldLines > 0 && (overflows || expanded)) {
                 Text(
                     if (expanded) strings.collapse else strings.expand, color = colors.primaryText, fontSize = FlareSizes.fontSizeSm,
-                    modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded }.padding(vertical = 2.dp),
+                    modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded }.padding(vertical = FlareSizes.spacing3xs),
                 )
             }
         } }
@@ -220,9 +207,9 @@ fun MomentActionPopover(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = null,
-                    tint = colors.textPrimary, modifier = Modifier.size(16.dp))
+                    tint = colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
                 Spacer(Modifier.width(5.dp))
-                Text(if (liked) flareStrings().unlike else flareStrings().like, color = colors.textPrimary, fontSize = 13.sp)
+                Text(if (liked) flareStrings().unlike else flareStrings().like, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd)
             }
             separator = true
         }
@@ -233,9 +220,9 @@ fun MomentActionPopover(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null,
-                    tint = colors.textPrimary, modifier = Modifier.size(16.dp))
+                    tint = colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
                 Spacer(Modifier.width(5.dp))
-                Text(flareStrings().comment, color = colors.textPrimary, fontSize = 13.sp)
+                Text(flareStrings().comment, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd)
             }
             separator = true
         }
@@ -246,9 +233,9 @@ fun MomentActionPopover(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.DeleteOutline, contentDescription = null,
-                    tint = colors.errorText, modifier = Modifier.size(16.dp))
+                    tint = colors.errorText, modifier = Modifier.size(FlareSizes.iconSizeSm))
                 Spacer(Modifier.width(5.dp))
-                Text(flareStrings().delete, color = colors.errorText, fontSize = 13.sp)
+                Text(flareStrings().delete, color = colors.errorText, fontSize = FlareSizes.fontSizeMd)
             }
         } else if (canReport) {
             // 举报不销毁我自己的东西，所以用常规色：危险色留给「这会删掉你的东西」。
@@ -258,9 +245,9 @@ fun MomentActionPopover(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(flareIconVector("report"), contentDescription = null,
-                    tint = colors.textPrimary, modifier = Modifier.size(16.dp))
+                    tint = colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
                 Spacer(Modifier.width(5.dp))
-                Text(flareStrings().report, color = colors.textPrimary, fontSize = 13.sp)
+                Text(flareStrings().report, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd)
             }
         }
     }
@@ -344,7 +331,7 @@ fun MomentsCoverHeader(
                         .padding(horizontal = 11.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(flareIconVector("image"), contentDescription = null, tint = hint, modifier = Modifier.size(FlareSizes.spacing2md))
+                    Icon(flareIconVector("image"), contentDescription = null, tint = hint, modifier = Modifier.size(FlareSizes.iconSizeXs))
                     Spacer(Modifier.width(FlareSizes.spacingXs))
                     Text(flareStrings().changeCover, color = hint, fontSize = FlareSizes.fontSizeSm)
                 }
@@ -456,10 +443,12 @@ fun MomentComposer(
     onRetry: ((String) -> Unit)? = null,
     onLocationChange: ((String?) -> Unit)? = null,
     locationPlaceholder: String? = null,
+    /** Optional window-owned draft for a composer that can leave composition during root navigation. */
+    draft: androidx.compose.runtime.MutableState<String> = remember { mutableStateOf("") },
 ) {
     val colors = flareColors()
     val strings = flareStrings()
-    var text by remember { mutableStateOf("") }
+    var text by draft
     val uploading = imageStates.any { it == FlareImageUploadState.Uploading || it == FlareImageUploadState.Empty }
     val canPost = (text.trim().isNotEmpty() || images.isNotEmpty()) && !busy && !uploading
     val focus = remember { FocusRequester() }
@@ -493,13 +482,13 @@ fun MomentComposer(
             BasicTextField(
                 value = text, onValueChange = { text = it },
                 enabled = !busy,
-                textStyle = TextStyle(color = colors.textPrimary, fontSize = 15.sp),
+                textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl),
                 cursorBrush = SolidColor(colors.primary),
                 minLines = 3, maxLines = if (page) 8 else Int.MAX_VALUE,
                 modifier = Modifier.fillMaxWidth().focusRequester(focus)
                     .then(if (page) Modifier else Modifier.heightIn(min = 96.dp)).padding(FlareSizes.spacing2md),
                 decorationBox = { inner ->
-                    if (text.isEmpty()) Text(strings.momentTextHint, color = colors.textTertiary, fontSize = 15.sp)
+                    if (text.isEmpty()) Text(strings.momentTextHint, color = colors.textTertiary, fontSize = FlareSizes.fontSizeXl)
                     inner()
                 },
             )
@@ -542,171 +531,6 @@ fun MomentComposer(
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
             composerRow(colors, Icons.Outlined.Public, visibility ?: strings.pickVisibility) { if (!busy) onPickVisibility?.invoke() }
         }
-    }
-}
-
-/** One picked image in the composer: its upload state over the thumbnail, remove, retry and preview. */
-@Composable
-private fun ComposerImageTile(
-    url: String,
-    state: FlareImageUploadState,
-    busy: Boolean,
-    onRemove: (() -> Unit)?,
-    onRetry: (() -> Unit)?,
-    onOpen: (() -> Unit)?,
-    modifier: Modifier,
-) {
-    val colors = flareColors()
-    val strings = flareStrings()
-    val status = when (state) {
-        FlareImageUploadState.Empty -> strings.pluginFileSelected
-        FlareImageUploadState.Uploading -> strings.pluginFileUploading
-        FlareImageUploadState.Uploaded -> strings.pluginFileUploaded
-        FlareImageUploadState.Failed -> strings.retry
-    }
-    Box(
-        modifier.aspectRatio(1f).clip(RoundedCornerShape(FlareSizes.radiusMd)).background(colors.bgSecondary)
-            .semantics { stateDescription = status }
-            .then(if (onOpen != null) Modifier.clickable(onClickLabel = strings.pluginFilePreview, onClick = onOpen) else Modifier),
-    ) {
-        AsyncImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        if (state != FlareImageUploadState.Uploaded) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
-        when (state) {
-            FlareImageUploadState.Uploading -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(22.dp), color = Color.White, strokeWidth = 2.dp)
-            FlareImageUploadState.Failed -> FlareIconControl(label = strings.retry, onClick = onRetry, modifier = Modifier.align(Alignment.Center)) {
-                Icon(flareIconVector("refresh"), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-            }
-            else -> Unit
-        }
-        if (state != FlareImageUploadState.Uploading && !busy) {
-            // The 18 dp disc stays in the corner; its 48 dp target is a square anchored to the same corner.
-            FlareIconControl(
-                label = strings.removeImage,
-                onClick = onRemove,
-                modifier = Modifier.align(Alignment.TopEnd),
-                shape = RoundedCornerShape(FlareSizes.radiusMd),
-            ) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).padding(2.dp).size(18.dp).clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.55f)),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(flareIconVector("close"), contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp)) }
-            }
-        }
-    }
-}
-
-/** The location row edited in place: ✓ or Done confirms (empty clears), ✕ or Escape puts the old value back. */
-@Composable
-private fun ComposerLocationRow(location: String?, placeholder: String, enabled: Boolean, onChange: (String?) -> Unit) {
-    val colors = flareColors()
-    val strings = flareStrings()
-    var editing by remember { mutableStateOf(false) }
-    var draft by remember { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    if (!editing) {
-        composerRow(colors, Icons.Outlined.LocationOn, location ?: placeholder) { if (enabled) { draft = location.orEmpty(); editing = true } }
-        return
-    }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    val confirm = { onChange(draft.trim().ifEmpty { null }); editing = false }
-    Row(
-        Modifier.fillMaxWidth().padding(start = FlareSizes.spacing2md, end = FlareSizes.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(FlareSizes.spacing2sm))
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (draft.isEmpty()) Text(placeholder, color = colors.textTertiary, fontSize = 14.sp)
-            BasicTextField(
-                value = draft, onValueChange = { draft = it }, singleLine = true,
-                textStyle = TextStyle(color = colors.textPrimary, fontSize = 14.sp),
-                cursorBrush = SolidColor(colors.primary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { confirm() }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
-                    if (event.key == Key.Escape && event.type == KeyEventType.KeyUp) { editing = false; true } else false
-                },
-            )
-        }
-        FlareIconControl(label = strings.confirmAction, onClick = confirm) {
-            Icon(flareIconVector("check"), contentDescription = null, tint = colors.primaryText, modifier = Modifier.size(18.dp))
-        }
-        FlareIconControl(label = strings.cancel, onClick = { editing = false }) {
-            Icon(flareIconVector("close"), contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
-        }
-    }
-}
-
-// MARK: - CommentComposer
-
-/**
- * The comment box under a moment's detail. Spec: Moments/CommentComposer (`FlareCommentComposer.vue`).
- *
- * The host holds the draft ([value]) — per moment, so it survives closing and reopening the detail. [replyToName] shows
- * the 回复 name：[replyToExcerpt] strip with a cancel ([onCancelReply]); [error] is the last failure, shown above the field,
- * after which the send key reads 重试. The field grows from 1 to 3 lines, takes at most [maxLength] characters and counts
- * them from 80 %. Enter is a new line, Ctrl/Cmd+Enter or the send key sends; an empty draft cannot. While [busy]
- * nothing is editable.
- */
-@Composable
-fun CommentComposer(
-    value: String,
-    onValueChange: (String) -> Unit,
-    onSend: () -> Unit,
-    placeholder: String? = null,
-    replyToName: String? = null,
-    replyToExcerpt: String? = null,
-    onCancelReply: (() -> Unit)? = null,
-    error: String? = null,
-    busy: Boolean = false,
-    maxLength: Int = 500,
-) {
-    val colors = flareColors()
-    val strings = flareStrings()
-    val canSend = value.trim().isNotEmpty() && !busy
-    Column(Modifier.fillMaxWidth().background(colors.bgPrimary).padding(FlareSizes.spacingSm), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-        if (replyToName != null) Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(color = colors.textTertiary)) { append(strings.momentReplyTo + " ") }
-                    withStyle(SpanStyle(color = colors.primaryText)) { append(replyToName) }
-                    if (!replyToExcerpt.isNullOrEmpty()) withStyle(SpanStyle(color = colors.textTertiary)) { append("：$replyToExcerpt") }
-                },
-                fontSize = FlareSizes.fontSizeSm, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-            )
-            if (onCancelReply != null) FlareIconControl(label = strings.cancelReply, onClick = onCancelReply, enabled = !busy) {
-                Icon(flareIconVector("close"), contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
-            }
-        }
-        if (error != null) Text(error, color = colors.errorText, fontSize = FlareSizes.fontSizeSm)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-            Box(Modifier.weight(1f).onPreviewKeyEvent { event ->
-                val send = event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)
-                if (send && event.type == KeyEventType.KeyUp && canSend) onSend()
-                send
-            }) {
-                Textarea(
-                    value = value, placeholder = placeholder, size = FlareControlSize.Sm, rows = 1, maxRows = 3,
-                    showCount = value.length >= maxLength * 4 / 5, maxlength = maxLength, disabled = busy,
-                    onChange = { onValueChange(it.take(maxLength)) },
-                )
-            }
-            Button(label = if (error != null) strings.retry else strings.send, size = FlareControlSize.Sm,
-                disabled = !canSend, loading = busy, onClick = onSend)
-        }
-    }
-}
-
-@Composable
-private fun composerRow(colors: FlareColors, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = FlareSizes.spacing2md, vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(FlareSizes.spacing2sm))
-        Text(label, color = colors.textSecondary, fontSize = 14.sp)
     }
 }
 
@@ -775,7 +599,7 @@ fun MomentCard(
                 },
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(FlareSizes.spacingMd))
         Column(Modifier.weight(1f)) {
             Text(moment.author.name, color = colors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSizeXl,
                 modifier = if (onSelectAuthor != null) Modifier.clickable(role = Role.Button) { onSelectAuthor(moment.author.id) } else Modifier)
@@ -787,7 +611,7 @@ fun MomentCard(
                 val long = !detail && text.length > MOMENT_FOLD_CHARS
                 Text(
                     if (folded && long) text.take(MOMENT_FOLD_CHARS) + "…" else text,
-                    color = colors.textPrimary, fontSize = 15.sp,
+                    color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl,
                     maxLines = if (folded) MOMENT_FOLD_LINES else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                     onTextLayout = { if (folded) overflows = it.hasVisualOverflow },
                     modifier = Modifier.padding(top = FlareSizes.spacingXs),
@@ -806,11 +630,11 @@ fun MomentCard(
                 Row(Modifier.padding(top = FlareSizes.spacingSm), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = colors.primaryText.copy(alpha = 0.8f), modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(3.dp))
-                    Text(it, color = colors.primaryText.copy(alpha = 0.8f), fontSize = 12.sp)
+                    Text(it, color = colors.primaryText.copy(alpha = 0.8f), fontSize = FlareSizes.fontSizeSm)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = FlareSizes.spacing2sm), verticalAlignment = Alignment.CenterVertically) {
-                Text(moment.time ?: "", color = colors.textTertiary, fontSize = 12.sp)
+                Text(moment.time ?: "", color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
                 Spacer(Modifier.weight(1f))
                 if (menuOpen && hasActions) {
                     MomentActionPopover(
@@ -822,7 +646,7 @@ fun MomentCard(
                         onDelete = { menuOpen = false; onDelete?.invoke() },
                         onReport = { menuOpen = false; onReport?.invoke() },
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(FlareSizes.spacing2xs))
                 }
                 // 30×24 drawn, a touch target taken (Vue: 24 visible, 48 hit area).
                 if (hasActions) Box(
@@ -833,7 +657,7 @@ fun MomentCard(
                         Modifier.size(width = 30.dp, height = 24.dp).clip(RoundedCornerShape(FlareSizes.radiusSm))
                             .background(if (menuOpen) colors.bgSelected else colors.bgSecondary),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Outlined.MoreHoriz, contentDescription = flareStrings().more, tint = if (menuOpen) colors.primaryText else colors.textSecondary, modifier = Modifier.size(16.dp)) }
+                    ) { Icon(Icons.Outlined.MoreHoriz, contentDescription = flareStrings().more, tint = if (menuOpen) colors.primaryText else colors.textSecondary, modifier = Modifier.size(FlareSizes.iconSizeSm)) }
                 }
             }
             if (detail || moment.likes.isNotEmpty() || moment.comments.isNotEmpty()) {
@@ -845,7 +669,7 @@ fun MomentCard(
                 ) {
                     if (moment.likes.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = colors.errorText, modifier = Modifier.size(FlareSizes.spacing2md))
+                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = colors.errorText, modifier = Modifier.size(FlareSizes.iconSizeXs))
                             Spacer(Modifier.width(FlareSizes.spacing2xs))
                             // Each liker is its own control when the host opens people; otherwise the names are text.
                             FlowRow {

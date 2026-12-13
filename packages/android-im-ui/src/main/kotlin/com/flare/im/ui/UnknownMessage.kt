@@ -1,15 +1,12 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,7 +16,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** What to show for a message this client cannot render. Spec: Message/UnknownMessage. */
@@ -56,6 +52,10 @@ fun unknownMessagePresentation(
     )
 }
 
+/** Only offer a labelled action that the host can handle. */
+internal fun unknownMessageAction(actionText: String, onAction: (() -> Unit)?): (() -> Unit)? =
+    onAction?.takeIf { actionText.isNotBlank() }
+
 /** Body for a message whose content type this client cannot render. */
 @Suppress("NAME_SHADOWING")
 @OptIn(ExperimentalLayoutApi::class)
@@ -77,8 +77,6 @@ fun UnknownMessage(
     val diagnosticLabel = diagnosticLabel ?: strings.unknownMessageDiagnostic
     val colors = flareColors()
     val p = unknownMessagePresentation(contentType, label, summary, hint, unsupportedText)
-    // No handler (or no label) means the host cannot act, so no button is offered.
-    val showsAction = onAction != null && actionText.isNotBlank()
     val secondary = if (isSelf) Color.Unspecified else colors.textSecondary
     val tertiary = if (isSelf) Color.Unspecified else colors.textTertiary
 
@@ -87,7 +85,7 @@ fun UnknownMessage(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
         ) {
-            FlareIcon("info", size = 16.dp, tint = secondary.takeIf { it != Color.Unspecified })
+            FlareIcon("info", size = FlareSizes.iconSizeSm, tint = secondary.takeIf { it != Color.Unspecified })
             Text(
                 p.title,
                 color = secondary,
@@ -114,14 +112,15 @@ fun UnknownMessage(
                 )
             }
         }
-        if (showsAction) {
-            OutlinedButton(
-                onClick = { onAction?.invoke() },
-                modifier = Modifier.padding(top = 2.dp).defaultMinSize(minHeight = 48.dp),
-                shape = RoundedCornerShape(FlareSizes.radiusMd),
-                border = BorderStroke(1.dp, colors.borderPrimary),
-            ) {
-                Text(actionText, fontSize = FlareSizes.fontSizeMd.value.sp)
+        unknownMessageAction(actionText, onAction)?.let { action ->
+            Box(Modifier.padding(top = FlareSizes.spacing3xs)) {
+                Button(
+                    label = actionText,
+                    variant = FlareButtonVariant.Secondary,
+                    size = FlareControlSize.Sm,
+                    maintainTouchTarget = true,
+                    onClick = action,
+                )
             }
         }
     }

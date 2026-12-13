@@ -22,10 +22,8 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -275,11 +273,7 @@ fun StorageUsage(
                     .semantics { contentDescription = loadingText },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularProgressIndicator(
-                    Modifier.size(FlareSizes.spacing2md),
-                    color = colors.textTertiary,
-                    strokeWidth = 2.dp,
-                )
+                BusySpinner(FlareSizes.iconSizeSm, colors.textTertiary)
                 Spacer(Modifier.width(5.dp))
                 Text(loadingText, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp)
             }
@@ -395,7 +389,7 @@ private fun StorageRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.size(32.dp).clip(CircleShape).background(colors.primary.copy(alpha = 0.10f)),
+                Modifier.size(FlareSizes.iconSizeXl).clip(CircleShape).background(colors.primary.copy(alpha = FlareOpacity.tintWeak)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Outlined.Description, null, Modifier.size(18.dp), tint = colors.primaryText)
@@ -420,11 +414,7 @@ private fun StorageRow(
                     Modifier.semantics { contentDescription = clearingText },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularProgressIndicator(
-                        Modifier.size(FlareSizes.spacing2md),
-                        color = colors.textTertiary,
-                        strokeWidth = 2.dp,
-                    )
+                    BusySpinner(FlareSizes.iconSizeSm, colors.textTertiary)
                     Spacer(Modifier.width(5.dp))
                     Text(
                         clearingText,
@@ -458,14 +448,9 @@ private fun StorageRow(
         }
 
         if (share != null) {
-            LinearProgressIndicator(
-                progress = { share.toFloat() },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 44.dp, top = FlareSizes.spacingXs)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(FlareSizes.radiusFull)),
-                color = colors.primaryText,
-                trackColor = colors.bgSecondary,
+            ProgressBar(
+                value = share, label = category.label,
+                modifier = Modifier.padding(start = FlareSizes.iconSizeXl + FlareSizes.spacingMd, top = FlareSizes.spacingXs),
             )
         }
 

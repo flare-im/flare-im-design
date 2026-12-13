@@ -4,6 +4,7 @@ import { defineComponent, h } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import FlareContactItem from "./FlareContactItem.vue";
 import FlareContactList from "./FlareContactList.vue";
+import { contactIndexVisibleLetters } from "../../utils/contactIndex";
 
 const people = [
   { id: "u1", name: "Ann", signature: "Design" },
@@ -160,6 +161,40 @@ describe("FlareContactList index", () => {
     await buttons[2].trigger("click");
     expect(scrolled).toHaveBeenCalledTimes(1);
     page.unmount();
+  });
+
+  // P4-7: a drag over the index reaches every letter, the folded ones included.
+  it("jumps to the letter under a drag over the index", async () => {
+    const wrapper = mount(FlareContactList, { props: { items: contacts }, attachTo: document.body });
+    const nav = wrapper.get("nav.flare-contact-list__idx");
+    (nav.element as HTMLElement).getBoundingClientRect = () => ({ top: 0, height: 400, left: 0, width: 44, right: 44, bottom: 400, x: 0, y: 0, toJSON: () => ({}) });
+    const scrolled: string[] = [];
+    for (const head of wrapper.findAll("[data-index-letter]")) {
+      (head.element as HTMLElement).scrollIntoView = () => scrolled.push(head.attributes("data-index-letter")!);
+    }
+    await nav.trigger("pointerdown", { pointerId: 1, clientY: 10 });
+    await nav.trigger("pointermove", { pointerId: 1, clientY: 250 });
+    await nav.trigger("pointermove", { pointerId: 1, clientY: 260 });
+    await nav.trigger("pointerup", { pointerId: 1, clientY: 260 });
+    await nav.trigger("pointermove", { pointerId: 1, clientY: 390 });
+    expect(scrolled).toEqual(["A", "Z"]);
+    wrapper.unmount();
+  });
+});
+
+describe("contactIndexVisibleLetters", () => {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
+  it("draws every letter when they fit", () => {
+    expect([...contactIndexVisibleLetters(letters, 27)]).toEqual(letters);
+    expect([...contactIndexVisibleLetters(letters, Number.POSITIVE_INFINITY)]).toEqual(letters);
+  });
+  it("keeps the first and the last and spaces the rest when they do not", () => {
+    const shown = [...contactIndexVisibleLetters(letters, 7)];
+    expect(shown).toHaveLength(7);
+    expect(shown[0]).toBe("A");
+    expect(shown.at(-1)).toBe("#");
+    expect(shown).toEqual(["A", "E", "J", "N", "R", "W", "#"]);
+    expect([...contactIndexVisibleLetters(letters, 1)]).toEqual(["A", "#"]);
   });
 });
 

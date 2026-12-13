@@ -133,7 +133,7 @@ final class SettingsRowKindTests: XCTestCase {
 final class DefaultCopyLanguageTests: XCTestCase {
     func testTheDefaultNavigationComesFromTheStringsTable() {
         XCTAssertEqual(flareDefaultIMNavigation().map(\.label), ["消息", "通讯录", "我"])
-        XCTAssertEqual(flareDefaultContactNavigation().map(\.label), ["好友", "群聊", "新的朋友", "收藏"])
+        XCTAssertEqual(flareDefaultContactNavigation().map(\.label), ["好友", "群组", "新的朋友", "收藏"])
         var custom = FlareStrings()
         custom.navChats = "Chats"
         custom.navFriends = "Friends"

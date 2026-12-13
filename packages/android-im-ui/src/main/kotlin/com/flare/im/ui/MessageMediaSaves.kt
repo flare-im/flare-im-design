@@ -33,11 +33,10 @@ interface FlareMessageMediaSaveHost {
 }
 
 /**
- * The key a saved picture, video, voice clip or file is recorded under: its address, else its local copy. Null for
- * anything else, and for a picture of an album — one key cannot stand for its pictures, so an album keeps its own save flow.
+ * The key a picture, video, voice clip or file is recorded under. An album itself never has a key.
  */
 fun flareMediaSaveKey(message: FlareMessageData, content: FlareMessageContent): String? {
-    if (message.isRecalled || message.content is FlareImageGroupContent) return null
+    if (flareMediaDownloadStateKey(message, content) == null) return null
     val key = when (content) {
         is FlareImageContent -> content.url.ifBlank { content.localPath.orEmpty() }
         is FlareVideoContent -> content.url.ifBlank { content.localPath.orEmpty() }
@@ -66,37 +65,55 @@ class FlareMessageMediaSaves(
 
     private val asked = HashSet<String>()
     private var queue: Job? = null
+    // Only a deliberate failed attempt has UI state when the host cannot resolve a receipt key.
+    private var unresolved by mutableStateOf(emptySet<String>())
 
-    /** The list's `mediaDownloadStates` for [messages]: each message's state by its id, idle ones left out. */
+    /** The list's keys are per row / tile. The host's keys identify actual saved copies across rows. */
+    private inline fun eachKey(messages: List<FlareMessageData>, visit: (String, String?) -> Unit) {
+        for (message in messages) {
+            if (!message.canShowMedia) continue
+            val content = message.content
+            if (content is FlareImageGroupContent) {
+                content.images.forEachIndexed { index, image ->
+                    visit(albumDownloadStateKey(message.id, index), keyOf(message, image))
+                }
+            } else if (flareMediaDownloadStateKey(message, content) != null) {
+                visit(message.id, keyOf(message, content))
+            }
+        }
+    }
+
     fun states(messages: List<FlareMessageData>): Map<String, FlareMediaDownloadState> {
         val states = byKey
-        if (states.isEmpty()) return emptyMap()
+        if (states.isEmpty() && unresolved.isEmpty()) return emptyMap()
         return buildMap {
-            for (message in messages) {
-                val key = keyOf(message, message.content) ?: continue
-                states[key]?.let { put(message.id, it) }
+            eachKey(messages) { row, key ->
+                if (key != null) states[key]?.let { put(row, it) }
+                else if (row in unresolved) put(row, FlareMediaDownloadState(FlareMediaDownloadStatus.Failed))
             }
         }
     }
 
     /** Whether [message]'s media is saved here: its menu offers "show in folder" in place of "save" (`mediaSaved`). */
-    fun isSaved(message: FlareMessageData): Boolean =
-        keyOf(message, message.content)?.let { byKey[it]?.isSaved } == true
+    fun isSaved(message: FlareMessageData, content: FlareMessageContent = message.content): Boolean =
+        keyOf(message, content)?.let { byKey[it]?.isSaved } == true
 
     /** Asks the host once per new key in [messages] whether it is saved, one at a time: a long history fans out nothing. */
     fun track(messages: List<FlareMessageData>) {
-        for (message in messages) {
-            val key = keyOf(message, message.content) ?: continue
-            if (!asked.add(key)) continue
-            val previous = queue
-            queue = scope.launch {
-                previous?.join()
-                if (byKey[key] != null) return@launch
+        val pending = mutableListOf<String>()
+        eachKey(messages) { _, key -> if (key != null && asked.add(key)) pending.add(key) }
+        if (pending.isEmpty()) return
+        val previous = queue
+        queue = scope.launch {
+            previous?.join()
+            for (key in pending) {
+                if (byKey[key] != null) continue
                 val saved = try {
                     host.isSaved(key)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
+                    asked.remove(key)
                     false
                 }
                 if (saved && byKey[key] == null) set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Done))
@@ -106,8 +123,14 @@ class FlareMessageMediaSaves(
 
     /** The list's `onMediaDownload`: saves [content]; a second press while it runs does nothing. */
     fun download(message: FlareMessageData, content: FlareMessageContent) {
-        val key = keyOf(message, content) ?: return
-        if (byKey[key]?.isDownloading == true) return
+        val row = flareMediaDownloadStateKey(message, content) ?: return
+        val key = keyOf(message, content)
+        if (key == null) {
+            unresolved = unresolved + row
+            return
+        }
+        if (row in unresolved) unresolved = unresolved - row
+        if (byKey[key]?.isDownloading == true || byKey[key]?.isSaved == true) return
         set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Downloading))
         scope.launch {
             val next = try {
@@ -121,17 +144,18 @@ class FlareMessageMediaSaves(
                 set(key, null)
                 throw cancelled
             } catch (_: Exception) {
-                // The host said why; the key offers the download again.
+                // The row and the active viewer both render the failure inline.
                 FlareMediaDownloadState(FlareMediaDownloadStatus.Failed)
             }
             set(key, next)
         }
     }
 
-    /** The list's `onMediaReveal`: shows the saved file; one that is gone turns back into a download, one not saved is saved. */
+    /** A stale Locate never authorizes a new save. Only the explicit retry or Save command does. */
     fun reveal(message: FlareMessageData, content: FlareMessageContent) {
+        if (flareMediaDownloadStateKey(message, content) == null) return
         val key = keyOf(message, content) ?: return
-        if (byKey[key]?.isSaved != true) return download(message, content)
+        val receipt = byKey[key]?.takeIf { it.isSaved } ?: return
         scope.launch {
             val there = try {
                 host.reveal(key, message, content)
@@ -140,7 +164,7 @@ class FlareMessageMediaSaves(
             } catch (_: Exception) {
                 true
             }
-            if (!there && byKey[key]?.isSaved == true) set(key, null)
+            if (!there && byKey[key] === receipt) set(key, FlareMediaDownloadState(FlareMediaDownloadStatus.Moved))
         }
     }
 

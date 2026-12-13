@@ -7,19 +7,18 @@ public extension View {
     ///   (``SwiftUI/EnvironmentValues/flareCompactOverlays``) and otherwise the same content in a ``ModalView`` —
     ///   resolved once when it opens and kept until it closes; `.sheet` is always a bottom sheet.
     /// - The sheet is ``BottomSheetView`` with `title` (a quiet centered caption; `titleHidden` keeps it as the
-    ///   accessible name only), the system drag indicator, the kit ground and corner radius.
-    /// - `size`: `.fitted` fits the content (taller content scrolls) up to `maxHeight` (default 72% of the
-    ///   feedback host's height; the large detent without a host); `.large` takes the large detent and lets the
-    ///   content fill it and own its scrolling (search, pickers, flows with their own `NavigationStack`).
-    /// - `fill`: the sheet takes its whole cap (`maxHeight`, default 72% of the feedback host's height; the large
-    ///   detent without a host) and the content fills what the title leaves, owning its scrolling — pickers with
+    ///   accessible name only), a pinned kit handle and rounded top corners.
+    /// - `size`: fitted content scrolls above the cap, large content owns its scrolling. Both respect
+    ///   `maxHeightRatio` of the available height (defaulting to the message panel ratio)
+    ///   and any smaller explicit `maxHeight` in both forms.
+    /// - `fill`: the content fills the space below the handle and title. Pickers with
     ///   their own header (``LocationPickerView``, ``ContactPickerView``), so hosts write no fixed-height wrapper.
     ///   Content that declares ``SwiftUI/View/flareSheetOwnHeader(_:)`` then gets no visible title (`title` stays
     ///   the accessible name). Handed to ``ModalView``, it is the modal's `fill`.
     /// - `dismissible` false blocks the swipe, the scrim, Escape and the close button; content can also block
     ///   them live with ``SwiftUI/View/flareLayerDismissDisabled(_:)``.
     ///
-    /// Setting `isPresented` to false closes it; a swipe or `dismiss()` sets it false; `onDismiss` runs once it is
+    /// Setting `isPresented` to false closes it; a handle drag or kit dismissal sets it false; `onDismiss` runs once it is
     /// gone. ``FlareFeedback`` toasts raised while it is open show above it; a confirmation waits until it is
     /// gone — so a sheet action can close the sheet and `await feedback.confirm(…)` right away.
     func flareBottomSheet<Content: View>(
@@ -31,6 +30,7 @@ public extension View {
         size: FlareSheetSize = .fitted,
         fill: Bool = false,
         maxHeight: CGFloat? = nil,
+        maxHeightRatio: CGFloat = FlareSizes.componentMessageSheetMaxHeightRatio,
         /// The dialog's width in a regular size class (default `component.sheetDialogWidth`).
         width: CGFloat? = nil,
         onDismiss: (() -> Void)? = nil,
@@ -38,7 +38,8 @@ public extension View {
     ) -> some View {
         modifier(FlareSheetLayerPresenter(
             isPresented: isPresented, title: title, titleHidden: titleHidden, presentation: presentation,
-            dismissible: dismissible, size: size, fill: fill, maxHeight: maxHeight, width: width, registers: true,
+            dismissible: dismissible, size: size, fill: fill, maxHeight: maxHeight, maxHeightRatio: maxHeightRatio,
+            width: width, registers: true,
             compact: nil, onDismiss: onDismiss, sheetContent: content
         ))
     }
@@ -55,6 +56,7 @@ public extension View {
         size: FlareSheetSize = .fitted,
         fill: Bool = false,
         maxHeight: CGFloat? = nil,
+        maxHeightRatio: CGFloat = FlareSizes.componentMessageSheetMaxHeightRatio,
         /// The dialog's width in a regular size class (default `component.sheetDialogWidth`).
         width: CGFloat? = nil,
         onDismiss: (() -> Void)? = nil,
@@ -63,7 +65,8 @@ public extension View {
         modifier(FlareItemLayer(item: item) { presented, shown in
             FlareSheetLayerPresenter(
                 isPresented: presented, title: title, titleHidden: titleHidden, presentation: presentation,
-                dismissible: dismissible, size: size, fill: fill, maxHeight: maxHeight, width: width, registers: true,
+                dismissible: dismissible, size: size, fill: fill, maxHeight: maxHeight, maxHeightRatio: maxHeightRatio,
+                width: width, registers: true,
                 compact: nil, onDismiss: onDismiss
             ) {
                 if let value = shown() { content(value).id(value.id) }
@@ -102,6 +105,7 @@ struct FlareSheetLayerPresenter<SheetContent: View>: ViewModifier {
     let size: FlareSheetSize
     let fill: Bool
     let maxHeight: CGFloat?
+    let maxHeightRatio: CGFloat
     let width: CGFloat?
     let registers: Bool
     let compact: Bool?
@@ -110,13 +114,15 @@ struct FlareSheetLayerPresenter<SheetContent: View>: ViewModifier {
     @State private var presence = UUID()
 
     init(isPresented: Binding<Bool>, title: String?, titleHidden: Bool, presentation: FlareSheetPresentation,
-         dismissible: Bool, size: FlareSheetSize, fill: Bool = false, maxHeight: CGFloat?, width: CGFloat? = nil,
+         dismissible: Bool, size: FlareSheetSize, fill: Bool = false, maxHeight: CGFloat?,
+         maxHeightRatio: CGFloat = FlareSizes.componentMessageSheetMaxHeightRatio, width: CGFloat? = nil,
          registers: Bool, compact: Bool?, onDismiss: (() -> Void)?,
          @ViewBuilder sheetContent: @escaping () -> SheetContent) {
         _isPresented = isPresented
         self.title = title; self.titleHidden = titleHidden; self.presentation = presentation
         self.dismissible = dismissible; self.size = size; self.fill = fill; self.maxHeight = maxHeight
         self.width = width
+        self.maxHeightRatio = maxHeightRatio
         self.registers = registers; self.compact = compact; self.onDismiss = onDismiss
         self.sheetContent = sheetContent
     }
@@ -125,16 +131,18 @@ struct FlareSheetLayerPresenter<SheetContent: View>: ViewModifier {
         let presentation = presentation
         content.modifier(FlareLayerPresenter(
             isPresented: $isPresented, presence: presence, coverKind: .modalFromBottomSheet, registers: registers,
-            dismissible: dismissible, compact: compact, allowsPush: false,
+            compact: compact, allowsPush: false,
             resolve: { compact in FlareOverlayRules.sheetForm(presentation, compact: compact) },
             onDismiss: onDismiss,
             sheetLayer: {
                 FlareBottomSheetFrame(title: title, titleHidden: titleHidden, size: size, fill: fill,
-                                      maxHeight: maxHeight, presence: registers ? presence : nil) { sheetContent() }
+                                      maxHeight: maxHeight, maxHeightRatio: maxHeightRatio, dismissible: dismissible,
+                                      onDismiss: { isPresented = false }) { sheetContent() }
             },
             coverLayer: {
                 // The sheet's own chrome: no close button (the scrim and Escape close it), the slim body padding.
-                FlareSheetModalCover(title: title, titleHidden: titleHidden, maxHeight: maxHeight, width: width,
+                FlareSheetModalCover(title: title, titleHidden: titleHidden, maxHeight: maxHeight,
+                                     maxHeightRatio: maxHeightRatio, width: width,
                                      fill: size == .large || fill, ownHeaderHidesTitle: fill,
                                      dismissible: dismissible, scrollable: size == .fitted && !fill,
                                      onClose: { isPresented = false }) {
@@ -153,6 +161,7 @@ struct FlareSheetModalCover<Content: View>: View {
     let title: String?
     let titleHidden: Bool
     let maxHeight: CGFloat?
+    let maxHeightRatio: CGFloat
     let fill: Bool
     /// Whether the content's own header hides the title (the sheet's `fill`).
     let ownHeaderHidesTitle: Bool
@@ -164,10 +173,12 @@ struct FlareSheetModalCover<Content: View>: View {
 
     let width: CGFloat?
 
-    init(title: String?, titleHidden: Bool, maxHeight: CGFloat?, width: CGFloat? = nil, fill: Bool,
+    init(title: String?, titleHidden: Bool, maxHeight: CGFloat?, maxHeightRatio: CGFloat,
+         width: CGFloat? = nil, fill: Bool,
          ownHeaderHidesTitle: Bool, dismissible: Bool, scrollable: Bool, onClose: @escaping () -> Void,
          @ViewBuilder content: () -> Content) {
         self.width = width
+        self.maxHeightRatio = maxHeightRatio
         self.title = title; self.titleHidden = titleHidden; self.maxHeight = maxHeight; self.fill = fill
         self.ownHeaderHidesTitle = ownHeaderHidesTitle; self.dismissible = dismissible; self.scrollable = scrollable
         self.onClose = onClose; self.content = content()
@@ -175,7 +186,7 @@ struct FlareSheetModalCover<Content: View>: View {
 
     var body: some View {
         ModalView(title: title, titleHidden: titleHidden || (ownHeaderHidesTitle && ownHeader), width: width,
-                  maxHeight: maxHeight,
+                  maxHeight: maxHeight, maxHeightRatio: maxHeightRatio,
                   fill: fill, dismissible: dismissible, showClose: false, scrollable: scrollable, onClose: onClose) {
             content
         }
@@ -184,89 +195,26 @@ struct FlareSheetModalCover<Content: View>: View {
     }
 }
 
-/// The sheet's content: the frame, measured for the detent (fitted), scrolling when it outgrows the sheet — or
-/// the large detent filled by content that owns its scrolling, or (`fill`) the cap's height filled the same way.
+/// The same handle, hit target, corners, scroll policy and size cap as the message panel.
 struct FlareBottomSheetFrame<Content: View>: View {
     let title: String?
     let titleHidden: Bool
     let size: FlareSheetSize
     let fill: Bool
     let maxHeight: CGFloat?
-    /// This sheet's entry in the feedback's layer stack; nil when it does not register.
-    let presence: UUID?
-    let content: Content
-    @State private var height: CGFloat = 0
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.flareFeedback) private var feedback
-    @Environment(\.flareOverlayHostSize) private var hostSize
-
-    init(title: String?, titleHidden: Bool = false, size: FlareSheetSize = .fitted, fill: Bool = false,
-         maxHeight: CGFloat? = nil, presence: UUID?, @ViewBuilder content: () -> Content) {
-        self.title = title; self.titleHidden = titleHidden; self.size = size; self.fill = fill
-        self.maxHeight = maxHeight; self.presence = presence; self.content = content()
-    }
+    var maxHeightRatio: CGFloat = FlareSizes.componentMessageSheetMaxHeightRatio
+    let dismissible: Bool
+    let onDismiss: () -> Void
+    @ViewBuilder let content: Content
 
     var body: some View {
-        let ground = FlareColors.of(scheme, brand: flareBrandTheme).bgPrimary
-        framed(ground)
-            .modifier(FlareSheetFeedback(feedback: feedback, presence: presence))
-    }
-
-    @ViewBuilder
-    private func framed(_ ground: Color) -> some View {
-        if fill {
-            // The detent is the cap; the frame fills it and the content owns its scrolling.
-            BottomSheetView(title: title, titleHidden: titleHidden, fill: true) { content }
-                .environment(\.flareBottomSheetHosted, true)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .modifier(FlareSheetDetentChrome(detents: Self.fillDetents(cap: cap), ground: ground))
-        } else {
-            sized(ground)
-        }
-    }
-
-    @ViewBuilder
-    private func sized(_ ground: Color) -> some View {
-        switch size {
-        case .fitted:
-            ScrollView {
-                BottomSheetView(title: title, titleHidden: titleHidden) { content }
-                    .environment(\.flareBottomSheetHosted, true)
-                    .background(GeometryReader { proxy in
-                        Color.clear.preference(key: FlareSheetHeightKey.self, value: proxy.size.height)
-                    })
-            }
-            .onPreferenceChange(FlareSheetHeightKey.self) { height = $0 }
-            .modifier(FlareSheetDetentChrome(detents: Self.detents(forHeight: height, cap: cap), ground: ground))
-        case .large:
-            BottomSheetView(title: title, titleHidden: titleHidden) {
-                content.frame(maxHeight: .infinity, alignment: .top)
+        MessageSheetOverlay(fill: fill || size == .large, maxHeight: maxHeight, maxHeightRatio: maxHeightRatio,
+                            dismissible: dismissible, onDismiss: onDismiss) {
+            BottomSheetView(title: title, titleHidden: titleHidden, fill: fill) {
+                content.frame(maxHeight: size == .large ? .infinity : nil, alignment: .top)
             }
             .environment(\.flareBottomSheetHosted, true)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .modifier(FlareSheetDetentChrome(detents: [.large], ground: ground))
         }
-    }
-
-    /// The fitted sheet's cap: the host's `maxHeight`, else 72% of the feedback host's height when one is
-    /// installed (the system caps at the large detent otherwise).
-    private var cap: CGFloat? {
-        if let maxHeight { return maxHeight }
-        guard let hostSize, hostSize.height > 0 else { return nil }
-        return FlareOverlayRules.maxHeight(requested: nil, available: hostSize.height)
-    }
-
-    /// Medium until the content is measured, then the content's height up to `cap` (the system caps it at large).
-    static func detents(forHeight height: CGFloat, cap: CGFloat? = nil) -> Set<PresentationDetent> {
-        guard height > 0 else { return [.medium] }
-        return [.height(cap.map { min(height, $0) } ?? height)]
-    }
-
-    /// A filled sheet's detent: the whole cap, or the large detent while there is no cap to take.
-    static func fillDetents(cap: CGFloat?) -> Set<PresentationDetent> {
-        guard let cap, cap > 0 else { return [.large] }
-        return [.height(cap)]
     }
 }
 
@@ -276,49 +224,9 @@ private struct FlareBottomSheetHostedKey: EnvironmentKey {
 
 extension EnvironmentValues {
     /// True inside kit bottom sheet content (either form): the sheet already sizes itself to the content, so a
-    /// sheet body (``FormSheetView``) sets no detents of its own.
+    /// sheet body (``FormSheetView``) does not nest another scroll view.
     var flareBottomSheetHosted: Bool {
         get { self[FlareBottomSheetHostedKey.self] }
         set { self[FlareBottomSheetHostedKey.self] = newValue }
-    }
-}
-
-/// The content's natural height inside the sheet.
-private struct FlareSheetHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
-/// The system sheet's detents, drag indicator, kit ground and corner radius.
-private struct FlareSheetDetentChrome: ViewModifier {
-    let detents: Set<PresentationDetent>
-    let ground: Color
-
-    func body(content: Content) -> some View {
-        let fitted = content
-            .presentationDetents(detents)
-            .presentationDragIndicator(.visible)
-        if #available(iOS 16.4, macOS 13.3, *) {
-            fitted
-                .scrollBounceBehavior(.basedOnSize)
-                .presentationBackground(ground)
-                .presentationCornerRadius(FlareSizes.radius2xl)
-        } else {
-            fitted.background(ground.ignoresSafeArea())
-        }
-    }
-}
-
-/// Toasts above this sheet while it is the topmost open kit layer.
-private struct FlareSheetFeedback: ViewModifier {
-    let feedback: FlareFeedback?
-    let presence: UUID?
-
-    func body(content: Content) -> some View {
-        if let feedback, let presence {
-            content.modifier(FlareToastLayer(feedback: feedback, presenter: .layer(presence)))
-        } else {
-            content
-        }
     }
 }

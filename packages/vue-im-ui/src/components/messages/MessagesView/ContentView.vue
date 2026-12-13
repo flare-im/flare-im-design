@@ -62,6 +62,8 @@ const props = withDefaults(
     senderDisplayName?: string;
     mediaAction?: "download" | "openFolder" | null;
     mediaState?: MessageMediaDownloadUiState | null;
+    /** An album picture's save through the host (download, or its folder once saved); see `ImageGroupView`. */
+    pictureMediaAction?: (index: number) => "download" | "openFolder" | null;
     /** The row is in multi-select: the content's controls do not respond. */
     selectionMode?: boolean;
   }>(),
@@ -79,7 +81,8 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (event: "locate-message", messageId: string): void;
-  (event: "media-action", action: "download" | "openFolder"): void;
+  /** `pictureIndex`: the album picture a preview saved or located. */
+  (event: "media-action", action: "download" | "openFolder", pictureIndex?: number): void;
   (event: "vote", optionIndex: number): void;
   (event: "taskToggle", done: boolean): void;
   /** A tapped person's card, with the card's user id. Without a listener a card only displays. */
@@ -239,7 +242,12 @@ const fallbackType = computed(() => String(decoded.value?.contentType ?? ""));
     <LinkCardView v-else-if="viewType === 'linkCard' && viewProps" v-bind="viewProps" />
     <ForwardView v-else-if="viewType === 'forward' && viewProps" v-bind="viewProps" />
     <RichTextView v-else-if="viewType === 'richText' && viewProps" v-bind="viewProps" />
-    <ImageGroupView v-else-if="viewType === 'imageGroup' && viewProps" v-bind="viewProps" />
+    <ImageGroupView
+      v-else-if="viewType === 'imageGroup' && viewProps"
+      v-bind="viewProps"
+      :picture-media-action="pictureMediaAction"
+      @media-action="(action: 'download' | 'openFolder', index: number) => emit('media-action', action, index)"
+    />
     <SystemView v-else-if="viewType === 'system' && viewProps" v-bind="viewProps" />
     <NotificationView v-else-if="viewType === 'notification' && viewProps" v-bind="viewProps" />
     <TaskView v-else-if="viewType === 'task' && viewProps" v-bind="viewProps" v-on="taskListeners" />

@@ -1,0 +1,190 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick, type Component } from "vue";
+import { flushPromises, mount } from "@vue/test-utils";
+import Composer from "./EnhancedComposer.vue";
+import { composerNeedsTwoRows } from "./enhanced/useComposerRows";
+import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
+
+const wrappers: ReturnType<typeof mount>[] = [];
+function setup(props: Record<string, unknown> = {}, withPicker = false) {
+  const host = mount(defineComponent({
+    setup() {
+      useFlareI18nProvider("zh-CN");
+      return () => h(Composer as Component, props, withPicker
+        ? { "media-panel": () => h("div", { class: "picker-slot" }, [h("input", { class: "picker-search" }), h("button", { type: "button" }, "😀")]) }
+        : {});
+    },
+  }), { attachTo: document.body });
+  wrappers.push(host);
+  return host.findComponent(Composer);
+}
+
+type Box = Partial<Pick<DOMRect, "width" | "top" | "left" | "right" | "bottom">>;
+/** Lays the composer out by class: happy-dom has no layout of its own. */
+function stubLayout(box: (element: HTMLElement) => Box) {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const { width = 0, top = 0, left = 0, right = left + width, bottom = top } = box(this);
+    return { width, height: bottom - top, top, left, right, bottom, x: left, y: top, toJSON: () => ({}) } as DOMRect;
+  });
+}
+
+beforeEach(() => {
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 1; });
+});
+afterEach(() => { wrappers.splice(0).forEach((w) => w.unmount()); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe("composer rows (P6-1)", () => {
+  it("stays on one row while the text fits beside the buttons and breaks for a newline", () => {
+    expect(composerNeedsTwoRows({ textWidth: 400, containerWidth: 600, buttonAreaWidth: 200, hasLineBreak: false })).toBe(false);
+    expect(composerNeedsTwoRows({ textWidth: 401, containerWidth: 600, buttonAreaWidth: 200, hasLineBreak: false })).toBe(true);
+    expect(composerNeedsTwoRows({ textWidth: 10, containerWidth: 600, buttonAreaWidth: 200, hasLineBreak: true })).toBe(true);
+  });
+
+  it("measures the draft and keeps the same focused editor across the switch, whatever its length", async () => {
+    // One character draws 5px; the one-row chrome adds 20px; each toolbar key takes 34px.
+    stubLayout((element) => {
+      if (element.classList.contains("composer")) return { width: 900 };
+      if (element.classList.contains("composer-editor-area")) return { width: 600 };
+      if (element.classList.contains("composer-row-measure")) return { width: (element.textContent ?? "").length * 5 + 20 };
+      if (element.parentElement?.classList.contains("composer-toolbar")) return { width: 34 };
+      return {};
+    });
+    const wrapper = setup();
+    const keys = wrapper.get(".composer-toolbar").element.children.length;
+    const fits = Math.floor((600 - keys * 34 - 20) / 5);
+    const input = wrapper.get<HTMLTextAreaElement>("textarea");
+    input.element.focus();
+    // Far past the old 56-character rule, and still one row while it fits.
+    await input.setValue("字".repeat(fits));
+    expect(fits).toBeGreaterThan(56);
+    expect(wrapper.classes()).not.toContain("composer--multiline");
+    await input.setValue("字".repeat(fits + 1));
+    expect(wrapper.classes()).toContain("composer--multiline");
+    expect(wrapper.get("textarea").element).toBe(input.element);
+    expect(document.activeElement).toBe(input.element);
+    await input.setValue("字".repeat(fits));
+    expect(wrapper.classes()).not.toContain("composer--multiline");
+    await input.setValue("短\n行");
+    expect(wrapper.classes()).toContain("composer--multiline");
+    expect(document.activeElement).toBe(input.element);
+  });
+
+  it("no longer forces two rows for a reply, rich mode or an enlarged input", async () => {
+    stubLayout((element) => (element.classList.contains("composer-editor-area") ? { width: 600 } : element.classList.contains("composer") ? { width: 900 } : {}));
+    const wrapper = setup({ replySender: "周屿", replyPreview: "看一下", richMode: true });
+    await nextTick();
+    expect(wrapper.classes()).not.toContain("composer--multiline");
+    await wrapper.get(".composer-expand, .composer-field-expand").trigger("click");
+    expect(wrapper.classes()).toContain("composer--input-expanded");
+    expect(wrapper.classes()).not.toContain("composer--multiline");
+  });
+});
+
+describe("composer focus line (P6-2)", () => {
+  it("strengthens the line for pointer focus and draws the brand line for keyboard focus", async () => {
+    const wrapper = setup();
+    const input = wrapper.get<HTMLTextAreaElement>("textarea");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    input.element.focus();
+    await nextTick();
+    expect(wrapper.classes()).toContain("composer--focus-keyboard");
+    // Typing does not turn it into a different focus; a click inside the editor does.
+    input.element.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
+    await nextTick();
+    expect(wrapper.classes()).toContain("composer--focus-keyboard");
+    input.element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await nextTick();
+    expect(wrapper.classes()).toContain("composer--focus-pointer");
+    input.element.blur();
+    await nextTick();
+    expect(wrapper.classes()).not.toContain("composer--focus-pointer");
+    expect(wrapper.classes()).not.toContain("composer--focus-keyboard");
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    input.element.focus();
+    await nextTick();
+    expect(wrapper.classes()).toContain("composer--focus-pointer");
+  });
+});
+
+describe("composer popovers (P6-4, P6-5)", () => {
+  const layout = (element: HTMLElement): Box => {
+    if (element.classList.contains("composer")) return { width: 800, top: 860, bottom: 920, left: 0 };
+    if (element.classList.contains("composer-toolbar__emoji")) return { width: 34, top: 870, left: 600 };
+    if (element.classList.contains("composer-toolbar__more")) return { width: 34, top: 870, left: 700 };
+    return {};
+  };
+
+  it("opens the emoji panel upward from its key, takes focus, and gives it back on Escape", async () => {
+    stubLayout(layout);
+    const wrapper = setup({ formFactor: "desktop" }, true);
+    const trigger = wrapper.get(".composer-toolbar__emoji");
+    await trigger.trigger("click");
+    await flushPromises();
+    const surface = wrapper.get(".composer-media-surface");
+    expect(surface.classes()).toContain("composer-popover");
+    const style = surface.attributes("style") ?? "";
+    expect(style).toContain("--composer-panel-bottom: 50px");
+    expect(style).toContain("--composer-panel-end: 166px");
+    expect(style).toContain("--composer-panel-room: 870px");
+    expect(document.activeElement).toBe(wrapper.get(".picker-search").element);
+
+    await wrapper.get(".picker-search").trigger("keydown", { key: "Escape" });
+    await flushPromises();
+    expect(wrapper.emitted("toggle-panel")?.at(-1)).toEqual([null]);
+    expect(wrapper.find(".composer-media-surface").exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
+  });
+
+  it("closes on a click outside, the editor included, and returns focus only when nothing else took it", async () => {
+    stubLayout(layout);
+    const wrapper = setup({ formFactor: "desktop" }, true);
+    const trigger = wrapper.get(".composer-toolbar__emoji");
+    await trigger.trigger("click");
+    await flushPromises();
+    (document.activeElement as HTMLElement).blur();
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await flushPromises();
+    expect(wrapper.find(".composer-media-surface").exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
+
+    await trigger.trigger("click");
+    await flushPromises();
+    const input = wrapper.get<HTMLTextAreaElement>("textarea");
+    input.element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    input.element.focus();
+    await flushPromises();
+    expect(wrapper.find(".composer-media-surface").exists()).toBe(false);
+    expect(document.activeElement).toBe(input.element);
+  });
+
+  it("keeps the narrow composer's inline panels", async () => {
+    const wrapper = setup({ formFactor: "mobile" }, true);
+    await wrapper.get(".composer-toolbar__emoji").trigger("click");
+    expect(wrapper.get(".composer-media-surface").classes()).not.toContain("composer-popover");
+  });
+
+  it("walks the + grid with the arrow keys, passing over a disabled tile, and Escape returns to +", async () => {
+    stubLayout(layout);
+    const actions = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, label: id.toUpperCase(), enabled: id !== "b" }));
+    const wrapper = setup({ formFactor: "desktop", actions }, false);
+    const trigger = wrapper.get(".composer-toolbar__more");
+    await trigger.trigger("click");
+    await flushPromises();
+    expect(wrapper.get(".composer-more-surface").classes()).toContain("composer-popover");
+    const focused = () => (document.activeElement as HTMLElement).dataset.actionId;
+    expect(focused()).toBe("a");
+    await wrapper.get('[data-action-id="a"]').trigger("keydown", { key: "ArrowRight" });
+    expect(focused()).toBe("c");
+    await wrapper.get('[data-action-id="c"]').trigger("keydown", { key: "ArrowLeft" });
+    expect(focused()).toBe("a");
+    await wrapper.get('[data-action-id="a"]').trigger("keydown", { key: "ArrowDown" });
+    expect(focused()).toBe("e");
+    await wrapper.get('[data-action-id="e"]').trigger("keydown", { key: "ArrowDown" });
+    expect(focused()).toBe("e");
+    await wrapper.get('[data-action-id="e"]').trigger("keydown", { key: "Escape" });
+    await flushPromises();
+    expect(wrapper.find(".composer-more-surface").exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
+  });
+});

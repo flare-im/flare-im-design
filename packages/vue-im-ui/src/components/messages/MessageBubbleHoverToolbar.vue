@@ -21,8 +21,10 @@ const props = withDefaults(
     beside?: boolean;
     /** Whether the buttons are in the Tab sequence; a message list turns this on only while focus is inside the message. */
     focusable?: boolean;
+    /** Below the desktop width: only 「…」, whose menu then also carries reply (P5-3). */
+    compact?: boolean;
   }>(),
-  { beside: false, actions: () => [], focusable: true },
+  { beside: false, actions: () => [], focusable: true, compact: false },
 );
 
 const emit = defineEmits<{
@@ -50,10 +52,12 @@ const { t } = useFlareI18n();
 // rule as the menu, so a host without a reaction or reply handler gets no dead button.
 const merged = computed(() => mergeMessageMenuConfig(props.menuConfig));
 const context = computed(() => buildMessageMenuContext(props.message, props.currentUserId));
-const canReact = computed(() => isMessageMenuActionEnabled(merged.value, "react", context.value));
-const canReply = computed(() => isMessageMenuActionEnabled(merged.value, "reply", context.value));
+const canReact = computed(() => !props.compact && isMessageMenuActionEnabled(merged.value, "react", context.value));
+const canReply = computed(() => !props.compact && isMessageMenuActionEnabled(merged.value, "reply", context.value));
+/** What 「…」 leaves out: the reply the toolbar already shows. */
+const omitted = computed(() => (canReply.value ? ["reply"] : []));
 const hasMoreActions = computed(
-  () => buildMessageMenuItems(props.message, props.currentUserId, props.menuConfig, t, ["reply"], props.actions).length > 0,
+  () => buildMessageMenuItems(props.message, props.currentUserId, props.menuConfig, t, omitted.value, props.actions).length > 0,
 );
 
 // Quick reactions come through as naive DropdownOptions (key = emoji); the popover
@@ -132,7 +136,7 @@ function openMoreMenu(): void {
       v-if="hasMoreActions"
       ref="menuRef"
       presentation="dropdown"
-      :omit-actions="['reply']"
+      :omit-actions="omitted"
       :message="message"
       :current-user-id="currentUserId"
       :menu-config="menuConfig"
@@ -151,6 +155,7 @@ function openMoreMenu(): void {
       @delete="(id: string) => emit('delete', id)"
       @action="(actionId: string, id: string) => emit('action', actionId, id)"
       @copy="(id: string, copied: boolean) => emit('copy', id, copied)"
+      @react="pickReaction"
     >
       <n-button text class="im-bar-btn" :focusable="focusable" :aria-label="t('common.more')" @click.stop="openMoreMenu">
         <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.more" />

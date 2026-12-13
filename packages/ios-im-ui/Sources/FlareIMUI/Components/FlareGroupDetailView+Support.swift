@@ -64,7 +64,7 @@ extension FlareGroupDetail {
 
     static func transferOptions(_ member: Contact, copy: FlareGroupDetailLabels.Resolved, confirmTransferText: String? = nil,
                                 onTransferOwner: ((String) -> Void)?) -> FlareConfirmOptions {
-        FlareConfirmOptions(title: copy.transferOwner, description: String(format: copy.transferConfirm, member.name),
+        FlareConfirmOptions(title: copy.transferOwner, description: copy.transferDescription(for: member.name),
                             confirmText: confirmTransferText ?? copy.transferOwner, cancelText: copy.cancel,
                             action: { onTransferOwner?(member.id) })
     }
@@ -189,7 +189,7 @@ struct InviteMemberPicker: View {
                         if picked.contains(c.id) { picked.remove(c.id) } else { picked.insert(c.id) }
                     } label: {
                         HStack(spacing: FlareSizes.spacingMd) {
-                            AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: 40)
+                            AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: FlareSizes.avatarSize)
                             Text(c.name).foregroundColor(colors.textPrimary)
                             Spacer()
                             CheckboxView(isOn: .constant(picked.contains(c.id)))

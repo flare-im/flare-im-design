@@ -68,7 +68,17 @@ class InteractionStateTest {
             FlareMessageCapabilityInput(FlareMessageLifecycle(), own = false),
             FlareMessageActionPresentation.HoverToolbar,
         )
-        assert(actions.single { it.id == FlareMessageCapability.Reply }.promoted)
-        assertEquals(FlareMessageActionGroup.Destructive, actions.single { it.id == FlareMessageCapability.Report }.group)
+        assertEquals(
+            setOf(FlareMessageCapability.Reply, FlareMessageCapability.Reaction),
+            actions.filter { it.promoted }.map { it.id }.toSet(),
+        )
+        assertFalse(actions.single { it.id == FlareMessageCapability.Report }.destructive)
+        val own = resolveMessageActions(
+            FlareMessageCapabilityInput(FlareMessageLifecycle(), own = true),
+            FlareMessageActionPresentation.ActionSheet,
+        )
+        val danger = listOf(FlareMessageCapability.Recall, FlareMessageCapability.Delete)
+        assertEquals(danger, own.filter { it.destructive }.map { it.id })
+        assertEquals(danger, own.takeLast(danger.size).map { it.id })
     }
 }

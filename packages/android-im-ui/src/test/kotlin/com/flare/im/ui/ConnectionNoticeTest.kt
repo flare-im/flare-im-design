@@ -28,10 +28,10 @@ class ConnectionNoticeTest {
 
     @Test fun theThresholdsAreTheSharedOnes() {
         val thresholds = table.obj("thresholds")!!
-        assertEquals(thresholds.long("syncingDelayMs"), FlareConnectionNoticeTracker.SYNCING_DELAY_MS)
+        assertEquals(setOf("switchingDelayMs", "reconnectingMinShownMs"), thresholds.keys)
         assertEquals(thresholds.long("switchingDelayMs"), FlareConnectionNoticeTracker.SWITCHING_DELAY_MS)
         assertEquals(thresholds.long("reconnectingMinShownMs"), FlareConnectionNoticeTracker.RECONNECTING_MIN_SHOWN_MS)
-        assertTrue(table.items("cases").size >= 23, "the shared table lost cases")
+        assertTrue(table.items("cases").size >= 21, "the shared table lost cases")
     }
 
     /** The reason is the SDK's text: only the four actionRequired reasons are read, by their wire value. */
@@ -60,7 +60,7 @@ class ConnectionNoticeTest {
                 assertEquals(expect.str("tone"), model.tone?.name?.lowercase(), "$label tone")
                 assertEquals(expect.bool("pulse") ?: false, model.pulse, "$label pulse")
                 assertEquals(expect.int("countdown"), model.countdown, "$label countdown")
-                assertEquals((expect["progress"] as? Number)?.toDouble(), model.progress, "$label progress")
+                assertFalse("progress" in expect, "$label progress belongs only to the SDK input")
                 assertEquals(expect.str("action"), model.action?.name?.replaceFirstChar { it.lowercase() }, "$label action")
                 assertEquals(expect.bool("badge") ?: false, model.badge, "$label badge")
                 assertEquals(expect.long("next"), tracker.nextChangeAt(at), "$label next")
@@ -68,13 +68,25 @@ class ConnectionNoticeTest {
         }
     }
 
-    @Test fun theBannerSaysTheMessageThenTheCountdownOrTheProgress() {
+    @Test fun syncingDoesNotSpeakShowABannerOrScheduleAWakeup() {
+        val tracker = FlareConnectionNoticeTracker()
+        tracker.observe(FlareConnectionStatus(FlareConnectionPhase.Connecting), 0)
+        tracker.observe(FlareConnectionStatus(FlareConnectionPhase.Syncing, progress = 0.426), 1)
+        for (at in listOf(1L, 10_000L)) {
+            val model = tracker.present(at)
+            assertEquals(FlareConnectionNoticeModel.Hidden, model)
+            assertEquals(null, model.message(FlareStrings()))
+            assertEquals("", model.bannerText(flareStringsEnglish()))
+            assertEquals(null, tracker.nextChangeAt(at))
+        }
+    }
+
+    @Test fun theBannerSaysTheMessageThenTheOptionalCountdown() {
         val zh = FlareStrings()
         assertEquals(
             "连接已断开，正在重连… 5 秒后重试",
             FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Reconnecting, countdown = 5).bannerText(zh),
         )
-        assertEquals("正在同步消息… 43%", FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Syncing, progress = 0.426).bannerText(zh))
         assertEquals("已在其他设备登录", FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Kicked).bannerText(zh))
         // What a screen reader is told leaves the countdown out.
         assertEquals("连接已断开，正在重连…", FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Reconnecting, countdown = 5).message(zh))

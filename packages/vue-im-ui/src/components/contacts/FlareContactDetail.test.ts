@@ -22,6 +22,27 @@ function mountDetail(props: Record<string, unknown>) {
 }
 
 describe("FlareContactDetail", () => {
+  it("draws the host's after rows under the profile card, before the action row", () => {
+    host = mount(defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        return () => h(FlareContactDetail as Component, { contact, onEdit: () => {}, onMessage: () => {} }, { after: () => h("p", { class: "host-after" }, "朋友的动态") });
+      },
+    }));
+    const order = Array.from((host.element as HTMLElement).querySelectorAll<HTMLElement>(".flare-contact-detail__card, .host-after, .flare-contact-detail__actions")).map((node) => node.className);
+    expect(order).toEqual([expect.stringContaining("flare-contact-detail__card"), "host-after", expect.stringContaining("flare-contact-detail__actions")]);
+  });
+
+  it("draws the host's context lines under the signature, dropping empty ones, and none by default", () => {
+    const wrapper = mountDetail({ contact: { ...contact, signature: "在路上" }, contextLines: ["这是我", "  ", "由 周屿 推荐"] });
+    const identity = wrapper.get(".flare-contact-detail__identity");
+    expect(identity.findAll(".flare-contact-detail__context").map((line) => line.text())).toEqual(["这是我", "由 周屿 推荐"]);
+    const order = Array.from(identity.element.children).map((node) => node.className.split(" ")[0]);
+    expect(order.indexOf("flare-contact-detail__sig")).toBeLessThan(order.indexOf("flare-contact-detail__context"));
+    host?.unmount();
+    expect(mountDetail({}).find(".flare-contact-detail__context").exists()).toBe(false);
+  });
+
   it("offers only the intents the host handles, so a stranger gets no friend-only actions", () => {
     const view = mountDetail({ onMessage: () => {} });
     expect(view.findAll(".flare-contact-detail__actions button").map((button) => button.text())).toEqual(["发消息"]);

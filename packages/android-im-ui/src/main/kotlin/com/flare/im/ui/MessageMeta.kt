@@ -1,50 +1,47 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.drawscope.Stroke
 
 enum class FlareMessageMetaDensity { Compact, Normal }
 
-/** The colours the meta of one placement draws with (spec/message-meta-placement-vectors.json `rules.tone`). */
-internal data class MessageMetaPalette(val text: Color, val read: Color, val failed: Color, val glyph: Color?)
+/** The ring is white inside an outgoing bubble and the read accent on a surface. */
+internal data class MessageMetaPalette(
+    val text: Color,
+    val read: Color,
+    val glyph: Color?,
+    val ring: Color,
+    val ringCheck: Color,
+)
 
 internal fun messageMetaPalette(colors: FlareColors, tone: FlareMessageMetaTone): MessageMetaPalette = when (tone) {
     FlareMessageMetaTone.OnOutgoing -> MessageMetaPalette(
         text = colors.messageStatusOnOutgoing, read = colors.messageStatusReadOnOutgoing,
-        failed = colors.messageStatusFailed, glyph = colors.messageStatusOnOutgoing,
+        glyph = colors.messageStatusOnOutgoing, ring = colors.messageOutgoingForeground,
+        ringCheck = colors.messageOutgoingBackground,
     )
     FlareMessageMetaTone.Default -> MessageMetaPalette(
-        text = colors.messageMetaForeground, read = colors.messageStatusRead, failed = colors.messageStatusFailed, glyph = null,
+        text = colors.messageMetaForeground, read = colors.messageStatusRead, glyph = null,
+        ring = colors.messageStatusRead, ringCheck = colors.bgPrimary,
     )
 }
 
 /**
- * Stable metadata row: the time, the edited and ephemeral labels, and for the viewer's own messages the receipt.
- * Spec: Message/MessageMeta (`MessageMeta`).
- *
- * - [placement] (spec/message-meta-placement-vectors.json): inside a bubble ([FlareMessageMetaPlacement.Inline],
- *   [FlareMessageMetaPlacement.BubbleFooter]) an outgoing message ([outgoing]) uses the outgoing foreground; below a
- *   surface ([FlareMessageMetaPlacement.Below]) the meta always takes the default palette, and a failed message shows the
- *   text key "Failed to send. Retry" before the time in place of the glyph.
- * - [status] (only for the viewer's own messages) draws the receipt glyph ([MessageStatus]); with [onResend] the failed
- *   glyph, or the text key, is the retry, its hit area at least the touch target.
- * - [readSummary] (the SDK's group read summary) replaces the check with "N unread" / "Read by all" while the message is
- *   sent or read; with [onReadReceiptOpen] the summary is a text button that opens the read list.
+ * Time, edited and ephemeral labels, and the viewer's own delivery mark.
+ * Supply [conversationKind] for a group without a summary. The fallback is a single check.
+ * [onReadReceiptOpen] makes a valid group ring a button. [resendDisabledReason] disables [onResend].
  */
 @Composable
 fun MessageMeta(
@@ -55,21 +52,26 @@ fun MessageMeta(
     ephemeral: FlareMessageEphemeralState = FlareMessageEphemeralState.None,
     density: FlareMessageMetaDensity = FlareMessageMetaDensity.Compact,
     placement: FlareMessageMetaPlacement = FlareMessageMetaPlacement.BubbleFooter,
-    /** The meta belongs to the viewer's own message: inside a bubble it takes the outgoing foreground. */
-    outgoing: Boolean = status != null,
+    outgoing: Boolean = status != null || lifecycle != null,
     readSummary: FlareMessageReadSummary? = null,
     onResend: (() -> Unit)? = null,
     onReadReceiptOpen: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-) = MessageMetaContent(
-    timestamp, edited, status, lifecycle, ephemeral, density, placement, outgoing, readSummary, onResend, onReadReceiptOpen,
-    modifier, inRow = false,
-)
+    conversationKind: FlareConversationKind = if (readSummary == null) FlareConversationKind.Single else FlareConversationKind.Group,
+    resendDisabledReason: String? = null,
+) {
+    val receipt = (lifecycle?.visualStatus ?: status)?.let {
+        flareMessageReceiptPresentation(conversationKind, outgoing, it, readSummary)
+    }
+    MessageMetaContent(
+        timestamp, edited, status, lifecycle, ephemeral, density, placement, outgoing, receipt, onReadReceiptOpen,
+        modifier, inRow = false, onResend = onResend, resendDisabledReason = resendDisabledReason,
+    )
+}
 
 /**
- * [MessageMeta] as a message row draws it. [inRow]: the row already reads the status in its own name, so the glyph's
- * name is left out of the row (it would be read twice); the time stays as the row's text, and the retry and the
- * read-summary key stay keys of their own.
+ * A message row supplies the presentation it announced. The row itself draws the external failure badge.
+ * A reaction footer reserves the hit area so the ring and reaction keys never share a target.
  */
 @Composable
 internal fun MessageMetaContent(
@@ -81,21 +83,19 @@ internal fun MessageMetaContent(
     density: FlareMessageMetaDensity,
     placement: FlareMessageMetaPlacement,
     outgoing: Boolean,
-    readSummary: FlareMessageReadSummary?,
-    onResend: (() -> Unit)?,
+    receipt: FlareMessageReceiptPresentation?,
     onReadReceiptOpen: (() -> Unit)?,
     modifier: Modifier,
     inRow: Boolean,
     reserveTouchTarget: Boolean = false,
+    onResend: (() -> Unit)? = null,
+    resendDisabledReason: String? = null,
 ) {
     if (placement == FlareMessageMetaPlacement.None) return
     val strings = flareStrings()
-    val colors = flareColors()
-    val effective = if (status != null || lifecycle != null) lifecycle?.visualStatus ?: status ?: FlareMessageDeliveryStatus.Sent else null
-    val tone = flareMessageMetaTone(placement, outgoing, effective ?: FlareMessageDeliveryStatus.Sent)
-    val palette = messageMetaPalette(colors, tone)
-    val resolvedEphemeral = lifecycle?.ephemeral ?: ephemeral
-    val ephemeralLabel = when (resolvedEphemeral) {
+    val effective = lifecycle?.visualStatus ?: status ?: FlareMessageDeliveryStatus.Sent
+    val palette = messageMetaPalette(flareColors(), flareMessageMetaTone(placement, outgoing, effective))
+    val ephemeralLabel = when (lifecycle?.ephemeral ?: ephemeral) {
         FlareMessageEphemeralState.None -> ""
         FlareMessageEphemeralState.ReadOnce -> strings.messageReadOnce
         FlareMessageEphemeralState.BurnAfterRead -> strings.messageBurnAfterRead
@@ -106,14 +106,6 @@ internal fun MessageMetaContent(
         if (edited || lifecycle?.mutation == FlareMessageMutationState.Edited) add(strings.messageEdited)
         if (ephemeralLabel.isNotEmpty()) add(ephemeralLabel)
     }
-    val receipt = effective?.let { flareMessageReceiptPresentation(FlareConversationKind.Group, self = true, status = it, readSummary = readSummary) }
-    val retry = effective?.let { flareMessageRetryControl(placement, outgoing, it) }
-    val decorative = if (inRow) Modifier.clearAndSetSemantics {} else Modifier
-    val touchTarget = if (reserveTouchTarget) {
-        Modifier.sizeIn(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget)
-    } else {
-        Modifier.flareTouchTargetAround()
-    }
     Row(
         modifier = modifier.heightIn(min = FlareSizes.iconSizeSm),
         verticalAlignment = Alignment.CenterVertically,
@@ -121,55 +113,58 @@ internal fun MessageMetaContent(
             if (density == FlareMessageMetaDensity.Compact) FlareSizes.spacingXs else FlareSizes.spacing2xs,
         ),
     ) {
-        // Below a surface the failure leads, as words, and takes the glyph's place.
-        val failedText = retry == FlareMessageRetryControl.Text && onResend != null
-        if (failedText) {
-            Box(
-                touchTarget
-                    .clickable(role = Role.Button, onClickLabel = strings.retry) { onResend?.invoke() }
-                    .semantics { contentDescription = strings.messageSendFailedRetry },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(strings.messageSendFailedRetry, color = palette.failed, fontSize = FlareSizes.fontSizeXs.value.sp,
-                    fontWeight = FontWeight.Medium, maxLines = 1)
-            }
-        }
         if (labels.isNotEmpty()) {
-            Text(
-                labels.joinToString(" · "),
-                color = palette.text,
-                fontSize = FlareSizes.fontSizeXs.value.sp,
-                maxLines = 1,
+            Text(labels.joinToString(" · "), color = palette.text, fontSize = FlareSizes.fontSizeXs, maxLines = 1)
+        }
+        val mark = if (inRow) receipt?.metaMark else receipt?.mark
+        when {
+            receipt == null || mark == null -> Unit
+            mark == FlareMessageReceiptMark.Failed -> MessageFailureBadge(onResend, resendDisabledReason)
+            receipt.ring != null -> MessageReadRing(receipt.ring, palette, onReadReceiptOpen, reserveTouchTarget, inRow)
+            else -> MessageDeliveryIcon(
+                receipt, FlareMessageStatusVariant.Compact,
+                tint = if (receipt.mark == FlareMessageReceiptMark.DoubleCheck) palette.read else palette.glyph,
+                inRow = inRow,
             )
         }
-        val summary = receipt?.summary
-        when {
-            failedText -> Unit
-            summary != null -> {
-                val open = onReadReceiptOpen
-                val action = if (open != null) touchTarget.clickable(role = Role.Button) { open() } else Modifier
-                val semantics = if (open == null && inRow) decorative else Modifier.semantics {
-                    contentDescription = summary.text(strings)
-                }
-                Box(action.then(semantics), contentAlignment = Alignment.Center) {
-                    Box(Modifier.clearAndSetSemantics {}) {
-                        MessageStatus(
-                            status = if (summary.allRead) FlareMessageDeliveryStatus.Read else FlareMessageDeliveryStatus.Sent,
-                            variant = FlareMessageStatusVariant.Compact,
-                            tint = if (summary.allRead) palette.read else palette.glyph,
-                        )
-                    }
-                }
+    }
+}
+
+private const val TwelveOClock = -90f
+private const val FullCircle = 360f
+
+@Composable
+private fun MessageReadRing(
+    ring: FlareMessageReadRing,
+    palette: MessageMetaPalette,
+    onOpen: (() -> Unit)?,
+    reserveTouchTarget: Boolean,
+    inRow: Boolean,
+) {
+    val strings = flareStrings()
+    val target = when {
+        onOpen == null -> Modifier
+        reserveTouchTarget -> Modifier.size(FlareSizes.touchTarget)
+        else -> Modifier.flareTouchTargetAround()
+    }
+    MessageStatusHint(
+        label = ring.label(strings),
+        buttonLabel = ring.buttonLabel(strings, flareLocale()),
+        modifier = target,
+        onActivate = onOpen,
+        inRow = inRow,
+    ) {
+        val size = Modifier.size(FlareSizes.componentReadReceiptRingSize)
+        if (ring.state == FlareMessageReadRing.State.All) {
+            Box(size.background(palette.ring, CircleShape), contentAlignment = Alignment.Center) {
+                FlareIcon("check", size = FlareSizes.iconSizeXs, tint = palette.ringCheck)
             }
-            effective != null -> {
-                val resend = onResend?.takeIf { messageStatusResendable(effective, true) }
-                Box(if (resend == null) decorative else Modifier) {
-                    MessageStatus(
-                        status = effective,
-                        variant = FlareMessageStatusVariant.Compact,
-                        tint = if (effective == FlareMessageDeliveryStatus.Read) palette.read else palette.glyph,
-                        onResend = resend,
-                    )
+        } else {
+            Canvas(size) {
+                val stroke = FlareSizes.spacing3xs.toPx()
+                drawCircle(palette.ring, radius = (this.size.minDimension - stroke) / 2, style = Stroke(stroke))
+                if (ring.state == FlareMessageReadRing.State.Partial) {
+                    drawArc(palette.ring, startAngle = TwelveOClock, sweepAngle = ring.fraction * FullCircle, useCenter = true)
                 }
             }
         }

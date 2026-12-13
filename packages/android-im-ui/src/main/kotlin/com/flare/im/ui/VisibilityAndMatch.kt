@@ -1,6 +1,5 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,7 +102,7 @@ fun MomentsVisibilityRuleList(
                 contentDescription = null,
                 // Distinct accents so both rules on one screen stay tellable apart.
                 tint = if (isHideFrom) colors.warningText else colors.textTertiary,
-                modifier = Modifier.size(16.dp).padding(top = 2.dp),
+                modifier = Modifier.size(FlareSizes.iconSizeSm).padding(top = FlareSizes.spacing3xs),
             )
             Spacer(Modifier.width(FlareSizes.spacingSm))
             Column(Modifier.weight(1f)) {
@@ -128,7 +126,7 @@ fun MomentsVisibilityRuleList(
         when {
             loading -> Box(Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacingLg),
                 contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                BusySpinner(FlareSizes.iconSizeMd, flareColors().primaryText, flareStrings().loading)
             }
 
             members.isEmpty() -> Text(
@@ -197,7 +195,7 @@ fun ContactMatchList(
     if (loading) {
         Box(Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacing2xl),
             contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            BusySpinner(FlareSizes.iconSizeMd, flareColors().primaryText, flareStrings().loading)
         }
         return
     }
@@ -218,7 +216,7 @@ fun ContactMatchList(
                     .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Avatar(userId = c.userId, displayName = c.displayName, size = 40.dp)
+                Avatar(userId = c.userId, displayName = c.displayName, size = FlareSizes.avatarSize)
                 Spacer(Modifier.width(FlareSizes.spacingMd))
                 Column(Modifier.weight(1f)) {
                     Text(c.displayName, color = colors.textPrimary,
@@ -293,7 +291,7 @@ fun AnnouncementReadBar(
     ) {
         Icon(
             if (selfRead) Icons.Filled.CheckCircle else Icons.Outlined.Campaign,
-            contentDescription = null, tint = tone, modifier = Modifier.size(16.dp),
+            contentDescription = null, tint = tone, modifier = Modifier.size(FlareSizes.iconSizeSm),
         )
         Spacer(Modifier.width(FlareSizes.spacingSm))
         Box(Modifier.weight(1f)) {

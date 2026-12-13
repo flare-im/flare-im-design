@@ -18,6 +18,25 @@ enum SearchBarRole: Equatable {
 /// 48pt row are unchanged).
 public enum FlareSearchBarAppearance: Sendable { case filled, quiet }
 
+/// Hardware keyboard navigation for an editable search bar. Movement is relative
+/// to the current result. Return uses the bar's ordinary submit action.
+public struct FlareSearchKeyboard {
+    let autofocus: Bool
+    let onMove: ((Int) -> Void)?
+    let onEscape: (() -> Void)?
+    let onCompositionChange: ((Bool) -> Void)?
+
+    /// Up sends −1, Down sends +1. The input method keeps its candidate keys
+    /// while composing. Its final text reaches the binding before the end event.
+    public init(autofocus: Bool = false, onMove: ((Int) -> Void)? = nil,
+                onEscape: (() -> Void)? = nil, onCompositionChange: ((Bool) -> Void)? = nil) {
+        self.autofocus = autofocus
+        self.onMove = onMove
+        self.onEscape = onEscape
+        self.onCompositionChange = onCompositionChange
+    }
+}
+
 /// Unified search field. Spec: General/SearchBar (`SearchBarView`).
 public struct SearchBarView: View {
     @Binding private var text: String
@@ -26,9 +45,13 @@ public struct SearchBarView: View {
     private let loading: Bool
     private let readOnly: Bool
     private let dismissesKeyboardOnOutsideTap: Bool
+    private let committedOnly: Bool
+    private let keyboard: FlareSearchKeyboard?
     private let onSubmit: (() -> Void)?
     private let onActivate: (() -> Void)?
     @FocusState private var focused: Bool
+    @State private var editorFocused = false
+    @State private var composing = false
     @ScaledMetric private var fieldSize: CGFloat = FlareSizes.fontSizeLg
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -40,12 +63,17 @@ public struct SearchBarView: View {
     ///   - onActivate: With `readOnly`, the whole bar is one button (labelled with the placeholder
     ///     or "Search") that calls this on tap, Return or Space. Without it the bar is display only.
     ///   - dismissesKeyboardOnOutsideTap: On iOS, a tap outside the search bar ends editing without consuming the tap.
+    ///   - committedOnly: On iOS, leave marked text in the editor until the input method commits it.
+    ///   - keyboard: Optional initial focus and result navigation while the field is editing.
     public init(text: Binding<String>, placeholder: String? = nil, loading: Bool = false,
                 readOnly: Bool = false, appearance: FlareSearchBarAppearance = .filled,
                 dismissesKeyboardOnOutsideTap: Bool = false,
+                committedOnly: Bool = false, keyboard: FlareSearchKeyboard? = nil,
                 onSubmit: (() -> Void)? = nil, onActivate: (() -> Void)? = nil) {
         self._text = text; self.placeholder = placeholder; self.loading = loading; self.appearance = appearance
         self.dismissesKeyboardOnOutsideTap = dismissesKeyboardOnOutsideTap
+        self.committedOnly = committedOnly
+        self.keyboard = keyboard
         self.readOnly = readOnly; self.onSubmit = onSubmit; self.onActivate = onActivate
     }
 
@@ -59,17 +87,10 @@ public struct SearchBarView: View {
         switch Self.role(readOnly: readOnly, onActivate: onActivate) {
         case .field:
             bar(colors) {
-                TextField(placeholder ?? strings.search, text: $text)
-                    .font(.system(size: fieldSize))
-                    .textFieldStyle(.plain)
-                    .focused($focused)
-                    .onSubmit {
-                        if dismissesKeyboardOnOutsideTap { focused = false }
-                        onSubmit?()
-                    }
+                input(colors)
                 if loading {
                     ProgressView().controlSize(.mini)
-                } else if !text.isEmpty {
+                } else if !text.isEmpty && !composing {
                     Button { text = "" } label: {
                         Image(systemName: "xmark.circle").foregroundColor(colors.textTertiary)
                             .flareTouchTarget()
@@ -81,8 +102,8 @@ public struct SearchBarView: View {
             }
             #if os(iOS)
             .background {
-                if dismissesKeyboardOnOutsideTap && focused {
-                    SearchBarOutsideTap { focused = false }
+                if dismissesKeyboardOnOutsideTap && (focused || editorFocused) {
+                    FlareOutsideTapRegion { dismissKeyboard() }
                 }
             }
             #endif
@@ -96,6 +117,41 @@ public struct SearchBarView: View {
         case .display:
             readOnlyBar(colors).accessibilityElement(children: .combine)
         }
+    }
+
+    @ViewBuilder private func input(_ colors: FlareColors) -> some View {
+        #if os(iOS)
+        if committedOnly || keyboard != nil {
+            SearchBarEditor(text: $text, focused: $editorFocused, composing: $composing,
+                            placeholder: placeholder ?? strings.search, fontSize: fieldSize,
+                            textColor: colors.textPrimary, committedOnly: committedOnly,
+                            keyboard: keyboard, submit: submit)
+                .onAppear { if keyboard?.autofocus == true { editorFocused = true } }
+        } else {
+            standardField
+        }
+        #else
+        standardField
+        #endif
+    }
+
+    private var standardField: some View {
+        TextField(placeholder ?? strings.search, text: $text)
+            .font(.system(size: fieldSize))
+            .textFieldStyle(.plain)
+            .focused($focused)
+            .onAppear { if keyboard?.autofocus == true { focused = true } }
+            .onSubmit(submit)
+    }
+
+    private func dismissKeyboard() {
+        focused = false
+        editorFocused = false
+    }
+
+    private func submit() {
+        if dismissesKeyboardOnOutsideTap { dismissKeyboard() }
+        onSubmit?()
     }
 
     /// Icon plus the value, or the placeholder in the tertiary tone.
@@ -129,43 +185,6 @@ public struct SearchBarView: View {
         .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(appearance == .quiet ? Color.clear : colors.bgSecondary))
     }
 }
-
-#if os(iOS)
-/// A window-level observer lets outside buttons handle the same tap that dismisses search.
-private struct SearchBarOutsideTap: UIViewRepresentable {
-    let dismiss: () -> Void
-
-    func makeUIView(context: Context) -> TapRegion { TapRegion() }
-    func updateUIView(_ view: TapRegion, context: Context) { view.dismiss = dismiss }
-
-    final class TapRegion: UIView, UIGestureRecognizerDelegate {
-        var dismiss: (() -> Void)?
-        private weak var observedWindow: UIWindow?
-        private lazy var tap: UITapGestureRecognizer = {
-            let tap = UITapGestureRecognizer(target: self, action: #selector(didTap))
-            tap.cancelsTouchesInView = false
-            tap.delegate = self
-            return tap
-        }()
-
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            observedWindow?.removeGestureRecognizer(tap)
-            window?.addGestureRecognizer(tap)
-            observedWindow = window
-        }
-
-        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            !bounds.contains(touch.location(in: self))
-        }
-
-        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
-                               shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { true }
-
-        @objc private func didTap() { dismiss?() }
-    }
-}
-#endif
 
 /// General text input. Spec: General/Input (`InputView`).
 public struct InputView: View {
@@ -366,28 +385,35 @@ public struct SegmentedControlView: View {
 /// (inbox / directory / me). Spec: Layout/ScreenHeader. Distinct from ChatHeaderView.
 public struct ScreenHeaderView<Leading: View, Actions: View>: View {
     private let title: String
+    private let statusText: String?
     private let leading: Leading
     private let actions: Actions
+    @Environment(\.flareCompactOverlays) private var compact
+    @ScaledMetric(relativeTo: .caption) private var statusSize = FlareSizes.fontSizeSm
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
 
     /// - Parameters:
+    ///   - statusText: A short secondary label before the actions on phones, beside the title on wider screens.
     ///   - leading: What the screen is reached through — back, a profile avatar, a picker — before
     ///     the title. An omitted one takes no room.
     ///   - actions: Trailing controls. Declared last so a bare trailing closure still means actions.
-    public init(title: String,
+    public init(title: String, statusText: String? = nil,
                 @ViewBuilder leading: () -> Leading = { EmptyView() },
                 @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-        self.title = title; self.leading = leading(); self.actions = actions()
+        self.title = title; self.statusText = statusText
+        self.leading = leading(); self.actions = actions()
     }
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        HStack(spacing: 12) {
+        HStack(spacing: FlareSizes.spacingMd) {
             leading
             Text(title).font(.system(size: FlareSizes.fontSize5xl, weight: .bold)).foregroundColor(colors.textPrimary)
                 .lineLimit(1)
+            if !compact, let statusText { status(statusText, colors) }
             Spacer(minLength: 0)
+            if compact, let statusText { status(statusText, colors) }
             actions
         }
         .environment(\.flareHeaderIcons, true)
@@ -397,6 +423,10 @@ public struct ScreenHeaderView<Leading: View, Actions: View>: View {
         // is what anything floating over a page uses to clear it.
         .frame(maxWidth: .infinity, minHeight: FlareSizes.screenHeaderHeight)
         .background(colors.bgPrimary)
+    }
+
+    private func status(_ text: String, _ colors: FlareColors) -> some View {
+        Text(text).font(.system(size: statusSize)).foregroundColor(colors.textSecondary).lineLimit(1)
     }
 }
 
@@ -429,6 +459,9 @@ public struct EmptyStateView: View {
     private let actions: AnyView?
     /// The in-block empty state (R8): icon 32, title 14/600, description 13, less padding.
     private let compact: Bool
+    /// Opt in only for a newly presented state that needs the reader's attention.
+    private let focusTitleOnAppear: Bool
+    @AccessibilityFocusState private var titleFocused: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
@@ -438,10 +471,12 @@ public struct EmptyStateView: View {
                 tone: EmptyStateTone = .normal,
                 actions: AnyView? = nil,
                 compact: Bool = false,
+                focusTitleOnAppear: Bool = false,
                 onAction: (() -> Void)? = nil, onTap: (() -> Void)? = nil) {
         self.title = title; self.description = description; self.actionText = actionText
         self.icon = icon; self.loading = loading; self.tone = tone; self.actions = actions
         self.compact = compact
+        self.focusTitleOnAppear = focusTitleOnAppear
         self.onAction = onAction; self.onTap = onTap
     }
 
@@ -462,6 +497,9 @@ public struct EmptyStateView: View {
                 // The title keeps the body color; only the icon carries the error tone (as in Vue).
                 .foregroundColor(colors.textPrimary)
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(focusTitleOnAppear ? .isHeader : [])
+                .accessibilityFocused($titleFocused)
+                .onAppear { if focusTitleOnAppear { titleFocused = true } }
             if let description {
                 Text(description).font(.system(size: FlareSizes.fontSizeMd))
                     .foregroundColor(colors.textTertiary)

@@ -32,7 +32,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,8 +45,8 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -110,6 +109,43 @@ fun SearchBar(
     quiet: Boolean = false,
     dismissesKeyboardOnOutsideTap: Boolean = false,
 ) {
+    var draft by remember { mutableStateOf(TextFieldValue(value)) }
+    SearchBar(
+        value = if (draft.text == value) draft else TextFieldValue(value),
+        onValueChange = { next ->
+            draft = next
+            if (next.text != value) onValueChange(next.text)
+        },
+        placeholder = placeholder,
+        loading = loading,
+        onSubmit = onSubmit,
+        readOnly = readOnly,
+        onActivate = onActivate,
+        quiet = quiet,
+        dismissesKeyboardOnOutsideTap = dismissesKeyboardOnOutsideTap,
+    )
+}
+
+/** Null means the IME is still composing. An empty string means the search was cleared. */
+fun TextFieldValue.flareCommittedSearchQuery(): String? = text.trim().takeIf { composition == null }
+
+/** Controlled field for searches that need to distinguish an IME draft from confirmed text. */
+@Suppress("NAME_SHADOWING")
+@Composable
+fun SearchBar(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    placeholder: String? = null,
+    loading: Boolean = false,
+    onSubmit: (() -> Unit)? = null,
+    readOnly: Boolean = false,
+    onActivate: (() -> Unit)? = null,
+    /** Vue's `appearance="quiet"`: no fill and no rounded corners — a search that heads a list. */
+    quiet: Boolean = false,
+    dismissesKeyboardOnOutsideTap: Boolean = false,
+    /** Applied only to the editor. The clear button owns its keyboard actions. */
+    inputModifier: Modifier = Modifier,
+) {
     val strings = flareStrings()
     val placeholder = placeholder ?: strings.search
     val colors = flareColors()
@@ -127,7 +163,7 @@ fun SearchBar(
         Modifier.fillMaxWidth().heightIn(min = FlareSizes.touchTarget)
             .then(if (tapScope == null) Modifier else Modifier.onGloballyPositioned { tapRegion.coordinates = it })
             .clip(shape).background(if (quiet) Color.Transparent else colors.bgSecondary)
-            .border(1.dp, if (focused) colors.borderSelected else Color.Transparent, shape)
+            .border(androidx.compose.ui.unit.Dp.Hairline, if (focused) colors.borderSelected else Color.Transparent, shape)
             .then(
                 if (activate == null) Modifier
                 else Modifier
@@ -149,14 +185,14 @@ fun SearchBar(
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (readOnly) {
                 Text(
-                    value.ifEmpty { placeholder },
-                    color = if (value.isEmpty()) colors.textTertiary else colors.textPrimary,
+                    value.text.ifEmpty { placeholder },
+                    color = if (value.text.isEmpty()) colors.textTertiary else colors.textPrimary,
                     fontSize = FlareSizes.fontSizeLg.value.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             } else {
-                if (value.isEmpty()) {
+                if (value.text.isEmpty()) {
                     Text(placeholder, color = colors.textTertiary, fontSize = FlareSizes.fontSizeLg.value.sp)
                 }
                 BasicTextField(
@@ -167,10 +203,12 @@ fun SearchBar(
                     cursorBrush = SolidColor(colors.primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = {
-                        if (dismissesKeyboardOnOutsideTap) focus.clearFocus()
-                        onSubmit?.invoke()
+                        if (value.composition == null) {
+                            if (dismissesKeyboardOnOutsideTap) focus.clearFocus()
+                            onSubmit?.invoke()
+                        }
                     }),
-                    modifier = Modifier.fillMaxWidth().onFocusChanged {
+                    modifier = inputModifier.fillMaxWidth().onFocusChanged {
                         focused = it.isFocused
                         if (tapScope != null) {
                             if (focused) tapScope.active = tapRegion
@@ -181,10 +219,10 @@ fun SearchBar(
             }
         }
         if (loading) {
-            CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeSm), strokeWidth = 2.dp, color = colors.textTertiary)
-        } else if (value.isNotEmpty() && !readOnly) {
-            IconButton(onClick = { onValueChange("") }, modifier = Modifier.size(FlareSizes.touchTarget)) {
-                FlareIcon("close", size = 18.dp, tint = colors.textTertiary, contentDescription = strings.clear)
+            BusySpinner(FlareSizes.iconSizeSm, colors.textTertiary, flareStrings().loading)
+        } else if (value.text.isNotEmpty() && !readOnly) {
+            IconButton(onClick = { onValueChange(TextFieldValue()) }, modifier = Modifier.size(FlareSizes.touchTarget)) {
+                FlareIcon("close", size = FlareSizes.iconSizeMd, tint = colors.textTertiary, contentDescription = strings.clear)
             }
         }
     }

@@ -11,8 +11,7 @@ public struct FlareMessageMediaSaveHost {
                                  _ progress: @escaping @MainActor (Int) -> Void) async throws -> Bool
     /// Whether the key is saved on this device and still there. Asked once per key when its message shows up.
     public var isSaved: @MainActor (_ key: String) async throws -> Bool
-    /// Show the saved file of the key where it was saved. False when the file is gone: its key becomes a download
-    /// again.
+    /// Show the saved file. False marks a moved file until the user explicitly saves again.
     public var reveal: @MainActor (_ key: String, _ message: FlareMessageData, _ content: FlareMessageContent) async throws -> Bool
 
     public init(
@@ -118,16 +117,15 @@ public final class FlareMessageMediaSaves: ObservableObject {
         }
     }
 
-    /// The list's `onMediaReveal`: shows the saved file; one that is gone turns back into a download, one not saved
-    /// is saved.
+    /// A stale folder command never starts a new download.
     public func reveal(_ message: FlareMessageData, _ content: FlareMessageContent) {
         guard let key = keyOf(message, content) else { return }
-        guard byKey[key]?.isSaved == true else { return download(message, content) }
+        guard byKey[key]?.isSaved == true else { return }
         let reveal = host.reveal
         Task { [weak self] in
             let there = (try? await reveal(key, message, content)) ?? true
             guard let self, !there, self.byKey[key]?.isSaved == true else { return }
-            self.byKey[key] = nil
+            self.byKey[key] = FlareMediaDownloadState(status: .moved)
         }
     }
 }

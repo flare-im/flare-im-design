@@ -121,11 +121,16 @@ export function flareConversationMatchesFilter(
   return true;
 }
 
-/** 按筛选取子集；`all` 原样返回，不复制数组。 */
-export function flareFilterConversations<T extends Pick<FlareConversationRowModel, "unreadCount" | "mentioned">>(
+/**
+ * 按筛选取子集；`all` 原样返回，不复制数组。`retainedId` 那一行即使已不再匹配也留在原位
+ * （spec/conversation-filter-vectors.json）：宿主在筛选开着时打开一个会话就把它设成那一个，
+ * 打开别的会话时换掉，用户再点选筛选（含同一个）时清空 —— 在「未读」里读完的那行等用户离开再移走。
+ */
+export function flareFilterConversations<T extends Pick<FlareConversationRowModel, "id" | "unreadCount" | "mentioned">>(
   rows: readonly T[],
   filter: FlareConversationFilterId,
+  retainedId?: string | null,
 ): readonly T[] {
   if (filter === "all") return rows;
-  return rows.filter((row) => flareConversationMatchesFilter(row, filter));
+  return rows.filter((row) => row.id === retainedId || flareConversationMatchesFilter(row, filter));
 }

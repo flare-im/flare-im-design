@@ -1,0 +1,46 @@
+import SwiftUI
+import ViewInspector
+import XCTest
+@testable import FlareIMUI
+
+final class ComposerEditTests: XCTestCase {
+    private let strings = FlareStrings()
+
+    @MainActor
+    func testSaveDispatchesPlainTextAndLeavesTheEditInPlaceUntilTheHostFinishes() throws {
+        var text = " change "
+        var edits: [String] = []
+        var cancelled = false
+        let view = ComposerView(text: Binding(get: { text }, set: { text = $0 }), rich: true,
+                                replyTo: .init(senderName: "Ann", summary: "reply"),
+                                onSend: { edits.append($0) }, onSendRich: { _ in XCTFail("Edit cannot send a new post") },
+                                editing: true, editPreview: "original", onClearEdit: { cancelled = true })
+        XCTAssertNoThrow(try view.inspect().find(text: strings.composerEditingMessage))
+        XCTAssertNoThrow(try view.inspect().find(text: "original"))
+        XCTAssertThrowsError(try view.inspect().find(text: "reply"))
+        let names = try view.inspect().findAll(ViewType.Button.self).compactMap { try? $0.accessibilityLabel().string() }
+        XCTAssertFalse(names.contains(strings.composerRichText))
+        XCTAssertFalse(names.contains(strings.send))
+        try view.inspect().find(ViewType.Button.self, where: {
+            try $0.accessibilityLabel().string() == self.strings.composerSaveEdit
+        }).tap()
+        XCTAssertEqual(edits, ["change"])
+        XCTAssertEqual(text, " change ")
+        try view.inspect().find(ViewType.Button.self, where: {
+            try $0.accessibilityLabel().string() == self.strings.composerCancelEdit
+        }).tap()
+        XCTAssertTrue(cancelled)
+    }
+
+    @MainActor
+    func testNormalSendStillClearsItsText() throws {
+        var text = " message "
+        var sent: [String] = []
+        let view = ComposerView(text: Binding(get: { text }, set: { text = $0 }), onSend: { sent.append($0) })
+        try view.inspect().find(ViewType.Button.self, where: {
+            try $0.accessibilityLabel().string() == self.strings.send
+        }).tap()
+        XCTAssertEqual(text, "")
+        XCTAssertEqual(sent, ["message"])
+    }
+}

@@ -733,7 +733,6 @@ class _Gallery extends StatelessWidget {
                             id: 'report',
                             label: '举报',
                             icon: 'report',
-                            group: FlareMessageMenuGroup.destructive,
                           ),
                         ],
                   perform: (_, _) {},
@@ -792,41 +791,50 @@ class _Gallery extends StatelessWidget {
             ),
           ),
           _Section(
-            'Me menu (flareMeMenuSections)',
-            FlareSettingsList(
-              shrinkWrap: true,
-              sections: flareMeMenuSections(
-                const FlareMeMenu(
-                  items: [
-                    FlareMeMenuItem(
-                      kind: FlareMeMenuItemKind.builtin,
-                      id: 'moments',
-                      icon: 'moments',
-                    ),
-                    FlareMeMenuItem(
-                      kind: FlareMeMenuItemKind.plugin,
-                      id: 'plugin:plugin.redpacket.wallet-entry',
-                      icon: 'wallet',
-                      title: '钱包',
-                    ),
-                    FlareMeMenuItem(
-                      kind: FlareMeMenuItemKind.plugin,
-                      id: 'plugin:acme.points',
-                      icon: 'coins-stack',
-                      title: '积分',
-                    ),
-                    FlareMeMenuItem(
-                      kind: FlareMeMenuItemKind.builtin,
-                      id: 'settings',
-                      icon: 'settings',
-                    ),
+            'Me page (flareMePage)',
+            Builder(
+              builder: (context) {
+                final page = flareMePage(
+                  const FlareMeMenu(
+                    items: [
+                      FlareMeMenuItem(
+                        kind: FlareMeMenuItemKind.builtin,
+                        id: 'moments',
+                        icon: 'moments',
+                      ),
+                      FlareMeMenuItem(
+                        kind: FlareMeMenuItemKind.plugin,
+                        id: 'plugin:plugin.redpacket.wallet-entry',
+                        icon: 'wallet',
+                        title: '钱包',
+                      ),
+                      FlareMeMenuItem(
+                        kind: FlareMeMenuItemKind.plugin,
+                        id: 'plugin:acme.points',
+                        icon: 'coins-stack',
+                        title: '积分',
+                      ),
+                      FlareMeMenuItem(
+                        kind: FlareMeMenuItemKind.builtin,
+                        id: 'settings',
+                        icon: 'settings',
+                      ),
+                    ],
+                  ),
+                  strings: FlareStrings.of(context),
+                  appStrings: FlareAppStrings.of(context),
+                );
+                return FlareProfilePanel(
+                  user: const FlareUserProfile(id: 'me', name: '林夏'),
+                  services: page.services,
+                  onAllServices: () {},
+                  sections: [
+                    FlareSettingsSection(items: page.records),
+                    FlareSettingsSection(items: [?page.settings]),
                   ],
-                ),
-                summaries: const {
-                  'plugin:plugin.redpacket.wallet-entry': '¥12.00',
-                },
-              ),
-              onSelect: (_) {},
+                  onEntry: (_) {},
+                );
+              },
             ),
           ),
           _Section(

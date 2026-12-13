@@ -3,7 +3,7 @@ import SwiftUI
 /// Full-screen video player chrome — poster, title, close, download, play surface. Spec:
 /// Media/VideoPlayerModal (`VideoPlayerView`).
 ///
-/// `player` is the playback surface (the kit's timeline default passes its AVKit player; a host may
+/// `player` is the playback surface (the kit's timeline default renders its own controls; a host may
 /// pass its own); the close key and title sit above it, clear of the player's own controls. Without
 /// a player, the poster + play affordance is shown and `onPlay` fires on tap. VoiceOver's escape
 /// gesture closes it like the close key.
@@ -25,6 +25,9 @@ public struct VideoPlayerView: View {
     private let saved: Bool
     private let onReveal: (() -> Void)?
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareBrandTheme) private var brand
+    private var colors: FlareColors { FlareColors.of(.dark, brand: brand) }
+    @Environment(\.mediaLocateTitle) private var locateTitle
 
     public init(
         show: Bool,
@@ -59,10 +62,10 @@ public struct VideoPlayerView: View {
             EmptyView()
         } else {
             ZStack {
-                Color.black.ignoresSafeArea()
+                colors.mediaStage.ignoresSafeArea()
 
                 if let player {
-                    VStack(spacing: 0) {
+                    VStack(spacing: .zero) {
                         chrome
                         player.frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -83,15 +86,16 @@ public struct VideoPlayerView: View {
     private var chrome: some View {
         HStack(spacing: FlareSizes.spacingMd) {
             chromeKey("close", label: strings.close) { onClose?() }
+                .keyboardShortcut(.cancelAction)
             if let title, !title.isEmpty {
                 Text(title).font(.system(size: FlareSizes.fontSize2xl, weight: .semibold))
-                    .foregroundColor(.white).lineLimit(1)
+                    .foregroundColor(colors.mediaOnStage).lineLimit(1)
             }
             Spacer()
             switch FlareMediaKey.resolve(canDownload: onDownload != nil, downloading: downloading, saved: saved,
                                          canReveal: onReveal != nil) {
             case .folder?:
-                chromeKey("folder", label: strings.showInFolder) { onReveal?() }
+                chromeKey("folder", label: locateTitle) { onReveal?() }
             case .progress?:
                 FlareMediaDownloadRing(progressPct: progressPct)
                     .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
@@ -101,14 +105,14 @@ public struct VideoPlayerView: View {
                 EmptyView()
             }
         }
-        .padding()
+        .padding(FlareSizes.spacingSm)
     }
 
     /// A chrome key over the video: the kit icon `icon` on a touch-target disc, named `label`.
     private func chromeKey(_ icon: String, label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: flareIconSymbol(icon)).font(.system(size: 20)).foregroundColor(.white)
-                .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget).background(Circle().fill(.white.opacity(0.25)))
+            Image(systemName: flareIconSymbol(icon)).font(.system(size: FlareSizes.iconSizeMd)).foregroundColor(colors.mediaOnStage)
+                .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget).background(Circle().fill(colors.mediaStageShade))
         }.buttonStyle(.plain)
         .accessibilityLabel(label)
     }
@@ -122,9 +126,9 @@ public struct VideoPlayerView: View {
             }
             // The kit's play glyph on the same chrome disc as the close key, at poster scale.
             Button { onPlay?() } label: {
-                Image(systemName: flareIconSymbol("play")).font(.system(size: 28, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.9))
-                    .frame(width: 64, height: 64).background(Circle().fill(.white.opacity(0.25)))
+                Image(systemName: flareIconSymbol("play")).font(.system(size: FlareSizes.iconSizeXl, weight: .semibold))
+                    .foregroundColor(colors.mediaOnStage)
+                    .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget).background(Circle().fill(colors.mediaStageShade))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(strings.play)

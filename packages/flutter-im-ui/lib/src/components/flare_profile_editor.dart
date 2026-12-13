@@ -17,6 +17,7 @@ class FlareProfileEditor extends StatefulWidget {
     this.onSave,
     this.onCancel,
     this.onPickAvatar,
+    this.onDraftChange,
   });
 
   final FlareUserProfile user;
@@ -27,6 +28,10 @@ class FlareProfileEditor extends StatefulWidget {
   final void Function(String name, String signature)? onSave;
   final VoidCallback? onCancel;
   final VoidCallback? onPickAvatar;
+
+  /// The name and signature as typed, after every edit: the host compares them
+  /// with [user] to ask before discarding unsaved changes.
+  final void Function(String name, String signature)? onDraftChange;
 
   @override
   State<FlareProfileEditor> createState() => _FlareProfileEditorState();
@@ -44,7 +49,11 @@ class _FlareProfileEditorState extends State<FlareProfileEditor> {
   void initState() {
     super.initState();
     _name.addListener(() => setState(() {}));
+    _name.addListener(_changed);
+    _signature.addListener(_changed);
   }
+
+  void _changed() => widget.onDraftChange?.call(_name.text, _signature.text);
 
   @override
   void dispose() {

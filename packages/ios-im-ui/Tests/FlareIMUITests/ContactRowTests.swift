@@ -11,6 +11,21 @@ final class ContactRowTests: XCTestCase {
 
     // MARK: Selection and trailing
 
+    @MainActor
+    func testDirectoryRowsAndGroupInvitesUseTheStandardAvatar() throws {
+        let groups = GroupListView(items: [.init(id: "g", name: "Room", memberCount: 2)])
+        let start = StartConversationView(contacts: [.init(id: ada.id, name: ada.name)])
+        let invite = InviteMemberPicker(contacts: [ada], emptyText: "", inviteLabel: "", cancelLabel: "",
+                                        onCancel: {}, onConfirm: { _ in })
+        let rows = [AnyView(ContactItemView(item: ada)), AnyView(groups), AnyView(start), AnyView(invite)]
+        for row in rows {
+            let avatar = try row.inspect().find(AvatarView.self).actualView()
+            let frame = try avatar.inspect().zStack().fixedFrame()
+            XCTAssertEqual(frame.width, FlareSizes.avatarSize)
+            XCTAssertEqual(frame.height, FlareSizes.avatarSize)
+        }
+    }
+
     func testRowActionFollowsTheMode() {
         var calls: [String] = []
         let select: () -> Void = { calls.append("select") }
@@ -105,6 +120,45 @@ final class ContactRowTests: XCTestCase {
         XCTAssertEqual(withdrawn, ["r1"])
         XCTAssertThrowsError(try NewFriendRequestsView(items: outgoing).inspect().find(button: strings.newFriendRequestsWithdraw))
         XCTAssertEqual(strings.newFriendRequestsPending, "等待验证")
+    }
+
+    @MainActor
+    func testCompletedApplicationsHaveNoActionsAndNeverAppearPending() throws {
+        let copy = FlareAppStrings.zhCN
+        let strings = FlareStrings()
+        let statuses: [(FlareFriendRequestStatus, String)] = [
+            (.accepted, copy.contactsAccepted), (.rejected, copy.contactsRejected),
+            (.cancelled, copy.contactsCancelled), (.expired, strings.messageExpired)
+        ]
+        for (status, text) in statuses {
+            let row = FriendRequest(id: "r", name: "Amy", direction: .outgoing, status: status)
+            let page = try NewFriendRequestsView(items: [row], onWithdraw: { _ in XCTFail() }).inspect()
+            XCTAssertNoThrow(try page.find(text: text))
+            XCTAssertThrowsError(try page.find(text: strings.newFriendRequestsPending))
+            XCTAssertThrowsError(try page.find(button: strings.newFriendRequestsWithdraw))
+        }
+        XCTAssertEqual(NewFriendRequestsView.rowControls(.incoming, hasAccept: true, hasReject: true,
+                                                        hasWithdraw: false, status: .unknown), [])
+    }
+
+    @MainActor
+    func testProfileAndRequestActionsUseSeparateButtons() throws {
+        var viewed: [String] = []
+        var changed: [String] = []
+        let view = NewFriendRequestsView(
+            items: [.init(id: "incoming", name: "Ada", userId: "u1"),
+                    .init(id: "outgoing", name: "Bob", direction: .outgoing, userId: "u2")],
+            acceptLabel: "Accept", declineLabel: "Decline", withdrawLabel: "Withdraw",
+            onAccept: { changed.append($0.id) }, onReject: { changed.append($0.id) },
+            onView: { viewed.append($0) }, onWithdraw: { changed.append($0.id) })
+        try view.inspect().find(button: "Accept").tap()
+        try view.inspect().find(button: "Decline").tap()
+        try view.inspect().find(button: "Withdraw").tap()
+        XCTAssertTrue(viewed.isEmpty)
+        try view.inspect().find(button: "Ada").tap()
+        try view.inspect().find(button: "Bob").tap()
+        XCTAssertEqual(viewed, ["incoming", "outgoing"])
+        XCTAssertEqual(changed, ["incoming", "incoming", "outgoing"])
     }
 
     @MainActor

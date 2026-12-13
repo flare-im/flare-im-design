@@ -80,7 +80,8 @@ const emit = defineEmits<{
   (event: "pin", messageId: string, pinned: boolean, scope: "conversation" | "self"): void;
   (event: "mark", messageId: string): void;
   (event: "preview", messageId: string): void;
-  (event: "mediaAction", messageId: string, action: "download" | "openFolder"): void;
+  /** `pictureIndex`: the album picture a menu save or locate is about (P6-8). */
+  (event: "mediaAction", messageId: string, action: "download" | "openFolder", pictureIndex?: number): void;
   (event: "reply", messageId: string): void;
   (event: "forward", messageId: string): void;
   (event: "recall", messageId: string): void;
@@ -257,7 +258,7 @@ defineExpose({
             @pin="(id: string, pinned: boolean, scope: 'conversation' | 'self') => $emit('pin', id, pinned, scope)"
             @mark="$emit('mark', $event)"
             @preview="$emit('preview', $event)"
-            @media-action="(id: string, action: 'download' | 'openFolder') => $emit('mediaAction', id, action)"
+            @media-action="(id: string, action: 'download' | 'openFolder', picture?: number) => picture === undefined ? $emit('mediaAction', id, action) : $emit('mediaAction', id, action, picture)"
             @reply="onReplyIntent"
             @forward="$emit('forward', $event)"
             @recall="$emit('recall', $event)"

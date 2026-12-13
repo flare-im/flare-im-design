@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
@@ -262,7 +263,10 @@ fun MessageContentView(
     val locale = flareLocale()
     val strings = flareStrings()
     FlareThemeProvider(colors = palette) {
-        Column {
+        MessageTransferSurface(
+            progress = mediaState?.takeIf { it.isDownloading && content !is FlareFileContent }?.progressPct,
+            downloading = true,
+        ) {
             when (content) {
                 is FlareTextContent -> if (surface == FlareMessageSurface.BareMedia) FlareEmojiPackMessage(content.text.trim(), isSelf = isSelf)
                 else TextMessage(content.text, self = outgoing, onLinkTap = linkTap, mentions = content.mentions)
@@ -288,18 +292,9 @@ fun MessageContentView(
                 )
                 is FlareVideoContent -> VideoMessage(poster = content.poster, duration = videoDurationLabel(content.durationSec),
                     localVideoPath = content.localPath, onPlay = action)
-                is FlareAudioContent -> {
-                    val voice = media?.voice?.takeIf { tap is FlareContentTap.PlayVoice }
-                    val phase = voice?.phaseOf(voiceKey) ?: FlareVoicePhase.Idle
-                    val learntMs = voice?.durations?.get(voiceKey) ?: 0
-                    VoiceMessage(
-                        seconds = if (content.durationSec > 0) content.durationSec else (learntMs + 500) / 1000,
-                        playing = phase == FlareVoicePhase.Preparing || phase == FlareVoicePhase.Playing,
-                        onPlay = action,
-                        elapsedSeconds = if (phase == FlareVoicePhase.Playing || phase == FlareVoicePhase.Paused) voice?.positionMs?.div(1000) ?: 0 else 0,
-                        failed = phase == FlareVoicePhase.Failed,
-                    )
-                }
+                is FlareAudioContent -> TimelineVoicePlayer(
+                    content, voiceKey, media?.voice?.takeIf { tap is FlareContentTap.PlayVoice }, isSelf, action,
+                )
                 is FlareFileContent -> FileMessage(
                     name = content.name, size = flareFileSize(content.sizeBytes, strings, locale), ext = flareFileExtension(content.name),
                     onOpen = action,
@@ -316,9 +311,9 @@ fun MessageContentView(
                         modifier = fill,
                     )
                 }
-                is FlareCardContent -> FlareMessageCardShell(card, cardQuote) { fill ->
-                    ContactMessage(name = content.title, subtitle = content.subtitle,
-                        avatarUrl = content.imageUrl, userId = content.userId,
+                is FlareCardContent -> FlareMessageCardShell(card, cardQuote, padded = false, maxWidth = content.kind.width) { fill ->
+                    ContactMessage(name = content.title, subtitle = content.sourceLabel ?: content.subtitle,
+                        avatarUrl = content.imageUrl, userId = content.userId, kind = content.kind,
                         onOpen = contactCardOpener(content, onCardOpen, onMediaAction), modifier = fill)
                 }
                 is FlareLinkCardContent -> FlareMessageCardShell(card, cardQuote, padded = false) { fill ->
@@ -370,19 +365,17 @@ fun MessageContentView(
                 }
                 else -> UnknownMessage(contentType = content.type, isSelf = outgoing)
             }
-            // A picture or video downloading from its viewer shows the progress under its body too; a file card's own key
-            // is its progress. Progress not known yet (0) runs without a share.
-            if (mediaState?.isDownloading == true && content !is FlareFileContent) {
-                val pct = mediaState.progressPct.coerceIn(0, 100)
-                if (pct > 0) androidx.compose.material3.LinearProgressIndicator(progress = { pct / 100f })
-                else androidx.compose.material3.LinearProgressIndicator()
+            if (content is FlareImageGroupContent && messageKey != null) {
+                AlbumDownloadFeedback(messageKey, content, onMediaDownload)
+            } else if (content !is FlareFileContent && mediaState != null) {
+                MediaDownloadFeedback(mediaState, onMediaDownload?.let { download -> { download(content) } })
             }
         }
     }
 }
 
 /**
- * The shell of a kit card on a card surface: `componentRichCardWidth` wide within the parent, radius lg, the primary
+ * The shell of a kit card on a card surface: up to [maxWidth] within the parent, radius lg, the primary
  * ground, a hairline border and the card shadow, with the row's quoted reply inside at the top. [padded] gives the body
  * the shell's md padding (a body that pads itself, or a map that runs to the edges, passes false). Off a card surface
  * (a standalone body, a bubble) the body draws as it is. [fillWidth] controls whether the shell fills its width cap or follows the content.
@@ -393,6 +386,7 @@ internal fun FlareMessageCardShell(
     quote: (@Composable () -> Unit)?,
     padded: Boolean = true,
     fillWidth: Boolean = true,
+    maxWidth: Dp = FlareSizes.componentRichCardWidth,
     content: @Composable (Modifier) -> Unit,
 ) {
     if (!card) { content(Modifier); return }
@@ -400,7 +394,7 @@ internal fun FlareMessageCardShell(
     val shape = RoundedCornerShape(FlareSizes.radiusLg)
     val fill = if (fillWidth) Modifier.fillMaxWidth() else Modifier
     Column(
-        Modifier.widthIn(max = FlareSizes.componentRichCardWidth).then(fill)
+        Modifier.widthIn(max = maxWidth).then(fill)
             .shadow(flareShadowElevation(flareShadows().card), shape, clip = false)
             .clip(shape)
             .background(colors.bgPrimary)
@@ -420,7 +414,8 @@ internal fun contactCardOpener(
     onCardOpen: ((String) -> Unit)?,
     onMediaAction: ((FlareMessageContent) -> Unit)?,
 ): ((String) -> Unit)? {
-    val userId = card.userId?.takeIf { it.isNotEmpty() }
+    if (!card.acceptsTap) return null
+    val userId = card.userId?.takeIf { card.kind == FlareCardKind.Personal }
     if (onCardOpen != null && userId != null) return { _ -> onCardOpen(userId) }
     return onMediaAction?.let { handler -> { _ -> handler(card) } }
 }

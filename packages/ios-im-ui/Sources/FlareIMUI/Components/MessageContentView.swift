@@ -340,7 +340,8 @@ public struct MessageContentView: View {
     /// The kit's own card bodies on a card surface draw in the kit card shell.
     @ViewBuilder private func shelled<Body: View>(_ body: Body) -> some View {
         if Self.drawsCardShell(content, surface: surface, custom: false) {
-            FlareMessageCardShell(padded: Self.cardShellPadded(content)) { body }
+            let width = (content as? FlareCardContent)?.kind.cardWidth ?? FlareSizes.componentRichCardWidth
+            FlareMessageCardShell(padded: Self.cardShellPadded(content), maxWidth: width) { body }
         } else {
             body
         }
@@ -356,6 +357,9 @@ public struct MessageContentView: View {
 
     private func measuredBody(_ session: FlareMediaSession?) -> some View {
         canonicalBody(session)
+            .modifier(MessageMediaIssues(state: ctx.mediaState, messageId: messageId,
+                                         gallery: content is FlareImageGroupContent ? gallery : nil,
+                                         retry: download))
             // A picture or a video being saved shows it along its bottom edge, inside the media, so the bubble keeps
             // the media's width; a file card shows it in its own key.
             .overlay(alignment: .bottom) {
@@ -457,14 +461,14 @@ public struct MessageContentView: View {
         case let c as FlareFileContent:
             FileMessageView(name: c.name, size: Self.bytes(c.sizeBytes), ext: Self.fileExtension(c.name),
                             onOpen: action ?? onOpenFile.map { open in { open(c) } },
-                            onDownload: download, downloadState: ctx.mediaState, onReveal: reveal)
+                            onDownload: ctx.mediaState?.hasIssue == true ? nil : download,
+                            downloadState: ctx.mediaState, onReveal: reveal)
         case let c as FlareLocationContent:
             LocationMessageView(title: c.name, address: c.address, latitude: c.latitude, longitude: c.longitude,
                                 snapshotUrl: c.snapshotUrl, provider: c.provider,
                                 onOpen: onLocationOpen.map { open in { open(c) } } ?? action)
         case let c as FlareCardContent:
-            ContactMessageView(name: c.title, subtitle: c.subtitle, avatarUrl: c.imageURL, userId: c.userId,
-                               onOpen: Self.cardOpener(c, onCardOpen: onCardOpen, onMediaAction: ctx.onMediaAction))
+            ContactMessageView(card: c, onOpen: Self.cardOpener(c, onCardOpen: onCardOpen, onMediaAction: ctx.onMediaAction))
         case let c as FlareLinkCardContent:
             LinkCardMessageView(title: c.title, domain: c.url, thumb: c.imageURL, description: c.description,
                                 onOpen: action ?? openCard(c.url))
@@ -502,13 +506,12 @@ public struct MessageContentView: View {
         }
     }
 
-    /// A contact card's tap: `onCardOpen` with the person the card shares, else the host's media handler with the
-    /// card; nil without either, and `onCardOpen` alone does not make a card that names no one tappable.
+    /// Only a named person or a generic fallback can dispatch a tap. Group and unknown cards stay read-only.
     static func cardOpener(_ card: FlareCardContent, onCardOpen: ((String) -> Void)?,
-                           onMediaAction: ((FlareMessageContent) -> Void)?) -> ((String) -> Void)? {
-        if let onCardOpen, let userId = card.userId, !userId.isEmpty { return { _ in onCardOpen(userId) } }
-        guard let onMediaAction else { return nil }
-        return { _ in onMediaAction(card) }
+                           onMediaAction: ((FlareMessageContent) -> Void)?) -> (() -> Void)? {
+        if let onCardOpen, let userId = card.userId { return { onCardOpen(userId) } }
+        guard card.kind == .generic || card.userId != nil, let onMediaAction else { return nil }
+        return { onMediaAction(card) }
     }
 
     /// The timeline's picture frame: the image width, and the height its aspect gives when the host knows its size —
@@ -537,7 +540,7 @@ public struct MessageContentView: View {
     }
 }
 
-/// A voice message played by the kit: ``VoiceMessageView`` over the timeline's voice playback.
+/// One timeline owns playback. Each player reflects only its own position and the shared speed.
 struct FlareVoiceMessageBody: View {
     let content: FlareAudioContent
     let id: String
@@ -545,12 +548,25 @@ struct FlareVoiceMessageBody: View {
 
     var body: some View {
         let active = playback.activeId == id
-        let phase = active ? playback.phase : .idle
-        VoiceMessageView(seconds: content.durationSec,
-                         playing: phase == .playing,
-                         elapsedSeconds: active ? Int(playback.elapsed) : nil,
-                         failed: phase == .failed,
-                         onPlay: { playback.toggle(id: id, url: content.url) })
+        let duration = (active ? playback.duration : nil) ?? TimeInterval(max(0, content.durationSec))
+        let elapsed = active ? playback.elapsed : 0
+        let shown = duration > 0 ? max(0, duration - elapsed).rounded(.up) : elapsed.rounded(.down)
+        let seconds = Int(exactly: shown) ?? 0
+        if active && playback.phase == .failed {
+            VoiceMessageView(seconds: content.durationSec, failed: true, onPlay: toggle)
+        } else {
+            VoicePlayerView(durationLabel: flareVoiceDuration(seconds), progress: duration > 0 ? elapsed / duration : 0,
+                            playing: active && playback.phase == .playing, speed: playback.speed,
+                            onToggle: toggle, onSeek: seek(duration: duration), onCycleSpeed: playback.cycleSpeed)
+                .inMessage(seconds: seconds)
+        }
+    }
+
+    private func toggle() { playback.toggle(id: id, url: content.url) }
+
+    private func seek(duration: TimeInterval) -> ((Double) -> Void)? {
+        guard duration > 0, !content.url.isEmpty else { return nil }
+        return { playback.seek(id: id, url: content.url, fraction: $0, duration: duration) }
     }
 }
 
@@ -560,6 +576,7 @@ struct FlareVoiceMessageBody: View {
 struct FlareMessageCardShell<Content: View>: View {
     let padded: Bool
     var fillWidth = true
+    var maxWidth = FlareSizes.componentRichCardWidth
     @ViewBuilder let content: Content
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -568,7 +585,7 @@ struct FlareMessageCardShell<Content: View>: View {
     var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusLg, style: .continuous)
-        FlareMessageCardLayout(fillWidth: fillWidth) {
+        FlareMessageCardLayout(fillWidth: fillWidth, maxWidth: maxWidth) {
             VStack(alignment: .leading, spacing: 0) {
                 if quote != nil {
                     FlareMessageCardQuoteSlot()
@@ -594,10 +611,11 @@ struct FlareMessageCardShell<Content: View>: View {
 /// A maxWidth frame alone expands even when the content does not request that space.
 private struct FlareMessageCardLayout: Layout {
     let fillWidth: Bool
+    let maxWidth: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
         guard let content = subviews.first else { return .zero }
-        let cap = min(proposal.width ?? FlareSizes.componentRichCardWidth, FlareSizes.componentRichCardWidth)
+        let cap = min(proposal.width ?? maxWidth, maxWidth)
         let width = fillWidth ? cap : min(content.sizeThatFits(.unspecified).width, cap)
         let size = content.sizeThatFits(ProposedViewSize(width: width, height: nil))
         return CGSize(width: width, height: size.height)

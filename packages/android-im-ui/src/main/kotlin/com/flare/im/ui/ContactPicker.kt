@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -201,7 +200,7 @@ fun ContactPicker(
                             onSelect = if (multiple || sending) null else { { choose(entry) } },
                             selectable = multiple, selected = entry.userId in picked,
                             onToggleSelect = if (multiple && !sending) { { if (!blocked) picked = contactPickerToggled(picked, entry.userId) } } else null,
-                            trailing = if (spins) { { CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeSm), color = colors.primaryText, strokeWidth = 2.dp) } } else null,
+                            trailing = if (spins) { { BusySpinner(FlareSizes.iconSizeSm, colors.primaryText, flareStrings().loading) } } else null,
                         )
                     }
                 }

@@ -123,10 +123,13 @@ final class OverlayRulesTests: XCTestCase {
         XCTAssertTrue(FlareOverlayRules.showsHeader(visibleTitle: false, hasActions: false, showBack: false, showClose: true))
     }
 
-    func testSheetDetentFitsTheContentUpToTheCap() {
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.detents(forHeight: 0, cap: 500), [.medium])
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.detents(forHeight: 320, cap: 500), [.height(320)])
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.detents(forHeight: 900, cap: 500), [.height(500)])
-        XCTAssertEqual(FlareBottomSheetFrame<EmptyView>.detents(forHeight: 900), [.height(900)])
+    @MainActor
+    func testFittedPanelIncludesHandleAndNeverExceedsTheCap() {
+        typealias Panel = MessageSheetOverlay<EmptyView>
+        let handle = FlareSizes.touchTargetMin
+        XCTAssertEqual(Panel.panelHeight(fill: false, measured: nil, cap: 500), 500)
+        XCTAssertEqual(Panel.panelHeight(fill: false, measured: 320, cap: 500), 320 + handle)
+        XCTAssertEqual(Panel.panelHeight(fill: false, measured: 900, cap: 500), 500)
+        XCTAssertEqual(Panel.panelHeight(fill: false, measured: 900, cap: 1000), 900 + handle)
     }
 }

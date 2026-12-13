@@ -472,29 +472,20 @@ final class MediaDownloadRevealHostedTests: XCTestCase {
         host.setFrameSize(size)
         host.layoutSubtreeIfNeeded()
         window.orderFront(nil)
-        defer {
-            window.sheets.forEach { window.endSheet($0) }
-            window.orderOut(nil)
-        }
+        defer { window.orderOut(nil) }
         Self.spin(0.3)
         // The outgoing picture at the bottom of the viewport, where the timeline opens (MediaPresentationHostedTests).
         try Self.click(window, CGPoint(x: 188, y: 480))
-        let deadline = Date().addingTimeInterval(1.5)
-        while window.sheets.isEmpty && Date() < deadline { Self.spin(0.05) }
-        let sheet = try XCTUnwrap(window.sheets.first, "the kit viewer is presented")
-        let viewer = CGSize(width: 360, height: 480)
-        sheet.setContentSize(viewer)
-        sheet.contentView?.layoutSubtreeIfNeeded()
-        Self.spin(0.3)
-        let key = CGPoint(x: viewer.width - 35, y: 35)
+        XCTAssertTrue(window.sheets.isEmpty)
+        let key = CGPoint(x: size.width - 35, y: 35)
 
-        try Self.click(sheet, key)
+        try Self.click(window, key)
         model.states = ["m1": FlareMediaDownloadState(status: .done)]
         Self.spin(0.3)
-        try Self.click(sheet, key)
+        try Self.click(window, key)
         model.states = ["m1": FlareMediaDownloadState(status: .idle)]
         Self.spin(0.3)
-        try Self.click(sheet, key)
+        try Self.click(window, key)
         XCTAssertEqual(log.entries, ["download:m1", "reveal:m1", "download:m1"],
                        "the key downloads, shows the saved picture, and downloads again once the host finds it gone")
     }

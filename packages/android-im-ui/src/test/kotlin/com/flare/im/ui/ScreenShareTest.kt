@@ -3,9 +3,37 @@ package com.flare.im.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ScreenShareTest {
+    @Test fun kitButtonsInvokeOnlyTheMatchingCallbackAndBusyKeepsTheVariantWithoutAnAction() {
+        val calls = mutableListOf<FlareScreenShareAction>()
+        fun control(state: FlareScreenShareState, busy: Boolean) = screenShareControl(
+            state, busy,
+            onStart = { calls += FlareScreenShareAction.Start },
+            onStop = { calls += FlareScreenShareAction.Stop },
+            onCancel = { calls += FlareScreenShareAction.Cancel },
+        )
+        for ((state, action, variant) in listOf(
+            Triple(FlareScreenShareState.Idle, FlareScreenShareAction.Start, FlareButtonVariant.Primary),
+            Triple(FlareScreenShareState.Requesting, FlareScreenShareAction.Cancel, FlareButtonVariant.Secondary),
+            Triple(FlareScreenShareState.Sharing, FlareScreenShareAction.Stop, FlareButtonVariant.Danger),
+        )) {
+            val button = requireNotNull(control(state, false))
+            assertEquals(action, button.action)
+            assertEquals(variant, button.variant)
+            assertEquals(if (action == FlareScreenShareAction.Cancel) null else "screen-share", button.icon)
+            assertEquals(button.copy(onClick = null), control(state, true))
+            button.onClick?.invoke()
+            assertEquals(listOf(action), calls)
+            calls.clear()
+            assertNull(screenShareControl(state, false, null, null, null))
+        }
+        assertNull(control(FlareScreenShareState.Viewing, false))
+        assertNull(control(FlareScreenShareState.Unavailable, false))
+    }
+
     private fun shown(state: FlareScreenShareState, busy: Boolean = false, all: Boolean = true): List<FlareScreenShareAction> {
         val actions = screenShareActions(state, hasStart = all, hasStop = all, hasCancel = all, busy = busy)
         return FlareScreenShareAction.values().filter { it in actions }

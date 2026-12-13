@@ -57,8 +57,13 @@ const props = withDefaults(
     /** Let stateless content switch surfaces on resize while open. */
     adaptWhileOpen?: boolean;
     presentation?: FlareSheetPresentation;
+    /**
+     * `message`: a message's long-press sheet (P5-2) — the messageSheet component tokens (corner 18, handle 34×4, at
+     * most 520 wide and centred on a wide touch screen); the handle stays put while the content scrolls.
+     */
+    variant?: "default" | "message";
   }>(),
-  { maxHeight: "72vh", dismissible: true, showClose: false, presentation: "auto", titleHidden: false, fill: false },
+  { maxHeight: "72vh", dismissible: true, showClose: false, presentation: "auto", titleHidden: false, fill: false, variant: "default" },
 );
 const emit = defineEmits<{ (e: "close"): void }>();
 const { t } = useFlareI18nOptional();
@@ -146,7 +151,7 @@ function endSwipe(event: PointerEvent) {
         <div
           ref="sheetEl"
           class="flare-sheet"
-          :class="{ 'flare-sheet--fill': fill, 'flare-sheet--inset': inset }"
+          :class="{ 'flare-sheet--fill': fill, 'flare-sheet--inset': inset, 'flare-sheet--message': variant === 'message' }"
           :style="sheetStyle"
           role="dialog"
           :aria-label="title"
@@ -164,6 +169,7 @@ function endSwipe(event: PointerEvent) {
           </div>
           <div v-else-if="title && !headingHidden" class="flare-sheet__title">{{ title }}</div>
           <div v-if="fill" class="flare-sheet__fill"><slot /></div>
+          <div v-else-if="variant === 'message'" class="flare-sheet__scroll"><slot /></div>
           <slot v-else />
         </div>
       </div>
@@ -213,6 +219,19 @@ function endSwipe(event: PointerEvent) {
 .flare-sheet__close { margin-inline-start: auto; }
 .flare-sheet__header .flare-sheet__title { flex: 1; padding-inline-start: var(--flare-size-layout-control-height-sm); }
 .flare-sheet__title { flex: none; padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md) var(--flare-size-spacing-sm); font-size: var(--flare-size-font-size-md); font-weight: 500; color: var(--flare-color-text-tertiary); text-align: center; }
+
+/* A message's long-press sheet: its own corner, handle and width; the handle stays put and the content scrolls. */
+.flare-sheet--message {
+  max-width: var(--flare-size-component-message-sheet-max-width);
+  padding-inline: 0;
+  border-radius: var(--flare-size-component-message-sheet-radius) var(--flare-size-component-message-sheet-radius) 0 0;
+  overflow: hidden;
+}
+.flare-sheet--message .flare-sheet__grip {
+  width: var(--flare-size-component-message-sheet-handle-width);
+  height: var(--flare-size-component-message-sheet-handle-height);
+}
+.flare-sheet__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 
 /* 面的升起跟着遮罩的过渡类走:嵌套的 <transition> 在外层 v-if 离场时不会播放自己的 leave,
    面板会一下子消失。遮罩与面用同一时长,Vue 按遮罩的过渡结束移除节点。 */

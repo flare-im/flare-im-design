@@ -21,7 +21,7 @@ function voice(state: "idle" | "downloading" | "openFolder" = "idle", locale = "
     props: { layoutMode, themeMode: "light", locale },
     slots: { default: () => h(MessageBubble, {
       message, self: false, currentUserId: "me", mediaDownloadState: state,
-      menuConfig: { resolveMediaAction: () => state === "openFolder" ? "openMediaFolder" : "downloadMedia" },
+      menuConfig: { resolveMediaAction: () => state === "openFolder" ? "locate" : "save" },
       onMediaAction: action,
     }) },
   });

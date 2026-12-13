@@ -38,6 +38,8 @@ const props = withDefaults(
     overlay?: boolean;
     /** `click`: the trigger toggles the menu. `manual`: the slot is only the anchor and `open` decides. */
     trigger?: "click" | "manual";
+    /** A fixed width for the anchored menu as a CSS length (a message's menu: messageContextMenuWidth). */
+    width?: string;
   }>(),
   { open: undefined, x: undefined, y: undefined, placement: "bottom-end", presentation: "auto", trigger: "click", orientation: 'vertical' },
 );
@@ -170,6 +172,7 @@ function triggerVNode(): VNode | null {
       :label="label"
       presentation="anchored"
       :orientation="orientation"
+      :style="width ? { width, minWidth: 0 } : undefined"
       @select="onSelect"
       @escape="close(true)"
       @tab="close(false)"

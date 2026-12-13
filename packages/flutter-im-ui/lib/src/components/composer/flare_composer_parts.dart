@@ -86,7 +86,7 @@ class _ComposerResizePainter extends CustomPainter {
 /// keyboard). A composable part so hosts can assemble their own toolbar.
 ///
 /// [label] is the key's accessible name and tooltip — what tapping it does,
-/// such as [FlareStrings.composerVoiceInput] — so a toolbar assembled from
+/// such as [FlareStrings.composerVoice] — so a toolbar assembled from
 /// parts is never a row of unnamed glyphs. The key is a full touch target.
 class FlareComposerIconButton extends StatelessWidget {
   const FlareComposerIconButton({

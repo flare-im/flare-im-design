@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "note": "flareIconNameOrFallback(name) on all four kits (Vue, Flutter, SwiftUI, Compose): how an icon name that arrives as data (a plugin's manifest, the IM SDK, a host's configuration) resolves against the kit's icon registry. Each kit's test reads this file.",
+  "rule": "flareIconNameOrFallback(name): the name trimmed; a registry name → itself; empty → none (no icon); any other name → `plugin`, and a debug build warns once per name. Never a question mark, never a blank, never the name drawn as text.",
+  "cases": [
+    {"name": "wallet", "expect": "wallet"},
+    {"name": " settings ", "expect": "settings"},
+    {"name": "red-packet", "expect": "red-packet"},
+    {"name": "coins-stack", "expect": "plugin"},
+    {"name": "Wallet", "expect": "plugin"},
+    {"name": "", "expect": null}
+  ]
+}

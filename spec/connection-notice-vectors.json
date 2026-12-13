@@ -2,22 +2,21 @@
   "version": 1,
   "note": "What the connection notice shows for the core SDK's connection status (the `connection://status` event) over time. The four kits run this table against their own tracker (Vue FlareConnectionNoticeTracker, Flutter FlareConnectionNoticeTracker, SwiftUI FlareConnectionNoticeTracker, Compose FlareConnectionNoticeTracker); the ConnectionNotice component of each kit draws what the tracker presents and wakes at `next`. Apps do not decide any of it.",
   "thresholds": {
-    "syncingDelayMs": 1000,
     "switchingDelayMs": 2000,
     "reconnectingMinShownMs": 1500
   },
   "rules": {
-    "phases": "Before the first status, idle and online (good or poor quality) show nothing. connecting shows at once. syncing shows once it has lasted syncingDelayMs, with its progress (0 to 1, clamped) when the status has one. switching shows once it has lasted switchingDelayMs. reconnecting shows at once with a countdown and the retry action. waitingForNetwork shows at once, without an action. serviceUnavailable shows at once with the diagnose action (drawn only when the host handles it). actionRequired shows its reason: kicked and expired offer signIn, upgradeRequired offers update, appUnavailable offers nothing; a missing reason, or any other string, reads as expired. `reason` is the SDK's string as it arrives (switching carries failure, drain, failback, manual or manifest): any value is taken, and only actionRequired reads it.",
-    "tone": "info for connecting, syncing and switching; warning for reconnecting, waitingForNetwork and serviceUnavailable; danger for actionRequired.",
+    "phases": "Before the first status, idle and online (good or poor quality) show nothing. connecting shows at once. syncing shows nothing: the shell's compact syncing label (`shell.syncing`) is the only sync status on every app (five-app alignment P2-5), and a banner that was up gives way at once unless a reconnecting hold keeps it. switching shows once it has lasted switchingDelayMs. reconnecting shows at once with a countdown and the retry action. waitingForNetwork shows at once, without an action. serviceUnavailable shows at once with the diagnose action (drawn only when the host handles it). actionRequired shows its reason: kicked and expired offer signIn, upgradeRequired offers update, appUnavailable offers nothing; a missing reason, or any other string, reads as expired. `reason` is the SDK's string as it arrives (switching carries failure, drain, failback, manual or manifest): any value is taken, and only actionRequired reads it.",
+    "tone": "info for connecting and switching; warning for reconnecting, waitingForNetwork and serviceUnavailable; danger for actionRequired.",
     "pulse": "Every visible phase pulses except waitingForNetwork and actionRequired.",
     "countdown": "Whole seconds to nextRetryAt, rounded up: ceil((nextRetryAt - now) / 1000) while that is above 0; none without nextRetryAt or once it has passed.",
-    "carry": "A phase change remembers what the banner showed at that moment (text, tone, pulse). While syncing or switching has not reached its delay, the banner keeps showing that, without countdown, progress or action, so a delayed phase never opens a gap in a banner that was already up.",
-    "hold": "Entering reconnecting starts a hold of reconnectingMinShownMs. When the phase then moves on to something that shows nothing, the banner keeps what it showed at that phase change (without countdown, progress or action) until the hold ends. Entering idle or actionRequired ends the hold; idle always shows nothing.",
+    "carry": "A phase change remembers what the banner showed at that moment (text, tone, pulse). While switching has not reached its delay, the banner keeps showing that, without countdown or action, so a delayed phase never opens a gap in a banner that was already up.",
+    "hold": "Entering reconnecting starts a hold of reconnectingMinShownMs. When the phase then moves on to something that shows nothing, the banner keeps what it showed at that phase change (without countdown or action) until the hold ends. Entering idle or actionRequired ends the hold; idle always shows nothing.",
     "badge": "The development mode badge follows the current status's developmentMode, whatever the phase.",
-    "next": "The earliest moment after now at which the presentation can change without a new status: the delay of a syncing or switching phase that has not reached it, the next whole second of the countdown (nextRetryAt - (countdown - 1) * 1000), and the end of a hold while the banner is held. null when there is none.",
-    "phaseChange": "A status with the same phase as the last one replaces its fields (progress, nextRetryAt, reason, developmentMode) without restarting the phase's clock."
+    "next": "The earliest moment after now at which the presentation can change without a new status: the delay of a switching phase that has not reached it, the next whole second of the countdown (nextRetryAt - (countdown - 1) * 1000), and the end of a hold while the banner is held. null when there is none.",
+    "phaseChange": "A status with the same phase as the last one replaces its fields (nextRetryAt, reason, developmentMode) without restarting the phase's clock."
   },
-  "driver": "Run the steps in order on a fresh tracker. A step with `status` first observes it at `at`; every step then reads the presentation and `next` at `at`. Missing expect fields take their defaults: text, tone, countdown, progress, action and next null; pulse and badge false.",
+  "driver": "Run the steps in order on a fresh tracker. A step with `status` first observes it at `at`; every step then reads the presentation and `next` at `at`. Missing expect fields take their defaults: text, tone, countdown, action and next null; pulse and badge false.",
   "cases": [
     {
       "name": "nothing shows before the first status",
@@ -41,44 +40,26 @@
       ]
     },
     {
-      "name": "a sync shorter than its delay never shows",
+      "name": "a sync never shows, however long it lasts",
       "steps": [
-        { "at": 0, "status": { "phase": "syncing" }, "expect": { "visible": false, "next": 1000 } },
-        { "at": 600, "status": { "phase": "online" }, "expect": { "visible": false } }
-      ]
-    },
-    {
-      "name": "a sync that lasts its delay shows, with its progress",
-      "steps": [
-        { "at": 0, "status": { "phase": "syncing", "progress": 0.2 }, "expect": { "visible": false, "next": 1000 } },
-        { "at": 999, "expect": { "visible": false, "next": 1000 } },
-        { "at": 1000, "expect": { "visible": true, "text": "syncing", "tone": "info", "pulse": true, "progress": 0.2 } },
-        { "at": 1500, "status": { "phase": "syncing", "progress": 0.65 }, "expect": { "visible": true, "text": "syncing", "tone": "info", "pulse": true, "progress": 0.65 } },
-        { "at": 2000, "status": { "phase": "online" }, "expect": { "visible": false } }
+        { "at": 0, "status": { "phase": "syncing", "progress": 0.2 }, "expect": { "visible": false } },
+        { "at": 5000, "status": { "phase": "syncing", "progress": 0.65 }, "expect": { "visible": false } },
+        { "at": 6000, "status": { "phase": "online" }, "expect": { "visible": false } }
       ]
     },
     {
       "name": "a status that keeps its phase keeps its clock",
       "steps": [
-        { "at": 0, "status": { "phase": "syncing", "progress": 0.1 }, "expect": { "visible": false, "next": 1000 } },
-        { "at": 600, "status": { "phase": "syncing", "progress": 0.5 }, "expect": { "visible": false, "next": 1000 } },
-        { "at": 1000, "expect": { "visible": true, "text": "syncing", "tone": "info", "pulse": true, "progress": 0.5 } }
+        { "at": 0, "status": { "phase": "switching", "reason": "failure" }, "expect": { "visible": false, "next": 2000 } },
+        { "at": 1200, "status": { "phase": "switching", "reason": "drain" }, "expect": { "visible": false, "next": 2000 } },
+        { "at": 2000, "expect": { "visible": true, "text": "switching", "tone": "info", "pulse": true } }
       ]
     },
     {
-      "name": "progress is clamped to 0 to 1",
-      "steps": [
-        { "at": 0, "status": { "phase": "syncing", "progress": 1.4 }, "expect": { "visible": false, "next": 1000 } },
-        { "at": 1000, "expect": { "visible": true, "text": "syncing", "tone": "info", "pulse": true, "progress": 1 } },
-        { "at": 1200, "status": { "phase": "syncing", "progress": -0.3 }, "expect": { "visible": true, "text": "syncing", "tone": "info", "pulse": true, "progress": 0 } }
-      ]
-    },
-    {
-      "name": "connecting carries into a sync until the sync has lasted its delay",
+      "name": "connecting gives way to a sync at once",
       "steps": [
         { "at": 0, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true } },
-        { "at": 300, "status": { "phase": "syncing", "progress": 0.3 }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true, "next": 1300 } },
-        { "at": 1300, "expect": { "visible": true, "text": "syncing", "tone": "info", "pulse": true, "progress": 0.3 } },
+        { "at": 300, "status": { "phase": "syncing", "progress": 0.3 }, "expect": { "visible": false } },
         { "at": 1800, "status": { "phase": "online" }, "expect": { "visible": false } }
       ]
     },

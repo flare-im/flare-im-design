@@ -20,13 +20,32 @@ describe("buildMessageMenuItems", () => {
     expect(keys()).toEqual(expect.arrayContaining(["reply", "forward"]));
   });
 
-  it("reads in order of use and gathers recall and delete into the trailing danger group", () => {
-    const all = { actions: { reply: true, forward: true, copy: true, recall: true, delete: true, multiSelect: true } };
+  it("lays out the quick, list and danger sections of the layout vectors, with 表情回应 › after the first", () => {
+    const all = { actions: { reply: true, forward: true, copy: true, recall: true, deleteSelf: true, multiSelect: true, react: true } };
     const own = { ...message, senderId: "me" };
     const drawn = actionMenuEntries(buildMessageMenuItems(own, "me", all))
       .map((entry) => (entry.kind === "item" ? entry.item.id : "|"));
-    expect(drawn.slice(0, 3)).toEqual(["reply", "copy", "forward"]);
-    expect(drawn.slice(drawn.indexOf("|"))).toEqual(["|", "recall", "delete"]);
+    expect(drawn.slice(0, 5)).toEqual(["reply", "forward", "copy", "multiSelect", "reactions"]);
+    expect(drawn.slice(drawn.lastIndexOf("|"))).toEqual(["|", "recall", "deleteSelf"]);
+    const sheet = buildMessageContextSheetModel(own, "me", all);
+    expect(sheet.quick.map((item) => item.key)).toEqual(["reply", "forward", "copy", "multiSelect"]);
+    expect(sheet.danger.map((item) => [item.key, item.danger])).toEqual([["recall", true], ["deleteSelf", true]]);
+  });
+
+  it("names the kit's legal ids and resolves them to the bubble's intents", () => {
+    expect(resolveMessageMenuAction(message, "deleteSelf")).toEqual({ type: "emit", event: "delete", payload: "server-1" });
+    expect(resolveMessageMenuAction(message, "multiSelect")).toEqual({ type: "emit", event: "multiSelect", payload: "server-1" });
+    expect(resolveMessageMenuAction(message, "save")).toEqual({ type: "emit", event: "mediaAction", payload: { id: "server-1", action: "download" } });
+    expect(resolveMessageMenuAction(message, "locate")).toEqual({ type: "emit", event: "mediaAction", payload: { id: "server-1", action: "openFolder" } });
+    expect(resolveMessageMenuAction(message, "delete")).toEqual({ type: "noop" });
+  });
+
+  it("disables retry with the host's reason while it cannot send", () => {
+    const failed = { ...message, senderId: "me", status: "failed" } as MessageLike;
+    const sheet = buildMessageContextSheetModel(failed, "me", { actions: { resend: true }, retryUnavailableReason: "离线，暂不可发送" });
+    expect(sheet.quick[0]).toMatchObject({ key: "resend", disabled: true, disabledReason: "离线，暂不可发送" });
+    const item = buildMessageMenuItems(failed, "me", { actions: { resend: true }, retryUnavailableReason: "离线，暂不可发送" })[0];
+    expect(item).toMatchObject({ id: "resend", enabled: false, disabledReason: "离线，暂不可发送" });
   });
 
   it("leaves out only what the hosting surface already shows", () => {
@@ -35,18 +54,21 @@ describe("buildMessageMenuItems", () => {
     expect(hoverMore).toContain("forward");
   });
 
-  it("lists host actions: ordinary ones before delete, destructive ones after it, filtered per message", () => {
+  it("places host actions by their id: deleteForMembers in the danger section, report and scan in the list", () => {
     const actions: MessageMenuExtension[] = [
-      { id: "report", label: "Report", icon: "warning", destructive: true, available: (ctx) => !ctx.isSelf },
+      { id: "report", label: "Report", icon: "warning", available: (ctx) => !ctx.isSelf },
+      { id: "deleteForMembers", label: "Delete for members", icon: "delete" },
       { id: "translate", label: "Translate", icon: "language" },
+      { id: "copy", label: "Host copy" },
       { id: "hidden", label: "Hidden", visible: false },
     ];
-    const withDelete = { actions: { reply: true, delete: true } };
+    const withDelete = { actions: { reply: true, copy: true, deleteSelf: true } };
     const drawn = actionMenuEntries(buildMessageMenuItems(message, "me", withDelete, undefined, [], actions));
     const incoming = drawn.map((entry) => (entry.kind === "item" ? entry.item.id : "|"));
-    expect(incoming.indexOf("action:translate")).toBeLessThan(incoming.indexOf("delete"));
-    expect(incoming.slice(-3)).toEqual(["|", "delete", "action:report"]);
-    expect(incoming.filter((key) => key === "|")).toHaveLength(1);
+    expect(incoming.slice(incoming.lastIndexOf("|"))).toEqual(["|", "deleteSelf", "action:deleteForMembers"]);
+    expect(incoming.indexOf("action:report")).toBeLessThan(incoming.indexOf("action:translate"));
+    expect(incoming).toContain("copy");
+    expect(incoming).not.toContain("action:copy");
     expect(incoming).not.toContain("action:hidden");
     const own = buildMessageMenuItems(message, "ivy", withDelete, undefined, [], actions).map((item) => item.id);
     expect(own).not.toContain("action:report");
@@ -73,7 +95,7 @@ describe("the core's availability snapshot", () => {
     expect(items).not.toContain("forward");
     expect(items).toContain("reply");
     expect(buildMessageMenuItems(message, "me", withSnapshot).map((item) => item.id)).toContain("forward");
-    expect(buildMessageContextSheetModel(card, "me", withSnapshot).quickActions.map((item) => item.key)).not.toContain("forward");
+    expect(buildMessageContextSheetModel(card, "me", withSnapshot).quick.map((item) => item.key)).not.toContain("forward");
   });
 
   it("can only switch an action off, never on", () => {

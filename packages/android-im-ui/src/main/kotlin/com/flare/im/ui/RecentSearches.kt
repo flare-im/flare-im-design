@@ -46,38 +46,47 @@ fun RecentSearches(
     clearText: String? = null,
 ) {
     if (items.isEmpty()) return
+    Column(Modifier.fillMaxWidth()) {
+        RecentSearchHeader(onClear, title, clearText)
+        items.forEach { term -> RecentSearchRow(term, onPick) }
+    }
+}
+
+@Composable
+internal fun RecentSearchHeader(onClear: (() -> Unit)?, title: String? = null, clearText: String? = null) {
     val colors = flareColors()
     val strings = flareStrings()
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = FlareSizes.touchTarget).padding(horizontal = FlareSizes.spacingLg),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                title ?: strings.recentSearchesTitle,
-                modifier = Modifier.weight(1f).semantics { heading() },
-                color = colors.textTertiary,
-                fontSize = FlareSizes.fontSizeSm.value.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (onClear != null) {
-                androidx.compose.foundation.layout.Box(Modifier.semantics { contentDescription = strings.recentSearchesClearLabel }) {
-                    Button(label = clearText ?: strings.recentSearchesClear, variant = FlareButtonVariant.Quiet,
-                        size = FlareControlSize.Sm, onClick = onClear)
-                }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = FlareSizes.touchTarget).padding(horizontal = FlareSizes.spacingLg),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title ?: strings.recentSearchesTitle,
+            modifier = Modifier.weight(1f).semantics { heading() },
+            color = colors.textTertiary,
+            fontSize = FlareSizes.fontSizeSm.value.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (onClear != null) {
+            androidx.compose.foundation.layout.Box(Modifier.semantics { contentDescription = strings.recentSearchesClearLabel }) {
+                Button(label = clearText ?: strings.recentSearchesClear, variant = FlareButtonVariant.Quiet,
+                    size = FlareControlSize.Sm, onClick = onClear)
             }
         }
-        items.forEach { term ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = FlareSizes.touchTarget)
-                    .then(if (onPick != null) Modifier.clickable { onPick(term) } else Modifier)
-                    .padding(horizontal = FlareSizes.spacingLg),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FlareIcon("clock", size = FlareSizes.iconSizeSm, tint = colors.textTertiary)
-                Spacer(Modifier.width(FlareSizes.spacingMd))
-                Text(term, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
+    }
+}
+
+@Composable
+internal fun RecentSearchRow(term: String, onPick: ((String) -> Unit)?, modifier: Modifier = Modifier) {
+    val colors = flareColors()
+    Row(
+        modifier.fillMaxWidth().heightIn(min = FlareSizes.touchTarget)
+            .then(if (onPick != null) Modifier.clickable { onPick(term) } else Modifier)
+            .padding(horizontal = FlareSizes.spacingLg),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FlareIcon("clock", size = FlareSizes.iconSizeSm, tint = colors.textTertiary)
+        Spacer(Modifier.width(FlareSizes.spacingMd))
+        Text(term, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

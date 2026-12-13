@@ -261,10 +261,9 @@ void main() {
     });
   });
 
-  group('retry and read summary', () {
-    testWidgets('a failed card says "发送失败，重试" below; its target is 48', (
-      tester,
-    ) async {
+  group('failed badge and read ring', () {
+    testWidgets('a failed card shows the red badge outside it, no retry text; '
+        'its target is 48', (tester) async {
       var resent = 0;
       await tester.pumpWidget(
         _host(
@@ -279,38 +278,54 @@ void main() {
           ),
         ),
       );
-      final key = find.byKey(FlareMessageMeta.retryTextKey);
-      expect(find.text('发送失败，重试'), findsOneWidget);
-      final rect = tester.getRect(key);
-      expect(rect.height, lessThan(FlareSizes.touchTarget));
-      // A tap inside its 48 square but outside the text still retries —
-      // here above it, over the card's quiet bottom edge.
+      expect(find.text('发送失败，重试'), findsNothing);
+      final badge = tester.getRect(find.byKey(FlareMessageStatus.retryKey));
+      final card = tester.getRect(find.byType(FlareMessageCardShell));
+      expect(badge.right, lessThanOrEqualTo(card.left));
+      expect(badge.width, FlareSizes.iconSizeMd);
+      expect(
+        tester
+            .widget<Icon>(
+              find.descendant(
+                of: find.byKey(FlareMessageStatus.retryKey),
+                matching: find.byType(Icon),
+              ),
+            )
+            .color,
+        FlareColors.light.messageStatusFailed,
+      );
+      // A tap inside its 48 square but outside the badge still retries.
       await tester.tapAt(
-        rect.center.translate(0, -(FlareSizes.touchTarget / 2 - 2)),
+        badge.center.translate(0, FlareSizes.touchTarget / 2 - 2),
       );
       expect(resent, 1);
-      await tester.tapAt(rect.center);
+      await tester.tapAt(badge.center);
       expect(resent, 2);
     });
 
-    testWidgets('below a card the key\'s square stays inside its row', (
+    testWidgets('below a card the ring\'s square stays inside its row', (
       tester,
     ) async {
-      var resent = 0;
+      var opened = 0;
       await tester.pumpWidget(
         _host(
           FlareMessageBubble(
             message: _msg(
               sender: 'me',
               content: const FlareCardContent(userId: 'u9', title: 'Ivy'),
-              status: FlareMessageDeliveryStatus.failed,
+              readSummary: const FlareMessageReadSummary(
+                readCount: 1,
+                unreadCount: 1,
+                total: 2,
+              ),
             ),
             currentUserId: 'me',
-            onResend: (_) => resent++,
+            conversationKind: FlareConversationKind.group,
+            onReadReceiptOpen: (_) => opened++,
           ),
         ),
       );
-      final rect = tester.getRect(find.byKey(FlareMessageMeta.retryTextKey));
+      final rect = tester.getRect(find.byKey(FlareMessageMeta.readRingKey));
       final row = tester.getRect(find.byType(FlareMessageBubble));
       expect(
         row.bottom,
@@ -319,7 +334,7 @@ void main() {
       await tester.tapAt(
         rect.center.translate(0, FlareSizes.touchTarget / 2 - 2),
       );
-      expect(resent, 1);
+      expect(opened, 1);
     });
 
     testWidgets('a failed bubble scopes its failure foreground to text and '
@@ -348,9 +363,8 @@ void main() {
       }
     });
 
-    testWidgets('a failed bubble keeps its red edge; the glyph retries at 48', (
-      tester,
-    ) async {
+    testWidgets('a failed bubble keeps its red edge; the badge outside it '
+        'retries at 48', (tester) async {
       var resent = 0;
       await tester.pumpWidget(
         _host(
@@ -370,8 +384,16 @@ void main() {
       final decoration = bubble.decoration as BoxDecoration;
       expect(decoration.border, isNotNull);
       expect(decoration.color, FlareColors.light.messageFailedBackground);
+      // One failure mark: outside the bubble, none in its meta.
+      expect(find.byType(FlareMessageStatus), findsOneWidget);
       final glyph = tester.getRect(find.byKey(FlareMessageStatus.retryKey));
-      expect(glyph.width, lessThan(20));
+      expect(
+        glyph.right,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(FlareMessageBubble.bubbleSurfaceKey)).left,
+        ),
+      );
+      expect(glyph.width, lessThanOrEqualTo(FlareSizes.iconSizeMd));
       await tester.tapAt(
         glyph.center.translate(-(FlareSizes.touchTarget / 2 - 3), 0),
       );
@@ -381,47 +403,91 @@ void main() {
       expect(resent, 1);
     });
 
-    testWidgets(
-      'group receipt shows a single check and opens the receipt sheet',
-      (tester) async {
-        FlareMessageData? opened;
-        await tester.pumpWidget(
-          _host(
-            FlareMessageBubble(
-              message: _msg(
-                sender: 'me',
-                readSummary: const FlareMessageReadSummary(
-                  readCount: 2,
-                  unreadCount: 3,
-                  total: 5,
-                ),
-              ),
-              currentUserId: 'me',
-              conversationKind: FlareConversationKind.group,
-              onReadReceiptOpen: (m) => opened = m,
-            ),
-          ),
-        );
-        expect(find.text('3 人未读'), findsNothing);
-        expect(
-          tester
-              .widget<FlareMessageStatus>(find.byType(FlareMessageStatus))
-              .status,
-          FlareMessageDeliveryStatus.sent,
-        );
-        final rect = tester.getRect(
-          find.byKey(FlareMessageMeta.readSummaryKey),
-        );
-        await tester.tapAt(
-          rect.center.translate(0, -(FlareSizes.touchTarget / 2 - 3)),
-        );
-        expect(opened?.id, 'm1');
-      },
-    );
-
-    testWidgets('all read is the read colour; single chats show the check', (
+    testWidgets('offline the badge stays, does not retry and says why', (
       tester,
     ) async {
+      var resent = 0;
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _host(
+          FlareMessageBubble(
+            message: _msg(
+              sender: 'me',
+              name: '我',
+              status: FlareMessageDeliveryStatus.failed,
+            ),
+            currentUserId: 'me',
+            onResend: (_) => resent++,
+            onLongPress: (_) {},
+            resendDisabledReason: '网络未连接，消息未发送',
+          ),
+        ),
+      );
+      expect(find.byKey(FlareMessageStatus.retryKey), findsNothing);
+      final badge = find.byKey(FlareMessageStatus.retryDisabledKey);
+      expect(badge, findsOneWidget);
+      expect(tester.widget<Tooltip>(badge).message, '网络未连接，消息未发送');
+      await tester.tap(badge);
+      await tester.pump();
+      expect(resent, 0);
+      final row = tester.getSemantics(
+        find
+            .descendant(
+              of: find.byType(FlareMessageBubble),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      );
+      // The row says why (the test app's list separator is ", "); retry is
+      // not among its actions, only the menu.
+      expect(row.label, endsWith('发送失败, 网络未连接，消息未发送'));
+      expect(row.getSemanticsData().customSemanticsActionIds, [
+        CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: '消息操作'),
+        ),
+      ]);
+      await tester.pump(const Duration(seconds: 2));
+      semantics.dispose();
+    });
+
+    testWidgets('group receipt draws the read ring and opens the receipt '
+        'sheet', (tester) async {
+      FlareMessageData? opened;
+      await tester.pumpWidget(
+        _host(
+          FlareMessageBubble(
+            message: _msg(
+              sender: 'me',
+              readSummary: const FlareMessageReadSummary(
+                readCount: 2,
+                unreadCount: 3,
+                total: 5,
+              ),
+            ),
+            currentUserId: 'me',
+            conversationKind: FlareConversationKind.group,
+            onReadReceiptOpen: (m) => opened = m,
+          ),
+        ),
+      );
+      expect(find.text('3 人未读'), findsNothing);
+      expect(find.byType(FlareMessageStatus), findsNothing);
+      final ring = find.byKey(FlareMessageMeta.readRingKey);
+      expect(
+        tester.getSize(
+          find.descendant(of: ring, matching: find.byType(CustomPaint)).last,
+        ),
+        const Size.square(FlareSizes.componentReadReceiptRingSize),
+      );
+      final rect = tester.getRect(ring);
+      await tester.tapAt(
+        rect.center.translate(0, -(FlareSizes.touchTarget / 2 - 3)),
+      );
+      expect(opened?.id, 'm1');
+    });
+
+    testWidgets('a group image all read draws the ring, never a double check; '
+        'single chats show the check', (tester) async {
       const all = FlareMessageReadSummary(
         readCount: 5,
         unreadCount: 0,
@@ -441,7 +507,8 @@ void main() {
         ),
       );
       expect(find.text('全部已读'), findsNothing);
-      expect(find.byKey(FlareMessageStatus.doubleCheckKey), findsOneWidget);
+      expect(find.byKey(FlareMessageMeta.readRingKey), findsOneWidget);
+      expect(find.byKey(FlareMessageStatus.doubleCheckKey), findsNothing);
       await tester.pumpWidget(
         _host(
           FlareMessageBubble(
@@ -452,6 +519,7 @@ void main() {
       );
       expect(find.text('全部已读'), findsNothing);
       expect(find.byType(FlareMessageStatus), findsOneWidget);
+      expect(find.byKey(FlareMessageMeta.readRingKey), findsNothing);
     });
   });
 

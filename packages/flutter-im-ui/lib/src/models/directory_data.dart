@@ -389,7 +389,7 @@ class FlareSlashCommand {
   const FlareSlashCommand({required this.command, this.description, this.hint});
 }
 
-enum FlareSearchResultKind { contact, group, message }
+enum FlareSearchResultKind { contact, group, message, service }
 
 /// One row in the global search results.
 class FlareSearchResultItem {
@@ -399,6 +399,9 @@ class FlareSearchResultItem {
   final String? subtitle;
   final String? avatarUrl;
   final String? meta;
+
+  /// A service row's icon name (the registry's); `plugin` when unset.
+  final String? icon;
   const FlareSearchResultItem({
     required this.id,
     required this.kind,
@@ -406,6 +409,7 @@ class FlareSearchResultItem {
     this.subtitle,
     this.avatarUrl,
     this.meta,
+    this.icon,
   });
 }
 

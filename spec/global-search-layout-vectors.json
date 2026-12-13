@@ -1,0 +1,11 @@
+{
+  "note": "Shared truth for the global search result page in the four kits (flare-im-engineering/designs/client-navigation.md, 新建、搜索与提醒; PLAN D3). layoutGlobalSearch(query, results, recent) decides which sections the page shows. results holds the local hits the host found: friends (local relations), groups (joined groups), messages (messages synced to this device) and services (directory entries), each a list of ids in the host's rank order. A query is empty when it is blank after trimming. Empty query: one recent section with the recent queries, or no section when there are none; no lookup row. Otherwise the non-empty sections in the fixed order friends, groups, messages, services, each with its ids unchanged, then the lookup row (查找用户或群号) that starts the remote directory search only when the user taps it. localEmpty is true when a non-empty query has no local hit, so the page says it only searched this device. The kit never sends the query to the server by itself.",
+  "sectionOrder": ["friends", "groups", "messages", "services"],
+  "cases": [
+    { "id": "empty-query-with-recent", "query": "  ", "results": {}, "recent": ["唐果", "设计周会"], "expected": { "sections": [{ "kind": "recent", "ids": ["唐果", "设计周会"] }], "lookup": false, "localEmpty": false } },
+    { "id": "empty-query-no-recent", "query": "", "results": {}, "recent": [], "expected": { "sections": [], "lookup": false, "localEmpty": false } },
+    { "id": "all-kinds-fixed-order", "query": "设计", "results": { "services": ["s1"], "messages": ["m1", "m2"], "groups": ["g1"], "friends": ["f1"] }, "recent": [], "expected": { "sections": [{ "kind": "friends", "ids": ["f1"] }, { "kind": "groups", "ids": ["g1"] }, { "kind": "messages", "ids": ["m1", "m2"] }, { "kind": "services", "ids": ["s1"] }], "lookup": true, "localEmpty": false } },
+    { "id": "empty-kinds-dropped", "query": "tang", "results": { "friends": ["f2", "f1"], "groups": [], "messages": [] }, "recent": ["x"], "expected": { "sections": [{ "kind": "friends", "ids": ["f2", "f1"] }], "lookup": true, "localEmpty": false } },
+    { "id": "no-local-hit", "query": "flare_10086", "results": { "friends": [], "groups": [], "messages": [], "services": [] }, "recent": [], "expected": { "sections": [], "lookup": true, "localEmpty": true } }
+  ]
+}

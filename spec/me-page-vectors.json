@@ -1,0 +1,680 @@
+{
+ "note": "Shared truth for the Me page in the four kits (flare-im-engineering/designs/client-navigation.md, 我页逐行定义). flareMePage(menu, labels, summaries, locale) turns the IM SDK's features.meMenu result into the page below the identity row. services: the plugin items, or null when there are none. One item is a single row with its own name (heading false, all false). Two or more get the heading 常用服务 and the 全部服务 link (heading true, all true) and show the first three in the SDK order. A service never shows a summary: no balance or other detail is read on the Me page. records: the built-in items other than settings, in the SDK order (the kit never re-sorts), with the host's detail from summaries[id] trimmed when not empty. settings: the settings item, drawn last as the plain 设置 row, or null. Labels, icons, upgrade tags, unknown kinds and duplicate ids follow `rules`.",
+ "copy": {
+  "zh": {
+   "moments": "我的动态",
+   "reports": "我的举报",
+   "invite": "我的邀请",
+   "settings": "设置",
+   "pluginFallback": "插件",
+   "upgrade": "需更新",
+   "servicesHeading": "常用服务",
+   "allServices": "全部服务"
+  },
+  "en": {
+   "moments": "My moments",
+   "reports": "My reports",
+   "invite": "My invites",
+   "settings": "Settings",
+   "pluginFallback": "Plugin",
+   "upgrade": "Update needed",
+   "servicesHeading": "Frequent services",
+   "allServices": "All services"
+  }
+ },
+ "rules": {
+  "builtin": "A built-in item's label is labels[id], else the kit copy (copy.moments 我的动态, reports, invite, settings). A built-in id the kit does not know is dropped. A built-in item never carries a tag.",
+  "plugin": "A plugin item's label is its title trimmed, else copy.pluginFallback.",
+  "icon": "icon = flareIconNameOrFallback(item.icon) (spec/icon-fallback-vectors.json): a registry name (trimmed) as is, any other name or none is `plugin`.",
+  "drop": "An item whose kind is neither builtin nor plugin is dropped; of two items with one id the first is kept.",
+  "upgrade": "A plugin item with `upgrade` ({minBuild?}: this build cannot open its page yet) keeps its place, label and icon and carries tag = copy.upgrade (the kit copy pluginUpgradeBadge); the host opens its upgrade notice on select. `upgrade: null` is no upgrade."
+ },
+ "cases": [
+  {
+   "id": "no-services",
+   "locale": "zh",
+   "menu": {
+    "items": [
+     {
+      "kind": "builtin",
+      "id": "moments",
+      "icon": "moments",
+      "order": 10,
+      "target": {
+       "route": "moments"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "reports",
+      "icon": "report",
+      "order": 20,
+      "target": {
+       "route": "reports"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "invite",
+      "icon": "person-add",
+      "order": 30,
+      "target": {
+       "route": "invite"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "settings",
+      "icon": "settings",
+      "order": 2147483647,
+      "target": {
+       "route": "settings"
+      }
+     }
+    ],
+    "complete": true
+   },
+   "summaries": {},
+   "expect": {
+    "services": null,
+    "records": [
+     {
+      "key": "moments",
+      "label": "我的动态",
+      "icon": "moments"
+     },
+     {
+      "key": "reports",
+      "label": "我的举报",
+      "icon": "report"
+     },
+     {
+      "key": "invite",
+      "label": "我的邀请",
+      "icon": "person-add"
+     }
+    ],
+    "settings": {
+     "key": "settings",
+     "label": "设置",
+     "icon": "settings"
+    }
+   }
+  },
+  {
+   "id": "one-service-direct-no-summary",
+   "locale": "zh",
+   "menu": {
+    "items": [
+     {
+      "kind": "builtin",
+      "id": "moments",
+      "icon": "moments",
+      "order": 10,
+      "target": {
+       "route": "moments"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "reports",
+      "icon": "report",
+      "order": 20,
+      "target": {
+       "route": "reports"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "invite",
+      "icon": "person-add",
+      "order": 30,
+      "target": {
+       "route": "invite"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.wallet.entry",
+      "contributionId": "plugin.wallet.entry",
+      "title": "钱包",
+      "icon": "wallet",
+      "order": 100,
+      "target": {
+       "pluginId": "plugin.wallet",
+       "page": "home"
+      },
+      "summary": {
+       "operation": "plugin.wallet.balance",
+       "path": "/balanceText"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "settings",
+      "icon": "settings",
+      "order": 2147483647,
+      "target": {
+       "route": "settings"
+      }
+     }
+    ],
+    "complete": true
+   },
+   "summaries": {
+    "plugin:plugin.wallet.entry": "¥12.00"
+   },
+   "expect": {
+    "services": {
+     "heading": false,
+     "all": false,
+     "items": [
+      {
+       "key": "plugin:plugin.wallet.entry",
+       "label": "钱包",
+       "icon": "wallet"
+      }
+     ]
+    },
+    "records": [
+     {
+      "key": "moments",
+      "label": "我的动态",
+      "icon": "moments"
+     },
+     {
+      "key": "reports",
+      "label": "我的举报",
+      "icon": "report"
+     },
+     {
+      "key": "invite",
+      "label": "我的邀请",
+      "icon": "person-add"
+     }
+    ],
+    "settings": {
+     "key": "settings",
+     "label": "设置",
+     "icon": "settings"
+    }
+   }
+  },
+  {
+   "id": "two-services-heading-and-all",
+   "locale": "zh",
+   "menu": {
+    "items": [
+     {
+      "kind": "builtin",
+      "id": "moments",
+      "icon": "moments",
+      "order": 10,
+      "target": {
+       "route": "moments"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "reports",
+      "icon": "report",
+      "order": 20,
+      "target": {
+       "route": "reports"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "invite",
+      "icon": "person-add",
+      "order": 30,
+      "target": {
+       "route": "invite"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.wallet.entry",
+      "contributionId": "plugin.wallet.entry",
+      "title": "钱包",
+      "icon": "wallet",
+      "order": 100,
+      "target": {
+       "pluginId": "plugin.wallet",
+       "page": "home"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.schedule.entry",
+      "contributionId": "plugin.schedule.entry",
+      "title": "日程",
+      "icon": "calendar",
+      "order": 110,
+      "target": {
+       "pluginId": "plugin.schedule",
+       "page": "home"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "settings",
+      "icon": "settings",
+      "order": 2147483647,
+      "target": {
+       "route": "settings"
+      }
+     }
+    ],
+    "complete": true
+   },
+   "summaries": {},
+   "expect": {
+    "services": {
+     "heading": true,
+     "all": true,
+     "items": [
+      {
+       "key": "plugin:plugin.wallet.entry",
+       "label": "钱包",
+       "icon": "wallet"
+      },
+      {
+       "key": "plugin:plugin.schedule.entry",
+       "label": "日程",
+       "icon": "calendar"
+      }
+     ]
+    },
+    "records": [
+     {
+      "key": "moments",
+      "label": "我的动态",
+      "icon": "moments"
+     },
+     {
+      "key": "reports",
+      "label": "我的举报",
+      "icon": "report"
+     },
+     {
+      "key": "invite",
+      "label": "我的邀请",
+      "icon": "person-add"
+     }
+    ],
+    "settings": {
+     "key": "settings",
+     "label": "设置",
+     "icon": "settings"
+    }
+   }
+  },
+  {
+   "id": "five-services-first-three",
+   "locale": "zh",
+   "menu": {
+    "items": [
+     {
+      "kind": "builtin",
+      "id": "moments",
+      "icon": "moments",
+      "order": 10,
+      "target": {
+       "route": "moments"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "reports",
+      "icon": "report",
+      "order": 20,
+      "target": {
+       "route": "reports"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "invite",
+      "icon": "person-add",
+      "order": 30,
+      "target": {
+       "route": "invite"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.wallet.entry",
+      "contributionId": "plugin.wallet.entry",
+      "title": "钱包",
+      "icon": "wallet",
+      "order": 100,
+      "target": {
+       "pluginId": "plugin.wallet",
+       "page": "home"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.schedule.entry",
+      "contributionId": "plugin.schedule.entry",
+      "title": "日程",
+      "icon": "calendar",
+      "order": 110,
+      "target": {
+       "pluginId": "plugin.schedule",
+       "page": "home"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.vote.entry",
+      "contributionId": "plugin.vote.entry",
+      "title": "投票",
+      "icon": "poll",
+      "order": 120,
+      "target": {
+       "pluginId": "plugin.vote",
+       "page": "home"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.realname.entry",
+      "contributionId": "plugin.realname.entry",
+      "title": "实名认证",
+      "icon": "shield",
+      "order": 130,
+      "target": {
+       "pluginId": "plugin.realname",
+       "page": "home"
+      }
+     },
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.mission.entry",
+      "contributionId": "plugin.mission.entry",
+      "title": "任务中心",
+      "icon": "star",
+      "order": 140,
+      "target": {
+       "pluginId": "plugin.mission",
+       "page": "home"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "settings",
+      "icon": "settings",
+      "order": 2147483647,
+      "target": {
+       "route": "settings"
+      }
+     }
+    ],
+    "complete": true
+   },
+   "summaries": {},
+   "expect": {
+    "services": {
+     "heading": true,
+     "all": true,
+     "items": [
+      {
+       "key": "plugin:plugin.wallet.entry",
+       "label": "钱包",
+       "icon": "wallet"
+      },
+      {
+       "key": "plugin:plugin.schedule.entry",
+       "label": "日程",
+       "icon": "calendar"
+      },
+      {
+       "key": "plugin:plugin.vote.entry",
+       "label": "投票",
+       "icon": "poll"
+      }
+     ]
+    },
+    "records": [
+     {
+      "key": "moments",
+      "label": "我的动态",
+      "icon": "moments"
+     },
+     {
+      "key": "reports",
+      "label": "我的举报",
+      "icon": "report"
+     },
+     {
+      "key": "invite",
+      "label": "我的邀请",
+      "icon": "person-add"
+     }
+    ],
+    "settings": {
+     "key": "settings",
+     "label": "设置",
+     "icon": "settings"
+    }
+   }
+  },
+  {
+   "id": "upgrade-keeps-place",
+   "locale": "zh",
+   "menu": {
+    "items": [
+     {
+      "kind": "plugin",
+      "id": "plugin:plugin.vote.entry",
+      "contributionId": "plugin.vote.entry",
+      "title": "",
+      "icon": "not-a-registry-icon",
+      "order": 120,
+      "target": {
+       "pluginId": "plugin.vote",
+       "page": "home"
+      },
+      "upgrade": {
+       "minBuild": 42
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "settings",
+      "icon": "settings",
+      "order": 2147483647,
+      "target": {
+       "route": "settings"
+      }
+     }
+    ],
+    "complete": true
+   },
+   "summaries": {},
+   "expect": {
+    "services": {
+     "heading": false,
+     "all": false,
+     "items": [
+      {
+       "key": "plugin:plugin.vote.entry",
+       "label": "插件",
+       "icon": "plugin",
+       "tag": "需更新"
+      }
+     ]
+    },
+    "records": [],
+    "settings": {
+     "key": "settings",
+     "label": "设置",
+     "icon": "settings"
+    }
+   }
+  },
+  {
+   "id": "builtin-host-detail",
+   "locale": "zh",
+   "menu": {
+    "items": [
+     {
+      "kind": "builtin",
+      "id": "moments",
+      "icon": "moments",
+      "order": 10,
+      "target": {
+       "route": "moments"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "reports",
+      "icon": "report",
+      "order": 20,
+      "target": {
+       "route": "reports"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "invite",
+      "icon": "person-add",
+      "order": 30,
+      "target": {
+       "route": "invite"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "settings",
+      "icon": "settings",
+      "order": 2147483647,
+      "target": {
+       "route": "settings"
+      }
+     }
+    ],
+    "complete": true
+   },
+   "summaries": {
+    "invite": "邀请记录",
+    "reports": "处理进度"
+   },
+   "expect": {
+    "services": null,
+    "records": [
+     {
+      "key": "moments",
+      "label": "我的动态",
+      "icon": "moments"
+     },
+     {
+      "key": "reports",
+      "label": "我的举报",
+      "icon": "report",
+      "detail": "处理进度"
+     },
+     {
+      "key": "invite",
+      "label": "我的邀请",
+      "icon": "person-add",
+      "detail": "邀请记录"
+     }
+    ],
+    "settings": {
+     "key": "settings",
+     "label": "设置",
+     "icon": "settings"
+    }
+   }
+  },
+  {
+   "id": "english",
+   "locale": "en",
+   "menu": {
+    "items": [
+     {
+      "kind": "builtin",
+      "id": "moments",
+      "icon": "moments",
+      "order": 10,
+      "target": {
+       "route": "moments"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "reports",
+      "icon": "report",
+      "order": 20,
+      "target": {
+       "route": "reports"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "invite",
+      "icon": "person-add",
+      "order": 30,
+      "target": {
+       "route": "invite"
+      }
+     },
+     {
+      "kind": "builtin",
+      "id": "settings",
+      "icon": "settings",
+      "order": 2147483647,
+      "target": {
+       "route": "settings"
+      }
+     }
+    ],
+    "complete": true
+   },
+   "summaries": {},
+   "expect": {
+    "services": null,
+    "records": [
+     {
+      "key": "moments",
+      "label": "My moments",
+      "icon": "moments"
+     },
+     {
+      "key": "reports",
+      "label": "My reports",
+      "icon": "report"
+     },
+     {
+      "key": "invite",
+      "label": "My invites",
+      "icon": "person-add"
+     }
+    ],
+    "settings": {
+     "key": "settings",
+     "label": "Settings",
+     "icon": "settings"
+    }
+   }
+  },
+  {
+   "id": "empty-menu",
+   "locale": "zh",
+   "menu": {
+    "items": [],
+    "complete": true
+   },
+   "summaries": {},
+   "expect": {
+    "services": null,
+    "records": [],
+    "settings": null
+   }
+  }
+ ]
+}

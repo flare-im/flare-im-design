@@ -177,11 +177,13 @@ public struct ConversationDetailsView: View {
                     Toggle(isOn: Binding(get: { muted }, set: { muted = $0; onMute?($0) })) {
                         Label(copy.mute, systemImage: "bell.slash")
                     }
+                    .toggleStyle(FlareSwitchStyle(size: .sm, fillsRow: true))
                 }
                 if onPin != nil {
                     Toggle(isOn: Binding(get: { pinned }, set: { pinned = $0; onPin?($0) })) {
                         Label(copy.pin, systemImage: "pin")
                     }
+                    .toggleStyle(FlareSwitchStyle(size: .sm, fillsRow: true))
                 }
             }
 

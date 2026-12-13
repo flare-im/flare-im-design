@@ -113,6 +113,10 @@ void main() {
         isSemantics(hasCheckedState: true, isChecked: true),
       );
       expect(tester.widgetList(find.byType(FlareCheckbox)).length, 2);
+      expect(
+        tester.getSize(find.byType(FlareAvatar).first),
+        const Size.square(FlareSizes.avatarSize),
+      );
       await tester.tap(find.text('Ann'));
       await tester.tap(find.byType(FlareCheckbox).last);
       expect(toggled, ['u1', 'u2']);
@@ -194,6 +198,10 @@ void main() {
       expect(find.text(strings.newFriendRequestsAccept), findsOneWidget);
       expect(find.text(strings.newFriendRequestsReject), findsOneWidget);
       expect(find.text(strings.newFriendRequestsPending), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(FlareAvatar).last),
+        const Size.square(FlareSizes.avatarSize),
+      );
       await tester.tap(find.text(strings.newFriendRequestsWithdraw));
       expect(withdrawn, ['r2']);
     });

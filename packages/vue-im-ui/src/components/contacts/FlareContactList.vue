@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, useId } from "vue";
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import FlareContactItem from "./FlareContactItem.vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
 import type { FlareContact } from "../../shared/contracts";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
-import { compareContactIndexLetters, compareContactNames, contactIndexLetter } from "../../utils/contactIndex";
+import { compareContactIndexLetters, compareContactNames, contactIndexLetter, contactIndexVisibleLetters } from "../../utils/contactIndex";
 
 const props = withDefaults(
   defineProps<{
@@ -52,8 +52,54 @@ const groups = computed<[string, FlareContact[]][]>(() => {
 // Jump targets belong to this list, so two lists on one page never jump into each other.
 const groupIdPrefix = `flare-contact-group-${useId()}`;
 const scroller = ref<HTMLElement | null>(null);
-function jump(l: string) {
-  scroller.value?.querySelector<HTMLElement>(`[data-index-letter="${l}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+function jump(l: string, behavior: ScrollBehavior = "smooth") {
+  scroller.value?.querySelector<HTMLElement>(`[data-index-letter="${l}"]`)?.scrollIntoView({ behavior, block: "start" });
+}
+
+// P4-7: every index key is at least the touch-target size and grows with the text. When the keys do not all fit
+// the list's height, evenly spaced letters are drawn and a drag over the index reaches every letter; the folded
+// ones stay named buttons for assistive technology and show while focused.
+const root = ref<HTMLElement | null>(null);
+const indexNav = ref<HTMLElement | null>(null);
+const indexCapacity = ref(Number.POSITIVE_INFINITY);
+const letters = computed(() => groups.value.map(([l]) => l));
+const shownLetters = computed(() => contactIndexVisibleLetters(letters.value, indexCapacity.value));
+function measureIndex(): void {
+  const key = indexNav.value?.querySelector<HTMLElement>("button:not(.is-folded)");
+  const height = root.value?.clientHeight ?? 0;
+  indexCapacity.value = key && key.offsetHeight > 0 && height > 0 ? Math.floor(height / key.offsetHeight) : Number.POSITIVE_INFINITY;
+}
+let resizeObserver: ResizeObserver | undefined;
+onMounted(() => {
+  if (typeof ResizeObserver === "undefined" || !root.value) return;
+  resizeObserver = new ResizeObserver(measureIndex);
+  resizeObserver.observe(root.value);
+});
+onBeforeUnmount(() => resizeObserver?.disconnect());
+watch(letters, () => void nextTick(measureIndex));
+let dragPointer: number | null = null;
+let dragLetter = "";
+function letterAt(clientY: number): string | undefined {
+  const rect = indexNav.value?.getBoundingClientRect();
+  if (!rect || rect.height <= 0) return undefined;
+  const at = Math.floor(((clientY - rect.top) / rect.height) * letters.value.length);
+  return letters.value[Math.max(0, Math.min(letters.value.length - 1, at))];
+}
+function onIndexPointerDown(event: PointerEvent): void {
+  dragPointer = event.pointerId;
+  dragLetter = "";
+  (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  onIndexPointerMove(event);
+}
+function onIndexPointerMove(event: PointerEvent): void {
+  if (dragPointer !== event.pointerId) return;
+  const l = letterAt(event.clientY);
+  if (!l || l === dragLetter) return;
+  dragLetter = l;
+  jump(l, "auto");
+}
+function onIndexPointerEnd(event: PointerEvent): void {
+  if (dragPointer === event.pointerId) dragPointer = null;
 }
 
 function rowControls(): HTMLElement[] {
@@ -90,7 +136,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
 </script>
 
 <template>
-  <div class="flare-contact-list" :aria-busy="loading" :class="{ 'is-indexed': indexed && groups.length > 1, 'has-selection': chosen.length > 0 }">
+  <div ref="root" class="flare-contact-list" :aria-busy="loading" :class="{ 'is-indexed': indexed && groups.length > 1, 'has-selection': chosen.length > 0 }">
     <div v-if="chosen.length" class="flare-contact-list__chosen" role="group" :aria-label="t('contactPicker.selectedCount', { count: chosen.length })">
       <button v-for="person in chosen" :key="person.id" type="button" class="flare-contact-list__chip" :aria-label="t('contactPicker.removeSelection', { name: person.name })" :title="person.name" @click="emit('toggleSelect', person.id)">
         <FlareAvatar :user-id="person.id" :display-name="person.name" :avatar-url="person.avatarUrl" :size="24" />
@@ -121,8 +167,17 @@ defineExpose({ focusFirst, focusLast, focusContact });
         </FlareContactItem>
       </div>
     </div>
-    <nav v-if="indexed && groups.length > 1" class="flare-contact-list__idx" :aria-label="t('contact.index')">
-      <button v-for="[l] in groups" :key="l" type="button" :aria-label="t('contact.jumpTo', { letter: l })" @click="jump(l)">{{ l }}</button>
+    <nav
+      v-if="indexed && groups.length > 1"
+      ref="indexNav"
+      class="flare-contact-list__idx"
+      :aria-label="t('contact.index')"
+      @pointerdown="onIndexPointerDown"
+      @pointermove="onIndexPointerMove"
+      @pointerup="onIndexPointerEnd"
+      @pointercancel="onIndexPointerEnd"
+    >
+      <button v-for="l in letters" :key="l" type="button" :class="{ 'is-folded': !shownLetters.has(l) }" :aria-label="t('contact.jumpTo', { letter: l })" @click="jump(l)">{{ l }}</button>
     </nav>
   </div>
 </template>
@@ -139,7 +194,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
 .flare-contact-list__chip:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 @media (pointer: coarse) { .flare-contact-list__chip::after { content: ""; position: absolute; inset-inline: 0; top: 50%; transform: translateY(-50%); height: var(--flare-size-layout-touch-target); } }
 
-.flare-contact-list.is-indexed .flare-contact-list__scroll { padding-inline-end: var(--flare-size-spacing-lg); box-sizing: border-box; }
+.flare-contact-list.is-indexed .flare-contact-list__scroll { padding-inline-end: var(--flare-size-layout-touch-target-min); box-sizing: border-box; }
 /* A letter heads its rows in the list's own background: a grey band per letter striped a short list. */
 .flare-contact-list__head {
   position: sticky;
@@ -153,16 +208,19 @@ defineExpose({ focusFirst, focusLast, focusContact });
 }
 .flare-contact-list__idx {
   position: absolute;
-  inset-inline-end: 2px;
+  inset-inline-end: 0;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 2px;
   font-size: var(--flare-size-font-size-2xs);
   font-weight: 600;
   color: var(--flare-color-primary-text);
+  touch-action: none;
 }
-.flare-contact-list__idx button { min-width: 20px; min-height: 16px; padding: 0 2px; border: 0; background: transparent; color: inherit; font: inherit; line-height: 16px; cursor: pointer; }
-.flare-contact-list__idx button:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 0; border-radius: var(--flare-size-radius-sm); }
+.flare-contact-list__idx button { position: relative; display: grid; place-items: center; min-width: var(--flare-size-layout-touch-target-min); min-height: var(--flare-size-layout-touch-target-min); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: var(--flare-size-line-height-tight); cursor: pointer; }
+.flare-contact-list__idx button:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; border-radius: var(--flare-size-radius-sm); }
+/* A folded letter keeps its button for assistive technology and the keyboard; it shows beside the index while focused. */
+.flare-contact-list__idx button.is-folded:not(:focus-visible) { position: absolute; width: 1px; min-width: 0; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+.flare-contact-list__idx button.is-folded:focus-visible { position: absolute; inset-inline-end: 100%; background: var(--flare-color-bg-elevated); }
 </style>

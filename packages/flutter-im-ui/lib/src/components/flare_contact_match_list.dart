@@ -71,7 +71,7 @@ class FlareContactMatchList extends StatelessWidget {
                       userId: c.userId,
                       displayName: c.displayName,
                       avatarUrl: c.avatarUrl,
-                      size: 40,
+                      size: FlareSizes.avatarSize,
                     ),
                     const SizedBox(width: FlareSizes.spacingMd),
                     Expanded(

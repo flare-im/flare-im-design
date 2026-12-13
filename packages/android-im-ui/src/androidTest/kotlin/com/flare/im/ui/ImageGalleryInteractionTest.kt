@@ -3,12 +3,21 @@ package com.flare.im.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.swipeLeft
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -24,6 +33,51 @@ class ImageGalleryInteractionTest {
 
     private fun message(id: String, content: FlareMessageContent) =
         FlareMessageData(id = id, senderId = "ann", senderName = "Ann", content = content)
+
+    @Test fun aLongPressTargetsOnlyTheTouchedPictureAndConsumesTheRelease() {
+        val presses = mutableListOf<Int?>()
+        val album = FlareImageGroupContent(listOf(FlareImageContent("one"), FlareImageContent("two")))
+        compose.setContent {
+            FlareThemeProvider {
+                MessageList(
+                    messages = listOf(message("a", album)), currentUserId = "me",
+                    onMessageLongPress = { presses += imageIndex },
+                )
+            }
+        }
+        for (index in listOf(1, 0)) {
+            compose.onNodeWithContentDescription(strings.messageImageGroupItem(index + 1, 2), useUnmergedTree = true)
+                .performTouchInput { longClick() }
+            compose.onNodeWithContentDescription(strings.imagePreviewClose).assertDoesNotExist()
+        }
+        compose.runOnIdle { assertEquals(listOf(1, 0), presses) }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun secondaryClickOnAnAlbumOpensTheMenuForThatTileOnly() {
+        val album = FlareImageGroupContent(listOf(FlareImageContent("one"), FlareImageContent("two")))
+        val actions = mutableListOf<Pair<String, Int?>>()
+        compose.setContent {
+            FlareThemeProvider {
+                MessageList(
+                    messages = listOf(message("album", album)), currentUserId = "me",
+                    onMessageLongPress = { error("unexpected touch menu") },
+                    messageMenu = { msg ->
+                        val index = imageIndex
+                        val entries = messageMenuActions(
+                            FlareMessageActionAvailability(canSave = true), strings, content = msg.content, imageIndex = index,
+                        )
+                        FlareMessageMenu(entries, onAction = { actions += it to index })
+                    },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription(strings.messageImageGroupItem(2, 2), useUnmergedTree = true)
+            .performMouseInput { rightClick() }
+        compose.onNodeWithContentDescription(strings.imagePreviewClose).assertDoesNotExist()
+        compose.onNodeWithText("${strings.messageActionSave} · 2/2").performClick()
+        compose.runOnIdle { assertEquals(listOf("save" to 1), actions) }
+    }
 
     @Test fun anAlbumTileOpensTheTimelineGalleryAtItsPicture() {
         compose.setContent {
@@ -105,12 +159,47 @@ class ImageGalleryInteractionTest {
     @Test fun aSidewaysSwipePages() {
         compose.setContent {
             FlareThemeProvider {
-                ImageGalleryPreview(listOf("https://example.invalid/a.jpg", "https://example.invalid/b.jpg"), 0, onClose = {})
+                ImageGalleryPreview(FlareTimelineGallery(pages, download = null), pages.first().selection, onClose = {})
             }
         }
         compose.onNodeWithContentDescription(strings.imagePreviewPosition(1, 2)).assertExists()
         // Across the whole preview, not across the few digits of the position.
         compose.onRoot().performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription(strings.imagePreviewPosition(2, 2)).assertExists()
+    }
+
+    private val pages = flareImageGalleryItems(listOf(
+        message("a", FlareImageContent("https://example.invalid/a.jpg")).copy(timeLabel = "08:13"),
+        message("b", FlareImageContent("https://example.invalid/b.jpg")).copy(senderName = "Ivy", timeLabel = "09:32"),
+    ))
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun thumbnailsAndKeysChangeThePictureLabelsAndSaveTargetTogether() {
+        var show by mutableStateOf(true)
+        val saves = mutableListOf<Int>()
+        val gallery = FlareTimelineGallery(pages) { saves += pages.indexOf(it) }
+        compose.setContent {
+            FlareThemeProvider {
+                if (show) ImageGalleryPreview(gallery, pages.last().selection, onClose = { show = false })
+            }
+        }
+        fun tile(position: Int) = compose.onNodeWithContentDescription(
+            "${strings.imagePreviewOpen} ${strings.imagePreviewPosition(position, pages.size)}",
+        )
+        tile(2).assertIsSelected()
+        compose.onNodeWithText("Ivy").assertExists()
+        compose.onNodeWithText("09:32").assertExists()
+        tile(1).performClick().assertIsSelected()
+        compose.onNodeWithText("Ann").assertExists()
+        compose.onNodeWithText("08:13").assertExists()
+        compose.onNodeWithContentDescription(strings.download).performClick()
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        tile(2).assertIsSelected()
+        compose.onNodeWithContentDescription(strings.download).performClick()
+        compose.runOnIdle { assertEquals(listOf(0, 1), saves) }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+        tile(1).assertIsSelected()
+        compose.onRoot().performKeyInput { pressKey(Key.Escape) }
+        compose.onNodeWithContentDescription(strings.imagePreviewClose).assertDoesNotExist()
     }
 }

@@ -50,7 +50,7 @@ class FlareReadReceiptSheet extends StatefulWidget
     this.unreadHasMore = false,
     this.loadingMore,
     this.loadMoreFailed,
-    this.initialTab = FlareReadReceiptColumn.read,
+    this.initialTab,
     this.dismissible = false,
     this.onSelect,
     this.onClose,
@@ -68,7 +68,7 @@ class FlareReadReceiptSheet extends StatefulWidget
     required FlareReadReceiptListState this.list,
     this.readCount,
     this.unreadCount,
-    this.initialTab = FlareReadReceiptColumn.read,
+    this.initialTab,
     this.dismissible = false,
     this.onSelect,
     this.onClose,
@@ -106,8 +106,9 @@ class FlareReadReceiptSheet extends StatefulWidget
   /// The column whose last next-page read failed.
   final FlareReadReceiptColumn? loadMoreFailed;
 
-  /// The column shown first.
-  final FlareReadReceiptColumn initialTab;
+  /// The column shown first. Null: the unread one while [unreadCount] is
+  /// above zero, the read one otherwise (`markRules.ringLabel`).
+  final FlareReadReceiptColumn? initialTab;
 
   /// Draws a close key at the end of the title row.
   final bool dismissible;
@@ -140,7 +141,11 @@ class FlareReadReceiptSheet extends StatefulWidget
 }
 
 class _FlareReadReceiptSheetState extends State<FlareReadReceiptSheet> {
-  late FlareReadReceiptColumn _active = widget.initialTab;
+  late FlareReadReceiptColumn _active =
+      widget.initialTab ??
+      ((widget.unreadCount ?? 0) > 0
+          ? FlareReadReceiptColumn.unread
+          : FlareReadReceiptColumn.read);
 
   /// The holder's list, loading until it opened a message; null without one.
   FlareReadReceiptPages? get _pages {

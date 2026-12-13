@@ -97,15 +97,14 @@ class MediaDownloadKeyTest {
         val shown = mutableListOf<String>()
         val gallery = FlareTimelineGallery(flareImageGalleryItems(timeline), reveal = { shown += "reveal ${it.messageId}" }) { shown += "download ${it.messageId}" }
         val opened = assertIs<FlareMediaPresentation.Gallery>(flareImagePresentation(gallery, "m1", 0, "https://cdn/1.jpg"))
-        assertEquals(listOf("m1", "m2"), opened.messageIds)
-        assertNotNull(opened.onReveal).invoke(1)
-        assertNotNull(opened.onDownload).invoke(0)
+        assertEquals(listOf("m1", "m2"), gallery.items.map { gallery.page(it.selection)?.stateKey })
+        assertNotNull(gallery.page(gallery.items[1].selection)?.onReveal).invoke()
+        assertNotNull(gallery.page(opened)?.onDownload).invoke()
         assertEquals(listOf("reveal m2", "download m1"), shown)
         // No download handler, no key at all: the folder is what the download key becomes.
-        val silent = assertIs<FlareMediaPresentation.Gallery>(
-            flareImagePresentation(FlareTimelineGallery(gallery.items, reveal = { shown += "x" }, download = null), "m1", 0, "https://cdn/1.jpg"),
-        )
-        assertNull(silent.onReveal)
+        val noDownload = FlareTimelineGallery(gallery.items, reveal = { shown += "x" }, download = null)
+        val silent = assertIs<FlareMediaPresentation.Gallery>(flareImagePresentation(noDownload, "m1", 0, "https://cdn/1.jpg"))
+        assertNull(assertNotNull(noDownload.page(silent)).onReveal)
         // A picture alone keeps its body's keys and names its message.
         val alone = assertIs<FlareMediaPresentation.Image>(flareImagePresentation(null, "m9", 0, "https://cdn/x.jpg", onDownload = {}, onReveal = { shown += "body" }))
         assertEquals("m9", alone.messageId)

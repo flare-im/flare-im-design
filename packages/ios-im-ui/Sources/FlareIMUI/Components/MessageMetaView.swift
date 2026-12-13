@@ -10,11 +10,8 @@ public enum FlareMessageMetaDensity: Sendable { case compact, normal }
 ///   picture or a card in the default palette; none draws nothing.
 /// - `tone`: ``FlareMessageMetaTone/onOutgoing`` inside an outgoing bubble that has not failed, else default
 ///   (``FlareColors/messageMetaForeground`` and the default receipt palette).
-/// - The viewer's own group message with the SDK's `readSummary` and status sent or read shows "N 人未读" /
-///   "全部已读" in place of the check; with `onReadReceiptOpen` it is a text key (44pt target) that asks for the
-///   read receipt list. Incoming messages pass no status and show no receipt.
-/// - Failed with `onResend`: inside a bubble the failed glyph is the retry key; below a surface the text key
-///   "发送失败，重试" in the failure colour replaces the glyph, before the time. Both targets are 44pt.
+/// - A valid group summary replaces the check with a ring that can open the member list.
+///   The enclosing message row owns the exterior failure badge and retry control.
 public struct MessageMetaView: View {
     @ScaledMetric(relativeTo: .caption) private var metaTextSize: CGFloat = FlareSizes.fontSizeXs
     private let timestamp: String
@@ -28,6 +25,11 @@ public struct MessageMetaView: View {
     private let tone: FlareMessageMetaTone
     private let readSummary: FlareMessageReadSummary?
     private let conversationKind: FlareConversationKind?
+    var messageID: String?
+    @FocusState private var ringFocused: Bool
+    @AccessibilityFocusState private var ringAccessibilityFocused: Bool
+    @Environment(\.flareReadReceiptTarget) private var receiptTarget
+    @Environment(\.locale) private var locale
     private let onResend: (() -> Void)?
     private let onReadReceiptOpen: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
@@ -87,19 +89,20 @@ public struct MessageMetaView: View {
         return lifecycle?.visualStatus ?? status ?? .sent
     }
 
-    /// The receipt this row draws.
+    /// An isolated status is a direct-chat receipt unless the host supplies a group summary.
     var receipt: FlareMessageReceiptPresentation {
-        guard let shown = shownStatus else { return FlareMessageReceiptPresentation(glyph: nil, summary: nil) }
-        return flareMessageReceiptPresentation(conversationKind: conversationKind ?? .group, isSelf: true,
+        guard let shown = shownStatus else { return .init(status: nil, ring: nil) }
+        let kind = conversationKind ?? (readSummary == nil ? .single : .group)
+        return flareMessageReceiptPresentation(conversationKind: kind, isSelf: true,
                                                status: shown, readSummary: readSummary)
     }
 
-    /// The text that holds the meta's room at the end of a text's last line (inline placement): its labels and the
-    /// receipt, with a little air before them.
+    /// Keep the counts out of the width calculation. A progress update, including
+    /// the final check, must not move text or change the bubble height.
     static func reservation(labels: String, receipt: FlareMessageReceiptPresentation) -> String {
-        var text = "\u{00A0}\u{00A0}\u{00A0}" + labels
-        if receipt.summary != nil || receipt.glyph != nil { text += "\u{00A0}\u{2003}\u{2002}" }
-        return text
+        let text = "\u{00A0}\u{00A0}\u{00A0}" + labels
+        guard let mark = receipt.mark, mark != .failed else { return text }
+        return text + (mark == .ring ? "\u{00A0}\u{2003}\u{2003}" : "\u{00A0}\u{2003}\u{2002}")
     }
 
     public var body: some View {
@@ -112,14 +115,17 @@ public struct MessageMetaView: View {
                                  ephemeral: ephemeralLabel, strings: strings)
         let onBubble = tone == .onOutgoing
         let textColor = onBubble ? colors.messageStatusOnOutgoing : colors.messageMetaForeground
-        // Below a surface the failure is a text key; without a resend listener the glyph stays and nothing taps.
-        let failedBelow = placement == .below && shownStatus == .failed && onResend != nil
         let receipt = self.receipt
         return HStack(
             alignment: reservesActionSpace ? .top : .center,
             spacing: density == .compact ? FlareSizes.spacingXs : FlareSizes.spacing2xs
         ) {
-            if failedBelow { retryKey(colors) }
+            // A standalone metadata row may carry its own badge. A message bubble
+            // already draws it at the outside edge and passes no failure here.
+            if receipt.mark == .failed {
+                MessageStatusView(status: .failed, onResend: onResend)
+                    .frame(width: FlareSizes.touchTarget)
+            }
             if !labels.isEmpty {
                 Text(labels)
                     .font(.system(size: metaTextSize))
@@ -127,11 +133,11 @@ public struct MessageMetaView: View {
                     .lineLimit(1)
                     .frame(minHeight: visualLineHeight)
             }
-            if let summary = receipt.summary {
-                summaryKey(summary, onBubble: onBubble, colors: colors)
-            } else if let shown = shownStatus, !failedBelow {
-                MessageStatusView(status: shown, variant: .compact,
-                                  tint: onBubble ? colors.messageStatusOnOutgoing : nil, onResend: onResend)
+            if let ring = receipt.ring {
+                readRing(ring, color: onBubble ? colors.messageOutgoingForeground : colors.messageStatusRead)
+            } else if let status = receipt.status, status != .failed {
+                MessageStatusView(status: status, variant: .compact,
+                                  tint: onBubble ? colors.messageStatusOnOutgoing : nil)
                     .frame(minHeight: visualLineHeight)
             }
         }
@@ -142,42 +148,53 @@ public struct MessageMetaView: View {
         reservesActionSpace ? max(ReactionSummaryView.visualHeight, lineHeight) : nil
     }
 
-    /// The row's height for a key inside it: the line, never under the glyph's.
-    private var lineHeight: CGFloat { max(FlareSizes.iconSizeSm, (metaTextSize * 1.25).rounded(.up)) }
-
-    /// "发送失败，重试" under a failed picture or card: the retry key, its target 44pt.
-    private func retryKey(_ colors: FlareColors) -> some View {
-        Button { onResend?() } label: {
-            Text(strings.messageSendFailedRetry)
-                .font(.system(size: metaTextSize, weight: .medium))
-                .foregroundStyle(colors.messageStatusFailed)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minHeight: visualLineHeight)
-                .flareTouchTarget(alignment: reservesActionSpace ? .topTrailing : .center)
-        }
-        .buttonStyle(.plain)
-        .flareCompactLayout(height: reservesActionSpace ? nil : lineHeight)
-        .accessibilityLabel(strings.messageSendFailedRetry)
+    private var lineHeight: CGFloat {
+        max(FlareSizes.componentReadReceiptRingSize, (metaTextSize * FlareTextRoles.caption.lineHeight).rounded(.up))
     }
 
-    /// The group receipt glyph can open the receipt details.
     @ViewBuilder
-    private func summaryKey(_ summary: FlareMessageReadSummaryLine, onBubble: Bool, colors: FlareColors) -> some View {
-        let status: FlareMessageDeliveryStatus = summary.allRead ? .read : .sent
-        let tint = summary.allRead ? colors.messageStatusReadOnOutgoing : colors.messageStatusOnOutgoing
-        let text = summary.text(strings)
-        let label = MessageStatusView(status: status, variant: .compact, tint: onBubble ? tint : nil)
-            .frame(minHeight: visualLineHeight)
+    private func readRing(_ ring: FlareMessageReadRing, color: Color) -> some View {
+        let name = ring.label(strings)
+        let mark = MessageReadRingView(ring: ring, color: color).frame(minHeight: visualLineHeight)
         if let onReadReceiptOpen {
-            Button(action: onReadReceiptOpen) {
-                label.accessibilityHidden(true).flareTouchTarget(alignment: reservesActionSpace ? .topTrailing : .center)
+            let button = Button(action: onReadReceiptOpen) {
+                mark
+                    .accessibilityHidden(true)
+                    .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget,
+                           alignment: reservesActionSpace ? .topTrailing : .center)
+                    .contentShape(Rectangle())
             }
-                .buttonStyle(.plain)
-                .flareCompactLayout(height: reservesActionSpace ? nil : lineHeight)
-                .accessibilityLabel(text)
+            .buttonStyle(.plain)
+            .flareCompactLayout(width: reservesActionSpace ? nil : FlareSizes.componentReadReceiptRingSize,
+                                height: reservesActionSpace ? nil : lineHeight)
+            .accessibilityLabel(ring.buttonLabel(strings, locale: locale))
+            .focused($ringFocused)
+            .accessibilityFocused($ringAccessibilityFocused)
+            .onChange(of: receiptTarget) { target in
+                guard let target, target == messageID else { return }
+                ringFocused = true
+                ringAccessibilityFocused = true
+            }
+            .modifier(MessageReceiptTip(label: name, focused: ringFocused))
+            if #available(iOS 17.0, macOS 14.0, *) {
+                button.onKeyPress(keys: [.return, .space], phases: .down) { _ in
+                    onReadReceiptOpen()
+                    return .handled
+                }
+            } else {
+                button
+            }
         } else {
-            label.accessibilityLabel(text)
+            let image = mark
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isImage)
+                .accessibilityLabel(name)
+                .modifier(MessageReceiptTip(label: name, focused: ringFocused))
+            if #available(iOS 17.0, macOS 14.0, *) {
+                image.focusable().focused($ringFocused)
+            } else {
+                image
+            }
         }
     }
 }

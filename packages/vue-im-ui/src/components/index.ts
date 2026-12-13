@@ -182,6 +182,7 @@ export { default as FlareResponsiveLayout } from "./layout/FlareResponsiveLayout
 export { default as FlareScreenHeader } from "./layout/FlareScreenHeader.vue";
 export { default as FlareScreen } from "./layout/FlareScreen.vue";
 export { default as FlareAuthShell } from "./layout/FlareAuthShell.vue";
+export { default as FlareRestoreScreenView } from "./layout/FlareRestoreScreenView.vue";
 
 // General primitives surfaced by the example-app migration (button / segmented control)
 export { default as FlareSegmentedControl } from "./general/FlareSegmentedControl.vue";

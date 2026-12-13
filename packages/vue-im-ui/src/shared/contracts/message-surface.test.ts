@@ -6,7 +6,7 @@ import {
   flareMessageBubbleTone,
   flareMessageMetaPlacement,
   flareMessageMetaTone,
-  flareMessageRetryForm,
+  flareMessageShowsFailedBadge,
   flareMessageSurface,
   type FlareMessageSurface,
   type FlareMessageSurfaceInput,
@@ -30,7 +30,7 @@ const placements = spec("message-meta-placement-vectors.json") as {
     contentType: string;
     self: boolean;
     status: MessageStatusState;
-    expect: { placement: string; tone: string; retry: string | null };
+    expect: { placement: string; tone: string; failedBadge: boolean };
   }>;
 };
 
@@ -62,7 +62,8 @@ describe("message meta placement vectors (C2)", () => {
     const placement = flareMessageMetaPlacement(surface, contentType);
     expect(placement).toBe(want.placement);
     expect(flareMessageMetaTone(placement, self, status)).toBe(want.tone);
-    expect(flareMessageRetryForm(placement, self, status)).toBe(want.retry);
+    // rules.failed: the badge outside the surface, for the viewer's own failed message.
+    expect(flareMessageShowsFailedBadge(placement, self, status)).toBe(want.failedBadge);
   });
 });
 

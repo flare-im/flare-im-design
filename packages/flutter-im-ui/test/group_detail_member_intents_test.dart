@@ -61,6 +61,47 @@ Future<void> _act(WidgetTester tester, String member, String action) async {
 }
 
 void main() {
+  testWidgets('transfer uses the scoped name template', (tester) async {
+    await tester.pumpWidget(
+      FlareStringsScope(
+        strings: flareStringsEnglish,
+        child: MaterialApp(
+          home: Scaffold(
+            body: FlareGroupDetail(model: _model(), onTransferOwner: (_) {}),
+          ),
+        ),
+      ),
+    );
+    await _act(tester, 'Bob', _labels.transferOwner);
+    expect(
+      find.text(flareStringsEnglish.groupDetailTransferConfirm('Bob')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('explicit group copy wins and other fields follow the scope', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      FlareStringsScope(
+        strings: flareStringsEnglish,
+        child: MaterialApp(
+          home: Scaffold(
+            body: FlareGroupDetail(
+              model: null,
+              labels: FlareGroupDetailLabels(unavailable: 'No group'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('No group'), findsOneWidget);
+    expect(
+      find.text(flareStringsEnglish.groupDetailUnavailableHint),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('role and mute intents carry the state their buttons name', (
     tester,
   ) async {

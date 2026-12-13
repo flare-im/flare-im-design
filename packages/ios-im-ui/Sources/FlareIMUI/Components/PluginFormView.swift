@@ -367,7 +367,8 @@ public struct PluginFormView: View {
             }
         case .datetime:
             FormFieldView(label: input.label, required: input.required, hint: input.help, error: errorText(input)) {
-                PluginDateTimeField(value: form.draft[input.id]?.numberValue, disabled: frozen) { next in
+                PluginDateTimeField(value: form.draft[input.id]?.numberValue, title: input.label,
+                                    size: fieldSize, disabled: frozen) { next in
                     set(input.id, next.map(PluginJSONValue.number) ?? .null)
                 }
             }
@@ -604,23 +605,24 @@ public struct PluginFormView: View {
     }
 }
 
-/// A datetime input: the platform's date and time picker once a value is set, a key that sets one before.
+/// Keep the form's epoch milliseconds, next-hour seed and minute precision. Editing either
+/// part through the kit pickers preserves the other part in the local Gregorian calendar.
 struct PluginDateTimeField: View {
     let value: Double?
+    let title: String
+    let size: FlareControlSize
     let disabled: Bool
     let onChange: (Double?) -> Void
     @Environment(\.flareStrings) private var strings
 
     var body: some View {
         if let value {
+            let date = Date(timeIntervalSince1970: value / 1000)
             HStack(spacing: FlareSizes.spacingSm) {
-                DatePicker("", selection: Binding(
-                    get: { Date(timeIntervalSince1970: value / 1000) },
-                    set: { onChange(Self.minute($0)) }
-                ), displayedComponents: [.date, .hourAndMinute])
-                .labelsHidden()
-                .disabled(disabled)
-                Spacer(minLength: 0)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: FlareSizes.spacingSm) { fields(date) }.fixedSize(horizontal: true, vertical: false)
+                    VStack(spacing: FlareSizes.spacingSm) { fields(date) }
+                }
                 IconButtonView(icon: "close", accessibilityLabel: strings.clear, size: .sm, disabled: disabled) {
                     onChange(nil)
                 }
@@ -630,6 +632,37 @@ struct PluginDateTimeField: View {
                 onChange(Self.nextHour(Date()))
             }
         }
+    }
+
+    @ViewBuilder private func fields(_ date: Date) -> some View {
+        DatePickerView(value: dayBinding(date), placeholder: strings.selectDate, size: size,
+                       title: title, disabled: disabled)
+        TimePickerView(value: timeBinding(date), placeholder: strings.selectTime, size: size, minuteStep: 1,
+                       title: title, disabled: disabled)
+    }
+
+    func dayBinding(_ date: Date) -> Binding<String> {
+        Binding(get: { FlarePickerDates.format(date) }, set: { day in
+            guard let selected = FlarePickerDates.parse(day) else { return }
+            update(selected, minutes: minuteOfDay(date))
+        })
+    }
+
+    func timeBinding(_ date: Date) -> Binding<String> {
+        Binding(get: { formatMinuteOfDay(minuteOfDay(date)) },
+                set: { update(date, minutes: parseMinuteOfDay($0)) })
+    }
+
+    private func minuteOfDay(_ date: Date) -> Int {
+        let calendar = FlarePickerDates.calendar
+        return calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+    }
+
+    private func update(_ date: Date, minutes: Int) {
+        guard !disabled,
+              let selected = FlarePickerDates.calendar.date(bySettingHour: minutes / 60, minute: minutes % 60,
+                                                           second: 0, of: date) else { return }
+        onChange(Self.minute(selected))
     }
 
     /// Milliseconds at the minute the picker shows.

@@ -65,7 +65,6 @@ export {
 export {
   FlareConnectionNoticeTracker,
   flareConnectionCountdown,
-  FLARE_CONNECTION_SYNCING_DELAY_MS,
   FLARE_CONNECTION_SWITCHING_DELAY_MS,
   FLARE_CONNECTION_RECONNECTING_MIN_SHOWN_MS,
   type FlareConnectionPhase,
@@ -141,9 +140,11 @@ export {
   type FlareVersionPanelRow,
 } from "./updatePrompt";
 export {
-  flareMeMenuSections,
+  flareMePage,
   type FlareMeMenu,
   type FlareMeMenuBuiltinId,
   type FlareMeMenuItem,
   type FlareMeMenuSummaries,
+  type FlareMePage,
+  type FlareMeServices,
 } from "./meMenu";

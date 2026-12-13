@@ -62,7 +62,7 @@ class FlareContactItem extends StatelessWidget {
           userId: item.id,
           displayName: item.name,
           avatarUrl: item.avatarUrl,
-          size: 40,
+          size: FlareSizes.avatarSize,
           presence: showPresence ? item.presence : null,
         ),
         const SizedBox(width: FlareSizes.spacingMd),

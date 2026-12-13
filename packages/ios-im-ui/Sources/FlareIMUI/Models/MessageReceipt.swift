@@ -15,92 +15,108 @@ public struct FlareMessageReadSummary: Equatable, Hashable, Sendable {
     }
 }
 
-/// The status glyph a receipt draws.
-public enum FlareMessageReceiptGlyph: String, Sendable {
-    case clock, spinner, check, doubleCheck, alert
+/// The outgoing mark beside the time, or the failure badge outside the message.
+public enum FlareMessageReceiptMark: String, Sendable {
+    case dots, clock, check, doubleCheck, failed, ring
 }
 
-/// The read summary line that replaces the check of the viewer's own group message.
-public struct FlareMessageReadSummaryLine: Equatable, Sendable {
-    /// Everyone it was sent to has read it ("全部已读").
-    public let allRead: Bool
-    /// The unread count ("N 人未读"); nil when all have read it.
-    public let count: Int?
+/// A ring always holds the SDK's complete, consistent counts. A missing or invalid
+/// summary must not turn into an empty ring or an entry into the member list.
+public struct FlareMessageReadRing: Equatable, Sendable {
+    public enum State: String, Sendable { case none, partial, all }
 
-    /// The line's words: `messageReadSummaryUnread` with the count, or `messageReadSummaryAllRead`.
-    public func text(_ strings: FlareStrings) -> String {
-        guard let count, !allRead else { return strings.messageReadSummaryAllRead }
-        return strings.messageReadSummaryUnread.replacingOccurrences(of: "{count}", with: String(count))
+    public let summary: FlareMessageReadSummary
+
+    init?(_ summary: FlareMessageReadSummary) {
+        // Subtract only after checking both operands, so malformed counts cannot overflow.
+        guard summary.total > 0, summary.readCount >= 0, summary.unreadCount >= 0,
+              summary.total - summary.readCount == summary.unreadCount else { return nil }
+        self.summary = summary
+    }
+
+    public var state: State {
+        if summary.readCount == 0 { return .none }
+        return summary.unreadCount == 0 ? .all : .partial
+    }
+
+    public var fraction: Double { Double(summary.readCount) / Double(summary.total) }
+
+    public func label(_ strings: FlareStrings) -> String {
+        if state == .all { return strings.messageReadSummaryAllRead }
+        return strings.messageReadRing
+            .replacingOccurrences(of: "{read}", with: String(summary.readCount))
+            .replacingOccurrences(of: "{unread}", with: String(summary.unreadCount))
+    }
+
+    public func buttonLabel(_ strings: FlareStrings, locale: Locale) -> String {
+        label(strings) + flareListSeparator(locale) + strings.messageReadRingOpen
     }
 }
 
-/// What a receipt draws: the glyph, or the read summary in its place (never both).
+/// A status omits the ring, a ring replaces the status and incoming rows show neither.
 public struct FlareMessageReceiptPresentation: Equatable, Sendable {
-    public let glyph: FlareMessageReceiptGlyph?
-    public let summary: FlareMessageReadSummaryLine?
-}
+    let status: FlareMessageDeliveryStatus?
+    public let ring: FlareMessageReadRing?
 
-/// The glyph of each status: pending clock, sending spinner, sent single check, read double check, failed alert.
-public func flareMessageReceiptGlyph(_ status: FlareMessageDeliveryStatus) -> FlareMessageReceiptGlyph {
-    switch status {
-    case .pending: return .clock
-    case .sending: return .spinner
-    case .sent: return .check
-    case .read: return .doubleCheck
-    case .failed: return .alert
+    public var mark: FlareMessageReceiptMark? {
+        if ring != nil { return .ring }
+        switch status {
+        case .pending: return .dots
+        case .sending: return .clock
+        case .sent: return .check
+        case .read: return .doubleCheck
+        case .failed: return .failed
+        case nil: return nil
+        }
     }
 }
 
-/// The receipt of a message (spec rules): incoming messages show nothing; the viewer's own group message with a
-/// read summary and status sent or read shows the summary in place of the check; every other own message shows
-/// its glyph. A single chat never shows a summary, and without the SDK's numbers there is none.
+/// Only sent or read group messages can show a ring. Without one, a group
+/// receipt says nothing about individual readers and falls back to sent.
 public func flareMessageReceiptPresentation(conversationKind: FlareConversationKind, isSelf: Bool,
                                             status: FlareMessageDeliveryStatus,
                                             readSummary: FlareMessageReadSummary?) -> FlareMessageReceiptPresentation {
-    guard isSelf else { return FlareMessageReceiptPresentation(glyph: nil, summary: nil) }
-    if conversationKind == .group, let readSummary, status == .sent || status == .read {
-        let unread = max(0, readSummary.unreadCount)
-        return FlareMessageReceiptPresentation(
-            glyph: nil,
-            summary: unread > 0 ? FlareMessageReadSummaryLine(allRead: false, count: unread)
-                : FlareMessageReadSummaryLine(allRead: true, count: nil))
+    guard isSelf else { return .init(status: nil, ring: nil) }
+    guard conversationKind == .group, status == .sent || status == .read else {
+        return .init(status: status, ring: nil)
     }
-    return FlareMessageReceiptPresentation(glyph: flareMessageReceiptGlyph(status), summary: nil)
+    if let ring = readSummary.flatMap(FlareMessageReadRing.init) {
+        return .init(status: nil, ring: ring)
+    }
+    return .init(status: .sent, ring: nil)
 }
 
-/// The glyph's accessible name: messagePending / messageSending / messageSent / messageRead / messageFailed.
-public func flareMessageStatusText(_ status: FlareMessageDeliveryStatus, strings: FlareStrings) -> String {
+public func flareMessageStatusText(_ status: FlareMessageDeliveryStatus, strings: FlareStrings,
+                                   resendDisabledReason: String? = nil) -> String {
     switch status {
     case .pending: return strings.messagePending
     case .sending: return strings.messageSending
     case .sent: return strings.messageSent
-    case .read: return strings.messageRead
-    case .failed: return strings.messageFailed
+    case .read: return strings.messagePeerRead
+    case .failed: return resendDisabledReason ?? strings.messageSendFailedRetry
     }
 }
 
-/// The list separator of `locale`: "，" in Chinese, ", " elsewhere.
+/// The locale's list separator.
 public func flareListSeparator(_ locale: Locale) -> String {
     locale.identifier.lowercased().hasPrefix("zh") ? "，" : ", "
 }
 
-/// One reading unit per message row (spec rules.accessibilityLabel): sender, content summary, time, then for the
-/// viewer's own messages the status text (``FlareStrings/messageSendFailedRetry`` while failed) or the read summary
-/// that replaced the glyph. Empty parts are skipped; parts are joined with the locale's list separator.
+/// The row reads the same projection as the visible receipt. The action to open a
+/// ring is announced separately from these counts.
 public func flareMessageAccessibilityLabel(sender: String, preview: String, time: String, isSelf: Bool,
                                            status: FlareMessageDeliveryStatus,
                                            conversationKind: FlareConversationKind = .single,
                                            readSummary: FlareMessageReadSummary? = nil,
-                                           strings: FlareStrings, locale: Locale) -> String {
+                                           strings: FlareStrings, locale: Locale,
+                                           resendDisabledReason: String? = nil) -> String {
     var parts = [sender, preview, time]
-    if isSelf {
-        let receipt = flareMessageReceiptPresentation(conversationKind: conversationKind, isSelf: true,
-                                                      status: status, readSummary: readSummary)
-        if let summary = receipt.summary {
-            parts.append(summary.text(strings))
-        } else {
-            parts.append(status == .failed ? strings.messageSendFailedRetry : flareMessageStatusText(status, strings: strings))
-        }
+    let receipt = flareMessageReceiptPresentation(conversationKind: conversationKind, isSelf: isSelf,
+                                                  status: status, readSummary: readSummary)
+    if let ring = receipt.ring {
+        parts.append(ring.label(strings))
+    } else if let shown = receipt.status {
+        parts.append(flareMessageStatusText(shown, strings: strings, resendDisabledReason: resendDisabledReason))
     }
     return parts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         .joined(separator: flareListSeparator(locale))

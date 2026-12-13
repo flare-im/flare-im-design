@@ -144,3 +144,52 @@ it("names the identity destination supplied by the host without conflating the Q
   await host.get(".flare-profile__identity").trigger("click");
   expect(events).toEqual(["qr", "profile"]);
 });
+
+describe("the 我 page's identity and services", () => {
+  const wallet = { key: "plugin:w", label: "钱包", icon: "wallet" };
+  const schedule = { key: "plugin:s", label: "日程", icon: "calendar" };
+  function panel(services: unknown, events: string[] = []) {
+    host = mount(defineComponent({ setup() {
+      useFlareI18nProvider("zh-CN");
+      return () => h(FlareProfilePanel as Component, {
+        user: { id: "u_lin", name: "林夏", flareId: "lin" }, services,
+        sections: [{ items: [{ key: "settings", label: "设置" }] }],
+        onEdit: () => events.push("edit"), onAction: (item: { key: string }) => events.push(item.key), onAllServices: () => events.push("all"),
+      });
+    } }));
+    return host;
+  }
+
+  it("draws the identity avatar at the meIdentityAvatarSize token (64)", () => {
+    expect(panel(null).getComponent({ name: "FlareAvatar" }).props("size")).toBe(64);
+  });
+
+  it("leaves the services out when there are none", () => {
+    const wrapper = panel(null);
+    expect(wrapper.find(".flare-profile__services").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("常用服务");
+  });
+
+  it("draws a sole service as a plain row with its own name, no heading or link", async () => {
+    const events: string[] = [];
+    const wrapper = panel({ items: [wallet], catalog: [wallet], heading: false, all: false }, events);
+    expect(wrapper.text()).not.toContain("常用服务");
+    expect(wrapper.text()).not.toContain("全部服务");
+    await wrapper.findAll(".flare-settings__row").find((row) => row.text().includes("钱包"))!.trigger("click");
+    expect(events).toEqual(["plugin:w"]);
+  });
+
+  it("heads several services 常用服务 with a 全部服务 link and their shortcuts side by side", async () => {
+    const events: string[] = [];
+    const wrapper = panel({ items: [wallet, { ...schedule, tag: "需更新" }], catalog: [wallet, schedule], heading: true, all: true }, events);
+    const section = wrapper.get(".flare-profile__services");
+    expect(section.get("h2").text()).toBe("常用服务");
+    expect(section.attributes("aria-labelledby")).toBe(section.get("h2").attributes("id"));
+    const shortcuts = section.findAll(".flare-profile__shortcut");
+    expect(shortcuts.map((button) => button.text())).toEqual(["钱包", "日程需更新"]);
+    await shortcuts[1]!.trigger("click");
+    await section.get(".flare-profile__services-all").trigger("click");
+    expect(section.get(".flare-profile__services-all").text()).toBe("全部服务");
+    expect(events).toEqual(["plugin:s", "all"]);
+  });
+});

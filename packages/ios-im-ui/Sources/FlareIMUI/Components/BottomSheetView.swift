@@ -2,15 +2,14 @@ import SwiftUI
 
 /// The frame of a bottom sheet's content: an optional title over the content, on the kit sheet
 /// ground, inside the safe area (the ground runs on under the home indicator). Spec:
-/// Overlay/BottomSheet (`BottomSheetView`). It draws no handle: the system drag indicator is
-/// part of the presentation — present it with
+/// Overlay/BottomSheet. The kit presenter draws the fixed handle above this body.
 /// ``SwiftUI/View/flareBottomSheet(isPresented:title:titleHidden:presentation:dismissible:size:maxHeight:onDismiss:content:)``
 /// (or its `item` form), which wraps content in this frame, resolves `presentation` (a sheet on the phone form
 /// factor, a ``ModalView`` otherwise) and takes `dismissible` and `size`.
 ///
 /// - `titleHidden` keeps `title` as the accessible name without drawing the caption (an action panel whose rows
 ///   already say what they do).
-/// - `maxHeight` caps the frame's height; the presenter's fitted sheet caps its detent the same way.
+/// - `maxHeight` caps the frame's height; the presenter's fitted sheet limits scrolling to the space below the handle.
 /// - `fill` is the fixed-height mode: the frame takes the whole of `maxHeight` (all of the height it is offered when
 ///   there is none) and the content fills what the title leaves, owning its scrolling — for pickers with their own
 ///   header (``LocationPickerView``, ``ContactPickerView``). Content that declares its own header with
@@ -51,7 +50,6 @@ public struct BottomSheetView<Content: View>: View {
                     .foregroundColor(colors.textTertiary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, FlareSizes.spacingXl)
                     .padding(.bottom, FlareSizes.spacingSm)
                     .padding(.horizontal, FlareSizes.spacingLg)
                     .accessibilityAddTraits(.isHeader)

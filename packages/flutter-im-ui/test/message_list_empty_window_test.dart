@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(
       host(const FlareMessageList(messages: [], currentUserId: 'me')),
     );
-    expect(find.text(strings.noMessages), findsOneWidget);
+    expect(find.text(strings.messageListEmpty), findsOneWidget);
     expect(find.text(strings.retry), findsNothing);
   });
 
@@ -40,7 +40,7 @@ void main() {
           0,
           reason: 'an unknown empty view never starts a request itself',
         );
-        expect(find.text(strings.noMessages), findsNothing);
+        expect(find.text(strings.messageListEmpty), findsNothing);
         expect(
           find.text(strings.conversationWorkspaceChatFailure),
           findsOneWidget,
@@ -49,7 +49,7 @@ void main() {
         await tester.tap(find.text(strings.retry));
         await tester.pump();
         expect(calls, 1);
-        expect(find.text(strings.noMessages), findsNothing);
+        expect(find.text(strings.messageListEmpty), findsNothing);
       },
     );
   }
@@ -71,7 +71,7 @@ void main() {
           ),
         );
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
-        expect(find.text(strings.noMessages), findsNothing);
+        expect(find.text(strings.messageListEmpty), findsNothing);
         expect(find.text(strings.retry), findsNothing);
       },
     );
@@ -91,7 +91,7 @@ void main() {
     );
     expect(find.text('History is offline'), findsOneWidget);
     expect(find.text(strings.conversationWorkspaceChatFailure), findsNothing);
-    expect(find.text(strings.noMessages), findsNothing);
+    expect(find.text(strings.messageListEmpty), findsNothing);
   });
 
   testWidgets('an explicit empty failure is not a proven empty conversation', (
@@ -107,7 +107,7 @@ void main() {
       ),
     );
     expect(find.text('History is offline'), findsOneWidget);
-    expect(find.text(strings.noMessages), findsNothing);
+    expect(find.text(strings.messageListEmpty), findsNothing);
     expect(find.text(strings.retry), findsNothing);
   });
 
@@ -152,6 +152,6 @@ void main() {
       ),
     );
     expect(find.text('Host failure'), findsOneWidget);
-    expect(find.text(strings.noMessages), findsNothing);
+    expect(find.text(strings.messageListEmpty), findsNothing);
   });
 }

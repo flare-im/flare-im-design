@@ -14,6 +14,7 @@ import 'flare_media_image.dart';
 import 'flare_icon.dart';
 import 'flare_location_map.dart';
 import 'icon_control.dart';
+import 'media_issue.dart';
 import 'media_source.dart';
 import '../models/location.dart';
 
@@ -335,18 +336,4 @@ class _FlareTextMessageState extends State<FlareTextMessage> {
     );
     return widget.selectable ? SelectableText.rich(span) : Text.rich(span);
   }
-}
-
-// 身份色板不再在这里复制一份 —— 与 FlareAvatar 同一个实现、同一组 token。
-
-String _initials(String name) {
-  final parts = name
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((p) => p.isNotEmpty)
-      .toList();
-  if (parts.isEmpty) return '?';
-  if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-  return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
-      .toUpperCase();
 }

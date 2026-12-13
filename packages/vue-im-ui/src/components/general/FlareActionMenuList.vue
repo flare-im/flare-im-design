@@ -125,6 +125,7 @@ onMounted(() => {
         :aria-checked="entry.item.pressed === undefined ? undefined : entry.item.pressed"
         :aria-disabled="entry.item.enabled === false ? true : undefined"
         :aria-label="entry.item.accessibilityLabel"
+        :aria-haspopup="entry.item.submenu ? 'true' : undefined"
         :data-action-id="entry.item.id"
         @click="choose(entry.item)"
       >
@@ -140,6 +141,9 @@ onMounted(() => {
         <span v-if="entry.item.dot" class="flare-action-menu__dot" role="img" :aria-label="t('settingsRow.badge')" />
         <span v-if="entry.item.pressed" class="flare-action-menu__check">
           <FlareIcon name="check" />
+        </span>
+        <span v-if="entry.item.submenu" class="flare-action-menu__chevron" aria-hidden="true">
+          <FlareIcon name="chevron-right" />
         </span>
       </button>
     </template>
@@ -293,6 +297,12 @@ onMounted(() => {
   flex: 0 0 auto;
   place-items: center;
   color: var(--flare-color-primary-text);
+}
+.flare-action-menu__chevron {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--flare-color-text-tertiary);
 }
 .flare-action-menu__separator {
   flex: 0 0 auto;

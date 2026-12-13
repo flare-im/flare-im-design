@@ -8,14 +8,18 @@ import 'flare_mention_picker.dart';
 import '../emoji_sticker/flare_composer_emoji_span_builder.dart';
 import '../emoji_sticker/flare_emoji_sticker_catalog.dart';
 import '../emoji_sticker/flare_emoji_sticker_picker.dart';
+import 'composer/composer_field_row.dart';
 import 'composer/rich_text_composer_formatter.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'flare_action_menu.dart';
+import 'flare_overlay.dart' show flareOverlayScopes, flareOverlayShadow;
 import 'composer/flare_composer_action_panel.dart';
 import 'composer/flare_composer_parts.dart';
 import '../models/directory_data.dart' show FlareMentionCandidate;
+import '../models/emoji_recent.dart';
 import '../models/form_behavior.dart';
 import '../models/display_name.dart' show flareQuoteSenderText;
 import '../models/message_data.dart' show FlareReplyTarget;
@@ -28,6 +32,7 @@ export '../models/message_data.dart' show FlareReplyTarget;
 
 part 'flare_composer_format_bar.dart';
 part 'flare_composer_layout.dart';
+part 'flare_composer_panels.dart';
 
 enum FlareComposerSubmitMode { enter, modifierEnter }
 
@@ -84,6 +89,8 @@ class FlareComposer extends StatefulWidget {
     this.onClearEdit,
     this.statusHint,
     this.sendBlocked = false,
+    this.recentEmoji = const [],
+    this.onRecentEmojiChange,
   });
 
   final String conversationKey;
@@ -171,6 +178,15 @@ class FlareComposer extends StatefulWidget {
   /// and Enter do nothing until it clears.
   final bool sendBlocked;
 
+  /// The person's recently used emoji keys, most recent first (P6-3). The host
+  /// stores them per app and account on this device; the emoji panel reads
+  /// them each time it opens.
+  final List<String> recentEmoji;
+
+  /// An emoji went into the field: the recent list as it now is
+  /// ([flareRecordEmojiUse]), for the host to store.
+  final ValueChanged<List<String>>? onRecentEmojiChange;
+
   @override
   State<FlareComposer> createState() => FlareComposerState();
 }
@@ -215,6 +231,20 @@ class FlareComposerState extends State<FlareComposer> {
     if (_panel != null) setState(_closeTransientPanels);
   }
 
+  /// The emoji and "+" keys: a desktop popover hands focus back to its key.
+  final FocusNode _emojiTrigger = FocusNode(debugLabel: 'composer emoji');
+  final FocusNode _moreTrigger = FocusNode(debugLabel: 'composer more');
+
+  /// The open desktop popover (P6-4), rebuilt from [_popoverRevision] when
+  /// the composer's widget changes.
+  ModalRoute<Object?>? _popoverRoute;
+  final ValueNotifier<int> _popoverRevision = ValueNotifier(0);
+
+  /// How the field got focus, drawn on the bar's top edge (P6-2).
+  _FocusEdge _focusEdge = _FocusEdge.idle;
+  bool _pointerDown = false;
+  late List<String> _recentEmoji = widget.recentEmoji;
+
   bool _canSend = false;
   bool _voiceMode = false;
   bool _sending = false;
@@ -234,6 +264,7 @@ class FlareComposerState extends State<FlareComposer> {
     _controller = widget.controller ?? TextEditingController();
     _ownsFocusNode = widget.focusNode == null;
     _focusNode = widget.focusNode ?? FocusNode();
+    _focusNode.addListener(_focusEdgeChanged);
     _canSend = _controller.text.trim().isNotEmpty;
     _lastValue = _controller.value;
     _controller.addListener(_changed);
@@ -261,7 +292,7 @@ class FlareComposerState extends State<FlareComposer> {
 
   void _changed() {
     final previous = _lastValue;
-    final wasMultiline = _textNeedsMultipleLines(previous.text);
+    final rowsBefore = _rowInputs(previous.text);
     final value = _controller.value;
     final typedAt = _typedMentionAt(previous, value);
     // A controller notifies for the caret and the selection too. Tapping into a composer that already
@@ -269,9 +300,8 @@ class FlareComposerState extends State<FlareComposer> {
     final textChanged = previous.text != value.text;
     _lastValue = value;
     final can = value.text.trim().isNotEmpty;
-    final isMultiline = _textNeedsMultipleLines(value.text);
     if (can != _canSend ||
-        wasMultiline != isMultiline ||
+        rowsBefore != _rowInputs(value.text) ||
         (_typedMentionOffset != null && previous != value)) {
       setState(() {
         _canSend = can;
@@ -296,8 +326,10 @@ class FlareComposerState extends State<FlareComposer> {
     }
   }
 
-  static bool _textNeedsMultipleLines(String text) =>
-      text.contains('\n') || text.length > 56;
+  /// What the field row reads from the text; its own layout measures the
+  /// rest (P6-1).
+  static (bool, bool) _rowInputs(String text) =>
+      (text.isNotEmpty, text.contains('\n'));
 
   void _focusInput() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -309,6 +341,7 @@ class FlareComposerState extends State<FlareComposer> {
     _panel = null;
     _typedMentionOffset = null;
     _formatLevelsOpen = false;
+    _schedulePopoverClose();
   }
 
   void _togglePanel(_ComposerPanel panel, {required bool hideKeyboard}) {
@@ -439,9 +472,15 @@ class FlareComposerState extends State<FlareComposer> {
       _lastValue = _controller.value;
     }
     if (widget.focusNode != oldWidget.focusNode) {
+      _focusNode.removeListener(_focusEdgeChanged);
       if (_ownsFocusNode) _focusNode.dispose();
       _ownsFocusNode = widget.focusNode == null;
       _focusNode = widget.focusNode ?? FocusNode();
+      _focusNode.addListener(_focusEdgeChanged);
+      _focusEdge = _FocusEdge.idle;
+    }
+    if (!identical(widget.recentEmoji, oldWidget.recentEmoji)) {
+      _recentEmoji = widget.recentEmoji;
     }
     if (widget.conversationKey != oldWidget.conversationKey) {
       if (_ownsController) _clearWithoutTyping();
@@ -451,14 +490,20 @@ class FlareComposerState extends State<FlareComposer> {
       _formatting = const RichComposerFormatting();
       _richMode = false;
     }
+    _refreshPopover();
   }
 
   @override
   void dispose() {
     FlareEmojiStickerCatalog.instance.removeListener(_emojiCatalogChanged);
     _controller.removeListener(_changed);
+    _focusNode.removeListener(_focusEdgeChanged);
+    _schedulePopoverClose();
     if (_ownsController) _controller.dispose();
     if (_ownsFocusNode) _focusNode.dispose();
+    _emojiTrigger.dispose();
+    _moreTrigger.dispose();
+    _popoverRevision.dispose();
     super.dispose();
   }
 
@@ -532,8 +577,11 @@ class FlareComposerState extends State<FlareComposer> {
 
   void _onPlus(_Metrics m) {
     if (widget.disabled || !_allowsTool('attachments')) return;
-    if (_hasActionPanel) {
-      _togglePanel(_ComposerPanel.more, hideKeyboard: m.mobile);
+    if (_hasActionPanel && !m.mobile) {
+      widget.onActionsOpen?.call();
+      unawaited(_openPopover(_ComposerPanel.more));
+    } else if (_hasActionPanel) {
+      _togglePanel(_ComposerPanel.more, hideKeyboard: true);
       if (_panel == _ComposerPanel.more) widget.onActionsOpen?.call();
     } else {
       _focusNode.unfocus();
@@ -548,6 +596,8 @@ class FlareComposerState extends State<FlareComposer> {
         !_resolvedActions.any((x) => x.id == action.id && x.enabled))
       return;
     _focusNode.unfocus();
+    // Closed first, so a page the host opens for the action lands on top.
+    _closePopover();
     // Voice is already a first-class composer mode. The Web composer exposes
     // it both in the toolbar and in the "+" surface; selecting either entry
     // must reach the same recorder instead of asking every host to recreate
@@ -567,8 +617,12 @@ class FlareComposerState extends State<FlareComposer> {
   void _onEmoji(_Metrics m) {
     if (widget.disabled || !_allowsTool('emoji')) return;
     final handler = widget.onEmoji;
+    if (handler == null && !m.mobile) {
+      unawaited(_openPopover(_ComposerPanel.emoji));
+      return;
+    }
     if (handler == null) {
-      _togglePanel(_ComposerPanel.emoji, hideKeyboard: m.mobile);
+      _togglePanel(_ComposerPanel.emoji, hideKeyboard: true);
       return;
     }
     _focusNode.unfocus();
@@ -626,12 +680,7 @@ class FlareComposerState extends State<FlareComposer> {
           final panel = content == null
               ? null
               : TapRegion(groupId: _focusNode, child: content);
-          final multiline =
-              _expanded ||
-              rich ||
-              widget.replyTo != null ||
-              widget.editing ||
-              _textNeedsMultipleLines(_controller.text);
+          final (hasText, hasLineBreak) = _rowInputs(_controller.text);
           final statusHint = widget.statusHint?.trim() ?? '';
           final strings = FlareStrings.of(context);
           return Container(
@@ -642,6 +691,24 @@ class FlareComposerState extends State<FlareComposer> {
               // timeline is the same bg.primary as the band, so without it the
               // field reads as part of the thread.
               border: Border(top: BorderSide(color: colors.borderPrimary)),
+            ),
+            // Focus redraws that line over the band, so the composer's size
+            // never changes (P6-2): a pointer only strengthens it, Tab draws
+            // the brand edge. Never null: a Container that gains one wraps
+            // its child anew, which would remount the field.
+            foregroundDecoration: BoxDecoration(
+              border: switch (_focusEdge) {
+                _FocusEdge.idle => null,
+                _FocusEdge.pointer => Border(
+                  top: BorderSide(color: colors.borderHover),
+                ),
+                _FocusEdge.keyboard => Border(
+                  top: BorderSide(
+                    color: colors.primary,
+                    width: FlareSizes.componentFocusRingWidth,
+                  ),
+                ),
+              },
             ),
             padding: m.wide
                 ? EdgeInsets.fromLTRB(
@@ -697,28 +764,15 @@ class FlareComposerState extends State<FlareComposer> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (rich) _formatBar(m, colors),
-                        if (m.wide && !multiline)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(child: _inputField(m, colors)),
-                              _tools(m),
-                            ],
-                          )
-                        else ...[
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: _inputField(m, colors)),
-                              if (!m.wide) _resizeTool(m),
-                            ],
-                          ),
-                          if (m.wide)
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: _tools(m),
-                            ),
-                        ],
+                        ComposerFieldRow(
+                          key: const ValueKey('composer-field-row'),
+                          measure: m.wide,
+                          hasText: hasText,
+                          hasLineBreak: hasLineBreak,
+                          keysAtBottom: _expanded,
+                          field: _inputField(m, colors),
+                          keys: m.wide ? _tools(m) : _resizeTool(m),
+                        ),
                       ],
                     ),
                   ),

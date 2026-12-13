@@ -4,9 +4,13 @@ private extension FlareControlSize {
     /// Glyph size for the stepper +/- icons.
     var stepperGlyph: CGFloat { self == .sm ? 15 : self == .md ? 18 : 20 }
     /// Field content padding (horizontal, vertical) for the textarea.
-    var pad: (h: CGFloat, v: CGFloat) { self == .sm ? (10, 8) : self == .md ? (12, 10) : (14, 12) }
-    /// Horizontal padding for date and time triggers.
-    var dateTriggerPadding: CGFloat { self == .sm ? 12 : self == .md ? 16 : 20 }
+    var pad: (h: CGFloat, v: CGFloat) {
+        switch self {
+        case .sm: return (fieldPadding, FlareSizes.spacingSm)
+        case .md: return (fieldPadding, FlareSizes.spacing2sm)
+        case .lg: return (fieldPadding, FlareSizes.spacingMd)
+        }
+    }
 }
 
 // MARK: - Textarea
@@ -39,7 +43,7 @@ public struct TextareaView: View {
         self.disabled = disabled; self.focusRequest = focusRequest
     }
 
-    private var lineHeight: CGFloat { size.font * 1.5 }
+    private var lineHeight: CGFloat { size.font * FlareSizes.lineHeightNormal }
     private var minHeight: CGFloat { CGFloat(rows) * lineHeight + size.pad.v * 2 }
     private var maxHeight: CGFloat? { maxRows > 0 ? CGFloat(maxRows) * lineHeight + size.pad.v * 2 : nil }
 
@@ -97,7 +101,7 @@ public struct TextareaView: View {
                     }
                 }
                 .padding(.horizontal, size.pad.h)
-                .padding(.bottom, 6)
+                .padding(.bottom, FlareSizes.spacing2xs)
                 .allowsHitTesting(false)
             }
         }
@@ -107,10 +111,9 @@ public struct TextareaView: View {
             RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
                 .stroke(fieldError != nil ? colors.error : focused ? colors.borderSelected : colors.borderPrimary, lineWidth: 1)
         )
-        // §12.22: the 1px border.selected edge plus a 3 focusRing halo (Vue Textarea).
-        .flareFocusHalo(focused, cornerRadius: FlareSizes.radiusLg, color: colors.focusRing, width: 3)
-        .opacity(disabled ? 0.55 : 1)
-        .animation(.easeOut(duration: 0.15), value: focused)
+        .flareFocusHalo(focused, cornerRadius: FlareSizes.radiusLg, color: colors.focusRing)
+        .opacity(disabled ? FlareOpacity.disabled : 1)
+        .animation(FlareMotion.fastAnimation, value: focused)
     }
 }
 
@@ -168,7 +171,7 @@ public struct StepperView: View {
                 .stroke(colors.borderPrimary, lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusLg))
-        .opacity(disabled ? 0.55 : 1)
+        .opacity(disabled ? FlareOpacity.disabled : 1)
     }
 
     /// A −/+ key: the kit icon `icon`, named `label`. The key keeps the stepper box's size; its 44pt
@@ -186,7 +189,7 @@ public struct StepperView: View {
         .buttonStyle(.plain)
         .flareCompactLayout(width: size.square, height: size.height)
         .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.4)
+        .opacity(!disabled && !enabled ? FlareOpacity.disabled : 1)
         .accessibilityLabel(label)
     }
 }
@@ -284,7 +287,7 @@ public struct SliderView: View {
             .animation(.easeOut(duration: 0.12), value: dragging)
         }
         .frame(height: 28)
-        .opacity(disabled ? 0.5 : 1)
+        .opacity(disabled ? FlareOpacity.disabled : 1)
     }
 }
 
@@ -336,7 +339,7 @@ public struct RatingView: View {
                 }
             }
         }
-        .opacity(disabled ? 0.5 : 1)
+        .opacity(disabled ? FlareOpacity.disabled : 1)
         .animation(.easeOut(duration: 0.12), value: value)
         if interactive {
             row.accessibilityElement(children: .contain).accessibilityLabel(strings.rating)
@@ -354,16 +357,7 @@ public struct RatingView: View {
     }
 }
 
-// MARK: - TimePicker
-
-/// Time picker with a token-styled trigger (clock icon + `HH:mm`) that presents a native
-/// wheel picker inside a bottom sheet. Spec: Form/TimePicker (`TimePickerView`).
-/// Ref: packages/vue-im-ui `FlareTimePicker.vue`.
-///
-/// A native app is always mobile, so this uses the bottom-sheet presentation (the app form
-/// of the Vue component's adaptive "H5 sheet" branch), not a popover. The Vue two-column
-/// hour/minute list is replaced by iOS's native `DatePicker` wheel — expected on iOS.
-/// `value` is the bound time as "HH:mm" (24-hour, zero-padded).
+/// A 24-hour HH:mm field. The two scrolling columns keep a draft until confirmation.
 public struct TimePickerView: View {
     @Binding private var value: String
     private let placeholder: String?
@@ -374,8 +368,6 @@ public struct TimePickerView: View {
     private let cancelLabel: String?
     private let confirmLabel: String?
     @State private var open = false
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
 
     public init(value: Binding<String>, placeholder: String? = nil, size: FlareControlSize = .md,
@@ -387,185 +379,16 @@ public struct TimePickerView: View {
     }
 
     public var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let hasValue = !value.isEmpty
-        Button {
-            if !disabled { open = true }
-        } label: {
-            HStack(spacing: FlareSizes.spacingSm) {
-                Image(systemName: "clock")
-                    .font(.system(size: size.font, weight: .medium))
-                    .foregroundColor(colors.textTertiary)
-                Text(hasValue ? value : (placeholder ?? ""))
-                    .font(.system(size: size.font))
-                    .monospacedDigit()
-                    .foregroundColor(hasValue ? colors.textPrimary : colors.textTertiary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .frame(height: size.height)
-            .padding(.horizontal, size.dateTriggerPadding)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgSecondary))
-            .overlay(
-                RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-                    .stroke(open ? colors.primary : colors.borderPrimary, lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .opacity(disabled ? 0.5 : 1)
-        .animation(.easeOut(duration: 0.15), value: open)
-        .sheet(isPresented: $open) {
-            TimePickerSheet(value: $value, minuteStep: minuteStep,
-                            title: title ?? placeholder ?? strings.selectTime,
-                            cancelLabel: cancelLabel ?? strings.cancel, confirmLabel: confirmLabel ?? strings.confirm)
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
+        FlarePickerTrigger(open: $open, title: title ?? placeholder ?? strings.selectTime,
+                           value: value.isEmpty ? nil : value, placeholder: placeholder,
+                           icon: "clock", minWidth: FlareSizes.componentTimeFieldMinWidth, size: size, disabled: disabled) {
+            TimePickerSheet(value: $value, minuteStep: minuteStep, cancelLabel: cancelLabel ?? strings.cancel,
+                            confirmLabel: confirmLabel ?? strings.confirm, onClose: { open = false })
         }
     }
 }
 
-/// Bottom-sheet body for `TimePickerView`: a titled header with 取消/确定 plus a native
-/// 24-hour wheel `DatePicker`. Seeds a temp `Date` from the "HH:mm" value (minute snapped to
-/// `minuteStep` where practical) and, on 确定, formats it back to "HH:mm". Also the time picker
-/// of ``NotificationAlertSettingsView``'s Starts and Ends rows.
-struct TimePickerSheet: View {
-    @Binding var value: String
-    let minuteStep: Int
-    let title: String
-    let cancelLabel: String
-    let confirmLabel: String
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @State private var temp = Date()
-
-    init(value: Binding<String>, minuteStep: Int, title: String, cancelLabel: String, confirmLabel: String) {
-        self._value = value; self.minuteStep = minuteStep; self.title = title
-        self.cancelLabel = cancelLabel; self.confirmLabel = confirmLabel
-    }
-
-    var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        VStack(spacing: 0) {
-            HStack {
-                Button { dismiss() } label: {
-                    Text(cancelLabel)
-                        .font(.system(size: FlareSizes.fontSizeLg))
-                        .foregroundColor(colors.textSecondary)
-                }
-                Spacer(minLength: 0)
-                Text(title)
-                    .font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
-                    .foregroundColor(colors.textPrimary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                Button { commit() } label: {
-                    Text(confirmLabel)
-                        .font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
-                        .foregroundColor(colors.primaryText)
-                }
-            }
-            .padding(.horizontal, FlareSizes.spacingLg)
-            .padding(.top, FlareSizes.spacingXl)
-            .padding(.bottom, FlareSizes.spacingMd)
-            Divider().overlay(colors.borderSecondary)
-            // 24-hour wheel constrained to `minuteStep`.
-            // iOS uses a UIDatePicker wrapper so `minuteInterval` snaps the minute wheel and
-            // prevents off-step selection; macOS falls back to `.graphical` to stay buildable.
-            wheel
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .background(colors.bgPrimary.ignoresSafeArea())
-        .onAppear { temp = seededDate() }
-    }
-
-    private var clampedStep: Int { Swift.max(1, Swift.min(30, minuteStep)) }
-
-    @ViewBuilder
-    private var wheel: some View {
-        #if os(iOS)
-        // 24-hour hour/minute wheel with the minute column locked to the step.
-        SteppedTimeWheel(selection: $temp, minuteInterval: clampedStep)
-        #else
-        DatePicker("", selection: $temp, displayedComponents: .hourAndMinute)
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .environment(\.locale, Locale(identifier: "en_GB"))
-        #endif
-    }
-
-    private func seededDate() -> Date {
-        let cal = Calendar.current
-        var h = 0, m = 0
-        let parts = value.split(separator: ":")
-        if parts.count == 2 { h = Int(parts[0]) ?? 0; m = Int(parts[1]) ?? 0 }
-        let step = Swift.max(1, Swift.min(30, minuteStep))
-        m = (Int((Double(m) / Double(step)).rounded()) * step) % 60
-        var comps = cal.dateComponents([.year, .month, .day], from: Date())
-        comps.hour = Swift.min(23, Swift.max(0, h))
-        comps.minute = m
-        return cal.date(from: comps) ?? Date()
-    }
-
-    private func commit() {
-        let comps = Calendar.current.dateComponents([.hour, .minute], from: temp)
-        value = String(format: "%02d:%02d", comps.hour ?? 0, comps.minute ?? 0)
-        dismiss()
-    }
-}
-
-#if os(iOS)
-import UIKit
-
-/// A `UIDatePicker` (`.wheels`, hour+minute, 24-hour) whose `minuteInterval` locks the minute
-/// column to the step so a user can never land on an off-step minute — SwiftUI's native
-/// `DatePicker(.wheel)` has no `minuteStep` knob, hence this thin UIKit bridge.
-private struct SteppedTimeWheel: UIViewRepresentable {
-    @Binding var selection: Date
-    let minuteInterval: Int
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    func makeUIView(context: Context) -> UIDatePicker {
-        let picker = UIDatePicker()
-        picker.datePickerMode = .time
-        picker.preferredDatePickerStyle = .wheels
-        picker.minuteInterval = Swift.max(1, Swift.min(30, minuteInterval))
-        // en_GB forces the 24-hour hour/minute layout (no AM/PM column).
-        picker.locale = Locale(identifier: "en_GB")
-        picker.setDate(selection, animated: false)
-        picker.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
-        picker.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        return picker
-    }
-
-    func updateUIView(_ picker: UIDatePicker, context: Context) {
-        let step = Swift.max(1, Swift.min(30, minuteInterval))
-        if picker.minuteInterval != step { picker.minuteInterval = step }
-        if abs(picker.date.timeIntervalSince(selection)) > 1 {
-            picker.setDate(selection, animated: false)
-        }
-    }
-
-    final class Coordinator: NSObject {
-        private let parent: SteppedTimeWheel
-        init(_ parent: SteppedTimeWheel) { self.parent = parent }
-        @objc func changed(_ picker: UIDatePicker) { parent.selection = picker.date }
-    }
-}
-#endif
-
-// MARK: - DatePicker
-
-/// Date picker with a token-styled trigger (calendar icon + `YYYY-MM-DD`) that presents a
-/// graphical month calendar inside a bottom sheet. Spec: Form/DatePicker (`DatePickerView`).
-/// Ref: packages/vue-im-ui `FlareDatePicker.vue`.
-///
-/// A native app is always mobile, so this uses the bottom-sheet presentation (the app form of
-/// the Vue component's adaptive "H5 sheet" branch), not the desktop popover. `value` is the
-/// bound date as "YYYY-MM-DD". `min`/`max` (same format) bound the selectable range. The
-/// graphical picker commits live, so tapping a day (or 今天) sets `value` and dismisses.
+/// A YYYY-MM-DD field with inclusive optional bounds. Choosing a day commits immediately.
 public struct DatePickerView: View {
     @Binding private var value: String
     private let placeholder: String?
@@ -577,8 +400,6 @@ public struct DatePickerView: View {
     private let cancelLabel: String?
     private let todayLabel: String?
     @State private var open = false
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
 
     public init(value: Binding<String>, placeholder: String? = nil, size: FlareControlSize = .md,
@@ -590,154 +411,11 @@ public struct DatePickerView: View {
     }
 
     public var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let hasValue = !value.isEmpty
-        Button {
-            if !disabled { open = true }
-        } label: {
-            HStack(spacing: FlareSizes.spacingSm) {
-                Image(systemName: "calendar")
-                    .font(.system(size: size.font, weight: .medium))
-                    .foregroundColor(colors.textTertiary)
-                Text(hasValue ? value : (placeholder ?? ""))
-                    .font(.system(size: size.font))
-                    .monospacedDigit()
-                    .foregroundColor(hasValue ? colors.textPrimary : colors.textTertiary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .frame(height: size.height)
-            .padding(.horizontal, size.dateTriggerPadding)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgSecondary))
-            .overlay(
-                RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-                    .stroke(open ? colors.primary : colors.borderPrimary, lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .opacity(disabled ? 0.5 : 1)
-        .animation(.easeOut(duration: 0.15), value: open)
-        .sheet(isPresented: $open) {
-            DatePickerSheet(value: $value, min: min, max: max,
-                            title: title ?? placeholder ?? strings.selectDate,
-                            cancelLabel: cancelLabel ?? strings.cancel, todayLabel: todayLabel ?? strings.today)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+        FlarePickerTrigger(open: $open, title: title ?? placeholder ?? strings.selectDate,
+                           value: value.isEmpty ? nil : value, placeholder: placeholder,
+                           icon: "calendar", minWidth: FlareSizes.componentDateFieldMinWidth, size: size, disabled: disabled) {
+            DatePickerSheet(value: $value, min: min, max: max, cancelLabel: cancelLabel ?? strings.cancel,
+                            todayLabel: todayLabel ?? strings.today, onClose: { open = false })
         }
     }
-}
-
-/// Bottom-sheet body for `DatePickerView`: a titled header with 取消/今天 plus a graphical
-/// month calendar. Seeds a temp `Date` from the "YYYY-MM-DD" value and, on a day tap, formats
-/// it back to "YYYY-MM-DD". `min`/`max` become a `ClosedRange`/`PartialRangeFrom`/
-/// `PartialRangeThrough` bound on the picker.
-private struct DatePickerSheet: View {
-    @Binding var value: String
-    let min: String?
-    let max: String?
-    let title: String
-    let cancelLabel: String
-    let todayLabel: String
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @State private var temp: Date
-
-    init(value: Binding<String>, min: String?, max: String?, title: String,
-         cancelLabel: String, todayLabel: String) {
-        self._value = value; self.min = min; self.max = max; self.title = title
-        self.cancelLabel = cancelLabel; self.todayLabel = todayLabel
-        // Seed from the bound value in init so the first render does NOT fire the onChange
-        // that dismisses the sheet — only a real user tap should commit + dismiss.
-        _temp = State(initialValue: Self.parse(value.wrappedValue) ?? Self.startOfToday())
-    }
-
-    var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        VStack(spacing: 0) {
-            HStack {
-                Button { dismiss() } label: {
-                    Text(cancelLabel)
-                        .font(.system(size: FlareSizes.fontSizeLg))
-                        .foregroundColor(colors.textSecondary)
-                }
-                Spacer(minLength: 0)
-                Text(title)
-                    .font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
-                    .foregroundColor(colors.textPrimary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                Button { goToday() } label: {
-                    Text(todayLabel)
-                        .font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
-                        .foregroundColor(colors.primaryText)
-                }
-            }
-            .padding(.horizontal, FlareSizes.spacingLg)
-            .padding(.top, FlareSizes.spacingXl)
-            .padding(.bottom, FlareSizes.spacingMd)
-            Divider().overlay(colors.borderSecondary)
-            calendar
-                .tint(colors.primaryText)
-                .padding(.horizontal, FlareSizes.spacingMd)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-        .background(colors.bgPrimary.ignoresSafeArea())
-    }
-
-    @ViewBuilder
-    private var calendar: some View {
-        let lower = Self.parse(min ?? "")
-        let upper = Self.parse(max ?? "")
-        Group {
-            if let lower, let upper {
-                styled(DatePicker("", selection: $temp, in: lower...upper, displayedComponents: .date))
-            } else if let lower {
-                styled(DatePicker("", selection: $temp, in: lower..., displayedComponents: .date))
-            } else if let upper {
-                styled(DatePicker("", selection: $temp, in: ...upper, displayedComponents: .date))
-            } else {
-                styled(DatePicker("", selection: $temp, displayedComponents: .date))
-            }
-        }
-        .onChange(of: temp) { newValue in
-            value = Self.format(newValue)
-            dismiss()
-        }
-    }
-
-    // `.graphical` is iOS-only; `.compact` keeps the SPM macOS host build green.
-    @ViewBuilder
-    private func styled<V: View>(_ picker: V) -> some View {
-        #if os(iOS)
-        picker.datePickerStyle(.graphical).labelsHidden()
-        #else
-        picker.datePickerStyle(.compact).labelsHidden()
-        #endif
-    }
-
-    private func goToday() {
-        var today = Self.startOfToday()
-        if let lower = Self.parse(min ?? ""), today < lower { today = lower }
-        if let upper = Self.parse(max ?? ""), today > upper { today = upper }
-        value = Self.format(today)
-        dismiss()
-    }
-
-    // MARK: "YYYY-MM-DD" <-> Date helpers (Gregorian / POSIX / current time zone)
-
-    private static func formatter() -> DateFormatter {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone.current
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }
-    private static func parse(_ s: String) -> Date? {
-        s.isEmpty ? nil : formatter().date(from: s)
-    }
-    private static func format(_ d: Date) -> String { formatter().string(from: d) }
-    private static func startOfToday() -> Date { Calendar.current.startOfDay(for: Date()) }
 }

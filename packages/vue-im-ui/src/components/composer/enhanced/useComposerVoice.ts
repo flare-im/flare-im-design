@@ -1,4 +1,4 @@
-import { ref, type ComputedRef, type Ref } from "vue";
+import { ref, watch, type ComputedRef, type Ref } from "vue";
 import { useVoiceRecorder, type VoiceRecordingPayload } from "../../../composables/composer/useVoiceRecorder";
 import { useFlareVoiceRecorderAdapter } from "../../../composables/composer/voiceRecorder";
 import type { useFlareI18n } from "../../../shared/i18n/useFlareI18n";
@@ -74,5 +74,10 @@ export function useComposerVoice(
       voiceSubmitting.value = false;
     }
   }
+  // P6-7: at the limit the recorder pauses itself; once its clip settles it goes out like the send key, and
+  // the panel folds away on success. A failed send keeps the clip for a manual retry (no second automatic try).
+  watch(recorder.preview, (clip) => {
+    if (clip && recorder.atLimit.value && voicePanelOpen.value) void sendVoicePreview();
+  });
   return { voiceError, showVoiceError, recorder, voiceSubmitting, cancelVoiceRecording, startVoiceRecording, resumeVoiceRecording, sendVoicePreview };
 }

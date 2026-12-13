@@ -27,7 +27,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.ceil
 
 /**
  * Loading skeleton placeholders. Spec: Feedback/Skeleton. [Card], [List] and [Form] are the plugin page archetypes'
@@ -36,6 +38,10 @@ import androidx.compose.ui.unit.dp
  */
 enum class SkeletonVariant { Conversation, Message, Profile, Text, Card, List, Form, Tile }
 
+/** Include the partially visible row at the bottom. An unbounded host keeps the usual default. */
+internal fun conversationSkeletonRows(height: Dp): Int? =
+    if (height.value.isFinite()) ceil(height / FlareSizes.conversationRowMobileHeight).toInt().coerceAtLeast(0) else null
+
 @Composable
 fun Skeleton(
     variant: SkeletonVariant = SkeletonVariant.Conversation,
@@ -43,6 +49,12 @@ fun Skeleton(
     still: Boolean = false,
 ) {
     val colors = flareColors()
+    val brush = if (still) SolidColor(colors.bgSecondary) else shimmerBrush(colors)
+    SkeletonBlocks(variant, rows, brush)
+}
+
+@Composable
+private fun shimmerBrush(colors: FlareColors): Brush {
     val transition = rememberInfiniteTransition(label = "skeleton")
     val progress by transition.animateFloat(
         initialValue = 0f,
@@ -50,21 +62,21 @@ fun Skeleton(
         animationSpec = infiniteRepeatable(tween(durationMillis = 1200), RepeatMode.Restart),
         label = "shimmer",
     )
-    val brush: Brush = if (still) {
-        SolidColor(colors.bgSecondary)
-    } else {
-        val x = progress * 600f - 300f
-        Brush.linearGradient(
-            colors = listOf(colors.bgSecondary, colors.bgHover, colors.bgSecondary),
-            start = Offset(x, 0f),
-            end = Offset(x + 300f, 0f),
-        )
-    }
+    val x = progress * 600f - 300f
+    return Brush.linearGradient(
+        colors = listOf(colors.bgSecondary, colors.bgHover, colors.bgSecondary),
+        start = Offset(x, 0f),
+        end = Offset(x + 300f, 0f),
+    )
+}
+
+@Composable
+private fun SkeletonBlocks(variant: SkeletonVariant, rows: Int, brush: Brush) {
     when (variant) {
         SkeletonVariant.Conversation -> Column(Modifier.fillMaxWidth()) {
             repeat(rows) {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacing2sm),
+                    Modifier.fillMaxWidth().height(FlareSizes.conversationRowMobileHeight).padding(horizontal = FlareSizes.spacingLg),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     skBlock(Modifier.size(FlareSizes.avatarSize), brush, CircleShape)

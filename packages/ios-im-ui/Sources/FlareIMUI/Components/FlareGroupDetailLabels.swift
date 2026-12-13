@@ -49,7 +49,8 @@ public struct FlareGroupDetailLabels: Sendable {
     public var mute: String?
     public var unmute: String?
     public var transferOwner: String?
-    public var transferConfirm: String?   // "确定把群主转让给「%@」吗？"
+    /// Ownership transfer confirmation. The {name} placeholder receives the member’s display name.
+    public var transferConfirm: String?
     public var removeMember: String?
     // Join requests
     public var noRequests: String?
@@ -231,6 +232,10 @@ public extension FlareGroupDetailLabels {
         public let cancel: String
         public let save: String
         public let done: String
+
+        func transferDescription(for name: String) -> String {
+            transferConfirm.replacingOccurrences(of: "{name}", with: name)
+        }
     }
     func resolve(_ strings: FlareStrings) -> Resolved {
         Resolved(
@@ -244,7 +249,7 @@ public extension FlareGroupDetailLabels {
             sectionMyInGroup: sectionMyInGroup ?? strings.groupDetailSectionMyInGroup,
             sectionManage: sectionManage ?? strings.groupDetailSectionManage,
             sectionPerms: sectionPerms ?? strings.groupDetailSectionPerms,
-            groupName: groupName ?? strings.groupDetailGroupName,
+            groupName: groupName ?? strings.groupDetailName,
             announcement: announcement ?? strings.groupAnnouncement,
             announcementEmpty: announcementEmpty ?? strings.groupDetailAnnouncementEmpty,
             members: members ?? strings.groupMembers,

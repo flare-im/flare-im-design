@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../models/message_content.dart';
+import '../models/message_menu_layout.dart';
+import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_bottom_sheet.dart';
+import 'flare_message_reaction_picker.dart';
 import 'flare_overlay.dart';
 
-enum FlareMessageMenuGroup { primary, organize, destructive }
-
+/// One action a message's menus offer: the kit's standard actions and a host's
+/// own. Where it goes — the quick row, the list or the red section — follows
+/// from its [id] alone ([layoutMessageMenu]).
 @immutable
 class FlareMessageMenuEntry {
   const FlareMessageMenuEntry({
     required this.id,
     required this.label,
     required this.icon,
-    this.group = FlareMessageMenuGroup.organize,
     this.enabled = true,
   });
 
@@ -24,7 +27,6 @@ class FlareMessageMenuEntry {
 
   /// A semantic icon name from `flareIconNames`.
   final String icon;
-  final FlareMessageMenuGroup group;
   final bool enabled;
 }
 
@@ -81,10 +83,6 @@ class FlareMessageActionAvailability {
   final bool canResend;
 }
 
-/// Quick reactions the sheet offers when the host passes none; the same set on
-/// every platform.
-const flareQuickReactions = <String>['👍', '❤️', '😂', '😮', '😢', '🎉'];
-
 /// The text a message puts on the clipboard, or null when it has none.
 ///
 /// Only real body text counts: an image, video, voice or file message has
@@ -105,12 +103,14 @@ String? flareCopyableText(FlareMessageContent? content) {
   return (text == null || text.trim().isEmpty) ? null : text;
 }
 
-/// The standard actions [availability] allows, in the order every platform shows
-/// them: reply, forward, recall and resend as quick actions; multi-select, mark,
-/// pin, pin for me, unpin, copy, preview, save and edit as the list; delete last.
-/// Mark and delete share `canDelete`, pin and pin-for-me share `canPin`,
-/// multi-select and preview share `canMultiSelect`. Ids in [hidden] (actions the
-/// host does not implement) are left out.
+/// The standard actions [availability] allows — only the legal ones, in the
+/// core's contract order; where each goes is [layoutMessageMenu]'s job. Mark and
+/// delete for oneself (`deleteSelf`) share `canDelete`, pin and pin-for-me
+/// share `canPin`, multi-select and preview share `canMultiSelect`. With
+/// [saved] (a copy of the media is on this device) `canSave` offers `locate`,
+/// which shows where it is, in place of `save`: "在文件夹中显示" on a wide
+/// window, and "查看保存位置" when [compact] (a phone). Ids in [hidden]
+/// (actions the host does not implement) are left out.
 ///
 /// Copy needs [content] as well: it is offered only for a message with
 /// [flareCopyableText], so media never gets a Copy that does nothing. A host
@@ -120,62 +120,48 @@ List<FlareMessageMenuEntry> messageMenuActions(
   FlareStrings strings, {
   Set<String> hidden = const {},
   FlareMessageContent? content,
+  bool saved = false,
+  bool compact = false,
 }) {
   final a = availability;
-  const primary = FlareMessageMenuGroup.primary;
-  const organize = FlareMessageMenuGroup.organize;
   // Icons are registry names.
-  final candidates = <(bool, String, String, String, FlareMessageMenuGroup)>[
-    (a.canReply, 'reply', strings.messageActionReply, 'reply', primary),
-    (a.canForward, 'forward', strings.messageActionForward, 'forward', primary),
-    (a.canRecall, 'recall', strings.messageActionRecall, 'recall', primary),
-    (a.canResend, 'resend', strings.messageActionResend, 'refresh', primary),
+  final candidates = <(bool, String, String, String)>[
+    (a.canReply, 'reply', strings.messageActionReply, 'reply'),
+    (a.canForward, 'forward', strings.messageActionForward, 'forward'),
+    (a.canRecall, 'recall', strings.messageActionRecall, 'recall'),
+    (a.canResend, 'resend', strings.messageActionResend, 'refresh'),
     (
       a.canMultiSelect,
       'multiSelect',
       strings.messageActionMultiSelect,
       'multi-select',
-      organize,
     ),
-    (a.canDelete, 'mark', strings.messageActionMark, 'mark', organize),
-    (a.canPin, 'pin', strings.messageActionPin, 'pin', organize),
-    (
-      a.canPin,
-      'pinSelf',
-      strings.messageActionPinSelf,
-      // A pin for this reader only: its own name, so it never shares the pin's glyph in one sheet.
-      'pin-self',
-      organize,
-    ),
-    (a.canUnpin, 'unpin', strings.messageActionUnpin, 'unpin', organize),
+    (a.canDelete, 'mark', strings.messageActionMark, 'mark'),
+    (a.canPin, 'pin', strings.messageActionPin, 'pin'),
+    // A pin for this reader only: its own name, so it never shares the pin's glyph in one sheet.
+    (a.canPin, 'pinSelf', strings.messageActionPinSelf, 'pin-self'),
+    (a.canUnpin, 'unpin', strings.messageActionUnpin, 'unpin'),
     (
       a.canCopy && flareCopyableText(content) != null,
       'copy',
       strings.messageActionCopy,
       'copy',
-      organize,
     ),
+    (a.canMultiSelect, 'preview', strings.messageActionPreview, 'eye'),
+    (a.canSave && !saved, 'save', strings.messageActionSave, 'download'),
     (
-      a.canMultiSelect,
-      'preview',
-      strings.messageActionPreview,
-      'eye',
-      organize,
+      a.canSave && saved,
+      'locate',
+      compact ? strings.messageActionLocate : strings.showInFolder,
+      'folder',
     ),
-    (a.canSave, 'save', strings.messageActionSave, 'download', organize),
-    (a.canEdit, 'edit', strings.messageActionEdit, 'edit', organize),
-    (
-      a.canDelete,
-      'delete',
-      strings.messageActionDelete,
-      'delete',
-      FlareMessageMenuGroup.destructive,
-    ),
+    (a.canEdit, 'edit', strings.messageActionEdit, 'edit'),
+    (a.canDelete, 'deleteSelf', strings.messageActionDeleteSelf, 'delete'),
   ];
   return [
-    for (final (allowed, id, label, icon, group) in candidates)
+    for (final (allowed, id, label, icon) in candidates)
       if (allowed && !hidden.contains(id))
-        FlareMessageMenuEntry(id: id, label: label, icon: icon, group: group),
+        FlareMessageMenuEntry(id: id, label: label, icon: icon),
   ];
 }
 
@@ -189,15 +175,42 @@ List<FlareMessageMenuEntry> messageMenuEntries(
   Set<String> hidden = const {},
   List<FlareMessageMenuEntry> extra = const [],
   FlareMessageContent? content,
+  bool saved = false,
+  bool compact = false,
 }) => [
   ...messageMenuActions(
     availability,
     strings,
     hidden: hidden,
     content: content,
+    saved: saved,
+    compact: compact,
   ),
   ...extra,
 ];
+
+/// [entries] in the three sections [layoutMessageMenu] gives their ids: the
+/// first entry of each id, nothing added.
+({
+  List<FlareMessageMenuEntry> quick,
+  List<FlareMessageMenuEntry> list,
+  List<FlareMessageMenuEntry> danger,
+})
+flareMessageMenuSections(List<FlareMessageMenuEntry> entries) {
+  final byId = <String, FlareMessageMenuEntry>{};
+  for (final entry in entries) {
+    byId.putIfAbsent(entry.id, () => entry);
+  }
+  final layout = layoutMessageMenu(byId.keys.toList());
+  List<FlareMessageMenuEntry> of(List<String> ids) => [
+    for (final id in ids) byId[id]!,
+  ];
+  return (
+    quick: of(layout.quick),
+    list: of(layout.list),
+    danger: of(layout.danger),
+  );
+}
 
 @immutable
 class FlareMessageMenuSelection {
@@ -208,25 +221,31 @@ class FlareMessageMenuSelection {
   final String? reaction;
 }
 
-/// The message long-press action sheet — a reaction strip plus grouped actions
-/// (primary / organize / destructive). Spec: Message/MessageActionSheet
+/// The message long-press action sheet. Spec: Message/MessageActionSheet
 /// (`FlareMessageActionSheet`). The host passes the core's [availability] and
 /// gets the standard actions (see [messageMenuActions]), leaves out the ones it
-/// does not implement with [hiddenActions], and appends its own [actions] to
-/// their groups. [reactions] defaults to [flareQuickReactions] when the message
-/// can take one. The host dispatches the returned intent; the kit owns visual
-/// semantics. Labels default to [FlareStrings].
+/// does not implement with [hiddenActions] and adds its own [actions]; the kit
+/// lays them out ([layoutMessageMenu]): the reactions, then up to four quick
+/// actions — tinted `messageQuickBlockSize` blocks with their names under them,
+/// one centred, two to four sharing the row, two columns at large text — then
+/// the other actions as neutral rows at least `messageListRowMinHeight` tall,
+/// and recall and the deletes in a red section of their own at the bottom.
 ///
-/// [content] is the message's content: Copy appears only for a message that
-/// has text to copy (see [flareCopyableText]).
+/// [reactions] defaults to [flareQuickReactions] when the message can take
+/// one; [selectedReactions] (the viewer's own) are outlined. [content] decides
+/// whether Copy is offered (see [flareCopyableText]); [saved] turns save into
+/// locate. The host dispatches the returned intent; the kit owns visual
+/// semantics. Labels default to [FlareStrings].
 class FlareMessageActionSheet extends StatelessWidget {
   const FlareMessageActionSheet({
     super.key,
     this.availability = const FlareMessageActionAvailability(),
     this.content,
+    this.saved = false,
     this.hiddenActions = const {},
     this.actions = const [],
     this.reactions,
+    this.selectedReactions = const {},
     this.label,
     this.emptyText,
     this.onAction,
@@ -238,38 +257,51 @@ class FlareMessageActionSheet extends StatelessWidget {
   /// The content of the message the sheet acts on; decides whether Copy is
   /// offered. Null (unknown content) shows no Copy.
   final FlareMessageContent? content;
+
+  /// A copy of the message's media is saved on this device: locate, not save.
+  final bool saved;
   final Set<String> hiddenActions;
   final List<FlareMessageMenuEntry> actions;
   final List<String>? reactions;
+
+  /// The viewer's own reactions on the message, outlined in the strip.
+  final Set<String> selectedReactions;
   final String? label;
   final String? emptyText;
   final ValueChanged<String>? onAction;
   final ValueChanged<String>? onReact;
 
+  /// Shows the sheet on the kit's message sheet
+  /// ([FlareSheetPresentation.message]): at the bottom on every form factor,
+  /// centred and at most `messageSheetMaxWidth` wide on a wide window.
   static Future<FlareMessageMenuSelection?> show(
     BuildContext context, {
     FlareMessageActionAvailability availability =
         const FlareMessageActionAvailability(),
     FlareMessageContent? content,
+    bool saved = false,
     Set<String> hiddenActions = const {},
     List<FlareMessageMenuEntry> actions = const [],
     List<String>? reactions,
+    Set<String> selectedReactions = const {},
     String? label,
     String? emptyText,
   }) {
-    // The kit's short-task surface: a bottom sheet on the phone form factor, a
-    // centered Modal on wide layouts. The list of actions is the whole panel,
-    // so its name is spoken but not drawn.
+    // The list of actions is the whole panel, so its name is spoken but not
+    // drawn.
     return FlareBottomSheet.show<FlareMessageMenuSelection>(
       context,
       title: label ?? FlareStrings.of(context).messageActionSheetLabel,
       titleHidden: true,
+      presentation: FlareSheetPresentation.message,
       builder: (sheetContext) => FlareMessageActionSheet(
         availability: availability,
         content: content,
+        saved: saved,
         hiddenActions: hiddenActions,
         actions: actions,
         reactions: reactions,
+        selectedReactions: selectedReactions,
         label: label,
         emptyText: emptyText,
         onAction: (id) => Navigator.of(
@@ -288,64 +320,79 @@ class FlareMessageActionSheet extends StatelessWidget {
     final strings = FlareStrings.of(context);
     final label = this.label ?? strings.messageActionSheetLabel;
     final emptyText = this.emptyText ?? strings.messageActionSheetEmpty;
-    final entries = messageMenuEntries(
-      availability,
-      strings,
-      hidden: hiddenActions,
-      extra: actions,
-      content: content,
+    final sections = flareMessageMenuSections(
+      messageMenuEntries(
+        availability,
+        strings,
+        hidden: hiddenActions,
+        extra: actions,
+        content: content,
+        saved: saved,
+        compact: flareCapabilitiesOf(context).bottomSheet,
+      ),
     );
     // A host list is gated by canReact too: no strip on a message that cannot take one.
     final strip = availability.canReact
         ? (reactions ?? flareQuickReactions)
         : const <String>[];
-    // Vue `buildMessageContextSheetModel`: the primary group is the quick grid,
-    // the rest one list with delete last.
-    final ordered = [
-      for (final group in FlareMessageMenuGroup.values)
-        ...entries.where((entry) => entry.group == group),
+    final parts = <Widget>[
+      if (strip.isNotEmpty)
+        FlareMessageReactionStrip(
+          reactions: strip,
+          selected: selectedReactions,
+          onReact: onReact,
+        ),
+      if (sections.quick.isNotEmpty) _quickRow(sections.quick, colors),
+      if (sections.list.isNotEmpty)
+        Column(
+          children: [for (final entry in sections.list) _row(entry, colors)],
+        ),
+      if (sections.danger.isNotEmpty)
+        Column(
+          children: [
+            for (final entry in sections.danger)
+              _row(entry, colors, danger: true),
+          ],
+        ),
     ];
-    final quick = ordered
-        .where((entry) => entry.group == FlareMessageMenuGroup.primary)
-        .toList();
-    final list = ordered
-        .where((entry) => entry.group != FlareMessageMenuGroup.primary)
-        .toList();
 
     // On a kit overlay the surface is the frame, the safe area and the name;
-    // standing alone the sheet draws its own grouped backdrop.
+    // standing alone the sheet draws its own top-rounded backdrop.
     final onSurface = FlareOverlaySurface.maybeOf(context) != null;
     final body = SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         FlareSizes.spacingMd,
-        onSurface ? FlareSizes.spacingXs : FlareSizes.spacingLg,
+        onSurface ? 0 : FlareSizes.spacingLg,
         FlareSizes.spacingMd,
         FlareSizes.spacingMd,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (strip.isNotEmpty) _reactionStrip(strip, colors),
-          if (ordered.isEmpty && strip.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(FlareSizes.spacingLg),
-              child: Text(
-                emptyText,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: colors.textSecondary),
-              ),
-            ),
-          if (quick.isNotEmpty) ...[
-            if (strip.isNotEmpty) const SizedBox(height: FlareSizes.spacing2sm),
-            _quickGrid(quick, colors),
-          ],
-          if (list.isNotEmpty) ...[
-            if (strip.isNotEmpty || quick.isNotEmpty)
-              const SizedBox(height: FlareSizes.spacing2sm),
-            _listBlock(list, colors),
-          ],
-        ],
+        children: parts.isEmpty
+            ? [
+                Padding(
+                  padding: const EdgeInsets.all(FlareSizes.spacingLg),
+                  child: Text(
+                    emptyText,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: colors.textSecondary),
+                  ),
+                ),
+              ]
+            : [
+                for (var i = 0; i < parts.length; i++) ...[
+                  // The sections read apart by a hairline.
+                  if (i > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: FlareSizes.spacingSm,
+                      ),
+                      child: Divider(height: 1, color: colors.borderPrimary),
+                    ),
+                  parts[i],
+                ],
+              ],
       ),
     );
     if (onSurface) return body;
@@ -354,11 +401,11 @@ class FlareMessageActionSheet extends StatelessWidget {
       label: label,
       child: SafeArea(
         top: false,
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.bgSecondary,
+            color: colors.bgPrimary,
             borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(FlareSizes.radiusXl),
+              top: Radius.circular(FlareSizes.componentMessageSheetRadius),
             ),
           ),
           child: body,
@@ -367,221 +414,130 @@ class FlareMessageActionSheet extends StatelessWidget {
     );
   }
 
-  /// One of the sheet's white blocks (Vue `.msg-ctx-sheet__block`).
-  Widget _block(FlareColors colors, Widget child) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: colors.bgPrimary,
-      borderRadius: BorderRadius.circular(18),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x0A111318),
-          blurRadius: 2,
-          offset: Offset(0, 1),
-        ),
-      ],
-    ),
-    child: child,
-  );
-
-  /// Emoji on 48pt tiles, scrolling sideways when they do not fit (Vue `__reactions`).
-  Widget _reactionStrip(List<String> strip, FlareColors colors) => _block(
-    colors,
-    SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: FlareSizes.spacingMd,
-        vertical: FlareSizes.spacing2sm,
-      ),
-      child: Row(
-        children: [
-          for (var index = 0; index < strip.length; index++) ...[
-            if (index > 0) const SizedBox(width: FlareSizes.spacingSm),
-            _reaction(strip[index], colors),
-          ],
-        ],
-      ),
-    ),
-  );
-
-  Widget _reaction(String reaction, FlareColors colors) {
-    return Semantics(
-      button: true,
-      label: reaction,
-      child: Material(
-        color: colors.bgTertiary,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: onReact == null ? null : () => onReact!(reaction),
-          borderRadius: BorderRadius.circular(14),
-          child: SizedBox.square(
-            dimension: 48,
-            child: Center(
-              child: Text(
-                reaction,
-                style: const TextStyle(fontSize: 28, height: 1),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Reply, forward, recall, resend: tinted 52pt tiles with their names under
-  /// them, sharing the row (Vue `__quick`).
-  Widget _quickGrid(List<FlareMessageMenuEntry> entries, FlareColors colors) =>
-      _block(
-        colors,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            FlareSizes.spacingSm,
-            FlareSizes.spacing2md,
-            FlareSizes.spacingSm,
-            FlareSizes.spacingMd,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  /// The quick actions: one centred, two to four sharing the row equally, two
+  /// columns once the label text is as large as a list row's.
+  Widget _quickRow(List<FlareMessageMenuEntry> entries, FlareColors colors) =>
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final large =
+              MediaQuery.textScalerOf(context).scale(FlareSizes.fontSizeMd) >=
+              FlareSizes.fontSize2xl;
+          final columns = large ? 2 : 4;
+          final shares = entries.length == 1
+              ? columns
+              : (entries.length < columns ? entries.length : columns);
+          final width = (constraints.maxWidth / shares).floorToDouble();
+          return Wrap(
+            alignment: WrapAlignment.center,
             children: [
               for (final entry in entries)
-                Expanded(child: _quickAction(entry, colors)),
+                SizedBox(width: width, child: _quickAction(entry, colors)),
             ],
-          ),
-        ),
+          );
+        },
       );
 
+  /// A tinted block with a line icon and the name under it, wrapping: one
+  /// touch target for both.
   Widget _quickAction(FlareMessageMenuEntry entry, FlareColors colors) {
-    // Vue marks recall as the danger quick action.
-    final danger = entry.id == 'recall';
+    final enabled = entry.enabled;
     return Semantics(
       button: true,
-      enabled: entry.enabled,
+      enabled: enabled,
       label: entry.label,
-      child: Opacity(
-        opacity: entry.enabled ? 1 : 0.45,
-        child: InkWell(
-          onTap: entry.enabled && onAction != null
-              ? () => onAction!(entry.id)
-              : null,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: FlareSizes.spacingXs,
-              horizontal: FlareSizes.spacing2xs,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: (danger ? colors.error : colors.primary).withValues(
-                      alpha: 0.1,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    flareIconGlyph(entry.icon),
-                    color: danger ? colors.errorText : colors.primaryText,
-                    size: FlareSizes.iconSizeLg,
-                  ),
-                ),
-                const SizedBox(height: FlareSizes.spacingSm),
-                Text(
-                  entry.label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: danger ? colors.errorText : colors.textPrimary,
-                    fontSize: FlareSizes.fontSizeMd,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// The other actions as rows with a 44pt tinted icon disc and a hairline
-  /// between them (Vue `__list`).
-  Widget _listBlock(List<FlareMessageMenuEntry> entries, FlareColors colors) =>
-      _block(
-        colors,
-        Padding(
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: enabled && onAction != null ? () => onAction!(entry.id) : null,
+        borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+        child: Padding(
           padding: const EdgeInsets.symmetric(
-            vertical: FlareSizes.spacing2xs,
-            horizontal: FlareSizes.spacingSm,
+            vertical: FlareSizes.spacingXs,
+            horizontal: FlareSizes.spacing2xs,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (var index = 0; index < entries.length; index++) ...[
-                if (index > 0)
-                  Divider(
-                    height: 1,
-                    color: colors.borderPrimary.withValues(alpha: 0.55),
-                  ),
-                _action(entries[index], colors),
-              ],
+              Container(
+                width: FlareSizes.componentMessageQuickBlockSize,
+                height: FlareSizes.componentMessageQuickBlockSize,
+                decoration: BoxDecoration(
+                  color: colors.bgSelected,
+                  borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+                ),
+                child: Icon(
+                  flareIconGlyph(entry.icon),
+                  color: enabled ? colors.primaryText : colors.textDisabled,
+                  size: FlareSizes.componentMessageQuickIconSize,
+                ),
+              ),
+              const SizedBox(height: FlareSizes.spacingXs),
+              Text(
+                entry.label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: enabled ? colors.textPrimary : colors.textDisabled,
+                  fontSize: FlareSizes.fontSizeMd,
+                  height: FlareSizes.lineHeightTight,
+                ),
+              ),
             ],
           ),
         ),
-      );
+      ),
+    );
+  }
 
-  Widget _action(FlareMessageMenuEntry entry, FlareColors colors) {
-    final destructive = entry.group == FlareMessageMenuGroup.destructive;
-    final foreground = !entry.enabled
-        ? colors.textTertiary
-        : destructive
+  /// A list row: a neutral line icon and the name at body size, the whole row
+  /// a target at least `messageListRowMinHeight` tall; red in the danger
+  /// section.
+  Widget _row(
+    FlareMessageMenuEntry entry,
+    FlareColors colors, {
+    bool danger = false,
+  }) {
+    final enabled = entry.enabled;
+    final foreground = !enabled
+        ? colors.textDisabled
+        : danger
         ? colors.errorText
         : colors.textPrimary;
     return Semantics(
       button: true,
-      enabled: entry.enabled,
+      enabled: enabled,
       label: entry.label,
+      excludeSemantics: true,
       child: InkWell(
-        onTap: entry.enabled && onAction != null
-            ? () => onAction!(entry.id)
-            : null,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FlareSizes.spacing2sm,
-            vertical: FlareSizes.spacingMd,
+        onTap: enabled && onAction != null ? () => onAction!(entry.id) : null,
+        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: FlareSizes.componentMessageListRowMinHeight,
           ),
-          child: Row(
-            children: [
-              Container(
-                width: FlareSizes.touchTargetMin,
-                height: FlareSizes.touchTargetMin,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: destructive
-                      ? colors.error.withValues(alpha: 0.12)
-                      : colors.bgSelected,
-                ),
-                child: Icon(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: FlareSizes.spacingSm,
+              vertical: FlareSizes.spacingSm,
+            ),
+            child: Row(
+              children: [
+                Icon(
                   flareIconGlyph(entry.icon),
-                  color: destructive ? colors.errorText : colors.primaryText,
+                  color: !enabled || danger ? foreground : colors.textSecondary,
                   size: FlareSizes.iconSizeMd,
                 ),
-              ),
-              const SizedBox(width: FlareSizes.spacingMd),
-              Expanded(
-                child: Text(
-                  entry.label,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: FlareSizes.fontSize2xl,
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
+                const SizedBox(width: FlareSizes.spacingMd),
+                Expanded(
+                  child: Text(
+                    entry.label,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: FlareSizes.fontSize2xl,
+                      height: FlareSizes.lineHeightTight,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

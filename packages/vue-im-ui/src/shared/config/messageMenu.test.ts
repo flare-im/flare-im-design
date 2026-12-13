@@ -5,8 +5,8 @@ describe("unhandledMessageMenuActions", () => {
   it("switches off every action whose intent has no listener", () => {
     const masked = unhandledMessageMenuActions({ onReply: () => {}, onDelete: () => {} });
     expect(masked.reply).toBeUndefined();
-    expect(masked.delete).toBeUndefined();
-    expect(masked).toMatchObject({ react: false, forward: false, pin: false, pinSelf: false, unpin: false, preview: false, downloadMedia: false, resend: false });
+    expect(masked.deleteSelf).toBeUndefined();
+    expect(masked).toMatchObject({ react: false, forward: false, pin: false, pinSelf: false, unpin: false, preview: false, save: false, resend: false });
   });
 
   it("keeps copy, which the kit handles itself", () => {

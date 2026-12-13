@@ -91,12 +91,14 @@ export function flareMessageMetaTone(
   return placement === "inline" || placement === "bubbleFooter" ? "onOutgoing" : "default";
 }
 
-/** The retry control of a failed outgoing message: the glyph inside a bubble, a text key below a surface (rules.failed). */
-export function flareMessageRetryForm(
+/**
+ * Whether the red round failed badge sits outside the surface (rules.failed, P5-5): the viewer's own failed message on
+ * any surface that shows a meta. It is the retry control; the meta never carries one.
+ */
+export function flareMessageShowsFailedBadge(
   placement: FlareMessageMetaPlacement,
   self: boolean,
   status: MessageStatusState | undefined,
-): "glyph" | "text" | null {
-  if (!self || status !== "failed" || placement === "none") return null;
-  return placement === "below" ? "text" : "glyph";
+): boolean {
+  return self && status === "failed" && placement !== "none";
 }

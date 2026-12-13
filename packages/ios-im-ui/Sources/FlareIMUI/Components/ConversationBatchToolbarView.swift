@@ -102,6 +102,7 @@ public struct ConversationBatchToolbarView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.locale) private var locale
 
     public init(selectedIds: [String], capabilities: ConversationBatchCapabilities, busy: Bool = false,
                 result: ConversationBatchResult? = nil, maxSelection: Int? = nil,
@@ -127,14 +128,30 @@ public struct ConversationBatchToolbarView: View {
         self.expandText = expandText; self.collapseText = collapseText; self.maxSelectionText = maxSelectionText
     }
 
-    private func fill(_ template: String, _ n: Int) -> String { template.replacingOccurrences(of: "{n}", with: "\(n)") }
+    // The component contract uses {n} for explicit host parameters. Kit resources name each value.
+    func selectionLimitLabel(_ limit: Int, strings: FlareStrings, locale: Locale) -> String {
+        if let maxSelectionText { return maxSelectionText.replacingOccurrences(of: "{n}", with: String(limit)) }
+        return flarePlural(limit, one: strings.conversationBatchToolbarMaxSelectionOne,
+                           other: strings.conversationBatchToolbarMaxSelection, locale: locale)
+            .replacingOccurrences(of: "{max}", with: String(limit))
+    }
+
+    func resultLabels(_ summary: ConversationBatchSummary, strings: FlareStrings) -> (succeeded: String, failed: String) {
+        func label(_ supplied: String?, _ template: String, count: Int) -> String {
+            if let supplied { return supplied.replacingOccurrences(of: "{n}", with: String(count)) }
+            return template.replacingOccurrences(of: "{count}", with: String(count))
+        }
+        return (
+            label(succeededSummaryText, strings.conversationBatchToolbarSucceededSummary, count: summary.succeededCount),
+            label(failedSummaryText, strings.conversationBatchToolbarFailedSummary, count: summary.failedCount)
+        )
+    }
 
     /// Copy in effect: an explicit parameter wins, otherwise the `flareStrings` provider.
     struct Copy {
         let selectedText, emptyText, markReadText, muteText: String
         let archiveText, deleteText, cancelText, busyText: String
-        let succeededSummaryText, failedSummaryText, retryFailedText, dismissText: String
-        let expandText, collapseText, maxSelectionText: String
+        let retryFailedText, dismissText, expandText, collapseText: String
     }
     func resolveCopy(_ strings: FlareStrings) -> Copy {
         Copy(
@@ -146,13 +163,10 @@ public struct ConversationBatchToolbarView: View {
             deleteText: deleteText ?? strings.delete,
             cancelText: cancelText ?? strings.conversationBatchToolbarCancel,
             busyText: busyText ?? strings.conversationBatchToolbarBusy,
-            succeededSummaryText: succeededSummaryText ?? strings.conversationBatchToolbarSucceededSummary,
-            failedSummaryText: failedSummaryText ?? strings.conversationBatchToolbarFailedSummary,
             retryFailedText: retryFailedText ?? strings.conversationBatchToolbarRetryFailed,
             dismissText: dismissText ?? strings.conversationBatchToolbarDismiss,
             expandText: expandText ?? strings.conversationBatchToolbarExpand,
-            collapseText: collapseText ?? strings.collapse,
-            maxSelectionText: maxSelectionText ?? strings.conversationBatchToolbarMaxSelection
+            collapseText: collapseText ?? strings.collapse
         )
     }
     private var copy: Copy { resolveCopy(strings) }
@@ -164,7 +178,8 @@ public struct ConversationBatchToolbarView: View {
         let available = batchActionsAvailable(selectedIds, capabilities, busy, maxSelection)
         let summary = summarizeBatchResult(result)
         let hasResult = summary.failedCount > 0 || summary.succeededCount > 0
-        let hint: String? = busy ? copy.busyText : (count == 0 ? copy.emptyText : (exceeded ? fill(copy.maxSelectionText, maxSelection ?? 0) : nil))
+        let hint: String? = busy ? copy.busyText : (count == 0 ? copy.emptyText :
+            (exceeded ? selectionLimitLabel(maxSelection ?? 0, strings: strings, locale: locale) : nil))
         let visible = ConversationBatchAction.allCases.filter(capabilities.allows)
 
         VStack(spacing: 0) {
@@ -217,6 +232,7 @@ public struct ConversationBatchToolbarView: View {
     @ViewBuilder
     private func resultStrip(_ colors: FlareColors, _ summary: ConversationBatchSummary) -> some View {
         let failed = summary.failedCount > 0
+        let labels = resultLabels(summary, strings: strings)
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             FlareFlowLayout(spacing: FlareSizes.spacingSm, lineSpacing: 6) {
                 HStack(spacing: FlareSizes.spacingSm) {
@@ -224,10 +240,10 @@ public struct ConversationBatchToolbarView: View {
                         .font(.system(size: 14)).foregroundColor(failed ? colors.errorText : colors.successText)
                     HStack(spacing: 0) {
                         if failed {
-                            Text(fill(copy.failedSummaryText, summary.failedCount)).fontWeight(.semibold).foregroundColor(colors.errorText)
+                            Text(labels.failed).fontWeight(.semibold).foregroundColor(colors.errorText)
                         }
                         if failed && summary.succeededCount > 0 { Text(" · ") }
-                        if summary.succeededCount > 0 || !failed { Text(fill(copy.succeededSummaryText, summary.succeededCount)) }
+                        if summary.succeededCount > 0 || !failed { Text(labels.succeeded) }
                     }
                     .font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textPrimary)
                 }

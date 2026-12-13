@@ -66,7 +66,7 @@ public func memberRoleActions(role: FlareGroupMemberRole, muted: Bool,
 }
 
 /// Management menu for ONE group member: change role, mute, remove, transfer
-/// ownership. Owns no positioning — place it in `.sheet` or a popover, exactly
+/// ownership. Present in a kit sheet,
 /// like ``ConversationActionSheetView``. Which actions exist comes from the host's
 /// answer for this member (`actions`, the IM SDK's `memberActions` entry). It
 /// only emits intent: the second confirmation for remove / transferOwner is the

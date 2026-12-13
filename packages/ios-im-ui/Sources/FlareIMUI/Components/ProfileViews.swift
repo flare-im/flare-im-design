@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Personal center. Spec: Profile/ProfilePanel (`ProfilePanelView`).
+/// Profile identity and navigation. Spec: Profile/ProfilePanel (`ProfilePanelView`).
 ///
 /// The header is a single tappable-to-edit target (trailing chevron signals it), with the QR
 /// key as its own control beside it (`onQr`). Rows render as one or more grouped section
 /// cards (iOS style): pass `sections` for grouping, or `entries` for a single flat card. A row's
-/// `current` draws it selected. `layout: .sidebar` (a two-pane left column) keeps the card at the top
+/// `current` draws it selected. The optional services slot precedes all sections.
+/// `layout: .sidebar` (a two-pane left column) keeps the identity row at the top
 /// and scrolls the groups under it, so the host must not wrap the panel in a scroll view.
 public struct ProfilePanelView: View {
     private let user: UserProfile
@@ -18,6 +19,8 @@ public struct ProfilePanelView: View {
     private let onEntry: ((FlareSettingsItem) -> Void)?
     private let onToggle: ((FlareSettingsItem, Bool) -> Void)?
     private let layout: FlareProfilePanelLayout
+    private let services: MeServicesView?
+    @Environment(\.flareAppStrings) private var appStrings
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
@@ -43,7 +46,8 @@ public struct ProfilePanelView: View {
                 onEdit: (() -> Void)? = nil, onQr: (() -> Void)? = nil,
                 onEntry: ((FlareSettingsItem) -> Void)? = nil,
                 onToggle: ((FlareSettingsItem, Bool) -> Void)? = nil,
-                layout: FlareProfilePanelLayout = .page) {
+                layout: FlareProfilePanelLayout = .page,
+                services: MeServicesView? = nil) {
         self.user = user
         self.entries = entries
         self.sections = sections
@@ -51,13 +55,14 @@ public struct ProfilePanelView: View {
         self.identityActionLabel = identityActionLabel
         self.onEdit = onEdit; self.onQr = onQr; self.onEntry = onEntry; self.onToggle = onToggle
         self.layout = layout
+        self.services = services
     }
 
     public var body: some View {
         VStack(spacing: 0) {
             header
             if layout == .sidebar {
-                // The card stays put; the groups scroll in the height left under it.
+                // The identity stays put while the groups scroll.
                 ScrollView { groups.padding(.bottom, FlareSizes.spacingMd) }
             } else {
                 groups
@@ -67,35 +72,10 @@ public struct ProfilePanelView: View {
     }
 
     private var groups: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let dark = scheme == .dark
-        // Normalize to grouped sections so the body has one render path (mirrors the Vue panel).
         let sections = self.sections ?? [FlareSettingsSection(items: entries ?? Self.entries(for: strings))]
         return VStack(spacing: 0) {
-            ForEach(Array(sections.enumerated()), id: \.element.id) { i, section in
-                // A titled group (常用功能 / 应用服务) names itself above its card, as in ``SettingsListView``.
-                if let title = section.title, !title.isEmpty {
-                    Text(title)
-                        .font(.system(size: FlareSizes.fontSizeSm, weight: .medium))
-                        .foregroundColor(colors.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, FlareSizes.spacingLg)
-                        .padding(.top, FlareSizes.spacingMd)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                // Shared row → `kind` (toggle/value/navigation) and `detail` are honoured here too.
-                VStack(spacing: 0) {
-                    ForEach(Array(section.items.enumerated()), id: \.element.id) { j, e in
-                        if j > 0 { Divider().overlay(colors.borderSecondary) }
-                        FlareSettingsRow(item: e, onToggle: onToggle, onSelect: { onEntry?($0) })
-                            .padding(.horizontal, FlareSizes.spacingLg)
-                            .background(e.current ? colors.bgSelected : Color.clear)
-                    }
-                }
-                .flareGroupedCard(colors, dark: dark)
-                .padding(.horizontal, FlareSizes.spacingMd)
-                .padding(.top, i == 0 ? FlareSizes.spacingMd : FlareSizes.spacingSm)
-            }
+            services
+            SettingsListView(sections: sections, onToggle: onToggle, onSelect: onEntry, scrollable: false)
         }
     }
 
@@ -105,8 +85,7 @@ public struct ProfilePanelView: View {
         FlareSizes.spacingMd + (opensEditor ? FlareSizes.iconSizeSm + FlareSizes.spacingMd : 0)
     }
 
-    /// A quiet identity card on the same surface as the groups below it (G18): the profile is content, not
-    /// a banner. The identity row and the QR key are sibling controls, so each is reached and named on its own.
+    /// The identity row and QR key are sibling controls on the page surface.
     private var header: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         return ZStack(alignment: .trailing) {
@@ -116,16 +95,15 @@ public struct ProfilePanelView: View {
                     Image(systemName: flareIconSymbol("qr"))
                         .font(.system(size: FlareSizes.iconSizeMd))
                         .foregroundColor(colors.textSecondary)
-                        .flareTouchTarget()
+                        .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(strings.myQrCode)
+                .accessibilityLabel(appStrings.meMyQrCode)
                 .padding(.trailing, Self.qrTrailingInset(opensEditor: onEdit != nil))
             }
         }
-        .flareGroupedCard(colors, dark: scheme == .dark)
-        .padding(.horizontal, FlareSizes.spacingMd)
-        .padding(.top, FlareSizes.spacingMd)
+        .background(colors.bgPrimary)
     }
 
     /// Avatar, name, signature and Flare ID, with a chevron: one control named "{name}，编辑资料" that opens the
@@ -142,7 +120,7 @@ public struct ProfilePanelView: View {
                     .font(.system(size: sidebar ? FlareSizes.fontSizeLg : FlareSizes.fontSize3xl, weight: .semibold))
                     .foregroundColor(colors.textPrimary)
                     .lineLimit(2)
-                if let f = user.flareId, !f.isEmpty {
+                if let f = user.flareId?.trimmingCharacters(in: .whitespacesAndNewlines), !f.isEmpty {
                     Text("\(strings.contactDetailFlareId): \(f)")
                         .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
                         .lineLimit(1)
@@ -154,7 +132,7 @@ public struct ProfilePanelView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if onQr != nil { Color.clear.frame(width: FlareSizes.touchTargetMin, height: 1) }
+            if onQr != nil { Color.clear.frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget) }
             if onEdit != nil {
                 Image(systemName: "chevron.right").font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
                     .foregroundColor(colors.textTertiary)
@@ -175,11 +153,11 @@ public struct ProfilePanelView: View {
     }
 
     static let identityMinHeight: CGFloat = avatarSize + 2 * FlareSizes.spacingMd
-    static let avatarSize: CGFloat = 48
+    static let avatarSize = FlareSizes.componentMeIdentityAvatarSize
 }
 
 /// How ``ProfilePanelView`` sits (Vue `layout`): `page` flows in the host's scroll view; `sidebar` fills the height
-/// it is given, the identity card fixed and the groups scrolling under it.
+/// it is given, the identity row fixed and the groups scrolling under it.
 public enum FlareProfilePanelLayout: Sendable { case page, sidebar }
 
 /// The edit ``ProfileEditorView`` holds (Vue `FlareProfileDraft`), for a host that keeps it across pages.
@@ -205,17 +183,23 @@ public struct ProfileEditorView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
-    @State private var name: String
-    @State private var signature: String
+    @State private var localDraft: FlareProfileDraft
 
     public init(user: UserProfile, labels: FlareProfileEditorLabels = FlareProfileEditorLabels(), busy: Bool = false,
                 draft: Binding<FlareProfileDraft?>? = nil,
                 onSave: ((String, String) -> Void)? = nil, onCancel: (() -> Void)? = nil, onPickAvatar: (() -> Void)? = nil) {
         self.user = user; self.labels = labels; self.busy = busy; self.draft = draft
         self.onSave = onSave; self.onCancel = onCancel; self.onPickAvatar = onPickAvatar
-        let kept = draft?.wrappedValue
-        _name = State(initialValue: kept?.name ?? user.name)
-        _signature = State(initialValue: kept?.signature ?? user.signature ?? "")
+        _localDraft = State(initialValue: FlareProfileDraft(name: user.name, signature: user.signature ?? ""))
+    }
+
+    /// Clearing a controlled draft discards both inputs immediately, including
+    /// when the editor stays mounted in a wide workspace.
+    var fields: Binding<FlareProfileDraft> {
+        guard let draft else { return $localDraft }
+        return Binding(get: {
+            draft.wrappedValue ?? FlareProfileDraft(name: user.name, signature: user.signature ?? "")
+        }, set: { draft.wrappedValue = $0 })
     }
 
     private var copy: FlareProfileEditorLabels.Resolved { labels.resolve(strings) }
@@ -229,10 +213,13 @@ public struct ProfileEditorView: View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             Button { onPickAvatar?() } label: {
-                AvatarView(userId: user.id, displayName: name.isEmpty ? user.name : name, avatarURL: user.avatarURL, size: 80)
+                AvatarView(userId: user.id, displayName: name.isEmpty ? user.name : name, avatarURL: user.avatarURL,
+                           size: FlareSizes.componentCallAvatarSizeWindow)
                     .overlay(alignment: .bottomTrailing) {
-                        if onPickAvatar != nil { Image(systemName: "camera").font(.system(size: 12)).foregroundColor(.white)
-                            .padding(6).background(Circle().fill(colors.primary)) }
+                        if onPickAvatar != nil {
+                            IconView("camera", size: FlareSizes.iconSizeXs, color: colors.mediaOnStage)
+                                .padding(FlareSizes.spacing2xs).background(Circle().fill(colors.primary))
+                        }
                     }
             }
             .buttonStyle(.plain)
@@ -240,15 +227,15 @@ public struct ProfileEditorView: View {
             .frame(maxWidth: .infinity)
 
             Text(copy.nickname).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
-            InputView(text: $name, placeholder: copy.nicknamePlaceholder, maxLength: 24, disabled: busy, clearable: true)
+            InputView(text: fields.name, placeholder: copy.nicknamePlaceholder, maxLength: 24, disabled: busy, clearable: true)
             Text(copy.bio).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
-            InputView(text: $signature, placeholder: copy.bioPlaceholder, multiline: true, maxLength: 60, disabled: busy)
+            InputView(text: fields.signature, placeholder: copy.bioPlaceholder, multiline: true, maxLength: 60, disabled: busy)
 
+            if dirty {
+                Text(strings.profileEditorUnsaved).font(.system(size: FlareSizes.fontSizeSm))
+                    .foregroundColor(colors.textSecondary)
+            }
             HStack(spacing: FlareSizes.spacingMd) {
-                if dirty {
-                    Text(strings.profileEditorUnsaved).font(.system(size: FlareSizes.fontSizeSm))
-                        .foregroundColor(colors.textSecondary).fixedSize()
-                }
                 ButtonView(label: copy.cancel, variant: .secondary, size: .lg,
                            disabled: busy || onCancel == nil, block: true, action: onCancel)
                 ButtonView(label: copy.save, size: .lg, loading: busy,
@@ -258,9 +245,10 @@ public struct ProfileEditorView: View {
             .padding(.top, FlareSizes.spacingMd)
         }
         .padding(FlareSizes.spacingLg)
-        .onChange(of: FlareProfileDraft(name: name, signature: signature)) { draft?.wrappedValue = $0 }
     }
 
+    private var name: String { fields.wrappedValue.name }
+    private var signature: String { fields.wrappedValue.signature }
     private var dirty: Bool { Self.isDirty(name: name, signature: signature, user: user) }
 }
 
@@ -418,8 +406,21 @@ public struct FlareSettingsRow: View {
     /// information and ignores taps even when the list has a select handler.
     static func isControl(_ item: FlareSettingsItem) -> Bool { item.kind != .value }
 
-    /// Whether the row draws its red dot: every kind but a toggle, whose end is the switch.
-    static func drawsBadge(_ item: FlareSettingsItem) -> Bool { item.badge && item.kind != .toggle }
+    static func drawsCountBadge(_ item: FlareSettingsItem) -> Bool {
+        item.kind != .toggle && flareCountBadgeDrawn(count: item.badgeCount, more: item.badgeMore)
+    }
+
+    /// A visible count replaces the dot. Switches keep their own value.
+    static func drawsBadge(_ item: FlareSettingsItem) -> Bool {
+        item.badge && item.kind != .toggle && !drawsCountBadge(item)
+    }
+
+    private var badgeValue: String? {
+        if Self.drawsCountBadge(item) {
+            return flareCountBadgeText(count: item.badgeCount, more: item.badgeMore)
+        }
+        return Self.drawsBadge(item) ? strings.settingsRowBadge : nil
+    }
 
     /// The row's tag, when it draws one: every kind but a toggle, and only non-blank words.
     static func tagText(_ item: FlareSettingsItem) -> String? {
@@ -465,7 +466,7 @@ public struct FlareSettingsRow: View {
         }
         .frame(minHeight: FlareSizes.touchTarget)
         .opacity(item.disabled ? FlareOpacity.disabled : 1)
-        .modifier(FlareSettingsRowBadgeValue(text: Self.drawsBadge(item) ? strings.settingsRowBadge : nil))
+        .modifier(FlareSettingsRowBadgeValue(text: badgeValue))
         .accessibilityAddTraits(item.current ? .isSelected : [])
     }
 
@@ -481,7 +482,7 @@ public struct FlareSettingsRow: View {
                             rowTitle(colors)
                             Spacer(minLength: 0)
                             tag()
-                            dot(colors)
+                            badge()
                             chevron(colors)
                         }
                         Text(detail).font(.system(size: FlareSizes.fontSizeMd))
@@ -503,7 +504,7 @@ public struct FlareSettingsRow: View {
                             .truncationMode(.tail)
                     }
                     tag()
-                    dot(colors)
+                    badge()
                     chevron(colors)
                 }
             }
@@ -542,10 +543,12 @@ public struct FlareSettingsRow: View {
         }
     }
 
-    @ViewBuilder private func dot(_ colors: FlareColors) -> some View {
-        if Self.drawsBadge(item) {
-            Circle().fill(colors.error)
-                .frame(width: FlareSizes.spacingSm, height: FlareSizes.spacingSm)
+    @ViewBuilder private func badge() -> some View {
+        if Self.drawsCountBadge(item) {
+            NavigationBadgeView(badge: .init(count: item.badgeCount ?? 0, more: item.badgeMore))
+                .accessibilityHidden(true)
+        } else if Self.drawsBadge(item) {
+            NavigationBadgeView(badge: .init(kind: .dot))
                 .accessibilityHidden(true)
         }
     }
@@ -560,8 +563,7 @@ public struct FlareSettingsRow: View {
     }
 }
 
-/// Speaks a row's red dot as the row's value: a shape inside a button's label is not read reliably. A row without a
-/// dot keeps its own value, so a toggle goes on reading on or off.
+/// Announce the count or dot once with its row, leaving a toggle's own value intact.
 private struct FlareSettingsRowBadgeValue: ViewModifier {
     let text: String?
 

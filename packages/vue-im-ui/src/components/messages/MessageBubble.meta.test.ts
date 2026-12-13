@@ -116,7 +116,7 @@ describe("media message metadata", () => {
     }
   });
 
-  it("preserves edited, ephemeral, and failed-send retry semantics below media", async () => {
+  it("keeps edited and ephemeral labels below media and puts the failed badge outside, not in the meta (P5-5)", async () => {
     const onResend = vi.fn();
     const bubble = setup(contents[2], true, "h5", {
       status: "failed", isEdited: true, attributes: { ephemeralState: "readOnce" },
@@ -124,10 +124,13 @@ describe("media message metadata", () => {
     const meta = bubble.findComponent(MessageMeta);
     expect(meta.text()).toContain("已编辑");
     expect(meta.props("ephemeral")).toBe("readOnce");
-    const retry = meta.get("[data-meta-retry]");
-    expect(retry.text()).toBe("发送失败，重试");
-    expect(meta.find("button.status-failed").exists()).toBe(false);
-    await retry.trigger("click");
+    expect(meta.props("placement")).toBe("below");
+    expect(meta.find(".message-status").exists()).toBe(false);
+    expect(bubble.find("[data-meta-retry]").exists()).toBe(false);
+    const badge = bubble.get(".message-failed-badge button.status-failed");
+    expect(badge.attributes("aria-label")).toBe("发送失败，重试");
+    expect(badge.element.closest(".message-bubble")).toBeNull();
+    await badge.trigger("click");
     expect(onResend).toHaveBeenCalledWith("client-1");
   });
 
@@ -141,35 +144,54 @@ describe("media message metadata", () => {
     expect(peer.find(".message-row--failed").exists()).toBe(false);
   });
 
-  it("shows a visible retry label on a failed text and keeps it passive without a listener", async () => {
+  it("retries from the badge, keeps it passive without a listener and, offline, disables retry with the reason", async () => {
     const onResend = vi.fn();
     const framed = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed" }, { onResend });
-    const retry = framed.findComponent(MessageMeta).get("[data-meta-retry]");
-    expect(retry.text()).toBe("发送失败，重试");
-    await retry.trigger("click");
+    expect(framed.findComponent(MessageMeta).props("placement")).toBe("inline");
+    await framed.get(".message-failed-badge button").trigger("click");
     expect(onResend).toHaveBeenCalledWith("client-1");
     const passive = setup(contents[0], true, "pc", { status: "failed" });
-    expect(passive.find("[data-meta-retry]").exists()).toBe(false);
-    expect(passive.findComponent(MessageMeta).text()).toContain("发送失败");
+    expect(passive.find(".message-failed-badge button").exists()).toBe(false);
+    expect(passive.get(".message-failed-badge").attributes("aria-label")).toBe("发送失败，重试");
+    const offline = vi.fn();
+    const blocked = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "failed" }, { onResend: offline }, { menuConfig: { retryUnavailableReason: "离线，暂不可发送" } });
+    const key = blocked.get(".message-failed-badge button");
+    expect(key.attributes("aria-disabled")).toBe("true");
+    expect(key.attributes("title")).toBe("离线，暂不可发送");
+    await key.trigger("click");
+    expect(offline).not.toHaveBeenCalled();
+    expect(blocked.get(".message-failed-badge [role=status]").text()).toBe("离线，暂不可发送");
   });
 
-  it("shows group receipt ticks with accessible details", async () => {
+  it("draws the group read ring: empty, a sector, a solid check; a button only while the host listens (P5-4)", async () => {
     const onReadReceiptOpen = vi.fn();
-    const summary = { readCount: 2, unreadCount: 3, total: 5 };
-    const bubble = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "sent", readSummary: summary }, { onReadReceiptOpen }, { conversationKind: "group" });
-    const key = bubble.get("button[data-read-summary]");
-    expect(key.text()).toBe("");
-    expect(key.attributes("aria-label")).toContain("3 人未读");
-    expect(key.find(".status-sent").exists()).toBe(true);
+    const text = { contentType: "text", text: { text: "Hello" } };
+    const partial = setup(text, true, "pc", { status: "sent", readSummary: { readCount: 2, unreadCount: 3, total: 5 } }, { onReadReceiptOpen }, { conversationKind: "group" });
+    const key = partial.get("button[data-read-ring]");
+    expect(key.attributes("data-read-ring")).toBe("partial");
+    expect(key.attributes("aria-label")).toBe("2 人已读，3 人未读，查看群消息回执");
+    expect(key.attributes("title")).toBe("2 人已读，3 人未读");
+    expect(key.find("path.message-meta-row__ring-fill").exists()).toBe(true);
     await key.trigger("click");
     expect(onReadReceiptOpen).toHaveBeenCalledWith("server-1");
-    const allRead = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "read", readSummary: { readCount: 5, unreadCount: 0, total: 5 } }, {}, { conversationKind: "group" });
-    expect(allRead.get("[data-read-summary]").element.tagName).toBe("SPAN");
-    expect(allRead.get("[data-read-summary]").text()).toBe("");
-    expect(allRead.get("[data-read-summary]").attributes("aria-label")).toBe("全部已读");
-    expect(allRead.get("[data-read-summary]").find(".status-read").exists()).toBe(true);
-    const single = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "sent", readSummary: summary }, { onReadReceiptOpen }, { conversationKind: "single" });
-    expect(single.find("[data-read-summary]").exists()).toBe(false);
+    const none = setup(text, true, "pc", { status: "sent", readSummary: { readCount: 0, unreadCount: 4, total: 4 } }, {}, { conversationKind: "group" });
+    expect(none.get("[data-read-ring]").attributes("data-read-ring")).toBe("none");
+    expect(none.find(".message-meta-row__ring-fill").exists()).toBe(false);
+    const allRead = setup(text, true, "pc", { status: "read", readSummary: { readCount: 5, unreadCount: 0, total: 5 } }, {}, { conversationKind: "group" });
+    const ring = allRead.get("[data-read-ring]");
+    expect(ring.element.tagName).toBe("SPAN");
+    expect(ring.attributes("role")).toBe("img");
+    expect(ring.attributes("aria-label")).toBe("全部已读");
+    expect(ring.find(".message-meta-row__ring-check").exists()).toBe(true);
+    const single = setup(text, true, "pc", { status: "sent", readSummary: { readCount: 2, unreadCount: 3, total: 5 } }, { onReadReceiptOpen }, { conversationKind: "single" });
+    expect(single.find("[data-read-ring]").exists()).toBe(false);
+  });
+
+  it("shows one check, never a double check, on a group message without a valid summary", () => {
+    const bubble = setup({ contentType: "text", text: { text: "Hello" } }, true, "pc", { status: "read" }, {}, { conversationKind: "group" });
+    expect(bubble.find("[data-read-ring]").exists()).toBe(false);
+    expect(bubble.find(".status-sent").exists()).toBe(true);
+    expect(bubble.find(".status-read").exists()).toBe(false);
   });
 });
 
@@ -189,7 +211,7 @@ describe("multi-select and the row's reading unit", () => {
     const bubble = setup({ contentType: "text", data: { text: "好的" } }, true, "pc", { senderDisplayName: "我" });
     const label = bubble.get(".message-bubble").attributes("aria-label") ?? "";
     expect(label.startsWith("我，")).toBe(true);
-    expect(label.endsWith("，已读")).toBe(true);
+    expect(label.endsWith("，对方已读")).toBe(true);
     expect(label.split("，")).toHaveLength(4);
   });
 });

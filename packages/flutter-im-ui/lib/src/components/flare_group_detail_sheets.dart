@@ -191,7 +191,7 @@ class _CheckboxListTileLike extends StatelessWidget {
               userId: contact.id,
               displayName: contact.name,
               avatarUrl: contact.avatarUrl,
-              size: 36,
+              size: FlareSizes.avatarSize,
             ),
             const SizedBox(width: FlareSizes.spacingMd),
             Expanded(
@@ -299,7 +299,11 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                   child: loading
                       ? Center(child: Text(_l.loading))
                       : requests.isEmpty
-                      ? Center(child: Text(_l.noRequests))
+                      ? Center(
+                          child: Text(
+                            _l._noRequests ?? _strings.groupDetailNoRequests,
+                          ),
+                        )
                       : ListView(
                           children: requests
                               .map(
@@ -308,7 +312,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                                     userId: r.applicantId,
                                     displayName: r.applicantName,
                                     avatarUrl: r.avatarUrl,
-                                    size: 44,
+                                    size: FlareSizes.avatarSize,
                                   ),
                                   title: Text(r.applicantName),
                                   subtitle: (r.message?.isNotEmpty ?? false)
@@ -369,7 +373,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  _l.inviteLinkHint,
+                  _l._inviteLinkHint ?? _strings.groupDetailInviteLinkHint,
                   style: TextStyle(
                     color: FlareColors.of(c).textSecondary,
                     fontSize: FlareSizes.fontSizeLg,
@@ -379,7 +383,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                 if (loading)
                   const Center(
                     child: Padding(
-                      padding: EdgeInsets.all(16),
+                      padding: EdgeInsets.all(FlareSizes.spacingLg),
                       child: CircularProgressIndicator(),
                     ),
                   )
@@ -390,7 +394,9 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                         name: _m?.name ?? _l.groupFallback,
                         avatarUrl: _m?.avatarUrl,
                         qrPayload: qrPayload,
-                        hint: _l.inviteLinkHint,
+                        hint:
+                            _l._inviteLinkHint ??
+                            _strings.groupDetailInviteLinkHint,
                       ),
                     ),
                     const SizedBox(height: FlareSizes.spacingLg),
@@ -405,7 +411,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                       code,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: FlareSizes.fontSize3xl,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
                       ),
@@ -414,7 +420,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                   const SizedBox(height: FlareSizes.spacingLg),
                   FlareButton(
                     block: true,
-                    label: _l.copyCode,
+                    label: _l._copyCode ?? _strings.groupDetailCopyCode,
                     icon: 'copy',
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: code));
@@ -423,7 +429,7 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
                   ),
                 ] else
                   Text(
-                    _l.cannotGenerate,
+                    _l._cannotGenerate ?? _strings.groupDetailCannotGenerate,
                     style: TextStyle(color: FlareColors.of(c).textTertiary),
                   ),
               ],
@@ -530,8 +536,9 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
           label: switch (entry.action) {
             FlareMemberRoleAction.promote => _l.setAdmin,
             FlareMemberRoleAction.demote => _l.unsetAdmin,
-            FlareMemberRoleAction.mute => _l.mute,
-            FlareMemberRoleAction.unmute => _l.unmute,
+            FlareMemberRoleAction.mute => _l._mute ?? _strings.groupDetailMute,
+            FlareMemberRoleAction.unmute =>
+              _l._unmute ?? _strings.groupDetailUnmute,
             FlareMemberRoleAction.transferOwner => _l.transferOwner,
             FlareMemberRoleAction.remove => _l.removeMember,
           },
@@ -573,7 +580,9 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
     final ok = await FlareDangerConfirm.show(
       context,
       title: _l.transferOwner,
-      description: _l.transferConfirm(name),
+      description: (_l._transferConfirm ?? _strings.groupDetailTransferConfirm)(
+        name,
+      ),
       confirmText: _l.confirmTransfer,
       cancelText: _l.cancel,
     );
@@ -591,13 +600,17 @@ extension _FlareGroupDetailSheets on _FlareGroupDetailState {
     final picked = <String>{};
     final ok = await FlareBottomSheet.show<bool>(
       context,
-      title: _l.invite,
+      title: _l._invite ?? _strings.groupDetailInvite,
       builder: (c) => StatefulBuilder(
         builder: (c, setSheet) => Column(
           children: [
             Expanded(
               child: options.isEmpty
-                  ? Center(child: Text(_l.inviteEmpty))
+                  ? Center(
+                      child: Text(
+                        _l._inviteEmpty ?? _strings.groupDetailInviteEmpty,
+                      ),
+                    )
                   : ListView(
                       children: options
                           .map(

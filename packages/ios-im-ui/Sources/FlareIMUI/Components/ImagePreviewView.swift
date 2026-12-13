@@ -4,7 +4,7 @@ import SwiftUI
 /// Media/ImagePreviewModal (`ImagePreviewView`). Renders nothing when `show`
 /// is false, so it can sit in a `ZStack`.
 ///
-/// Closing: the close key (关闭预览), a tap on the image, a downward swipe while the image is not
+/// Closing: Escape, the close button, a tap on the image, a downward swipe while the image is not
 /// zoomed, or VoiceOver's escape gesture. An image that cannot load shows that it failed instead of
 /// a spinner that never ends. The download key appears only with `onDownload`; while `downloading` it
 /// shows the progress (`progressPct`) in its place, and once the image is `saved` it is a folder that
@@ -12,7 +12,7 @@ import SwiftUI
 ///
 /// In a gallery the preview says where it is (`galleryIndex` of `galleryCount`) and pages with `onPrevious` and
 /// `onNext`: their keys at the sides, or a sideways swipe while the image is not zoomed. A key with no action (the
-/// first or the last image) is disabled.
+/// first or the last image) is disabled. A timeline supplies the sender, time and thumbnail strip.
 ///
 /// `imageSrc` may be a file on this device (a `file:` URL or an absolute path) only with `allowLocalFile`: the
 /// picture's local copy, which the host resolved through the SDK media cache (``FlareImageContent/localPath``).
@@ -22,13 +22,14 @@ public struct ImagePreviewView: View {
     private let allowLocalFile: Bool
     private let loading: Bool
     private let alt: String?
-    private let downloading: Bool
-    private let progressPct: Int
+    private let author: String?
+    private let timeLabel: String?
+    private var downloadState: FlareMediaDownloadState
+    private var thumbnails: ImagePreviewThumbnails?
     private let zoomMin: CGFloat
     private let zoomMax: CGFloat
     private let onClose: (() -> Void)?
     private let onDownload: (() -> Void)?
-    private let saved: Bool
     private let onReveal: (() -> Void)?
     private let galleryIndex: Int?
     private let galleryCount: Int?
@@ -39,7 +40,12 @@ public struct ImagePreviewView: View {
     @State private var scale: CGFloat = 1
     @State private var dragOffset: CGFloat = 0
     @Environment(\.flareStrings) private var strings
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    @Environment(\.mediaLocateTitle) private var locateTitle
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var colors: FlareColors { FlareColors.of(scheme, brand: brand) }
 
     public init(
         show: Bool,
@@ -59,26 +65,41 @@ public struct ImagePreviewView: View {
         onPrevious: (() -> Void)? = nil,
         onNext: (() -> Void)? = nil,
         allowLocalFile: Bool = false,
-        imageContent: AnyView? = nil
+        imageContent: AnyView? = nil,
+        author: String? = nil,
+        timeLabel: String? = nil
     ) {
         self.show = show
         self.imageSrc = imageSrc
         self.allowLocalFile = allowLocalFile
         self.loading = loading
         self.alt = alt
-        self.downloading = downloading
-        self.progressPct = progressPct
+        self.author = author
+        self.timeLabel = timeLabel
+        self.downloadState = .init(status: saved ? .done : downloading ? .downloading : .idle,
+                                   progressPct: progressPct)
         self.zoomMin = zoomMin
         self.zoomMax = zoomMax
         self.onClose = onClose
         self.onDownload = onDownload
-        self.saved = saved
         self.onReveal = onReveal
         self.galleryIndex = galleryIndex
         self.galleryCount = galleryCount
         self.onPrevious = onPrevious
         self.onNext = onNext
         self.providedImageContent = imageContent
+    }
+
+    func mediaDownloadState(_ state: FlareMediaDownloadState?) -> Self {
+        var copy = self
+        if let state { copy.downloadState = state }
+        return copy
+    }
+
+    func galleryThumbnails(_ images: [FlareGalleryImage], selection: Binding<Int>) -> Self {
+        var copy = self
+        copy.thumbnails = ImagePreviewThumbnails(images: images, selection: selection)
+        return copy
     }
 
     /// Whether the preview pages a gallery.
@@ -105,59 +126,85 @@ public struct ImagePreviewView: View {
             EmptyView()
         } else {
             ZStack {
-                Color.black.ignoresSafeArea()
+                colors.mediaStage.ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     toolbar
+                    MediaDownloadIssueView(state: downloadState, retry: onDownload)
+                        .environment(\.flareMessageBodyForeground, colors.mediaOnStage)
                     ZStack {
-                        imageContent.offset(y: dragOffset)
+                        imageContent.id(galleryIndex).offset(y: dragOffset)
                         if pages {
-                            HStack {
+                            HStack(spacing: FlareSizes.spacingSm) {
                                 circleButton("chevron-left", label: strings.imagePreviewPrevious, onPrevious)
+                                    .keyboardShortcut(.leftArrow, modifiers: [])
                                 Spacer()
                                 circleButton("chevron-right", label: strings.imagePreviewNext, onNext)
+                                    .keyboardShortcut(.rightArrow, modifiers: [])
                             }
-                            .padding(.horizontal)
+                            .padding(.horizontal, FlareSizes.spacingLg)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
+                    .contentShape(Rectangle())
+                    .simultaneousGesture(dismissDrag)
+                    if let thumbnails { thumbnails }
                 }
             }
-            .simultaneousGesture(dismissDrag)
+            .onChange(of: galleryIndex) { _ in
+                scale = zoomMin
+                dragOffset = 0
+            }
             .accessibilityElement(children: .contain)
             .accessibilityAction(.escape) { onClose?() }
         }
     }
 
     private var toolbar: some View {
-        ZStack {
-            HStack {
-                circleButton("close", label: strings.imagePreviewClose, onClose)
-                Spacer()
-                switch FlareMediaKey.resolve(canDownload: onDownload != nil, downloading: downloading,
-                                             saved: saved, canReveal: onReveal != nil) {
-                case .folder?: circleButton("folder", label: strings.showInFolder, onReveal)
-                case .progress?: progressRing
-                case .download?: circleButton("download", label: strings.download, onDownload)
-                case nil: EmptyView()
+        HStack(spacing: FlareSizes.spacingSm) {
+            circleButton("close", label: strings.imagePreviewClose, onClose)
+                .keyboardShortcut(.cancelAction)
+            VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
+                if let author, !author.isEmpty {
+                    Text(verbatim: author).font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
+                }
+                if let timeLabel, !timeLabel.isEmpty {
+                    Text(verbatim: timeLabel).font(.system(size: FlareSizes.fontSizeSm))
                 }
             }
+            .lineLimit(1)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
             if pages, let galleryIndex, let galleryCount {
                 Text(verbatim: "\(galleryIndex + 1) / \(galleryCount)")
                     .font(.system(size: FlareSizes.fontSizeLg))
-                    .foregroundColor(.white)
+                    .fixedSize()
                     .accessibilityLabel(strings.imagePreviewPosition(galleryIndex + 1, galleryCount))
             }
+            saveKey
         }
+        .foregroundColor(colors.mediaOnStage)
         .padding(FlareSizes.spacingSm)
-        .background(Color.black)
+    }
+
+    @ViewBuilder private var saveKey: some View {
+        if !downloadState.hasIssue {
+            switch FlareMediaKey.resolve(canDownload: onDownload != nil, downloading: downloadState.isDownloading,
+                                         saved: downloadState.isSaved, canReveal: onReveal != nil) {
+            case .folder?:
+                circleButton("folder", label: locateTitle, onReveal)
+            case .progress?: progressRing
+            case .download?: circleButton("download", label: strings.download, onDownload)
+            case nil: EmptyView()
+            }
+        }
     }
 
     @ViewBuilder
     private var imageContent: some View {
         if loading {
-            ProgressView().tint(.white)
+            ProgressView().tint(colors.mediaOnStage)
         } else if let providedImageContent {
             interactiveImage(providedImageContent).onTapGesture { onClose?() }
         } else if let url = flarePictureURL(imageSrc, local: allowLocalFile) {
@@ -168,7 +215,7 @@ public struct ImagePreviewView: View {
                 case .failure:
                     failed
                 default:
-                    ProgressView().tint(.white)
+                    ProgressView().tint(colors.mediaOnStage)
                 }
             }
             .onTapGesture { onClose?() }
@@ -186,15 +233,15 @@ public struct ImagePreviewView: View {
             }.onEnded { _ in
                 if scale < zoomMin { scale = zoomMin }
             })
-            .accessibilityLabel(alt?.isEmpty == false ? alt! : strings.messageImage)
+            .accessibilityLabel(alt.flatMap { $0.isEmpty ? nil : $0 } ?? strings.messageImage)
     }
 
     /// The image could not load: its glyph and what happened; the close key still closes.
     private var failed: some View {
         VStack(spacing: FlareSizes.spacingMd) {
-            Image(systemName: flareIconSymbol("image")).font(.system(size: 64)).foregroundColor(.white.opacity(0.5))
+            IconView("image", size: FlareSizes.iconSizeXl, color: colors.mediaOnStage)
                 .accessibilityHidden(true)
-            Text(strings.imageLoadFailed).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(.white.opacity(0.8))
+            Text(strings.imageLoadFailed).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.mediaOnStage)
         }
     }
 
@@ -220,22 +267,78 @@ public struct ImagePreviewView: View {
             }
     }
 
-    /// A chrome key over the image: the kit icon `icon` on a 38pt disc, named `label`, with a 44pt target.
+    /// Keep the full touch target around the icon disc.
     private func circleButton(_ icon: String, label: String, _ action: (() -> Void)?) -> some View {
-        Button { action?() } label: {
-            Image(systemName: flareIconSymbol(icon)).font(.system(size: 20)).foregroundColor(.white)
-                .frame(width: 38, height: 38).background(Circle().fill(.white.opacity(0.25)))
+        let side = FlareSizes.componentIconButtonSideMd
+        return Button { action?() } label: {
+            Image(systemName: flareIconSymbol(icon))
+                .font(.system(size: FlareSizes.componentIconButtonGlyphMd))
+                .foregroundColor(action == nil ? colors.textDisabled : colors.mediaOnStage)
+                .frame(width: side, height: side).background(Circle().fill(colors.mediaStageShade))
                 .flareTouchTarget()
         }
         .buttonStyle(.plain)
         .disabled(action == nil)
-        .opacity(action == nil ? 0.4 : 1)
-        .flareCompactLayout(width: 38, height: 38)
+        .flareCompactLayout(width: side, height: side)
         .accessibilityLabel(label)
     }
 
     private var progressRing: some View {
-        FlareMediaDownloadRing(progressPct: progressPct).frame(width: 38, height: 38)
+        FlareMediaDownloadRing(progressPct: downloadState.progressPct)
+            .frame(width: FlareSizes.componentIconButtonSideMd, height: FlareSizes.componentIconButtonSideMd)
+    }
+}
+
+/// Keep horizontal scrolling in the strip separate from the full-size picture's swipe gesture.
+private struct ImagePreviewThumbnails: View {
+    let images: [FlareGalleryImage]
+    @Binding var selection: Int
+    @Environment(\.flareStrings) private var strings
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    var body: some View {
+        GeometryReader { bounds in
+            ScrollViewReader { reader in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: FlareSizes.spacingSm) {
+                        ForEach(images.indices, id: \.self) { index in
+                            thumbnail(index).id(index)
+                        }
+                    }
+                    .padding(.horizontal, FlareSizes.spacingSm)
+                    .frame(minWidth: bounds.size.width)
+                }
+                .onAppear { reader.scrollTo(selection, anchor: .center) }
+                .onChange(of: selection) { reader.scrollTo($0, anchor: .center) }
+            }
+        }
+        .frame(height: FlareSizes.touchTarget)
+        .padding(.vertical, FlareSizes.spacingSm)
+    }
+
+    private func thumbnail(_ index: Int) -> some View {
+        let source = images[index].thumbnail
+        let colors = FlareColors.of(scheme, brand: brand)
+        let tile = RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
+        return Button { selection = index } label: {
+            NetImage(url: source.src, local: source.local) {
+                colors.mediaStageShade.overlay(IconView("image", size: FlareSizes.iconSizeMd, color: colors.mediaOnStage))
+            }
+            .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
+            .clipShape(tile)
+            .overlay {
+                if selection == index {
+                    tile.strokeBorder(colors.mediaOnStage, lineWidth: 1)
+                } else {
+                    tile.fill(colors.mediaStageShade)
+                }
+            }
+            .contentShape(tile)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(strings.imagePreviewPosition(index + 1, images.count))
+        .accessibilityAddTraits(selection == index ? .isSelected : [])
     }
 }
 

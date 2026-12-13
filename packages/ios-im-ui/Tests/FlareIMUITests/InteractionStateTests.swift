@@ -2,6 +2,17 @@ import XCTest
 @testable import FlareIMUI
 
 final class InteractionStateTests: XCTestCase {
+    func testShellShortcutsUseTheSharedDesktopActions() {
+        XCTAssertEqual(resolveDesktopShortcut("K", primary: true), .commandPalette)
+        XCTAssertEqual(resolveDesktopShortcut("N", primary: true), .newConversation)
+        XCTAssertEqual(resolveDesktopShortcut("F", primary: true, scope: .conversation), .search)
+        XCTAssertEqual(resolveDesktopShortcut(",", primary: true), .openSettings)
+        XCTAssertEqual(resolveDesktopShortcut("Comma", primary: true), .openSettings)
+        XCTAssertNil(resolveDesktopShortcut(","))
+        XCTAssertNil(resolveDesktopShortcut(",", primary: true, alt: true))
+        XCTAssertNil(resolveDesktopShortcut(",", primary: true, shift: true))
+    }
+
     func testComposerPrecedenceAndActions() {
         XCTAssertEqual(resolveComposerMode(.init(recording: true, online: false, readOnly: true)), .readOnly)
         XCTAssertEqual(resolveComposerMode(.init(online: false, permissionGranted: false)), .permissionDenied)

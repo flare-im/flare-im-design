@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,10 +66,11 @@ internal fun videoPlayerControls(
     downloading: Boolean,
     saved: Boolean = false,
     canReveal: Boolean = false,
+    locateLabel: String = strings.showInFolder,
 ): List<FlareIconControlSpec> =
     buildList {
         add(FlareIconControlSpec("close", "close", strings.close))
-        mediaDownloadKey(strings, canDownload, downloading, saved, canReveal)?.let(::add)
+        mediaDownloadKey(strings, canDownload, downloading, saved, canReveal, locateLabel)?.let(::add)
     }
 
 /** The phase a video starts in: an address the player may not load fails at once, so the screen is never blank. */
@@ -90,6 +90,7 @@ internal fun videoPlayerStartPhase(src: String): FlareVideoPhase =
  * [onDownload] is the download key at the top right, as in the image preview; there is none without it. While
  * [downloading] the image preview's progress ring with [progressPct] takes the key's place, and once the video is
  * [saved] on this device the key is a folder that calls [onReveal] (the host shows the file in its folder).
+ * [downloadFeedback] replaces the title with an inline download error and retry action.
  */
 @Composable
 fun VideoPlayer(
@@ -104,12 +105,14 @@ fun VideoPlayer(
     progressPct: Int = 0,
     saved: Boolean = false,
     onReveal: (() -> Unit)? = null,
+    downloadFeedback: (@Composable () -> Unit)? = null,
 ) {
     if (!show) return
     val strings = flareStrings()
     val close by rememberUpdatedState(onClose)
     FlareNativeBackEffect(enabled = onClose != null) { close?.invoke() }
-    val keys = videoPlayerControls(strings, canDownload = onDownload != null, downloading = downloading, saved = saved, canReveal = onReveal != null)
+    val keys = videoPlayerControls(strings, canDownload = onDownload != null, downloading = downloading,
+        saved = saved, canReveal = onReveal != null, locateLabel = mediaLocateLabel())
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (player != null) player() else KitVideoPlayback(videoSrc, onPlay, onClose)
@@ -121,7 +124,9 @@ fun VideoPlayer(
         ) {
             PlayerKey(keys.first { it.id == "close" }, onClose)
             // The title takes the room between the keys, so a long one ellipsizes before the download key.
-            if (!title.isNullOrEmpty()) {
+            if (downloadFeedback != null) {
+                Box(Modifier.weight(1f)) { downloadFeedback() }
+            } else if (!title.isNullOrEmpty()) {
                 Text(title, color = Color.White, fontSize = FlareSizes.fontSize2xl.value.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             } else {
@@ -225,7 +230,7 @@ private fun KitVideoPlayback(src: String, onPlay: (() -> Unit)?, onClose: (() ->
     }
 
     when (phase) {
-        FlareVideoPhase.Loading -> CircularProgressIndicator(color = Color.White)
+        FlareVideoPhase.Loading -> BusySpinner(FlareSizes.iconSizeXl, flareColors().mediaOnStage, flareStrings().loading)
         FlareVideoPhase.Failed -> Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),

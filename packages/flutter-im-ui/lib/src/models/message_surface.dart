@@ -193,23 +193,12 @@ enum FlareMessageMetaPlacement { inline, bubbleFooter, below, none }
 /// not failed, [standard] (the spec's `default`) everywhere else.
 enum FlareMessageMetaTone { standard, onOutgoing }
 
-/// How a failed outgoing message offers its retry: the failed [glyph] inside a
-/// bubble, or the [text] key "Failed to send. Retry" under a card or media.
-enum FlareMessageRetryKind { glyph, text }
-
 /// [flareMessageMetaPlacement]'s answer.
 @immutable
 class FlareMessageMetaLayout {
-  const FlareMessageMetaLayout({
-    required this.placement,
-    required this.tone,
-    this.retry,
-  });
+  const FlareMessageMetaLayout({required this.placement, required this.tone});
   final FlareMessageMetaPlacement placement;
   final FlareMessageMetaTone tone;
-
-  /// Null unless the viewer's own message failed.
-  final FlareMessageRetryKind? retry;
 }
 
 /// The meta layout for a message on [surface] whose spec content type is
@@ -238,13 +227,6 @@ FlareMessageMetaLayout flareMessageMetaPlacement({
     tone: inBubble && self && !failed
         ? FlareMessageMetaTone.onOutgoing
         : FlareMessageMetaTone.standard,
-    retry: !failed
-        ? null
-        : inBubble
-        ? FlareMessageRetryKind.glyph
-        : placement == FlareMessageMetaPlacement.below
-        ? FlareMessageRetryKind.text
-        : null,
   );
 }
 
@@ -318,6 +300,14 @@ class FlareMessageReadSummary {
   final int unreadCount;
   final int total;
 
+  /// Counts the ring can draw: none negative, a positive total, and read plus
+  /// unread make the total. Anything else falls back to the send status.
+  bool get valid =>
+      readCount >= 0 &&
+      unreadCount >= 0 &&
+      total > 0 &&
+      readCount + unreadCount == total;
+
   @override
   bool operator ==(Object other) =>
       other is FlareMessageReadSummary &&
@@ -329,47 +319,59 @@ class FlareMessageReadSummary {
   int get hashCode => Object.hash(readCount, unreadCount, total);
 }
 
-/// The receipt glyphs: pending clock, sending spinner, sent single check,
-/// read double check (never the same shape as sent), failed alert.
-enum FlareMessageReceiptGlyph { clock, spinner, check, doubleCheck, alert }
+/// What the viewer's own message shows after its time
+/// (`markRules.mark` / `ring`): pending [dots], sending a static [clock], a
+/// [failed] red round badge outside the bubble, sent a single [check], read in
+/// a single chat a [doubleCheck], or the group read [ring].
+enum FlareMessageReceiptMark { dots, clock, failed, check, doubleCheck, ring }
 
-/// The read summary line: "N 人未读" while [count] members have not read it,
-/// else "全部已读" ([allRead]).
+/// The read ring's three looks: an empty ring ([none] read), a sector growing
+/// clockwise from 12 o'clock ([partial]), a solid circle with a check ([all]).
+enum FlareMessageReadRingState { none, partial, all }
+
+/// The group read ring of a valid [summary] (`markRules.ring`, `ringLabel`).
 @immutable
-class FlareMessageReadSummaryText {
-  const FlareMessageReadSummaryText.unread(int this.count) : allRead = false;
-  const FlareMessageReadSummaryText.allRead() : count = null, allRead = true;
-  final int? count;
-  final bool allRead;
+class FlareMessageReadRing {
+  const FlareMessageReadRing(this.summary);
+  final FlareMessageReadSummary summary;
 
-  String text(FlareStrings strings) => allRead
+  FlareMessageReadRingState get state => summary.readCount == 0
+      ? FlareMessageReadRingState.none
+      : summary.unreadCount == 0
+      ? FlareMessageReadRingState.all
+      : FlareMessageReadRingState.partial;
+
+  /// The read share, readCount / total.
+  double get fraction => summary.readCount / summary.total;
+
+  /// "2 人已读，3 人未读", or "全部已读" when nobody is left: the hover text and
+  /// the ring's name in the row.
+  String label(FlareStrings strings) => summary.unreadCount == 0
       ? strings.messageReadSummaryAllRead
-      : strings.messageReadSummaryUnread.replaceAll('{count}', '$count');
+      : strings.messageReadRing
+            .replaceAll('{read}', '${summary.readCount}')
+            .replaceAll('{unread}', '${summary.unreadCount}');
+
+  /// The name of the ring as a button that opens the read list.
+  String button(FlareStrings strings, {String? locale}) => [
+    label(strings),
+    strings.messageReadRingOpen,
+  ].join(flareListSeparator(locale));
 }
 
-/// What a message's receipt shows: a [glyph], or the read [summary] in its
-/// place, or nothing (incoming messages).
+/// What a message's receipt shows: a [mark], with the [ring] when it is the
+/// read ring; nothing on incoming messages.
 @immutable
 class FlareMessageReceiptPresentation {
-  const FlareMessageReceiptPresentation({this.glyph, this.summary});
-  final FlareMessageReceiptGlyph? glyph;
-  final FlareMessageReadSummaryText? summary;
+  const FlareMessageReceiptPresentation({this.mark, this.ring});
+  final FlareMessageReceiptMark? mark;
+  final FlareMessageReadRing? ring;
 }
 
-FlareMessageReceiptGlyph flareMessageReceiptGlyph(
-  FlareMessageDeliveryStatus status,
-) => switch (status) {
-  FlareMessageDeliveryStatus.pending => FlareMessageReceiptGlyph.clock,
-  FlareMessageDeliveryStatus.sending => FlareMessageReceiptGlyph.spinner,
-  FlareMessageDeliveryStatus.sent => FlareMessageReceiptGlyph.check,
-  FlareMessageDeliveryStatus.read => FlareMessageReceiptGlyph.doubleCheck,
-  FlareMessageDeliveryStatus.failed => FlareMessageReceiptGlyph.alert,
-};
-
-/// The receipt of a message (rules of the receipt vectors): incoming messages
-/// show none; the viewer's own messages in a [group] with a [readSummary] and
-/// status sent or read show the summary in place of the check; everything else
-/// shows the status glyph.
+/// The receipt of a message (`markRules` of the receipt vectors): incoming
+/// messages show none; the viewer's own message in a [group] with a valid
+/// [readSummary] and status sent or read shows the read ring; any other group
+/// message never shows a double check; everything else shows its status mark.
 FlareMessageReceiptPresentation flareMessageReceiptPresentation({
   required bool self,
   required FlareMessageDeliveryStatus status,
@@ -377,43 +379,53 @@ FlareMessageReceiptPresentation flareMessageReceiptPresentation({
   FlareMessageReadSummary? readSummary,
 }) {
   if (!self) return const FlareMessageReceiptPresentation();
-  final summary = readSummary;
-  if (group &&
-      summary != null &&
-      (status == FlareMessageDeliveryStatus.sent ||
-          status == FlareMessageDeliveryStatus.read)) {
+  final settled =
+      status == FlareMessageDeliveryStatus.sent ||
+      status == FlareMessageDeliveryStatus.read;
+  if (group && settled && readSummary != null && readSummary.valid) {
     return FlareMessageReceiptPresentation(
-      summary: summary.unreadCount > 0
-          ? FlareMessageReadSummaryText.unread(summary.unreadCount)
-          : const FlareMessageReadSummaryText.allRead(),
+      mark: FlareMessageReceiptMark.ring,
+      ring: FlareMessageReadRing(readSummary),
     );
   }
   return FlareMessageReceiptPresentation(
-    glyph: flareMessageReceiptGlyph(status),
+    mark: switch (status) {
+      FlareMessageDeliveryStatus.pending => FlareMessageReceiptMark.dots,
+      FlareMessageDeliveryStatus.sending => FlareMessageReceiptMark.clock,
+      FlareMessageDeliveryStatus.failed => FlareMessageReceiptMark.failed,
+      FlareMessageDeliveryStatus.sent => FlareMessageReceiptMark.check,
+      FlareMessageDeliveryStatus.read =>
+        group
+            ? FlareMessageReceiptMark.check
+            : FlareMessageReceiptMark.doubleCheck,
+    },
   );
 }
 
-/// The accessible name of a status glyph.
-String flareMessageStatusLabel(
-  FlareMessageDeliveryStatus status,
+/// The accessible name of a status mark (the ring is named by its summary,
+/// [FlareMessageReadRing.label]).
+String flareMessageMarkLabel(
+  FlareMessageReceiptMark mark,
   FlareStrings strings,
-) => switch (status) {
-  FlareMessageDeliveryStatus.pending => strings.messagePending,
-  FlareMessageDeliveryStatus.sending => strings.messageSending,
-  FlareMessageDeliveryStatus.sent => strings.messageSent,
-  FlareMessageDeliveryStatus.read => strings.messageRead,
-  FlareMessageDeliveryStatus.failed => strings.messageFailed,
+) => switch (mark) {
+  FlareMessageReceiptMark.dots => strings.messagePending,
+  FlareMessageReceiptMark.clock => strings.messageSending,
+  FlareMessageReceiptMark.failed => strings.messageSendFailedRetry,
+  FlareMessageReceiptMark.check => strings.messageSent,
+  FlareMessageReceiptMark.doubleCheck => strings.messagePeerRead,
+  FlareMessageReceiptMark.ring => '',
 };
 
 /// The list separator of [locale]: "，" for Chinese, ", " elsewhere.
 String flareListSeparator(String? locale) =>
     (locale ?? '').toLowerCase().startsWith('zh') ? '，' : ', ';
 
-/// One reading unit for a message row (receipt vectors → accessibility):
-/// sender, content summary, time, then for the viewer's own messages the
-/// status text (or "发送失败，重试" when failed) or the read summary that
-/// replaces the glyph. Empty parts are skipped; parts are joined with the
-/// locale's list separator.
+/// One reading unit for a message row (receipt vectors `labels`): sender,
+/// content summary, time, then for the viewer's own messages the mark's name
+/// ("发送失败，重试" when failed) or the ring's summary when the read ring is
+/// drawn. A failed message that cannot be retried now says
+/// [resendDisabledReason] after "发送失败" instead. Empty parts are skipped;
+/// parts are joined with the locale's list separator.
 String flareMessageAccessibilityLabel({
   required String sender,
   required String preview,
@@ -424,6 +436,7 @@ String flareMessageAccessibilityLabel({
   String? locale,
   bool group = false,
   FlareMessageReadSummary? readSummary,
+  String? resendDisabledReason,
 }) {
   final receipt = flareMessageReceiptPresentation(
     self: self,
@@ -431,20 +444,21 @@ String flareMessageAccessibilityLabel({
     group: group,
     readSummary: readSummary,
   );
-  final String state;
-  if (!self) {
-    state = '';
-  } else if (receipt.summary != null) {
-    state = receipt.summary!.text(strings);
-  } else if (status == FlareMessageDeliveryStatus.failed) {
-    state = strings.messageSendFailedRetry;
-  } else {
-    state = flareMessageStatusLabel(status, strings);
-  }
+  final mark = receipt.mark;
+  final separator = flareListSeparator(locale);
+  final state = switch (mark) {
+    null => '',
+    FlareMessageReceiptMark.ring => receipt.ring!.label(strings),
+    FlareMessageReceiptMark.failed when resendDisabledReason != null => [
+      strings.messageFailed,
+      resendDisabledReason,
+    ].join(separator),
+    _ => flareMessageMarkLabel(mark, strings),
+  };
   return [
     sender,
     preview,
     time,
     state,
-  ].where((part) => part.trim().isNotEmpty).join(flareListSeparator(locale));
+  ].where((part) => part.trim().isNotEmpty).join(separator);
 }

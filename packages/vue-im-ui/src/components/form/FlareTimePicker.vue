@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.flare-tp { position: relative; display: inline-block; min-width: 130px; }
+.flare-tp { position: relative; display: inline-block; min-width: var(--flare-size-component-time-field-min-width); }
 .flare-tp__trigger {
   width: 100%;
   display: flex;

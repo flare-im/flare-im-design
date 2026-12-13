@@ -4,32 +4,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * Screen-share state reported by the host / RTC plugin.
@@ -99,6 +90,31 @@ fun screenShareActions(
     enabled = !busy,
 )
 
+/** Only one action can be visible in any share state. Keep its place while a request is pending. */
+internal data class ScreenShareControl(
+    val action: FlareScreenShareAction,
+    val variant: FlareButtonVariant,
+    val icon: String?,
+    val onClick: (() -> Unit)?,
+)
+
+internal fun screenShareControl(
+    state: FlareScreenShareState,
+    busy: Boolean,
+    onStart: (() -> Unit)?,
+    onStop: (() -> Unit)?,
+    onCancel: (() -> Unit)?,
+): ScreenShareControl? {
+    val actions = screenShareActions(state, onStart != null, onStop != null, onCancel != null, busy)
+    val shareIcon = screenShareIconName(FlareScreenShareState.Idle)
+    return when {
+        actions.start -> ScreenShareControl(FlareScreenShareAction.Start, FlareButtonVariant.Primary, shareIcon, onStart.takeIf { actions.enabled })
+        actions.stop -> ScreenShareControl(FlareScreenShareAction.Stop, FlareButtonVariant.Danger, shareIcon, onStop.takeIf { actions.enabled })
+        actions.cancel -> ScreenShareControl(FlareScreenShareAction.Cancel, FlareButtonVariant.Secondary, null, onCancel.takeIf { actions.enabled })
+        else -> null
+    }
+}
+
 /**
  * Screen-share control and status panel for an ongoing call. Capture, source enumeration and encoding
  * belong to the host / RTC plugin; this view only presents the reported state and dispatches
@@ -107,7 +123,6 @@ fun screenShareActions(
  * so one intent keeps exactly one path. Spec: Call/ScreenShare (`ScreenShare`).
  */
 @Suppress("NAME_SHADOWING")
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ScreenShare(
     state: FlareScreenShareState,
@@ -132,37 +147,17 @@ fun ScreenShare(
 ) {
     val strings = flareStrings()
     val title = title ?: strings.screenShareTitle
-    val idleText = idleText ?: strings.screenShareIdle
-    val requestingText = requestingText ?: strings.screenShareRequesting
-    val sharingText = sharingText ?: strings.screenShareSharing
-    val viewingText = viewingText ?: strings.screenShareViewing
-    val unavailableText = unavailableText ?: strings.screenShareUnavailable
-    val sourceRowLabel = sourceRowLabel ?: strings.screenShareSourceRow
-    val presenterRowLabel = presenterRowLabel ?: strings.screenSharePresenterRow
-    val startText = startText ?: strings.screenShareStart
-    val stopText = stopText ?: strings.screenShareStop
-    val cancelText = cancelText ?: strings.screenShareCancel
     val colors = flareColors()
-    val tone = statusToneColor(colors, screenShareTone(state))
-    val active = state == FlareScreenShareState.Sharing
     val stateText = when (state) {
-        FlareScreenShareState.Idle -> idleText
-        FlareScreenShareState.Requesting -> requestingText
-        FlareScreenShareState.Sharing -> sharingText
-        FlareScreenShareState.Viewing -> viewingText
-        FlareScreenShareState.Unavailable -> unavailableText
+        FlareScreenShareState.Idle -> idleText ?: strings.screenShareIdle
+        FlareScreenShareState.Requesting -> requestingText ?: strings.screenShareRequesting
+        FlareScreenShareState.Sharing -> sharingText ?: strings.screenShareSharing
+        FlareScreenShareState.Viewing -> viewingText ?: strings.screenShareViewing
+        FlareScreenShareState.Unavailable -> unavailableText ?: strings.screenShareUnavailable
     }
-    // Visibility ignores busy (buttons stay in place); busy only disables them.
-    val actions = screenShareActions(
-        state,
-        hasStart = onStart != null,
-        hasStop = onStop != null,
-        hasCancel = onCancel != null,
-        busy = false,
-    )
+    val control = screenShareControl(state, busy, onStart, onStop, onCancel)
     val source = if (state == FlareScreenShareState.Sharing) sourceLabel?.trim().orEmpty() else ""
     val presenter = if (state == FlareScreenShareState.Viewing) presenterName?.trim().orEmpty() else ""
-    val detailText = detail?.trim().orEmpty()
 
     Column(
         modifier = Modifier
@@ -174,105 +169,52 @@ fun ScreenShare(
             .semantics { contentDescription = title },
         verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
     ) {
-        Text(title, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl.value.sp, fontWeight = FontWeight.SemiBold)
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(FlareSizes.radiusLg))
-                .background(tone.copy(alpha = if (active) 0.16f else 0.10f))
-                .border(1.dp, tone.copy(alpha = if (active) 0.44f else 0.24f), RoundedCornerShape(FlareSizes.radiusLg))
-                .padding(FlareSizes.spacingMd)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            verticalAlignment = Alignment.Top,
-        ) {
-            FlareIcon(screenShareIconName(state), size = 20.dp, tint = tone)
-            Spacer(Modifier.width(FlareSizes.spacingMd))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-                Text(stateText, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp, fontWeight = FontWeight.SemiBold)
-                if (detailText.isNotEmpty()) {
-                    Text(detailText, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd.value.sp)
-                }
-            }
-        }
-
+        Text(title, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl, fontWeight = FontWeight.SemiBold)
+        ScreenShareStatus(state, stateText, detail?.trim().orEmpty(), colors)
         if (state == FlareScreenShareState.Requesting) {
-            LinearProgressIndicator(
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = requestingText },
-                color = tone,
-                trackColor = colors.bgSecondary,
+            ProgressBar(tone = FlareProgressBarTone.Warning, label = stateText)
+        }
+        if (source.isNotEmpty()) ScreenShareMetaRow(sourceRowLabel ?: strings.screenShareSourceRow, source, colors)
+        if (presenter.isNotEmpty()) ScreenShareMetaRow(presenterRowLabel ?: strings.screenSharePresenterRow, presenter, colors)
+        if (control != null) {
+            val label = when (control.action) {
+                FlareScreenShareAction.Start -> startText ?: strings.screenShareStart
+                FlareScreenShareAction.Stop -> stopText ?: strings.screenShareStop
+                FlareScreenShareAction.Cancel -> cancelText ?: strings.screenShareCancel
+            }
+            Button(
+                label = label, variant = control.variant, icon = control.icon, size = FlareControlSize.Lg,
+                disabled = busy, onClick = control.onClick,
             )
         }
+    }
+}
 
-        if (source.isNotEmpty() || presenter.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                if (source.isNotEmpty()) ScreenShareMetaRow(sourceRowLabel, source, colors)
-                if (presenter.isNotEmpty()) ScreenShareMetaRow(presenterRowLabel, presenter, colors)
-            }
-        }
-
-        if (actions.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-                verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-            ) {
-                if (FlareScreenShareAction.Start in actions) {
-                    Button(
-                        onClick = { onStart?.invoke() },
-                        enabled = !busy,
-                        shape = RoundedCornerShape(FlareSizes.radiusMd),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = Color.White,
-                            disabledContainerColor = colors.bgDisabled,
-                            disabledContentColor = colors.textDisabled,
-                        ),
-                        modifier = Modifier.defaultMinSize(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget),
-                    ) {
-                        FlareIcon("screen-share", size = 16.dp, tint = if (busy) colors.textDisabled else Color.White)
-                        Spacer(Modifier.width(FlareSizes.spacingXs))
-                        Text(startText, fontSize = FlareSizes.fontSizeLg.value.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-                if (FlareScreenShareAction.Stop in actions) {
-                    OutlinedButton(
-                        onClick = { onStop?.invoke() },
-                        enabled = !busy,
-                        shape = RoundedCornerShape(FlareSizes.radiusMd),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = colors.errorText,
-                            disabledContentColor = colors.textDisabled,
-                        ),
-                        modifier = Modifier.defaultMinSize(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget),
-                    ) {
-                        FlareIcon("screen-share", size = 16.dp, tint = if (busy) colors.textDisabled else colors.errorText)
-                        Spacer(Modifier.width(FlareSizes.spacingXs))
-                        Text(stopText, fontSize = FlareSizes.fontSizeLg.value.sp)
-                    }
-                }
-                if (FlareScreenShareAction.Cancel in actions) {
-                    OutlinedButton(
-                        onClick = { onCancel?.invoke() },
-                        enabled = !busy,
-                        shape = RoundedCornerShape(FlareSizes.radiusMd),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = colors.textPrimary,
-                            disabledContentColor = colors.textDisabled,
-                        ),
-                        modifier = Modifier.defaultMinSize(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget),
-                    ) {
-                        Text(cancelText, fontSize = FlareSizes.fontSizeLg.value.sp)
-                    }
-                }
-            }
+@Composable
+private fun ScreenShareStatus(state: FlareScreenShareState, stateText: String, detail: String, colors: FlareColors) {
+    val tone = statusToneColor(colors, screenShareTone(state))
+    val shape = RoundedCornerShape(FlareSizes.radiusLg)
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(shape)
+            .background(tone.copy(alpha = FlareOpacity.tintWeak))
+            .border(1.dp, tone.copy(alpha = FlareOpacity.tintStrong), shape)
+            .padding(FlareSizes.spacingMd)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.Top,
+    ) {
+        FlareIcon(screenShareIconName(state), size = FlareSizes.iconSizeMd, tint = tone)
+        Spacer(Modifier.width(FlareSizes.spacingMd))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
+            Text(stateText, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.SemiBold)
+            if (detail.isNotEmpty()) Text(detail, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
         }
     }
 }
 
 @Composable
 private fun ScreenShareMetaRow(label: String, value: String, colors: FlareColors) {
-    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg)) {
-        Text(label, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd.value.sp, modifier = Modifier.width(88.dp))
-        Text(value, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd.value.sp, modifier = Modifier.weight(1f))
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
+        Text(label, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
+        Text(value, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd, modifier = Modifier.weight(1f))
     }
 }

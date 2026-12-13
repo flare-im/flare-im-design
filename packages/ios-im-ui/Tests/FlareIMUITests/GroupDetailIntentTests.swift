@@ -62,7 +62,18 @@ final class GroupDetailIntentTests: XCTestCase {
         let transfer = FlareGroupDetail.transferOptions(ann, copy: copy, onTransferOwner: nil)
         XCTAssertEqual(transfer.title, copy.transferOwner)
         XCTAssertEqual(transfer.confirmText, copy.transferOwner)
-        XCTAssertTrue(transfer.description.contains("Ann"))
+        XCTAssertEqual(transfer.description, "确定把群主转让给「Ann」？转让后你将成为普通成员，此操作不可撤销。")
+
+        let member = Contact(id: "u4", name: "林夏")
+        let english = FlareGroupDetailLabels().resolve(.english)
+        let options = FlareGroupDetail.transferOptions(member, copy: english, onTransferOwner: nil)
+        XCTAssertEqual(options.description,
+                       "Transfer group ownership to \"林夏\"? You'll become a regular member. This can't be undone.")
+    }
+
+    func testHostTransferTemplateInsertsTheNameLiterally() {
+        let labels = FlareGroupDetailLabels(transferConfirm: "100% → {name}").resolve(.english)
+        XCTAssertEqual(labels.transferDescription(for: "Ann {name}"), "100% → Ann {name}")
     }
 
     @MainActor

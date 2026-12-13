@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, useSlots } from "vue";
+import { computed, getCurrentInstance, ref } from "vue";
 import { flareViewPresentation, type FlareViewState } from "../../shared/contracts/application";
-import { flareIcons } from "../../shared/icons";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
-import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
-import FlareIconButton from "../general/FlareIconButton.vue";
 import FlareSkeleton from "../general/FlareSkeleton.vue";
 import FlareStatusBanner from "../general/FlareStatusBanner.vue";
 
@@ -17,45 +14,38 @@ const props = withDefaults(defineProps<{
   loadMoreLabel?: string;
   /** Share the inset for a workbench search entry and its filters. */
   appearance?: "default" | "workspace";
+  /** Use the grouped page background when the scrollable rows sit on a canvas. */
+  surface?: "surface" | "canvas";
   /** The container's own words for an empty list; `state.emptyTitle` overrides it per state. */
   emptyTitle?: string;
   /**
-   * A refresh asked for through `refresh` is running: the indicator stays at the top of the list and neither the
-   * pull nor the refresh key asks again until it clears.
+   * A refresh asked for through `refresh` is running: the indicator stays at the top of the list and the pull does not
+   * ask again until it clears.
    */
   refreshing?: boolean;
-}>(), { state: () => ({ status: "ready" }), loadingMore: false, label: "", retryLabel: "", loadMoreLabel: "", emptyTitle: "", refreshing: false });
+}>(), { state: () => ({ status: "ready" }), surface: "surface", loadingMore: false, label: "", retryLabel: "", loadMoreLabel: "", emptyTitle: "", refreshing: false });
 const emit = defineEmits<{
   (event: "retry"): void;
   (event: "loadMore"): void;
   /**
-   * Fresh data, asked for by pulling the top of the list down on touch or by the refresh key pointer devices get.
-   * Only while bound, and only over rows (a loading, empty or failed list has its own states). The host reports the
-   * running refresh through `refreshing`.
+   * Fresh data, asked for by pulling the top of the list down on touch. There is no refresh key: a list recovers
+   * through the retry of its failure state. Only while bound, and only over rows (a loading, empty or failed list has
+   * its own states). The host reports the running refresh through `refreshing`.
    */
   (event: "refresh"): void;
 }>();
 const instance = getCurrentInstance();
-const slots = useSlots();
 const { t } = useFlareI18nOptional();
-const platform = useFlarePlatformSafe();
 const canRetry = computed(() => Boolean(instance?.vnode.props?.onRetry));
 const canLoadMore = computed(() => props.state.hasMore && !props.loadingMore && Boolean(instance?.vnode.props?.onLoadMore));
 /** Rows, rows under a banner, or a state of its own — one rule, shared with the other three kits. */
 const presentation = computed(() => flareViewPresentation(props.state.status, props.state.stale));
 
-// ── refresh: pull on touch, a key on pointer devices (the same pattern as FlarePluginPage) ────────────────
-/** Read at render time, so a host that binds `refresh` later gets the gesture and the key. */
+// ── refresh: pull on touch ─────────────────────────────────────────────────────────────────────────────────
+/** Read at render time, so a host that binds `refresh` later gets the gesture. */
 function canRefresh(): boolean {
   return Boolean(instance?.vnode.props?.onRefresh) && presentation.value !== "state";
 }
-// A touch-only device pulls; anything with a fine pointer (a mouse, a trackpad, a touch laptop) also gets the key.
-const coarse = computed(() => platform.capabilities.value.pointer === "coarse");
-/** The key sits at the end of the filters row when there is one, else in a slim row of its own above the rows. */
-const refreshKeyAt = (): "filters" | "own" | null => {
-  if (!canRefresh() || coarse.value) return null;
-  return slots.filters ? "filters" : "own";
-};
 const PULL_THRESHOLD = 64;
 const PULL_MAX = 96;
 const body = ref<HTMLElement | null>(null);
@@ -68,11 +58,17 @@ const indicatorText = computed(() => {
 });
 function onTouchStart(event: TouchEvent): void {
   pullStartY = null;
+  pull.value = 0;
   if (!canRefresh() || props.refreshing || event.touches?.length !== 1 || (body.value?.scrollTop ?? 0) > 0) return;
   pullStartY = event.touches[0]?.clientY ?? null;
 }
 function onTouchMove(event: TouchEvent): void {
   if (pullStartY === null) return;
+  if (event.touches.length !== 1 || (body.value?.scrollTop ?? 0) > 0) {
+    pullStartY = null;
+    pull.value = 0;
+    return;
+  }
   const dy = (event.touches?.[0]?.clientY ?? pullStartY) - pullStartY;
   if (dy <= 0) {
     pull.value = 0;
@@ -89,44 +85,14 @@ function onTouchEnd(event: TouchEvent): void {
   pull.value = 0;
   if (fire && canRefresh() && !props.refreshing) emit("refresh");
 }
-function refresh(): void {
-  if (canRefresh() && !props.refreshing) emit("refresh");
-}
 </script>
 
 <template>
-  <section class="flare-list-container" :data-appearance="appearance" :aria-label="label || undefined">
+  <section class="flare-list-container" :data-appearance="appearance" :data-surface="surface" :aria-label="label || undefined">
     <div v-if="$slots.header" class="flare-list-container__header"><slot name="header" /></div>
     <div v-if="$slots.search" class="flare-list-container__search"><slot name="search" /></div>
-    <div v-if="$slots.filters" class="flare-list-container__filters" :class="{ 'has-refresh': refreshKeyAt() === 'filters' }">
-      <template v-if="refreshKeyAt() === 'filters'">
-        <div class="flare-list-container__filters-slot"><slot name="filters" /></div>
-        <FlareIconButton
-          class="flare-list-container__refresh-key"
-          :icon="flareIcons.refresh"
-          :ariaLabel="t('listRefresh.refresh')"
-          :title="t('listRefresh.refresh')"
-          size="sm"
-          :disabled="refreshing"
-          data-list-refresh="true"
-          @click="refresh"
-        />
-      </template>
-      <slot v-else name="filters" />
-    </div>
+    <div v-if="$slots.filters" class="flare-list-container__filters"><slot name="filters" /></div>
     <div v-if="$slots.status" class="flare-list-container__status"><slot name="status" /></div>
-    <div v-if="refreshKeyAt() === 'own'" class="flare-list-container__refresh">
-      <FlareIconButton
-        class="flare-list-container__refresh-key"
-        :icon="flareIcons.refresh"
-        :ariaLabel="t('listRefresh.refresh')"
-        :title="t('listRefresh.refresh')"
-        size="sm"
-        :disabled="refreshing"
-        data-list-refresh="true"
-        @click="refresh"
-      />
-    </div>
     <div v-if="$slots.pinned && state.status === 'ready'" class="flare-list-container__pinned"><slot name="pinned" /></div>
     <div
       ref="body"
@@ -183,6 +149,7 @@ function refresh(): void {
 
 <style scoped>
 .flare-list-container { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; box-sizing: border-box; background: var(--flare-color-bg-primary); }
+.flare-list-container[data-surface="canvas"] { background: var(--flare-color-bg-secondary); }
 .flare-list-container__header,
 .flare-list-container__search,
 .flare-list-container__filters,
@@ -205,15 +172,6 @@ function refresh(): void {
   border-block-end: 1px solid var(--flare-color-border-secondary);
 }
 .flare-list-container__body { flex: 1; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
-/* The refresh key on pointer devices: at the end of the filters row, or a slim row of its own above the rows. */
-.flare-list-container__filters.has-refresh { display: flex; align-items: center; gap: var(--flare-size-spacing-xs); }
-.flare-list-container__filters-slot { flex: 1; min-width: 0; }
-.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters:first-child .flare-list-container__filters-slot {
-  display: grid;
-  grid-template-columns: minmax(0, max-content);
-}
-.flare-list-container__refresh { display: flex; flex: none; justify-content: flex-end; padding-inline: var(--flare-size-spacing-sm); }
-.flare-list-container__refresh-key { flex: none; }
 /* Pull to refresh: the band grows with the finger and says what letting go will do. */
 .flare-list-container__pull {
   display: flex;

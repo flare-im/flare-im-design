@@ -13,6 +13,8 @@ import {
   type ComposerStickerItem,
 } from "../ComposerEmojiStickerPopover/composerStickers";
 import FrozenStickerThumb from "../FrozenStickerThumb/index.vue";
+import FlareSearchBar from "../../general/FlareSearchBar.vue";
+import { flareVisibleRecentEmoji } from "../../../shared/contracts/emoji-recent";
 
 export type ComposerStickerPick = {
   stickerId: string;
@@ -32,6 +34,12 @@ const props = withDefaults(
     sending?: boolean;
     disabled?: boolean;
     showSendButton?: boolean;
+    /**
+     * The host's recently used emoji keys for this app and account, newest first (spec/emoji-recent-vectors.json).
+     * Read once when the picker opens, so the row never reorders under the pointer; the host records each
+     * `insertEmoji` and the next opening shows it. Keys the resources no longer have are skipped.
+     */
+    recentEmoji?: readonly string[];
   }>(),
   {
     activeTab: "emoji",
@@ -41,6 +49,7 @@ const props = withDefaults(
     sending: false,
     disabled: false,
     showSendButton: true,
+    recentEmoji: () => [],
   },
 );
 
@@ -53,14 +62,15 @@ const emit = defineEmits<{
 
 const { t } = useFlareI18nOptional();
 
-const RECENT_EMOJI_KEY = "flare-im-ui-composer-recent-emoji-keys";
 const RECENT_STICKER_KEY = "flare-im-ui-composer-recent-sticker-ids";
 const MAX_RECENT = 20;
 
 const stickerPackTab = ref("classic");
 
-const recentEmojiKeys = ref<string[]>([]);
+// The recent row as it was when the picker opened (P6-3): inserting keeps every cell where it is.
+const recentEmojiAtOpen = [...props.recentEmoji];
 const recentStickerIds = ref<string[]>([]);
+const emojiQuery = ref("");
 
 function loadRecent(key: string): string[] {
   if (typeof localStorage === "undefined") return [];
@@ -89,19 +99,12 @@ function pushRecentOne(key: string, current: string[], value: string): string[] 
 }
 
 function refreshRecents(): void {
-  recentEmojiKeys.value = loadRecent(RECENT_EMOJI_KEY);
   recentStickerIds.value = loadRecent(RECENT_STICKER_KEY);
 }
 
 refreshRecents();
 
-watch(
-  () => props.activeTab,
-  (tab) => {
-    if (tab === "sticker") refreshRecents();
-    else refreshRecents();
-  },
-);
+watch(() => props.activeTab, refreshRecents);
 
 const emojiByKey = computed(() => {
   const map = new Map<string, ComposerEmojiAssetItem>();
@@ -123,7 +126,17 @@ const stickerById = computed(() => {
 
 const recentEmojiItems = computed(() => {
   const map = emojiByKey.value;
-  return recentEmojiKeys.value.map((key) => map.get(key)).filter((x): x is ComposerEmojiAssetItem => Boolean(x));
+  return flareVisibleRecentEmoji(recentEmojiAtOpen, map.keys()).map((key) => map.get(key)!);
+});
+
+/** The emoji a search shows: the Chinese name, the name in the current language or the English key holds the words. */
+const searchedEmojiItems = computed(() => {
+  const words = emojiQuery.value.trim().toLocaleLowerCase();
+  if (!words) return null;
+  const locale = currentFlareRuntimeLocale();
+  return COMPOSER_EMOJI_ITEMS.filter((item) =>
+    [item.key, emojiPackLabel(item.key, "zh-CN"), emojiLabel(item.key), emojiAssetRuntimeLabel(item.key, locale) ?? ""]
+      .some((name) => name.toLocaleLowerCase().includes(words)));
 });
 
 const recentStickerItems = computed(() => {
@@ -161,7 +174,6 @@ function stickerLabel(item: ComposerStickerItem): string {
 }
 
 function onPickEmoji(item: ComposerEmojiAssetItem): void {
-  recentEmojiKeys.value = pushRecentOne(RECENT_EMOJI_KEY, recentEmojiKeys.value, item.key);
   emit("insertEmoji", item.key);
 }
 
@@ -198,8 +210,30 @@ function onPanelSendClick(): void {
     }"
     :aria-label="t('emoji.panel')"
   >
+    <div v-if="!stickerOnly && activeTab === 'emoji'" class="panel-search">
+      <FlareSearchBar v-model="emojiQuery" :placeholder="t('emoji.search')" :debounce="0" appearance="quiet" density="compact" />
+    </div>
+    <p v-else class="panel-hint">{{ t("sticker.tapToSend") }}</p>
     <div class="panel-scroll">
-      <template v-if="!stickerOnly && activeTab === 'emoji'">
+      <template v-if="!stickerOnly && activeTab === 'emoji' && searchedEmojiItems">
+        <section class="panel-section">
+          <div v-if="searchedEmojiItems.length" class="asset-grid asset-grid--emoji">
+            <button
+              v-for="item in searchedEmojiItems"
+              :key="'q-' + item.id"
+              type="button"
+              class="asset-cell"
+              :title="emojiLabel(item.key)"
+              :aria-label="emojiLabel(item.key)"
+              @click="onPickEmoji(item)"
+            >
+              <FrozenStickerThumb :load-src="item.loadPreviewUrl" alt="" />
+            </button>
+          </div>
+          <p v-else class="section-empty" role="status">{{ t("emoji.empty") }}</p>
+        </section>
+      </template>
+      <template v-else-if="!stickerOnly && activeTab === 'emoji'">
         <section v-if="recentEmojiItems.length > 0" class="panel-section panel-section--recent-emoji">
           <h3 class="section-heading">{{ t("emoji.recent") }}</h3>
           <div class="asset-grid asset-grid--emoji">
@@ -345,6 +379,20 @@ function onPanelSendClick(): void {
   flex-direction: column;
   background: var(--composer-emoji-panel-bg, var(--flare-color-bg-tertiary));
   border-top: 1px solid var(--flare-color-border-primary);
+}
+
+/* The search stays above the scrolling grid, and the sticker page always says what a tap does (P6-3). */
+.panel-search {
+  flex: 0 0 auto;
+  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-2sm) 0;
+}
+
+.panel-hint {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md) 0;
+  color: var(--composer-emoji-section-muted, var(--flare-color-text-tertiary));
+  font-size: var(--flare-size-font-size-xs);
 }
 
 .panel-scroll {

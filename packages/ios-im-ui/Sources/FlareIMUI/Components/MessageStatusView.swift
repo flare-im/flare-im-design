@@ -16,7 +16,7 @@ public struct MessageDoubleCheckShape: Shape {
     public init() {}
 
     public func path(in rect: CGRect) -> Path {
-        let scale = min(rect.width, rect.height) / 16
+        let scale = min(rect.width, rect.height) / FlareSizes.iconSizeSm
         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             CGPoint(x: rect.minX + x * scale, y: rect.minY + y * scale)
         }
@@ -31,9 +31,9 @@ public struct MessageDoubleCheckShape: Shape {
     }
 }
 
-private struct MessageSingleCheckShape: Shape {
+struct MessageSingleCheckShape: Shape {
     func path(in rect: CGRect) -> Path {
-        let scale = min(rect.width, rect.height) / 16
+        let scale = min(rect.width, rect.height) / FlareSizes.iconSizeSm
         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             CGPoint(x: rect.minX + x * scale, y: rect.minY + y * scale)
         }
@@ -50,29 +50,30 @@ public struct MessageStatusView: View {
     private let lifecycle: FlareMessageLifecycle?
     private let variant: FlareMessageStatusVariant
     private let tint: Color?
+    private let resendDisabledReason: String?
     private let onResend: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @FocusState private var focused: Bool
 
     /// - Parameters:
-    ///   - tint: The glyph colour inside an outgoing bubble (``FlareColors/messageStatusOnOutgoing``); nil is the
-    ///     default palette. A read glyph always takes the read colour of that palette, a failure always the
-    ///     failure colour.
-    ///   - onResend: A failed glyph with it is the retry key: its target is the 44pt minimum around the drawn
-    ///     glyph, which keeps its size in the row.
+    ///   - tint: Tint on the outgoing surface. Read and failed use their dedicated colors.
+    ///   - resendDisabledReason: The reason retry is unavailable, also announced by VoiceOver.
+    ///   - onResend: The failed badge is a retry control only with this listener.
     public init(
         status: FlareMessageDeliveryStatus,
         lifecycle: FlareMessageLifecycle? = nil,
         variant: FlareMessageStatusVariant = .tick,
         tint: Color? = nil,
+        resendDisabledReason: String? = nil,
         onResend: (() -> Void)? = nil
     ) {
         self.status = status
         self.lifecycle = lifecycle
         self.variant = variant
         self.tint = tint
+        self.resendDisabledReason = resendDisabledReason
         self.onResend = onResend
     }
 
@@ -80,61 +81,62 @@ public struct MessageStatusView: View {
         status == .failed && onResend != nil
     }
 
-    /// The glyph's drawn side: 12pt in a meta row, 16pt on its own.
-    static func side(_ variant: FlareMessageStatusVariant) -> CGFloat { variant == .compact ? 12 : 16 }
+    static func side(_ variant: FlareMessageStatusVariant) -> CGFloat {
+        variant == .compact ? FlareSizes.fontSizeSm : FlareSizes.iconSizeSm
+    }
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let dim = Self.side(variant)
         let effectiveStatus = lifecycle?.visualStatus ?? status
+        let label = flareMessageStatusText(effectiveStatus, strings: strings, resendDisabledReason: resendDisabledReason)
         if Self.resendEnabled(effectiveStatus, onResend) {
-            Button { onResend?() } label: {
-                glyph(colors, dim, effectiveStatus).flareTouchTarget()
+            Button { if resendDisabledReason == nil { onResend?() } } label: {
+                glyph(colors, dim, effectiveStatus)
+                    .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            // The row keeps the glyph's size; the 44pt around it still takes the tap.
+            .disabled(resendDisabledReason != nil)
             .flareCompactLayout(width: dim, height: dim)
-            .accessibilityLabel(strings.messageSendFailedRetry)
+            .accessibilityLabel(label)
         } else {
-            glyph(colors, dim, effectiveStatus)
+            passiveMark(colors, dim, effectiveStatus)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(flareMessageStatusText(effectiveStatus, strings: strings))
+                .accessibilityLabel(label)
+                .modifier(MessageReceiptTip(label: label, focused: focused))
+        }
+    }
+
+    @ViewBuilder
+    private func passiveMark(_ colors: FlareColors, _ dim: CGFloat, _ state: FlareMessageDeliveryStatus) -> some View {
+        if #available(iOS 17.0, macOS 14.0, *), state == .sent || state == .read {
+            glyph(colors, dim, state).focusable().focused($focused)
+        } else {
+            glyph(colors, dim, state)
         }
     }
 
     @ViewBuilder
     private func glyph(_ colors: FlareColors, _ dim: CGFloat, _ state: FlareMessageDeliveryStatus) -> some View {
-        switch flareMessageReceiptGlyph(state) {
-        case .clock:
-            Image(systemName: "clock")
-                .font(.system(size: dim, weight: .regular))
+        let stroke = StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+        switch state {
+        case .pending, .sending:
+            FlareIconImage(name: state == .pending ? "more" : "clock", size: dim)
                 .frame(width: dim, height: dim)
                 .foregroundStyle(tint ?? colors.messageStatusPending)
-        case .spinner:
-            if reduceMotion {
-                Image(systemName: "clock")
-                    .font(.system(size: dim, weight: .regular))
-                    .frame(width: dim, height: dim)
-                    .foregroundStyle(tint ?? colors.messageStatusPending)
-            } else {
-                ProgressView().controlSize(.mini).frame(width: dim, height: dim)
-                    .tint(tint ?? colors.messageStatusPending)
-            }
-        case .check:
+        case .sent:
             MessageSingleCheckShape()
-                .stroke(tint ?? colors.messageStatusSent,
-                        style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                .stroke(tint ?? colors.messageStatusSent, style: stroke)
                 .frame(width: dim, height: dim)
-        case .doubleCheck:
+        case .read:
             MessageDoubleCheckShape()
-                .stroke(tint == nil ? colors.messageStatusRead : colors.messageStatusReadOnOutgoing,
-                        style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                .stroke(tint == nil ? colors.messageStatusRead : colors.messageStatusReadOnOutgoing, style: stroke)
                 .frame(width: dim, height: dim)
-        case .alert:
-            // Never drawn on the outgoing fill: a failed bubble takes the failure surface, so the glyph keeps
-            // its contrast (it was about 1.5:1 on the outgoing fill).
-            Image(systemName: "exclamationmark.circle.fill")
-                .font(.system(size: dim)).frame(width: dim, height: dim)
+        case .failed:
+            FlareIconImage(name: "error", size: dim)
+                .symbolVariant(.fill)
+                .frame(width: dim, height: dim)
                 .foregroundStyle(colors.messageStatusFailed)
         }
     }

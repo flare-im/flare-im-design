@@ -10,6 +10,11 @@ withDefaults(defineProps<{
   wrap?: boolean;
   appearance?: "destination";
   as?: "header" | "div";
+  /**
+   * A short passing state ("同步中"): compact secondary text, announced politely. It sits just before the actions
+   * when there are any, else beside the title — never a banner that pushes the content down.
+   */
+  status?: string;
 }>(), { as: "header" });
 const { isH5 } = useFlareAdaptiveSafe();
 </script>
@@ -18,11 +23,12 @@ const { isH5 } = useFlareAdaptiveSafe();
   <component :is="as" class="flare-screen-header" :class="{ 'flare-screen-header--compact': compact, 'flare-screen-header--destination': appearance === 'destination', 'flare-screen-header--embedded': as === 'div', 'flare-screen-header--wrap': wrap }">
     <!-- Back, a profile avatar, a picker: what the screen is reached through, before its title. -->
     <div v-if="$slots.leading" class="flare-screen-header__leading"><slot name="leading" /></div>
-    <div class="flare-screen-header__heading">
+    <div class="flare-screen-header__heading" :class="{ 'is-hugging': status && !$slots.actions }">
       <span v-if="eyebrow" class="flare-screen-header__eyebrow">{{ eyebrow }}</span>
       <h1 class="flare-screen-header__title">{{ title }}</h1>
       <span v-if="meta" class="flare-screen-header__meta">{{ meta }}</span>
     </div>
+    <span v-if="status" class="flare-screen-header__status" role="status">{{ status }}</span>
     <div class="flare-screen-header__actions" :class="{ 'flare-phone-header-actions': isH5 }">
       <slot name="actions" />
     </div>
@@ -47,6 +53,15 @@ const { isH5 } = useFlareAdaptiveSafe();
   display: grid;
   gap: 2px;
   min-width: 0;
+}
+/* With no actions the status follows the title instead of sitting at the far edge. */
+.flare-screen-header__heading.is-hugging { flex: 0 1 auto; }
+.flare-screen-header__status {
+  flex: none;
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-sm);
+  line-height: 1.35;
+  white-space: nowrap;
 }
 .flare-screen-header__eyebrow {
   color: var(--flare-color-text-tertiary);

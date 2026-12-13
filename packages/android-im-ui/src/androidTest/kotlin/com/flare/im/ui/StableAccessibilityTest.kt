@@ -23,8 +23,7 @@ class StableAccessibilityTest {
     @Test fun deliveryFailureHasNamedRetryAction() {
         compose.setContent {
             CompositionLocalProvider(LocalFlareStrings provides FlareStrings {
-                messageFailed = "Failed"
-                retry = "Retry"
+                messageSendFailedRetry = "Failed, Retry"
             }) {
                 FlareThemeProvider {
                     MessageStatus(FlareMessageDeliveryStatus.Failed, onResend = {})

@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart' show TargetPlatform;
+
 import 'message_lifecycle.dart';
 import '../components/flare_transfer_progress.dart';
+import '../platform/flare_platform.dart' show flareTargetPlatform;
 
 enum FlareComposerInteractionMode {
   idle,
@@ -271,8 +274,6 @@ Set<FlareMessageCapability> resolveMessageCapabilities(
   return result;
 }
 
-enum FlareMessageActionGroup { primary, organize, message, destructive }
-
 enum FlareMessageActionPresentation {
   contextMenu,
   hoverToolbar,
@@ -281,15 +282,17 @@ enum FlareMessageActionPresentation {
   bottomSheet,
 }
 
+/// One available message action as a presentation shows it. Where it sits in
+/// a menu follows from its id (`layoutMessageMenu`); [destructive] marks
+/// recall and delete (the red section), [promoted] the hover toolbar's own
+/// keys (reply and react).
 class FlareMessageAction {
   const FlareMessageAction({
     required this.id,
-    required this.group,
     required this.destructive,
     required this.promoted,
   });
   final FlareMessageCapability id;
-  final FlareMessageActionGroup group;
   final bool destructive, promoted;
 }
 
@@ -297,41 +300,22 @@ List<FlareMessageAction> resolveMessageActions(
   FlareMessageCapabilityInput input,
   FlareMessageActionPresentation presentation,
 ) {
-  const primary = {
+  const toolbar = {
     FlareMessageCapability.reply,
     FlareMessageCapability.reaction,
-    FlareMessageCapability.copy,
-    FlareMessageCapability.forward,
-    FlareMessageCapability.openThread,
-  };
-  const organize = {
-    FlareMessageCapability.pin,
-    FlareMessageCapability.unpin,
-    FlareMessageCapability.save,
-    FlareMessageCapability.translate,
-    FlareMessageCapability.multiSelect,
-    FlareMessageCapability.mergeForward,
   };
   const destructive = {
     FlareMessageCapability.recall,
     FlareMessageCapability.delete,
-    FlareMessageCapability.report,
   };
   return resolveMessageCapabilities(input)
       .map(
         (id) => FlareMessageAction(
           id: id,
-          group: destructive.contains(id)
-              ? FlareMessageActionGroup.destructive
-              : organize.contains(id)
-              ? FlareMessageActionGroup.organize
-              : primary.contains(id)
-              ? FlareMessageActionGroup.primary
-              : FlareMessageActionGroup.message,
           destructive: destructive.contains(id),
           promoted:
               presentation == FlareMessageActionPresentation.hoverToolbar &&
-              primary.contains(id),
+              toolbar.contains(id),
         ),
       )
       .toList(growable: false);
@@ -411,10 +395,25 @@ enum FlareDesktopShortcutAction {
   copy,
   forward,
   openThread,
+  openSettings,
 }
 
 enum FlareDesktopShortcutScope { global, composer, conversation }
 
+/// Whether [platform] (the running one by default) writes Primary as ⌘.
+bool flarePrimaryIsCommand([TargetPlatform? platform]) =>
+    switch (platform ?? flareTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => true,
+      _ => false,
+    };
+
+/// A Primary shortcut as a tooltip writes it: ⌘K on Apple platforms, Ctrl K
+/// elsewhere.
+String flarePrimaryShortcutLabel(String key, {TargetPlatform? platform}) =>
+    flarePrimaryIsCommand(platform) ? '⌘$key' : 'Ctrl $key';
+
+/// [key] is the key's own text, lower or upper case: `k`, `,`, `escape`,
+/// `arrowup`, `enter`.
 FlareDesktopShortcutAction? resolveDesktopShortcut(
   String key, {
   bool primary = false,
@@ -431,6 +430,8 @@ FlareDesktopShortcutAction? resolveDesktopShortcut(
     return FlareDesktopShortcutAction.newConversation;
   if (primary && shift && normalized == 'd')
     return FlareDesktopShortcutAction.toggleDetails;
+  if (primary && normalized == ',')
+    return FlareDesktopShortcutAction.openSettings;
   if (alt && normalized == 'arrowup')
     return FlareDesktopShortcutAction.previousConversation;
   if (alt && normalized == 'arrowdown')

@@ -1,0 +1,13 @@
+{
+  "note": "Shared truth for root navigation visits in the four kits (Vue FlareIMAppKit, Flutter FlareIMAppKit, SwiftUI IMAppKitView, Compose IMAppKit). resolveNavigationVisit(items, active, visited) returns the root to show and the visit list, oldest first, with the shown root last. A root whose item is gone (for example moments after moments.enabled turns off) is dropped from the list. If it was the active root, the most recently visited root that still exists takes over, else the first item (messages). When the result's active differs from the input, the kit asks the host to navigate there. With no items (the configuration has not loaded) every root counts as present, so the active root and the visits are all kept.",
+  "cases": [
+    { "id": "keep-active", "items": ["messages", "contacts", "moments", "me"], "active": "contacts", "visited": ["messages"], "expected": { "active": "contacts", "visited": ["messages", "contacts"] } },
+    { "id": "revisit-moves-to-end", "items": ["messages", "contacts", "moments", "me"], "active": "messages", "visited": ["messages", "contacts"], "expected": { "active": "messages", "visited": ["contacts", "messages"] } },
+    { "id": "removed-active-falls-back-to-latest-visit", "items": ["messages", "contacts", "me"], "active": "moments", "visited": ["messages", "me", "moments"], "expected": { "active": "me", "visited": ["messages", "me"] } },
+    { "id": "removed-active-without-other-visit-goes-first", "items": ["messages", "contacts", "me"], "active": "moments", "visited": ["moments"], "expected": { "active": "messages", "visited": ["messages"] } },
+    { "id": "removed-visit-is-dropped", "items": ["messages", "contacts", "me"], "active": "contacts", "visited": ["messages", "moments", "contacts"], "expected": { "active": "contacts", "visited": ["messages", "contacts"] } },
+    { "id": "first-visit", "items": ["messages", "contacts", "me"], "active": "messages", "visited": [], "expected": { "active": "messages", "visited": ["messages"] } },
+    { "id": "no-items-keeps-active", "items": [], "active": "messages", "visited": ["messages"], "expected": { "active": "messages", "visited": ["messages"] } },
+    { "id": "no-items-keeps-visits", "items": [], "active": "contacts", "visited": ["messages", "me"], "expected": { "active": "contacts", "visited": ["messages", "me", "contacts"] } }
+  ]
+}

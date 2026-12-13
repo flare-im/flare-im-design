@@ -369,7 +369,7 @@ class OverlayInteractionTest {
         val screenWidth = instrumentation.targetContext.resources.configuration.screenWidthDp.dp
         val palette = pane("命令").getUnclippedBoundsInRoot()
         assertTrue("never wider than the window minus its margins", palette.right - palette.left <= screenWidth - FlareSizes.spacingXl * 2 + 1.dp)
-        assertTrue("never wider than the token cap", palette.right - palette.left <= FlareSizes.bubbleMaxWidth + 1.dp)
+        assertTrue("never wider than the modal cap", palette.right - palette.left <= FlareSizes.componentSheetDialogWidth + 1.dp)
     }
 
     /** With animations on, the drawer plays its slide out and only then tells the host. */

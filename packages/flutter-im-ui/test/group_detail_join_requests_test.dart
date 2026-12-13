@@ -81,6 +81,16 @@ void main() {
     expect(find.descendant(of: sheet, matching: find.text('Ann')), findsOne);
     expect(find.descendant(of: sheet, matching: find.text('Ben')), findsOne);
 
+    final avatars = find.descendant(
+      of: sheet,
+      matching: find.byType(FlareAvatar),
+    );
+    expect(avatars, findsNWidgets(2));
+    expect(
+      tester.getSize(avatars.first),
+      const Size.square(FlareSizes.avatarSize),
+    );
+
     // Answering keeps the row, its buttons off, until the host reloads.
     Finder approveOf(String name) => find.descendant(
       of: find.ancestor(of: find.text(name), matching: find.byType(ListTile)),

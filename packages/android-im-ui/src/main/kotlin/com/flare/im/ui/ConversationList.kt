@@ -3,16 +3,23 @@ package com.flare.im.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+
+/** The lazy column is a focus group. Register the result inside it, on the first visible row. */
+internal val LocalConversationResultFocus = compositionLocalOf<FocusRequester?> { null }
 
 /**
  * The inbox — a lazily rendered list of [ConversationRow]s. Spec:
@@ -33,6 +40,8 @@ fun ConversationList(
     draftLabel: String? = null,
     mentionLabel: String? = null,
     emptyDescription: String? = null,
+    /** Hoist the anchor for navigation, including a return to the top of an already visible root. */
+    listState: LazyListState = rememberLazyListState(),
     onSelect: ((ConversationRowData) -> Unit)? = null,
     onLongPress: ((ConversationRowData) -> Unit)? = null,
 ) {
@@ -41,22 +50,28 @@ fun ConversationList(
     if (items.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (loading) {
-                CircularProgressIndicator()
+                BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
             } else {
                 EmptyState(title = emptyText, description = emptyDescription)
             }
         }
     } else {
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(items, key = { it.id }) { item ->
-                ConversationRow(
-                    draftLabel = draftLabel,
-                    mentionLabel = mentionLabel,
-                    item = item,
-                    active = item.id == activeId,
-                    onSelect = onSelect?.let { cb -> { cb(item) } },
-                    onLongPress = onLongPress?.let { cb -> { cb(item) } },
-                )
+        val result = LocalConversationResultFocus.current
+        val first = remember(result, listState) { listState.firstVisibleItemIndex.coerceAtMost(items.lastIndex) }
+        LazyColumn(Modifier.fillMaxSize(), state = listState) {
+            itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                val target = if (index == first && result != null && onSelect != null)
+                    Modifier.focusRequester(result).focusProperties { canFocus = true } else Modifier
+                Box(target) {
+                    ConversationRow(
+                        draftLabel = draftLabel,
+                        mentionLabel = mentionLabel,
+                        item = item,
+                        active = item.id == activeId,
+                        onSelect = onSelect?.let { cb -> { cb(item) } },
+                        onLongPress = onLongPress?.let { cb -> { cb(item) } },
+                    )
+                }
             }
         }
     }
@@ -91,7 +106,7 @@ fun <T> ConversationListContainer(
     if (items.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when {
-                loading -> CircularProgressIndicator()
+                loading -> BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
                 empty != null -> empty()
                 else -> EmptyState(title = emptyText, description = emptyDescription)
             }

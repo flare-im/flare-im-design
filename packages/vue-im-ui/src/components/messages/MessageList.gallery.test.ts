@@ -6,6 +6,7 @@ import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import ImagePreviewModal from "../message-preview/ImagePreviewModal.vue";
 import MessageList from "./MessageList.vue";
+import { formatMessageTime } from "../../shared/timeline-label";
 
 function message(id: string, minute: number, content: Record<string, unknown>): MessageLike {
   const createdAt = 1_736_922_600_000 + minute * 60_000;
@@ -113,6 +114,71 @@ describe("MessageList image gallery", () => {
     expect(shownSrc()).toBe("https://cdn.example/1.jpg");
     expect(modal()?.querySelector(".image-preview-modal__position")).toBeNull();
     expect(modal()?.querySelector(".image-preview-modal__page")).toBeNull();
+    host.unmount();
+  });
+
+  // P6-9: the preview names who sent each picture and when, and a thumbnail strip follows the one on screen.
+  it("names each picture's sender and time and pages from the thumbnail strip", async () => {
+    const other = { ...message("4", 3, { contentType: "image", image: { source: { url: "https://cdn.example/4.jpg" } } }), senderId: "max", senderDisplayName: "" };
+    const host = mountList([...timeline, other]);
+    await flushPromises();
+    await host.findAll("button.fm-album__open")[0].trigger("click");
+    await flushPromises();
+
+    expect(modal()?.querySelector(".image-preview-modal__author")?.textContent).toBe("Ivy");
+    expect(modal()?.querySelector(".image-preview-modal__time")?.textContent).toContain(formatMessageTime(timeline[2].createdAt, "en-US"));
+    const thumbs = () => [...modal()!.querySelectorAll<HTMLButtonElement>(".image-preview-modal__thumb")];
+    expect(thumbs().map((thumb) => thumb.getAttribute("aria-label"))).toEqual(["1 of 4", "2 of 4", "3 of 4", "4 of 4"]);
+    expect(thumbs()[1].getAttribute("aria-current")).toBe("true");
+    expect(thumbs()[0].querySelector("img")?.getAttribute("src")).toBe("https://cdn.example/1.jpg");
+
+    thumbs()[3].click();
+    await flushPromises();
+    expect(position()).toBe("4 / 4");
+    expect(shownSrc()).toBe("https://cdn.example/4.jpg");
+    // A sender without a display name is named by id.
+    expect(modal()?.querySelector(".image-preview-modal__author")?.textContent).toBe("max");
+    expect(thumbs()[3].getAttribute("aria-current")).toBe("true");
+    expect(thumbs()[1].hasAttribute("aria-current")).toBe(false);
+
+    await press("ArrowLeft");
+    await flushPromises();
+    expect(thumbs()[2].getAttribute("aria-current")).toBe("true");
+    host.unmount();
+  });
+
+  it("draws no strip for a picture alone", async () => {
+    const host = mountList([timeline[0]]);
+    await flushPromises();
+    await host.get("button.fm-img").trigger("click");
+    await flushPromises();
+    expect(modal()?.querySelector(".image-preview-modal__strip")).toBeNull();
+    host.unmount();
+  });
+
+  // P6-8: with the host's save, an album picture's preview key saves that picture through it and, once saved,
+  // shows it in its folder — not a second browser download.
+  it("saves and locates an album picture through the host's save", async () => {
+    const calls: unknown[][] = [];
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+      slots: { default: () => h(MessageList as Component, {
+        currentUserId: "me", hasOlder: false, messages: timeline,
+        menuConfig: { resolveMediaAction: (ctx: { pictureIndex?: number }) => (ctx.pictureIndex === 1 ? "locate" : "save") },
+        onMediaAction: (...args: unknown[]) => calls.push(args),
+      }) },
+    });
+    await flushPromises();
+    await host.findAll("button.fm-album__open")[0].trigger("click");
+    await flushPromises();
+    pageKey("Download image")!.click();
+    expect(calls).toEqual([["server-3", "download", 0]]);
+
+    pageKey("Next image")!.click();
+    await flushPromises();
+    expect(pageKey("Download image")).toBeFalsy();
+    pageKey("Show in folder")!.click();
+    expect(calls.at(-1)).toEqual(["server-3", "openFolder", 1]);
     host.unmount();
   });
 });

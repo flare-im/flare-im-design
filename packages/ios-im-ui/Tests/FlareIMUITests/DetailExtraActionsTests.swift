@@ -7,18 +7,22 @@ import XCTest
 /// kit draws it in place, reporting the id back.
 final class DetailExtraActionsTests: XCTestCase {
     @MainActor
-    func testAContactDetailDrawsHostActionsAndReportsTheId() throws {
+    func testAContactDetailOffersHostActionsInMoreAndReportsTheId() throws {
         var reported: [String] = []
         let view = FlareContactDetail(
             contact: Contact(id: "u1", name: "Ada Chen"),
             extraActions: [
-                FlareDetailExtraAction(id: "report", label: "举报", danger: true),
-                FlareDetailExtraAction(id: "share", label: "分享名片"),
+                FlareDetailExtraAction(id: "report", label: FlareStrings().report, danger: true),
+                FlareDetailExtraAction(id: "share", label: FlareStrings().myInviteShare),
             ],
             onExtraAction: { reported.append($0) })
 
-        try view.inspect().find(button: "举报").tap()
-        XCTAssertNoThrow(try view.inspect().find(button: "分享名片"))
+        XCTAssertThrowsError(try view.inspect().find(button: FlareStrings().report))
+        XCTAssertThrowsError(try view.inspect().find(button: FlareStrings().myInviteShare))
+        let menu = try view.inspect().find(ActionMenuView<FlareContactDetail.MoreLabel>.self).actualView()
+        let surface = try menu.panel(.openActions).rows.inspect()
+        try surface.find(button: FlareStrings().report).tap()
+        XCTAssertNoThrow(try surface.find(button: FlareStrings().myInviteShare))
         XCTAssertEqual(reported, ["report"])
     }
 

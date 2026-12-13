@@ -68,7 +68,7 @@ class FlareStrings {
     // en: No contacts yet
     this.noContacts = '暂无联系人',
     this.noResults = '未找到结果',
-    this.noMessages = '暂无消息',
+    this.messageListEmpty = '还没有消息',
     this.noContent = '暂无内容',
     // 通用动作
     this.close = '关闭',
@@ -114,9 +114,10 @@ class FlareStrings {
     this.messagePending = '等待发送',
     this.messageSending = '发送中',
     this.messageSent = '已发送',
-    this.messageRead = '已读',
     this.messageFailed = '发送失败',
-    this.messageReadSummaryUnread = '{count} 人未读',
+    this.messagePeerRead = '对方已读',
+    this.messageReadRing = '{read} 人已读，{unread} 人未读',
+    this.messageReadRingOpen = '查看群消息回执',
     this.messageReadSummaryAllRead = '全部已读',
     this.messageSendFailedRetry = '发送失败，重试',
     this.messageDeleted = '消息已删除',
@@ -248,7 +249,7 @@ class FlareStrings {
     this.callRecordJoin = '加入',
     this.callRecordCallBack = '回拨',
     this.callRecordConfirmCallBack = '确认回拨此通话？',
-    // 已读名单状态与分页、红包已退回、「我」页菜单（flareMeMenuSections）、合并转发记录。
+    // 已读名单状态与分页、红包已退回、「我」页菜单（flareMePage）、合并转发记录。
     // `{count}`、`{title}`、`{subtitle}` 由组件替换；*One 字段是复数 one 形态（flarePlural）。
     // 已读名单的纯文字标签（无摘要人数）、状态与分页；红包已退回；「我」页菜单；合并转发记录（*One 是复数 one 形态，flarePlural 选用）；指针菜单读取中
     this.readReceiptRead = '已读',
@@ -540,6 +541,8 @@ class FlareStrings {
     this.showTranscript = '转文字',
     this.recent = '最近',
     this.searchEmoji = '搜索表情',
+    this.emojiRecent = '最近使用',
+    this.stickerTapToSend = '点按即发送',
     this.noMatchingEmoji = '没有匹配的表情',
     this.emptyStickerPack = '该表情包暂无贴纸',
     this.sticker = '贴纸',
@@ -581,6 +584,9 @@ class FlareStrings {
     this.download = '下载',
     // en: Show in folder
     this.showInFolder = '在文件夹中显示',
+    this.mediaFileMoved = '文件已移走',
+    this.mediaResave = '重新保存',
+    this.mediaDownloadFailed = '下载失败',
     // en: Downloading
     this.downloading = '下载中',
     // en: Downloaded
@@ -728,7 +734,8 @@ class FlareStrings {
     this.composerCancelEdit = '取消编辑',
     this.composerSaveEdit = '保存编辑',
     this.composerEditingPlaceholder = '编辑这条消息',
-    this.composerVoice = '按住 说话',
+    this.composerVoice = '语音',
+    this.voiceHoldButtonLabel = '按住 说话',
     this.composerVoiceRecording = '松开发送 · 上滑取消',
     this.composerVoiceCancel = '松开手指，取消发送',
     this.composerBold = '粗体',
@@ -748,13 +755,18 @@ class FlareStrings {
     this.composerMention = '提及',
     this.composerVoiceInput = '语音',
     this.composerRichText = '富文本',
+    this.composerMore = '更多功能',
     this.composerExpandInput = '展开输入',
+    this.composerCollapseInput = '缩小输入框',
     // InlineVoice（录音条）
     this.inlineVoiceMicrophoneUnavailable = '无法使用麦克风，请检查权限',
-    this.inlineVoiceSendFailed = '发送失败，可重试',
+    this.inlineVoiceComposerSendFailed = '发送失败，请重试',
     this.inlineVoiceKeyboard = '返回键盘并删除录音',
     this.inlineVoicePause = '暂停录音',
     this.inlineVoiceStart = '开始录音',
+    this.voiceMaxDuration = '最长 {seconds} 秒',
+    this.voiceTooShort = '说话时间太短',
+    this.voiceDiscardConfirm = '放弃这段录音？',
     this.inlineVoicePreview = '试听 / 暂停',
     this.inlineVoiceResume = '继续录音',
     this.inlineVoiceDiscard = '删除录音',
@@ -796,6 +808,8 @@ class FlareStrings {
     this.previewCard = '[名片]',
     // en: [Contact] {label}
     this.previewCardNamed = _previewCardNamed,
+    this.cardPersonal = '个人名片',
+    this.cardGroupReadOnly = '群名片 · 仅供查看',
     // en: [Sticker]
     this.previewSticker = '[贴纸]',
     // en: [Emoji]
@@ -1067,6 +1081,11 @@ class FlareStrings {
     this.messageActionSave = '保存',
     this.messageActionEdit = '编辑',
     this.messageActionDelete = '删除',
+    this.messageActionDeleteSelf = '为自己删除',
+    this.messageActionDeleteForMembers = '为群成员删除',
+    this.messageActionLocate = '查看保存位置',
+    this.messageActionScan = '扫一扫',
+    this.messageActionReactions = '表情回应',
     this.conversationDetailsMessages = '消息',
     this.conversationDetailsMute = '消息免打扰',
     this.conversationDetailsPin = '置顶会话',
@@ -1193,7 +1212,7 @@ class FlareStrings {
     this.momentsVisibilityEmpty = '名单为空',
     this.momentsVisibilityRemove = '移出',
     // en: Add to list
-    this.momentsVisibilityAdd = '添加到名单',
+    this.momentsVisibilityRuleListAdd = '添加到名单',
     // en: Search messages
     this.conversationHeaderSearch = '搜索消息',
     // en: Start audio call
@@ -1637,7 +1656,7 @@ class FlareStrings {
   // en: No contacts yet
   final String noContacts;
   final String noResults;
-  final String noMessages;
+  final String messageListEmpty;
   final String noContent;
   // 通用动作
   final String close;
@@ -1694,9 +1713,10 @@ class FlareStrings {
   final String messagePending;
   final String messageSending;
   final String messageSent;
-  final String messageRead;
   final String messageFailed;
-  final String messageReadSummaryUnread;
+  final String messagePeerRead;
+  final String messageReadRing;
+  final String messageReadRingOpen;
   final String messageReadSummaryAllRead;
   final String messageSendFailedRetry;
   final String messageDeleted;
@@ -1837,7 +1857,7 @@ class FlareStrings {
   final String callRecordCallBack;
   final String callRecordConfirmCallBack;
 
-  // 已读名单状态与分页、红包已退回、「我」页菜单（flareMeMenuSections）、合并转发记录。
+  // 已读名单状态与分页、红包已退回、「我」页菜单（flareMePage）、合并转发记录。
   // `{count}`、`{title}`、`{subtitle}` 由组件替换；*One 字段是复数 one 形态（flarePlural）。
   // 已读名单的纯文字标签（无摘要人数）、状态与分页；红包已退回；「我」页菜单；合并转发记录（*One 是复数 one 形态，flarePlural 选用）；指针菜单读取中
   final String readReceiptRead;
@@ -2163,6 +2183,8 @@ class FlareStrings {
   final String showTranscript;
   final String recent;
   final String searchEmoji;
+  final String emojiRecent;
+  final String stickerTapToSend;
   final String noMatchingEmoji;
   final String emptyStickerPack;
   final String sticker;
@@ -2208,6 +2230,9 @@ class FlareStrings {
   // en: Show in folder
   /// A saved file's key: shows it in its folder (desktop), or where it was saved.
   final String showInFolder;
+  final String mediaFileMoved;
+  final String mediaResave;
+  final String mediaDownloadFailed;
 
   // en: Downloading
   /// A media download in progress, and one that finished.
@@ -2369,6 +2394,7 @@ class FlareStrings {
   final String composerSaveEdit;
   final String composerEditingPlaceholder;
   final String composerVoice;
+  final String voiceHoldButtonLabel;
   final String composerVoiceRecording;
   final String composerVoiceCancel;
   final String composerBold;
@@ -2388,13 +2414,18 @@ class FlareStrings {
   final String composerMention;
   final String composerVoiceInput;
   final String composerRichText;
+  final String composerMore;
   final String composerExpandInput;
+  final String composerCollapseInput;
   // InlineVoice（录音条）
   final String inlineVoiceMicrophoneUnavailable;
-  final String inlineVoiceSendFailed;
+  final String inlineVoiceComposerSendFailed;
   final String inlineVoiceKeyboard;
   final String inlineVoicePause;
   final String inlineVoiceStart;
+  final String voiceMaxDuration;
+  final String voiceTooShort;
+  final String voiceDiscardConfirm;
   final String inlineVoicePreview;
   final String inlineVoiceResume;
   final String inlineVoiceDiscard;
@@ -2446,6 +2477,8 @@ class FlareStrings {
   final String previewCard;
   // en: [Contact] {label}
   final String Function(String label) previewCardNamed;
+  final String cardPersonal;
+  final String cardGroupReadOnly;
   // en: [Sticker]
   final String previewSticker;
   // en: [Emoji]
@@ -2734,6 +2767,11 @@ class FlareStrings {
   final String messageActionSave;
   final String messageActionEdit;
   final String messageActionDelete;
+  final String messageActionDeleteSelf;
+  final String messageActionDeleteForMembers;
+  final String messageActionLocate;
+  final String messageActionScan;
+  final String messageActionReactions;
   final String conversationDetailsMessages;
   final String conversationDetailsMute;
   final String conversationDetailsPin;
@@ -2862,7 +2900,7 @@ class FlareStrings {
 
   // en: Add to list
   /// The visibility rule list's control that adds a person to the rule.
-  final String momentsVisibilityAdd;
+  final String momentsVisibilityRuleListAdd;
   // en: Search messages
   final String conversationHeaderSearch;
   // en: Start audio call
@@ -3327,7 +3365,7 @@ class FlareStrings {
     String? cancelReply,
     String? noContacts,
     String? noResults,
-    String? noMessages,
+    String? messageListEmpty,
     String? noContent,
     String? close,
     String? drawerLabel,
@@ -3357,9 +3395,10 @@ class FlareStrings {
     String? messagePending,
     String? messageSending,
     String? messageSent,
-    String? messageRead,
     String? messageFailed,
-    String? messageReadSummaryUnread,
+    String? messagePeerRead,
+    String? messageReadRing,
+    String? messageReadRingOpen,
     String? messageReadSummaryAllRead,
     String? messageSendFailedRetry,
     String? messageDeleted,
@@ -3747,6 +3786,8 @@ class FlareStrings {
     String? showTranscript,
     String? recent,
     String? searchEmoji,
+    String? emojiRecent,
+    String? stickerTapToSend,
     String? noMatchingEmoji,
     String? emptyStickerPack,
     String? sticker,
@@ -3781,6 +3822,9 @@ class FlareStrings {
     String? pause,
     String? download,
     String? showInFolder,
+    String? mediaFileMoved,
+    String? mediaResave,
+    String? mediaDownloadFailed,
     String? downloading,
     String? downloaded,
     String? voicePlaybackFailed,
@@ -3908,6 +3952,7 @@ class FlareStrings {
     String? composerSaveEdit,
     String? composerEditingPlaceholder,
     String? composerVoice,
+    String? voiceHoldButtonLabel,
     String? composerVoiceRecording,
     String? composerVoiceCancel,
     String? composerBold,
@@ -3927,12 +3972,17 @@ class FlareStrings {
     String? composerMention,
     String? composerVoiceInput,
     String? composerRichText,
+    String? composerMore,
     String? composerExpandInput,
+    String? composerCollapseInput,
     String? inlineVoiceMicrophoneUnavailable,
-    String? inlineVoiceSendFailed,
+    String? inlineVoiceComposerSendFailed,
     String? inlineVoiceKeyboard,
     String? inlineVoicePause,
     String? inlineVoiceStart,
+    String? voiceMaxDuration,
+    String? voiceTooShort,
+    String? voiceDiscardConfirm,
     String? inlineVoicePreview,
     String? inlineVoiceResume,
     String? inlineVoiceDiscard,
@@ -3956,6 +4006,8 @@ class FlareStrings {
     String Function(String label)? previewLocationNamed,
     String? previewCard,
     String Function(String label)? previewCardNamed,
+    String? cardPersonal,
+    String? cardGroupReadOnly,
     String? previewSticker,
     String? previewEmoji,
     String? previewQuote,
@@ -4161,6 +4213,11 @@ class FlareStrings {
     String? messageActionSave,
     String? messageActionEdit,
     String? messageActionDelete,
+    String? messageActionDeleteSelf,
+    String? messageActionDeleteForMembers,
+    String? messageActionLocate,
+    String? messageActionScan,
+    String? messageActionReactions,
     String? conversationDetailsMessages,
     String? conversationDetailsMute,
     String? conversationDetailsPin,
@@ -4283,7 +4340,7 @@ class FlareStrings {
     String? momentsVisibilityMuteHint,
     String? momentsVisibilityEmpty,
     String? momentsVisibilityRemove,
-    String? momentsVisibilityAdd,
+    String? momentsVisibilityRuleListAdd,
     String? conversationHeaderSearch,
     String? conversationHeaderAudioCall,
     String? conversationHeaderVideoCall,
@@ -4533,7 +4590,7 @@ class FlareStrings {
       cancelReply: cancelReply ?? this.cancelReply,
       noContacts: noContacts ?? this.noContacts,
       noResults: noResults ?? this.noResults,
-      noMessages: noMessages ?? this.noMessages,
+      messageListEmpty: messageListEmpty ?? this.messageListEmpty,
       noContent: noContent ?? this.noContent,
       close: close ?? this.close,
       drawerLabel: drawerLabel ?? this.drawerLabel,
@@ -4563,9 +4620,10 @@ class FlareStrings {
       messagePending: messagePending ?? this.messagePending,
       messageSending: messageSending ?? this.messageSending,
       messageSent: messageSent ?? this.messageSent,
-      messageRead: messageRead ?? this.messageRead,
       messageFailed: messageFailed ?? this.messageFailed,
-      messageReadSummaryUnread: messageReadSummaryUnread ?? this.messageReadSummaryUnread,
+      messagePeerRead: messagePeerRead ?? this.messagePeerRead,
+      messageReadRing: messageReadRing ?? this.messageReadRing,
+      messageReadRingOpen: messageReadRingOpen ?? this.messageReadRingOpen,
       messageReadSummaryAllRead: messageReadSummaryAllRead ?? this.messageReadSummaryAllRead,
       messageSendFailedRetry: messageSendFailedRetry ?? this.messageSendFailedRetry,
       messageDeleted: messageDeleted ?? this.messageDeleted,
@@ -4953,6 +5011,8 @@ class FlareStrings {
       showTranscript: showTranscript ?? this.showTranscript,
       recent: recent ?? this.recent,
       searchEmoji: searchEmoji ?? this.searchEmoji,
+      emojiRecent: emojiRecent ?? this.emojiRecent,
+      stickerTapToSend: stickerTapToSend ?? this.stickerTapToSend,
       noMatchingEmoji: noMatchingEmoji ?? this.noMatchingEmoji,
       emptyStickerPack: emptyStickerPack ?? this.emptyStickerPack,
       sticker: sticker ?? this.sticker,
@@ -4987,6 +5047,9 @@ class FlareStrings {
       pause: pause ?? this.pause,
       download: download ?? this.download,
       showInFolder: showInFolder ?? this.showInFolder,
+      mediaFileMoved: mediaFileMoved ?? this.mediaFileMoved,
+      mediaResave: mediaResave ?? this.mediaResave,
+      mediaDownloadFailed: mediaDownloadFailed ?? this.mediaDownloadFailed,
       downloading: downloading ?? this.downloading,
       downloaded: downloaded ?? this.downloaded,
       voicePlaybackFailed: voicePlaybackFailed ?? this.voicePlaybackFailed,
@@ -5114,6 +5177,7 @@ class FlareStrings {
       composerSaveEdit: composerSaveEdit ?? this.composerSaveEdit,
       composerEditingPlaceholder: composerEditingPlaceholder ?? this.composerEditingPlaceholder,
       composerVoice: composerVoice ?? this.composerVoice,
+      voiceHoldButtonLabel: voiceHoldButtonLabel ?? this.voiceHoldButtonLabel,
       composerVoiceRecording: composerVoiceRecording ?? this.composerVoiceRecording,
       composerVoiceCancel: composerVoiceCancel ?? this.composerVoiceCancel,
       composerBold: composerBold ?? this.composerBold,
@@ -5133,12 +5197,17 @@ class FlareStrings {
       composerMention: composerMention ?? this.composerMention,
       composerVoiceInput: composerVoiceInput ?? this.composerVoiceInput,
       composerRichText: composerRichText ?? this.composerRichText,
+      composerMore: composerMore ?? this.composerMore,
       composerExpandInput: composerExpandInput ?? this.composerExpandInput,
+      composerCollapseInput: composerCollapseInput ?? this.composerCollapseInput,
       inlineVoiceMicrophoneUnavailable: inlineVoiceMicrophoneUnavailable ?? this.inlineVoiceMicrophoneUnavailable,
-      inlineVoiceSendFailed: inlineVoiceSendFailed ?? this.inlineVoiceSendFailed,
+      inlineVoiceComposerSendFailed: inlineVoiceComposerSendFailed ?? this.inlineVoiceComposerSendFailed,
       inlineVoiceKeyboard: inlineVoiceKeyboard ?? this.inlineVoiceKeyboard,
       inlineVoicePause: inlineVoicePause ?? this.inlineVoicePause,
       inlineVoiceStart: inlineVoiceStart ?? this.inlineVoiceStart,
+      voiceMaxDuration: voiceMaxDuration ?? this.voiceMaxDuration,
+      voiceTooShort: voiceTooShort ?? this.voiceTooShort,
+      voiceDiscardConfirm: voiceDiscardConfirm ?? this.voiceDiscardConfirm,
       inlineVoicePreview: inlineVoicePreview ?? this.inlineVoicePreview,
       inlineVoiceResume: inlineVoiceResume ?? this.inlineVoiceResume,
       inlineVoiceDiscard: inlineVoiceDiscard ?? this.inlineVoiceDiscard,
@@ -5162,6 +5231,8 @@ class FlareStrings {
       previewLocationNamed: previewLocationNamed ?? this.previewLocationNamed,
       previewCard: previewCard ?? this.previewCard,
       previewCardNamed: previewCardNamed ?? this.previewCardNamed,
+      cardPersonal: cardPersonal ?? this.cardPersonal,
+      cardGroupReadOnly: cardGroupReadOnly ?? this.cardGroupReadOnly,
       previewSticker: previewSticker ?? this.previewSticker,
       previewEmoji: previewEmoji ?? this.previewEmoji,
       previewQuote: previewQuote ?? this.previewQuote,
@@ -5367,6 +5438,11 @@ class FlareStrings {
       messageActionSave: messageActionSave ?? this.messageActionSave,
       messageActionEdit: messageActionEdit ?? this.messageActionEdit,
       messageActionDelete: messageActionDelete ?? this.messageActionDelete,
+      messageActionDeleteSelf: messageActionDeleteSelf ?? this.messageActionDeleteSelf,
+      messageActionDeleteForMembers: messageActionDeleteForMembers ?? this.messageActionDeleteForMembers,
+      messageActionLocate: messageActionLocate ?? this.messageActionLocate,
+      messageActionScan: messageActionScan ?? this.messageActionScan,
+      messageActionReactions: messageActionReactions ?? this.messageActionReactions,
       conversationDetailsMessages: conversationDetailsMessages ?? this.conversationDetailsMessages,
       conversationDetailsMute: conversationDetailsMute ?? this.conversationDetailsMute,
       conversationDetailsPin: conversationDetailsPin ?? this.conversationDetailsPin,
@@ -5489,7 +5565,7 @@ class FlareStrings {
       momentsVisibilityMuteHint: momentsVisibilityMuteHint ?? this.momentsVisibilityMuteHint,
       momentsVisibilityEmpty: momentsVisibilityEmpty ?? this.momentsVisibilityEmpty,
       momentsVisibilityRemove: momentsVisibilityRemove ?? this.momentsVisibilityRemove,
-      momentsVisibilityAdd: momentsVisibilityAdd ?? this.momentsVisibilityAdd,
+      momentsVisibilityRuleListAdd: momentsVisibilityRuleListAdd ?? this.momentsVisibilityRuleListAdd,
       conversationHeaderSearch: conversationHeaderSearch ?? this.conversationHeaderSearch,
       conversationHeaderAudioCall: conversationHeaderAudioCall ?? this.conversationHeaderAudioCall,
       conversationHeaderVideoCall: conversationHeaderVideoCall ?? this.conversationHeaderVideoCall,

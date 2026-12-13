@@ -5,7 +5,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.isActive
@@ -41,6 +44,10 @@ class FlareMessageListState(
     /** The composed list this handle is answering for, or null while none is. */
     private var owner: Any? = null
 
+    /** The recorder takes exclusive use of voice while capturing or playing its preview. */
+    internal var voice: FlareVoicePlayback? by mutableStateOf(null)
+        private set
+
     /** Row index by message id, as the list last laid the thread out. */
     private var rowIndexById: Map<String, Int> = emptyMap()
 
@@ -59,11 +66,13 @@ class FlareMessageListState(
         rowIndexById: Map<String, Int>,
         reducedMotion: Boolean,
         onLocated: ((Int) -> Unit)? = null,
+        voice: FlareVoicePlayback? = null,
     ) {
         this.owner = owner
         this.rowIndexById = rowIndexById
         this.reducedMotion = reducedMotion
         this.onLocated = onLocated
+        this.voice = voice
     }
 
     /** That list left composition. A list that replaced it already owns the handle and keeps it. */
@@ -72,6 +81,7 @@ class FlareMessageListState(
         this.owner = null
         this.rowIndexById = emptyMap()
         this.onLocated = null
+        this.voice = null
     }
 
     /**

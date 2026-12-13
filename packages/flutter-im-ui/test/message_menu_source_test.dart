@@ -1,6 +1,7 @@
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// FlareMessageList.menu: the long-press sheet and the pointer menu are drawn
@@ -27,7 +28,6 @@ const _report = FlareMessageMenuEntry(
   id: 'report',
   label: '举报',
   icon: 'report',
-  group: FlareMessageMenuGroup.destructive,
 );
 
 class _Host extends StatefulWidget {
@@ -147,28 +147,51 @@ void main() {
       'reply',
       'mark',
       'copy',
-      'delete',
+      'deleteSelf',
       'report',
     ]);
     final items = flareMessagePointerMenuItems(entries, strings);
-    // Reply and copy first; delete then the host's destructive report close the menu as one danger group.
+    // The sheet's three sections (P5-1): reply and copy quick, mark and the
+    // host's report in the list, delete alone in the red section.
     expect(items.map((i) => i.id), [
       'reply',
       'copy',
       'mark',
-      'delete',
       'report',
+      'deleteSelf',
     ]);
-    expect(items.where((i) => i.danger).map((i) => i.id), ['delete', 'report']);
-    expect(
-      items.where((i) => i.danger).every((i) => i.group == 'danger'),
-      isTrue,
+    expect(items.where((i) => i.danger).map((i) => i.id), ['deleteSelf']);
+    expect(items.map((i) => i.group), [
+      'quick',
+      'quick',
+      'list',
+      'list',
+      'danger',
+    ]);
+  });
+
+  test('with reactions the first section ends with the reactions row', () {
+    final items = flareMessagePointerMenuItems(
+      source.entriesFor(message, strings),
+      strings,
+      reactions: true,
     );
-    expect(items.where((i) => !i.danger).every((i) => i.group == null), isTrue);
+    expect(items.map((i) => i.id), [
+      'reply',
+      'copy',
+      FlareMessageMenuSource.reactionsEntryId,
+      'mark',
+      'report',
+      'deleteSelf',
+    ]);
+    final row = items[2];
+    expect(row.label, strings.messageActionReactions);
+    expect(row.group, 'quick');
+    expect(row.submenu, isTrue);
   });
 
   test(
-    'the pointer menu reads in order of use and ends with recall and delete as one danger group',
+    'the pointer menu has the sheet\'s sections and ends with recall and delete as one danger group',
     () {
       final entries = messageMenuEntries(
         const FlareMessageActionAvailability(
@@ -185,17 +208,17 @@ void main() {
       final items = flareMessagePointerMenuItems(entries, strings);
       expect(items.map((i) => i.id), [
         'reply',
-        'copy',
         'forward',
+        'copy',
         'pin',
-        'pinSelf',
         'mark',
+        'pinSelf',
         'recall',
-        'delete',
+        'deleteSelf',
       ]);
       expect(items.where((i) => i.danger).map((i) => i.id), [
         'recall',
-        'delete',
+        'deleteSelf',
       ]);
     },
   );
@@ -357,7 +380,7 @@ void main() {
         await tester.pump();
         expect(find.text(strings.messageMenuLoading), findsNothing);
         expect(find.text(strings.messageActionReply), findsOneWidget);
-        expect(find.text(strings.messageActionDelete), findsOneWidget);
+        expect(find.text(strings.messageActionDeleteSelf), findsOneWidget);
         expect(find.text('举报'), findsOneWidget, reason: 'the host entry');
         expect(
           find.text(strings.messageActionForward),
@@ -397,7 +420,7 @@ void main() {
           buttons: kSecondaryButton,
         );
         await tester.pumpAndSettle();
-        expect(find.text(strings.messageActionDelete), findsOneWidget);
+        expect(find.text(strings.messageActionDeleteSelf), findsOneWidget);
         expect(find.text(strings.messageActionCopy), findsOneWidget);
 
         host.currentState!.change(
@@ -412,7 +435,7 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(
-          find.text(strings.messageActionDelete),
+          find.text(strings.messageActionDeleteSelf),
           findsNothing,
           reason: 'an action the core no longer allows leaves the menu',
         );
@@ -446,7 +469,7 @@ void main() {
           buttons: kSecondaryButton,
         );
         await tester.pumpAndSettle();
-        expect(find.text(strings.messageActionDelete), findsOneWidget);
+        expect(find.text(strings.messageActionDeleteSelf), findsOneWidget);
         expect(log, isEmpty, reason: 'a snapshot was there: nothing to ask');
         final route = ModalRoute.of(tester.element(_pointerMenu));
 
@@ -456,7 +479,7 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(find.text(strings.messageMenuLoading), findsOneWidget);
-        expect(find.text(strings.messageActionDelete), findsNothing);
+        expect(find.text(strings.messageActionDeleteSelf), findsNothing);
         expect(log, ['prefetch m1'], reason: 'the list asks for it itself');
 
         // Redraws while the answer is on its way do not ask again.
@@ -480,7 +503,7 @@ void main() {
         await tester.pump();
         expect(find.text(strings.messageMenuLoading), findsNothing);
         expect(find.text(strings.messageActionUnpin), findsOneWidget);
-        expect(find.text(strings.messageActionDelete), findsNothing);
+        expect(find.text(strings.messageActionDeleteSelf), findsNothing);
         expect(pops.count, 0, reason: 'the menu did not close to refresh');
         expect(ModalRoute.of(tester.element(_pointerMenu)), same(route));
 
@@ -497,6 +520,101 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(log, hasLength(2), reason: 'a closed menu asks for nothing');
+      },
+    );
+
+    testWidgets(
+      'the menu is 184 wide; its reactions row opens the 224 picker in its '
+      'place, and a pick reacts',
+      variant: desktop,
+      (tester) async {
+        final log = <String>[];
+        await tester.pumpWidget(
+          _Host(log: log, snapshots: const {'m1': _snapshot}),
+        );
+        await tester.pump();
+        log.clear();
+        await tester.tapAt(
+          tester.getCenter(find.text('one')),
+          buttons: kSecondaryButton,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSize(_pointerMenu).width,
+          FlareSizes.componentMessageContextMenuWidth,
+        );
+        // A separator between each of the three sections.
+        expect(
+          find.descendant(
+            of: _pointerMenu,
+            matching: find.byWidgetPredicate(
+              (w) => w.runtimeType.toString() == '_ActionMenuSeparator',
+            ),
+          ),
+          findsNWidgets(2),
+        );
+        await tester.tap(find.text(strings.messageActionReactions));
+        await tester.pumpAndSettle();
+        expect(_pointerMenu, findsNothing);
+        expect(find.byType(FlareMessageReactionPicker), findsOneWidget);
+        expect(
+          tester.getSize(find.byType(FlareMessageReactionPicker)).width,
+          FlareSizes.componentMessageReactionPickerWidth,
+        );
+        await tester.tap(find.text(flareQuickReactions.first));
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMessageReactionPicker), findsNothing);
+        expect(log, ['react m1 ${flareQuickReactions.first}']);
+      },
+    );
+
+    testWidgets(
+      'Escape in the picker goes back to the menu',
+      variant: desktop,
+      (tester) async {
+        final log = <String>[];
+        await tester.pumpWidget(
+          _Host(log: log, snapshots: const {'m1': _snapshot}),
+        );
+        await tester.pump();
+        log.clear();
+        await tester.tapAt(
+          tester.getCenter(find.text('one')),
+          buttons: kSecondaryButton,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(strings.messageActionReactions));
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMessageReactionPicker), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMessageReactionPicker), findsNothing);
+        expect(_pointerMenu, findsOneWidget);
+        expect(find.text(strings.messageActionReply), findsOneWidget);
+        expect(log, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'no reactions row when the message cannot take one',
+      variant: desktop,
+      (tester) async {
+        await tester.pumpWidget(
+          _Host(
+            log: <String>[],
+            snapshots: const {
+              'm1': FlareMessageActionAvailability(canReply: true),
+            },
+          ),
+        );
+        await tester.pump();
+        await tester.tapAt(
+          tester.getCenter(find.text('one')),
+          buttons: kSecondaryButton,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(strings.messageActionReply), findsOneWidget);
+        expect(find.text(strings.messageActionReactions), findsNothing);
       },
     );
 

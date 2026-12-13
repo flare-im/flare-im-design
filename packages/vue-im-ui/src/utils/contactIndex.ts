@@ -64,3 +64,14 @@ export function compareContactIndexLetters(left: string, right: string): number 
   if (right === CONTACT_INDEX_OTHER) return -1;
   return left < right ? -1 : 1;
 }
+
+/**
+ * The index letters drawn when only `capacity` keys of the touch-target size fit (P4-7): every letter when they all
+ * fit, else evenly spaced ones that keep the first and the last. The others stay reachable by dragging over the index
+ * and as named buttons for assistive technology.
+ */
+export function contactIndexVisibleLetters(letters: readonly string[], capacity: number): Set<string> {
+  if (!Number.isFinite(capacity) || letters.length <= capacity) return new Set(letters);
+  const slots = Math.max(2, Math.floor(capacity));
+  return new Set(Array.from({ length: slots }, (_, slot) => letters[Math.round((slot * (letters.length - 1)) / (slots - 1))]!));
+}

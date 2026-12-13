@@ -33,6 +33,34 @@ final class ConversationBatchToolbarTests: XCTestCase {
         XCTAssertEqual(summarizeBatchResult(nil), ConversationBatchSummary(succeededCount: 0, failedCount: 0, retryIds: []))
     }
 
+    func testLocalizedSelectionLimitAndResultLabels() {
+        let toolbar = ConversationBatchToolbarView(selectedIds: ["a", "b"], capabilities: caps)
+        let summary = ConversationBatchSummary(succeededCount: 3, failedCount: 2, retryIds: [])
+        let zh = FlareStrings()
+        XCTAssertEqual(toolbar.selectionLimitLabel(1, strings: zh, locale: Locale(identifier: "zh-Hans")), "最多可选 1 项")
+        let chinese = toolbar.resultLabels(summary, strings: zh)
+        XCTAssertEqual(chinese.succeeded, "成功 3 项")
+        XCTAssertEqual(chinese.failed, "2 项失败")
+
+        let en = Locale(identifier: "en-US")
+        XCTAssertEqual(toolbar.selectionLimitLabel(1, strings: .english, locale: en), "Select up to 1 item")
+        XCTAssertEqual(toolbar.selectionLimitLabel(50, strings: .english, locale: en), "Select up to 50 items")
+        let english = toolbar.resultLabels(summary, strings: .english)
+        XCTAssertEqual(english.succeeded, "3 succeeded")
+        XCTAssertEqual(english.failed, "2 failed")
+    }
+
+    func testHostBatchTemplatesUseTheComponentPlaceholder() {
+        let toolbar = ConversationBatchToolbarView(selectedIds: ["a", "b"], capabilities: caps,
+                                                   succeededSummaryText: "OK {n}", failedSummaryText: "Error {n}",
+                                                   maxSelectionText: "Limit {n}")
+        let summary = ConversationBatchSummary(succeededCount: 3, failedCount: 2, retryIds: [])
+        let labels = toolbar.resultLabels(summary, strings: .english)
+        XCTAssertEqual(labels.succeeded, "OK 3")
+        XCTAssertEqual(labels.failed, "Error 2")
+        XCTAssertEqual(toolbar.selectionLimitLabel(1, strings: .english, locale: Locale(identifier: "en")), "Limit 1")
+    }
+
     func testViewConstructsWithAllStates() {
         let result = ConversationBatchResult(succeeded: ["a"], failed: [ConversationBatchFailure(id: "b", title: "b", reason: "r")])
         _ = ConversationBatchToolbarView(selectedIds: [], capabilities: caps).body

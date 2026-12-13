@@ -1,4 +1,5 @@
 import XCTest
+import ViewInspector
 @testable import FlareIMUI
 
 final class ScreenShareTests: XCTestCase {
@@ -54,6 +55,22 @@ final class ScreenShareTests: XCTestCase {
         for state in FlareScreenShareState.allCases {
             XCTAssertNotNil(flareIconMap[screenShareIconName(state)], "\(state) icon resolves")
         }
+    }
+
+    @MainActor
+    func testSharingOffersOnlyTheKitStopActionAndLocksItWhileBusy() throws {
+        var stops = 0
+        for busy in [true, false] {
+            let panel = ScreenShareView(state: .sharing, sourceLabel: "window", busy: busy,
+                                        onStart: { XCTFail() }, onStop: { stops += 1 }, onCancel: { XCTFail() })
+            let view = try panel.inspect()
+            XCTAssertEqual(view.findAll(ButtonView.self).count, 1)
+            XCTAssertNoThrow(try view.find(text: "window"))
+            let button = try view.find(button: FlareStrings().screenShareStop)
+            XCTAssertEqual(button.isDisabled(), busy)
+            if !busy { try button.tap() }
+        }
+        XCTAssertEqual(stops, 1)
     }
 
     func testViewBuildsForEveryState() {

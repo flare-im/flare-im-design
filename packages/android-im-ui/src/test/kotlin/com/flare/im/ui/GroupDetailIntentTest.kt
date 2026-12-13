@@ -22,6 +22,19 @@ class GroupDetailIntentTest {
         capabilities = FlareGroupCapabilities(canManageInfo = true, canInvite = true),
     )
 
+    @Test fun groupDefaultsAndTransferTemplatesUseTheKitStrings() {
+        val zh = FlareGroupDetailLabels()
+        assertEquals(flareGroupDetailLabels(FlareStrings()), zh)
+        assertEquals("确定把群主转让给「林夏」？转让后你将成为普通成员，此操作不可撤销。", zh.transferDescription("林夏"))
+        val en = flareGroupDetailLabels(flareStringsEnglish())
+        assertEquals(
+            "Transfer group ownership to \"Ann\"? You'll become a regular member. This can't be undone.",
+            en.transferDescription("Ann"),
+        )
+        val custom = flareGroupDetailLabels(FlareStrings { groupDetailTransferConfirm = "{name} takes ownership" })
+        assertEquals("A%{name} takes ownership", custom.transferDescription("A%{name}"))
+    }
+
     @Test fun theRoleActionAsksForTheOppositeOfTheCurrentRole() {
         assertFalse(groupMemberAdminTarget(model, "ann"))
         assertTrue(groupMemberAdminTarget(model, "bob"))

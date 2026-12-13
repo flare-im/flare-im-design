@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultMessageLifecycle } from "./message-lifecycle";
-import { composerAllowedActions, reduceSelection, resolveComposerMode, resolveDesktopShortcut, resolveMessageActions, resolveMessageCapabilities, resolveMessageMode, resolveSwipeIntent } from "./interaction-state";
+import { composerAllowedActions, reduceSelection, resolveComposerMode, resolveDesktopShortcut, resolveMessageCapabilities, resolveMessageMode, resolveSwipeIntent } from "./interaction-state";
 
 describe("interaction state contracts", () => {
   it("uses deterministic composer precedence", () => {
@@ -23,6 +23,8 @@ describe("interaction state contracts", () => {
 
   it("resolves scoped shortcuts and rejects diagonal swipes", () => {
     expect(resolveDesktopShortcut({ key: "k", primary: true })).toBe("commandPalette");
+    expect(resolveDesktopShortcut({ key: ",", primary: true })).toBe("openSettings");
+    expect(resolveDesktopShortcut({ key: "," })).toBeUndefined();
     expect(resolveDesktopShortcut({ key: "Enter", primary: true, scope: "composer" })).toBe("send");
     expect(resolveSwipeIntent({ deltaX: 80, deltaY: 70, target: "message" })).toBe("none");
     expect(resolveSwipeIntent({ deltaX: 80, deltaY: 8, target: "message" })).toBe("reply");
@@ -68,11 +70,5 @@ describe("interaction state contracts", () => {
   it("resolves conversation-scoped forward and thread shortcuts", () => {
     expect(resolveDesktopShortcut({ key: "f", scope: "conversation" })).toBe("forward");
     expect(resolveDesktopShortcut({ key: "t", scope: "conversation" })).toBe("openThread");
-  });
-
-  it("keeps action presentation downstream of availability", () => {
-    const actions = resolveMessageActions({ lifecycle: defaultMessageLifecycle, own: false }, "hoverToolbar");
-    expect(actions.find((action) => action.id === "reply")?.promoted).toBe(true);
-    expect(actions.find((action) => action.id === "report")?.group).toBe("destructive");
   });
 });

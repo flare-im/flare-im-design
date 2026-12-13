@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/src/components/flare_permission_prompt.dart';
@@ -5,6 +8,28 @@ import 'package:flare_im_design/src/tokens/flare_strings.dart';
 import 'package:flare_im_design/src/tokens/flare_strings_english.dart';
 
 void main() {
+  test('native display copy is shared across kits', () {
+    final source =
+        jsonDecode(File('../../strings/kit-native.json').readAsStringSync())
+            as Map;
+    final fields = source['fields'] as Map;
+    for (final entry in fields.entries) {
+      final field = entry.value as Map;
+      final overrides = field['kit'] as Map?;
+      if (overrides == null) continue;
+      for (final kit in overrides.entries) {
+        final values = kit.value as Map;
+        for (final language in ['zh', 'en']) {
+          expect(
+            values.containsKey(language),
+            isFalse,
+            reason: '${entry.key}.${kit.key}.$language',
+          );
+        }
+      }
+    }
+  });
+
   group('FlareStrings defaults', () {
     test('plain strings are non-empty', () {
       const s = FlareStrings();
@@ -16,7 +41,7 @@ void main() {
         s.cancel,
         s.confirm,
         s.retry,
-        s.noMessages,
+        s.messageListEmpty,
         s.noContent,
         s.groupCall,
         s.callConnected,
@@ -137,14 +162,14 @@ void main() {
         FlareStringsScope(
           strings: const FlareStrings().copyWith(
             send: 'Send',
-            noMessages: 'No messages yet',
+            messageListEmpty: 'No messages yet',
             memberCount: (n) => '$n members',
           ),
           child: MaterialApp(
             home: Builder(
               builder: (context) {
                 resolved = FlareStrings.of(context);
-                return Text(resolved.noMessages);
+                return Text(resolved.messageListEmpty);
               },
             ),
           ),

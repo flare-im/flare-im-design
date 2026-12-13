@@ -26,6 +26,8 @@ export interface MessageMediaDownloadSource {
   sourceHttpUrl?: string;
   remoteFileId?: string;
   browserUrl?: string;
+  /** An album's picture: its zero-based position in the album, what `media.save_plan` takes as `imageIndex`. */
+  imageIndex?: number;
 }
 
 function messageKey(message: MessageLike): string {
@@ -65,6 +67,8 @@ function descriptorFromFields(input: {
   source?: Record<string, unknown>;
   idKeys: string[];
   fallbackName: string;
+  /** Set for an album's picture. */
+  album?: boolean;
 }): MessageMediaDownloadSource | null {
   const source = input.source ?? {};
   const id =
@@ -107,6 +111,7 @@ function descriptorFromFields(input: {
     ...(sourceHttpUrl ? { sourceHttpUrl } : {}),
     ...(remoteFileId ? { remoteFileId } : {}),
     ...(browserUrl ? { browserUrl } : {}),
+    ...(input.album ? { imageIndex: input.index } : {}),
   };
 }
 
@@ -198,6 +203,7 @@ export function listMessageMediaDownloadSources(
           source: asRecord(asRecord(item).source),
           idKeys: ["fileId", "imageId", "id", "uuid"],
           fallbackName: `image-${index + 1}.jpg`,
+          album: true,
         }),
       )
       .filter(Boolean) as MessageMediaDownloadSource[];
@@ -210,4 +216,11 @@ export function hasDownloadableMessageMedia(
   options: MessageMediaDownloadOptions = {},
 ): boolean {
   return listMessageMediaDownloadSources(message, options).length > 0;
+}
+
+/** The album picture a press landed on (the tile's `data-album-index`), if it landed on one (P6-8). */
+export function flareAlbumPictureIndex(target: EventTarget | null | undefined): number | undefined {
+  const tile = typeof Element !== "undefined" && target instanceof Element ? target.closest("[data-album-index]") : null;
+  const index = Number(tile?.getAttribute("data-album-index"));
+  return tile && Number.isInteger(index) && index >= 0 ? index : undefined;
 }

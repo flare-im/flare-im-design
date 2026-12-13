@@ -925,6 +925,254 @@
           ]
         }
       }
+    },
+    {
+      "id": "NavigationRail.width",
+      "why": "宽屏（≥600）一律用 72 宽 rail，五端同宽。",
+      "token": "sizes.layout.navigationRailWidth",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift",
+          "require": [
+            "FlareSizes\\.navigationRailWidth"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/NavigationRail.kt",
+          "require": [
+            "FlareSizes\\.navigationRailWidth"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_rail.dart",
+          "require": [
+            "FlareSizes\\.navigationRailWidth"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/layout/FlareAdaptiveNavigation.vue",
+          "require": [
+            "--flare-size-layout-navigation-rail-width"
+          ]
+        }
+      }
+    },
+    {
+      "id": "NavigationRail.identityAvatar",
+      "why": "rail 顶部本人头像与列表头像同为 44。",
+      "token": "sizes.layout.avatarSize",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/NavigationRailHeaderView.swift",
+          "require": [
+            "FlareSizes\\.avatarSize"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/NavigationRail.kt",
+          "require": [
+            "FlareSizes\\.avatarSize"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_rail.dart",
+          "require": [
+            "FlareSizes\\.avatarSize"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/layout/NavigationRailHeader.vue",
+          "require": [
+            "flareLayout\\.avatarSize"
+          ]
+        }
+      }
+    },
+    {
+      "id": "NavigationRail.newButton",
+      "why": "＋ 是 28 的品牌实色圆。",
+      "token": "sizes.layout.navigationRailNewSize",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/NavigationRailHeaderView.swift",
+          "require": [
+            "FlareSizes\\.navigationRailNewSize"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/NavigationRail.kt",
+          "require": [
+            "FlareSizes\\.navigationRailNewSize"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_rail.dart",
+          "require": [
+            "FlareSizes\\.navigationRailNewSize"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/layout/NavigationRailHeader.vue",
+          "require": [
+            "--flare-size-layout-navigation-rail-new-size"
+          ]
+        }
+      }
+    },
+    {
+      "id": "NavigationRail.toolHitArea",
+      "why": "＋ 与搜索的点击区为 48。",
+      "token": "sizes.layout.touchTarget",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/NavigationRailHeaderView.swift",
+          "require": [
+            "FlareSizes\\.touchTarget"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/NavigationRail.kt",
+          "require": [
+            "FlareSizes\\.touchTarget"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_rail.dart",
+          "require": [
+            "FlareSizes\\.touchTarget"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/layout/NavigationRailHeader.vue",
+          "require": [
+            "--flare-size-layout-touch-target\\)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "NavigationRail.divider",
+      "why": "头部与根项之间的分隔线宽 32，不是满宽。",
+      "token": "sizes.layout.navigationRailDividerWidth",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift",
+          "require": [
+            "FlareSizes\\.navigationRailDividerWidth"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/NavigationRail.kt",
+          "require": [
+            "FlareSizes\\.navigationRailDividerWidth"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/application/application_composition_rail.dart",
+          "require": [
+            "FlareSizes\\.navigationRailDividerWidth"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/layout/NavigationRailHeader.vue",
+          "require": [
+            "--flare-size-layout-navigation-rail-divider-width"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Select.minWidth",
+      "why": "选择框最小宽 160，五端同一 token。",
+      "token": "sizes.component.selectFieldMinWidth",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/FormViews.swift",
+          "require": [
+            "FlareSizes\\.componentSelectFieldMinWidth"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/PickerField.kt",
+          "require": [
+            "FlareSizes\\.componentSelectFieldMinWidth"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_select.dart",
+          "require": [
+            "FlareSizes\\.componentSelectFieldMinWidth"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/form/FlareSelect.vue",
+          "require": [
+            "--flare-size-component-select-field-min-width"
+          ]
+        }
+      }
+    },
+    {
+      "id": "TimePicker.minWidth",
+      "why": "时间框最小宽 130，五端同一 token。",
+      "token": "sizes.component.timeFieldMinWidth",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/FormControls.swift",
+          "require": [
+            "FlareSizes\\.componentTimeFieldMinWidth"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/PickerField.kt",
+          "require": [
+            "FlareSizes\\.componentTimeFieldMinWidth"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_time_picker.dart",
+          "require": [
+            "FlareSizes\\.componentTimeFieldMinWidth"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/form/FlareTimePicker.vue",
+          "require": [
+            "--flare-size-component-time-field-min-width"
+          ]
+        }
+      }
+    },
+    {
+      "id": "DatePicker.minWidth",
+      "why": "日期框最小宽 150，五端同一 token。",
+      "token": "sizes.component.dateFieldMinWidth",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/FormControls.swift",
+          "require": [
+            "FlareSizes\\.componentDateFieldMinWidth"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/PickerField.kt",
+          "require": [
+            "FlareSizes\\.componentDateFieldMinWidth"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_date_picker.dart",
+          "require": [
+            "FlareSizes\\.componentDateFieldMinWidth"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/form/FlareDatePicker.vue",
+          "require": [
+            "--flare-size-component-date-field-min-width"
+          ]
+        }
+      }
     }
   ]
 }

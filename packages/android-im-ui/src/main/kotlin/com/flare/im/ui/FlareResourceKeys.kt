@@ -161,6 +161,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "showTranscript",
     "recent",
     "searchEmoji",
+    "emojiRecent",
+    "stickerTapToSend",
     "noMatchingEmoji",
     "emptyStickerPack",
     "sticker",
@@ -204,7 +206,6 @@ internal val flareStringKeys: Set<String> = setOf(
     "messagePending",
     "messageSending",
     "messageSent",
-    "messageRead",
     "messageFailed",
     "messageEdited",
     "messageReadOnce",
@@ -217,6 +218,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "pause",
     "download",
     "showInFolder",
+    "mediaFileMoved",
+    "mediaResave",
+    "mediaDownloadFailed",
     "downloading",
     "downloaded",
     "imagePreviewClose",
@@ -354,6 +358,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "inlineVoiceComposerKeyboard",
     "inlineVoiceComposerPause",
     "inlineVoiceComposerStart",
+    "voiceMaxDuration",
+    "voiceTooShort",
+    "voiceDiscardConfirm",
     "inlineVoiceComposerPreview",
     "inlineVoiceComposerResume",
     "inlineVoiceComposerDiscard",
@@ -393,6 +400,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "conversationBatchToolbarDismiss",
     "conversationBatchToolbarExpand",
     "conversationBatchToolbarMaxSelection",
+    "conversationBatchToolbarMaxSelectionOne",
     "memberRoleSheetMemberRole",
     "memberRoleSheetMuted",
     "memberRoleSheetPromote",
@@ -504,6 +512,11 @@ internal val flareStringKeys: Set<String> = setOf(
     "messageActionSave",
     "messageActionEdit",
     "messageActionDelete",
+    "messageActionDeleteSelf",
+    "messageActionDeleteForMembers",
+    "messageActionLocate",
+    "messageActionScan",
+    "messageActionReactions",
     "workspaceFrameLoading",
     "workspaceFrameEmpty",
     "workspaceFrameFailure",
@@ -549,6 +562,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "previewFile",
     "previewLocation",
     "previewCard",
+    "cardPersonal",
+    "cardGroupReadOnly",
     "previewSticker",
     "previewEmoji",
     "previewQuote",
@@ -598,6 +613,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "groupDetailSettingUnavailable",
     "groupDetailAnnouncement",
     "groupDetailMembers",
+    "groupDetailInviteEmpty",
     "groupDetailInfoSection",
     "groupDetailMyInGroupSection",
     "groupDetailManageSection",
@@ -632,8 +648,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "groupDetailTransferOwner",
     "groupDetailRequestFriend",
     "groupDetailRemoveMember",
-    "groupDetailTransferConfirmPrefix",
-    "groupDetailTransferConfirmSuffix",
+    "groupDetailTransferConfirm",
     "groupDetailConfirmTransfer",
     "groupDetailInvite",
     "groupDetailInviteSearchPlaceholder",
@@ -903,7 +918,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "loading",
     "selectDate",
     "selectTime",
-    "messageReadSummaryUnread",
+    "messagePeerRead",
+    "messageReadRing",
+    "messageReadRingOpen",
     "messageReadSummaryAllRead",
     "messageSendFailedRetry",
     "messageDeleted",
@@ -1330,6 +1347,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "showTranscript" -> this.showTranscript
     "recent" -> this.recent
     "searchEmoji" -> this.searchEmoji
+    "emojiRecent" -> this.emojiRecent
+    "stickerTapToSend" -> this.stickerTapToSend
     "noMatchingEmoji" -> this.noMatchingEmoji
     "emptyStickerPack" -> this.emptyStickerPack
     "sticker" -> this.sticker
@@ -1373,7 +1392,6 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messagePending" -> this.messagePending
     "messageSending" -> this.messageSending
     "messageSent" -> this.messageSent
-    "messageRead" -> this.messageRead
     "messageFailed" -> this.messageFailed
     "messageEdited" -> this.messageEdited
     "messageReadOnce" -> this.messageReadOnce
@@ -1386,6 +1404,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "pause" -> this.pause
     "download" -> this.download
     "showInFolder" -> this.showInFolder
+    "mediaFileMoved" -> this.mediaFileMoved
+    "mediaResave" -> this.mediaResave
+    "mediaDownloadFailed" -> this.mediaDownloadFailed
     "downloading" -> this.downloading
     "downloaded" -> this.downloaded
     "imagePreviewClose" -> this.imagePreviewClose
@@ -1523,6 +1544,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "inlineVoiceComposerKeyboard" -> this.inlineVoiceComposerKeyboard
     "inlineVoiceComposerPause" -> this.inlineVoiceComposerPause
     "inlineVoiceComposerStart" -> this.inlineVoiceComposerStart
+    "voiceMaxDuration" -> this.voiceMaxDuration
+    "voiceTooShort" -> this.voiceTooShort
+    "voiceDiscardConfirm" -> this.voiceDiscardConfirm
     "inlineVoiceComposerPreview" -> this.inlineVoiceComposerPreview
     "inlineVoiceComposerResume" -> this.inlineVoiceComposerResume
     "inlineVoiceComposerDiscard" -> this.inlineVoiceComposerDiscard
@@ -1562,6 +1586,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "conversationBatchToolbarDismiss" -> this.conversationBatchToolbarDismiss
     "conversationBatchToolbarExpand" -> this.conversationBatchToolbarExpand
     "conversationBatchToolbarMaxSelection" -> this.conversationBatchToolbarMaxSelection
+    "conversationBatchToolbarMaxSelectionOne" -> this.conversationBatchToolbarMaxSelectionOne
     "memberRoleSheetMemberRole" -> this.memberRoleSheetMemberRole
     "memberRoleSheetMuted" -> this.memberRoleSheetMuted
     "memberRoleSheetPromote" -> this.memberRoleSheetPromote
@@ -1673,6 +1698,11 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "messageActionSave" -> this.messageActionSave
     "messageActionEdit" -> this.messageActionEdit
     "messageActionDelete" -> this.messageActionDelete
+    "messageActionDeleteSelf" -> this.messageActionDeleteSelf
+    "messageActionDeleteForMembers" -> this.messageActionDeleteForMembers
+    "messageActionLocate" -> this.messageActionLocate
+    "messageActionScan" -> this.messageActionScan
+    "messageActionReactions" -> this.messageActionReactions
     "workspaceFrameLoading" -> this.workspaceFrameLoading
     "workspaceFrameEmpty" -> this.workspaceFrameEmpty
     "workspaceFrameFailure" -> this.workspaceFrameFailure
@@ -1718,6 +1748,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "previewFile" -> this.previewFile
     "previewLocation" -> this.previewLocation
     "previewCard" -> this.previewCard
+    "cardPersonal" -> this.cardPersonal
+    "cardGroupReadOnly" -> this.cardGroupReadOnly
     "previewSticker" -> this.previewSticker
     "previewEmoji" -> this.previewEmoji
     "previewQuote" -> this.previewQuote
@@ -1767,6 +1799,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "groupDetailSettingUnavailable" -> this.groupDetailSettingUnavailable
     "groupDetailAnnouncement" -> this.groupDetailAnnouncement
     "groupDetailMembers" -> this.groupDetailMembers
+    "groupDetailInviteEmpty" -> this.groupDetailInviteEmpty
     "groupDetailInfoSection" -> this.groupDetailInfoSection
     "groupDetailMyInGroupSection" -> this.groupDetailMyInGroupSection
     "groupDetailManageSection" -> this.groupDetailManageSection
@@ -1801,8 +1834,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "groupDetailTransferOwner" -> this.groupDetailTransferOwner
     "groupDetailRequestFriend" -> this.groupDetailRequestFriend
     "groupDetailRemoveMember" -> this.groupDetailRemoveMember
-    "groupDetailTransferConfirmPrefix" -> this.groupDetailTransferConfirmPrefix
-    "groupDetailTransferConfirmSuffix" -> this.groupDetailTransferConfirmSuffix
+    "groupDetailTransferConfirm" -> this.groupDetailTransferConfirm
     "groupDetailConfirmTransfer" -> this.groupDetailConfirmTransfer
     "groupDetailInvite" -> this.groupDetailInvite
     "groupDetailInviteSearchPlaceholder" -> this.groupDetailInviteSearchPlaceholder
@@ -2072,7 +2104,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "loading" -> this.loading
     "selectDate" -> this.selectDate
     "selectTime" -> this.selectTime
-    "messageReadSummaryUnread" -> this.messageReadSummaryUnread
+    "messagePeerRead" -> this.messagePeerRead
+    "messageReadRing" -> this.messageReadRing
+    "messageReadRingOpen" -> this.messageReadRingOpen
     "messageReadSummaryAllRead" -> this.messageReadSummaryAllRead
     "messageSendFailedRetry" -> this.messageSendFailedRetry
     "messageDeleted" -> this.messageDeleted

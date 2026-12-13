@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   FLARE_CONNECTION_RECONNECTING_MIN_SHOWN_MS,
   FLARE_CONNECTION_SWITCHING_DELAY_MS,
-  FLARE_CONNECTION_SYNCING_DELAY_MS,
   FlareConnectionNoticeTracker,
   flareConnectionActionReason,
   type FlareConnectionStatus,
@@ -20,23 +19,21 @@ type Expect = {
   tone?: string | null;
   pulse?: boolean;
   countdown?: number | null;
-  progress?: number | null;
   action?: string | null;
   badge?: boolean;
   next?: number | null;
 };
 type Step = { at: number; status?: FlareConnectionStatus; expect: Expect };
 const table = JSON.parse(readFileSync(resolve(__dirname, "../../../../spec/connection-notice-vectors.json"), "utf8")) as {
-  thresholds: { syncingDelayMs: number; switchingDelayMs: number; reconnectingMinShownMs: number };
+  thresholds: { switchingDelayMs: number; reconnectingMinShownMs: number };
   cases: { name: string; steps: Step[] }[];
 };
 
 describe("what the connection notice shows over time", () => {
   it("uses the shared thresholds", () => {
-    expect(FLARE_CONNECTION_SYNCING_DELAY_MS).toBe(table.thresholds.syncingDelayMs);
     expect(FLARE_CONNECTION_SWITCHING_DELAY_MS).toBe(table.thresholds.switchingDelayMs);
     expect(FLARE_CONNECTION_RECONNECTING_MIN_SHOWN_MS).toBe(table.thresholds.reconnectingMinShownMs);
-    expect(table.cases.length).toBeGreaterThanOrEqual(23);
+    expect(table.cases.length).toBeGreaterThanOrEqual(21);
   });
 
   for (const vector of table.cases) {
@@ -51,13 +48,12 @@ describe("what the connection notice shows over time", () => {
           tone: model.tone,
           pulse: model.pulse,
           countdown: model.countdown,
-          progress: model.progress,
           action: model.action,
           badge: model.badge,
           next: tracker.nextChangeAt(step.at),
         };
         const want = {
-          text: null, tone: null, pulse: false, countdown: null, progress: null, action: null, badge: false, next: null,
+          text: null, tone: null, pulse: false, countdown: null, action: null, badge: false, next: null,
           ...step.expect,
         };
         expect(seen, `${vector.name} — step ${index} at ${step.at}`).toEqual(want);

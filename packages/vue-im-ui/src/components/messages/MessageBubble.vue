@@ -10,6 +10,7 @@ import { useMessageMenuInteraction } from "../../composables/chat/useMessageMenu
 import MessageContentView from "./MessageContentView.vue";
 import type { FlareLocationValue } from "../../shared/contracts/location";
 import MessageBubbleHoverToolbar from "./MessageBubbleHoverToolbar.vue";
+import MessageStatus from "./MessageStatus.vue";
 import MessageMenu from "./MessageMenu.vue";
 import MessageMeta from "./MessageMeta.vue";
 import { messageTakesFocus } from "./timelineFocus";
@@ -77,7 +78,7 @@ const emit = defineEmits<{
   (event: "pin", messageId: string, pinned: boolean, scope: "conversation" | "self"): void;
   (event: "mark", messageId: string): void;
   (event: "preview", messageId: string): void;
-  (event: "mediaAction", messageId: string, action: "download" | "openFolder"): void;
+  (event: "mediaAction", messageId: string, action: "download" | "openFolder", pictureIndex?: number): void;
   (event: "reply", messageId: string): void;
   (event: "forward", messageId: string): void;
   (event: "multiSelect", messageId: string): void;
@@ -187,18 +188,18 @@ const recalledHint = computed(() => {
 });
 const {
   messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, metaTone, readSummary,
-  bubbleA11yLabel,
+  metaStatus, showFailedBadge, bubbleA11yLabel,
 } = useMessageBubbleMeta(props, {
   t, locale, surface, contentType, deliveryStatus, isFailed, isSystemLike, isRecalled, isEdited, messagePinned, senderLabel,
 });
-// Retry and the read summary are keys only while the host listens for them (listeners are read at render).
+// The read ring and the failed badge are keys only while the host listens for them (listeners are read at render).
 const metaListeners = computed(() => {
   const listeners = bubbleInstance?.vnode.props;
-  return {
-    ...(listeners?.onResend ? { onResend: () => emit("resend", props.message.clientMsgId) } : {}),
-    ...(listeners?.onReadReceiptOpen ? { onReadReceiptOpen: () => emit("readReceiptOpen", messageId()) } : {}),
-  };
+  return listeners?.onReadReceiptOpen ? { onReadReceiptOpen: () => emit("readReceiptOpen", messageId()) } : {};
 });
+const failedBadgeListeners = computed(() =>
+  bubbleInstance?.vnode.props?.onResend ? { onResend: () => emit("resend", props.message.clientMsgId) } : {},
+);
 const uploadProgress = computed(() => {
   const n = Number(props.message.localState?.uploadProgress) || 0;
   return Math.max(0, Math.min(100, Math.round(n)));
@@ -226,11 +227,11 @@ const { bubbleBodyId, bubbleTabindex, hoverControlsTabbable, onRowFocusin, onRow
 
 const { showReactionFooter, ReactionFooter, reactionPickerOptions, onReactionSelect } = useMessageBubbleReactions(props, {
   isSystemLike, isRecalled, isChromelessCard, showMenuChrome, showMessageMeta, messageTimeText, isEdited, messagePinned,
-  messageEphemeral, showMessageStatus, deliveryStatus, metaPlacement, readSummary, metaListeners,
+  messageEphemeral, showMessageStatus, deliveryStatus: metaStatus, metaPlacement, readSummary, metaListeners,
   onReact: (emoji) => emit("react", messageId(), emoji),
 });
 
-const { mediaHoverAction, mediaActionClassNames, fileInlineMediaAction } = useMessageBubbleMediaAction(props, {
+const { mediaHoverAction, mediaActionClassNames, fileInlineMediaAction, mediaIssue, pictureMediaAction } = useMessageBubbleMediaAction(props, {
   contentType,
   showMenuChrome,
   t,
@@ -274,6 +275,7 @@ const bubbleHostClassNames = computed(() => ({
   "message-bubble-host--toolbar-beside":
     showMenuChrome.value && profile.value.showHoverToolbar,
   "message-bubble-host--chromeless-card": isChromelessCard.value,
+  "message-bubble-host--failed": showFailedBadge.value,
 }));
 
 const dropdownPlacement = computed(() =>
@@ -283,8 +285,8 @@ const dropdownPlacement = computed(() =>
 useLongPress(bubbleAnchorRef, {
   enabled: () => showMenuChrome.value && profile.value.enableLongPress,
   delayMs: () => profile.value.longPressMs,
-  onLongPress: () => {
-    menuRef.value?.openMenu();
+  onLongPress: (event) => {
+    menuRef.value?.openMenu(undefined, event.target);
   },
 });
 
@@ -404,7 +406,7 @@ function onRowClick(event: MouseEvent): void {
           @pin="(id: string, pinned: boolean, scope: 'conversation' | 'self') => emit('pin', id, pinned, scope)"
           @mark="emit('mark', $event)"
           @preview="emit('preview', $event)"
-          @media-action="(id: string, action: 'download' | 'openFolder') => emit('mediaAction', id, action)"
+          @media-action="(id: string, action: 'download' | 'openFolder', picture?: number) => picture === undefined ? emit('mediaAction', id, action) : emit('mediaAction', id, action, picture)"
           @delete="emit('delete', $event)"
           @action="(actionId: string, id: string) => emit('action', actionId, id)"
           @copy="(id: string, copied: boolean) => emit('copy', id, copied)"
@@ -448,12 +450,23 @@ function onRowClick(event: MouseEvent): void {
                 :sender-display-name="message.senderDisplayName ?? ''"
                 :media-action="fileInlineMediaAction?.action"
                 :media-state="fileInlineMediaAction?.state"
+                :picture-media-action="pictureMediaAction"
                 :selection-mode="Boolean(multiSelectMode)"
                 @locate-message="emit('locate-message', $event)"
                 v-on="bodyIntentListeners"
-                @media-action="(action: 'download' | 'openFolder') => emit('mediaAction', messageId(), action)"
+                @media-action="(action: 'download' | 'openFolder', picture?: number) => picture === undefined ? emit('mediaAction', messageId(), action) : emit('mediaAction', messageId(), action, picture)"
               />
             </div>
+            <button
+              v-if="mediaIssue"
+              type="button"
+              class="message-media-issue"
+              :class="`message-media-issue--${mediaIssue.state}`"
+              :tabindex="hoverControlsTabbable ? undefined : -1"
+              @click.stop="emit('mediaAction', messageId(), 'download')"
+            >
+              {{ mediaIssue.label }} · <span class="message-media-issue__action">{{ mediaIssue.action }}</span>
+            </button>
             <button
               v-if="mediaHoverAction"
               type="button"
@@ -472,7 +485,7 @@ function onRowClick(event: MouseEvent): void {
               :edited="isEdited"
               :pinned="messagePinned"
               :ephemeral="messageEphemeral"
-              :status="showMessageStatus ? deliveryStatus : undefined"
+              :status="showMessageStatus ? metaStatus : undefined"
               :tone="metaTone"
               :placement="metaPlacement"
               :read-summary="readSummary"
@@ -504,6 +517,7 @@ function onRowClick(event: MouseEvent): void {
           :menu-config="menuConfig"
           :actions="actions"
           :focusable="hoverControlsTabbable"
+          :compact="profile.compactHoverToolbar"
           @quick-reply="emit('reply', messageId())"
           @reaction-select="onReactionSelect"
           @reply="emit('reply', $event)"
@@ -535,6 +549,14 @@ function onRowClick(event: MouseEvent): void {
           <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="EllipsisHorizontalOutline" />
         </button>
       </ToolbarRow>
+      <!-- P5-5: the failed badge sits outside the surface and retries in place; offline it stays and says why. -->
+      <MessageStatus
+        v-if="showFailedBadge"
+        class="message-failed-badge"
+        status="failed"
+        :retry-unavailable-reason="menuConfig?.retryUnavailableReason"
+        v-bind="failedBadgeListeners"
+      />
     </div>
   </article>
 </template>

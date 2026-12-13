@@ -620,7 +620,10 @@ struct FlareMeMenu_Previews: PreviewProvider {
         FlareMeMenuItem(kind: .builtin, id: "settings", icon: "settings", order: Int(Int32.max)),
     ])
     static var previews: some View {
-        SettingsListView(sections: flareMeMenuSections(menu, summaries: ["plugin:plugin.redpacket.wallet-entry": "¥12.00"]))
+        let page = flareMePage(menu)
+        ProfilePanelView(user: .init(id: "preview", name: "Lin"),
+                         sections: [page.records, [page.settings].compactMap { $0 }].map { .init(items: $0) },
+                         services: page.services.map { MeServicesView(services: $0, onSelect: { _ in }, onAll: {}) })
     }
 }
 
@@ -649,8 +652,7 @@ struct FlareMessageMenu_Previews: PreviewProvider {
             availability: { $0.id == "1" ? FlareMessageActionAvailability(canReply: true, canForward: true, canCopy: true,
                                                                           canDelete: true, canReact: true) : nil },
             extraActions: { message in
-                message.senderId == "me" ? [] : [FlareMessageMenuEntry(id: "report", label: "举报", icon: "report",
-                                                                       group: .destructive)]
+                message.senderId == "me" ? [] : [FlareMessageMenuEntry(id: "report", label: FlareStrings().report, icon: "report")]
             },
             perform: { _, _ in }))
     }

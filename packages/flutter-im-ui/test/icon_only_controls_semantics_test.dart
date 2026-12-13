@@ -65,10 +65,10 @@ void main() {
       for (final name in [
         _strings.composerEmoji,
         _strings.composerMention,
-        _strings.composerVoiceInput,
+        _strings.composerVoice,
         _strings.actionImage,
         _strings.composerRichText,
-        _strings.more,
+        _strings.composerMore,
         _strings.send,
       ]) {
         expect(_node(tester, name), isSemantics(isButton: true), reason: name);
@@ -85,13 +85,13 @@ void main() {
         _host(
           FlareComposerIconButton(
             icon: 'mic',
-            label: _strings.composerVoiceInput,
+            label: _strings.composerVoice,
             onTap: () => taps++,
           ),
         ),
       );
-      _expectNamedButton(tester, _strings.composerVoiceInput);
-      await tester.tap(find.byTooltip(_strings.composerVoiceInput));
+      _expectNamedButton(tester, _strings.composerVoice);
+      await tester.tap(find.byTooltip(_strings.composerVoice));
       expect(taps, 1);
       handle.dispose();
     });
@@ -509,7 +509,7 @@ void main() {
           ),
         ),
       );
-      _expectNamedButton(tester, _strings.momentsVisibilityAdd);
+      _expectNamedButton(tester, _strings.momentsVisibilityRuleListAdd);
       handle.dispose();
     });
 

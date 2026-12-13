@@ -38,8 +38,11 @@ data class CallParticipant(
 /** Who sent a [FriendRequest]: someone asking the current user, or the current user asking. */
 enum class FriendRequestDirection { Incoming, Outgoing }
 
+/** Only a pending request offers actions. The host supplies the current state, including expiry. */
+enum class FriendRequestState { Sending, Pending, Accepted, Rejected, Cancelled, Expired, Unknown }
+
 /**
- * A friend/contact request: an incoming one awaits accept/reject, an outgoing one awaits the other side. [source] is
+ * A friend/contact request. A pending incoming one awaits accept/reject, an outgoing one awaits the other side. [source] is
  * where it came from, worded by the host ("Added from a contact card, shared by X"): its own line under the message.
  */
 data class FriendRequest(
@@ -51,10 +54,11 @@ data class FriendRequest(
     val source: String? = null,
     /** The other person (the applicant of an incoming request, the target of an outgoing one); null when unknown. */
     val userId: String? = null,
+    val state: FriendRequestState = FriendRequestState.Pending,
 )
 
-/** Which answer to an incoming request the host is carrying out ([NewFriendRequests]' `pending`). */
-enum class FriendRequestAnswer { Accept, Reject }
+/** The action the host is carrying out for this row ([NewFriendRequests]' `pending`). */
+enum class FriendRequestAnswer { Accept, Reject, Withdraw }
 
 /** A group the current user belongs to. */
 data class GroupSummary(
@@ -229,7 +233,7 @@ data class Moment(
     val likedBySelf: Boolean = false,
 )
 
-enum class SearchResultKind { Contact, Group, Message }
+enum class SearchResultKind { Contact, Group, Message, Service }
 
 /** A single result row in unified search. */
 data class SearchResultItem(

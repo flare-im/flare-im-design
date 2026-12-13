@@ -110,10 +110,21 @@ final class LocalPictureAndVideoDownloadTests: XCTestCase {
         XCTAssertEqual(images.map(\.url), [cachedPath, "/tmp/cache/0.jpg", "https://cdn.example/1.jpg"])
         XCTAssertEqual(images.map(\.local), [true, true, false])
 
-        let first = FlareImageGalleryViewer(images: images, startIndex: 0, onClose: {})
-        XCTAssertEqual(try loaded(first), [URL(fileURLWithPath: cachedPath)])
-        let last = FlareImageGalleryViewer(images: images, startIndex: 2, onClose: {})
-        XCTAssertEqual(try loaded(last), [URL(string: "https://cdn.example/1.jpg")])
+        // Inspect each control separately. A flattened inspection can visit a thumbnail's label more than once.
+        let strip: [URL?] = [URL(fileURLWithPath: cachedPath), URL(fileURLWithPath: "/tmp/cache/0.jpg"),
+                             URL(string: "https://cdn.example/1-thumb.jpg")]
+        let fullSize: [URL?] = [URL(fileURLWithPath: cachedPath), URL(string: "https://cdn.example/1.jpg")]
+        for (start, source) in zip([0, 2], fullSize) {
+            let viewer = FlareImageGalleryViewer(images: images, startIndex: start, onClose: {})
+            let main = try viewer.inspect().find(ViewType.AsyncImage.self, where: {
+                (try? $0.find(ViewType.Button.self, relation: .parent)) == nil
+            })
+            XCTAssertEqual(try main.url(), source)
+            for (index, expected) in strip.enumerated() {
+                let item = try button(viewer, s.imagePreviewPosition(index + 1, strip.count))
+                XCTAssertEqual(try item.labelView().find(ViewType.AsyncImage.self).url(), expected)
+            }
+        }
     }
 
     // MARK: A file address in message content is not

@@ -39,6 +39,13 @@ class ReadReceiptVectorsTest {
         "tail" to view.tail.name.replaceFirstChar { it.lowercase() },
     )
 
+    @Test fun aFreshListOpensOnUnreadOnlyWhenThereAreUnreadMembers() {
+        assertEquals(FlareReadReceiptColumn.Unread, initialReadReceiptTab(1))
+        assertEquals(FlareReadReceiptColumn.Read, initialReadReceiptTab(0))
+        assertEquals(FlareReadReceiptColumn.Read, initialReadReceiptTab(null))
+        assertEquals(FlareReadReceiptColumn.Read, initialReadReceiptTab(-1))
+    }
+
     @Test fun everyCaseDrawsWhatTheVectorSays() {
         assertTrue(cases.isNotEmpty(), "the table lists compose cases")
         for (case in cases) {

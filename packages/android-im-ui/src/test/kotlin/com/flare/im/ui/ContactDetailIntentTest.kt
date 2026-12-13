@@ -47,9 +47,33 @@ class ContactDetailIntentTest {
 
     @Test fun aFriendGetsEditableRowsAndTheStarSwitch() {
         val items = contactDetailInfoItems(lin.copy(flareId = "linxia"), starred = true, description = "", labels = labels, editsRemark = true, editsDescription = true, togglesStar = true)
-        assertEquals(listOf("flareId", "remark", "description", "star"), items.map { it.key })
-        assertEquals(listOf(FlareSettingKind.Value, FlareSettingKind.Navigation, FlareSettingKind.Navigation, FlareSettingKind.Toggle), items.map { it.kind })
-        assertEquals(listOf(labels.notSet, labels.notSet), items.drop(1).take(2).map { it.detail })
+        assertEquals(listOf("flareId", "remark", "star"), items.map { it.key })
+        assertEquals(listOf(FlareSettingKind.Value, FlareSettingKind.Navigation, FlareSettingKind.Toggle), items.map { it.kind })
+        assertEquals(labels.notSet, items.single { it.key == "remark" }.detail)
         assertEquals(true, items.last().value)
+        val editor = contactDetailMoreItems(labels, true, false, false, emptyList()).single()
+        assertEquals("description", editor.id)
+        assertEquals(labels.description, editor.label)
+        assertEquals(false, editor.danger)
+    }
+
+    @Test fun onlyOrdinaryLinksFollowStarAndDangerousCommandsAreGroupedInMore() {
+        val extras = listOf(FlareDetailExtraAction("posts", "Posts"), FlareDetailExtraAction("report", "Report", danger = true))
+        val info = contactDetailInfoItems(lin, false, "A note", labels, true, true, true, extras)
+        assertEquals(listOf(labels.remark, labels.star, "Posts"), info.map { it.label })
+        assertEquals(FlareSettingKind.Navigation, info.last().kind)
+        assertEquals(false, info.any { it.danger })
+        val menu = contactDetailMoreItems(labels, true, true, true, extras)
+        assertEquals(listOf(labels.description, "Report", labels.block, labels.remove), menu.map { it.label })
+        assertEquals(listOf(false, true, true, true), menu.map { it.danger })
+        assertEquals(listOf(false, true, false, false), actionMenuRows(menu).map { it.separatorBefore })
+    }
+
+    @Test fun moreNeverOffersUnhandledIntentsAndHostKeysCannotTriggerBuiltIns() {
+        assertEquals(emptyList(), contactDetailMoreItems(labels, false, false, false, emptyList()))
+        val report = FlareDetailExtraAction("block", "Report", danger = true)
+        val menu = contactDetailMoreItems(labels, false, true, false, listOf(report))
+        assertEquals(listOf("extra:block", "block"), menu.map { it.id })
+        assertEquals(listOf(labels.remove), contactDetailMoreItems(labels, false, false, true, emptyList()).map { it.label })
     }
 }

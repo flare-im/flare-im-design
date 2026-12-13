@@ -32,6 +32,18 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe("FlareSearchPanel", () => {
+  it("hands the lookup row and the local-only hint to its results and reports lookup", async () => {
+    const state = reactive({ snapshot: {
+      criteria: { query: 'flare_10086', filterId: 'all' }, state: 'success', groups: [{ kind: 'contact', label: '好友', items: [] }],
+    } as FlareSearchSnapshot });
+    const lookups: number[] = [];
+    const { host } = mountPanel(state, { lookupText: '查找用户或群号', emptyText: '只搜索了本机内容', onLookup: () => lookups.push(1) });
+    expect(host.text()).toContain('只搜索了本机内容');
+    await host.get('.flare-search-lookup').trigger('click');
+    expect(lookups).toHaveLength(1);
+    host.unmount();
+  });
+
   it("reaches settled results with arrows, returns to the field, and leaves composing or stale input alone", async () => {
     const state = reactive({ snapshot: {
       criteria: { query: '发版', filterId: 'all' }, state: 'success',

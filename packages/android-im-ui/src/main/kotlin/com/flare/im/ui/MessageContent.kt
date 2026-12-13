@@ -93,18 +93,20 @@ data class FlareEmojiContent(val emoji: String) : FlareMessageContent {
     override val type get() = "emoji"
 }
 
-/**
- * A contact card. [userId] is the person the card shares (the card's `id` when its type is `user`); a tap on the card
- * hands it to the host, which opens that person's profile.
- */
+/** Only a personal card may open a profile. Other structured cards keep their generic appearance. */
+enum class FlareCardKind { Personal, Group, Generic }
+
+/** [userId] is the resolved profile target. [sourceLabel] is an optional, already localized attribution. */
 data class FlareCardContent(
     val title: String,
     val subtitle: String? = null,
     val imageUrl: String? = null,
     val sourceLabel: String? = null,
     val userId: String? = null,
+    val kind: FlareCardKind = if (userId == null) FlareCardKind.Generic else FlareCardKind.Personal,
 ) : FlareMessageContent {
     override val type get() = "card"
+    internal val acceptsTap get() = kind.acceptsTap(userId)
 }
 
 /** System/notification line — rendered centred without a bubble. */
@@ -187,10 +189,10 @@ data class FlareGenericContent(
 
 /**
  * Where a message's picture, video or file stands on this device, as the host knows it. [Done] means saved here: the
- * download key becomes a folder that shows the file in its folder. [Failed] is an [Idle] that may be retried. A host
- * that finds the saved file gone passes [Idle] again, and the key is a download once more.
+ * download key becomes a folder. [Moved] means the saved file disappeared and requires an explicit re-save.
+ * [Failed] reports a download error separately and offers retry at the source.
  */
-enum class FlareMediaDownloadStatus { Idle, Downloading, Done, Failed }
+enum class FlareMediaDownloadStatus { Idle, Downloading, Done, Failed, Moved }
 
 /** A [FlareMediaDownloadStatus] with the share downloaded so far; a [progressPct] of 0 while downloading is unknown progress. */
 data class FlareMediaDownloadState(
@@ -231,7 +233,7 @@ data class FlareMessageData(
     val replyTo: FlareReplyTarget? = null,
     /**
      * The core SDK's group read summary of the viewer's own message (`MessageReceiptView.readSummary`): with [status] sent
-     * or read it replaces the check with "N unread" / "Read by all". Null in single chats, in groups above the
+     * or read, a valid summary replaces the check with a read ring. Null in single chats, in groups above the
      * large-group threshold and before the SDK has data — the kit never makes a number up.
      */
     val readSummary: FlareMessageReadSummary? = null,

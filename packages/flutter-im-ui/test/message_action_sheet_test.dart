@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,12 +16,7 @@ void main() {
           body: FlareMessageActionSheet(
             availability: const FlareMessageActionAvailability(canReact: true),
             actions: const [
-              FlareMessageMenuEntry(
-                id: 'reply',
-                label: 'Reply',
-                icon: 'reply',
-                group: FlareMessageMenuGroup.primary,
-              ),
+              FlareMessageMenuEntry(id: 'reply', label: 'Reply', icon: 'reply'),
             ],
             reactions: const ['OK'],
             onAction: (value) => action = value,
@@ -77,12 +74,12 @@ void main() {
   test('standard actions follow the core flags in contract order', () {
     expect(ids(everything), [
       'reply', 'forward', 'recall', 'resend', 'multiSelect', 'mark', 'pin', //
-      'pinSelf', 'unpin', 'copy', 'preview', 'save', 'edit', 'delete',
+      'pinSelf', 'unpin', 'copy', 'preview', 'save', 'edit', 'deleteSelf',
     ]);
     expect(ids(const FlareMessageActionAvailability()), isEmpty);
     expect(ids(const FlareMessageActionAvailability(canDelete: true)), [
       'mark',
-      'delete',
+      'deleteSelf',
     ]);
     expect(ids(const FlareMessageActionAvailability(canPin: true)), [
       'pin',
@@ -167,24 +164,31 @@ void main() {
     expect(find.text(strings.messageActionCopy), findsOneWidget);
   });
 
-  test('groups and labels belong to the kit', () {
+  test('sections and labels belong to the kit', () {
     final entries = messageMenuActions(
       everything,
       const FlareStrings(),
       content: const FlareTextContent('hello'),
     );
-    expect(
-      entries
-          .where((e) => e.group == FlareMessageMenuGroup.primary)
-          .map((e) => e.id),
-      ['reply', 'forward', 'recall', 'resend'],
-    );
-    expect(
-      entries
-          .where((e) => e.group == FlareMessageMenuGroup.destructive)
-          .map((e) => e.id),
-      ['delete'],
-    );
+    final sections = flareMessageMenuSections(entries);
+    // P5-1: the first four of the quick priority; recall never in it.
+    expect(sections.quick.map((e) => e.id), [
+      'resend',
+      'reply',
+      'forward',
+      'save',
+    ]);
+    expect(sections.list.map((e) => e.id), [
+      'edit',
+      'copy',
+      'multiSelect',
+      'preview',
+      'mark',
+      'pin',
+      'pinSelf',
+      'unpin',
+    ]);
+    expect(sections.danger.map((e) => e.id), ['recall', 'deleteSelf']);
     expect(entries.firstWhere((e) => e.id == 'recall').label, '撤回');
     final english = const FlareStrings().copyWith(
       messageActionRecall: 'Recall',
@@ -196,6 +200,55 @@ void main() {
       ).firstWhere((e) => e.id == 'recall').label,
       'Recall',
     );
+  });
+
+  test('a saved copy turns save into locate, named for a wide window or a '
+      'phone', () {
+    expect(ids(const FlareMessageActionAvailability(canSave: true)), ['save']);
+    List<FlareMessageMenuEntry> saved({bool compact = false}) =>
+        messageMenuActions(
+          const FlareMessageActionAvailability(canSave: true),
+          const FlareStrings(),
+          saved: true,
+          compact: compact,
+        );
+    expect(saved().map((e) => e.id), ['locate']);
+    expect(saved().single.label, const FlareStrings().showInFolder);
+    expect(
+      saved(compact: true).single.label,
+      const FlareStrings().messageActionLocate,
+    );
+  });
+
+  test('a host entry lands by its id; unknown ids follow in order', () {
+    final sections = flareMessageMenuSections([
+      ...messageMenuActions(
+        const FlareMessageActionAvailability(canReply: true, canDelete: true),
+        const FlareStrings(),
+      ),
+      const FlareMessageMenuEntry(id: 'scan', label: 'Scan', icon: 'scan'),
+      const FlareMessageMenuEntry(id: 'plugin.x', label: 'X', icon: 'more'),
+      const FlareMessageMenuEntry(id: 'report', label: 'R', icon: 'report'),
+      const FlareMessageMenuEntry(
+        id: 'deleteForMembers',
+        label: 'D',
+        icon: 'delete',
+      ),
+      // A repeated id is listed once.
+      const FlareMessageMenuEntry(id: 'scan', label: 'Scan 2', icon: 'scan'),
+    ]);
+    expect(sections.quick.map((e) => e.id), ['reply']);
+    expect(sections.list.map((e) => e.id), [
+      'mark',
+      'scan',
+      'report',
+      'plugin.x',
+    ]);
+    expect(sections.danger.map((e) => e.id), [
+      'deleteSelf',
+      'deleteForMembers',
+    ]);
+    expect(sections.list.firstWhere((e) => e.id == 'scan').label, 'Scan');
   });
 
   test('availability reads the core json', () {
@@ -294,9 +347,8 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('a wide window shows it in a Modal; a reaction resolves', (
-      tester,
-    ) async {
+    testWidgets('a wide window keeps it at the bottom, centred and at most '
+        '520 wide; a reaction resolves', (tester) async {
       final context = await host(tester, const Size(1280, 800));
       final result = FlareMessageActionSheet.show(
         context,
@@ -304,16 +356,287 @@ void main() {
         reactions: const ['OK'],
       );
       await tester.pumpAndSettle();
-      expect(
-        find.ancestor(
-          of: find.byType(FlareMessageActionSheet),
-          matching: find.byType(FlareModal),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(FlareModal), findsNothing);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      final sheet = tester.getRect(find.byType(FlareBottomSheet));
+      expect(sheet.width, FlareSizes.componentMessageSheetMaxWidth);
+      expect(sheet.center.dx, 640);
+      expect(sheet.bottom, 800);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect((await result)?.reaction, 'OK');
+    });
+
+    testWidgets('the message sheet: handle 34 x 4, corners 18, at most 72% '
+        'tall with the content scrolling', (tester) async {
+      final context = await host(tester, const Size(402, 600));
+      unawaited(
+        FlareMessageActionSheet.show(
+          context,
+          availability: const FlareMessageActionAvailability(
+            canReply: true,
+            canForward: true,
+            canCopy: true,
+            canEdit: true,
+            canDelete: true,
+            canRecall: true,
+            canPin: true,
+            canReact: true,
+            canMultiSelect: true,
+            canSave: true,
+          ),
+          content: const FlareTextContent('hello'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final handle = find.descendant(
+        of: find.byType(FlareBottomSheet),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.constraints?.maxWidth ==
+                  FlareSizes.componentMessageSheetHandleWidth,
+        ),
+      );
+      expect(handle, findsOneWidget);
+      expect(
+        tester.getSize(
+          find.descendant(of: handle, matching: find.byType(DecoratedBox)),
+        ),
+        const Size(
+          FlareSizes.componentMessageSheetHandleWidth,
+          FlareSizes.componentMessageSheetHandleHeight,
+        ),
+      );
+      final frame = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(FlareBottomSheet),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(
+        (frame.decoration as BoxDecoration).borderRadius,
+        const BorderRadius.vertical(
+          top: Radius.circular(FlareSizes.componentMessageSheetRadius),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(FlareBottomSheet)).height,
+        lessThanOrEqualTo(600 * FlareSizes.componentMessageSheetMaxHeightRatio),
+      );
+      expect(find.byType(Scrollable), findsWidgets);
+    });
+  });
+
+  group('P5-2 layout', () {
+    Future<void> sheet(
+      WidgetTester tester, {
+      required FlareMessageActionAvailability availability,
+      double width = 402,
+      double textScale = 1,
+      Set<String> selected = const {},
+    }) async {
+      tester.view.physicalSize = Size(width, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(width, 1600),
+              textScaler: TextScaler.linear(textScale),
+            ),
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: FlareMessageActionSheet(
+                  availability: availability,
+                  content: const FlareTextContent('hello'),
+                  selectedReactions: selected,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Finder block(String label) => find.ancestor(
+      of: find.text(label),
+      matching: find.byWidgetPredicate(
+        (w) => w is SizedBox && w.width != null && w.height == null,
+      ),
+    );
+
+    testWidgets('reactions are 27 on 44 x 46 keys with no fill, the viewer\'s '
+        'own outlined', (tester) async {
+      await sheet(
+        tester,
+        availability: const FlareMessageActionAvailability(canReact: true),
+        selected: {flareQuickReactions.first},
+      );
+      final emoji = tester.widget<Text>(find.text(flareQuickReactions[1]));
+      expect(emoji.style?.fontSize, FlareSizes.componentMessageReactionSize);
+      final key = tester.getSize(
+        find.byKey(FlareMessageReactionStrip.keyOf(flareQuickReactions[1])),
+      );
+      expect(key.width, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
+      expect(
+        key.height,
+        greaterThanOrEqualTo(FlareSizes.componentMessageReactionHitHeight),
+      );
+      BoxDecoration? decorationOf(String emoji) =>
+          tester
+                  .widget<Container>(
+                    find
+                        .ancestor(
+                          of: find.text(emoji),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration
+              as BoxDecoration?;
+      expect(decorationOf(flareQuickReactions[1])?.color, isNull);
+      expect(decorationOf(flareQuickReactions[1])?.border, isNull);
+      expect(decorationOf(flareQuickReactions.first)?.border, isNotNull);
+    });
+
+    testWidgets('one quick action is centred; four share the row', (
+      tester,
+    ) async {
+      const strings = FlareStrings();
+      await sheet(
+        tester,
+        availability: const FlareMessageActionAvailability(canReply: true),
+      );
+      final one = tester.getCenter(find.text(strings.messageActionReply));
+      expect(one.dx, closeTo(201, 1));
+      await sheet(
+        tester,
+        availability: const FlareMessageActionAvailability(
+          canReply: true,
+          canForward: true,
+          canCopy: true,
+          canMultiSelect: true,
+          canPin: true,
+        ),
+      );
+      final widths = [
+        for (final label in [
+          strings.messageActionReply,
+          strings.messageActionForward,
+          strings.messageActionCopy,
+          strings.messageActionMultiSelect,
+        ])
+          tester.getSize(block(label).first).width,
+      ];
+      expect(widths.toSet(), hasLength(1));
+      final rows = {
+        for (final label in [
+          strings.messageActionReply,
+          strings.messageActionMultiSelect,
+        ])
+          tester.getCenter(find.text(label)).dy,
+      };
+      expect(rows, hasLength(1));
+      // Pin is the fifth: a list row.
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.text(strings.messageActionPin),
+                    matching: find.byType(ConstrainedBox),
+                  )
+                  .first,
+            )
+            .height,
+        greaterThanOrEqualTo(FlareSizes.componentMessageListRowMinHeight),
+      );
+    });
+
+    testWidgets('quick blocks are 46 with a 23 icon and a 13 label', (
+      tester,
+    ) async {
+      const strings = FlareStrings();
+      await sheet(
+        tester,
+        availability: const FlareMessageActionAvailability(canReply: true),
+      );
+      final label = tester.widget<Text>(find.text(strings.messageActionReply));
+      expect(label.style?.fontSize, FlareSizes.fontSizeMd);
+      final icon = tester.widget<Icon>(
+        find.descendant(
+          of: find.bySemanticsLabel(strings.messageActionReply),
+          matching: find.byType(Icon),
+        ),
+      );
+      expect(icon.size, FlareSizes.componentMessageQuickIconSize);
+      final tile = find.ancestor(
+        of: find.byWidget(icon),
+        matching: find.byType(Container),
+      );
+      expect(
+        tester.getSize(tile.first),
+        const Size.square(FlareSizes.componentMessageQuickBlockSize),
+      );
+    });
+
+    testWidgets('large text puts the quick actions in two columns', (
+      tester,
+    ) async {
+      const strings = FlareStrings();
+      await sheet(
+        tester,
+        textScale: 1.4,
+        availability: const FlareMessageActionAvailability(
+          canReply: true,
+          canForward: true,
+          canCopy: true,
+          canMultiSelect: true,
+        ),
+      );
+      final reply = tester.getCenter(find.text(strings.messageActionReply));
+      final forward = tester.getCenter(find.text(strings.messageActionForward));
+      final copy = tester.getCenter(find.text(strings.messageActionCopy));
+      expect(forward.dy, closeTo(reply.dy, 1));
+      expect(copy.dy, greaterThan(reply.dy));
+    });
+
+    testWidgets('list rows are 16 regular and 52 tall; recall and delete red '
+        'in their own section', (tester) async {
+      const strings = FlareStrings();
+      await sheet(
+        tester,
+        availability: const FlareMessageActionAvailability(
+          canReply: true,
+          canEdit: true,
+          canRecall: true,
+          canDelete: true,
+        ),
+      );
+      final edit = tester.widget<Text>(find.text(strings.messageActionEdit));
+      expect(edit.style?.fontSize, FlareSizes.fontSize2xl);
+      expect(edit.style?.fontWeight, isNull);
+      final colors = FlareColors.light;
+      final recall = tester.widget<Text>(
+        find.text(strings.messageActionRecall),
+      );
+      final delete = tester.widget<Text>(
+        find.text(strings.messageActionDeleteSelf),
+      );
+      expect(recall.style?.color, colors.errorText);
+      expect(delete.style?.color, colors.errorText);
+      expect(edit.style?.color, colors.textPrimary);
+      // Recall is never a quick action and sits below the list.
+      expect(
+        tester.getCenter(find.text(strings.messageActionRecall)).dy,
+        greaterThan(tester.getCenter(find.text(strings.messageActionEdit)).dy),
+      );
+      expect(find.byType(Divider), findsNWidgets(2));
     });
   });
 }

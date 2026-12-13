@@ -212,7 +212,6 @@ class FlareScreenShare extends StatelessWidget {
     final strings = FlareStrings.of(context);
     final title = this.title ?? strings.screenShareTitle;
     final tone = _toneColor(colors);
-    final active = state == FlareScreenShareState.sharing;
     // Visibility ignores busy (buttons stay in place); busy only disables them.
     final actions = screenShareActions(
       state,
@@ -263,10 +262,10 @@ class FlareScreenShare extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(FlareSizes.spacingMd),
                 decoration: BoxDecoration(
-                  color: tone.withValues(alpha: active ? 0.16 : 0.10),
+                  color: tone.withValues(alpha: FlareOpacity.tintWeak),
                   borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
                   border: Border.all(
-                    color: tone.withValues(alpha: active ? 0.44 : 0.24),
+                    color: tone.withValues(alpha: FlareOpacity.tintStrong),
                   ),
                 ),
                 child: Row(

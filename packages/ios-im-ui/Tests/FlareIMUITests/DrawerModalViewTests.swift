@@ -313,6 +313,31 @@ final class DrawerModalViewTests: XCTestCase {
     }
 
     @MainActor
+    func testKitHeaderInDrawerReturnsToTheRootBeforeClosing() {
+        final class Model: ObservableObject { @Published var pushed = false; var closes = 0 }
+        struct Host: View {
+            @ObservedObject var model: Model
+            var body: some View {
+                DrawerView(title: "Directory", navigable: true, onClose: { model.closes += 1 }) {
+                    Text("Search").navigationDestination(isPresented: $model.pushed) {
+                        Text("Person").flareScreenHeader("Profile")
+                    }
+                }
+            }
+        }
+        let model = Model()
+        let window = render(Host(model: model), size: CGSize(width: 1024, height: 700))
+        defer { window.close() }
+        model.pushed = true
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        escape(window)
+        XCTAssertFalse(model.pushed)
+        XCTAssertEqual(model.closes, 0)
+        escape(window)
+        XCTAssertEqual(model.closes, 1)
+    }
+
+    @MainActor
     func testDrawerUsesTheLatestPageBackCallback() {
         final class Model: ObservableObject { @Published var alternate = false; var first = 0; var second = 0 }
         struct Host: View {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
@@ -163,6 +164,10 @@ enum FlareComposerPanelFormFactor { mobile, desktop }
 /// appears fades in (150 ms, none with reduced motion). While [loading], a row
 /// of skeleton squares holds the plugin items' place, so the panel opens at
 /// once (docs/plugin-experience.md §4.1).
+///
+/// Each tile is a real button: the arrow keys move between tiles, Enter or
+/// Space runs one, and a desktop panel puts focus on the first tile it can
+/// run, ringed from the first key press (P6-5).
 class FlareComposerActionPanel extends StatefulWidget {
   const FlareComposerActionPanel({
     super.key,
@@ -253,6 +258,11 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
   final Set<String> _seen = {};
   bool _built = false;
 
+  /// Whether the focused tile is ringed: opened from a key (Enter on "+"),
+  /// or since the first key press.
+  bool _keyboard = HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty;
+  String? _focused;
+
   bool get _paged => widget.formFactor == FlareComposerPanelFormFactor.mobile;
   int get _rows => widget.rows ?? (_paged ? 2 : 3);
 
@@ -288,12 +298,17 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
     _seen
       ..clear()
       ..addAll(resolvedActions.map((action) => action.id));
+    final first = _paged
+        ? null
+        : resolvedActions
+              .where((action) => action.enabled && !skeletons.contains(action))
+              .firstOrNull;
     Widget tile(FlareComposerAction action) => skeletons.contains(action)
         ? _skeleton(strings, first: action == skeletons.first)
         : _FadeIn(
             key: ValueKey(action.id),
             animate: fresh.contains(action.id) && !reduceMotion,
-            child: _tile(action, colors, strings),
+            child: _tile(action, colors, strings, autofocus: action == first),
           );
     final height =
         _rows * FlareComposerActionPanel.rowExtent +
@@ -364,7 +379,20 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
       width: double.infinity,
       color: colors.bgPrimary,
       padding: const EdgeInsets.all(FlareSizes.spacingLg),
-      child: body,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        // Sees every key a tile receives; the arrows, Enter and Space are the
+        // app's default focus shortcuts.
+        onKeyEvent: (_, event) {
+          if (!_keyboard && event is KeyDownEvent) {
+            setState(() => _keyboard = true);
+          }
+          return KeyEventResult.ignored;
+        },
+        child: FocusTraversalGroup(child: body),
+      ),
     );
   }
 
@@ -423,8 +451,10 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
   Widget _tile(
     FlareComposerAction action,
     FlareColors colors,
-    FlareStrings strings,
-  ) {
+    FlareStrings strings, {
+    required bool autofocus,
+  }) {
+    final ringed = _keyboard && _focused == action.id;
     return Semantics(
       button: true,
       enabled: action.enabled,
@@ -432,6 +462,16 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
       hint: action.enabled ? null : action.disabledReason,
       child: InkWell(
         onTap: action.enabled ? () => widget.onAction?.call(action) : null,
+        autofocus: autofocus,
+        focusColor: Colors.transparent,
+        onFocusChange: (focused) {
+          if (!mounted) return;
+          setState(
+            () => _focused = focused
+                ? action.id
+                : (_focused == action.id ? null : _focused),
+          );
+        },
         borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -443,6 +483,16 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
                 color: colors.bgSecondary,
                 borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
               ),
+              // The keyboard's place: a ring that does not move the tile.
+              foregroundDecoration: ringed
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+                      border: Border.all(
+                        color: colors.borderSelected,
+                        width: FlareSizes.componentFocusRingWidth,
+                      ),
+                    )
+                  : null,
               child: Icon(
                 flareIconGlyph(action.resolvedIcon),
                 color: colors.textPrimary,

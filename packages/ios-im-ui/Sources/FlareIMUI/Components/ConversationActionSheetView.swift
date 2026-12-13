@@ -62,8 +62,7 @@ public func conversationActions(_ conversation: FlareConversationActionSnapshot,
 }
 
 /// Conversation action menu — the body of a long-press / context / "more" sheet
-/// for ONE conversation. Owns no positioning: place it in `.sheet` or a popover;
-/// use ``dialogButtons(...)`` for `.confirmationDialog`. Spec: Conversation/ConversationActionSheet.
+/// for one conversation. Place it in a kit bottom sheet.
 public struct ConversationActionSheetView: View {
     let conversation: FlareConversationActionSnapshot
     let capabilities: FlareConversationActionCapabilities
@@ -126,18 +125,6 @@ public struct ConversationActionSheetView: View {
         // Clearing local history is not deleting the conversation: two glyphs.
         case .clearHistory: return flareIconSymbol("clear-history")
         case .delete: return flareIconSymbol("delete")
-        }
-    }
-
-    /// Plain `Button`s for `.confirmationDialog { ... }` — same action set, the danger group
-    /// (clear history, delete) as `.destructive`.
-    @ViewBuilder
-    public func dialogButtons() -> some View {
-        ForEach(conversationActions(conversation, capabilities: capabilities), id: \.action) { entry in
-            Button(role: entry.danger ? .destructive : nil) {
-                onAction?(conversation.id, entry.action)
-            } label: { Text(label(for: entry.action)) }
-            .disabled(busy || onAction == nil)
         }
     }
 

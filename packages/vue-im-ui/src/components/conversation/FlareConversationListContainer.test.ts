@@ -7,8 +7,9 @@ import { useFlarePlatformProvider } from "../../shared/platform/useFlarePlatform
 import type { FlarePointerKind } from "../../shared/platform/contract";
 import FlareConversationListContainer from "./FlareConversationListContainer.vue";
 
-// Pull to refresh on touch and a refresh key on pointer devices (the Flutter container's onRefresh, plus the key the
-// web needs): `refresh` only while bound and only over rows; `refreshing` holds the indicator and blocks a second ask.
+// Pull to refresh on touch (the Flutter container's onRefresh) and no refresh key on any pointer (P2-5: a list recovers
+// through its failure's retry): `refresh` only while bound and only over rows; `refreshing` holds the indicator and
+// blocks a second ask.
 const mounted: Array<{ unmount(): void }> = [];
 afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); document.body.innerHTML = ""; });
 
@@ -36,9 +37,32 @@ function touch(target: Element, type: string, y: number): void {
 }
 
 describe("FlareConversationListContainer refresh", () => {
+  it("keeps a grouped canvas scrollable and abandons the pull when scrolling takes over", async () => {
+    const requests: string[] = [];
+    const wrapper = mountContainer({ surface: "canvas", onRefresh: () => requests.push("refresh") });
+    expect(wrapper.get(".flare-list-container").attributes("data-surface")).toBe("canvas");
+    const body = wrapper.get(".flare-list-container__body").element;
+    touch(body, "touchstart", 100);
+    touch(body, "touchmove", 260);
+    body.scrollTop = 30;
+    touch(body, "touchmove", 280);
+    touch(body, "touchend", 280);
+    body.scrollTop = 0;
+    touch(body, "touchstart", 100);
+    touch(body, "touchmove", 260);
+    const pinch = new Event("touchstart", { bubbles: true });
+    Object.defineProperty(pinch, "touches", { value: [{ clientY: 260 }, { clientY: 160 }] });
+    body.dispatchEvent(pinch);
+    touch(body, "touchend", 260);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find("[data-list-pull]").exists()).toBe(false);
+    expect(requests).toEqual([]);
+  });
+
   it("emits refresh after a pull past the threshold at the top of the rows", async () => {
     const refreshes: number[] = [];
     const wrapper = mountContainer({ onRefresh: () => refreshes.push(1) }, { pointer: "coarse" });
+    expect(wrapper.get(".flare-list-container").attributes("data-surface")).toBe("surface");
     const body = wrapper.get(".flare-list-container__body").element;
     touch(body, "touchstart", 100);
     touch(body, "touchmove", 180);
@@ -74,9 +98,8 @@ describe("FlareConversationListContainer refresh", () => {
     expect(refreshes).toEqual([]);
   });
 
-  it("takes no gesture and draws no key without a refresh listener, or over a state of its own", async () => {
+  it("takes no gesture without a refresh listener, or over a state of its own", async () => {
     const plain = mountContainer({});
-    expect(plain.find("[data-list-refresh]").exists()).toBe(false);
     const body = plain.get(".flare-list-container__body").element;
     touch(body, "touchstart", 100);
     touch(body, "touchmove", 260);
@@ -84,25 +107,18 @@ describe("FlareConversationListContainer refresh", () => {
     expect(plain.find("[data-list-pull]").exists()).toBe(false);
 
     const loading = mountContainer({ state: { status: "loading" }, onRefresh: () => {} });
-    expect(loading.find("[data-list-refresh]").exists()).toBe(false);
+    const loadingBody = loading.get(".flare-list-container__body").element;
+    touch(loadingBody, "touchstart", 100);
+    touch(loadingBody, "touchmove", 260);
+    await loading.vm.$nextTick();
+    expect(loading.find("[data-list-pull]").exists()).toBe(false);
   });
 
-  it("gives pointer devices a refresh key: at the end of the filters row, else in a row of its own", async () => {
-    const refreshes: number[] = [];
-    const withFilters = mountContainer({ onRefresh: () => refreshes.push(1) }, { filters: true });
-    const key = withFilters.get(".flare-list-container__filters [data-list-refresh]");
-    expect(key.attributes("aria-label")).toBe("刷新");
-    await key.trigger("click");
-    expect(refreshes).toEqual([1]);
-    expect(withFilters.find(".flare-list-container__refresh").exists()).toBe(false);
-
-    const own = mountContainer({ onRefresh: () => refreshes.push(2) });
-    expect(own.find(".flare-list-container__refresh [data-list-refresh]").exists()).toBe(true);
-
-    const busy = mountContainer({ refreshing: true, onRefresh: () => refreshes.push(3) });
-    expect(busy.get("[data-list-refresh]").attributes("disabled")).toBeDefined();
-
-    const touchOnly = mountContainer({ onRefresh: () => {} }, { pointer: "coarse" });
-    expect(touchOnly.find("[data-list-refresh]").exists()).toBe(false);
+  it("draws no refresh key on a pointer device and leaves no room for one", () => {
+    const withFilters = mountContainer({ onRefresh: () => {} }, { filters: true });
+    expect(withFilters.get(".flare-list-container__filters").findAll("button")).toHaveLength(0);
+    expect(withFilters.find(".flare-list-container__filters > .tabs").exists()).toBe(true);
+    const own = mountContainer({ onRefresh: () => {} });
+    expect(own.findAll("button")).toHaveLength(0);
   });
 });

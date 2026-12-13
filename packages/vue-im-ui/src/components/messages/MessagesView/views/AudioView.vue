@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
-import FlareVoiceMessage from "../../standalone/FlareVoiceMessage.vue";
+import FlareVoicePlayer from "../../FlareVoicePlayer.vue";
+import { formatVoiceDuration } from "../../../../composables/composer/useVoiceRecorder";
 import MediaUnavailableView from "./MediaUnavailableView.vue";
 import type { ContentElem } from "../../../../utils/contentElem";
 import { pickNestedPayload } from "../../../../utils/contentElem";
@@ -75,6 +76,22 @@ const progressRatio = computed(() => {
   if (!durationSeconds.value) return 0;
   return Math.min(1, Math.max(0, currentSeconds.value / durationSeconds.value));
 });
+// P6-6: the kit player with 1× / 1.5× / 2×. At rest it shows the length; once started, what is left (0:08).
+const SPEEDS = [1, 1.5, 2] as const;
+const speed = ref<number>(1);
+const started = computed(() => isPlaying.value || currentSeconds.value > 0);
+const durationLabel = computed(() => {
+  const shown = started.value ? Math.max(0, durationSeconds.value - currentSeconds.value) : durationSeconds.value;
+  return formatVoiceDuration(Math.ceil(shown) * 1000);
+});
+function cycleSpeed(): void {
+  speed.value = SPEEDS[(SPEEDS.indexOf(speed.value as (typeof SPEEDS)[number]) + 1) % SPEEDS.length];
+  if (audioRef.value) audioRef.value.playbackRate = speed.value;
+}
+function onPlay(): void {
+  isPlaying.value = true;
+  if (audioRef.value) audioRef.value.playbackRate = speed.value;
+}
 
 async function togglePlay(): Promise<void> {
   const node = audioRef.value;
@@ -122,17 +139,18 @@ onBeforeUnmount(() => {
 <template>
   <div class="im-audio">
     <MediaUnavailableView v-if="unavailable" kind="audio" />
-    <FlareVoiceMessage
+    <FlareVoicePlayer
       v-else
-      embedded
+      :framed="false"
       :outbound="isSelf"
-      :seconds="durationSeconds"
-      :elapsed-seconds="currentSeconds"
+      :duration-label="durationLabel"
       :playing="isPlaying"
       :progress="progressRatio"
+      :speed="speed"
       :disabled="!audioUrl"
-      @play="togglePlay"
+      @toggle="togglePlay"
       @seek="onSeek"
+      @cycle-speed="cycleSpeed"
     />
     <p v-if="playbackError" class="im-audio__error" role="status">
       {{ t("voicePlayer.playbackError") }}
@@ -146,7 +164,7 @@ onBeforeUnmount(() => {
       @loadedmetadata="onLoadedMetadata"
       @durationchange="onLoadedMetadata"
       @timeupdate="onTimeUpdate"
-      @play="isPlaying = true"
+      @play="onPlay"
       @pause="isPlaying = false"
       @ended="onEnded"
       @error="playbackError = true"

@@ -21,12 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,9 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,154 +43,88 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-/**
- * The full data model for [FlareGroupDetail] — a group's settings / management page.
- * Mirrors the Vue kit's `FlareGroupDetailModel` (directory.ts): a presentational
- * snapshot the host maps from its session, plus the flags that gate the management
- * sections. The component renders this and emits intents; the host performs the
- * `im.group.*` writes and refreshes the model.
- */
-data class FlareGroupDetailModel(
-    val groupId: String,
-    val name: String,
-    val avatarUrl: String? = null,
-    val memberCount: Int = 0,
-    val announcement: String? = null,
-    val members: List<Contact> = emptyList(),
-    val ownerId: String = "",
-    val adminIds: List<String> = emptyList(),
-    /** Muted member ids — drives the per-member mute action label. */
-    val mutedIds: List<String> = emptyList(),
-    /**
-     * What the viewer may manage, as the host's permission source answers it: each field shows the entries it
-     * names ([groupManagementEntries]). The kit derives nothing from roles or [ownerId].
-     */
-    val capabilities: FlareGroupCapabilities = FlareGroupCapabilities.none,
-    /**
-     * What the viewer may do to each member, keyed by member id ([groupDetailMemberActions]). A member without
-     * an entry gets no member sheet; the host fills it for every member it shows, search results included.
-     */
-    val memberActions: Map<String, FlareMemberActions> = emptyMap(),
-    /** Viewer's own nickname in this group. */
-    val myNickname: String? = null,
-    /**
-     * The name only the viewer sees for this group (Vue `myRemarkName`); null when the viewer's group settings were
-     * not read, which leaves the 群备注 row out. Saved through `submitEdit` ([FlareGroupDetailEditKind.Remark]).
-     */
-    val myRemarkName: String? = null,
-    /**
-     * Viewer's per-group notification / pin preference; **null when the host could not read it** — the row
-     * then reads as unavailable instead of a switch claiming "off" for a setting nobody knows (Vue
-     * `FlareGroupDetailModel.myMuted`).
-     */
-    val myMuted: Boolean? = false,
-    val myPinned: Boolean? = false,
-    /** Whether the group may appear in public group search. */
-    val discoverable: Boolean = false,
-    /** How people join; null when the host does not know — the row shows "not set" and nothing is preselected. */
-    val joinPolicy: FlareGroupJoinPolicy? = null,
-    val muteAll: Boolean = false,
-    val onlyAdminCanAtAll: Boolean = false,
-    val onlyAdminCanPin: Boolean = false,
-    val shareCardPermission: Boolean = false,
-    val forbidGroupFriendRequests: Boolean? = null,
-)
+private val groupDetailDefaults = FlareStrings()
 
-/** A pending group join request, resolved for display. */
-data class FlareGroupJoinRequestView(
-    val requestId: String,
-    val applicantId: String,
-    val applicantName: String,
-    val avatarUrl: String? = null,
-    val message: String? = null,
-)
-
-/**
- * Chinese-default labels for [FlareGroupDetail]. Following the kit convention, strings
- * are passed as params (no Android string resources) so any host can localize.
- */
+/** Labels for [FlareGroupDetail]. Hosts may override individual entries. */
 data class FlareGroupDetailLabels(
-    val fallbackTitle: String = "群聊",
-    val back: String = "返回",
-    val unavailable: String = "群信息不可用",
-    val unavailableHint: String = "未连接服务时无法加载群详情。",
-    val notSet: String = "未设置",
+    val fallbackTitle: String = groupDetailDefaults.groupDetailFallbackTitle,
+    val back: String = groupDetailDefaults.back,
+    val unavailable: String = groupDetailDefaults.groupDetailUnavailable,
+    val unavailableHint: String = groupDetailDefaults.groupDetailUnavailableHint,
+    val notSet: String = groupDetailDefaults.groupDetailNotSet,
     /** Shown in place of a switch whose state could not be read; the copy lives in [FlareStrings]. */
-    val settingUnavailable: String = FlareStrings().groupDetailSettingUnavailable,
+    val settingUnavailable: String = groupDetailDefaults.groupDetailSettingUnavailable,
     // Sections
-    val infoSection: String = "群信息",
-    val myInGroupSection: String = "我在本群",
-    val manageSection: String = "群管理",
-    val permsSection: String = "群权限",
+    val infoSection: String = groupDetailDefaults.groupDetailInfoSection,
+    val myInGroupSection: String = groupDetailDefaults.groupDetailMyInGroupSection,
+    val manageSection: String = groupDetailDefaults.groupDetailManageSection,
+    val permsSection: String = groupDetailDefaults.groupDetailPermsSection,
     // 群信息
-    val name: String = "群聊名称",
-    val announcement: String = "群公告",
-    val members: String = "群成员",
+    val name: String = groupDetailDefaults.groupDetailName,
+    val announcement: String = groupDetailDefaults.groupDetailAnnouncement,
+    val members: String = groupDetailDefaults.groupDetailMembers,
     // 我在本群
-    val myRemarkName: String = FlareStrings().groupDetailMyRemarkName,
-    val remarkPlaceholder: String = FlareStrings().groupDetailRemarkPlaceholder,
-    val myNickname: String = "我的群昵称",
-    val muteNotif: String = "消息免打扰",
-    val pinGroup: String = "置顶该群",
+    val myRemarkName: String = groupDetailDefaults.groupDetailMyRemarkName,
+    val remarkPlaceholder: String = groupDetailDefaults.groupDetailRemarkPlaceholder,
+    val myNickname: String = groupDetailDefaults.groupDetailMyNickname,
+    val muteNotif: String = groupDetailDefaults.groupDetailMuteNotif,
+    val pinGroup: String = groupDetailDefaults.groupDetailPinGroup,
     // 群管理
-    val discoverable: String = FlareStrings().groupDetailDiscoverable,
-    val joinMode: String = "进群方式",
-    val joinRequests: String = "入群申请",
-    val muteAll: String = "全员禁言",
-    val inviteLink: String = "群邀请链接",
+    val discoverable: String = groupDetailDefaults.groupDetailDiscoverable,
+    val joinMode: String = groupDetailDefaults.groupDetailJoinMode,
+    val joinRequests: String = groupDetailDefaults.groupDetailJoinRequests,
+    val muteAll: String = groupDetailDefaults.groupDetailMuteAll,
+    val inviteLink: String = groupDetailDefaults.groupDetailInviteLink,
     // 群权限
-    val onlyAdminAtAll: String = "仅管理员可@全体成员",
-    val onlyAdminPin: String = "仅管理员可置顶消息",
-    val shareCard: String = "允许分享群名片",
-    val forbidGroupFriendRequests: String = "禁止群内加好友",
+    val onlyAdminAtAll: String = groupDetailDefaults.groupDetailOnlyAdminAtAll,
+    val onlyAdminPin: String = groupDetailDefaults.groupDetailOnlyAdminPin,
+    val shareCard: String = groupDetailDefaults.groupDetailShareCard,
+    val forbidGroupFriendRequests: String = groupDetailDefaults.groupDetailForbidGroupFriendRequests,
     // 进群方式 options
-    val joinOpen: String = "允许任何人加入",
-    val joinApproval: String = "需管理员审批",
-    val joinInvite: String = "仅邀请加入",
+    val joinOpen: String = groupDetailDefaults.groupDetailJoinOpen,
+    val joinApproval: String = groupDetailDefaults.groupDetailJoinApproval,
+    val joinInvite: String = groupDetailDefaults.groupDetailJoinInvite,
     // Footer
-    val message: String = "发消息",
-    val leave: String = "退出群聊",
-    val dissolve: String = "解散群聊",
+    val message: String = groupDetailDefaults.sendMessage,
+    val leave: String = groupDetailDefaults.groupDetailLeave,
+    val dissolve: String = groupDetailDefaults.groupDetailDissolve,
     // Edit sheets
-    val editName: String = "群聊名称",
-    val editAnnouncement: String = "群公告",
-    val nicknamePlaceholder: String = "输入群昵称",
-    val save: String = "保存",
-    val cancel: String = "取消",
+    val editName: String = groupDetailDefaults.groupDetailEditName,
+    val editAnnouncement: String = groupDetailDefaults.groupDetailEditAnnouncement,
+    val nicknamePlaceholder: String = groupDetailDefaults.groupDetailNicknamePlaceholder,
+    val save: String = groupDetailDefaults.groupDetailSave,
+    val cancel: String = groupDetailDefaults.cancel,
     // Member management
-    val memberManage: String = "成员管理",
-    val setAdmin: String = "设为管理员",
-    val unsetAdmin: String = "取消管理员",
-    val mute: String = "禁言 1 天",
-    val unmute: String = "取消禁言",
-    val transferOwner: String = "转让群主",
-    val removeMember: String = "移出群聊",
-    val transferConfirmPrefix: String = "确定把群主转让给「",
-    val transferConfirmSuffix: String = "」吗？转让后你将变为普通成员，此操作不可撤销。",
-    val confirmTransfer: String = "确认转让",
+    val memberManage: String = groupDetailDefaults.groupDetailMemberManage,
+    val setAdmin: String = groupDetailDefaults.groupDetailSetAdmin,
+    val unsetAdmin: String = groupDetailDefaults.groupDetailUnsetAdmin,
+    val mute: String = groupDetailDefaults.groupDetailMute,
+    val unmute: String = groupDetailDefaults.groupDetailUnmute,
+    val transferOwner: String = groupDetailDefaults.groupDetailTransferOwner,
+    val removeMember: String = groupDetailDefaults.groupDetailRemoveMember,
+    /** Template with {name} for the new owner. */
+    val transferConfirm: String = groupDetailDefaults.groupDetailTransferConfirm,
+    val confirmTransfer: String = groupDetailDefaults.groupDetailConfirmTransfer,
     // Invite members
-    val invite: String = "邀请",
-    val inviteSearchPlaceholder: String = "选择要邀请的联系人",
+    val invite: String = groupDetailDefaults.groupDetailInvite,
+    val inviteSearchPlaceholder: String = groupDetailDefaults.groupDetailInviteSearchPlaceholder,
     // Join requests
-    val loading: String = "加载中…",
-    val noRequests: String = "暂无待处理的入群申请",
-    val reject: String = "拒绝",
-    val approve: String = "通过",
+    val loading: String = groupDetailDefaults.groupDetailLoading,
+    val noRequests: String = groupDetailDefaults.groupDetailNoRequests,
+    val reject: String = groupDetailDefaults.reject,
+    val approve: String = groupDetailDefaults.groupDetailApprove,
     // Invite link
-    val inviteLinkHint: String = "分享邀请码，好友可凭码加入本群。",
-    val generating: String = "生成中…",
-    val inviteCodeLabel: String = "邀请码",
-    val copyCode: String = "复制",
-    val cannotGenerate: String = "暂时无法获取邀请链接。",
-    val close: String = "关闭",
-)
+    val inviteLinkHint: String = groupDetailDefaults.groupDetailInviteLinkHint,
+    val generating: String = groupDetailDefaults.groupDetailGenerating,
+    val inviteCodeLabel: String = groupDetailDefaults.groupDetailInviteCodeLabel,
+    val copyCode: String = groupDetailDefaults.groupDetailCopyCode,
+    val cannotGenerate: String = groupDetailDefaults.groupDetailCannotGenerate,
+    val close: String = groupDetailDefaults.close,
+) {
+    internal fun transferDescription(name: String): String = transferConfirm.replace("{name}", name)
+}
 
-/**
- * [FlareGroupDetail]'s labels from [strings] — the `groupDetail*` keys (plus the shared `back` / `cancel` /
- * `close` / `reject` / `sendMessage`), which is what [FlareGroupDetail] uses when the host passes none. The
- * data class's own defaults used to win, so a host that had translated the kit through [LocalFlareStrings]
- * still saw Chinese here.
- */
+/** The host's [LocalFlareStrings] supplies the labels unless explicit labels are passed. */
 fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = FlareGroupDetailLabels(
     fallbackTitle = strings.groupDetailFallbackTitle,
     back = strings.back,
@@ -244,8 +171,7 @@ fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = Flar
     unmute = strings.groupDetailUnmute,
     transferOwner = strings.groupDetailTransferOwner,
     removeMember = strings.groupDetailRemoveMember,
-    transferConfirmPrefix = strings.groupDetailTransferConfirmPrefix,
-    transferConfirmSuffix = strings.groupDetailTransferConfirmSuffix,
+    transferConfirm = strings.groupDetailTransferConfirm,
     confirmTransfer = strings.groupDetailConfirmTransfer,
     invite = strings.groupDetailInvite,
     inviteSearchPlaceholder = strings.groupDetailInviteSearchPlaceholder,
@@ -260,109 +186,6 @@ fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = Flar
     cannotGenerate = strings.groupDetailCannotGenerate,
     close = strings.close,
 )
-
-/** 进群方式 label: the policy's choice label, or the not-set copy when the host does not know it. */
-internal fun groupJoinPolicyLabel(policy: FlareGroupJoinPolicy?, labels: FlareGroupDetailLabels): String = when (policy) {
-    FlareGroupJoinPolicy.Open -> labels.joinOpen
-    FlareGroupJoinPolicy.Approval -> labels.joinApproval
-    FlareGroupJoinPolicy.Invite -> labels.joinInvite
-    null -> labels.notSet
-}
-
-/** Cells in the member preview grid, the add tile included: four rows of five (Vue `MEMBER_PREVIEW_CELLS`). */
-internal const val GROUP_MEMBER_PREVIEW_CELLS = 20
-
-/** The members the grid previews: the first 19 and the add tile when the viewer may invite, otherwise the first 20. */
-internal fun groupPreviewMembers(members: List<Contact>, showAdd: Boolean): List<Contact> =
-    members.take(if (showAdd) GROUP_MEMBER_PREVIEW_CELLS - 1 else GROUP_MEMBER_PREVIEW_CELLS)
-
-/** The members whose name contains [query] (case-insensitive); every member for a blank query. */
-internal fun groupMembersMatching(members: List<Contact>, query: String): List<Contact> {
-    val q = query.trim().lowercase()
-    return if (q.isEmpty()) members else members.filter { it.name.lowercase().contains(q) }
-}
-
-/** Chooses the visible members while preserving the old local path when the host has no remote search. */
-internal fun visibleGroupMembers(localMembers: List<Contact>, query: String, remoteMembers: List<Contact>?, remoteEnabled: Boolean): List<Contact> =
-    if (remoteEnabled) remoteMembers ?: groupMembersMatching(localMembers, query) else groupMembersMatching(localMembers, query)
-
-/** What a group detail editor changes: the group's name, its announcement, or the viewer's nickname in it. */
-enum class FlareGroupDetailEditKind { Name, Announcement, Nickname, Remark }
-
-/**
- * The prompt that edits [kind] of [model] (Vue `saveEdit`): it opens on the current value; a name cannot be saved
- * empty, while an announcement or a nickname can be cleared. Confirming runs [save] with the trimmed value while
- * the prompt is busy; a thrown error keeps the prompt open with the draft and the error's message.
- */
-internal fun groupDetailEditPrompt(
-    kind: FlareGroupDetailEditKind,
-    model: FlareGroupDetailModel,
-    labels: FlareGroupDetailLabels,
-    save: suspend (String) -> Unit,
-): FlarePromptOptions {
-    val title = when (kind) {
-        FlareGroupDetailEditKind.Name -> labels.editName
-        FlareGroupDetailEditKind.Announcement -> labels.editAnnouncement
-        FlareGroupDetailEditKind.Nickname -> labels.myNickname
-        FlareGroupDetailEditKind.Remark -> labels.myRemarkName
-    }
-    return FlarePromptOptions(
-        title = title,
-        value = when (kind) {
-            FlareGroupDetailEditKind.Name -> model.name
-            FlareGroupDetailEditKind.Announcement -> model.announcement.orEmpty()
-            FlareGroupDetailEditKind.Nickname -> model.myNickname.orEmpty()
-            FlareGroupDetailEditKind.Remark -> model.myRemarkName.orEmpty()
-        },
-        placeholder = when (kind) {
-            FlareGroupDetailEditKind.Nickname -> labels.nicknamePlaceholder
-            FlareGroupDetailEditKind.Remark -> labels.remarkPlaceholder
-            else -> title
-        },
-        maxLength = when (kind) {
-            FlareGroupDetailEditKind.Name -> 30
-            FlareGroupDetailEditKind.Announcement -> 200
-            FlareGroupDetailEditKind.Nickname, FlareGroupDetailEditKind.Remark -> 20
-        },
-        multiline = kind == FlareGroupDetailEditKind.Announcement,
-        allowEmpty = kind != FlareGroupDetailEditKind.Name,
-        confirmText = labels.save,
-        cancelText = labels.cancel,
-        submit = save,
-    )
-}
-
-/**
- * Where a confirmed edit goes: the host's [submitEdit] when it passes one (awaited; a throw keeps the editor open),
- * otherwise the update callback of [kind], after which the editor closes.
- */
-internal suspend fun groupDetailSaveEdit(
-    kind: FlareGroupDetailEditKind,
-    value: String,
-    submitEdit: (suspend (FlareGroupDetailEditKind, String) -> Unit)?,
-    onUpdateName: (String) -> Unit,
-    onUpdateAnnouncement: (String) -> Unit,
-    onUpdateMyNickname: (String) -> Unit,
-) {
-    if (submitEdit != null) return submitEdit(kind, value)
-    when (kind) {
-        FlareGroupDetailEditKind.Name -> onUpdateName(value)
-        FlareGroupDetailEditKind.Announcement -> onUpdateAnnouncement(value)
-        FlareGroupDetailEditKind.Nickname -> onUpdateMyNickname(value)
-        // Only offered with `submitEdit` (the row needs the host's group settings), so there is nothing else to call.
-        FlareGroupDetailEditKind.Remark -> Unit
-    }
-}
-
-/** The admin state the member's role action asks for — the one its label offers: admin unless already one. */
-internal fun groupMemberAdminTarget(model: FlareGroupDetailModel, userId: String): Boolean = userId !in model.adminIds
-
-/** The mute state the member's mute action asks for — the one its label offers: muted unless already muted. */
-internal fun groupMemberMuteTarget(model: FlareGroupDetailModel, userId: String): Boolean = userId !in model.mutedIds
-
-/** A friend action needs both the host's answer and an owner for the intent. */
-internal fun groupMemberCanRequestFriend(model: FlareGroupDetailModel?, userId: String, hasHandler: Boolean): Boolean =
-    hasHandler && model?.memberActions?.get(userId)?.canRequestFriend == true
 
 /**
  * Group detail / management — a full presentational screen: header, hero, member grid,
@@ -523,7 +346,7 @@ fun FlareGroupDetail(
         if (model == null) {
             if (loading) {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    CircularProgressIndicator()
+                    BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
                 }
             } else {
                 EmptyState(title = labels.unavailable, description = labels.unavailableHint)
@@ -538,7 +361,7 @@ fun FlareGroupDetail(
 
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             // Hero, as on Vue: the avatar beside the name; the name (and the pencil after it) is the rename entry, so the
-            // name is written once on the page — there is no 群聊名称 row below.
+            // name is written once on the page — there is no separate group name row below.
             val canRename = can(FlareGroupManagementEntry.EditName)
             Row(
                 Modifier.fillMaxWidth().padding(FlareSizes.spacingMd),
@@ -803,7 +626,7 @@ fun FlareGroupDetail(
                 verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
             ) {
                 if (groupMemberCanRequestFriend(m, selected, onRequestFriend != null)) {
-                    SecondaryBlockButton(text = flareStrings().groupDetailRequestFriend) {
+                    MemberActionButton(flareStrings().groupDetailRequestFriend) {
                         if (groupMemberCanRequestFriend(model, selected, onRequestFriend != null)) {
                             memberSheet = null
                             onRequestFriend?.invoke(selected)
@@ -813,21 +636,21 @@ fun FlareGroupDetail(
                 for (entry in sheetEntries(m, selected)) {
                     when (entry.action) {
                         FlareMemberRoleAction.Promote, FlareMemberRoleAction.Demote -> onPromoteMember?.let { promote ->
-                            SecondaryBlockButton(text = if (entry.action == FlareMemberRoleAction.Demote) labels.unsetAdmin else labels.setAdmin) {
+                            MemberActionButton(if (entry.action == FlareMemberRoleAction.Demote) labels.unsetAdmin else labels.setAdmin) {
                                 memberSheet = null
                                 promote(selected, groupMemberAdminTarget(m, selected))
                             }
                         }
                         FlareMemberRoleAction.Mute, FlareMemberRoleAction.Unmute -> onMuteMember?.let { mute ->
-                            SecondaryBlockButton(text = if (entry.action == FlareMemberRoleAction.Unmute) labels.unmute else labels.mute) {
+                            MemberActionButton(if (entry.action == FlareMemberRoleAction.Unmute) labels.unmute else labels.mute) {
                                 memberSheet = null
                                 mute(selected, groupMemberMuteTarget(m, selected))
                             }
                         }
                         FlareMemberRoleAction.TransferOwner ->
-                            SecondaryBlockButton(text = labels.transferOwner) { transferTarget = selected; memberSheet = null }
+                            MemberActionButton(labels.transferOwner) { transferTarget = selected; memberSheet = null }
                         FlareMemberRoleAction.Remove ->
-                            DangerBlockButton(text = labels.removeMember) { memberSheet = null; onRemoveMember(selected) }
+                            MemberActionButton(labels.removeMember, FlareButtonVariant.Danger) { memberSheet = null; onRemoveMember(selected) }
                     }
                 }
             }
@@ -839,7 +662,7 @@ fun FlareGroupDetail(
         val name = model?.members?.firstOrNull { it.id == target }?.name ?: ""
         DangerConfirm(
             title = labels.transferOwner,
-            description = labels.transferConfirmPrefix + name + labels.transferConfirmSuffix,
+            description = labels.transferDescription(name),
             target = "",
             confirmText = labels.confirmTransfer,
             cancelText = labels.cancel,
@@ -869,62 +692,11 @@ fun FlareGroupDetail(
         }
     }
 
-    // ── Join requests ───────────────────────────────────────────────────────────
     if (joinRequestsOpen) {
-        BottomSheet(onClose = { joinRequestsOpen = false }, title = labels.joinRequests) {
-            // A long request list scrolls inside the sheet's cap instead of running off its bottom.
-            Column(
-                Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())
-                    .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
-                verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
-            ) {
-                if (loadingJoinRequests && joinRequests.isEmpty()) {
-                    Row(Modifier.fillMaxWidth().padding(FlareSizes.spacingLg), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() }
-                } else if (joinRequests.isEmpty()) {
-                    Text(labels.noRequests, color = colors.textTertiary, fontSize = FlareSizes.fontSizeLg)
-                } else {
-                    joinRequests.forEach { req ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Avatar(userId = req.applicantId, displayName = req.applicantName, size = 40.dp)
-                            Spacer(Modifier.width(FlareSizes.spacingMd))
-                            Column(Modifier.weight(1f)) {
-                                Text(req.applicantName, color = colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeXl)
-                                req.message?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd) }
-                            }
-                            Button(label = labels.approve, onClick = { onRespondRequest(req.requestId, true) })
-                            Spacer(Modifier.width(FlareSizes.spacingSm))
-                            SecondaryBlockButton(text = labels.reject, block = false) { onRespondRequest(req.requestId, false) }
-                        }
-                    }
-                }
-            }
-        }
+        GroupJoinRequestsSheet(labels, joinRequests, loadingJoinRequests, onRespondRequest) { joinRequestsOpen = false }
     }
-
-    // ── Invite link ─────────────────────────────────────────────────────────────
     if (inviteLinkOpen) {
-        val clipboard = LocalClipboardManager.current
-        FormDialog(
-            title = labels.inviteLink,
-            confirmLabel = labels.copyCode,
-            cancelLabel = labels.close,
-            onClose = { inviteLinkOpen = false },
-            onConfirm = { inviteCode?.let { clipboard.setText(AnnotatedString(it)) }; inviteLinkOpen = false },
-            confirmEnabled = !inviteCode.isNullOrEmpty(),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                Text(labels.inviteLinkHint, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd)
-                if (loadingInviteLink && inviteCode.isNullOrEmpty()) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() }
-                } else if (inviteCode.isNullOrEmpty()) {
-                    Text(labels.cannotGenerate, color = colors.textTertiary)
-                } else {
-                    FlareQrMatrix(payload = inviteCode, label = labels.inviteLink)
-                    Text(labels.inviteCodeLabel, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd)
-                    Text(inviteCode, color = colors.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSize3xl)
-                }
-            }
-        }
+        GroupInviteLinkDialog(labels, inviteCode, loadingInviteLink) { inviteLinkOpen = false }
     }
 
     // ── Invite members ──────────────────────────────────────────────────────────
@@ -956,23 +728,17 @@ private fun SectionTitle(title: String) {
 }
 
 @Composable
-private fun SecondaryBlockButton(text: String, block: Boolean = true, onClick: () -> Unit) {
-    val colors = flareColors()
-    OutlinedButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(FlareSizes.radiusLg),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textPrimary),
-        modifier = if (block) Modifier.fillMaxWidth() else Modifier,
-    ) { Text(text) }
-}
-
-@Composable
-private fun DangerBlockButton(text: String, onClick: () -> Unit) {
-    val colors = flareColors()
+private fun MemberActionButton(
+    label: String,
+    variant: FlareButtonVariant = FlareButtonVariant.Secondary,
+    onClick: () -> Unit,
+) {
     Button(
+        label = label,
+        variant = variant,
+        size = if (variant == FlareButtonVariant.Danger) FlareControlSize.Lg else FlareControlSize.Md,
+        block = true,
+        maintainTouchTarget = true,
         onClick = onClick,
-        shape = RoundedCornerShape(FlareSizes.radiusLg),
-        colors = ButtonDefaults.buttonColors(containerColor = colors.error),
-        modifier = Modifier.fillMaxWidth().height(FlareSizes.controlHeightLg),
-    ) { Text(text, color = Color.White, fontSize = FlareSizes.fontSizeXl.value.sp) }
+    )
 }

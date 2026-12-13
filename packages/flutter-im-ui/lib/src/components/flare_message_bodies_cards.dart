@@ -141,10 +141,15 @@ class FlareLocationMessage extends StatelessWidget {
   }
 }
 
-/// contact / business card — avatar (image or pastel initials) + name /
-/// subtitle. With [onOpen] the card is a control that reports [userId], so the
-/// host opens the person's profile; without it the card only displays (and
-/// draws no chevron). Spec: Message/ContactMessage.
+/// contact / business card — a person's or a group's card, or any other card
+/// ([kind]). A person's and a group's card are [FlareSizes.componentPersonalCardWidth]
+/// wide with a [FlareSizes.componentPersonalCardAvatarSize] avatar and a footer
+/// naming the card: 「个人名片 ›」, or 「群名片 · 仅供查看」 for a group's,
+/// which never opens anything. With [onOpen] a personal card is a control that
+/// reports [userId], so the host opens the person's profile; without it the
+/// card only displays and draws no chevron. A generic card has no footer; with
+/// [onOpen] the host may still handle it. A narrow window shrinks the card;
+/// large text wraps. Spec: Message/ContactMessage.
 class FlareContactMessage extends StatelessWidget {
   const FlareContactMessage({
     super.key,
@@ -153,6 +158,7 @@ class FlareContactMessage extends StatelessWidget {
     this.avatarUrl,
     this.userId = '',
     this.onOpen,
+    this.kind = FlareCardKind.personal,
   });
 
   final String name;
@@ -162,73 +168,106 @@ class FlareContactMessage extends StatelessWidget {
   /// The person the card names; [onOpen] receives it.
   final String userId;
   final ValueChanged<String>? onOpen;
+  final FlareCardKind kind;
 
   @override
   Widget build(BuildContext context) {
     final c = FlareColors.of(context);
-    final tint = FlareAvatar.seedTint(name, c);
-    final open = onOpen;
-    final avatar = ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: _netImage(
-          avatarUrl,
-          placeholder: Container(
-            alignment: Alignment.center,
-            color: tint.$1,
-            child: Text(
-              _initials(name),
-              style: TextStyle(
-                color: tint.$2,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ),
+    final strings = FlareStrings.of(context);
+    final generic = kind == FlareCardKind.generic;
+    final open = kind == FlareCardKind.group ? null : onOpen;
+    final footer = switch (kind) {
+      FlareCardKind.personal => strings.cardPersonal,
+      FlareCardKind.group => strings.cardGroupReadOnly,
+      FlareCardKind.generic => null,
+    };
+    final card = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: generic
+            ? FlareSizes.componentRichCardWidth
+            : FlareSizes.componentPersonalCardWidth,
       ),
-    );
-    return _tap(
-      open == null ? null : () => open(userId),
-      Container(
-        constraints: const BoxConstraints(minWidth: 240),
-        padding: EdgeInsets.zero,
-        child: Row(
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            avatar,
-            const SizedBox(width: 12),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+            Row(
+              children: [
+                // The name beside it says who this is.
+                ExcludeSemantics(
+                  child: FlareAvatar(
+                    userId: '',
+                    displayName: name,
+                    avatarUrl: avatarUrl,
+                    size: generic
+                        ? FlareSizes.avatarSize
+                        : FlareSizes.componentPersonalCardAvatarSize,
+                    group: kind == FlareCardKind.group,
+                  ),
+                ),
+                const SizedBox(width: FlareSizes.spacingMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: FlareSizes.fontSizeXl,
+                          fontWeight: FontWeight.w600,
+                          color: c.textPrimary,
+                        ),
+                      ),
+                      if (subtitle case final line? when line.isNotEmpty) ...[
+                        const SizedBox(height: FlareSizes.spacingXs),
+                        Text(
+                          line,
+                          style: TextStyle(
+                            fontSize: FlareSizes.fontSizeSm,
+                            color: c.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (footer != null) ...[
+              const SizedBox(height: FlareSizes.spacingSm),
+              Divider(height: 1, thickness: 1, color: c.borderSecondary),
+              const SizedBox(height: FlareSizes.spacingSm),
+              Row(
                 children: [
-                  Text(
-                    name,
-                    style: TextStyle(
-                      fontSize: FlareSizes.fontSizeXl,
-                      fontWeight: FontWeight.w600,
-                      color: c.textPrimary,
+                  Expanded(
+                    child: Text(
+                      footer,
+                      style: TextStyle(
+                        fontSize: FlareSizes.fontSizeSm,
+                        color: c.textSecondary,
+                      ),
                     ),
                   ),
-                  if (subtitle != null && subtitle!.isNotEmpty)
-                    Text(
-                      subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: c.textTertiary),
+                  if (open != null)
+                    FlareIcon(
+                      'chevron-right',
+                      size: FlareSizes.iconSizeSm,
+                      color: c.textSecondary,
                     ),
                 ],
               ),
-            ),
-            if (open != null) ...[
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, size: 16, color: c.textTertiary),
             ],
           ],
         ),
+      ),
+    );
+    return MergeSemantics(
+      child: Semantics(
+        button: open != null,
+        child: _tap(open == null ? null : () => open(userId), card),
       ),
     );
   }

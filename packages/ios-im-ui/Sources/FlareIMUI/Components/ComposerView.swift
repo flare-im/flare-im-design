@@ -1,11 +1,7 @@
 import SwiftUI
 
-/// The two shapes a composer takes, resolved once so the layout below reads as
-/// one composer with values in it rather than two layouts interleaved.
-///
-/// `band` is a phone: the field runs the full width of the screen with the
-/// rounding taken off, and the tools rest on the app ground below it. Anything
-/// wider keeps the bordered card the desktop layout is built around.
+/// Window mode chooses phone or wide. The narrower chat pane still determines
+/// the space available for the editor, its keys and the anchored panel.
 private struct ComposerMetrics {
     let band: Bool
     let text: EdgeInsets
@@ -13,23 +9,21 @@ private struct ComposerMetrics {
     let stripInset: CGFloat
     let toolInset: CGFloat
 
-    static func of(width: CGFloat, keys: Int) -> ComposerMetrics {
-        guard width < 600 else {
-            return .init(band: false, text: .init(top: 12, leading: 12, bottom: 8, trailing: 0),
-                         stripKey: CGSize(width: 36, height: 32), stripInset: 0, toolInset: 0)
+    static func of(width: CGFloat, keys: Int, compact: Bool) -> ComposerMetrics {
+        guard compact && width < FlareSizes.navigationRailMinWidth else {
+            return .init(band: false, text: .init(),
+                         stripKey: CGSize(width: FlareSizes.componentComposerToolbarIcon, height: FlareSizes.controlHeightSm),
+                         stripInset: 0, toolInset: 0)
         }
-        // 11 above and below a 24pt line is a 46pt band: the text sits in the
-        // middle of it without the field growing into a panel of its own. The
-        // tool inset is whatever the keys do not need, up to 10 — seven 44pt
-        // targets already fill a 320pt screen, and the targets are the part
-        // that must not shrink.
-        return .init(band: true, text: .init(top: 11, leading: 16, bottom: 11, trailing: 0),
-                     stripKey: CGSize(width: 44, height: 44), stripInset: 6,
-                     toolInset: min(10, max(0, (width - CGFloat(keys) * 44) / 2)))
+        let hit = FlareSizes.touchTargetMin
+        let padding = (FlareSizes.componentComposerDesktopHeight - FlareSizes.spacing2xl) / 2
+        return .init(band: true, text: .init(top: padding, leading: FlareSizes.spacingLg, bottom: padding, trailing: 0),
+                     stripKey: CGSize(width: hit, height: hit), stripInset: FlareSizes.spacing2xs,
+                     toolInset: min(FlareSizes.spacing2sm, max(0, (width - CGFloat(keys) * hit) / 2)))
     }
 }
 
-enum ComposerPanel: Equatable {
+enum ComposerPanel: Hashable {
     case emoji, mention, actions
 }
 
@@ -89,8 +83,9 @@ struct ComposerPanelFlow {
     }
 }
 
-/// The shared message composer. The active panel sits below the editor and tools on iOS and above them on
-/// desktop. `onSend` fires immediately; the host owns local echo and persistence.
+/// The shared message composer. Phones place panels below the tools. Wide
+/// chat panes use ``SwiftUI/View/flareComposerPanelHost()`` to float panels
+/// above their triggers. The host owns local echo and persistence.
 public struct ComposerView: View {
     private let rich: Bool
     private let placeholder: String?
@@ -100,6 +95,7 @@ public struct ComposerView: View {
     private let maxLength: Int?
     private let onSend: ((String) -> Void)?
     private let onAttach: (() -> Void)?
+    private let recentEmojiKeys: Binding<[String]>?
     private let onEmoji: (() -> Void)?
     /// A sticker the person picked in the composer's own panel (FR-097): the host sends it.
     private let onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)?
@@ -152,6 +148,13 @@ public struct ComposerView: View {
             onUserInput?(text)
         })
     }
+    @State private var insertion = ComposerInsertion()
+    @State private var focus = ComposerFocus.idle
+    @State private var searchingMarkedText = false
+    @FocusState private var triggerFocus: ComposerPanel?
+    @AccessibilityFocusState private var accessibleTrigger: ComposerPanel?
+    @ScaledMetric(relativeTo: .body) private var bodySize = FlareSizes.fontSizeXl
+    @ScaledMetric(relativeTo: .headline) private var headingSize = FlareSizes.fontSize3xl
     @State private var voiceMode = false
     @State private var panelFlow = ComposerPanelFlow()
 
@@ -174,6 +177,9 @@ public struct ComposerView: View {
         onImage: (() -> Void)? = nil,
         onSendRich: ((String) -> Void)? = nil,
         onEmoji: (() -> Void)? = nil,
+        /// Local history of the current app and account. The open picker keeps
+        /// its snapshot while every insertion updates the host's stored list.
+        recentEmojiKeys: Binding<[String]>? = nil,
         onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)? = nil,
         onCancelReply: (() -> Void)? = nil,
         actions: [FlareComposerAction]? = nil,
@@ -198,6 +204,8 @@ public struct ComposerView: View {
         mentionCandidates: [MentionCandidate] = [],
         /// The text holds a sent message being edited: an edit strip replaces the reply strip (its cancel calls
         /// `onClearEdit`), the empty field reads ``FlareStrings/composerEditingPlaceholder`` and the send key saves.
+        /// The host owns the edit until it saves successfully or is cancelled. The send key always
+        /// submits plain text via `onSend` and keeps the field intact for retry.
         /// `editPreview` is the strip's summary; without one the strip shows the text.
         editing: Bool = false,
         editPreview: String? = nil,
@@ -219,6 +227,7 @@ public struct ComposerView: View {
         self.onSend = onSend
         self.onAttach = onAttach
         self.onEmoji = onEmoji
+        self.recentEmojiKeys = recentEmojiKeys
         self.onSendSticker = onSendSticker
         self.onCancelReply = onCancelReply
         self.actions = actions
@@ -255,7 +264,9 @@ public struct ComposerView: View {
     private var hasMentionPicker: Bool { capabilities.allowsTool("mention") && !mentionCandidates.isEmpty }
     /// Each toolbar key the host offers (``FlareComposerCapabilities/availableToolIDs``). A key taken away also
     /// closes what it opened; the draft stays.
-    private func allows(_ tool: String) -> Bool { capabilities.allowsTool(tool) }
+    private func allows(_ tool: String) -> Bool {
+        !(editing && tool == "richText") && capabilities.allowsTool(tool)
+    }
     private var offersVoice: Bool { enableVoice && onVoiceSend != nil && allows("voice") }
     /// Rich mode is on only while the host offers the rich-text key.
     private var richOn: Bool { allows("richText") && (rich || formatMode) }
@@ -280,76 +291,99 @@ public struct ComposerView: View {
     }
     private var copy: Copy { resolveCopy(strings) }
 
+    private var metrics: ComposerMetrics {
+        ComposerMetrics.of(width: width, keys: toolKeyCount, compact: compactOverlays)
+    }
+
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let m = ComposerMetrics.of(width: width, keys: toolKeyCount)
+        let m = metrics
         VStack(spacing: 0) {
             if let statusHint, !statusHint.isEmpty { statusHintRow(statusHint, colors, m) }
             if editing { editStrip(colors, m) } else if let replyTo { replyStrip(replyTo, colors, m) }
             if voiceMode, offersVoice, let onVoiceSend {
-                // The band runs edge to edge; the recorder is a framed row, so it keeps the band's side inset.
-                InlineVoiceComposerView(disabled: disabled || sendBlocked, onKeyboard: { voiceMode = false }, onSend: onVoiceSend)
+                InlineVoiceComposerView(disabled: disabled || sendBlocked, sendAtLimit: true,
+                                        onKeyboard: { voiceMode = false }, onSend: onVoiceSend)
                     .padding(.horizontal, m.band ? FlareSizes.spacingSm : 0)
                     .padding(.top, m.band ? FlareSizes.spacingXs : 0)
             } else {
-                if !flareUsesMobileComposerPanels { activePanel(m) }
-                VStack(spacing: 0) {
-                    if richOn { formatStrip(colors, m) }
+                if !flareUsesMobileComposerPanels && panelFlow.active == .mention { activePanel(m) }
+                if richOn { formatStrip(colors, m) }
+                ComposerInputLayout(phone: m.band, hasNewline: text.contains(where: \.isNewline)) {
                     HStack(alignment: .top, spacing: 0) {
-                        FlareComposerEmojiTextEditor(
-                            text: textBinding,
-                            placeholder: copy.placeholder,
-                            disabled: disabled,
-                            expanded: expanded,
-                            fontSize: formats.contains("heading") ? 17 : 15,
-                            bold: formats.contains("bold"),
-                            italic: formats.contains("italic"),
-                            strike: formats.contains("strike"),
-                            underline: formats.contains("link"),
-                            textColor: formats.contains("link") ? colors.primaryText : colors.textPrimary,
-                            hintColor: colors.textTertiary,
-                            onFocus: { panelFlow.close() }
-                        ).padding(m.text)
-                        iconButton(expanded ? "collapse" : "expand",
-                                   label: expanded ? strings.composerCollapseInput : strings.composerExpandInput,
-                                   { expanded.toggle() }, colors)
+                        input(colors)
+                            .padding(m.text)
+                        if m.band { expandKey(colors) }
                     }
-                    if !m.band { toolbar(colors, distributed: false) }
+                    .background(colors.bgPrimary)
+                    toolbar(colors, distributed: m.band)
+                        .padding(.horizontal, m.toolInset)
                 }
-                .background(colors.bgPrimary)
-                .overlay { if !m.band { RoundedRectangle(cornerRadius: FlareSizes.radiusCard).strokeBorder(colors.borderPrimary, lineWidth: 1) } }
-                // The tools leave the band and rest on the ground, taking back
-                // the inset the band gave up.
-                if m.band {
-                    toolbar(colors, distributed: true).padding(.horizontal, m.toolInset)
+                if panelFlow.active == .mention {
+                    if flareUsesMobileComposerPanels { activePanel(m) }
+                } else if m.band {
+                    activePanel(m)
                 }
-                if flareUsesMobileComposerPanels { activePanel(m) }
             }
-        }.padding(.horizontal, m.band ? 0 : 4).padding(.top, m.band ? 0 : 8).padding(.bottom, m.band ? 4 : 8)
+        }
+        .padding(.leading, m.band ? 0 : FlareSizes.spacingMd + FlareSizes.spacingLg)
+        .padding(.trailing, m.band ? 0 : FlareSizes.spacingMd)
+        .padding(.top, m.band ? 0 : FlareSizes.spacingSm)
+        .padding(.bottom, m.band ? FlareSizes.spacingXs : FlareSizes.spacingSm)
         .background(m.band ? colors.bgSecondary : colors.bgPrimary)
-        // The one line between the composer and the timeline, as on every kit (Vue `--flare-component-composer-border`):
-        // the timeline is the same bg.primary as the band, so without it the field reads as part of the thread.
-        .overlay(alignment: .top) { Rectangle().fill(colors.borderPrimary).frame(height: 1).accessibilityHidden(true) }
-        .background(GeometryReader { proxy in Color.clear.onAppear { width = proxy.size.width }.onChange(of: proxy.size.width) { width = $0 } })
+        .overlay(alignment: .top) { Rectangle().fill(colors.borderPrimary)
+            .frame(height: ComposerFocus.idle.thickness)
+            .opacity(focus == .idle ? 1 : 0)
+            .overlay(alignment: .top) {
+                if focus != .idle { Rectangle().fill(focus.color(colors)).frame(height: focus.thickness) }
+            }
+            .allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .background(GeometryReader { proxy in
+            Color.clear.onAppear { width = proxy.size.width }.onChange(of: proxy.size.width) { width = $0 }
+        })
+        .modifier(ComposerPanelHost())
         .onChange(of: capabilities) { _ in closeRevokedTools() }
-        // A menu that empties closes "+" (its key is hidden); the draft stays.
+        .onChange(of: disabled) { if $0 { panelFlow.close() } }
         .onChange(of: hasActionPanel) { available in if !available { panelFlow.close(.actions) } }
         .onChange(of: hasMentionPicker) { available in if !available { panelFlow.close(.mention) } }
+    }
+
+    private func input(_ colors: FlareColors) -> some View {
+        FlareComposerEmojiTextEditor(
+            text: textBinding, placeholder: copy.placeholder, disabled: disabled, expanded: expanded,
+            fontSize: formats.contains("heading") ? headingSize : bodySize,
+            bold: formats.contains("bold"), italic: formats.contains("italic"),
+            strike: formats.contains("strike"), underline: formats.contains("link"),
+            textColor: formats.contains("link") ? colors.primaryText : colors.textPrimary,
+            hintColor: colors.textTertiary, insertion: insertion,
+            onFocus: { entry in
+                focus = entry
+                if entry != .idle { panelFlow.close() }
+            })
+    }
+
+    private func expandKey(_ colors: FlareColors) -> some View {
+        iconButton(expanded ? "collapse" : "expand",
+                   label: expanded ? strings.composerCollapseInput : strings.composerExpandInput,
+                   { expanded.toggle() }, colors)
     }
 
     @ViewBuilder
     private func activePanel(_ m: ComposerMetrics) -> some View {
         switch panelFlow.active {
         case .emoji where onEmoji == nil && allows("emoji"):
-            FlareEmojiStickerPicker(emojiLabel: strings.composerEmoji, height: 240,
-                                    onInsertEmoji: { key in
-                                        let updated = text + "[\(key)]"
-                                        text = maxLength.map { String(updated.prefix(max(0, $0))) } ?? updated
-                                    },
-                                    onSendSticker: { package, sticker in
-                                        panelFlow.close(.emoji)
-                                        onSendSticker?(package, sticker)
-                                    })
+            FlareEmojiStickerPicker(
+                emojiLabel: strings.composerEmoji,
+                height: m.band ? FlareSizes.componentEmojiPanelHeight : nil,
+                recentEmojiKeys: recentEmojiKeys?.wrappedValue ?? [],
+                keyboard: FlareSearchKeyboard(
+                    onEscape: { dismissPanel(.emoji) }, onCompositionChange: { searchingMarkedText = $0 }),
+                onInsertEmoji: insertEmoji,
+                onSendSticker: sendBlocked || disabled ? nil : onSendSticker
+            )
+            .modifier(ComposerPanelEscape(composing: searchingMarkedText) { dismissPanel(.emoji) })
+            .onDisappear { searchingMarkedText = false }
         case .mention where hasMentionPicker:
             let query = panelFlow.mentionQuery(in: text)
             if panelFlow.mentionTrigger == nil || query != nil {
@@ -361,12 +395,44 @@ public struct ComposerView: View {
             }
         case .actions where hasActionPanel && allows("attachments"):
             FlareComposerActionPanel(actions: resolvedActions,
-                                     formFactor: flareUsesMobileComposerPanels ? .mobile : .desktop,
+                                     formFactor: m.band ? .mobile : .desktop,
                                      loading: actionsLoading,
                                      onAction: activatePanelAction)
+                .modifier(ComposerPanelEscape { dismissPanel(.actions) })
         default:
             EmptyView()
         }
+    }
+
+    private func insertEmoji(_ key: String) {
+        guard !disabled, allows("emoji") else { return }
+        let token = "[\(key)]"
+        if let insert = insertion.insert {
+            guard insert(token) else { return }
+        } else {
+            textBinding.wrappedValue = text + token
+        }
+        if let recentEmojiKeys {
+            recentEmojiKeys.wrappedValue = flareRecordEmojiUse(recentEmojiKeys.wrappedValue, key: key)
+        }
+    }
+
+    private func dismissPanel(_ panel: ComposerPanel) {
+        guard panelFlow.active == panel else { return }
+        panelFlow.close(panel)
+        // The disappearing grid or search field must relinquish focus first.
+        DispatchQueue.main.async {
+            guard panelFlow.active == nil else { return }
+            triggerFocus = panel
+            accessibleTrigger = panel
+        }
+    }
+
+    private func popup(_ panel: ComposerPanel, anchor: Anchor<CGRect>) -> ComposerPopup? {
+        let m = metrics
+        guard !m.band, panelFlow.active == panel else { return nil }
+        return ComposerPopup(anchor: anchor, panel: panel, content: AnyView(activePanel(m)),
+                             dismiss: { dismissPanel(panel) })
     }
 
     /// A "+" tile: the panel closes, and the tile goes to the host — except voice, which is the composer's own.
@@ -397,17 +463,24 @@ public struct ComposerView: View {
         if !allows("richText") { formatMode = false; formats = [] }
     }
 
+    private func panelButton(_ panel: ComposerPanel, icon: String, label: String, colors: FlareColors,
+                             activate: @escaping () -> Void) -> some View {
+        iconButton(icon, label: label, activate, colors, active: panelFlow.active == panel)
+            .flareComposerFocus($triggerFocus, equals: panel) { if !disabled { activate() } }
+            .accessibilityFocused($accessibleTrigger, equals: panel)
+            .anchorPreference(key: ComposerPopupKey.self, value: .bounds) { popup(panel, anchor: $0) }
+    }
+
     private func toolbar(_ colors: FlareColors, distributed: Bool) -> some View {
         HStack(spacing: 0) {
-            if !distributed { Spacer(minLength: 0) }
+            if !distributed { expandKey(colors) }
             // A host that handles the key keeps its own panel; otherwise the composer opens its own.
             if allows("emoji") {
-                iconButton("emoji", label: strings.composerEmoji,
-                           {
-                               FlareLayerPlatform.endEditing()
-                               if let onEmoji { panelFlow.close(); onEmoji() }
-                               else { panelFlow.toggle(.emoji) }
-                           }, colors, active: panelFlow.active == .emoji)
+                panelButton(.emoji, icon: "emoji", label: strings.composerEmoji, colors: colors) {
+                    FlareLayerPlatform.endEditing()
+                    if let onEmoji { panelFlow.close(); onEmoji() }
+                    else { panelFlow.toggle(.emoji) }
+                }
                 if distributed { Spacer(minLength: 0) }
             }
             if allows("mention") {
@@ -440,23 +513,18 @@ public struct ComposerView: View {
                 if distributed { Spacer(minLength: 0) }
             }
             if plusShown {
-                iconButton(
-                    panelFlow.active == .actions ? "close" : "add",
-                    label: strings.composerMore,
-                    {
-                        FlareLayerPlatform.endEditing()
-                        if hasActionPanel { panelFlow.toggle(.actions) }
-                        else { panelFlow.close(); onAttach?() }
-                    },
-                    colors,
-                    active: panelFlow.active == .actions
-                )
+                panelButton(.actions, icon: panelFlow.active == .actions ? "close" : "add",
+                            label: strings.composerMore, colors: colors) {
+                    FlareLayerPlatform.endEditing()
+                    if hasActionPanel { panelFlow.toggle(.actions) }
+                    else { panelFlow.close(); onAttach?() }
+                }
                 if distributed { Spacer(minLength: 0) }
             }
             FlareComposerSendButton(active: canSend, label: editing ? strings.composerSaveEdit : nil, onSend: send)
+                .flareCompactLayout(width: distributed ? nil : FlareSizes.componentComposerToolbarIcon)
         }
-        // With no key offered (a closed menu) the send key alone keeps the end of the row instead of the middle.
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .frame(maxWidth: distributed ? .infinity : nil, alignment: .trailing)
     }
 
     /// The format keys in strip order: format id, SF Symbol (a kit icon where the registry has the
@@ -598,6 +666,7 @@ public struct ComposerView: View {
                 .foregroundColor(active ? colors.primaryText : colors.textSecondary)
         }
         .buttonStyle(.plain).disabled(disabled || action == nil)
+        .flareCompactLayout(width: metrics.band ? nil : FlareSizes.componentComposerToolbarIcon)
         .accessibilityLabel(label)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
@@ -606,7 +675,7 @@ public struct ComposerView: View {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !disabled, !sendBlocked, !t.isEmpty, onSend != nil || onSendRich != nil else { return }
         if richOn, let onSendRich { onSendRich(formatted(t)) } else { onSend?(t) }
-        text = ""
+        if !editing { text = "" }
         panelFlow.close(.mention)
     }
 

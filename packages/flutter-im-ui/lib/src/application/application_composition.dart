@@ -6,8 +6,6 @@ import '../components/flare_action_menu.dart';
 import '../components/flare_avatar.dart';
 import '../components/flare_skeleton.dart';
 import '../components/flare_empty_state.dart';
-import '../components/flare_icon_button.dart';
-import '../platform/flare_platform.dart';
 import '../components/flare_status_banner.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
@@ -15,8 +13,12 @@ import '../components/action_icon.dart';
 import '../components/flare_shell_scope.dart';
 import '../components/workspace_presentation_report.dart';
 import '../models/count_badge.dart';
+import '../models/interaction_state.dart';
+import '../models/navigation_visit.dart';
 import '../models/workspace_layout.dart';
 
+part 'application_composition_app_kit.dart';
+part 'application_composition_rail.dart';
 part 'application_composition_shells.dart';
 part 'application_composition_workspace.dart';
 
@@ -365,17 +367,25 @@ class FlareIMAppConfiguration {
     required this.navigation,
     this.capabilities = const FlareCapabilitySet({}),
     this.identity,
-    this.navigationActions = const [],
+    this.newAction,
+    this.searchAction,
   });
   final FlareFeatureSet features;
   final List<FlareNavigationGroup> navigation;
   final FlareCapabilitySet capabilities;
 
-  /// Desktop rail identity. Phone bottom navigation intentionally ignores it.
+  /// The rail's first entry: the signed-in person's avatar, which opens the
+  /// `profile` navigation id. Phone bottom navigation ignores it.
   final FlareNavigationIdentity? identity;
 
-  /// High-frequency desktop rail actions, such as new and search.
-  final List<FlareNavigationItem> navigationActions;
+  /// The rail's ＋, under the avatar: a brand circle whose [FlareNavigationItem.menu]
+  /// opens beside it; the picked entry's id goes to the navigation callback.
+  /// Primary+N opens it from anywhere in the shell.
+  final FlareNavigationItem? newAction;
+
+  /// The rail's global search key, under the ＋; its label is the tooltip
+  /// (name the shortcut with [flarePrimaryShortcutLabel]). Primary+K invokes it.
+  final FlareNavigationItem? searchAction;
 }
 
 class FlareMessageActionExtension<T> {

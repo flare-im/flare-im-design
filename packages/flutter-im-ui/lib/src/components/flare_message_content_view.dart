@@ -22,6 +22,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
 import 'flare_unknown_message.dart';
+import 'media_issue.dart';
 import 'flare_forward_message.dart';
 import '../models/forward_record.dart';
 
@@ -405,7 +406,16 @@ class FlareMessageContentView extends StatelessWidget {
         ),
       );
     } else if (surface == FlareMessageSurface.card && _needsCardShell) {
-      body = FlareMessageCardShell(child: body);
+      body = FlareMessageCardShell(
+        maxWidth: switch (content) {
+          FlareCardContent(
+            kind: FlareCardKind.personal || FlareCardKind.group,
+          ) =>
+            FlareSizes.componentPersonalCardWidth,
+          _ => FlareSizes.componentRichCardWidth,
+        },
+        child: body,
+      );
     }
     return IgnorePointer(ignoring: selectionMode, child: body);
   }
@@ -548,21 +558,24 @@ class FlareMessageContentView extends StatelessWidget {
                     downloadState: _liveState(context),
                   )),
       ),
-      FlareImageGroupContent c => FlareImageGroupMessage(
-        images: c.images,
-        description: c.description,
-        self: self,
-        onOpen: onMediaAction != null
-            ? (_) => onMediaAction!(c)
-            : (index) => flareOpenImage(
-                context,
-                c.images[index],
-                messageId: messageId,
-                index: index,
-                onDownload: onMediaDownload == null
-                    ? null
-                    : () => onMediaDownload!(c.images[index]),
-              ),
+      FlareImageGroupContent c => _albumPress(
+        context,
+        FlareImageGroupMessage(
+          images: c.images,
+          description: c.description,
+          self: self,
+          onOpen: onMediaAction != null
+              ? (_) => onMediaAction!(c)
+              : (index) => flareOpenImage(
+                  context,
+                  c.images[index],
+                  messageId: messageId,
+                  index: index,
+                  onDownload: onMediaDownload == null
+                      ? null
+                      : () => onMediaDownload!(c.images[index]),
+                ),
+        ),
       ),
       FlareVideoContent c => FlareVideoMessage(
         poster: c.poster,
@@ -613,12 +626,20 @@ class FlareMessageContentView extends StatelessWidget {
       ),
       FlareCardContent c => FlareContactMessage(
         name: c.title,
-        subtitle: c.subtitle,
+        // A person's or a group's card says only what the host may disclose.
+        subtitle: c.kind == FlareCardKind.generic ? c.subtitle : c.sourceLabel,
         avatarUrl: c.imageUrl,
         userId: c.userId ?? '',
-        onOpen: (c.userId?.isNotEmpty ?? false) && onCardOpen != null
-            ? (id) => onCardOpen!(id)
-            : (action(c) == null ? null : (_) => onMediaAction!(c)),
+        kind: c.kind,
+        onOpen: switch (c.kind) {
+          FlareCardKind.personal =>
+            (c.userId?.isNotEmpty ?? false) && onCardOpen != null
+                ? (id) => onCardOpen!(id)
+                : null,
+          FlareCardKind.group => null,
+          FlareCardKind.generic =>
+            action(c) == null ? null : (_) => onMediaAction!(c),
+        },
       ),
       FlareLinkCardContent c => FlareLinkCardMessage(
         title: c.title,
@@ -685,18 +706,56 @@ class FlareMessageContentView extends StatelessWidget {
       ),
       _ => FlareUnknownMessage(contentType: content.type, isSelf: self),
     };
+    // A save gone wrong says so under the media, with the save again; a file
+    // card says it in its own line.
+    final id = messageId;
+    final issue = switch (content) {
+      FlareImageContent() || FlareVideoContent()
+          when flareMediaIssue(mediaState, FlareStrings.of(context)) != null =>
+        FlareMediaIssueLine(
+          state: mediaState,
+          onRetry: onMediaDownload == null
+              ? null
+              : () => onMediaDownload!(content),
+        ),
+      FlareImageGroupContent c when id != null => FlareAlbumIssueLines(
+        messageId: id,
+        count: c.images.length,
+        onRetry: onMediaDownload == null
+            ? null
+            : (i) => onMediaDownload!(c.images[i]),
+      ),
+      _ => null,
+    };
     // A file card shows its own progress in its key.
-    if (mediaState?.isDownloading != true || content is FlareFileContent) {
-      return body;
-    }
+    final downloading =
+        mediaState?.isDownloading == true && content is! FlareFileContent;
+    if (!downloading && issue == null) return body;
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: issue == null
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         body,
-        LinearProgressIndicator(
-          value: mediaState!.progressPct.clamp(0, 100) / 100,
-        ),
+        if (downloading)
+          LinearProgressIndicator(
+            value: mediaState!.progressPct.clamp(0, 100) / 100,
+          ),
+        ?issue,
       ],
+    );
+  }
+
+  /// An album in a timeline tells it which picture a press is on, so the menu
+  /// that press opens saves or locates that picture only.
+  Widget _albumPress(BuildContext context, Widget album) {
+    final id = messageId;
+    final press = FlareMediaScope.pressPictureOf(context);
+    if (id == null || press == null) return album;
+    return FlareAlbumPressScope(
+      onPress: (index) => press(id, index),
+      child: album,
     );
   }
 

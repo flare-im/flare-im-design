@@ -249,9 +249,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 登录 · Sign in
     public var authLoginAndSync: String { text("auth.loginAndSync") }
 
-    /// 登录失败，请稍后重试 · Sign-in failed. Try again later.
-    public var authLoginFailed: String { text("auth.loginFailed") }
-
     /// 登录成功 · Signed in
     public var authLoginSuccess: String { text("auth.loginSuccess") }
 
@@ -314,9 +311,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// Flare 账号 · Flare account
     public var authRestoreAria: String { text("auth.restoreAria") }
-
-    /// 暂时连不上消息服务，请稍后重新登录 · Messaging is temporarily unavailable. Sign in again later.
-    public var authRestoreOffline: String { text("auth.restoreOffline") }
 
     /// 已恢复登录状态 · Session restored
     public var authRestored: String { text("auth.restored") }
@@ -420,11 +414,20 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 名片已失效 · This contact card is no longer valid
     public var cardExpired: String { text("card.expired") }
 
+    /// 这是我 · This is you
+    public var cardIsMe: String { text("card.isMe") }
+
     /// 通过名片添加，由 {name} 推荐 · Added from a contact card shared by {name}
     public func cardReferredBy(name: Any) -> String { format("card.referredBy", [("name", name)]) }
 
+    /// 已申请添加 · Request sent
+    public var cardRequested: String { text("card.requested") }
+
     /// 只能分享好友的名片 · You can only share your friends' contact cards
     public var cardScopeFriends: String { text("card.scopeFriends") }
+
+    /// 由 {name} 推荐 · Shared by {name}
+    public func cardSharedBy(name: Any) -> String { format("card.sharedBy", [("name", name)]) }
 
     /// 群公告加载失败 · Could not load the group announcement
     public var chatAnnouncementLoadFailed: String { text("chat.announcementLoadFailed") }
@@ -509,9 +512,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 已删除所选消息 · Selected messages deleted
     public var chatDeletedSelection: String { text("chat.deletedSelection") }
-
-    /// 文件暂时无法下载，请稍后重试 · This file cannot be downloaded right now. Try again later.
-    public var chatDownloadFailed: String { text("chat.downloadFailed") }
 
     /// 已保存到「下载」文件夹 · Saved to Downloads
     public var chatDownloadSaved: String { text("chat.downloadSaved") }
@@ -789,9 +789,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 保存文件 · Save file
     public var chatSaveFile: String { text("chat.saveFile") }
 
-    /// 文件已被删除或移动，请重新下载 · The file was deleted or moved. Download it again.
-    public var chatSavedFileMissing: String { text("chat.savedFileMissing") }
-
     /// 已保存在「{location}」文件夹：{name} · Saved in the “{location}” folder: {name}
     public func chatSavedInFolder(location: Any, name: Any) -> String { format("chat.savedInFolder", [("location", location), ("name", name)]) }
 
@@ -993,14 +990,8 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 只清空本机上的消息，对方不受影响。 · Only messages on this device are cleared. The other side is unaffected.
     public var chatsClearHistoryDescription: String { text("chats.clearHistoryDescription") }
 
-    /// 发起群聊 · New group
-    public var chatsCreateGroup: String { text("chats.createGroup") }
-
     /// 会话和本机上的消息会一起删除。 · The conversation and its messages on this device are deleted together.
     public var chatsDeleteDescription: String { text("chats.deleteDescription") }
-
-    /// 从好友里选一个人开始聊天。 · Pick a friend to start chatting.
-    public var chatsEmptyDescription: String { text("chats.emptyDescription") }
 
     /// 看全部 · View all
     public var chatsEmptyFilterAction: String { text("chats.emptyFilterAction") }
@@ -1017,17 +1008,14 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 会话 · Conversations
     public var chatsListLabel: String { text("chats.listLabel") }
 
-    /// 新建 · New
-    public var chatsNewMenu: String { text("chats.newMenu") }
+    /// 消息未能载入 · Couldn't load messages
+    public var chatsLoadFailed: String { text("chats.loadFailed") }
 
     /// {name}：{text} · {name}: {text}
     public func chatsPreviewFromSender(name: Any, text: Any) -> String { format("chats.previewFromSender", [("name", name), ("text", text)]) }
 
     /// 刷新 · Refresh
     public var chatsRefresh: String { text("chats.refresh") }
-
-    /// 会话列表暂时无法刷新 · Can't refresh conversations right now
-    public var chatsRefreshFailed: String { text("chats.refreshFailed") }
 
     /// 发起聊天 · New chat
     public var chatsStartChat: String { text("chats.startChat") }
@@ -1050,8 +1038,20 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 搜索好友 · Search contacts
     public var chatsStartChatSearchPlaceholder: String { text("chats.startChatSearchPlaceholder") }
 
+    /// 同步完成 · Sync complete
+    public var chatsSyncComplete: String { text("chats.syncComplete") }
+
     /// 会话 · Chat
     public var chatsUntitledConversation: String { text("chats.untitledConversation") }
+
+    /// 暂时无法更新 · Can't update right now
+    public var chatsUpdateFailed: String { text("chats.updateFailed") }
+
+    /// 查看全部 · View all
+    public var chatsViewAll: String { text("chats.viewAll") }
+
+    /// 和朋友聊起来 · Start chatting with friends
+    public var chatsWelcomeTitle: String { text("chats.welcomeTitle") }
 
     /// 请检查网络后重试。 · Check your network and try again.
     public var commonCheckNetwork: String { text("common.checkNetwork") }
@@ -1287,6 +1287,12 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 或直接填写对方的用户 ID · Or enter the other person's user ID
     public var contactsDirectUserIdHint: String { text("contacts.directUserIdHint") }
 
+    /// 朋友的动态 · Friend’s moments
+    public var contactsFriendMoments: String { text("contacts.friendMoments") }
+
+    /// 更多 · More
+    public var contactsFriendMore: String { text("contacts.friendMore") }
+
     /// 选择一个群聊 · Pick a group
     public var contactsGroupDetailResting: String { text("contacts.groupDetailResting") }
 
@@ -1299,14 +1305,14 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 群聊列表没有刷新 · Group list didn't refresh
     public var contactsGroupsStale: String { text("contacts.groupsStale") }
 
+    /// 跳到 {letter} · Jump to {letter}
+    public func contactsIndexLetter(letter: Any) -> String { format("contacts.indexLetter", [("letter", letter)]) }
+
     /// 加入群聊 · Join group
     public var contactsJoinGroup: String { text("contacts.joinGroup") }
 
     /// 好友列表加载失败 · Couldn't load contacts
     public var contactsLoadFailed: String { text("contacts.loadFailed") }
-
-    /// 通讯录加载失败 · Could not load contacts
-    public var contactsLoadFailedShort: String { text("contacts.loadFailedShort") }
 
     /// 正在加载黑名单 · Loading blocklist
     public var contactsLoadingBlocked: String { text("contacts.loadingBlocked") }
@@ -1329,12 +1335,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 附言 · Message
     public var contactsMessageLabel: String { text("contacts.messageLabel") }
 
-    /// 新的联系人 · New contacts
-    public var contactsNewContacts: String { text("contacts.newContacts") }
-
-    /// 暂无新的联系人 · No new contacts
-    public var contactsNewContactsEmpty: String { text("contacts.newContactsEmpty") }
-
     /// 新的好友 · New friends
     public var contactsNewFriends: String { text("contacts.newFriends") }
 
@@ -1356,11 +1356,17 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 联系人 · Contacts
     public var contactsPanelLabel: String { text("contacts.panelLabel") }
 
+    /// 待审批 {count} · Pending approval {count}
+    public func contactsPendingApproval(count: Any) -> String { format("contacts.pendingApproval", [("count", count)]) }
+
     /// 已有待处理的好友申请 · A friend request is already pending
     public var contactsPendingRequestExists: String { text("contacts.pendingRequestExists") }
 
     /// 隐私设置 · Privacy settings
     public var contactsPrivacySettings: String { text("contacts.privacySettings") }
+
+    /// 收到的 · Received
+    public var contactsReceived: String { text("contacts.received") }
 
     /// 收到的申请 · Received requests
     public var contactsReceivedRequests: String { text("contacts.receivedRequests") }
@@ -1400,6 +1406,9 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 选择一位联系人 · Select a contact
     public var contactsSelectContactTitle: String { text("contacts.selectContactTitle") }
+
+    /// 发出的 · Sent
+    public var contactsSent: String { text("contacts.sent") }
 
     /// 我发出的申请 · Sent requests
     public var contactsSentRequests: String { text("contacts.sentRequests") }
@@ -1776,17 +1785,11 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 搜索已加入的群聊 · Search joined groups
     public var groupDirectorySearch: String { text("groupDirectory.search") }
 
-    /// 请先添加联系人 · Add contacts first
-    public var groupsAddContactsFirst: String { text("groups.addContactsFirst") }
-
     /// 申请加入群组 · Request to join group
     public var groupsApplyToJoin: String { text("groups.applyToJoin") }
 
     /// 创建群 · Create group
     public var groupsCreate: String { text("groups.create") }
-
-    /// 群组未能创建，请重试 · Could not create the group. Try again.
-    public var groupsCreateFailed: String { text("groups.createFailed") }
 
     /// 群已创建 · Group created
     public var groupsCreated: String { text("groups.created") }
@@ -1824,12 +1827,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 群聊列表加载失败 · Couldn't load groups
     public var groupsLoadFailed: String { text("groups.loadFailed") }
 
-    /// 群名称 · Group name
-    public var groupsNameLabel: String { text("groups.nameLabel") }
-
-    /// 暂无好友可邀请 · No friends available to invite
-    public var groupsNoFriendsToInvite: String { text("groups.noFriendsToInvite") }
-
     /// 无匹配好友 · No matching friends
     public var groupsNoMatchingFriends: String { text("groups.noMatchingFriends") }
 
@@ -1845,17 +1842,11 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 群组列表未能刷新，请重试 · Could not refresh groups. Try again.
     public var groupsRefreshFailed: String { text("groups.refreshFailed") }
 
-    /// 搜索好友昵称 · Search friend names
-    public var groupsSearchFriends: String { text("groups.searchFriends") }
-
     /// 搜索公开群 · Search public groups
     public var groupsSearchPublic: String { text("groups.searchPublic") }
 
     /// 进入群聊，或管理成员、公告与权限 · Open the group chat or manage members, announcements and permissions
     public var groupsSelectDescription: String { text("groups.selectDescription") }
-
-    /// 选择一个群组 · Select a group
-    public var groupsSelectTitle: String { text("groups.selectTitle") }
 
     /// 已选 {count} 位好友（可不选，创建后再邀请） · {count} friends selected (optional; you can invite them later)
     public func groupsSelectedFriends(count: Any) -> String { format("groups.selectedFriends", [("count", count)]) }
@@ -1889,9 +1880,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 请检查网络后重试。 · Check your network and try again.
     public var inviteRetryHint: String { text("invite.retryHint") }
-
-    /// 邀请码 · 团队人数 · 我邀请的人 · Invite code · team size · people you invited
-    public var inviteSettingsDetail: String { text("invite.settingsDetail") }
 
     /// 邀请码无效或已失效，请核对后重试 · The invite code is invalid or no longer active
     public var inviteFlowCodeInvalid: String { text("inviteFlow.codeInvalid") }
@@ -2007,6 +1995,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 加入群聊 · Join a group
     public var joinGroupSheetTitleFallback: String { text("joinGroup.sheetTitleFallback") }
 
+    /// 全部服务 · All services
+    public var meAllServices: String { text("me.allServices") }
+
     /// 头像没有更新，请重试。 · Avatar not updated. Try again.
     public var meAvatarUpdateFailed: String { text("me.avatarUpdateFailed") }
 
@@ -2016,11 +2007,14 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 从左侧选择个人资料、设置或应用服务 · Select your profile, a setting or an app service on the left
     public var meChooseFeatureHint: String { text("me.chooseFeatureHint") }
 
-    /// 常用功能 · Quick access
-    public var meCommonFeatures: String { text("me.commonFeatures") }
-
     /// 编辑资料 · Edit profile
     public var meEditProfile: String { text("me.editProfile") }
+
+    /// 我的动态 · My moments
+    public var meMyMoments: String { text("me.myMoments") }
+
+    /// 我的二维码 · My QR code
+    public var meMyQrCode: String { text("me.myQrCode") }
 
     /// 你的账号在新设备登录：{where} · Your account signed in on a new device: {where}
     public func meNewDeviceLogin(where whereValue: Any) -> String { format("me.newDeviceLogin", [("where", whereValue)]) }
@@ -2052,8 +2046,14 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 举报记录没有刷新 · Reports didn't refresh
     public var meReportsStale: String { text("me.reportsStale") }
 
-    /// 应用服务 · App services
-    public var meServices: String { text("me.services") }
+    /// 搜索服务 · Search services
+    public var meSearchServices: String { text("me.searchServices") }
+
+    /// 常用服务 · Frequent services
+    public var meServicesHeading: String { text("me.servicesHeading") }
+
+    /// 服务列表未载入 · Services couldn’t be loaded
+    public var meServicesLoadFailed: String { text("me.servicesLoadFailed") }
 
     /// 无法加载登录设备，请重试。 · Couldn't load your devices. Try again.
     public var meSessionsLoadFailed: String { text("me.sessionsLoadFailed") }
@@ -2340,9 +2340,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 所在位置 · Where are you?
     public var momentsLocationPlaceholder: String { text("moments.locationPlaceholder") }
 
-    /// 位置 · Location
-    public var momentsLocationTitle: String { text("moments.locationTitle") }
-
     /// 操作未完成，请重试 · Could not complete the action. Try again.
     public var momentsOperationFailed: String { text("moments.operationFailed") }
 
@@ -2402,9 +2399,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 此应用不支持插件请求的这项能力 · This app doesn't offer what the plugin asked for
     public var pluginCapabilityNativeUnavailable: String { text("pluginCapability.nativeUnavailable") }
-
-    /// 插件权限 · Plugin permissions
-    public var pluginCapabilityPermissions: String { text("pluginCapability.permissions") }
 
     /// 还没有插件获得长期权限 · No plugin has a lasting permission
     public var pluginCapabilityPermissionsEmpty: String { text("pluginCapability.permissionsEmpty") }
@@ -2607,9 +2601,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 缓存没有清除，请重试 · Could not clear the cache. Try again.
     public var profileClearCacheFailed: String { text("profile.clearCacheFailed") }
 
-    /// IM 已连接 · IM connected
-    public var profileConnected: String { text("profile.connected") }
-
     /// 已连接 · Connected
     public var profileConnectedShort: String { text("profile.connectedShort") }
 
@@ -2622,8 +2613,14 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 复制 token · Copy token
     public var profileCopyToken: String { text("profile.copyToken") }
 
-    /// 数据 · Data
-    public var profileData: String { text("profile.data") }
+    /// 放弃 · Discard
+    public var profileDiscardConfirm: String { text("profile.discardConfirm") }
+
+    /// 修改的资料还没有保存。 · Your profile changes have not been saved.
+    public var profileDiscardDescription: String { text("profile.discardDescription") }
+
+    /// 放弃修改？ · Discard changes?
+    public var profileDiscardTitle: String { text("profile.discardTitle") }
 
     /// 未连接 · Disconnected
     public var profileDisconnectedShort: String { text("profile.disconnectedShort") }
@@ -2652,11 +2649,11 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 不让他看 / 不看他 · Hide mine / Hide theirs
     public var profileHideAndMute: String { text("profile.hideAndMute") }
 
-    /// 昵称、头像、签名与账号标识 · Name, avatar, bio and account identity
-    public var profileIdentityHint: String { text("profile.identityHint") }
-
     /// IM 连接 · IM connection
     public var profileImConnection: String { text("profile.imConnection") }
+
+    /// 继续编辑 · Keep editing
+    public var profileKeepEditing: String { text("profile.keepEditing") }
 
     /// 语言 · Language
     public var profileLanguage: String { text("profile.language") }
@@ -2669,9 +2666,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 最近三天 · Last three days
     public var profileLastThreeDays: String { text("profile.lastThreeDays") }
-
-    /// 本地数据状态 · Local data status
-    public var profileLocalDataStatus: String { text("profile.localDataStatus") }
 
     /// 图片与文件缓存 · Image and file cache
     public var profileMediaCache: String { text("profile.mediaCache") }
@@ -2694,9 +2688,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 我的资料 · My profile
     public var profileMyProfile: String { text("profile.myProfile") }
 
-    /// 昵称 · 签名 · Name · Bio
-    public var profileNameAndBio: String { text("profile.nameAndBio") }
-
     /// 好友列表中展示 · Shown in friends' contact lists
     public var profileNicknameHint: String { text("profile.nicknameHint") }
 
@@ -2714,9 +2705,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 隐私设置没有保存，请重试 · Could not save privacy settings. Try again.
     public var profilePrivacySaveFailed: String { text("profile.privacySaveFailed") }
-
-    /// 隐私与安全 · Privacy and security
-    public var profilePrivacySecurity: String { text("profile.privacySecurity") }
 
     /// 处理进度 · Processing status
     public var profileProcessingStatus: String { text("profile.processingStatus") }
@@ -2744,9 +2732,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 资料已保存 · Profile saved
     public var profileSaved: String { text("profile.saved") }
-
-    /// 扫码添加好友 · Scan to add friend
-    public var profileScanToAdd: String { text("profile.scanToAdd") }
 
     /// 缓存与同步 · Storage and sync
     public var profileStorageSync: String { text("profile.storageSync") }
@@ -3228,9 +3213,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 群聊 · Group
     public var reportTargetGroup: String { text("report.targetGroup") }
 
-    /// 举报对象 · Report target
-    public var reportTargetLabel: String { text("report.targetLabel") }
-
     /// 消息 · Message
     public var reportTargetMessage: String { text("report.targetMessage") }
 
@@ -3242,6 +3224,24 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 用户 · User
     public var reportTargetUser: String { text("report.targetUser") }
+
+    /// 登录状态已失效 · Your sign-in has expired
+    public var restoreExpiredTitle: String { text("restore.expiredTitle") }
+
+    /// 暂时无法恢复登录 · Can't restore sign-in right now
+    public var restoreFailedTitle: String { text("restore.failedTitle") }
+
+    /// 正在恢复账号 · Restoring your account
+    public var restoreInProgress: String { text("restore.inProgress") }
+
+    /// 重新登录 · Sign in again
+    public var restoreSignInAgain: String { text("restore.signInAgain") }
+
+    /// 恢复时间较长，仍在尝试 · This is taking longer than usual. Still trying
+    public var restoreSlow: String { text("restore.slow") }
+
+    /// 使用其他账号登录 · Sign in with another account
+    public var restoreSwitchAccount: String { text("restore.switchAccount") }
 
     /// 已拉黑 · Blocked
     public var sdkBlockedStatus: String { text("sdk.blockedStatus") }
@@ -3267,17 +3267,11 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 搜索失败 · Search failed
     public var searchFailed: String { text("search.failed") }
 
-    /// 搜索失败，请重试 · Search failed. Try again.
-    public var searchFailedRetry: String { text("search.failedRetry") }
-
     /// 开始 · From
     public var searchFrom: String { text("search.from") }
 
     /// 群聊 · Groups
     public var searchGroups: String { text("search.groups") }
-
-    /// 输入关键字，搜索联系人、群聊和聊天记录 · Type a keyword to search contacts, groups and messages
-    public var searchHint: String { text("search.hint") }
 
     /// 输入关键词，搜索消息、联系人和群聊 · Search messages, contacts and group chats
     public var searchIdlePrompt: String { text("search.idlePrompt") }
@@ -3287,6 +3281,18 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 最近 {count} 天 · Last {count} days
     public func searchLastDays(count: Any) -> String { format("search.lastDays", [("count", count)]) }
+
+    /// 本机消息 · Local messages
+    public var searchLocalMessages: String { text("search.localMessages") }
+
+    /// 只搜索了本机内容 · Only content on this device was searched
+    public var searchLocalOnly: String { text("search.localOnly") }
+
+    /// 搜索好友、群聊、本机消息和服务 · Search friends, groups, local messages and services
+    public var searchLocalPlaceholder: String { text("search.localPlaceholder") }
+
+    /// 查找用户或群号 · Find a user or group ID
+    public var searchLookupRemote: String { text("search.lookupRemote") }
 
     /// {count} 名成员 · {count} members
     public func searchMemberCount(count: Any) -> String { format("search.memberCount", [("count", count)]) }
@@ -3300,6 +3306,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 搜索联系人、群聊、聊天记录 · Search contacts, groups and messages
     public var searchPlaceholder: String { text("search.placeholder") }
 
+    /// 服务 · Services
+    public var searchServices: String { text("search.services") }
+
     /// 结束 · To
     public var searchTo: String { text("search.to") }
 
@@ -3312,9 +3321,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 未命名群聊 · Unnamed group
     public var searchUnnamedGroup: String { text("search.unnamedGroup") }
 
-    /// 暂时连不上服务器，已保留你的登录状态，网络恢复后会自动进入。 · Can't reach the server right now. You're still signed in and will be taken in once the connection is back.
-    public var sessionRestoreDeferred: String { text("session.restoreDeferred") }
-
     /// 本地会话已恢复，IM 连接失败：{error} · Your local session was restored, but IM could not connect: {error}
     public func sessionRestoredImFailed(error: Any) -> String { format("session.restoredImFailed", [("error", error)]) }
 
@@ -3324,14 +3330,8 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 清空搜索 · Clear search
     public var sessionListClearSearch: String { text("sessionList.clearSearch") }
 
-    /// 从通讯录发起第一次聊天，会话会集中显示在这里 · Start a chat from Contacts; conversations will appear here
-    public var sessionListEmptyDescription: String { text("sessionList.emptyDescription") }
-
     /// 退出批量管理 · Exit batch management
     public var sessionListExitBatch: String { text("sessionList.exitBatch") }
-
-    /// 都处理完了。换个筛选看看其他会话。 · All caught up. Try another filter.
-    public var sessionListFilteredEmpty: String { text("sessionList.filteredEmpty") }
 
     /// 会话列表 · Conversation list
     public var sessionListListLabel: String { text("sessionList.listLabel") }
@@ -3345,29 +3345,23 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 试试其他关键词，或清空搜索 · Try another keyword or clear the search
     public var sessionListNoMatchHint: String { text("sessionList.noMatchHint") }
 
-    /// 没有@我的会话 · No conversations mentioning me
-    public var sessionListNoMentions: String { text("sessionList.noMentions") }
-
-    /// 没有未读会话 · No unread conversations
-    public var sessionListNoUnread: String { text("sessionList.noUnread") }
-
     /// 打开通讯录 · Open contacts
     public var sessionListOpenContacts: String { text("sessionList.openContacts") }
 
     /// 刷新会话 · Refresh conversations
     public var sessionListRefresh: String { text("sessionList.refresh") }
 
-    /// 看全部 · View all
-    public var sessionListViewAll: String { text("sessionList.viewAll") }
-
-    /// 关于 · About
-    public var settingsAbout: String { text("settings.about") }
-
     /// 这条线路已不可用，列表已刷新 · This line is no longer available. The list has been refreshed.
     public var settingsAccessPinFailed: String { text("settings.accessPinFailed") }
 
+    /// 账号与安全 · Account and security
+    public var settingsAccountSecurity: String { text("settings.accountSecurity") }
+
     /// 没能把 {name} 加入名单，请重试 · Could not add {name} to the list. Try again.
     public func settingsAddToListFailed(name: Any) -> String { format("settings.addToListFailed", [("name", name)]) }
+
+    /// 高级 · Advanced
+    public var settingsAdvanced: String { text("settings.advanced") }
 
     /// 允许陌生人发消息 · Allow messages from strangers
     public var settingsAllowStrangerMessage: String { text("settings.allowStrangerMessage") }
@@ -3423,8 +3417,17 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。 · This browser cannot choose a folder; files go to the browser's download location.
     public var settingsDownloadLocationUnsupported: String { text("settings.downloadLocationUnsupported") }
 
-    /// 点击编辑资料 · Select to edit profile
-    public var settingsEditProfileHint: String { text("settings.editProfileHint") }
+    /// 账户 · Account
+    public var settingsGroupAccount: String { text("settings.group.account") }
+
+    /// 偏好 · Preferences
+    public var settingsGroupPreferences: String { text("settings.group.preferences") }
+
+    /// 支持 · Support
+    public var settingsGroupSupport: String { text("settings.group.support") }
+
+    /// 帮助与关于 · Help and about
+    public var settingsHelpAbout: String { text("settings.helpAbout") }
 
     /// 简体中文 · Simplified Chinese
     public var settingsLanguageChinese: String { text("settings.languageChinese") }
@@ -3525,9 +3528,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 下线失败，请重试。 · Could not sign the device out. Try again.
     public var settingsRevokeFailed: String { text("settings.revokeFailed") }
 
-    /// 账号 · Account
-    public var settingsSectionAccount: String { text("settings.sectionAccount") }
-
     /// 通用 · General
     public var settingsSectionGeneral: String { text("settings.sectionGeneral") }
 
@@ -3539,6 +3539,9 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 我 · Me
     public var settingsSelfName: String { text("settings.selfName") }
+
+    /// 服务权限 · Service permissions
+    public var settingsServicePermissions: String { text("settings.servicePermissions") }
 
     /// 最近活跃：{time} · Last active: {time}
     public func settingsSessionLastActive(time: Any) -> String { format("settings.sessionLastActive", [("time", time)]) }
@@ -3585,9 +3588,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 当前浏览器不支持读取存储占用。 · This browser cannot report storage usage.
     public var settingsStorageUnsupported: String { text("settings.storageUnsupported") }
 
-    /// 存储占用 · Storage usage
-    public var settingsStorageUsage: String { text("settings.storageUsage") }
-
     /// 离线资源 · Offline resources
     public var settingsStorageWorker: String { text("settings.storageWorker") }
 
@@ -3600,6 +3600,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 未知设备 · Unknown device
     public var settingsUnknownDevice: String { text("settings.unknownDevice") }
 
+    /// 添加好友 · Add friend
+    public var shellAddFriend: String { text("shell.addFriend") }
+
     /// 外观 · Appearance
     public var shellAppearance: String { text("shell.appearance") }
 
@@ -3609,11 +3612,8 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 复制诊断信息 · Copy diagnostics
     public var shellCopyDiagnostics: String { text("shell.copyDiagnostics") }
 
-    /// 发起群聊 · New group chat
+    /// 创建群聊 · New group chat
     public var shellCreateGroup: String { text("shell.createGroup") }
-
-    /// 群名称 · Group name
-    public var shellCreateGroupPlaceholder: String { text("shell.createGroupPlaceholder") }
 
     /// 联调诊断 · Diagnostics
     public var shellDiagnostics: String { text("shell.diagnostics") }
@@ -3645,6 +3645,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 网关 · Gateway
     public var shellGateway: String { text("shell.gateway") }
 
+    /// 全局搜索 {shortcut} · Global search {shortcut}
+    public func shellGlobalSearchShortcut(shortcut: Any) -> String { format("shell.globalSearchShortcut", [("shortcut", shortcut)]) }
+
     /// 有新的入群申请 · New group join request
     public var shellGroupJoinRequestGeneric: String { text("shell.groupJoinRequestGeneric") }
 
@@ -3662,9 +3665,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// {name}，我的资料 · {name}, my profile
     public func shellIdentityLabel(name: Any) -> String { format("shell.identityLabel", [("name", name)]) }
-
-    /// 加群 · Join group
-    public var shellJoinGroup: String { text("shell.joinGroup") }
 
     /// 退出登录 · Sign out
     public var shellLogout: String { text("shell.logout") }
@@ -3690,20 +3690,11 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 新建 · New
     public var shellNew: String { text("shell.new") }
 
-    /// 新的朋友 · New friends
-    public var shellNewFriends: String { text("shell.newFriends") }
-
     /// 点右上角添加好友。 · Use the action above to add a friend.
     public var shellNoFriendsDescription: String { text("shell.noFriendsDescription") }
 
     /// 暂无好友 · No friends yet
     public var shellNoFriendsTitle: String { text("shell.noFriendsTitle") }
-
-    /// 点右上角创建或加入群聊。 · Use the actions above to create or join a group.
-    public var shellNoGroupsDescription: String { text("shell.noGroupsDescription") }
-
-    /// 暂无群组 · No groups yet
-    public var shellNoGroupsTitle: String { text("shell.noGroupsTitle") }
 
     /// 打开聊天失败，请重试 · Couldn't open the chat. Try again.
     public var shellOpenChatFailed: String { text("shell.openChatFailed") }
@@ -3723,9 +3714,6 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 隐私与好友验证 · Privacy and friend verification
     public var shellPrivacyVerification: String { text("shell.privacyVerification") }
 
-    /// 个人中心 · Profile
-    public var shellProfileCenter: String { text("shell.profileCenter") }
-
     /// 重新连接失败，请检查网络后重试 · Could not reconnect. Check your network and try again.
     public var shellReconnectFailed: String { text("shell.reconnectFailed") }
 
@@ -3734,6 +3722,12 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 正在恢复会话 · Restoring your session
     public var shellRestoringSession: String { text("shell.restoringSession") }
+
+    /// 扫一扫 · Scan
+    public var shellScan: String { text("shell.scan") }
+
+    /// 搜索 · Search
+    public var shellSearchPlaceholder: String { text("shell.searchPlaceholder") }
 
     /// 搜索消息、联系人、群组 · Search messages, contacts and groups
     public var shellSearchSemantic: String { text("shell.searchSemantic") }
@@ -3750,8 +3744,8 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 发起聊天 · Start a chat
     public var shellStartChat: String { text("shell.startChat") }
 
-    /// 陌生人消息开关 · Messages from strangers
-    public var shellStrangerMessages: String { text("shell.strangerMessages") }
+    /// 同步中 · Syncing
+    public var shellSyncing: String { text("shell.syncing") }
 
     /// 正在同步个人资料、好友和群组 · Syncing profile, friends and groups
     public var shellSyncingDashboard: String { text("shell.syncingDashboard") }
@@ -3764,12 +3758,6 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 等待 IM 连接 · {endpoint} · Waiting for IM · {endpoint}
     public func shellWaitingEndpoint(endpoint: Any) -> String { format("shell.waitingEndpoint", [("endpoint", endpoint)]) }
-
-    /// 正在加载消息服务并恢复会话。网络较慢时可重新加载，登录状态会保留。 · Loading messaging and restoring your session. Reload if the connection stalls; your saved session is retained.
-    public var startupDescription: String { text("startup.description") }
-
-    /// 正在启动 IM · Starting IM
-    public var startupLoading: String { text("startup.loading") }
 
     /// 清理后无法恢复；需要时会重新下载。聊天记录不受影响。 · Cleared files can't be restored and will be downloaded again when needed. Chat history is not affected.
     public var storageClearDescription: String { text("storage.clearDescription") }
@@ -3969,7 +3957,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "auth.inviteRequiredDetail": "注册需要邀请码，请填写后再试。",
     "auth.kickedOff": "账号在其他设备登录",
     "auth.loginAndSync": "登录",
-    "auth.loginFailed": "登录失败，请稍后重试",
     "auth.loginSuccess": "登录成功",
     "auth.messageServerAddress": "消息服务器地址",
     "auth.nativeExtensionMissing": "当前原生库未链接 IM 扩展，请使用 flare-im-sdk FFI 产物运行 Base 客户端。",
@@ -3991,7 +3978,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "auth.resetDone": "密码已更新，所有设备都已退出登录，请用新密码登录。",
     "auth.resetFailed": "密码未能重置，请稍后重试",
     "auth.restoreAria": "Flare 账号",
-    "auth.restoreOffline": "暂时连不上消息服务，请稍后重新登录",
     "auth.restored": "已恢复登录状态",
     "auth.restoringMessages": "正在恢复上次登录的会话与消息…",
     "auth.securityNote": "Flare IM · 让每一次沟通都有回应",
@@ -4026,8 +4012,11 @@ private let flareAppStringsZhCN: [String: String] = [
     "card.addDisabled": "对方不允许通过名片添加",
     "card.addToContacts": "添加到通讯录",
     "card.expired": "名片已失效",
+    "card.isMe": "这是我",
     "card.referredBy": "通过名片添加，由 {name} 推荐",
+    "card.requested": "已申请添加",
     "card.scopeFriends": "只能分享好友的名片",
+    "card.sharedBy": "由 {name} 推荐",
     "chat.announcementLoadFailed": "群公告加载失败",
     "chat.announcementManageHint": "可在会话设置里发布公告",
     "chat.announcementMemberHint": "群主或管理员发布公告后会显示在这里",
@@ -4056,7 +4045,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "chat.deleteSomeFailed": "有 {count} 条消息未删除，请重试",
     "chat.deleteTitle": "删除消息",
     "chat.deletedSelection": "已删除所选消息",
-    "chat.downloadFailed": "文件暂时无法下载，请稍后重试",
     "chat.downloadSaved": "已保存到「下载」文件夹",
     "chat.downloadStarted": "请在浏览器的下载列表中查看结果",
     "chat.editAnnouncement": "编辑公告",
@@ -4149,7 +4137,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "chat.richSendFailed": "富文本消息发送失败",
     "chat.saveFailed": "没有保存成功，请重试",
     "chat.saveFile": "保存文件",
-    "chat.savedFileMissing": "文件已被删除或移动，请重新下载",
     "chat.savedInFolder": "已保存在「{location}」文件夹：{name}",
     "chat.savedTo": "已保存到 {location}",
     "chat.saving": "正在保存…",
@@ -4217,18 +4204,15 @@ private let flareAppStringsZhCN: [String: String] = [
     "chats.clearGroupHistoryForSelfDescription": "将清空此群在你账号各设备上的聊天记录，其他成员不受影响。",
     "chats.clearHistoryConfirm": "清空",
     "chats.clearHistoryDescription": "只清空本机上的消息，对方不受影响。",
-    "chats.createGroup": "发起群聊",
     "chats.deleteDescription": "会话和本机上的消息会一起删除。",
-    "chats.emptyDescription": "从好友里选一个人开始聊天。",
     "chats.emptyFilterAction": "看全部",
     "chats.emptyFilterDescription": "都处理完了。换个筛选看看其他会话。",
     "chats.emptyMentionedTitle": "没有@我的会话",
     "chats.emptyUnreadTitle": "没有未读会话",
     "chats.listLabel": "会话",
-    "chats.newMenu": "新建",
+    "chats.loadFailed": "消息未能载入",
     "chats.previewFromSender": "{name}：{text}",
     "chats.refresh": "刷新",
-    "chats.refreshFailed": "会话列表暂时无法刷新",
     "chats.startChat": "发起聊天",
     "chats.startChatEmpty": "还没有好友",
     "chats.startChatEmptyHint": "先在通讯录添加好友，再发起聊天。",
@@ -4236,7 +4220,11 @@ private let flareAppStringsZhCN: [String: String] = [
     "chats.startChatLoading": "正在加载好友",
     "chats.startChatNoMatch": "没有找到好友",
     "chats.startChatSearchPlaceholder": "搜索好友",
+    "chats.syncComplete": "同步完成",
     "chats.untitledConversation": "会话",
+    "chats.updateFailed": "暂时无法更新",
+    "chats.viewAll": "查看全部",
+    "chats.welcomeTitle": "和朋友聊起来",
     "common.checkNetwork": "请检查网络后重试。",
     "common.copied": "已复制!",
     "common.loadFailedDetail": "加载失败：{error}",
@@ -4315,13 +4303,15 @@ private let flareAppStringsZhCN: [String: String] = [
     "contacts.detailResting": "选择一位联系人",
     "contacts.detailRestingHint": "从列表中选择联系人，查看资料或发消息。",
     "contacts.directUserIdHint": "或直接填写对方的用户 ID",
+    "contacts.friendMoments": "朋友的动态",
+    "contacts.friendMore": "更多",
     "contacts.groupDetailResting": "选择一个群聊",
     "contacts.groupDetailRestingHint": "从列表中选择群聊，查看群资料和成员。",
     "contacts.groupsEmpty": "暂无群聊，点右上角创建",
     "contacts.groupsStale": "群聊列表没有刷新",
+    "contacts.indexLetter": "跳到 {letter}",
     "contacts.joinGroup": "加入群聊",
     "contacts.loadFailed": "好友列表加载失败",
-    "contacts.loadFailedShort": "通讯录加载失败",
     "contacts.loadingBlocked": "正在加载黑名单",
     "contacts.loadingGroups": "正在加载群聊",
     "contacts.loadingRequests": "正在加载好友申请",
@@ -4329,8 +4319,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "contacts.matchFailed": "匹配失败",
     "contacts.matching": "匹配中…",
     "contacts.messageLabel": "附言",
-    "contacts.newContacts": "新的联系人",
-    "contacts.newContactsEmpty": "暂无新的联系人",
     "contacts.newFriends": "新的好友",
     "contacts.newGroup": "新建群聊",
     "contacts.noContactsDescription": "点击右上角添加联系人，或等待同步完成",
@@ -4338,8 +4326,10 @@ private let flareAppStringsZhCN: [String: String] = [
     "contacts.noMatchingRequests": "没有匹配的好友申请",
     "contacts.optionalMessage": "验证消息（可选）",
     "contacts.panelLabel": "联系人",
+    "contacts.pendingApproval": "待审批 {count}",
     "contacts.pendingRequestExists": "已有待处理的好友申请",
     "contacts.privacySettings": "隐私设置",
+    "contacts.received": "收到的",
     "contacts.receivedRequests": "收到的申请",
     "contacts.refreshFailed": "通讯录未能刷新，请重试",
     "contacts.rejectFailed": "拒绝好友申请失败，请重试",
@@ -4353,6 +4343,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "contacts.searchUsers": "搜索用户",
     "contacts.selectContactDescription": "查看资料、发消息、编辑备注，或管理好友关系",
     "contacts.selectContactTitle": "选择一位联系人",
+    "contacts.sent": "发出的",
     "contacts.sentRequests": "我发出的申请",
     "contacts.sentRequestsEmpty": "暂无发出的申请",
     "contacts.sentRequestsEmptyHint": "你发出的好友申请会显示在这里。",
@@ -4478,10 +4469,8 @@ private let flareAppStringsZhCN: [String: String] = [
     "groupDirectory.clear": "清除搜索",
     "groupDirectory.noMatch": "没有匹配的群聊",
     "groupDirectory.search": "搜索已加入的群聊",
-    "groups.addContactsFirst": "请先添加联系人",
     "groups.applyToJoin": "申请加入群组",
     "groups.create": "创建群",
-    "groups.createFailed": "群组未能创建，请重试",
     "groups.created": "群已创建",
     "groups.descriptionLabel": "简介",
     "groups.emptyDescription": "创建一个新群，或通过右上角加入已有群",
@@ -4494,17 +4483,13 @@ private let flareAppStringsZhCN: [String: String] = [
     "groups.joined": "已加入群组",
     "groups.joinedByInvite": "已通过邀请码加入群组",
     "groups.loadFailed": "群聊列表加载失败",
-    "groups.nameLabel": "群名称",
-    "groups.noFriendsToInvite": "暂无好友可邀请",
     "groups.noMatchingFriends": "无匹配好友",
     "groups.optional": "可选",
     "groups.publicSearchIdleDescription": "点击结果即可发起入群申请",
     "groups.publicSearchIdleTitle": "输入关键词搜索公开群",
     "groups.refreshFailed": "群组列表未能刷新，请重试",
-    "groups.searchFriends": "搜索好友昵称",
     "groups.searchPublic": "搜索公开群",
     "groups.selectDescription": "进入群聊，或管理成员、公告与权限",
-    "groups.selectTitle": "选择一个群组",
     "groups.selectedFriends": "已选 {count} 位好友（可不选，创建后再邀请）",
     "invite.copied": "邀请码已复制",
     "invite.copyFailed": "复制失败，请手动选中复制。",
@@ -4516,7 +4501,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "invite.regenerateFailed": "邀请码没有更换，请重试。",
     "invite.regenerated": "已换成新的邀请码，旧码已失效",
     "invite.retryHint": "请检查网络后重试。",
-    "invite.settingsDetail": "邀请码 · 团队人数 · 我邀请的人",
     "inviteFlow.codeInvalid": "邀请码无效或已失效，请核对后重试",
     "inviteFlow.codeRequired": "注册需要邀请码，请填写后再试",
     "inviteFlow.copied": "邀请码已复制",
@@ -4555,11 +4539,13 @@ private let flareAppStringsZhCN: [String: String] = [
     "joinGroup.searchingHint": "正在获取结果…",
     "joinGroup.sheetTitle": "加入「{name}」",
     "joinGroup.sheetTitleFallback": "加入群聊",
+    "me.allServices": "全部服务",
     "me.avatarUpdateFailed": "头像没有更新，请重试。",
     "me.chooseFeature": "选择一个功能",
     "me.chooseFeatureHint": "从左侧选择个人资料、设置或应用服务",
-    "me.commonFeatures": "常用功能",
     "me.editProfile": "编辑资料",
+    "me.myMoments": "我的动态",
+    "me.myQrCode": "我的二维码",
     "me.newDeviceLogin": "你的账号在新设备登录：{where}",
     "me.privacyLoadFailed": "隐私设置加载失败",
     "me.profileLoadFailed": "个人资料加载失败",
@@ -4570,7 +4556,9 @@ private let flareAppStringsZhCN: [String: String] = [
     "me.reportsLoading": "正在加载举报记录",
     "me.reportsRetryHint": "请检查网络后重试。",
     "me.reportsStale": "举报记录没有刷新",
-    "me.services": "应用服务",
+    "me.searchServices": "搜索服务",
+    "me.servicesHeading": "常用服务",
+    "me.servicesLoadFailed": "服务列表未载入",
     "me.sessionsLoadFailed": "无法加载登录设备，请重试。",
     "me.signaturePlaceholder": "还没有设置个性签名",
     "messageCatalog.address": "详细地址（address）",
@@ -4666,7 +4654,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "moments.loadMoreFailed": "更多动态没有加载出来，请重试",
     "moments.locationHint": "留空即清除位置。",
     "moments.locationPlaceholder": "所在位置",
-    "moments.locationTitle": "位置",
     "moments.operationFailed": "操作未完成，请重试",
     "moments.publishAction": "发布",
     "moments.publishFailed": "动态没有发出，请重试",
@@ -4687,7 +4674,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "pluginCapability.locationFailed": "无法获取位置",
     "pluginCapability.mediaFailed": "无法打开，请重试",
     "pluginCapability.nativeUnavailable": "此应用不支持插件请求的这项能力",
-    "pluginCapability.permissions": "插件权限",
     "pluginCapability.permissionsEmpty": "还没有插件获得长期权限",
     "pluginCapability.permissionsHint": "你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。",
     "pluginCapability.permissionsLoadFailed": "读取失败，点按重试",
@@ -4755,12 +4741,13 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.clearCache": "清除缓存",
     "profile.clearCacheConfirm": "清除后，看过的图片需要重新下载。",
     "profile.clearCacheFailed": "缓存没有清除，请重试",
-    "profile.connected": "IM 已连接",
     "profile.connectedShort": "已连接",
     "profile.connectionStatus": "连接状态",
     "profile.conversationCache": "会话缓存",
     "profile.copyToken": "复制 token",
-    "profile.data": "数据",
+    "profile.discardConfirm": "放弃",
+    "profile.discardDescription": "修改的资料还没有保存。",
+    "profile.discardTitle": "放弃修改？",
     "profile.disconnectedShort": "未连接",
     "profile.downloadLocation": "下载位置",
     "profile.downloadLocationChange": "更改位置",
@@ -4770,13 +4757,12 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.friends": "好友",
     "profile.groups": "群组",
     "profile.hideAndMute": "不让他看 / 不看他",
-    "profile.identityHint": "昵称、头像、签名与账号标识",
     "profile.imConnection": "IM 连接",
+    "profile.keepEditing": "继续编辑",
     "profile.language": "语言",
     "profile.lastMonth": "最近一个月",
     "profile.lastSixMonths": "最近半年",
     "profile.lastThreeDays": "最近三天",
-    "profile.localDataStatus": "本地数据状态",
     "profile.mediaCache": "图片与文件缓存",
     "profile.mediaFiles": "媒体文件",
     "profile.momentsPrivacyLoadFailed": "圈子权限加载失败，请重试",
@@ -4784,14 +4770,12 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.momentsRangeLoadFailed": "圈子范围加载失败，请重试",
     "profile.momentsRangeTitle": "允许朋友查看圈子的范围",
     "profile.myProfile": "我的资料",
-    "profile.nameAndBio": "昵称 · 签名",
     "profile.nicknameHint": "好友列表中展示",
     "profile.noChanges": "没有需要保存的修改",
     "profile.offlineSync": "离线同步",
     "profile.overview": "概览",
     "profile.privacyLoadFailed": "隐私设置加载失败，请重试",
     "profile.privacySaveFailed": "隐私设置没有保存，请重试",
-    "profile.privacySecurity": "隐私与安全",
     "profile.processingStatus": "处理进度",
     "profile.profileAndAvatar": "资料与头像",
     "profile.qrGenerateFailed": "二维码未能生成",
@@ -4801,7 +4785,6 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.removeFromListFailed": "没有移出名单，请重试",
     "profile.requests": "申请",
     "profile.saved": "资料已保存",
-    "profile.scanToAdd": "扫码添加好友",
     "profile.storageSync": "缓存与同步",
     "profile.thisBrowser": "Web · 本机",
     "profile.thisDevice": "Flutter · 本机",
@@ -4962,11 +4945,16 @@ private let flareAppStringsZhCN: [String: String] = [
     "report.targetComment": "评论",
     "report.targetGeneric": "对象",
     "report.targetGroup": "群聊",
-    "report.targetLabel": "举报对象",
     "report.targetMessage": "消息",
     "report.targetMoment": "动态",
     "report.targetTitle": "举报{target}",
     "report.targetUser": "用户",
+    "restore.expiredTitle": "登录状态已失效",
+    "restore.failedTitle": "暂时无法恢复登录",
+    "restore.inProgress": "正在恢复账号",
+    "restore.signInAgain": "重新登录",
+    "restore.slow": "恢复时间较长，仍在尝试",
+    "restore.switchAccount": "使用其他账号登录",
     "sdk.blockedStatus": "已拉黑",
     "sdk.friendStatus": "好友",
     "sdk.notInitialized": "SDK 尚未初始化",
@@ -4975,40 +4963,38 @@ private let flareAppStringsZhCN: [String: String] = [
     "search.ariaLabel": "全局搜索",
     "search.contacts": "联系人",
     "search.failed": "搜索失败",
-    "search.failedRetry": "搜索失败，请重试",
     "search.from": "开始",
     "search.groups": "群聊",
-    "search.hint": "输入关键字，搜索联系人、群聊和聊天记录",
     "search.idlePrompt": "输入关键词，搜索消息、联系人和群聊",
     "search.invalidRange": "开始日期不能晚于结束日期",
     "search.lastDays": "最近 {count} 天",
+    "search.localMessages": "本机消息",
+    "search.localOnly": "只搜索了本机内容",
+    "search.localPlaceholder": "搜索好友、群聊、本机消息和服务",
+    "search.lookupRemote": "查找用户或群号",
     "search.memberCount": "{count} 名成员",
     "search.messages": "聊天记录",
     "search.partial": "部分结果没有加载出来",
     "search.placeholder": "搜索联系人、群聊、聊天记录",
+    "search.services": "服务",
     "search.to": "结束",
     "search.unknownMember": "未知成员",
     "search.unlimited": "不限",
     "search.unnamedGroup": "未命名群聊",
-    "session.restoreDeferred": "暂时连不上服务器，已保留你的登录状态，网络恢复后会自动进入。",
     "session.restoredImFailed": "本地会话已恢复，IM 连接失败：{error}",
     "session.restoredImPending": "本地会话已恢复，等待重新建立 IM 连接",
     "sessionList.clearSearch": "清空搜索",
-    "sessionList.emptyDescription": "从通讯录发起第一次聊天，会话会集中显示在这里",
     "sessionList.exitBatch": "退出批量管理",
-    "sessionList.filteredEmpty": "都处理完了。换个筛选看看其他会话。",
     "sessionList.listLabel": "会话列表",
     "sessionList.manageBatch": "批量管理会话",
     "sessionList.noMatch": "无匹配会话",
     "sessionList.noMatchHint": "试试其他关键词，或清空搜索",
-    "sessionList.noMentions": "没有@我的会话",
-    "sessionList.noUnread": "没有未读会话",
     "sessionList.openContacts": "打开通讯录",
     "sessionList.refresh": "刷新会话",
-    "sessionList.viewAll": "看全部",
-    "settings.about": "关于",
     "settings.accessPinFailed": "这条线路已不可用，列表已刷新",
+    "settings.accountSecurity": "账号与安全",
     "settings.addToListFailed": "没能把 {name} 加入名单，请重试",
+    "settings.advanced": "高级",
     "settings.allowStrangerMessage": "允许陌生人发消息",
     "settings.browserNotificationsBlocked": "浏览器已拦截本站的通知，可以在浏览器的网站设置里重新允许。",
     "settings.checkNetwork": "请检查网络后重试。",
@@ -5027,7 +5013,10 @@ private let flareAppStringsZhCN: [String: String] = [
     "settings.downloadLocationPickFailed": "没能使用这个文件夹，请重试",
     "settings.downloadLocationReset": "改回浏览器下载",
     "settings.downloadLocationUnsupported": "这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。",
-    "settings.editProfileHint": "点击编辑资料",
+    "settings.group.account": "账户",
+    "settings.group.preferences": "偏好",
+    "settings.group.support": "支持",
+    "settings.helpAbout": "帮助与关于",
     "settings.languageChinese": "简体中文",
     "settings.languageEnglish": "English",
     "settings.languageSaveFailed": "语言设置保存失败，请重试。",
@@ -5061,11 +5050,11 @@ private let flareAppStringsZhCN: [String: String] = [
     "settings.revokeDeviceDescription": "该设备需要重新登录才能继续使用。",
     "settings.revokeDeviceTitle": "下线设备",
     "settings.revokeFailed": "下线失败，请重试。",
-    "settings.sectionAccount": "账号",
     "settings.sectionGeneral": "通用",
     "settings.sectionPrivacy": "隐私",
     "settings.selectedPreference": "当前使用",
     "settings.selfName": "我",
+    "settings.servicePermissions": "服务权限",
     "settings.sessionLastActive": "最近活跃：{time}",
     "settings.sessionPlatforms.android": "Android",
     "settings.sessionPlatforms.flutter": "客户端",
@@ -5081,16 +5070,15 @@ private let flareAppStringsZhCN: [String: String] = [
     "settings.storageMedia": "图片与文件缓存",
     "settings.storageMessages": "本地聊天数据",
     "settings.storageUnsupported": "当前浏览器不支持读取存储占用。",
-    "settings.storageUsage": "存储占用",
     "settings.storageWorker": "离线资源",
     "settings.strangerOffFailed": "没能关闭陌生人消息，请重试",
     "settings.strangerOnFailed": "没能允许陌生人发消息，请重试",
     "settings.unknownDevice": "未知设备",
+    "shell.addFriend": "添加好友",
     "shell.appearance": "外观",
     "shell.connectedEndpoint": "IM 已连接 · {endpoint}",
     "shell.copyDiagnostics": "复制诊断信息",
-    "shell.createGroup": "发起群聊",
-    "shell.createGroupPlaceholder": "群名称",
+    "shell.createGroup": "创建群聊",
     "shell.diagnostics": "联调诊断",
     "shell.diagnosticsCopied": "已复制诊断信息",
     "shell.directoryCounts": "好友 / 群组 / 申请",
@@ -5101,13 +5089,13 @@ private let flareAppStringsZhCN: [String: String] = [
     "shell.friendRequestRejectedGeneric": "对方已拒绝你的好友申请",
     "shell.friendRequested": "{name} 请求添加你为好友",
     "shell.gateway": "网关",
+    "shell.globalSearchShortcut": "全局搜索 {shortcut}",
     "shell.groupJoinRequestGeneric": "有新的入群申请",
     "shell.groupJoinRequestNamed": "「{name}」有新的入群申请",
     "shell.groups": "群组",
     "shell.groupsLoadFailed": "群组列表加载失败",
     "shell.identityAccessibility": "{name}，我的资料 · {status}",
     "shell.identityLabel": "{name}，我的资料",
-    "shell.joinGroup": "加群",
     "shell.logout": "退出登录",
     "shell.logoutConfirmDescription": "将断开 IM 连接并清除本地会话状态",
     "shell.logoutDescription": "退出后需要重新输入账号密码才能收发消息。",
@@ -5116,33 +5104,29 @@ private let flareAppStringsZhCN: [String: String] = [
     "shell.memberCount": "{count} 人",
     "shell.mentionedMe": "@我",
     "shell.new": "新建",
-    "shell.newFriends": "新的朋友",
     "shell.noFriendsDescription": "点右上角添加好友。",
     "shell.noFriendsTitle": "暂无好友",
-    "shell.noGroupsDescription": "点右上角创建或加入群聊。",
-    "shell.noGroupsTitle": "暂无群组",
     "shell.openChatFailed": "打开聊天失败，请重试",
     "shell.openGroupChatFailed": "打开群聊失败，请重试",
     "shell.openMessageFailed": "打开聊天记录失败，请重试",
     "shell.peerFallback": "对方",
     "shell.pendingCount": "{count} 条待处理",
     "shell.privacyVerification": "隐私与好友验证",
-    "shell.profileCenter": "个人中心",
     "shell.reconnectFailed": "重新连接失败，请检查网络后重试",
     "shell.refresh": "刷新",
     "shell.restoringSession": "正在恢复会话",
+    "shell.scan": "扫一扫",
+    "shell.searchPlaceholder": "搜索",
     "shell.searchSemantic": "搜索消息、联系人、群组",
     "shell.selectConversationDescription": "从左侧列表选择会话，聊天将在这里打开。",
     "shell.selectConversationTitle": "选择一个会话",
     "shell.sendFailedBanner": "有消息发送失败，可在消息旁重新发送",
     "shell.startChat": "发起聊天",
-    "shell.strangerMessages": "陌生人消息开关",
+    "shell.syncing": "同步中",
     "shell.syncingDashboard": "正在同步个人资料、好友和群组",
     "shell.transport": "传输",
     "shell.unreadBadge": "{count} 条未读",
     "shell.waitingEndpoint": "等待 IM 连接 · {endpoint}",
-    "startup.description": "正在加载消息服务并恢复会话。网络较慢时可重新加载，登录状态会保留。",
-    "startup.loading": "正在启动 IM",
     "storage.clearDescription": "清理后无法恢复；需要时会重新下载。聊天记录不受影响。",
     "storage.clearFailed": "有文件没有清理掉，请重试。",
     "storage.clearTitle": "清理{name}",
@@ -5252,7 +5236,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "auth.inviteRequiredDetail": "Registration needs an invite code. Enter one and try again.",
     "auth.kickedOff": "Your account signed in on another device",
     "auth.loginAndSync": "Sign in",
-    "auth.loginFailed": "Sign-in failed. Try again later.",
     "auth.loginSuccess": "Signed in",
     "auth.messageServerAddress": "Messaging server address",
     "auth.nativeExtensionMissing": "The native library does not include the IM extension. Run the Base client with the flare-im-sdk FFI artifact.",
@@ -5274,7 +5257,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "auth.resetDone": "Password updated. All devices were signed out — sign in with the new password.",
     "auth.resetFailed": "Could not reset the password. Try again later.",
     "auth.restoreAria": "Flare account",
-    "auth.restoreOffline": "Messaging is temporarily unavailable. Sign in again later.",
     "auth.restored": "Session restored",
     "auth.restoringMessages": "Restoring your previous session and messages…",
     "auth.securityNote": "Flare IM · Make room for real conversation",
@@ -5309,8 +5291,11 @@ private let flareAppStringsEnUS: [String: String] = [
     "card.addDisabled": "This person doesn't accept requests from contact cards",
     "card.addToContacts": "Add to contacts",
     "card.expired": "This contact card is no longer valid",
+    "card.isMe": "This is you",
     "card.referredBy": "Added from a contact card shared by {name}",
+    "card.requested": "Request sent",
     "card.scopeFriends": "You can only share your friends' contact cards",
+    "card.sharedBy": "Shared by {name}",
     "chat.announcementLoadFailed": "Could not load the group announcement",
     "chat.announcementManageHint": "Post an announcement from conversation settings",
     "chat.announcementMemberHint": "Announcements from the owner or admins appear here",
@@ -5339,7 +5324,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "chat.deleteSomeFailed": "{count} messages were not deleted. Try again.",
     "chat.deleteTitle": "Delete message",
     "chat.deletedSelection": "Selected messages deleted",
-    "chat.downloadFailed": "This file cannot be downloaded right now. Try again later.",
     "chat.downloadSaved": "Saved to Downloads",
     "chat.downloadStarted": "Check your browser’s downloads to see the result",
     "chat.editAnnouncement": "Edit announcement",
@@ -5432,7 +5416,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "chat.richSendFailed": "Could not send the rich-text message",
     "chat.saveFailed": "Could not save. Try again.",
     "chat.saveFile": "Save file",
-    "chat.savedFileMissing": "The file was deleted or moved. Download it again.",
     "chat.savedInFolder": "Saved in the “{location}” folder: {name}",
     "chat.savedTo": "Saved to {location}",
     "chat.saving": "Saving…",
@@ -5500,18 +5483,15 @@ private let flareAppStringsEnUS: [String: String] = [
     "chats.clearGroupHistoryForSelfDescription": "Clear this group’s chat history on all your devices. Other members keep their history.",
     "chats.clearHistoryConfirm": "Clear",
     "chats.clearHistoryDescription": "Only messages on this device are cleared. The other side is unaffected.",
-    "chats.createGroup": "New group",
     "chats.deleteDescription": "The conversation and its messages on this device are deleted together.",
-    "chats.emptyDescription": "Pick a friend to start chatting.",
     "chats.emptyFilterAction": "View all",
     "chats.emptyFilterDescription": "All caught up. Switch filters to see other conversations.",
     "chats.emptyMentionedTitle": "No mentions",
     "chats.emptyUnreadTitle": "No unread conversations",
     "chats.listLabel": "Conversations",
-    "chats.newMenu": "New",
+    "chats.loadFailed": "Couldn't load messages",
     "chats.previewFromSender": "{name}: {text}",
     "chats.refresh": "Refresh",
-    "chats.refreshFailed": "Can't refresh conversations right now",
     "chats.startChat": "New chat",
     "chats.startChatEmpty": "No contacts yet",
     "chats.startChatEmptyHint": "Add a contact first, then start a chat.",
@@ -5519,7 +5499,11 @@ private let flareAppStringsEnUS: [String: String] = [
     "chats.startChatLoading": "Loading contacts",
     "chats.startChatNoMatch": "No contacts found",
     "chats.startChatSearchPlaceholder": "Search contacts",
+    "chats.syncComplete": "Sync complete",
     "chats.untitledConversation": "Chat",
+    "chats.updateFailed": "Can't update right now",
+    "chats.viewAll": "View all",
+    "chats.welcomeTitle": "Start chatting with friends",
     "common.checkNetwork": "Check your network and try again.",
     "common.copied": "Copied!",
     "common.loadFailedDetail": "Could not load: {error}",
@@ -5598,13 +5582,15 @@ private let flareAppStringsEnUS: [String: String] = [
     "contacts.detailResting": "Pick a contact",
     "contacts.detailRestingHint": "Choose someone from the list; their profile shows here.",
     "contacts.directUserIdHint": "Or enter the other person's user ID",
+    "contacts.friendMoments": "Friend’s moments",
+    "contacts.friendMore": "More",
     "contacts.groupDetailResting": "Pick a group",
     "contacts.groupDetailRestingHint": "Choose a group from the list to view its details and members.",
     "contacts.groupsEmpty": "No groups yet — tap + to create one",
     "contacts.groupsStale": "Group list didn't refresh",
+    "contacts.indexLetter": "Jump to {letter}",
     "contacts.joinGroup": "Join group",
     "contacts.loadFailed": "Couldn't load contacts",
-    "contacts.loadFailedShort": "Could not load contacts",
     "contacts.loadingBlocked": "Loading blocklist",
     "contacts.loadingGroups": "Loading groups",
     "contacts.loadingRequests": "Loading friend requests",
@@ -5612,8 +5598,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "contacts.matchFailed": "Match failed",
     "contacts.matching": "Matching…",
     "contacts.messageLabel": "Message",
-    "contacts.newContacts": "New contacts",
-    "contacts.newContactsEmpty": "No new contacts",
     "contacts.newFriends": "New friends",
     "contacts.newGroup": "New group chat",
     "contacts.noContactsDescription": "Add a contact above or wait for sync to finish",
@@ -5621,8 +5605,10 @@ private let flareAppStringsEnUS: [String: String] = [
     "contacts.noMatchingRequests": "No matching friend requests",
     "contacts.optionalMessage": "Request message (optional)",
     "contacts.panelLabel": "Contacts",
+    "contacts.pendingApproval": "Pending approval {count}",
     "contacts.pendingRequestExists": "A friend request is already pending",
     "contacts.privacySettings": "Privacy settings",
+    "contacts.received": "Received",
     "contacts.receivedRequests": "Received requests",
     "contacts.refreshFailed": "Could not refresh contacts. Try again.",
     "contacts.rejectFailed": "Couldn't decline the request. Try again",
@@ -5636,6 +5622,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "contacts.searchUsers": "Search users",
     "contacts.selectContactDescription": "View a profile, send a message, edit notes or manage the relationship",
     "contacts.selectContactTitle": "Select a contact",
+    "contacts.sent": "Sent",
     "contacts.sentRequests": "Sent requests",
     "contacts.sentRequestsEmpty": "No sent requests",
     "contacts.sentRequestsEmptyHint": "Friend requests you send appear here.",
@@ -5761,10 +5748,8 @@ private let flareAppStringsEnUS: [String: String] = [
     "groupDirectory.clear": "Clear search",
     "groupDirectory.noMatch": "No matching groups",
     "groupDirectory.search": "Search joined groups",
-    "groups.addContactsFirst": "Add contacts first",
     "groups.applyToJoin": "Request to join group",
     "groups.create": "Create group",
-    "groups.createFailed": "Could not create the group. Try again.",
     "groups.created": "Group created",
     "groups.descriptionLabel": "Description",
     "groups.emptyDescription": "Create a group or use the actions above to join one",
@@ -5777,17 +5762,13 @@ private let flareAppStringsEnUS: [String: String] = [
     "groups.joined": "Joined the group",
     "groups.joinedByInvite": "Joined the group with an invite code",
     "groups.loadFailed": "Couldn't load groups",
-    "groups.nameLabel": "Group name",
-    "groups.noFriendsToInvite": "No friends available to invite",
     "groups.noMatchingFriends": "No matching friends",
     "groups.optional": "Optional",
     "groups.publicSearchIdleDescription": "Select a result to request access",
     "groups.publicSearchIdleTitle": "Enter keywords to search public groups",
     "groups.refreshFailed": "Could not refresh groups. Try again.",
-    "groups.searchFriends": "Search friend names",
     "groups.searchPublic": "Search public groups",
     "groups.selectDescription": "Open the group chat or manage members, announcements and permissions",
-    "groups.selectTitle": "Select a group",
     "groups.selectedFriends": "{count} friends selected (optional; you can invite them later)",
     "invite.copied": "Invite code copied",
     "invite.copyFailed": "Copy failed. Select the code and copy it by hand.",
@@ -5799,7 +5780,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "invite.regenerateFailed": "Invite code not changed. Try again.",
     "invite.regenerated": "New invite code issued. The old one no longer works.",
     "invite.retryHint": "Check your network and try again.",
-    "invite.settingsDetail": "Invite code · team size · people you invited",
     "inviteFlow.codeInvalid": "The invite code is invalid or no longer active",
     "inviteFlow.codeRequired": "An invite code is required to register",
     "inviteFlow.copied": "Invite code copied",
@@ -5838,11 +5818,13 @@ private let flareAppStringsEnUS: [String: String] = [
     "joinGroup.searchingHint": "Fetching results…",
     "joinGroup.sheetTitle": "Join “{name}”",
     "joinGroup.sheetTitleFallback": "Join a group",
+    "me.allServices": "All services",
     "me.avatarUpdateFailed": "Avatar not updated. Try again.",
     "me.chooseFeature": "Choose a feature",
     "me.chooseFeatureHint": "Select your profile, a setting or an app service on the left",
-    "me.commonFeatures": "Quick access",
     "me.editProfile": "Edit profile",
+    "me.myMoments": "My moments",
+    "me.myQrCode": "My QR code",
     "me.newDeviceLogin": "Your account signed in on a new device: {where}",
     "me.privacyLoadFailed": "Couldn't load privacy settings",
     "me.profileLoadFailed": "Couldn't load your profile",
@@ -5853,7 +5835,9 @@ private let flareAppStringsEnUS: [String: String] = [
     "me.reportsLoading": "Loading your reports",
     "me.reportsRetryHint": "Check your network and try again.",
     "me.reportsStale": "Reports didn't refresh",
-    "me.services": "App services",
+    "me.searchServices": "Search services",
+    "me.servicesHeading": "Frequent services",
+    "me.servicesLoadFailed": "Services couldn’t be loaded",
     "me.sessionsLoadFailed": "Couldn't load your devices. Try again.",
     "me.signaturePlaceholder": "No bio yet",
     "messageCatalog.address": "Full address (address)",
@@ -5949,7 +5933,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "moments.loadMoreFailed": "Couldn't load more moments. Try again.",
     "moments.locationHint": "Leave empty to clear the location.",
     "moments.locationPlaceholder": "Where are you?",
-    "moments.locationTitle": "Location",
     "moments.operationFailed": "Could not complete the action. Try again.",
     "moments.publishAction": "Post",
     "moments.publishFailed": "Couldn't post your moment. Try again.",
@@ -5970,7 +5953,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "pluginCapability.locationFailed": "Couldn't get your location",
     "pluginCapability.mediaFailed": "Couldn't open it. Try again.",
     "pluginCapability.nativeUnavailable": "This app doesn't offer what the plugin asked for",
-    "pluginCapability.permissions": "Plugin permissions",
     "pluginCapability.permissionsEmpty": "No plugin has a lasting permission",
     "pluginCapability.permissionsHint": "Permissions you always allow are listed here. After you revoke one, the plugin asks again next time.",
     "pluginCapability.permissionsLoadFailed": "Couldn't load. Tap to retry.",
@@ -6038,12 +6020,13 @@ private let flareAppStringsEnUS: [String: String] = [
     "profile.clearCache": "Clear cache",
     "profile.clearCacheConfirm": "Pictures you have seen will be downloaded again.",
     "profile.clearCacheFailed": "Could not clear the cache. Try again.",
-    "profile.connected": "IM connected",
     "profile.connectedShort": "Connected",
     "profile.connectionStatus": "Connection status",
     "profile.conversationCache": "Conversation cache",
     "profile.copyToken": "Copy token",
-    "profile.data": "Data",
+    "profile.discardConfirm": "Discard",
+    "profile.discardDescription": "Your profile changes have not been saved.",
+    "profile.discardTitle": "Discard changes?",
     "profile.disconnectedShort": "Disconnected",
     "profile.downloadLocation": "Download location",
     "profile.downloadLocationChange": "Change location",
@@ -6053,13 +6036,12 @@ private let flareAppStringsEnUS: [String: String] = [
     "profile.friends": "Friends",
     "profile.groups": "Groups",
     "profile.hideAndMute": "Hide mine / Hide theirs",
-    "profile.identityHint": "Name, avatar, bio and account identity",
     "profile.imConnection": "IM connection",
+    "profile.keepEditing": "Keep editing",
     "profile.language": "Language",
     "profile.lastMonth": "Last month",
     "profile.lastSixMonths": "Last six months",
     "profile.lastThreeDays": "Last three days",
-    "profile.localDataStatus": "Local data status",
     "profile.mediaCache": "Image and file cache",
     "profile.mediaFiles": "Media files",
     "profile.momentsPrivacyLoadFailed": "Could not load moments privacy. Try again.",
@@ -6067,14 +6049,12 @@ private let flareAppStringsEnUS: [String: String] = [
     "profile.momentsRangeLoadFailed": "Could not load the moments range. Try again.",
     "profile.momentsRangeTitle": "How much of your moments friends can see",
     "profile.myProfile": "My profile",
-    "profile.nameAndBio": "Name · Bio",
     "profile.nicknameHint": "Shown in friends' contact lists",
     "profile.noChanges": "No changes to save",
     "profile.offlineSync": "Offline sync",
     "profile.overview": "Overview",
     "profile.privacyLoadFailed": "Could not load privacy settings. Try again.",
     "profile.privacySaveFailed": "Could not save privacy settings. Try again.",
-    "profile.privacySecurity": "Privacy and security",
     "profile.processingStatus": "Processing status",
     "profile.profileAndAvatar": "Profile and avatar",
     "profile.qrGenerateFailed": "Could not generate the QR code",
@@ -6084,7 +6064,6 @@ private let flareAppStringsEnUS: [String: String] = [
     "profile.removeFromListFailed": "Could not remove from the list. Try again.",
     "profile.requests": "Requests",
     "profile.saved": "Profile saved",
-    "profile.scanToAdd": "Scan to add friend",
     "profile.storageSync": "Storage and sync",
     "profile.thisBrowser": "Web · This device",
     "profile.thisDevice": "Flutter · This device",
@@ -6245,11 +6224,16 @@ private let flareAppStringsEnUS: [String: String] = [
     "report.targetComment": "Comment",
     "report.targetGeneric": "Item",
     "report.targetGroup": "Group",
-    "report.targetLabel": "Report target",
     "report.targetMessage": "Message",
     "report.targetMoment": "Moment",
     "report.targetTitle": "Report {target}",
     "report.targetUser": "User",
+    "restore.expiredTitle": "Your sign-in has expired",
+    "restore.failedTitle": "Can't restore sign-in right now",
+    "restore.inProgress": "Restoring your account",
+    "restore.signInAgain": "Sign in again",
+    "restore.slow": "This is taking longer than usual. Still trying",
+    "restore.switchAccount": "Sign in with another account",
     "sdk.blockedStatus": "Blocked",
     "sdk.friendStatus": "Friend",
     "sdk.notInitialized": "The SDK is not initialized",
@@ -6258,40 +6242,38 @@ private let flareAppStringsEnUS: [String: String] = [
     "search.ariaLabel": "Global search",
     "search.contacts": "Contacts",
     "search.failed": "Search failed",
-    "search.failedRetry": "Search failed. Try again.",
     "search.from": "From",
     "search.groups": "Groups",
-    "search.hint": "Type a keyword to search contacts, groups and messages",
     "search.idlePrompt": "Search messages, contacts and group chats",
     "search.invalidRange": "The start date must not be after the end date",
     "search.lastDays": "Last {count} days",
+    "search.localMessages": "Local messages",
+    "search.localOnly": "Only content on this device was searched",
+    "search.localPlaceholder": "Search friends, groups, local messages and services",
+    "search.lookupRemote": "Find a user or group ID",
     "search.memberCount": "{count} members",
     "search.messages": "Messages",
     "search.partial": "Some results did not load",
     "search.placeholder": "Search contacts, groups and messages",
+    "search.services": "Services",
     "search.to": "To",
     "search.unknownMember": "Unknown member",
     "search.unlimited": "Any time",
     "search.unnamedGroup": "Unnamed group",
-    "session.restoreDeferred": "Can't reach the server right now. You're still signed in and will be taken in once the connection is back.",
     "session.restoredImFailed": "Your local session was restored, but IM could not connect: {error}",
     "session.restoredImPending": "Your local session was restored. Waiting to reconnect to IM.",
     "sessionList.clearSearch": "Clear search",
-    "sessionList.emptyDescription": "Start a chat from Contacts; conversations will appear here",
     "sessionList.exitBatch": "Exit batch management",
-    "sessionList.filteredEmpty": "All caught up. Try another filter.",
     "sessionList.listLabel": "Conversation list",
     "sessionList.manageBatch": "Manage conversations",
     "sessionList.noMatch": "No matching conversations",
     "sessionList.noMatchHint": "Try another keyword or clear the search",
-    "sessionList.noMentions": "No conversations mentioning me",
-    "sessionList.noUnread": "No unread conversations",
     "sessionList.openContacts": "Open contacts",
     "sessionList.refresh": "Refresh conversations",
-    "sessionList.viewAll": "View all",
-    "settings.about": "About",
     "settings.accessPinFailed": "This line is no longer available. The list has been refreshed.",
+    "settings.accountSecurity": "Account and security",
     "settings.addToListFailed": "Could not add {name} to the list. Try again.",
+    "settings.advanced": "Advanced",
     "settings.allowStrangerMessage": "Allow messages from strangers",
     "settings.browserNotificationsBlocked": "Your browser blocks notifications from this site. You can allow them again in the browser's site settings.",
     "settings.checkNetwork": "Check your network and try again.",
@@ -6310,7 +6292,10 @@ private let flareAppStringsEnUS: [String: String] = [
     "settings.downloadLocationPickFailed": "Could not use that folder. Try again.",
     "settings.downloadLocationReset": "Use the browser's downloads",
     "settings.downloadLocationUnsupported": "This browser cannot choose a folder; files go to the browser's download location.",
-    "settings.editProfileHint": "Select to edit profile",
+    "settings.group.account": "Account",
+    "settings.group.preferences": "Preferences",
+    "settings.group.support": "Support",
+    "settings.helpAbout": "Help and about",
     "settings.languageChinese": "Simplified Chinese",
     "settings.languageEnglish": "English",
     "settings.languageSaveFailed": "Couldn't save the language setting. Try again.",
@@ -6344,11 +6329,11 @@ private let flareAppStringsEnUS: [String: String] = [
     "settings.revokeDeviceDescription": "This device will have to sign in again to keep using the app.",
     "settings.revokeDeviceTitle": "Sign out device",
     "settings.revokeFailed": "Could not sign the device out. Try again.",
-    "settings.sectionAccount": "Account",
     "settings.sectionGeneral": "General",
     "settings.sectionPrivacy": "Privacy",
     "settings.selectedPreference": "Current",
     "settings.selfName": "Me",
+    "settings.servicePermissions": "Service permissions",
     "settings.sessionLastActive": "Last active: {time}",
     "settings.sessionPlatforms.android": "Android",
     "settings.sessionPlatforms.flutter": "App",
@@ -6364,16 +6349,15 @@ private let flareAppStringsEnUS: [String: String] = [
     "settings.storageMedia": "Image and file cache",
     "settings.storageMessages": "Local chat data",
     "settings.storageUnsupported": "This browser cannot report storage usage.",
-    "settings.storageUsage": "Storage usage",
     "settings.storageWorker": "Offline resources",
     "settings.strangerOffFailed": "Could not block messages from strangers. Try again.",
     "settings.strangerOnFailed": "Could not allow messages from strangers. Try again.",
     "settings.unknownDevice": "Unknown device",
+    "shell.addFriend": "Add friend",
     "shell.appearance": "Appearance",
     "shell.connectedEndpoint": "IM connected · {endpoint}",
     "shell.copyDiagnostics": "Copy diagnostics",
     "shell.createGroup": "New group chat",
-    "shell.createGroupPlaceholder": "Group name",
     "shell.diagnostics": "Diagnostics",
     "shell.diagnosticsCopied": "Diagnostics copied",
     "shell.directoryCounts": "Friends / groups / requests",
@@ -6384,13 +6368,13 @@ private let flareAppStringsEnUS: [String: String] = [
     "shell.friendRequestRejectedGeneric": "Your friend request was declined",
     "shell.friendRequested": "{name} wants to add you as a friend",
     "shell.gateway": "Gateway",
+    "shell.globalSearchShortcut": "Global search {shortcut}",
     "shell.groupJoinRequestGeneric": "New group join request",
     "shell.groupJoinRequestNamed": "New request to join “{name}”",
     "shell.groups": "Groups",
     "shell.groupsLoadFailed": "Could not load groups",
     "shell.identityAccessibility": "{name}, my profile · {status}",
     "shell.identityLabel": "{name}, my profile",
-    "shell.joinGroup": "Join group",
     "shell.logout": "Sign out",
     "shell.logoutConfirmDescription": "This disconnects IM and clears the local session.",
     "shell.logoutDescription": "You'll need to sign in again to send and receive messages.",
@@ -6399,33 +6383,29 @@ private let flareAppStringsEnUS: [String: String] = [
     "shell.memberCount": "{count} members",
     "shell.mentionedMe": "@Me",
     "shell.new": "New",
-    "shell.newFriends": "New friends",
     "shell.noFriendsDescription": "Use the action above to add a friend.",
     "shell.noFriendsTitle": "No friends yet",
-    "shell.noGroupsDescription": "Use the actions above to create or join a group.",
-    "shell.noGroupsTitle": "No groups yet",
     "shell.openChatFailed": "Couldn't open the chat. Try again.",
     "shell.openGroupChatFailed": "Couldn't open the group chat. Try again.",
     "shell.openMessageFailed": "Couldn't open that message. Try again.",
     "shell.peerFallback": "The other person",
     "shell.pendingCount": "{count} pending",
     "shell.privacyVerification": "Privacy and friend verification",
-    "shell.profileCenter": "Profile",
     "shell.reconnectFailed": "Could not reconnect. Check your network and try again.",
     "shell.refresh": "Refresh",
     "shell.restoringSession": "Restoring your session",
+    "shell.scan": "Scan",
+    "shell.searchPlaceholder": "Search",
     "shell.searchSemantic": "Search messages, contacts and groups",
     "shell.selectConversationDescription": "Select a conversation from the list to open it here.",
     "shell.selectConversationTitle": "Select a conversation",
     "shell.sendFailedBanner": "A message failed to send. Retry it beside the message.",
     "shell.startChat": "Start a chat",
-    "shell.strangerMessages": "Messages from strangers",
+    "shell.syncing": "Syncing",
     "shell.syncingDashboard": "Syncing profile, friends and groups",
     "shell.transport": "Transport",
     "shell.unreadBadge": "{count} unread",
     "shell.waitingEndpoint": "Waiting for IM · {endpoint}",
-    "startup.description": "Loading messaging and restoring your session. Reload if the connection stalls; your saved session is retained.",
-    "startup.loading": "Starting IM",
     "storage.clearDescription": "Cleared files can't be restored and will be downloaded again when needed. Chat history is not affected.",
     "storage.clearFailed": "Some files couldn't be cleared. Try again.",
     "storage.clearTitle": "Clear {name}",

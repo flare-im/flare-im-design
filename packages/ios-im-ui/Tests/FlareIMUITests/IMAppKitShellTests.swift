@@ -15,6 +15,8 @@ final class IMAppKitShellTests: XCTestCase {
     ])]
 
     private final class Model: ObservableObject {
+        @Published var groups = IMAppKitShellTests.groups
+        var fallbacks: [String] = []
         @Published var width: CGFloat
         @Published var active: String
         @Published var page = false
@@ -35,7 +37,8 @@ final class IMAppKitShellTests: XCTestCase {
         @ObservedObject var model: Model
         let destination: (String, Model) -> Destination
         var body: some View {
-            IMAppKitView(groups: IMAppKitShellTests.groups, activeID: model.active, onNavigate: { model.active = $0 },
+            IMAppKitView(groups: model.groups, activeID: model.active,
+                         onNavigate: { model.fallbacks.append($0); model.active = $0 },
                          destination: { AnyView(destination($0, model)) })
                 .environment(\.flareShellNavigationProbe, { model.navigation.append($0) })
                 .frame(width: model.width, height: 800)
@@ -135,6 +138,64 @@ final class IMAppKitShellTests: XCTestCase {
         window.orderOut(nil)
         XCTAssertTrue(seen.contains("content"))
         XCTAssertTrue(seen.contains("navigation"), "a desktop frame draws the navigation it was given")
+    }
+
+    @MainActor
+    func testRemovingTheSelectedRootNotifiesTheHostAndDiscardsItsView() {
+        let model = Model(width: 1024, active: "chats")
+        let window = show(model) { id, model in Probe(id: id, model: model) }
+        model.active = "contacts"
+        Self.spin()
+        model.groups = [.init(id: "main", items: [Self.groups[0].items[0]])]
+        Self.spin()
+        XCTAssertEqual(model.active, "chats")
+        XCTAssertEqual(model.fallbacks, ["chats"])
+        model.groups = Self.groups
+        Self.spin()
+        XCTAssertEqual(model.appeared, ["chats", "contacts"])
+        model.active = "contacts"
+        Self.spin()
+        window.orderOut(nil)
+        XCTAssertEqual(model.appeared, ["chats", "contacts", "contacts"])
+    }
+
+    @MainActor
+    func testRailAndPanesAtTheActualWindowThresholds() {
+        struct Measurement: View {
+            @Environment(\.flareDestinationPresentation) private var presentation
+            let report: (CGFloat, FlareWorkspacePaneMode) -> Void
+            var body: some View {
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { report(geo.size.width, presentation.paneMode) }
+                        .onChange(of: geo.size.width) { report($0, presentation.paneMode) }
+                        .onChange(of: presentation) { report(geo.size.width, $0.paneMode) }
+                }
+            }
+        }
+        let model = Model(width: 599, active: "chats")
+        var width: CGFloat = 0
+        var mode: FlareWorkspacePaneMode?
+        let window = show(model) { _, _ in
+            Measurement { width = $0; mode = $1 }
+        }
+        XCTAssertEqual(width, model.width)
+        for size: CGFloat in [600, 751, 752, 900, 1052, 1500] {
+            model.width = size
+            Self.spin()
+            XCTAssertEqual(width, size - FlareSizes.navigationRailWidth)
+            XCTAssertEqual(mode, size < 752 ? .singlePane : .dualPane, "width \(size)")
+        }
+        window.orderOut(nil)
+    }
+
+    func testChatInspectorFitsBesideTheScaledChatOrOverlaysIt() {
+        XCTAssertEqual(WorkspaceDetailView.placement(mode: .mobile, width: 390, textScale: 1), .route)
+        XCTAssertEqual(WorkspaceDetailView.placement(mode: .tablet, width: 400, textScale: 1), .overlay)
+        XCTAssertEqual(WorkspaceDetailView.placement(mode: .desktop, width: 659, textScale: 1), .overlay)
+        XCTAssertEqual(WorkspaceDetailView.placement(mode: .desktop, width: 660, textScale: 1), .inline)
+        XCTAssertEqual(WorkspaceDetailView.placement(mode: .wideDesktop, width: 1019, textScale: 2), .overlay)
+        XCTAssertEqual(WorkspaceDetailView.placement(mode: .wideDesktop, width: 1020, textScale: 2), .inline)
     }
 }
 #endif

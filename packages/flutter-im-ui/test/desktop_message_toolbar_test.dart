@@ -22,11 +22,13 @@ Widget _host(
   void Function(String messageId, String emoji)? react,
   ValueChanged<String>? reply,
   ValueChanged<String>? more,
+  double window = 1400,
+  bool canReact = true,
 }) => MaterialApp(
-  // A desktop window: the kit draws the toolbar from 900 wide (Vue hides it
-  // under a 900px window); the pane inside is [width].
+  // A desktop window: the kit draws the whole toolbar from 900 wide (only
+  // more under a 900px window); the pane inside is [width].
   builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(size: const Size(1400, 900)),
+    data: MediaQuery.of(context).copyWith(size: Size(window, 900)),
     child: child!,
   ),
   home: Scaffold(
@@ -42,6 +44,7 @@ Widget _host(
                 currentUserId: 'me',
                 surface: surface,
                 onReact: (m, emoji) => react?.call(m.id, emoji),
+                canReact: canReact,
                 onReply: (m) => reply?.call(m.id),
                 onContextMenu: (m, _) => more?.call(m.id),
               ),
@@ -386,6 +389,66 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(reactions, ['keyboard ${flareQuickReactions.first}']);
+    },
+  );
+
+  Finder key(String icon) => find.descendant(
+    of: _toolbar,
+    matching: find.byWidgetPredicate(
+      (w) => w is FlareIconButton && w.icon == icon,
+    ),
+  );
+
+  testWidgets(
+    'the react key opens the six reactions in one row, in one step',
+    variant: desktop,
+    (tester) async {
+      final reactions = <String>[];
+      await tester.pumpWidget(
+        _host([
+          _message('pick'),
+        ], react: (id, emoji) => reactions.add('$id $emoji')),
+      );
+      await _hover(tester, _surface('pick'));
+      await tester.tap(key('emoji'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FlareMessageReactionPicker), findsOneWidget);
+      final rows = {
+        for (final emoji in flareQuickReactions)
+          tester.getCenter(find.text(emoji)).dy,
+      };
+      expect(rows, hasLength(1), reason: 'one horizontal row, no menu');
+      await tester.tap(find.text(flareQuickReactions[2]));
+      await tester.pumpAndSettle();
+      expect(reactions, ['pick ${flareQuickReactions[2]}']);
+      expect(find.byType(FlareMessageReactionPicker), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'under a 900 window the toolbar keeps only more',
+    variant: desktop,
+    (tester) async {
+      await tester.pumpWidget(
+        _host([_message('narrow')], width: 600, window: 800, more: (_) {}),
+      );
+      await _hover(tester, _surface('narrow'));
+      expect(_toolbar, findsOneWidget);
+      expect(key('more'), findsOneWidget);
+      expect(key('emoji'), findsNothing);
+      expect(key('reply'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'no react key when the message cannot take a reaction',
+    variant: desktop,
+    (tester) async {
+      await tester.pumpWidget(_host([_message('mute')], canReact: false));
+      await _hover(tester, _surface('mute'));
+      expect(key('emoji'), findsNothing);
+      expect(key('reply'), findsOneWidget);
+      expect(key('more'), findsOneWidget);
     },
   );
 }

@@ -41,7 +41,7 @@ it("keeps offline review playable and discardable while blocking resume and send
   expect(panel.get('[aria-label="删除录音"]').attributes('disabled')).toBeUndefined();
   expect(panel.get('[aria-label="继续录音"]').attributes('disabled')).toBeDefined();
   expect(panel.get('[aria-label="发送"]').attributes('disabled')).toBeDefined();
-  expect(panel.get('input[type="range"]').attributes('aria-valuetext')).toBe('00:00 / 00:05');
+  expect(panel.get('input[type="range"]').attributes('aria-valuetext')).toBe('0:00 / 0:05');
 });
 it("names a pending microphone request and provides an explicit cancellation", async () => {
   const state = recorder(); state.paused.value = false; state.requestPending.value = true;
@@ -72,4 +72,33 @@ it("reviews a completed mobile hold without automatically sending it", async () 
   expect(panel.emitted('pause')).toHaveLength(1);
   expect(panel.emitted('send')).toBeUndefined();
   expect(panel.find('.voice-preview').exists()).toBe(true);
+});
+
+// P6-7: the idle limit, the in-place discard question and the short-clip guard.
+it("says how long a recording may be while idle", () => {
+  const state = recorder(); state.paused.value = false; state.preview.value = null; state.elapsedMs.value = 0;
+  (state as { hasSession: unknown }).hasSession = computed(() => false);
+  const { panel } = render(state);
+  expect(panel.get(".voice-limit").text()).toBe("最长 65 秒");
+});
+it("asks before discarding a clip, keeps it on cancel and drops it on confirmation", async () => {
+  const state = recorder(); state.paused.value = false; state.recording.value = true;
+  const { panel } = render(state, { onPause: () => { state.recording.value = false; state.paused.value = true; } });
+  await panel.get('[aria-label="删除录音"]').trigger("click");
+  expect(panel.emitted("pause")).toHaveLength(1);
+  expect(panel.emitted("discard")).toBeUndefined();
+  expect(panel.get(".voice-discard-confirm").text()).toContain("放弃这段录音？");
+  await panel.get(".voice-discard-confirm").findAll("button")[0]!.trigger("click");
+  expect(panel.find(".voice-discard-confirm").exists()).toBe(false);
+  expect(panel.find(".voice-preview").exists()).toBe(true);
+  await panel.get('.voice-review-actions [aria-label="删除录音"]').trigger("click");
+  await panel.get(".voice-discard-confirm").findAll("button")[1]!.trigger("click");
+  expect(panel.emitted("discard")).toHaveLength(1);
+});
+it("flags a clip under the floor when paused and keeps it from being sent", async () => {
+  const state = recorder(); state.paused.value = false; state.recording.value = true; state.elapsedMs.value = 120;
+  const { panel } = render(state, { onPause: () => { state.recording.value = false; state.paused.value = true; } });
+  await panel.get(".voice-record").trigger("click");
+  expect(panel.emitted("tooShort")).toHaveLength(1);
+  expect(panel.get('[aria-label="发送"]').attributes("disabled")).toBeDefined();
 });

@@ -1,64 +1,58 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { flareMessages } from "../i18n/messages";
+import { resolveFlareMessage } from "../i18n/messages";
 import type { FlareConversationKind } from "./conversation";
 import type { MessageStatusState } from "./message-lifecycle";
 import {
+  flareListSeparator,
   flareMessageAccessibilityLabel,
+  flareMessageReadRingLabel,
+  flareMessageReceiptLabel,
   flareMessageReceiptPresentation,
   type FlareMessageReadSummary,
 } from "./message-receipt";
 
+type Input = { conversationKind: FlareConversationKind; self: boolean; status: MessageStatusState; readSummary?: FlareMessageReadSummary };
+type Copy = { zh: string; en: string };
 const vectors = JSON.parse(readFileSync(resolve(__dirname, "../../../../../spec/message-receipt-vectors.json"), "utf8")) as {
   statuses: string[];
-  cases: Array<{
+  marks: Array<Input & {
     id: string;
-    conversationKind: FlareConversationKind;
-    self: boolean;
-    status: MessageStatusState;
-    readSummary?: FlareMessageReadSummary;
-    expect: { glyph: string | null; summary: null | { count: number | null; zh: string; en: string; allRead: boolean } };
+    expect: { mark: string | null; ring: null | { state: string; fraction: number; label: Copy; button: Copy } };
   }>;
-  accessibility: Array<{
-    id: string; locale: string; sender: string; preview: string; time: string; self: boolean; status: MessageStatusState;
-    conversationKind?: FlareConversationKind; readSummary?: FlareMessageReadSummary; expect: string;
-  }>;
+  labels: Array<Input & { id: string; locale: string; sender: string; preview: string; time: string; expect: string }>;
 };
-type Tree = { message: Record<string, string> };
-const copy = (locale: "zh-CN" | "en-US") => (flareMessages[locale] as unknown as Tree).message;
-const fill = (template: string, count: number | null) => template.replace("{count}", String(count ?? ""));
+const translator = (locale: "zh-CN" | "en-US") =>
+  (key: string, params?: Record<string, string | number>) => resolveFlareMessage(locale, key, params);
 
-describe("receipt projection vectors (C3)", () => {
+describe("receipt marks (P5-4, P5-5)", () => {
   it("has five states and no delivered", () => {
     expect(vectors.statuses).toEqual(["pending", "sending", "sent", "read", "failed"]);
   });
-  it.each(vectors.cases)("$id", (c) => {
+  it.each(vectors.marks)("$id", (c) => {
     const got = flareMessageReceiptPresentation(c);
-    expect(got.glyph).toBe(c.expect.glyph);
-    if (!c.expect.summary) {
-      expect(got.summary).toBeNull();
+    expect(got.mark).toBe(c.expect.mark);
+    if (!c.expect.ring) {
+      expect(got.ring).toBeNull();
       return;
     }
-    expect(got.summary).toEqual({ allRead: c.expect.summary.allRead, count: c.expect.summary.count });
-    for (const [locale, want] of [["zh-CN", c.expect.summary.zh], ["en-US", c.expect.summary.en]] as const) {
-      const strings = copy(locale);
-      const text = got.summary!.allRead ? strings.readSummaryAllRead : fill(strings.readSummaryUnread, got.summary!.count);
-      expect(text).toBe(want);
+    expect(got.ring).toMatchObject({ state: c.expect.ring.state });
+    expect(got.ring!.fraction).toBeCloseTo(c.expect.ring.fraction);
+    for (const [locale, want] of [["zh-CN", c.expect.ring], ["en-US", c.expect.ring]] as const) {
+      const t = translator(locale);
+      const lang = locale === "zh-CN" ? "zh" : "en";
+      const label = flareMessageReadRingLabel(got.ring!, t);
+      expect(label).toBe(want.label[lang]);
+      expect(`${label}${flareListSeparator(locale)}${t("message.readRingOpen")}`).toBe(want.button[lang]);
     }
   });
 });
 
 describe("row accessible name vectors", () => {
-  it.each(vectors.accessibility)("$id", (c) => {
-    const strings = copy(c.locale.startsWith("zh") ? "zh-CN" : "en-US");
-    let status = "";
-    if (c.self) {
-      const receipt = flareMessageReceiptPresentation({ conversationKind: c.conversationKind, self: true, status: c.status, readSummary: c.readSummary });
-      status = receipt.summary
-        ? (receipt.summary.allRead ? strings.readSummaryAllRead : fill(strings.readSummaryUnread, receipt.summary.count))
-        : c.status === "failed" ? strings.sendFailedRetry : strings[c.status];
-    }
+  it.each(vectors.labels)("$id", (c) => {
+    const t = translator(c.locale.startsWith("zh") ? "zh-CN" : "en-US");
+    const status = c.self ? flareMessageReceiptLabel(flareMessageReceiptPresentation(c), t) : "";
     expect(flareMessageAccessibilityLabel([c.sender, c.preview, c.time, status], c.locale)).toBe(c.expect);
   });
 });

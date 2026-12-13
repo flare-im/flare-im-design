@@ -18,6 +18,35 @@ Widget _host(Widget child, {FlareStrings strings = _strings}) =>
     );
 
 void main() {
+  testWidgets('voice tool and hold gesture have separate names', (
+    tester,
+  ) async {
+    Widget controls() => Column(
+      children: [
+        FlareComposer(enableVoice: true, onVoiceSend: (_, _) async => true),
+        const FlareVoiceHoldButton(),
+      ],
+    );
+
+    await tester.pumpWidget(_host(controls()));
+    expect(find.byTooltip('语音'), findsOneWidget);
+    expect(find.text('按住 说话'), findsOneWidget);
+    await tester.pumpWidget(_host(controls(), strings: flareStringsEnglish));
+    expect(find.byTooltip('Voice'), findsOneWidget);
+    expect(find.text('Hold to talk'), findsOneWidget);
+    await tester.pumpWidget(
+      _host(
+        controls(),
+        strings: _strings.copyWith(
+          composerVoice: 'Mic',
+          voiceHoldButtonLabel: 'Hold',
+        ),
+      ),
+    );
+    expect(find.byTooltip('Mic'), findsOneWidget);
+    expect(find.text('Hold'), findsOneWidget);
+  });
+
   testWidgets('transcript toggle: kit copy, host override, a named target', (
     tester,
   ) async {

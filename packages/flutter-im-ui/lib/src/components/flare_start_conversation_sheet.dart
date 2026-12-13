@@ -128,7 +128,7 @@ class _FlareStartConversationSheetState
                             userId: c.id,
                             displayName: c.name,
                             avatarUrl: c.avatarUrl,
-                            size: 40,
+                            size: FlareSizes.avatarSize,
                           ),
                           title: Text(
                             c.name,

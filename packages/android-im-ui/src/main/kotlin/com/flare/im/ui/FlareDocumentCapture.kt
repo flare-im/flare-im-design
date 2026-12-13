@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -182,7 +181,7 @@ internal fun FlareDocumentCaptureBody(
                             Text(strings.documentCaptureCameraUnavailable, color = light, fontSize = FlareSizes.fontSizeXl, textAlign = TextAlign.Center)
                         }
                         processing -> {
-                            androidx.compose.material3.CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeXl), color = light, strokeWidth = 2.dp)
+                            BusySpinner(FlareSizes.iconSizeXl, light, flareStrings().loading)
                             Text(strings.documentCaptureProcessing, color = light, fontSize = FlareSizes.fontSizeXl, textAlign = TextAlign.Center,
                                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         }

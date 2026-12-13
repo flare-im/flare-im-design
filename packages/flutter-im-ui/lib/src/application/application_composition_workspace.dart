@@ -144,239 +144,6 @@ class FlareWorkspaceFrame extends StatelessWidget {
   }
 }
 
-/// The application shell (FR-095). It measures its own box — not the window —
-/// for the responsive mode and hands that mode down ([FlareShellScope]), draws
-/// the navigation the mode calls for, and builds one destination per navigation
-/// item with [destinationBuilder]. A destination arranges its own panes
-/// ([FlareAppLayout], [FlareWorkspaceFrame], `FlareConversationWorkspace`).
-///
-/// Every destination opened so far stays built (off stage, without tickers,
-/// focus or semantics while another is active), so coming back finds the list
-/// scrolled where it was and the chat still open; the destinations survive a
-/// change of mode too. The phone navigation steps aside while the active
-/// destination shows a page beyond its root ([FlareDestinationDepth]).
-class FlareIMAppKit extends StatefulWidget {
-  const FlareIMAppKit({
-    super.key,
-    required this.configuration,
-    required this.activeNavigationId,
-    required this.destinationBuilder,
-    this.overlay,
-    this.command,
-    this.onNavigate,
-    this.onNavigateWithMode,
-    this.onIntent,
-    this.searchAction,
-    this.label,
-  });
-  final FlareIMAppConfiguration configuration;
-  final String activeNavigationId;
-
-  /// Builds the destination for a navigation item id.
-  final Widget Function(BuildContext context, String id) destinationBuilder;
-  final Widget? overlay, command;
-
-  /// Navigation callback for hosts whose presentation depends on the mode
-  /// already resolved by this shell. When supplied it replaces [onNavigate],
-  /// so the host never needs to duplicate the responsive breakpoint logic.
-  final void Function(String id, FlareApplicationResponsiveMode responsiveMode)?
-  onNavigateWithMode;
-  final ValueChanged<String>? onNavigate;
-  final ValueChanged<FlareNavigationIntent>? onIntent;
-
-  /// The rail action invoked by Command/Control+K on wide layouts.
-  final String? searchAction;
-  final String? label;
-
-  @override
-  State<FlareIMAppKit> createState() => _FlareIMAppKitState();
-}
-
-class _FlareIMAppKitState extends State<FlareIMAppKit> {
-  static const _searchShortcuts = [
-    SingleActivator(LogicalKeyboardKey.keyK, meta: true, includeRepeats: false),
-    SingleActivator(LogicalKeyboardKey.keyK, control: true, includeRepeats: false),
-  ];
-
-  final List<String> _visited = [];
-  final Map<String, ValueNotifier<int>> _depths = {};
-  // Keeps the destinations' state when a change of mode moves them to another
-  // parent (the phone scaffold body or the row beside the rail).
-  final GlobalKey _destinationsKey = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    _visit();
-  }
-
-  @override
-  void didUpdateWidget(FlareIMAppKit oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _visit();
-  }
-
-  @override
-  void dispose() {
-    for (final depth in _depths.values) {
-      depth.removeListener(_onDepth);
-    }
-    super.dispose();
-  }
-
-  void _visit() {
-    final known = {
-      for (final group in widget.configuration.navigation)
-        for (final item in group.items) item.id,
-    };
-    final active = widget.activeNavigationId;
-    _visited.removeWhere((id) => id != active && !known.contains(id));
-    if (!_visited.contains(active)) _visited.add(active);
-    for (final id in _depths.keys.toList()) {
-      if (_visited.contains(id)) continue;
-      _depths.remove(id)!.removeListener(_onDepth);
-    }
-    for (final id in _visited) {
-      _depths.putIfAbsent(
-        id,
-        () => ValueNotifier<int>(0)..addListener(_onDepth),
-      );
-    }
-  }
-
-  void _onDepth() {
-    if (mounted) setState(() {});
-  }
-
-  KeyEventResult _onSearchShortcut(
-    KeyEvent event,
-    String action,
-    ValueChanged<String> navigate,
-  ) {
-    if (!_searchShortcuts.any(
-          (shortcut) => shortcut.accepts(event, HardwareKeyboard.instance),
-        ) ||
-        ModalRoute.isCurrentOf(context) == false) {
-      return KeyEventResult.ignored;
-    }
-    final focused = FocusManager.instance.primaryFocus?.context;
-    if (focused?.findAncestorWidgetOfExactType<EditableText>() != null) {
-      return KeyEventResult.ignored;
-    }
-    navigate(action);
-    return KeyEventResult.handled;
-  }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final mode = flareApplicationResponsiveModeForWidth(
-        constraints.maxWidth,
-        textScale: MediaQuery.textScalerOf(context).scale(1),
-      );
-      final mobile = mode == FlareApplicationResponsiveMode.mobile;
-      final active = widget.activeNavigationId;
-      final navigationHidden = mobile &&
-          ((_depths[active]?.value ?? 0) > 0 || MediaQuery.viewInsetsOf(context).bottom > 0);
-      void navigate(String id) {
-        final contextual = widget.onNavigateWithMode;
-        if (contextual != null) {
-          contextual(id, mode);
-        } else {
-          widget.onNavigate?.call(id);
-        }
-      }
-
-      final searchAction = widget.searchAction;
-      final searchAvailable = !mobile &&
-          searchAction != null &&
-          widget.configuration.navigationActions.any(
-            (action) => action.id == searchAction && action.visible && !action.disabled,
-          );
-      final destinations = Stack(
-        key: _destinationsKey,
-        fit: StackFit.expand,
-        children: [
-          for (final id in _visited)
-            FlareDestinationScope(
-              key: ValueKey(id),
-              depth: _depths[id]!,
-              child: _Destination(
-                active: id == active,
-                child: Builder(
-                  builder: (context) => widget.destinationBuilder(context, id),
-                ),
-              ),
-            ),
-        ],
-      );
-      final colors = FlareColors.of(context);
-      final shell = Semantics(
-        container: true,
-        label: widget.label,
-        child: Scaffold(
-          backgroundColor: colors.bgPrimary,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              SafeArea(
-                bottom: !mobile || navigationHidden,
-                child: mobile
-                    ? destinations
-                    : Row(
-                        children: [
-                          FlareAdaptiveNavigation(
-                            groups: widget.configuration.navigation,
-                            activeId: active,
-                            responsiveMode: mode,
-                            // The Web app uses the compact 72px rail at every
-                            // non-mobile width; pane density grows in the
-                            // destination instead of widening app chrome.
-                            presentation: FlareNavigationPresentation.rail,
-                            onNavigate: navigate,
-                            label: widget.label,
-                            identity: widget.configuration.identity,
-                            actions: widget.configuration.navigationActions,
-                          ),
-                          const VerticalDivider(width: 1),
-                          Expanded(child: destinations),
-                        ],
-                      ),
-              ),
-              if (widget.overlay != null) widget.overlay!,
-              if (widget.command != null) widget.command!,
-            ],
-          ),
-          bottomNavigationBar: mobile && !navigationHidden
-              ? SafeArea(
-                  top: false,
-                  child: FlareAdaptiveNavigation(
-                    groups: widget.configuration.navigation,
-                    activeId: active,
-                    responsiveMode: mode,
-                    onNavigate: navigate,
-                    label: widget.label,
-                  ),
-                )
-              : null,
-        ),
-      );
-      return FlareShellScope(
-        responsiveMode: mode,
-        child: Focus(
-          autofocus: searchAvailable,
-          includeSemantics: false,
-          skipTraversal: true,
-          onKeyEvent: searchAvailable
-              ? (_, event) => _onSearchShortcut(event, searchAction, navigate)
-              : null,
-          child: shell,
-        ),
-      );
-    },
-  );
-}
-
 /// One destination, kept built while another is active: off stage (laid out,
 /// so scroll positions survive, but not painted or hit), with its tickers
 /// paused and its focus excluded.
@@ -410,7 +177,6 @@ class FlareConversationListContainer extends StatelessWidget {
     this.onRetry,
     this.onLoadMore,
     this.onRefresh,
-    this.refreshLabel,
     this.status,
     this.emptyTitle,
     this.label,
@@ -427,10 +193,6 @@ class FlareConversationListContainer extends StatelessWidget {
   /// Pull the ready list down to ask the host for fresh data; the gesture ends when the
   /// future completes. Without it the list does not take the gesture at all.
   final Future<void> Function()? onRefresh;
-
-  /// With [onRefresh], a fine pointer (mouse, trackpad) also gets a refresh key named
-  /// this at the end of the filters row, disabled while it runs (Vue `listRefresh.refresh`).
-  final String? refreshLabel;
 
   /// The container's own words for an empty list; `state.emptyTitle` overrides it per state.
   final String? emptyTitle;
@@ -475,17 +237,15 @@ class FlareConversationListContainer extends StatelessWidget {
           ),
         ),
         // Eight rows may be taller than the box: clipped, never an overflow.
-        _ => const SingleChildScrollView(
-          physics: NeverScrollableScrollPhysics(),
-          child: FlareSkeleton(rows: 8),
+        // A placeholder: nothing in it for a screen reader (P7-5).
+        _ => const ExcludeSemantics(
+          child: SingleChildScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            child: FlareSkeleton(rows: 8),
+          ),
         ),
       },
     };
-    final refreshKey =
-        refreshLabel != null &&
-        onRefresh != null &&
-        presentation != FlareViewPresentation.state &&
-        flareCapabilitiesOf(context).pointer == FlarePointerKind.fine;
     return Semantics(
       container: true,
       label: label,
@@ -494,17 +254,9 @@ class FlareConversationListContainer extends StatelessWidget {
           if (header != null) header!,
           if (search != null) search!,
           if (status != null) status!,
-          if (refreshKey)
-            Row(
-              children: [
-                Expanded(child: filters ?? const SizedBox.shrink()),
-                _ListRefreshKey(label: refreshLabel!, onRefresh: onRefresh!),
-              ],
-            )
-          else if (filters != null)
-            filters!,
+          if (filters != null) filters!,
           if (pinned != null && state.status == FlareViewStatus.ready) pinned!,
-          Expanded(child: body),
+          Expanded(child: _ScrollTopOnReselect(child: body)),
           if (archived != null && state.status == FlareViewStatus.ready)
             archived!,
           if (state.hasMore && !loadingMore && onLoadMore != null)
@@ -535,36 +287,66 @@ class FlareFriendListContainer extends FlareConversationListContainer {
     super.onRetry,
     super.onLoadMore,
     super.onRefresh,
-    super.refreshLabel,
     super.status,
     super.emptyTitle,
     super.label,
   });
 }
 
-/// The list's refresh key for a fine pointer: off while the refresh it started runs.
-class _ListRefreshKey extends StatefulWidget {
-  const _ListRefreshKey({required this.label, required this.onRefresh});
-  final String label;
-  final Future<void> Function() onRefresh;
+/// Scrolls the list under [child] back to the top when the person taps the
+/// destination's navigation item again at its root ([FlareDestinationScope]).
+class _ScrollTopOnReselect extends StatefulWidget {
+  const _ScrollTopOnReselect({required this.child});
+  final Widget child;
   @override
-  State<_ListRefreshKey> createState() => _ListRefreshKeyState();
+  State<_ScrollTopOnReselect> createState() => _ScrollTopOnReselectState();
 }
 
-class _ListRefreshKeyState extends State<_ListRefreshKey> {
-  bool _busy = false;
+class _ScrollTopOnReselectState extends State<_ScrollTopOnReselect> {
+  Listenable? _reselect;
+
   @override
-  Widget build(BuildContext context) => FlareIconButton(
-    icon: 'refresh',
-    semanticLabel: widget.label,
-    disabled: _busy,
-    onPressed: () async {
-      setState(() => _busy = true);
-      try {
-        await widget.onRefresh();
-      } finally {
-        if (mounted) setState(() => _busy = false);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reselect = FlareDestinationScope.reselectOf(context);
+    if (reselect == _reselect) return;
+    _reselect?.removeListener(_toTop);
+    _reselect = reselect?..addListener(_toTop);
+  }
+
+  @override
+  void dispose() {
+    _reselect?.removeListener(_toTop);
+    super.dispose();
+  }
+
+  void _toTop() {
+    ScrollPosition? position;
+    void visit(Element element) {
+      if (position != null) return;
+      if (element is StatefulElement &&
+          element.state is ScrollableState &&
+          (element.state as ScrollableState).position.axis == Axis.vertical) {
+        position = (element.state as ScrollableState).position;
+        return;
       }
-    },
-  );
+      element.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
+    final list = position;
+    if (list == null || list.pixels <= list.minScrollExtent) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      list.jumpTo(list.minScrollExtent);
+    } else {
+      list.animateTo(
+        list.minScrollExtent,
+        duration: FlareMotion.fast,
+        curve: FlareMotion.fastCurve,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

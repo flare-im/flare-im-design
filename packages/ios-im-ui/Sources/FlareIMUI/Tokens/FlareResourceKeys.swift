@@ -53,7 +53,6 @@ extension FlareStrings {
         case "messagePending": return self.messagePending
         case "messageSending": return self.messageSending
         case "messageSent": return self.messageSent
-        case "messageRead": return self.messageRead
         case "messageFailed": return self.messageFailed
         case "messageEdited": return self.messageEdited
         case "messageReadOnce": return self.messageReadOnce
@@ -167,6 +166,8 @@ extension FlareStrings {
         case "showTranscript": return self.showTranscript
         case "recent": return self.recent
         case "searchEmoji": return self.searchEmoji
+        case "emojiRecent": return self.emojiRecent
+        case "stickerTapToSend": return self.stickerTapToSend
         case "noMatchingEmoji": return self.noMatchingEmoji
         case "emptyStickerPack": return self.emptyStickerPack
         case "sticker": return self.sticker
@@ -210,7 +211,7 @@ extension FlareStrings {
         case "navContacts": return self.navContacts
         case "navProfile": return self.navProfile
         case "navFriends": return self.navFriends
-        case "navGroups": return self.navGroups
+        case "navigationGroups": return self.navigationGroups
         case "navNewFriends": return self.navNewFriends
         case "favorites": return self.favorites
         case "moments": return self.moments
@@ -336,6 +337,7 @@ extension FlareStrings {
         case "conversationBatchToolbarDismiss": return self.conversationBatchToolbarDismiss
         case "conversationBatchToolbarExpand": return self.conversationBatchToolbarExpand
         case "conversationBatchToolbarMaxSelection": return self.conversationBatchToolbarMaxSelection
+        case "conversationBatchToolbarMaxSelectionOne": return self.conversationBatchToolbarMaxSelectionOne
         case "inviteCodeLabel": return self.inviteCodeLabel
         case "inviteCodePlaceholder": return self.inviteCodePlaceholder
         case "inviteCodeOptional": return self.inviteCodeOptional
@@ -449,6 +451,11 @@ extension FlareStrings {
         case "messageActionSave": return self.messageActionSave
         case "messageActionEdit": return self.messageActionEdit
         case "messageActionDelete": return self.messageActionDelete
+        case "messageActionDeleteSelf": return self.messageActionDeleteSelf
+        case "messageActionDeleteForMembers": return self.messageActionDeleteForMembers
+        case "messageActionLocate": return self.messageActionLocate
+        case "messageActionScan": return self.messageActionScan
+        case "messageActionReactions": return self.messageActionReactions
         case "workspaceFrameLoading": return self.workspaceFrameLoading
         case "workspaceFrameEmpty": return self.workspaceFrameEmpty
         case "workspaceFrameFailure": return self.workspaceFrameFailure
@@ -501,7 +508,7 @@ extension FlareStrings {
         case "groupDetailSectionMyInGroup": return self.groupDetailSectionMyInGroup
         case "groupDetailSectionManage": return self.groupDetailSectionManage
         case "groupDetailSectionPerms": return self.groupDetailSectionPerms
-        case "groupDetailGroupName": return self.groupDetailGroupName
+        case "groupDetailName": return self.groupDetailName
         case "groupDetailAnnouncementEmpty": return self.groupDetailAnnouncementEmpty
         case "groupDetailMyNickname": return self.groupDetailMyNickname
         case "groupDetailMuteNotif": return self.groupDetailMuteNotif
@@ -612,6 +619,9 @@ extension FlareStrings {
         case "inlineVoiceComposerKeyboard": return self.inlineVoiceComposerKeyboard
         case "inlineVoiceComposerPause": return self.inlineVoiceComposerPause
         case "inlineVoiceComposerStart": return self.inlineVoiceComposerStart
+        case "voiceMaxDuration": return self.voiceMaxDuration
+        case "voiceTooShort": return self.voiceTooShort
+        case "voiceDiscardConfirm": return self.voiceDiscardConfirm
         case "inlineVoiceComposerPreview": return self.inlineVoiceComposerPreview
         case "inlineVoiceComposerResume": return self.inlineVoiceComposerResume
         case "inlineVoiceComposerDiscard": return self.inlineVoiceComposerDiscard
@@ -622,6 +632,9 @@ extension FlareStrings {
         case "pause": return self.pause
         case "download": return self.download
         case "showInFolder": return self.showInFolder
+        case "mediaFileMoved": return self.mediaFileMoved
+        case "mediaResave": return self.mediaResave
+        case "mediaDownloadFailed": return self.mediaDownloadFailed
         case "downloading": return self.downloading
         case "downloaded": return self.downloaded
         case "imagePreviewClose": return self.imagePreviewClose
@@ -807,6 +820,8 @@ extension FlareStrings {
         case "previewFile": return self.previewFile
         case "previewLocation": return self.previewLocation
         case "previewCard": return self.previewCard
+        case "cardPersonal": return self.cardPersonal
+        case "cardGroupReadOnly": return self.cardGroupReadOnly
         case "previewSticker": return self.previewSticker
         case "previewEmoji": return self.previewEmoji
         case "previewQuote": return self.previewQuote
@@ -876,7 +891,9 @@ extension FlareStrings {
         case "pluginFilePreview": return self.pluginFilePreview
         case "locationOsmAttribution": return self.locationOsmAttribution
         case "loading": return self.loading
-        case "messageReadSummaryUnread": return self.messageReadSummaryUnread
+        case "messagePeerRead": return self.messagePeerRead
+        case "messageReadRing": return self.messageReadRing
+        case "messageReadRingOpen": return self.messageReadRingOpen
         case "messageReadSummaryAllRead": return self.messageReadSummaryAllRead
         case "messageSendFailedRetry": return self.messageSendFailedRetry
         case "messageDeleted": return self.messageDeleted
@@ -1195,7 +1212,6 @@ extension FlareStrings {
         case "messagePending": self.messagePending = value
         case "messageSending": self.messageSending = value
         case "messageSent": self.messageSent = value
-        case "messageRead": self.messageRead = value
         case "messageFailed": self.messageFailed = value
         case "messageEdited": self.messageEdited = value
         case "messageReadOnce": self.messageReadOnce = value
@@ -1309,6 +1325,8 @@ extension FlareStrings {
         case "showTranscript": self.showTranscript = value
         case "recent": self.recent = value
         case "searchEmoji": self.searchEmoji = value
+        case "emojiRecent": self.emojiRecent = value
+        case "stickerTapToSend": self.stickerTapToSend = value
         case "noMatchingEmoji": self.noMatchingEmoji = value
         case "emptyStickerPack": self.emptyStickerPack = value
         case "sticker": self.sticker = value
@@ -1352,7 +1370,7 @@ extension FlareStrings {
         case "navContacts": self.navContacts = value
         case "navProfile": self.navProfile = value
         case "navFriends": self.navFriends = value
-        case "navGroups": self.navGroups = value
+        case "navigationGroups": self.navigationGroups = value
         case "navNewFriends": self.navNewFriends = value
         case "favorites": self.favorites = value
         case "moments": self.moments = value
@@ -1478,6 +1496,7 @@ extension FlareStrings {
         case "conversationBatchToolbarDismiss": self.conversationBatchToolbarDismiss = value
         case "conversationBatchToolbarExpand": self.conversationBatchToolbarExpand = value
         case "conversationBatchToolbarMaxSelection": self.conversationBatchToolbarMaxSelection = value
+        case "conversationBatchToolbarMaxSelectionOne": self.conversationBatchToolbarMaxSelectionOne = value
         case "inviteCodeLabel": self.inviteCodeLabel = value
         case "inviteCodePlaceholder": self.inviteCodePlaceholder = value
         case "inviteCodeOptional": self.inviteCodeOptional = value
@@ -1591,6 +1610,11 @@ extension FlareStrings {
         case "messageActionSave": self.messageActionSave = value
         case "messageActionEdit": self.messageActionEdit = value
         case "messageActionDelete": self.messageActionDelete = value
+        case "messageActionDeleteSelf": self.messageActionDeleteSelf = value
+        case "messageActionDeleteForMembers": self.messageActionDeleteForMembers = value
+        case "messageActionLocate": self.messageActionLocate = value
+        case "messageActionScan": self.messageActionScan = value
+        case "messageActionReactions": self.messageActionReactions = value
         case "workspaceFrameLoading": self.workspaceFrameLoading = value
         case "workspaceFrameEmpty": self.workspaceFrameEmpty = value
         case "workspaceFrameFailure": self.workspaceFrameFailure = value
@@ -1643,7 +1667,7 @@ extension FlareStrings {
         case "groupDetailSectionMyInGroup": self.groupDetailSectionMyInGroup = value
         case "groupDetailSectionManage": self.groupDetailSectionManage = value
         case "groupDetailSectionPerms": self.groupDetailSectionPerms = value
-        case "groupDetailGroupName": self.groupDetailGroupName = value
+        case "groupDetailName": self.groupDetailName = value
         case "groupDetailAnnouncementEmpty": self.groupDetailAnnouncementEmpty = value
         case "groupDetailMyNickname": self.groupDetailMyNickname = value
         case "groupDetailMuteNotif": self.groupDetailMuteNotif = value
@@ -1754,6 +1778,9 @@ extension FlareStrings {
         case "inlineVoiceComposerKeyboard": self.inlineVoiceComposerKeyboard = value
         case "inlineVoiceComposerPause": self.inlineVoiceComposerPause = value
         case "inlineVoiceComposerStart": self.inlineVoiceComposerStart = value
+        case "voiceMaxDuration": self.voiceMaxDuration = value
+        case "voiceTooShort": self.voiceTooShort = value
+        case "voiceDiscardConfirm": self.voiceDiscardConfirm = value
         case "inlineVoiceComposerPreview": self.inlineVoiceComposerPreview = value
         case "inlineVoiceComposerResume": self.inlineVoiceComposerResume = value
         case "inlineVoiceComposerDiscard": self.inlineVoiceComposerDiscard = value
@@ -1764,6 +1791,9 @@ extension FlareStrings {
         case "pause": self.pause = value
         case "download": self.download = value
         case "showInFolder": self.showInFolder = value
+        case "mediaFileMoved": self.mediaFileMoved = value
+        case "mediaResave": self.mediaResave = value
+        case "mediaDownloadFailed": self.mediaDownloadFailed = value
         case "downloading": self.downloading = value
         case "downloaded": self.downloaded = value
         case "imagePreviewClose": self.imagePreviewClose = value
@@ -1949,6 +1979,8 @@ extension FlareStrings {
         case "previewFile": self.previewFile = value
         case "previewLocation": self.previewLocation = value
         case "previewCard": self.previewCard = value
+        case "cardPersonal": self.cardPersonal = value
+        case "cardGroupReadOnly": self.cardGroupReadOnly = value
         case "previewSticker": self.previewSticker = value
         case "previewEmoji": self.previewEmoji = value
         case "previewQuote": self.previewQuote = value
@@ -2018,7 +2050,9 @@ extension FlareStrings {
         case "pluginFilePreview": self.pluginFilePreview = value
         case "locationOsmAttribution": self.locationOsmAttribution = value
         case "loading": self.loading = value
-        case "messageReadSummaryUnread": self.messageReadSummaryUnread = value
+        case "messagePeerRead": self.messagePeerRead = value
+        case "messageReadRing": self.messageReadRing = value
+        case "messageReadRingOpen": self.messageReadRingOpen = value
         case "messageReadSummaryAllRead": self.messageReadSummaryAllRead = value
         case "messageSendFailedRetry": self.messageSendFailedRetry = value
         case "messageDeleted": self.messageDeleted = value

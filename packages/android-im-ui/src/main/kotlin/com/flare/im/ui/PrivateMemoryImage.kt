@@ -2,7 +2,6 @@ package com.flare.im.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,7 +35,7 @@ fun PrivateMemoryImage(
         model = model, contentDescription = contentDescription,
         modifier = modifier, contentScale = ContentScale.Fit,
         loading = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = colors.primaryText)
+            BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, flareStrings().loading)
         } },
         error = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             FlareIcon("image", size = FlareSizes.iconSizeXl, tint = colors.textTertiary)

@@ -164,7 +164,9 @@ class MediaDefaultsTest {
         override fun open(url: String, onPrepared: (durationMs: Int) -> Unit, onCompleted: () -> Unit, onError: () -> Unit) {
             prepared = onPrepared; completed = onCompleted; failed = onError
         }
-        override fun start() { started++ }
+        val speeds = mutableListOf<Double>()
+        override fun start(speed: Double) { started++; speeds += speed }
+        override fun seekTo(positionMs: Int) { this.positionMs = positionMs }
         override fun pause() { paused++ }
         override fun release() { released = true }
     }
@@ -195,6 +197,62 @@ class MediaDefaultsTest {
         engines.single().completed!!()
         assertEquals(null to FlareVoicePhase.Idle, playback.activeKey to playback.phase)
         assertTrue(engines.single().released)
+    }
+
+    @Test fun speedCyclesOnTheActivePlayerAndNeverResumesAPausedVoice() {
+        playback.toggle("m", "https://cdn/a.m4a")
+        val engine = engines.single()
+        engine.prepared!!(8_000)
+        playback.cycleSpeed()
+        playback.cycleSpeed()
+        assertEquals(listOf(1.0, 1.5, 2.0), engine.speeds)
+        playback.toggle("m", "https://cdn/a.m4a")
+        playback.cycleSpeed()
+        assertEquals(1.0, playback.speed)
+        assertEquals(FlareVoicePhase.Paused, playback.phase)
+        assertEquals(3, engine.started)
+        playback.toggle("m", "https://cdn/a.m4a")
+        assertEquals(listOf(1.0, 1.5, 2.0, 1.0), engine.speeds)
+    }
+
+    @Test fun aDragSeeksAgainstThePreparedDurationAndKeepsThePlayState() {
+        val src = "https://cdn/a.m4a"
+        playback.toggle("m", src)
+        playback.seek("m", src, 0.1)
+        playback.seek("m", src, voiceSeekFraction(75f, 100))
+        val engine = engines.single()
+        engine.prepared!!(8_400)
+        assertEquals(6_300, engine.positionMs)
+        assertEquals(6_300, playback.positionMs)
+        assertEquals(FlareVoicePhase.Playing, playback.phase)
+        assertEquals(0.75, voiceProgress(playback.positionMs, 8_400))
+        assertEquals("0:03", voiceRemainingLabel(zh, 8_400, playback.positionMs))
+        playback.seek("m", src, voiceSeekFraction(-40f, 100))
+        assertEquals(0, engine.positionMs)
+        playback.toggle("m", src)
+        playback.seek("m", src, voiceSeekFraction(130f, 100))
+        assertEquals(8_400, engine.positionMs)
+        assertEquals(FlareVoicePhase.Paused, playback.phase)
+        assertEquals(1, engine.started)
+    }
+
+    @Test fun anIdleSeekDoesNotPlayAndRecordingOwnsTheAudioChannel() {
+        val src = "https://cdn/a.m4a"
+        playback.seek("m", src, 0.5)
+        val engine = engines.single()
+        engine.prepared!!(8_400)
+        assertEquals(4_200, engine.positionMs)
+        assertEquals(0, engine.started)
+        playback.toggle("m", src)
+        playback.setRecorderActive(true)
+        assertTrue(engine.released)
+        playback.toggle("m", src)
+        playback.seek("m", src, 0.25)
+        assertEquals(FlareVoicePhase.Idle, playback.phase)
+        assertEquals(1, engines.size)
+        playback.setRecorderActive(false)
+        playback.toggle("m", src)
+        assertEquals(2, engines.size)
     }
 
     @Test fun startingASecondVoiceStopsTheFirst() {

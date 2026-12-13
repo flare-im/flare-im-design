@@ -67,6 +67,10 @@
             <n-icon aria-hidden="true" :size="20" :component="flareIcons.rotate" />
           </button>
         </div>
+        <div v-if="author || timeLabel" class="image-preview-modal__meta">
+          <span v-if="author" class="image-preview-modal__author">{{ author }}</span>
+          <span v-if="timeLabel" class="image-preview-modal__time">{{ timeLabel }}</span>
+        </div>
         <span v-if="pages" class="image-preview-modal__position" role="status" aria-live="polite">
           <span aria-hidden="true">{{ positionText }}</span>
           <span class="image-preview-modal__sr">{{ positionLabel }}</span>
@@ -147,6 +151,22 @@
         </div>
       </div>
 
+      <div v-if="strip" ref="stripEl" class="image-preview-modal__strip" @click.stop>
+        <button
+          v-for="(thumb, index) in thumbnails"
+          :key="index"
+          type="button"
+          class="image-preview-modal__thumb"
+          :class="{ 'is-current': index === galleryIndex }"
+          :aria-label="t('imagePreviewModal.position', { index: index + 1, count: galleryCount ?? 0 })"
+          :aria-current="index === galleryIndex ? 'true' : undefined"
+          @click="emit('select', index)"
+        >
+          <img v-if="thumb" :src="thumb" alt="" draggable="false" class="image-preview-modal__thumb-img" />
+          <n-icon v-else aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.image" />
+        </button>
+      </div>
+
       <template v-if="pages">
         <button
           type="button"
@@ -214,6 +234,11 @@ const props = withDefaults(
     /** In a gallery: the position (from 0) of the image on screen, of `galleryCount`. */
     galleryIndex?: number;
     galleryCount?: number;
+    /** Who sent the picture on screen and when, as the timeline shows them (P6-9). */
+    author?: string;
+    timeLabel?: string;
+    /** In a gallery: a thumbnail address per picture ("" draws a placeholder); two or more add a strip (`select`). */
+    thumbnails?: readonly string[];
   }>(),
   {
     loading: false,
@@ -244,12 +269,21 @@ const emit = defineEmits<{
   /** In a gallery: show the image before / after this one. */
   previous: [];
   next: [];
+  /** In a gallery: show the picture at this position (a thumbnail was picked). */
+  select: [index: number];
 }>();
 
 const viewportRef = ref<HTMLElement | null>(null);
 const surfaceEl = ref<HTMLElement | null>(null);
 const imageRef = ref<HTMLImageElement | null>(null);
 const imageState = ref<'loading' | 'ready' | 'error'>('loading');
+const stripEl = ref<HTMLElement | null>(null);
+const strip = computed(() => (props.thumbnails?.length ?? 0) > 1);
+
+// The strip keeps the picture on screen in view, in the middle when it can.
+watch(() => [props.show, props.galleryIndex] as const, ([open]) => {
+  if (open) void nextTick(() => stripEl.value?.querySelector<HTMLElement>('.is-current')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }));
+});
 
 const canTransform = computed(
   () => props.show && !props.loading && imageState.value === 'ready' && Boolean(props.imageSrc.trim()),

@@ -8,9 +8,10 @@ import '../models/image_gallery.dart';
 import '../models/message_content.dart';
 import 'flare_media_image.dart';
 import 'flare_image_preview.dart';
-import 'flare_message_bodies.dart';
 import 'flare_video_player.dart';
+import 'flare_voice_player.dart';
 import 'media_source.dart';
+import 'voice_waveform.dart' show flareVoiceClock;
 
 /// Coordinates the playback of received voice messages in one thread: a voice
 /// message plays inside its own bubble and starting another stops the first.
@@ -27,10 +28,20 @@ class FlareMediaController extends ChangeNotifier {
   VideoPlayerController? _player;
   String? _voiceKey;
   _VoiceStatus _status = _VoiceStatus.idle;
-  int _elapsedSeconds = 0;
-  int _durationSeconds = 0;
+  int _positionMs = 0;
+  int _durationMs = 0;
   int _generation = 0;
   bool _disposed = false;
+
+  /// Where a seek asked before the message loaded lands, as a share of it.
+  double? _pendingSeek;
+
+  /// The thread's playback speed: every voice message plays at it.
+  double get speed => _speed;
+  double _speed = 1;
+
+  /// The speeds [cycleSpeed] steps through.
+  static const List<double> speeds = [1, 1.5, 2];
 
   /// Plays the voice message [key] from [url], or pauses it while it plays and
   /// resumes it while paused. Starting one stops the one before it; a failed
@@ -55,6 +66,42 @@ class FlareMediaController extends ChangeNotifier {
     await _startVoice(key, url, localPath: localPath);
   }
 
+  /// Moves voice message [key] to [ratio] (0–1) of its length. The message
+  /// playing keeps playing from there and a paused one stays paused; any other
+  /// message loads, paused at that point, and stops the one before it.
+  Future<void> seekVoice(
+    String key,
+    String url,
+    double ratio, {
+    String? localPath,
+  }) async {
+    final to = ratio.clamp(0.0, 1.0);
+    final player = _player;
+    if (_voiceKey == key && player != null) {
+      if (_status == _VoiceStatus.loading) {
+        _pendingSeek = to;
+        return;
+      }
+      if (_status == _VoiceStatus.playing || _status == _VoiceStatus.paused) {
+        await _seek(player, to);
+        return;
+      }
+    }
+    await _startVoice(key, url, localPath: localPath, seekTo: to);
+  }
+
+  /// Steps the thread's playback speed (1×, 1.5×, 2×, then 1× again); the
+  /// message playing changes speed at once, without starting or stopping.
+  Future<void> cycleSpeed() async {
+    final next = speeds[(speeds.indexOf(_speed) + 1) % speeds.length];
+    _speed = next;
+    _notify();
+    final player = _player;
+    if (player != null && player.value.isInitialized) {
+      await player.setPlaybackSpeed(next);
+    }
+  }
+
   /// Stops voice playback, if any, and releases its player.
   Future<void> stopVoice() async {
     if (_voiceKey == null && _player == null) return;
@@ -71,14 +118,18 @@ class FlareMediaController extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> _startVoice(String key, String url, {String? localPath}) async {
+  Future<void> _startVoice(
+    String key,
+    String url, {
+    String? localPath,
+    double? seekTo,
+  }) async {
     final generation = ++_generation;
     await _release();
     if (_disposed || generation != _generation) return;
     _voiceKey = key;
     _status = _VoiceStatus.loading;
-    _elapsedSeconds = 0;
-    _durationSeconds = 0;
+    _pendingSeek = seekTo;
     _notify();
     final source = flarePlayableMediaUri(url, localPath: localPath);
     if (source == null) {
@@ -92,12 +143,27 @@ class FlareMediaController extends ChangeNotifier {
     try {
       await player.initialize();
       if (_disposed || generation != _generation) return;
+      // 1× is the player's own speed: only another one is set.
+      if (_speed != 1) await player.setPlaybackSpeed(_speed);
+      final pending = _pendingSeek;
+      _pendingSeek = null;
+      if (pending != null) await _seek(player, pending);
+      // A seek loads the message paused there; play starts it.
+      if (seekTo != null || _disposed || generation != _generation) return;
       await player.play();
     } catch (_) {
       if (_disposed || generation != _generation) return;
       _status = _VoiceStatus.failed;
       _notify();
     }
+  }
+
+  Future<void> _seek(VideoPlayerController player, double ratio) async {
+    final length = player.value.duration;
+    final to = Duration(milliseconds: (length.inMilliseconds * ratio).round());
+    _positionMs = to.inMilliseconds;
+    _notify();
+    await player.seekTo(to);
   }
 
   void _onPlayerValue() {
@@ -117,8 +183,8 @@ class FlareMediaController extends ChangeNotifier {
       return;
     }
     _status = value.isPlaying ? _VoiceStatus.playing : _VoiceStatus.paused;
-    _elapsedSeconds = value.position.inSeconds;
-    _durationSeconds = value.duration.inSeconds;
+    _positionMs = value.position.inMilliseconds;
+    _durationMs = value.duration.inMilliseconds;
     _notify();
   }
 
@@ -127,8 +193,9 @@ class FlareMediaController extends ChangeNotifier {
     _player = null;
     _voiceKey = null;
     _status = _VoiceStatus.idle;
-    _elapsedSeconds = 0;
-    _durationSeconds = 0;
+    _positionMs = 0;
+    _durationMs = 0;
+    _pendingSeek = null;
     if (player == null) return;
     player.removeListener(_onPlayerValue);
     try {
@@ -144,29 +211,31 @@ class FlareMediaController extends ChangeNotifier {
   }
 
   _VoiceView _viewOf(String key) => _voiceKey == key
-      ? _VoiceView(_status, _elapsedSeconds, _durationSeconds)
-      : const _VoiceView(_VoiceStatus.idle, 0, 0);
+      ? _VoiceView(_status, _positionMs, _durationMs, _speed)
+      : _VoiceView(_VoiceStatus.idle, 0, 0, _speed);
 }
 
 enum _VoiceStatus { idle, loading, playing, paused, failed }
 
 @immutable
 class _VoiceView {
-  const _VoiceView(this.status, this.elapsedSeconds, this.durationSeconds);
+  const _VoiceView(this.status, this.positionMs, this.durationMs, this.speed);
 
   final _VoiceStatus status;
-  final int elapsedSeconds;
-  final int durationSeconds;
+  final int positionMs;
+  final int durationMs;
+  final double speed;
 
   @override
   bool operator ==(Object other) =>
       other is _VoiceView &&
       other.status == status &&
-      other.elapsedSeconds == elapsedSeconds &&
-      other.durationSeconds == durationSeconds;
+      other.positionMs == positionMs &&
+      other.durationMs == durationMs &&
+      other.speed == speed;
 
   @override
-  int get hashCode => Object.hash(status, elapsedSeconds, durationSeconds);
+  int get hashCode => Object.hash(status, positionMs, durationMs, speed);
 }
 
 /// Opens [image] in the kit preview: its full-size address when it has one,
@@ -241,6 +310,8 @@ bool flareOpenImage(
       onDownload: download == null ? null : (i) => download(items[i]),
       onReveal: reveal == null ? null : (i) => reveal(items[i]),
       downloadStateAt: stateOf == null ? null : (i) => stateOf(items[i]),
+      authorAt: (i) => items[i].senderName,
+      timeLabelAt: (i) => items[i].timeLabel,
     ),
   );
   return true;
@@ -361,6 +432,7 @@ class FlareMediaScope extends InheritedWidget {
     super.key,
     required this.controller,
     this.downloadStates,
+    this.pressPicture,
     required super.child,
   });
 
@@ -369,8 +441,17 @@ class FlareMediaScope extends InheritedWidget {
   /// Download state by message id, as the host last passed it.
   final ValueListenable<Map<String, FlareMediaDownloadState>>? downloadStates;
 
+  /// Told which picture of an album a press is on (its index), then null when
+  /// the press ends: the message menu that press opens acts on that picture.
+  final void Function(String messageId, int? index)? pressPicture;
+
   static FlareMediaController? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FlareMediaScope>()?.controller;
+
+  /// [pressPicture] of the scope above [context], without depending on it.
+  static void Function(String messageId, int? index)? pressPictureOf(
+    BuildContext context,
+  ) => context.getInheritedWidgetOfExactType<FlareMediaScope>()?.pressPicture;
 
   /// The live download state of message [id] from the scope above [context],
   /// without making [context] depend on the scope: a body reads it when a
@@ -391,11 +472,34 @@ class FlareMediaScope extends InheritedWidget {
       !identical(downloadStates, oldWidget.downloadStates);
 }
 
-/// A received voice message that shows its playback state from the nearest
-/// [FlareMediaScope] (or a controller of its own when there is none).
+/// Gives an album's tiles the press report of the message they are in: a tile
+/// says its index when a press lands on it and null when the press ends.
 ///
-/// A tap goes to [onPlay] when the host handles media, else it plays or pauses
-/// the message in place. Each bubble rebuilds only when its own state changes,
+/// Internal: not exported from the package.
+class FlareAlbumPressScope extends InheritedWidget {
+  const FlareAlbumPressScope({
+    super.key,
+    required this.onPress,
+    required super.child,
+  });
+
+  final ValueChanged<int?> onPress;
+
+  static ValueChanged<int?>? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FlareAlbumPressScope>()?.onPress;
+
+  @override
+  bool updateShouldNotify(FlareAlbumPressScope oldWidget) => false;
+}
+
+/// A received voice message, drawn as the kit [FlareVoicePlayer] inside its
+/// bubble, that shows its playback state from the nearest [FlareMediaScope]
+/// (or a controller of its own when there is none).
+///
+/// The play control goes to [onPlay] when the host handles media, else it
+/// plays or pauses the message in place; the waveform seeks and the pill
+/// steps the thread's speed (1×, 1.5×, 2×). It shows the length at rest and
+/// what is left once started. Each bubble rebuilds only when its own state changes,
 /// not on every position tick of the message playing elsewhere.
 ///
 /// Internal: not exported from the package.
@@ -419,7 +523,7 @@ class FlareVoicePlaybackMessage extends StatefulWidget {
 class _FlareVoicePlaybackMessageState extends State<FlareVoicePlaybackMessage> {
   FlareMediaController? _scoped;
   FlareMediaController? _own;
-  _VoiceView _view = const _VoiceView(_VoiceStatus.idle, 0, 0);
+  _VoiceView _view = const _VoiceView(_VoiceStatus.idle, 0, 0, 1);
 
   FlareMediaController get _controller =>
       _scoped ?? (_own ??= FlareMediaController()..addListener(_sync));
@@ -465,24 +569,36 @@ class _FlareVoicePlaybackMessageState extends State<FlareVoicePlaybackMessage> {
   @override
   Widget build(BuildContext context) {
     final view = _view;
-    final seconds = widget.content.durationSec > 0
-        ? widget.content.durationSec
-        : view.durationSeconds;
-    return FlareVoiceMessage(
-      seconds: seconds,
-      elapsedSeconds: view.elapsedSeconds,
+    final active =
+        view.status == _VoiceStatus.playing ||
+        view.status == _VoiceStatus.paused;
+    final lengthMs = view.durationMs > 0
+        ? view.durationMs
+        : widget.content.durationSec * 1000;
+    // At rest the length; once started, what is left of it.
+    final shownMs = active ? lengthMs - view.positionMs : lengthMs;
+    final host = widget.onPlay;
+    final url = widget.content.url, local = widget.content.localPath;
+    return FlareVoicePlayer(
+      framed: false,
+      durationLabel: flareVoiceClock((shownMs / 1000).ceil()),
+      progress: active && lengthMs > 0 ? view.positionMs / lengthMs : 0,
       playing: view.status == _VoiceStatus.playing,
       loading: view.status == _VoiceStatus.loading,
       failed: view.status == _VoiceStatus.failed,
-      onPlay:
-          widget.onPlay ??
-          () => unawaited(
-            _controller.toggleVoice(
-              _key,
-              widget.content.url,
-              localPath: widget.content.localPath,
+      speed: view.speed,
+      onToggle:
+          host ??
+          () => unawaited(_controller.toggleVoice(_key, url, localPath: local)),
+      // A host that takes the media tap plays it itself: no seek or speed.
+      onSeek: host != null
+          ? null
+          : (ratio) => unawaited(
+              _controller.seekVoice(_key, url, ratio, localPath: local),
             ),
-          ),
+      onCycleSpeed: host != null
+          ? null
+          : () => unawaited(_controller.cycleSpeed()),
     );
   }
 }

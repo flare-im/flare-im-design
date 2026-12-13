@@ -160,7 +160,7 @@ public func flareDefaultIMNavigation(_ strings: FlareStrings = FlareStrings()) -
 public func flareDefaultContactNavigation(_ strings: FlareStrings = FlareStrings()) -> [FlareApplicationNavigationItem] {
     [
         .init(id: "friends", label: strings.navFriends, icon: "person", order: 0),
-        .init(id: "groups", label: strings.navGroups, icon: "group", order: 1),
+        .init(id: "groups", label: strings.navigationGroups, icon: "group", order: 1),
         .init(id: "newFriends", label: strings.navNewFriends, icon: "person-add", order: 2),
         .init(id: "favorites", label: strings.favorites, icon: "star", order: 3),
     ]
@@ -214,106 +214,6 @@ public struct FlareMessageActionExtension {
     }
 }
 
-/// Shared breakpoints with Vue/Flutter/Compose: 600 / 900 / 1500 on width divided by the text scale.
-public func resolveApplicationResponsiveMode(width: CGFloat, textScale: CGFloat = 1) -> FlareApplicationResponsiveMode {
-    let effective = width / max(1, textScale)
-    if effective < FlareSizes.navigationRailMinWidth { return .mobile }
-    if effective < FlareSizes.appShellCompactMinWidth { return .tablet }
-    if effective < FlareSizes.appShellExpandedMinWidth { return .desktop }
-    return .wideDesktop
-}
-
-public enum FlareWorkspacePaneMode: String, Sendable { case singlePane, dualPane, triplePane }
-
-public enum FlareWorkspaceDetailPresentation: String, Sendable { case hidden, inline, overlay, route }
-
-public struct FlareWorkspacePresentation: Sendable, Equatable {
-    public let paneMode: FlareWorkspacePaneMode
-    public let detail: FlareWorkspaceDetailPresentation
-    public init(paneMode: FlareWorkspacePaneMode, detail: FlareWorkspaceDetailPresentation) {
-        self.paneMode = paneMode; self.detail = detail
-    }
-}
-
-/// Width the navigation presentation for `mode` occupies beside the panes.
-public func resolveNavigationWidth(_ mode: FlareApplicationResponsiveMode) -> CGFloat {
-    switch mode {
-    case .mobile: return 0
-    case .tablet: return FlareSizes.navigationRailWidth
-    case .wideDesktop: return FlareSizes.primaryPaneDefaultWidth
-    case .desktop: return FlareSizes.primaryPaneMinWidth
-    }
-}
-
-/// Width that `paneMode` needs side by side — the one pane rule of every layout in the kit (FR-110,
-/// `spec/application-layout-vectors.json` `panes`). Two panes: navigation + list + a usable chat
-/// (``FlareSizes/chatMinWidth`` times the text scale, never less than the minimum); three: that plus the
-/// detail. Navigation, list and detail are drawn at fixed widths, so only the chat grows with the text.
-/// A 72 pt rail + 320 pt list + 360 pt chat = 752 pt. One pane needs nothing.
-public func paneModeMinWidth(_ paneMode: FlareWorkspacePaneMode, navigationWidth: CGFloat = 0,
-                             primaryWidth: CGFloat = FlareSizes.primaryPaneDefaultWidth,
-                             detailWidth: CGFloat = FlareSizes.detailPaneDefaultWidth,
-                             textScale: CGFloat = 1) -> CGFloat {
-    if paneMode == .singlePane { return 0 }
-    let scale = textScale.isFinite ? max(1, textScale) : 1
-    let two = max(0, navigationWidth) + max(0, primaryWidth) + FlareSizes.chatMinWidth * scale
-    return paneMode == .dualPane ? two : two + max(0, detailWidth)
-}
-
-/// The most panes that fit side by side in `width` (a third only when there is a detail to show).
-public func resolvePaneMode(width: CGFloat, hasDetail: Bool = false, textScale: CGFloat = 1,
-                            navigationWidth: CGFloat = 0,
-                            primaryWidth: CGFloat = FlareSizes.primaryPaneDefaultWidth,
-                            detailWidth: CGFloat = FlareSizes.detailPaneDefaultWidth) -> FlareWorkspacePaneMode {
-    func needs(_ mode: FlareWorkspacePaneMode) -> CGFloat {
-        paneModeMinWidth(mode, navigationWidth: navigationWidth, primaryWidth: primaryWidth,
-                         detailWidth: detailWidth, textScale: textScale)
-    }
-    guard width >= needs(.dualPane) else { return .singlePane }
-    return hasDetail && width >= needs(.triplePane) ? .triplePane : .dualPane
-}
-
-/// Shared rule (spec/application-layout-vectors.json): the pane rule above with the navigation `mode`
-/// draws, and the detail inline only when three panes fit.
-public func resolveWorkspacePresentation(_ mode: FlareApplicationResponsiveMode, hasDetail: Bool = false,
-                                         width: CGFloat? = nil, textScale: CGFloat = 1, navigationWidth: CGFloat? = nil,
-                                         primaryWidth: CGFloat = FlareSizes.primaryPaneDefaultWidth,
-                                         detailWidth: CGFloat = FlareSizes.detailPaneDefaultWidth) -> FlareWorkspacePresentation {
-    let routed: FlareWorkspaceDetailPresentation = hasDetail ? .route : .hidden
-    if mode == .mobile { return FlareWorkspacePresentation(paneMode: .singlePane, detail: routed) }
-    let measured = width.map(\.isFinite) ?? false
-    func fit(_ detail: Bool) -> FlareWorkspacePaneMode {
-        resolvePaneMode(width: width ?? 0, hasDetail: detail, textScale: textScale,
-                        navigationWidth: navigationWidth ?? resolveNavigationWidth(mode),
-                        primaryWidth: primaryWidth, detailWidth: detailWidth)
-    }
-    if mode == .tablet {
-        // A tablet's layout has no detail column: two panes at most, and a detail over them. One pane makes
-        // the detail a page the host routes to. A width the caller does not know keeps two panes rather
-        // than collapsing on a guess.
-        if measured && fit(false) == .singlePane { return FlareWorkspacePresentation(paneMode: .singlePane, detail: routed) }
-        return FlareWorkspacePresentation(paneMode: .dualPane, detail: hasDetail ? .overlay : .hidden)
-    }
-    let paneMode: FlareWorkspacePaneMode = measured ? fit(hasDetail) : (hasDetail ? .triplePane : .dualPane)
-    switch paneMode {
-    case .triplePane: return FlareWorkspacePresentation(paneMode: .triplePane, detail: .inline)
-    // Two panes: a detail opens over the chat rather than crushing the navigation.
-    case .dualPane: return FlareWorkspacePresentation(paneMode: .dualPane, detail: hasDetail ? .overlay : .hidden)
-    case .singlePane: return FlareWorkspacePresentation(paneMode: .singlePane, detail: routed)
-    }
-}
-
-public func resolveApplicationNavigationPresentation(
-    _ mode: FlareApplicationResponsiveMode
-) -> FlareApplicationNavigationPresentation {
-    switch mode {
-    case .mobile: return .bottom
-    case .tablet: return .rail
-    case .desktop: return .sidebar
-    case .wideDesktop: return .expandedSidebar
-    }
-}
-
 public func resolveMessageActionExtensions(
     _ extensions: [FlareMessageActionExtension], capabilities: FlareCapabilitySet, messageID: String
 ) -> [FlareMessageActionExtension] {
@@ -363,27 +263,27 @@ public struct AdaptiveNavigationView: View {
             .background(FlareColors.of(scheme, brand: flareBrandTheme).bgPrimary)
             .overlay(Divider(), alignment: .top)
         } else {
-            VStack(spacing: FlareSizes.spacingXs) {
-                if let header {
-                    header
-                    Divider()
+            ScrollViewReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: FlareSizes.spacingXs) {
+                        if let header {
+                            header
+                            Divider().frame(width: resolved == .rail ? FlareSizes.navigationRailDividerWidth : nil)
+                        }
+                        ForEach(items) { item in
+                            navButton(item, expanded: resolved == .sidebar || resolved == .expandedSidebar)
+                        }
+                    }
+                    .padding(FlareSizes.spacingSm)
                 }
-                ForEach(items) { item in navButton(item, expanded: resolved == .sidebar || resolved == .expandedSidebar) }
-                Spacer(minLength: 0)
+                .onPreferenceChange(NavigationRailMenuPresentedKey.self) { open in
+                    if open { proxy.scrollTo(NavigationRailControl.new) }
+                }
             }
-            .padding(FlareSizes.spacingSm)
             // The widths the pane rule assumes for each presentation (resolveNavigationWidth).
             .frame(width: resolved == .rail ? FlareSizes.navigationRailWidth
                    : resolved == .expandedSidebar ? FlareSizes.primaryPaneDefaultWidth : FlareSizes.primaryPaneMinWidth)
             .background(FlareColors.of(scheme, brand: flareBrandTheme).bgSecondary)
-        }
-    }
-
-    private func badgeText(_ badge: FlareApplicationNavigationBadge) -> String {
-        switch badge.kind {
-        case .dot: return ""
-        case .mention: return badge.label ?? "@"
-        case .count: return flareCountBadgeText(count: badge.count, more: badge.more)
         }
     }
 
@@ -414,12 +314,7 @@ public struct AdaptiveNavigationView: View {
             .font(.system(size: FlareSizes.iconSizeMd))
             .overlay(alignment: .topTrailing) {
                 if let badge = item.badge {
-                    Text(badgeText(badge))
-                        .font(.system(size: FlareSizes.fontSizeXs))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, badge.kind == .dot ? 0 : FlareSizes.spacingXs)
-                        .frame(minWidth: FlareSizes.spacingSm, minHeight: FlareSizes.spacingSm)
-                        .background(Capsule().fill(FlareColors.of(scheme, brand: flareBrandTheme).error))
+                    NavigationBadgeView(badge: badge)
                         .offset(x: FlareSizes.spacingSm, y: -FlareSizes.spacing2xs)
                         .accessibilityLabel(badge.label ?? item.accessibilityLabel)
                 }
@@ -497,7 +392,10 @@ public struct AppLayoutView: View {
                                 // One pane: the host's active pane fills what is left beside the rail.
                                 activePaneBody.frame(maxWidth: .infinity, maxHeight: .infinity)
                             } else {
-                                if let primary { primary.frame(width: FlareSizes.primaryPaneDefaultWidth); Divider() }
+                                if let primary {
+                                    primary.frame(width: FlareSizes.primaryPaneDefaultWidth)
+                                        .overlay(alignment: .trailing) { Divider() }
+                                }
                                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
                                 if let detail, presentation.detail == .inline { Divider(); detail.frame(width: FlareSizes.detailPaneDefaultWidth) }
                             }
@@ -577,32 +475,6 @@ public struct DesktopAppShellView: View {
             // A desktop shell is told its presentation rather than measuring for it; frames inside read it.
             Divider(); content.frame(maxWidth: .infinity, maxHeight: .infinity)
                 .environment(\.flareShellResponsiveMode, responsiveMode)
-        }
-    }
-}
-
-/// One host state per pane, plus the cross-pane banner. Contacts, settings,
-/// search and media all come through here, so the fallback text stays generic
-/// and the panes resolve through the same `WorkspacePaneView` the inbox uses.
-public struct FlareWorkspaceState: Sendable, Equatable {
-    public var primary: FlareWorkspacePaneState
-    public var content: FlareWorkspacePaneState
-    public var detail: FlareWorkspacePaneState
-    public var banner: FlareWorkspaceBanner?
-
-    public init(primary: FlareWorkspacePaneState = .init(),
-                content: FlareWorkspacePaneState = .init(),
-                detail: FlareWorkspacePaneState = .init(),
-                banner: FlareWorkspaceBanner? = nil) {
-        self.primary = primary; self.content = content
-        self.detail = detail; self.banner = banner
-    }
-
-    func pane(_ pane: FlareApplicationWorkspacePane) -> FlareWorkspacePaneState {
-        switch pane {
-        case .primary: return primary
-        case .content: return content
-        case .detail: return detail
         }
     }
 }
@@ -714,7 +586,7 @@ public struct IMAppKitView: View {
     @State private var visited: [String] = []
     @State private var heightWithoutKeyboard: CGFloat = 0
     @Environment(\.flareShellNavigationProbe) private var navigationProbe
-    /// The reader's text size as a factor: the mode is resolved on width divided by it.
+    /// Text scaling raises the minimum chat width. It never removes a rail that fits.
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     /// - Parameter navigationHeader: The side navigation's ``AdaptiveNavigationView`` header (wide modes only).
@@ -727,29 +599,33 @@ public struct IMAppKitView: View {
         self.navigationHeader = navigationHeader; self.onNavigate = onNavigate; self.destination = destination
     }
 
-    /// The destinations to keep: every one opened so far whose navigation item still exists, and the active one.
-    private func kept(from list: [String]) -> [String] {
-        let known = Set(groups.flatMap(\.items).map(\.id))
-        var ids = list.filter { $0 == activeID || known.contains($0) }
-        if !ids.contains(activeID) { ids.append(activeID) }
-        return ids
+    private struct Selection: Equatable {
+        let requested: String
+        let visit: FlareNavigationVisit
+    }
+
+    private func reconcile(_ selection: Selection) {
+        visited = selection.visit.visited
+        depths.forget(except: Set(visited))
+        if selection.visit.active != selection.requested { onNavigate(selection.visit.active) }
     }
 
     public var body: some View {
-        let _ = configuration
-        let shown = kept(from: visited)
+        let ids = groups.flatMap(\.items).filter(\.visible).map(\.id)
+        let visit = resolveNavigationVisit(items: ids, active: activeID, visited: visited)
+        let selection = Selection(requested: activeID, visit: visit)
         GeometryReader { geometry in
-            let mode = resolveApplicationResponsiveMode(width: geometry.size.width, textScale: textScale)
+            let mode = resolveApplicationResponsiveMode(width: geometry.size.width)
             let mobile = mode == .mobile
             let keyboardCoversBottom = geometry.size.height + 1 < heightWithoutKeyboard
-            let navigationHidden = mobile && (depths.depth(of: activeID) > 0 || keyboardCoversBottom)
+            let navigationHidden = mobile && (depths.depth(of: visit.active) > 0 || keyboardCoversBottom)
             // One structure for every mode, so the destinations keep their identity when the window crosses a
             // breakpoint: the navigation column is an optional sibling before them, the bottom bar one after.
             HStack(spacing: 0) {
                 if !mobile {
-                    AdaptiveNavigationView(groups: groups, activeID: activeID, responsiveMode: mode,
-                                           header: navigationHeader, onNavigate: onNavigate)
-                    Divider()
+                    AdaptiveNavigationView(groups: groups, activeID: visit.active, responsiveMode: mode,
+                                           presentation: .rail, header: navigationHeader, onNavigate: onNavigate)
+                        .overlay(alignment: .trailing) { Divider() }
                 }
                 VStack(spacing: 0) {
                     GeometryReader { region in
@@ -758,13 +634,14 @@ public struct IMAppKitView: View {
                         let panes = resolveWorkspacePresentation(mode, width: region.size.width, textScale: textScale,
                                                                  navigationWidth: 0)
                         ZStack {
-                            ForEach(shown, id: \.self) { id in
-                                let active = id == activeID
+                            ForEach(visit.visited, id: \.self) { id in
+                                let active = id == visit.active
                                 destination(id)
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     .environment(\.flareDestinationHandle, FlareDestinationHandle(depths: depths, id: id))
                                     .environment(\.flareDestinationActive, active)
                                     .opacity(active ? 1 : 0)
+                                    .disabled(!active)
                                     .allowsHitTesting(active)
                                     .accessibilityHidden(!active)
                                     .zIndex(active ? 1 : 0)
@@ -774,10 +651,11 @@ public struct IMAppKitView: View {
                         .environment(\.flareDestinationPresentation, panes)
                     }
                     if mobile && !navigationHidden {
-                        AdaptiveNavigationView(groups: groups, activeID: activeID, responsiveMode: .mobile, onNavigate: onNavigate)
+                        AdaptiveNavigationView(groups: groups, activeID: visit.active, responsiveMode: .mobile, onNavigate: onNavigate)
                     }
                 }
             }
+            .flareNavigationRailOverlay()
             .onAppear { navigationProbe?(!navigationHidden) }
             .onChange(of: navigationHidden) { navigationProbe?(!$0) }
         }
@@ -789,12 +667,8 @@ public struct IMAppKitView: View {
                 .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         #endif
-        .onAppear { visited = kept(from: visited) }
-        .onChange(of: activeID) { _ in visited = kept(from: visited) }
-        .onChange(of: groups.flatMap(\.items).map(\.id)) { _ in
-            visited = kept(from: visited)
-            depths.forget(except: Set(visited))
-        }
+        .onAppear { reconcile(selection) }
+        .onChange(of: selection, perform: reconcile)
     }
 }
 
@@ -808,40 +682,46 @@ public struct ConversationListContainerView<Content: View>: View {
     private let onLoadMore: (() -> Void)?
     private let header: AnyView?
     private let search: AnyView?
+    /// The host's actions for an empty list or a failure without rows. Loading always uses a skeleton.
+    private let placeholder: AnyView?
     private let content: Content
 
     public init(state: FlareApplicationViewState<[String]> = FlareApplicationViewState(),
                 retryLabel: String = "", loadMoreLabel: String = "", emptyTitle: String = "",
                 onRetry: (() -> Void)? = nil, onLoadMore: (() -> Void)? = nil,
-                header: AnyView? = nil, search: AnyView? = nil,
+                header: AnyView? = nil, search: AnyView? = nil, placeholder: AnyView? = nil,
                 @ViewBuilder content: () -> Content) {
         self.state = state; self.retryLabel = retryLabel; self.loadMoreLabel = loadMoreLabel
         self.emptyTitle = emptyTitle
         self.onRetry = onRetry; self.onLoadMore = onLoadMore
-        self.header = header; self.search = search; self.content = content()
+        self.header = header; self.search = search; self.placeholder = placeholder; self.content = content()
+    }
+
+    private var notice: some View {
+        StatusBannerView(text: state.error ?? "", tone: state.status == .error ? .danger : .neutral,
+                         actionText: onRetry == nil || retryLabel.isEmpty ? nil : retryLabel, onAction: onRetry)
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
+        let presentation = flareViewPresentation(state.status, stale: state.stale)
+        return VStack(spacing: 0) {
             header; search
+            // A refresh notice is a sibling, so the list and its position survive a failed refresh.
+            if presentation == .contentWithNotice { notice }
             Group {
-                switch flareViewPresentation(state.status, stale: state.stale) {
-                case .content: content
-                // A failed refresh over rows worth keeping: the failure is a banner, the rows stay readable.
-                case .contentWithNotice:
-                    VStack(spacing: 0) {
-                        StatusBannerView(text: state.error ?? "", tone: state.status == .error ? .danger : .neutral,
-                                         actionText: onRetry == nil || retryLabel.isEmpty ? nil : retryLabel, onAction: onRetry)
-                        content
-                    }
-                case .state:
-                    switch state.status {
-                    case .empty: EmptyStateView(title: state.emptyTitle ?? emptyTitle)
-                    case .error, .offline:
-                        StatusBannerView(text: state.error ?? "", tone: state.status == .error ? .danger : .neutral,
-                                         actionText: onRetry == nil || retryLabel.isEmpty ? nil : retryLabel, onAction: onRetry)
-                    default: SkeletonView(variant: .conversation)
-                    }
+                if presentation != .state {
+                    content
+                } else if state.status == .loading {
+                    SkeletonView(variant: .conversation, still: true)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .clipped()
+                        .accessibilityHidden(true)
+                } else if let placeholder {
+                    placeholder
+                } else if state.status == .empty {
+                    EmptyStateView(title: state.emptyTitle ?? emptyTitle)
+                } else {
+                    notice
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

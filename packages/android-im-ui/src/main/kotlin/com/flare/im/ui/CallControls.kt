@@ -9,6 +9,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -22,26 +23,32 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -58,6 +65,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,9 +75,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 
 /** Audio vs video call — spec union `'audio' | 'video'`. */
 enum class FlareCallMode { Audio, Video }
@@ -117,10 +124,16 @@ internal fun callControlColumn(barWidth: Dp): Dp = minOf(barWidth / 3, FlareSize
  */
 internal class CallDeviceListPosition(private val gap: Int, private val margin: Int) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-        val x = (anchorBounds.center.x - popupContentSize.width / 2)
-            .coerceIn(margin, maxOf(margin, windowSize.width - popupContentSize.width - margin))
+        fun fit(start: Int, room: Int): Int {
+            val edge = minOf(margin, room.coerceAtLeast(0) / 2)
+            return start.coerceIn(edge, maxOf(edge, room - edge))
+        }
+        val x = fit(anchorBounds.center.x - popupContentSize.width / 2, windowSize.width - popupContentSize.width)
         val above = anchorBounds.top - gap - popupContentSize.height
-        return IntOffset(x, if (above >= margin) above else anchorBounds.bottom + gap)
+        val below = anchorBounds.bottom + gap
+        val room = windowSize.height - popupContentSize.height
+        val preferAbove = above >= margin || (below > room - margin && anchorBounds.center.y >= windowSize.height / 2)
+        return IntOffset(x, fit(if (preferAbove) above else below, room))
     }
 }
 
@@ -180,8 +193,7 @@ fun CallControls(
     val (bottom, above) = keys.partition { it.id in callBottomRowKeys }
     val gap = if (wide) FlareSizes.spacing2xl else FlareSizes.spacingLg
     val size = FlareSizes.componentCallControlSize
-    var open by remember { mutableStateOf<FlareCallDeviceKind?>(null) }
-    LaunchedEffect(disabled) { if (disabled) open = null }
+    var open by remember(disabled, devices != null) { mutableStateOf<FlareCallDeviceKind?>(null) }
     val openList = { kind: FlareCallDeviceKind -> if (devices != null && !disabled) open = kind }
     // A device key with its list, anchored on the key while it is open.
     val deviceKey: @Composable (FlareIconControlSpec, FlareCallDeviceKind, Boolean, (() -> Unit)?, String?) -> Unit =
@@ -306,13 +318,31 @@ private fun Modifier.onSecondaryPress(action: (() -> Unit)?): Modifier = if (act
 private fun CallDeviceListPanel(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val position = remember(density) {
-        with(density) { CallDeviceListPosition(gap = FlareSizes.spacingSm.roundToPx(), margin = FlareSizes.spacingSm.roundToPx()) }
+        with(density) { CallDeviceListPosition(gap = FlareSizes.spacingSm.roundToPx(), margin = FlareSizes.spacingMd.roundToPx()) }
     }
-    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    val fromKeyboard = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    AnchoredMenuPopup(position = position, onDismiss = onDismiss) {
+        val focus = remember { FocusRequester() }
+        var focusedInside by remember { mutableStateOf(false) }
+        val keyboard = fromKeyboard || LocalInputModeManager.current.inputMode == InputMode.Keyboard
+        val title = flareStrings().selectDevice
         Box(
             Modifier.width(FlareSizes.componentCallDevicePanelWidth).clip(RoundedCornerShape(FlareSizes.radiusCard))
-                .background(flareColors().callPopover).padding(FlareSizes.spacingMd),
-        ) { content() }
+                .background(flareColors().callPopover)
+                .semantics { paneTitle = title }
+                .onPreviewKeyEvent { event ->
+                    if (event.key != Key.Escape) return@onPreviewKeyEvent false
+                    if (event.type == KeyEventType.KeyDown) onDismiss()
+                    true
+                }
+                .onFocusChanged { focusedInside = it.hasFocus }.focusRequester(focus).focusable()
+                .verticalScroll(rememberScrollState()).padding(FlareSizes.spacingMd),
+        ) { CompositionLocalProvider(LocalCallDeviceKeyboard provides keyboard, content = content) }
+        LaunchedEffect(keyboard) {
+            // Let a selectable row claim focus first. Empty or busy lists still handle Escape.
+            withFrameNanos {}
+            if (!focusedInside) focus.requestFocus()
+        }
     }
 }
 

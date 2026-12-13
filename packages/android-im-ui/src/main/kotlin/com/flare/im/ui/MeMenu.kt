@@ -30,6 +30,10 @@ data class FlareMeMenu(val items: List<FlareMeMenuItem>, val complete: Boolean =
          */
         fun parse(json: String): FlareMeMenu {
             val root = runCatching { FlareJson.parse(json) }.getOrNull() as? Map<*, *> ?: return FlareMeMenu(emptyList(), complete = false)
+            return parse(root)
+        }
+
+        internal fun parse(root: Map<*, *>): FlareMeMenu {
             val items = (root["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                 val item = raw as? Map<*, *> ?: return@mapNotNull null
                 val kind = item["kind"] as? String ?: return@mapNotNull null
@@ -48,51 +52,72 @@ data class FlareMeMenu(val items: List<FlareMeMenuItem>, val complete: Boolean =
     }
 }
 
+/** Frequent services in SDK order. A single service opens directly without a heading or directory link. */
+data class FlareMeServices(val items: List<SettingsItem>) {
+    val heading: Boolean get() = items.size > 1
+    val all: Boolean get() = heading
+}
+
+/** [services] is the preview. The searchable directory uses the complete [allServices] in the same order. */
+data class FlareMePage(
+    val allServices: List<SettingsItem>,
+    val records: List<SettingsItem>,
+    val settings: SettingsItem?,
+) {
+    val services: FlareMeServices? = allServices.takeIf { it.isNotEmpty() }?.let { FlareMeServices(it.take(PREVIEW_LIMIT)) }
+
+    companion object {
+        /** The directory action emitted by [ProfilePanel] alongside the SDK item keys. */
+        const val ALL_SERVICES = "all-services"
+        private const val PREVIEW_LIMIT = 3
+    }
+}
+
 /**
- * The 我 page's menu as [SettingsList] sections (spec/me-menu-vectors.json): every item but settings in the SDK's order,
- * then settings alone, last; an empty section is left out. A built-in item reads [labels] by id, else the kit copy
- * (`meMenuMoments` … `meMenuSettings`); a plugin item reads its title, else `meMenuPluginFallback`. Any item reads
- * [summaries] by its id (trimmed, when not empty) as its detail: a plugin item's `meMenuSummary`, a built-in page's own
- * subtitle (what 我的邀请 holds). Every icon goes through [flareIconNameOrFallback], and an item without one
- * draws the fallback too. Unknown kinds and built-in ids are dropped; of two items with one id the first is kept. Every
- * row is a navigation row keyed by the item id: the host routes built-in ids and opens a plugin item's page.
+ * The destinations below the identity row (spec/me-page-vectors.json). Preserve the SDK's order within
+ * each group and the first supported occurrence of each id. Only personal records may read [summaries].
+ * The host may pass its localized kit [strings] and override individual built-in [labels].
  */
-fun flareMeMenuSections(
+fun flareMePage(
     menu: FlareMeMenu?,
     labels: Map<FlareMeMenuBuiltin, String> = emptyMap(),
     summaries: Map<String, String> = emptyMap(),
-    strings: FlareStrings = FlareStrings(),
-): List<SettingsSection> {
-    val destinations = mutableListOf<SettingsItem>()
-    val settings = mutableListOf<SettingsItem>()
+    locale: String = FlareAppStrings.zhCN.localeTag,
+    strings: FlareStrings = if (locale.startsWith("en", ignoreCase = true)) flareStringsEnglish() else FlareStrings(),
+): FlareMePage {
+    val app = FlareAppStrings.forEnglish(locale.startsWith("en", ignoreCase = true))
+    val services = mutableListOf<SettingsItem>()
+    val records = mutableListOf<SettingsItem>()
+    var settings: SettingsItem? = null
     val seen = HashSet<String>()
-    val detail = { id: String -> summaries[id]?.trim()?.takeIf { it.isNotEmpty() } }
     for (item in menu?.items.orEmpty()) {
         if (item.id in seen) continue
         val icon = flareIconNameOrFallback(item.icon) ?: FLARE_ICON_FALLBACK
-        val row = when (item.kind) {
+        when (item.kind) {
             "builtin" -> {
                 val builtin = FlareMeMenuBuiltin.entries.firstOrNull { it.id == item.id } ?: continue
                 val label = labels[builtin]?.trim()?.takeIf { it.isNotEmpty() } ?: when (builtin) {
-                    FlareMeMenuBuiltin.Moments -> strings.meMenuMoments
+                    FlareMeMenuBuiltin.Moments -> app.meMyMoments
                     FlareMeMenuBuiltin.Reports -> strings.meMenuReports
                     FlareMeMenuBuiltin.Invite -> strings.meMenuInvite
                     FlareMeMenuBuiltin.Settings -> strings.meMenuSettings
                 }
-                SettingsItem(key = item.id, label = label, icon = icon, kind = FlareSettingKind.Navigation, detail = detail(item.id))
+                if (builtin == FlareMeMenuBuiltin.Settings) {
+                    settings = SettingsItem(item.id, label, icon)
+                } else {
+                    val detail = summaries[item.id]?.trim()?.takeIf { it.isNotEmpty() }
+                    records += SettingsItem(item.id, label, icon, detail = detail)
+                }
             }
-            "plugin" -> SettingsItem(
+            "plugin" -> services += SettingsItem(
                 key = item.id,
                 label = item.title?.trim()?.takeIf { it.isNotEmpty() } ?: strings.meMenuPluginFallback,
                 icon = icon,
-                kind = FlareSettingKind.Navigation,
-                detail = detail(item.id),
                 tag = if (item.upgrade != null) strings.pluginUpgradeBadge else null,
             )
             else -> continue
         }
         seen += item.id
-        (if (item.kind == "builtin" && item.id == FlareMeMenuBuiltin.Settings.id) settings else destinations) += row
     }
-    return listOf(destinations, settings).filter { it.isNotEmpty() }.map { SettingsSection(items = it) }
+    return FlareMePage(services, records, settings)
 }

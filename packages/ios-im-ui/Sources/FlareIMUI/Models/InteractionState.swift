@@ -164,6 +164,8 @@ public func reduceSelection(_ state: FlareSelectionState, _ event: FlareSelectio
 
 public enum FlareDesktopShortcutAction: String, Sendable {
     case search, commandPalette, newConversation, focusComposer, send, newline, closeOverlay
+    /// Primary+Comma opens the host's settings.
+    case openSettings
     case previousConversation, nextConversation, toggleDetails, reply, edit, delete, copy, forward, openThread
 }
 public enum FlareDesktopShortcutScope: String, Sendable { case global, composer, conversation }
@@ -175,6 +177,7 @@ public func resolveDesktopShortcut(_ key: String, primary: Bool = false, alt: Bo
     if primary && key == "k" { return .commandPalette }
     if primary && key == "f" { return .search }
     if primary && key == "n" { return .newConversation }
+    if primary && !alt && !shift && (key == "," || key == "comma") { return .openSettings }
     if primary && shift && key == "d" { return .toggleDetails }
     if alt && key == "arrowup" { return .previousConversation }
     if alt && key == "arrowdown" { return .nextConversation }

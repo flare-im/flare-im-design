@@ -12,8 +12,7 @@ public enum FlareFullScreenGround: Sendable {
 /// a media viewer. Spec: Overlay/FullScreen (`FullScreenView`).
 ///
 /// Present it with ``SwiftUI/View/flareFullScreen(isPresented:label:ground:dismissible:onDismiss:content:)``
-/// (a clear full-screen cover on iOS 16.4+, so it sits above tab bars, split columns and navigation bars; a
-/// system sheet on earlier iOS and on macOS).
+/// on the nearest kit overlay host.
 ///
 /// - The content owns its chrome: its own cancel or close button and its own header. The kit draws the `ground`
 ///   under the whole screen (safe areas included), keeps the content inside the safe area, and fades it in and
@@ -70,9 +69,7 @@ extension FlareOverlayRules {
 }
 
 public extension View {
-    /// Presents a ``FullScreenView`` with `content` while `isPresented`: over a clear full-screen cover on iOS
-    /// 16.4+ (the kit draws the ground and fades the content in), a system sheet on earlier iOS and on macOS.
-    /// Escape, a `dismiss()` from inside or setting `isPresented` to false close it — the content's own cancel
+    /// Presents a kit full-screen layer. Escape or setting the binding to false closes it. The cancel
     /// button sets `isPresented` to false; `onDismiss` runs once it is gone. ``FlareFeedback`` toasts show above
     /// it and confirmations wait until it is gone. Works without a feedback host.
     func flareFullScreen<Content: View>(
@@ -131,7 +128,7 @@ struct FlareFullScreenPresenter<ScreenContent: View>: ViewModifier {
     func body(content: Content) -> some View {
         content.modifier(FlareLayerPresenter(
             isPresented: $isPresented, presence: presence, coverKind: .modal, registers: true,
-            dismissible: dismissible, compact: nil, allowsPush: false,
+            compact: nil, allowsPush: false,
             resolve: { _ in .cover },
             onDismiss: onDismiss,
             sheetLayer: { EmptyView() },

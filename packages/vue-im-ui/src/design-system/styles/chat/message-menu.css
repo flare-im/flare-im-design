@@ -186,3 +186,15 @@
 [data-viewport="desktop"] .message-bubble-host:focus-within .message-bubble {
   /* 桌面悬停工具条在侧面，不额外改气泡样式 */
 }
+
+/* P5-5: a failed own message's red badge sits outside the surface, on its leading side, and never moves the bubble. */
+.message-failed-badge {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(100% + var(--flare-size-spacing-xs));
+  transform: translateY(-50%);
+}
+
+.message-bubble-host--failed .message-bubble-toolbar-row--self .im-floating-bar--beside-bubble {
+  right: calc(100% + var(--flare-size-spacing-sm) * 2 + var(--flare-size-icon-size-md));
+}

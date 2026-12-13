@@ -88,9 +88,9 @@ public struct FlareStringsTable: Sendable {
     public var send: String = "发送"
     public var cancelReply: String = "取消回复"
     // Empty states
-    public var noContacts: String = "还没有联系人"
-    public var noGroups: String = "还没有群组"
-    public var noResults: String = "没有找到结果"
+    public var noContacts: String = "暂无联系人"
+    public var noGroups: String = "暂无群聊"
+    public var noResults: String = "未找到结果"
     public var noContent: String = "暂无内容"
     public var noConversations: String = "暂无会话"
     // Generic actions
@@ -112,7 +112,6 @@ public struct FlareStringsTable: Sendable {
     public var messagePending: String = "等待发送"
     public var messageSending: String = "发送中"
     public var messageSent: String = "已发送"
-    public var messageRead: String = "已读"
     public var messageFailed: String = "发送失败"
     public var messageEdited: String = "已编辑"
     public var messageReadOnce: String = "仅可查看一次"
@@ -125,7 +124,7 @@ public struct FlareStringsTable: Sendable {
     public var readReceipt: String = "已读回执"
     public var readTab: @Sendable (Int) -> String = { count in "已读 (\(count))" }
     public var unreadTab: @Sendable (Int) -> String = { count in "未读 (\(count))" }
-    public var noReadersYet: String = "还没有人已读"
+    public var noReadersYet: String = "还没有人读过"
     public var everyoneHasRead: String = "所有人都已读"
     public var selectedSuffix: String = "已选"
     public var forwardEach: String = "逐条转发"
@@ -139,7 +138,7 @@ public struct FlareStringsTable: Sendable {
     // Mentions
     public var searchMembers: String = "搜索成员"
     public var everyone: String = "所有人"
-    public var notifyEveryone: String = "通知全体成员"
+    public var notifyEveryone: String = "通知所有成员"
     public var noMatchingMembers: String = "没有匹配的成员"
     // Quick phrases
     public var quickPhrases: String = "快捷短语"
@@ -231,7 +230,7 @@ public struct FlareStringsTable: Sendable {
     public var cancel: String = "取消"
     public var releaseToCancel: String = "松开取消"
     public var createPoll: String = "发起投票"
-    public var pollQuestionHint: String = "输入问题"
+    public var pollQuestionHint: String = "请输入问题"
     public var pollOptionHint: @Sendable (Int) -> String = { index in "选项 \(index)" }
     public var removeOption: String = "删除选项"
     public var addOption: String = "添加选项"
@@ -258,10 +257,12 @@ public struct FlareStringsTable: Sendable {
     public var pickVisibility: String = "谁可以看"
     public var more: String = "更多"
     // Voice transcript / emoji & stickers
-    public var hideTranscript: String = "收起文字"
+    public var hideTranscript: String = "隐藏文字"
     public var showTranscript: String = "转文字"
     public var recent: String = "最近"
     public var searchEmoji: String = "搜索表情"
+    public var emojiRecent: String = "最近使用"
+    public var stickerTapToSend: String = "点按即发送"
     public var noMatchingEmoji: String = "没有匹配的表情"
     public var emptyStickerPack: String = "该表情包暂无贴纸"
     public var sticker: String = "贴纸"
@@ -315,7 +316,7 @@ public struct FlareStringsTable: Sendable {
     public var navContacts: String = "通讯录"
     public var navProfile: String = "我"
     public var navFriends: String = "好友"
-    public var navGroups: String = "群聊"
+    public var navigationGroups: String = "群组"
     public var navNewFriends: String = "新的朋友"
     // Profile entries
     public var favorites: String = "收藏"
@@ -491,12 +492,13 @@ public struct FlareStringsTable: Sendable {
     public var conversationBatchToolbarArchive: String = "归档"
     public var conversationBatchToolbarCancel: String = "取消选择"
     public var conversationBatchToolbarBusy: String = "处理中"
-    public var conversationBatchToolbarSucceededSummary: String = "成功 {n} 项"
-    public var conversationBatchToolbarFailedSummary: String = "{n} 项失败"
+    public var conversationBatchToolbarSucceededSummary: String = "成功 {count} 项"
+    public var conversationBatchToolbarFailedSummary: String = "{count} 项失败"
     public var conversationBatchToolbarRetryFailed: String = "重试失败项"
     public var conversationBatchToolbarDismiss: String = "关闭结果"
     public var conversationBatchToolbarExpand: String = "查看详情"
-    public var conversationBatchToolbarMaxSelection: String = "最多可选 {n} 项"
+    public var conversationBatchToolbarMaxSelection: String = "最多可选 {max} 项"
+    public var conversationBatchToolbarMaxSelectionOne: String = "最多可选 {max} 项"
     // StorageUsageView
     // Invite (InviteCodeField / MyInvitePanel)
     public var inviteCodeLabel: String = "邀请码"
@@ -626,6 +628,11 @@ public struct FlareStringsTable: Sendable {
     public var messageActionSave: String = "保存"
     public var messageActionEdit: String = "编辑"
     public var messageActionDelete: String = "删除"
+    public var messageActionDeleteSelf: String = "为自己删除"
+    public var messageActionDeleteForMembers: String = "为群成员删除"
+    public var messageActionLocate: String = "查看保存位置"
+    public var messageActionScan: String = "扫一扫"
+    public var messageActionReactions: String = "表情回应"
     // WorkspaceFrameView —— 通用兜底，不能提"会话"
     public var workspaceFrameLoading: String = "正在加载"
     public var workspaceFrameEmpty: String = "暂无内容"
@@ -647,7 +654,7 @@ public struct FlareStringsTable: Sendable {
     public var searchDateRangeFilterUnlimited: String = "不限时间"
     public var searchDateRangeFilterInvalid: String = "起始日期不能晚于结束日期"
     // ComposerView
-    public var composerPlaceholder: String = "输入消息"
+    public var composerPlaceholder: String = "发送消息"
     public var composerReply: String = "回复"
     public var voiceHoldButtonLabel: String = "按住 说话"
     public var voiceHoldButtonRecording: String = "松开发送 · 上滑取消"
@@ -658,7 +665,7 @@ public struct FlareStringsTable: Sendable {
     public var unknownUserPlaceholderUnreachable: String = "暂时无法联系该账号"
     public var unknownUserPlaceholderId: String = "ID"
     // NewFriendRequestsView
-    public var newFriendRequestsEmpty: String = "没有新的好友请求"
+    public var newFriendRequestsEmpty: String = "暂无新的好友申请"
     public var newFriendRequestsAccept: String = "接受"
     /// Status of a request the user sent (en "Pending").
     public var newFriendRequestsPending: String = "等待验证"
@@ -697,8 +704,8 @@ public struct FlareStringsTable: Sendable {
     public var startConversationSearchPlaceholder: String = "搜索联系人"
     // FlareGroupDetail
     public var groupDetailTitle: String = "群资料"
-    public var groupDetailUnavailable: String = "无法加载群资料"
-    public var groupDetailUnavailableHint: String = "请检查网络连接后重试。"
+    public var groupDetailUnavailable: String = "群信息不可用"
+    public var groupDetailUnavailableHint: String = "未连接服务时无法加载。"
     public var groupDetailMemberCountSuffix: String = "位成员"
     public var groupDetailNotSet: String = "未设置"
     /// A per-group setting the host could not read: the row shows this instead of claiming a state.
@@ -707,7 +714,7 @@ public struct FlareStringsTable: Sendable {
     public var groupDetailSectionMyInGroup: String = "我在本群"
     public var groupDetailSectionManage: String = "群管理"
     public var groupDetailSectionPerms: String = "群权限"
-    public var groupDetailGroupName: String = "群名称"
+    public var groupDetailName: String = "群名称"
     public var groupDetailAnnouncementEmpty: String = "暂无群公告"
     public var groupDetailMyNickname: String = "我的群昵称"
     public var groupDetailMuteNotif: String = "消息免打扰"
@@ -725,27 +732,27 @@ public struct FlareStringsTable: Sendable {
     public var groupDetailJoinApproval: String = "需管理员审批"
     public var groupDetailJoinInvite: String = "仅邀请加入"
     public var groupDetailEditName: String = "修改群名称"
-    public var groupDetailEditAnnouncement: String = "编辑群公告"
+    public var groupDetailEditAnnouncement: String = "修改群公告"
     public var groupDetailNicknamePlaceholder: String = "群内显示名"
     public var groupDetailMemberManage: String = "成员管理"
     public var groupDetailSetAdmin: String = "设为管理员"
     public var groupDetailUnsetAdmin: String = "取消管理员"
     public var groupDetailMute: String = "禁言"
-    public var groupDetailUnmute: String = "取消禁言"
+    public var groupDetailUnmute: String = "解除禁言"
     public var groupDetailTransferOwner: String = "转让群主"
-    public var groupDetailTransferConfirm: String = "确定把群主转让给「%@」吗？转让后你将变为普通成员，此操作不可撤销。"
+    public var groupDetailTransferConfirm: String = "确定把群主转让给「{name}」？转让后你将成为普通成员，此操作不可撤销。"
     public var groupDetailRequestFriend: String = "加好友"
     public var groupDetailRemoveMember: String = "移出群聊"
-    public var groupDetailNoRequests: String = "暂无入群申请"
+    public var groupDetailNoRequests: String = "暂无入群申请。"
     public var groupDetailRequestDefaultMessage: String = "申请加入群聊"
     public var groupDetailApprove: String = "通过"
     public var groupDetailInvite: String = "邀请成员"
-    public var groupDetailInviteEmpty: String = "暂无可邀请的联系人"
-    public var groupDetailInviteLinkHint: String = "将邀请码分享给好友，即可加入本群。"
+    public var groupDetailInviteEmpty: String = "没有可邀请的好友。"
+    public var groupDetailInviteLinkHint: String = "将邀请码分享给好友，对方可凭码加入本群。"
     public var groupDetailInviteCodeTitle: String = "邀请码"
     public var groupDetailCopyCode: String = "复制邀请码"
     public var groupDetailCopied: String = "已复制"
-    public var groupDetailCannotGenerate: String = "无法生成邀请链接"
+    public var groupDetailCannotGenerate: String = "暂无法生成邀请链接，请稍后重试。"
     public var groupDetailLeave: String = "退出群聊"
     public var groupDetailDissolve: String = "解散群聊"
     public var groupDetailSave: String = "保存"
@@ -791,7 +798,7 @@ public struct FlareStringsTable: Sendable {
     public var contactDetailRemove: String = "删除好友"
     // ConversationDetailsView
     public var conversationDetailsMessages: String = "消息"
-    public var conversationDetailsMute: String = "免打扰"
+    public var conversationDetailsMute: String = "消息免打扰"
     public var conversationDetailsPin: String = "置顶会话"
     public var conversationDetailsMarkRead: String = "标为已读"
     public var conversationDetailsMarkUnread: String = "标为未读"
@@ -804,7 +811,7 @@ public struct FlareStringsTable: Sendable {
     public var profileEditorNickname: String = "昵称"
     public var profileEditorNicknamePlaceholder: String = "昵称"
     public var profileEditorBio: String = "个性签名"
-    public var profileEditorBioPlaceholder: String = "介绍一下自己吧"
+    public var profileEditorBioPlaceholder: String = "介绍一下自己"
     public var profileEditorSave: String = "保存"
     public var profileEditorUnsaved: String = "未保存修改"
 
@@ -822,7 +829,7 @@ public struct FlareStringsTable: Sendable {
     /// en: "More actions"
     public var composerMore: String = "更多功能"
     /// en: "Expand input"
-    public var composerExpandInput: String = "放大输入框"
+    public var composerExpandInput: String = "展开输入"
     /// en: "Collapse input"
     public var composerCollapseInput: String = "缩小输入框"
     /// en: "Bold"
@@ -849,6 +856,9 @@ public struct FlareStringsTable: Sendable {
     public var inlineVoiceComposerPause: String = "暂停录音"
     /// en: "Start recording"
     public var inlineVoiceComposerStart: String = "开始录音"
+    public var voiceMaxDuration: String = "最长 {seconds} 秒"
+    public var voiceTooShort: String = "说话时间太短"
+    public var voiceDiscardConfirm: String = "放弃这段录音？"
     /// en: "Play / pause preview"
     public var inlineVoiceComposerPreview: String = "试听 / 暂停"
     /// en: "Resume recording"
@@ -869,6 +879,9 @@ public struct FlareStringsTable: Sendable {
     public var download: String = "下载"
     /// A saved file's key: shows it in its folder, or where it was saved (en: "Show in folder").
     public var showInFolder: String = "在文件夹中显示"
+    public var mediaFileMoved: String = "文件已移走"
+    public var mediaResave: String = "重新保存"
+    public var mediaDownloadFailed: String = "下载失败"
     /// A media download in progress, and one that finished (en: "Downloading", "Downloaded").
     public var downloading: String = "下载中"
     public var downloaded: String = "已下载"
@@ -881,7 +894,7 @@ public struct FlareStringsTable: Sendable {
     /// en: "Exit multi-select"
     public var exitMultiSelect: String = "退出多选"
     /// en: "Jump to latest messages"
-    public var scrollToLatest: String = "回到最新消息"
+    public var scrollToLatest: String = "回到最新"
     /// en: "Minimize call"
     public var callMinimize: String = "最小化"
     public var callExpand: String = "展开"
@@ -913,7 +926,7 @@ public struct FlareStringsTable: Sendable {
     /// en: "Image failed to load" — the image preview when the image cannot load.
     public var imageLoadFailed: String = "图片加载失败"
     /// en: "Video failed to load" — the video player when the video cannot load.
-    public var videoLoadFailed: String = "视频加载失败"
+    public var videoLoadFailed: String = "视频无法播放"
     /// en: "Image isn't available right now"
     public var mediaUnavailableImage: String = "图片暂时无法加载"
     /// en: "Video isn't available right now"
@@ -1209,6 +1222,8 @@ public struct FlareStringsTable: Sendable {
     public var previewCard: String = "[名片]"
     /// en: "[Contact] \(label)"
     public var previewCardNamed: @Sendable (String) -> String = { label in "[名片] \(label)" }
+    public var cardPersonal: String = "个人名片"
+    public var cardGroupReadOnly: String = "群名片 · 仅供查看"
     /// en: "[Sticker]"
     public var previewSticker: String = "[贴纸]"
     /// en: "[Emoji]"
@@ -1320,8 +1335,8 @@ public struct FlareStringsTable: Sendable {
     public var pluginFileUploaded: String = "已上传"
     public var pluginFileFailed: String = "上传未完成，请重试或重新选择"
     public var pluginFileRejected: String = "请选择符合格式与大小限制的文件"
-    public var pluginFileReplace: String = "更换文件"
-    public var pluginFileRemove: String = "移除文件"
+    public var pluginFileReplace: String = "替换"
+    public var pluginFileRemove: String = "移除"
     public var pluginFilePreview: String = "预览"
     /// OpenStreetMap's credit on a static map (ODbL); the same in every language.
     public var locationOsmAttribution: String = "© OpenStreetMap contributors"
@@ -1329,7 +1344,9 @@ public struct FlareStringsTable: Sendable {
     public var loading: String = "加载中"
     // Message surface and receipt (docs/message-surface-and-meta.md): `{count}` is replaced by the component.
     /// The viewer's group message with members who have not read it.
-    public var messageReadSummaryUnread: String = "{count} 人未读"
+    public var messagePeerRead: String = "对方已读"
+    public var messageReadRing: String = "{read} 人已读，{unread} 人未读"
+    public var messageReadRingOpen: String = "查看群消息回执"
     /// Everyone it was sent to read it.
     public var messageReadSummaryAllRead: String = "全部已读"
     /// The retry key under a failed picture or card, and a failed row's status text.
@@ -1546,7 +1563,7 @@ public struct FlareStringsTable: Sendable {
     public var readReceiptLoadMoreFailed: String = "加载失败，点按重试"
     /// The open sheet's notice for a refunded red packet.
     public var packetRefundedNotice: String = "红包已退回"
-    // The 我 page menu (flareMeMenuSections): built-in items and a plugin item without a title.
+    // The 我 page (flareMePage): built-in items and a plugin item without a title.
     public var meMenuMoments: String = "圈子"
     public var meMenuReports: String = "我的举报"
     public var meMenuInvite: String = "我的邀请"

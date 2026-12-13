@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/src/components/flare_icon.dart';
 import 'package:flare_im_design/src/components/flare_screen_share.dart';
 import 'package:flare_im_design/src/components/flare_status_banner.dart';
+import 'package:flare_im_design/src/tokens/flare_tokens.dart';
 
 void main() {
   List<FlareScreenShareAction> shown(
@@ -126,6 +127,26 @@ void main() {
   Widget host(FlareScreenShare child) => MaterialApp(
     home: Scaffold(body: SingleChildScrollView(child: child)),
   );
+
+  testWidgets('sharing uses the status tint for both fill and border', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(const FlareScreenShare(state: FlareScreenShareState.sharing)),
+    );
+    final tone = FlareColors.of(
+      tester.element(find.byType(FlareScreenShare)),
+    ).success;
+    final status = find.byWidgetPredicate((widget) {
+      if (widget is! Container) return false;
+      final decoration = widget.decoration;
+      return decoration is BoxDecoration &&
+          decoration.color == tone.withValues(alpha: FlareOpacity.tintWeak) &&
+          decoration.border?.top.color ==
+              tone.withValues(alpha: FlareOpacity.tintStrong);
+    });
+    expect(status, findsOneWidget);
+  });
 
   testWidgets('idle starts, sharing stops, busy blocks both', (tester) async {
     var starts = 0, stops = 0;

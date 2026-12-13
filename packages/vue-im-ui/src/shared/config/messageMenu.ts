@@ -13,13 +13,14 @@ export type MessageMenuActionId =
   | "pinSelf"
   | "unpin"
   | "preview"
-  | "downloadMedia"
-  | "openMediaFolder"
+  | "save"
+  | "locate"
   | "copy"
   | "mark"
-  | "delete";
+  | "deleteSelf";
 
-export type MessageMenuMediaAction = "downloadMedia" | "openMediaFolder";
+/** The media action a message offers: save its file, or show where the saved copy is. */
+export type MessageMenuMediaAction = "save" | "locate";
 
 export type MessageMenuActionsConfig = Partial<Record<MessageMenuActionId, boolean>>;
 
@@ -44,6 +45,11 @@ export interface MessageMenuResolveContext {
   isPinned: boolean;
   isFailed: boolean;
   hasDownloadableMedia: boolean;
+  /**
+   * The album picture the menu was opened on (zero-based), from a long press or a secondary click on it. Save and
+   * locate act on that picture alone; an album menu opened without one (the keyboard) offers neither (P6-8).
+   */
+  pictureIndex?: number;
 }
 
 /**
@@ -62,6 +68,11 @@ export interface MessageMenuConfig {
   ) => MessageMenuMediaAction | null | void;
   /** The core's availability for a message ({@link MessageMenuAvailability}). */
   availability?: MessageMenuAvailability;
+  /**
+   * Why a failed message cannot be retried now (offline): retry stays in place but disabled, and the failed badge and
+   * the menu say this (spec/message-receipt-vectors.json markRules.mark).
+   */
+  retryUnavailableReason?: string;
 }
 
 export const DEFAULT_MESSAGE_MENU_ACTIONS: Record<MessageMenuActionId, boolean> = {
@@ -76,11 +87,11 @@ export const DEFAULT_MESSAGE_MENU_ACTIONS: Record<MessageMenuActionId, boolean> 
   pinSelf: true,
   unpin: true,
   preview: true,
-  downloadMedia: true,
-  openMediaFolder: true,
+  save: true,
+  locate: true,
   copy: true,
   mark: true,
-  delete: true,
+  deleteSelf: true,
 };
 
 export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | undefined | null>): MessageMenuConfig {
@@ -88,6 +99,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
   const resolveVisibleList: NonNullable<MessageMenuConfig["resolveVisible"]>[] = [];
   const availabilityList: MessageMenuAvailability[] = [];
   let resolveMediaAction: MessageMenuConfig["resolveMediaAction"];
+  let retryUnavailableReason: string | undefined;
 
   for (const layer of layers) {
     if (!layer) continue;
@@ -95,6 +107,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
     if (layer.resolveVisible) resolveVisibleList.push(layer.resolveVisible);
     if (layer.resolveMediaAction) resolveMediaAction = layer.resolveMediaAction;
     if (layer.availability) availabilityList.push(layer.availability);
+    if (layer.retryUnavailableReason) retryUnavailableReason = layer.retryUnavailableReason;
   }
 
   // Every layer's snapshot narrows: an action one of them switches off stays off.
@@ -128,7 +141,7 @@ export function mergeMessageMenuConfig(...layers: Array<MessageMenuConfig | unde
           return Object.keys(merged).length > 0 ? merged : undefined;
         };
 
-  return { actions, resolveVisible, resolveMediaAction, availability };
+  return { actions, resolveVisible, resolveMediaAction, availability, retryUnavailableReason };
 }
 
 /**
@@ -174,10 +187,10 @@ const MENU_ACTION_LISTENERS: Partial<Record<MessageMenuActionId, string>> = {
   pinSelf: "onPin",
   unpin: "onPin",
   preview: "onPreview",
-  downloadMedia: "onMediaAction",
-  openMediaFolder: "onMediaAction",
+  save: "onMediaAction",
+  locate: "onMediaAction",
   mark: "onMark",
-  delete: "onDelete",
+  deleteSelf: "onDelete",
 };
 
 /**

@@ -3,6 +3,7 @@ package com.flare.im.ui
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -22,10 +23,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BrokenImage
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,19 +40,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import kotlinx.coroutines.launch
@@ -71,9 +82,10 @@ internal fun mediaDownloadKey(
     downloading: Boolean,
     saved: Boolean,
     canReveal: Boolean,
+    locateLabel: String = strings.showInFolder,
 ): FlareIconControlSpec? = when {
     !canDownload || downloading -> null
-    saved && canReveal -> FlareIconControlSpec("reveal", "folder", strings.showInFolder)
+    saved && canReveal -> FlareIconControlSpec("reveal", "folder", locateLabel)
     else -> FlareIconControlSpec("download", "download", strings.download)
 }
 
@@ -88,14 +100,37 @@ internal fun imagePreviewControls(
     downloading: Boolean,
     saved: Boolean = false,
     canReveal: Boolean = false,
+    locateLabel: String = strings.showInFolder,
 ): List<FlareIconControlSpec> =
     buildList {
         add(FlareIconControlSpec("close", "close", strings.imagePreviewClose))
-        mediaDownloadKey(strings, canDownload, downloading, saved, canReveal)?.let(::add)
+        mediaDownloadKey(strings, canDownload, downloading, saved, canReveal, locateLabel)?.let(::add)
     }
 
 /** How far a swipe down must travel before the preview closes: two touch targets. */
 private val DismissDistance = FlareSizes.touchTarget * 2
+
+/** Keep paging keys in the viewer at either end. Tab still traverses its controls. */
+internal fun imagePreviewKey(
+    key: Key,
+    type: KeyEventType,
+    pages: Boolean,
+    rtl: Boolean,
+    onClose: (() -> Unit)?,
+    onPrevious: (() -> Unit)?,
+    onNext: (() -> Unit)?,
+): Boolean {
+    val action = when (key) {
+        Key.Escape -> onClose ?: return false
+        Key.DirectionLeft, Key.DirectionRight -> {
+            if (!pages) return false
+            if ((key == Key.DirectionRight) != rtl) onNext else onPrevious
+        }
+        else -> return false
+    }
+    if (type == KeyEventType.KeyDown) action?.invoke()
+    return true
+}
 
 /**
  * Full-screen image viewer — download with progress. Spec: Media/ImagePreviewModal (`ImagePreview`).
@@ -109,8 +144,8 @@ private val DismissDistance = FlareSizes.touchTarget * 2
  * file in its folder); a saved picture without [onReveal] keeps the download key.
  *
  * In a gallery ([ImageGalleryPreview]) the preview says where it is ([galleryIndex] of [galleryCount]) and pages with
- * [onPrevious] and [onNext]: their controls at the sides, or a sideways swipe while unzoomed. A control with no
- * callback (the first or the last image) is disabled.
+ * [onPrevious] and [onNext] via the side controls, arrow keys or a sideways swipe while unzoomed. Escape closes.
+ * [footer] reserves space below the picture for page information and controls, outside the pan/zoom surface.
  */
 @Composable
 fun ImagePreview(
@@ -128,36 +163,35 @@ fun ImagePreview(
     onNext: (() -> Unit)? = null,
     saved: Boolean = false,
     onReveal: (() -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
 ) {
     if (!show) return
     val strings = flareStrings()
-    val reducedMotion = flareReducedMotion()
-    val scope = rememberCoroutineScope()
-    val close by rememberUpdatedState(onClose)
-    val previous by rememberUpdatedState(onPrevious)
-    val next by rememberUpdatedState(onNext)
+    val colors = flareColors()
+    val focus = remember { FocusRequester() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val pages = galleryIndex != null && (galleryCount ?: 0) > 1
-    // Built-in zoom (parity with iOS/Flutter): pinch 1x–4x, drag to pan when zoomed, double-tap toggles.
-    var scale by remember(imageSrc) { mutableFloatStateOf(1f) }
-    var offset by remember(imageSrc) { mutableStateOf(Offset.Zero) }
-    // A swipe down while unzoomed drags the image with it and closes past the distance.
-    var dragY by remember(imageSrc) { mutableFloatStateOf(0f) }
-    var attempt by remember(imageSrc) { mutableIntStateOf(0) }
-    var state by remember(imageSrc) { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
-    val source = remember(imageSrc) { flarePlayableMediaUrl(imageSrc) }
+    val transform = remember(imageSrc, galleryIndex) { PreviewTransform() }
     val dismissAfter = with(LocalDensity.current) { DismissDistance.toPx() }
-    FlareNativeBackEffect(enabled = onClose != null) { close?.invoke() }
+    FlareNativeBackEffect(enabled = onClose != null) { onClose?.invoke() }
+    LaunchedEffect(focus, galleryIndex) { focus.requestFocus() }
     // The backdrop thins to half as the swipe nears the distance, so the chat behind shows through.
+    val opacity = colors.mediaStage.alpha * (1f - (transform.dragY / dismissAfter).coerceIn(0f, 1f) / 2)
     Column(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 1f - (dragY / dismissAfter).coerceIn(0f, 1f) / 2))
+        Modifier.fillMaxSize().background(colors.mediaStage.copy(alpha = opacity))
+            .onPreviewKeyEvent { event ->
+                imagePreviewKey(event.key, event.type, pages, rtl, onClose, onPrevious, onNext)
+            }
+            .focusRequester(focus).focusable()
             .windowInsetsPadding(WindowInsets.safeDrawing),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.fillMaxWidth().background(Color.Black).padding(FlareSizes.spacingSm),
+            Modifier.fillMaxWidth().padding(FlareSizes.spacingSm),
             contentAlignment = Alignment.Center,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                imagePreviewControls(strings, canDownload = onDownload != null, downloading = downloading, saved = saved, canReveal = onReveal != null).forEach { control ->
+                imagePreviewControls(strings, onDownload != null, downloading, saved, onReveal != null, mediaLocateLabel()).forEach { control ->
                     when (control.id) {
                         "close" -> CircleButton(control, onClose)
                         "download" -> CircleButton(control, onDownload)
@@ -165,20 +199,58 @@ fun ImagePreview(
                     }
                     if (control.id == "close") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 }
-                if (onDownload != null && downloading) DownloadProgressRing(progressPct)
+                if (onDownload != null && downloading) DownloadProgressRing(progressPct, tint = colors.mediaOnStage)
             }
-            if (pages) {
+            if (galleryIndex != null && galleryCount != null && pages) {
                 Text(
-                    "${galleryIndex!! + 1} / $galleryCount",
-                    color = Color.White,
+                    "${galleryIndex + 1} / $galleryCount",
+                    color = colors.mediaOnStage,
                     fontSize = FlareSizes.fontSizeLg,
-                    modifier = Modifier.clearAndSetSemantics {
-                        contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount!!)
+                    modifier = Modifier.padding(horizontal = FlareSizes.touchTarget).clearAndSetSemantics {
+                        contentDescription = strings.imagePreviewPosition(galleryIndex + 1, galleryCount)
                     },
                 )
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+            key(imageSrc, galleryIndex) {
+                transform.Picture(imageSrc, loading, image, pages, dismissAfter, onClose, onPrevious, onNext)
+            }
+            if (pages) {
+                Box(Modifier.align(Alignment.CenterStart).padding(FlareSizes.spacingSm)) {
+                    CircleButton(FlareIconControlSpec("previous", "chevron-left", strings.imagePreviewPrevious, enabled = onPrevious != null), onPrevious)
+                }
+                Box(Modifier.align(Alignment.CenterEnd).padding(FlareSizes.spacingSm)) {
+                    CircleButton(FlareIconControlSpec("next", "chevron-right", strings.imagePreviewNext, enabled = onNext != null), onNext)
+                }
+            }
+        }
+        footer?.invoke()
+    }
+}
+
+/** A new page always opens at normal size, even if two pages use the same image source. */
+private class PreviewTransform {
+    var scale by mutableFloatStateOf(1f)
+    var dragY by mutableFloatStateOf(0f)
+    private var offset by mutableStateOf(Offset.Zero)
+
+    @Composable
+    fun Picture(
+        imageSrc: String,
+        loading: Boolean,
+        image: (@Composable () -> Unit)?,
+        pages: Boolean,
+        dismissAfter: Float,
+        onClose: (() -> Unit)?,
+        onPrevious: (() -> Unit)?,
+        onNext: (() -> Unit)?,
+    ) {
+        val reducedMotion = flareReducedMotion()
+        val scope = rememberCoroutineScope()
+        val close by rememberUpdatedState(onClose)
+        val previous by rememberUpdatedState(onPrevious)
+        val next by rememberUpdatedState(onNext)
         Box(
             Modifier.fillMaxSize()
                 .pointerInput(imageSrc) {
@@ -189,7 +261,7 @@ fun ImagePreview(
                         },
                     )
                 }
-                .pointerInput(imageSrc) {
+                .pointerInput(pages, dismissAfter) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         var swiping = false
@@ -237,8 +309,13 @@ fun ImagePreview(
                 translationX = offset.x
                 translationY = offset.y + dragY
             }
+            val tint = flareColors().mediaOnStage
+            val strings = flareStrings()
+            var attempt by remember { mutableIntStateOf(0) }
+            var state by remember { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
+            val source = remember(imageSrc) { flarePlayableMediaUrl(imageSrc) }
             when {
-                loading -> CircularProgressIndicator(color = Color.White)
+                loading -> BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
                 image != null -> Box(transform) { image() }
                 source != null && state !is AsyncImagePainter.State.Error -> {
                     key(attempt) {
@@ -251,23 +328,14 @@ fun ImagePreview(
                         )
                     }
                     if (state is AsyncImagePainter.State.Loading || state is AsyncImagePainter.State.Empty) {
-                        CircularProgressIndicator(color = Color.White)
+                        BusySpinner(FlareSizes.iconSizeXl, tint, strings.loading)
                     }
                 }
                 source != null -> ImagePreviewFailed(strings) { state = AsyncImagePainter.State.Empty; attempt++ }
                 // An address the preview may not load: nothing to retry.
                 imageSrc.isNotBlank() -> ImagePreviewFailed(strings, onRetry = null)
-                else -> Icon(Icons.Outlined.BrokenImage, null, Modifier.size(64.dp), tint = Color.White.copy(alpha = 0.5f))
+                else -> Icon(Icons.Outlined.BrokenImage, null, Modifier.size(FlareSizes.iconSizeXl), tint = tint.copy(alpha = FlareOpacity.muted))
             }
-        }
-        if (pages) {
-            Box(Modifier.align(Alignment.CenterStart).padding(FlareSizes.spacingSm)) {
-                PagingButton(FlareIconControlSpec("previous", "chevron-left", strings.imagePreviewPrevious, enabled = onPrevious != null), onPrevious)
-            }
-            Box(Modifier.align(Alignment.CenterEnd).padding(FlareSizes.spacingSm)) {
-                PagingButton(FlareIconControlSpec("next", "chevron-right", strings.imagePreviewNext, enabled = onNext != null), onNext)
-            }
-        }
         }
     }
 }
@@ -287,21 +355,22 @@ internal fun DownloadProgressRing(
 ) {
     val strings = flareStrings()
     val pct = progressPct.coerceIn(0, 100)
+    val fraction = transferFraction(pct, downloading = true)
     Box(
-        Modifier.size(FlareSizes.touchTarget).semantics(mergeDescendants = true) { contentDescription = strings.downloading },
+        Modifier.size(FlareSizes.touchTarget).clearAndSetSemantics {
+            contentDescription = strings.downloading
+            progressBarRangeInfo = fraction?.let { ProgressBarRangeInfo(it.toFloat(), 0f..1f) }
+                ?: ProgressBarRangeInfo.Indeterminate
+        },
         contentAlignment = Alignment.Center,
     ) {
-        if (pct > 0) {
-            CircularProgressIndicator(progress = { pct / 100f }, modifier = Modifier.size(ringSize), color = tint, strokeWidth = 2.dp)
-            if (showPercent) {
-                Text(
-                    "$pct", color = tint,
-                    fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp),
-                    modifier = Modifier.clearAndSetSemantics {},
-                )
-            }
-        } else {
-            CircularProgressIndicator(modifier = Modifier.size(ringSize), color = tint, strokeWidth = 2.dp)
+        BusySpinner(ringSize, tint, value = fraction)
+        if (fraction != null && showPercent) {
+            Text(
+                "$pct", color = tint,
+                fontSize = FlareSizes.fontSizeXs,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
         }
     }
 }
@@ -309,71 +378,63 @@ internal fun DownloadProgressRing(
 /** An image that did not load: the broken-image mark, the reason, and retry when [onRetry] can help. */
 @Composable
 private fun ImagePreviewFailed(strings: FlareStrings, onRetry: (() -> Unit)?) {
+    val tint = flareColors().mediaOnStage
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
-        Icon(Icons.Outlined.BrokenImage, null, Modifier.size(FlareSizes.iconSizeXl), tint = Color.White.copy(alpha = FlareOpacity.muted))
-        Text(strings.imageLoadFailed, color = Color.White, fontSize = FlareSizes.fontSizeLg.value.sp, textAlign = TextAlign.Center)
+        Icon(Icons.Outlined.BrokenImage, null, Modifier.size(FlareSizes.iconSizeXl), tint = tint.copy(alpha = FlareOpacity.muted))
+        Text(strings.imageLoadFailed, color = tint, fontSize = FlareSizes.fontSizeLg, textAlign = TextAlign.Center)
         if (onRetry != null) Button(label = strings.retry, variant = FlareButtonVariant.Secondary, size = FlareControlSize.Lg, onClick = onRetry)
     }
 }
 
-/** A white glyph on a translucent disc the size of the touch target — the same chrome as [VideoPlayer]'s close. */
+/** A glyph on a translucent disc the size of the touch target. */
 @Composable
 private fun CircleButton(control: FlareIconControlSpec, onClick: (() -> Unit)?) {
-    FlareIconControl(label = control.label, onClick = onClick, enabled = control.enabled) {
-        Box(Modifier.matchParentSize().clip(CircleShape).background(Color.White.copy(alpha = 0.25f)))
-        Icon(flareIconVector(control.icon), null, tint = Color.White)
-    }
-}
-
-/**
- * A paging key. At the first or the last image there is nowhere to go, and the key says so rather than disappearing
- * from TalkBack while still drawn: it stays named, is disabled and dims, as the other three kits' keys do.
- */
-@Composable
-private fun PagingButton(control: FlareIconControlSpec, onClick: (() -> Unit)?) {
+    val tint = flareColors().mediaOnStage
+    // Keep disabled paging keys named and focusable by TalkBack at the ends of the gallery.
     FlareIconControl(
         label = control.label,
-        onClick = onClick ?: {},
-        enabled = onClick != null,
-        modifier = Modifier.flareDimmed(if (onClick != null) 1f else FlareOpacity.disabled),
+        onClick = if (control.enabled) onClick else ({}),
+        enabled = control.enabled,
+        modifier = Modifier.navigationFocusRing().flareDimmed(if (control.enabled) 1f else FlareOpacity.disabled),
     ) {
-        Box(Modifier.matchParentSize().clip(CircleShape).background(Color.White.copy(alpha = 0.25f)))
-        Icon(flareIconVector(control.icon), null, tint = Color.White)
+        Box(Modifier.matchParentSize().clip(CircleShape).background(tint.copy(alpha = FlareOpacity.tintStrong)))
+        Icon(flareIconVector(control.icon), null, tint = tint)
     }
 }
 
-/**
- * A conversation's image gallery: [ImagePreview] of one of [sources] at a time, starting at [initialIndex], paging to
- * its neighbours with the side controls or a sideways swipe, and saying where it is. Each image opens fresh at normal
- * size. With [onDownload] the download key downloads the image on screen (its index in [sources]); the key follows
- * [stateOf] that page — progress while it downloads, and once saved the folder that hands the page to [onReveal].
- */
+/** The current page supplies the picture, labels, thumbnail selection and save or reveal target together. */
 @Composable
 internal fun ImageGalleryPreview(
-    sources: List<String>,
-    initialIndex: Int,
+    gallery: FlareTimelineGallery?,
+    initial: FlareMediaPresentation.Gallery,
     onClose: () -> Unit,
-    onDownload: ((Int) -> Unit)? = null,
-    onReveal: ((Int) -> Unit)? = null,
-    stateOf: (Int) -> FlareMediaDownloadState? = { null },
+    stateOf: (String?) -> FlareMediaDownloadState? = { null },
 ) {
-    if (sources.isEmpty()) return
-    var index by remember(sources) { mutableIntStateOf(initialIndex.coerceIn(0, sources.lastIndex)) }
-    val state = stateOf(index)
-    key(index) {
-        ImagePreview(
-            show = true,
-            imageSrc = sources[index],
-            downloading = state?.isDownloading == true,
-            progressPct = state?.progressPct ?: 0,
-            onClose = onClose,
-            onDownload = onDownload?.let { download -> { download(index) } },
-            galleryIndex = index,
-            galleryCount = sources.size,
-            onPrevious = if (index > 0) ({ index -= 1 }) else null,
-            onNext = if (index < sources.lastIndex) ({ index += 1 }) else null,
-            saved = state?.isSaved == true,
-            onReveal = onReveal?.let { reveal -> { reveal(index) } },
-        )
+    var selection by remember(initial) { mutableStateOf(initial) }
+    val page = gallery?.page(selection)
+    if (gallery == null || page == null) {
+        LaunchedEffect(Unit) { onClose() }
+        return
     }
+    val state = stateOf(page.stateKey)
+    val items = gallery.items
+    fun select(index: Int) { selection = items[index].selection }
+    ImagePreview(
+        show = true,
+        imageSrc = page.item.source,
+        downloading = state?.isDownloading == true,
+        progressPct = state?.progressPct ?: 0,
+        onClose = onClose,
+        onDownload = page.onDownload,
+        galleryIndex = page.index,
+        galleryCount = items.size,
+        onPrevious = if (page.index > 0) ({ select(page.index - 1) }) else null,
+        onNext = if (page.index < items.lastIndex) ({ select(page.index + 1) }) else null,
+        saved = state?.isSaved == true,
+        onReveal = page.onReveal,
+        footer = {
+            MediaDownloadFeedback(state, page.onDownload)
+            ImageGalleryStrip(items, page.index, ::select)
+        },
+    )
 }

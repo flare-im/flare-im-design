@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.gradle.api.tasks.PathSensitivity
+import groovy.json.JsonSlurper
 
 plugins {
     id("com.android.library") version "8.7.3"
@@ -12,6 +13,15 @@ plugins {
 group = "com.flare.im"
 version = "1.0.0"
 
+// The launch window needs the same surface as FlareScreen before Compose can draw it.
+val designTokens = JsonSlurper().parseText(providers.fileContents(
+    layout.projectDirectory.file("../../tokens/tokens.json")
+).asText.get()) as Map<*, *>
+fun primaryBackground(tokens: Map<*, *>): String {
+    val colors = tokens["colors"] as Map<*, *>
+    return (colors["bg"] as Map<*, *>)["primary"] as String
+}
+
 android {
     sourceSets.getByName("androidTest").assets.srcDir("../../spec")
     namespace = "com.flare.im.ui"
@@ -19,6 +29,8 @@ android {
 
     defaultConfig {
         minSdk = 26
+        resValue("color", "flare_bg_primary", primaryBackground(designTokens))
+        resValue("color", "flare_bg_primary_dark", primaryBackground(designTokens["dark"] as Map<*, *>))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

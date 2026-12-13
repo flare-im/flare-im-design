@@ -14,16 +14,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -266,7 +264,7 @@ fun SearchDateRangeFilter(
 
         if (invalid) {
             Row(verticalAlignment = Alignment.Top) {
-                FlareIcon("warning", size = 16.dp, tint = colors.warningText)
+                FlareIcon("warning", size = FlareSizes.iconSizeSm, tint = colors.warningText)
                 Spacer(Modifier.width(FlareSizes.spacingXs))
                 Text(invalidText, color = colors.warningText, fontSize = FlareSizes.fontSizeMd.value.sp)
             }
@@ -280,21 +278,14 @@ fun SearchDateRangeFilter(
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             )
             if (onClear != null && !unrestricted) {
-                OutlinedButton(
-                    onClick = { onClear() },
-                    enabled = !disabled,
-                    shape = RoundedCornerShape(FlareSizes.radiusMd),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = colors.textPrimary,
-                        disabledContentColor = colors.textDisabled,
-                    ),
-                    modifier = Modifier.defaultMinSize(
-                        minWidth = FlareSizes.touchTarget,
-                        minHeight = FlareSizes.touchTarget,
-                    ),
-                ) {
-                    Text(clearText, fontSize = FlareSizes.fontSizeMd.value.sp)
-                }
+                Button(
+                    label = clearText,
+                    variant = FlareButtonVariant.Secondary,
+                    size = FlareControlSize.Sm,
+                    disabled = disabled,
+                    maintainTouchTarget = true,
+                    onClick = onClear,
+                )
             }
         }
     }
@@ -337,7 +328,7 @@ private fun DateField(
                 ) {
                     FlareIcon(
                         "close",
-                        size = 14.dp,
+                        size = FlareSizes.iconSizeXs,
                         tint = if (disabled) colors.textDisabled else colors.textSecondary,
                     )
                 }
@@ -380,7 +371,7 @@ private fun Chip(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            FlareIcon(icon, size = 16.dp, tint = foreground)
+            FlareIcon(icon, size = FlareSizes.iconSizeSm, tint = foreground)
             Spacer(Modifier.width(FlareSizes.spacingXs))
         }
         Text(label, color = foreground, fontSize = FlareSizes.fontSizeLg.value.sp)

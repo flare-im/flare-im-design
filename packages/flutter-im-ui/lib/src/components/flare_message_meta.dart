@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../models/message_lifecycle.dart';
@@ -11,19 +13,22 @@ enum FlareMessageMetaDensity { compact, normal }
 
 /// Stable metadata row for time, mutation, ephemeral state and the outgoing
 /// receipt (spec MessageMeta; placement in
-/// `spec/message-meta-placement-vectors.json`, receipt in
+/// `spec/message-meta-placement-vectors.json`, receipt in `markRules` of
 /// `spec/message-receipt-vectors.json`).
 ///
 /// [placement] says where the row sits; the bubble lays it out. Under
 /// bare media and cards ([FlareMessageMetaPlacement.below]) the row uses the
-/// default palette and a failure is the text key "发送失败，重试" before the
-/// time instead of the failed glyph. Inside a bubble [tint] is the on-bubble
-/// colour of an outgoing message, and the failed glyph is the retry control.
+/// default palette. Inside a bubble [tint] is the on-bubble colour of an
+/// outgoing message. A failed status draws the failed badge here only when the
+/// row stands alone: [FlareMessageBubble] draws it outside the bubble.
 ///
-/// [readSummary] (the viewer's own group message) replaces the check of a sent
-/// or read message with "N 人未读" / "全部已读"; with [onReadReceiptOpen] it is
-/// a text key. Every key here answers a tap anywhere in its
-/// `layout.touchTarget` square ([FlareHitSlop]).
+/// In a [group] a valid [readSummary] of a sent or read message draws the read
+/// ring (`sizes.component.readReceiptRingSize`) after the time — an empty ring,
+/// a sector growing clockwise from 12 o'clock, a solid circle with a check —
+/// in [tint] on a bubble and the read colour elsewhere, its summary ("2 人已读，
+/// 3 人未读") on hover. With [onReadReceiptOpen] it is a button (click, Enter or
+/// Space) that answers a tap anywhere in its `layout.touchTarget` square
+/// ([FlareHitSlop]). A group message without a ring shows a single check.
 class FlareMessageMeta extends StatelessWidget {
   const FlareMessageMeta({
     super.key,
@@ -34,42 +39,43 @@ class FlareMessageMeta extends StatelessWidget {
     this.ephemeral = FlareMessageEphemeralState.none,
     this.density = FlareMessageMetaDensity.compact,
     this.placement = FlareMessageMetaPlacement.bubbleFooter,
+    this.group = false,
     this.readSummary,
     this.wrap = false,
     this.tint,
-    this.readTint,
     this.onResend,
+    this.resendDisabledReason,
     this.onReadReceiptOpen,
   });
 
   final String timestamp;
   final bool edited;
 
-  /// The receipt; null for incoming messages (no glyph, no summary).
+  /// The receipt; null for incoming messages (no mark, no ring).
   final FlareMessageDeliveryStatus? status;
   final FlareMessageLifecycle? lifecycle;
   final FlareMessageEphemeralState ephemeral;
   final FlareMessageMetaDensity density;
   final FlareMessageMetaPlacement placement;
+
+  /// The message is in a group conversation: a read ring or a single check.
+  final bool group;
   final FlareMessageReadSummary? readSummary;
 
   /// Allow metadata to wrap when a narrow shared reaction footer needs it.
   final bool wrap;
 
-  /// The text and glyph colour on an outgoing bubble; null is the default
-  /// palette (`message.metaForeground`).
+  /// The text and mark colour on an outgoing bubble; null is the default
+  /// palette (`message.metaForeground`, the read ring in `status.read`).
   final Color? tint;
-
-  /// The all-read colour on an outgoing bubble; null is `status.read`.
-  final Color? readTint;
   final VoidCallback? onResend;
+
+  /// Why a failed message cannot be retried now (see [FlareMessageStatus]).
+  final String? resendDisabledReason;
   final VoidCallback? onReadReceiptOpen;
 
-  /// The "发送失败，重试" key under a card or media.
-  static const Key retryTextKey = ValueKey('flare-message-meta-retry');
-
-  /// The group receipt glyph.
-  static const Key readSummaryKey = ValueKey('flare-message-meta-read-summary');
+  /// The group read ring.
+  static const Key readRingKey = ValueKey('flare-message-meta-read-ring');
 
   String _ephemeralLabel(
     FlareStrings strings,
@@ -95,7 +101,8 @@ class FlareMessageMeta extends StatelessWidget {
     ];
     final below = placement == FlareMessageMetaPlacement.below;
     // Under a card or media the meta never takes the bubble's colours.
-    final color = (below ? null : tint) ?? colors.messageMetaForeground;
+    final onBubble = below ? null : tint;
+    final color = onBubble ?? colors.messageMetaForeground;
     final gap = density == FlareMessageMetaDensity.compact
         ? FlareSizes.spacingXs
         : FlareSizes.spacing2xs;
@@ -114,12 +121,10 @@ class FlareMessageMeta extends StatelessWidget {
         : flareMessageReceiptPresentation(
             self: true,
             status: state,
-            group: readSummary != null,
+            group: group,
             readSummary: readSummary,
           );
-    final failedText = below && state == FlareMessageDeliveryStatus.failed;
     final children = <Widget>[
-      if (failedText) _retryText(strings, colors),
       if (labels.isNotEmpty)
         Text(
           labels.join(' · '),
@@ -128,14 +133,18 @@ class FlareMessageMeta extends StatelessWidget {
           softWrap: largeText,
           style: textStyle,
         ),
-      if (receipt.summary case final summary?)
-        _summary(strings, summary)
-      else if (state != null && !failedText)
+      if (receipt.ring case final ring?)
+        _ring(context, strings, ring, onBubble ?? colors.messageStatusRead)
+      else if (receipt.mark case final mark?)
         FlareMessageStatus(
-          status: state,
+          // A group message without a ring keeps the single check.
+          status: mark == FlareMessageReceiptMark.check
+              ? FlareMessageDeliveryStatus.sent
+              : state!,
           variant: FlareMessageStatusVariant.compact,
-          tint: below ? null : tint,
+          tint: onBubble,
           onResend: onResend,
+          resendDisabledReason: resendDisabledReason,
         ),
     ];
 
@@ -160,49 +169,46 @@ class FlareMessageMeta extends StatelessWidget {
     );
   }
 
-  /// "发送失败，重试" in `status.failed`: a key when the host can resend, plain
-  /// text otherwise.
-  Widget _retryText(FlareStrings strings, FlareColors colors) {
-    final text = Text(
-      strings.messageSendFailedRetry,
-      maxLines: 1,
-      style: TextStyle(
-        color: colors.messageStatusFailed,
-        fontSize: FlareSizes.fontSizeXs,
-        height: FlareSizes.lineHeightTight,
-        fontWeight: FontWeight.w500,
-      ),
-    );
-    final resend = onResend;
-    if (resend == null) {
-      return KeyedSubtree(key: retryTextKey, child: text);
-    }
-    return Semantics(
-      button: true,
-      label: strings.messageSendFailedRetry,
-      excludeSemantics: true,
-      child: _action(retryTextKey, resend, text),
-    );
-  }
-
-  Widget _summary(FlareStrings strings, FlareMessageReadSummaryText summary) {
-    final below = placement == FlareMessageMetaPlacement.below;
-    final glyph = ExcludeSemantics(
-      child: FlareMessageStatus(
-        status: summary.allRead
-            ? FlareMessageDeliveryStatus.read
-            : FlareMessageDeliveryStatus.sent,
-        variant: FlareMessageStatusVariant.compact,
-        tint: below ? null : (summary.allRead ? readTint : tint),
+  Widget _ring(
+    BuildContext context,
+    FlareStrings strings,
+    FlareMessageReadRing ring,
+    Color color,
+  ) {
+    final label = ring.label(strings);
+    // Hover only: a long press on the ring still opens the message menu.
+    final glyph = Tooltip(
+      message: label,
+      triggerMode: TooltipTriggerMode.manual,
+      excludeFromSemantics: true,
+      child: CustomPaint(
+        size: const Size.square(FlareSizes.componentReadReceiptRingSize),
+        painter: _ReadRingPainter(
+          state: ring.state,
+          fraction: ring.fraction,
+          color: color,
+        ),
       ),
     );
     final open = onReadReceiptOpen;
+    if (open == null) {
+      return Semantics(
+        image: true,
+        label: label,
+        excludeSemantics: true,
+        child: KeyedSubtree(key: readRingKey, child: glyph),
+      );
+    }
+    final locale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
     return Semantics(
-      button: open != null,
-      label: summary.text(strings),
-      child: open == null
-          ? KeyedSubtree(key: readSummaryKey, child: glyph)
-          : _action(readSummaryKey, open, glyph),
+      button: true,
+      label: ring.button(strings, locale: locale),
+      excludeSemantics: true,
+      child: _action(
+        readRingKey,
+        open,
+        _FocusRing(onActivate: open, child: glyph),
+      ),
     );
   }
 
@@ -232,4 +238,107 @@ class FlareMessageMeta extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A keyboard stop around the read ring: Enter or Space opens the read list,
+/// with the focus ring drawn while the keyboard is in use.
+class _FocusRing extends StatefulWidget {
+  const _FocusRing({required this.onActivate, required this.child});
+
+  final VoidCallback onActivate;
+  final Widget child;
+
+  @override
+  State<_FocusRing> createState() => _FocusRingState();
+}
+
+class _FocusRingState extends State<_FocusRing> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => FocusableActionDetector(
+    onShowFocusHighlight: (value) => setState(() => _focused = value),
+    actions: {
+      ActivateIntent: CallbackAction<ActivateIntent>(
+        onInvoke: (_) {
+          widget.onActivate();
+          return null;
+        },
+      ),
+    },
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: _focused
+            ? Border.all(color: FlareColors.of(context).focusRing, width: 2)
+            : null,
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
+/// The read ring: [FlareMessageReadRingState.none] an empty ring, partial a
+/// sector of [fraction] growing clockwise from 12 o'clock inside it, all a
+/// solid circle with its check cut out (the surface shows through).
+class _ReadRingPainter extends CustomPainter {
+  const _ReadRingPainter({
+    required this.state,
+    required this.fraction,
+    required this.color,
+  });
+
+  final FlareMessageReadRingState state;
+  final double fraction;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final outer = size.shortestSide / 2;
+    final stroke = size.shortestSide / 10;
+    final fill = Paint()..color = color;
+    if (state == FlareMessageReadRingState.all) {
+      final scale = size.shortestSide / 16;
+      canvas.saveLayer(Offset.zero & size, Paint());
+      canvas.drawCircle(center, outer, fill);
+      canvas.drawPath(
+        Path()
+          ..moveTo(4.5 * scale, 8.25 * scale)
+          ..lineTo(7 * scale, 10.75 * scale)
+          ..lineTo(11.5 * scale, 5.5 * scale),
+        Paint()
+          ..blendMode = BlendMode.clear
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.75 * scale
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      canvas.restore();
+      return;
+    }
+    canvas.drawCircle(
+      center,
+      outer - stroke / 2,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
+    if (state == FlareMessageReadRingState.partial) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: outer - stroke * 2),
+        -math.pi / 2,
+        2 * math.pi * fraction,
+        true,
+        fill,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ReadRingPainter oldDelegate) =>
+      oldDelegate.state != state ||
+      oldDelegate.fraction != fraction ||
+      oldDelegate.color != color;
 }

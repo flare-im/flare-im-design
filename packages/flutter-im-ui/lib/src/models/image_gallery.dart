@@ -15,7 +15,7 @@ String? flareMediaDownloadStateKey(
   if (message.content case FlareImageGroupContent(:final images)) {
     if (content is! FlareImageContent) return null;
     final index = images.indexOf(content);
-    return index < 0 ? null : '${message.id}#image:$index';
+    return index < 0 ? null : flareAlbumPictureKey(message.id, index);
   }
   return switch (content) {
     FlareImageContent() ||
@@ -25,6 +25,10 @@ String? flareMediaDownloadStateKey(
   };
 }
 
+/// The download state key of picture [index] of album message [messageId].
+String flareAlbumPictureKey(String messageId, int index) =>
+    '$messageId#image:$index';
+
 /// One picture of the gallery: the message it belongs to, its place in that
 /// message (an album's image index; 0 for an image message), and the picture.
 class FlareImageGalleryItem {
@@ -32,11 +36,18 @@ class FlareImageGalleryItem {
     required this.messageId,
     required this.index,
     required this.image,
+    this.senderName,
+    this.timeLabel,
   });
 
   final String messageId;
   final int index;
   final FlareImageContent image;
+
+  /// Who sent the message and when, as the timeline shows them: the preview
+  /// names them at its top.
+  final String? senderName;
+  final String? timeLabel;
 
   /// The address the preview loads: the host-resolved local copy
   /// ([FlareImageContent.localPath], not on the web), else the full-size
@@ -64,6 +75,8 @@ List<FlareImageGalleryItem> flareImageGalleryItems(
         messageId: message.id,
         index: index,
         image: images[index],
+        senderName: message.senderName,
+        timeLabel: message.timeLabel,
       );
       if (item.source.isNotEmpty) items.add(item);
     }

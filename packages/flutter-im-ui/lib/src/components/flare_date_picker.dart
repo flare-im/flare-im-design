@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../models/directory_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_bottom_sheet.dart';
 import 'flare_icon.dart';
 import 'icon_control.dart';
+import 'picker_field.dart';
 
 /// A token-styled date picker — a pill trigger (bgSecondary, borderPrimary) with
 /// a calendar leading icon and a `YYYY-MM-DD` value, styled identically to
@@ -63,37 +65,16 @@ class _FlareDatePickerState extends State<FlareDatePicker> {
   String get _todayLabel => widget.todayLabel ?? FlareStrings.of(context).today;
   bool _open = false;
 
-  double get _height => switch (widget.size) {
-    FlareControlSize.sm => 32,
-    FlareControlSize.md => 40,
-    FlareControlSize.lg => 48,
-  };
-
-  double get _hPad => switch (widget.size) {
-    FlareControlSize.sm => 10,
-    FlareControlSize.md => 12,
-    FlareControlSize.lg => 14,
-  };
-
-  double get _fontSize => switch (widget.size) {
-    FlareControlSize.sm => 13,
-    FlareControlSize.md => 14,
-    FlareControlSize.lg => 15,
-  };
-
   Future<void> _openSheet() async {
     if (widget.disabled) return;
     setState(() => _open = true);
     final colors = FlareColors.of(context);
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      barrierColor: FlareColors.of(context).scrim,
-      isScrollControlled: true,
+    final picked = await FlareBottomSheet.show<String>(
+      context,
+      presentation: FlareSheetPresentation.sheet,
+      title: widget.title ?? widget.placeholder,
       builder: (ctx) => _DateSheet(
         value: widget.value,
-        title: widget.title ?? widget.placeholder,
         min: widget.min,
         max: widget.max,
         cancelLabel: _cancelLabel,
@@ -108,62 +89,19 @@ class _FlareDatePickerState extends State<FlareDatePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
-    final hasValue = widget.value.isNotEmpty;
-
-    return Opacity(
-      opacity: widget.disabled ? 0.55 : 1,
-      child: MouseRegion(
-        cursor: widget.disabled
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: _openSheet,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            height: _height,
-            padding: EdgeInsets.symmetric(horizontal: _hPad),
-            constraints: const BoxConstraints(minWidth: 150),
-            decoration: BoxDecoration(
-              color: colors.bgSecondary,
-              borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-              border: Border.all(
-                color: _open ? colors.primary : colors.borderPrimary,
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.calendar_today,
-                  size: 16,
-                  color: colors.textTertiary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    hasValue ? widget.value : (widget.placeholder ?? ''),
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: _fontSize,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: hasValue
-                          ? colors.textPrimary
-                          : colors.textTertiary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FlarePickerField(
+    value: widget.value.isEmpty ? null : widget.value,
+    placeholder: widget.placeholder,
+    size: widget.size,
+    minWidth: FlareSizes.componentDateFieldMinWidth,
+    disabled: widget.disabled,
+    open: _open,
+    icon: 'calendar',
+    onOpen: _openSheet,
+  );
 }
 
-/// The modal bottom sheet content: rounded top corners, a drag grip, an optional
-/// centered title, a month calendar (‹ month-label › nav header, weekday row,
+/// The body of a kit bottom sheet: a month calendar (‹ month-label › nav header, weekday row,
 /// 7-column day grid), and a [cancelLabel] / [todayLabel] footer. Manages its
 /// own view month + temporary selection, initialised from [value]. Tapping a day
 /// pops the chosen `"YYYY-MM-DD"`; [todayLabel] jumps to and selects today then
@@ -171,7 +109,6 @@ class _FlareDatePickerState extends State<FlareDatePicker> {
 class _DateSheet extends StatefulWidget {
   const _DateSheet({
     required this.value,
-    required this.title,
     required this.min,
     required this.max,
     required this.cancelLabel,
@@ -182,7 +119,6 @@ class _DateSheet extends StatefulWidget {
   });
 
   final String value;
-  final String? title;
   final String? min;
   final String? max;
   final String cancelLabel;
@@ -257,94 +193,26 @@ class _DateSheetState extends State<_DateSheet> {
   @override
   Widget build(BuildContext context) {
     final colors = widget.colors;
-    final bottomInset = MediaQuery.of(context).padding.bottom;
-    final title = widget.title;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.bgPrimary,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(FlareSizes.radius2xl),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF151220).withValues(alpha: 0.22),
-            blurRadius: 32,
-            offset: const Offset(0, -8),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingMd),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _monthHeader(colors),
+          _weekdayRow(colors),
+          const SizedBox(height: FlareSizes.spacingXs),
+          _dayGrid(colors),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: FlareSizes.spacing2sm,
+            ),
+            child: FlarePickerActions(
+              cancelLabel: widget.cancelLabel,
+              actionLabel: widget.todayLabel,
+              onAction: _goToday,
+            ),
           ),
         ],
-      ),
-      padding: EdgeInsets.fromLTRB(
-        12,
-        8,
-        12,
-        FlareSizes.spacing2sm + bottomInset,
-      ),
-      // Scrolls when large text makes the month taller than the screen (a
-      // phone in landscape, a short window) instead of overflowing.
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Drag grip.
-            Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.fromLTRB(
-                0,
-                FlareSizes.spacing2xs,
-                0,
-                FlareSizes.spacingXs,
-              ),
-              decoration: BoxDecoration(
-                color: colors.borderPrimary,
-                borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-              ),
-            ),
-            if (title != null && title.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: colors.textTertiary,
-                  ),
-                ),
-              ),
-            // The month header is a touch target tall; its lower half is the gap
-            // above the weekday row.
-            _monthHeader(colors),
-            _weekdayRow(colors),
-            const SizedBox(height: 4),
-            _dayGrid(colors),
-            // Footer: 取消 / 今天.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 12, 0, 2),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _footerButton(
-                      label: widget.cancelLabel,
-                      primary: false,
-                      onTap: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _footerButton(
-                      label: widget.todayLabel,
-                      primary: true,
-                      onTap: _goToday,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -370,7 +238,7 @@ class _DateSheetState extends State<_DateSheet> {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: FlareSizes.fontSizeLg,
               fontWeight: FontWeight.w600,
               fontFeatures: const [FontFeature.tabularFigures()],
               color: colors.textPrimary,
@@ -397,8 +265,8 @@ class _DateSheetState extends State<_DateSheet> {
       label: label,
       onTap: onTap,
       child: Container(
-        width: 32,
-        height: 32,
+        width: FlareSizes.controlHeightSm,
+        height: FlareSizes.controlHeightSm,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
@@ -423,7 +291,7 @@ class _DateSheetState extends State<_DateSheet> {
               child: Text(
                 w,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: FlareSizes.fontSizeSm,
                   fontWeight: FontWeight.w500,
                   color: colors.textTertiary,
                 ),
@@ -451,8 +319,8 @@ class _DateSheetState extends State<_DateSheet> {
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
       crossAxisCount: 7,
-      mainAxisSpacing: 2,
-      crossAxisSpacing: 2,
+      mainAxisSpacing: FlareSizes.spacing3xs,
+      crossAxisSpacing: FlareSizes.spacing3xs,
       children: [for (final d in cells) _dayCell(d, colors)],
     );
   }
@@ -499,7 +367,7 @@ class _DateSheetState extends State<_DateSheet> {
         child: Text(
           '$day',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: FlareSizes.fontSizeLg,
             fontWeight: weight,
             fontFeatures: const [FontFeature.tabularFigures()],
             color: textColor,
@@ -509,40 +377,12 @@ class _DateSheetState extends State<_DateSheet> {
     );
 
     if (disabled) {
-      return Opacity(opacity: 0.32, child: cell);
+      return Opacity(opacity: FlareOpacity.disabled, child: cell);
     }
     return GestureDetector(
       onTap: () => Navigator.of(context).pop(s),
       behavior: HitTestBehavior.opaque,
       child: cell,
-    );
-  }
-
-  Widget _footerButton({
-    required String label,
-    required bool primary,
-    required VoidCallback onTap,
-  }) {
-    final colors = widget.colors;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: primary ? colors.primary : colors.bgSecondary,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: primary ? Colors.white : colors.textSecondary,
-          ),
-        ),
-      ),
     );
   }
 }

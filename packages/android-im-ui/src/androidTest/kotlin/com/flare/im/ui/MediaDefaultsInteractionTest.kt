@@ -204,7 +204,8 @@ class MediaDefaultsInteractionTest {
         var released = false
         override val positionMs: Int = 0
         override fun open(url: String, onPrepared: (durationMs: Int) -> Unit, onCompleted: () -> Unit, onError: () -> Unit) { prepared = onPrepared }
-        override fun start() {}
+        override fun start(speed: Double) {}
+        override fun seekTo(positionMs: Int) {}
         override fun pause() {}
         override fun release() { released = true }
     }

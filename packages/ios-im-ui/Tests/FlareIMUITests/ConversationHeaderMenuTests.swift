@@ -60,9 +60,7 @@ final class ConversationHeaderMenuTests: XCTestCase {
     func testChoosingAMenuItemDispatchesItsAction() throws {
         var dispatched: [String] = []
         let strings = FlareStrings()
-        // 菜单内容由 kit 自绘并挂在 popover 里(系统 Menu 有 ~250pt 最小宽,四端对不齐),
-        // 从页头这一层已经钻不进条目。改走页头自己的映射函数重建同一份菜单再点 ——
-        // 断言的行为(选中即派发、禁用项永不派发)一条没少。
+        // Inspect the anchored keyboard menu’s real rows, using the same action mapping as the header.
         func menu(_ actions: [ConversationHeaderAction], label: String) throws -> InspectableView<ViewType.ClassifiedView> {
             let items = actions.map { ConversationHeaderView.menuItem($0, kind: group.kind, strings: strings) }
             let view = ActionMenuView(
@@ -70,7 +68,7 @@ final class ConversationHeaderMenuTests: XCTestCase {
                 accessibilityLabel: label,
                 onSelect: { id in if let a = actions.first(where: { $0.id == id }) { dispatched.append(a.id) } },
                 label: { EmptyView() })
-            return try view.sheet(ActionMenuRules.sections(items)).inspect()
+            return try view.panel(.openActions).rows.inspect()
         }
         // 分组用 kit 自己的解析 + 分区,与页头同一条路径,不在测试里复刻一份 placement 规则。
         let regions = ConversationHeaderView.regions(

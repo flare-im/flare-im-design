@@ -46,6 +46,21 @@ class _FakePlayer extends ValueNotifier<VideoPlayerValue>
     if (!disposed) value = value.copyWith(isPlaying: false);
   }
 
+  final seeks = <Duration>[];
+  final speeds = <double>[];
+
+  @override
+  Future<void> seekTo(Duration position) async {
+    seeks.add(position);
+    value = value.copyWith(position: position);
+  }
+
+  @override
+  Future<void> setPlaybackSpeed(double speed) async {
+    speeds.add(speed);
+    value = value.copyWith(playbackSpeed: speed);
+  }
+
   /// The platform reports progress.
   void advance(Duration position) => value = value.copyWith(position: position);
 
@@ -117,12 +132,20 @@ List<T> _topToBottom<T extends Widget>(WidgetTester tester) {
   return widgets;
 }
 
-List<FlareVoiceMessage> _voices(WidgetTester tester) =>
-    _topToBottom<FlareVoiceMessage>(tester);
+List<FlareVoicePlayer> _voices(WidgetTester tester) =>
+    _topToBottom<FlareVoicePlayer>(tester);
 
-/// The voice bubble of the message at [index], counting from the oldest.
-Finder _voiceAt(WidgetTester tester, int index) =>
-    find.byWidget(_voices(tester)[index]);
+/// The play key of the voice message at [index], counting from the oldest.
+Finder _voiceAt(WidgetTester tester, int index) => find.descendant(
+  of: find.byWidget(_voices(tester)[index]),
+  matching: find.byType(FlareIcon),
+);
+
+/// The play key of the only voice message.
+final _playKey = find.descendant(
+  of: find.byType(FlareVoicePlayer),
+  matching: find.byType(FlareIcon),
+);
 
 void main() {
   // A tap on a picture that failed to load retries it; these tests are about
@@ -394,10 +417,10 @@ void main() {
       expect(_voices(tester).map((v) => v.playing), [true, false]);
       expect(find.bySemanticsLabel(_strings.pause), findsOneWidget);
 
-      // Elapsed time shows while playing.
+      // What is left shows while playing.
       players.single.advance(const Duration(seconds: 3));
       await tester.pump();
-      expect(find.text('0:03 / 0:07'), findsOneWidget);
+      expect(find.text('0:04'), findsOneWidget);
 
       await tester.tap(_voiceAt(tester, 1));
       await tester.pump();
@@ -424,11 +447,79 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('the pill steps the thread through 1×, 1.5× and 2×; the one '
+        'playing changes speed in place and the next starts at it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _chat([_message('a', _voiceA), _message('b', _voiceB)]),
+      );
+      expect(find.text('1×'), findsNWidgets(2));
+      await tester.tap(_voiceAt(tester, 0));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.text('1×').first);
+      await tester.pump();
+      // Every message shows the thread's speed; the playing one took it.
+      expect(find.text('1.5×'), findsNWidgets(2));
+      expect(players.single.speeds, [1.5]);
+      expect(_voices(tester).map((v) => v.playing), [true, false]);
+
+      await tester.tap(find.text('1.5×').first);
+      await tester.pump();
+      expect(find.text('2×'), findsNWidgets(2));
+      await tester.tap(_voiceAt(tester, 1));
+      await tester.pump();
+      await tester.pump();
+      expect(players.last.speeds, [2]);
+      await tester.tap(find.text('2×').first);
+      await tester.pump();
+      expect(find.text('1×'), findsNWidgets(2));
+      expect(players.last.speeds, [2, 1]);
+    });
+
+    testWidgets('a drag shows where it lands and seeks once on release; a seek '
+        'on a message at rest loads it paused there', (tester) async {
+      await tester.pumpWidget(_chat([_message('a', _voiceA)]));
+      final wave = find.descendant(
+        of: find.byType(FlareVoicePlayer),
+        matching: find.byType(CustomPaint),
+      );
+      final box = tester.getRect(wave.first);
+      // A tap at the middle of a message at rest: loaded, paused there.
+      await tester.tapAt(box.center);
+      await tester.pump();
+      await tester.pump();
+      expect(players, hasLength(1));
+      expect(players.single.plays, 0);
+      expect(players.single.seeks.single.inMilliseconds, closeTo(3500, 200));
+      expect(_voices(tester).single.playing, isFalse);
+      expect(_voices(tester).single.progress, closeTo(0.5, 0.05));
+      expect(find.text('0:04'), findsOneWidget);
+
+      // Play goes on from there.
+      await tester.tap(_playKey);
+      await tester.pump();
+      expect(players.single.plays, 1);
+
+      // A drag to the start: no seek until it is let go.
+      final drag = await tester.startGesture(box.center);
+      await drag.moveBy(const Offset(-20, 0));
+      await drag.moveTo(box.centerLeft);
+      await tester.pump();
+      expect(players.single.seeks, hasLength(1));
+      await drag.up();
+      await tester.pump();
+      expect(players.single.seeks, hasLength(2));
+      expect(players.single.seeks.last, Duration.zero);
+      expect(_voices(tester).single.playing, isTrue);
+    });
+
     testWidgets('a failure shows a failed state that retries', (tester) async {
       final handle = tester.ensureSemantics();
       failing.add(_voiceA.url);
       await tester.pumpWidget(_chat([_message('a', _voiceA)]));
-      await tester.tap(find.byType(FlareVoiceMessage));
+      await tester.tap(_playKey);
       await tester.pump();
       await tester.pump();
       expect(_voices(tester).single.failed, isTrue);
@@ -466,7 +557,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byType(FlareVoiceMessage));
+      await tester.tap(_playKey);
       await tester.tap(find.byType(FlareImageMessage));
       await tester.pumpAndSettle();
       expect(toggled, ['a', 'img']);
@@ -478,7 +569,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(_chat([_message('a', _voiceA)]));
-      await tester.tap(find.byType(FlareVoiceMessage));
+      await tester.tap(_playKey);
       await tester.pump();
       await tester.pump();
       // The host rereads the thread (a receipt arrived): same id, new objects.
@@ -492,7 +583,7 @@ void main() {
 
     testWidgets('playback stops when the list goes away', (tester) async {
       await tester.pumpWidget(_chat([_message('a', _voiceA)]));
-      await tester.tap(find.byType(FlareVoiceMessage));
+      await tester.tap(_playKey);
       await tester.pump();
       await tester.pump();
       expect(players.single.value.isPlaying, isTrue);
@@ -516,7 +607,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byType(FlareVoiceMessage));
+      await tester.tap(_playKey);
       await tester.pump();
       await tester.pump();
       expect(players.single.disposed, isFalse);
@@ -546,7 +637,7 @@ void main() {
       );
       await tester.tap(find.byType(FlareImageMessage));
       await tester.tap(find.byType(FlareVideoMessage));
-      await tester.tap(find.byType(FlareVoiceMessage));
+      await tester.tap(_playKey);
       await tester.pumpAndSettle();
       expect(taps, ['img', 'vid', 'voice']);
       expect(find.byType(FlareImagePreview), findsNothing);
@@ -595,7 +686,7 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(find.byType(FlareVoiceMessage));
+      await tester.tap(_playKey);
       await tester.pump();
       await tester.pump();
       expect(_voices(tester).single.playing, isTrue);

@@ -22,8 +22,20 @@ describe("MessageStatus", () => {
     const read = mountWithI18n(MessageStatus, { status: "read" });
     expect(sent.find("svg.message-double-check").exists()).toBe(false);
     expect(sent.find("svg.status-one-check").exists()).toBe(true);
+    expect(sent.get(".status-sent").attributes("title")).toBe("已发送");
     expect(read.find("svg.message-double-check").exists()).toBe(true);
-    expect(read.attributes("aria-label")).toBe("已读");
+    expect(read.attributes("aria-label")).toBe("对方已读");
+    expect(read.get(".status-read").attributes("title")).toBe("对方已读");
+  });
+
+  it("draws pending as three dots and sending as a static clock (P5-5)", () => {
+    const pending = mountWithI18n(MessageStatus, { status: "pending" });
+    const sending = mountWithI18n(MessageStatus, { status: "sending" });
+    expect(pending.findAll(".status-pending circle")).toHaveLength(3);
+    expect(pending.attributes("aria-label")).toBe("等待发送");
+    expect(sending.find(".status-progress svg").exists()).toBe(true);
+    expect(sending.find(".rotating").exists()).toBe(false);
+    expect(sending.attributes("aria-label")).toBe("发送中");
   });
 
   it("emits resend only from the failed control", async () => {
@@ -38,7 +50,7 @@ describe("MessageStatus", () => {
   it("keeps failed passive without a resend listener", () => {
     const wrapper = mountWithI18n(MessageStatus, { status: "failed" });
     expect(wrapper.find("button").exists()).toBe(false);
-    expect(wrapper.attributes("aria-label")).toBe("发送失败");
+    expect(wrapper.attributes("aria-label")).toBe("发送失败，重试");
   });
 
   it("maps the outgoing tone contract to the tokenized CSS class", () => {

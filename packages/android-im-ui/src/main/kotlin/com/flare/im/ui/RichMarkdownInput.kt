@@ -1,9 +1,11 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.Code
@@ -12,23 +14,28 @@ import androidx.compose.material.icons.rounded.FormatItalic
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+
+private val markdownDefaults = FlareStrings()
 
 data class FlareRichMarkdownLabels(
-    val bold: String = "加粗",
-    val italic: String = "斜体",
-    val code: String = "代码",
-    val list: String = "列表",
-    val link: String = "链接",
+    val bold: String = markdownDefaults.composerFormatBold,
+    val italic: String = markdownDefaults.composerFormatItalic,
+    val code: String = markdownDefaults.composerFormatCode,
+    val list: String = markdownDefaults.composerFormatBullet,
+    val link: String = markdownDefaults.composerFormatLink,
+)
+
+internal fun richMarkdownLabels(strings: FlareStrings) = FlareRichMarkdownLabels(
+    bold = strings.composerFormatBold, italic = strings.composerFormatItalic, code = strings.composerFormatCode,
+    list = strings.composerFormatBullet, link = strings.composerFormatLink,
 )
 
 /**
@@ -45,36 +52,26 @@ fun RichMarkdownInput(
     showFormatBar: Boolean = true,
     maxLength: Int? = null,
     placeholder: String = "",
-    labels: FlareRichMarkdownLabels = FlareRichMarkdownLabels(),
+    labels: FlareRichMarkdownLabels = richMarkdownLabels(flareStrings()),
 ) {
     val colors = flareColors()
     Column(Modifier.fillMaxWidth()) {
         if (showFormatBar && !disabled) {
-            Row {
-                fmt(Icons.Rounded.FormatBold, labels.bold) { onValueChange(wrap(value, "**", "**")) }
-                fmt(Icons.Rounded.FormatItalic, labels.italic) { onValueChange(wrap(value, "*", "*")) }
-                fmt(Icons.Rounded.Code, labels.code) { onValueChange(wrap(value, "`", "`")) }
-                fmt(Icons.AutoMirrored.Rounded.FormatListBulleted, labels.list) { onValueChange("$value\n- ") }
-                fmt(Icons.Rounded.Link, labels.link) { onValueChange(wrap(value, "[", "](url)")) }
+            val title = flareStrings().composerFormatToolbar
+            Row(Modifier.horizontalScroll(rememberScrollState()).semantics { contentDescription = title }) {
+                CompositionLocalProvider(LocalContentColor provides colors.textSecondary) {
+                    MarkdownTool(Icons.Rounded.FormatBold, labels.bold, markdownEdit(value, "**", "**", maxLength), onValueChange)
+                    MarkdownTool(Icons.Rounded.FormatItalic, labels.italic, markdownEdit(value, "*", "*", maxLength), onValueChange)
+                    MarkdownTool(Icons.Rounded.Code, labels.code, markdownEdit(value, "`", "`", maxLength), onValueChange)
+                    MarkdownTool(Icons.AutoMirrored.Rounded.FormatListBulleted, labels.list, markdownEdit(value, "", "\n- ", maxLength), onValueChange)
+                    MarkdownTool(Icons.Rounded.Link, labels.link, markdownEdit(value, "[", "](url)", maxLength), onValueChange)
+                }
             }
         }
-        TextField(
-            value = value, onValueChange = onValueChange, enabled = !disabled,
-            placeholder = { Text(placeholder, color = colors.textTertiary) },
-            maxLines = 6,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent,
-            ),
-            modifier = Modifier.fillMaxWidth(),
+        Input(
+            value = value, onValueChange = onValueChange, disabled = disabled,
+            placeholder = placeholder, multiline = true, maxLength = maxLength,
         )
-        if (maxLength != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Text("${value.length}/$maxLength", fontSize = FlareSizes.fontSizeXs.value.sp,
-                    color = if (value.length >= maxLength) colors.errorText else colors.textTertiary)
-            }
-        }
         if (formattingPreview && value.isNotBlank()) {
             HorizontalDivider(color = colors.borderSecondary)
             MarkdownPreview(content = value)
@@ -83,8 +80,13 @@ fun RichMarkdownInput(
 }
 
 @Composable
-private fun fmt(icon: ImageVector, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier, enabled = true) { Icon(icon, label) }
+private fun MarkdownTool(icon: ImageVector, label: String, edit: String?, onChange: (String) -> Unit) {
+    FlareIconControl(label = label, enabled = edit != null, onClick = { edit?.let(onChange) }) {
+        // The control already announces the label.
+        Box(Modifier.clearAndSetSemantics {}) { Icon(icon, label) }
+    }
 }
 
-private fun wrap(text: String, l: String, r: String): String = if (text.isEmpty()) l + r else l + text + r
+/** Formatting must fit as a whole. Truncating a wrapper can delete the end of the existing draft. */
+internal fun markdownEdit(value: String, before: String, after: String, maxLength: Int?): String? =
+    if (maxLength != null && value.length + before.length + after.length > maxLength) null else before + value + after

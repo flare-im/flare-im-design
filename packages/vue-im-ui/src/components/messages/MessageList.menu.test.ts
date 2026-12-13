@@ -36,7 +36,7 @@ describe("MessageList menu intents", () => {
 
   it("drops the actions nobody handles", () => {
     const actions = bubbleActions({ onReply: () => {} });
-    expect(actions).toMatchObject({ reply: true, forward: false, react: false, pin: false, delete: false });
+    expect(actions).toMatchObject({ reply: true, forward: false, react: false, pin: false, deleteSelf: false });
   });
 
   it("keeps an open menu alive and refreshes its actions when a pending row is acknowledged", async () => {
@@ -173,7 +173,7 @@ describe("MessageList menu and the core's snapshot", () => {
 });
 
 describe("MessageList host actions", () => {
-  const actions = [{ id: "report", label: "Report", icon: "warning", destructive: true }];
+  const actions = [{ id: "report", label: "Report", icon: "warning" }];
 
   it("offers host actions only when the host listens to action", () => {
     const mountWith = (listeners: Record<string, unknown>) => mount(FlareUiProvider, {

@@ -107,21 +107,20 @@ public struct NotificationAlertSettingsView<SectionContent: View>: View {
             .flareBottomSheet(item: $picker, title: picker.map(title(of:))) { picker in
                 sheet(picker)
             }
-            // A second presentation needs its own anchor view.
-            .background(Color.clear.sheet(item: $time) { row in
+            .flareBottomSheet(item: $time,
+                              title: time == .end ? strings.quietHoursEnd : strings.quietHoursStart,
+                              presentation: .sheet) { row in
                 TimePickerSheet(
                     value: Binding(
                         get: { formatMinuteOfDay(row == .end ? value.quietHours.endMinute : value.quietHours.startMinute) },
                         set: { picked in pickTime(row, picked) }
                     ),
                     minuteStep: quietHoursMinuteStep,
-                    title: row == .end ? strings.quietHoursEnd : strings.quietHoursStart,
                     cancelLabel: strings.cancel,
-                    confirmLabel: strings.confirm
+                    confirmLabel: strings.confirm,
+                    onClose: { time = nil }
                 )
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
-            })
+            }
             .onChange(of: value.quietHours.enabled) { enabled in
                 // The time and day rows belong to quiet hours: when they go, so do their pickers.
                 if !enabled { time = nil; if picker == .days { picker = nil } }

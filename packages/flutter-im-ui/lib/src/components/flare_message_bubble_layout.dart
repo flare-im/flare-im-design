@@ -1,10 +1,18 @@
 part of 'flare_message_bubble.dart';
 
-/// The desktop hover toolbar of a message row: react (the quick reactions),
-/// reply and more (the message menu), the Vue kit's set.
+/// The pointer hover toolbar of a message row: react (the reaction picker, in
+/// one step), reply and more (the message menu), the Vue kit's set.
 class _HoverToolbar extends StatelessWidget {
-  const _HoverToolbar({super.key, this.onReact, this.onReply, this.onMore});
+  const _HoverToolbar({
+    super.key,
+    this.selected = const {},
+    this.onReact,
+    this.onReply,
+    this.onMore,
+  });
 
+  /// The viewer's own reactions, outlined in the picker.
+  final Set<String> selected;
   final ValueChanged<String>? onReact;
   final VoidCallback? onReply;
   final ValueChanged<Offset>? onMore;
@@ -52,19 +60,17 @@ class _HoverToolbar extends StatelessWidget {
               if (onReact != null)
                 key('emoji', strings.addReaction, (context) async {
                   final box = context.findRenderObject() as RenderBox?;
-                  final picked = await FlareActionMenu.show(
+                  final picked = await FlareMessageReactionPicker.show(
                     context,
-                    label: strings.addReaction,
                     anchor: box == null || !box.hasSize
                         ? null
                         : box.localToGlobal(Offset.zero) & box.size,
-                    presentation: FlareActionMenuPresentation.anchored,
-                    items: [
-                      for (final emoji in flareQuickReactions)
-                        FlareActionItem(id: emoji, label: emoji),
-                    ],
+                    selected: selected,
                   );
-                  if (picked != null) onReact!(picked);
+                  if (picked != null &&
+                      picked != FlareMessageReactionPicker.escaped) {
+                    onReact!(picked);
+                  }
                 }),
               if (onReply != null)
                 key('reply', strings.messageActionReply, (_) => onReply!()),

@@ -1,36 +1,32 @@
 /**
- * H5 长按消息操作表（对齐参考图：表情条 + 快捷格 + 列表行；表情面板对齐 account-sheet）
+ * A message's long-press sheet (P5-2, spec/message-menu-layout-vectors.json): six reactions, the quick row, the
+ * neutral list and the red danger section, in the messageSheet / messageReaction / messageQuick / messageListRow
+ * component tokens. The sheet itself (corner, handle, height, width) is FlareBottomSheet's message variant.
  */
 
 .msg-ctx-sheet {
   display: flex;
   flex-direction: column;
-  gap: var(--flare-size-spacing-2sm);
-  padding: 4px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  gap: var(--flare-size-spacing-sm);
+  padding: 0 var(--flare-size-spacing-md) var(--flare-size-spacing-sm);
 }
 
 .msg-ctx-sheet__grabber {
-  width: 36px;
-  height: 4px;
-  margin: 6px auto 2px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--flare-color-text-tertiary) 42%, transparent);
+  align-self: center;
+  width: var(--flare-size-component-message-sheet-handle-width);
+  height: var(--flare-size-component-message-sheet-handle-height);
+  margin-block: var(--flare-size-spacing-xs);
+  border-radius: var(--flare-size-radius-full);
+  background: var(--flare-color-border-primary);
 }
 
-.msg-ctx-sheet__block {
-  border-radius: 18px;
-  background: var(--flare-color-bg-primary);
-  box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04);
-}
-
-/* —— 表情条 —— */
+/* —— 回应:默认无底色,选中带描边;触点至少 touchTargetMin × messageReactionHitHeight —— */
 .msg-ctx-sheet__reactions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: var(--flare-size-spacing-2sm) 12px;
+  justify-content: space-between;
+  gap: var(--flare-size-spacing-2xs);
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
@@ -40,26 +36,32 @@
 
 .msg-ctx-sheet__reaction-btn {
   display: grid;
-  flex-shrink: 0;
+  flex: 0 0 auto;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--flare-color-bg-tertiary);
+  min-width: var(--flare-size-layout-touch-target-min);
+  height: var(--flare-size-component-message-reaction-hit-height);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--flare-size-radius-full);
+  background: transparent;
   cursor: pointer;
-  font-size: 28px;
+  font-size: var(--flare-size-component-message-reaction-size);
   line-height: 1;
 }
 
-.msg-ctx-sheet__reaction-btn:active {
-  transform: scale(0.96);
-  background: color-mix(in srgb, var(--flare-color-primary) 10%, var(--flare-color-bg-tertiary));
+.msg-ctx-sheet__reaction-btn.is-selected {
+  border-color: var(--flare-color-primary);
+}
+
+.msg-ctx-sheet__reaction-btn:focus-visible,
+.msg-ctx-sheet__quick-btn:focus-visible,
+.msg-ctx-sheet__list-row:focus-visible {
+  outline: 2px solid var(--flare-color-border-selected);
+  outline-offset: -2px;
 }
 
 .msg-ctx-sheet__reaction-btn--more {
   color: var(--flare-color-text-secondary);
-  font-size: 22px;
 }
 
 /* —— 表情面板（account-sheet 卡片风） —— */
@@ -133,21 +135,34 @@
   background: var(--flare-color-bg-tertiary);
 }
 
-/* —— 快捷操作三格 —— */
+/* —— 首排:messageQuickBlockSize 的品牌浅色块放 messageQuickIconSize 的线性图标,标签 fontSize.md 可换行;
+       1 项居中,2 到 4 项等分,大字号时两列 —— */
 .msg-ctx-sheet__quick {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 0;
-  padding: var(--flare-size-spacing-2md) 8px 12px;
+  grid-template-columns: repeat(var(--msg-ctx-quick-columns, 4), minmax(0, 1fr));
+  justify-content: center;
+  gap: var(--flare-size-spacing-sm);
+  padding-block: var(--flare-size-spacing-xs);
+}
+
+.msg-ctx-sheet {
+  container-type: inline-size;
+}
+
+/* Large text: the sheet is narrow in ems, so four labels would crush; two columns. */
+@container (max-width: 20em) {
+  .msg-ctx-sheet__quick { grid-template-columns: repeat(min(2, var(--msg-ctx-quick-columns, 4)), minmax(0, 1fr)); }
 }
 
 .msg-ctx-sheet__quick-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
+  gap: var(--flare-size-spacing-xs);
+  min-width: 0;
+  padding: var(--flare-size-spacing-2xs);
   border: 0;
+  border-radius: var(--flare-size-radius-md);
   color: var(--flare-color-text-primary);
   background: transparent;
   cursor: pointer;
@@ -155,57 +170,66 @@
 }
 
 .msg-ctx-sheet__quick-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
+  color: var(--flare-color-text-disabled);
+  cursor: not-allowed;
 }
 
 .msg-ctx-sheet__quick-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: var(--flare-size-component-message-quick-block-size);
+  height: var(--flare-size-component-message-quick-block-size);
+  border-radius: var(--flare-size-radius-lg);
   color: var(--flare-color-primary-text);
-  background: color-mix(in srgb, var(--flare-color-primary) 10%, var(--flare-color-bg-primary));
-  font-size: var(--flare-size-font-size-5xl);
+  background: var(--flare-color-bg-selected);
 }
 
-.msg-ctx-sheet__quick-btn--danger .msg-ctx-sheet__quick-icon {
-  color: var(--flare-color-error-text);
-  background: color-mix(in srgb, var(--flare-color-error) 10%, var(--flare-color-bg-primary));
-}
-
-.msg-ctx-sheet__quick-btn--danger .msg-ctx-sheet__quick-label {
-  color: var(--flare-color-error-text);
+.msg-ctx-sheet__quick-btn:disabled .msg-ctx-sheet__quick-icon {
+  color: inherit;
+  background: var(--flare-color-bg-tertiary);
 }
 
 .msg-ctx-sheet__quick-label {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
+  max-width: 100%;
+  font-size: var(--flare-size-font-size-md);
+  line-height: var(--flare-size-line-height-tight);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-/* —— 列表行（account-sheet 列表风） —— */
+.msg-ctx-sheet__reason {
+  color: var(--flare-color-text-tertiary);
+  font-size: var(--flare-size-font-size-sm);
+  line-height: var(--flare-size-line-height-tight);
+  text-align: center;
+}
+
+/* —— 列表:中性线性图标,fontSize.2xl 常规字重,行高至少 messageListRowMinHeight;危险区独立成段 —— */
 .msg-ctx-sheet__list {
   display: flex;
   flex-direction: column;
-  padding: 6px 8px;
+  border-radius: var(--flare-size-radius-lg);
+  background: var(--flare-color-bg-secondary);
+  overflow: hidden;
 }
 
 .msg-ctx-sheet__list-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--flare-size-spacing-md);
   width: 100%;
-  padding: 12px var(--flare-size-spacing-2sm);
+  min-height: var(--flare-size-component-message-list-row-min-height);
+  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md);
   border: 0;
-  border-radius: 14px;
   color: var(--flare-color-text-primary);
   background: transparent;
   cursor: pointer;
   font: inherit;
-  text-align: left;
+  text-align: start;
+}
+
+.msg-ctx-sheet__list-row + .msg-ctx-sheet__list-row {
+  border-top: 1px solid var(--flare-color-border-secondary);
 }
 
 .msg-ctx-sheet__list-row:active:not(:disabled) {
@@ -213,8 +237,15 @@
 }
 
 .msg-ctx-sheet__list-row:disabled {
-  color: var(--flare-color-text-tertiary);
-  cursor: default;
+  color: var(--flare-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.msg-ctx-sheet__list-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--flare-color-text-secondary);
 }
 
 .msg-ctx-sheet__list-row--danger,
@@ -222,27 +253,16 @@
   color: var(--flare-color-error-text);
 }
 
-.msg-ctx-sheet__list-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  color: var(--flare-color-primary-text);
-  background: var(--flare-color-bg-selected);
-  font-size: 20px;
-}
-
-.msg-ctx-sheet__list-row--danger .msg-ctx-sheet__list-icon {
-  background: color-mix(in srgb, var(--flare-color-error) 12%, var(--flare-color-bg-primary));
+.msg-ctx-sheet__list-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .msg-ctx-sheet__list-label {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.msg-ctx-sheet__list-row + .msg-ctx-sheet__list-row {
-  border-top: 1px solid color-mix(in srgb, var(--flare-color-border-primary) 55%, transparent);
+  font-size: var(--flare-size-font-size-2xl);
+  font-weight: var(--flare-size-font-weight-regular);
+  line-height: var(--flare-size-line-height-tight);
+  overflow-wrap: anywhere;
 }

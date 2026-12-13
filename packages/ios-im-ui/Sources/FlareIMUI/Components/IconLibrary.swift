@@ -296,8 +296,7 @@ private struct FlareRedPacketIconSeal: Shape {
 /// The registry name an icon name from data resolves to (a plugin's manifest, the IM SDK, a host's
 /// configuration): the name trimmed; a registry name is itself, an empty name is nil (no icon is drawn), and any
 /// other name is `plugin`, the neutral extension glyph — never a question mark, a blank or the name drawn as text.
-/// A debug build says so once per unknown name. The same function on every kit (spec/me-menu-vectors.json
-/// `iconFallback`).
+/// A debug build says so once per unknown name. The same function on every kit (spec/icon-fallback-vectors.json).
 public func flareIconNameOrFallback(_ name: String?) -> String? {
     let trimmed = (name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.isEmpty { return nil }

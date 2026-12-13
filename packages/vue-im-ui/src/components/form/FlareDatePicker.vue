@@ -233,7 +233,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.flare-dp { position: relative; display: inline-block; min-width: 150px; }
+.flare-dp { position: relative; display: inline-block; min-width: var(--flare-size-component-date-field-min-width); }
 .flare-dp.is-range { min-width: 240px; }
 .flare-dp__trigger {
   width: 100%;

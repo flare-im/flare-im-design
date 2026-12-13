@@ -112,11 +112,23 @@ final class MomentsControlTests: XCTestCase {
     }
 
     @MainActor
+    func testLocalCoverPhotoUsesThePhotoLayoutAndCanBeReplaced() throws {
+        var changes = 0
+        let photo = MomentsCoverHeaderView(userId: "me", name: "June", coverImage: Image(systemName: "photo"),
+                                           onEditCover: { changes += 1 })
+        let view = try photo.inspect()
+        XCTAssertNoThrow(try view.find(ViewType.LinearGradient.self))
+        XCTAssertNoThrow(try view.find(text: "June").shadow())
+        try view.find(ViewType.Button.self, where: { (try? $0.labelView().find(text: self.s.changeCover)) != nil }).tap()
+        XCTAssertEqual(changes, 1)
+    }
+
+    @MainActor
     func testACoverWithoutAnImageIsAQuietBand() throws {
         // No photo, no band to reserve: the header is the identity row and takes the height that row needs.
         // It used to reserve 140pt, which with the name pulled to the band's bottom-right left ~110pt empty.
         XCTAssertEqual(MomentsCoverHeaderView.coverHeight(hasImage: false), 0)
-        XCTAssertEqual(MomentsCoverHeaderView.coverHeight(hasImage: true), 240)
+        XCTAssertEqual(MomentsCoverHeaderView.coverHeight(hasImage: true), FlareSizes.componentRichCardCompactWidth)
         let quiet = MomentsCoverHeaderView(userId: "u_lin", name: "林夏", signature: "产品设计")
         let view = try quiet.inspect()
         XCTAssertThrowsError(try view.find(ViewType.LinearGradient.self), "no brand gradient and no scrim")
@@ -132,7 +144,8 @@ final class MomentsControlTests: XCTestCase {
                                            signature: "产品设计", onEditCover: { edits += 1 })
         let photoView = try photo.inspect()
         XCTAssertNoThrow(try photoView.find(ViewType.LinearGradient.self), "a photo keeps its scrim")
-        XCTAssertEqual(try photoView.find(text: "林夏").attributes().foregroundColor(), .white)
+        XCTAssertEqual(try photoView.find(text: "林夏").attributes().foregroundColor(), colors.mediaOnStage)
+        XCTAssertEqual(try photoView.find(text: "产品设计").attributes().foregroundColor(), colors.mediaOnStage)
         XCTAssertNoThrow(try photoView.find(text: "林夏").shadow())
         try photoView.find(ViewType.Button.self, where: { (try? $0.labelView().find(text: self.s.changeCover)) != nil }).tap()
         XCTAssertEqual(edits, 1)

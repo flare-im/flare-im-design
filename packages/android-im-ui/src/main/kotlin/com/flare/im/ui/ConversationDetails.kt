@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,7 +45,7 @@ enum class FlareConnectionTone { Ok, Warn, Error }
 fun ConversationDetails(
     conversation: FlareConversationSummary,
     /** Row labels — overridable so hosts can localize them. */
-    labels: FlareConversationDetailsLabels = FlareConversationDetailsLabels(),
+    labels: FlareConversationDetailsLabels = conversationDetailLabels(flareStrings()),
     connectionText: String? = null,
     connectionTone: FlareConnectionTone = FlareConnectionTone.Ok,
     tone: FlareStatusTone? = null,
@@ -61,8 +60,8 @@ fun ConversationDetails(
     onSync: (() -> Unit)? = null,
 ) {
     val colors = flareColors()
-    var muted by remember { mutableStateOf(conversation.muted) }
-    var pinned by remember { mutableStateOf(conversation.pinned) }
+    var muted by remember(conversation.id, conversation.muted) { mutableStateOf(conversation.muted) }
+    var pinned by remember(conversation.id, conversation.pinned) { mutableStateOf(conversation.pinned) }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = FlareSizes.spacingLg)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -85,8 +84,14 @@ fun ConversationDetails(
         if (messageCount != null) infoRow(labels.messages, "$messageCount", colors)
 
         gap(colors)
-        if (onMute != null) switchRow(labels.mute, flareIconVector("mute"), muted, colors) { muted = it; onMute(it) }
-        if (onPin != null) switchRow(labels.pin, flareIconVector("pin"), pinned, colors) { pinned = it; onPin(it) }
+        if (onMute != null) SettingsRow(
+            item = SettingsItem("mute", labels.mute, icon = "mute", kind = FlareSettingKind.Toggle, value = muted),
+            onToggle = { _, value -> muted = value; onMute(value) },
+        )
+        if (onPin != null) SettingsRow(
+            item = SettingsItem("pin", labels.pin, icon = "pin", kind = FlareSettingKind.Toggle, value = pinned),
+            onToggle = { _, value -> pinned = value; onPin(value) },
+        )
 
         gap(colors)
         // The same glyphs as ConversationActionSheet: read / mark-unread, archive / unarchive, and
@@ -131,17 +136,6 @@ private fun infoRow(label: String, value: String, colors: FlareColors) {
 }
 
 @Composable
-private fun switchRow(label: String, icon: ImageVector, value: Boolean, colors: FlareColors, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = colors.textSecondary)
-        Spacer(Modifier.width(FlareSizes.spacingMd))
-        Text(label, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp, modifier = Modifier.weight(1f))
-        Switch(checked = value, onCheckedChange = onChange)
-    }
-}
-
-@Composable
 private fun actionRow(label: String, icon: ImageVector, colors: FlareColors, onClick: () -> Unit, danger: Boolean = false) {
     val c = if (danger) colors.error else colors.textPrimary
     Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingMd),
@@ -157,16 +151,31 @@ private fun gap(colors: FlareColors) {
     HorizontalDivider(Modifier.padding(vertical = FlareSizes.spacingSm), color = colors.borderSecondary)
 }
 
-/** Localizable row labels for [ConversationDetails]. Defaults keep today's English copy. */
+private val conversationDefaults = FlareStrings()
+
+/** Localizable row labels for [ConversationDetails]. Hosts may override individual entries. */
 data class FlareConversationDetailsLabels(
-    val messages: String = "消息",
-    val mute: String = "免打扰",
-    val pin: String = "置顶会话",
-    val markRead: String = "标为已读",
-    val markUnread: String = "标为未读",
-    val sync: String = "同步会话",
-    val archive: String = "归档会话",
-    val unarchive: String = "取消归档",
-    val clearHistory: String = "清空聊天记录",
-    val delete: String = "删除会话",
+    val messages: String = conversationDefaults.conversationDetailsMessages,
+    val mute: String = conversationDefaults.conversationDetailsMute,
+    val pin: String = conversationDefaults.conversationDetailsPin,
+    val markRead: String = conversationDefaults.conversationDetailsMarkRead,
+    val markUnread: String = conversationDefaults.conversationDetailsMarkUnread,
+    val sync: String = conversationDefaults.conversationDetailsSync,
+    val archive: String = conversationDefaults.conversationDetailsArchive,
+    val unarchive: String = conversationDefaults.conversationDetailsUnarchive,
+    val clearHistory: String = conversationDefaults.conversationDetailsClearHistory,
+    val delete: String = conversationDefaults.conversationDetailsDelete,
+)
+
+internal fun conversationDetailLabels(strings: FlareStrings) = FlareConversationDetailsLabels(
+    messages = strings.conversationDetailsMessages,
+    mute = strings.conversationDetailsMute,
+    pin = strings.conversationDetailsPin,
+    markRead = strings.conversationDetailsMarkRead,
+    markUnread = strings.conversationDetailsMarkUnread,
+    sync = strings.conversationDetailsSync,
+    archive = strings.conversationDetailsArchive,
+    unarchive = strings.conversationDetailsUnarchive,
+    clearHistory = strings.conversationDetailsClearHistory,
+    delete = strings.conversationDetailsDelete,
 )

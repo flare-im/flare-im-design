@@ -12,6 +12,7 @@ import 'flare_button.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'icon_control.dart';
+import 'media_issue.dart' show flareMediaIssueLabel;
 import 'media_source.dart';
 
 /// Full-screen video player — poster, title, close, and playback.
@@ -39,6 +40,7 @@ class FlareVideoPlayer extends StatefulWidget {
     this.downloading = false,
     this.progressPct = 0,
     this.saved = false,
+    this.downloadIssue,
   });
 
   final bool show;
@@ -71,6 +73,10 @@ class FlareVideoPlayer extends StatefulWidget {
   /// The video is saved on this device: the key shows it in its folder.
   final bool saved;
 
+  /// Why the last save did not stick (a failed download, a moved file),
+  /// already worded: the download key is named after it and saves again.
+  final String? downloadIssue;
+
   /// Presents the player as a full-screen dialog route. With [downloadState]
   /// the key follows the video's download while the player is open, without
   /// interrupting playback.
@@ -99,6 +105,7 @@ class FlareVideoPlayer extends StatefulWidget {
           downloading: state?.isDownloading ?? false,
           progressPct: state?.progressPct ?? 0,
           saved: state?.isSaved ?? false,
+          downloadIssue: flareMediaIssueLabel(state, FlareStrings.of(ctx)),
         );
     return showGeneralDialog(
       context: context,
@@ -232,7 +239,7 @@ class _FlareVideoPlayerState extends State<FlareVideoPlayer> {
     }
     final (icon, label, onTap) = widget.saved
         ? ('folder', strings.showInFolder, reveal)
-        : ('download', strings.download, download);
+        : ('download', widget.downloadIssue ?? strings.download, download);
     if (onTap == null) return null;
     return FlareIconButton(
       icon: icon,

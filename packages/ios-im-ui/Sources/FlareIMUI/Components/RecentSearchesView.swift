@@ -24,6 +24,7 @@ public struct RecentSearchesView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.searchSelection) private var selection
 
     public init(items: [String], gutter: CGFloat = FlareSizes.spacingMd,
                 onPick: ((String) -> Void)? = nil, onClear: (() -> Void)? = nil) {
@@ -51,7 +52,7 @@ public struct RecentSearchesView: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, term in
                     Button { onPick?(term) } label: {
                         HStack(spacing: FlareSizes.spacingSm) {
-                            IconView("clock", size: 16, color: colors.textTertiary)
+                            IconView("clock", size: FlareSizes.iconSizeSm, color: colors.textTertiary)
                                 .accessibilityHidden(true)
                             Text(term)
                                 .font(.system(size: FlareSizes.fontSizeMd))
@@ -65,6 +66,7 @@ public struct RecentSearchesView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(onPick == nil)
+                    .searchRow(.recent(term), selection: selection, colors: colors)
                 }
             }
             .accessibilityElement(children: .contain)

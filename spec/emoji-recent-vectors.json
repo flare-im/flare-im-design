@@ -1,0 +1,15 @@
+{
+  "note": "Shared truth for the emoji panel's recently used row in the four kits (flare-im-engineering/designs/client-navigation.md, 输入栏与展开面板). recordEmojiUse(recent, key) returns the stored list after one insertion: key first, its older copy removed, at most max entries. The panel reads the stored list only when it opens, so the row never reorders under the cursor while the user keeps inserting. The host stores the list per app and account on this device only; keys the current resource set no longer has are dropped when the panel draws (visibleRecent). Keys are emoji resource keys, not glyphs.",
+  "max": 8,
+  "cases": [
+    { "id": "first-use", "recent": [], "key": "smile", "expected": ["smile"] },
+    { "id": "new-goes-first", "recent": ["smile", "heart"], "key": "ok", "expected": ["ok", "smile", "heart"] },
+    { "id": "reuse-moves-to-front-once", "recent": ["smile", "heart", "ok"], "key": "ok", "expected": ["ok", "smile", "heart"] },
+    { "id": "caps-at-eight", "recent": ["a", "b", "c", "d", "e", "f", "g", "h"], "key": "i", "expected": ["i", "a", "b", "c", "d", "e", "f", "g"] },
+    { "id": "reuse-at-cap-keeps-eight", "recent": ["a", "b", "c", "d", "e", "f", "g", "h"], "key": "h", "expected": ["h", "a", "b", "c", "d", "e", "f", "g"] }
+  ],
+  "visibleCases": [
+    { "id": "drops-unknown-keys", "recent": ["smile", "retired", "heart"], "available": ["smile", "heart", "ok"], "expected": ["smile", "heart"] },
+    { "id": "none-available", "recent": ["retired"], "available": ["smile"], "expected": [] }
+  ]
+}

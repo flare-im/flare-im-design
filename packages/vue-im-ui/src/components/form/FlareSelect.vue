@@ -299,7 +299,7 @@ function onNaiveKey(e: KeyboardEvent): void {
 </template>
 
 <style scoped>
-.flare-select { position: relative; display: inline-block; min-width: min(160px, 100%); max-width: 100%; }
+.flare-select { position: relative; display: inline-block; min-width: min(var(--flare-size-component-select-field-min-width), 100%); max-width: 100%; }
 .flare-select__trigger {
   box-sizing: border-box;
   min-width: 0;

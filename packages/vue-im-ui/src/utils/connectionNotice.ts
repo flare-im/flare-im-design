@@ -5,9 +5,10 @@
  * time. Rules and their table: `spec/connection-notice-vectors.json`, run by all four kits.
  *
  * - idle and online show nothing (a poor-quality line is the diagnostics page's business, not a banner);
+ * - syncing shows nothing: the shell's compact 同步中 label is the only sync status on every app;
  * - connecting, reconnecting, waitingForNetwork, serviceUnavailable and actionRequired show at once;
- * - syncing shows once it has lasted 1 s and switching once it has lasted 2 s, so a quick sync or a quick
- *   line switch never flashes a banner; until then a banner that was already up keeps what it showed;
+ * - switching shows once it has lasted 2 s, so a quick line switch never flashes a banner; until then a
+ *   banner that was already up keeps what it showed;
  * - a reconnecting banner stays up at least 1.5 s, so a drop that heals at once does not flash either;
  * - reconnecting counts down to the next attempt and offers to retry now, serviceUnavailable offers
  *   diagnostics, and actionRequired offers the way back its reason needs (sign in again, update).
@@ -45,7 +46,7 @@ export interface FlareConnectionStatus {
   phase: FlareConnectionPhase;
   /** online: the line's quality. Neither value shows a banner. */
   quality?: FlareConnectionQuality;
-  /** syncing: how far the catch-up has come, 0 to 1. */
+  /** syncing: how far the catch-up has come, 0 to 1. Not shown. */
   progress?: number;
   /** reconnecting: when the next attempt starts, epoch milliseconds on the device clock. */
   nextRetryAt?: number;
@@ -65,7 +66,6 @@ export interface FlareConnectionStatus {
 /** The message a visible banner says (an i18n key under `connection.`). */
 export type FlareConnectionNoticeText =
   | "connecting"
-  | "syncing"
   | "switching"
   | "reconnecting"
   | "waitingForNetwork"
@@ -86,32 +86,27 @@ export interface FlareConnectionNoticeModel {
   pulse: boolean;
   /** reconnecting: whole seconds to the next attempt, rounded up. */
   countdown: number | null;
-  /** syncing: 0 to 1. */
-  progress: number | null;
   action: FlareConnectionNoticeAction | null;
   /** Draw the development mode badge. */
   badge: boolean;
 }
 
-export const FLARE_CONNECTION_SYNCING_DELAY_MS = 1000;
 export const FLARE_CONNECTION_SWITCHING_DELAY_MS = 2000;
 export const FLARE_CONNECTION_RECONNECTING_MIN_SHOWN_MS = 1500;
 
 type Shown = Pick<FlareConnectionNoticeModel, "text" | "tone" | "pulse">;
 
 const HIDDEN: Omit<FlareConnectionNoticeModel, "badge"> = {
-  visible: false, text: null, tone: null, pulse: false, countdown: null, progress: null, action: null,
+  visible: false, text: null, tone: null, pulse: false, countdown: null, action: null,
 };
 
 function shown(text: FlareConnectionNoticeText, tone: FlareConnectionNoticeTone, pulse: boolean,
-  extra: Partial<Pick<FlareConnectionNoticeModel, "countdown" | "progress" | "action">> = {}): Omit<FlareConnectionNoticeModel, "badge"> {
+  extra: Partial<Pick<FlareConnectionNoticeModel, "countdown" | "action">> = {}): Omit<FlareConnectionNoticeModel, "badge"> {
   return { ...HIDDEN, visible: true, text, tone, pulse, ...extra };
 }
 
 function delayOf(phase: FlareConnectionPhase): number | null {
-  if (phase === "syncing") return FLARE_CONNECTION_SYNCING_DELAY_MS;
-  if (phase === "switching") return FLARE_CONNECTION_SWITCHING_DELAY_MS;
-  return null;
+  return phase === "switching" ? FLARE_CONNECTION_SWITCHING_DELAY_MS : null;
 }
 
 /** Whole seconds to `nextRetryAt`, rounded up; null without one or once it has passed. */
@@ -189,14 +184,10 @@ export class FlareConnectionNoticeTracker {
     switch (status.phase) {
       case "idle":
       case "online":
+      case "syncing":
         return HIDDEN;
       case "connecting":
         return shown("connecting", "info", true);
-      case "syncing":
-        if (this.belowDelay(status, nowMs)) return HIDDEN;
-        return shown("syncing", "info", true, {
-          progress: typeof status.progress === "number" ? Math.min(1, Math.max(0, status.progress)) : null,
-        });
       case "switching":
         return this.belowDelay(status, nowMs) ? HIDDEN : shown("switching", "info", true);
       case "reconnecting":

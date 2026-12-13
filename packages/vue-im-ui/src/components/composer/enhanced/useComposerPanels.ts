@@ -3,6 +3,7 @@ import { canFocusFlareModalTarget } from "../../../shared/useModalSurface";
 import { useFlarePlatformSafe } from "../../../shared/platform/useFlarePlatform";
 import type { FlareComposerAttachAction } from "../EnhancedComposer.vue";
 import { PICKER_INTENTS, pickThrough } from "./composerPicker";
+import { composerPanelTrigger } from "./useComposerPopover";
 import type { useComposerVoice } from "./useComposerVoice";
 
 export type ComposerPanel = "emoji" | "sticker" | "more" | null;
@@ -65,13 +66,44 @@ export function useComposerPanels(
     if (next) dismissTouchKeyboard();
     voicePanelOpen.value = next;
   }
+  /** A desktop popover (P6-4): the emoji or "+" panel opened upward from its key. */
+  const popoverOpen = () => Boolean(resolvedActivePanel.value) && !mobilePanels.value;
+  /** Focus back on the key that opened the popover, unless the person already put it somewhere else. */
+  function returnFocus(trigger: HTMLElement | null, onlyIfLost: boolean): void {
+    const restore = () => {
+      const active = document.activeElement;
+      if (onlyIfLost && active && active !== document.body) return;
+      if (canFocusFlareModalTarget(root.value)) trigger?.focus({ preventScroll: true });
+    };
+    void nextTick(() => (typeof window === "undefined" ? restore() : window.requestAnimationFrame(restore)));
+  }
+  /** Desktop: focus goes into the popover that just opened (the emoji search, the first usable "+" tile). */
+  function focusPopover(panel: Exclude<ComposerPanel, null>): void {
+    void nextTick(() => window.requestAnimationFrame(() => {
+      if (!canFocusFlareModalTarget(root.value)) return;
+      const surface = root.value?.querySelector(".composer-popover");
+      const first = surface?.querySelector<HTMLElement>(panel === "more"
+        ? "input:not(:disabled), .flare-action-panel__tile:not(:disabled)"
+        : "input:not(:disabled), button:not(:disabled)");
+      if (first) first.focus({ preventScroll: true });
+      else focusInput();
+    }));
+  }
   function onOutsidePointer(event: PointerEvent): void {
     if (voicePanelOpen.value) return;
     const target = event.target;
-    if (root.value?.contains(target as Node)) return;
     // 格式条的文本样式菜单锚定后传送到 body,在 root 之外:点它的一项不是「点到了别处」,
     // 不能顺手把正开着的表情 / 贴纸面板关掉(那会往宿主发一次 toggle-panel(null))。
     if (target instanceof Element && target.closest(".flare-action-menu-popover")) return;
+    if (popoverOpen()) {
+      // Anywhere outside the popover closes it, the editor included; its own key toggles it instead.
+      const trigger = composerPanelTrigger(root.value, resolvedActivePanel.value);
+      if (root.value?.querySelector(".composer-popover")?.contains(target as Node) || trigger?.contains(target as Node)) return;
+      closePanels();
+      returnFocus(trigger, true);
+      return;
+    }
+    if (root.value?.contains(target as Node)) return;
     closePanels();
     dismissTouchKeyboard();
   }
@@ -81,8 +113,10 @@ export function useComposerPanels(
       event.preventDefault();
       event.stopPropagation();
       const restoreVoiceToggle = voicePanelOpen.value && mobilePanels.value;
+      const popoverTrigger = popoverOpen() ? composerPanelTrigger(root.value, resolvedActivePanel.value) : null;
       closePanels();
-      if (!mobilePanels.value) focusInput();
+      if (popoverTrigger) returnFocus(popoverTrigger, false);
+      else if (!mobilePanels.value) focusInput();
       else if (restoreVoiceToggle) void nextTick(() => {
         if (canFocusFlareModalTarget(root.value)) {
           root.value?.querySelector<HTMLButtonElement>(".composer-toolbar__voice")?.focus({ preventScroll: true });
@@ -129,7 +163,8 @@ export function useComposerPanels(
     voicePanelOpen.value = false;
     cancelVoiceRecording();
     setActivePanel(nextPanel);
-    if (!touchKeyboard()) focusInput();
+    // Desktop: an opened popover takes focus; closing it with its own key leaves focus on that key.
+    if (!touchKeyboard()) { if (nextPanel) focusPopover(nextPanel); }
     else if (nextPanel) dismissTouchKeyboard();
   }
 

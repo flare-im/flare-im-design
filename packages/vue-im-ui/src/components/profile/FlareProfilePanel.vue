@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, useId } from "vue";
 import { NIcon } from "naive-ui";
+import { flareDesignTokens } from "@flareim/design-tokens";
 import { QrCodeOutline, ChevronForwardOutline } from "../../shared/icon-glyphs";
-import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
+import { useFlareI18nOptional, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
 import { useScreenLayout } from "../../shared/screenLayout";
+import { flareMeAppCopy, type FlareMeServices } from "../../utils/meMenu";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
+import FlareGlyph from "../general/FlareGlyph.vue";
+import FlareIcon from "../general/FlareIcon.vue";
 import FlareIconButton from "../general/FlareIconButton.vue";
 import FlareSettingsRow from "./FlareSettingsRow.vue";
 import type {
@@ -12,6 +16,9 @@ import type {
   FlareSettingsItem,
   FlareSettingsSection,
 } from "../../shared/contracts";
+
+/** FlareAvatar takes a number: the 我 identity avatar is read from the generated tokens, not written. */
+const IDENTITY_AVATAR = parseFloat(flareDesignTokens.sizes.component.meIdentityAvatarSize);
 
 const props = withDefaults(
   defineProps<{
@@ -27,10 +34,16 @@ const props = withDefaults(
     layout?: "page" | "sidebar";
     /** Hide the identity when the account overview already renders it beside the navigation. */
     showIdentity?: boolean;
+    /**
+     * The 我 page's services from `flareMePage`, drawn between the identity and the sections: one is a plain row with
+     * its own name, two or more the 常用服务 heading, the 全部服务 › link and up to three shortcuts side by side.
+     */
+    services?: FlareMeServices | null;
   }>(),
   {
     entries: undefined,
     sections: undefined,
+    services: null,
     signaturePlaceholder: "",
     layout: "page",
     showIdentity: true,
@@ -42,9 +55,12 @@ const emit = defineEmits<{
   (e: "action", item: FlareSettingsItem): void;
   (e: "toggle", item: FlareSettingsItem, value: boolean): void;
   (e: "logout"): void;
+  /** The 全部服务 › link: the host opens the services page. */
+  (e: "allServices"): void;
 }>();
 
 const { t } = useFlareI18nOptional();
+const locale = useFlareLocaleOptional();
 const { detail, title } = useScreenLayout();
 const instance = getCurrentInstance();
 // The host owns the identity destination; the QR button remains a separate intent.
@@ -62,6 +78,9 @@ const groups = computed<FlareSettingsSection[]>(() =>
     ],
   }]).filter(group => group.items.length > 0),
 );
+/** A sole service is an ordinary row above the sections; several are the shortcut block. */
+const serviceRows = computed(() => props.services && !props.services.heading ? props.services.items : []);
+const shortcuts = computed(() => props.services?.heading ? props.services : null);
 </script>
 
 <template>
@@ -79,7 +98,7 @@ const groups = computed<FlareSettingsSection[]>(() =>
         @click="handles('onEdit') && emit('edit')"
       />
         <span class="flare-profile__avatar" aria-hidden="true">
-          <FlareAvatar :user-id="user.id" :display-name="user.name" :avatar-url="user.avatarUrl" :size="48" />
+          <FlareAvatar :user-id="user.id" :display-name="user.name" :avatar-url="user.avatarUrl" :size="IDENTITY_AVATAR" />
         </span>
         <span :id="`${sectionId}-identity`" class="flare-profile__meta">
           <span class="flare-profile__name" :title="user.name">{{ user.name }}</span>
@@ -95,12 +114,34 @@ const groups = computed<FlareSettingsSection[]>(() =>
     <!-- Shared with FlareSettingsList: renders kind (toggle/value/navigation) + detail. A section's title sits above its
          card and its footer under it, in the settings list's own section styles; a titled card is a group named by it. -->
     <div
-      v-if="groups.length"
+      v-if="groups.length || services"
       class="flare-profile__sections"
       :role="layout === 'sidebar' ? 'navigation' : undefined"
       :aria-labelledby="layout === 'sidebar' && showIdentity ? `${sectionId}-identity` : undefined"
       :aria-label="layout === 'sidebar' && !showIdentity ? title : undefined"
     >
+    <section v-if="shortcuts" class="flare-profile__section flare-profile__services" :aria-labelledby="`${sectionId}-services`">
+      <div class="flare-profile__services-head">
+        <h2 :id="`${sectionId}-services`" class="flare-profile__section-title">{{ flareMeAppCopy(locale, "me.servicesHeading") }}</h2>
+        <button v-if="shortcuts.all" type="button" class="flare-profile__services-all" @click="emit('allServices')">
+          {{ flareMeAppCopy(locale, "me.allServices") }}<FlareIcon name="chevron-right" size="sm" />
+        </button>
+      </div>
+      <div class="flare-profile__list flare-profile__shortcuts">
+        <div class="flare-profile__shortcut-row">
+          <button v-for="item in shortcuts.items" :key="item.key" type="button" class="flare-profile__shortcut" @click="emit('action', item)">
+            <FlareGlyph :icon="item.icon || 'plugin'" size="lg" />
+            <span class="flare-profile__shortcut-label">{{ item.label }}</span>
+            <span v-if="item.tag" class="flare-profile__shortcut-tag">{{ item.tag }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section v-if="serviceRows.length" class="flare-profile__section">
+      <div class="flare-profile__list">
+        <FlareSettingsRow v-for="e in serviceRows" :key="e.key" :item="e" @select="(i: FlareSettingsItem) => emit('action', i)" />
+      </div>
+    </section>
     <section v-for="(group, gi) in groups" :key="gi" class="flare-profile__section">
       <h2 v-if="group.title" :id="`${sectionId}-${gi}`" class="flare-profile__section-title">{{ group.title }}</h2>
       <div
@@ -130,15 +171,13 @@ const groups = computed<FlareSettingsSection[]>(() =>
   container: flare-profile / inline-size;
 }
 .flare-profile.is-detail { padding: 0; }
-/* A quiet identity card in the same surface as the lists below it: the profile is content, not a banner. */
+/* A flat identity row on the page surface, no decorative card: the profile is content, not a banner. */
 .flare-profile__hdr {
   position: relative;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
   column-gap: var(--flare-size-spacing-md);
   padding: var(--flare-size-spacing-md);
-  border: 1px solid var(--flare-color-border-secondary);
   border-radius: var(--flare-size-radius-lg);
-  background: var(--flare-color-bg-elevated);
   overflow: hidden;
 }
 .flare-profile__identity {
@@ -172,7 +211,8 @@ const groups = computed<FlareSettingsSection[]>(() =>
   display: inline-flex; align-items: center; justify-content: end; gap: var(--flare-size-spacing-xs);
   color: var(--flare-color-text-tertiary); pointer-events: none;
 }
-.flare-profile__qr { pointer-events: auto; margin-inline: calc((var(--flare-size-layout-touch-target) - var(--flare-size-component-icon-button-side-md)) / 2); }
+/* Its own touch target (48), beside the identity row rather than inside it. */
+.flare-profile__hdr .flare-profile__qr.flare-icon-button { pointer-events: auto; --flare-icon-button-target-min: var(--flare-size-layout-touch-target); }
 .flare-profile__hdr + .flare-profile__sections { margin-top: var(--flare-size-spacing-lg); }
 .flare-profile__section { min-width: 0; break-inside: avoid; }
 .flare-profile__section + .flare-profile__section { margin-top: var(--flare-size-spacing-lg); }
@@ -200,6 +240,36 @@ const groups = computed<FlareSettingsSection[]>(() =>
   overflow-wrap: anywhere;
 }
 .flare-profile__list :deep(.flare-settings__row:not(.is-current):not(:hover)) { background: transparent; }
+.flare-profile__services { column-span: all; }
+.flare-profile__services-head { display: flex; align-items: center; justify-content: space-between; gap: var(--flare-size-spacing-sm); }
+.flare-profile__services-head .flare-profile__section-title { flex: 1; min-width: 0; }
+.flare-profile__services-all {
+  display: inline-flex; align-items: center; gap: var(--flare-size-spacing-3xs);
+  min-height: var(--flare-size-layout-touch-target); margin-block-start: calc(-1 * var(--flare-size-spacing-sm));
+  padding: 0 var(--flare-size-spacing-sm); border: 0; border-radius: var(--flare-size-radius-md);
+  background: transparent; color: var(--flare-color-text-secondary); font: inherit; font-size: var(--flare-size-font-size-sm); cursor: pointer;
+}
+.flare-profile__services-all:focus-visible,
+.flare-profile__shortcut:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
+/* Up to three side by side; once the text is large enough that they no longer fit, they stack. */
+.flare-profile__shortcuts { container: flare-profile-shortcuts / inline-size; }
+.flare-profile__shortcut-row { display: flex; gap: var(--flare-size-spacing-xs); padding: var(--flare-size-spacing-sm); }
+.flare-profile__shortcut {
+  flex: 1 1 0; min-width: 0; min-height: var(--flare-size-layout-touch-target);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--flare-size-spacing-xs);
+  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-xs); border: 0; border-radius: var(--flare-size-radius-md);
+  background: transparent; color: var(--flare-color-text-primary); font: inherit; cursor: pointer;
+}
+.flare-profile__shortcut :deep(.flare-icon) { flex: none; color: var(--flare-color-primary-text); }
+.flare-profile__shortcut-label { font-size: var(--flare-size-font-size-md); font-weight: var(--flare-size-font-weight-medium); text-align: center; overflow-wrap: anywhere; }
+.flare-profile__shortcut-tag { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-warning-text); }
+@media (hover: hover) {
+  .flare-profile__services-all:hover, .flare-profile__shortcut:hover { background: var(--flare-color-bg-hover); }
+}
+@container flare-profile-shortcuts (max-width: 18em) {
+  .flare-profile__shortcut-row { flex-direction: column; }
+  .flare-profile__shortcut { flex-direction: row; justify-content: flex-start; }
+}
 /* Whole sections flow down one column before the next. No section or its keyboard order is split. */
 @container flare-profile (min-width: 640px) {
   .flare-profile__sections { columns: 2; column-gap: var(--flare-size-spacing-lg); }

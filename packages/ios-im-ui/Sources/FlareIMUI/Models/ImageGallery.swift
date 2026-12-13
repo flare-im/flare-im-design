@@ -1,14 +1,16 @@
 import Foundation
 
-/// Download state for one item, including each picture in an album.
-public func flareMediaDownloadStateKey(_ message: FlareMessageData, picked: FlareMessageContent) -> String? {
-    if let album = message.content as? FlareImageGroupContent {
-        guard let image = picked as? FlareImageContent,
-              let index = album.images.firstIndex(where: { $0.url == image.url && $0.localPath == image.localPath })
-        else { return nil }
-        return "\(message.id)#image:\(index)"
+/// A single message or one *original* album position. Never infer an index from a URL.
+public func flareMediaDownloadStateKey(_ message: FlareMessageData, imageIndex: Int? = nil) -> String? {
+    guard !message.isDeleted, !message.isRecalled else { return nil }
+    switch message.content {
+    case let album as FlareImageGroupContent:
+        guard let imageIndex, album.images.indices.contains(imageIndex) else { return nil }
+        return "\(message.id)#image:\(imageIndex)"
+    case is FlareImageContent, is FlareVideoContent, is FlareFileContent, is FlareAudioContent:
+        return message.id
+    default: return nil
     }
-    return picked is FlareImageContent || picked is FlareVideoContent || picked is FlareFileContent ? message.id : nil
 }
 
 // A conversation's image gallery: the pictures a full-screen preview opened from a timeline pages through. The rule
@@ -40,7 +42,7 @@ public struct FlareImageGalleryItem: Equatable {
 /// messages and pictures with nothing to load.
 public func flareImageGalleryItems(_ messages: [FlareMessageData]) -> [FlareImageGalleryItem] {
     var items: [FlareImageGalleryItem] = []
-    for message in messages where !message.isRecalled {
+    for message in messages where !message.isRecalled && !message.isDeleted {
         let images: [FlareImageContent]
         switch message.content {
         case let image as FlareImageContent: images = [image]
@@ -67,4 +69,26 @@ struct FlareImageGallerySource {
     let messages: [FlareMessageData]
     let download: ((FlareMessageData, FlareMessageContent) -> Void)?
     var reveal: ((FlareMessageData, FlareMessageContent) -> Void)? = nil
+    var albumAction: ((FlareMessageData, Int, FlareMediaSaveAction) -> Void)? = nil
+    var states: [String: FlareMediaDownloadState] = [:]
+    var row: FlareMessageData? = nil
+
+    func downloadAction(_ owner: FlareMessageData, index: Int) -> (() -> Void)? {
+        action(.save, owner: owner, index: index, handler: download)
+    }
+
+    func revealAction(_ owner: FlareMessageData, index: Int) -> (() -> Void)? {
+        action(.locate, owner: owner, index: index, handler: reveal)
+    }
+
+    private func action(_ action: FlareMediaSaveAction, owner: FlareMessageData, index: Int,
+                        handler: ((FlareMessageData, FlareMessageContent) -> Void)?) -> (() -> Void)? {
+        guard !owner.isDeleted, !owner.isRecalled else { return nil }
+        if let album = owner.content as? FlareImageGroupContent {
+            guard album.images.indices.contains(index) else { return nil }
+            if let albumAction { return { albumAction(owner, index, action) } }
+            return handler.map { handle in { handle(owner, album.images[index]) } }
+        }
+        return handler.map { handle in { handle(owner, owner.content) } }
+    }
 }

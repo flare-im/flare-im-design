@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -50,7 +49,7 @@ fun GroupList(
                     .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Avatar(userId = g.id, displayName = g.name, size = 44.dp)
+                Avatar(userId = g.id, displayName = g.name, size = FlareSizes.avatarSize)
                 Spacer(Modifier.width(FlareSizes.spacingMd))
                 Column {
                     Text(g.name, color = colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeLg.value.sp)

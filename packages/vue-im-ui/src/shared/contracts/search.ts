@@ -1,6 +1,6 @@
-// Global-search result contracts (Contacts / Groups / Messages).
+// Global-search result contracts (Contacts / Groups / Messages / Services).
 
-export type FlareSearchResultKind = "contact" | "group" | "message";
+export type FlareSearchResultKind = "contact" | "group" | "message" | "service";
 
 /** Where opening a result leads. A message result names its conversation and the message. */
 export interface FlareSearchResultTarget {

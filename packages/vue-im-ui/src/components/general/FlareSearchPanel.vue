@@ -45,6 +45,10 @@ const props = withDefaults(defineProps<{
    * by default: inside a conversation "no words + 图片" lists every image, which is a search.
    */
   requireQuery?: boolean;
+  /** The remote lookup row of FlareSearchResults (查找用户或群号), drawn while the host listens for `lookup`. */
+  lookupText?: string;
+  /** Replaces the no-results hint (FlareSearchResults `emptyText`). */
+  emptyText?: string;
 }>(), { timeRanges: () => [], autofocus: false, layout: "inline", requireQuery: false });
 const { t } = useFlareI18n();
 const strings = computed(() => ({
@@ -54,7 +58,7 @@ const strings = computed(() => ({
   typeText: t("searchPanel.type"),
   searching: t("searchPanel.searching"),
 }));
-const emit = defineEmits<{ search: [criteria: FlareSearchCriteria]; open: [item: FlareSearchResultItem]; viewAll: [kind: FlareSearchResultGroup['kind']]; cancel: [] }>();
+const emit = defineEmits<{ search: [criteria: FlareSearchCriteria]; open: [item: FlareSearchResultItem]; viewAll: [kind: FlareSearchResultGroup['kind']]; cancel: []; lookup: [] }>();
 // Leaving search already has an owner: the bar draws its cancel key for a host that listens. The panel
 // passes the listener through only when its own host listens, so a panel inside a page with a back
 // button does not grow a second way out.
@@ -62,6 +66,8 @@ const instance = getCurrentInstance();
 // Cancelling also drops the search this panel was about to send: a `search` must not arrive after the
 // host was told the user left.
 const barListeners = computed(() => (instance?.vnode.props?.onCancel ? { cancel: () => { cancelPending(); emit('cancel'); } } : {}));
+// The lookup row exists only for a host that runs the remote search.
+const resultListeners = computed(() => (instance?.vnode.props?.onLookup ? { lookup: () => emit('lookup') } : {}));
 
 const SEARCH_DELAY_MS = 300;
 
@@ -260,7 +266,7 @@ function onViewAll(kind: FlareSearchResultGroup['kind']): void {
       <template v-else-if="shown">
         <FlareStatusBanner v-if="current && snapshot.state === 'success' && snapshot.warning" class="flare-search-panel__banner" :text="snapshot.warning" tone="warning" :action-text="t('common.retry')" @action="retry" />
         <div class="flare-search-panel__results" :aria-busy="waiting">
-          <FlareSearchResults ref="results" :groups="shown.groups" :query="shown.query" @open="emit('open', $event)" @view-all="onViewAll" @focus-search="focusField" />
+          <FlareSearchResults ref="results" :groups="shown.groups" :query="shown.query" :lookup-text="lookupText" :empty-text="emptyText" v-on="resultListeners" @open="emit('open', $event)" @view-all="onViewAll" @focus-search="focusField" />
         </div>
       </template>
       <p v-else class="flare-search-panel__status" role="status">{{ strings.searching }}</p>

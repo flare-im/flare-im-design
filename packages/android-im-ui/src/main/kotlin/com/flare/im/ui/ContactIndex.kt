@@ -67,3 +67,13 @@ internal fun contactIndexGroups(contacts: List<Contact>): List<Pair<String, List
         .sortedWith(compareBy({ it.first == CONTACT_INDEX_OTHER }, { it.first }))
         .map { (letter, keyed) -> letter to keyed.sortedWith(compareBy({ it.third }, { it.first.name })).map { it.first } }
 }
+
+/** Each section contributes one sticky header followed by its own contact rows. */
+internal fun contactHeaderIndices(groups: List<Pair<String, List<Contact>>>): Map<String, Int> {
+    var index = 0
+    return groups.associate { (letter, contacts) ->
+        val headerIndex = index
+        index += contacts.size + 1
+        letter to headerIndex
+    }
+}

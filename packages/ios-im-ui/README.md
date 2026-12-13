@@ -101,8 +101,15 @@ MessageListView(
     reveal: { key, _, _ in await media.reveal(key) }
 ))
 
-// The composer (optimistic send)
-ComposerView(rich: false) { text in sendOptimistic(text) }
+// Keep the timeline and composer in one pane so the kit can position
+// wide-screen panels without moving the timeline.
+VStack(spacing: 0) {
+    MessageListView(messages: timeline, currentUserId: me.id)
+    ComposerView(text: $draft, onSend: sendOptimistic,
+                 recentEmojiKeys: $recentEmojiKeys, onSendSticker: sendSticker,
+                 actions: menuActions, onAction: openTool)
+}
+.flareComposerPanelHost()
 
 // Tokens
 let colors = FlareColors.of(colorScheme)   // .light / .dark
@@ -112,6 +119,90 @@ Rectangle().fill(colors.messageOutgoingBackground)
 Content types (`MessageContentView` / bubble bodies): text, image, video, audio, file,
 location, card, sticker, emoji, notification, placeholder — plus `FlareGenericContent`
 for product types and `FlareContentRegistry.register(type) { content, ctx in AnyView(…) }`.
+
+`recentEmojiKeys` is an optional `Binding<[String]>` to local resource keys scoped
+to the current app and account. The kit records up to eight keys on insertion
+and freezes the visible order while the picker stays open. Supply the host's
+ordered menu to `actions`. Arrow keys navigate enabled tiles, Return invokes
+the highlighted item and Escape returns focus to the opener.
+
+### 账号恢复
+
+宿主将本次恢复的真实结果和已用秒数传给 `flareResolveRestoreScreen(_:elapsed:)`。
+仍在等待时，到 `flareRestoreSlowAfter` 再计算一次，只更新状态文案。
+只有鉴权明确失效，宿主才传入 `.expired`。
+
+按 `screen.kind` 切换根页。`.none` 展示目标页，`.signIn` 展示正式登录表单。
+其余状态用 `FlareRestoreScreenView(screen:onAction:)` 覆盖整个内容区，移出旧页面。
+收到 `.retry` 后保留凭据，重新发起恢复。换账号和重新登录都发送 `.signIn`，
+由宿主进入正式登录流程。恢复页会播报等待阶段并将错误页焦点放到标题。
+宿主可以用 `flareAnnounce(_:)` 在恢复完成时播报一次。
+离开账号时调用 `FlareFeedback.dismissAll()`，关闭可能含有旧账号内容的提示、
+确认框和输入框。等待确认或输入的调用会收到取消结果。
+
+### 会话列表首屏
+
+`ConversationListContainerView` 在加载时显示静态骨架，读屏会跳过骨架。
+列表已有可读行时，宿主在同步期间继续传 `.ready`，同步提示放在标题栏。
+刷新失败时传 `.error` 和 `stale: true`，容器保留原列表并在上方显示提示。
+没有可读行时，宿主可用 `placeholder` 提供空态或带重试操作的错误视图。
+
+错误页首次出现时，给 `EmptyStateView` 传 `focusTitleOnAppear: true`。
+用户重试后，如果仍在当前列表，给新出现的 `ConversationListView` 传
+`focusFirstOnAppear: true`。后台刷新和其他页面不请求焦点。
+
+### Contact cards
+
+Set `FlareCardContent.kind` when mapping a message. A `.personal` card with a
+nonempty `userId` can open the profile through `onCardOpen`. A `.group` or
+`.unknown` card stays read-only even when the host handles media taps. Reserve
+`.generic` for other card bodies. If omitted, the kind is personal when a
+user ID is supplied and generic otherwise.
+
+Use `sourceLabel` for an approved secondary line on a contact card. The
+timeline only displays the raw `subtitle` on generic cards. Standalone
+`ContactMessageView` takes display-ready text. Pass status and attribution
+as `contextLines` to `FlareContactDetail` and use the relation bar's
+`pendingText` for an outgoing request.
+
+### Voice and media in a conversation
+
+Keep the default media handling in `MessageListView` for a seekable
+`VoicePlayerView` with 1×, 1.5× and 2× playback. Enable voice in
+`ComposerView` and provide `onVoiceSend`. The composer calls that same
+handler at the recording limit. Returning `false` keeps the recording for
+retry. A standalone `InlineVoiceComposerView` waits for an explicit send.
+
+Install `.flareImagePreviewHost()` on the app shell to draw the gallery
+and video player above navigation. The timeline supplies thumbnails and the selected
+message's author and time. A standalone `ImagePreviewView` accepts optional
+`author` and `timeLabel` values.
+
+Pass `albumAction` to `FlareMessageMenuSource` to handle a message, its
+original zero-based image index and a `FlareMediaSaveAction` (`.save` or
+`.locate`). Use `flareMediaDownloadStateKey(_:imageIndex:)` with that index
+in place of the former `picked:` argument. Two album entries can share a URL.
+Omit the index for a single file. Use `flareMediaLocateLabel(wide:strings:)`
+for the location action. Report a missing saved copy as `.moved` and a
+download error as `.failed`. The kit shows `issueLabel(strings:)` at the
+item and accepts a localized `failureHint` for assistive technology.
+
+### Navigation and overlays
+
+Install `.flareFeedbackHost(feedback)` once around the window content, outside
+the navigation stacks. It sizes sheets and anchored menus to the window even
+when a small button in a scrolling row opens them. The nearest kit layer hosts
+nested panels. Read `@Environment(\.flareLayerDismiss)` inside a panel to
+close it after a successful action. Use `.flareLayerDismissDisabled(_:)`
+to protect an in-flight operation from a swipe or an Escape key. If a form
+must stay open during a confirmation, apply `.flareLayerFeedback()` to the
+form and use its `flareFeedback` environment value.
+
+Apply `.flareScreenHeader(_:onBack:backDisabled:actions:)` to pushed pages.
+A custom return action handles both the back key and an edge swipe. Pages
+with their own header use `.flareStackPage(interceptBack:backDisabled:)`.
+Use `FlareRefreshScrollView(onRefresh:content:)` for a list that refreshes
+on pull or on an accessibility refresh action.
 
 ## Develop
 

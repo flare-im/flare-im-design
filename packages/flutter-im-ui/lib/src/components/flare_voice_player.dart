@@ -13,6 +13,11 @@ import 'voice_waveform.dart';
 /// speech-to-text transcript. Renders as an inbound bubble by default; when
 /// [outbound] it tints toward the brand selection colour and mirrors its
 /// corner radius. Spec: Message/VoicePlayer (`FlareVoicePlayer`).
+///
+/// A tap on the waveform seeks there ([onSeek]); a drag shows where it will
+/// land and seeks once on release. The speed pill shows only with
+/// [onCycleSpeed]. [loading] puts progress in the play control; [failed] says
+/// the message could not be played, and the control retries ([onToggle]).
 class FlareVoicePlayer extends StatelessWidget {
   const FlareVoicePlayer({
     super.key,
@@ -30,6 +35,9 @@ class FlareVoicePlayer extends StatelessWidget {
     this.onSeek,
     this.onCycleSpeed,
     this.onToggleTranscript,
+    this.loading = false,
+    this.failed = false,
+    this.framed = true,
   });
 
   final String durationLabel;
@@ -46,6 +54,17 @@ class FlareVoicePlayer extends StatelessWidget {
   final void Function(double ratio)? onSeek;
   final VoidCallback? onCycleSpeed;
   final VoidCallback? onToggleTranscript;
+
+  /// The message is being loaded: progress in place of the play glyph.
+  final bool loading;
+
+  /// The message could not be played: the time says so and the control
+  /// retries.
+  final bool failed;
+
+  /// True draws the player as its own bubble; false fills the message bubble
+  /// that frames it (the timeline's voice message), whose colours it takes.
+  final bool framed;
 
   static const int _barCount = 32;
 
@@ -90,7 +109,9 @@ class FlareVoicePlayer extends StatelessWidget {
           );
 
     final strings = FlareStrings.of(context);
-    final timeLabel = (playing && elapsedLabel != null)
+    final timeLabel = failed
+        ? strings.voicePlaybackFailed
+        : (playing && elapsedLabel != null)
         ? elapsedLabel!
         : durationLabel;
 
@@ -98,20 +119,25 @@ class FlareVoicePlayer extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 300),
       // The play control and the transcript toggle are touch targets tall;
       // the padding above them, and below the last one, gives the difference
-      // back. An open transcript ends the bubble with plain text.
-      padding: EdgeInsets.fromLTRB(
-        FlareSizes.spacing2sm,
-        FlareSizes.spacing2sm - _targetInset,
-        FlareSizes.spacing2sm,
-        transcript != null && transcriptOpen
-            ? FlareSizes.spacing2sm
-            : FlareSizes.spacing2sm - _targetInset,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: radius,
-        border: Border.all(color: border),
-      ),
+      // back. An open transcript ends the bubble with plain text. Inside a
+      // message bubble the bubble's own padding frames it.
+      padding: framed
+          ? EdgeInsets.fromLTRB(
+              FlareSizes.spacing2sm,
+              FlareSizes.spacing2sm - _targetInset,
+              FlareSizes.spacing2sm,
+              transcript != null && transcriptOpen
+                  ? FlareSizes.spacing2sm
+                  : FlareSizes.spacing2sm - _targetInset,
+            )
+          : EdgeInsets.zero,
+      decoration: framed
+          ? BoxDecoration(
+              color: bg,
+              borderRadius: radius,
+              border: Border.all(color: border),
+            )
+          : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,18 +146,25 @@ class FlareVoicePlayer extends StatelessWidget {
             children: [
               // The target's trailing inset is the gap to the waveform.
               _playButton(colors, strings),
-              Expanded(child: _waveform(colors)),
-              const SizedBox(width: FlareSizes.spacingSm),
-              Text(
-                timeLabel,
-                style: TextStyle(
-                  color: colors.textTertiary,
-                  fontSize: 12,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              if (!failed) ...[
+                Expanded(child: _waveform(colors)),
+                const SizedBox(width: FlareSizes.spacingSm),
+              ],
+              Flexible(
+                flex: failed ? 1 : 0,
+                child: Text(
+                  timeLabel,
+                  style: TextStyle(
+                    color: colors.textTertiary,
+                    fontSize: 12,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
-              const SizedBox(width: FlareSizes.spacingSm),
-              _speedPill(colors),
+              if (!failed && onCycleSpeed != null) ...[
+                const SizedBox(width: FlareSizes.spacingSm),
+                _speedPill(colors),
+              ],
             ],
           ),
           // The row is a touch target tall; its lower inset and the toggle's
@@ -203,13 +236,21 @@ class FlareVoicePlayer extends StatelessWidget {
   }
 
   static const double _disc = 36;
+  static const double _glyph = 18;
 
   /// How far the play control's touch target reaches past its disc.
   static const double _targetInset = (FlareSizes.touchTarget - _disc) / 2;
 
   Widget _playButton(FlareColors colors, FlareStrings strings) {
+    // In a message bubble the disc is a tint of the bubble's accent, which
+    // its foreground already contrasts with.
+    final glyphColor = framed ? Colors.white : colors.primary;
     return FlareIconControl(
-      label: playing ? strings.pause : strings.play,
+      label: failed
+          ? strings.retry
+          : playing
+          ? strings.pause
+          : strings.play,
       onTap: onToggle,
       // No tooltip: a long press on a voice message belongs to its bubble.
       tooltip: false,
@@ -226,20 +267,37 @@ class FlareVoicePlayer extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [
-                    colors.primary,
-                    colors.primary.withValues(alpha: 0.82),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: framed
+                    ? null
+                    : colors.primary.withValues(alpha: FlareOpacity.tintWeak),
+                gradient: framed
+                    ? LinearGradient(
+                        colors: [
+                          colors.primary,
+                          colors.primary.withValues(alpha: 0.82),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : null,
               ),
-              child: FlareIcon(
-                playing ? 'pause' : 'play',
-                size: 18,
-                color: Colors.white,
-              ),
+              child: loading
+                  ? SizedBox.square(
+                      dimension: _glyph,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: glyphColor,
+                      ),
+                    )
+                  : FlareIcon(
+                      failed
+                          ? 'refresh'
+                          : playing
+                          ? 'pause'
+                          : 'play',
+                      size: _glyph,
+                      color: glyphColor,
+                    ),
             ),
             if (unplayed && !playing)
               Positioned(
@@ -261,57 +319,123 @@ class FlareVoicePlayer extends StatelessWidget {
     );
   }
 
-  Widget _waveform(FlareColors colors) {
-    final filled = (progress.clamp(0.0, 1.0) * _barCount).round();
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: onSeek == null || width <= 0
-              ? null
-              : (details) {
-                  final ratio = (details.localPosition.dx / width).clamp(
-                    0.0,
-                    1.0,
-                  );
-                  onSeek!(ratio);
-                },
-          // Bars thin out rather than overflow when large text leaves the
-          // waveform little room.
-          child: FlareVoiceWaveform(
-            levels: _bars(),
-            color: colors.borderHover,
-            filledColor: colors.primary,
-            filled: filled,
-            maxHeight: 26,
-          ),
-        );
-      },
-    );
-  }
+  Widget _waveform(FlareColors colors) => _VoiceSeekBar(
+    levels: _bars(),
+    progress: progress,
+    color: colors.borderHover,
+    filledColor: colors.primary,
+    onSeek: onSeek,
+  );
 
   Widget _speedPill(FlareColors colors) {
-    return GestureDetector(
+    return Semantics(
+      container: true,
+      button: true,
+      label: _speedLabel(),
+      excludeSemantics: true,
       onTap: onCycleSpeed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FlareSizes.spacingSm,
-          vertical: FlareSizes.spacingXs,
-        ),
-        decoration: BoxDecoration(
-          color: colors.bgSecondary,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-          border: Border.all(color: colors.borderPrimary),
-        ),
-        child: Text(
-          _speedLabel(),
-          style: TextStyle(
-            color: colors.textSecondary,
-            fontSize: FlareSizes.fontSizeXs,
-            fontWeight: FontWeight.w600,
-            fontFeatures: const [FontFeature.tabularFigures()],
+      child: GestureDetector(
+        onTap: onCycleSpeed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: FlareSizes.spacingSm,
+            vertical: FlareSizes.spacingXs,
           ),
+          decoration: BoxDecoration(
+            color: colors.bgSecondary,
+            borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
+            border: Border.all(color: colors.borderPrimary),
+          ),
+          child: Text(
+            _speedLabel(),
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: FlareSizes.fontSizeXs,
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The waveform as a seek bar: a tap seeks there; a drag shows where it will
+/// land and seeks once, on release. Its width comes from the row, so it reads
+/// its own size rather than asking for constraints (a message bubble measures
+/// its content).
+class _VoiceSeekBar extends StatefulWidget {
+  const _VoiceSeekBar({
+    required this.levels,
+    required this.progress,
+    required this.color,
+    required this.filledColor,
+    this.onSeek,
+  });
+
+  final List<double> levels;
+  final double progress;
+  final Color color;
+  final Color filledColor;
+  final void Function(double ratio)? onSeek;
+
+  @override
+  State<_VoiceSeekBar> createState() => _VoiceSeekBarState();
+}
+
+class _VoiceSeekBarState extends State<_VoiceSeekBar> {
+  /// Where a drag would seek to, while it lasts.
+  double? _dragging;
+
+  double _ratio(Offset local) {
+    final width = context.size?.width ?? 0;
+    return width <= 0 ? 0 : (local.dx / width).clamp(0.0, 1.0);
+  }
+
+  static String _percent(double ratio) =>
+      '${(ratio.clamp(0.0, 1.0) * 100).round()}%';
+
+  @override
+  Widget build(BuildContext context) {
+    final seek = widget.onSeek;
+    final at = widget.progress.clamp(0.0, 1.0);
+    final shown = _dragging ?? at;
+    final step = (at + 0.1).clamp(0.0, 1.0), back = (at - 0.1).clamp(0.0, 1.0);
+    return Semantics(
+      slider: seek != null,
+      value: _percent(at),
+      increasedValue: seek == null ? null : _percent(step),
+      decreasedValue: seek == null ? null : _percent(back),
+      onIncrease: seek == null ? null : () => seek(step),
+      onDecrease: seek == null ? null : () => seek(back),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: seek == null ? null : (d) => seek(_ratio(d.localPosition)),
+        onHorizontalDragStart: seek == null
+            ? null
+            : (d) => setState(() => _dragging = _ratio(d.localPosition)),
+        onHorizontalDragUpdate: seek == null
+            ? null
+            : (d) => setState(() => _dragging = _ratio(d.localPosition)),
+        onHorizontalDragEnd: seek == null
+            ? null
+            : (_) {
+                final to = _dragging;
+                setState(() => _dragging = null);
+                if (to != null) seek(to);
+              },
+        onHorizontalDragCancel: seek == null
+            ? null
+            : () => setState(() => _dragging = null),
+        // Bars thin out rather than overflow when large text leaves the
+        // waveform little room.
+        child: FlareVoiceWaveform(
+          levels: widget.levels,
+          color: widget.color,
+          filledColor: widget.filledColor,
+          filled: (shown * widget.levels.length).round(),
+          maxHeight: 26,
         ),
       ),
     );

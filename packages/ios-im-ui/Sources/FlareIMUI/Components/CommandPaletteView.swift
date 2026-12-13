@@ -44,6 +44,8 @@ public struct CommandPaletteView: View {
     @FocusState private var inputFocused: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
+    @ScaledMetric(relativeTo: .caption) private var headingSize = FlareSizes.fontSizeXs
+    @ScaledMetric(relativeTo: .caption) private var captionSize = FlareTextRoles.caption.fontSize
 
     public init(open: Bool, query: String, groups: [FlareCommandPaletteGroup],
                 label: String, placeholder: String, emptyText: String,
@@ -86,7 +88,7 @@ public struct CommandPaletteView: View {
         if open {
             let colors = FlareColors.of(scheme, brand: flareBrandTheme)
             ZStack(alignment: .top) {
-                Color.black.opacity(0.32).ignoresSafeArea().onTapGesture(perform: onClose)
+                colors.scrim.ignoresSafeArea().onTapGesture(perform: onClose)
                 VStack(spacing: 0) {
                     TextField(placeholder, text: $query)
                         .focused($inputFocused)
@@ -107,7 +109,7 @@ public struct CommandPaletteView: View {
                         ScrollView {
                             LazyVStack(alignment: .leading, spacing: 0) {
                                 ForEach(visibleGroups) { group in
-                                    Text(group.label).font(.caption).foregroundColor(colors.textTertiary)
+                                    Text(group.label).font(.system(size: headingSize)).foregroundColor(colors.textTertiary)
                                         .padding(.horizontal, FlareSizes.spacingMd).padding(.top, FlareSizes.spacingMd)
                                         .accessibilityAddTraits(.isHeader)
                                     ForEach(group.commands) { command in
@@ -118,10 +120,11 @@ public struct CommandPaletteView: View {
                         }
                     }
                 }
-                .frame(maxWidth: 640, maxHeight: 560)
+                .frame(maxWidth: FlareSizes.componentCommandPaletteMaxWidth,
+                       maxHeight: FlareSizes.componentCommandPaletteMaxHeight)
                 .background(colors.bgElevated)
                 .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusLg))
-                .shadow(color: .black.opacity(0.14), radius: 8, y: 4)
+                .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(colors.borderPrimary, lineWidth: 1))
                 .padding(.horizontal, FlareSizes.spacingMd).padding(.top, 72)
             }
             .accessibilityElement(children: .contain)
@@ -139,11 +142,13 @@ public struct CommandPaletteView: View {
                 VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
                     Text(command.label).foregroundColor(colors.textPrimary)
                     if let description = command.description {
-                        Text(description).font(.caption).foregroundColor(colors.textSecondary)
+                        Text(description).font(.system(size: captionSize)).foregroundColor(colors.textSecondary)
                     }
                 }
                 Spacer(minLength: 0)
-                if let shortcut = command.shortcut { Text(shortcut).font(.caption).foregroundColor(colors.textTertiary) }
+                if let shortcut = command.shortcut {
+                    Text(shortcut).font(.system(size: captionSize)).foregroundColor(colors.textTertiary)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: FlareSizes.touchTarget, alignment: .leading)
             .padding(.horizontal, FlareSizes.spacingSm)

@@ -12,6 +12,7 @@ public struct SearchResultsView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.searchSelection) private var selection
 
     public init(groups: [SearchResultGroup], query: String,
                 onOpen: ((SearchResultItem) -> Void)? = nil, onViewAll: ((SearchResultKind) -> Void)? = nil) {
@@ -34,10 +35,10 @@ public struct SearchResultsView: View {
     }
 
     private func section(_ colors: FlareColors, _ g: SearchResultGroup) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        LazyVStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
             // Label as given (no uppercasing) — Android / Flutter parity.
-            Text(g.label).font(.system(size: 12, weight: .semibold)).foregroundColor(colors.textTertiary)
-                .padding(.bottom, 2)
+            Text(g.label).font(.system(size: FlareSizes.fontSizeSm, weight: .semibold)).foregroundColor(colors.textTertiary)
+                .padding(.bottom, FlareSizes.spacing3xs)
             ForEach(g.items) { item in row(colors, item) }
             if let more = g.moreText(strings) {
                 Button { onViewAll?(g.kind) } label: {
@@ -67,8 +68,15 @@ public struct SearchResultsView: View {
         let message = item.kind == .message
         return Button { onOpen?(item) } label: {
             HStack(alignment: message ? .top : .center, spacing: FlareSizes.spacingMd) {
-                AvatarView(userId: item.id, displayName: item.title, avatarURL: item.avatarURL, size: 38)
-                VStack(alignment: .leading, spacing: 2) {
+                if item.kind == .service {
+                    IconView(item.icon ?? "plugin", size: FlareSizes.iconSizeLg, color: colors.primaryText)
+                        .frame(width: FlareSizes.componentMessageAvatarSize, height: FlareSizes.componentMessageAvatarSize)
+                        .accessibilityHidden(true)
+                } else {
+                    AvatarView(userId: item.id, displayName: item.title, avatarURL: item.avatarURL,
+                               size: FlareSizes.componentMessageAvatarSize)
+                }
+                VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
                     highlighted(item.title, colors).font(.system(size: FlareSizes.fontSizeLg))
                         .foregroundColor(colors.textPrimary).lineLimit(1)
                     if let sub = item.subtitle, !sub.isEmpty {
@@ -88,6 +96,7 @@ public struct SearchResultsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .searchRow(.hit(item.kind, item.id), selection: selection, colors: colors)
         // The full words, not the excerpt.
         .accessibilityLabel([item.title, item.subtitle, item.meta].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
     }

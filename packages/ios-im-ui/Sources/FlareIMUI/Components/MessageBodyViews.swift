@@ -645,7 +645,6 @@ public struct VoiceMessageView: View {
 /// (`idle`, or `failed` — try again), the save's progress while `downloading` (not pressable), and once it is saved
 /// (done) a folder that shows where it was saved. A saved file without a reveal handler keeps the download key.
 public struct FileMessageView: View {
-    /// What the trailing key is.
     enum Key: Equatable {
         case download
         /// A save under way, 0–100.
@@ -667,6 +666,7 @@ public struct FileMessageView: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareMessageBodyForeground) private var bodyForeground
+    @Environment(\.mediaLocateTitle) private var locateTitle
     /// - Parameters:
     ///   - downloadLabel: The download key's name; the kit's 下载 when nil.
     ///   - downloadState: The file on this device, as the host knows it; nil is not saved.
@@ -754,7 +754,7 @@ public struct FileMessageView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(folder ? strings.showInFolder : (downloadLabel ?? strings.download))
+            .accessibilityLabel(folder ? locateTitle : (downloadLabel ?? strings.download))
         }
     }
 }
@@ -895,45 +895,26 @@ struct FlareMapStreets: Shape {
     }
 }
 
-/// contact / business card — avatar (image or pastel initials) + name / subtitle. Spec: Message/ContactMessage
-/// (`ContactMessageView`).
-///
-/// A tap calls `onOpen` with `userId`, the person the card shares, for the host to open their profile; without
-/// `onOpen` the card has no tap. A card that names no one passes an empty id.
+/// A personal card can open its profile when it names a user. Group cards are read-only.
+/// Pass only display-safe text in `subtitle`. The timeline uses the host's `sourceLabel`.
 public struct ContactMessageView: View {
-    private let name: String
-    private let subtitle: String?
-    private let avatarUrl: String?
-    private let userId: String?
-    private let onOpen: ((String) -> Void)?
-    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.flareMessageBodyForeground) private var bodyForeground
+    private let card: FlareCardContent
+    private let onOpen: (() -> Void)?
+
     public init(name: String, subtitle: String? = nil, avatarUrl: String? = nil, userId: String? = nil,
-                onOpen: ((String) -> Void)? = nil) {
-        self.name = name; self.subtitle = subtitle; self.avatarUrl = avatarUrl; self.userId = userId; self.onOpen = onOpen
+                kind: FlareCardContent.Kind = .personal, onOpen: ((String) -> Void)? = nil) {
+        let card = FlareCardContent(title: name, subtitle: subtitle, imageURL: avatarUrl, sourceLabel: subtitle,
+                                    userId: userId, kind: kind)
+        self.init(card: card, onOpen: MessageContentView.cardOpener(card, onCardOpen: onOpen, onMediaAction: nil))
     }
+
+    init(card: FlareCardContent, onOpen: (() -> Void)?) {
+        self.card = card
+        self.onOpen = onOpen
+    }
+
     public var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let tint = AvatarView.seedTint(name, colors)
-        HStack(spacing: FlareSizes.spacingMd) {
-            NetImage(url: avatarUrl) {
-                Text(AvatarView.initials(name)).font(.system(size: FlareSizes.fontSizeLg * textScale, weight: .semibold))
-                    .foregroundColor(tint.fg).frame(maxWidth: .infinity, maxHeight: .infinity).background(tint.bg)
-            }
-            .frame(width: FlareSizes.avatarSize, height: FlareSizes.avatarSize).clipped()
-            .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusLg, style: .continuous))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.system(size: FlareSizes.fontSizeXl * textScale, weight: .semibold)).foregroundColor(bodyForeground ?? colors.textPrimary)
-                if let s = subtitle, !s.isEmpty {
-                    Text(s).font(.system(size: FlareSizes.fontSizeXs * textScale)).foregroundColor(bodyForeground ?? colors.textTertiary).lineLimit(1)
-                }
-            }
-            Image(systemName: flareIconSymbol("chevron-right")).font(.system(size: FlareSizes.iconSizeSm * textScale)).foregroundColor(bodyForeground ?? colors.textTertiary)
-        }
-        .frame(maxWidth: 300, alignment: .leading)
-        .onTapIf(onOpen.map { open in { open(userId ?? "") } })
+        ContactCardBody(card: card, interactive: onOpen != nil).onTapIf(onOpen)
     }
 }
 

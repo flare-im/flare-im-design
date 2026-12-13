@@ -99,7 +99,7 @@ struct FlarePromptRequest: Identifiable {
 
 /// What a kit layer on screen is.
 enum FlareLayerKind: Equatable {
-    /// A kit bottom sheet shown as a system sheet.
+    /// A kit bottom sheet.
     case sheet
     /// A kit bottom sheet whose `auto` presentation handed its content to a Modal.
     case modalFromBottomSheet
@@ -143,8 +143,7 @@ enum FlareFeedbackPresenter: Equatable {
 /// The kit's layers — bottom sheets, Modals and Drawers — form one ordered stack. Toasts show above the
 /// topmost one. A confirmation or prompt waits while the topmost is a bottom sheet or a Modal, or is
 /// closing — so a sheet action can close its sheet and ask right away; while the topmost is an open
-/// Drawer, the Drawer presents it. The host cannot present over a system `.sheet`; ask from content that
-/// is not inside one. A layer opened while another is on its way out (a host that closes one and opens the
+/// Drawer, the Drawer presents it. A layer opened while another is on its way out (a host that closes one and opens the
 /// next in the same turn) appears once that one is gone.
 @MainActor
 public final class FlareFeedback: ObservableObject {
@@ -157,6 +156,11 @@ public final class FlareFeedback: ObservableObject {
     /// Kit layers on screen (sheets, Modals, Drawers), oldest first.
     @Published private(set) var layers: [FlareLayerPresence] = []
 
+    /// While a prompt, confirmation or kit layer owns focus, shell shortcuts yield.
+    public var blocksDesktopShortcuts: Bool {
+        confirmRequest != nil || promptRequest != nil || !layers.isEmpty
+    }
+
     private var toastActions: [Int: () -> Void] = [:]
     private var toastTimers: [Int: Task<Void, Never>] = [:]
     private var nextToastId = 0
@@ -165,7 +169,7 @@ public final class FlareFeedback: ObservableObject {
     private var nextPromptId = 0
     private var settlePrompt: CheckedContinuation<String?, Never>?
     private let announce: @MainActor (String) -> Void
-    /// Kit layer presentations (a system sheet or a full-screen cover) from the moment they are shown until they
+    /// Kit layer presentations from the moment they are shown until they
     /// report gone, and whether each is on its way out.
     private var presentations: [UUID: Bool] = [:]
     /// Presentations asked for and not shown yet, oldest first.
@@ -236,6 +240,15 @@ public final class FlareFeedback: ObservableObject {
         }
     }
 
+    /// Dismiss the host's transient content when leaving a protected context. Pending
+    /// confirmations and prompts resolve as cancelled, even if their action is still running.
+    public func dismissAll() {
+        for toast in toasts { forget(toast.id) }
+        toasts.removeAll()
+        if confirmRequest != nil { close(false) }
+        if promptRequest != nil { closePrompt(nil) }
+    }
+
     /// Seconds a toast stays: `duration` when given, else 4, or 6 when the toast reads as danger
     /// — the danger tone, or the error variant without a tone (a loading toast never does).
     nonisolated static func toastDuration(variant: ToastVariant, tone: FlareStatusTone?, duration: TimeInterval?) -> TimeInterval {
@@ -256,8 +269,9 @@ public final class FlareFeedback: ObservableObject {
         confirmRequest = request
         do {
             try await action()
-            close(true)
+            if confirmRequest?.id == request.id { close(true) }
         } catch {
+            guard confirmRequest?.id == request.id else { return }
             request.busy = false
             request.error = error.localizedDescription
             confirmRequest = request
@@ -376,13 +390,9 @@ public final class FlareFeedback: ObservableObject {
 
     // MARK: Presentations
 
-    /// Runs `present` (which shows `id`'s system sheet or full-screen cover) at the end of this turn, or — while
-    /// another kit layer's presentation is on its way out — once that one is gone. UIKit refuses a second
-    /// presentation from the same presenter while one is still up, and the refused swap also loses the first
-    /// one's dismissal: closing one layer and opening another in the same turn (an action sheet that opens a
-    /// forward picker) would show nothing and leave the first layer in the stack as closing for good. Waiting
-    /// for the end of the turn lets a close made in the same turn, in either order, register first. A layer
-    /// asked for while another is up and open presents right away: it is opened from inside that one.
+    /// Coalesce a close and a new request in the same turn. A successor (e.g. a forward
+    /// picker opened from an action sheet) takes focus after the closing layer leaves.
+    /// A nested layer above an open form can appear immediately.
     func presentWhenClear(_ id: UUID, _ present: @escaping () -> Void) {
         presentationQueue.removeAll { $0.id == id }
         presentationQueue.append((id, present))
@@ -400,7 +410,7 @@ public final class FlareFeedback: ObservableObject {
     }
 
     /// `id`'s presentation is gone, or will never be shown. Whatever waited for it presents on the following
-    /// turn, once UIKit has finished the dismissal that just reported.
+    /// turn, after focus restoration.
     func presentationGone(_ id: UUID) {
         presentationQueue.removeAll { $0.id == id }
         guard presentations.removeValue(forKey: id) != nil, !presentationQueue.isEmpty else { return }
@@ -444,7 +454,7 @@ public final class FlareFeedback: ObservableObject {
 
 /// Reads `message` to VoiceOver after what it is saying (a polite live region).
 @MainActor
-func flareAnnounce(_ message: String) {
+public func flareAnnounce(_ message: String) {
     if #available(iOS 17.0, macOS 14.0, *) {
         AccessibilityNotification.Announcement(message).post()
     } else {
@@ -479,7 +489,32 @@ public extension View {
     /// overlays resolve with. Install once, near the app root.
     func flareFeedbackHost(_ feedback: FlareFeedback) -> some View {
         modifier(FlareFeedbackHost(feedback: feedback))
+            .flareAnchoredMenuHost()
+            .modifier(FlareLayerHost())
             .environment(\.flareFeedback, feedback)
+    }
+}
+
+public extension View {
+    /// Keep a form on screen while it asks a question. Its requests are rendered in
+    /// the containing kit layer, independently of the shell's dismissal queue.
+    func flareLayerFeedback() -> some View {
+        modifier(FlareLayerFeedback())
+    }
+}
+
+private struct FlareLayerFeedback: ViewModifier {
+    @StateObject private var feedback = FlareFeedback()
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(FlareToastLayer(feedback: feedback, presenter: .host))
+            .modifier(FlareFeedbackRequests(feedback: feedback, presenter: .host, compact: nil))
+            .environment(\.flareFeedback, feedback)
+            .onDisappear {
+                feedback.cancel()
+                feedback.cancelPrompt()
+            }
     }
 }
 
@@ -529,12 +564,11 @@ struct FlareFeedbackRequests: ViewModifier {
                 titleHidden: true, presentation: .auto, dismissible: confirm?.busy != true, size: .fitted,
                 maxHeight: nil, registers: false, compact: compact, onDismiss: nil
             ) { FlareConfirmSheet(feedback: feedback) })
-            // A second presentation needs its own anchor view.
-            .background(Color.clear.modifier(FlareSheetLayerPresenter(
+            .modifier(FlareSheetLayerPresenter(
                 isPresented: feedback.promptPresented(by: presenter), title: prompt?.options.title,
                 titleHidden: true, presentation: .auto, dismissible: prompt?.busy != true, size: .fitted,
                 maxHeight: nil, registers: false, compact: compact, onDismiss: nil
-            ) { FlarePromptSheet(feedback: feedback) }))
+            ) { FlarePromptSheet(feedback: feedback) })
     }
 }
 

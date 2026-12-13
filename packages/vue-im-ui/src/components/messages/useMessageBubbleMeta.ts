@@ -7,10 +7,12 @@ import type { MessageLike } from "../../shared/contracts/messageRow";
 import {
   flareMessageMetaPlacement,
   flareMessageMetaTone,
+  flareMessageShowsFailedBadge,
   type FlareMessageSurface,
 } from "../../shared/contracts/message-surface";
 import {
   flareMessageAccessibilityLabel,
+  flareMessageReceiptLabel,
   flareMessageReceiptPresentation,
 } from "../../shared/contracts/message-receipt";
 import { formatMessageTime } from "../../shared/timeline-label";
@@ -50,36 +52,33 @@ export function useMessageBubbleMeta(
     return value === "readOnce" || value === "burnAfterRead" || value === "expired" ? value : "none";
   });
   const showMessageMeta = computed(() => Boolean(messageTimeText.value || isEdited.value || messagePinned.value || messageEphemeral.value !== "none" || showMessageStatus.value));
-  // A failed delivery needs a visible recovery key on the original message.
-  const metaPlacement = computed(() => isFailed.value && showMessageStatus.value ? "below" : flareMessageMetaPlacement(surface.value, contentType.value));
+  const metaPlacement = computed(() => flareMessageMetaPlacement(surface.value, contentType.value));
   const metaTone = computed(() => flareMessageMetaTone(metaPlacement.value, Boolean(props.self), deliveryStatus.value));
+  // A failed delivery's recovery key is the red badge outside the surface (P5-5), not part of the meta.
+  const showFailedBadge = computed(() =>
+    showMessageStatus.value && isFailed.value && flareMessageShowsFailedBadge(metaPlacement.value, Boolean(props.self), deliveryStatus.value),
+  );
   // The SDK's read summary belongs to the viewer's own group messages only (C3).
   const readSummary = computed(() =>
     props.self && props.conversationKind === "group" ? props.message.readSummary : undefined,
   );
 
+  const receipt = computed(() => flareMessageReceiptPresentation({
+    conversationKind: props.conversationKind,
+    self: true,
+    status: deliveryStatus.value,
+    readSummary: readSummary.value,
+  }));
+  // The status the meta draws: a group message without a valid summary shows one check, never a double check.
+  const metaStatus = computed<MessageStatusState>(() => (receipt.value.mark === "check" ? "sent" : deliveryStatus.value));
+
   function timeText(timestamp: number): string {
     return timestamp ? formatMessageTime(timestamp, locale.value) : "";
   }
 
-  /** The row's reading unit (spec/message-receipt-vectors.json accessibility): sender, summary, time, status. */
+  /** The row's reading unit (spec/message-receipt-vectors.json labels): sender, summary, time, mark or ring label. */
   function bubbleA11yLabel(): string {
-    let status = "";
-    if (showMessageStatus.value) {
-      const receipt = flareMessageReceiptPresentation({
-        conversationKind: props.conversationKind,
-        self: true,
-        status: deliveryStatus.value,
-        readSummary: readSummary.value,
-      });
-      if (receipt.summary) {
-        status = receipt.summary.allRead
-          ? t("message.readSummaryAllRead")
-          : t("message.readSummaryUnread", { count: receipt.summary.count ?? 0 });
-      } else {
-        status = deliveryStatus.value === "failed" ? t("message.sendFailedRetry") : t(`message.${deliveryStatus.value}`);
-      }
-    }
+    const status = showMessageStatus.value ? flareMessageReceiptLabel(receipt.value, t) : "";
     const summary = previewTextFromMessageContent(props.message.content, locale.value) || props.message.textPreview || "";
     return flareMessageAccessibilityLabel(
       [senderLabel.value, summary, timeText(props.message.createdAt || props.message.clientCreatedAt), status],
@@ -89,6 +88,6 @@ export function useMessageBubbleMeta(
 
   return {
     messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, metaTone, readSummary,
-    bubbleA11yLabel,
+    metaStatus, showFailedBadge, bubbleA11yLabel,
   };
 }

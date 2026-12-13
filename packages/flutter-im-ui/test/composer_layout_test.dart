@@ -56,8 +56,17 @@ void main() {
         await tester.pump();
         expect(focus.hasFocus, isTrue);
         for (final entry in panels.entries) {
-          await tester.tap(find.byIcon(flareIconMap[entry.key]!));
+          // A desktop popover hands focus back to its key: start each panel
+          // from the field.
+          if (!mobile && !focus.hasFocus) {
+            await tester.tap(editor);
+            await tester.pump();
+          }
+          final trigger = find.byIcon(flareIconMap[entry.key]!);
+          final triggerTop = tester.getTopLeft(trigger).dy;
+          await tester.tap(trigger);
           await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
           final panel = find.byType(entry.value);
           expect(panel, findsOneWidget);
           for (final other in panels.values.where(
@@ -65,7 +74,23 @@ void main() {
           )) {
             expect(find.byType(other), findsNothing);
           }
-          if (!mobile) {
+          if (!mobile && entry.key != 'mention') {
+            // P6-4: a popover over the timeline, opening upwards from its key;
+            // Escape closes it and focus goes back to the key.
+            expect(
+              tester.getBottomLeft(panel).dy,
+              lessThanOrEqualTo(triggerTop),
+            );
+            expect(focus.hasFocus, isFalse);
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 300));
+            expect(panel, findsNothing);
+            expect(
+              Focus.of(tester.element(find.byIcon(flareIconMap[entry.key]!))),
+              isA<FocusNode>().having((n) => n.hasFocus, 'hasFocus', isTrue),
+            );
+          } else if (!mobile) {
             expect(
               tester.getBottomLeft(panel).dy,
               lessThanOrEqualTo(tester.getTopLeft(editor).dy),

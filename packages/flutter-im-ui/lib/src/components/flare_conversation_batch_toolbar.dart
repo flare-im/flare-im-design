@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 
@@ -127,13 +128,13 @@ class FlareConversationBatchToolbar extends StatefulWidget {
     this.deleteText = '删除',
     this.cancelText = '取消选择',
     this.busyText = '处理中',
-    this.succeededSummaryText = '成功 {n} 项',
-    this.failedSummaryText = '{n} 项失败',
+    this.succeededSummaryText,
+    this.failedSummaryText,
     this.retryFailedText = '重试失败项',
     this.dismissText = '关闭结果',
     this.expandText = '查看详情',
     this.collapseText = '收起',
-    this.maxSelectionText = '最多可选 {n} 项',
+    this.maxSelectionText,
   });
 
   final List<String> selectedIds;
@@ -154,13 +155,14 @@ class FlareConversationBatchToolbar extends StatefulWidget {
       deleteText,
       cancelText,
       busyText,
-      succeededSummaryText,
-      failedSummaryText,
       retryFailedText,
       dismissText,
       expandText,
-      collapseText,
-      maxSelectionText;
+      collapseText;
+
+  /// Explicit component templates take {n}. Omitted templates use the kit's
+  /// localized functions for counts and limits.
+  final String? succeededSummaryText, failedSummaryText, maxSelectionText;
 
   @override
   State<FlareConversationBatchToolbar> createState() =>
@@ -182,7 +184,8 @@ class _FlareConversationBatchToolbarState
     if (!identical(old.result, widget.result)) _expanded = false;
   }
 
-  String _fill(String template, int n) => template.replaceFirst('{n}', '$n');
+  String _format(String? template, int value, String Function(int) localized) =>
+      template?.replaceAll('{n}', '$value') ?? localized(value);
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +205,11 @@ class _FlareConversationBatchToolbarState
         : count == 0
         ? widget.emptyText
         : exceeded
-        ? _fill(widget.maxSelectionText, widget.maxSelection!)
+        ? _format(
+            widget.maxSelectionText,
+            widget.maxSelection!,
+            FlareStrings.of(context).conversationBatchToolbarMaxSelection,
+          )
         : null;
     final visible = FlareConversationBatchAction.values
         .where(widget.capabilities.allows)
@@ -338,6 +345,7 @@ class _FlareConversationBatchToolbarState
     FlareColors colors,
     FlareConversationBatchSummary summary,
   ) {
+    final strings = FlareStrings.of(context);
     final failed = summary.failedCount > 0;
     return Container(
       color: colors.bgSecondary,
@@ -372,9 +380,10 @@ class _FlareConversationBatchToolbarState
                           children: [
                             if (failed)
                               TextSpan(
-                                text: _fill(
+                                text: _format(
                                   widget.failedSummaryText,
                                   summary.failedCount,
+                                  strings.conversationBatchToolbarFailedSummary,
                                 ),
                                 style: TextStyle(
                                   color: colors.errorText,
@@ -385,9 +394,11 @@ class _FlareConversationBatchToolbarState
                               const TextSpan(text: ' · '),
                             if (summary.succeededCount > 0 || !failed)
                               TextSpan(
-                                text: _fill(
+                                text: _format(
                                   widget.succeededSummaryText,
                                   summary.succeededCount,
+                                  strings
+                                      .conversationBatchToolbarSucceededSummary,
                                 ),
                               ),
                           ],

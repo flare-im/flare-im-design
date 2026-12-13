@@ -2,10 +2,15 @@ package com.flare.im.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.SaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalFocusManager
 
 // The shell contract (FR-095): a shell measures its own box and hands the mode down, keeps each destination it has
 // shown, and steps its phone navigation aside while the active destination shows a page beyond its root.
@@ -47,10 +52,38 @@ fun FlareDestinationDepth(active: Boolean) {
     }
 }
 
-/** The destinations a shell keeps: every one opened so far whose navigation item still exists, and the active one. */
-internal fun flareShellDestinations(visited: List<String>, active: String, known: Set<String>): List<String> {
-    val kept = visited.filter { it == active || it in known }
-    return if (active in kept) kept else kept + active
+/** The selected root and retained roots in visit order, with the selected root last. */
+data class FlareNavigationVisit(val active: String, val visited: List<String>)
+
+/** Drop removed roots and return to the most recent surviving visit, then the first available destination. */
+fun resolveNavigationVisit(items: List<String>, active: String, visited: List<String>): FlareNavigationVisit {
+    // With no items (configuration not loaded) every root counts as present.
+    val present = { id: String -> items.isEmpty() || id in items }
+    val kept = visited.filter(present)
+    val shown = if (present(active)) active else kept.lastOrNull() ?: items.first()
+    return FlareNavigationVisit(shown, kept.filterNot { it == shown } + shown)
+}
+
+/** Render a valid destination immediately. Purge removed state and notify the host after composition. */
+@Composable
+internal fun rememberShellDestination(
+    items: List<String>,
+    active: String,
+    holder: SaveableStateHolder,
+    onNavigate: (String) -> Unit,
+): String {
+    var visited by rememberSaveable { mutableStateOf(listOf(active)) }
+    val visit = resolveNavigationVisit(items, active, visited)
+    val focus = LocalFocusManager.current
+    LaunchedEffect(visit, active) {
+        (visited - visit.visited.toSet()).forEach(holder::removeState)
+        visited = visit.visited
+        if (visit.active != active) {
+            focus.clearFocus(force = true)
+            onNavigate(visit.active)
+        }
+    }
+    return visit.active
 }
 
 /** The phone navigation shows unless the active destination has a page beyond its root; a rail always shows. */

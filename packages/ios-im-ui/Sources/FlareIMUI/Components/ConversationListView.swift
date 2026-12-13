@@ -12,6 +12,9 @@ public struct ConversationListView: View {
     private let activeId: String?
     private let loading: Bool
     private let emptyText: String?
+    /// Return VoiceOver to the first result when a host's explicit retry replaced a full-page error.
+    private let focusFirstOnAppear: Bool
+    @AccessibilityFocusState private var focusedRow: String?
     private let onSelect: ((ConversationRowData) -> Void)?
     private let onLongPress: ((ConversationRowData) -> Void)?
     @Environment(\.colorScheme) private var scheme
@@ -23,6 +26,7 @@ public struct ConversationListView: View {
         activeId: String? = nil,
         loading: Bool = false,
         emptyText: String? = nil,
+        focusFirstOnAppear: Bool = false,
         onSelect: ((ConversationRowData) -> Void)? = nil,
         onLongPress: ((ConversationRowData) -> Void)? = nil
     ) {
@@ -30,6 +34,7 @@ public struct ConversationListView: View {
         self.activeId = activeId
         self.loading = loading
         self.emptyText = emptyText
+        self.focusFirstOnAppear = focusFirstOnAppear
         self.onSelect = onSelect
         self.onLongPress = onLongPress
     }
@@ -47,10 +52,12 @@ public struct ConversationListView: View {
         } else {
             List(items) { item in
                 ConversationRowView(item: item, active: item.id == activeId, onSelect: onSelect, onLongPress: onLongPress)
+                .accessibilityFocused($focusedRow, equals: item.id)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
             }
             .listStyle(.plain)
+            .onAppear { if focusFirstOnAppear { focusedRow = items.first?.id } }
         }
     }
 }

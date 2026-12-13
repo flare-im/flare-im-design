@@ -58,61 +58,51 @@ class FlareMessageMenuSource {
   /// being read; it is disabled and never reaches [perform].
   static const String loadingEntryId = 'flare.messageMenu.loading';
 
+  /// The id of the pointer menu's reactions row: the list opens the reaction
+  /// picker in place of the menu; it never reaches [perform].
+  static const String reactionsEntryId = 'flare.messageMenu.reactions';
+
   /// Whether a message's menu is mainly a pointer menu here (a fine pointer:
   /// desktop and web): the secondary click opens it where it landed.
   static bool pointerIdiom(BuildContext context) =>
       flareCapabilitiesOf(context).contextMenu;
 
   /// The entries [message]'s menus offer, or null while the host has no
-  /// snapshot for it.
+  /// snapshot for it. [saved] (its media is saved on this device) offers
+  /// locate in place of save, named for a phone when [compact]; ids in
+  /// [hidden] are left out besides [hiddenActions].
   List<FlareMessageMenuEntry>? entriesFor(
     FlareMessageData message,
-    FlareStrings strings,
-  ) {
+    FlareStrings strings, {
+    bool saved = false,
+    bool compact = false,
+    Set<String> hidden = const {},
+  }) {
     final snapshot = availability(message);
     if (snapshot == null) return null;
     return messageMenuEntries(
       snapshot,
       strings,
-      hidden: hiddenActions,
+      hidden: {...hiddenActions, ...hidden},
       extra: extraActionsFor(message),
       content: message.content,
+      saved: saved,
+      compact: compact,
     );
   }
 }
 
-/// The pointer menu's reading order for the kit's own non-destructive actions
-/// (Vue `DROPDOWN_ORDER`); host entries follow them in their own order.
-const List<String> _pointerOrder = [
-  'reply',
-  'copy',
-  'forward',
-  'resend',
-  'edit',
-  'pin',
-  'pinSelf',
-  'unpin',
-  'mark',
-  'preview',
-  'save',
-  'multiSelect',
-];
-
-/// Whether [entry] belongs in the pointer menu's trailing danger group: recall,
-/// delete and the host's destructive entries.
-bool _pointerDanger(FlareMessageMenuEntry entry) =>
-    entry.id == 'recall' || entry.group == FlareMessageMenuGroup.destructive;
-
-/// The pointer menu's items for [entries] (from [FlareMessageMenuSource.entriesFor]),
-/// as the Vue dropdown reads: in order of use (reply, copy, forward first), then
-/// recall, delete and the host's destructive entries as one danger group after a
-/// separator (menus.md: destructive items last and grouped). The long-press
-/// sheet keeps its own quick row. Null [entries] (no snapshot yet) give the one
-/// disabled messageMenuLoading item.
+/// The pointer menu's items for [entries] (from [FlareMessageMenuSource.entriesFor]):
+/// the long-press sheet's three sections in order ([flareMessageMenuSections]),
+/// a separator between them, the danger one red. With [reactions] the first
+/// section ends with the reactions row ([FlareMessageMenuSource.reactionsEntryId],
+/// a chevron: it opens the reaction picker). Null [entries] (no snapshot yet)
+/// give the one disabled messageMenuLoading item.
 List<FlareActionItem> flareMessagePointerMenuItems(
   List<FlareMessageMenuEntry>? entries,
-  FlareStrings strings,
-) {
+  FlareStrings strings, {
+  bool reactions = false,
+}) {
   if (entries == null) {
     return [
       FlareActionItem(
@@ -122,41 +112,30 @@ List<FlareActionItem> flareMessagePointerMenuItems(
       ),
     ];
   }
-  int rank(String id) {
-    final at = _pointerOrder.indexOf(id);
-    return at < 0 ? _pointerOrder.length : at;
-  }
-
-  final main = [
-    for (final entry in entries)
-      if (!_pointerDanger(entry)) entry,
-  ];
-  // Dart's sort is not stable: ties keep their original place by index.
-  final ordered = [...main]
-    ..sort((a, b) {
-      final byRank = rank(a.id) - rank(b.id);
-      return byRank != 0 ? byRank : main.indexOf(a) - main.indexOf(b);
-    });
-  final danger = [
-    for (final entry in entries)
-      if (_pointerDanger(entry)) entry,
-  ];
+  final sections = flareMessageMenuSections(entries);
+  FlareActionItem item(
+    FlareMessageMenuEntry entry,
+    String group, {
+    bool danger = false,
+  }) => FlareActionItem(
+    id: entry.id,
+    label: entry.label,
+    icon: entry.icon,
+    group: group,
+    enabled: entry.enabled,
+    danger: danger,
+  );
   return [
-    for (final entry in ordered)
+    for (final entry in sections.quick) item(entry, 'quick'),
+    if (reactions)
       FlareActionItem(
-        id: entry.id,
-        label: entry.label,
-        icon: entry.icon,
-        enabled: entry.enabled,
+        id: FlareMessageMenuSource.reactionsEntryId,
+        label: strings.messageActionReactions,
+        icon: 'emoji',
+        group: 'quick',
+        submenu: true,
       ),
-    for (final entry in danger)
-      FlareActionItem(
-        id: entry.id,
-        label: entry.label,
-        icon: entry.icon,
-        group: 'danger',
-        enabled: entry.enabled,
-        danger: true,
-      ),
+    for (final entry in sections.list) item(entry, 'list'),
+    for (final entry in sections.danger) item(entry, 'danger', danger: true),
   ];
 }

@@ -300,24 +300,33 @@ public struct FlareStickerPackMessage: View {
     }
 }
 
-/// Composer emoji-pack + sticker picker. One tab for the emoji pack plus one per
-/// sticker pack; taps emit `onInsertEmoji` / `onSendSticker`.
+/// The composer picker uses resource keys for insertion and the host's
+/// account-scoped history. Each presentation keeps its initial order even
+/// when the host immediately persists and publishes a new list.
 public struct FlareEmojiStickerPicker: View {
     private let onInsertEmoji: ((String) -> Void)?
     private let onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)?
-    private let emojiLabel: String
+    private let keyboard: FlareSearchKeyboard?
+    private let emojiLabel: String?
     private let height: CGFloat?
-    @Environment(\.locale) private var locale
+    @State private var openedRecents: [String]
+    @State private var query = ""
     @State private var tab = 0
+    @Environment(\.flareStrings) private var strings
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @ObservedObject private var catalog = FlareEmojiStickerCatalog.shared
 
-    public init(emojiLabel: String = "Emoji", height: CGFloat? = 300,
+    /// Pass nil for height in a constrained overlay. While search owns the
+    /// keyboard it forwards Escape only after the input method is finished.
+    public init(emojiLabel: String? = nil, height: CGFloat? = FlareSizes.componentEmojiPanelHeight,
+                recentEmojiKeys: [String] = [], keyboard: FlareSearchKeyboard? = nil,
                 onInsertEmoji: ((String) -> Void)? = nil,
                 onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)? = nil) {
         self.emojiLabel = emojiLabel
         self.height = height
+        _openedRecents = State(initialValue: recentEmojiKeys)
+        self.keyboard = keyboard
         self.onInsertEmoji = onInsertEmoji
         self.onSendSticker = onSendSticker
     }
@@ -325,68 +334,161 @@ public struct FlareEmojiStickerPicker: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let packs = catalog.loadedStickerPacks()
-        let current = min(max(tab, 0), packs.count)
-        let columns = [GridItem(.adaptive(minimum: current == 0 ? 44 : 76), spacing: 8)]
-
-        return VStack(spacing: 0) {
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 8) {
-                    if current == 0 {
-                        ForEach(catalog.loadedEmojiKeys(), id: \.self) { key in
-                            Button { onInsertEmoji?(key) } label: {
-                                FlareStaticResourceImage(
-                                    url: catalog.emojiImageURL(key),
-                                    data: catalog.emojiStaticPreviewData(key)
-                                ) { Text(catalog.emojiBracketLabel(key, locale: locale.identifier)) }
-                                    .frame(width: 32, height: 32)
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(onInsertEmoji == nil)
-                            .accessibilityLabel(catalog.emojiBracketLabel(key, locale: locale.identifier))
-                        }
-                    } else {
-                        let pack = packs[current - 1]
-                        ForEach(pack.stickerIds, id: \.self) { id in
-                            Button { onSendSticker?(pack.id, id) } label: {
-                                FlareStaticResourceImage(
-                                    url: catalog.stickerImageURL(stickerId: id, packageId: pack.id),
-                                    data: catalog.stickerStaticPreviewData(stickerId: id, packageId: pack.id)
-                                ) { Text(id) }
-                                    .frame(width: 72, height: 72)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(onSendSticker == nil)
-                            .accessibilityLabel("\(pack.title) \(id)")
-                        }
-                    }
-                }
-                .padding(FlareSizes.spacing2sm)
+        let current = min(tab, packs.count)
+        VStack(spacing: 0) {
+            if current == 0 {
+                SearchBarView(text: $query, placeholder: strings.searchEmoji,
+                              dismissesKeyboardOnOutsideTap: true, committedOnly: true,
+                              keyboard: keyboard)
+                    .padding([.horizontal, .top], FlareSizes.spacingSm)
+                EmojiResults(query: query, recent: openedRecents, catalog: catalog, onInsert: onInsertEmoji)
+            } else {
+                StickerPage(pack: packs[current - 1], catalog: catalog, onSend: onSendSticker)
             }
             Divider()
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    let labels = [emojiLabel] + packs.map { $0.title }
-                    ForEach(Array(labels.enumerated()), id: \.offset) { idx, label in
-                        let selected = idx == current
-                        Button { tab = idx } label: {
+            packTabs([emojiLabel ?? strings.composerEmoji] + packs.map(\.title), current: current, colors: colors)
+        }
+        .frame(height: height)
+    }
+
+    private func packTabs(_ labels: [String], current: Int, colors: FlareColors) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: FlareSizes.spacing2xs) {
+                ForEach(Array(labels.enumerated()), id: \.offset) { idx, label in
+                    let selected = idx == current
+                    Button { tab = idx } label: {
                         Text(label)
                             .font(.system(size: FlareSizes.fontSizeSm, weight: selected ? .semibold : .regular))
                             .foregroundColor(selected ? colors.textPrimary : colors.textSecondary)
-                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .padding(.horizontal, FlareSizes.spacingMd).padding(.vertical, FlareSizes.spacing2xs)
                             .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
                                 .fill(selected ? colors.bgHover : Color.clear))
-                            .frame(minHeight: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
+                            .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, FlareSizes.spacingSm)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    struct EmojiResults: View {
+        let query: String
+        let recent: [String]
+        let catalog: FlareEmojiStickerCatalog
+        let onInsert: ((String) -> Void)?
+        @Environment(\.locale) private var locale
+        @Environment(\.flareStrings) private var strings
+        @Environment(\.colorScheme) private var scheme
+        @Environment(\.flareBrandTheme) private var flareBrandTheme
+
+        var body: some View {
+            let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+            let keys = catalog.loadedEmojiKeys()
+            let term = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let matches = term.isEmpty ? keys : keys.filter {
+                $0.contains(term) || catalog.emojiLabel($0, locale: "zh-Hans").contains(term)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
+                    if term.isEmpty { recentRow(available: keys, colors: colors) }
+                    if matches.isEmpty {
+                        Text(strings.noMatchingEmoji)
+                            .font(.system(size: FlareSizes.fontSizeLg))
+                            .foregroundColor(colors.textSecondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, FlareSizes.spacingLg)
+                    } else {
+                        grid(matches)
                     }
                 }
-                .padding(.horizontal, 8).padding(.vertical, 6)
+                .padding(FlareSizes.spacingSm)
+            }
+            .id(term)
+        }
+
+        @ViewBuilder
+        private func recentRow(available: [String], colors: FlareColors) -> some View {
+            let visible = flareVisibleRecentEmoji(recent, available: available)
+            if !visible.isEmpty {
+                VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
+                    Text(strings.emojiRecent)
+                        .font(.system(size: FlareSizes.fontSizeSm, weight: .semibold))
+                        .foregroundColor(colors.textSecondary)
+                        .accessibilityHidden(true)
+                    grid(Array(visible.prefix(flareEmojiRecentMax)))
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(strings.emojiRecent)
+                Divider()
             }
         }
-        .frame(height: height)
+
+        private func grid(_ keys: [String]) -> some View {
+            let columns = [GridItem(.adaptive(minimum: FlareSizes.touchTarget), spacing: 0)]
+            return LazyVGrid(columns: columns, spacing: 0) {
+                ForEach(keys, id: \.self) { key in
+                    let label = catalog.emojiBracketLabel(key, locale: locale.identifier)
+                    Button { onInsert?(key) } label: {
+                        FlareStaticResourceImage(
+                            url: catalog.emojiImageURL(key),
+                            data: catalog.emojiStaticPreviewData(key)
+                        ) { Text(label) }
+                            .frame(width: FlareSizes.iconSizeXl, height: FlareSizes.iconSizeXl)
+                            .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(onInsert == nil)
+                    .accessibilityLabel(label)
+                }
+            }
+        }
+    }
+
+    struct StickerPage: View {
+        let pack: FlareStickerPack
+        let catalog: FlareEmojiStickerCatalog
+        let onSend: ((_ packageId: String, _ stickerId: String) -> Void)?
+        @Environment(\.flareStrings) private var strings
+        @Environment(\.colorScheme) private var scheme
+        @Environment(\.flareBrandTheme) private var flareBrandTheme
+
+        var body: some View {
+            let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+            let side = FlareSizes.componentDocumentThumbHeight
+            let columns = [GridItem(.adaptive(minimum: side), spacing: FlareSizes.spacingSm)]
+            VStack(spacing: 0) {
+                Text(strings.stickerTapToSend)
+                    .font(.system(size: FlareSizes.fontSizeSm))
+                    .foregroundColor(colors.textSecondary)
+                    .padding(.vertical, FlareSizes.spacingSm)
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: FlareSizes.spacingSm) {
+                        ForEach(pack.stickerIds, id: \.self) { id in sticker(id, side: side) }
+                    }
+                    .padding(FlareSizes.spacingSm)
+                }
+                .id(pack.id)
+            }
+        }
+
+        private func sticker(_ id: String, side: CGFloat) -> some View {
+            Button { onSend?(pack.id, id) } label: {
+                FlareStaticResourceImage(
+                    url: catalog.stickerImageURL(stickerId: id, packageId: pack.id),
+                    data: catalog.stickerStaticPreviewData(stickerId: id, packageId: pack.id)
+                ) { Text(id) }
+                    .frame(width: side, height: side)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(onSend == nil)
+            .accessibilityLabel("\(pack.title) \(id)")
+            .accessibilityHint(strings.stickerTapToSend)
+        }
     }
 }

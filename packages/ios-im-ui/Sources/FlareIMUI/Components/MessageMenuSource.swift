@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// One source for a timeline's message menu, drawn in two places from the same entries: the long-press sheet
-/// (``MessageActionSheetView``) and, on a pointer, the system context menu (a secondary click on macOS, and on iPad,
-/// where it also takes the long press). Spec: MessageList `menu` (`FlareMessageMenuSource`).
+/// (``MessageActionSheetView``) and, on a pointer, the kit's secondary-click menu. Spec: MessageList `menu` (`FlareMessageMenuSource`).
 ///
 /// - `availability` reads the host's snapshot of the core's action availability for a message, synchronously; nil
 ///   while the host has none yet. The host refreshes its snapshot asynchronously and redraws the list.
@@ -13,7 +12,7 @@ import SwiftUI
 /// - `hiddenActions` means what it means on ``MessageActionSheetView``; `extraActions` gives the host's own entries for
 ///   a message (its `actions` there), so an entry can depend on the message — "report" only on someone else's.
 /// - `mediaSaved` says whether a message's media is saved on this device (``FlareMessageMediaSaves/isSaved(_:)``):
-///   its save entry is then `showInFolder`.
+///   its save entry is then `locate`.
 /// - `perform` gets the chosen entry's id from either menu.
 ///
 /// Without a snapshot the pointer menu holds one disabled entry, "正在读取…" (`messageMenuLoading`), and asks for
@@ -26,6 +25,8 @@ public struct FlareMessageMenuSource {
     public let hiddenActions: Set<String>
     public let extraActions: (FlareMessageData) -> [FlareMessageMenuEntry]
     public let mediaSaved: (FlareMessageData) -> Bool
+    /// A tile or the current gallery picture, using the original zero-based album index.
+    public let albumAction: ((FlareMessageData, Int, FlareMediaSaveAction) -> Void)?
     public let perform: (FlareMessageData, String) -> Void
 
     public init(availability: @escaping (FlareMessageData) -> FlareMessageActionAvailability?,
@@ -33,8 +34,10 @@ public struct FlareMessageMenuSource {
                 hiddenActions: Set<String> = [],
                 extraActions: @escaping (FlareMessageData) -> [FlareMessageMenuEntry] = { _ in [] },
                 mediaSaved: @escaping (FlareMessageData) -> Bool = { _ in false },
+                albumAction: ((FlareMessageData, Int, FlareMediaSaveAction) -> Void)? = nil,
                 perform: @escaping (FlareMessageData, String) -> Void) {
         self.availability = availability; self.prefetch = prefetch; self.hiddenActions = hiddenActions
+        self.albumAction = albumAction
         self.extraActions = extraActions; self.mediaSaved = mediaSaved; self.perform = perform
     }
 
@@ -42,47 +45,17 @@ public struct FlareMessageMenuSource {
     /// host has no snapshot for it. The sheet and the pointer menu both draw these.
     public func entries(for message: FlareMessageData, strings: FlareStrings) -> [FlareMessageMenuEntry]? {
         guard let snapshot = availability(message) else { return nil }
-        return messageMenuEntries(snapshot, strings: strings, hidden: hiddenActions, extra: extraActions(message),
-                                  content: message.content, mediaSaved: mediaSaved(message))
+        return entries(for: message, snapshot: snapshot, strings: strings)
     }
 
-    /// A pointer is the primary way to the menu: macOS, iPad (where the context menu also takes the long press)
-    /// and a Mac running the iPad app. iPhone keeps the long-press sheet. Hosts read this rather than repeating it.
+    func entries(for message: FlareMessageData, snapshot: FlareMessageActionAvailability,
+                 strings: FlareStrings) -> [FlareMessageMenuEntry] {
+        messageMenuEntries(snapshot, strings: strings, hidden: hiddenActions, extra: extraActions(message),
+                           content: message.content, mediaSaved: mediaSaved(message))
+    }
+
+    /// A pointer-capable idiom still supports the same touch long press as a phone.
     public static var pointerIdiom: Bool { flareDeviceIsPointerFirst() }
-
-    /// One item of the pointer menu.
-    enum PointerItem: Equatable {
-        case entry(FlareMessageMenuEntry)
-        /// The disabled "正在读取…" while there is no snapshot.
-        case loading
-    }
-
-    /// The pointer menu's reading order for the kit's own non-destructive actions (Vue `DROPDOWN_ORDER`); host
-    /// entries follow them in their own order.
-    private static let pointerOrder = ["reply", "copy", "forward", "resend", "edit", "pin", "pinSelf", "unpin", "mark",
-                                       "preview", "save", "showInFolder", "multiSelect"]
-
-    /// Recall, delete and the host's destructive entries: the pointer menu's trailing danger section.
-    static func pointerDanger(_ entry: FlareMessageMenuEntry) -> Bool { entry.id == "recall" || entry.group == .destructive }
-
-    /// The pointer menu for `message`, as the Vue dropdown reads: one section in order of use (reply, copy, forward
-    /// first), then recall, delete and the host's destructive entries as the last section (menus.md: destructive items
-    /// last and grouped); or the one loading item. The long-press sheet keeps its own groups and quick row.
-    func pointerSections(for message: FlareMessageData, strings: FlareStrings) -> [[PointerItem]] {
-        guard let entries = entries(for: message, strings: strings) else { return [[.loading]] }
-        let rank = { (id: String) in Self.pointerOrder.firstIndex(of: id) ?? Self.pointerOrder.count }
-        let main = entries.enumerated().filter { !Self.pointerDanger($0.element) }
-            .sorted { (rank($0.element.id), $0.offset) < (rank($1.element.id), $1.offset) }
-            .map(\.element)
-        let danger = entries.filter(Self.pointerDanger)
-        return [main, danger].filter { !$0.isEmpty }.map { $0.map(PointerItem.entry) }
-    }
-
-    /// A pointer menu's danger entry (recall, delete, a destructive host entry) takes the destructive role.
-    static func role(_ entry: FlareMessageMenuEntry) -> ButtonRole? { pointerDanger(entry) ? .destructive : nil }
-
-    /// Whether a row's long press opens the sheet: not where the pointer menu takes the long press.
-    static func longPressOpensSheet(pointerMenu: Bool) -> Bool { !pointerMenu }
 }
 
 /// Gathers the rows that came on screen within one turn of the run loop into one `prefetch` call, and asks for a
@@ -122,49 +95,5 @@ final class FlareMessageMenuPrefetcher: ObservableObject {
     func settleArrived(_ settled: (String) -> Bool) {
         guard !asked.isEmpty else { return }
         asked = asked.filter { !settled($0) }
-    }
-}
-
-/// The message the long-press sheet is open for.
-struct FlareMessageMenuTarget: Identifiable {
-    let message: FlareMessageData
-    var id: String { message.id }
-}
-
-/// The row's pointer menu, from the list's menu source.
-struct RowPointerMenu: ViewModifier {
-    let message: FlareMessageData
-    let menu: FlareMessageMenuSource?
-    let prefetcher: FlareMessageMenuPrefetcher
-    @Environment(\.flareStrings) private var strings
-
-    func body(content: Content) -> some View {
-        if let menu {
-            content.contextMenu {
-                let sections = menu.pointerSections(for: message, strings: strings)
-                ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
-                    if index > 0 { Divider() }
-                    ForEach(Array(section.enumerated()), id: \.offset) { _, item in
-                        switch item {
-                        case .loading:
-                            // Comes up when the menu opens without a snapshot, and in the open menu when the host
-                            // drops its snapshot: either way the list asks for the message itself.
-                            Button(strings.messageMenuLoading) {}
-                                .disabled(true)
-                                .onAppear { prefetcher.ask(message.id, menu.prefetch) }
-                        case .entry(let entry):
-                            Button(role: FlareMessageMenuSource.role(entry)) {
-                                menu.perform(message, entry.id)
-                            } label: {
-                                Label(entry.label, systemImage: flareIconSymbol(entry.icon))
-                            }
-                            .disabled(!entry.enabled)
-                        }
-                    }
-                }
-            }
-        } else {
-            content
-        }
     }
 }

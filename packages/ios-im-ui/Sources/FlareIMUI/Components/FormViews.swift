@@ -9,8 +9,14 @@ extension FlareControlSize {
     var square: CGFloat { self == .sm ? FlareSizes.componentIconButtonSideSm : self == .md ? FlareSizes.componentIconButtonSideMd : FlareSizes.componentIconButtonSideLg }
     /// Horizontal padding for text buttons. 12 / 18 / 24.
     var hPadding: CGFloat { self == .sm ? FlareSizes.controlPadXSm : self == .md ? FlareSizes.controlPadXMd : FlareSizes.controlPadXLg }
-    /// Horizontal padding for select triggers. 10 / 12 / 14.
-    var triggerPadding: CGFloat { self == .sm ? 10 : self == .md ? 12 : 14 }
+    /// Horizontal padding for picker and textarea fields.
+    var fieldPadding: CGFloat {
+        switch self {
+        case .sm: return FlareSizes.spacing2sm
+        case .md: return FlareSizes.spacingMd
+        case .lg: return FlareSizes.spacing2md
+        }
+    }
     /// Label font size. 13 / 14 / 15.
     var font: CGFloat { self == .sm ? FlareSizes.fontSizeMd : self == .md ? FlareSizes.fontSizeLg : FlareSizes.fontSizeXl }
     /// Icon-button glyph size. 16 / 19 / 22.
@@ -418,7 +424,7 @@ public struct SwitchView: View {
         Toggle(isOn: $isOn) { EmptyView() }
             .toggleStyle(FlareSwitchStyle(size: size, fillsRow: false))
             .disabled(disabled)
-            .opacity(disabled ? 0.5 : 1)
+            .opacity(disabled ? FlareOpacity.disabled : 1)
     }
 }
 
@@ -643,7 +649,7 @@ public struct RadioGroupView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(option.disabled)
-                .opacity(option.disabled ? 0.5 : 1)
+                .opacity(option.disabled ? FlareOpacity.disabled : 1)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
@@ -662,13 +668,7 @@ public struct SelectView: View {
     private let size: FlareControlSize
     private let disabled: Bool
     @State private var open = false
-    /// R6: the error of the ``FormFieldView`` around it: the error outline, read as the field's hint.
-    @Environment(\.flareFieldError) private var fieldError
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     public init(options: [FlareSelectOption], selection: Binding<String>, placeholder: String? = nil,
                 title: String? = nil, size: FlareControlSize = .md, disabled: Bool = false) {
@@ -677,100 +677,52 @@ public struct SelectView: View {
     }
 
     public var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let selectedLabel = options.first { $0.value == selection }?.label
-        Button {
-            if !disabled { open = true }
-        } label: {
-            HStack(spacing: FlareSizes.spacingSm) {
-                Text(selectedLabel ?? placeholder ?? "")
-                    .font(.system(size: size.font * textScale))
-                    .foregroundColor(selectedLabel == nil ? colors.textTertiary : colors.textPrimary)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(colors.textTertiary)
-                    .rotationEffect(.degrees(open ? 180 : 0))
-            }
-            .frame(minHeight: max(44, size.height))
-            .padding(.vertical, FlareSizes.spacingXs)
-            .padding(.horizontal, size.triggerPadding)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgSecondary))
-            .overlay(
-                RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-                    .stroke(fieldError != nil ? colors.error : open ? colors.borderSelected : colors.borderPrimary, lineWidth: 1)
-            )
-            // §12.22: open, the 1px border.selected edge plus a 3 focusRing halo (Vue Select).
-            .flareFocusHalo(open, cornerRadius: FlareSizes.radiusLg, color: colors.focusRing, width: 3)
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .accessibilityHint(fieldError ?? "")
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: open)
-        .sheet(isPresented: $open) {
-            SelectSheet(options: options, selection: $selection, title: title ?? placeholder ?? strings.select)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+        FlarePickerTrigger(open: $open, title: title ?? placeholder ?? strings.select,
+                           value: options.first { $0.value == selection }?.label, placeholder: placeholder,
+                           icon: nil, minWidth: FlareSizes.componentSelectFieldMinWidth, size: size, disabled: disabled) {
+            SelectSheet(options: options, selection: $selection, onClose: { open = false })
         }
     }
 }
 
-/// Bottom-sheet body for `SelectView`: a titled, scrollable option list.
-private struct SelectSheet: View {
+/// The fitted kit panel owns scrolling. Disabled rows never update or dismiss the picker.
+struct SelectSheet: View {
     let options: [FlareSelectOption]
     @Binding var selection: String
-    let title: String
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
+    @Environment(\.flareBrandTheme) private var brand
 
     var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        VStack(spacing: 0) {
-            // Sheet heading is a quiet 13pt tertiary caption (Android / Flutter parity).
-            Text(title)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(colors.textTertiary)
-                .frame(maxWidth: .infinity)
-                .padding(.top, FlareSizes.spacingXl)
-                .padding(.bottom, FlareSizes.spacingMd)
-                .padding(.horizontal, FlareSizes.spacingLg)
-            Divider().overlay(colors.borderSecondary)
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(options) { option in
-                        let selected = option.value == selection
-                        Button {
-                            selection = option.value
-                            dismiss()
-                        } label: {
-                          HStack(spacing: FlareSizes.spacingSm) {
-                            Text(option.label)
-                                .font(.system(size: 16,
-                                               weight: selected ? .semibold : .regular))
-                                .foregroundColor(option.disabled ? colors.textTertiary
-                                                 : selected ? colors.primary : colors.textPrimary)
-                            Spacer(minLength: 0)
-                            if selected {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 19, weight: .semibold))
-                                    .foregroundColor(colors.primaryText)
-                            }
+        let colors = FlareColors.of(scheme, brand: brand)
+        LazyVStack(spacing: 0) {
+            ForEach(options) { option in
+                let selected = option.value == selection
+                Button {
+                    selection = option.value
+                    onClose()
+                } label: {
+                    HStack(spacing: FlareSizes.spacingSm) {
+                        Text(option.label)
+                            .font(.system(size: FlareSizes.fontSize2xl * textScale, weight: selected ? .semibold : .regular))
+                            .foregroundColor(selected ? colors.primaryText : colors.textPrimary)
+                        Spacer(minLength: 0)
+                        if selected {
+                            FlareIconImage(name: "check", size: FlareSizes.iconSizeMd, weight: .semibold)
+                                .foregroundColor(colors.primaryText)
+                                .accessibilityHidden(true)
                         }
-                        .padding(.horizontal, FlareSizes.spacingLg)
-                        .frame(minHeight: 52)
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(option.disabled)
-                        .opacity(option.disabled ? 0.5 : 1)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                        Divider().overlay(colors.borderSecondary).padding(.leading, FlareSizes.spacingLg)
                     }
+                    .padding(.horizontal, FlareSizes.spacingLg)
+                    .frame(minHeight: FlareSizes.touchTargetMin)
+                    .padding(.vertical, FlareSizes.spacingXs)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(FlareButtonFeedbackStyle())
+                .disabled(option.disabled)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .background(colors.bgPrimary.ignoresSafeArea())
     }
 }

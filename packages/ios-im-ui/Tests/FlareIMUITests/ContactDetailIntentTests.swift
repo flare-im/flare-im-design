@@ -16,7 +16,8 @@ final class ContactDetailIntentTests: XCTestCase {
     private func rowLabels(_ detail: FlareContactDetail) throws -> [String] {
         try detail.inspect().findAll(FlareSettingsRow.self).map { row in
             try row.find(ViewType.Text.self, where: { text in
-                [self.copy.flareId, self.copy.remark, self.copy.description, self.copy.star].contains(try text.string())
+                [self.copy.flareId, self.copy.remark, self.copy.description, self.copy.star,
+                 FlareAppStrings.zhCN.contactsFriendMoments].contains(try text.string())
             }).string()
         }
     }
@@ -44,10 +45,10 @@ final class ContactDetailIntentTests: XCTestCase {
 
         let editable = FlareContactDetail.infoItems(contact: stranger, description: "", starred: true, copy: copy,
                                                     editsRemark: true, editsDescription: true, togglesStar: true)
-        XCTAssertEqual(editable.map(\.key), ["remark", "description", "star"], "no Flare ID row without a handle")
-        XCTAssertEqual(editable.map(\.kind), [.navigation, .navigation, .toggle])
+        XCTAssertEqual(editable.map(\.key), ["remark", "star"], "edit the description in More")
+        XCTAssertEqual(editable.map(\.kind), [.navigation, .toggle])
         XCTAssertEqual(editable[0].detail, copy.notSet, "an editable row without a value says it is not set")
-        XCTAssertTrue(editable[2].value)
+        XCTAssertTrue(editable[1].value)
     }
 
     @MainActor
@@ -58,6 +59,7 @@ final class ContactDetailIntentTests: XCTestCase {
         XCTAssertFalse(hasButton(detail, copy.video))
         XCTAssertFalse(hasButton(detail, copy.block), "no danger zone without its handlers")
         XCTAssertFalse(hasButton(detail, copy.remove))
+        XCTAssertThrowsError(try detail.inspect().find(text: copy.more))
         XCTAssertEqual(try rowLabels(detail), [], "no rows: no handle, no remark, no description, no star toggle")
         XCTAssertThrowsError(try detail.inspect().find(text: copy.info), "no empty 资料 card")
         XCTAssertThrowsError(try detail.inspect().find(text: "u_lin"), "the account id is never shown")
@@ -68,17 +70,22 @@ final class ContactDetailIntentTests: XCTestCase {
     }
 
     @MainActor
-    func testAFriendGetsEditableRowsTheStarToggleAndTheDangerZone() throws {
+    func testAFriendGetsEditableRowsTheStarToggleAndMore() throws {
         var events: [String] = []
+        let app = FlareAppStrings.zhCN
         let detail = FlareContactDetail(
             contact: friend, starred: false, description: "响应快",
+            labels: .init(block: app.contactDetailBlockAction, more: app.contactsFriendMore),
             onMessage: { events.append("message") }, onCall: { events.append("call") },
             onEditRemark: { events.append("remark") }, onEditDescription: { events.append("description") },
             onToggleStar: { events.append("star \($0)") }, onBlock: { events.append("block") },
-            onRemove: { events.append("remove") })
+            onRemove: { events.append("remove") },
+            profileLinks: [.init(key: "moments", label: app.contactsFriendMoments, icon: "moments")],
+            extraActions: [.init(id: "report", label: s.report)],
+            onExtraAction: { events.append($0) })
         XCTAssertTrue(hasButton(detail, copy.voice))
         XCTAssertFalse(hasButton(detail, copy.video), "only the handled call kinds")
-        XCTAssertEqual(try rowLabels(detail), [copy.flareId, copy.remark, copy.description, copy.star])
+        XCTAssertEqual(try rowLabels(detail), [copy.flareId, copy.remark, copy.star, app.contactsFriendMoments])
 
         let rows = try detail.inspect().findAll(FlareSettingsRow.self)
         func chevron(_ row: InspectableView<ViewType.View<FlareSettingsRow>>) -> Bool {
@@ -87,16 +94,38 @@ final class ContactDetailIntentTests: XCTestCase {
         XCTAssertFalse(chevron(rows[0]), "Flare ID is a value")
         XCTAssertTrue(chevron(rows[1]), "remark navigates to its editor")
         try rows[1].find(ViewType.Button.self).tap()
-        try rows[2].find(ViewType.Button.self).tap()
         try detail.inspect().find(ViewType.Toggle.self).tap()
+        try rows[3].find(ViewType.Button.self).tap()
         try detail.inspect().find(button: copy.message).tap()
-        try detail.inspect().find(button: copy.block).tap()
-        try detail.inspect().find(button: copy.remove).tap()
-        XCTAssertEqual(events, ["remark", "description", "star true", "message", "block", "remove"])
+        let labels = [copy.description, s.report, app.contactDetailBlockAction, copy.remove]
+        for label in labels { XCTAssertThrowsError(try detail.inspect().find(text: label)) }
+        XCTAssertNoThrow(try detail.inspect().find(text: app.contactsFriendMore))
+        let sections = ActionMenuRules.sections(detail.moreItems)
+        XCTAssertEqual(sections.map { $0.map(\.label) }, [Array(labels.prefix(2)), Array(labels.suffix(2))])
+        XCTAssertEqual(detail.moreItems.map(\.danger), [false, false, true, true])
+        let menu = try detail.inspect().find(ActionMenuView<FlareContactDetail.MoreLabel>.self).actualView()
+        let surface = try menu.panel(.openActions).rows.inspect()
+        for label in labels { try surface.find(button: label).tap() }
+        XCTAssertEqual(events, ["remark", "star true", "moments", "message", "description", "report", "block", "remove"])
 
         let removeOnly = FlareContactDetail(contact: friend, onRemove: {})
-        XCTAssertTrue(hasButton(removeOnly, copy.remove))
+        XCTAssertFalse(hasButton(removeOnly, copy.remove))
+        XCTAssertEqual(removeOnly.moreItems.map(\.label), [copy.remove])
         XCTAssertFalse(hasButton(removeOnly, copy.block), "each danger action needs its own handler")
+    }
+
+    @MainActor
+    func testProfileLinksMustBeHandledNonDestructiveNavigationRows() throws {
+        let links: [FlareSettingsItem] = [
+            .init(key: "moments", label: FlareAppStrings.zhCN.contactsFriendMoments, icon: "moments"),
+            .init(key: "delete", label: copy.remove, danger: true),
+            .init(key: "toggle", label: copy.star, kind: .toggle),
+        ]
+        let unhandled = FlareContactDetail(contact: stranger, profileLinks: links)
+        XCTAssertTrue(try rowLabels(unhandled).isEmpty)
+        let handled = FlareContactDetail(contact: stranger, profileLinks: links, onExtraAction: { _ in })
+        XCTAssertEqual(try rowLabels(handled), [FlareAppStrings.zhCN.contactsFriendMoments])
+        XCTAssertThrowsError(try handled.inspect().find(text: copy.more))
     }
 
     @MainActor

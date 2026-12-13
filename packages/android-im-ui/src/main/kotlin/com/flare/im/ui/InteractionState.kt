@@ -128,20 +128,27 @@ fun resolveMessageCapabilities(input: FlareMessageCapabilityInput): Set<FlareMes
     }
 }
 
-enum class FlareMessageActionGroup { Primary, Organize, Message, Destructive }
 enum class FlareMessageActionPresentation { ContextMenu, HoverToolbar, CommandPalette, ActionSheet, BottomSheet }
-data class FlareMessageAction(val id: FlareMessageCapability, val group: FlareMessageActionGroup, val destructive: Boolean, val promoted: Boolean)
+data class FlareMessageAction(val id: FlareMessageCapability, val destructive: Boolean, val promoted: Boolean)
 
+private val FlareMessageCapability.menuId: String
+    get() = when (this) {
+        FlareMessageCapability.Delete -> "deleteSelf"
+        FlareMessageCapability.Retry -> "resend"
+        else -> name.replaceFirstChar { it.lowercase() }
+    }
+
+/** Project capability models through the same layout used by the sheet and pointer menu. */
 fun resolveMessageActions(input: FlareMessageCapabilityInput, presentation: FlareMessageActionPresentation): List<FlareMessageAction> {
-    val primary = setOf(FlareMessageCapability.Reply, FlareMessageCapability.Reaction, FlareMessageCapability.Copy, FlareMessageCapability.Forward, FlareMessageCapability.OpenThread)
-    val organize = setOf(FlareMessageCapability.Pin, FlareMessageCapability.Unpin, FlareMessageCapability.Save, FlareMessageCapability.Translate, FlareMessageCapability.MultiSelect, FlareMessageCapability.MergeForward)
-    val destructive = setOf(FlareMessageCapability.Recall, FlareMessageCapability.Delete, FlareMessageCapability.Report)
-    return resolveMessageCapabilities(input).map { id ->
+    val capabilities = resolveMessageCapabilities(input).associateBy { it.menuId }
+    val reaction = FlareMessageCapability.Reaction.menuId
+    val layout = flareLayoutMessageMenu(capabilities.keys.filterNot { it == reaction })
+    val reactionRow = listOfNotNull(reaction.takeIf { it in capabilities })
+    return (layout.quick + reactionRow + layout.list + layout.danger).map { id ->
         FlareMessageAction(
-            id,
-            when (id) { in destructive -> FlareMessageActionGroup.Destructive; in organize -> FlareMessageActionGroup.Organize; in primary -> FlareMessageActionGroup.Primary; else -> FlareMessageActionGroup.Message },
-            id in destructive,
-            presentation == FlareMessageActionPresentation.HoverToolbar && id in primary,
+            id = capabilities.getValue(id),
+            destructive = id in layout.danger,
+            promoted = presentation == FlareMessageActionPresentation.HoverToolbar && (id == "reply" || id == reaction),
         )
     }
 }
@@ -165,16 +172,17 @@ fun reduceSelection(state: FlareSelectionState, event: FlareSelectionEvent): Fla
     }
 }
 
-enum class FlareDesktopShortcutAction { Search, CommandPalette, NewConversation, FocusComposer, Send, Newline, CloseOverlay, PreviousConversation, NextConversation, ToggleDetails, Reply, Edit, Delete, Copy, Forward, OpenThread }
+enum class FlareDesktopShortcutAction { Search, CommandPalette, NewConversation, OpenSettings, FocusComposer, Send, Newline, CloseOverlay, PreviousConversation, NextConversation, ToggleDetails, Reply, Edit, Delete, Copy, Forward, OpenThread }
 enum class FlareDesktopShortcutScope { Global, Composer, Conversation }
 
 fun resolveDesktopShortcut(key: String, primary: Boolean = false, alt: Boolean = false, shift: Boolean = false, scope: FlareDesktopShortcutScope = FlareDesktopShortcutScope.Global): FlareDesktopShortcutAction? {
     val normalized = key.lowercase()
     return when {
         normalized == "escape" -> FlareDesktopShortcutAction.CloseOverlay
-        primary && normalized == "k" -> FlareDesktopShortcutAction.CommandPalette
-        primary && normalized == "f" -> FlareDesktopShortcutAction.Search
-        primary && normalized == "n" -> FlareDesktopShortcutAction.NewConversation
+        primary && !shift && !alt && (normalized == "comma" || normalized == ",") -> FlareDesktopShortcutAction.OpenSettings
+        primary && !shift && !alt && normalized == "k" -> FlareDesktopShortcutAction.CommandPalette
+        primary && !shift && !alt && normalized == "f" -> FlareDesktopShortcutAction.Search
+        primary && !shift && !alt && normalized == "n" -> FlareDesktopShortcutAction.NewConversation
         primary && shift && normalized == "d" -> FlareDesktopShortcutAction.ToggleDetails
         alt && normalized == "arrowup" -> FlareDesktopShortcutAction.PreviousConversation
         alt && normalized == "arrowdown" -> FlareDesktopShortcutAction.NextConversation

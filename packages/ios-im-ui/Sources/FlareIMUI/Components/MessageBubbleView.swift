@@ -88,15 +88,13 @@ struct FlareMessageMetaStack: Layout {
 /// shell with nothing drawn around it — a quote then sits inside the shell at its top; a system line, recall or
 /// deletion as a centred notice. The time and receipt sit where `spec/message-meta-placement-vectors.json` puts
 /// them: after a text's last line, in the footer of other bubbles, or under bare media and cards. On a reacted
-/// message they share the reaction footer. A failed bubble uses its failure glyph as a retry key. Outside the
-/// surface the retry key shows "发送失败，重试". Both targets are 44pt.
-///
-/// The viewer's own group message shows the SDK's read summary ("N 人未读" / "全部已读") in place of the check;
-/// with `onReadReceiptOpen` it opens the host's read receipt list.
+/// message they share the reaction footer. Failed messages carry a retry badge outside the surface.
+/// A valid group receipt places a read ring after the time. The host can open the member list via
+/// `onReadReceiptOpen`.
 ///
 /// In multi-select every control of the content is inert and a tap anywhere on the row toggles its selection.
 /// The row is one VoiceOver element: sender, content summary, time and status (`spec/message-receipt-vectors.json`
-/// accessibility). Card and reaction controls are independently reachable.
+/// labels). Card and reaction controls are independently reachable.
 public struct MessageBubbleView: View {
     private let message: FlareMessageData
     private let currentUserId: String
@@ -111,6 +109,7 @@ public struct MessageBubbleView: View {
     private let onOpenFile: ((FlareMessageData, FlareFileContent) -> Void)?
     private let onOpenLink: ((FlareMessageData, String) -> Void)?
     private let onResend: ((FlareMessageData) -> Void)?
+    private let resendDisabledReason: String?
     private let multiSelectMode: Bool
     private let selected: Bool
     private let onToggleSelect: ((String) -> Void)?
@@ -176,8 +175,8 @@ public struct MessageBubbleView: View {
     ///   - onLocationOpen: A tapped location (message, the location); before `onMediaAction`. Without either the
     ///     card opens Apple Maps at the point.
     ///   - onAvatarTap: The host handles a visible sender avatar outside multi-select mode.
-    ///   - onReadReceiptOpen: A tap on the read summary of the viewer's own group message; the host shows who has
-    ///     read it. Without it the summary is plain text.
+    ///   - resendDisabledReason: When non-nil, keep the failure badge disabled and explain why next to it.
+    ///   - onReadReceiptOpen: A tap on the read ring of an outgoing group message. Without it the ring is an image.
     public init(
         message: FlareMessageData,
         currentUserId: String,
@@ -192,6 +191,7 @@ public struct MessageBubbleView: View {
         onOpenFile: ((FlareMessageData, FlareFileContent) -> Void)? = nil,
         onOpenLink: ((FlareMessageData, String) -> Void)? = nil,
         onResend: ((FlareMessageData) -> Void)? = nil,
+        resendDisabledReason: String? = nil,
         multiSelectMode: Bool = false,
         selected: Bool = false,
         onToggleSelect: ((String) -> Void)? = nil,
@@ -217,6 +217,7 @@ public struct MessageBubbleView: View {
         self.onOpenFile = onOpenFile
         self.onOpenLink = onOpenLink
         self.onResend = onResend
+        self.resendDisabledReason = resendDisabledReason
         self.multiSelectMode = multiSelectMode
         self.selected = selected
         self.onToggleSelect = onToggleSelect
@@ -327,14 +328,15 @@ public struct MessageBubbleView: View {
         return { onLocateMessage(id) }
     }
 
-    /// The row's reading unit (`spec/message-receipt-vectors.json` accessibility): sender, content summary, time,
+    /// The row's reading unit (`spec/message-receipt-vectors.json` labels): sender, content summary, time,
     /// and the status or read summary of the viewer's own message.
     static func accessibilityLabel(_ message: FlareMessageData, isSelf: Bool, conversationKind: FlareConversationKind,
-                                   strings: FlareStrings, locale: Locale) -> String {
+                                   strings: FlareStrings, locale: Locale, resendDisabledReason: String? = nil) -> String {
         flareMessageAccessibilityLabel(
             sender: message.senderName, preview: flareMessagePreviewText(message.content, strings: strings),
             time: message.timeLabel, isSelf: isSelf, status: message.receiptStatus,
-            conversationKind: conversationKind, readSummary: message.readSummary, strings: strings, locale: locale)
+            conversationKind: conversationKind, readSummary: message.readSummary, strings: strings, locale: locale,
+            resendDisabledReason: resendDisabledReason)
     }
 
     private var isSelf: Bool { message.senderId == currentUserId }
@@ -364,10 +366,13 @@ public struct MessageBubbleView: View {
             .background(selected ? colors.messageSelectedBackground : Color.clear)
             .modifier(RowTap(action: Self.rowTap(multiSelectMode: multiSelectMode, id: message.id,
                                                 onToggleSelect: onToggleSelect)))
-            // Cards and reacted messages keep their own controls reachable.
-            .accessibilityElement(children: (card || hasReactionFooter) && !multiSelectMode ? .contain : .combine)
+            // Keep album tile actions, player controls and download retries individually reachable.
+            .accessibilityElement(children: (card || hasReactionFooter || message.content is FlareAudioContent
+                || message.content is FlareImageGroupContent || mediaState?.hasIssue == true)
+                && !multiSelectMode ? .contain : .combine)
             .accessibilityLabel(Self.accessibilityLabel(message, isSelf: isSelf, conversationKind: conversationKind,
-                                                        strings: strings, locale: locale))
+                                                        strings: strings, locale: locale,
+                                                        resendDisabledReason: resendDisabledReason))
             .accessibilityAddTraits(multiSelectMode && selected ? .isSelected : [])
         }
     }
@@ -434,10 +439,25 @@ public struct MessageBubbleView: View {
                     .font(.system(size: smallTextSize, weight: .semibold))
                     .foregroundColor(colors.textSecondary)
             }
-            if hasReactionFooter {
-                reactionFooter(colors)
-            } else {
-                surfaceBody(colors)
+            HStack(alignment: .center, spacing: .zero) {
+                if failed {
+                    MessageStatusView(status: .failed, resendDisabledReason: resendDisabledReason,
+                                      onResend: onResend == nil || multiSelectMode ? nil : { onResend?(message) })
+                        .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
+                }
+                if hasReactionFooter {
+                    reactionFooter(colors)
+                } else {
+                    surfaceBody(colors)
+                }
+            }
+            .anchorPreference(key: MessageBubbleAnchor.self, value: .bounds) { $0 }
+            if failed, let resendDisabledReason {
+                Text(resendDisabledReason)
+                    .font(.system(size: smallTextSize))
+                    .foregroundColor(colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
             }
             if isSelf, let progress = message.uploadProgress {
                 ProgressView(value: Double(progress), total: 100)
@@ -469,18 +489,17 @@ public struct MessageBubbleView: View {
     private func meta(_ placement: FlareMessageMetaPlacement, reservesActionSpace: Bool = false) -> MessageMetaView {
         var view = MessageMetaView(
             timestamp: message.timeLabel,
-            edited: message.edited,
-            status: isSelf ? message.status : nil,
-            lifecycle: isSelf ? message.lifecycle : nil,
+            edited: message.edited || message.lifecycle?.mutation == .edited,
+            status: isSelf && !failed ? message.receiptStatus : nil,
             ephemeral: message.lifecycle?.ephemeral ?? .none,
             placement: placement,
             tone: flareMessageMetaTone(placement: placement, isSelf: isSelf, status: message.receiptStatus),
             readSummary: isSelf ? message.readSummary : nil,
             conversationKind: conversationKind,
             // In multi-select the meta's keys are inert too: the row's tap selects it.
-            onResend: onResend == nil || multiSelectMode ? nil : { onResend?(message) },
             onReadReceiptOpen: onReadReceiptOpen == nil || multiSelectMode ? nil : { onReadReceiptOpen?(message) }
         )
+        view.messageID = message.id
         view.reservesActionSpace = reservesActionSpace
         return view
     }
@@ -593,8 +612,7 @@ public struct MessageBubbleView: View {
             let shape = flareBubbleShape(tail ? (isSelf ? .bottomTrailing : .bottomLeading) : .none)
             let palette = flareMessageBubblePalette(tone, colors: colors)
             if let edge = palette.edge {
-                // A failed message keeps its red edge on the failure surface, where the failure glyph (the retry)
-                // keeps its contrast; it was about 1.5:1 on the outgoing fill.
+                // Keep the failed surface distinct from the outgoing fill.
                 bubbleInner(colors)
                     .background(shape.fill(palette.background))
                     .overlay(shape.stroke(edge, lineWidth: 1).allowsHitTesting(false))

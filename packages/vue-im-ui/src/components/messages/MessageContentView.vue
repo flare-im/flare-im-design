@@ -21,13 +21,15 @@ const props = defineProps<{
   senderDisplayName?: string;
   mediaAction?: "download" | "openFolder" | null;
   mediaState?: MessageMediaDownloadUiState | null;
+  /** An album picture's save through the host (P6-8). */
+  pictureMediaAction?: (index: number) => "download" | "openFolder" | null;
   /** The row is in multi-select: every control in the content is inert and a tap selects the row. */
   selectionMode?: boolean;
 }>();
 
 const emit = defineEmits<{
   (event: "locate-message", messageId: string): void;
-  (event: "media-action", action: "download" | "openFolder"): void;
+  (event: "media-action", action: "download" | "openFolder", pictureIndex?: number): void;
   (event: "vote", optionIndex: number): void;
   (event: "taskToggle", done: boolean): void;
   (event: "cardOpen", userId: string): void;
@@ -63,9 +65,10 @@ const intentListeners = computed(() => (props.selectionMode ? {} : {
     :sender-display-name="senderDisplayName"
     :media-action="mediaAction"
     :media-state="mediaState"
+    :picture-media-action="pictureMediaAction"
     :selection-mode="selectionMode"
     v-on="intentListeners"
     @locate-message="emit('locate-message', $event)"
-    @media-action="emit('media-action', $event)"
+    @media-action="(action: 'download' | 'openFolder', picture?: number) => picture === undefined ? emit('media-action', action) : emit('media-action', action, picture)"
   />
 </template>

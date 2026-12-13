@@ -7,7 +7,7 @@ public enum FlareMediaUploadState: Sendable, Equatable { case selected, uploadin
 /// the bytes it picked; the view never fetches anything.
 public struct FlareMediaUploadItem: Identifiable {
     public let id: String
-    /// Read with each of its actions ("移除文件: 图片 1"); a file row shows it.
+    /// Read with each action label and shown in the file row.
     public var name: String
     public var state: FlareMediaUploadState
     /// 0...1 while uploading; nil is indeterminate.

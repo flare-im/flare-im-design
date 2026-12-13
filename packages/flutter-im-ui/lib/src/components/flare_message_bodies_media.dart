@@ -416,7 +416,9 @@ class FlareVoiceMessage extends StatelessWidget {
 /// control), and once it is saved a folder key that shows it in its folder
 /// ([onReveal]). A key with nothing to call is not drawn — a saved file without
 /// [onReveal] has no key rather than a spent one. The line under the name keeps
-/// the size and type and says "downloading" / "downloaded" after them.
+/// the size and type. A failed download, or a saved file since moved, says so
+/// in that line instead ("下载失败 · 重试", "文件已移走 · 重新保存"), and the
+/// key saves it again.
 class FlareFileMessage extends StatelessWidget {
   const FlareFileMessage({
     super.key,
@@ -454,10 +456,13 @@ class FlareFileMessage extends StatelessWidget {
     final progress = pct > 0
         ? '${strings.downloading} $pct%'
         : strings.downloading;
-    final sub = [
-      if (size.isNotEmpty) size,
-      if (ext != null && ext!.isNotEmpty) ext!,
-    ].join(' · ');
+    final issue = flareMediaIssue(downloadState, strings);
+    final sub = issue != null
+        ? '${issue.problem} · ${issue.action}'
+        : [
+            if (size.isNotEmpty) size,
+            if (ext != null && ext!.isNotEmpty) ext!,
+          ].join(' · ');
     final key = _key(
       c,
       strings,
@@ -465,6 +470,7 @@ class FlareFileMessage extends StatelessWidget {
       saved: saved,
       pct: pct,
       progress: progress,
+      downloadLabel: issue?.action ?? strings.download,
     );
     return _tap(
       onOpen,
@@ -529,6 +535,7 @@ class FlareFileMessage extends StatelessWidget {
     required bool saved,
     required int pct,
     required String progress,
+    required String downloadLabel,
   }) {
     if (downloading) {
       if (onDownload == null && onReveal == null) return null;
@@ -554,7 +561,7 @@ class FlareFileMessage extends StatelessWidget {
     }
     final (icon, label, onTap, color) = saved
         ? ('folder', strings.showInFolder, onReveal, c.primary)
-        : ('download', strings.download, onDownload, c.textTertiary);
+        : ('download', downloadLabel, onDownload, c.textTertiary);
     if (onTap == null) return null;
     return FlareIconControl(
       label: label,

@@ -5,6 +5,20 @@ import kotlin.test.assertEquals
 
 /** Friend requests carry their direction; an outgoing one reads as pending with a withdraw label. */
 class FriendRequestDirectionTest {
+    @Test fun onlyPendingRequestsOfferActionsInsteadOfAResult() {
+        val pending = FriendRequest("r1", "Ann", direction = FriendRequestDirection.Outgoing)
+        assertEquals(FriendRequestState.Pending, pending.state)
+        for ((app, strings) in listOf(FlareAppStrings.zhCN to FlareStrings(), FlareAppStrings.enUS to flareStringsEnglish())) {
+            assertEquals(null, requestOutcome(pending.state, app, strings))
+            assertEquals(strings.messageSending, requestOutcome(FriendRequestState.Sending, app, strings))
+            assertEquals(app.contactsAccepted, requestOutcome(FriendRequestState.Accepted, app, strings))
+            assertEquals(app.contactsRejected, requestOutcome(FriendRequestState.Rejected, app, strings))
+            assertEquals(app.contactsCancelled, requestOutcome(FriendRequestState.Cancelled, app, strings))
+            assertEquals(strings.messageExpired, requestOutcome(FriendRequestState.Expired, app, strings))
+            assertEquals(app.previewUnknown, requestOutcome(FriendRequestState.Unknown, app, strings))
+        }
+    }
+
     @Test fun requestsAreIncomingUnlessSaidOtherwise() {
         assertEquals(FriendRequestDirection.Incoming, FriendRequest("r1", "Ann").direction)
         assertEquals(FriendRequestDirection.Outgoing, FriendRequest("r2", "Kai", direction = FriendRequestDirection.Outgoing).direction)

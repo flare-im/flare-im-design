@@ -209,7 +209,7 @@ fun ForwardPicker(
                         .padding(horizontal = FlareSizes.spacingXl),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), color = colors.primaryText, strokeWidth = 2.dp)
+                    if (busy) BusySpinner(FlareSizes.iconSizeMd, colors.primaryText, flareStrings().loading)
                     else Text(flareStrings().send, color = if (enabled) Color.White else colors.textTertiary,
                         fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeMd.value.sp)
                 }

@@ -42,10 +42,11 @@ final class CanonicalControlInteractionTests: XCTestCase {
         let key = try XCTUnwrap(catalog.loadedEmojiKeys().first)
         var inserted: String?
         let picker = FlareEmojiStickerPicker(onInsertEmoji: { inserted = $0 })
-        let first = try picker.inspect().find(ViewType.Button.self)
+        let first = try picker.inspect().find(FlareEmojiStickerPicker.EmojiResults.self).find(ViewType.Button.self)
         try first.tap()
         XCTAssertEqual(inserted, key)
-        let disabled = try FlareEmojiStickerPicker().inspect().find(ViewType.Button.self)
+        let disabled = try FlareEmojiStickerPicker().inspect()
+            .find(FlareEmojiStickerPicker.EmojiResults.self).find(ViewType.Button.self)
         XCTAssertTrue(disabled.isDisabled())
         XCTAssertThrowsError(try disabled.tap())
     }

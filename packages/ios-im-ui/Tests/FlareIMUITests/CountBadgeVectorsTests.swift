@@ -49,6 +49,45 @@ final class CountBadgeVectorsTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testSettingsOnlyShowDrawnCountsWhileNavigationDisplaysTheSuppliedBadge() throws {
+        for row in try vectors().cases {
+            let more = row.more ?? false
+            let navigation = NavigationBadgeView(badge: .init(count: row.count ?? 0, more: more))
+            XCTAssertNoThrow(try navigation.inspect().find(text: row.text), row.id)
+            let item = FlareSettingsItem(key: "requests", label: "Requests", badgeCount: row.count, badgeMore: more)
+            XCTAssertEqual(FlareSettingsRow.drawsCountBadge(item), row.drawn, row.id)
+            let settings = SettingsListView(sections: [.init(items: [item])], scrollable: false, flush: true)
+            if row.drawn {
+                let badge = try settings.inspect().find(NavigationBadgeView.self)
+                XCTAssertNoThrow(try badge.find(text: row.text), row.id)
+            } else {
+                XCTAssertThrowsError(try settings.inspect().find(NavigationBadgeView.self), row.id)
+            }
+        }
+    }
+
+    @MainActor
+    func testSettingsCountReplacesTheDotAndNeverReplacesASwitch() throws {
+        for kind in [FlareSettingKind.navigation, .action, .value, .toggle] {
+            let item = FlareSettingsItem(key: "requests", label: "Requests", kind: kind,
+                                         detail: "A long description under the row", badge: true, badgeCount: 5)
+            XCTAssertFalse(FlareSettingsRow.drawsBadge(item))
+            XCTAssertEqual(FlareSettingsRow.drawsCountBadge(item), kind != .toggle)
+            let row = try FlareSettingsRow(item: item).inspect()
+            if kind == .toggle {
+                XCTAssertThrowsError(try row.find(NavigationBadgeView.self))
+            } else {
+                XCTAssertNoThrow(try row.find(text: "5"))
+            }
+        }
+        let dot = FlareSettingsItem(key: "about", label: "About", badge: true, badgeCount: 0)
+        XCTAssertTrue(FlareSettingsRow.drawsBadge(dot))
+        XCTAssertNoThrow(try FlareSettingsRow(item: dot).inspect().find(NavigationBadgeView.self))
+        let mention = NavigationBadgeView(badge: .init(kind: .mention, label: "@Ada"))
+        XCTAssertNoThrow(try mention.inspect().find(text: "@Ada"))
+    }
+
     func testANavigationBadgeAndAFilterTabTakeMoreWithoutAnyHostChange() {
         // The new fields have defaults: a host that writes neither still builds and reads the same.
         XCTAssertFalse(FlareApplicationNavigationBadge(count: 3).more)

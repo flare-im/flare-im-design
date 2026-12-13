@@ -154,7 +154,7 @@ class _FlareConnectionNoticeState extends State<FlareConnectionNotice> {
                 vertical: FlareSizes.spacing3xs,
               ),
               decoration: BoxDecoration(
-                color: colors.warning.withValues(alpha: 0.10),
+                color: colors.warning.withValues(alpha: FlareOpacity.tintWeak),
                 borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
               ),
               child: Text(

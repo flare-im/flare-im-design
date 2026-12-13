@@ -23,6 +23,13 @@ enum FlareSheetPresentation {
 
   /// Always a bottom sheet.
   sheet,
+
+  /// The message long-press sheet: always at the bottom, with the message
+  /// sheet's handle (`messageSheetHandleWidth` × `messageSheetHandleHeight`)
+  /// and top corners (`messageSheetRadius`), at most `messageSheetMaxWidth`
+  /// wide (centred on a wide window) and `messageSheetMaxHeightRatio` of the
+  /// available height tall.
+  message,
 }
 
 /// Sheet content that draws its own header row (a title with Cancel, say).
@@ -61,6 +68,7 @@ class FlareBottomSheet extends StatelessWidget {
     this.title,
     this.titleHidden = false,
     this.maxHeight,
+    this.maxHeightRatio,
     this.presentation = FlareSheetPresentation.auto,
     this.fill = false,
     this.showClose = false,
@@ -79,6 +87,10 @@ class FlareBottomSheet extends StatelessWidget {
   /// Height cap in logical pixels; defaults to 72% of the height left after
   /// the keyboard and the safe areas.
   final double? maxHeight;
+
+  /// Fraction of the available height after safe areas and the keyboard.
+  /// When [maxHeight] is also provided, the smaller cap wins.
+  final double? maxHeightRatio;
 
   /// Sheet on the phone form factor and a FlareModal elsewhere (`auto`), or
   /// always a sheet. A FlareBottomSheet that [show] built keeps what [show]
@@ -146,6 +158,7 @@ class FlareBottomSheet extends StatelessWidget {
     bool dismissible = true,
     ValueListenable<bool>? busy,
     double? maxHeight,
+    double? maxHeightRatio,
     FlareSheetPresentation presentation = FlareSheetPresentation.auto,
     bool fill = false,
     bool showClose = false,
@@ -155,13 +168,17 @@ class FlareBottomSheet extends StatelessWidget {
     required WidgetBuilder builder,
   }) {
     final responsive = presentation == FlareSheetPresentation.responsive;
+    final message = presentation == FlareSheetPresentation.message;
     final asModal =
         presentation != FlareSheetPresentation.sheet &&
+        !message &&
         !flareCapabilitiesOf(context).bottomSheet;
     Widget content(BuildContext inner) => FlareBottomSheet(
       title: titleBuilder?.call(inner) ?? title,
       titleHidden: titleHidden,
       maxHeight: maxHeight,
+      maxHeightRatio: maxHeightRatio,
+      presentation: presentation,
       fill: fill,
       showClose: showClose,
       inset: inset,
@@ -235,7 +252,11 @@ class FlareBottomSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       barrierColor: FlareColors.of(context).scrim,
       elevation: 0,
-      constraints: const BoxConstraints(maxWidth: FlareSizes.bubbleMaxWidth),
+      constraints: BoxConstraints(
+        maxWidth: message
+            ? FlareSizes.componentMessageSheetMaxWidth
+            : FlareSizes.bubbleMaxWidth,
+      ),
       sheetAnimationStyle: still
           ? AnimationStyle.noAnimation
           : const AnimationStyle(duration: FlareMotion.slow),
@@ -321,6 +342,7 @@ class FlareBottomSheet extends StatelessWidget {
     final asModal =
         resolution?.asModal ??
         (presentation != FlareSheetPresentation.sheet &&
+            presentation != FlareSheetPresentation.message &&
             !flareCapabilitiesOf(context).bottomSheet);
     if (!asModal) return _sheet(context);
     final busy = resolution?.busy;
@@ -339,6 +361,7 @@ class FlareBottomSheet extends StatelessWidget {
       title: title,
       titleHidden: _headingHidden,
       maxHeight: maxHeight,
+      maxHeightRatio: maxHeightRatio,
       fill: fill,
       dismissible: dismissible,
       busy: isBusy,
@@ -357,72 +380,85 @@ class FlareBottomSheet extends StatelessWidget {
     final colors = FlareColors.of(context);
     final title = this.title;
     final named = title != null && title.isNotEmpty;
-    final cap = maxHeight ?? flareOverlayDefaultMaxHeight(context);
+    final message = presentation == FlareSheetPresentation.message;
+    final radius = Radius.circular(
+      message ? FlareSizes.componentMessageSheetRadius : FlareSizes.radius2xl,
+    );
     final headingHidden = _headingHidden;
     Widget frame = DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bgPrimary,
         borderRadius: inset
-            ? const BorderRadius.all(Radius.circular(FlareSizes.radius2xl))
-            : const BorderRadius.vertical(
-                top: Radius.circular(FlareSizes.radius2xl),
-              ),
+            ? BorderRadius.all(radius)
+            : BorderRadius.vertical(top: radius),
       ),
       child: SafeArea(
         top: false,
-        child: ConstrainedBox(
-          // Fill mode takes the whole cap (never more than the route allows).
-          constraints: fill
-              ? BoxConstraints.tightFor(height: cap)
-              : BoxConstraints(maxHeight: cap),
-          child: FlareOverlaySurface(
-            kind: FlareOverlayKind.sheet,
-            child: Column(
-              mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(
-                      vertical: FlareSizes.spacingSm,
-                    ),
-                    width: FlareSizes.iconSizeXl,
-                    height: FlareSizes.spacingXs,
-                    decoration: BoxDecoration(
-                      color: colors.borderHover,
-                      borderRadius: BorderRadius.circular(
-                        FlareSizes.radiusFull,
+        child: flareOverlaySized(
+          context,
+          maxHeight: maxHeight,
+          maxHeightRatio: maxHeightRatio,
+          defaultRatio: message
+              ? FlareSizes.componentMessageSheetMaxHeightRatio
+              : flareOverlayHeightRatio,
+          builder: (cap) => ConstrainedBox(
+            // Fill mode takes the whole cap (never more than the route allows).
+            constraints: fill
+                ? BoxConstraints.tightFor(height: cap)
+                : BoxConstraints(maxHeight: cap),
+            child: FlareOverlaySurface(
+              kind: FlareOverlayKind.sheet,
+              child: Column(
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(
+                        vertical: FlareSizes.spacingSm,
                       ),
-                    ),
-                  ),
-                ),
-                if (named && !headingHidden)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      FlareSizes.spacingLg,
-                      0,
-                      FlareSizes.spacingLg,
-                      FlareSizes.spacingSm,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      namesRoute: true,
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        // 面板名比它里面的每一行都轻一档 —— 说明这块界面「是什么」的那行字
-                        // 不该盖过界面里的内容。iOS / Android / web 手机档都是 13/500/tertiary,
-                        // 这份从前写的是 15/600/primary,同一个 prop 在四端落在两个层级上。
-                        style: TextStyle(
-                          color: colors.textTertiary,
-                          fontSize: FlareSizes.fontSizeMd,
-                          fontWeight: FontWeight.w500,
+                      width: message
+                          ? FlareSizes.componentMessageSheetHandleWidth
+                          : FlareSizes.iconSizeXl,
+                      height: message
+                          ? FlareSizes.componentMessageSheetHandleHeight
+                          : FlareSizes.spacingXs,
+                      decoration: BoxDecoration(
+                        color: colors.borderHover,
+                        borderRadius: BorderRadius.circular(
+                          FlareSizes.radiusFull,
                         ),
                       ),
                     ),
                   ),
-                if (fill) Expanded(child: child) else Flexible(child: child),
-              ],
+                  if (named && !headingHidden)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        FlareSizes.spacingLg,
+                        0,
+                        FlareSizes.spacingLg,
+                        FlareSizes.spacingSm,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        namesRoute: true,
+                        child: Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          // 面板名比它里面的每一行都轻一档 —— 说明这块界面「是什么」的那行字
+                          // 不该盖过界面里的内容。iOS / Android / web 手机档都是 13/500/tertiary,
+                          // 这份从前写的是 15/600/primary,同一个 prop 在四端落在两个层级上。
+                          style: TextStyle(
+                            color: colors.textTertiary,
+                            fontSize: FlareSizes.fontSizeMd,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (fill) Expanded(child: child) else Flexible(child: child),
+                ],
+              ),
             ),
           ),
         ),

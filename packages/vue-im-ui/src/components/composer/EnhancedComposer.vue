@@ -25,9 +25,12 @@ import FlareComposerReplyStrip from "./FlareComposerReplyStrip.vue";
 import FlareComposerSendButton from "./FlareComposerSendButton.vue";
 import FlareMentionPicker from "./FlareMentionPicker.vue";
 import { useComposerEditor } from "./enhanced/useComposerEditor";
+import { useComposerFocusLine } from "./enhanced/useComposerFocusLine";
 import { useComposerKeyboard } from "./enhanced/useComposerKeyboard";
 import { useComposerMentions } from "./enhanced/useComposerMentions";
 import { useComposerPanels, type ComposerPanel } from "./enhanced/useComposerPanels";
+import { useComposerPopover } from "./enhanced/useComposerPopover";
+import { useComposerRows } from "./enhanced/useComposerRows";
 import { useComposerTools } from "./enhanced/useComposerTools";
 import { useComposerVoice } from "./enhanced/useComposerVoice";
 import { useComposerWidth } from "./enhanced/useComposerWidth";
@@ -272,9 +275,12 @@ const { closePanels, openVoicePanel, onPanelEscape, toggle, toggleInputExpanded,
   onFiles: (files) => emit("files-drop", files),
 });
 
+// P6-4: on a pointer layout the emoji and "+" panels open upward from their own key.
+const { popover, anchor: popoverAnchor } = useComposerPopover({ root, resolvedActivePanel, mobilePanels });
+
 // ── Editor ─────────────────────────────────────────────────────────────────
 const {
-  richFormatState, inputFocused, richInputRef, plainInputResetKey, isMultiline, inputRows, textarea, touchKeyboard,
+  richFormatState, inputFocused, richInputRef, plainInputResetKey, inputRows, textarea, touchKeyboard,
   dismissTouchKeyboard, focusInput, onInputRowMousedown, insertAtCursor, resetInput, applyFormat, applyHeadingLevel,
   updateRichFormatState,
 } = useComposerEditor({
@@ -291,6 +297,14 @@ const {
   inputExpanded,
   setActivePanel,
 });
+// P6-1: one row until the draft no longer fits beside the buttons (or holds a line break).
+const rowMeasure = ref<HTMLElement | null>(null);
+const { twoRows: isMultiline } = useComposerRows({
+  root, measure: rowMeasure, value, isWide,
+  layoutKey: () => [richActive.value, useRichEditor.value, inputExpanded.value, expandedToolbar.value, emojiToolAvailable.value,
+    mentionToolAvailable.value, voiceToolAvailable.value, imageToolAvailable.value, richTextToolAvailable.value, moreAvailable.value],
+});
+const { focusLine } = useComposerFocusLine(root, inputFocused);
 const inputExpandTitle = computed(() => (inputExpanded.value ? t("composer.collapseInput") : t("composer.expandInput")));
 function onInputFocus(): void {
   inputFocused.value = true;
@@ -371,6 +385,8 @@ onBeforeUnmount(() => {
       'composer--phone': phoneToolbar,
       'composer--panels-above': !mobilePanels,
       'composer--toolbar-expanded': expandedToolbar,
+      'composer--focus-pointer': focusLine === 'pointer',
+      'composer--focus-keyboard': focusLine === 'keyboard',
     }"
   >
     <div
@@ -495,6 +511,7 @@ onBeforeUnmount(() => {
           >
             <ComposerResizeIcon :expanded="inputExpanded" />
           </button>
+          <span ref="rowMeasure" class="composer-row-measure" aria-hidden="true" />
         </div>
       </div>
 
@@ -515,7 +532,7 @@ onBeforeUnmount(() => {
             <ComposerResizeIcon :expanded="inputExpanded" />
           </template>
         </n-button>
-        <n-button v-if="emojiToolAvailable" circle quaternary :title="t('composer.emoji')" :aria-label="t('composer.emoji')" :class="{ 'is-selected': resolvedActivePanel === 'emoji' }" :disabled="editingBlocked" @click="toggle('emoji')">
+        <n-button v-if="emojiToolAvailable" circle quaternary class="composer-toolbar__emoji" :aria-expanded="mediaPanelActive" :title="t('composer.emoji')" :aria-label="t('composer.emoji')" :class="{ 'is-selected': resolvedActivePanel === 'emoji' }" :disabled="editingBlocked" @click="toggle('emoji')">
           <template #icon><n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="HappyOutline" /></template>
         </n-button>
         <div v-if="mentionToolAvailable" class="composer-mention-anchor">
@@ -542,7 +559,7 @@ onBeforeUnmount(() => {
         <n-button v-if="richTextToolAvailable" circle quaternary class="composer-toolbar__rich" :title="t('composer.richText')" :aria-label="t('composer.richText')" :class="{ 'is-selected': richActive }" :disabled="editingBlocked" @click="toggleRichMode">
           <template #icon><n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="TextOutline" /></template>
         </n-button>
-        <n-button v-if="moreAvailable" circle quaternary :title="t('common.more')" :aria-label="t('common.more')" :class="{ 'is-selected': resolvedActivePanel === 'more' }" :aria-expanded="resolvedActivePanel === 'more'" :disabled="editingBlocked" @click="toggle('more')">
+        <n-button v-if="moreAvailable" circle quaternary class="composer-toolbar__more" :title="t('common.more')" :aria-label="t('common.more')" :class="{ 'is-selected': resolvedActivePanel === 'more' }" :aria-expanded="resolvedActivePanel === 'more'" :disabled="editingBlocked" @click="toggle('more')">
           <template #icon>
             <n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="resolvedActivePanel === 'more' ? CloseOutline : AddOutline" />
           </template>
@@ -559,7 +576,13 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <section v-if="mediaPanelActive && emojiToolAvailable && !editingBlocked && $slots['media-panel']" class="composer-surface composer-media-surface" :aria-label="t('composer.emoji')">
+    <section
+      v-if="mediaPanelActive && emojiToolAvailable && !editingBlocked && $slots['media-panel']"
+      class="composer-surface composer-media-surface"
+      :class="{ 'composer-popover': popover }"
+      :style="popover ? popoverAnchor : undefined"
+      :aria-label="t('composer.emoji')"
+    >
       <slot name="media-panel" />
     </section>
     <section v-if="mentionMenuOpen && mentionToolAvailable" class="composer-surface" :aria-label="t('composer.mention')">
@@ -602,6 +625,8 @@ onBeforeUnmount(() => {
       :search-visible="moreSearchVisible"
       :title-visible="moreTitleVisible"
       :close-visible="moreCloseVisible"
+      :class="{ 'composer-popover': popover }"
+      :style="popover ? popoverAnchor : undefined"
       @select="build($event.id)"
       @close="closePanels"
     />

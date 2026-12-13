@@ -1,0 +1,176 @@
+part of 'flare_composer.dart';
+
+// The emoji and "+" panels — below the tools on a phone, popovers at their
+// keys on a desktop (P6-4) — and the field's focus edge (P6-2).
+
+/// How the field got focus: none, a pointer (or the composer itself), or the
+/// keyboard.
+enum _FocusEdge { idle, pointer, keyboard }
+
+extension _FlareComposerPanels on FlareComposerState {
+  FocusNode _triggerOf(_ComposerPanel panel) =>
+      panel == _ComposerPanel.emoji ? _emojiTrigger : _moreTrigger;
+
+  /// The emoji or "+" panel itself.
+  Widget _panelBody(_ComposerPanel panel, {required bool mobile}) =>
+      panel == _ComposerPanel.emoji
+      ? FlareEmojiStickerPicker(
+          onInsertEmoji: _insertEmoji,
+          onSendSticker: widget.onSendSticker,
+          recentEmoji: _recentEmoji,
+        )
+      : FlareComposerActionPanel(
+          actions: _resolvedActions,
+          onAction: _activatePanelAction,
+          loading: widget.actionPanelLoading,
+          formFactor: mobile
+              ? FlareComposerPanelFormFactor.mobile
+              : FlareComposerPanelFormFactor.desktop,
+        );
+
+  /// A phone panel below the tools. Escape (an attached keyboard) closes it
+  /// and puts focus back on its key.
+  Widget _inlinePanel(_ComposerPanel panel) => CallbackShortcuts(
+    bindings: {
+      const SingleActivator(LogicalKeyboardKey.escape): () {
+        dismissPanel();
+        _triggerOf(panel).requestFocus();
+      },
+    },
+    child: _panelBody(panel, mobile: true),
+  );
+
+  /// Opens [panel] as a popover at its key, upwards from it (P6-4). It floats
+  /// over the timeline, so the list keeps its place. A tap outside or Escape
+  /// closes it, and focus goes back to the key.
+  Future<void> _openPopover(_ComposerPanel panel) async {
+    final trigger = _triggerOf(panel);
+    final anchor = trigger.context == null ? null : trigger.rect;
+    final scopes = flareOverlayScopes(context);
+    final strings = FlareStrings.of(context);
+    final emoji = panel == _ComposerPanel.emoji;
+    _setState(() {
+      _closeTransientPanels();
+      _panel = panel;
+    });
+    await FlareActionMenu.showPanel<void>(
+      context,
+      anchor: anchor,
+      builder: (routeContext) {
+        _popoverRoute = ModalRoute.of(routeContext);
+        return scopes(
+          _ComposerPopover(
+            width: emoji
+                ? FlareSizes.componentEmojiPanelWidth
+                : FlareSizes.componentComposerPanelWidth,
+            label: emoji ? strings.composerEmoji : strings.composerMore,
+            child: ValueListenableBuilder<int>(
+              valueListenable: _popoverRevision,
+              builder: (_, _, _) => _panelBody(panel, mobile: false),
+            ),
+          ),
+        );
+      },
+    );
+    _popoverRoute = null;
+    if (!mounted) return;
+    if (_panel == panel) _setState(() => _panel = null);
+    // Not when the panel's action opened a page: focus belongs to the page.
+    if (ModalRoute.isCurrentOf(context) ?? true) trigger.requestFocus();
+  }
+
+  void _closePopover() {
+    final route = _popoverRoute;
+    if (route == null || !route.isActive) return;
+    final navigator = route.navigator!;
+    route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
+  }
+
+  /// Panels close inside builds and setState callbacks; the popover's route
+  /// closes after the frame.
+  void _schedulePopoverClose() {
+    final route = _popoverRoute;
+    if (route == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (identical(_popoverRoute, route)) _closePopover();
+    });
+  }
+
+  /// The host changed the composer: an open popover draws it next frame.
+  void _refreshPopover() {
+    if (_popoverRoute == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _popoverRevision.value++;
+    });
+  }
+
+  void _insertEmoji(String key) {
+    _insert('[$key]');
+    _recentEmoji = flareRecordEmojiUse(_recentEmoji, key);
+    widget.onRecentEmojiChange?.call(_recentEmoji);
+  }
+
+  void _fieldPointerDown(PointerDownEvent _) {
+    if (!_focusNode.hasFocus) {
+      _pointerDown = true;
+    } else if (_focusEdge != _FocusEdge.pointer) {
+      _setState(() => _focusEdge = _FocusEdge.pointer);
+    }
+  }
+
+  /// Focus that arrives while a key is down came by the keyboard (Tab).
+  void _focusEdgeChanged() {
+    final next = !_focusNode.hasFocus
+        ? _FocusEdge.idle
+        : _focusEdge != _FocusEdge.idle
+        ? _focusEdge
+        : !_pointerDown &&
+              HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty
+        ? _FocusEdge.keyboard
+        : _FocusEdge.pointer;
+    _pointerDown = false;
+    if (next != _focusEdge && mounted) _setState(() => _focusEdge = next);
+  }
+}
+
+/// A desktop popover's surface: the kit's elevated panel, [width] wide at
+/// most, so a narrow window shrinks it.
+class _ComposerPopover extends StatelessWidget {
+  const _ComposerPopover({
+    required this.width,
+    required this.label,
+    required this.child,
+  });
+
+  final double width;
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final radius = BorderRadius.circular(FlareSizes.radiusLg);
+    return Semantics(
+      container: true,
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: label,
+      child: SizedBox(
+        width: width,
+        child: Material(
+          type: MaterialType.transparency,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.bgElevated,
+              border: Border.all(color: colors.borderPrimary),
+              borderRadius: radius,
+              boxShadow: flareOverlayShadow(context),
+            ),
+            child: ClipRRect(borderRadius: radius, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}

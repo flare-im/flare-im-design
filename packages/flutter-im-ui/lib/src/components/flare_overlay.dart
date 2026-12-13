@@ -109,14 +109,43 @@ const double flareOverlayHeightRatio = 0.72;
 /// The default overlay height cap: [flareOverlayHeightRatio] of the height left
 /// once the keyboard and the safe areas are taken off, so a cap never pushes a
 /// form under the keyboard.
-double flareOverlayDefaultMaxHeight(BuildContext context) {
+double flareOverlayDefaultMaxHeight(
+  BuildContext context, {
+  double ratio = flareOverlayHeightRatio,
+}) {
   final media = MediaQuery.of(context);
   final available =
       media.size.height -
       media.viewInsets.bottom -
       media.padding.top -
       media.padding.bottom;
-  return (available < 0 ? 0.0 : available) * flareOverlayHeightRatio;
+  return (available < 0 ? 0.0 : available) * ratio;
+}
+
+/// Apply an explicit ratio inside the safe-area and keyboard padding. A route
+/// can consume the safe area before its child sees the MediaQuery. The actual
+/// constraints follow that inset, the keyboard and live window resizing.
+Widget flareOverlaySized(
+  BuildContext context, {
+  required double? maxHeight,
+  required double? maxHeightRatio,
+  required Widget Function(double cap) builder,
+  double defaultRatio = flareOverlayHeightRatio,
+}) {
+  if (maxHeightRatio == null) {
+    return builder(
+      maxHeight ?? flareOverlayDefaultMaxHeight(context, ratio: defaultRatio),
+    );
+  }
+  assert(maxHeightRatio > 0 && maxHeightRatio <= 1);
+  return LayoutBuilder(
+    builder: (inner, constraints) {
+      final cap = constraints.hasBoundedHeight
+          ? constraints.maxHeight * maxHeightRatio
+          : flareOverlayDefaultMaxHeight(inner, ratio: maxHeightRatio);
+      return builder(maxHeight == null || cap < maxHeight ? cap : maxHeight);
+    },
+  );
 }
 
 /// The elevation of a floating overlay surface (modal box, drawer panel).

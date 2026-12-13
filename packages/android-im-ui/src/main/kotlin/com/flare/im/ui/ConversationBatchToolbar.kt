@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +27,6 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 
 // MARK: contract (pure, testable without a Compose runtime)
 
@@ -110,6 +109,22 @@ fun summarizeBatchResult(result: ConversationBatchResult?): ConversationBatchSum
     return ConversationBatchSummary(result.succeeded.size, result.failed.size, retryIds.toList())
 }
 
+// Explicit toolbar templates take {n} per the component contract. Kit templates name each argument.
+internal fun ConversationBatchSummary.succeededText(strings: FlareStrings, hostTemplate: String?): String =
+    hostTemplate?.replace("{n}", succeededCount.toString())
+        ?: strings.conversationBatchToolbarSucceededSummary.replace("{count}", succeededCount.toString())
+
+internal fun ConversationBatchSummary.failedText(strings: FlareStrings, hostTemplate: String?): String =
+    hostTemplate?.replace("{n}", failedCount.toString())
+        ?: strings.conversationBatchToolbarFailedSummary.replace("{count}", failedCount.toString())
+
+internal fun batchMaxSelectionText(max: Int, strings: FlareStrings, locale: Locale, hostTemplate: String?): String {
+    if (hostTemplate != null) return hostTemplate.replace("{n}", max.toString())
+    return flarePluralForm(
+        max.toLong(), strings.conversationBatchToolbarMaxSelectionOne, strings.conversationBatchToolbarMaxSelection, locale,
+    ).replace("{max}", max.toString())
+}
+
 private object RetryPending
 
 /**
@@ -156,13 +171,10 @@ fun ConversationBatchToolbar(
     val deleteText = deleteText ?: strings.delete
     val cancelText = cancelText ?: strings.conversationBatchToolbarCancel
     val busyText = busyText ?: strings.conversationBatchToolbarBusy
-    val succeededSummaryText = succeededSummaryText ?: strings.conversationBatchToolbarSucceededSummary
-    val failedSummaryText = failedSummaryText ?: strings.conversationBatchToolbarFailedSummary
     val retryFailedText = retryFailedText ?: strings.conversationBatchToolbarRetryFailed
     val dismissText = dismissText ?: strings.conversationBatchToolbarDismiss
     val expandText = expandText ?: strings.conversationBatchToolbarExpand
     val collapseText = collapseText ?: strings.collapse
-    val maxSelectionText = maxSelectionText ?: strings.conversationBatchToolbarMaxSelection
     val colors = flareColors()
     val shape = RoundedCornerShape(FlareSizes.radiusLg)
     var pending by remember { mutableStateOf<Any?>(null) }
@@ -178,7 +190,7 @@ fun ConversationBatchToolbar(
     val hint = when {
         busy -> busyText
         count == 0 -> emptyText
-        exceeded -> maxSelectionText.replace("{n}", "${maxSelection ?: 0}")
+        exceeded && maxSelection != null -> batchMaxSelectionText(maxSelection, strings, flareLocale(), maxSelectionText)
         else -> null
     }
     val visible = ConversationBatchAction.entries.filter(capabilities::allows)
@@ -211,7 +223,7 @@ fun ConversationBatchToolbar(
                         modifier = Modifier.defaultMinSize(minHeight = FlareSizes.touchTarget)
                             .semantics { liveRegion = LiveRegionMode.Polite },
                     ) {
-                        if (busy) CircularProgressIndicator(Modifier.size(FlareSizes.spacing2md), color = tint, strokeWidth = 2.dp)
+                        if (busy) BusySpinner(FlareSizes.iconSizeSm, tint, flareStrings().loading)
                         else if (exceeded) Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = tint, modifier = Modifier.size(FlareSizes.spacing2md))
                         Text(hint, color = tint, fontSize = FlareSizes.fontSizeSm.value.sp)
                     }
@@ -267,14 +279,14 @@ fun ConversationBatchToolbar(
                         Row {
                             if (failed) {
                                 Text(
-                                    failedSummaryText.replace("{n}", "${summary.failedCount}"),
+                                    summary.failedText(strings, failedSummaryText),
                                     color = colors.errorText, fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSizeMd.value.sp,
                                 )
                             }
                             if (failed && summary.succeededCount > 0) Text(" · ", color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd.value.sp)
                             if (summary.succeededCount > 0 || !failed) {
                                 Text(
-                                    succeededSummaryText.replace("{n}", "${summary.succeededCount}"),
+                                    summary.succeededText(strings, succeededSummaryText),
                                     color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd.value.sp,
                                 )
                             }
@@ -382,7 +394,7 @@ private fun BatchButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
     ) {
-        if (pending) CircularProgressIndicator(Modifier.size(FlareSizes.spacing2md), color = fg, strokeWidth = 2.dp)
+        if (pending) BusySpinner(FlareSizes.iconSizeSm, fg, flareStrings().loading)
         else Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
         Text(label, color = fg, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeMd.value.sp, maxLines = 1)
     }

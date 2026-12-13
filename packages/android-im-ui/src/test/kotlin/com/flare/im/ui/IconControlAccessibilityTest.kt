@@ -75,7 +75,7 @@ class IconControlAccessibilityTest {
         assertNamedWithRegistryGlyphs(keys)
         assertEquals(listOf("emoji", "mention", "voice", "image", "richText", "more"), keys.map { it.id })
         assertEquals(listOf("emoji", "mention", "mic", "image", "rich-text", "add"), keys.map { it.icon })
-        assertEquals(listOf("表情", "提及", "语音", "图片", "富文本", "更多"), labels(keys))
+        assertEquals(listOf("表情", "提及", "语音", "图片", "富文本", "更多功能"), labels(keys))
         assertEquals(
             listOf("Emoji", "Mention", "Voice", "Image", "Rich text", "More features"),
             labels(composer(en)),
@@ -118,8 +118,8 @@ class IconControlAccessibilityTest {
         val grow = composerExpandKey(zh, disabled = false, expanded = false)
         val shrink = composerExpandKey(zh, disabled = false, expanded = true)
         assertNamedWithRegistryGlyphs(listOf(grow))
-        assertEquals("expand" to "展开输入框", grow.icon to grow.label)
-        assertEquals("collapse" to "收起输入框", shrink.icon to shrink.label)
+        assertEquals("expand" to "展开输入", grow.icon to grow.label)
+        assertEquals("collapse" to "缩小输入框", shrink.icon to shrink.label)
         assertEquals("Collapse input", composerExpandKey(en, disabled = false, expanded = true).label)
         assertFalse(composerExpandKey(zh, disabled = true, expanded = false).enabled)
     }
@@ -266,7 +266,7 @@ class IconControlAccessibilityTest {
         assertEquals("返回通话", zh.callReturn)
         assertEquals("移除图片", zh.removeImage)
         assertEquals("暂停", zh.pause)
-        assertEquals("添加成员", zh.momentsVisibilityRuleListAdd)
+        assertEquals("添加到名单", zh.momentsVisibilityRuleListAdd)
         assertEquals("正在加载表情", zh.emojiStickerPickerLoading)
         val overridden = FlareStrings {
             callMinimize = "Minimize call"

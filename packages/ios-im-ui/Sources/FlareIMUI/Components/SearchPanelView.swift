@@ -59,17 +59,24 @@ public struct SearchPanelView: View {
     /// Puts the caret in the field when the panel opens.
     private let autofocus: Bool
     private let requireQuery: Bool
+    private let showsCancel: Bool
     private let onCancel: (() -> Void)?
+    private let global: FlareGlobalSearchPage?
+    @Environment(\.flareAppStrings) private var appStrings
+    @State private var selection: SearchRow?
+    @State private var composing = false
+    @State private var retainsResults = true
+    @State private var editing = false
     @State private var fromTime: Int64?
     @State private var toTime: Int64?
     @State private var query: String
     @State private var filter: String
     @State private var submitted: FlareSearchCriteria
-    @FocusState private var fieldFocused: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
 
+    /// A page with its own back button can hide Cancel and keep its Escape action.
     public init(snapshot: FlareSearchSnapshot, filters: [String: String],
                 onSearch: @escaping (FlareSearchCriteria) -> Void,
                 onOpen: ((SearchResultItem) -> Void)? = nil,
@@ -77,7 +84,11 @@ public struct SearchPanelView: View {
                 searchText: String? = nil, idleText: String? = nil,
                 timeRanges: [FlareSearchRangeOption] = [], timeRangeText: String? = nil,
                 filterOrder: [String]? = nil, layout: Layout = .inline, autofocus: Bool = false,
-                requireQuery: Bool = false, onCancel: (() -> Void)? = nil) {
+                requireQuery: Bool = false, global: FlareGlobalSearchPage? = nil,
+                showsCancel: Bool = true, onCancel: (() -> Void)? = nil) {
+        self.showsCancel = showsCancel
+        self.global = global
+        _selection = State(initialValue: global?.position.selection)
         self.timeRanges = timeRanges; self.timeRangeTextValue = timeRangeText; self.filterOrder = filterOrder
         self.layout = layout; self.autofocus = autofocus
         self.requireQuery = requireQuery; self.onCancel = onCancel
@@ -100,18 +111,79 @@ public struct SearchPanelView: View {
                             fromTime: fromTime, toTime: toTime)
     }
     private func isIdle(_ criteria: FlareSearchCriteria) -> Bool {
-        criteria.query.isEmpty && (requireQuery
+        criteria.query.isEmpty && (global != nil || requireQuery
             || ((criteria.filterId.isEmpty || criteria.filterId == filterIds.first)
                 && criteria.fromTime == nil && criteria.toTime == nil))
     }
     private var waiting: Bool { !isIdle(submitted) && (snapshot.criteria != submitted || snapshot.state == .loading) }
 
+    private var recent: [String] {
+        guard isIdle(submitted), let layout = global?.layout else { return [] }
+        return layout.sections.first(where: { $0.kind == .recent })?.ids ?? []
+    }
+
+    private var rows: [SearchRow] {
+        guard global != nil, !composing, !editing, draft == submitted, !waiting else { return [] }
+        if isIdle(submitted) { return SearchRow.rows(recent: recent, groups: [], lookup: false) }
+        return SearchRow.rows(recent: [], groups: snapshot.groups, lookup: global?.layout.lookup == true)
+    }
+
+    private var input: Binding<String> {
+        Binding(get: { query }, set: { value in
+            guard value != query else { return }
+            query = value
+            if let global {
+                selection = nil
+                editing = true
+                global.onEdit()
+            }
+        })
+    }
+
+    private var keyboard: FlareSearchKeyboard {
+        let move: (Int) -> Void = { direction in
+            selection = SearchRow.move(direction, from: selection, in: rows)
+        }
+        return FlareSearchKeyboard(autofocus: autofocus, onMove: global == nil ? nil : move,
+                                   onEscape: onCancel, onCompositionChange: { active in
+            composing = active
+            if active, let global {
+                selection = nil
+                editing = true
+                global.onEdit()
+            }
+        })
+    }
+
+    private func pickRecent(_ term: String) {
+        query = term
+        submit()
+    }
+
+    private func enter() {
+        guard !composing else { return }
+        guard global != nil, draft == submitted, !editing else { submit(); return }
+        switch SearchRow.target(selection, in: rows) {
+        case .recent(let term): pickRecent(term)
+        case .hit(let kind, let id):
+            if let item = snapshot.groups.first(where: { $0.kind == kind })?.items.first(where: { $0.id == id }) {
+                onOpen?(item)
+            }
+        case .lookup: global?.onLookup(submitted.query)
+        case nil: submit()
+        }
+    }
+
     private func submit() {
+        guard !composing else { return }
         let next = draft
-        // The same search again is no new search, unless it failed (Return retries).
-        if next == submitted && !isIdle(next) && snapshot.state != .failure { return }
+        if next == submitted && !editing && !isIdle(next) && snapshot.state != .failure { return }
         submitted = next
-        if !isIdle(next) { onSearch(next) }
+        if isIdle(next) { retainsResults = false }
+        global?.position.reset()
+        selection = nil
+        editing = false
+        if !isIdle(next) || global != nil { onSearch(next) }
     }
     private func chooseRange(_ id: String) {
         guard let range = ranges.first(where: { $0.id == id }) else { return }
@@ -128,7 +200,11 @@ public struct SearchPanelView: View {
                         .padding(.horizontal, FlareSizes.spacingLg)
                         .padding(.vertical, FlareSizes.spacingSm)
                     Rectangle().fill(colors.borderSecondary).frame(height: 1)
-                    ScrollView { content(colors, gutter: FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm) }
+                    if let global {
+                        globalResults(global.position, colors: colors)
+                    } else {
+                        ScrollView { content(colors, gutter: FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm) }
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
@@ -138,22 +214,57 @@ public struct SearchPanelView: View {
                 }
             }
         }
-        .onAppear { if autofocus { fieldFocused = true } }
-        // Typing searches after a pause; an emptied field at once.
-        .task(id: query) {
-            guard draft != submitted else { return }
+        .environment(\.searchSelection, selection)
+        .onChange(of: waiting) { loading in
+            if !loading, !isIdle(submitted), snapshot.state == .success { retainsResults = true }
+        }
+        .flareLayerDismissDisabled(composing)
+        // IME preedit text never enters the query. Cancel the debounce during composition.
+        .task(id: composing ? nil : query) {
+            guard !composing, editing || draft != submitted else { return }
             if !draft.query.isEmpty { try? await Task.sleep(nanoseconds: 300_000_000) }
-            guard !Task.isCancelled, draft != submitted else { return }
+            guard !Task.isCancelled, !composing, editing || draft != submitted else { return }
             submit()
+        }
+    }
+
+    private func globalResults(_ position: FlareSearchPosition, colors: FlareColors) -> some View {
+        GeometryReader { viewport in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    content(colors, gutter: FlareSizes.spacingLg)
+                        .padding(.vertical, FlareSizes.spacingSm)
+                        .background {
+                            GeometryReader { stack in
+                                let y = stack.frame(in: .named(position.space)).minY
+                                Color.clear
+                                    .onAppear {
+                                        guard position.offset > .zero, !waiting, !editing else { return }
+                                        let anchor = position.anchor(content: stack.size.height, viewport: viewport.size.height)
+                                        proxy.scrollTo(position.space, anchor: anchor)
+                                    }
+                                    .onChange(of: y) { top in
+                                        if !waiting && !editing { position.offset = max(.zero, -top) }
+                                    }
+                            }
+                        }
+                        .id(position.space)
+                }
+                .coordinateSpace(name: position.space)
+                .onChange(of: selection) { target in
+                    position.selection = target
+                    if let target { proxy.scrollTo(target) }
+                }
+            }
         }
     }
 
     private func head(_ colors: FlareColors) -> some View {
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             HStack(spacing: FlareSizes.spacingSm) {
-                SearchBarView(text: $query, placeholder: searchText, loading: waiting, onSubmit: submit)
-                    .focused($fieldFocused)
-                if let onCancel {
+                SearchBarView(text: input, placeholder: searchText, loading: waiting,
+                              committedOnly: true, keyboard: keyboard, onSubmit: enter)
+                if showsCancel, let onCancel {
                     ButtonView(label: strings.cancel, variant: .text, size: .sm, appearance: .text,
                                maintainTouchTarget: true, action: onCancel)
                 }
@@ -162,12 +273,12 @@ public struct SearchPanelView: View {
                 HStack(spacing: FlareSizes.spacingSm) {
                     if filterIds.count > 1 {
                         FilterTabsView(options: filterIds.map { FlareFilterTabOption(value: $0, label: filters[$0] ?? $0) },
-                                       selection: $filter, onChange: { _ in submit() })
+                                       selection: $filter, enabled: !composing, onChange: { _ in submit() })
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
                         Spacer(minLength: 0)
                     }
-                    if !ranges.isEmpty { rangeMenu(colors) }
+                    if !ranges.isEmpty { rangeMenu(colors).disabled(composing) }
                 }
             }
         }
@@ -201,8 +312,23 @@ public struct SearchPanelView: View {
 
     @ViewBuilder
     private func content(_ colors: FlareColors, gutter: CGFloat) -> some View {
-        if isIdle(submitted) {
-            status(idleText, colors, gutter: gutter)
+        if editing {
+            status(strings.searchSearching, colors, gutter: gutter)
+        } else if isIdle(submitted) {
+            if let global, !recent.isEmpty {
+                RecentSearchesView(items: recent, gutter: gutter, onPick: pickRecent, onClear: {
+                    selection = nil
+                    global.onClearRecent()
+                })
+                .disabled(composing)
+            } else {
+                status(idleText, colors, gutter: gutter)
+            }
+        } else if global == nil, waiting, retainsResults, snapshot.groups.contains(where: { !$0.items.isEmpty }) {
+            // A scoped panel can keep the previous hits usable while the field shows progress.
+            SearchResultsView(groups: snapshot.groups, query: snapshot.criteria.query, onOpen: onOpen, onViewAll: onViewAll)
+                .opacity(FlareOpacity.muted)
+                .disabled(composing)
         } else if snapshot.criteria != submitted || snapshot.state == .loading {
             status(strings.searchSearching, colors, gutter: gutter)
         } else if snapshot.state == .failure {
@@ -216,7 +342,27 @@ public struct SearchPanelView: View {
                                      onAction: { onSearch(submitted) })
                         .padding(.horizontal, gutter)
                 }
-                SearchResultsView(groups: snapshot.groups, query: submitted.query, onOpen: onOpen, onViewAll: onViewAll)
+                if global?.layout.localEmpty == true {
+                    status(appStrings.searchLocalOnly, colors, gutter: gutter)
+                } else {
+                    SearchResultsView(groups: snapshot.groups, query: submitted.query, onOpen: { item in
+                        if global != nil { selection = .hit(item.kind, item.id) }
+                        onOpen?(item)
+                    }, onViewAll: onViewAll)
+                    .disabled(composing)
+                }
+                if let global, global.layout.lookup {
+                    ButtonView(label: appStrings.searchLookupRemote, variant: .quiet, block: true, icon: "search",
+                               maintainTouchTarget: true) {
+                        selection = .lookup
+                        global.position.selection = .lookup
+                        global.onLookup(submitted.query)
+                    }
+                    .searchRow(.lookup, selection: selection, colors: colors)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, gutter)
+                    .disabled(composing)
+                }
             }
         } else {
             status(idleText, colors, gutter: gutter)

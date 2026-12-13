@@ -47,7 +47,33 @@ FlareThemeProvider(brand = FlareBrandTheme.Ocean) {
 }
 ```
 
-A file, picture or video message's save key (download, its progress, then the folder) comes from `FlareMessageMediaSaves`; the host does the I/O through `FlareMessageMediaSaveHost` (`save` with progress, `isSaved`, `reveal`):
+On tablets and wider windows, `Composer` measures the native editor's single-line text and the
+visible buttons. When they no longer fit, the same editor uses the whole first row. The emoji
+and action panels open above their buttons. Escape and outside taps return focus to the opener.
+Arrow keys move among enabled actions and Enter chooses the focused action.
+
+Feed controlled edits back into `value` immediately, including whitespace. Persist drafts separately.
+Bind the current application's and user's history with `emojiRecents = FlareEmojiRecents(keys, onUse)`.
+In `onUse`, store `flareRecordEmojiUse(previousKeys, key)`. The panel snapshots those keys when opened and
+uses `flareVisibleRecentEmoji` to hide unavailable resources. A standalone `FlareEmojiStickerPicker`
+expects its host to supply this opening snapshot. A null `onSendSticker` disables sticker sends.
+
+Pass the same `FlareMessageListState` to `MessageList(state = …)` and `Composer(messageListState = …)`.
+This coordinates the timeline's `VoicePlayer` with recording and preview playback. A listener can
+seek within the waveform and cycle through 1×, 1.5× and 2×. The composer confirms discard inline,
+prompts for a longer recording when needed and submits once at the capture limit through `onVoiceSend`.
+A blocked or failed submission leaves the clip paused. Standalone `InlineVoiceComposer` callers opt
+into automatic submission with `autoSendAtLimit`.
+
+`MessageList` opens a photo at its original album index. The gallery shows the sender and
+time from each message and lets people choose a thumbnail below the picture. Left and Right
+page through the gallery. While zoomed, dragging pans the picture. Escape closes the viewer.
+Hosts composing `ImagePreview`
+directly can place controls outside the zoom surface in its optional `footer` slot.
+
+`FlareMessageMediaSaves` shares save state between the message, its menu and the open viewer.
+The host does I/O through `FlareMessageMediaSaveHost`. Return false from `reveal` when the file
+has moved. Throw from `save` if the download fails. Each state offers its own inline retry.
 
 ```kotlin
 val saves = rememberFlareMessageMediaSaves(timeline, mediaHost)
@@ -59,6 +85,10 @@ MessageList(
     onMediaReveal = saves::reveal,
 )
 ```
+
+Both `onMessageLongPress` and `messageMenu` expose `imageIndex` through `FlareMessageMenuScope`.
+Pass the index and `compact = flareCompactOverlays()` to `messageMenuActions`. Use the selected
+picture for `isSaved`, `download` and `reveal`. An album without a specific tile has no Save action.
 
 Pass a custom `FlareColors` value to `FlareThemeProvider(colors = ...)` for semantic overrides. Components do not consume raw palette constants.
 
@@ -81,12 +111,48 @@ CompositionLocalProvider(
 
 Without `LocalFlareLocale` the kit reads the app configuration's locale (the per-app language when one is set).
 
+## Startup and the first conversation list
+
+Use `@color/flare_bg_primary` for the launch window. The library builds its day and night values from
+`colors.bg.primary` and `dark.colors.bg.primary`. Android owns the splash icon and exit transition.
+
+Pass the host's `FlareRestoreState` and elapsed milliseconds to `flareResolveRestoreScreen`.
+Only `Restoring` uses `FLARE_RESTORE_SLOW_AFTER_MS`. Draw `RestoreProgress(product, status)` while waiting.
+For a terminal error, compose `FlareScreen` and `EmptyState(focusTitle = true, actions = …)`.
+The host owns retry and sign-in. Return to the destination as soon as the account is ready.
+
+`ConversationListContainer` accepts an `empty` slot for filtered results and confirmed empty accounts.
+Set `focusErrorTitle` only for the active list. A failed refresh with trusted rows uses `stale = true`.
+Loading uses static conversation placeholders excluded from accessibility.
+
+## Sheets, choices and refresh
+
+`BottomSheet` uses the same handle, top corners and maximum height for regular and message sheets.
+`Auto` remains a centered `Modal` on wide layouts. Use `Sheet` to keep a picker at the bottom on a
+tablet. Give long content a bounded scrolling child and keep the actions outside that child.
+`Select`, `DatePicker` and `TimePicker` handle dismissal and return focus to the field. Choosing a
+date or option applies it immediately. Time changes stay in the sheet until confirmation.
+
+Place `ActionMenu` alongside its trigger. Inside the `CallControls` devices slot, pass the groups to
+`CallDevicePicker` and call the slot's close callback when the user selects a device. Back and Escape
+dismiss the current layer. Use `LocalFlareDialog.current.confirm` inside a `FlareToastHost` for
+destructive actions. Cancellation comes first, and pending work disables both actions and dismissal.
+
+For pull refresh, supply `onRefresh` and the current `refreshing` value to `ConversationListContainer`
+or `FlarePluginPage`. Keep the scrollable content mounted during the read. The kit requests a refresh
+only when the user releases a sufficient pull at the top of the list.
+
 ## Message surfaces
 
 A timeline row draws its content on one surface (`FlareMessageSurface`): a bubble, bare media, a card (plugin cards,
 red packets, locations, contact and link cards: the component's own shell, no bubble around it) or a centred notice.
 Every custom and plugin body is a card by default; register a surface in `FlareContentScope(surfaces = ...)` only for
 a new content type.
+
+For contact cards, set `FlareCardContent.kind` or `ContactMessage(kind = …)` to `FlareCardKind.Personal` or
+`Group`. A personal card needs a resolved `userId` and a handler to show its disclosure arrow. Groups only display
+their read-only footer. Leave unrelated cards `Generic`. The optional localized `sourceLabel` takes the secondary
+line on a message. Use `ContactDetail(contextLines = …)` for profile context without overwriting a signature.
 
 ## Ownership
 

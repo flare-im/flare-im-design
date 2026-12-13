@@ -1,5 +1,5 @@
 import { computed, inject, provide, reactive, ref, type ComputedRef, type InjectionKey, type Ref } from "vue";
-import type { MessageLike } from "../../shared/contracts/messageRow";
+import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
 import { flareImageGalleryItems, flareImageGalleryStart, type FlareImageGalleryItem } from "../../utils/imageGallery";
 
 /**
@@ -31,6 +31,10 @@ export interface TimelineImageGallery {
   open(messageId: string, index: number): boolean;
   /** Shows the picture `step` places away, when there is one. */
   page(step: 1 | -1): void;
+  /** Shows the picture at position `index` of the open gallery (a thumbnail was picked). */
+  show(index: number): void;
+  /** The message `item` belongs to, for who sent it and when (P6-9). */
+  messageOf(item: FlareImageGalleryItem): MessageLike | undefined;
   close(): void;
   /** What a body drew for picture `index` of message `messageId`; undefined forgets it. */
   report(messageId: string, index: number, entry: TimelineImageEntry | undefined): void;
@@ -62,6 +66,12 @@ export function provideTimelineImageGallery(messages: () => readonly MessageLike
       if (at == null) return;
       const next = at + step;
       if (next >= 0 && next < pictures.value.length) position.value = next;
+    },
+    show(index) {
+      if (position.value != null && index >= 0 && index < pictures.value.length) position.value = index;
+    },
+    messageOf(item) {
+      return messages().find((message) => resolveMessageId(message) === item.messageId);
     },
     close() {
       position.value = null;

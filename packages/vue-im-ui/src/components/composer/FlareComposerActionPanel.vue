@@ -2,6 +2,7 @@
 import { computed, ref, watch, type Component } from "vue";
 import FlareGlyph from "../general/FlareGlyph.vue";
 import FlareSkeleton from "../general/FlareSkeleton.vue";
+import { nextComposerActionTile } from "./actionPanelKeyboard";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import { flareIcons } from "../../shared/icons";
 import {
@@ -101,6 +102,19 @@ function goTo(index: number): void {
   el.scrollTo?.({ left: index * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
 }
 
+// P6-5: arrows move between tiles, Enter runs the focused one (a native button), Escape belongs to the host.
+function onKeydown(event: KeyboardEvent): void {
+  const panel = event.currentTarget as HTMLElement;
+  const tiles = Array.from(panel.querySelectorAll<HTMLElement>(".flare-action-panel__tile"));
+  const from = tiles.indexOf(document.activeElement as HTMLElement);
+  if (from < 0) return;
+  const enabled = tiles.map((tile) => tile instanceof HTMLButtonElement && !tile.disabled);
+  const rtl = getComputedStyle(panel).direction === "rtl";
+  const to = nextComposerActionTile(enabled, props.columns, from, event.key, rtl);
+  if (event.key.startsWith("Arrow")) event.preventDefault();
+  if (to !== from) tiles[to]?.focus();
+}
+
 function select(action: FlareComposerActionItem): void {
   if (action.enabled === false) return;
   emit("action", action);
@@ -115,6 +129,7 @@ function select(action: FlareComposerActionItem): void {
     :aria-busy="loading || undefined"
     :data-form-factor="formFactor"
     :style="{ '--flare-action-panel-columns': columns, '--flare-action-panel-rows': rowCount }"
+    @keydown="onKeydown"
   >
     <div
       ref="scroller"

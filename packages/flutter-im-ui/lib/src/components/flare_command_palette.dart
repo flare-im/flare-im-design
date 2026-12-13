@@ -198,7 +198,7 @@ class _FlareCommandPaletteState extends State<FlareCommandPalette> {
       container: true,
       explicitChildNodes: true,
       child: ColoredBox(
-        color: Colors.black.withValues(alpha: .32),
+        color: colors.scrim,
         child: Align(
           alignment: const Alignment(0, -.72),
           child: Focus(
@@ -213,8 +213,8 @@ class _FlareCommandPaletteState extends State<FlareCommandPalette> {
               ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  maxWidth: 640,
-                  maxHeight: 560,
+                  maxWidth: FlareSizes.componentCommandPaletteMaxWidth,
+                  maxHeight: FlareSizes.componentCommandPaletteMaxHeight,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

@@ -1,0 +1,19 @@
+{
+  "note": "Shared truth for the conversation list filter in the four kits. filterConversations(rows, filter, retainedId) keeps the rows that match the filter, in their order, plus the row whose id is retainedId even if it no longer matches. Unread counts muted conversations too: the badge asks what is calling me, the filter asks what I have not read. The host sets retainedId to the conversation opened while the filter is on, replaces it when another conversation opens, and clears it when the user picks a filter again, so a row read in the Unread view stays until the user moves on.",
+  "rows": [
+    { "id": "a", "unreadCount": 2, "mentioned": false, "muted": false },
+    { "id": "b", "unreadCount": 0, "mentioned": false, "muted": false },
+    { "id": "c", "unreadCount": 1, "mentioned": true, "muted": true },
+    { "id": "d", "unreadCount": 0, "mentioned": false, "muted": true }
+  ],
+  "cases": [
+    { "id": "all", "filter": "all", "retainedId": null, "expected": ["a", "b", "c", "d"] },
+    { "id": "unread-includes-muted", "filter": "unread", "retainedId": null, "expected": ["a", "c"] },
+    { "id": "mentioned", "filter": "mentioned", "retainedId": null, "expected": ["c"] },
+    { "id": "unread-keeps-opened-read-row-in-place", "filter": "unread", "retainedId": "b", "expected": ["a", "b", "c"] },
+    { "id": "unread-retained-row-still-unread", "filter": "unread", "retainedId": "a", "expected": ["a", "c"] },
+    { "id": "mentioned-keeps-opened-row", "filter": "mentioned", "retainedId": "d", "expected": ["c", "d"] },
+    { "id": "all-ignores-retained", "filter": "all", "retainedId": "b", "expected": ["a", "b", "c", "d"] },
+    { "id": "retained-row-gone", "filter": "unread", "retainedId": "z", "expected": ["a", "c"] }
+  ]
+}

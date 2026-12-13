@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -451,7 +450,7 @@ fun LocationPicker(
             }
             FlareLocationPickerStatus.NoResults in statuses -> Box(listModifier) { EmptyState(title = strings.locationNoResults, icon = "location") }
             FlareLocationPickerStatus.Searching in statuses -> Box(listModifier.fillMaxWidth().padding(FlareSizes.spacingLg), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeMd), strokeWidth = 2.dp, color = colors.primaryText)
+                BusySpinner(FlareSizes.iconSizeMd, colors.primaryText, flareStrings().loading)
             }
             else -> LazyColumn(listModifier) {
                 if (model.lookupUnavailable) item {
@@ -489,7 +488,7 @@ private fun LocatingRow() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
     ) {
-        CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeSm), strokeWidth = 2.dp, color = colors.primaryText)
+        BusySpinner(FlareSizes.iconSizeSm, colors.primaryText, flareStrings().loading)
         Text(flareStrings().locationLocating, color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg)
     }
 }

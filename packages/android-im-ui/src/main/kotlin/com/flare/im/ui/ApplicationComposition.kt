@@ -1,64 +1,51 @@
 package com.flare.im.ui
 
-import androidx.compose.ui.platform.LocalFocusManager
-
-import androidx.compose.foundation.layout.imePadding
-
-import androidx.compose.foundation.layout.ime
-
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.Surface
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Arrangement
 
 enum class FlareApplicationResponsiveMode { Mobile, Tablet, Desktop, WideDesktop }
 
@@ -141,7 +128,7 @@ fun flareDefaultIMNavigation(strings: FlareStrings = FlareStrings()): List<Flare
     FlareApplicationNavigationItem("profile", strings.navigationProfile, "person", order = 2),
 )
 
-/** The default contact-directory sections — 好友 / 群聊 / 新的朋友 / 收藏 — from [strings] and the registry. */
+/** The default contact-directory sections from [strings] and the registry. */
 fun flareDefaultContactNavigation(strings: FlareStrings = FlareStrings()): List<FlareApplicationNavigationItem> = listOf(
     FlareApplicationNavigationItem("friends", strings.navigationFriends, "person", order = 0),
     FlareApplicationNavigationItem("groups", strings.navigationGroups, "people", order = 1),
@@ -229,12 +216,8 @@ enum class FlareWorkspaceDetailPresentation { Hidden, Inline, Overlay, Route }
 data class FlareWorkspacePresentation(val paneMode: FlareWorkspacePaneMode, val detail: FlareWorkspaceDetailPresentation)
 
 /** Width the navigation presentation for [mode] occupies beside the panes. */
-fun resolveNavigationWidth(mode: FlareApplicationResponsiveMode): Dp = when (mode) {
-    FlareApplicationResponsiveMode.Mobile -> 0.dp
-    FlareApplicationResponsiveMode.Tablet -> FlareSizes.navigationRailWidth
-    FlareApplicationResponsiveMode.WideDesktop -> FlareSizes.primaryPaneDefaultWidth
-    FlareApplicationResponsiveMode.Desktop -> FlareSizes.primaryPaneMinWidth
-}
+fun resolveNavigationWidth(mode: FlareApplicationResponsiveMode): Dp =
+    navigationWidth(resolveApplicationNavigationPresentation(mode))
 
 /**
  * Width that [paneMode] needs side by side — the one pane rule of every layout in the kit (FR-110,
@@ -343,6 +326,7 @@ fun resolveMessageActionExtensions(
     .sortedWith(compareBy<IndexedValue<FlareMessageActionExtension>> { it.value.order ?: it.index }.thenBy { it.index })
     .map { it.value }
 
+/** Bottom and rail share their tab labels, badges, selection and re-selection callback. */
 @Composable
 fun AdaptiveNavigation(
     groups: List<FlareApplicationNavigationGroup>,
@@ -351,186 +335,39 @@ fun AdaptiveNavigation(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier,
     presentation: FlareApplicationNavigationPresentation = resolveApplicationNavigationPresentation(responsiveMode),
+    railHeader: FlareNavigationRailHeader? = null,
 ) {
     val colors = flareColors()
     val items = groups.flatMap { it.items }.filter { it.visible }
+    @Composable
+    fun tab(item: FlareApplicationNavigationItem, bounds: Modifier) {
+        val tint = if (item.id == activeId) colors.primaryText else colors.textSecondary
+        Column(
+            bounds.heightIn(min = FlareSizes.touchTarget)
+                .navigationFocusRing()
+                .selectable(selected = item.id == activeId, enabled = item.enabled, role = Role.Tab) { onNavigate(item.id) }
+                .flareDimmed(if (item.enabled) 1f else FlareOpacity.disabled)
+                .padding(vertical = FlareSizes.spacingXs, horizontal = FlareSizes.spacing3xs),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing3xs, Alignment.CenterVertically),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides tint) { ApplicationNavigationIcon(item) }
+            Text(item.label, color = tint, fontSize = FlareSizes.fontSizeSm,
+                lineHeight = FlareSizes.fontSizeSm * FlareSizes.lineHeightNormal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
     if (presentation == FlareApplicationNavigationPresentation.Bottom) {
-        // Vue's bottom bar (`data-presentation="bottom"`): a top hairline, 4 around the items, each a 24 icon over a 12 label
-        // 2 apart with 4 above and below — about 62 in all, the system navigation bar's inset under it and not counted in it.
-        // The active item is told by colour alone: no Material indicator capsule (iOS has only ever used colour).
-        Row(
-            modifier.fillMaxWidth()
-                .background(colors.bgPrimary)
-                .drawBehind { drawLine(colors.borderPrimary, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), 1.dp.toPx()) }
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(FlareSizes.spacingXs)
-                .selectableGroup(),
-        ) {
-            items.forEach { item ->
-                val tint = if (item.id == activeId) colors.primaryText else colors.textSecondary
-                Column(
-                    Modifier.weight(1f).heightIn(min = FlareSizes.touchTarget)
-                        .selectable(selected = item.id == activeId, enabled = item.enabled, role = Role.Tab) { onNavigate(item.id) }
-                        .flareDimmed(if (item.enabled) 1f else FlareOpacity.disabled)
-                        .padding(vertical = FlareSizes.spacingXs, horizontal = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-                ) {
-                    CompositionLocalProvider(LocalContentColor provides tint) { ApplicationNavigationIcon(item) }
-                    Text(item.label, color = tint, fontSize = FlareSizes.fontSizeSm, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+        Column(modifier.fillMaxWidth().background(colors.bgPrimary)) {
+            HorizontalDivider(color = colors.borderPrimary)
+            Row(
+                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(FlareSizes.spacingXs).selectableGroup(),
+            ) {
+                items.forEach { tab(it, Modifier.weight(1f)) }
             }
         }
     } else {
-        val expanded = presentation == FlareApplicationNavigationPresentation.Sidebar ||
-            presentation == FlareApplicationNavigationPresentation.ExpandedSidebar
-        NavigationRail(
-            modifier = modifier
-                .fillMaxHeight()
-                // The widths the pane rule assumes for each presentation (resolveNavigationWidth).
-                .width(
-                    when (presentation) {
-                        FlareApplicationNavigationPresentation.ExpandedSidebar -> FlareSizes.primaryPaneDefaultWidth
-                        FlareApplicationNavigationPresentation.Sidebar -> FlareSizes.primaryPaneMinWidth
-                        else -> FlareSizes.navigationRailWidth
-                    },
-                )
-                .selectableGroup(),
-            containerColor = colors.bgSecondary,
-        ) {
-            items.forEach { item ->
-                NavigationRailItem(
-                    selected = item.id == activeId,
-                    enabled = item.enabled,
-                    onClick = { onNavigate(item.id) },
-                    icon = { ApplicationNavigationIcon(item) },
-                    label = { Text(item.label) },
-                    alwaysShowLabel = expanded,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ApplicationNavigationIcon(item: FlareApplicationNavigationItem) {
-    val badge = item.badge
-    val icon: @Composable () -> Unit = {
-        // The navigation bar tints its selected item itself, so the glyph inherits the item's content
-        // colour instead of the registry view's default.
-        FlareIcon(name = item.icon, size = FlareSizes.iconSizeLg, tint = LocalContentColor.current, contentDescription = item.accessibilityLabel)
-    }
-    if (badge == null) {
-        icon()
-    } else {
-        BadgedBox(badge = {
-            Badge(modifier = Modifier.semantics {
-                contentDescription = badge.label ?: item.accessibilityLabel
-            }) {
-                when (badge.kind) {
-                    FlareApplicationNavigationBadge.Kind.Dot -> Unit
-                    FlareApplicationNavigationBadge.Kind.Mention -> Text(badge.label ?: "@")
-                    FlareApplicationNavigationBadge.Kind.Count -> Text(flareCountBadgeText(badge.count, badge.more))
-                }
-            }
-        }) { icon() }
-    }
-}
-
-/**
- * The application frame: navigation beside (or under) the panes the host supplies.
- *
- * Inside a shell it takes the shell's responsive mode ([LocalFlareShellResponsiveMode]); on its own it resolves the
- * mode from its own box. It measures **its own box**, not the window, and decides from that width how many panes fit
- * ([resolveWorkspacePresentation]): below navigation + list + a usable chat ([paneModeMinWidth],
- * 752 dp with the tablet rail and the default list) it shows **one pane at a time** — the host's
- * [activePane] — and keeps the navigation rail; a detail is then a page the host routes to, not an overlay
- * over a screen-wide pane. A phone always shows one pane, and a pane other than the list is a page beyond the
- * destination's root ([FlareDestinationDepth]).
- *
- * [onLayoutChange] hands the host the presentation actually in use (pane mode + detail mode) on the first
- * resolution and whenever it changes, so a host never has to guess it back from a width.
- */
-@Composable
-fun AppLayout(
-    primary: (@Composable () -> Unit)? = null,
-    content: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    navigation: (@Composable () -> Unit)? = null,
-    detail: (@Composable () -> Unit)? = null,
-    activePane: FlareApplicationWorkspacePane = FlareApplicationWorkspacePane.Content,
-    overlay: (@Composable () -> Unit)? = null,
-    floating: (@Composable () -> Unit)? = null,
-    onLayoutChange: ((FlareWorkspacePresentation) -> Unit)? = null,
-    /** The list column's width beside the content (Vue `primary-width`); the pane decision counts it too. */
-    primaryWidth: Dp = FlareSizes.primaryPaneDefaultWidth,
-) {
-    val colors = flareColors()
-    val shellMode = LocalFlareShellResponsiveMode.current
-    Box(modifier.fillMaxSize().background(colors.bgPrimary)) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val textScale = LocalDensity.current.fontScale
-            // Inside a shell the mode is the shell's: it measured the box the whole app lives in. On its own the
-            // layout resolves the mode from its own box.
-            val mode = shellMode ?: resolveApplicationResponsiveMode(maxWidth, textScale)
-            val mobile = mode == FlareApplicationResponsiveMode.Mobile
-            val presentation = if (mobile) {
-                resolveWorkspacePresentation(mode, hasDetail = detail != null)
-            } else {
-                resolveWorkspacePresentation(
-                    mode,
-                    hasDetail = detail != null,
-                    width = maxWidth,
-                    textScale = textScale,
-                    navigationWidth = if (navigation == null) 0.dp else null,
-                    primaryWidth = primaryWidth,
-                )
-            }
-            ReportWorkspacePresentation(presentation, onLayoutChange)
-            val singlePane = presentation.paneMode == FlareWorkspacePaneMode.SinglePane
-            // One pane showing something other than the list is a page beyond the destination's root.
-            FlareDestinationDepth(singlePane && primary != null && activePane != FlareApplicationWorkspacePane.Primary)
-            val activeBody: @Composable () -> Unit = {
-                when (activePane) {
-                    FlareApplicationWorkspacePane.Primary -> primary?.invoke() ?: content()
-                    FlareApplicationWorkspacePane.Detail -> detail?.invoke() ?: content()
-                    FlareApplicationWorkspacePane.Content -> content()
-                }
-            }
-            if (mobile) {
-                // A phone shows the host's active pane; its navigation is the shell's.
-                activeBody()
-            } else {
-                Row(Modifier.fillMaxSize()) {
-                    navigation?.invoke()
-                    if (singlePane) {
-                        // One pane: the host's active pane fills what is left of the rail.
-                        Box(Modifier.weight(1f).fillMaxHeight()) { activeBody() }
-                    } else {
-                        if (primary != null) {
-                            Box(Modifier.width(primaryWidth).fillMaxHeight()) { primary() }
-                            VerticalDivider(Modifier.fillMaxHeight())
-                        }
-                        Box(Modifier.weight(1f).fillMaxHeight()) { content() }
-                        if (detail != null && presentation.detail == FlareWorkspaceDetailPresentation.Inline) {
-                            VerticalDivider(Modifier.fillMaxHeight())
-                            Box(Modifier.width(FlareSizes.detailPaneDefaultWidth).fillMaxHeight()) { detail() }
-                        }
-                    }
-                }
-                if (detail != null && presentation.detail == FlareWorkspaceDetailPresentation.Overlay &&
-                    activePane == FlareApplicationWorkspacePane.Detail
-                ) {
-                    Surface(
-                        Modifier.align(Alignment.CenterEnd).width(FlareSizes.detailPaneDefaultWidth).fillMaxHeight(),
-                        color = colors.bgPrimary,
-                        shadowElevation = 8.dp,
-                    ) { detail() }
-                }
-            }
-        }
-        overlay?.invoke()
-        floating?.invoke()
+        ApplicationNavigationRail(items, railHeader, presentation, modifier) { item, bounds -> tab(item, bounds) }
     }
 }
 
@@ -694,32 +531,26 @@ fun IMAppKit(
     groups: List<FlareApplicationNavigationGroup>,
     activeNavigationId: String,
     onNavigate: (String) -> Unit,
+    railHeader: FlareNavigationRailHeader? = null,
     destination: @Composable (id: String) -> Unit,
 ) {
-    @Suppress("UNUSED_VARIABLE") val resolvedConfiguration = configuration
+    val roots = groups.map { it.copy(items = resolveNavigationItems(it.items, capabilities = configuration.capabilities)) }
     val holder = rememberSaveableStateHolder()
-    val known = groups.flatMap { it.items }.map { it.id }.toSet()
-    var visited by remember { mutableStateOf(listOf(activeNavigationId)) }
-    val depths = remember { mutableStateMapOf<String, FlareDestinationDepthRegistry>() }
-    val shown = flareShellDestinations(visited, activeNavigationId, known)
-    LaunchedEffect(shown) {
-        (visited - shown.toSet()).forEach { id ->
-            holder.removeState(id)
-            depths.remove(id)
-        }
-        visited = shown
-    }
-    val registry = depths.getOrPut(activeNavigationId) { FlareDestinationDepthRegistry() }
+    val active = rememberShellDestination(roots.flatMap { group -> group.items.map { it.id } }, activeNavigationId, holder, onNavigate)
+    val registry = remember(active) { FlareDestinationDepthRegistry() }
     val searchTaps = remember { SearchTapScope() }
     val focus = LocalFocusManager.current
     BoxWithConstraints(Modifier.fillMaxSize().background(flareColors().bgPrimary)
         .dismissSearchOnOutsideTap(searchTaps) { focus.clearFocus() }) {
-        val mode = resolveApplicationResponsiveMode(maxWidth, LocalDensity.current.fontScale)
-        val mobile = mode == FlareApplicationResponsiveMode.Mobile
+        // Navigation follows the shell width. Each pane frame applies text scale to its own fit calculation.
+        val mode = resolveApplicationResponsiveMode(maxWidth)
+        val navigation = imShellNavigation(mode)
+        val mobile = navigation == FlareApplicationNavigationPresentation.Bottom
         // One structure for every mode, so the destination keeps its place when the window crosses a breakpoint: the
         // navigation column is an optional sibling before it, the bottom bar one after.
         Row(Modifier.fillMaxSize()) {
-            if (!mobile) AdaptiveNavigation(groups, activeNavigationId, mode, onNavigate)
+            if (!mobile) AdaptiveNavigation(roots, active, mode, onNavigate,
+                presentation = navigation, railHeader = railHeader)
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
                 val atRoot = flareShellNavigationVisible(mode, registry.depth)
@@ -737,11 +568,11 @@ fun IMAppKit(
                         LocalFlareDestinationDepth provides registry,
                         LocalSearchTapScope provides searchTaps,
                     ) {
-                        holder.SaveableStateProvider(activeNavigationId) { destination(activeNavigationId) }
+                        holder.SaveableStateProvider(active) { destination(active) }
                     }
                 }
                 if (bottomBar) {
-                    AdaptiveNavigation(groups, activeNavigationId, FlareApplicationResponsiveMode.Mobile, onNavigate)
+                    AdaptiveNavigation(roots, active, mode, onNavigate)
                 }
             }
         }
@@ -753,7 +584,6 @@ fun IMAppKit(
  * pull from the top (touch is how this kit is used, so there is no refresh key); [refreshing] keeps the indicator up
  * and stops a second pull. A list with no rows that failed shows the failure as the screen's own error state.
  */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ConversationListContainer(
     state: FlareApplicationViewState<List<Any>> = FlareApplicationViewState(),
@@ -771,6 +601,10 @@ fun ConversationListContainer(
     status: (@Composable () -> Unit)? = null,
     refreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null,
+    /** Empty inbox actions and copy belong to the host. */
+    empty: (@Composable () -> Unit)? = null,
+    /** For an active full-page failure: focus its heading, then the first available result after retry. */
+    focusErrorTitle: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(flareColors().bgPrimary)) {
@@ -779,61 +613,65 @@ fun ConversationListContainer(
         val presentation = flareViewPresentation(state.status, state.stale)
         val rows: @Composable () -> Unit = {
             if (onRefresh != null && presentation != FlareViewPresentation.State) {
-                val pull = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
-                val strings = flareStrings()
-                // The Vue kit's band: it grows with the finger (64 at the threshold) and says what letting go will do.
-                val band = if (refreshing) 64.dp / 1.5f else 64.dp * pull.distanceFraction.coerceIn(0f, 1.5f)
-                androidx.compose.material3.pulltorefresh.PullToRefreshBox(
-                    isRefreshing = refreshing,
-                    onRefresh = { if (!refreshing) onRefresh() },
-                    modifier = Modifier.fillMaxSize(),
-                    state = pull,
-                    indicator = {
-                        if (band > 0.dp) Text(
-                            when {
-                                refreshing -> strings.listRefreshRefreshing
-                                pull.distanceFraction >= 1f -> strings.listRefreshRelease
-                                else -> strings.listRefreshPull
-                            },
-                            modifier = Modifier.align(Alignment.TopCenter).height(band).padding(top = FlareSizes.spacingSm)
-                                .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
-                            color = flareColors().textTertiary,
-                            fontSize = FlareSizes.fontSizeSm,
-                        )
-                    },
-                ) { Box(Modifier.fillMaxSize().padding(top = band)) { content() } }
+                PullRefresh(refreshing, onRefresh, content)
             } else content()
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        val results = remember { FocusRequester() }
+        var retrying by remember { mutableStateOf(false) }
+        LaunchedEffect(state.status, focusErrorTitle) {
+            if (!focusErrorTitle) retrying = false
+            if (retrying && (state.status == FlareApplicationViewStatus.Ready || state.status == FlareApplicationViewStatus.Empty)) {
+                // Lazy rows are attached during layout. Leaving the list cancels this effect.
+                withFrameNanos { }
+                retrying = false
+                results.requestFocus()
+            }
+        }
+        val resultFocus = if (focusErrorTitle && presentation != FlareViewPresentation.ContentWithNotice &&
+            (state.status == FlareApplicationViewStatus.Ready || state.status == FlareApplicationViewStatus.Empty)
+        ) Modifier.focusRequester(results).focusProperties { canFocus = true } else Modifier
+        Box(Modifier.weight(1f).fillMaxWidth().then(resultFocus)) {
             when (presentation) {
-                FlareViewPresentation.Content -> rows()
-                // A failed refresh over rows worth keeping: the failure is a banner, the rows stay readable.
-                FlareViewPresentation.ContentWithNotice -> Column(Modifier.fillMaxSize()) {
-                    StatusBanner(
+                // Keep the rows at one composition site so a failed refresh preserves the scroll anchor.
+                FlareViewPresentation.Content, FlareViewPresentation.ContentWithNotice -> Column(Modifier.fillMaxSize()) {
+                    if (presentation == FlareViewPresentation.ContentWithNotice) StatusBanner(
                         text = state.error.orEmpty(),
                         tone = if (state.status == FlareApplicationViewStatus.Error) FlareStatusTone.Danger else FlareStatusTone.Info,
                         actionText = retryLabel.takeIf { onRetry != null && it.isNotBlank() },
                         onAction = onRetry,
                     )
-                    Box(Modifier.weight(1f).fillMaxWidth()) { rows() }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        CompositionLocalProvider(LocalConversationResultFocus provides results.takeIf { focusErrorTitle }) {
+                            rows()
+                        }
+                    }
                 }
                 FlareViewPresentation.State -> when (state.status) {
-                    FlareApplicationViewStatus.Empty -> EmptyState(state.emptyTitle ?: emptyTitle, icon = "chats")
-                    // Nothing else is on this screen, so the failure is its content, not a thin band over a blank list.
-                    FlareApplicationViewStatus.Error -> EmptyState(
-                        title = state.error.orEmpty(),
-                        actionText = retryLabel.takeIf { onRetry != null && it.isNotBlank() },
-                        icon = "warning",
-                        onAction = onRetry,
-                        tone = FlareEmptyStateTone.Error,
-                    )
+                    FlareApplicationViewStatus.Empty, FlareApplicationViewStatus.Error -> Box(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center,
+                    ) {
+                        if (state.status == FlareApplicationViewStatus.Empty) {
+                            if (empty != null) empty() else EmptyState(state.emptyTitle ?: emptyTitle, icon = "chats")
+                        } else EmptyState(
+                            title = state.error.orEmpty(),
+                            actionText = retryLabel.takeIf { onRetry != null && it.isNotBlank() },
+                            icon = "warning",
+                            onAction = { retrying = focusErrorTitle; onRetry?.invoke() },
+                            tone = FlareEmptyStateTone.Error,
+                            focusTitle = focusErrorTitle,
+                        )
+                    }
                     FlareApplicationViewStatus.Offline -> StatusBanner(
                         text = state.error.orEmpty(),
                         tone = if (state.status == FlareApplicationViewStatus.Error) FlareStatusTone.Danger else FlareStatusTone.Info,
                         actionText = retryLabel.takeIf { onRetry != null && it.isNotBlank() },
                         onAction = onRetry,
                     )
-                    else -> Skeleton(SkeletonVariant.Conversation)
+                    else -> BoxWithConstraints(Modifier.fillMaxSize().clearAndSetSemantics {}) {
+                        val count = conversationSkeletonRows(maxHeight)
+                        if (count == null) Skeleton(SkeletonVariant.Conversation, still = true)
+                        else Skeleton(SkeletonVariant.Conversation, rows = count, still = true)
+                    }
                 }
             }
         }

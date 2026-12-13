@@ -163,7 +163,7 @@ class GroupDetailInteractionTest {
         // Transferring ownership is confirmed here, from the member sheet it starts in.
         compose.onNodeWithText("Ann").performClick()
         compose.onNodeWithText(labels.transferOwner).performClick()
-        compose.onNodeWithText(labels.transferConfirmPrefix + "Ann" + labels.transferConfirmSuffix).assertIsDisplayed()
+        compose.onNodeWithText(labels.transferConfirm.replace("{name}", "Ann")).assertIsDisplayed()
         compose.runOnIdle { assertEquals(emptyList<String>(), transferred) }
         compose.onNodeWithText(labels.confirmTransfer).performClick()
         compose.runOnIdle { assertEquals(listOf("ann"), transferred) }

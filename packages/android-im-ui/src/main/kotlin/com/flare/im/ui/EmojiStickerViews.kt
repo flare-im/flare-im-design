@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,16 +20,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +41,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -47,17 +50,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxSize
 import coil.ImageLoader
-import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import coil.size.Precision
@@ -324,131 +324,210 @@ internal fun rememberFlareInlineEmojiContent(keys: Set<String>): Map<String, Inl
     }
 }
 
+/** The two sections shown by the composer. Searches use the Chinese resource name in every locale. */
+internal data class EmojiPickerSections(val recent: List<String>, val keys: List<String>)
+
+internal fun emojiPickerSections(
+    recent: List<String>,
+    available: List<String>,
+    query: String,
+): EmojiPickerSections {
+    val term = query.trim()
+    if (term.isEmpty()) {
+        val visible = flareVisibleRecentEmoji(recent, available).take(FLARE_EMOJI_RECENT_MAX)
+        return EmojiPickerSections(visible, available)
+    }
+    val matches = available.filter { key ->
+        key.contains(term, ignoreCase = true) || FlareEmojiStickerCatalog.emojiLabel(key, "zh-Hans").contains(term)
+    }
+    return EmojiPickerSections(emptyList(), matches)
+}
+
 /**
- * Composer emoji-pack + sticker picker. One tab for the emoji pack plus one per
- * sticker pack; taps emit [onInsertEmoji] (`key` to insert as `[key]`) or
- * [onSendSticker] (`packageId`, `stickerId`).
+ * Composer emoji-pack + sticker picker. The host supplies [recentEmojiKeys] as a snapshot on open.
+ * Taps emit [onInsertEmoji] (a key to insert as `[key]`) or [onSendSticker] (package id and sticker id).
+ * When sending is unavailable the sticker packs remain visible with their actions disabled.
  */
-@Suppress("NAME_SHADOWING")
 @Composable
 fun FlareEmojiStickerPicker(
     onInsertEmoji: ((String) -> Unit)? = null,
     onSendSticker: ((packageId: String, stickerId: String) -> Unit)? = null,
     emojiLabel: String? = null,
     modifier: Modifier = Modifier,
+    recentEmojiKeys: List<String> = emptyList(),
 ) {
     val strings = flareStrings()
-    val emojiLabel = emojiLabel ?: strings.emojiStickerPickerEmoji
-    val colors = flareColors()
-    val loaded = rememberCatalogLoaded()
-    val revision by FlareEmojiStickerCatalog.revision.collectAsState()
-    var tab by remember { mutableStateOf(0) }
-
-    if (!loaded) {
-        Box(modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                Modifier.size(FlareSizes.iconSizeLg).semantics { contentDescription = strings.emojiStickerPickerLoading },
-                color = colors.textTertiary,
-                strokeWidth = 2.dp,
-            )
+    val panel = modifier.fillMaxWidth().height(FlareSizes.componentEmojiPanelHeight)
+    if (!rememberCatalogLoaded()) {
+        Box(panel, contentAlignment = Alignment.Center) {
+            BusySpinner(FlareSizes.iconSizeLg, flareColors().textTertiary, strings.emojiStickerPickerLoading)
         }
         return
     }
 
+    val revision by FlareEmojiStickerCatalog.revision.collectAsState()
     val packs = remember(revision) { FlareEmojiStickerCatalog.stickerPacks }
+    var tab by remember { mutableIntStateOf(0) }
     val current = tab.coerceIn(0, packs.size)
-
-    Column(modifier.fillMaxWidth().height(300.dp)) {
+    Column(panel) {
         Box(Modifier.weight(1f)) {
             if (current == 0) {
-                // Vue's grid: 52 cells from the start edge, 10 apart across and 8 down, a 36 glyph in each.
-                LazyVerticalGrid(
-                    columns = GridCells.FixedSize(52.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacing2sm),
-                    horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm, Alignment.Start),
-                    verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-                ) {
-                    // Vue's section heading over the grid: 12, semibold, tertiary.
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(strings.emojiStickerPickerAll, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
-                            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = FlareSizes.spacing3xs))
-                    }
-                    items(FlareEmojiStickerCatalog.emojiKeys) { key ->
-                        val preview = FlareEmojiStickerCatalog.emojiStaticPreviewBytes(key)
-                        FlareStaticCatalogImage(
-                            assetPath = if (preview == null) "${FlareEmojiStickerCatalog.ASSET_ROOT}/emoji/$key.webp" else null,
-                            previewBytes = preview,
-                            remoteUrl = FlareEmojiStickerCatalog.emojiRuntimeUri(key),
-                            contentDescription = key,
-                            modifier = Modifier
-                                .size(52.dp)
-                                .clip(RoundedCornerShape(FlareSizes.radiusLg))
-                                .clickable { onInsertEmoji?.invoke(key) }
-                                .padding(FlareSizes.spacingSm),
-                        )
-                    }
-                }
+                EmojiPackGrid(recentEmojiKeys, revision, onInsertEmoji)
             } else {
-                val pack = packs[current - 1]
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(84.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(FlareSizes.spacing2sm),
-                    horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-                    verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-                ) {
-                    items(pack.stickerIds) { id ->
-                        val preview = FlareEmojiStickerCatalog.stickerStaticPreviewBytes(id, pack.id)
-                        FlareStaticCatalogImage(
-                            assetPath = if (preview == null) "${FlareEmojiStickerCatalog.ASSET_ROOT}/stickers/${FlareEmojiStickerCatalog.stickerSubdirForPackageId(pack.id)}/$id.webp" else null,
-                            previewBytes = preview,
-                            remoteUrl = FlareEmojiStickerCatalog.stickerRuntimeUri(id, pack.id),
-                            contentDescription = id,
-                            modifier = Modifier
-                                .size(76.dp)
-                                .clip(RoundedCornerShape(FlareSizes.radiusMd))
-                                .clickable { onSendSticker?.invoke(pack.id, id) }
-                                .padding(FlareSizes.spacingXs),
-                        )
-                    }
+                key(packs[current - 1].id) { StickerPackGrid(packs[current - 1], onSendSticker) }
+            }
+        }
+        FlareHairline()
+        EmojiPackTabs(emojiLabel ?: strings.emojiStickerPickerEmoji, packs, current) { tab = it }
+    }
+}
+
+@Composable
+private fun EmojiPackGrid(recent: List<String>, revision: Int, onInsertEmoji: ((String) -> Unit)?) {
+    val strings = flareStrings()
+    var draft by remember { mutableStateOf(TextFieldValue()) }
+    var query by remember { mutableStateOf("") }
+    val sections = remember(recent, revision, query) {
+        emojiPickerSections(recent, FlareEmojiStickerCatalog.emojiKeys, query)
+    }
+    Column {
+        Box(Modifier.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs)) {
+            SearchBar(
+                value = draft,
+                onValueChange = { next ->
+                    draft = next
+                    next.flareCommittedSearchQuery()?.let { query = it }
+                },
+                placeholder = strings.searchEmoji,
+            )
+        }
+        if (sections.keys.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(strings.noMatchingEmoji, color = flareColors().textSecondary, fontSize = FlareSizes.fontSizeLg)
+            }
+        } else {
+            // A new query starts at its first match even if the full catalog had been scrolled.
+            key(query) { EmojiResultsGrid(sections, onInsertEmoji) }
+        }
+    }
+}
+
+@Composable
+private fun EmojiResultsGrid(sections: EmojiPickerSections, onInsertEmoji: ((String) -> Unit)?) {
+    val strings = flareStrings()
+    val cellSize = FlareSizes.touchTarget + FlareSizes.spacingXs
+    val locale = currentLocaleTag()
+    val colors = flareColors()
+    fun LazyGridScope.section(title: String, keys: List<String>) {
+        if (keys.isEmpty()) return
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                title, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm,
+                fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = FlareSizes.spacing3xs),
+            )
+        }
+        items(keys) { key ->
+            val preview = FlareEmojiStickerCatalog.emojiStaticPreviewBytes(key)
+            Box(Modifier.size(cellSize)) {
+                FlareStaticCatalogImage(
+                    assetPath = if (preview == null) "${FlareEmojiStickerCatalog.ASSET_ROOT}/emoji/$key.webp" else null,
+                    previewBytes = preview,
+                    remoteUrl = FlareEmojiStickerCatalog.emojiRuntimeUri(key),
+                    contentDescription = FlareEmojiStickerCatalog.emojiLabel(key, locale),
+                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(FlareSizes.radiusLg))
+                        .clickable(enabled = onInsertEmoji != null, role = Role.Button) { onInsertEmoji?.invoke(key) }
+                        .padding(FlareSizes.spacingSm),
+                )
+            }
+        }
+    }
+    LazyVerticalGrid(
+        columns = GridCells.FixedSize(cellSize),
+        contentPadding = PaddingValues(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacing2sm),
+        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm, Alignment.Start),
+        verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+    ) {
+        section(strings.emojiRecent, sections.recent)
+        section(strings.emojiStickerPickerAll, sections.keys)
+    }
+}
+
+@Composable
+private fun StickerPackGrid(pack: FlareStickerPack, onSendSticker: ((String, String) -> Unit)?) {
+    val strings = flareStrings()
+    val colors = flareColors()
+    Column {
+        Text(
+            strings.stickerTapToSend, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm,
+            modifier = Modifier.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(FlareComposerPanelRowHeight + FlareSizes.spacingSm),
+            contentPadding = PaddingValues(FlareSizes.spacing2sm),
+            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+        ) {
+            items(pack.stickerIds) { id ->
+                Box(Modifier.size(FlareComposerPanelRowHeight)) {
+                    StickerPreview(
+                        pack, id, description = "${pack.title} $id",
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(FlareSizes.radiusMd))
+                            .flareDimmed(if (onSendSticker == null) FlareOpacity.disabled else 1f)
+                            .clickable(enabled = onSendSticker != null, role = Role.Button, onClickLabel = strings.stickerTapToSend) {
+                                onSendSticker?.invoke(pack.id, id)
+                            }
+                            .padding(FlareSizes.spacingXs),
+                    )
                 }
             }
         }
-        // Vue's tab bar: round tabs, the emoji glyph first and each pack's first sticker after it, the chosen one tinted.
-        FlareHairline()
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(colors.bgPrimary)
-                .padding(horizontal = FlareSizes.spacing2sm, vertical = FlareSizes.spacingXs),
-            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val labels = listOf(emojiLabel) + packs.map { it.title }
-            labels.forEachIndexed { i, label ->
-                val selected = i == current
+    }
+}
+
+@Composable
+private fun StickerPreview(pack: FlareStickerPack, id: String, description: String?, modifier: Modifier) {
+    val preview = FlareEmojiStickerCatalog.stickerStaticPreviewBytes(id, pack.id)
+    val subdir = FlareEmojiStickerCatalog.stickerSubdirForPackageId(pack.id)
+    FlareStaticCatalogImage(
+        assetPath = if (preview == null) "${FlareEmojiStickerCatalog.ASSET_ROOT}/stickers/$subdir/$id.webp" else null,
+        previewBytes = preview,
+        remoteUrl = FlareEmojiStickerCatalog.stickerRuntimeUri(id, pack.id),
+        contentDescription = description,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun EmojiPackTabs(emojiLabel: String, packs: List<FlareStickerPack>, current: Int, onSelect: (Int) -> Unit) {
+    val colors = flareColors()
+    val tabSize = FlareSizes.componentComposerActionHeight
+    Row(
+        Modifier.fillMaxWidth().background(colors.bgPrimary)
+            .padding(horizontal = FlareSizes.spacing2sm, vertical = FlareSizes.spacingXs),
+        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val labels = listOf(emojiLabel) + packs.map { it.title }
+        labels.forEachIndexed { i, label ->
+            val selected = i == current
+            Box(
+                Modifier.size(tabSize).clip(CircleShape)
+                    .selectable(selected = selected, role = Role.Tab) { onSelect(i) }
+                    .semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
-                    Modifier.size(40.dp).clip(CircleShape)
-                        .selectable(selected = selected, role = Role.Tab) { tab = i }
-                        .semantics { contentDescription = label },
+                    Modifier.size(tabSize - FlareSizes.spacingXs).clip(CircleShape)
+                        .background(if (selected) colors.bgSelected else colors.bgSecondary)
+                        .border(FlareSizes.spacing3xs, if (selected) colors.borderSelected else Color.Transparent, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        Modifier.size(36.dp).clip(CircleShape)
-                            .background(if (selected) colors.bgSelected else colors.bgSecondary)
-                            .border(2.dp, if (selected) colors.borderSelected else androidx.compose.ui.graphics.Color.Transparent, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val pack = packs.getOrNull(i - 1)
-                        val first = pack?.stickerIds?.firstOrNull()
-                        if (pack == null || first == null) FlareIcon("emoji", size = FlareSizes.iconSizeMd, tint = if (selected) colors.primaryText else colors.textSecondary)
-                        else FlareStaticCatalogImage(
-                            assetPath = "${FlareEmojiStickerCatalog.ASSET_ROOT}/stickers/${FlareEmojiStickerCatalog.stickerSubdirForPackageId(pack.id)}/$first.webp"
-                                .takeIf { FlareEmojiStickerCatalog.stickerStaticPreviewBytes(first, pack.id) == null },
-                            previewBytes = FlareEmojiStickerCatalog.stickerStaticPreviewBytes(first, pack.id),
-                            remoteUrl = FlareEmojiStickerCatalog.stickerRuntimeUri(first, pack.id),
-                            contentDescription = null,
-                            modifier = Modifier.size(30.dp).clip(CircleShape),
-                        )
+                    val pack = packs.getOrNull(i - 1)
+                    val first = pack?.stickerIds?.firstOrNull()
+                    if (pack == null || first == null) {
+                        FlareIcon("emoji", size = FlareSizes.iconSizeMd, tint = if (selected) colors.primaryText else colors.textSecondary)
+                    } else {
+                        StickerPreview(pack, first, description = null, modifier = Modifier.size(FlareSizes.componentIconButtonSideSm).clip(CircleShape))
                     }
                 }
             }

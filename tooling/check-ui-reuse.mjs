@@ -27,9 +27,9 @@ function check(path, required, forbidden) {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${path}`);
   if (!ok) failures++;
 }
-// The profile centre hands whole surfaces to the kit (profile panel, settings sections), so like the
-// IM action host it has no standalone button; guard the composites instead.
-check(`${imApps}/flare-im-flutter-app/lib/screens/profile_center_screen.dart`, [/FlareProfilePanel\(/, /FlareSettingsSection\(/, /package:flare_im_design/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
+// The 我 page (base_shell's me tab part) hands whole surfaces to the kit (profile panel, settings
+// sections), so guard the composites instead of a standalone button.
+check(`${imApps}/flare-im-flutter-app/lib/screens/base_shell.dart`, [/FlareProfilePanel\(/, /FlareSettingsSection\(/, /package:flare_im_design/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 for (const page of ['moments_screen', 'base_shell']) {
   check(`${imApps}/flare-im-flutter-app/lib/screens/${page}.dart`, [/FlareButton\(/, /package:flare_im_design/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 }

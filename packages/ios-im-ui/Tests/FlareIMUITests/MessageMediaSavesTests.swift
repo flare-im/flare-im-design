@@ -112,10 +112,12 @@ final class MessageMediaSavesTests: XCTestCase {
         host.there = false
         saves.reveal(m1, m1.content)
         await settle()
-        XCTAssertNil(saves.states([m1])["m1"])
+        XCTAssertEqual(saves.states([m1])["m1"]?.status, .moved)
         XCTAssertEqual(host.saves, 0)
-        // A folder key pressed for a file that is not saved saves it.
         saves.reveal(m1, m1.content)
+        await settle()
+        XCTAssertEqual(host.saves, 0, "a stale locate cannot start another save")
+        saves.download(m1, m1.content)
         await settle()
         XCTAssertEqual(host.saves, 1)
         XCTAssertEqual(saves.states([m1])["m1"]?.status, .done)

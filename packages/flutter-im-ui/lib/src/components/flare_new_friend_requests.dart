@@ -82,7 +82,7 @@ class FlareNewFriendRequests extends StatelessWidget {
                 userId: r.id,
                 displayName: r.name,
                 avatarUrl: r.avatarUrl,
-                size: 40,
+                size: FlareSizes.avatarSize,
               ),
               const SizedBox(width: FlareSizes.spacingMd),
               Expanded(

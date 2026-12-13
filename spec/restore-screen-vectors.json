@@ -1,0 +1,17 @@
+{
+  "note": "Shared truth for the app's own account-restore screens in the four kits (flare-im-engineering/designs/client-navigation.md, 冷启动、加载与重返会话). resolveRestoreScreen(state, elapsedMs) maps the host's restore result to what is drawn. state comes from the real restore outcome, never from a page timer: restoring (identity not yet known), ready (restored: show the destination), signedOut (no saved identity: the sign-in page), retryable (a finished attempt that can be tried again), expired (an authoritative result says the session is no longer valid). restoring shows the brand logo, a small indeterminate ring and restoreInProgress; once elapsedMs reaches slowAfterMs the line becomes restoreSlow; it never offers retry while the attempt runs. retryable is the restoreFailed page with retry. expired is the sessionExpired page with signIn, covering history. Copy keys name strings/app/common.json fields under restore.",
+  "slowAfterMs": 10000,
+  "copy": {
+    "zh": { "restoreInProgress": "正在恢复账号", "restoreSlow": "恢复时间较长，仍在尝试", "restoreFailedTitle": "暂时无法恢复登录", "sessionExpiredTitle": "登录状态已失效", "retry": "重试", "signIn": "重新登录" },
+    "en": { "restoreInProgress": "Restoring your account", "restoreSlow": "This is taking longer than usual. Still trying", "restoreFailedTitle": "Can't restore sign-in right now", "sessionExpiredTitle": "Your sign-in has expired", "retry": "Retry", "signIn": "Sign in again" }
+  },
+  "cases": [
+    { "id": "restoring-fresh", "state": "restoring", "elapsedMs": 0, "expected": { "screen": "restore", "status": "restoreInProgress", "action": null } },
+    { "id": "restoring-just-before-slow", "state": "restoring", "elapsedMs": 9999, "expected": { "screen": "restore", "status": "restoreInProgress", "action": null } },
+    { "id": "restoring-slow-no-retry", "state": "restoring", "elapsedMs": 10000, "expected": { "screen": "restore", "status": "restoreSlow", "action": null } },
+    { "id": "retryable", "state": "retryable", "elapsedMs": 30000, "expected": { "screen": "restoreFailed", "status": "restoreFailedTitle", "action": "retry" } },
+    { "id": "expired", "state": "expired", "elapsedMs": 500, "expected": { "screen": "sessionExpired", "status": "sessionExpiredTitle", "action": "signIn" } },
+    { "id": "ready-shows-destination", "state": "ready", "elapsedMs": 12000, "expected": { "screen": "none", "status": null, "action": null } },
+    { "id": "signed-out-goes-to-sign-in", "state": "signedOut", "elapsedMs": 0, "expected": { "screen": "signIn", "status": null, "action": null } }
+  ]
+}

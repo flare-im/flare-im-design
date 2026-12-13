@@ -512,6 +512,38 @@ describe("FlareComposer interaction boundaries", () => {
     expect(wrapper.props("modelValue")).toBe("文字草稿");
     expect(wrapper.find("audio").exists()).toBe(false);
   });
+  it("folds the panel and sends the clip through the send path when the 65 s limit is reached", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    let now = 1000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop: vi.fn() }] }) } });
+    vi.stubGlobal("MediaRecorder", class {
+      static isTypeSupported() { return true; }
+      mimeType = "audio/webm";
+      state = "inactive";
+      ondataavailable: ((event: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      start() { this.state = "recording"; }
+      pause() { this.state = "paused"; }
+      resume() { this.state = "recording"; }
+      requestData() { this.ondataavailable?.({ data: new Blob(["recording"]) }); }
+      stop() { this.state = "inactive"; this.onstop?.(); }
+    });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:preview");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const send = vi.fn();
+    const wrapper = setup({ sendVoiceHandler: send });
+    await openVoiceFromMore(wrapper);
+    expect(wrapper.get(".voice-limit").text()).toBe("最长 65 秒");
+    await wrapper.get('[aria-label="开始录音"]').trigger("click");
+    await flushPromises();
+    now = 1000 + 66_000;
+    vi.advanceTimersByTime(150);
+    await flushPromises();
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0][0].durationMs).toBe(65_000);
+    expect(wrapper.find(".composer-voice-inline").exists()).toBe(false);
+  });
   it("discards late recorder callbacks after returning to keyboard", async () => {
     const stopTrack = vi.fn();
     let recorder: any;

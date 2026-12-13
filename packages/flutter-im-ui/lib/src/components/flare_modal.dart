@@ -38,6 +38,7 @@ class FlareModal extends StatelessWidget {
     this.label,
     this.width,
     this.maxHeight,
+    this.maxHeightRatio,
     this.fill = false,
     this.edgeToEdge = false,
     this.dismissible = true,
@@ -67,6 +68,10 @@ class FlareModal extends StatelessWidget {
   /// Height cap in logical pixels; defaults to 72% of the height left after the
   /// keyboard and the safe areas.
   final double? maxHeight;
+
+  /// Fraction of the available height after safe areas and the keyboard.
+  /// When [maxHeight] is also provided, the smaller cap wins.
+  final double? maxHeightRatio;
 
   /// Take the whole [maxHeight] instead of fitting the content, so page-like
   /// content (global search) does not resize as results arrive.
@@ -109,6 +114,7 @@ class FlareModal extends StatelessWidget {
     String? label,
     double? width,
     double? maxHeight,
+    double? maxHeightRatio,
     bool fill = false,
     bool dismissible = true,
     bool showClose = true,
@@ -140,6 +146,7 @@ class FlareModal extends StatelessWidget {
                 label: label,
                 width: width,
                 maxHeight: maxHeight,
+                maxHeightRatio: maxHeightRatio,
                 fill: fill,
                 dismissible: dismissible,
                 showClose: showClose,
@@ -176,7 +183,6 @@ class FlareModal extends StatelessWidget {
       width ?? FlareSizes.componentSheetDialogWidth,
       math.max(0.0, gutter),
     );
-    final cap = maxHeight ?? flareOverlayDefaultMaxHeight(context);
     final hasHeader = visibleTitle != null || actions.isNotEmpty || showClose;
 
     final Widget body = scrollable
@@ -191,7 +197,7 @@ class FlareModal extends StatelessWidget {
           )
         : child;
 
-    final surface = Container(
+    Widget surface(double cap) => Container(
       width: boxWidth,
       height: fill ? cap : null,
       constraints: BoxConstraints(maxHeight: cap),
@@ -253,7 +259,12 @@ class FlareModal extends StatelessWidget {
               explicitChildNodes: true,
               namesRoute: visibleTitle == null ? true : null,
               label: visibleTitle == null ? name : null,
-              child: surface,
+              child: flareOverlaySized(
+                context,
+                maxHeight: maxHeight,
+                maxHeightRatio: maxHeightRatio,
+                builder: surface,
+              ),
             ),
           ),
         ),

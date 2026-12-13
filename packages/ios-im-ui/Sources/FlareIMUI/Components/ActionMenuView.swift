@@ -79,67 +79,88 @@ public struct ActionMenuView<Label: View>: View {
         self.onSelect = onSelect; self.label = label()
     }
 
-    @State private var open = false
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
+    @State private var selected: AnchoredMenuTarget?
+    @FocusState private var focused: Bool
+    @AccessibilityFocusState private var accessibilityFocus: Bool
 
     public var body: some View {
-        let sections = ActionMenuRules.sections(items)
-        if sections.isEmpty {
-            label.accessibilityLabel(accessibilityLabel)
+        let control = AnchoredMenuControl(selected: $selected) { _ in
+            DispatchQueue.main.async {
+                guard selected == nil else { return }
+                focused = true
+                accessibilityFocus = true
+            }
+        }
+        if items.contains(where: \.visible) {
+            trigger(control)
         } else {
-            Button { open = true } label: { label }
-                .buttonStyle(.plain)
-                .accessibilityLabel(accessibilityLabel)
-                .accessibilityAddTraits(.isButton)
-                .flareActionMenuPopover(isPresented: $open) { sheet(sections) }
+            label.accessibilityLabel(accessibilityLabel)
+                .onAppear { selected = nil }
         }
     }
 
-    /// The drawn menu surface. Internal so the tests can inspect the rows without presenting it.
-    func sheet(_ sections: [[FlareActionItem]]) -> some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+    func trigger(_ control: AnchoredMenuControl) -> some View {
+        Button { control.open(.actions) } label: { label }
+            .buttonStyle(.plain)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityAddTraits(.isButton)
+            .focused($focused)
+            .accessibilityFocused($accessibilityFocus)
+            .modifier(AnchoredMenuTrigger(menu: control.selected == .actions ? .actions(panel(control)) : nil))
+    }
+
+    func panel(_ control: AnchoredMenuControl) -> NavigationRailMenu {
+        NavigationRailMenu(items: items, label: accessibilityLabel, onDismiss: { control.dismiss(.actions) }) { id in
+            guard control.selected == .actions else { return }
+            control.dismiss(.actions)
+            onSelect(id)
+        }
+    }
+}
+
+/// The same sections and targets serve anchored actions, rail menus and message menus.
+enum ActionMenuSurface {
+    static func sheet<Row: View>(_ sections: [[FlareActionItem]], label: String, colors: FlareColors,
+                                 width: CGFloat? = nil, maxWidth: CGFloat = ActionMenuRules.maxWidth,
+                                 @ViewBuilder row: @escaping (FlareActionItem) -> Row) -> some View {
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
                 if index > 0 {
                     Rectangle().fill(colors.borderSecondary).frame(height: 1)
                 }
-                ForEach(section) { item in row(item, colors) }
+                ForEach(section) { item in row(item) }
             }
         }
         // Content width, clamped — the host's labels decide, within the kit's bounds.
-        .frame(minWidth: ActionMenuRules.minWidth, maxWidth: ActionMenuRules.maxWidth, alignment: .leading)
-        .fixedSize(horizontal: true, vertical: false)
+        .frame(minWidth: width ?? min(ActionMenuRules.minWidth, maxWidth), maxWidth: width ?? maxWidth, alignment: .leading)
+        .fixedSize(horizontal: width == nil, vertical: false)
         .background(
             RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
                 .fill(colors.bgElevated)
                 .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(colors.borderSecondary, lineWidth: 1))
         )
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(accessibilityLabel)
+        .accessibilityLabel(label)
     }
 
     @ViewBuilder
-    func row(_ item: FlareActionItem, _ colors: FlareColors) -> some View {
+    static func row(_ item: FlareActionItem, _ colors: FlareColors, submenu: Bool = false,
+                    labelSize: CGFloat = FlareSizes.fontSize2xl,
+                    onSelect: @escaping () -> Void) -> some View {
         let tint = item.danger ? colors.error : (item.enabled ? colors.textPrimary : colors.textDisabled)
-        let button = Button {
-            // Close first, then report: a host that pushes a screen on select should not race the
-            // dismissal, and a disabled item never reports at all.
-            open = false
-            onSelect(item.id)
-        } label: {
+        let button = Button(action: onSelect) {
             HStack(spacing: FlareSizes.spacingSm) {
                 if let glyph = ActionMenuRules.kitGlyph(item) {
-                    FlareIconImage(name: glyph, size: FlareSizes.fontSize4xl).foregroundColor(tint)
+                    FlareIconImage(name: glyph, size: FlareSizes.iconSizeMd).foregroundColor(tint)
                         .accessibilityHidden(true)
                 } else if let symbol = ActionMenuRules.symbol(item) {
                     // 装饰性:紧挨着的就是同义文字,读屏再念一遍图标名是噪音。
-                    Image(systemName: symbol).font(.system(size: FlareSizes.fontSize4xl)).foregroundColor(tint)
+                    Image(systemName: symbol).font(.system(size: FlareSizes.iconSizeMd)).foregroundColor(tint)
                         .accessibilityHidden(true)
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
                     Text(ActionMenuRules.title(item))
-                        .font(.system(size: FlareSizes.fontSize2xl))
+                        .font(.system(size: labelSize))
                         .foregroundColor(tint)
                         .lineLimit(1)
                     if let secondLine = ActionMenuRules.secondLine(item) {
@@ -150,6 +171,11 @@ public struct ActionMenuView<Label: View>: View {
                     }
                 }
                 Spacer(minLength: 0)
+                if submenu {
+                    FlareIconImage(name: "chevron-right", size: FlareSizes.iconSizeSm)
+                        .foregroundColor(colors.textSecondary)
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.horizontal, FlareSizes.spacingMd)
             .frame(minHeight: FlareSizes.touchTarget)
@@ -162,28 +188,6 @@ public struct ActionMenuView<Label: View>: View {
             button.accessibilityLabel(name)
         } else {
             button
-        }
-    }
-}
-
-private extension View {
-    /// The menu anchored to its trigger. `.popover` gives the anchoring, the outside-tap dismissal
-    /// and the focus handling; the kit draws the surface inside it, so the card matches the other
-    /// three platforms instead of being the system's. Below iOS 16.4 the popover adapts to a sheet
-    /// — still the right actions, just presented the way that OS presents them.
-    @ViewBuilder
-    func flareActionMenuPopover<C: View>(isPresented: Binding<Bool>,
-                                        @ViewBuilder content: @escaping () -> C) -> some View {
-        if #available(iOS 16.4, macOS 13.3, *) {
-            popover(isPresented: isPresented, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
-                content()
-                    .presentationCompactAdaptation(.popover)
-                    .presentationBackground(.clear)
-            }
-        } else {
-            popover(isPresented: isPresented, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
-                content()
-            }
         }
     }
 }

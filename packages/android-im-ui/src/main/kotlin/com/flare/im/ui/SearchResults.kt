@@ -18,7 +18,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Unified search results grouped by kind. Spec: Search/SearchResults. */
@@ -37,46 +36,9 @@ fun SearchResults(
     }
     Column(Modifier.fillMaxWidth()) {
         nonEmpty.forEach { g ->
-            Text(
-                g.label,
-                color = colors.textTertiary,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = FlareSizes.fontSizeSm.value.sp,
-                modifier = Modifier.padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, top = FlareSizes.spacingMd, bottom = FlareSizes.spacing2xs),
-            )
+            SearchGroupTitle(g.label)
             g.items.forEach { item ->
-                Row(
-                    Modifier.fillMaxWidth()
-                        .then(if (onOpen != null) Modifier.clickable { onOpen(item) } else Modifier)
-                        .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Avatar(userId = item.id, displayName = item.title, size = 38.dp, avatarUrl = item.avatarUrl)
-                    Spacer(Modifier.width(FlareSizes.spacingMd))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            highlightQuery(item.title, query, colors),
-                            color = colors.textPrimary,
-                            fontSize = FlareSizes.fontSizeLg.value.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (!item.subtitle.isNullOrEmpty()) {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                highlightQuery(if (item.kind == SearchResultKind.Message) flareSearchExcerpt(item.subtitle, query) else item.subtitle, query, colors),
-                                color = colors.textTertiary,
-                                fontSize = FlareSizes.fontSizeSm.value.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                    if (!item.meta.isNullOrEmpty()) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(item.meta, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp)
-                    }
-                }
+                SearchResultRow(item, query, onOpen)
             }
             val counted = g.total != null && g.total > g.items.size
             if (counted || g.hasMore) {
@@ -125,5 +87,63 @@ internal fun highlightQuery(text: String, query: String, colors: FlareColors): A
             start = match.range.last + 1
         }
         append(text.substring(start))
+    }
+}
+
+@Composable
+internal fun SearchGroupTitle(label: String) {
+    val colors = flareColors()
+    Text(
+        label,
+        color = colors.textTertiary,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = FlareSizes.fontSizeSm.value.sp,
+        modifier = Modifier.padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, top = FlareSizes.spacingMd, bottom = FlareSizes.spacing2xs),
+    )
+}
+
+@Composable
+internal fun SearchResultRow(
+    item: SearchResultItem,
+    query: String,
+    onOpen: ((SearchResultItem) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = flareColors()
+    Row(
+        modifier.fillMaxWidth()
+            .then(if (onOpen != null) Modifier.clickable { onOpen(item) } else Modifier)
+            .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (item.kind == SearchResultKind.Service) {
+            FlareIcon("plugin", size = FlareSizes.avatarSize, tint = colors.primaryText)
+        } else {
+            Avatar(userId = item.id, displayName = item.title, size = FlareSizes.avatarSize, avatarUrl = item.avatarUrl)
+        }
+        Spacer(Modifier.width(FlareSizes.spacingMd))
+        Column(Modifier.weight(1f)) {
+            Text(
+                highlightQuery(item.title, query, colors),
+                color = colors.textPrimary,
+                fontSize = FlareSizes.fontSizeLg.value.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!item.subtitle.isNullOrEmpty()) {
+                Spacer(Modifier.height(FlareSizes.spacing3xs))
+                Text(
+                    highlightQuery(if (item.kind == SearchResultKind.Message) flareSearchExcerpt(item.subtitle, query) else item.subtitle, query, colors),
+                    color = colors.textTertiary,
+                    fontSize = FlareSizes.fontSizeSm.value.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (!item.meta.isNullOrEmpty()) {
+            Spacer(Modifier.width(FlareSizes.spacingSm))
+            Text(item.meta, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp)
+        }
     }
 }

@@ -19,17 +19,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -40,7 +37,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -56,420 +52,6 @@ import java.time.ZoneId
  */
 internal fun messageListLongPressEnabled(multiSelectMode: Boolean, hasLongPress: Boolean): Boolean =
     hasLongPress && !multiSelectMode
-
-/** Where a quote tap in [MessageList] goes. */
-internal sealed interface MessageLocateTarget {
-    /** The quoted message is loaded: scroll to its row. */
-    data class Row(val index: Int) : MessageLocateTarget
-
-    /** Not loaded: the host finds it (it may load older messages). */
-    data object Host : MessageLocateTarget
-}
-
-/**
- * A loaded quoted row is scrolled to without asking the host; an unloaded one is the host's
- * when it locates messages; otherwise the quote locates nothing (null). [quotedId] is the quoted
- * message's core id, and [rowIndexById] is [messageRowIndexByAnyId], which is what makes a row this
- * device sent — keyed by its client id — answer to the core id the quote carries.
- */
-internal fun messageLocateTarget(quotedId: String, rowIndexById: Map<String, Int>, hostLocates: Boolean): MessageLocateTarget? =
-    rowIndexById[quotedId]?.let { MessageLocateTarget.Row(it) } ?: MessageLocateTarget.Host.takeIf { hostLocates }
-
-/**
- * Every id a row answers to, mapped to the row it is: the row's own [FlareMessageData.id], plus the id the
- * core knows that message by ([FlareMessageData.serverId]) whenever the two differ.
- *
- * A quote carries one id — the quoted message's core id — while a message this device sent is drawn on a row
- * keyed by its client id. Matching only the row id is what makes a quote of your own message read as "that
- * message is gone" while it is on screen. A row's own id always wins: a core id never displaces one.
- *
- * This is the whole matching rule, written once. The tap inside the list ([messageLocateTarget]) and the host
- * outside it ([FlareMessageListState.scrollToMessage]) both read this one map, so they cannot disagree.
- */
-internal fun messageRowIndexByAnyId(rows: List<MessageTimelineRow>, messages: List<FlareMessageData>): Map<String, Int> =
-    buildMap {
-        rows.forEachIndexed { index, row ->
-            if (row is MessageTimelineRow.Message) put(row.key, index)
-        }
-        rows.forEachIndexed { index, row ->
-            if (row !is MessageTimelineRow.Message) return@forEachIndexed
-            val coreId = messages.getOrNull(row.index)?.serverId
-            if (!coreId.isNullOrEmpty() && !containsKey(coreId)) put(coreId, index)
-        }
-    }
-
-/**
- * Where a located row sits: in the middle of the viewport, which is where the other three kits put it
- * (`scrollIntoView({ block: "center" })`, `ensureVisible(alignment: 0.5)`, `scrollTo(anchor: .center)`).
- * A lazy list is told the offset from the viewport's start, so centring is a negative one: the row's top
- * sits that far below the top edge. A row at least as tall as the viewport starts at the top — there is
- * nothing to centre, and pushing it down would only hide its beginning.
- */
-internal fun centeredRowOffset(viewportSize: Int, rowSize: Int): Int =
-    if (rowSize <= 0 || viewportSize <= rowSize) 0 else -((viewportSize - rowSize) / 2)
-
-/**
- * How tall the row at a locate target is: its own height when the list is already drawing it, otherwise
- * the average of the rows it is drawing, otherwise nothing. The estimate only aims the first scroll; the
- * row's real height is known once it is laid out, and [scrollToLocatedRow] corrects from there.
- */
-internal fun estimatedRowSize(visibleSizes: List<Int>, exact: Int?): Int = when {
-    exact != null && exact > 0 -> exact
-    visibleSizes.isEmpty() -> 0
-    else -> visibleSizes.sum() / visibleSizes.size
-}
-
-/**
- * The one scroll a located message gets, whoever asked for it — a tapped quote inside the list or the host
- * through [FlareMessageListState.scrollToMessage]. Animated, and at once when the reader asked for reduced
- * motion; scrolling away from the bottom is what stops the list following the newest message.
- */
-internal suspend fun LazyListState.scrollToLocatedRow(index: Int, reducedMotion: Boolean) {
-    val visible = layoutInfo.visibleItemsInfo
-    val aimed = centeredRowOffset(
-        viewportSizeOf(layoutInfo),
-        estimatedRowSize(visible.map { it.size }, visible.firstOrNull { it.index == index }?.size),
-    )
-    if (reducedMotion) scrollToItem(index, aimed) else animateScrollToItem(index, aimed)
-    // Now that the row is laid out its height is known: correct silently rather than animate twice.
-    val laidOut = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index } ?: return
-    val exact = centeredRowOffset(viewportSizeOf(layoutInfo), laidOut.size)
-    if (exact != aimed) scrollToItem(index, exact)
-}
-
-/** The viewport's own length, without the content padding a lazy list reports around it. */
-internal fun viewportSizeOf(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Int =
-    info.viewportEndOffset - info.viewportStartOffset
-
-/** One row of the timeline: a day's date pill, the unread divider, or a message. [contentType] lets the lazy list reuse rows of a kind. */
-internal sealed interface MessageTimelineRow {
-    val key: String
-    val contentType: String
-
-    data class Day(override val key: String, val label: String) : MessageTimelineRow {
-        override val contentType get() = "day"
-    }
-
-    data class Unread(override val key: String, val count: Int) : MessageTimelineRow {
-        override val contentType get() = "unread"
-    }
-
-    data class Message(
-        override val key: String,
-        val index: Int,
-        val groupPosition: MessageGroupPosition,
-        val surface: FlareMessageSurface = FlareMessageSurface.Bubble,
-    ) : MessageTimelineRow {
-        override val contentType get() = "message"
-    }
-}
-
-/**
- * The rows of a timeline (Vue `timelineRows`, spec/message-grouping-vectors.json). A date pill goes before the first
- * dated message and before each message on another local calendar day than the dated message before it ([dayLabel]
- * names the day); time gaps within a day get none, since every bubble shows its time. The unread divider goes before
- * [unreadFromId], after that message's date pill, and counts the messages from others from there on. A sender run ends
- * at a date pill, at the unread divider, at a centred row and where the surface switches between a card and the others
- * ([messagesShareGroup]). Days are compared as numbers; only the pills are labelled.
- */
-internal fun messageTimelineRowsOf(
-    items: List<FlareMessageGroupingItem>,
-    currentUserId: String,
-    unreadFromId: String?,
-    zone: ZoneId,
-    dayLabel: (epochMs: Long) -> String,
-): List<MessageTimelineRow> {
-    val unreadIndex = unreadFromId?.let { id -> items.indexOfFirst { it.id == id } } ?: -1
-    // Where a date pill goes: before the first dated message and wherever the local day changes.
-    val startsDay = BooleanArray(items.size)
-    var previousDay: Long? = null
-    items.forEachIndexed { index, item ->
-        if (item.atMs > 0) {
-            val day = flareLocalEpochDay(item.atMs, zone)
-            startsDay[index] = day != previousDay
-            previousDay = day
-        }
-    }
-    fun dividerBefore(index: Int) = index == unreadIndex || (index in 1 until items.size && startsDay[index])
-    val rows = ArrayList<MessageTimelineRow>(items.size + 2)
-    items.forEachIndexed { index, item ->
-        if (startsDay[index]) rows += MessageTimelineRow.Day("day:${item.id}", dayLabel(item.atMs))
-        if (index == unreadIndex) {
-            val fromOthers = (index until items.size).count { items[it].senderId != currentUserId }
-            rows += MessageTimelineRow.Unread("unread:${item.id}", fromOthers)
-        }
-        val position = messageRunAtDividers(messageGroupPosition(items, index), dividerBefore(index), dividerBefore(index + 1))
-        rows += MessageTimelineRow.Message(item.id, index, position, item.surface)
-    }
-    return rows
-}
-
-/** [messageTimelineRowsOf] for [messages] on their [surfaces] (derived without host registrations when null). */
-internal fun messageTimelineRows(
-    messages: List<FlareMessageData>,
-    currentUserId: String,
-    unreadFromId: String?,
-    zone: ZoneId,
-    surfaces: List<FlareMessageSurface>? = null,
-    dayLabel: (epochMs: Long) -> String,
-): List<MessageTimelineRow> = messageTimelineRowsOf(
-    messages.mapIndexed { index, message -> message.groupingItem(surfaces?.getOrNull(index) ?: flareMessageSurface(message)) },
-    currentUserId, unreadFromId, zone, dayLabel,
-)
-
-/**
- * A divider (date pill or unread divider) ends a sender run (Vue `breakRunAtDividers`): one right
- * before a message opens a new run there; one right after it closes the run.
- */
-internal fun messageRunAtDividers(position: MessageGroupPosition, dividerBefore: Boolean, dividerAfter: Boolean): MessageGroupPosition {
-    var next = position
-    if (dividerBefore) next = when (next) {
-        MessageGroupPosition.Middle -> MessageGroupPosition.First
-        MessageGroupPosition.Last -> MessageGroupPosition.Single
-        else -> next
-    }
-    if (dividerAfter) next = when (next) {
-        MessageGroupPosition.Middle -> MessageGroupPosition.Last
-        MessageGroupPosition.First -> MessageGroupPosition.Single
-        else -> next
-    }
-    return next
-}
-
-/*
- * The reading position (Vue `MessageList.vue` tail following). The list opens at the newest message, at the
- * bottom, and follows new messages while the reader is at the bottom or when a new message is their own. A
- * reader who scrolled up keeps their place and sees how many messages arrived below. Older messages loading
- * keep the visible message where it is. The list growing or shrinking keeps a reader at the bottom there.
- * Every scroll is instant: nothing animates, so reduced motion needs no exception.
- */
-
-/** How far above the end still counts as "at the bottom" (`spec/message-list-paging-vectors.json` `atBottom`). */
-internal val MessageListBottomSlack = MESSAGE_LIST_BOTTOM_WITHIN_DP.dp
-
-/**
- * How the loaded messages changed since the last render (Vue `countPrependedItems` / `countAppendedItems`):
- * [prepended] messages came before the first one still loaded, [appended] after the last one still loaded.
- */
-internal data class MessageListGrowth(val prepended: Int, val appended: List<FlareMessageData>)
-
-/**
- * The change from the messages rendered before ([previousIds]) to [messages], or null when none is left in
- * common: the first render, another conversation, or a window replaced as a whole. Those open at the newest.
- */
-internal fun messageListGrowth(previousIds: Set<String>, messages: List<FlareMessageData>): MessageListGrowth? {
-    if (previousIds.isEmpty()) return null
-    val first = messages.indexOfFirst { it.id in previousIds }
-    if (first < 0) return null
-    val last = messages.indexOfLast { it.id in previousIds }
-    return MessageListGrowth(prepended = first, appended = messages.subList(last + 1, messages.size).toList())
-}
-
-/**
- * Whether messages added at the end take the reader to the newest one (Vue `shouldFollowAppendedBatch`): the
- * reader follows the tail or sits at the bottom, or one of the new messages is the reader's own.
- */
-internal fun messageListFollowsAppend(followTail: Boolean, atBottom: Boolean, appended: List<FlareMessageData>, currentUserId: String): Boolean =
-    appended.isNotEmpty() && (followTail || atBottom || appended.any { it.senderId == currentUserId })
-
-/** How many loaded messages are newer than [anchorId], the newest message when the reader left the bottom. */
-internal fun messageListBelowCount(messages: List<FlareMessageData>, anchorId: String?): Int {
-    if (anchorId == null) return 0
-    val index = messages.indexOfLast { it.id == anchorId }
-    return if (index < 0) 0 else messages.size - 1 - index
-}
-
-/** What the reading position reads from one layout of the list. */
-internal data class MessageListViewport(
-    val firstKey: Any?,
-    val firstOffset: Int,
-    val lastIndex: Int,
-    val lastKey: Any?,
-    val lastEnd: Int,
-    val lastSize: Int,
-    val totalRows: Int,
-    val viewportEnd: Int,
-    val viewportSize: Int,
-    val scrolling: Boolean,
-) {
-    /** The last row is laid out and ends inside the viewport. */
-    val atEnd: Boolean get() = totalRows == 0 || (lastIndex == totalRows - 1 && lastEnd <= viewportEnd)
-
-    /** The last row is laid out and ends within [slackPx] of the viewport's end. */
-    fun atBottom(slackPx: Int): Boolean = totalRows == 0 || (lastIndex == totalRows - 1 && lastEnd <= viewportEnd + slackPx)
-
-    /** How far the end of the list is below the viewport's end, in pixels: unknown (infinite) while the last row is not laid out. */
-    val fromBottomPx: Float
-        get() = when {
-            totalRows == 0 -> 0f
-            lastIndex == totalRows - 1 -> maxOf(0, lastEnd - viewportEnd).toFloat()
-            else -> Float.POSITIVE_INFINITY
-        }
-}
-
-/** The first row moved between two layouts. */
-internal fun messageListViewportMoved(previous: MessageListViewport?, current: MessageListViewport): Boolean =
-    previous != null && (previous.firstKey != current.firstKey || previous.firstOffset != current.firstOffset)
-
-internal fun messageListViewport(info: LazyListLayoutInfo, scrolling: Boolean): MessageListViewport {
-    val first = info.visibleItemsInfo.firstOrNull()
-    val last = info.visibleItemsInfo.lastOrNull()
-    return MessageListViewport(
-        firstKey = first?.key,
-        firstOffset = first?.offset ?: 0,
-        lastIndex = last?.index ?: -1,
-        lastKey = last?.key,
-        lastEnd = last?.let { it.offset + it.size } ?: 0,
-        lastSize = last?.size ?: 0,
-        totalRows = info.totalItemsCount,
-        viewportEnd = info.viewportEndOffset - info.afterContentPadding,
-        viewportSize = info.viewportSize.height,
-        scrolling = scrolling,
-    )
-}
-
-/** What one new layout of the list asks of the reading position. */
-internal enum class MessageListTailAction {
-    None,
-    /** The reader scrolled to the bottom: follow new messages again. */
-    Follow,
-    /** The reader scrolled away from the bottom: keep the place and count what arrives below. */
-    Browse,
-    /** The list grew or shrank (a taller last message, the keyboard, a resize) under a reader at the bottom: back to the end. */
-    SettleAtEnd,
-}
-
-/**
- * The action for the layout [current] after [previous]. A scroll the reader makes (the first row moved while a
- * scroll is in progress) decides between following and browsing; the kit's own jumps move without a scroll in
- * progress and decide nothing. A jump to a [located] message is the reader's move all the same: animated it is a
- * scroll in progress, but with animations off it lands at once, and it must still leave the bottom rather than be
- * pulled back to it. A change of the list's size, its rows or its last row keeps a following reader at the end;
- * the reader letting go of a scroll does not.
- */
-internal fun messageListTailAction(
-    previous: MessageListViewport?,
-    current: MessageListViewport,
-    followTail: Boolean,
-    slackPx: Int,
-    located: Boolean = false,
-): MessageListTailAction {
-    val moved = messageListViewportMoved(previous, current)
-    if (moved && (current.scrolling || located)) return if (current.atBottom(slackPx)) MessageListTailAction.Follow else MessageListTailAction.Browse
-    val resized = previous == null || previous.totalRows != current.totalRows || previous.viewportSize != current.viewportSize ||
-        previous.lastKey != current.lastKey || previous.lastSize != current.lastSize
-    return if (resized && followTail && !current.atEnd && !current.scrolling) MessageListTailAction.SettleAtEnd else MessageListTailAction.None
-}
-
-/**
- * The row to keep in place while older messages load: of the rows laid out before ([visible], key and offset
- * from the viewport's top, in order), the first message row that is still loaded, as its new row index and
- * that offset. Null when none of them is.
- */
-internal fun messageListReadingAnchor(visible: List<Pair<Any, Int>>, rowIndexById: Map<String, Int>): Pair<Int, Int>? {
-    for ((key, offset) in visible) {
-        val index = (key as? String)?.let(rowIndexById::get) ?: continue
-        return index to offset
-    }
-    return null
-}
-
-/** The reading position of one open conversation. */
-@Stable
-internal class MessageListTail {
-    /** Follow new messages: the reader is at the bottom, or the conversation just opened. */
-    var followTail by mutableStateOf(true)
-
-    /** The newest message when the reader left the bottom; the messages after it are counted below. */
-    var anchorId by mutableStateOf<String?>(null)
-
-    /** The messages of the last render and their ids. */
-    var rendered: List<FlareMessageData>? = null
-    var renderedIds: Set<String> = emptySet()
-
-    /** The reader asked for older messages (the kit's load-older control); the next prepend keeps their place. */
-    var olderRequested = false
-
-    /** The window has been detached since the rows last changed: rows appended now are a newer page. */
-    var detached = false
-
-    /** The reader asked for the latest messages: the window the host replaces this one with opens at its newest. */
-    var jumpRequested = false
-
-    /** The list is about to jump to a located message; the move that lands it decides like the reader's scroll. */
-    var located = false
-
-    /** The host's name for the window of the last render ([MessageList]'s `windowId`). */
-    var renderedWindowId: String? = null
-
-    /**
-     * The window was replaced and the reader has not dragged since: the list asks for no page by itself. Neither the
-     * list placing the new window nor a locate landing near an end is the reader moving (`locateAfterReplace`).
-     */
-    var requestsHeld = false
-
-    /**
-     * The row a locate took the reader to, until the reader drags: a page that lands meanwhile keeps it where the
-     * locate put it, in the middle.
-     */
-    var locatedId: String? = null
-
-    /** Pixels to scroll back once the list has [shiftRows] rows: an anchor that sat below the viewport's top. */
-    var shift = 0
-    var shiftRows = -1
-
-    fun follow() { followTail = true; anchorId = null; locatedId = null }
-
-    fun browse(newestId: String?) { followTail = false; if (anchorId == null) anchorId = newestId }
-
-    /**
-     * The host handed a new window ([messageListWindowReplaced]): it opens at its newest row, nothing of the reader's
-     * place in the old one applies, and the list asks for nothing by itself until the reader drags it.
-     */
-    fun openReplaced(messages: List<FlareMessageData>, hasNewer: Boolean) {
-        jumpRequested = false
-        rendered = messages
-        renderedIds = messages.mapTo(HashSet(messages.size)) { it.id }
-        detached = hasNewer
-        olderRequested = false
-        shift = 0
-        shiftRows = -1
-        requestsHeld = true
-        follow()
-        // The bottom of a detached window is not the latest message: nothing arrives there to follow.
-        if (hasNewer) followTail = false
-    }
-
-    /** A move of the list may ask for pages: always, except in a replaced window the reader has not dragged yet. */
-    fun mayAsk(): Boolean = !requestsHeld
-
-    /** The reader's own drag: their place is theirs again, not the located row's, and so is paging. */
-    fun readerDragged() {
-        requestsHeld = false
-        locatedId = null
-    }
-
-    /**
-     * The row to keep in place while older rows land above: the located row while a locate holds the reader there
-     * (in the middle, where the locate puts it, even if the scroll is still on its way), else [readerRowId], the
-     * first row the reader sees. Null when neither is still loaded.
-     */
-    fun prependAnchorId(readerRowId: String?, loaded: (String) -> Boolean): String? =
-        locatedId?.takeIf(loaded) ?: readerRowId?.takeIf(loaded)
-}
-
-/** The lazy list key of the `footer` slot's item. */
-internal const val MESSAGE_LIST_FOOTER_KEY = "flare-timeline-footer"
-
-/** Scrolls to the very end of [rows] rows: the last row's bottom at the viewport's bottom, even when it is taller than the viewport. */
-internal suspend fun LazyListState.scrollToMessageListEnd(rows: Int) {
-    if (rows <= 0) return
-    scrollToItem(rows - 1)
-    val info = layoutInfo
-    val last = info.visibleItemsInfo.lastOrNull() ?: return
-    val overflow = last.offset + last.size - (info.viewportEndOffset - info.afterContentPadding)
-    if (last.index == rows - 1 && overflow > 0) scrollBy(overflow.toFloat())
-}
 
 /**
  * The message thread — grouping, media state. Spec: Message/MessageList
@@ -495,7 +77,7 @@ internal suspend fun LazyListState.scrollToMessageListEnd(rows: Int) {
  *
  * Multi-select (names shared with Flutter/iOS): [multiSelectMode] + [selectedIds]
  * are host state; [onToggleSelect] receives the message id. While in
- * multi-select mode [onMessageLongPress] is not wired.
+ * multi-select mode [onMessageLongPress] and [messageMenu] are suppressed.
  *
  * Quotes: a quote names its original by that message's core id ([FlareReplyTarget.messageId]). Tapping it
  * scrolls a loaded original into view (animated, at once under reduced motion) and calls [onLocateMessage]
@@ -517,10 +99,10 @@ internal suspend fun LazyListState.scrollToMessageListEnd(rows: Int) {
  * gallery — every picture of [messages] in timeline order — and the key downloads the picture on screen with the message
  * it belongs to; a video's key downloads that video, a file card's key that file.
  *
- * Download state: [mediaDownloadStates] (by message id) is where each message's media stands on this device, and every
+ * Download state: [mediaDownloadStates] (by [flareMediaDownloadStateKey]) is where each message's media stands on this device, and every
  * key follows it — in the bubble and in a preview or player that is open, which never has to close to catch up: a
  * download key, its progress while the download runs, and once the media is saved a folder that calls [onMediaReveal]
- * with the message and the content (the host shows the file in its folder, or passes an idle state again when it is gone).
+ * with the message and the content (the host shows the file in its folder, or passes Moved if it is gone).
  *
  * Links: a link in a text message and a link card go to [onOpenLink]; without it the kit opens only a safe
  * web address ([safeExternalUrl]) with the platform opener, and never another scheme.
@@ -541,7 +123,7 @@ fun MessageList(
      * [emptyText] stays the shorthand for changing only the line.
      */
     empty: (@Composable () -> Unit)? = null,
-    onMessageLongPress: ((FlareMessageData) -> Unit)? = null,
+    onMessageLongPress: (FlareMessageMenuScope.(FlareMessageData) -> Unit)? = null,
     onMediaAction: ((FlareMessageData, FlareMessageContent) -> Unit)? = null,
     onResend: ((FlareMessageData) -> Unit)? = null,
     hasOlder: Boolean = false,
@@ -617,6 +199,10 @@ fun MessageList(
     onReadReceiptOpen: ((String) -> Unit)? = null,
     /** A tapped avatar: the host opens the sender's profile. */
     onAvatarTap: ((FlareMessageData) -> Unit)? = null,
+    /** The same legal actions as long press. Composed only for the active pointer or keyboard row. */
+    messageMenu: (@Composable FlareMessageMenuScope.(FlareMessageData) -> FlareMessageMenu?)? = null,
+    /** A reason blocks the failed badge and row retry action even if a callback is present. */
+    resendDisabledReason: String? = null,
 ) {
     val listState = state.listState
     // The `footer` slot is an item of its own, so every count that means "how many items does the list
@@ -691,9 +277,9 @@ fun MessageList(
         }
         tellBottom(bottom.located())
     }
-    SideEffect { state.attach(handleOwner, rowIndexById, reducedMotion, markLocatedRow) }
+    val media = key(conversationId) { rememberFlareMediaHost() }
+    SideEffect { state.attach(handleOwner, rowIndexById, reducedMotion, markLocatedRow, media.voice) }
     DisposableEffect(state, handleOwner) { onDispose { state.detach(handleOwner) } }
-    val media = rememberFlareMediaHost()
     var requested by remember(conversationId) { mutableStateOf(false) }
     var requestedNewer by remember(conversationId) { mutableStateOf(false) }
     // A page that settles, a first or last row that changes, or a new error lets that end ask again. Settled as the
@@ -884,31 +470,10 @@ fun MessageList(
     val locateHost = remember(locatedRowId, reducedMotion, locateClock) {
         LocateHighlightHost(locatedRowId, locateClock.asState(), reducedMotion)
     }
-    val pictures = remember(messages) { flareImageGalleryItems(messages) }
-    // A page's download names the message its picture belongs to, looked up when the key is pressed: the thread may
-    // have changed while the preview was open, and a picture whose message is gone downloads nothing.
-    val currentDownload by rememberUpdatedState(onMediaDownload)
-    val currentReveal by rememberUpdatedState(onMediaReveal)
-    val gallery = remember(pictures, onMediaDownload != null, onMediaReveal != null) {
-        FlareTimelineGallery(
-            pictures,
-            reveal = if (onMediaReveal == null) null else ({ item ->
-                val owner = currentMessages.firstOrNull { it.id == item.messageId }
-                if (owner != null) currentReveal?.invoke(owner, item.image)
-            }),
-            download = if (onMediaDownload == null) null else ({ item ->
-                val owner = currentMessages.firstOrNull { it.id == item.messageId }
-                if (owner != null) currentDownload?.invoke(owner, item.image)
-            }),
-            stateKey = { item ->
-                val owner = currentMessages.firstOrNull { it.id == item.messageId }
-                owner?.let { flareMediaDownloadStateKey(it, item.image) } ?: item.messageId
-            },
-        )
-    }
+    val gallery = rememberTimelineGallery(messages, onMediaDownload, onMediaReveal)
     CompositionLocalProvider(
         LocalFlareMediaHost provides media, LocalLocateHighlight provides locateHost, LocalFlareImageGallery provides gallery,
-        LocalFlareConversationId provides conversationId,
+        LocalFlareConversationId provides conversationId, LocalMediaDownloadStates provides mediaDownloadStates,
     ) {
         // The chat canvas the four kits share (Vue `--flare-component-chat-window-bg`): the incoming bubble is drawn by its
         // fill against this surface, so it has to be the one the bubble's colour was chosen for.
@@ -922,7 +487,7 @@ fun MessageList(
             MessageListEndBand(messageListEdge(olderEnd), olderError, loadOlderText, enabled = !requested) { askOlder(true) }
             if (messages.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    if (loading) CircularProgressIndicator()
+                    if (loading) BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
                     else if (empty != null) empty()
                     else EmptyState(title = emptyText)
                 }
@@ -1020,13 +585,16 @@ fun MessageList(
                                         MessageBubbleRow(message = msg, currentUserId = currentUserId, conversationKind = conversationKind,
                                             groupPosition = groupPosition, rowPresentation = presentation, surface = row.surface,
                                             mediaState = mediaDownloadStates[msg.id], onMediaAction = onMediaAction, onResend = onResend,
+                                            messageMenu = messageMenu, resendDisabledReason = resendDisabledReason,
                                             multiSelectMode = multiSelectMode, selected = msg.id in selectedIds, onToggleSelect = onToggleSelect,
                                             onReact = onReact, onLocateMessage = locate, onOpenFile = onOpenFile, onOpenLink = onOpenLink,
                                             onVote = onVote, onTaskToggle = onTaskToggle, onMediaDownload = onMediaDownload,
                                             onMediaReveal = onMediaReveal, onCardOpen = onCardOpen, onLocationOpen = onLocationOpen,
                                             onReadReceiptOpen = onReadReceiptOpen, onAvatarTap = onAvatarTap,
                                             // The menu and the reply are row actions too, for a reader who cannot long-press or swipe.
-                                            onLongPress = if (longPress && actionable) ({ onMessageLongPress?.invoke(msg); Unit }) else null,
+                                            onLongPress = if (longPress && actionable) ({ index ->
+                                                onMessageLongPress?.invoke(FlareMessageMenuScope(index), msg)
+                                            }) else null,
                                             onReply = if (swipeable) ({ onSwipeReply?.invoke(msg); Unit }) else null)
                                     }
                                 }
@@ -1056,7 +624,7 @@ fun MessageList(
         }
     }
     // The open preview or player reads the states of this composition, so its key follows them.
-    FlareMediaOverlay(media) { id -> id?.let { mediaDownloadStates[it] } }
+    FlareMediaOverlay(media, gallery) { id -> id?.let { mediaDownloadStates[it] } }
 }
 
 /**
@@ -1068,7 +636,7 @@ private fun MessageListEndBand(edge: MessageListEdge, error: String?, label: Str
     if (!edge.visible) return
     val colors = flareColors()
     if (edge.error && error != null) Text(error, color = colors.textPrimary, modifier = Modifier.padding(horizontal = FlareSizes.spacingMd))
-    if (edge.spinner) Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    if (edge.spinner) Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = FlareSizes.touchTarget), contentAlignment = Alignment.Center) { BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading) }
     else if (edge.button) TextButton(
         onClick = onLoad, enabled = enabled,
         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),

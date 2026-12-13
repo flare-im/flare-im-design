@@ -8,6 +8,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
+
+private const val PERCENT_MAX = 100
+
+/** Zero during download means Core has not reported progress yet. An explicit upload zero is measurable. */
+internal fun transferFraction(percent: Int?, downloading: Boolean = false): Double? =
+    percent?.coerceIn(0, PERCENT_MAX)?.takeUnless { downloading && it == 0 }?.toDouble()?.div(PERCENT_MAX)
+
+/** Match the media bounds after measurement so a transfer cannot widen or move the bubble. */
+@Composable
+internal fun MessageTransferSurface(
+    progress: Int?,
+    modifier: Modifier = Modifier,
+    downloading: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    Box(modifier) {
+        Column { content() }
+        if (progress != null) {
+            Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomCenter) {
+                ProgressBar(transferFraction(progress, downloading))
+            }
+        }
+    }
+}
 
 /** The sliding fill's share of the track. */
 private const val FLARE_PROGRESS_SLIDE_SHARE = 0.4f

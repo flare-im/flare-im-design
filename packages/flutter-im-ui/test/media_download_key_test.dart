@@ -122,14 +122,24 @@ Finder _cardGlyph(String icon) => find.descendant(
 
 void main() {
   group('file card key', () {
-    testWidgets('idle and failed offer the download on the right', (
-      tester,
-    ) async {
+    testWidgets('idle, failed and moved offer the download on the right; '
+        'failed and moved say so in the line under the name', (tester) async {
       final handle = tester.ensureSemantics();
       final taps = <String>[];
-      for (final state in [
-        null,
-        const FlareMediaDownloadState(status: FlareMediaDownloadStatus.failed),
+      for (final (state, sub, label) in [
+        (null, '2.4 MB · PDF', _strings.download),
+        (
+          const FlareMediaDownloadState(
+            status: FlareMediaDownloadStatus.failed,
+          ),
+          '${_strings.mediaDownloadFailed} · ${_strings.retry}',
+          _strings.retry,
+        ),
+        (
+          const FlareMediaDownloadState(status: FlareMediaDownloadStatus.moved),
+          '${_strings.mediaFileMoved} · ${_strings.mediaResave}',
+          _strings.mediaResave,
+        ),
       ]) {
         taps.clear();
         await tester.pumpWidget(
@@ -147,14 +157,14 @@ void main() {
         );
         expect(_cardGlyph('download'), findsOneWidget);
         expect(_cardGlyph('folder'), findsNothing);
-        expect(find.text('2.4 MB · PDF'), findsOneWidget);
+        expect(find.text(sub), findsOneWidget);
         // The key is the card's trailing element, a full touch target.
         final card = tester.getRect(find.byType(FlareFileMessage));
-        final key = tester.getRect(find.bySemanticsLabel(_strings.download));
+        final key = tester.getRect(find.bySemanticsLabel(label));
         expect(key.right, card.right);
         expect(key.width, greaterThanOrEqualTo(FlareSizes.touchTarget));
         expect(key.height, greaterThanOrEqualTo(FlareSizes.touchTarget));
-        await tester.tap(find.bySemanticsLabel(_strings.download));
+        await tester.tap(find.bySemanticsLabel(label));
         expect(taps, ['download']);
         await tester.tap(find.text('spec.pdf'));
         expect(taps, ['download', 'open']);

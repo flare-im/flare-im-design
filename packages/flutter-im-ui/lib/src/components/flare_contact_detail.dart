@@ -32,6 +32,10 @@ import '../tokens/flare_strings.dart';
 /// host runs it, [primaryActionBusy] puts a spinner in place of its icon and
 /// takes that key's taps away; the rest of the page stays usable.
 ///
+/// [contextLines] are short lines the host already knows about this person
+/// in the place the page was opened from (「这是我」, 「已申请添加」,
+/// 「由 X 推荐」), drawn under the signature; blank ones are left out.
+///
 /// [after] sits below the 资料 card, inside the page's scroll (the host's
 /// relation bar for someone who is not a friend). [busy] disables the
 /// editable rows and the star toggle while the host writes.
@@ -57,6 +61,7 @@ class FlareContactDetail extends StatelessWidget {
     this.onExtraAction,
     this.after,
     this.busy = false,
+    this.contextLines = const [],
   });
 
   final FlareContact contact;
@@ -98,6 +103,9 @@ class FlareContactDetail extends StatelessWidget {
   final VoidCallback? onRemove;
   final Widget? after;
   final bool busy;
+
+  /// Already localized lines under the signature; null-free, blanks dropped.
+  final List<String> contextLines;
 
   @override
   Widget build(BuildContext context) {
@@ -270,6 +278,17 @@ class FlareContactDetail extends StatelessWidget {
                         ),
                       ),
                     ],
+                    for (final line in contextLines)
+                      if (line.trim().isNotEmpty) ...[
+                        const SizedBox(height: FlareSizes.spacingXs),
+                        Text(
+                          line,
+                          style: TextStyle(
+                            color: colors.textSecondary,
+                            fontSize: FlareSizes.fontSizeSm,
+                          ),
+                        ),
+                      ],
                   ],
                 ),
               ),

@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
+import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
+import 'flare_icon.dart';
 
 /// Global search results — kind-grouped rows with query highlighting and
 /// per-group "View all". Spec: Search/SearchResults (`FlareSearchResults`).
+///
+/// With [onLookup] the last row is 查找用户或群号 ([lookupLabel]), also under
+/// the empty text: the host searches the remote directory only when it is
+/// tapped (spec/global-search-layout-vectors.json, `lookup`). A service row
+/// draws its [FlareSearchResultItem.icon] instead of an avatar.
 class FlareSearchResults extends StatelessWidget {
   const FlareSearchResults({
     super.key,
@@ -16,6 +23,8 @@ class FlareSearchResults extends StatelessWidget {
     this.onViewAll,
     this.emptyText,
     this.viewAllText,
+    this.onLookup,
+    this.lookupLabel,
   });
 
   final List<FlareSearchResultGroup> groups;
@@ -29,6 +38,12 @@ class FlareSearchResults extends StatelessWidget {
 
   /// Formats the per-group "view all" row (defaults to "查看全部 N").
   final String Function(int total)? viewAllText;
+
+  /// Draws the closing lookup row; the host runs the remote search.
+  final VoidCallback? onLookup;
+
+  /// The lookup row's text; defaults to the app strings' `search.lookupRemote`.
+  final String? lookupLabel;
 
   /// Split [text] into highlighted / plain spans around case-insensitive
   /// occurrences of [query].
@@ -70,8 +85,9 @@ class FlareSearchResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final nonEmpty = groups.where((g) => g.items.isNotEmpty).toList();
+    final lookup = onLookup == null ? null : _lookup(context, colors);
     if (nonEmpty.isEmpty) {
-      return Padding(
+      final empty = Padding(
         padding: const EdgeInsets.symmetric(
           vertical: 40,
           horizontal: FlareSizes.spacingLg,
@@ -86,13 +102,65 @@ class FlareSearchResults extends StatelessWidget {
           ),
         ),
       );
+      if (lookup == null) return empty;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [empty, lookup],
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [for (final g in nonEmpty) ..._section(context, colors, g)],
+      children: [
+        for (final g in nonEmpty) ..._section(context, colors, g),
+        ?lookup,
+      ],
     );
   }
+
+  Widget _lookup(BuildContext context, FlareColors colors) {
+    return _SearchResultAction(
+      key: const ValueKey('flare-search-lookup'),
+      colors: colors,
+      onTap: onLookup,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: FlareSizes.spacingLg,
+          vertical: FlareSizes.spacingSm,
+        ),
+        child: Row(
+          children: [
+            _iconTile(colors, 'search'),
+            const SizedBox(width: FlareSizes.spacingMd),
+            Expanded(
+              child: Text(
+                lookupLabel ?? FlareAppStrings.of(context).searchLookupRemote,
+                style: TextStyle(
+                  color: colors.primaryText,
+                  fontSize: FlareSizes.fontSizeLg,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// An icon in the avatar's place (a service, the lookup row).
+  static Widget _iconTile(FlareColors colors, String icon) => SizedBox.square(
+    dimension: _avatarSize,
+    child: Center(
+      child: FlareIcon(
+        icon,
+        size: FlareSizes.iconSizeLg,
+        color: colors.primaryText,
+      ),
+    ),
+  );
+
+  static const double _avatarSize = 38;
 
   List<Widget> _section(
     BuildContext context,
@@ -132,12 +200,15 @@ class FlareSearchResults extends StatelessWidget {
         ),
         child: Row(
           children: [
-            FlareAvatar(
-              userId: item.id,
-              displayName: item.title,
-              avatarUrl: item.avatarUrl,
-              size: 38,
-            ),
+            if (item.kind == FlareSearchResultKind.service)
+              _iconTile(colors, item.icon ?? 'plugin')
+            else
+              FlareAvatar(
+                userId: item.id,
+                displayName: item.title,
+                avatarUrl: item.avatarUrl,
+                size: _avatarSize,
+              ),
             const SizedBox(width: FlareSizes.spacingMd),
             Expanded(
               child: Column(
@@ -224,6 +295,7 @@ class FlareSearchResults extends StatelessWidget {
 
 class _SearchResultAction extends StatelessWidget {
   const _SearchResultAction({
+    super.key,
     required this.colors,
     required this.onTap,
     required this.child,

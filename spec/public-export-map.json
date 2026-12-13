@@ -46,7 +46,7 @@
         "compose": {
           "package": "com.flare.im:im-ui-compose",
           "symbol": "AppLayout",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ApplicationComposition.kt"
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/AppLayout.kt"
         },
         "ios": {
           "package": "FlareIMUI",
@@ -223,7 +223,7 @@
         "flutter": {
           "package": "flare_im_design",
           "symbol": "FlareIMAppKit",
-          "sourcePath": "packages/flutter-im-ui/lib/src/application/application_composition_workspace.dart"
+          "sourcePath": "packages/flutter-im-ui/lib/src/application/application_composition_app_kit.dart"
         },
         "compose": {
           "package": "com.flare.im:im-ui-compose",
@@ -696,7 +696,7 @@
         "compose": {
           "package": "com.flare.im:im-ui-compose",
           "symbol": "VoiceMessage",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageBodies.kt"
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/VoiceMessage.kt"
         },
         "ios": {
           "package": "FlareIMUI",
@@ -722,7 +722,7 @@
         "compose": {
           "package": "com.flare.im:im-ui-compose",
           "symbol": "FileMessage",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageBodies.kt"
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FileMessage.kt"
         },
         "ios": {
           "package": "FlareIMUI",
@@ -4774,6 +4774,32 @@
       }
     },
     {
+      "name": "RestoreScreen",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareRestoreScreenView",
+          "sourcePath": "packages/vue-im-ui/src/components/layout/FlareRestoreScreenView.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareRestoreScreenView",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_restore_screen_view.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "RestoreProgress",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/RestoreProgress.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "FlareRestoreScreenView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareRestoreScreenView.swift"
+        }
+      }
+    },
+    {
       "name": "MetricTile",
       "status": "stable",
       "platforms": {
@@ -4975,6 +5001,21 @@
           "package": "@flareim/design-vue",
           "symbol": "FlareCommentComposer",
           "sourcePath": "packages/vue-im-ui/src/components/moments/FlareCommentComposer.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareCommentComposer",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_comment_composer.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "CommentComposer",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/CommentComposer.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "CommentComposerView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/CommentComposerView.swift"
         }
       }
     },

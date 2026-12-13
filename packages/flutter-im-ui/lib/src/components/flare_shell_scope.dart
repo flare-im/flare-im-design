@@ -30,23 +30,33 @@ class FlareShellScope extends InheritedWidget {
       oldWidget.responsiveMode != responsiveMode;
 }
 
-/// A shell destination's count of pages beyond its root. Internal: the shell
-/// owns the count and places one of these around each destination.
+/// A shell destination's count of pages beyond its root, and the signal the
+/// shell fires when the person taps the destination's item again at its root.
+/// Internal: the shell owns both and places one of these around each
+/// destination.
 class FlareDestinationScope extends InheritedWidget {
   const FlareDestinationScope({
     super.key,
     required this.depth,
+    this.reselect,
     required super.child,
   });
 
   final ValueNotifier<int> depth;
 
+  /// Notifies when the destination's item is tapped again at its root: the
+  /// kit's list containers scroll back to the top.
+  final Listenable? reselect;
+
   static ValueNotifier<int>? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<FlareDestinationScope>()?.depth;
 
+  static Listenable? reselectOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FlareDestinationScope>()?.reselect;
+
   @override
   bool updateShouldNotify(FlareDestinationScope oldWidget) =>
-      oldWidget.depth != depth;
+      oldWidget.depth != depth || oldWidget.reselect != reselect;
 }
 
 /// While [active] is true, [child] is a page beyond the root of the destination

@@ -156,9 +156,11 @@ void main() {
           displayName: 'QA Bob',
           accessibilityLabel: 'QA Bob, my profile',
         ),
-        navigationActions: [
-          FlareNavigationItem(id: 'search', label: 'Search', icon: 'search'),
-        ],
+        searchAction: FlareNavigationItem(
+          id: 'search',
+          label: 'Search',
+          icon: 'search',
+        ),
         navigation: [
           FlareNavigationGroup(
             id: 'main',

@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 
 /** Where the IM connection stands: the core SDK's `connection://status` phase (the Vue `FlareConnectionPhase`). */
 enum class FlareConnectionPhase {
@@ -68,7 +67,7 @@ data class FlareConnectionStatus(
 
 /** The message a visible connection notice says. */
 enum class FlareConnectionNoticeText {
-    Connecting, Syncing, Switching, Reconnecting, WaitingForNetwork, ServiceUnavailable,
+    Connecting, Switching, Reconnecting, WaitingForNetwork, ServiceUnavailable,
     Kicked, Expired, UpgradeRequired, AppUnavailable,
 }
 
@@ -77,7 +76,7 @@ enum class FlareConnectionNoticeAction { Retry, SignIn, Update, Diagnose }
 
 /**
  * What the connection notice shows at one moment: whether the banner is [visible], its [text], [tone] and
- * [pulse], the reconnect [countdown] (whole seconds, rounded up), the sync [progress] (0 to 1), the
+ * [pulse], the reconnect [countdown] (whole seconds, rounded up), the
  * [action] it offers, and whether the development mode [badge] is drawn.
  */
 @Immutable
@@ -87,7 +86,6 @@ data class FlareConnectionNoticeModel(
     val tone: FlareStatusTone? = null,
     val pulse: Boolean = false,
     val countdown: Int? = null,
-    val progress: Double? = null,
     val action: FlareConnectionNoticeAction? = null,
     val badge: Boolean = false,
 ) {
@@ -98,11 +96,9 @@ data class FlareConnectionNoticeModel(
 
 /**
  * Tracks the connection status over time and answers what the notice shows, the same as the Vue, Flutter
- * and SwiftUI kits (`spec/connection-notice-vectors.json`): idle and online show nothing; connecting,
- * reconnecting, waiting for the network, an unavailable service and an action required show at once;
- * syncing shows once it has lasted [SYNCING_DELAY_MS] and switching once it has lasted
- * [SWITCHING_DELAY_MS], and until then a banner that was already up keeps what it showed; a reconnecting
- * banner stays up at least [RECONNECTING_MIN_SHOWN_MS].
+ * and SwiftUI kits (`spec/connection-notice-vectors.json`). Idle and online show nothing. Only the shell's
+ * compact label reports syncing. A line switch keeps the outgoing banner until [SWITCHING_DELAY_MS].
+ * A reconnecting banner stays up at least [RECONNECTING_MIN_SHOWN_MS].
  */
 class FlareConnectionNoticeTracker {
     private data class Shown(val text: FlareConnectionNoticeText?, val tone: FlareStatusTone?, val pulse: Boolean)
@@ -165,15 +161,9 @@ class FlareConnectionNoticeTracker {
     private fun held(nowMs: Long): Boolean = holdUntil?.let { nowMs < it } ?: false
 
     private fun base(status: FlareConnectionStatus, nowMs: Long): FlareConnectionNoticeModel = when (status.phase) {
-        FlareConnectionPhase.Idle, FlareConnectionPhase.Online -> FlareConnectionNoticeModel.Hidden
+        FlareConnectionPhase.Idle, FlareConnectionPhase.Online, FlareConnectionPhase.Syncing -> FlareConnectionNoticeModel.Hidden
         FlareConnectionPhase.Connecting ->
             FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Connecting, FlareStatusTone.Info, pulse = true)
-        FlareConnectionPhase.Syncing ->
-            if (belowDelay(status, nowMs)) FlareConnectionNoticeModel.Hidden
-            else FlareConnectionNoticeModel(
-                true, FlareConnectionNoticeText.Syncing, FlareStatusTone.Info, pulse = true,
-                progress = status.progress?.coerceIn(0.0, 1.0),
-            )
         FlareConnectionPhase.Switching ->
             if (belowDelay(status, nowMs)) FlareConnectionNoticeModel.Hidden
             else FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Switching, FlareStatusTone.Info, pulse = true)
@@ -204,12 +194,10 @@ class FlareConnectionNoticeTracker {
     }
 
     companion object {
-        const val SYNCING_DELAY_MS = 1000L
         const val SWITCHING_DELAY_MS = 2000L
         const val RECONNECTING_MIN_SHOWN_MS = 1500L
 
         private fun delayOf(phase: FlareConnectionPhase): Long? = when (phase) {
-            FlareConnectionPhase.Syncing -> SYNCING_DELAY_MS
             FlareConnectionPhase.Switching -> SWITCHING_DELAY_MS
             else -> null
         }
@@ -225,7 +213,6 @@ fun flareConnectionCountdown(nextRetryAt: Long, nowMs: Long): Int? {
 /** The message alone, as a screen reader is told it (the countdown is not re-announced every second). */
 fun FlareConnectionNoticeModel.message(strings: FlareStrings): String? = when (text) {
     FlareConnectionNoticeText.Connecting -> strings.connectionConnecting
-    FlareConnectionNoticeText.Syncing -> strings.connectionSyncing
     FlareConnectionNoticeText.Switching -> strings.connectionSwitching
     FlareConnectionNoticeText.Reconnecting -> strings.connectionReconnecting
     FlareConnectionNoticeText.WaitingForNetwork -> strings.connectionWaitingForNetwork
@@ -237,11 +224,10 @@ fun FlareConnectionNoticeModel.message(strings: FlareStrings): String? = when (t
     null -> null
 }
 
-/** The banner's words: the message, then the countdown or the sync progress. */
+/** The banner's message followed by the optional reconnect countdown. */
 fun FlareConnectionNoticeModel.bannerText(strings: FlareStrings): String {
     val message = message(strings) ?: return ""
     countdown?.let { return "$message ${strings.connectionRetryIn(it)}" }
-    progress?.let { return "$message ${(it * 100).roundToInt()}%" }
     return message
 }
 
@@ -304,7 +290,7 @@ fun ConnectionNotice(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .clip(RoundedCornerShape(FlareSizes.radiusFull))
-                    .background(colors.warning.copy(alpha = 0.10f))
+                    .background(colors.warning.copy(alpha = FlareOpacity.tintWeak))
                     .padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacing3xs),
             )
         }

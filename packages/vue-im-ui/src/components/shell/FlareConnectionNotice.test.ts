@@ -42,13 +42,11 @@ describe("FlareConnectionNotice", () => {
     expect(spoken()).toBe("正在连接…");
   });
 
-  it("waits a second before saying it is syncing, and shows the progress", async () => {
+  it("never draws a banner for a sync: the shell's compact label says it", async () => {
     const { current } = mountNotice({ phase: "syncing", progress: 0.42 });
     expect(banner().exists()).toBe(false);
-    await vi.advanceTimersByTimeAsync(999);
+    await vi.advanceTimersByTimeAsync(5000);
     expect(banner().exists()).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(bannerText()).toBe("正在同步消息… 42%");
     current.value = { phase: "online" };
     await nextTick();
     expect(banner().exists()).toBe(false);

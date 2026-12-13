@@ -68,10 +68,15 @@ describe("useMessageMediaSaves", () => {
     expect(saves.states.value.m1).toBe("openFolder");
   });
 
-  it("stays a download when the save fails", async () => {
-    const { saves } = setup({ save: vi.fn(async () => Promise.reject(new Error("offline"))) });
+  it("says a failed save in place and keeps it a download to retry", async () => {
+    const save = vi.fn(async (): Promise<void | false> => Promise.reject(new Error("offline")));
+    const { saves } = setup({ save });
     await saves.onMediaAction("m1", "download");
-    expect(saves.states.value.m1).toBeUndefined();
+    expect(saves.states.value.m1).toBe("failed");
+    expect(saves.menuConfig.resolveMediaAction?.({ message: fileMessage("m1", "f1") } as never)).toBe("save");
+    save.mockResolvedValueOnce(undefined);
+    await saves.onMediaAction("m1", "download");
+    expect(saves.states.value.m1).toBe("openFolder");
   });
 
   it("keeps downloads retryable until the host confirms a file was saved", async () => {
@@ -93,7 +98,7 @@ describe("useMessageMediaSaves", () => {
     expect(saves.states.value.m1).toBe("openFolder");
   });
 
-  it("reveals a saved file, and goes back to a download when it is gone", async () => {
+  it("reveals a saved file, and says so in place when it is gone", async () => {
     const reveal = vi.fn(async () => true);
     const { saves } = setup({ isSaved: vi.fn(async () => true), reveal });
     await flush();
@@ -102,9 +107,11 @@ describe("useMessageMediaSaves", () => {
     expect(reveal).toHaveBeenCalledTimes(1);
     expect(saves.states.value.m1).toBe("openFolder");
 
+    // Gone from its folder: the message says the file was moved and offers to save it again.
     reveal.mockResolvedValueOnce(false);
     await saves.onMediaAction("m1", "openFolder");
-    expect(saves.states.value.m1).toBeUndefined();
+    expect(saves.states.value.m1).toBe("moved");
+    expect(saves.menuConfig.resolveMediaAction?.({ message: fileMessage("m1", "f1") } as never)).toBe("save");
 
     // Downloaded again: a folder once more.
     await saves.onMediaAction("m1", "download");
@@ -130,10 +137,42 @@ describe("useMessageMediaSaves", () => {
     ]);
     await flush();
     const ctx = (message: MessageLike) => ({ message }) as never;
-    expect(saves.menuConfig.resolveMediaAction?.(ctx(fileMessage("m1", "f1")))).toBe("openMediaFolder");
-    expect(saves.menuConfig.resolveMediaAction?.(ctx(fileMessage("m2", "f2")))).toBe("downloadMedia");
+    expect(saves.menuConfig.resolveMediaAction?.(ctx(fileMessage("m1", "f1")))).toBe("locate");
+    expect(saves.menuConfig.resolveMediaAction?.(ctx(fileMessage("m2", "f2")))).toBe("save");
     // A folder key pressed for a file that is not saved downloads it.
     await saves.onMediaAction("m2", "openFolder");
-    expect(saves.menuConfig.resolveMediaAction?.(ctx(fileMessage("m2", "f2")))).toBe("openMediaFolder");
+    expect(saves.menuConfig.resolveMediaAction?.(ctx(fileMessage("m2", "f2")))).toBe("locate");
+  });
+
+  // P6-8: an album saves the picture its menu was opened on, and its in-place retry saves that picture again.
+  it("saves only the pressed album picture and keeps each picture's own state", async () => {
+    const album = {
+      ...fileMessage("a1", "unused"),
+      content: { contentType: "image_group", image_group: { images: [{ imageId: "p0" }, { imageId: "p1" }, { imageId: "p2" }] } },
+    } as MessageLike;
+    const save = vi.fn(async (): Promise<void | false> => undefined);
+    const { saves, host } = setup({ save, isSaved: vi.fn(async (key: string) => key === "p2") }, [album]);
+    // Three pictures, three questions in turn.
+    await flush(); await flush(); await flush();
+    const ctx = (pictureIndex?: number) => ({ message: album, pictureIndex }) as never;
+    expect(saves.menuConfig.resolveMediaAction?.(ctx(2))).toBe("locate");
+    expect(saves.menuConfig.resolveMediaAction?.(ctx(1))).toBe("save");
+    // The album as a whole has no key of its own until one picture is acted on.
+    expect(saves.states.value.a1).toBeUndefined();
+
+    await saves.onMediaAction("a1", "download", 1);
+    expect(save).toHaveBeenCalledOnce();
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ fileId: "p1", imageIndex: 1 }), album);
+    expect(saves.menuConfig.resolveMediaAction?.(ctx(1))).toBe("locate");
+    expect(saves.menuConfig.resolveMediaAction?.(ctx(0))).toBe("save");
+
+    save.mockRejectedValueOnce(new Error("offline"));
+    await saves.onMediaAction("a1", "download", 0);
+    expect(saves.states.value.a1).toBe("failed");
+    // The in-place retry names no picture: it is the one that failed.
+    await saves.onMediaAction("a1", "download");
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ fileId: "p0", imageIndex: 0 }), album);
+    expect(saves.states.value.a1).toBe("openFolder");
+    expect(host.isSaved).toHaveBeenCalledTimes(3);
   });
 });

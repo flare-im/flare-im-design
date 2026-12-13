@@ -4,8 +4,7 @@ import SwiftUI
 /// callbacks. Spec: Overlay/FormSheet — `onConfirm` / `onClose` mirror the
 /// contract's confirm / close events. Present it with
 /// ``SwiftUI/View/flareBottomSheet(isPresented:title:titleHidden:presentation:dismissible:size:maxHeight:onDismiss:content:)``
-/// in its `auto` presentation (a fitted sheet on the phone form factor, a Modal otherwise), or in a `.sheet`,
-/// where it sets medium and large detents itself. While `busy` it blocks dismissing whichever layer holds it
+/// in its automatic presentation. While busy it blocks dismissing the enclosing layer
 /// (``SwiftUI/View/flareLayerDismissDisabled(_:)``).
 public struct FormSheetView<Content: View>: View {
     private let title: String
@@ -29,24 +28,17 @@ public struct FormSheetView<Content: View>: View {
         self.onConfirm = onConfirm; self.onClose = onClose; self.content = content()
     }
     public var body: some View {
-        #if os(iOS)
-        if hosted {
-            panel
-        } else {
-            panel.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
-        }
-        #else
-        panel
-        #endif
-    }
-    private var panel: some View {
         VStack(alignment: .leading, spacing: FlareSizes.spacingLg) {
             // Vue `.flare-sheet__title`: a quiet centred caption, the fields carry the weight.
             Text(title).font(.system(size: FlareSizes.fontSizeMd, weight: .medium))
                 .foregroundColor(FlareColors.of(scheme, brand: flareBrandTheme).textTertiary)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
-            ScrollView { content.frame(maxWidth: .infinity, alignment: .leading).disabled(busy) }
+            if hosted {
+                content.frame(maxWidth: .infinity, alignment: .leading).disabled(busy)
+            } else {
+                ScrollView { content.frame(maxWidth: .infinity, alignment: .leading).disabled(busy) }
+            }
             HStack(spacing: FlareSizes.spacingMd) {
                 ButtonView(label: cancelLabel, variant: .secondary, size: .lg, disabled: busy, block: true, action: onClose)
                 ButtonView(label: confirmLabel, size: .lg, loading: busy, disabled: !confirmEnabled, block: true, action: onConfirm)

@@ -8,15 +8,22 @@ import XCTest
 @MainActor
 final class FakeVoiceEngine: FlareVoiceEngine {
     var onProgress: ((TimeInterval) -> Void)?
+    var onDuration: ((TimeInterval) -> Void)?
     var onFinish: (() -> Void)?
     var onFailure: (() -> Void)?
     private(set) var played: [URL] = []
     private(set) var pauses = 0
     private(set) var resumes = 0
     private(set) var stops = 0
-    func play(_ url: URL) { played.append(url) }
+    private(set) var rates: [Double] = []
+    private(set) var positions: [TimeInterval] = []
+    func play(_ url: URL, speed: Double, paused: Bool) {
+        played.append(url)
+        if !paused { rates.append(speed) }
+    }
+    func seek(to seconds: TimeInterval) { positions.append(seconds) }
     func pause() { pauses += 1 }
-    func resume() { resumes += 1 }
+    func resume(speed: Double) { resumes += 1; rates.append(speed) }
     func stop() { stops += 1 }
 }
 
@@ -186,7 +193,7 @@ final class MediaDefaultsTests: XCTestCase {
         engine.onProgress?(5.4)
         XCTAssertEqual(playback.elapsed, 5.4)
         XCTAssertEqual(try button(body, s.pause).accessibilityValue().string(), s.voiceSeconds(7))
-        XCTAssertNoThrow(try body.inspect().find(text: "7\""), "the time left is visible")
+        XCTAssertNoThrow(try body.inspect().find(text: "0:07"), "the player shows remaining minutes and seconds")
         XCTAssertEqual(VoiceMessageView.playedBars(12, elapsed: 6), 5)
         XCTAssertEqual(VoiceMessageView.playedBars(12, elapsed: nil), 9, "all bars full before playback")
         XCTAssertEqual(VoiceMessageView.shownSeconds(0, elapsed: 4), 4, "an unknown length counts the seconds played")

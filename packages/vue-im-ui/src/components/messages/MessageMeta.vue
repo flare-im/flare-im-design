@@ -8,6 +8,8 @@ import type {
 import { lifecycleToMessageStatus } from "../../shared/contracts/message-lifecycle";
 import type { FlareMessageMetaPlacement } from "../../shared/contracts/message-surface";
 import {
+  flareListSeparator,
+  flareMessageReadRingLabel,
   flareMessageReceiptPresentation,
   type FlareMessageReadSummary,
 } from "../../shared/contracts/message-receipt";
@@ -16,10 +18,10 @@ import MessageStatus from "./MessageStatus.vue";
 import { NIcon } from "naive-ui";
 import { PinOutline } from "../../shared/icon-glyphs";
 
-// The time, edited / ephemeral labels and the receipt of one message (spec/message-meta-placement-vectors.json,
-// spec/message-receipt-vectors.json). `placement` says where the row sits; the bubble lays it out. Below a card or a
-// picture a failure is the text key "Failed to send. Retry"; inside a bubble the failed glyph is the retry key. A
-// group read summary replaces the check glyph of the viewer's own sent / read message.
+// The time, edited / ephemeral labels and the receipt mark of one message (spec/message-meta-placement-vectors.json,
+// spec/message-receipt-vectors.json marks). `placement` says where the row sits; the bubble lays it out. A failure is
+// never drawn here: the bubble's red badge outside the surface is the retry (P5-5). A valid group read summary turns
+// the mark into the 17 read ring (P5-4), a button opening the receipt list when the host listens for readReceiptOpen.
 const props = withDefaults(defineProps<{
   timestamp?: string;
   edited?: boolean;
@@ -42,8 +44,8 @@ const props = withDefaults(defineProps<{
   readSummary: undefined,
 });
 
-const emit = defineEmits<{ (event: "resend"): void; (event: "readReceiptOpen"): void }>();
-const { t } = useFlareI18n();
+const emit = defineEmits<{ (event: "readReceiptOpen"): void }>();
+const { t, locale } = useFlareI18n();
 const instance = getCurrentInstance();
 const toneClass = computed(() => props.tone === "onOutgoing" ? "on-outgoing" : "default");
 const resolvedEphemeral = computed(() => props.lifecycle?.ephemeral ?? props.ephemeral);
@@ -57,23 +59,29 @@ const hasReceipt = computed(() => props.status !== undefined || Boolean(props.li
 const effectiveStatus = computed<MessageStatusState>(() =>
   props.lifecycle ? lifecycleToMessageStatus(props.lifecycle) : props.status ?? "sent",
 );
-// The summary only reaches the meta of the viewer's own group messages (the bubble decides); here it only has to
-// give way to pending, sending and failed.
+// The summary only reaches the meta of the viewer's own group messages (the bubble decides), so a summary means a
+// group: without a valid one the mark falls back to the send status.
 const receipt = computed(() => flareMessageReceiptPresentation({
   conversationKind: props.readSummary ? "group" : undefined,
   self: true,
   status: effectiveStatus.value,
   readSummary: props.readSummary,
 }));
-const summaryText = computed(() => {
-  const summary = receipt.value.summary;
-  if (!hasReceipt.value || !summary) return "";
-  return summary.allRead ? t("message.readSummaryAllRead") : t("message.readSummaryUnread", { count: summary.count ?? 0 });
+const ring = computed(() => (hasReceipt.value ? receipt.value.ring : null));
+const ringLabel = computed(() => (ring.value ? flareMessageReadRingLabel(ring.value, t) : ""));
+const ringButtonLabel = computed(() => `${ringLabel.value}${flareListSeparator(locale.value)}${t("message.readRingOpen")}`);
+const ringTappable = computed(() => Boolean(instance?.vnode.props?.onReadReceiptOpen));
+/** The sector of a partly read ring: from 12 o'clock clockwise by the read fraction, in a 0..16 box. */
+const ringSector = computed(() => {
+  const fraction = ring.value?.fraction ?? 0;
+  const angle = fraction * 2 * Math.PI;
+  const x = 8 + 6 * Math.sin(angle);
+  const y = 8 - 6 * Math.cos(angle);
+  return `M8 8 L8 2 A6 6 0 ${fraction > 0.5 ? 1 : 0} 1 ${x.toFixed(3)} ${y.toFixed(3)} Z`;
 });
-const summaryTappable = computed(() => Boolean(instance?.vnode.props?.onReadReceiptOpen));
-const canResend = computed(() => Boolean(instance?.vnode.props?.onResend));
-const failedBelow = computed(() => hasReceipt.value && props.placement === "below" && effectiveStatus.value === "failed");
-const showGlyph = computed(() => hasReceipt.value && !summaryText.value && !failedBelow.value);
+// The mark: a group message without a ring shows one check, never a double check.
+const markStatus = computed<MessageStatusState>(() => (receipt.value.mark === "check" ? "sent" : effectiveStatus.value));
+const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStatus.value !== "failed");
 </script>
 
 <template>
@@ -83,47 +91,38 @@ const showGlyph = computed(() => hasReceipt.value && !summaryText.value && !fail
     :class="[`message-meta-row--${density}`, `message-meta-row--${toneClass}`, `message-meta-row--${placement}`]"
     :data-placement="placement"
   >
-    <template v-if="failedBelow">
-      <button
-        v-if="canResend"
-        type="button"
-        class="message-meta-row__retry"
-        data-meta-retry="text"
-        @click.stop="emit('resend')"
-      >{{ t("message.sendFailedRetry") }}</button>
-      <span v-else class="message-meta-row__failed" role="status">{{ t("message.failed") }}</span>
-    </template>
     <span v-if="pinned" class="message-meta-row__pin" role="img" :aria-label="t('message.pinnedTitle')" :title="t('message.pinnedTitle')"><n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="PinOutline" /></span>
     <span v-if="timestamp" class="message-meta-row__text">{{ timestamp }}</span>
     <span v-if="edited" class="message-meta-row__text">{{ t("message.edited") }}</span>
     <span v-if="ephemeralLabel" class="message-meta-row__text">{{ ephemeralLabel }}</span>
-    <template v-if="summaryText">
-      <button
-        v-if="summaryTappable"
-        type="button"
-        class="message-meta-row__summary"
-        :aria-label="t('message.readReceiptAria', { summary: summaryText })"
-        data-read-summary="true"
-        @click.stop="emit('readReceiptOpen')"
-      >
-        <MessageStatus :status="receipt.summary?.allRead ? 'read' : 'sent'" :tone="tone" aria-hidden="true" />
-      </button>
-      <span
-        v-else
-        class="message-meta-row__summary"
-        role="img"
-        :aria-label="summaryText"
-        data-read-summary="true"
-      >
-        <MessageStatus :status="receipt.summary?.allRead ? 'read' : 'sent'" :tone="tone" aria-hidden="true" />
-      </span>
-    </template>
+    <component
+      :is="ringTappable ? 'button' : 'span'"
+      v-if="ring"
+      :type="ringTappable ? 'button' : undefined"
+      class="message-meta-row__ring"
+      :class="`message-meta-row__ring--${ring.state}`"
+      :role="ringTappable ? undefined : 'img'"
+      :aria-label="ringTappable ? ringButtonLabel : ringLabel"
+      :title="ringLabel"
+      :data-read-ring="ring.state"
+      v-on="ringTappable ? { click: (event: MouseEvent) => { event.stopPropagation(); emit('readReceiptOpen'); } } : {}"
+    >
+      <svg class="message-meta-row__ring-glyph" viewBox="0 0 16 16" aria-hidden="true">
+        <template v-if="ring.state === 'all'">
+          <circle cx="8" cy="8" r="7.25" class="message-meta-row__ring-fill" />
+          <path d="M4.8 8.2 7 10.3 11.2 5.9" class="message-meta-row__ring-check" />
+        </template>
+        <template v-else>
+          <circle cx="8" cy="8" r="7.25" class="message-meta-row__ring-track" />
+          <path v-if="ring.state === 'partial'" :d="ringSector" class="message-meta-row__ring-fill" />
+        </template>
+      </svg>
+    </component>
     <MessageStatus
-      v-if="showGlyph"
-      :status="effectiveStatus"
+      v-if="showMark"
+      :status="markStatus"
       :tone="tone"
       variant="inline"
-      v-bind="canResend ? { onResend: () => emit('resend') } : {}"
     />
   </footer>
 </template>
@@ -164,46 +163,46 @@ const showGlyph = computed(() => hasReceipt.value && !summaryText.value && !fail
   margin-inline-end: var(--flare-size-spacing-xs);
 }
 
-/* Keep the receipt and retry hit areas larger than their visible content. */
-.message-meta-row__summary,
-.message-meta-row__retry {
+/* The read ring (sizes.component.readReceiptRingSize): white inside an outgoing bubble, the brand accent elsewhere. */
+.message-meta-row__ring {
   position: relative;
+  display: inline-flex;
+  flex: none;
   padding: 0;
   border: 0;
   background: none;
-  font: inherit;
-  font-size: var(--flare-size-font-size-xs);
-  line-height: var(--flare-size-line-height-tight);
-  color: currentColor;
+  color: var(--flare-color-message-status-read);
 }
 
-button.message-meta-row__summary,
-.message-meta-row__retry { cursor: pointer; }
+.message-meta-row--on-outgoing .message-meta-row__ring { color: var(--flare-color-message-status-on-outgoing); }
 
-button.message-meta-row__summary::after,
-.message-meta-row__retry::after {
+.message-meta-row__ring-glyph {
+  display: block;
+  width: var(--flare-size-component-read-receipt-ring-size);
+  height: var(--flare-size-component-read-receipt-ring-size);
+}
+
+.message-meta-row__ring-track { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.message-meta-row__ring-fill { fill: currentColor; }
+.message-meta-row__ring-check { fill: none; stroke: var(--flare-color-bg-primary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.message-meta-row--on-outgoing .message-meta-row__ring-check { stroke: var(--flare-color-message-outgoing-background); }
+
+button.message-meta-row__ring { cursor: pointer; }
+
+/* The ring button's hit area is at least layout.touchTarget. */
+button.message-meta-row__ring::after {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(100%, var(--flare-size-layout-touch-target));
+  width: var(--flare-size-layout-touch-target);
   height: var(--flare-size-layout-touch-target);
   transform: translate(-50%, -50%);
 }
 
-button.message-meta-row__summary:focus-visible,
-.message-meta-row__retry:focus-visible {
+button.message-meta-row__ring:focus-visible {
   outline: 2px solid var(--flare-color-border-selected);
   outline-offset: 2px;
-  border-radius: var(--flare-size-radius-xs);
-}
-
-.message-meta-row__summary { display: inline-flex; }
-
-.message-meta-row__retry,
-.message-meta-row__failed {
-  font-size: var(--flare-size-font-size-xs);
-  font-weight: var(--flare-size-font-weight-medium);
-  color: var(--flare-color-message-status-failed);
+  border-radius: var(--flare-size-radius-full);
 }
 </style>

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -181,6 +182,26 @@ class ActionMenuTest {
     private val window = IntSize(1080, 2000)
     private val card = IntSize(400, 600)
     private val edge = 126
+
+    @Test fun theRailMenuOpensBesideTheTriggerAndMovesUpInAShortWindow() {
+        fun place(anchor: IntRect, direction: LayoutDirection = LayoutDirection.Ltr) =
+            actionMenuCardBounds(anchor, window, card, direction, edge, FlareActionMenuPlacement.End)
+        assertEquals(IntRect(120, 180, 520, 780), place(IntRect(0, 180, 120, 300)))
+        assertEquals(IntRect(560, 180, 960, 780), place(IntRect(960, 180, 1080, 300), LayoutDirection.Rtl))
+        assertEquals(window.height - edge, place(IntRect(0, 1700, 120, 1820)).bottom)
+    }
+
+    @Test fun railAndMenuKeysMoveFocusOnlyAmongEnabledItems() {
+        val enabled = listOf(1, 3, 4)
+        assertEquals(3, verticalFocusTarget(Key.DirectionDown, enabled, 1))
+        assertEquals(1, verticalFocusTarget(Key.DirectionUp, enabled, 3))
+        assertEquals(1, verticalFocusTarget(Key.DirectionDown, enabled, 4))
+        assertEquals(4, verticalFocusTarget(Key.DirectionUp, enabled, 1))
+        assertEquals(1, verticalFocusTarget(Key.MoveHome, enabled, 3))
+        assertEquals(4, verticalFocusTarget(Key.MoveEnd, enabled, 3))
+        assertNull(verticalFocusTarget(Key.Enter, enabled, 3))
+        assertNull(verticalFocusTarget(Key.DirectionDown, emptyList(), 0))
+    }
 
     @Test fun aMenuUnderAnEndTriggerHangsFromTheTriggerEndEdge() {
         // The header's "more" button at the end of the bar: the card cannot start at the anchor, so it ends there.

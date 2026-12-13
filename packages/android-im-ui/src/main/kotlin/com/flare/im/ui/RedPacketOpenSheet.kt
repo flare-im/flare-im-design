@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.focusable
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -373,8 +372,7 @@ private fun RedPacketOpenButton(opening: Boolean, reducedMotion: Boolean, onOpen
     ) {
         if (opening && reducedMotion) {
             // Animations removed (§7): a progress ring on the still coin instead of the turning one.
-            CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeLg).clearAndSetSemantics {}, color = colors.redPacketEnd,
-                strokeWidth = FlareSizes.spacing3xs)
+            BusySpinner(FlareSizes.iconSizeLg, colors.redPacketEnd)
         } else {
             Text(
                 label, color = colors.redPacketEnd, fontSize = (coin.value * RedPacketMetrics.openGlyphShare).sp,

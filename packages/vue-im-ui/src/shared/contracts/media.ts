@@ -25,9 +25,10 @@ export interface FlareMediaResolveRequest {
 /**
  * Where a message's picture, video or file stands on this device, as the host knows it. `openFolder`: saved, and the
  * host can show it in its folder — the key becomes a folder. `downloaded` is drawn the same way (the save just
- * finished). A host that finds the saved file gone passes `idle` again, and the key is a download once more.
+ * finished). `moved`: it was saved but the file is no longer there — the message says so in place and offers to save
+ * it again (P6-8). `failed`: the last download failed — said in place with a retry, never as a toast.
  */
-export type MessageMediaDownloadUiState = "idle" | "downloading" | "downloaded" | "openFolder";
+export type MessageMediaDownloadUiState = "idle" | "downloading" | "downloaded" | "openFolder" | "moved" | "failed";
 
 export type FlareMediaResolver = (
   request: FlareMediaResolveRequest,

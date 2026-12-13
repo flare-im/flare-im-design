@@ -76,7 +76,7 @@ describe("FlareAdaptiveNavigation", () => {
       },
     });
 
-    const actions = wrapper.findAll(".flare-adaptive-navigation__action");
+    const actions = wrapper.findAll(".flare-navigation-rail-header__action");
     expect(actions).toHaveLength(2);
 
     // 没菜单的那个:点一下就把 id 交回宿主。
@@ -95,7 +95,7 @@ describe("FlareAdaptiveNavigation", () => {
     wrapper.unmount();
   });
 
-  it("draws the identity bigger than a rail icon and keeps the actions off the rail's two-line height", () => {
+  it("draws the rail header in the P2-7 order: avatar, brand ＋, search, a short divider, then the roots", async () => {
     const wrapper = mount(FlareAdaptiveNavigation, {
       attachTo: document.body,
       props: {
@@ -103,17 +103,73 @@ describe("FlareAdaptiveNavigation", () => {
         activeId: "chats",
         responsiveMode: "desktop",
         presentation: "rail",
-        identity: { userId: "u1", displayName: "QA Bob" },
-        actions: [{ id: "search", label: "搜索", icon: "search" }],
+        identity: { userId: "u1", displayName: "QA Bob", accessibilityLabel: "QA Bob, my profile" },
+        actions: [
+          { id: "new", label: "新建", icon: "add", menu: [{ id: "new:start", label: "发起聊天" }] },
+          { id: "search", label: "全局搜索 ⌘K", accessibilityLabel: "搜索", icon: "search" },
+        ],
+        searchAction: "search",
+        newAction: "new",
       },
     });
-    // 头像是这一段里最大的东西:它是「谁在用」,不是又一个动作图标(导航项的图标是 24)。
-    const avatar = wrapper.get(".flare-adaptive-navigation__identity").get(".im-avatar");
-    expect(avatar.attributes("style")).toContain("44px");
-    // 动作不带文字 —— rail 上那 60px 是给「图标 + 一行标签」两行留的,动作不需要,
-    // 所以 CSS 给它收到触达区那么高。这里锁的是「没有标签」这个前提。
-    expect(wrapper.get(".flare-adaptive-navigation__action").find(".flare-adaptive-navigation__label").exists()).toBe(false);
-    expect(wrapper.get('[aria-current="page"]').find(".flare-adaptive-navigation__label").exists()).toBe(true);
+    const header = wrapper.get(".flare-navigation-rail-header");
+    expect([...header.element.children].map((node) => node.className.split(" ")[0])).toEqual([
+      "flare-navigation-rail-header__identity",
+      "flare-navigation-rail-header__action",
+      "flare-navigation-rail-header__action",
+      "flare-navigation-rail-header__divider",
+    ]);
+    // 头像是这一段里最大的东西(avatarSize),它是「谁在用」,不是又一个动作图标。
+    const identity = header.get(".flare-navigation-rail-header__identity");
+    expect(identity.get(".im-avatar").attributes("style")).toContain("44px");
+    expect(identity.attributes("aria-label")).toBe("QA Bob, my profile");
+    // ＋ 是品牌实色圆;搜索是普通图标,带快捷键;两者都没有标签行。
+    const [create, search] = header.findAll(".flare-navigation-rail-header__action");
+    expect(create.classes()).toContain("is-new");
+    expect(create.find(".flare-navigation-rail-header__new").exists()).toBe(true);
+    expect(search.find(".flare-navigation-rail-header__new").exists()).toBe(false);
+    expect(search.attributes("aria-label")).toBe("搜索");
+    expect(search.attributes("aria-keyshortcuts")).toBe("Control+K Meta+K");
+    expect(header.find(".flare-adaptive-navigation__label").exists()).toBe(false);
+
+    // 悬停或聚焦时提示名字:头像是姓名,搜索是带快捷键的那句。
+    await identity.trigger("focus");
+    expect(document.body.querySelector('[role="tooltip"]')?.textContent).toBe("QA Bob");
+    await identity.trigger("blur");
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
+    await search.trigger("mouseenter");
+    expect(document.body.querySelector('[role="tooltip"]')?.textContent).toBe("全局搜索 ⌘K");
+    await search.trigger("mouseleave");
+    await identity.trigger("click");
+    expect(wrapper.emitted("navigate")?.[0]?.[0]).toBe("profile");
+    wrapper.unmount();
+  });
+
+  it("opens the ＋ menu for the shell's new shortcut with focus on ＋, so Escape returns there", async () => {
+    const wrapper = mount(FlareAdaptiveNavigation, {
+      attachTo: document.body,
+      props: {
+        groups,
+        activeId: "chats",
+        responsiveMode: "desktop",
+        presentation: "rail",
+        actions: [{ id: "new", label: "新建", icon: "add", menu: [{ id: "new:start", label: "发起聊天" }] }],
+        newAction: "new",
+      },
+    });
+    const vm = wrapper.vm as unknown as { openMenu(id: string): Promise<boolean> };
+    expect(await vm.openMenu("missing")).toBe(false);
+    const create = wrapper.get('[data-rail-action="new"]');
+    expect(await vm.openMenu("new")).toBe(true);
+    await nextTick();
+    await nextTick();
+    expect(create.classes()).toContain("is-open");
+    expect(document.body.querySelector('[role="menuitem"]')?.textContent).toContain("发起聊天");
+    (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await nextTick();
+    await nextTick();
+    expect(create.classes()).not.toContain("is-open");
+    expect(document.activeElement).toBe(create.element);
     wrapper.unmount();
   });
 

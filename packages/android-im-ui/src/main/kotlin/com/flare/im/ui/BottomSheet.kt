@@ -1,26 +1,28 @@
 package com.flare.im.ui
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +40,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
@@ -46,14 +50,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * How a [BottomSheet] appears. [Auto] is a bottom sheet on the phone form factor ([flareCompactOverlays]) and
  * otherwise hands the content to [Modal] as a centered box; [Sheet] is always a bottom sheet. A centered box on
- * every form factor is [Modal] itself, and a side panel is [Drawer].
+ * every form factor is [Modal] itself, and a side panel is [Drawer]. [Message] stays at the bottom at all
+ * widths with the message width limit. All bottom-aligned surfaces share the handle, corners and height cap.
  */
-enum class FlareSheetPresentation { Auto, Sheet }
+enum class FlareSheetPresentation { Auto, Sheet, Message }
 
 /**
  * Bottom sheet — the kit surface for short, focused tasks: pickers, forms, confirms, prompts and sheet content
@@ -67,7 +71,8 @@ enum class FlareSheetPresentation { Auto, Sheet }
  * phone form factor ([FlareSheetPresentation.Auto]) the same content is shown by [Modal], with the title leading
  * its header and no close button — the scrim, back and Escape close it as they close the sheet.
  *
- * The surface is at most [maxHeight] tall (default 72% of the window after the keyboard and the safe area) and
+ * [maxHeightRatio] caps the safe height above the keyboard (default 72%). The tighter of that
+ * cap and [maxHeight] applies. The sheet
  * gives [content] bounded constraints; [content] owns its scrolling (a lazy list, or a
  * `Column(Modifier.weight(1f, fill = false).verticalScroll(…))` for a long static body) — the sheet never wraps
  * it in a scroll container. While [dismissible], system back, Escape and a tap on the scrim slide the sheet out
@@ -91,12 +96,14 @@ fun BottomSheet(
     presentation: FlareSheetPresentation = FlareSheetPresentation.Auto,
     fill: Boolean = false,
     inset: Boolean = false,
+    maxHeightRatio: Float? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val strings = flareStrings()
     val compact = flareCompactOverlays()
     // Resolved once for the life of this sheet.
-    val resolved = remember { resolveOverlayPresentation(presentation, compact) }
+    val style = remember { presentation }
+    val resolved = remember { resolveOverlayPresentation(style, compact) }
     // What the content declares about itself (its own header); read by the title below.
     val header = remember(fill) { FlareSheetHeaderSlot(fill) }
     val titleShown = flareSheetDrawsTitle(title, titleHidden, fill, header.owned)
@@ -110,6 +117,7 @@ fun BottomSheet(
             fallbackLabel = strings.bottomSheetLabel,
             width = FlareSizes.componentSheetDialogWidth,
             maxHeight = maxHeight,
+            maxHeightRatio = maxHeightRatio,
             fill = fill,
             dismissible = dismissible,
             showClose = false,
@@ -124,16 +132,13 @@ fun BottomSheet(
         return
     }
 
-    val colors = flareColors()
-    val corners = if (inset) RoundedCornerShape(FlareSizes.radius2xl)
-        else RoundedCornerShape(topStart = FlareSizes.radius2xl, topEnd = FlareSizes.radius2xl)
-    val margin = if (inset) FlareSizes.spacingSm else 0.dp
+    val message = style == FlareSheetPresentation.Message
     val reducedMotion = flareReducedMotion()
     FlareOverlayScaffold(
         kind = FlareOverlaySurfaceKind.Sheet,
         onClose = onClose,
         dismissible = dismissible,
-        scrim = colors.scrim,
+        scrim = flareColors().scrim,
         // A sheet has no close button: the scrim is its close control.
         scrimLabel = if (flareScrimAnnounced(dismissible, showClose = false)) strings.close else null,
         contentAlignment = Alignment.BottomCenter,
@@ -141,55 +146,105 @@ fun BottomSheet(
         else slideInVertically(tween(FlareMotion.slow, easing = FlareMotion.slowEasing)) { it },
         exit = if (reducedMotion) flareReducedExit
         else slideOutVertically(tween(FlareMotion.normal, easing = FlareMotion.normalEasing)) { it },
-    ) { _, bounds ->
-        // Read in the sheet's own dialog window, whose insets include the keyboard it raises.
-        val density = LocalDensity.current
-        val safeDrawing = WindowInsets.safeDrawing
-        val top = with(density) { safeDrawing.getTop(this).toDp() }
-        val bottom = with(density) { safeDrawing.getBottom(this).toDp() }
-        val usable = (bounds.height - top - bottom).coerceAtLeast(0.dp)
-        // Never up to the status bar: a header's height of scrim stays above the tallest sheet.
-        val cap = flareOverlayMaxHeight(maxHeight, available = usable, ceiling = usable - FlareSizes.headerHeight)
-        Column(
-            // The web sheet's 640 cap, which the bubble width token carries.
-            modifier.fillMaxWidth().widthIn(max = FlareSizes.bubbleMaxWidth)
-                .padding(start = margin, end = margin, bottom = margin)
-                // The surface runs under the navigation bar / keyboard, so its cap includes that inset; filled, it
-                // takes the whole cap.
-                .then(if (fill) Modifier.height(cap + bottom) else Modifier.heightIn(max = cap + bottom))
-                .clip(corners)
-                .background(colors.bgPrimary)
-                // A tap on the sheet itself never reaches the scrim behind it.
-                .pointerInput(Unit) { detectTapGestures {} }
-                .semantics { paneTitle = title?.takeIf { it.isNotBlank() } ?: strings.bottomSheetLabel }
-                .navigationBarsPadding()
-                .imePadding(),
+    ) { close, bounds ->
+        BottomSheetSurface(
+            modifier, bounds, maxHeight, maxHeightRatio, fill, inset && !message, message,
+            title?.takeIf { it.isNotBlank() } ?: strings.bottomSheetLabel, close.takeIf { dismissible },
         ) {
-            Box(
-                Modifier.align(Alignment.CenterHorizontally)
-                    .padding(top = FlareSizes.spacingSm, bottom = FlareSizes.spacingXs)
-                    .size(width = FlareSizes.iconSizeXl, height = FlareSizes.spacingXs)
-                    .clip(RoundedCornerShape(FlareSizes.radiusFull))
-                    .background(colors.borderPrimary),
-            )
-            if (titleShown && title != null) {
-                Text(
-                    title,
-                    color = colors.textTertiary,
-                    fontSize = FlareSizes.fontSizeMd.value.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs)
-                        .semantics { heading() },
-                )
-            }
-            // Bounded: whatever the handle and title leave of the cap (all of it when filled).
+            if (titleShown && title != null) SheetTitle(title)
             Column(Modifier.fillMaxWidth().weight(1f, fill = fill)) {
                 CompositionLocalProvider(LocalFlareSheetHeader provides header) { content() }
             }
         }
     }
+}
+
+internal fun flareSheetHeightCap(requested: Dp?, available: Dp, maxHeightRatio: Float? = null): Dp =
+    flareOverlayMaxHeight(requested, available, maxHeightRatio = maxHeightRatio ?: FlareSizes.componentMessageSheetMaxHeightRatio)
+
+@Composable
+private fun BottomSheetSurface(
+    modifier: Modifier,
+    bounds: FlareOverlayBounds,
+    maxHeight: Dp?,
+    maxHeightRatio: Float?,
+    fill: Boolean,
+    inset: Boolean,
+    message: Boolean,
+    label: String,
+    close: (() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val radius = FlareSizes.componentMessageSheetRadius
+    val corners = if (inset) RoundedCornerShape(radius) else RoundedCornerShape(topStart = radius, topEnd = radius)
+    val margin = if (inset) FlareSizes.spacingSm else 0.dp
+    val safeDrawing = WindowInsets.safeDrawing
+    val density = LocalDensity.current
+    val top = with(density) { safeDrawing.getTop(this).toDp() }
+    val bottom = with(density) { safeDrawing.getBottom(this).toDp() }
+    val usable = (bounds.height - top - bottom).coerceAtLeast(0.dp)
+    // Height is capped above the keyboard and navigation bar. The surface extends behind them.
+    val height = flareSheetHeightCap(maxHeight, usable, maxHeightRatio) + bottom
+    val width = modifier.windowInsetsPadding(safeDrawing.only(WindowInsetsSides.Horizontal))
+        .widthIn(max = if (message) FlareSizes.componentMessageSheetMaxWidth else FlareSizes.componentSheetWidth)
+        .fillMaxWidth()
+    var drag by remember(close != null) { mutableFloatStateOf(0f) }
+    Column(
+        width.padding(start = margin, end = margin, bottom = margin)
+            .then(if (fill) Modifier.height(height) else Modifier.heightIn(max = height))
+            .graphicsLayer { translationY = drag }
+            .clip(corners).background(flareColors().bgPrimary)
+            .pointerInput(Unit) { detectTapGestures {} }
+            .semantics { paneTitle = label }
+            .navigationBarsPadding()
+            .imePadding(),
+    ) {
+        SheetHandle(close) { drag = it }
+        content()
+    }
+}
+
+/** Dragging starts on the fixed handle, so scrolling the action list cannot dismiss the sheet. */
+@Composable
+private fun ColumnScope.SheetHandle(close: (() -> Unit)?, onDrag: (Float) -> Unit) {
+    val currentClose by rememberUpdatedState(close)
+    val handle = Modifier.fillMaxWidth().height(FlareSizes.touchTargetMin).pointerInput(close != null) {
+        if (currentClose == null) return@pointerInput
+        var distance = 0f
+        detectVerticalDragGestures(
+            onDragStart = { distance = 0f },
+            onDragCancel = { onDrag(0f) },
+            onDragEnd = {
+                if (distance >= FlareSizes.touchTargetMin.toPx()) currentClose?.invoke() else onDrag(0f)
+            },
+        ) { change, delta ->
+            change.consume()
+            distance = (distance + delta).coerceAtLeast(0f)
+            onDrag(distance)
+        }
+    }
+    Box(handle.align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(
+                width = FlareSizes.componentMessageSheetHandleWidth,
+                height = FlareSizes.componentMessageSheetHandleHeight,
+            ).background(flareColors().borderPrimary, RoundedCornerShape(FlareSizes.radiusFull)),
+        )
+    }
+}
+
+@Composable
+private fun SheetTitle(title: String) {
+    Text(
+        title,
+        color = flareColors().textTertiary,
+        fontSize = FlareSizes.fontSizeMd,
+        fontWeight = FontWeight.Medium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs)
+            .semantics { heading() },
+    )
 }
 
 /** Whether a sheet draws its title: a title, not hidden, and not a filled sheet whose content brings its own header. */

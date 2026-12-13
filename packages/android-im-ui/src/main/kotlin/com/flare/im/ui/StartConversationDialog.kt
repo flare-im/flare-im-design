@@ -18,9 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,11 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -70,15 +65,15 @@ fun StartConversationDialog(
                 .padding(horizontal = FlareSizes.spacing2sm, vertical = FlareSizes.spacingSm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(8.dp))
+            Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(FlareSizes.iconSizeSm))
+            Spacer(Modifier.width(FlareSizes.spacingSm))
             BasicTextField(
                 value = query, onValueChange = { query = it }, singleLine = true,
-                textStyle = TextStyle(color = colors.textPrimary, fontSize = 14.sp),
+                textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg),
                 cursorBrush = SolidColor(colors.primary),
                 modifier = Modifier.weight(1f),
                 decorationBox = { inner ->
-                    if (query.isEmpty()) Text(searchPlaceholder, color = colors.textTertiary, fontSize = 14.sp)
+                    if (query.isEmpty()) Text(searchPlaceholder, color = colors.textTertiary, fontSize = FlareSizes.fontSizeLg)
                     inner()
                 },
             )
@@ -93,7 +88,7 @@ fun StartConversationDialog(
                     }.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(userId = c.id, displayName = c.name, size = 40.dp)
+                    Avatar(userId = c.id, displayName = c.name, size = FlareSizes.avatarSize)
                     Spacer(Modifier.width(FlareSizes.spacingMd))
                     Column(Modifier.weight(1f)) {
                         Text(c.name, color = colors.textPrimary)
@@ -112,17 +107,14 @@ fun StartConversationDialog(
             }
         }
         if (allowGroup) {
-            Button(
-                onClick = { onConfirm?.invoke(selected.toList()) },
-                enabled = selected.isNotEmpty() && !busy,
-                colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
-                modifier = Modifier.fillMaxWidth().padding(FlareSizes.spacingMd),
-            ) {
-                if (busy) {
-                    CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-                } else {
-                    Text(if (selected.isEmpty()) flareStrings().confirm else flareStrings().confirmCount(selected.size))
-                }
+            Box(Modifier.fillMaxWidth().padding(FlareSizes.spacingMd)) {
+                Button(
+                    label = if (selected.isEmpty()) strings.confirm else strings.confirmCount(selected.size),
+                    disabled = selected.isEmpty() || onConfirm == null,
+                    loading = busy,
+                    block = true,
+                    onClick = { onConfirm?.invoke(selected.toList()) },
+                )
             }
         }
     }

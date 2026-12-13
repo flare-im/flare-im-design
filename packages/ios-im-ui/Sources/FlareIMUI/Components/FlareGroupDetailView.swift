@@ -73,6 +73,8 @@ public struct FlareGroupDetail: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareFeedback) private var feedback
+    @ScaledMetric(relativeTo: .body) private var applicantSize = FlareSizes.fontSizeXl
+    @ScaledMetric(relativeTo: .footnote) private var requestMessageSize = FlareSizes.fontSizeMd
 
     // Edit sheets (name / announcement / nickname)
     @State private var editKind: EditKind?
@@ -231,7 +233,7 @@ public struct FlareGroupDetail: View {
         }
         // ── Transfer owner confirm (without a feedback host) ──
         .flareBottomSheet(item: $transferTarget, title: copy.transferOwner, titleHidden: true) { target in
-            DangerConfirmView(title: copy.transferOwner, description: String(format: copy.transferConfirm, target.name),
+            DangerConfirmView(title: copy.transferOwner, description: copy.transferDescription(for: target.name),
                               target: "", confirmText: labels.confirmTransfer ?? copy.transferOwner, cancelText: copy.cancel,
                               onConfirm: { transferTarget = nil; onTransferOwner?(target.id) },
                               onCancel: { transferTarget = nil })
@@ -607,11 +609,14 @@ public struct FlareGroupDetail: View {
                 } else {
                     List(joinRequests) { r in
                         HStack(spacing: FlareSizes.spacingMd) {
-                            AvatarView(userId: r.applicantId, displayName: r.applicantName, avatarURL: r.avatarURL, size: 36)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(r.applicantName).foregroundColor(colors.textPrimary)
+                            AvatarView(userId: r.applicantId, displayName: r.applicantName, avatarURL: r.avatarURL,
+                                       size: FlareSizes.avatarSize)
+                            VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
+                                Text(r.applicantName).font(.system(size: applicantSize, weight: .medium))
+                                    .foregroundColor(colors.textPrimary)
                                 if let message = r.message, !message.isEmpty {
-                                    Text(message).font(.footnote).foregroundColor(colors.textTertiary).lineLimit(1)
+                                    Text(message).font(.system(size: requestMessageSize))
+                                        .foregroundColor(colors.textTertiary).lineLimit(1)
                                 }
                             }
                             Spacer()

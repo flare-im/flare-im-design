@@ -6,7 +6,7 @@ import SwiftUI
 /// Spec: Message/ReadReceiptSheet (`ReadReceiptSheetView`), spec/read-receipt-vectors.json.
 ///
 /// - `readers` / `unread` are the members loaded so far (one page or more); the host holds both columns, so switching
-///   tabs emits nothing. `initialTab` picks the column shown first.
+///   tabs emits nothing. `initialTab` overrides the default of unread when anyone remains unread.
 /// - A tab's number is the summary count the host passes (`readCount` / `unreadCount`, from `receipt.readSummary`);
 ///   without one the tab has no number. It is never the length of a list, which may be one page.
 /// - `state`: `loading` draws the tabs over a spinner; `error` a notice with a retry key (`onRetry`) and no tabs;
@@ -47,14 +47,15 @@ public struct ReadReceiptSheetView: View {
     public init(readers: [Contact], unread: [Contact], readCount: Int? = nil, unreadCount: Int? = nil,
                 state: FlareReadReceiptState = .ready, readHasMore: Bool = false, unreadHasMore: Bool = false,
                 loadingMore: FlareReadReceiptColumn? = nil, loadMoreFailed: FlareReadReceiptColumn? = nil,
-                initialTab: FlareReadReceiptColumn = .read, dismissible: Bool = false,
+                initialTab: FlareReadReceiptColumn? = nil, dismissible: Bool = false,
                 onSelect: ((String) -> Void)? = nil, onClose: (() -> Void)? = nil,
                 onLoadMore: ((FlareReadReceiptColumn) -> Void)? = nil, onRetry: (() -> Void)? = nil) {
         self.readers = readers; self.unread = unread; self.readCount = readCount; self.unreadCount = unreadCount
         self.state = state; self.readHasMore = readHasMore; self.unreadHasMore = unreadHasMore
         self.loadingMore = loadingMore; self.loadMoreFailed = loadMoreFailed; self.dismissible = dismissible
         self.onSelect = onSelect; self.onClose = onClose; self.onLoadMore = onLoadMore; self.onRetry = onRetry
-        _active = State(initialValue: initialTab)
+        let hasUnread = unreadCount.map { $0 > 0 } ?? !unread.isEmpty
+        _active = State(initialValue: initialTab ?? (hasUnread ? .unread : .read))
     }
 
     /// The layout of the current inputs with `column` shown.

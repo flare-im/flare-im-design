@@ -1,17 +1,24 @@
-#if canImport(UIKit)
-import UIKit
-#endif
 import SwiftUI
 
 extension MessageListView {
     /// The long-press sheet of `message`: the menu source's entries (the pointer menu's too), the chosen action to
     /// `perform` and a reaction to `onReact`, each after `done` closes the sheet.
     static func menuSheet(_ message: FlareMessageData, menu: FlareMessageMenuSource,
-                          onReact: ((FlareMessageData, String) -> Void)?, done: @escaping () -> Void) -> MessageActionSheetView {
-        MessageActionSheetView(
-            availability: menu.availability(message) ?? FlareMessageActionAvailability(), content: message.content,
-            hiddenActions: menu.hiddenActions, actions: menu.extraActions(message), mediaSaved: menu.mediaSaved(message),
-            onAction: { id in done(); menu.perform(message, id) },
+                          strings: FlareStrings = .init(), onReact: ((FlareMessageData, String) -> Void)?,
+                          done: @escaping () -> Void) -> MessageActionSheetView {
+        let snapshot = menu.availability(message) ?? .init()
+        // Use the same resolved entries as the pointer menu, including this tile's position and locate label.
+        let entries = menu.entries(for: message, snapshot: snapshot, strings: strings)
+        return MessageActionSheetView(
+            availability: .init(canReact: snapshot.canReact), actions: entries,
+            selectedReactions: message.selectedReactions,
+            onAction: { id in
+                guard menu.entries(for: message, strings: strings)?.contains(where: {
+                    $0.id == id && $0.enabled
+                }) == true else { return }
+                done()
+                menu.perform(message, id)
+            },
             onReact: onReact.map { react in { emoji in done(); react(message, emoji) } })
     }
 
@@ -128,23 +135,30 @@ extension MessageListView {
 
     /// One custom accessibility action of a message row.
     struct RowAction: Identifiable {
-        enum Kind: String { case reply, menu, retry }
+        enum Kind: String { case reply, menu, retry, readReceipt }
         let kind: Kind
         let name: String
         let perform: () -> Void
         var id: String { kind.rawValue }
     }
 
-    /// The row's custom accessibility actions (`spec/message-receipt-vectors.json` rules.accessibilityLabel): reply,
+    /// The row's custom accessibility actions (`spec/message-receipt-vectors.json` markRules.labels): reply,
     /// open the menu, and retry while the viewer's message has failed — each only when the host handles it.
     static func accessibilityActions(_ message: FlareMessageData, currentUserId: String, strings: FlareStrings,
                                      reply: ((FlareMessageData) -> Void)?, menu: ((FlareMessageData) -> Void)?,
-                                     resend: ((FlareMessageData) -> Void)?) -> [RowAction] {
+                                     resend: ((FlareMessageData) -> Void)?,
+                                     conversationKind: FlareConversationKind = .single,
+                                     readReceipt: ((FlareMessageData) -> Void)? = nil) -> [RowAction] {
         var actions: [RowAction] = []
         if let reply { actions.append(RowAction(kind: .reply, name: strings.messageActionReply) { reply(message) }) }
         if let menu { actions.append(RowAction(kind: .menu, name: strings.more) { menu(message) }) }
         if let resend, message.senderId == currentUserId, message.receiptStatus == .failed {
             actions.append(RowAction(kind: .retry, name: strings.messageSendFailedRetry) { resend(message) })
+        }
+        if let readReceipt, flareMessageReceiptPresentation(
+            conversationKind: conversationKind, isSelf: message.senderId == currentUserId,
+            status: message.receiptStatus, readSummary: message.readSummary).ring != nil {
+            actions.append(RowAction(kind: .readReceipt, name: strings.messageReadRingOpen) { readReceipt(message) })
         }
         return actions
     }
@@ -396,6 +410,7 @@ struct RowSwipeReply: ViewModifier {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var gesture = FlareSwipeReplyGesture.none
+    @State private var seekBounds: CGRect?
 
     func body(content: Content) -> some View {
         if enabled {
@@ -410,6 +425,8 @@ struct RowSwipeReply: ViewModifier {
                     .padding(.leading, FlareSizes.spacingMd)
                     .accessibilityHidden(true)
                 content
+                    .coordinateSpace(name: VoiceSeekBounds.row)
+                    .onPreferenceChange(VoiceSeekBounds.self) { seekBounds = $0 }
                     .offset(x: direction == .rightToLeft ? -gesture.travel : gesture.travel)
             }
             #if os(iOS)
@@ -417,7 +434,7 @@ struct RowSwipeReply: ViewModifier {
                 // A UIKit pan that only begins on a mostly sideways drag and runs beside the timeline's scroll:
                 // since iOS 18 a SwiftUI drag on every row kept the scroll view's pan from starting, and a finger
                 // that went down on a row did not scroll the list.
-                row.gesture(SwipeReplyPan(changed: changed, ended: ended))
+                row.gesture(SwipeReplyPan(seekBounds: seekBounds, changed: changed, ended: ended))
             } else {
                 row.simultaneousGesture(drag)
             }
@@ -429,8 +446,14 @@ struct RowSwipeReply: ViewModifier {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: 12)
-            .onChanged { changed(dx: $0.translation.width, dy: $0.translation.height) }
-            .onEnded { ended(dx: $0.translation.width, dy: $0.translation.height) }
+            .onChanged {
+                guard seekBounds?.contains($0.startLocation) != true else { return }
+                changed(dx: $0.translation.width, dy: $0.translation.height)
+            }
+            .onEnded {
+                guard seekBounds?.contains($0.startLocation) != true else { return }
+                ended(dx: $0.translation.width, dy: $0.translation.height)
+            }
     }
 
     /// Following a finger is direct manipulation, not an animation; only the spring back to rest is animated, and
@@ -446,69 +469,6 @@ struct RowSwipeReply: ViewModifier {
         let armed = FlareSwipeReply.resolve(dx: dx, dy: dy, rtl: direction == .rightToLeft).armed
         withAnimation(reduceMotion ? nil : FlareMotion.fastAnimation) { gesture = .none }
         if armed { action() }
-    }
-}
-
-#if os(iOS)
-/// The swipe-to-reply drag as a UIKit pan: it begins only when the drag starts mostly sideways
-/// (``FlareSwipeReply/claims(dx:dy:)``) and is recognised together with the scroll view's own pan, so a vertical
-/// drag is the timeline's from its first point. Translations are in points, left to right, as a SwiftUI drag's are.
-@available(iOS 18.0, *)
-private struct SwipeReplyPan: UIGestureRecognizerRepresentable {
-    let changed: (CGFloat, CGFloat) -> Void
-    let ended: (CGFloat, CGFloat) -> Void
-
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
-
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
-        pan.delegate = context.coordinator
-        return pan
-    }
-
-    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
-        let travel = recognizer.translation(in: recognizer.view)
-        switch recognizer.state {
-        case .changed: changed(travel.x, travel.y)
-        case .ended: ended(travel.x, travel.y)
-        // A cancelled or failed drag replies to nothing; the row goes back to rest.
-        case .cancelled, .failed: ended(0, 0)
-        default: break
-        }
-    }
-
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
-            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
-            let velocity = pan.velocity(in: pan.view)
-            return FlareSwipeReply.claims(dx: velocity.x, dy: velocity.y)
-        }
-
-        func gestureRecognizer(_ recognizer: UIGestureRecognizer,
-                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-            true
-        }
-    }
-}
-#endif
-
-/// The list's long-press sheet, only for a list with a menu source: a list without one presents nothing of its own.
-struct MenuSheetHost<Sheet: View>: ViewModifier {
-    let enabled: Bool
-    @Binding var target: FlareMessageMenuTarget?
-    let title: String
-    let pendingReady: String?
-    let sheet: (FlareMessageMenuTarget) -> Sheet
-    let opened: (String) -> Void
-
-    func body(content: Content) -> some View {
-        if enabled {
-            content
-                .flareBottomSheet(item: $target, title: title, titleHidden: true) { sheet($0) }
-                .onChange(of: pendingReady) { id in if let id { opened(id) } }
-        } else {
-            content
-        }
     }
 }
 

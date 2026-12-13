@@ -15,6 +15,10 @@
  * `primaryAction` listener leads the action row as the primary key ("添加到通讯录"), and Message, when
  * handled, follows as a secondary key. It is not one of the footer's `extraActions`. While the host runs it,
  * `primaryActionBusy` puts a spinner in place of its icon and locks that key alone; `busy` still locks everything.
+ *
+ * The `after` slot holds host rows that belong under the profile card (a friend's moments), not behind 更多.
+ * `contextLines` are short host lines about how this profile was reached, under the signature: 「这是我」 on the user's
+ * own card, 「由 X 推荐」 for a shared card (P6-11). Empty lines are dropped; none by default.
  */
 import { useScreenLayout } from "../../shared/screenLayout";
 import { computed, getCurrentInstance } from "vue";
@@ -52,6 +56,8 @@ const props = defineProps<{
   description?: string;
   /** Host actions the kit cannot know about (report, share, an admin tool); drawn under the kit's own. */
   extraActions?: FlareDetailExtraAction[];
+  /** Short lines about where this profile was opened from (「这是我」, 「由 X 推荐」), under the signature. */
+  contextLines?: string[];
 }>();
 const emit = defineEmits<{
   /** The primary action (primaryActionLabel) was chosen. */
@@ -82,6 +88,7 @@ const avatarStatus = computed<"online" | "offline" | "busy">(() => {
   if (props.contact.presence === "busy" || props.contact.presence === "away") return "busy";
   return "offline";
 });
+const contextLines = computed(() => (props.contextLines ?? []).map((line) => line.trim()).filter(Boolean));
 const presenceLabel = computed(() =>
   props.contact.presence ? t(`contact.${props.contact.presence}`) : "",
 );
@@ -169,11 +176,14 @@ function onToggle(item: FlareSettingsItem, value: boolean) {
           <span class="dot" />{{ presenceLabel }}
         </div>
         <div v-if="contact.signature" class="flare-contact-detail__sig">{{ contact.signature }}</div>
+        <div v-for="line in contextLines" :key="line" class="flare-contact-detail__context">{{ line }}</div>
       </div>
     </div>
 
 
     <FlareSettingsList v-if="sections().length" class="flare-contact-detail__card" :sections="sections()" @select="onSelect" @toggle="onToggle" />
+    <!-- Host rows under the profile card, in the main area (a friend's 朋友的动态, P4-4). -->
+    <slot name="after" />
 
     <div v-if="extraActions?.length" class="flare-contact-detail__extra">
       <FlareButton
@@ -222,6 +232,7 @@ function onToggle(item: FlareSettingsItem, value: boolean) {
 .flare-contact-detail__presence.is-busy .dot { background: var(--flare-color-error); }
 .flare-contact-detail__presence.is-away .dot { background: var(--flare-color-warning); }
 .flare-contact-detail__sig { font-size: var(--flare-size-font-size-md); line-height: var(--flare-size-line-height-normal); color: var(--flare-color-text-secondary); overflow-wrap: anywhere; white-space: pre-wrap; }
+.flare-contact-detail__context { font-size: var(--flare-size-font-size-md); line-height: var(--flare-size-line-height-normal); color: var(--flare-color-text-tertiary); overflow-wrap: anywhere; }
 .flare-contact-detail__star {
   display: inline-flex; flex: none; align-items: center;
   color: var(--flare-color-primary-text);

@@ -72,37 +72,63 @@ void main() {
         ),
       );
       expect(find.byKey(FlareMessageStatus.doubleCheckKey), findsOneWidget);
+      // P5-6: a single chat's read check is named "对方已读", also on hover.
       expect(
-        find.bySemanticsLabel(const FlareStrings().messageRead),
+        find.bySemanticsLabel(const FlareStrings().messagePeerRead),
         findsOneWidget,
+      );
+      expect(
+        tester.widget<Tooltip>(find.byType(Tooltip)).message,
+        const FlareStrings().messagePeerRead,
       );
     });
 
-    testWidgets('failed shows the error glyph', (tester) async {
+    testWidgets('sent is named "已发送", also on hover', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const FlareMessageStatus(status: FlareMessageDeliveryStatus.sent),
+        ),
+      );
+      expect(
+        find.bySemanticsLabel(const FlareStrings().messageSent),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<Tooltip>(find.byType(Tooltip)).message,
+        const FlareStrings().messageSent,
+      );
+    });
+
+    testWidgets('failed shows the red round badge', (tester) async {
       await tester.pumpWidget(
         _host(
           const FlareMessageStatus(status: FlareMessageDeliveryStatus.failed),
         ),
       );
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byIcon(Icons.error_rounded), findsOneWidget);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.error_rounded)).color,
+        FlareColors.light.messageStatusFailed,
+      );
     });
 
-    testWidgets('pending shows a static clock', (tester) async {
+    testWidgets('pending shows three dots', (tester) async {
       await tester.pumpWidget(
         _host(
           const FlareMessageStatus(status: FlareMessageDeliveryStatus.pending),
         ),
       );
-      expect(find.byIcon(Icons.schedule_outlined), findsOneWidget);
+      expect(find.byIcon(flareIconMap['more']!), findsOneWidget);
     });
 
-    testWidgets('sending shows subtle progress', (tester) async {
+    testWidgets('sending shows a static clock', (tester) async {
       await tester.pumpWidget(
         _host(
           const FlareMessageStatus(status: FlareMessageDeliveryStatus.sending),
         ),
       );
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byIcon(flareIconMap['clock']!), findsOneWidget);
     });
 
     testWidgets('pending uses a static semantic state with reduced motion', (
@@ -122,7 +148,7 @@ void main() {
         ),
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byIcon(Icons.schedule_outlined), findsOneWidget);
+      expect(find.byIcon(flareIconMap['more']!), findsOneWidget);
     });
 
     testWidgets('failed + onResend is a tappable retry control', (
@@ -137,12 +163,12 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byIcon(Icons.error_rounded), findsOneWidget);
       expect(
         find.bySemanticsLabel(const FlareStrings().messageSendFailedRetry),
         findsOneWidget,
       );
-      await tester.tap(find.byIcon(Icons.error_outline));
+      await tester.tap(find.byIcon(Icons.error_rounded));
       expect(resent, 1);
       // Standalone, the retry control takes its full touch target.
       final target = tester.getSize(find.byKey(FlareMessageStatus.retryKey));

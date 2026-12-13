@@ -1,0 +1,19 @@
+{
+  "note": "Shared truth for laying out one message's actions in the four kits, used by the long-press sheet and the pointer menu alike (flare-im-engineering/designs/client-navigation.md, 消息操作与权限). layoutMessageMenu(actions) takes the legal action ids the SDK snapshot and the host allow, in any order, and returns three sections. quick: the first four ids found in quickPriority. danger: every id in dangerIds that is present, in dangerIds order; danger ids never enter quick. list: every other id, known ids in listOrder, then unknown ids (host or plugin extras) in their input order. An id appears once. Nothing is added to fill quick. The sheet draws quick as the icon row (one item centered, two to four equal), list as neutral rows, danger as its own red section at the bottom. The pointer menu draws the same three sections in order with separators, with the reaction row after quick when reactions are allowed.",
+  "quickPriority": ["resend", "reply", "forward", "save", "locate", "copy", "multiSelect", "pin", "unpin"],
+  "listOrder": ["edit", "save", "locate", "copy", "multiSelect", "preview", "mark", "pin", "pinSelf", "unpin", "scan", "report"],
+  "dangerIds": ["recall", "deleteSelf", "deleteForMembers"],
+  "cases": [
+    { "id": "received-image", "actions": ["reply", "forward", "save", "multiSelect", "pin", "scan", "report", "deleteSelf"], "expected": { "quick": ["reply", "forward", "save", "multiSelect"], "list": ["pin", "scan", "report"], "danger": ["deleteSelf"] } },
+    { "id": "saved-file-locates", "actions": ["reply", "forward", "locate", "multiSelect", "pin", "deleteSelf"], "expected": { "quick": ["reply", "forward", "locate", "multiSelect"], "list": ["pin"], "danger": ["deleteSelf"] } },
+    { "id": "own-text-recall-leaves-quick", "actions": ["reply", "forward", "recall", "copy", "multiSelect", "pin", "edit", "deleteSelf"], "expected": { "quick": ["reply", "forward", "copy", "multiSelect"], "list": ["edit", "pin"], "danger": ["recall", "deleteSelf"] } },
+    { "id": "not-forwardable-card", "actions": ["reply", "copy", "multiSelect", "pin", "deleteSelf"], "expected": { "quick": ["reply", "copy", "multiSelect", "pin"], "list": [], "danger": ["deleteSelf"] } },
+    { "id": "failed-online-resend-first", "actions": ["resend", "deleteSelf", "copy", "multiSelect"], "expected": { "quick": ["resend", "copy", "multiSelect"], "list": [], "danger": ["deleteSelf"] } },
+    { "id": "overflow-goes-to-list", "actions": ["reply", "forward", "save", "copy", "multiSelect", "unpin"], "expected": { "quick": ["reply", "forward", "save", "copy"], "list": ["multiSelect", "unpin"], "danger": [] } },
+    { "id": "group-admin-delete-separate", "actions": ["reply", "forward", "multiSelect", "report", "deleteSelf", "deleteForMembers"], "expected": { "quick": ["reply", "forward", "multiSelect"], "list": ["report"], "danger": ["deleteSelf", "deleteForMembers"] } },
+    { "id": "single-action-only", "actions": ["deleteSelf", "reply"], "expected": { "quick": ["reply"], "list": [], "danger": ["deleteSelf"] } },
+    { "id": "host-extras-keep-input-order", "actions": ["plugin.vote.close", "reply", "report", "plugin.vote.export"], "expected": { "quick": ["reply"], "list": ["report", "plugin.vote.close", "plugin.vote.export"], "danger": [] } },
+    { "id": "only-danger", "actions": ["recall"], "expected": { "quick": [], "list": [], "danger": ["recall"] } },
+    { "id": "empty", "actions": [], "expected": { "quick": [], "list": [], "danger": [] } }
+  ]
+}

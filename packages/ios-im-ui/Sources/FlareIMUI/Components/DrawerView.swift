@@ -5,8 +5,7 @@ import SwiftUI
 /// The whole layer: scrim, docked panel, header, content and footer. Spec: Overlay/Drawer (`DrawerView`).
 ///
 /// Present it with ``SwiftUI/View/flareDrawer(isPresented:title:titleHidden:label:placement:width:dismissible:showClose:showBack:navigable:compactFallback:actions:footer:onBack:onDismiss:content:)``
-/// (a clear full-screen cover on iOS 16.4+, above tab bars, split columns and navigation bars; a system sheet on
-/// earlier iOS and on macOS, where it draws no scrim). On the phone form factor hosts show the same content as a
+/// over its kit scrim. On the phone form factor hosts can show the content as a
 /// page instead (`compactFallback: .push`).
 ///
 /// - The panel is ``FlareSizes/componentSheetWidth`` wide by default (`width` overrides), clamped so a
@@ -14,8 +13,8 @@ import SwiftUI
 ///   (Vue's phone form). `end` / `start` follow the layout direction.
 /// - Header: [back] title … [actions] [close]; none when there is no visible title, no actions, no back and
 ///   `showClose` is false (page content that brings its own header). `footer` sits under the content.
-/// - `navigable` wraps the content in a `NavigationStack` (it pushes with `navigationDestination` and titles
-///   itself with `navigationTitle`); the kit header is not drawn and close is the root page's primary action.
+/// - `navigable` wraps the content in a `NavigationStack`. The kit draws the root's title and close action.
+///   A pushed page owns its own header and returns to the root before the drawer closes.
 /// - Escape and the VoiceOver escape gesture first use a visible `FlareScreen`'s back action; otherwise they step
 ///   back (`onBack`) while `showBack`, else close. A screen with back owns the header; the scrim and the
 ///   close button close — all only while `dismissible` and no content raised
@@ -40,7 +39,6 @@ public struct DrawerView<Content: View>: View {
     @State private var locked = false
     @State private var pageHeader: FlareSurfaceHeaderClaim?
     @Environment(\.flareLayerVisible) private var visible
-    @Environment(\.flareLayerChromeless) private var chromeless
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -58,29 +56,21 @@ public struct DrawerView<Content: View>: View {
     }
 
     public var body: some View {
-        Group {
-            if chromeless {
-                panel(width: nil, rounded: false)
-            } else {
-                GeometryReader { proxy in
-                    let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-                    let window = proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing
-                    let preferred = width ?? FlareSizes.componentSheetWidth
-                    ZStack(alignment: FlareOverlayRules.alignment(placement)) {
-                        FlareOverlayScrim(color: colors.scrim, visible: visible, onTap: dismissAllowed ? onClose : nil)
-                        if visible {
-                            panel(width: FlareOverlayRules.drawerWidth(requested: preferred, window: window),
-                                  rounded: !FlareOverlayRules.drawerFillsWindow(window))
-                                .transition(.move(edge: FlareOverlayRules.edge(placement)))
-                        }
-                    }
-                    .frame(width: proxy.size.width, height: proxy.size.height)
+        GeometryReader { proxy in
+            let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+            let window = proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing
+            ZStack(alignment: FlareOverlayRules.alignment(placement)) {
+                FlareOverlayScrim(color: colors.scrim, visible: visible, onTap: dismissAllowed ? onClose : nil)
+                if visible {
+                    panel(width: FlareOverlayRules.drawerWidth(requested: width, window: window),
+                          rounded: !FlareOverlayRules.drawerFillsWindow(window))
+                        .transition(.move(edge: FlareOverlayRules.edge(placement)))
                 }
             }
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .onPreferenceChange(FlareLayerDismissDisabledKey.self) { locked = $0 }
         .onPreferenceChange(FlareSurfaceHeaderKey.self) { pageHeader = $0 }
-        .interactiveDismissDisabled(!dismissAllowed)
     }
 
     private var dismissAllowed: Bool {
@@ -106,7 +96,28 @@ public struct DrawerView<Content: View>: View {
         }
     }
 
-    private func panel(width: CGFloat?, rounded: Bool) -> some View {
+    @ViewBuilder private var rootHeader: some View {
+        if pageHeader == nil && FlareOverlayRules.showsHeader(visibleTitle: visibleTitle != nil, hasActions: actions != nil,
+                                                             showBack: backOffered, showClose: showClose) {
+            if navigable, let visibleTitle {
+                FlarePageHeader(title: visibleTitle, back: backOffered ? onBack : nil,
+                                backDisabled: !dismissAllowed, actions: rootActions)
+            } else {
+                FlareOverlayHeader(title: visibleTitle, showBack: backOffered, showClose: showClose,
+                                   actions: actions, enabled: dismissAllowed, onBack: onBack, onClose: onClose)
+            }
+        }
+    }
+
+    @ViewBuilder private var rootActions: some View {
+        if let actions { actions }
+        if showClose {
+            IconButtonView(icon: "close", accessibilityLabel: strings.close,
+                           disabled: !dismissAllowed, action: onClose)
+        }
+    }
+
+    private func panel(width: CGFloat, rounded: Bool) -> some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let roundsLeft = FlareOverlayRules.roundsLeftCorners(placement, layoutDirection: layoutDirection)
         let ground = FlareSideRoundedRectangle(radius: rounded ? FlareSizes.radiusXl : 0, roundsLeft: roundsLeft)
@@ -115,21 +126,11 @@ public struct DrawerView<Content: View>: View {
                 NavigationStack {
                     content
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                        .toolbar {
-                            ToolbarItem(placement: .primaryAction) {
-                                if showClose {
-                                    IconButtonView(icon: "close", accessibilityLabel: strings.close,
-                                                   disabled: !dismissAllowed, action: onClose)
-                                }
-                            }
-                        }
+                        .safeAreaInset(edge: .top, spacing: .zero) { rootHeader }
+                        .flareStackChromeHidden()
                 }
             } else {
-                if pageHeader == nil && FlareOverlayRules.showsHeader(visibleTitle: visibleTitle != nil, hasActions: actions != nil,
-                                                 showBack: backOffered, showClose: showClose) {
-                    FlareOverlayHeader(title: visibleTitle, showBack: backOffered, showClose: showClose,
-                                       actions: actions, enabled: dismissAllowed, onBack: onBack, onClose: onClose)
-                }
+                rootHeader
                 content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             if let footer {
@@ -154,10 +155,8 @@ public struct DrawerView<Content: View>: View {
 }
 
 public extension View {
-    /// Presents a ``DrawerView`` with `content` while `isPresented`: over a clear full-screen cover on iOS 16.4+
-    /// (the kit draws the scrim and slides the panel in from its edge; reduced motion shows it at once), a
-    /// system sheet on earlier iOS and on macOS. The scrim, Escape, the close button, a `dismiss()` from inside or
-    /// setting `isPresented` to false close it; `onDismiss` runs once it is gone.
+    /// Presents a ``DrawerView`` over a kit scrim while `isPresented`. The scrim, Escape, the close
+    /// button, `flareLayerDismiss` or setting `isPresented` to false close it. `onDismiss` runs once it is gone.
     ///
     /// With `compactFallback: .push`, on the phone form factor (``SwiftUI/EnvironmentValues/flareCompactOverlays``,
     /// resolved when it opens) the content is pushed as a page onto the enclosing `NavigationStack` instead — one
@@ -258,7 +257,7 @@ struct FlareDrawerPresenter<DrawerContent: View>: ViewModifier {
         let fallback = compactFallback
         content.modifier(FlareLayerPresenter(
             isPresented: $isPresented, presence: presence, coverKind: .drawer, registers: true,
-            dismissible: dismissible, compact: nil, allowsPush: fallback == .push,
+            compact: nil, allowsPush: fallback == .push,
             resolve: { compact in FlareOverlayRules.drawerForm(fallback, compact: compact) },
             onDismiss: onDismiss,
             sheetLayer: { EmptyView() },
@@ -276,9 +275,20 @@ struct FlareDrawerPresenter<DrawerContent: View>: ViewModifier {
     @ViewBuilder
     private var pushedPage: some View {
         if let title, !title.isEmpty, !navigable {
-            drawerContent().navigationTitle(title)
+            drawerContent().flareScreenHeader(title)
         } else {
-            drawerContent()
+            drawerContent().flareStackChromeHidden()
         }
+    }
+}
+
+extension FlareOverlayRules {
+    /// The drawer panel's width: the whole window up to ``drawerFullWidthMax`` (Vue `@media (max-width: 640px)`),
+    /// else the requested width (default ``FlareSizes/componentSheetWidth``), clamped so a touch-target-wide strip
+    /// of scrim always remains beside it.
+    static func drawerWidth(requested: CGFloat?, window: CGFloat) -> CGFloat {
+        if drawerFillsWindow(window) { return max(.zero, window) }
+        let preferred = requested ?? FlareSizes.componentSheetWidth
+        return max(.zero, min(preferred, window - FlareSizes.touchTarget))
     }
 }

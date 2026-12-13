@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
@@ -128,7 +126,7 @@ fun InviteCodeField(
             if (state == FlareInviteCodeFieldState.Checking) {
                 Spacer(Modifier.height(FlareSizes.spacing2xs))
                 Row(statusModifier, verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(FlareSizes.iconSizeSm), strokeWidth = 2.dp, color = colors.textSecondary)
+                    BusySpinner(FlareSizes.iconSizeSm, colors.textSecondary, flareStrings().loading)
                     Spacer(Modifier.width(FlareSizes.spacing2xs))
                     Text(strings.inviteCodeChecking, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp)
                 }

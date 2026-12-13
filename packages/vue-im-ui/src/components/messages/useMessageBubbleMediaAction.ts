@@ -41,7 +41,7 @@ export function useMessageBubbleMediaAction(
   }
 
   function mediaActionModel(id: MessageMenuMediaAction): MediaHoverActionModel {
-    if (id === "openMediaFolder") {
+    if (id === "locate") {
       return {
         id,
         action: "openFolder",
@@ -64,7 +64,7 @@ export function useMessageBubbleMediaAction(
   function mediaStateModel(state: MessageMediaDownloadUiState): MediaHoverActionModel | null {
     if (state === "downloading") {
       return {
-        id: "downloadMedia",
+        id: "save",
         action: null,
         label: t("messageMenu.downloadingMedia"),
         icon: RefreshOutline,
@@ -73,20 +73,29 @@ export function useMessageBubbleMediaAction(
     }
     // Saved: the key shows the file in its folder, never a spent "downloaded" tick.
     if (state === "downloaded" || state === "openFolder") {
-      return mediaActionModel("openMediaFolder");
+      return mediaActionModel("locate");
     }
     return null;
   }
 
-  const resolvedMediaActionId = computed<MessageMenuMediaAction | null>(() => {
+  function mediaActionIdFor(pictureIndex?: number): MessageMenuMediaAction | null {
     if (!showMenuChrome.value) return null;
     const merged = mergeMessageMenuConfig(props.menuConfig);
-    const ctx = buildMessageMenuContext(props.message, props.currentUserId);
+    const ctx = buildMessageMenuContext(props.message, props.currentUserId, pictureIndex);
     if (!ctx.hasDownloadableMedia) return null;
     const id = merged.resolveMediaAction?.(ctx);
     if (!id || !isMessageMenuActionEnabled(merged, id, ctx)) return null;
     return id;
-  });
+  }
+  const resolvedMediaActionId = computed(() => mediaActionIdFor());
+  /**
+   * P6-8: what the host's save offers for one album picture — its download, or its folder once saved — so the
+   * album's preview saves and locates through the app as the menu does. Null when the host offers no save.
+   */
+  function pictureMediaAction(index: number): "download" | "openFolder" | null {
+    const id = mediaActionIdFor(index);
+    return id === "locate" ? "openFolder" : id === "save" ? "download" : null;
+  }
 
   const messagePlatform = useFlarePlatformSafe();
   const mediaHoverAction = computed<MediaHoverActionModel | null>(() => {
@@ -113,5 +122,13 @@ export function useMessageBubbleMediaAction(
     if (stateModel) return stateModel;
     return resolvedMediaActionId.value ? mediaActionModel(resolvedMediaActionId.value) : null;
   });
-  return { mediaHoverAction, mediaActionClassNames, fileInlineMediaAction };
+  // P6-8: a saved file that is no longer there, or a download that failed, is said on the message itself with the
+  // way back (save again, retry); never as a toast. Both run the download again.
+  const mediaIssue = computed(() => {
+    const state = props.mediaDownloadState;
+    if (state === "moved") return { state, label: t("common.fileMoved"), action: t("common.resave") };
+    if (state === "failed") return { state, label: t("common.downloadFailed"), action: t("common.retry") };
+    return null;
+  });
+  return { mediaHoverAction, mediaActionClassNames, fileInlineMediaAction, mediaIssue, pictureMediaAction };
 }

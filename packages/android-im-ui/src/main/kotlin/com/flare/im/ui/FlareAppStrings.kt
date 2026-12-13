@@ -233,9 +233,6 @@ class FlareAppStrings private constructor(
     /** 登录 · Sign in */
     val authLoginAndSync: String get() = text("auth.loginAndSync")
 
-    /** 登录失败，请稍后重试 · Sign-in failed. Try again later. */
-    val authLoginFailed: String get() = text("auth.loginFailed")
-
     /** 登录成功 · Signed in */
     val authLoginSuccess: String get() = text("auth.loginSuccess")
 
@@ -298,9 +295,6 @@ class FlareAppStrings private constructor(
 
     /** Flare 账号 · Flare account */
     val authRestoreAria: String get() = text("auth.restoreAria")
-
-    /** 暂时连不上消息服务，请稍后重新登录 · Messaging is temporarily unavailable. Sign in again later. */
-    val authRestoreOffline: String get() = text("auth.restoreOffline")
 
     /** 已恢复登录状态 · Session restored */
     val authRestored: String get() = text("auth.restored")
@@ -404,11 +398,20 @@ class FlareAppStrings private constructor(
     /** 名片已失效 · This contact card is no longer valid */
     val cardExpired: String get() = text("card.expired")
 
+    /** 这是我 · This is you */
+    val cardIsMe: String get() = text("card.isMe")
+
     /** 通过名片添加，由 {name} 推荐 · Added from a contact card shared by {name} */
     fun cardReferredBy(name: Any): String = format("card.referredBy", "name" to name)
 
+    /** 已申请添加 · Request sent */
+    val cardRequested: String get() = text("card.requested")
+
     /** 只能分享好友的名片 · You can only share your friends' contact cards */
     val cardScopeFriends: String get() = text("card.scopeFriends")
+
+    /** 由 {name} 推荐 · Shared by {name} */
+    fun cardSharedBy(name: Any): String = format("card.sharedBy", "name" to name)
 
     /** 群公告加载失败 · Could not load the group announcement */
     val chatAnnouncementLoadFailed: String get() = text("chat.announcementLoadFailed")
@@ -493,9 +496,6 @@ class FlareAppStrings private constructor(
 
     /** 已删除所选消息 · Selected messages deleted */
     val chatDeletedSelection: String get() = text("chat.deletedSelection")
-
-    /** 文件暂时无法下载，请稍后重试 · This file cannot be downloaded right now. Try again later. */
-    val chatDownloadFailed: String get() = text("chat.downloadFailed")
 
     /** 已保存到「下载」文件夹 · Saved to Downloads */
     val chatDownloadSaved: String get() = text("chat.downloadSaved")
@@ -773,9 +773,6 @@ class FlareAppStrings private constructor(
     /** 保存文件 · Save file */
     val chatSaveFile: String get() = text("chat.saveFile")
 
-    /** 文件已被删除或移动，请重新下载 · The file was deleted or moved. Download it again. */
-    val chatSavedFileMissing: String get() = text("chat.savedFileMissing")
-
     /** 已保存在「{location}」文件夹：{name} · Saved in the “{location}” folder: {name} */
     fun chatSavedInFolder(location: Any, name: Any): String = format("chat.savedInFolder", "location" to location, "name" to name)
 
@@ -977,14 +974,8 @@ class FlareAppStrings private constructor(
     /** 只清空本机上的消息，对方不受影响。 · Only messages on this device are cleared. The other side is unaffected. */
     val chatsClearHistoryDescription: String get() = text("chats.clearHistoryDescription")
 
-    /** 发起群聊 · New group */
-    val chatsCreateGroup: String get() = text("chats.createGroup")
-
     /** 会话和本机上的消息会一起删除。 · The conversation and its messages on this device are deleted together. */
     val chatsDeleteDescription: String get() = text("chats.deleteDescription")
-
-    /** 从好友里选一个人开始聊天。 · Pick a friend to start chatting. */
-    val chatsEmptyDescription: String get() = text("chats.emptyDescription")
 
     /** 看全部 · View all */
     val chatsEmptyFilterAction: String get() = text("chats.emptyFilterAction")
@@ -1001,17 +992,14 @@ class FlareAppStrings private constructor(
     /** 会话 · Conversations */
     val chatsListLabel: String get() = text("chats.listLabel")
 
-    /** 新建 · New */
-    val chatsNewMenu: String get() = text("chats.newMenu")
+    /** 消息未能载入 · Couldn't load messages */
+    val chatsLoadFailed: String get() = text("chats.loadFailed")
 
     /** {name}：{text} · {name}: {text} */
     fun chatsPreviewFromSender(name: Any, text: Any): String = format("chats.previewFromSender", "name" to name, "text" to text)
 
     /** 刷新 · Refresh */
     val chatsRefresh: String get() = text("chats.refresh")
-
-    /** 会话列表暂时无法刷新 · Can't refresh conversations right now */
-    val chatsRefreshFailed: String get() = text("chats.refreshFailed")
 
     /** 发起聊天 · New chat */
     val chatsStartChat: String get() = text("chats.startChat")
@@ -1034,8 +1022,20 @@ class FlareAppStrings private constructor(
     /** 搜索好友 · Search contacts */
     val chatsStartChatSearchPlaceholder: String get() = text("chats.startChatSearchPlaceholder")
 
+    /** 同步完成 · Sync complete */
+    val chatsSyncComplete: String get() = text("chats.syncComplete")
+
     /** 会话 · Chat */
     val chatsUntitledConversation: String get() = text("chats.untitledConversation")
+
+    /** 暂时无法更新 · Can't update right now */
+    val chatsUpdateFailed: String get() = text("chats.updateFailed")
+
+    /** 查看全部 · View all */
+    val chatsViewAll: String get() = text("chats.viewAll")
+
+    /** 和朋友聊起来 · Start chatting with friends */
+    val chatsWelcomeTitle: String get() = text("chats.welcomeTitle")
 
     /** 请检查网络后重试。 · Check your network and try again. */
     val commonCheckNetwork: String get() = text("common.checkNetwork")
@@ -1271,6 +1271,12 @@ class FlareAppStrings private constructor(
     /** 或直接填写对方的用户 ID · Or enter the other person's user ID */
     val contactsDirectUserIdHint: String get() = text("contacts.directUserIdHint")
 
+    /** 朋友的动态 · Friend’s moments */
+    val contactsFriendMoments: String get() = text("contacts.friendMoments")
+
+    /** 更多 · More */
+    val contactsFriendMore: String get() = text("contacts.friendMore")
+
     /** 选择一个群聊 · Pick a group */
     val contactsGroupDetailResting: String get() = text("contacts.groupDetailResting")
 
@@ -1283,14 +1289,14 @@ class FlareAppStrings private constructor(
     /** 群聊列表没有刷新 · Group list didn't refresh */
     val contactsGroupsStale: String get() = text("contacts.groupsStale")
 
+    /** 跳到 {letter} · Jump to {letter} */
+    fun contactsIndexLetter(letter: Any): String = format("contacts.indexLetter", "letter" to letter)
+
     /** 加入群聊 · Join group */
     val contactsJoinGroup: String get() = text("contacts.joinGroup")
 
     /** 好友列表加载失败 · Couldn't load contacts */
     val contactsLoadFailed: String get() = text("contacts.loadFailed")
-
-    /** 通讯录加载失败 · Could not load contacts */
-    val contactsLoadFailedShort: String get() = text("contacts.loadFailedShort")
 
     /** 正在加载黑名单 · Loading blocklist */
     val contactsLoadingBlocked: String get() = text("contacts.loadingBlocked")
@@ -1313,12 +1319,6 @@ class FlareAppStrings private constructor(
     /** 附言 · Message */
     val contactsMessageLabel: String get() = text("contacts.messageLabel")
 
-    /** 新的联系人 · New contacts */
-    val contactsNewContacts: String get() = text("contacts.newContacts")
-
-    /** 暂无新的联系人 · No new contacts */
-    val contactsNewContactsEmpty: String get() = text("contacts.newContactsEmpty")
-
     /** 新的好友 · New friends */
     val contactsNewFriends: String get() = text("contacts.newFriends")
 
@@ -1340,11 +1340,17 @@ class FlareAppStrings private constructor(
     /** 联系人 · Contacts */
     val contactsPanelLabel: String get() = text("contacts.panelLabel")
 
+    /** 待审批 {count} · Pending approval {count} */
+    fun contactsPendingApproval(count: Any): String = format("contacts.pendingApproval", "count" to count)
+
     /** 已有待处理的好友申请 · A friend request is already pending */
     val contactsPendingRequestExists: String get() = text("contacts.pendingRequestExists")
 
     /** 隐私设置 · Privacy settings */
     val contactsPrivacySettings: String get() = text("contacts.privacySettings")
+
+    /** 收到的 · Received */
+    val contactsReceived: String get() = text("contacts.received")
 
     /** 收到的申请 · Received requests */
     val contactsReceivedRequests: String get() = text("contacts.receivedRequests")
@@ -1384,6 +1390,9 @@ class FlareAppStrings private constructor(
 
     /** 选择一位联系人 · Select a contact */
     val contactsSelectContactTitle: String get() = text("contacts.selectContactTitle")
+
+    /** 发出的 · Sent */
+    val contactsSent: String get() = text("contacts.sent")
 
     /** 我发出的申请 · Sent requests */
     val contactsSentRequests: String get() = text("contacts.sentRequests")
@@ -1760,17 +1769,11 @@ class FlareAppStrings private constructor(
     /** 搜索已加入的群聊 · Search joined groups */
     val groupDirectorySearch: String get() = text("groupDirectory.search")
 
-    /** 请先添加联系人 · Add contacts first */
-    val groupsAddContactsFirst: String get() = text("groups.addContactsFirst")
-
     /** 申请加入群组 · Request to join group */
     val groupsApplyToJoin: String get() = text("groups.applyToJoin")
 
     /** 创建群 · Create group */
     val groupsCreate: String get() = text("groups.create")
-
-    /** 群组未能创建，请重试 · Could not create the group. Try again. */
-    val groupsCreateFailed: String get() = text("groups.createFailed")
 
     /** 群已创建 · Group created */
     val groupsCreated: String get() = text("groups.created")
@@ -1808,12 +1811,6 @@ class FlareAppStrings private constructor(
     /** 群聊列表加载失败 · Couldn't load groups */
     val groupsLoadFailed: String get() = text("groups.loadFailed")
 
-    /** 群名称 · Group name */
-    val groupsNameLabel: String get() = text("groups.nameLabel")
-
-    /** 暂无好友可邀请 · No friends available to invite */
-    val groupsNoFriendsToInvite: String get() = text("groups.noFriendsToInvite")
-
     /** 无匹配好友 · No matching friends */
     val groupsNoMatchingFriends: String get() = text("groups.noMatchingFriends")
 
@@ -1829,17 +1826,11 @@ class FlareAppStrings private constructor(
     /** 群组列表未能刷新，请重试 · Could not refresh groups. Try again. */
     val groupsRefreshFailed: String get() = text("groups.refreshFailed")
 
-    /** 搜索好友昵称 · Search friend names */
-    val groupsSearchFriends: String get() = text("groups.searchFriends")
-
     /** 搜索公开群 · Search public groups */
     val groupsSearchPublic: String get() = text("groups.searchPublic")
 
     /** 进入群聊，或管理成员、公告与权限 · Open the group chat or manage members, announcements and permissions */
     val groupsSelectDescription: String get() = text("groups.selectDescription")
-
-    /** 选择一个群组 · Select a group */
-    val groupsSelectTitle: String get() = text("groups.selectTitle")
 
     /** 已选 {count} 位好友（可不选，创建后再邀请） · {count} friends selected (optional; you can invite them later) */
     fun groupsSelectedFriends(count: Any): String = format("groups.selectedFriends", "count" to count)
@@ -1873,9 +1864,6 @@ class FlareAppStrings private constructor(
 
     /** 请检查网络后重试。 · Check your network and try again. */
     val inviteRetryHint: String get() = text("invite.retryHint")
-
-    /** 邀请码 · 团队人数 · 我邀请的人 · Invite code · team size · people you invited */
-    val inviteSettingsDetail: String get() = text("invite.settingsDetail")
 
     /** 邀请码无效或已失效，请核对后重试 · The invite code is invalid or no longer active */
     val inviteFlowCodeInvalid: String get() = text("inviteFlow.codeInvalid")
@@ -1991,6 +1979,9 @@ class FlareAppStrings private constructor(
     /** 加入群聊 · Join a group */
     val joinGroupSheetTitleFallback: String get() = text("joinGroup.sheetTitleFallback")
 
+    /** 全部服务 · All services */
+    val meAllServices: String get() = text("me.allServices")
+
     /** 头像没有更新，请重试。 · Avatar not updated. Try again. */
     val meAvatarUpdateFailed: String get() = text("me.avatarUpdateFailed")
 
@@ -2000,11 +1991,14 @@ class FlareAppStrings private constructor(
     /** 从左侧选择个人资料、设置或应用服务 · Select your profile, a setting or an app service on the left */
     val meChooseFeatureHint: String get() = text("me.chooseFeatureHint")
 
-    /** 常用功能 · Quick access */
-    val meCommonFeatures: String get() = text("me.commonFeatures")
-
     /** 编辑资料 · Edit profile */
     val meEditProfile: String get() = text("me.editProfile")
+
+    /** 我的动态 · My moments */
+    val meMyMoments: String get() = text("me.myMoments")
+
+    /** 我的二维码 · My QR code */
+    val meMyQrCode: String get() = text("me.myQrCode")
 
     /** 你的账号在新设备登录：{where} · Your account signed in on a new device: {where} */
     fun meNewDeviceLogin(where: Any): String = format("me.newDeviceLogin", "where" to where)
@@ -2036,8 +2030,14 @@ class FlareAppStrings private constructor(
     /** 举报记录没有刷新 · Reports didn't refresh */
     val meReportsStale: String get() = text("me.reportsStale")
 
-    /** 应用服务 · App services */
-    val meServices: String get() = text("me.services")
+    /** 搜索服务 · Search services */
+    val meSearchServices: String get() = text("me.searchServices")
+
+    /** 常用服务 · Frequent services */
+    val meServicesHeading: String get() = text("me.servicesHeading")
+
+    /** 服务列表未载入 · Services couldn’t be loaded */
+    val meServicesLoadFailed: String get() = text("me.servicesLoadFailed")
 
     /** 无法加载登录设备，请重试。 · Couldn't load your devices. Try again. */
     val meSessionsLoadFailed: String get() = text("me.sessionsLoadFailed")
@@ -2324,9 +2324,6 @@ class FlareAppStrings private constructor(
     /** 所在位置 · Where are you? */
     val momentsLocationPlaceholder: String get() = text("moments.locationPlaceholder")
 
-    /** 位置 · Location */
-    val momentsLocationTitle: String get() = text("moments.locationTitle")
-
     /** 操作未完成，请重试 · Could not complete the action. Try again. */
     val momentsOperationFailed: String get() = text("moments.operationFailed")
 
@@ -2386,9 +2383,6 @@ class FlareAppStrings private constructor(
 
     /** 此应用不支持插件请求的这项能力 · This app doesn't offer what the plugin asked for */
     val pluginCapabilityNativeUnavailable: String get() = text("pluginCapability.nativeUnavailable")
-
-    /** 插件权限 · Plugin permissions */
-    val pluginCapabilityPermissions: String get() = text("pluginCapability.permissions")
 
     /** 还没有插件获得长期权限 · No plugin has a lasting permission */
     val pluginCapabilityPermissionsEmpty: String get() = text("pluginCapability.permissionsEmpty")
@@ -2591,9 +2585,6 @@ class FlareAppStrings private constructor(
     /** 缓存没有清除，请重试 · Could not clear the cache. Try again. */
     val profileClearCacheFailed: String get() = text("profile.clearCacheFailed")
 
-    /** IM 已连接 · IM connected */
-    val profileConnected: String get() = text("profile.connected")
-
     /** 已连接 · Connected */
     val profileConnectedShort: String get() = text("profile.connectedShort")
 
@@ -2606,8 +2597,14 @@ class FlareAppStrings private constructor(
     /** 复制 token · Copy token */
     val profileCopyToken: String get() = text("profile.copyToken")
 
-    /** 数据 · Data */
-    val profileData: String get() = text("profile.data")
+    /** 放弃 · Discard */
+    val profileDiscardConfirm: String get() = text("profile.discardConfirm")
+
+    /** 修改的资料还没有保存。 · Your profile changes have not been saved. */
+    val profileDiscardDescription: String get() = text("profile.discardDescription")
+
+    /** 放弃修改？ · Discard changes? */
+    val profileDiscardTitle: String get() = text("profile.discardTitle")
 
     /** 未连接 · Disconnected */
     val profileDisconnectedShort: String get() = text("profile.disconnectedShort")
@@ -2636,11 +2633,11 @@ class FlareAppStrings private constructor(
     /** 不让他看 / 不看他 · Hide mine / Hide theirs */
     val profileHideAndMute: String get() = text("profile.hideAndMute")
 
-    /** 昵称、头像、签名与账号标识 · Name, avatar, bio and account identity */
-    val profileIdentityHint: String get() = text("profile.identityHint")
-
     /** IM 连接 · IM connection */
     val profileImConnection: String get() = text("profile.imConnection")
+
+    /** 继续编辑 · Keep editing */
+    val profileKeepEditing: String get() = text("profile.keepEditing")
 
     /** 语言 · Language */
     val profileLanguage: String get() = text("profile.language")
@@ -2653,9 +2650,6 @@ class FlareAppStrings private constructor(
 
     /** 最近三天 · Last three days */
     val profileLastThreeDays: String get() = text("profile.lastThreeDays")
-
-    /** 本地数据状态 · Local data status */
-    val profileLocalDataStatus: String get() = text("profile.localDataStatus")
 
     /** 图片与文件缓存 · Image and file cache */
     val profileMediaCache: String get() = text("profile.mediaCache")
@@ -2678,9 +2672,6 @@ class FlareAppStrings private constructor(
     /** 我的资料 · My profile */
     val profileMyProfile: String get() = text("profile.myProfile")
 
-    /** 昵称 · 签名 · Name · Bio */
-    val profileNameAndBio: String get() = text("profile.nameAndBio")
-
     /** 好友列表中展示 · Shown in friends' contact lists */
     val profileNicknameHint: String get() = text("profile.nicknameHint")
 
@@ -2698,9 +2689,6 @@ class FlareAppStrings private constructor(
 
     /** 隐私设置没有保存，请重试 · Could not save privacy settings. Try again. */
     val profilePrivacySaveFailed: String get() = text("profile.privacySaveFailed")
-
-    /** 隐私与安全 · Privacy and security */
-    val profilePrivacySecurity: String get() = text("profile.privacySecurity")
 
     /** 处理进度 · Processing status */
     val profileProcessingStatus: String get() = text("profile.processingStatus")
@@ -2728,9 +2716,6 @@ class FlareAppStrings private constructor(
 
     /** 资料已保存 · Profile saved */
     val profileSaved: String get() = text("profile.saved")
-
-    /** 扫码添加好友 · Scan to add friend */
-    val profileScanToAdd: String get() = text("profile.scanToAdd")
 
     /** 缓存与同步 · Storage and sync */
     val profileStorageSync: String get() = text("profile.storageSync")
@@ -3212,9 +3197,6 @@ class FlareAppStrings private constructor(
     /** 群聊 · Group */
     val reportTargetGroup: String get() = text("report.targetGroup")
 
-    /** 举报对象 · Report target */
-    val reportTargetLabel: String get() = text("report.targetLabel")
-
     /** 消息 · Message */
     val reportTargetMessage: String get() = text("report.targetMessage")
 
@@ -3226,6 +3208,24 @@ class FlareAppStrings private constructor(
 
     /** 用户 · User */
     val reportTargetUser: String get() = text("report.targetUser")
+
+    /** 登录状态已失效 · Your sign-in has expired */
+    val restoreExpiredTitle: String get() = text("restore.expiredTitle")
+
+    /** 暂时无法恢复登录 · Can't restore sign-in right now */
+    val restoreFailedTitle: String get() = text("restore.failedTitle")
+
+    /** 正在恢复账号 · Restoring your account */
+    val restoreInProgress: String get() = text("restore.inProgress")
+
+    /** 重新登录 · Sign in again */
+    val restoreSignInAgain: String get() = text("restore.signInAgain")
+
+    /** 恢复时间较长，仍在尝试 · This is taking longer than usual. Still trying */
+    val restoreSlow: String get() = text("restore.slow")
+
+    /** 使用其他账号登录 · Sign in with another account */
+    val restoreSwitchAccount: String get() = text("restore.switchAccount")
 
     /** 已拉黑 · Blocked */
     val sdkBlockedStatus: String get() = text("sdk.blockedStatus")
@@ -3251,17 +3251,11 @@ class FlareAppStrings private constructor(
     /** 搜索失败 · Search failed */
     val searchFailed: String get() = text("search.failed")
 
-    /** 搜索失败，请重试 · Search failed. Try again. */
-    val searchFailedRetry: String get() = text("search.failedRetry")
-
     /** 开始 · From */
     val searchFrom: String get() = text("search.from")
 
     /** 群聊 · Groups */
     val searchGroups: String get() = text("search.groups")
-
-    /** 输入关键字，搜索联系人、群聊和聊天记录 · Type a keyword to search contacts, groups and messages */
-    val searchHint: String get() = text("search.hint")
 
     /** 输入关键词，搜索消息、联系人和群聊 · Search messages, contacts and group chats */
     val searchIdlePrompt: String get() = text("search.idlePrompt")
@@ -3271,6 +3265,18 @@ class FlareAppStrings private constructor(
 
     /** 最近 {count} 天 · Last {count} days */
     fun searchLastDays(count: Any): String = format("search.lastDays", "count" to count)
+
+    /** 本机消息 · Local messages */
+    val searchLocalMessages: String get() = text("search.localMessages")
+
+    /** 只搜索了本机内容 · Only content on this device was searched */
+    val searchLocalOnly: String get() = text("search.localOnly")
+
+    /** 搜索好友、群聊、本机消息和服务 · Search friends, groups, local messages and services */
+    val searchLocalPlaceholder: String get() = text("search.localPlaceholder")
+
+    /** 查找用户或群号 · Find a user or group ID */
+    val searchLookupRemote: String get() = text("search.lookupRemote")
 
     /** {count} 名成员 · {count} members */
     fun searchMemberCount(count: Any): String = format("search.memberCount", "count" to count)
@@ -3284,6 +3290,9 @@ class FlareAppStrings private constructor(
     /** 搜索联系人、群聊、聊天记录 · Search contacts, groups and messages */
     val searchPlaceholder: String get() = text("search.placeholder")
 
+    /** 服务 · Services */
+    val searchServices: String get() = text("search.services")
+
     /** 结束 · To */
     val searchTo: String get() = text("search.to")
 
@@ -3296,9 +3305,6 @@ class FlareAppStrings private constructor(
     /** 未命名群聊 · Unnamed group */
     val searchUnnamedGroup: String get() = text("search.unnamedGroup")
 
-    /** 暂时连不上服务器，已保留你的登录状态，网络恢复后会自动进入。 · Can't reach the server right now. You're still signed in and will be taken in once the connection is back. */
-    val sessionRestoreDeferred: String get() = text("session.restoreDeferred")
-
     /** 本地会话已恢复，IM 连接失败：{error} · Your local session was restored, but IM could not connect: {error} */
     fun sessionRestoredImFailed(error: Any): String = format("session.restoredImFailed", "error" to error)
 
@@ -3308,14 +3314,8 @@ class FlareAppStrings private constructor(
     /** 清空搜索 · Clear search */
     val sessionListClearSearch: String get() = text("sessionList.clearSearch")
 
-    /** 从通讯录发起第一次聊天，会话会集中显示在这里 · Start a chat from Contacts; conversations will appear here */
-    val sessionListEmptyDescription: String get() = text("sessionList.emptyDescription")
-
     /** 退出批量管理 · Exit batch management */
     val sessionListExitBatch: String get() = text("sessionList.exitBatch")
-
-    /** 都处理完了。换个筛选看看其他会话。 · All caught up. Try another filter. */
-    val sessionListFilteredEmpty: String get() = text("sessionList.filteredEmpty")
 
     /** 会话列表 · Conversation list */
     val sessionListListLabel: String get() = text("sessionList.listLabel")
@@ -3329,29 +3329,23 @@ class FlareAppStrings private constructor(
     /** 试试其他关键词，或清空搜索 · Try another keyword or clear the search */
     val sessionListNoMatchHint: String get() = text("sessionList.noMatchHint")
 
-    /** 没有@我的会话 · No conversations mentioning me */
-    val sessionListNoMentions: String get() = text("sessionList.noMentions")
-
-    /** 没有未读会话 · No unread conversations */
-    val sessionListNoUnread: String get() = text("sessionList.noUnread")
-
     /** 打开通讯录 · Open contacts */
     val sessionListOpenContacts: String get() = text("sessionList.openContacts")
 
     /** 刷新会话 · Refresh conversations */
     val sessionListRefresh: String get() = text("sessionList.refresh")
 
-    /** 看全部 · View all */
-    val sessionListViewAll: String get() = text("sessionList.viewAll")
-
-    /** 关于 · About */
-    val settingsAbout: String get() = text("settings.about")
-
     /** 这条线路已不可用，列表已刷新 · This line is no longer available. The list has been refreshed. */
     val settingsAccessPinFailed: String get() = text("settings.accessPinFailed")
 
+    /** 账号与安全 · Account and security */
+    val settingsAccountSecurity: String get() = text("settings.accountSecurity")
+
     /** 没能把 {name} 加入名单，请重试 · Could not add {name} to the list. Try again. */
     fun settingsAddToListFailed(name: Any): String = format("settings.addToListFailed", "name" to name)
+
+    /** 高级 · Advanced */
+    val settingsAdvanced: String get() = text("settings.advanced")
 
     /** 允许陌生人发消息 · Allow messages from strangers */
     val settingsAllowStrangerMessage: String get() = text("settings.allowStrangerMessage")
@@ -3407,8 +3401,17 @@ class FlareAppStrings private constructor(
     /** 这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。 · This browser cannot choose a folder; files go to the browser's download location. */
     val settingsDownloadLocationUnsupported: String get() = text("settings.downloadLocationUnsupported")
 
-    /** 点击编辑资料 · Select to edit profile */
-    val settingsEditProfileHint: String get() = text("settings.editProfileHint")
+    /** 账户 · Account */
+    val settingsGroupAccount: String get() = text("settings.group.account")
+
+    /** 偏好 · Preferences */
+    val settingsGroupPreferences: String get() = text("settings.group.preferences")
+
+    /** 支持 · Support */
+    val settingsGroupSupport: String get() = text("settings.group.support")
+
+    /** 帮助与关于 · Help and about */
+    val settingsHelpAbout: String get() = text("settings.helpAbout")
 
     /** 简体中文 · Simplified Chinese */
     val settingsLanguageChinese: String get() = text("settings.languageChinese")
@@ -3509,9 +3512,6 @@ class FlareAppStrings private constructor(
     /** 下线失败，请重试。 · Could not sign the device out. Try again. */
     val settingsRevokeFailed: String get() = text("settings.revokeFailed")
 
-    /** 账号 · Account */
-    val settingsSectionAccount: String get() = text("settings.sectionAccount")
-
     /** 通用 · General */
     val settingsSectionGeneral: String get() = text("settings.sectionGeneral")
 
@@ -3523,6 +3523,9 @@ class FlareAppStrings private constructor(
 
     /** 我 · Me */
     val settingsSelfName: String get() = text("settings.selfName")
+
+    /** 服务权限 · Service permissions */
+    val settingsServicePermissions: String get() = text("settings.servicePermissions")
 
     /** 最近活跃：{time} · Last active: {time} */
     fun settingsSessionLastActive(time: Any): String = format("settings.sessionLastActive", "time" to time)
@@ -3569,9 +3572,6 @@ class FlareAppStrings private constructor(
     /** 当前浏览器不支持读取存储占用。 · This browser cannot report storage usage. */
     val settingsStorageUnsupported: String get() = text("settings.storageUnsupported")
 
-    /** 存储占用 · Storage usage */
-    val settingsStorageUsage: String get() = text("settings.storageUsage")
-
     /** 离线资源 · Offline resources */
     val settingsStorageWorker: String get() = text("settings.storageWorker")
 
@@ -3584,6 +3584,9 @@ class FlareAppStrings private constructor(
     /** 未知设备 · Unknown device */
     val settingsUnknownDevice: String get() = text("settings.unknownDevice")
 
+    /** 添加好友 · Add friend */
+    val shellAddFriend: String get() = text("shell.addFriend")
+
     /** 外观 · Appearance */
     val shellAppearance: String get() = text("shell.appearance")
 
@@ -3593,11 +3596,8 @@ class FlareAppStrings private constructor(
     /** 复制诊断信息 · Copy diagnostics */
     val shellCopyDiagnostics: String get() = text("shell.copyDiagnostics")
 
-    /** 发起群聊 · New group chat */
+    /** 创建群聊 · New group chat */
     val shellCreateGroup: String get() = text("shell.createGroup")
-
-    /** 群名称 · Group name */
-    val shellCreateGroupPlaceholder: String get() = text("shell.createGroupPlaceholder")
 
     /** 联调诊断 · Diagnostics */
     val shellDiagnostics: String get() = text("shell.diagnostics")
@@ -3629,6 +3629,9 @@ class FlareAppStrings private constructor(
     /** 网关 · Gateway */
     val shellGateway: String get() = text("shell.gateway")
 
+    /** 全局搜索 {shortcut} · Global search {shortcut} */
+    fun shellGlobalSearchShortcut(shortcut: Any): String = format("shell.globalSearchShortcut", "shortcut" to shortcut)
+
     /** 有新的入群申请 · New group join request */
     val shellGroupJoinRequestGeneric: String get() = text("shell.groupJoinRequestGeneric")
 
@@ -3646,9 +3649,6 @@ class FlareAppStrings private constructor(
 
     /** {name}，我的资料 · {name}, my profile */
     fun shellIdentityLabel(name: Any): String = format("shell.identityLabel", "name" to name)
-
-    /** 加群 · Join group */
-    val shellJoinGroup: String get() = text("shell.joinGroup")
 
     /** 退出登录 · Sign out */
     val shellLogout: String get() = text("shell.logout")
@@ -3674,20 +3674,11 @@ class FlareAppStrings private constructor(
     /** 新建 · New */
     val shellNew: String get() = text("shell.new")
 
-    /** 新的朋友 · New friends */
-    val shellNewFriends: String get() = text("shell.newFriends")
-
     /** 点右上角添加好友。 · Use the action above to add a friend. */
     val shellNoFriendsDescription: String get() = text("shell.noFriendsDescription")
 
     /** 暂无好友 · No friends yet */
     val shellNoFriendsTitle: String get() = text("shell.noFriendsTitle")
-
-    /** 点右上角创建或加入群聊。 · Use the actions above to create or join a group. */
-    val shellNoGroupsDescription: String get() = text("shell.noGroupsDescription")
-
-    /** 暂无群组 · No groups yet */
-    val shellNoGroupsTitle: String get() = text("shell.noGroupsTitle")
 
     /** 打开聊天失败，请重试 · Couldn't open the chat. Try again. */
     val shellOpenChatFailed: String get() = text("shell.openChatFailed")
@@ -3707,9 +3698,6 @@ class FlareAppStrings private constructor(
     /** 隐私与好友验证 · Privacy and friend verification */
     val shellPrivacyVerification: String get() = text("shell.privacyVerification")
 
-    /** 个人中心 · Profile */
-    val shellProfileCenter: String get() = text("shell.profileCenter")
-
     /** 重新连接失败，请检查网络后重试 · Could not reconnect. Check your network and try again. */
     val shellReconnectFailed: String get() = text("shell.reconnectFailed")
 
@@ -3718,6 +3706,12 @@ class FlareAppStrings private constructor(
 
     /** 正在恢复会话 · Restoring your session */
     val shellRestoringSession: String get() = text("shell.restoringSession")
+
+    /** 扫一扫 · Scan */
+    val shellScan: String get() = text("shell.scan")
+
+    /** 搜索 · Search */
+    val shellSearchPlaceholder: String get() = text("shell.searchPlaceholder")
 
     /** 搜索消息、联系人、群组 · Search messages, contacts and groups */
     val shellSearchSemantic: String get() = text("shell.searchSemantic")
@@ -3734,8 +3728,8 @@ class FlareAppStrings private constructor(
     /** 发起聊天 · Start a chat */
     val shellStartChat: String get() = text("shell.startChat")
 
-    /** 陌生人消息开关 · Messages from strangers */
-    val shellStrangerMessages: String get() = text("shell.strangerMessages")
+    /** 同步中 · Syncing */
+    val shellSyncing: String get() = text("shell.syncing")
 
     /** 正在同步个人资料、好友和群组 · Syncing profile, friends and groups */
     val shellSyncingDashboard: String get() = text("shell.syncingDashboard")
@@ -3748,12 +3742,6 @@ class FlareAppStrings private constructor(
 
     /** 等待 IM 连接 · {endpoint} · Waiting for IM · {endpoint} */
     fun shellWaitingEndpoint(endpoint: Any): String = format("shell.waitingEndpoint", "endpoint" to endpoint)
-
-    /** 正在加载消息服务并恢复会话。网络较慢时可重新加载，登录状态会保留。 · Loading messaging and restoring your session. Reload if the connection stalls; your saved session is retained. */
-    val startupDescription: String get() = text("startup.description")
-
-    /** 正在启动 IM · Starting IM */
-    val startupLoading: String get() = text("startup.loading")
 
     /** 清理后无法恢复；需要时会重新下载。聊天记录不受影响。 · Cleared files can't be restored and will be downloaded again when needed. Chat history is not affected. */
     val storageClearDescription: String get() = text("storage.clearDescription")
@@ -3952,7 +3940,6 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["auth.inviteRequiredDetail"] = "注册需要邀请码，请填写后再试。"
     table["auth.kickedOff"] = "账号在其他设备登录"
     table["auth.loginAndSync"] = "登录"
-    table["auth.loginFailed"] = "登录失败，请稍后重试"
     table["auth.loginSuccess"] = "登录成功"
     table["auth.messageServerAddress"] = "消息服务器地址"
     table["auth.nativeExtensionMissing"] = "当前原生库未链接 IM 扩展，请使用 flare-im-sdk FFI 产物运行 Base 客户端。"
@@ -3974,7 +3961,6 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["auth.resetDone"] = "密码已更新，所有设备都已退出登录，请用新密码登录。"
     table["auth.resetFailed"] = "密码未能重置，请稍后重试"
     table["auth.restoreAria"] = "Flare 账号"
-    table["auth.restoreOffline"] = "暂时连不上消息服务，请稍后重新登录"
     table["auth.restored"] = "已恢复登录状态"
     table["auth.restoringMessages"] = "正在恢复上次登录的会话与消息…"
     table["auth.securityNote"] = "Flare IM · 让每一次沟通都有回应"
@@ -4009,8 +3995,11 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["card.addDisabled"] = "对方不允许通过名片添加"
     table["card.addToContacts"] = "添加到通讯录"
     table["card.expired"] = "名片已失效"
+    table["card.isMe"] = "这是我"
     table["card.referredBy"] = "通过名片添加，由 {name} 推荐"
+    table["card.requested"] = "已申请添加"
     table["card.scopeFriends"] = "只能分享好友的名片"
+    table["card.sharedBy"] = "由 {name} 推荐"
     table["chat.announcementLoadFailed"] = "群公告加载失败"
     table["chat.announcementManageHint"] = "可在会话设置里发布公告"
     table["chat.announcementMemberHint"] = "群主或管理员发布公告后会显示在这里"
@@ -4034,15 +4023,14 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["chat.deleteFailedCount"] = "{count} 条消息未能删除，请重试"
     table["chat.deleteForGroupDescription"] = "此消息将从所有群成员的聊天记录中移除。"
     table["chat.deleteForGroupTitle"] = "删除全员消息"
-    table["chat.deleteManyDescription"] = "从你的所有设备上删除这些消息，对方仍能看到。"
 }
 
 private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
+    table["chat.deleteManyDescription"] = "从你的所有设备上删除这些消息，对方仍能看到。"
     table["chat.deleteManyDescriptionCount"] = "从你的所有设备上删除这 {count} 条消息，对方仍能看到。"
     table["chat.deleteSomeFailed"] = "有 {count} 条消息未删除，请重试"
     table["chat.deleteTitle"] = "删除消息"
     table["chat.deletedSelection"] = "已删除所选消息"
-    table["chat.downloadFailed"] = "文件暂时无法下载，请稍后重试"
     table["chat.downloadSaved"] = "已保存到「下载」文件夹"
     table["chat.downloadStarted"] = "请在浏览器的下载列表中查看结果"
     table["chat.editAnnouncement"] = "编辑公告"
@@ -4135,7 +4123,6 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["chat.richSendFailed"] = "富文本消息发送失败"
     table["chat.saveFailed"] = "没有保存成功，请重试"
     table["chat.saveFile"] = "保存文件"
-    table["chat.savedFileMissing"] = "文件已被删除或移动，请重新下载"
     table["chat.savedInFolder"] = "已保存在「{location}」文件夹：{name}"
     table["chat.savedTo"] = "已保存到 {location}"
     table["chat.saving"] = "正在保存…"
@@ -4188,10 +4175,10 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["chatSettings.refreshFailed"] = "群设置未能刷新"
     table["chatSettings.removeAction"] = "移除"
     table["chatSettings.removeDescription"] = "将从会话列表中移除此聊天（不退出群组）。"
+    table["chatSettings.removeFailed"] = "会话未能移除，请重试"
 }
 
 private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
-    table["chatSettings.removeFailed"] = "会话未能移除，请重试"
     table["chatSettings.removeFromList"] = "从列表移除"
     table["chatSettings.removeTitle"] = "移除会话"
     table["chatSettings.removed"] = "已从列表移除"
@@ -4206,18 +4193,15 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["chats.clearGroupHistoryForSelfDescription"] = "将清空此群在你账号各设备上的聊天记录，其他成员不受影响。"
     table["chats.clearHistoryConfirm"] = "清空"
     table["chats.clearHistoryDescription"] = "只清空本机上的消息，对方不受影响。"
-    table["chats.createGroup"] = "发起群聊"
     table["chats.deleteDescription"] = "会话和本机上的消息会一起删除。"
-    table["chats.emptyDescription"] = "从好友里选一个人开始聊天。"
     table["chats.emptyFilterAction"] = "看全部"
     table["chats.emptyFilterDescription"] = "都处理完了。换个筛选看看其他会话。"
     table["chats.emptyMentionedTitle"] = "没有@我的会话"
     table["chats.emptyUnreadTitle"] = "没有未读会话"
     table["chats.listLabel"] = "会话"
-    table["chats.newMenu"] = "新建"
+    table["chats.loadFailed"] = "消息未能载入"
     table["chats.previewFromSender"] = "{name}：{text}"
     table["chats.refresh"] = "刷新"
-    table["chats.refreshFailed"] = "会话列表暂时无法刷新"
     table["chats.startChat"] = "发起聊天"
     table["chats.startChatEmpty"] = "还没有好友"
     table["chats.startChatEmptyHint"] = "先在通讯录添加好友，再发起聊天。"
@@ -4225,7 +4209,11 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["chats.startChatLoading"] = "正在加载好友"
     table["chats.startChatNoMatch"] = "没有找到好友"
     table["chats.startChatSearchPlaceholder"] = "搜索好友"
+    table["chats.syncComplete"] = "同步完成"
     table["chats.untitledConversation"] = "会话"
+    table["chats.updateFailed"] = "暂时无法更新"
+    table["chats.viewAll"] = "查看全部"
+    table["chats.welcomeTitle"] = "和朋友聊起来"
     table["common.checkNetwork"] = "请检查网络后重试。"
     table["common.copied"] = "已复制!"
     table["common.loadFailedDetail"] = "加载失败：{error}"
@@ -4304,13 +4292,15 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.detailResting"] = "选择一位联系人"
     table["contacts.detailRestingHint"] = "从列表中选择联系人，查看资料或发消息。"
     table["contacts.directUserIdHint"] = "或直接填写对方的用户 ID"
+    table["contacts.friendMoments"] = "朋友的动态"
+    table["contacts.friendMore"] = "更多"
     table["contacts.groupDetailResting"] = "选择一个群聊"
     table["contacts.groupDetailRestingHint"] = "从列表中选择群聊，查看群资料和成员。"
     table["contacts.groupsEmpty"] = "暂无群聊，点右上角创建"
     table["contacts.groupsStale"] = "群聊列表没有刷新"
+    table["contacts.indexLetter"] = "跳到 {letter}"
     table["contacts.joinGroup"] = "加入群聊"
     table["contacts.loadFailed"] = "好友列表加载失败"
-    table["contacts.loadFailedShort"] = "通讯录加载失败"
     table["contacts.loadingBlocked"] = "正在加载黑名单"
     table["contacts.loadingGroups"] = "正在加载群聊"
     table["contacts.loadingRequests"] = "正在加载好友申请"
@@ -4318,8 +4308,6 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.matchFailed"] = "匹配失败"
     table["contacts.matching"] = "匹配中…"
     table["contacts.messageLabel"] = "附言"
-    table["contacts.newContacts"] = "新的联系人"
-    table["contacts.newContactsEmpty"] = "暂无新的联系人"
     table["contacts.newFriends"] = "新的好友"
     table["contacts.newGroup"] = "新建群聊"
     table["contacts.noContactsDescription"] = "点击右上角添加联系人，或等待同步完成"
@@ -4327,8 +4315,10 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.noMatchingRequests"] = "没有匹配的好友申请"
     table["contacts.optionalMessage"] = "验证消息（可选）"
     table["contacts.panelLabel"] = "联系人"
+    table["contacts.pendingApproval"] = "待审批 {count}"
     table["contacts.pendingRequestExists"] = "已有待处理的好友申请"
     table["contacts.privacySettings"] = "隐私设置"
+    table["contacts.received"] = "收到的"
     table["contacts.receivedRequests"] = "收到的申请"
     table["contacts.refreshFailed"] = "通讯录未能刷新，请重试"
     table["contacts.rejectFailed"] = "拒绝好友申请失败，请重试"
@@ -4339,12 +4329,13 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contacts.searchFriends"] = "搜索好友昵称或备注"
     table["contacts.searchRequests"] = "搜索申请人或验证消息"
     table["contacts.searchUserIdPlaceholder"] = "输入用户 ID 搜索"
-    table["contacts.searchUsers"] = "搜索用户"
-    table["contacts.selectContactDescription"] = "查看资料、发消息、编辑备注，或管理好友关系"
 }
 
 private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
+    table["contacts.searchUsers"] = "搜索用户"
+    table["contacts.selectContactDescription"] = "查看资料、发消息、编辑备注，或管理好友关系"
     table["contacts.selectContactTitle"] = "选择一位联系人"
+    table["contacts.sent"] = "发出的"
     table["contacts.sentRequests"] = "我发出的申请"
     table["contacts.sentRequestsEmpty"] = "暂无发出的申请"
     table["contacts.sentRequestsEmptyHint"] = "你发出的好友申请会显示在这里。"
@@ -4470,10 +4461,8 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["groupDirectory.clear"] = "清除搜索"
     table["groupDirectory.noMatch"] = "没有匹配的群聊"
     table["groupDirectory.search"] = "搜索已加入的群聊"
-    table["groups.addContactsFirst"] = "请先添加联系人"
     table["groups.applyToJoin"] = "申请加入群组"
     table["groups.create"] = "创建群"
-    table["groups.createFailed"] = "群组未能创建，请重试"
     table["groups.created"] = "群已创建"
     table["groups.descriptionLabel"] = "简介"
     table["groups.emptyDescription"] = "创建一个新群，或通过右上角加入已有群"
@@ -4486,20 +4475,16 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["groups.joined"] = "已加入群组"
     table["groups.joinedByInvite"] = "已通过邀请码加入群组"
     table["groups.loadFailed"] = "群聊列表加载失败"
-    table["groups.nameLabel"] = "群名称"
-    table["groups.noFriendsToInvite"] = "暂无好友可邀请"
     table["groups.noMatchingFriends"] = "无匹配好友"
     table["groups.optional"] = "可选"
     table["groups.publicSearchIdleDescription"] = "点击结果即可发起入群申请"
     table["groups.publicSearchIdleTitle"] = "输入关键词搜索公开群"
     table["groups.refreshFailed"] = "群组列表未能刷新，请重试"
-    table["groups.searchFriends"] = "搜索好友昵称"
+    table["groups.searchPublic"] = "搜索公开群"
+    table["groups.selectDescription"] = "进入群聊，或管理成员、公告与权限"
 }
 
 private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
-    table["groups.searchPublic"] = "搜索公开群"
-    table["groups.selectDescription"] = "进入群聊，或管理成员、公告与权限"
-    table["groups.selectTitle"] = "选择一个群组"
     table["groups.selectedFriends"] = "已选 {count} 位好友（可不选，创建后再邀请）"
     table["invite.copied"] = "邀请码已复制"
     table["invite.copyFailed"] = "复制失败，请手动选中复制。"
@@ -4511,7 +4496,6 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["invite.regenerateFailed"] = "邀请码没有更换，请重试。"
     table["invite.regenerated"] = "已换成新的邀请码，旧码已失效"
     table["invite.retryHint"] = "请检查网络后重试。"
-    table["invite.settingsDetail"] = "邀请码 · 团队人数 · 我邀请的人"
     table["inviteFlow.codeInvalid"] = "邀请码无效或已失效，请核对后重试"
     table["inviteFlow.codeRequired"] = "注册需要邀请码，请填写后再试"
     table["inviteFlow.copied"] = "邀请码已复制"
@@ -4550,11 +4534,13 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["joinGroup.searchingHint"] = "正在获取结果…"
     table["joinGroup.sheetTitle"] = "加入「{name}」"
     table["joinGroup.sheetTitleFallback"] = "加入群聊"
+    table["me.allServices"] = "全部服务"
     table["me.avatarUpdateFailed"] = "头像没有更新，请重试。"
     table["me.chooseFeature"] = "选择一个功能"
     table["me.chooseFeatureHint"] = "从左侧选择个人资料、设置或应用服务"
-    table["me.commonFeatures"] = "常用功能"
     table["me.editProfile"] = "编辑资料"
+    table["me.myMoments"] = "我的动态"
+    table["me.myQrCode"] = "我的二维码"
     table["me.newDeviceLogin"] = "你的账号在新设备登录：{where}"
     table["me.privacyLoadFailed"] = "隐私设置加载失败"
     table["me.profileLoadFailed"] = "个人资料加载失败"
@@ -4565,7 +4551,9 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["me.reportsLoading"] = "正在加载举报记录"
     table["me.reportsRetryHint"] = "请检查网络后重试。"
     table["me.reportsStale"] = "举报记录没有刷新"
-    table["me.services"] = "应用服务"
+    table["me.searchServices"] = "搜索服务"
+    table["me.servicesHeading"] = "常用服务"
+    table["me.servicesLoadFailed"] = "服务列表未载入"
     table["me.sessionsLoadFailed"] = "无法加载登录设备，请重试。"
     table["me.signaturePlaceholder"] = "还没有设置个性签名"
     table["messageCatalog.address"] = "详细地址（address）"
@@ -4664,7 +4652,6 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["moments.loadMoreFailed"] = "更多动态没有加载出来，请重试"
     table["moments.locationHint"] = "留空即清除位置。"
     table["moments.locationPlaceholder"] = "所在位置"
-    table["moments.locationTitle"] = "位置"
     table["moments.operationFailed"] = "操作未完成，请重试"
     table["moments.publishAction"] = "发布"
     table["moments.publishFailed"] = "动态没有发出，请重试"
@@ -4685,7 +4672,6 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["pluginCapability.locationFailed"] = "无法获取位置"
     table["pluginCapability.mediaFailed"] = "无法打开，请重试"
     table["pluginCapability.nativeUnavailable"] = "此应用不支持插件请求的这项能力"
-    table["pluginCapability.permissions"] = "插件权限"
     table["pluginCapability.permissionsEmpty"] = "还没有插件获得长期权限"
     table["pluginCapability.permissionsHint"] = "你选择“始终允许”的插件权限列在这里。撤销后，插件下次使用时会再次询问。"
     table["pluginCapability.permissionsLoadFailed"] = "读取失败，点按重试"
@@ -4753,12 +4739,13 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.clearCache"] = "清除缓存"
     table["profile.clearCacheConfirm"] = "清除后，看过的图片需要重新下载。"
     table["profile.clearCacheFailed"] = "缓存没有清除，请重试"
-    table["profile.connected"] = "IM 已连接"
     table["profile.connectedShort"] = "已连接"
     table["profile.connectionStatus"] = "连接状态"
     table["profile.conversationCache"] = "会话缓存"
     table["profile.copyToken"] = "复制 token"
-    table["profile.data"] = "数据"
+    table["profile.discardConfirm"] = "放弃"
+    table["profile.discardDescription"] = "修改的资料还没有保存。"
+    table["profile.discardTitle"] = "放弃修改？"
     table["profile.disconnectedShort"] = "未连接"
     table["profile.downloadLocation"] = "下载位置"
     table["profile.downloadLocationChange"] = "更改位置"
@@ -4768,13 +4755,12 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.friends"] = "好友"
     table["profile.groups"] = "群组"
     table["profile.hideAndMute"] = "不让他看 / 不看他"
-    table["profile.identityHint"] = "昵称、头像、签名与账号标识"
     table["profile.imConnection"] = "IM 连接"
+    table["profile.keepEditing"] = "继续编辑"
     table["profile.language"] = "语言"
     table["profile.lastMonth"] = "最近一个月"
     table["profile.lastSixMonths"] = "最近半年"
     table["profile.lastThreeDays"] = "最近三天"
-    table["profile.localDataStatus"] = "本地数据状态"
     table["profile.mediaCache"] = "图片与文件缓存"
     table["profile.mediaFiles"] = "媒体文件"
     table["profile.momentsPrivacyLoadFailed"] = "圈子权限加载失败，请重试"
@@ -4782,14 +4768,12 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.momentsRangeLoadFailed"] = "圈子范围加载失败，请重试"
     table["profile.momentsRangeTitle"] = "允许朋友查看圈子的范围"
     table["profile.myProfile"] = "我的资料"
-    table["profile.nameAndBio"] = "昵称 · 签名"
     table["profile.nicknameHint"] = "好友列表中展示"
     table["profile.noChanges"] = "没有需要保存的修改"
     table["profile.offlineSync"] = "离线同步"
     table["profile.overview"] = "概览"
     table["profile.privacyLoadFailed"] = "隐私设置加载失败，请重试"
     table["profile.privacySaveFailed"] = "隐私设置没有保存，请重试"
-    table["profile.privacySecurity"] = "隐私与安全"
     table["profile.processingStatus"] = "处理进度"
     table["profile.profileAndAvatar"] = "资料与头像"
     table["profile.qrGenerateFailed"] = "二维码未能生成"
@@ -4799,15 +4783,14 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["profile.removeFromListFailed"] = "没有移出名单，请重试"
     table["profile.requests"] = "申请"
     table["profile.saved"] = "资料已保存"
-    table["profile.scanToAdd"] = "扫码添加好友"
-}
-
-private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["profile.storageSync"] = "缓存与同步"
     table["profile.thisBrowser"] = "Web · 本机"
     table["profile.thisDevice"] = "Flutter · 本机"
     table["profile.title"] = "个人中心"
     table["profile.tokenCopied"] = "已复制 token"
+}
+
+private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["profile.visibleRange"] = "可见时间范围"
     table["profile.waitingRestored"] = "等待连接 · 本地会话已恢复"
     table["profile.warning"] = "告警"
@@ -4953,24 +4936,29 @@ private fun flareAppStringsZhCNPart6(table: MutableMap<String, String>) {
     table["report.reasonOther"] = "其他"
     table["report.reasonPorn"] = "色情低俗"
     table["report.reasonSpam"] = "垃圾广告"
-}
-
-private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["report.statusDismissed"] = "未成立"
     table["report.statusOpen"] = "处理中"
     table["report.statusResolved"] = "已处理"
     table["report.submit"] = "提交举报"
     table["report.submitFailed"] = "提交失败，请重试。"
+}
+
+private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["report.submitFailedDetail"] = "举报提交失败：{error}"
     table["report.submitted"] = "举报已提交，我们会尽快处理。"
     table["report.targetComment"] = "评论"
     table["report.targetGeneric"] = "对象"
     table["report.targetGroup"] = "群聊"
-    table["report.targetLabel"] = "举报对象"
     table["report.targetMessage"] = "消息"
     table["report.targetMoment"] = "动态"
     table["report.targetTitle"] = "举报{target}"
     table["report.targetUser"] = "用户"
+    table["restore.expiredTitle"] = "登录状态已失效"
+    table["restore.failedTitle"] = "暂时无法恢复登录"
+    table["restore.inProgress"] = "正在恢复账号"
+    table["restore.signInAgain"] = "重新登录"
+    table["restore.slow"] = "恢复时间较长，仍在尝试"
+    table["restore.switchAccount"] = "使用其他账号登录"
     table["sdk.blockedStatus"] = "已拉黑"
     table["sdk.friendStatus"] = "好友"
     table["sdk.notInitialized"] = "SDK 尚未初始化"
@@ -4979,40 +4967,38 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["search.ariaLabel"] = "全局搜索"
     table["search.contacts"] = "联系人"
     table["search.failed"] = "搜索失败"
-    table["search.failedRetry"] = "搜索失败，请重试"
     table["search.from"] = "开始"
     table["search.groups"] = "群聊"
-    table["search.hint"] = "输入关键字，搜索联系人、群聊和聊天记录"
     table["search.idlePrompt"] = "输入关键词，搜索消息、联系人和群聊"
     table["search.invalidRange"] = "开始日期不能晚于结束日期"
     table["search.lastDays"] = "最近 {count} 天"
+    table["search.localMessages"] = "本机消息"
+    table["search.localOnly"] = "只搜索了本机内容"
+    table["search.localPlaceholder"] = "搜索好友、群聊、本机消息和服务"
+    table["search.lookupRemote"] = "查找用户或群号"
     table["search.memberCount"] = "{count} 名成员"
     table["search.messages"] = "聊天记录"
     table["search.partial"] = "部分结果没有加载出来"
     table["search.placeholder"] = "搜索联系人、群聊、聊天记录"
+    table["search.services"] = "服务"
     table["search.to"] = "结束"
     table["search.unknownMember"] = "未知成员"
     table["search.unlimited"] = "不限"
     table["search.unnamedGroup"] = "未命名群聊"
-    table["session.restoreDeferred"] = "暂时连不上服务器，已保留你的登录状态，网络恢复后会自动进入。"
     table["session.restoredImFailed"] = "本地会话已恢复，IM 连接失败：{error}"
     table["session.restoredImPending"] = "本地会话已恢复，等待重新建立 IM 连接"
     table["sessionList.clearSearch"] = "清空搜索"
-    table["sessionList.emptyDescription"] = "从通讯录发起第一次聊天，会话会集中显示在这里"
     table["sessionList.exitBatch"] = "退出批量管理"
-    table["sessionList.filteredEmpty"] = "都处理完了。换个筛选看看其他会话。"
     table["sessionList.listLabel"] = "会话列表"
     table["sessionList.manageBatch"] = "批量管理会话"
     table["sessionList.noMatch"] = "无匹配会话"
     table["sessionList.noMatchHint"] = "试试其他关键词，或清空搜索"
-    table["sessionList.noMentions"] = "没有@我的会话"
-    table["sessionList.noUnread"] = "没有未读会话"
     table["sessionList.openContacts"] = "打开通讯录"
     table["sessionList.refresh"] = "刷新会话"
-    table["sessionList.viewAll"] = "看全部"
-    table["settings.about"] = "关于"
     table["settings.accessPinFailed"] = "这条线路已不可用，列表已刷新"
+    table["settings.accountSecurity"] = "账号与安全"
     table["settings.addToListFailed"] = "没能把 {name} 加入名单，请重试"
+    table["settings.advanced"] = "高级"
     table["settings.allowStrangerMessage"] = "允许陌生人发消息"
     table["settings.browserNotificationsBlocked"] = "浏览器已拦截本站的通知，可以在浏览器的网站设置里重新允许。"
     table["settings.checkNetwork"] = "请检查网络后重试。"
@@ -5031,7 +5017,10 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["settings.downloadLocationPickFailed"] = "没能使用这个文件夹，请重试"
     table["settings.downloadLocationReset"] = "改回浏览器下载"
     table["settings.downloadLocationUnsupported"] = "这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。"
-    table["settings.editProfileHint"] = "点击编辑资料"
+    table["settings.group.account"] = "账户"
+    table["settings.group.preferences"] = "偏好"
+    table["settings.group.support"] = "支持"
+    table["settings.helpAbout"] = "帮助与关于"
     table["settings.languageChinese"] = "简体中文"
     table["settings.languageEnglish"] = "English"
     table["settings.languageSaveFailed"] = "语言设置保存失败，请重试。"
@@ -5065,11 +5054,11 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["settings.revokeDeviceDescription"] = "该设备需要重新登录才能继续使用。"
     table["settings.revokeDeviceTitle"] = "下线设备"
     table["settings.revokeFailed"] = "下线失败，请重试。"
-    table["settings.sectionAccount"] = "账号"
     table["settings.sectionGeneral"] = "通用"
     table["settings.sectionPrivacy"] = "隐私"
     table["settings.selectedPreference"] = "当前使用"
     table["settings.selfName"] = "我"
+    table["settings.servicePermissions"] = "服务权限"
     table["settings.sessionLastActive"] = "最近活跃：{time}"
     table["settings.sessionPlatforms.android"] = "Android"
     table["settings.sessionPlatforms.flutter"] = "客户端"
@@ -5085,16 +5074,15 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["settings.storageMedia"] = "图片与文件缓存"
     table["settings.storageMessages"] = "本地聊天数据"
     table["settings.storageUnsupported"] = "当前浏览器不支持读取存储占用。"
-    table["settings.storageUsage"] = "存储占用"
     table["settings.storageWorker"] = "离线资源"
     table["settings.strangerOffFailed"] = "没能关闭陌生人消息，请重试"
     table["settings.strangerOnFailed"] = "没能允许陌生人发消息，请重试"
     table["settings.unknownDevice"] = "未知设备"
+    table["shell.addFriend"] = "添加好友"
     table["shell.appearance"] = "外观"
     table["shell.connectedEndpoint"] = "IM 已连接 · {endpoint}"
     table["shell.copyDiagnostics"] = "复制诊断信息"
-    table["shell.createGroup"] = "发起群聊"
-    table["shell.createGroupPlaceholder"] = "群名称"
+    table["shell.createGroup"] = "创建群聊"
     table["shell.diagnostics"] = "联调诊断"
     table["shell.diagnosticsCopied"] = "已复制诊断信息"
     table["shell.directoryCounts"] = "好友 / 群组 / 申请"
@@ -5105,16 +5093,16 @@ private fun flareAppStringsZhCNPart7(table: MutableMap<String, String>) {
     table["shell.friendRequestRejectedGeneric"] = "对方已拒绝你的好友申请"
     table["shell.friendRequested"] = "{name} 请求添加你为好友"
     table["shell.gateway"] = "网关"
-    table["shell.groupJoinRequestGeneric"] = "有新的入群申请"
+    table["shell.globalSearchShortcut"] = "全局搜索 {shortcut}"
 }
 
 private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
+    table["shell.groupJoinRequestGeneric"] = "有新的入群申请"
     table["shell.groupJoinRequestNamed"] = "「{name}」有新的入群申请"
     table["shell.groups"] = "群组"
     table["shell.groupsLoadFailed"] = "群组列表加载失败"
     table["shell.identityAccessibility"] = "{name}，我的资料 · {status}"
     table["shell.identityLabel"] = "{name}，我的资料"
-    table["shell.joinGroup"] = "加群"
     table["shell.logout"] = "退出登录"
     table["shell.logoutConfirmDescription"] = "将断开 IM 连接并清除本地会话状态"
     table["shell.logoutDescription"] = "退出后需要重新输入账号密码才能收发消息。"
@@ -5123,33 +5111,29 @@ private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
     table["shell.memberCount"] = "{count} 人"
     table["shell.mentionedMe"] = "@我"
     table["shell.new"] = "新建"
-    table["shell.newFriends"] = "新的朋友"
     table["shell.noFriendsDescription"] = "点右上角添加好友。"
     table["shell.noFriendsTitle"] = "暂无好友"
-    table["shell.noGroupsDescription"] = "点右上角创建或加入群聊。"
-    table["shell.noGroupsTitle"] = "暂无群组"
     table["shell.openChatFailed"] = "打开聊天失败，请重试"
     table["shell.openGroupChatFailed"] = "打开群聊失败，请重试"
     table["shell.openMessageFailed"] = "打开聊天记录失败，请重试"
     table["shell.peerFallback"] = "对方"
     table["shell.pendingCount"] = "{count} 条待处理"
     table["shell.privacyVerification"] = "隐私与好友验证"
-    table["shell.profileCenter"] = "个人中心"
     table["shell.reconnectFailed"] = "重新连接失败，请检查网络后重试"
     table["shell.refresh"] = "刷新"
     table["shell.restoringSession"] = "正在恢复会话"
+    table["shell.scan"] = "扫一扫"
+    table["shell.searchPlaceholder"] = "搜索"
     table["shell.searchSemantic"] = "搜索消息、联系人、群组"
     table["shell.selectConversationDescription"] = "从左侧列表选择会话，聊天将在这里打开。"
     table["shell.selectConversationTitle"] = "选择一个会话"
     table["shell.sendFailedBanner"] = "有消息发送失败，可在消息旁重新发送"
     table["shell.startChat"] = "发起聊天"
-    table["shell.strangerMessages"] = "陌生人消息开关"
+    table["shell.syncing"] = "同步中"
     table["shell.syncingDashboard"] = "正在同步个人资料、好友和群组"
     table["shell.transport"] = "传输"
     table["shell.unreadBadge"] = "{count} 条未读"
     table["shell.waitingEndpoint"] = "等待 IM 连接 · {endpoint}"
-    table["startup.description"] = "正在加载消息服务并恢复会话。网络较慢时可重新加载，登录状态会保留。"
-    table["startup.loading"] = "正在启动 IM"
     table["storage.clearDescription"] = "清理后无法恢复；需要时会重新下载。聊天记录不受影响。"
     table["storage.clearFailed"] = "有文件没有清理掉，请重试。"
     table["storage.clearTitle"] = "清理{name}"
@@ -5192,7 +5176,7 @@ private fun flareAppStringsZhCNPart8(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(2560)
+    val table = HashMap<String, String>(2552)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -5273,7 +5257,6 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["auth.inviteRequiredDetail"] = "Registration needs an invite code. Enter one and try again."
     table["auth.kickedOff"] = "Your account signed in on another device"
     table["auth.loginAndSync"] = "Sign in"
-    table["auth.loginFailed"] = "Sign-in failed. Try again later."
     table["auth.loginSuccess"] = "Signed in"
     table["auth.messageServerAddress"] = "Messaging server address"
     table["auth.nativeExtensionMissing"] = "The native library does not include the IM extension. Run the Base client with the flare-im-sdk FFI artifact."
@@ -5295,7 +5278,6 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["auth.resetDone"] = "Password updated. All devices were signed out — sign in with the new password."
     table["auth.resetFailed"] = "Could not reset the password. Try again later."
     table["auth.restoreAria"] = "Flare account"
-    table["auth.restoreOffline"] = "Messaging is temporarily unavailable. Sign in again later."
     table["auth.restored"] = "Session restored"
     table["auth.restoringMessages"] = "Restoring your previous session and messages…"
     table["auth.securityNote"] = "Flare IM · Make room for real conversation"
@@ -5330,8 +5312,11 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["card.addDisabled"] = "This person doesn't accept requests from contact cards"
     table["card.addToContacts"] = "Add to contacts"
     table["card.expired"] = "This contact card is no longer valid"
+    table["card.isMe"] = "This is you"
     table["card.referredBy"] = "Added from a contact card shared by {name}"
+    table["card.requested"] = "Request sent"
     table["card.scopeFriends"] = "You can only share your friends' contact cards"
+    table["card.sharedBy"] = "Shared by {name}"
     table["chat.announcementLoadFailed"] = "Could not load the group announcement"
     table["chat.announcementManageHint"] = "Post an announcement from conversation settings"
     table["chat.announcementMemberHint"] = "Announcements from the owner or admins appear here"
@@ -5355,15 +5340,14 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["chat.deleteFailedCount"] = "Could not delete {count} messages. Try again."
     table["chat.deleteForGroupDescription"] = "This message will be removed from every group member’s chat history."
     table["chat.deleteForGroupTitle"] = "Delete message for everyone"
-    table["chat.deleteManyDescription"] = "Deletes these messages from all your devices. The other person still sees them."
 }
 
 private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
+    table["chat.deleteManyDescription"] = "Deletes these messages from all your devices. The other person still sees them."
     table["chat.deleteManyDescriptionCount"] = "Delete these {count} messages from all your devices? Others can still see them."
     table["chat.deleteSomeFailed"] = "{count} messages were not deleted. Try again."
     table["chat.deleteTitle"] = "Delete message"
     table["chat.deletedSelection"] = "Selected messages deleted"
-    table["chat.downloadFailed"] = "This file cannot be downloaded right now. Try again later."
     table["chat.downloadSaved"] = "Saved to Downloads"
     table["chat.downloadStarted"] = "Check your browser’s downloads to see the result"
     table["chat.editAnnouncement"] = "Edit announcement"
@@ -5456,7 +5440,6 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["chat.richSendFailed"] = "Could not send the rich-text message"
     table["chat.saveFailed"] = "Could not save. Try again."
     table["chat.saveFile"] = "Save file"
-    table["chat.savedFileMissing"] = "The file was deleted or moved. Download it again."
     table["chat.savedInFolder"] = "Saved in the “{location}” folder: {name}"
     table["chat.savedTo"] = "Saved to {location}"
     table["chat.saving"] = "Saving…"
@@ -5509,10 +5492,10 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["chatSettings.refreshFailed"] = "Could not refresh group settings"
     table["chatSettings.removeAction"] = "Remove"
     table["chatSettings.removeDescription"] = "This removes the chat from the conversation list without leaving the group."
+    table["chatSettings.removeFailed"] = "Could not remove the conversation. Try again."
 }
 
 private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
-    table["chatSettings.removeFailed"] = "Could not remove the conversation. Try again."
     table["chatSettings.removeFromList"] = "Remove from list"
     table["chatSettings.removeTitle"] = "Remove conversation"
     table["chatSettings.removed"] = "Removed from the list"
@@ -5527,18 +5510,15 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["chats.clearGroupHistoryForSelfDescription"] = "Clear this group’s chat history on all your devices. Other members keep their history."
     table["chats.clearHistoryConfirm"] = "Clear"
     table["chats.clearHistoryDescription"] = "Only messages on this device are cleared. The other side is unaffected."
-    table["chats.createGroup"] = "New group"
     table["chats.deleteDescription"] = "The conversation and its messages on this device are deleted together."
-    table["chats.emptyDescription"] = "Pick a friend to start chatting."
     table["chats.emptyFilterAction"] = "View all"
     table["chats.emptyFilterDescription"] = "All caught up. Switch filters to see other conversations."
     table["chats.emptyMentionedTitle"] = "No mentions"
     table["chats.emptyUnreadTitle"] = "No unread conversations"
     table["chats.listLabel"] = "Conversations"
-    table["chats.newMenu"] = "New"
+    table["chats.loadFailed"] = "Couldn't load messages"
     table["chats.previewFromSender"] = "{name}: {text}"
     table["chats.refresh"] = "Refresh"
-    table["chats.refreshFailed"] = "Can't refresh conversations right now"
     table["chats.startChat"] = "New chat"
     table["chats.startChatEmpty"] = "No contacts yet"
     table["chats.startChatEmptyHint"] = "Add a contact first, then start a chat."
@@ -5546,7 +5526,11 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["chats.startChatLoading"] = "Loading contacts"
     table["chats.startChatNoMatch"] = "No contacts found"
     table["chats.startChatSearchPlaceholder"] = "Search contacts"
+    table["chats.syncComplete"] = "Sync complete"
     table["chats.untitledConversation"] = "Chat"
+    table["chats.updateFailed"] = "Can't update right now"
+    table["chats.viewAll"] = "View all"
+    table["chats.welcomeTitle"] = "Start chatting with friends"
     table["common.checkNetwork"] = "Check your network and try again."
     table["common.copied"] = "Copied!"
     table["common.loadFailedDetail"] = "Could not load: {error}"
@@ -5625,13 +5609,15 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.detailResting"] = "Pick a contact"
     table["contacts.detailRestingHint"] = "Choose someone from the list; their profile shows here."
     table["contacts.directUserIdHint"] = "Or enter the other person's user ID"
+    table["contacts.friendMoments"] = "Friend’s moments"
+    table["contacts.friendMore"] = "More"
     table["contacts.groupDetailResting"] = "Pick a group"
     table["contacts.groupDetailRestingHint"] = "Choose a group from the list to view its details and members."
     table["contacts.groupsEmpty"] = "No groups yet — tap + to create one"
     table["contacts.groupsStale"] = "Group list didn't refresh"
+    table["contacts.indexLetter"] = "Jump to {letter}"
     table["contacts.joinGroup"] = "Join group"
     table["contacts.loadFailed"] = "Couldn't load contacts"
-    table["contacts.loadFailedShort"] = "Could not load contacts"
     table["contacts.loadingBlocked"] = "Loading blocklist"
     table["contacts.loadingGroups"] = "Loading groups"
     table["contacts.loadingRequests"] = "Loading friend requests"
@@ -5639,8 +5625,6 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.matchFailed"] = "Match failed"
     table["contacts.matching"] = "Matching…"
     table["contacts.messageLabel"] = "Message"
-    table["contacts.newContacts"] = "New contacts"
-    table["contacts.newContactsEmpty"] = "No new contacts"
     table["contacts.newFriends"] = "New friends"
     table["contacts.newGroup"] = "New group chat"
     table["contacts.noContactsDescription"] = "Add a contact above or wait for sync to finish"
@@ -5648,8 +5632,10 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.noMatchingRequests"] = "No matching friend requests"
     table["contacts.optionalMessage"] = "Request message (optional)"
     table["contacts.panelLabel"] = "Contacts"
+    table["contacts.pendingApproval"] = "Pending approval {count}"
     table["contacts.pendingRequestExists"] = "A friend request is already pending"
     table["contacts.privacySettings"] = "Privacy settings"
+    table["contacts.received"] = "Received"
     table["contacts.receivedRequests"] = "Received requests"
     table["contacts.refreshFailed"] = "Could not refresh contacts. Try again."
     table["contacts.rejectFailed"] = "Couldn't decline the request. Try again"
@@ -5660,12 +5646,13 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contacts.searchFriends"] = "Search friends by name or remark"
     table["contacts.searchRequests"] = "Search names or request messages"
     table["contacts.searchUserIdPlaceholder"] = "Search by user ID"
-    table["contacts.searchUsers"] = "Search users"
-    table["contacts.selectContactDescription"] = "View a profile, send a message, edit notes or manage the relationship"
 }
 
 private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
+    table["contacts.searchUsers"] = "Search users"
+    table["contacts.selectContactDescription"] = "View a profile, send a message, edit notes or manage the relationship"
     table["contacts.selectContactTitle"] = "Select a contact"
+    table["contacts.sent"] = "Sent"
     table["contacts.sentRequests"] = "Sent requests"
     table["contacts.sentRequestsEmpty"] = "No sent requests"
     table["contacts.sentRequestsEmptyHint"] = "Friend requests you send appear here."
@@ -5791,10 +5778,8 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["groupDirectory.clear"] = "Clear search"
     table["groupDirectory.noMatch"] = "No matching groups"
     table["groupDirectory.search"] = "Search joined groups"
-    table["groups.addContactsFirst"] = "Add contacts first"
     table["groups.applyToJoin"] = "Request to join group"
     table["groups.create"] = "Create group"
-    table["groups.createFailed"] = "Could not create the group. Try again."
     table["groups.created"] = "Group created"
     table["groups.descriptionLabel"] = "Description"
     table["groups.emptyDescription"] = "Create a group or use the actions above to join one"
@@ -5807,20 +5792,16 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["groups.joined"] = "Joined the group"
     table["groups.joinedByInvite"] = "Joined the group with an invite code"
     table["groups.loadFailed"] = "Couldn't load groups"
-    table["groups.nameLabel"] = "Group name"
-    table["groups.noFriendsToInvite"] = "No friends available to invite"
     table["groups.noMatchingFriends"] = "No matching friends"
     table["groups.optional"] = "Optional"
     table["groups.publicSearchIdleDescription"] = "Select a result to request access"
     table["groups.publicSearchIdleTitle"] = "Enter keywords to search public groups"
     table["groups.refreshFailed"] = "Could not refresh groups. Try again."
-    table["groups.searchFriends"] = "Search friend names"
+    table["groups.searchPublic"] = "Search public groups"
+    table["groups.selectDescription"] = "Open the group chat or manage members, announcements and permissions"
 }
 
 private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
-    table["groups.searchPublic"] = "Search public groups"
-    table["groups.selectDescription"] = "Open the group chat or manage members, announcements and permissions"
-    table["groups.selectTitle"] = "Select a group"
     table["groups.selectedFriends"] = "{count} friends selected (optional; you can invite them later)"
     table["invite.copied"] = "Invite code copied"
     table["invite.copyFailed"] = "Copy failed. Select the code and copy it by hand."
@@ -5832,7 +5813,6 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["invite.regenerateFailed"] = "Invite code not changed. Try again."
     table["invite.regenerated"] = "New invite code issued. The old one no longer works."
     table["invite.retryHint"] = "Check your network and try again."
-    table["invite.settingsDetail"] = "Invite code · team size · people you invited"
     table["inviteFlow.codeInvalid"] = "The invite code is invalid or no longer active"
     table["inviteFlow.codeRequired"] = "An invite code is required to register"
     table["inviteFlow.copied"] = "Invite code copied"
@@ -5871,11 +5851,13 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["joinGroup.searchingHint"] = "Fetching results…"
     table["joinGroup.sheetTitle"] = "Join “{name}”"
     table["joinGroup.sheetTitleFallback"] = "Join a group"
+    table["me.allServices"] = "All services"
     table["me.avatarUpdateFailed"] = "Avatar not updated. Try again."
     table["me.chooseFeature"] = "Choose a feature"
     table["me.chooseFeatureHint"] = "Select your profile, a setting or an app service on the left"
-    table["me.commonFeatures"] = "Quick access"
     table["me.editProfile"] = "Edit profile"
+    table["me.myMoments"] = "My moments"
+    table["me.myQrCode"] = "My QR code"
     table["me.newDeviceLogin"] = "Your account signed in on a new device: {where}"
     table["me.privacyLoadFailed"] = "Couldn't load privacy settings"
     table["me.profileLoadFailed"] = "Couldn't load your profile"
@@ -5886,7 +5868,9 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["me.reportsLoading"] = "Loading your reports"
     table["me.reportsRetryHint"] = "Check your network and try again."
     table["me.reportsStale"] = "Reports didn't refresh"
-    table["me.services"] = "App services"
+    table["me.searchServices"] = "Search services"
+    table["me.servicesHeading"] = "Frequent services"
+    table["me.servicesLoadFailed"] = "Services couldn’t be loaded"
     table["me.sessionsLoadFailed"] = "Couldn't load your devices. Try again."
     table["me.signaturePlaceholder"] = "No bio yet"
     table["messageCatalog.address"] = "Full address (address)"
@@ -5985,7 +5969,6 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["moments.loadMoreFailed"] = "Couldn't load more moments. Try again."
     table["moments.locationHint"] = "Leave empty to clear the location."
     table["moments.locationPlaceholder"] = "Where are you?"
-    table["moments.locationTitle"] = "Location"
     table["moments.operationFailed"] = "Could not complete the action. Try again."
     table["moments.publishAction"] = "Post"
     table["moments.publishFailed"] = "Couldn't post your moment. Try again."
@@ -6006,7 +5989,6 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["pluginCapability.locationFailed"] = "Couldn't get your location"
     table["pluginCapability.mediaFailed"] = "Couldn't open it. Try again."
     table["pluginCapability.nativeUnavailable"] = "This app doesn't offer what the plugin asked for"
-    table["pluginCapability.permissions"] = "Plugin permissions"
     table["pluginCapability.permissionsEmpty"] = "No plugin has a lasting permission"
     table["pluginCapability.permissionsHint"] = "Permissions you always allow are listed here. After you revoke one, the plugin asks again next time."
     table["pluginCapability.permissionsLoadFailed"] = "Couldn't load. Tap to retry."
@@ -6074,12 +6056,13 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.clearCache"] = "Clear cache"
     table["profile.clearCacheConfirm"] = "Pictures you have seen will be downloaded again."
     table["profile.clearCacheFailed"] = "Could not clear the cache. Try again."
-    table["profile.connected"] = "IM connected"
     table["profile.connectedShort"] = "Connected"
     table["profile.connectionStatus"] = "Connection status"
     table["profile.conversationCache"] = "Conversation cache"
     table["profile.copyToken"] = "Copy token"
-    table["profile.data"] = "Data"
+    table["profile.discardConfirm"] = "Discard"
+    table["profile.discardDescription"] = "Your profile changes have not been saved."
+    table["profile.discardTitle"] = "Discard changes?"
     table["profile.disconnectedShort"] = "Disconnected"
     table["profile.downloadLocation"] = "Download location"
     table["profile.downloadLocationChange"] = "Change location"
@@ -6089,13 +6072,12 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.friends"] = "Friends"
     table["profile.groups"] = "Groups"
     table["profile.hideAndMute"] = "Hide mine / Hide theirs"
-    table["profile.identityHint"] = "Name, avatar, bio and account identity"
     table["profile.imConnection"] = "IM connection"
+    table["profile.keepEditing"] = "Keep editing"
     table["profile.language"] = "Language"
     table["profile.lastMonth"] = "Last month"
     table["profile.lastSixMonths"] = "Last six months"
     table["profile.lastThreeDays"] = "Last three days"
-    table["profile.localDataStatus"] = "Local data status"
     table["profile.mediaCache"] = "Image and file cache"
     table["profile.mediaFiles"] = "Media files"
     table["profile.momentsPrivacyLoadFailed"] = "Could not load moments privacy. Try again."
@@ -6103,14 +6085,12 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.momentsRangeLoadFailed"] = "Could not load the moments range. Try again."
     table["profile.momentsRangeTitle"] = "How much of your moments friends can see"
     table["profile.myProfile"] = "My profile"
-    table["profile.nameAndBio"] = "Name · Bio"
     table["profile.nicknameHint"] = "Shown in friends' contact lists"
     table["profile.noChanges"] = "No changes to save"
     table["profile.offlineSync"] = "Offline sync"
     table["profile.overview"] = "Overview"
     table["profile.privacyLoadFailed"] = "Could not load privacy settings. Try again."
     table["profile.privacySaveFailed"] = "Could not save privacy settings. Try again."
-    table["profile.privacySecurity"] = "Privacy and security"
     table["profile.processingStatus"] = "Processing status"
     table["profile.profileAndAvatar"] = "Profile and avatar"
     table["profile.qrGenerateFailed"] = "Could not generate the QR code"
@@ -6120,15 +6100,14 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["profile.removeFromListFailed"] = "Could not remove from the list. Try again."
     table["profile.requests"] = "Requests"
     table["profile.saved"] = "Profile saved"
-    table["profile.scanToAdd"] = "Scan to add friend"
-}
-
-private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["profile.storageSync"] = "Storage and sync"
     table["profile.thisBrowser"] = "Web · This device"
     table["profile.thisDevice"] = "Flutter · This device"
     table["profile.title"] = "Profile"
     table["profile.tokenCopied"] = "Token copied"
+}
+
+private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["profile.visibleRange"] = "Visible time range"
     table["profile.waitingRestored"] = "Waiting to connect · Local session restored"
     table["profile.warning"] = "Warning"
@@ -6274,24 +6253,29 @@ private fun flareAppStringsEnUSPart6(table: MutableMap<String, String>) {
     table["report.reasonOther"] = "Other"
     table["report.reasonPorn"] = "Adult content"
     table["report.reasonSpam"] = "Spam"
-}
-
-private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["report.statusDismissed"] = "Dismissed"
     table["report.statusOpen"] = "In review"
     table["report.statusResolved"] = "Resolved"
     table["report.submit"] = "Submit report"
     table["report.submitFailed"] = "Couldn't submit. Please try again."
+}
+
+private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["report.submitFailedDetail"] = "Could not submit the report: {error}"
     table["report.submitted"] = "Report submitted. We'll look into it soon."
     table["report.targetComment"] = "Comment"
     table["report.targetGeneric"] = "Item"
     table["report.targetGroup"] = "Group"
-    table["report.targetLabel"] = "Report target"
     table["report.targetMessage"] = "Message"
     table["report.targetMoment"] = "Moment"
     table["report.targetTitle"] = "Report {target}"
     table["report.targetUser"] = "User"
+    table["restore.expiredTitle"] = "Your sign-in has expired"
+    table["restore.failedTitle"] = "Can't restore sign-in right now"
+    table["restore.inProgress"] = "Restoring your account"
+    table["restore.signInAgain"] = "Sign in again"
+    table["restore.slow"] = "This is taking longer than usual. Still trying"
+    table["restore.switchAccount"] = "Sign in with another account"
     table["sdk.blockedStatus"] = "Blocked"
     table["sdk.friendStatus"] = "Friend"
     table["sdk.notInitialized"] = "The SDK is not initialized"
@@ -6300,40 +6284,38 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["search.ariaLabel"] = "Global search"
     table["search.contacts"] = "Contacts"
     table["search.failed"] = "Search failed"
-    table["search.failedRetry"] = "Search failed. Try again."
     table["search.from"] = "From"
     table["search.groups"] = "Groups"
-    table["search.hint"] = "Type a keyword to search contacts, groups and messages"
     table["search.idlePrompt"] = "Search messages, contacts and group chats"
     table["search.invalidRange"] = "The start date must not be after the end date"
     table["search.lastDays"] = "Last {count} days"
+    table["search.localMessages"] = "Local messages"
+    table["search.localOnly"] = "Only content on this device was searched"
+    table["search.localPlaceholder"] = "Search friends, groups, local messages and services"
+    table["search.lookupRemote"] = "Find a user or group ID"
     table["search.memberCount"] = "{count} members"
     table["search.messages"] = "Messages"
     table["search.partial"] = "Some results did not load"
     table["search.placeholder"] = "Search contacts, groups and messages"
+    table["search.services"] = "Services"
     table["search.to"] = "To"
     table["search.unknownMember"] = "Unknown member"
     table["search.unlimited"] = "Any time"
     table["search.unnamedGroup"] = "Unnamed group"
-    table["session.restoreDeferred"] = "Can't reach the server right now. You're still signed in and will be taken in once the connection is back."
     table["session.restoredImFailed"] = "Your local session was restored, but IM could not connect: {error}"
     table["session.restoredImPending"] = "Your local session was restored. Waiting to reconnect to IM."
     table["sessionList.clearSearch"] = "Clear search"
-    table["sessionList.emptyDescription"] = "Start a chat from Contacts; conversations will appear here"
     table["sessionList.exitBatch"] = "Exit batch management"
-    table["sessionList.filteredEmpty"] = "All caught up. Try another filter."
     table["sessionList.listLabel"] = "Conversation list"
     table["sessionList.manageBatch"] = "Manage conversations"
     table["sessionList.noMatch"] = "No matching conversations"
     table["sessionList.noMatchHint"] = "Try another keyword or clear the search"
-    table["sessionList.noMentions"] = "No conversations mentioning me"
-    table["sessionList.noUnread"] = "No unread conversations"
     table["sessionList.openContacts"] = "Open contacts"
     table["sessionList.refresh"] = "Refresh conversations"
-    table["sessionList.viewAll"] = "View all"
-    table["settings.about"] = "About"
     table["settings.accessPinFailed"] = "This line is no longer available. The list has been refreshed."
+    table["settings.accountSecurity"] = "Account and security"
     table["settings.addToListFailed"] = "Could not add {name} to the list. Try again."
+    table["settings.advanced"] = "Advanced"
     table["settings.allowStrangerMessage"] = "Allow messages from strangers"
     table["settings.browserNotificationsBlocked"] = "Your browser blocks notifications from this site. You can allow them again in the browser's site settings."
     table["settings.checkNetwork"] = "Check your network and try again."
@@ -6352,7 +6334,10 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["settings.downloadLocationPickFailed"] = "Could not use that folder. Try again."
     table["settings.downloadLocationReset"] = "Use the browser's downloads"
     table["settings.downloadLocationUnsupported"] = "This browser cannot choose a folder; files go to the browser's download location."
-    table["settings.editProfileHint"] = "Select to edit profile"
+    table["settings.group.account"] = "Account"
+    table["settings.group.preferences"] = "Preferences"
+    table["settings.group.support"] = "Support"
+    table["settings.helpAbout"] = "Help and about"
     table["settings.languageChinese"] = "Simplified Chinese"
     table["settings.languageEnglish"] = "English"
     table["settings.languageSaveFailed"] = "Couldn't save the language setting. Try again."
@@ -6386,11 +6371,11 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["settings.revokeDeviceDescription"] = "This device will have to sign in again to keep using the app."
     table["settings.revokeDeviceTitle"] = "Sign out device"
     table["settings.revokeFailed"] = "Could not sign the device out. Try again."
-    table["settings.sectionAccount"] = "Account"
     table["settings.sectionGeneral"] = "General"
     table["settings.sectionPrivacy"] = "Privacy"
     table["settings.selectedPreference"] = "Current"
     table["settings.selfName"] = "Me"
+    table["settings.servicePermissions"] = "Service permissions"
     table["settings.sessionLastActive"] = "Last active: {time}"
     table["settings.sessionPlatforms.android"] = "Android"
     table["settings.sessionPlatforms.flutter"] = "App"
@@ -6406,16 +6391,15 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["settings.storageMedia"] = "Image and file cache"
     table["settings.storageMessages"] = "Local chat data"
     table["settings.storageUnsupported"] = "This browser cannot report storage usage."
-    table["settings.storageUsage"] = "Storage usage"
     table["settings.storageWorker"] = "Offline resources"
     table["settings.strangerOffFailed"] = "Could not block messages from strangers. Try again."
     table["settings.strangerOnFailed"] = "Could not allow messages from strangers. Try again."
     table["settings.unknownDevice"] = "Unknown device"
+    table["shell.addFriend"] = "Add friend"
     table["shell.appearance"] = "Appearance"
     table["shell.connectedEndpoint"] = "IM connected · {endpoint}"
     table["shell.copyDiagnostics"] = "Copy diagnostics"
     table["shell.createGroup"] = "New group chat"
-    table["shell.createGroupPlaceholder"] = "Group name"
     table["shell.diagnostics"] = "Diagnostics"
     table["shell.diagnosticsCopied"] = "Diagnostics copied"
     table["shell.directoryCounts"] = "Friends / groups / requests"
@@ -6426,16 +6410,16 @@ private fun flareAppStringsEnUSPart7(table: MutableMap<String, String>) {
     table["shell.friendRequestRejectedGeneric"] = "Your friend request was declined"
     table["shell.friendRequested"] = "{name} wants to add you as a friend"
     table["shell.gateway"] = "Gateway"
-    table["shell.groupJoinRequestGeneric"] = "New group join request"
+    table["shell.globalSearchShortcut"] = "Global search {shortcut}"
 }
 
 private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
+    table["shell.groupJoinRequestGeneric"] = "New group join request"
     table["shell.groupJoinRequestNamed"] = "New request to join “{name}”"
     table["shell.groups"] = "Groups"
     table["shell.groupsLoadFailed"] = "Could not load groups"
     table["shell.identityAccessibility"] = "{name}, my profile · {status}"
     table["shell.identityLabel"] = "{name}, my profile"
-    table["shell.joinGroup"] = "Join group"
     table["shell.logout"] = "Sign out"
     table["shell.logoutConfirmDescription"] = "This disconnects IM and clears the local session."
     table["shell.logoutDescription"] = "You'll need to sign in again to send and receive messages."
@@ -6444,33 +6428,29 @@ private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
     table["shell.memberCount"] = "{count} members"
     table["shell.mentionedMe"] = "@Me"
     table["shell.new"] = "New"
-    table["shell.newFriends"] = "New friends"
     table["shell.noFriendsDescription"] = "Use the action above to add a friend."
     table["shell.noFriendsTitle"] = "No friends yet"
-    table["shell.noGroupsDescription"] = "Use the actions above to create or join a group."
-    table["shell.noGroupsTitle"] = "No groups yet"
     table["shell.openChatFailed"] = "Couldn't open the chat. Try again."
     table["shell.openGroupChatFailed"] = "Couldn't open the group chat. Try again."
     table["shell.openMessageFailed"] = "Couldn't open that message. Try again."
     table["shell.peerFallback"] = "The other person"
     table["shell.pendingCount"] = "{count} pending"
     table["shell.privacyVerification"] = "Privacy and friend verification"
-    table["shell.profileCenter"] = "Profile"
     table["shell.reconnectFailed"] = "Could not reconnect. Check your network and try again."
     table["shell.refresh"] = "Refresh"
     table["shell.restoringSession"] = "Restoring your session"
+    table["shell.scan"] = "Scan"
+    table["shell.searchPlaceholder"] = "Search"
     table["shell.searchSemantic"] = "Search messages, contacts and groups"
     table["shell.selectConversationDescription"] = "Select a conversation from the list to open it here."
     table["shell.selectConversationTitle"] = "Select a conversation"
     table["shell.sendFailedBanner"] = "A message failed to send. Retry it beside the message."
     table["shell.startChat"] = "Start a chat"
-    table["shell.strangerMessages"] = "Messages from strangers"
+    table["shell.syncing"] = "Syncing"
     table["shell.syncingDashboard"] = "Syncing profile, friends and groups"
     table["shell.transport"] = "Transport"
     table["shell.unreadBadge"] = "{count} unread"
     table["shell.waitingEndpoint"] = "Waiting for IM · {endpoint}"
-    table["startup.description"] = "Loading messaging and restoring your session. Reload if the connection stalls; your saved session is retained."
-    table["startup.loading"] = "Starting IM"
     table["storage.clearDescription"] = "Cleared files can't be restored and will be downloaded again when needed. Chat history is not affected."
     table["storage.clearFailed"] = "Some files couldn't be cleared. Try again."
     table["storage.clearTitle"] = "Clear {name}"
@@ -6513,7 +6493,7 @@ private fun flareAppStringsEnUSPart8(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(2560)
+    val table = HashMap<String, String>(2552)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

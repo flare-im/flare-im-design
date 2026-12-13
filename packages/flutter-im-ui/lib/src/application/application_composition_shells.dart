@@ -10,7 +10,9 @@ class FlareAdaptiveNavigation extends StatelessWidget {
     this.onNavigate,
     this.label,
     this.identity,
-    this.actions = const [],
+    this.newAction,
+    this.searchAction,
+    this.newActionFocusNode,
   });
   final List<FlareNavigationGroup> groups;
   final String activeId;
@@ -18,8 +20,14 @@ class FlareAdaptiveNavigation extends StatelessWidget {
   final FlareNavigationPresentation? presentation;
   final ValueChanged<String>? onNavigate;
   final String? label;
+
+  /// The rail's header (see [FlareIMAppConfiguration]); the bottom bar and the
+  /// sidebars leave it out.
   final FlareNavigationIdentity? identity;
-  final List<FlareNavigationItem> actions;
+  final FlareNavigationItem? newAction, searchAction;
+
+  /// Focus of the rail's ＋, for a shell that opens its menu from the keyboard.
+  final FocusNode? newActionFocusNode;
 
   List<FlareNavigationItem> get _items => groups
       .expand((group) => group.items)
@@ -43,228 +51,6 @@ class FlareAdaptiveNavigation extends StatelessWidget {
         ? (badge.label ?? '@')
         : flareCountBadgeText(badge.count, more: badge.more);
     return Badge(label: text == null ? null : Text(text), child: icon);
-  }
-
-  Widget _railIcon(
-    BuildContext context,
-    FlareNavigationItem item, {
-    double size = FlareSizes.iconSizeLg,
-  }) {
-    final colors = FlareColors.of(context);
-    final badge = item.badge;
-    final badgeText = switch (badge?.kind) {
-      FlareNavigationBadgeKind.count => flareCountBadgeText(
-        badge?.count,
-        more: badge?.more ?? false,
-      ),
-      FlareNavigationBadgeKind.mention => badge?.label ?? '@',
-      _ => null,
-    };
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Center(child: Icon(flareIconGlyph(item.icon), size: size)),
-          if (badge != null)
-            PositionedDirectional(
-              top: badge.kind == FlareNavigationBadgeKind.dot ? -2 : -7,
-              end: badge.kind == FlareNavigationBadgeKind.dot ? -4 : -11,
-              child: Container(
-                constraints: BoxConstraints(
-                  minWidth: badge.kind == FlareNavigationBadgeKind.dot ? 8 : 16,
-                ),
-                height: badge.kind == FlareNavigationBadgeKind.dot ? 8 : 16,
-                padding: badge.kind == FlareNavigationBadgeKind.dot
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.symmetric(horizontal: 4),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: badge.kind == FlareNavigationBadgeKind.mention
-                      ? colors.important
-                      : colors.errorText,
-                  borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-                ),
-                child: badgeText == null
-                    ? null
-                    : Text(
-                        badgeText,
-                        style: TextStyle(
-                          color: colors.messageOutgoingForeground,
-                          fontSize: FlareSizes.fontSize2xs,
-                          height: 1,
-                        ),
-                      ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _railDestination(BuildContext context, FlareNavigationItem item) {
-    final colors = FlareColors.of(context);
-    final active = item.id == activeId;
-    final foreground = active ? colors.primaryText : colors.textSecondary;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: FlareSizes.spacingXs),
-      child: Semantics(
-        selected: active,
-        button: true,
-        label: item.accessibilityLabel ?? item.label,
-        child: Tooltip(
-          message: item.label,
-          child: Material(
-            color: active ? colors.bgSelected : Colors.transparent,
-            borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-              onTap: item.disabled ? null : () => onNavigate?.call(item.id),
-              child: SizedBox(
-                width: FlareSizes.navigationRailWidth - FlareSizes.spacingSm,
-                height: 60,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconTheme(
-                      data: IconThemeData(color: foreground),
-                      child: _railIcon(context, item),
-                    ),
-                    const SizedBox(height: FlareSizes.spacingXs),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: foreground,
-                          fontSize: FlareSizes.fontSizeSm,
-                          fontWeight: active
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          height: 1.2,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _railActionButton(
-    BuildContext context,
-    FlareNavigationItem item,
-    VoidCallback? onPressed,
-  ) {
-    final colors = FlareColors.of(context);
-    return Semantics(
-      button: true,
-      label: item.accessibilityLabel ?? item.label,
-      child: Tooltip(
-        message: item.label,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-            onTap: item.disabled ? null : onPressed,
-            child: SizedBox(
-              width: FlareSizes.touchTarget,
-              height: FlareSizes.touchTarget,
-              child: IconTheme(
-                data: IconThemeData(color: colors.textSecondary),
-                child: Center(
-                  child: _railIcon(context, item, size: FlareSizes.iconSizeMd),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _railAction(BuildContext context, FlareNavigationItem item) {
-    final menu =
-        item.menu?.where((entry) => entry.visible).toList() ??
-        const <FlareActionItem>[];
-    if (menu.isEmpty) {
-      return _railActionButton(context, item, () => onNavigate?.call(item.id));
-    }
-    return FlareActionMenu(
-      items: menu,
-      label: item.label,
-      presentation: FlareActionMenuPresentation.anchored,
-      onSelected: (id) => onNavigate?.call(id),
-      builder: (context, open) => _railActionButton(context, item, open),
-    );
-  }
-
-  Widget _rail(BuildContext context) {
-    final colors = FlareColors.of(context);
-    final visibleActions = actions.where((item) => item.visible).toList();
-    final showLeading = identity != null || visibleActions.isNotEmpty;
-    return Semantics(
-      container: true,
-      label: label,
-      child: Material(
-        color: colors.bgSecondary,
-        child: SizedBox(
-          width: FlareSizes.navigationRailWidth,
-          // A rail inside a Row otherwise shrink-wraps its scroll content and the Row
-          // vertically centres that shorter box. On tall desktop windows this leaves a
-          // large bgPrimary band above the avatar. Fill the shell height so identity,
-          // actions and the rail surface all start at the same top edge as Web.
-          height: double.infinity,
-          child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              FlareSizes.spacingXs,
-              FlareSizes.spacingLg,
-              FlareSizes.spacingXs,
-              FlareSizes.spacingMd,
-            ),
-            child: Column(
-              children: [
-                if (showLeading) ...[
-                  if (identity case final identity?)
-                    Semantics(
-                      button: true,
-                      label:
-                          identity.accessibilityLabel ?? identity.displayName,
-                      child: ExcludeSemantics(
-                        child: FlareAvatar(
-                          userId: identity.userId,
-                          displayName: identity.displayName,
-                          avatarUrl: identity.avatarUrl,
-                          size: FlareSizes.avatarSize,
-                          onTap: () => onNavigate?.call('profile'),
-                        ),
-                      ),
-                    ),
-                  for (final action in visibleActions) ...[
-                    const SizedBox(height: FlareSizes.spacingSm),
-                    _railAction(context, action),
-                  ],
-                  const SizedBox(height: FlareSizes.spacingMd),
-                  Divider(height: 1, color: colors.borderPrimary),
-                  const SizedBox(height: FlareSizes.spacingMd),
-                ],
-                for (final group in groups)
-                  for (final item in group.items)
-                    if (item.visible) _railDestination(context, item),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   @override
@@ -318,7 +104,16 @@ class FlareAdaptiveNavigation extends StatelessWidget {
       );
     }
     if (mode == FlareNavigationPresentation.rail) {
-      return _rail(context);
+      return _NavigationRail(
+        groups: groups,
+        activeId: activeId,
+        onNavigate: onNavigate,
+        label: label,
+        identity: identity,
+        newAction: newAction,
+        searchAction: searchAction,
+        newActionFocusNode: newActionFocusNode,
+      );
     }
     final colors = FlareColors.of(context);
     // Material, not ColoredBox: ListTile paints its selection and ink on the

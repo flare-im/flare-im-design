@@ -37,9 +37,6 @@ public enum FlareMessageMetaPlacement: String, Sendable, CaseIterable {
 /// The meta's palette: `onOutgoing` only inside an outgoing bubble that has not failed.
 public enum FlareMessageMetaTone: String, Sendable { case `default`, onOutgoing }
 
-/// How a failed outgoing message offers its retry: the failed glyph inside a bubble, a text key below a surface.
-public enum FlareMessageRetryForm: String, Sendable { case glyph, text }
-
 /// The facts the surface rule reads (`spec/message-surface-vectors.json` inputs).
 public struct FlareMessageSurfaceInput: Equatable, Sendable {
     /// Spec content type (`richText`, `linkCard`, ...); wire spellings (`rich_text`, ...) are accepted too.
@@ -153,14 +150,6 @@ public func flareMessageMetaTone(placement: FlareMessageMetaPlacement, isSelf: B
                                  status: FlareMessageDeliveryStatus?) -> FlareMessageMetaTone {
     guard isSelf, status != .failed else { return .default }
     return placement == .inline || placement == .bubbleFooter ? .onOutgoing : .default
-}
-
-/// The retry of a failed outgoing message (spec rules.failed): the glyph inside a bubble, the text key
-/// ("发送失败，重试") below a surface; nil for incoming, unfailed or centred rows.
-public func flareMessageRetryForm(placement: FlareMessageMetaPlacement, isSelf: Bool,
-                                  status: FlareMessageDeliveryStatus?) -> FlareMessageRetryForm? {
-    guard isSelf, status == .failed, placement != .none else { return nil }
-    return placement == .below ? .text : .glyph
 }
 
 // MARK: - Messages

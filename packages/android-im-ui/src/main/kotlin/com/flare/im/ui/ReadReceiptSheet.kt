@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +53,10 @@ enum class FlareReadReceiptState { Ready, Loading, Error, Unavailable }
 
 /** A column of the read list. */
 enum class FlareReadReceiptColumn { Read, Unread }
+
+/** Pick once on opening. Later summary changes update the counts without changing the reader's tab. */
+internal fun initialReadReceiptTab(unreadCount: Int?): FlareReadReceiptColumn =
+    if (unreadCount != null && unreadCount > 0) FlareReadReceiptColumn.Unread else FlareReadReceiptColumn.Read
 
 /** What the sheet draws (spec/read-receipt-vectors.json): the tabs and their numbers, the body, the rows, the list's tail. */
 data class FlareReadReceiptPresentation(
@@ -141,7 +144,7 @@ fun ReadReceiptSheet(
     unreadHasMore: Boolean = false,
     loadingMore: FlareReadReceiptColumn? = null,
     loadMoreFailed: FlareReadReceiptColumn? = null,
-    initialTab: FlareReadReceiptColumn = FlareReadReceiptColumn.Read,
+    initialTab: FlareReadReceiptColumn = initialReadReceiptTab(unreadCount),
     onLoadMore: ((FlareReadReceiptColumn) -> Unit)? = null,
     onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -276,7 +279,7 @@ private fun ReadReceiptTail(tail: FlareReadReceiptPresentation.Tail, onPress: ((
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = colors.primaryText)
+            BusySpinner(FlareSizes.iconSizeSm, colors.primaryText, flareStrings().loading)
         }
         return
     }
@@ -321,7 +324,7 @@ fun ReadReceiptSheet(
     readCount: Int? = null,
     unreadCount: Int? = null,
     dismissible: Boolean = false,
-    initialTab: FlareReadReceiptColumn = FlareReadReceiptColumn.Read,
+    initialTab: FlareReadReceiptColumn = initialReadReceiptTab(unreadCount),
     onSelect: ((String) -> Unit)? = null,
     onClose: (() -> Unit)? = null,
     modifier: Modifier = Modifier,

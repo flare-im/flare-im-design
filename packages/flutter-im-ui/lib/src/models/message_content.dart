@@ -390,6 +390,10 @@ class FlareEmojiContent extends FlareMessageContent {
   String get type => 'emoji';
 }
 
+/// What a card message shows itself as: a person's card (opens their
+/// profile), a group's card (read only, never a way in) or any other card.
+enum FlareCardKind { personal, group, generic }
+
 class FlareCardContent extends FlareMessageContent {
   const FlareCardContent({
     required this.title,
@@ -397,15 +401,28 @@ class FlareCardContent extends FlareMessageContent {
     this.imageUrl,
     this.sourceLabel,
     this.userId,
-  });
+    FlareCardKind? kind,
+  }) : _kind = kind;
 
   /// The person a contact card names (`CardContent.id` of a `cardType`
-  /// "user" card). A card with one reports it to the host on a tap.
+  /// "user" card). A personal card with one reports it to the host on a tap.
   final String? userId;
   final String title;
+
+  /// A generic card's second line. Personal and group cards never show it:
+  /// what they may say beside the name is [sourceLabel].
   final String? subtitle;
   final String? imageUrl;
+
+  /// An already localized line a personal or group card may show under the
+  /// name (who shared it); null shows none.
   final String? sourceLabel;
+  final FlareCardKind? _kind;
+
+  /// Personal when the card names [userId] and the host says nothing else.
+  FlareCardKind get kind =>
+      _kind ??
+      (userId == null ? FlareCardKind.generic : FlareCardKind.personal);
   @override
   String get type => 'card';
 }
@@ -543,10 +560,12 @@ class FlareGenericContent extends FlareMessageContent {
 }
 
 /// Status of a media (image/video/file) download: what the media's key shows.
-/// [idle] and [failed] offer the download, [downloading] shows progress, and
-/// [done] means the file is saved on this device, so the key shows it in its
-/// folder instead.
-enum FlareMediaDownloadStatus { idle, downloading, done, failed }
+/// [idle], [failed] and [moved] offer the download, [downloading] shows
+/// progress, and [done] means the file is saved on this device, so the key
+/// shows it in its folder instead. A [failed] download and a saved file found
+/// [moved] (gone from where it was saved) also say so where the media is
+/// drawn, with the save again beside it — no toast.
+enum FlareMediaDownloadStatus { idle, downloading, done, failed, moved }
 
 class FlareMediaDownloadState {
   const FlareMediaDownloadState({

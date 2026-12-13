@@ -5,7 +5,7 @@
 // this component feeds it the status, wakes when the presentation can next change and draws the banner
 // with FlareStatusBanner. An action is drawn only while the host listens for it.
 //
-// The countdown and the sync progress change every second, so the banner itself is not a live region;
+// The countdown changes every second, so the banner itself is not a live region;
 // the message alone is announced (politely) when it changes.
 import { computed, getCurrentInstance, onBeforeUnmount, shallowRef, watch } from "vue";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
@@ -63,7 +63,6 @@ onBeforeUnmount(() => {
 
 const TEXT_KEYS = {
   connecting: "connection.connecting",
-  syncing: "connection.syncing",
   switching: "connection.switching",
   reconnecting: "connection.reconnecting",
   waitingForNetwork: "connection.waitingForNetwork",
@@ -83,7 +82,6 @@ const ACTIONS: Record<FlareConnectionNoticeAction, { key: string; listener: stri
 const message = computed(() => (model.value.text ? t(TEXT_KEYS[model.value.text]) : ""));
 const detail = computed(() => {
   if (model.value.countdown !== null) return t("connection.retryIn", { seconds: model.value.countdown });
-  if (model.value.progress !== null) return `${Math.round(model.value.progress * 100)}%`;
   return "";
 });
 const bannerText = computed(() => (detail.value ? `${message.value} ${detail.value}` : message.value));

@@ -46,7 +46,25 @@ const playing = ref(false);
 const playbackPending = ref(false);
 const playbackMs = ref(0);
 const holding = ref(false);
-const { recording, paused, requestPending, elapsedMs, preview, previewUrl, hasSession, atLimit } = props.recorder;
+const { recording, paused, requestPending, elapsedMs, preview, previewUrl, hasSession, atLimit, maxMs } = props.recorder;
+/** Shorter than this is not a message (the shared 250 ms floor). */
+const MIN_VOICE_MS = 250;
+const idle = computed(() => !recording.value && !paused.value && !requestPending.value && !hasSession.value);
+const tooShort = computed(() => elapsedMs.value < MIN_VOICE_MS);
+// P6-7: a discard asks in place first. The recording is paused while the question is open; keeping it
+// returns to that paused clip.
+const confirmingDiscard = ref(false);
+function askDiscard(): void {
+  // Nothing recorded yet (no clip, or the microphone prompt is still open): nothing to lose, no question.
+  if (requestPending.value || (!hasSession.value && !preview.value)) { emit("discard"); return; }
+  if (recording.value) emit("pause");
+  confirmingDiscard.value = true;
+}
+function confirmDiscard(): void { confirmingDiscard.value = false; emit("discard"); }
+function pauseTap(): void {
+  emit("pause");
+  if (tooShort.value) emit("tooShort");
+}
 
 let playbackGeneration = 0;
 function pausePlayback(): void { playbackGeneration++; audio.value?.pause(); playing.value = false; playbackPending.value = false; }
@@ -72,6 +90,7 @@ function seek(value: number): void {
   try { node.currentTime = seconds; playbackMs.value = seconds * 1000; } catch { /* Not yet seekable. */ }
 }
 watch(previewUrl, () => { pausePlayback(); playbackMs.value = 0; });
+watch(hasSession, (session) => { if (!session && !preview.value) confirmingDiscard.value = false; });
 watch(() => props.submitting, (busy) => { if (busy) pausePlayback(); });
 onBeforeUnmount(pausePlayback);
 const shown = computed(() => formatVoiceDuration(elapsedMs.value));
@@ -86,14 +105,19 @@ function finishHold(): void {
   if (requestPending.value) { emit("discard"); return; }
   if (!recording.value) return;
   emit("pause");
-  if (elapsedMs.value < 250) { emit("discard"); emit("tooShort"); }
+  if (tooShort.value) { emit("discard"); emit("tooShort"); }
 }
 </script>
 
 <template>
   <section class="composer-voice-inline" :class="{ 'is-preview': paused }" :aria-label="t('composer.voice')">
     <FlareIconButton ref="returnButton" size="md" :icon="flareIcons.keyboard" :disabled="submitting" :title="keyboardLabel" :ariaLabel="keyboardLabel" @click="emit('close')" />
-    <template v-if="!paused">
+    <div v-if="confirmingDiscard" class="voice-discard-confirm" role="group" :aria-label="t('composer.voiceDiscardConfirm')">
+      <span class="voice-discard-question">{{ t('composer.voiceDiscardConfirm') }}</span>
+      <FlareButton size="sm" variant="ghost" :disabled="submitting" @click="confirmingDiscard = false">{{ t('common.cancel') }}</FlareButton>
+      <FlareButton size="sm" variant="danger" :disabled="submitting" @click="confirmDiscard">{{ t('composer.discardRecording') }}</FlareButton>
+    </div>
+    <template v-else-if="!paused">
       <FlareVoiceHoldButton v-if="holdToTalk && (!recording || holding)" class="voice-record"
         :label="t('composer.holdToRecord')" :recording-label="t('composer.releaseToReview')"
         :disabled="sendBlocked || submitting" :busy="requestPending" slide-to-cancel
@@ -103,12 +127,13 @@ function finishHold(): void {
       <FlareButton v-else class="voice-record" size="md" variant="secondary"
         :icon="recording ? flareIcons.pause : flareIcons.mic" :disabled="unavailable" :loading="requestPending"
         :aria-label="requestPending ? t('composer.requestingMicrophone') : recording ? t('composer.pauseRecording') : t('composer.startRecording')"
-        @click="recording ? emit('pause') : emit('start')">
+        @click="recording ? pauseTap() : emit('start')">
         <span v-if="recording" class="voice-recording-dot" aria-hidden="true" />
         <span>{{ requestPending ? t('composer.requestingMicrophone') : recording ? t('composer.pauseRecording') : t('composer.startRecording') }}</span>
         <time v-if="recording">{{ shown }}</time>
       </FlareButton>
-      <FlareIconButton v-if="hasSession || requestPending" size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="emit('discard')" />
+      <span v-if="idle" class="voice-limit">{{ t('composer.voiceMaxDuration', { seconds: Math.round(maxMs / 1000) }) }}</span>
+      <FlareIconButton v-if="hasSession || requestPending" size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="askDiscard" />
     </template>
     <template v-else>
       <div class="voice-preview">
@@ -119,9 +144,9 @@ function finishHold(): void {
         </div>
       </div>
       <div class="voice-review-actions">
-        <FlareIconButton size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="emit('discard')" />
+        <FlareIconButton size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="askDiscard" />
         <FlareIconButton v-if="hasSession" size="md" :icon="flareIcons.mic" :disabled="sendBlocked || submitting || atLimit" :title="t('composer.resumeRecording')" :ariaLabel="t('composer.resumeRecording')" @click="emit('resume')" />
-        <FlareIconButton size="md" variant="solid" :icon="flareIcons.send" :disabled="!preview || sendBlocked || submitting" :aria-busy="submitting" :title="sendLabel" :ariaLabel="sendLabel" @click="emit('send')" />
+        <FlareIconButton size="md" variant="solid" :icon="flareIcons.send" :disabled="!preview || sendBlocked || submitting || tooShort" :aria-busy="submitting" :title="sendLabel" :ariaLabel="sendLabel" @click="emit('send')" />
       </div>
     </template>
     <audio v-if="previewUrl" ref="audio" :src="previewUrl" @timeupdate="playbackMs = (audio?.currentTime ?? 0) * 1000" @ended="playing = false" @pause="playing = false" />
@@ -144,6 +169,9 @@ function finishHold(): void {
 .voice-scrubber time { position: absolute; inset: 0 0 auto; text-align: center; line-height: 1; pointer-events: none; }
 .voice-seek { width: 100%; min-width: 0; min-height: var(--flare-size-layout-touch-target); margin: 0; height: var(--flare-size-layout-touch-target); box-sizing: border-box; padding: 0; cursor: pointer; }
 .voice-review-actions { display: flex; align-items: center; gap: var(--voice-control-gap); }
+.voice-limit { flex: none; color: var(--flare-color-text-tertiary); font-size: var(--flare-size-font-size-xs); white-space: nowrap; }
+.voice-discard-confirm { display: flex; flex: 1; align-items: center; min-width: 0; gap: var(--flare-size-spacing-xs); }
+.voice-discard-question { flex: 1; min-width: 0; color: var(--flare-color-text-primary); font-size: var(--flare-size-font-size-md); }
 .voice-recording-dot { width: var(--flare-size-spacing-xs); height: var(--flare-size-spacing-xs); border-radius: var(--flare-size-radius-full); background: var(--flare-color-error); animation: voice-record-pulse 1s ease-in-out infinite alternate; }
 @keyframes voice-record-pulse { to { opacity: 0.35; } }
 @container flare-composer (max-width: 639px) { .composer-voice-inline { padding-inline: 0; } }

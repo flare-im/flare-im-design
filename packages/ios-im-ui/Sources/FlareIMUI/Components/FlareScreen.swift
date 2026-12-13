@@ -26,6 +26,7 @@ public struct FlareScreen<Content: View>: View {
     private let actions: AnyView?
     private let contentMaxWidth: CGFloat?
     private let content: Content
+    private var onRefresh: (() async -> Void)?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -55,6 +56,20 @@ public struct FlareScreen<Content: View>: View {
     }
 
     private var hasHeader: Bool { title != nil || onBack != nil || actions != nil }
+
+    /// Enable pull on the scroll body only. The header and bottom actions stay fixed.
+    func pullToRefresh(enabled: Bool, perform: @escaping () async -> Void) -> Self {
+        var screen = self
+        screen.onRefresh = enabled ? perform : nil
+        return screen
+    }
+
+    private var pageContent: some View {
+        content
+            .padding(padded ? FlareSizes.spacingLg : 0)
+            .frame(maxWidth: contentMaxWidth ?? .infinity)
+            .frame(maxWidth: .infinity)
+    }
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
@@ -91,15 +106,16 @@ public struct FlareScreen<Content: View>: View {
                 .frame(maxWidth: .infinity)
             }
             if scroll {
-                ScrollView { content.padding(padded ? FlareSizes.spacingLg : 0)
-                        .frame(maxWidth: contentMaxWidth ?? .infinity)
-                        .frame(maxWidth: .infinity) }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Group {
+                    if let onRefresh {
+                        FlareRefreshScrollView(onRefresh: onRefresh) { pageContent }
+                    } else {
+                        ScrollView { pageContent }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                content
-                    .padding(padded ? FlareSizes.spacingLg : 0)
-                    .frame(maxWidth: contentMaxWidth ?? .infinity)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                pageContent
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -148,7 +164,7 @@ private final class FlareSurfaceBackAction {
     var back: (() -> Void)?
 }
 
-private struct FlareSurfaceHeaderDeclaration: ViewModifier {
+struct FlareSurfaceHeaderDeclaration: ViewModifier {
     let back: (() -> Void)?
     @State private var action = FlareSurfaceBackAction()
     func body(content: Content) -> some View {

@@ -13,14 +13,15 @@ public struct FlareContactDetailLabels: Sendable {
     public var video: String?
     public var block: String?
     public var remove: String?
+    public var more: String?
 
     public init(info: String? = nil, flareId: String? = nil, remark: String? = nil,
                 description: String? = nil, star: String? = nil, notSet: String? = nil,
                 message: String? = nil, voice: String? = nil, video: String? = nil,
-                block: String? = nil, remove: String? = nil) {
+                block: String? = nil, remove: String? = nil, more: String? = nil) {
         self.info = info; self.flareId = flareId; self.remark = remark; self.description = description
         self.star = star; self.notSet = notSet; self.message = message; self.voice = voice
-        self.video = video; self.block = block; self.remove = remove
+        self.video = video; self.block = block; self.remove = remove; self.more = more
     }
 }
 
@@ -38,6 +39,7 @@ public extension FlareContactDetailLabels {
         public let video: String
         public let block: String
         public let remove: String
+        public let more: String
     }
     func resolve(_ strings: FlareStrings) -> Resolved {
         Resolved(
@@ -51,32 +53,23 @@ public extension FlareContactDetailLabels {
             voice: voice ?? strings.contactDetailVoice,
             video: video ?? strings.contactDetailVideo,
             block: block ?? strings.contactDetailBlock,
-            remove: remove ?? strings.contactDetailRemove
+            remove: remove ?? strings.contactDetailRemove,
+            more: more ?? strings.more
         )
     }
 }
 
-/// Contact profile — hero (avatar, name with a 16pt star when starred, the presence line when known, signature), an action row
-/// (message / voice / video), a 资料 settings card (Flare ID / remark / description / favorite
-/// toggle), and a danger zone (block / remove).
-///
-/// Purely presentational: it renders the ``Contact`` plus `starred` / `description`, and emits
-/// intents through its closures; the host owns the edit sheets and persistence. Mirrors the
-/// Vue kit's `FlareContactDetail`.
-///
-/// An intent appears only when the host handles it (X23, FR-089): a host without calls gets no voice
-/// or video button, and no action row without any handler; remark and description are editable rows
-/// only with their edit handlers, and otherwise read-only values shown only when set; the favorite
-/// toggle needs `onToggleStar`; block and remove need their handlers, and without either there is no
-/// danger zone. A stranger's profile — no friend-only handlers — shows none of those.
-///
-/// A stranger's page gets its main step from `primaryActionLabel` with `onPrimaryAction` ("Add to contacts"): with
-/// both, that key leads the action row as the primary key (person-add), where a friend's page has Message, and
-/// Message, when handled, follows as a secondary key. It is not one of the footer's `extraActions`. While the host runs
-/// it, `primaryActionBusy` puts a spinner in place of its icon and takes that key's taps away; the rest of the page
-/// stays usable.
+/// A friend's profile puts Message, the remark editor, the star toggle and the host's
+/// non-destructive navigation links in the main area. More holds the description editor,
+/// extra actions, block and remove. Both links and extras report their id to `onExtraAction`.
+/// The host owns confirmations, editing and persistence. A stranger's `primaryActionLabel`
+/// with `onPrimaryAction` leads the action row and keeps the host's supplementary actions
+/// visible while the request is being sent.
 public struct FlareContactDetail: View {
     private let contact: Contact
+    /// Host-provided status and attribution, separate from the person's own signature.
+    private let contextLines: [String]
+    @ScaledMetric(relativeTo: .subheadline) private var contextSize = FlareSizes.fontSizeSm
     private let starred: Bool
     private let description: String
     private let labels: FlareContactDetailLabels
@@ -88,7 +81,7 @@ public struct FlareContactDetail: View {
     private let onToggleStar: ((Bool) -> Void)?
     private let onBlock: (() -> Void)?
     private let onRemove: (() -> Void)?
-    /// Host actions the kit cannot know about, drawn with the kit's own footer buttons (FR-046).
+    private let profileLinks: [FlareSettingsItem]
     private let extraActions: [FlareDetailExtraAction]
     private let onExtraAction: ((String) -> Void)?
     /// The page's primary action for someone who is not a contact yet, drawn first in the action row.
@@ -103,24 +96,31 @@ public struct FlareContactDetail: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
 
-    public init(contact: Contact, starred: Bool = false, description: String = "",
+    public init(contact: Contact, contextLines: [String] = [], starred: Bool = false, description: String = "",
                 labels: FlareContactDetailLabels = FlareContactDetailLabels(),
                 onMessage: (() -> Void)? = nil, onCall: (() -> Void)? = nil, onVideo: (() -> Void)? = nil,
                 onEditRemark: (() -> Void)? = nil, onEditDescription: (() -> Void)? = nil,
                 onToggleStar: ((Bool) -> Void)? = nil, onBlock: (() -> Void)? = nil, onRemove: (() -> Void)? = nil,
+                profileLinks: [FlareSettingsItem] = [],
                 extraActions: [FlareDetailExtraAction] = [], onExtraAction: ((String) -> Void)? = nil,
                 primaryActionLabel: String? = nil, onPrimaryAction: (() -> Void)? = nil,
                 primaryActionBusy: Bool = false) {
         self.contact = contact; self.starred = starred; self.description = description; self.labels = labels
+        self.contextLines = contextLines.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         self.onMessage = onMessage; self.onCall = onCall; self.onVideo = onVideo
         self.onEditRemark = onEditRemark; self.onEditDescription = onEditDescription
         self.onToggleStar = onToggleStar; self.onBlock = onBlock; self.onRemove = onRemove
-        self.extraActions = extraActions; self.onExtraAction = onExtraAction
+        self.profileLinks = onExtraAction == nil ? [] : profileLinks.filter { $0.kind == .navigation && !$0.danger }
+        self.extraActions = extraActions
+        self.onExtraAction = onExtraAction
         self.primaryActionLabel = primaryActionLabel; self.onPrimaryAction = onPrimaryAction
         self.primaryActionBusy = primaryActionBusy
     }
 
     private var copy: FlareContactDetailLabels.Resolved { labels.resolve(strings) }
+    private var addingContact: Bool {
+        Self.hasPrimaryAction(label: primaryActionLabel, handled: onPrimaryAction != nil)
+    }
 
     /// An action the row offers: the host's primary action, message, voice or video.
     enum Intent: String, CaseIterable {
@@ -150,8 +150,7 @@ public struct FlareContactDetail: View {
     }
 
     /// The 资料 card's rows: the public Flare ID only when the contact has one (the account id is internal and
-    /// never shown); remark and description as editable rows with their edit handlers, else as read-only
-    /// values only when set; the favorite toggle only with its handler.
+    /// never shown). The editable description lives in More. A read-only one appears here when set.
     static func infoItems(contact: Contact, description: String, starred: Bool, copy: FlareContactDetailLabels.Resolved,
                           editsRemark: Bool, editsDescription: Bool, togglesStar: Bool) -> [FlareSettingsItem] {
         var items: [FlareSettingsItem] = []
@@ -164,10 +163,9 @@ public struct FlareContactDetail: View {
                                            kind: editsRemark ? .navigation : .value,
                                            detail: remark.isEmpty ? copy.notSet : remark))
         }
-        if editsDescription || !description.isEmpty {
+        if !editsDescription && !description.isEmpty {
             items.append(FlareSettingsItem(key: "description", label: copy.description, icon: "comment",
-                                           kind: editsDescription ? .navigation : .value,
-                                           detail: description.isEmpty ? copy.notSet : description))
+                                           kind: .value, detail: description))
         }
         if togglesStar {
             items.append(FlareSettingsItem(key: "star", label: copy.star, icon: "star", kind: .toggle, value: starred))
@@ -177,22 +175,31 @@ public struct FlareContactDetail: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let intents = Self.intents(primary: Self.hasPrimaryAction(label: primaryActionLabel, handled: onPrimaryAction != nil),
-                                   message: onMessage != nil, call: onCall != nil, video: onVideo != nil)
+        let intents = Self.intents(primary: addingContact, message: onMessage != nil, call: onCall != nil, video: onVideo != nil)
+        let pinned = blocksLead && onEditRemark == nil && onToggleStar == nil && profileLinks.isEmpty
         ScrollView {
             VStack(spacing: FlareSizes.spacingSm) {
                 hero(colors)
-                if !blocksLead && !intents.isEmpty { actions(intents) }
+                if !pinned && !intents.isEmpty { actions(intents) }
                 infoCard(colors, items: Self.infoItems(contact: contact, description: description, starred: starred, copy: copy,
                                                        editsRemark: onEditRemark != nil,
                                                        editsDescription: onEditDescription != nil,
                                                        togglesStar: onToggleStar != nil))
-                if onBlock != nil || onRemove != nil || !extraActions.isEmpty { danger(colors) }
+                if addingContact {
+                    ForEach(extraActions) { action in
+                        ButtonView(label: action.label, variant: action.danger ? .danger : .secondary,
+                                   size: blocksLead ? .lg : .sm, disabled: onExtraAction == nil,
+                                   block: true, maintainTouchTarget: true) {
+                            onExtraAction?(action.id)
+                        }
+                        .padding(.horizontal, FlareSizes.spacingLg)
+                    }
+                }
             }
             .padding(.bottom, FlareSizes.spacingLg)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if blocksLead && !intents.isEmpty {
+            if pinned && !intents.isEmpty {
                 actions(intents)
                     .padding(.vertical, FlareSizes.spacingSm)
                     .background(colors.bgPrimary)
@@ -205,34 +212,46 @@ public struct FlareContactDetail: View {
     private func hero(_ colors: FlareColors) -> some View {
         HStack(spacing: FlareSizes.spacing2md) {
             AvatarView(userId: contact.id, displayName: contact.name, avatarURL: contact.avatarURL,
-                       size: 64, presence: contact.presence)
+                       size: FlareSizes.componentMeIdentityAvatarSize, presence: contact.presence)
             VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
-            HStack(spacing: FlareSizes.spacingSm) {
-                Text(contact.name)
-                    .font(.system(size: FlareSizes.fontSizeXl, weight: .bold)).foregroundColor(colors.textPrimary)
-                if starred {
-                    // A 16pt kit star after the name (Vue `__star`), read as 星标好友.
-                    Image(systemName: flareIconSymbol("star"))
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(colors.primaryText)
-                        .accessibilityLabel(copy.star)
+                HStack(spacing: FlareSizes.spacingSm) {
+                    Text(contact.name)
+                        .font(.system(size: FlareSizes.fontSizeXl, weight: .bold)).foregroundColor(colors.textPrimary)
+                    if starred {
+                        // A 16pt kit star after the name (Vue `__star`), read as 星标好友.
+                        Image(systemName: flareIconSymbol("star"))
+                            .font(.system(size: FlareSizes.fontSize2xl, weight: .semibold))
+                            .foregroundColor(colors.primaryText)
+                            .accessibilityLabel(copy.star)
+                    }
                 }
-            }
-            if let presence = contact.presence {
-                // The presence in words beside its dot (Vue `__presence`), only when it is known.
-                HStack(spacing: 6) {
-                    Circle().fill(AvatarView.presenceColor(colors, presence)).frame(width: 7, height: 7)
-                        .accessibilityHidden(true)
-                    Text(Self.presenceText(presence, strings))
-                        .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
+                ForEach(contextLines.indices, id: \.self) { index in
+                    Text(contextLines[index])
+                        .font(.system(size: contextSize)).foregroundColor(colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            if let s = contact.signature, !s.isEmpty {
-                Text(s).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+                if let presence = contact.presence {
+                    // The presence in words beside its dot (Vue `__presence`), only when it is known.
+                    HStack(spacing: FlareSizes.spacing2xs) {
+                        Circle().fill(AvatarView.presenceColor(colors, presence))
+                            .frame(width: FlareSizes.spacingSm, height: FlareSizes.spacingSm)
+                            .accessibilityHidden(true)
+                        Text(Self.presenceText(presence, strings))
+                            .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
+                    }
+                }
+                if let s = contact.signature, !s.isEmpty {
+                    Text(s).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            let items = moreItems
+            if !items.isEmpty {
+                ActionMenuView(items: items, accessibilityLabel: copy.more, onSelect: selectMore) {
+                    MoreLabel(title: copy.more, color: colors.primaryText)
+                }
+            }
         }
         .padding(.horizontal, FlareSizes.spacingMd)
         .padding(.top, FlareSizes.spacingLg)
@@ -285,7 +304,7 @@ public struct FlareContactDetail: View {
     /// The 资料 card; nothing at all when it has no rows.
     @ViewBuilder
     private func infoCard(_ colors: FlareColors, items: [FlareSettingsItem]) -> some View {
-        if !items.isEmpty {
+        if !items.isEmpty || !profileLinks.isEmpty {
             VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
                 Text(copy.info).font(.system(size: FlareSizes.fontSizeSm, weight: .medium))
                     .foregroundColor(colors.textSecondary).padding(.horizontal, FlareSizes.spacingLg)
@@ -295,10 +314,16 @@ public struct FlareContactDetail: View {
                         // A value row is not a control: it gets no select handler.
                         FlareSettingsRow(item: item, onToggle: { it, on in if it.key == "star" { onToggleStar?(on) } },
                                          onSelect: item.kind == .navigation ? { it in
-                            if it.key == "remark" { onEditRemark?() } else if it.key == "description" { onEditDescription?() }
+                            if it.key == "remark" { onEditRemark?() }
                         } : nil)
                         .padding(.horizontal, FlareSizes.spacingLg)
-                        .frame(minHeight: 48)
+                        .frame(minHeight: FlareSizes.touchTarget)
+                    }
+                    ForEach(Array(profileLinks.enumerated()), id: \.element.id) { i, link in
+                        if !items.isEmpty || i > 0 { Divider().overlay(colors.borderSecondary) }
+                        FlareSettingsRow(item: link, onSelect: { onExtraAction?($0.key) })
+                            .padding(.horizontal, FlareSizes.spacingLg)
+                            .frame(minHeight: FlareSizes.touchTarget)
                     }
                 }
                 .flareGroupedCard(colors, dark: scheme == .dark)
@@ -307,17 +332,47 @@ public struct FlareContactDetail: View {
         }
     }
 
-    private func danger(_ colors: FlareColors) -> some View {
-        VStack(spacing: FlareSizes.spacingSm) {
-            ForEach(extraActions) { action in
-                ButtonView(label: action.label, variant: action.danger ? .danger : .secondary, size: blocksLead ? .lg : .sm, block: true, maintainTouchTarget: true) {
-                    onExtraAction?(action.id)
-                }
-            }
-            if let onBlock { ButtonView(label: copy.block, variant: .secondary, size: blocksLead ? .lg : .sm, block: true, maintainTouchTarget: true, action: onBlock) }
-            if let onRemove { ButtonView(label: copy.remove, variant: .danger, size: blocksLead ? .lg : .sm, block: true, maintainTouchTarget: true, action: onRemove) }
+    struct MoreLabel: View {
+        let title: String
+        let color: Color
+
+        var body: some View {
+            Text(title)
+                .font(.system(size: FlareSizes.fontSizeLg, weight: .medium))
+                .foregroundColor(color)
+                .frame(minWidth: FlareSizes.touchTargetMin, minHeight: FlareSizes.touchTargetMin)
+                .contentShape(Rectangle())
         }
-        .padding(.horizontal, FlareSizes.spacingLg)
-        .padding(.top, FlareSizes.spacingSm)
+    }
+
+    var moreItems: [FlareActionItem] {
+        var items: [FlareActionItem] = []
+        if onEditDescription != nil {
+            items.append(.init(id: "description", label: copy.description, icon: "comment"))
+        }
+        if !addingContact && onExtraAction != nil {
+            items += extraActions.map {
+                FlareActionItem(id: "extra." + $0.id, label: $0.label, danger: $0.danger)
+            }
+        }
+        if onBlock != nil {
+            items.append(.init(id: "block", label: copy.block, icon: "block", group: "danger", danger: true))
+        }
+        if onRemove != nil {
+            items.append(.init(id: "remove", label: copy.remove, icon: "delete", group: "danger", danger: true))
+        }
+        return items
+    }
+
+    private func selectMore(_ id: String) {
+        switch id {
+        case "description": onEditDescription?()
+        case "block": onBlock?()
+        case "remove": onRemove?()
+        default:
+            if let action = extraActions.first(where: { "extra." + $0.id == id }) {
+                onExtraAction?(action.id)
+            }
+        }
     }
 }

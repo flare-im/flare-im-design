@@ -7,12 +7,14 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.text.Editable
 import android.text.InputType
+import android.text.Layout
 import android.text.Spanned
 import android.text.TextWatcher
 import android.text.style.DynamicDrawableSpan
 import android.text.style.ImageSpan
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.widget.EditText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,7 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.semantics.focused
@@ -41,8 +45,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+
+/** Each explicit replacement requests one selection update, even for two identical tokens. */
+internal class ComposerReplacement(val text: String, val start: Int, val end: Int)
 
 /**
  * Native editable composer field whose storage remains `[emoji_key]` while
@@ -62,11 +68,10 @@ internal fun FlareComposerEmojiEditText(
     fontStyle: FontStyle,
     textDecoration: TextDecoration,
     modifier: Modifier = Modifier,
-    emojiSize: Dp = 26.dp,
+    emojiSize: Dp = FlareSizes.iconSizeLg + FlareSizes.spacing3xs,
+    metrics: ComposerEditorMetrics? = null,
     onFocus: () -> Unit = {},
-    cursorAfterReplacement: Int? = null,
-    /** With [cursorAfterReplacement], the end of the range left selected (a format key selects the sample it wrote). */
-    selectionEndAfterReplacement: Int? = null,
+    replacement: ComposerReplacement? = null,
     /** The selection as the person moves it, for a format key to wrap or prefix. */
     onSelectionChange: (Int, Int) -> Unit = { _, _ -> },
 ) {
@@ -74,6 +79,8 @@ internal fun FlareComposerEmojiEditText(
     val catalogRevision by FlareEmojiStickerCatalog.revision.collectAsState()
     val currentOnValueChange = rememberUpdatedState(onValueChange)
     val currentOnFocus = rememberUpdatedState(onFocus)
+    val inputMode = LocalInputModeManager.current
+    val currentMetrics = rememberUpdatedState(metrics)
     val currentOnSelectionChange = rememberUpdatedState(onSelectionChange)
     val emojiSizePx = with(LocalDensity.current) { emojiSize.roundToPx() }
     val editorHolder = remember { arrayOfNulls<FlareEmojiEditText>(1) }
@@ -112,8 +119,15 @@ internal fun FlareComposerEmojiEditText(
         factory = { context ->
             FlareEmojiEditText(context).apply {
                 editorHolder[0] = this
+                pointerDown = { currentMetrics.value?.focus = ComposerFocus.Pointer }
                 setOnFocusChangeListener { _, focused ->
                     focusedState = focused
+                    currentMetrics.value?.focus = when {
+                        !focused -> ComposerFocus.None
+                        handlingPointer -> ComposerFocus.Pointer
+                        !isInTouchMode || inputMode.inputMode == InputMode.Keyboard -> ComposerFocus.Keyboard
+                        else -> ComposerFocus.Pointer
+                    }
                     if (focused) currentOnFocus.value()
                 }
                 rawTextChanged = { currentOnValueChange.value(it) }
@@ -136,15 +150,31 @@ internal fun FlareComposerEmojiEditText(
                 renderEmoji = catalogLoaded,
                 emojiSizePx = emojiSizePx,
                 catalogRevision = catalogRevision,
-                cursorAfterReplacement = cursorAfterReplacement,
-                selectionEndAfterReplacement = selectionEndAfterReplacement,
+                replacement = replacement,
             )
+            // Measure the actual Editable (including ImageSpan), never the hint or the wrapped layout.
+            metrics?.intrinsicWidth = field.intrinsicWidth
         },
     )
 }
 
 private class FlareEmojiEditText(context: Context) : EditText(context) {
     var rawTextChanged: (String) -> Unit = {}
+    var intrinsicWidth = 0f
+        private set
+    var pointerDown: () -> Unit = {}
+    var handlingPointer = false
+        private set
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        handlingPointer = true
+        return try {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN && hasFocus()) pointerDown()
+            super.onTouchEvent(event)
+        } finally {
+            handlingPointer = false
+        }
+    }
     // Nullable: EditText reports a selection from its own constructor, before this property is set.
     var selectionChanged: ((Int, Int) -> Unit)? = null
 
@@ -156,6 +186,10 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
     private var syncing = false
     private val emojiDrawableStates = mutableMapOf<String, Drawable.ConstantState>()
     private var appliedCatalogRevision = -1
+    private var appliedReplacement: ComposerReplacement? = null
+    private var measuredText: String? = null
+    private var measuredEmojiSize = 0
+    private var measuredTypeface: Typeface? = null
 
     init {
         background = null
@@ -165,7 +199,7 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
         isSingleLine = false
         includeFontPadding = false
         setPadding(0, 0, 0, 0)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, FlareSizes.fontSizeXl.value)
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -190,15 +224,18 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
         renderEmoji: Boolean,
         emojiSizePx: Int,
         catalogRevision: Int,
-        cursorAfterReplacement: Int?,
-        selectionEndAfterReplacement: Int?,
+        replacement: ComposerReplacement?,
     ) {
         isEnabled = enabled
         this.hint = hint
         setTextColor(textColor)
         setHintTextColor(hintColor)
         minLines = if (expanded) 9 else 1
-        maxLines = if (expanded) 14 else 5
+        maxLines = when {
+            expanded -> 14
+            raw.isEmpty() -> 1 // A long conversation title must not grow an empty composer.
+            else -> 6
+        }
         typeface = Typeface.create(
             Typeface.DEFAULT,
             when {
@@ -211,19 +248,28 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
         paint.isStrikeThruText = strike
         paint.isUnderlineText = underline
 
-        if (text.toString() != raw) {
-            val nextSelection = cursorAfterReplacement ?: selectionStart.coerceAtLeast(0)
+        val replace = text.toString() != raw
+        val request = replacement?.takeIf { it !== appliedReplacement && it.text == raw }
+        if (replace || request != null) {
+            val start = (request?.start ?: selectionStart).coerceIn(0, raw.length)
             syncing = true
-            setText(raw)
-            val start = nextSelection.coerceAtMost(raw.length)
-            setSelection(start, (selectionEndAfterReplacement ?: start).coerceIn(start, raw.length))
+            if (replace) setText(raw)
+            setSelection(start, (request?.end ?: start).coerceIn(start, raw.length))
             syncing = false
         }
+        appliedReplacement = replacement
+        val emojiSize = if (renderEmoji) emojiSizePx else 0
+        if (!replace && measuredText == raw && appliedCatalogRevision == catalogRevision &&
+            measuredEmojiSize == emojiSize && measuredTypeface == typeface) return
         if (appliedCatalogRevision != catalogRevision) {
             appliedCatalogRevision = catalogRevision
             emojiDrawableStates.clear()
         }
         applyEmojiSpans(renderEmoji, emojiSizePx)
+        intrinsicWidth = Layout.getDesiredWidth(text, paint)
+        measuredText = raw
+        measuredEmojiSize = emojiSize
+        measuredTypeface = typeface
     }
 
     private fun applyEmojiSpans(renderEmoji: Boolean, emojiSizePx: Int) {

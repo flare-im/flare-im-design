@@ -14,13 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -61,6 +56,8 @@ fun FlareScreen(
     windowInsets: WindowInsets = WindowInsets.safeDrawing,
     contentMaxWidth: Dp? = null,
     leading: (@Composable () -> Unit)? = null,
+    /** Secondary content immediately after [title], separate from the right-aligned [actions]. */
+    titleAccessory: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = flareColors()
@@ -88,17 +85,26 @@ fun FlareScreen(
                 horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
             ) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(FlareSizes.touchTarget)) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, flareStrings().back, tint = colors.textPrimary,
-                            modifier = Modifier.size(if (flareCompactOverlays()) FlareSizes.iconSizeLg else FlareSizes.iconSizeMd))
-                    }
+                    IconButton(
+                        icon = "back", contentDescription = flareStrings().back, tint = colors.textPrimary,
+                        size = if (flareCompactOverlays()) FlareControlSize.Lg else FlareControlSize.Md,
+                        onClick = onBack,
+                    )
                 }
                 leading?.invoke()
                 if (title != null) {
-                    Text(
-                        title, color = colors.textPrimary, fontSize = FlareSizes.fontSize5xl, fontWeight = FontWeight.Bold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() },
-                    )
+                    Row(
+                        Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            title, color = colors.textPrimary, fontSize = FlareSizes.fontSize5xl, fontWeight = FontWeight.Bold,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+                        )
+                        titleAccessory?.invoke()
+                    }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }

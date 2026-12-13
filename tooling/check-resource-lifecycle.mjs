@@ -8,7 +8,8 @@ const requirements = {
   "packages/vue-im-ui/src/components/conversation/FlareConversationList.vue": ["disconnect()"],
   "packages/flutter-im-ui/lib/src/components/flare_composer.dart": ["removeListener", "dispose()"],
   "packages/flutter-im-ui/lib/src/components/flare_inline_voice.dart": ["cancel()", "dispose()"],
-  "packages/ios-im-ui/Sources/FlareIMUI/Components/InlineVoiceComposerView.swift": ["onDisappear", "invalidate()", "cancel()"],
+  "packages/ios-im-ui/Sources/FlareIMUI/Components/InlineVoiceComposerView.swift": ["onDisappear", "cancel()"],
+  "packages/ios-im-ui/Sources/FlareIMUI/Components/InlineVoiceCapture.swift": ["invalidate()", "func cancel()"],
 };
 
 const errors = [];

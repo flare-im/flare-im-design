@@ -26,14 +26,16 @@ export interface MessageMediaSaves {
   states: ComputedRef<Record<string, MessageMediaDownloadUiState>>;
   /** For `FlareMessageList`'s `menuConfig`: the menu offers "show in folder" for a saved file, else a download. */
   menuConfig: MessageMenuConfig;
-  /** For `FlareMessageList`'s `mediaAction` event. */
-  onMediaAction(messageId: string, action: "download" | "openFolder"): Promise<void>;
+  /** For `FlareMessageList`'s `mediaAction` event; `pictureIndex` names an album's picture. */
+  onMediaAction(messageId: string, action: "download" | "openFolder", pictureIndex?: number): Promise<void>;
 }
 
 /**
- * A message list's save keys: a download until the file is saved, then its folder; a folder whose file is gone is a
- * download again, and the next save makes it a folder once more. Messages that carry the same file share the state.
- * An album keeps its own save flow (one key cannot stand for its pictures).
+ * A message list's save keys: a download until the file is saved, then its folder; a folder whose file is gone says
+ * so in place (`moved`) and saving it again makes it a folder once more; a failed download says so in place
+ * (`failed`) with a retry, never a toast (P6-8). Messages that carry the same file share the state. An album saves
+ * the picture its menu was opened on; its message shows the state of the picture it last acted on, so the in-place
+ * retry saves that picture again.
  */
 export function useMessageMediaSaves(options: {
   messages: () => readonly MessageLike[];
@@ -43,20 +45,35 @@ export function useMessageMediaSaves(options: {
 }): MessageMediaSaves {
   const saved = reactive(new Set<string>());
   const downloading = reactive(new Set<string>());
+  const failed = reactive(new Set<string>());
+  const moved = reactive(new Set<string>());
+  /** The album picture each album message last acted on. */
+  const lastPicture = reactive(new Map<string, number>());
   const asked = new Set<string>();
 
-  function sourceOf(message: MessageLike): MessageMediaDownloadSource | undefined {
-    const sources = listMessageMediaDownloadSources(message, { currentUserId: options.currentUserId?.() });
-    return sources.length === 1 ? sources[0] : undefined;
+  function sourcesOf(message: MessageLike): MessageMediaDownloadSource[] {
+    return listMessageMediaDownloadSources(message, { currentUserId: options.currentUserId?.() });
+  }
+  /** The file an action on `message` is about: its one file, or the album picture named (else the last one acted on). */
+  function sourceOf(message: MessageLike, pictureIndex?: number): MessageMediaDownloadSource | undefined {
+    const sources = sourcesOf(message);
+    if (!sources.some((source) => source.imageIndex !== undefined)) return sources.length === 1 ? sources[0] : undefined;
+    const index = pictureIndex ?? lastPicture.get(resolveMessageId(message));
+    return index === undefined ? undefined : sources.find((source) => source.imageIndex === index);
+  }
+  function stateOf(key: string): MessageMediaDownloadUiState | undefined {
+    if (downloading.has(key)) return "downloading";
+    if (failed.has(key)) return "failed";
+    if (moved.has(key)) return "moved";
+    return saved.has(key) ? "openFolder" : undefined;
   }
 
   const states = computed(() => {
     const out: Record<string, MessageMediaDownloadUiState> = {};
     for (const message of options.messages()) {
       const key = sourceOf(message)?.fileId;
-      if (!key) continue;
-      if (downloading.has(key)) out[resolveMessageId(message)] = "downloading";
-      else if (saved.has(key)) out[resolveMessageId(message)] = "openFolder";
+      const state = key ? stateOf(key) : undefined;
+      if (state) out[resolveMessageId(message)] = state;
     }
     return out;
   });
@@ -64,7 +81,7 @@ export function useMessageMediaSaves(options: {
   // One question per key, one at a time: a long history must not fan out a lookup per row at once.
   let queue: Promise<void> = Promise.resolve();
   watch(
-    () => options.messages().map((message) => sourceOf(message)?.fileId ?? "").filter(Boolean),
+    () => options.messages().flatMap((message) => sourcesOf(message).map((source) => source.fileId)),
     (keys) => {
       for (const key of keys) {
         if (asked.has(key)) continue;
@@ -78,41 +95,44 @@ export function useMessageMediaSaves(options: {
     { immediate: true },
   );
 
-  function find(messageId: string): { message: MessageLike; source: MessageMediaDownloadSource } | undefined {
-    const message = options.messages().find((m) => resolveMessageId(m) === messageId);
-    const source = message ? sourceOf(message) : undefined;
-    return message && source ? { message, source } : undefined;
-  }
-
   async function download(message: MessageLike, source: MessageMediaDownloadSource): Promise<void> {
     const key = source.fileId;
     if (downloading.has(key)) return;
     downloading.add(key);
+    failed.delete(key);
     try {
-      if (await options.host.save(source, message) !== false) saved.add(key);
+      if (await options.host.save(source, message) !== false) {
+        saved.add(key);
+        moved.delete(key);
+      }
     } catch {
-      // The host said why; the key stays a download.
+      // Said in place on the message; the key stays a download.
+      failed.add(key);
     } finally {
       downloading.delete(key);
     }
   }
 
-  async function onMediaAction(messageId: string, action: "download" | "openFolder"): Promise<void> {
-    const hit = find(messageId);
-    if (!hit) return;
-    const { message, source } = hit;
+  async function onMediaAction(messageId: string, action: "download" | "openFolder", pictureIndex?: number): Promise<void> {
+    const message = options.messages().find((m) => resolveMessageId(m) === messageId);
+    const source = message ? sourceOf(message, pictureIndex) : undefined;
+    if (!message || !source) return;
+    if (source.imageIndex !== undefined) lastPicture.set(messageId, source.imageIndex);
     if (action === "download" || !saved.has(source.fileId)) {
       await download(message, source);
       return;
     }
     if (!(await options.host.reveal(source.fileId, source, message).catch(() => true))) {
       saved.delete(source.fileId);
+      moved.add(source.fileId);
     }
   }
 
   const menuConfig: MessageMenuConfig = {
-    resolveMediaAction: (ctx: MessageMenuResolveContext) =>
-      states.value[resolveMessageId(ctx.message)] === "openFolder" ? "openMediaFolder" : "downloadMedia",
+    resolveMediaAction: (ctx: MessageMenuResolveContext) => {
+      const key = sourceOf(ctx.message, ctx.pictureIndex)?.fileId;
+      return key && stateOf(key) === "openFolder" ? "locate" : "save";
+    },
   };
 
   return { states, menuConfig, onMediaAction };

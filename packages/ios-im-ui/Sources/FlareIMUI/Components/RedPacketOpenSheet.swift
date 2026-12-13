@@ -13,8 +13,7 @@ public enum FlareRedPacketOpenState: String, Sendable, CaseIterable {
 /// The open-packet layer: a red envelope centred over the scrim, with the sender, the blessing and the gold
 /// open button on the flap's edge, and the close button at its top trailing corner. Spec: RedPacketOpenSheet.
 ///
-/// Present it with ``SwiftUI/View/flareRedPacketOpenSheet(isPresented:onDismiss:sheet:)`` (a clear full-screen
-/// cover on iOS 16.4+, a system sheet elsewhere) or draw it over the page yourself. The scrim, Escape, the
+/// Present it with ``SwiftUI/View/flareRedPacketOpenSheet(isPresented:onDismiss:sheet:)`` on the kit host. The scrim, Escape, the
 /// VoiceOver escape gesture and the close button call `onClose`; the host clears the presentation there. While
 /// `opening` none of them closes it (§12.12), and 開 answers Return.
 ///
@@ -42,7 +41,6 @@ public struct RedPacketOpenSheet: View {
     private let onViewDetails: (() -> Void)?
     private let onClose: () -> Void
     @Environment(\.flareLayerVisible) private var visible
-    @Environment(\.flareLayerChromeless) private var chromeless
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -62,9 +60,7 @@ public struct RedPacketOpenSheet: View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         GeometryReader { proxy in
             ZStack {
-                if !chromeless {
-                    FlareOverlayScrim(color: colors.scrim, visible: visible, onTap: close)
-                }
+                FlareOverlayScrim(color: colors.scrim, visible: visible, onTap: close)
                 if visible {
                     layer(width: Self.envelopeWidth(window: proxy.size.width))
                         .transition(reduceMotion ? .opacity : .scale(scale: 0.9).combined(with: .opacity))
@@ -313,10 +309,7 @@ extension VerticalAlignment {
 }
 
 public extension View {
-    /// Presents a ``RedPacketOpenSheet`` while `isPresented`: over a clear full-screen cover on iOS 16.4+ (the
-    /// sheet draws its own scrim and animates the envelope; Reduce Motion shows it at once), a system sheet on
-    /// earlier iOS and on macOS. The sheet's `onClose` should set `isPresented` to false; `onDismiss` runs once
-    /// it is gone. ``FlareFeedback`` toasts show above it.
+    /// Presents the kit envelope over its scrim. Set the binding to false to close it.
     func flareRedPacketOpenSheet(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil,
                                  sheet: @escaping () -> RedPacketOpenSheet) -> some View {
         modifier(FlareRedPacketOpenPresenter(isPresented: isPresented, onDismiss: onDismiss, sheet: sheet))
@@ -332,7 +325,7 @@ struct FlareRedPacketOpenPresenter: ViewModifier {
     func body(content: Content) -> some View {
         content.modifier(FlareLayerPresenter(
             isPresented: $isPresented, presence: presence, coverKind: .modal, registers: true,
-            dismissible: sheet().dismissible, compact: nil, allowsPush: false,
+            compact: nil, allowsPush: false,
             resolve: { _ in .cover }, onDismiss: onDismiss,
             sheetLayer: { EmptyView() },
             coverLayer: { sheet() },

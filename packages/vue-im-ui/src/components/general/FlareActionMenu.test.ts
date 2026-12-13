@@ -175,4 +175,25 @@ describe("FlareActionMenu", () => {
     expect(menu()).toBeNull();
     empty.unmount();
   });
+
+  it("marks a submenu row with a chevron and aria-haspopup, and takes a fixed width", async () => {
+    const host = mount(FlareUiProvider, {
+      props: { themeMode: "light", locale: "en-US", layoutMode: "pc" },
+      slots: {
+        default: () => h(FlareActionMenu as Component, {
+          items: [{ id: "copy", label: "Copy" }, { id: "reactions", label: "React", submenu: true }],
+          label: "Message", width: "184px",
+        }, { default: () => h("button", { type: "button", class: "trigger" }, "+") }),
+      },
+      attachTo: document.body,
+    });
+    await host.get(".trigger").trigger("click");
+    await flushPromises();
+    const [copy, react] = menuItems();
+    expect(copy.getAttribute("aria-haspopup")).toBeNull();
+    expect(react.getAttribute("aria-haspopup")).toBe("true");
+    expect(react.querySelector(".flare-action-menu__chevron")).not.toBeNull();
+    expect(menu()?.style.width).toBe("184px");
+    host.unmount();
+  });
 });

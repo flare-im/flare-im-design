@@ -69,7 +69,7 @@ internal fun PluginQrPresentation(props: Map<*, *>, receivedAtNanos: Long?, enco
         verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
         when {
             remaining == 0L -> Text(strings.scanCodeExpired, color = flareColors().textSecondary)
-            encoding -> androidx.compose.material3.CircularProgressIndicator()
+            encoding -> BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
             payload == null -> Text(strings.qrCardUnavailable, color = flareColors().textSecondary)
             else -> FlareQrMatrix(payload, strings.qrCode, Modifier.widthIn(max = androidx.compose.ui.unit.Dp(280f)))
         }

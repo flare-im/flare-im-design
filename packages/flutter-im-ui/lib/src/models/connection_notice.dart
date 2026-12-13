@@ -58,7 +58,7 @@ class FlareConnectionStatus {
   /// online: the line's quality.
   final FlareConnectionQuality? quality;
 
-  /// syncing: how far the catch-up has come, 0 to 1.
+  /// The SDK's sync progress. The notice never displays it.
   final double? progress;
 
   /// reconnecting: when the next attempt starts, epoch milliseconds on the
@@ -109,7 +109,6 @@ class FlareConnectionStatus {
 /// The message a visible connection notice says.
 enum FlareConnectionNoticeText {
   connecting,
-  syncing,
   switching,
   reconnecting,
   waitingForNetwork,
@@ -132,7 +131,6 @@ class FlareConnectionNoticeModel {
     this.tone,
     this.pulse = false,
     this.countdown,
-    this.progress,
     this.action,
     this.badge = false,
   });
@@ -149,8 +147,6 @@ class FlareConnectionNoticeModel {
   /// reconnecting: whole seconds to the next attempt, rounded up.
   final int? countdown;
 
-  /// syncing: 0 to 1.
-  final double? progress;
   final FlareConnectionNoticeAction? action;
 
   /// Draw the development mode badge.
@@ -163,7 +159,6 @@ class FlareConnectionNoticeModel {
         tone: tone,
         pulse: pulse,
         countdown: countdown,
-        progress: progress,
         action: action,
         badge: badge,
       );
@@ -172,7 +167,6 @@ class FlareConnectionNoticeModel {
   /// re-announced every second).
   String? message(FlareStrings strings) => switch (text) {
     FlareConnectionNoticeText.connecting => strings.connectionConnecting,
-    FlareConnectionNoticeText.syncing => strings.connectionSyncing,
     FlareConnectionNoticeText.switching => strings.connectionSwitching,
     FlareConnectionNoticeText.reconnecting => strings.connectionReconnecting,
     FlareConnectionNoticeText.waitingForNetwork =>
@@ -188,14 +182,13 @@ class FlareConnectionNoticeModel {
     null => null,
   };
 
-  /// The banner's words: the message, then the countdown or the sync
-  /// progress.
+  /// The banner's message and optional reconnection countdown.
   String bannerText(FlareStrings strings) {
     final said = message(strings);
     if (said == null) return '';
-    if (countdown != null)
+    if (countdown != null) {
       return '$said ${strings.connectionRetryIn(countdown!)}';
-    if (progress != null) return '$said ${(progress! * 100).round()}%';
+    }
     return said;
   }
 
@@ -207,21 +200,12 @@ class FlareConnectionNoticeModel {
       other.tone == tone &&
       other.pulse == pulse &&
       other.countdown == countdown &&
-      other.progress == progress &&
       other.action == action &&
       other.badge == badge;
 
   @override
-  int get hashCode => Object.hash(
-    visible,
-    text,
-    tone,
-    pulse,
-    countdown,
-    progress,
-    action,
-    badge,
-  );
+  int get hashCode =>
+      Object.hash(visible, text, tone, pulse, countdown, action, badge);
 }
 
 /// The action's label in [strings].
@@ -247,15 +231,13 @@ int? flareConnectionCountdown(int nextRetryAt, int nowMs) {
 ///
 /// - idle and online show nothing; connecting, reconnecting,
 ///   waitingForNetwork, serviceUnavailable and actionRequired show at once;
-/// - syncing shows once it has lasted [syncingDelayMs] and switching once it
-///   has lasted [switchingDelayMs]; until then a banner that was already up
-///   keeps what it showed;
+/// - only the shell indicates syncing, using its compact label;
+/// - switching keeps any previous banner until [switchingDelayMs] elapses;
 /// - a reconnecting banner stays up at least [reconnectingMinShownMs];
 /// - reconnecting counts down and offers retry, serviceUnavailable offers
 ///   diagnose, actionRequired offers sign in (kicked, expired) or update
 ///   (upgradeRequired).
 class FlareConnectionNoticeTracker {
-  static const syncingDelayMs = 1000;
   static const switchingDelayMs = 2000;
   static const reconnectingMinShownMs = 1500;
 
@@ -318,9 +300,8 @@ class FlareConnectionNoticeTracker {
       return null;
     }
     final candidates = <int>[];
-    final delay = _delayOf(status.phase);
-    if (delay != null && nowMs < _phaseSince + delay) {
-      candidates.add(_phaseSince + delay);
+    if (_belowDelay(status, nowMs)) {
+      candidates.add(_phaseSince + switchingDelayMs);
     }
     final at = status.nextRetryAt;
     if (status.phase == FlareConnectionPhase.reconnecting && at != null) {
@@ -337,16 +318,9 @@ class FlareConnectionNoticeTracker {
     return candidates.isEmpty ? null : candidates.reduce(math.min);
   }
 
-  static int? _delayOf(FlareConnectionPhase phase) => switch (phase) {
-    FlareConnectionPhase.syncing => syncingDelayMs,
-    FlareConnectionPhase.switching => switchingDelayMs,
-    _ => null,
-  };
-
-  bool _belowDelay(FlareConnectionStatus status, int nowMs) {
-    final delay = _delayOf(status.phase);
-    return delay != null && nowMs - _phaseSince < delay;
-  }
+  bool _belowDelay(FlareConnectionStatus status, int nowMs) =>
+      status.phase == FlareConnectionPhase.switching &&
+      nowMs - _phaseSince < switchingDelayMs;
 
   bool _held(int nowMs) => _holdUntil != null && nowMs < _holdUntil!;
 
@@ -354,6 +328,7 @@ class FlareConnectionNoticeTracker {
     switch (status.phase) {
       case FlareConnectionPhase.idle:
       case FlareConnectionPhase.online:
+      case FlareConnectionPhase.syncing:
         return FlareConnectionNoticeModel.hidden;
       case FlareConnectionPhase.connecting:
         return const FlareConnectionNoticeModel(
@@ -362,19 +337,10 @@ class FlareConnectionNoticeTracker {
           tone: FlareStatusTone.info,
           pulse: true,
         );
-      case FlareConnectionPhase.syncing:
-        if (_belowDelay(status, nowMs))
-          return FlareConnectionNoticeModel.hidden;
-        return FlareConnectionNoticeModel(
-          visible: true,
-          text: FlareConnectionNoticeText.syncing,
-          tone: FlareStatusTone.info,
-          pulse: true,
-          progress: status.progress?.clamp(0.0, 1.0).toDouble(),
-        );
       case FlareConnectionPhase.switching:
-        if (_belowDelay(status, nowMs))
+        if (_belowDelay(status, nowMs)) {
           return FlareConnectionNoticeModel.hidden;
+        }
         return const FlareConnectionNoticeModel(
           visible: true,
           text: FlareConnectionNoticeText.switching,

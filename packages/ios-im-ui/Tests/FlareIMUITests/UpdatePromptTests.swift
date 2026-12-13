@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 import ViewInspector
@@ -200,23 +201,45 @@ final class UpdatePromptTests: XCTestCase {
     /// A forced update is often the first status there is: the layer opens from nothing, in a form the prompt of the
     /// render before did not have. Reading that prompt's form, it took itself for closed and showed nothing.
     @MainActor
-    func testTheFirstStatusOpensItsLayerInEveryForm() {
+    func testTheFirstStatusOpensItsLayerInEveryForm() async {
         final class Source: ObservableObject {
             @Published var form: FlareUpdatePromptForm?
+            let mounted = XCTestExpectation(description: "Host mounted without a status")
+            var visible = false
         }
         struct Host: View {
             @ObservedObject var source: Source
             var body: some View {
-                Color.clear.flareUpdatePrompt(
+                Color.clear.onAppear { source.mounted.fulfill() }.flareUpdatePrompt(
                     isPresented: Binding(get: { source.form != nil }, set: { _ in }),
                     prompt: UpdatePromptView(form: source.form ?? .sheet, version: "2.4.0", state: "required"))
             }
         }
         for form in [FlareUpdatePromptForm.sheet, .modal, .fullscreen] {
             let source = Source()
+            let feedback = FlareFeedback(announce: { _ in })
+            let appeared = expectation(description: "\(form) appeared")
+            let disappeared = expectation(description: "\(form) disappeared")
+            let unregistered = expectation(description: "\(form) left the layer stack")
             let size = CGSize(width: 390, height: 844)
             let host = NSHostingView(rootView: Host(source: source)
-                .flareFeedbackHost(FlareFeedback(announce: { _ in }))
+                .flareLayerContent { layer in
+                    layer.onAppear {
+                        source.visible = true
+                        do {
+                            let prompt = try layer.inspect().find(UpdatePromptView.self).actualView()
+                            XCTAssertEqual(prompt.form, form)
+                        } catch {
+                            XCTFail("Missing \(form) prompt in the presented layer: \(error)")
+                        }
+                        appeared.fulfill()
+                    }
+                    .onDisappear {
+                        source.visible = false
+                        disappeared.fulfill()
+                    }
+                }
+                .flareFeedbackHost(feedback)
                 .frame(width: size.width, height: size.height))
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .titled,
                                   backing: .buffered, defer: false)
@@ -224,11 +247,21 @@ final class UpdatePromptTests: XCTestCase {
             defer { window.close() }
             window.contentView = host
             window.orderFront(nil)
-            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
-            XCTAssertNil(window.attachedSheet)
+            await fulfillment(of: [source.mounted], timeout: 2)
+            XCTAssertFalse(source.visible)
+            XCTAssertTrue(feedback.layers.isEmpty)
             source.form = form
-            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
-            XCTAssertNotNil(window.attachedSheet, "\(form)")
+            await fulfillment(of: [appeared], timeout: 2)
+            XCTAssertTrue(source.visible)
+            XCTAssertEqual(feedback.layers.map(\.kind), [form == .sheet ? .sheet : .modal], "\(form)")
+            XCTAssertTrue(window.sheets.isEmpty, "\(form) must be drawn in the kit host")
+            // Removal of the view and removal from the host stack are separate callbacks.
+            let observation = feedback.$layers.first(where: \.isEmpty).sink { _ in unregistered.fulfill() }
+            source.form = nil
+            await fulfillment(of: [disappeared, unregistered], timeout: 2)
+            observation.cancel()
+            XCTAssertFalse(source.visible)
+            XCTAssertTrue(feedback.layers.isEmpty)
         }
     }
     #endif

@@ -1,17 +1,9 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,71 +15,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Text
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-/**
- * The two shapes a composer takes, resolved once so the layout below reads as
- * one composer with values in it rather than two layouts interleaved.
- *
- * [band] is a phone: the field runs the full width of the screen with the
- * rounding taken off, and the tools sit under it on the same surface. Anything
- * wider keeps the bordered card the desktop layout is built around.
- */
-private data class ComposerMetrics(
-    val band: Boolean,
-    val textStart: Dp,
-    val textTop: Dp,
-    val textBottom: Dp,
-    val stripKeyWidth: Dp,
-    val stripKeyHeight: Dp,
-    val stripInset: Dp,
-    val toolInset: Dp,
-) {
-    companion object {
-        fun of(width: Dp, keys: Int): ComposerMetrics =
-            if (width >= 600.dp) {
-                ComposerMetrics(false, 12.dp, 12.dp, 8.dp, 36.dp, 32.dp, 0.dp, 0.dp)
-            } else {
-                // 11 above and below a 24dp line is a 46dp band: the text sits in
-                // the middle of it without the field growing into a panel of its
-                // own. The tool inset is whatever the keys do not need, up to 10 —
-                // seven 44dp targets already fill a 320dp screen, and the targets
-                // are the part that must not shrink.
-                ComposerMetrics(
-                    true, 16.dp, 11.dp, 11.dp, 44.dp, 44.dp, 6.dp,
-                    ((width - (keys * 44).dp) / 2).coerceIn(0.dp, 10.dp),
-                )
-            }
-    }
-}
 
 /**
  * The icon keys of the composer's tool row, in order: registry glyph, the name TalkBack reads, and
@@ -160,8 +106,8 @@ data class FlareReplyTarget(
  * send, arrives through [onValueChange]. With a null [value] the composer keeps its
  * own text per [conversationKey] and [onValueChange] only observes it.
  *
- * Kit-owned panels are mutually exclusive. They open below the editor and tools at any Android
- * width. Opening a panel from its tool dismisses the keyboard.
+ * Phones replace the keyboard with the panel below the tools. On wider windows the emoji and
+ * action panels open above their triggers in a kit overlay, leaving the message viewport intact.
  * A typed mention leaves focus in the editor.
  */
 @Suppress("NAME_SHADOWING")
@@ -229,322 +175,197 @@ fun Composer(
     onActionsOpen: (() -> Unit)? = null,
     /** The "+" panel's plugin items are still being read: skeleton tiles hold their places (4.1). */
     actionsLoading: Boolean = false,
+    /** Snapshotted on open. Each complete insertion is reported to the same account. */
+    emojiRecents: FlareEmojiRecents? = null,
+    /** The conversation's list, so recording and preview are exclusive with message playback. */
+    messageListState: FlareMessageListState? = null,
 ) {
     val strings = flareStrings()
-    val placeholder = placeholder ?: if (editing) strings.composerEditingPlaceholder else strings.composerPlaceholder
-    val replyLabel = replyLabel ?: strings.composerReply
-    val voiceLabel = voiceLabel ?: strings.voiceHoldButtonLabel
-    val voiceRecordingLabel = voiceRecordingLabel ?: strings.voiceHoldButtonRecording
-    val voiceCancelLabel = voiceCancelLabel ?: strings.voiceHoldButtonCancel
-    val colors = flareColors()
-    val resolvedActions = resolveComposerActions(defaultComposerActions(), capabilities, actions)
-    val hasActionPanel = onAction != null && resolvedActions.isNotEmpty()
-    var localText by remember(conversationKey) { mutableStateOf("") }
-    var mentionEdit by remember(conversationKey) { mutableStateOf<ComposerMentionEdit?>(null) }
-    val text = value ?: localText
-    fun updateText(next: String, byUser: Boolean = true, mentionCursor: Int? = null, selectionEnd: Int? = null) {
-        mentionEdit = mentionCursor?.let { ComposerMentionEdit(next, it, selectionEnd ?: it) }
-        if (value == null) localText = next
+    val compact = flareCompactOverlays()
+    val panels = remember(conversationKey) { ComposerPanels() }
+    val draft = remember(conversationKey) { ComposerDraft() }
+    val text = value ?: draft.local
+    fun update(next: String, user: Boolean = true, start: Int? = null, end: Int? = null) {
+        draft.replacement = start?.let { ComposerReplacement(next, it, end ?: it) }
+        if (value == null) draft.local = next
         onValueChange?.invoke(next)
-        if (byUser) onUserInput?.invoke(next)
+        if (user) onUserInput?.invoke(next)
     }
-    val view = LocalView.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focusManager = LocalFocusManager.current
-    fun dismissKeyboard() {
-        keyboard?.hide()
-        (view.findFocus() as? android.widget.EditText)?.clearFocus()
-        focusManager.clearFocus()
-    }
-    var voiceMode by remember(conversationKey) { mutableStateOf(false) }
-    var activePanel by remember(conversationKey) { mutableStateOf<ComposerPanel?>(null) }
-    var expanded by remember(conversationKey) { mutableStateOf(false) }
-    var richMode by remember(conversationKey) { mutableStateOf(rich) }
-    // Rich text is Markdown in the field (Vue `useMarkdownShortcuts`): a format key edits the text around the selection.
-    var selection by remember(conversationKey) { mutableStateOf(0 to 0) }
-    var headingOpen by remember(conversationKey) { mutableStateOf(false) }
-    // Each toolbar key the host offers. A key taken away closes what it opened at once — the effective flags below
-    // hide it in the same frame, the effect clears the state — and the draft stays.
+
+    val resolved = resolveComposerActions(defaultComposerActions(), capabilities, actions)
+    val hasActions = onAction != null && resolved.isNotEmpty()
     val allows = capabilities::allowsTool
     val offersVoice = enableVoice && onVoiceSend != null && allows("voice")
-    val richOn = richMode && allows("richText")
     val hasMentions = mentionCandidates.isNotEmpty() || mentionEveryone
-    val shownPanel = activePanel?.takeIf { panel ->
-        !disabled && when (panel) {
-            ComposerPanel.Emoji -> allows("emoji") && onEmoji == null
-            ComposerPanel.More -> allows("attachments") && hasActionPanel
-            is ComposerPanel.Mention -> allows("mention") && hasMentions &&
-                (panel.trigger == null || panel.trigger.query(text) != null)
-        }
-    }
-    LaunchedEffect(activePanel, shownPanel) { if (shownPanel == null) activePanel = null }
-    LaunchedEffect(offersVoice, capabilities) {
-        if (!offersVoice) voiceMode = false
-        if (!allows("richText")) { richMode = false; headingOpen = false }
-    }
-    FlareNativeBackEffect(enabled = shownPanel != null) { activePanel = null }
-    fun togglePanel(panel: ComposerPanel) {
-        dismissKeyboard()
-        activePanel = if (shownPanel == panel) null else panel
-    }
-    // A pick writes the candidate's label, as Vue does: the core resolves "@label" against the conversation roster when the text is sent.
-    val selectCurrentMention by rememberUpdatedState(pick@{ panel: ComposerPanel.Mention, picked: MentionCandidate ->
-        if (shownPanel !== panel) return@pick
-        val name = if (picked.isEveryone) strings.everyone.takeIf { mentionEveryone }
-        else mentionCandidates.firstOrNull { it.id == picked.id }?.name
-        if (name == null) return@pick
-        val trigger = panel.trigger
-        val query = trigger?.query(text)
-        if (trigger != null && query == null) return@pick
-        val start = trigger?.start
-        val next = composerTextWithinLimit(composerTextWithMention(text, name, start, query?.length ?: 0), maxLength)
-        val cursor = if (start == null) next.length else (start + name.length + 2).coerceAtMost(next.length)
-        activePanel = null
-        updateText(next, mentionCursor = cursor)
-    })
+    var voiceMode by remember(conversationKey, offersVoice) { mutableStateOf(false) }
+    var expanded by remember(conversationKey) { mutableStateOf(false) }
+    var richMode by remember(conversationKey, allows("richText")) { mutableStateOf(rich && allows("richText")) }
+    val shown = panels.visible(
+        disabled, allows("emoji") && onEmoji == null, allows("attachments") && hasActions,
+        allows("mention") && hasMentions, text,
+    )
     val canSend = text.isNotBlank() && !disabled && !sendBlocked && (onSend != null || onSendRich != null)
     fun send() {
         if (!canSend) return
-        // Rich mode sends the Markdown as written; the core normalises it into a document.
-        if (richOn && onSendRich != null) onSendRich(text.trim()) else onSend?.invoke(text.trim())
-        // The composer's own clear, not an edit: a host driving a typing signal must not read it as one.
-        if (activePanel is ComposerPanel.Mention) activePanel = null
-        updateText("", byUser = false)
+        if (richMode && onSendRich != null) onSendRich(text.trim()) else onSend?.invoke(text.trim())
+        if (panels.active is ComposerPanel.Mention) panels.active = null
+        update("", user = false)
     }
-    @Composable fun tool(key: FlareIconControlSpec, active: Boolean = false, action: () -> Unit) {
-        val glyph: @Composable () -> Unit = {
-            val size = if (flareCompactOverlays()) FlareSizes.iconSizeLg else FlareSizes.iconSizeMd
-            Icon(flareIconVector(key.icon), key.label, Modifier.size(size), tint = if (!key.enabled) colors.textDisabled else if (active) colors.primaryText else colors.textSecondary)
+    val keys = composerToolKeys(
+        strings, disabled, canEmoji = true, canVoice = offersVoice,
+        canImage = onImage != null || onAttach != null, canMore = hasActions || onAttach != null,
+        richMode = richMode, panelOpen = if (hasActions) shown == ComposerPanel.More else null,
+        emojiOpen = if (onEmoji == null) shown is ComposerPanel.Emoji else null,
+        capabilities = capabilities, mentionOpen = if (hasMentions) shown is ComposerPanel.Mention else null,
+    ).map { if (it.id == "voice" && sendBlocked) it.copy(enabled = false) else it }
+
+    Column(
+        modifier.fillMaxWidth().composerSurface(draft.metrics)
+            .then(if (compact) Modifier.padding(bottom = FlareSizes.spacingXs) else Modifier),
+    ) {
+        ComposerContext(compact, statusHint, editing, text, onClearEdit, replyTo, replyLabel, onCancelReply)
+        if (voiceMode && offersVoice) {
+            Box(if (compact) Modifier.padding(start = FlareSizes.spacingSm, end = FlareSizes.spacingSm, top = FlareSizes.spacingXs) else Modifier) {
+                InlineVoiceComposer(
+                    conversationKey, disabled, onKeyboard = { voiceMode = false }, onSend = onVoiceSend,
+                    autoSendAtLimit = true, sendBlocked = sendBlocked, messageListState = messageListState,
+                )
+            }
+            return@Column
         }
-        // A toggle key reports whether it is on; its container stays transparent, as on the plain keys.
-        val checked = key.checked
-        if (checked == null) IconButton(onClick = action, enabled = key.enabled, modifier = Modifier.size(FlareSizes.touchTargetMin), content = glyph)
-        else IconToggleButton(checked = checked, onCheckedChange = { action() }, enabled = key.enabled, modifier = Modifier.size(FlareSizes.touchTargetMin), content = glyph)
-    }
-    // One row, two homes: inside the card on a tablet, on the app ground below
-    // the band on a phone. Writing it twice is how the two drift apart.
-    @Composable fun tools(m: ComposerMetrics) {
-        // Spread across the band when there are keys; the send key alone sits at the end, not at the start.
-        val keys = composerToolKeys(
-            strings,
-            disabled = disabled,
-            // The composer opens its own panel when no host handles the key, so the key is always there.
-            canEmoji = true,
-            canVoice = enableVoice && onVoiceSend != null,
-            canImage = onImage != null || onAttach != null,
-            canMore = hasActionPanel || onAttach != null,
-            richMode = richOn,
-            panelOpen = if (hasActionPanel) shownPanel == ComposerPanel.More else null,
-            emojiOpen = if (onEmoji == null) shownPanel == ComposerPanel.Emoji else null,
-            capabilities = capabilities,
-            mentionOpen = if (hasMentions) shownPanel is ComposerPanel.Mention else null,
+        if (richMode) ComposerFormatting(compact, disabled, text, draft.selection, maxLength) { next, start, end ->
+            update(next, start = start, end = end)
+        }
+        ComposerInputLayout(
+            compact, draft.metrics, '\n' in text || '\r' in text,
+            editor = {
+                val hint = placeholder ?: if (editing) strings.composerEditingPlaceholder else strings.composerPlaceholder
+                ComposerEditor(draft, text, hint, disabled, expanded, onFocus = { panels.active = null }) {
+                    val next = composerTextWithinLimit(it, maxLength)
+                    val at = if (!hasMentions || richMode || !allows("mention")) null else composerTypedMentionAt(text, next)
+                    update(next)
+                    if (at != null) panels.active = ComposerPanel.Mention(
+                        ComposerMentionTrigger(next.take(at + 1), next.drop(at + 1)),
+                    )
+                }
+            },
+            expand = { ComposerTool(composerExpandKey(strings, disabled, expanded), compact) { expanded = !expanded } },
+            tools = {
+                ComposerTools(
+                    compact, panels, keys, emojiRecents?.keys.orEmpty(), onEmoji, onImage, onAttach, onActionsOpen,
+                    onVoice = { voiceMode = true }, onRichText = { richMode = !richMode },
+                    onTypeAt = { update(composerTextWithinLimit(text + "@", maxLength)) },
+                    canSend = canSend, editing = editing, onSend = ::send,
+                )
+            },
         )
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = m.toolInset),
-            horizontalArrangement = if (m.band && keys.isNotEmpty()) Arrangement.SpaceBetween else Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            keys.forEach { key ->
-                when (key.id) {
-                    // A host that handles the key keeps its own panel; otherwise the composer opens its own.
-                    "emoji" -> tool(key, active = shownPanel == ComposerPanel.Emoji) {
-                        if (onEmoji == null) togglePanel(ComposerPanel.Emoji) else {
-                            dismissKeyboard()
-                            activePanel = null
-                            onEmoji.invoke()
-                        }
-                    }
-                    "mention" -> tool(key, active = shownPanel is ComposerPanel.Mention) {
-                        if (hasMentions) {
-                            dismissKeyboard()
-                            activePanel = if (shownPanel is ComposerPanel.Mention) null else ComposerPanel.Mention(trigger = null)
-                        } else {
-                            activePanel = null
-                            updateText(composerTextWithinLimit(text + "@", maxLength))
-                        }
-                    }
-                    "voice" -> tool(key.copy(enabled = key.enabled && !sendBlocked)) { dismissKeyboard(); voiceMode = true; activePanel = null }
-                    "image" -> tool(key) { dismissKeyboard(); activePanel = null; (onImage ?: onAttach)?.invoke() }
-                    "richText" -> tool(key, active = richOn) { richMode = !richMode; headingOpen = false; activePanel = null }
-                    "more" -> tool(key, active = shownPanel == ComposerPanel.More) {
-                        if (hasActionPanel) {
-                            if (shownPanel != ComposerPanel.More) onActionsOpen?.invoke()
-                            togglePanel(ComposerPanel.More)
-                        } else {
-                            dismissKeyboard()
-                            activePanel = null
-                            onAttach?.invoke()
-                        }
-                    }
+        ComposerPanelHost(
+            panels, shown, compact, resolved, actionsLoading,
+            onAction = { action ->
+                if (disabled || !allows("attachments") || !action.enabled) return@ComposerPanelHost
+                panels.active = null
+                if (composerPanelTileOpensRecorder(action, offersVoice)) {
+                    voiceMode = !sendBlocked
+                    expanded = false
+                } else onAction?.invoke(action)
+            },
+            insertEmoji = { key ->
+                composerEmojiEdit(text, draft.selection, key, maxLength)?.let { edit ->
+                    update(edit.text, start = edit.selectionStart)
+                    emojiRecents?.onUse?.invoke(key)
                 }
-            }
-            FlareComposerSendButton(active = canSend, label = if (editing) strings.composerSaveEdit else null) { send() }
-        }
-    }
-    @Composable fun panel(m: ComposerMetrics) {
-        when (shownPanel) {
-            ComposerPanel.Emoji -> FlareEmojiStickerPicker(
-                onInsertEmoji = { key -> updateText(composerTextWithinLimit("$text[$key]", maxLength)) },
-                onSendSticker = { packageId, stickerId ->
-                    activePanel = null
-                    onSendSticker?.invoke(packageId, stickerId)
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
-            )
-            ComposerPanel.More -> FlareComposerActionPanel(
-                resolvedActions,
-                loading = actionsLoading,
-                formFactor = if (m.band) FlareComposerPanelFormFactor.Mobile else FlareComposerPanelFormFactor.Desktop,
-                onAction = { action ->
-                    if (disabled || !allows("attachments") || !action.enabled) return@FlareComposerActionPanel
-                    activePanel = null
-                    if (composerPanelTileOpensRecorder(action, offersVoice)) {
-                        voiceMode = true
-                        expanded = false
-                    } else {
-                        onAction?.invoke(action)
-                    }
-                },
-            )
-            is ComposerPanel.Mention -> MentionPicker(
-                candidates = mentionCandidates,
-                allowEveryone = mentionEveryone,
-                framed = false,
-                onSelect = { candidate -> selectCurrentMention(shownPanel, candidate) },
-                onClose = { activePanel = null },
-                modifier = Modifier.background(colors.bgPrimary),
-                resultsMaxHeight = if (m.band) 160.dp else 264.dp,
-                editorQuery = shownPanel.trigger?.query(text),
-            )
-            null -> Unit
-        }
-    }
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        // The keys in the row, the send key included: the band's tool inset is what they leave of the width.
-        val keys = 1 + listOf("emoji", "mention", "image", "richText", "attachments").count(allows) + if (offersVoice) 1 else 0
-        val m = ComposerMetrics.of(maxWidth, keys = keys)
-        Column(
-            // One white surface for the field and its tools on a phone too, as Vue's H5 composer; the hairline above sets it off.
-            Modifier.fillMaxWidth().background(colors.bgPrimary)
-                // The one line between the composer and the timeline, as on every kit (Vue `--flare-component-composer-border`):
-                // the timeline is the same bg.primary as the band, so without it the field reads as part of the thread.
-                .drawBehind { drawLine(colors.borderPrimary, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), 1.dp.toPx()) }
-                .then(if (m.band) Modifier.padding(bottom = FlareSizes.spacingXs) else Modifier.padding(horizontal = FlareSizes.spacingXs, vertical = FlareSizes.spacingSm))
-        ) {
-            statusHint?.let { hint ->
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(horizontal = FlareSizes.spacingMd),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(6.dp).clip(RoundedCornerShape(3.dp)).background(colors.warning))
-                    Spacer(Modifier.width(FlareSizes.spacingSm))
-                    Text(hint, color = colors.warningText, fontSize = FlareSizes.fontSizeSm.value.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-            // The edit strip outranks the reply strip; it reads the text being edited as it is now (Vue passes no editPreview).
-            if (editing) ReplyStrip(strings.composerEditingMessage, text, strings.composerCancelEdit, colors, onClearEdit, m.band)
-            else replyTo?.let { ReplyStrip("$replyLabel ${flareQuoteSenderText(it, strings)}", it.summary, strings.cancelReply, colors, onCancelReply, m.band) }
-            if (voiceMode && offersVoice) {
-                // The band runs edge to edge; the recorder is a framed row, so it keeps the band's side inset.
-                Box(if (m.band) Modifier.padding(start = FlareSizes.spacingSm, end = FlareSizes.spacingSm, top = FlareSizes.spacingXs) else Modifier) {
-                    // Offline keeps the recorder as it is: `disabled` would throw the clip away.
-                    InlineVoiceComposer(conversationKey, disabled, onKeyboard = { voiceMode = false }, onSend = onVoiceSend)
-                }
-            } else {
-                Column(
-                    Modifier.fillMaxWidth().background(colors.bgPrimary)
-                        .then(if (m.band) Modifier else Modifier.border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusCard)))
-                ) {
-                    if (richOn) Row(
-                        Modifier.fillMaxWidth().height(m.stripKeyHeight).horizontalScroll(rememberScrollState()).padding(horizontal = m.stripInset)
-                            .semantics { contentDescription = strings.composerFormatToolbar },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val (start, end) = selection
-                        fun applyEdit(edit: ComposerMarkdownEdit) {
-                            val next = composerTextWithinLimit(edit.text, maxLength)
-                            updateText(next, mentionCursor = edit.selectionStart.coerceAtMost(next.length), selectionEnd = edit.selectionEnd.coerceAtMost(next.length))
-                        }
-                        fun wrap(before: String, after: String, sample: String) = applyEdit(composerWrapSelection(text, start, end, before, after, sample))
-                        fun prefix(marker: String) = applyEdit(composerPrefixLine(text, start, end, marker))
-                        @Composable fun key(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
-                            IconButton(onClick = onClick, enabled = !disabled, modifier = Modifier.size(m.stripKeyWidth, m.stripKeyHeight)) {
-                                Icon(icon, label, Modifier.size(FlareSizes.spacing2md), tint = if (active) colors.primaryText else colors.textSecondary)
-                            }
-                        }
-                        // 文本样式: on touch the levels open in place as keys of their own (Vue coarse pointer); 正文 changes nothing.
-                        key(Icons.Outlined.Title, strings.composerFormatTextStyle, active = headingOpen) { headingOpen = !headingOpen }
-                        if (headingOpen) (0..6).forEach { level ->
-                            val name = if (level == 0) strings.composerFormatParagraph else strings.composerFormatHeadingNumbered.replace("{level}", "$level")
-                            TextButton(
-                                onClick = { headingOpen = false; if (level > 0) prefix("#".repeat(level) + " ") },
-                                enabled = !disabled,
-                                modifier = Modifier.height(m.stripKeyHeight).semantics { contentDescription = name },
-                            ) { Text(if (level == 0) "P" else "H$level", color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp) }
-                        } else {
-                            key(Icons.Outlined.FormatBold, strings.composerFormatBold) { wrap("**", "**", strings.composerSampleBold) }
-                            key(Icons.Outlined.FormatStrikethrough, strings.composerFormatStrike) { wrap("~~", "~~", strings.composerSampleStrike) }
-                            key(Icons.Outlined.FormatItalic, strings.composerFormatItalic) { wrap("*", "*", strings.composerSampleItalic) }
-                            key(Icons.Outlined.FormatUnderlined, strings.composerFormatUnderline) { wrap("<u>", "</u>", strings.composerSampleUnderline) }
-                            key(Icons.Outlined.FormatListNumbered, strings.composerFormatOrdered) { prefix("1. ") }
-                            key(Icons.AutoMirrored.Outlined.FormatListBulleted, strings.composerFormatBullet) { prefix("- ") }
-                            key(Icons.Outlined.FormatQuote, strings.composerFormatQuote) { prefix("> ") }
-                            key(Icons.Outlined.Link, strings.composerFormatLink) { wrap("[", "](https://)", strings.composerSampleLink) }
-                            key(Icons.Outlined.Image, strings.composerFormatImage) { wrap("![", "](https://)", strings.composerSampleImage) }
-                            key(Icons.Outlined.Code, strings.composerFormatInlineCode) { wrap("`", "`", strings.composerSampleCode) }
-                            key(Icons.Outlined.DataObject, strings.composerFormatCodeBlock) { wrap("```\n", "\n```", strings.composerSampleCode) }
-                            key(Icons.Outlined.HorizontalRule, strings.composerFormatDivider) { applyEdit(composerInsertAtSelection(text, start, end, "\n---\n")) }
-                        }
-                    }
-                    // The row is the top of the same band; a hairline is all
-                    // that separates it from the text it formats.
-                    if (richOn) HorizontalDivider(color = colors.borderPrimary)
-                    Row(verticalAlignment = Alignment.Top) {
-                        // 11 above and below a 24dp line is a 46dp band: the
-                        // text sits in the middle of it without the field
-                        // growing into a panel of its own.
-                        Box(Modifier.weight(1f).padding(start = m.textStart, top = m.textTop, bottom = m.textBottom)) {
-                            FlareComposerEmojiEditText(value = text, onValueChange = {
-                                val next = composerTextWithinLimit(it, maxLength)
-                                val typedAt = if (!hasMentions || richOn || !allows("mention")) null else composerTypedMentionAt(text, next)
-                                updateText(next)
-                                if (typedAt != null) {
-                                    activePanel = ComposerPanel.Mention(
-                                        ComposerMentionTrigger(next.take(typedAt + 1), next.drop(typedAt + 1)),
-                                    )
-                                }
-                            }, enabled = !disabled,
-                                placeholder = placeholder,
-                                onFocus = { activePanel = null },
-                                expanded = expanded,
-                                textColor = colors.textPrimary,
-                                hintColor = colors.textTertiary,
-                                fontWeight = FontWeight.Normal,
-                                fontStyle = FontStyle.Normal,
-                                textDecoration = TextDecoration.None,
-                                cursorAfterReplacement = mentionEdit?.takeIf { it.text == text }?.cursor,
-                                selectionEndAfterReplacement = mentionEdit?.takeIf { it.text == text }?.end,
-                                onSelectionChange = { a, b -> selection = minOf(a, b) to maxOf(a, b) },
-                                modifier = Modifier.fillMaxWidth())
-                        }
-                        tool(composerExpandKey(strings, disabled, expanded)) { expanded = !expanded }
-                    }
-                    if (!m.band) tools(m)
-                }
-                // The tools leave the band and rest on the ground, taking back
-                // the inset the band gave up.
-                if (m.band) tools(m)
-                panel(m)
-            }
-        }
+            },
+            sendSticker = onSendSticker.takeUnless { sendBlocked },
+            text = text, candidates = mentionCandidates, everyone = mentionEveryone,
+            onMention = { panel, picked ->
+                if (panel !== shown || panels.active !== panel) return@ComposerPanelHost
+                val name = if (picked.isEveryone) strings.everyone.takeIf { mentionEveryone }
+                    else mentionCandidates.firstOrNull { it.id == picked.id }?.name
+                if (name == null) return@ComposerPanelHost
+                val start = panel.trigger?.start
+                val count = panel.trigger?.query(text)?.length ?: 0
+                val next = composerTextWithinLimit(composerTextWithMention(text, name, start, count), maxLength)
+                panels.active = null
+                update(next, start = if (start == null) next.length else (start + name.length + 2).coerceAtMost(next.length))
+            },
+        )
     }
 }
 
-private sealed interface ComposerPanel {
-    data object Emoji : ComposerPanel
-    data object More : ComposerPanel
-    /** A null trigger means the mention key opened the picker. */
-    data class Mention(val trigger: ComposerMentionTrigger?) : ComposerPanel
+@Composable
+private fun Modifier.composerSurface(metrics: ComposerEditorMetrics): Modifier {
+    val colors = flareColors()
+    val focus = metrics.focus
+    val edge = composerEdge(focus, colors)
+    val stroke = with(LocalDensity.current) { edge.width.toPx() }
+    val y = stroke / 2
+    val surface = background(colors.bgPrimary)
+    return if (focus == ComposerFocus.None) {
+        surface.drawBehind { drawLine(colors.borderPrimary, Offset(0f, y), Offset(size.width, y), stroke) }
+    } else {
+        surface.drawBehind { drawRect(edge.color, size = Size(size.width, stroke)) }
+    }
+}
+
+private class ComposerDraft {
+    val metrics = ComposerEditorMetrics()
+    var local by mutableStateOf("")
+    var replacement by mutableStateOf<ComposerReplacement?>(null)
+    var selection by mutableStateOf(0 to 0)
+}
+
+@Composable
+private fun ComposerEditor(
+    draft: ComposerDraft,
+    text: String,
+    placeholder: String,
+    disabled: Boolean,
+    expanded: Boolean,
+    onFocus: () -> Unit,
+    onEdit: (String) -> Unit,
+) {
+    val colors = flareColors()
+    val edit = draft.replacement?.takeIf { it.text == text }
+    FlareComposerEmojiEditText(
+        value = text, onValueChange = onEdit, enabled = !disabled,
+        placeholder = placeholder, onFocus = onFocus, expanded = expanded,
+        textColor = colors.textPrimary, hintColor = colors.textTertiary,
+        fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal, textDecoration = TextDecoration.None,
+        replacement = edit,
+        onSelectionChange = { a, b -> if (a >= 0 && b >= 0) draft.selection = minOf(a, b) to maxOf(a, b) },
+        metrics = draft.metrics, modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun ComposerContext(
+    compact: Boolean,
+    statusHint: String?,
+    editing: Boolean,
+    text: String,
+    onClearEdit: (() -> Unit)?,
+    replyTo: FlareReplyTarget?,
+    replyLabel: String?,
+    onCancelReply: (() -> Unit)?,
+) {
+    val strings = flareStrings()
+    val colors = flareColors()
+    statusHint?.let { hint ->
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = FlareSizes.controlHeightSm + FlareSizes.spacingXs)
+                .padding(horizontal = FlareSizes.spacingMd),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(FlareSizes.spacing2xs).clip(RoundedCornerShape(FlareSizes.radiusFull)).background(colors.warning))
+            Spacer(Modifier.width(FlareSizes.spacingSm))
+            Text(hint, color = colors.warningText, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (editing) ReplyStrip(strings.composerEditingMessage, text, strings.composerCancelEdit, colors, onClearEdit, compact)
+    else replyTo?.let {
+        val label = replyLabel ?: strings.composerReply
+        ReplyStrip("$label ${flareQuoteSenderText(it, strings)}", it.summary, strings.cancelReply, colors, onCancelReply, compact)
+    }
 }
 
 /** The untouched parts of the draft anchor the query and prevent replacing unrelated text. */
@@ -557,9 +378,6 @@ internal data class ComposerMentionTrigger(val prefix: String, val suffix: Strin
         return text.substring(prefix.length, end).takeIf { it.length <= 40 && '\n' !in it && '\r' !in it }
     }
 }
-
-/** A picked mention leaves the caret after the inserted label when the draft is rendered; a format key selects [cursor]..[end]. */
-private data class ComposerMentionEdit(val text: String, val cursor: Int, val end: Int = cursor)
 
 /** A format key's edit (Vue `useMarkdownShortcuts`): the new text and the range left selected. */
 internal data class ComposerMarkdownEdit(val text: String, val selectionStart: Int, val selectionEnd: Int)

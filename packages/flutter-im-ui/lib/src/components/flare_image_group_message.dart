@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'dart:async';
+
 import '../models/image_group_layout.dart';
 import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
+import 'flare_media_controller.dart' show FlareAlbumPressScope;
 import 'flare_media_image.dart';
 
 /// image group — an album: square tiles laid out by the shared rule
@@ -44,6 +47,7 @@ class FlareImageGroupMessage extends StatelessWidget {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final layout = flareImageGroupLayout(count);
+    final press = FlareAlbumPressScope.maybeOf(context);
     const gap = FlareSizes.spacingXs;
     final side = (width - gap * (layout.columns - 1)) / layout.columns;
     final rows = <Widget>[];
@@ -55,7 +59,7 @@ class FlareImageGroupMessage extends StatelessWidget {
           spacing: gap,
           children: [
             for (var index = start; index < end; index++)
-              _tile(index, side, layout, colors, strings),
+              _tile(index, side, layout, colors, strings, press),
           ],
         ),
       );
@@ -103,6 +107,7 @@ class FlareImageGroupMessage extends StatelessWidget {
     FlareImageGroupLayout layout,
     FlareColors colors,
     FlareStrings strings,
+    ValueChanged<int?>? press,
   ) {
     final image = images[index];
     final picture = flarePictureSource(image);
@@ -131,33 +136,53 @@ class FlareImageGroupMessage extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: open == null ? null : () => open(index),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              flareMediaImage(
-                src,
-                placeholder: placeholder,
-                gaplessPlayback: true,
-                allowLocalFile: allowLocalFile || picture.local,
-              ),
-              if (covered)
-                ColoredBox(
-                  color: const Color(0x73000000),
-                  child: Center(
-                    child: Text(
-                      '+${layout.more}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: FlareSizes.fontSize2xl,
-                        fontWeight: FontWeight.w700,
+          child: _pressReport(
+            press,
+            index,
+            Stack(
+              fit: StackFit.expand,
+              children: [
+                flareMediaImage(
+                  src,
+                  placeholder: placeholder,
+                  gaplessPlayback: true,
+                  allowLocalFile: allowLocalFile || picture.local,
+                ),
+                if (covered)
+                  ColoredBox(
+                    color: const Color(0x73000000),
+                    child: Center(
+                      child: Text(
+                        '+${layout.more}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: FlareSizes.fontSize2xl,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// Tells the timeline a press is on picture [index] while it lasts, so the
+  /// message menu it opens saves that picture only. The end is reported after
+  /// the gesture that ended it has run.
+  static Widget _pressReport(
+    ValueChanged<int?>? press,
+    int index,
+    Widget child,
+  ) => press == null
+      ? child
+      : Listener(
+          onPointerDown: (_) => press(index),
+          onPointerUp: (_) => scheduleMicrotask(() => press(null)),
+          onPointerCancel: (_) => scheduleMicrotask(() => press(null)),
+          child: child,
+        );
 }

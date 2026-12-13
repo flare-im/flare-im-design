@@ -198,6 +198,7 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
   bool get _canEditNickname =>
       widget.submitEdit != null || widget.onUpdateMyNickname != null;
   FlareGroupDetailLabels get _l => widget.labels;
+  FlareStrings get _strings => FlareStrings.of(context);
 
   /// "A setting the host could not read". Not in [FlareGroupDetailLabels]:
   /// new copy goes to the platform strings table, which hosts already
@@ -272,8 +273,8 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
         return const Center(child: CircularProgressIndicator());
       return FlareEmptyState(
         icon: 'group',
-        title: _l.unavailable,
-        description: _l.unavailableHint,
+        title: _l._unavailable ?? _strings.groupDetailUnavailable,
+        description: _l._unavailableHint ?? _strings.groupDetailUnavailableHint,
       );
     }
     final name = m.name.isNotEmpty ? m.name : _l.groupFallback;
@@ -316,7 +317,7 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
               if (_can(FlareGroupManagementEntry.editName))
                 FlareIconButton(
                   icon: 'edit',
-                  semanticLabel: _l.editName,
+                  semanticLabel: _l._editName ?? _strings.groupDetailEditName,
                   tintColor: colors.textTertiary,
                   onPressed: _editName,
                 ),
@@ -457,7 +458,7 @@ class FlareGroupDetailLabels {
   const FlareGroupDetailLabels({
     this.groupFallback = '群聊',
     this.info = '群信息',
-    this.name = '群名称',
+    String? name,
     this.announcement = '群公告',
     this.members = '群成员',
     this.notSet = '未设置',
@@ -465,7 +466,7 @@ class FlareGroupDetailLabels {
     this.myNickname = '我的群昵称',
     this.myRemarkName = '群备注',
     this.remarkNamePlaceholder = '仅自己可见，留空清除',
-    this.nicknamePlaceholder = '群内显示名',
+    String? nicknamePlaceholder,
     this.muteNotif = '消息免打扰',
     this.pinGroup = '置顶该群',
     this.manage = '群管理',
@@ -479,9 +480,9 @@ class FlareGroupDetailLabels {
     this.joinRequests = '入群申请',
     this.muteAll = '全员禁言',
     this.inviteLink = '群邀请链接',
-    this.inviteLinkHint = '将邀请码分享给好友，对方可凭码加入本群。',
-    this.copyCode = '复制邀请码',
-    this.cannotGenerate = '暂无法生成邀请链接，请稍后重试。',
+    String? inviteLinkHint,
+    String? copyCode,
+    String? cannotGenerate,
     this.perms = '群权限',
     this.onlyAdminAtAll = '仅管理员可@全体成员',
     this.onlyAdminPin = '仅管理员可置顶消息',
@@ -491,32 +492,47 @@ class FlareGroupDetailLabels {
     this.dissolve = '解散群聊',
     this.cancel = '取消',
     this.save = '保存',
-    this.editName = '修改群名称',
-    this.editAnnouncement = '修改群公告',
+    String? editName,
+    String? editAnnouncement,
     this.memberManage = '成员管理',
     this.setAdmin = '设为管理员',
     this.unsetAdmin = '取消管理员',
-    this.mute = '禁言',
-    this.unmute = '解除禁言',
+    String? mute,
+    String? unmute,
     this.transferOwner = '转让群主',
     this.confirmTransfer = '确认转让',
     this.removeMember = '移出群聊',
-    this.invite = '邀请成员',
-    this.inviteEmpty = '没有可邀请的好友。',
+    String? invite,
+    String? inviteEmpty,
     this.reject = '拒绝',
     this.approve = '通过',
     this.loading = '加载中…',
-    this.noRequests = '暂无入群申请。',
-    this.unavailable = '群信息不可用',
-    this.unavailableHint = '未连接服务时无法加载。',
+    String? noRequests,
+    String? unavailable,
+    String? unavailableHint,
     this.memberCount = _defaultMemberCount,
     this.inviteConfirm = _defaultInviteConfirm,
-    this.transferConfirm = _defaultTransferConfirm,
-  });
+    String Function(String name)? transferConfirm,
+  }) : _name = name,
+       _nicknamePlaceholder = nicknamePlaceholder,
+       _inviteLinkHint = inviteLinkHint,
+       _copyCode = copyCode,
+       _cannotGenerate = cannotGenerate,
+       _editName = editName,
+       _editAnnouncement = editAnnouncement,
+       _mute = mute,
+       _unmute = unmute,
+       _invite = invite,
+       _inviteEmpty = inviteEmpty,
+       _noRequests = noRequests,
+       _unavailable = unavailable,
+       _unavailableHint = unavailableHint,
+       _transferConfirm = transferConfirm;
 
   final String groupFallback;
   final String info;
-  final String name;
+  final String? _name;
+  String get name => _name ?? const FlareStrings().groupDetailName;
   final String announcement;
   final String members;
   final String notSet;
@@ -524,7 +540,10 @@ class FlareGroupDetailLabels {
   final String myNickname;
   final String myRemarkName;
   final String remarkNamePlaceholder;
-  final String nicknamePlaceholder;
+  final String? _nicknamePlaceholder;
+  String get nicknamePlaceholder =>
+      _nicknamePlaceholder ??
+      const FlareStrings().groupDetailNicknamePlaceholder;
   final String muteNotif;
   final String pinGroup;
   final String manage;
@@ -536,9 +555,14 @@ class FlareGroupDetailLabels {
   final String joinRequests;
   final String muteAll;
   final String inviteLink;
-  final String inviteLinkHint;
-  final String copyCode;
-  final String cannotGenerate;
+  final String? _inviteLinkHint;
+  String get inviteLinkHint =>
+      _inviteLinkHint ?? const FlareStrings().groupDetailInviteLinkHint;
+  final String? _copyCode;
+  String get copyCode => _copyCode ?? const FlareStrings().groupDetailCopyCode;
+  final String? _cannotGenerate;
+  String get cannotGenerate =>
+      _cannotGenerate ?? const FlareStrings().groupDetailCannotGenerate;
   final String perms;
   final String onlyAdminAtAll;
   final String onlyAdminPin;
@@ -548,24 +572,38 @@ class FlareGroupDetailLabels {
   final String dissolve;
   final String cancel;
   final String save;
-  final String editName;
-  final String editAnnouncement;
+  final String? _editName;
+  String get editName => _editName ?? const FlareStrings().groupDetailEditName;
+  final String? _editAnnouncement;
+  String get editAnnouncement =>
+      _editAnnouncement ?? const FlareStrings().groupDetailEditAnnouncement;
   final String memberManage;
   final String setAdmin;
   final String unsetAdmin;
-  final String mute;
-  final String unmute;
+  final String? _mute;
+  String get mute => _mute ?? const FlareStrings().groupDetailMute;
+  final String? _unmute;
+  String get unmute => _unmute ?? const FlareStrings().groupDetailUnmute;
   final String transferOwner;
   final String confirmTransfer;
   final String removeMember;
-  final String invite;
-  final String inviteEmpty;
+  final String? _invite;
+  String get invite => _invite ?? const FlareStrings().groupDetailInvite;
+  final String? _inviteEmpty;
+  String get inviteEmpty =>
+      _inviteEmpty ?? const FlareStrings().groupDetailInviteEmpty;
   final String reject;
   final String approve;
   final String loading;
-  final String noRequests;
-  final String unavailable;
-  final String unavailableHint;
+  final String? _noRequests;
+  String get noRequests =>
+      _noRequests ?? const FlareStrings().groupDetailNoRequests;
+  final String? _unavailable;
+  String get unavailable =>
+      _unavailable ?? const FlareStrings().groupDetailUnavailable;
+  final String? _unavailableHint;
+  String get unavailableHint =>
+      _unavailableHint ?? const FlareStrings().groupDetailUnavailableHint;
 
   /// e.g. `(3) => '3 位成员'`.
   final String Function(int count) memberCount;
@@ -574,10 +612,10 @@ class FlareGroupDetailLabels {
   final String Function(int count) inviteConfirm;
 
   /// e.g. `('Alice') => '确定把群主转让给「Alice」…'`.
-  final String Function(String name) transferConfirm;
+  final String Function(String name)? _transferConfirm;
+  String Function(String name) get transferConfirm =>
+      _transferConfirm ?? const FlareStrings().groupDetailTransferConfirm;
 
   static String _defaultMemberCount(int count) => '$count 位成员';
   static String _defaultInviteConfirm(int count) => '邀请 ($count)';
-  static String _defaultTransferConfirm(String name) =>
-      '确定把群主转让给「$name」？转让后你将成为普通成员，此操作不可撤销。';
 }

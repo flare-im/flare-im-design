@@ -4,6 +4,7 @@ import '../models/message_lifecycle.dart';
 import '../models/message_surface.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'action_icon.dart';
 import 'flare_hit_slop.dart';
 
 /// The receipt status a bubble draws (the core SDK's MessageReceiptView
@@ -73,17 +74,27 @@ class _MessageCheckPainter extends CustomPainter {
       oldDelegate.color != color || oldDelegate.doubleCheck != doubleCheck;
 }
 
-/// One receipt glyph (spec MessageStatus, `spec/message-receipt-vectors.json`):
-/// pending clock, sending spinner (static under reduced motion), sent single
-/// check, read double check in `status.read`, failed alert. With [onResend] a
-/// failed glyph is the retry control: its touch target is at least
-/// `layout.touchTarget` square ([FlareHitSlop]) while the glyph keeps its size.
+/// One receipt mark (spec MessageStatus, `markRules.mark` of
+/// `spec/message-receipt-vectors.json`): pending three dots, sending a static
+/// clock, sent a single check, read a double check in `status.read`, failed a
+/// red round badge with an exclamation mark — drawn outside the bubble by
+/// [FlareMessageBubble]. Hovering shows the mark's name ("已发送", "对方已读").
+///
+/// With [onResend] a failed badge is the retry control: its touch target is at
+/// least `layout.touchTarget` square ([FlareHitSlop]) while the badge keeps
+/// its size. With [resendDisabledReason] (offline, say) it stays a badge, does
+/// not retry, and says why on hover, on a tap and to screen readers.
 class FlareMessageStatus extends StatelessWidget {
   /// Locates the read double-check glyph (tests, golden hooks).
   static const Key doubleCheckKey = ValueKey('flare-message-double-check');
 
-  /// Locates the retry control of a failed glyph.
+  /// Locates the retry control of a failed badge.
   static const Key retryKey = ValueKey('flare-message-status-retry');
+
+  /// Locates a failed badge that cannot retry now.
+  static const Key retryDisabledKey = ValueKey(
+    'flare-message-status-retry-disabled',
+  );
 
   const FlareMessageStatus({
     super.key,
@@ -92,6 +103,7 @@ class FlareMessageStatus extends StatelessWidget {
     this.variant = FlareMessageStatusVariant.tick,
     this.tint,
     this.onResend,
+    this.resendDisabledReason,
   });
 
   final FlareMessageDeliveryStatus status;
@@ -99,58 +111,92 @@ class FlareMessageStatus extends StatelessWidget {
   final FlareMessageStatusVariant variant;
   final Color? tint;
   final VoidCallback? onResend;
+  final String? resendDisabledReason;
 
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final effectiveStatus = lifecycle?.visualStatus ?? status;
-    final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final dim = variant == FlareMessageStatusVariant.compact ? 12.0 : 16.0;
-    final label = flareMessageStatusLabel(effectiveStatus, strings);
-    final glyph = _glyph(colors, effectiveStatus, dim, reduceMotion);
+    final mark = flareMessageReceiptPresentation(
+      self: true,
+      status: effectiveStatus,
+    ).mark!;
+    final compact = variant == FlareMessageStatusVariant.compact;
+    final dim = compact ? 12.0 : 16.0;
+    // A failed badge that cannot retry says only that the send failed.
+    final label = mark == FlareMessageReceiptMark.failed && onResend == null
+        ? strings.messageFailed
+        : flareMessageMarkLabel(mark, strings);
+    final glyph = _glyph(colors, mark, compact ? dim : FlareSizes.iconSizeMd);
 
-    if (effectiveStatus == FlareMessageDeliveryStatus.failed &&
-        onResend != null) {
-      return Semantics(
-        button: true,
-        label: strings.messageSendFailedRetry,
-        excludeSemantics: true,
-        child: FlareHitSlop(
-          key: retryKey,
-          child: GestureDetector(
-            onTap: onResend,
-            behavior: HitTestBehavior.opaque,
-            child: glyph,
+    if (mark == FlareMessageReceiptMark.failed) {
+      final reason = resendDisabledReason;
+      if (reason != null) {
+        final locale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
+        return Semantics(
+          label: [
+            strings.messageFailed,
+            reason,
+          ].join(flareListSeparator(locale)),
+          excludeSemantics: true,
+          child: Tooltip(
+            key: retryDisabledKey,
+            message: reason,
+            triggerMode: TooltipTriggerMode.tap,
+            excludeFromSemantics: true,
+            child: FlareHitSlop(child: glyph),
           ),
-        ),
-      );
+        );
+      }
+      if (onResend != null) {
+        return Semantics(
+          button: true,
+          label: strings.messageSendFailedRetry,
+          excludeSemantics: true,
+          child: Tooltip(
+            message: strings.messageSendFailedRetry,
+            triggerMode: TooltipTriggerMode.manual,
+            excludeFromSemantics: true,
+            child: FlareHitSlop(
+              key: retryKey,
+              child: GestureDetector(
+                onTap: onResend,
+                behavior: HitTestBehavior.opaque,
+                child: glyph,
+              ),
+            ),
+          ),
+        );
+      }
     }
-    return Semantics(label: label, excludeSemantics: true, child: glyph);
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      // Hover only: a long press on the mark still opens the message menu.
+      child: Tooltip(
+        message: label,
+        triggerMode: TooltipTriggerMode.manual,
+        excludeFromSemantics: true,
+        child: glyph,
+      ),
+    );
   }
 
   Widget _glyph(
     FlareColors colors,
-    FlareMessageDeliveryStatus state,
-    double dim,
-    bool reduceMotion,
+    FlareMessageReceiptMark mark,
+    double badge,
   ) {
+    final dim = variant == FlareMessageStatusVariant.compact ? 12.0 : 16.0;
     final pendingColor = tint ?? colors.messageStatusPending;
-    switch (state) {
-      case FlareMessageDeliveryStatus.pending:
-        return Icon(Icons.schedule_outlined, size: dim, color: pendingColor);
-      case FlareMessageDeliveryStatus.sending:
-        if (reduceMotion)
-          return Icon(Icons.schedule_outlined, size: dim, color: pendingColor);
-        return SizedBox.square(
-          dimension: dim,
-          child: CircularProgressIndicator(
-            strokeWidth: 1.5,
-            color: pendingColor,
-          ),
-        );
-      case FlareMessageDeliveryStatus.sent:
+    switch (mark) {
+      case FlareMessageReceiptMark.dots:
+        return Icon(flareIconGlyph('more'), size: dim, color: pendingColor);
+      case FlareMessageReceiptMark.clock:
+        return Icon(flareIconGlyph('clock'), size: dim, color: pendingColor);
+      case FlareMessageReceiptMark.check:
+      case FlareMessageReceiptMark.ring:
         return CustomPaint(
           size: Size.square(dim),
           painter: _MessageCheckPainter(
@@ -158,16 +204,18 @@ class FlareMessageStatus extends StatelessWidget {
             doubleCheck: false,
           ),
         );
-      case FlareMessageDeliveryStatus.read:
+      case FlareMessageReceiptMark.doubleCheck:
         return _MessageDoubleCheck(
           key: FlareMessageStatus.doubleCheckKey,
           color: tint ?? colors.messageStatusRead,
           size: dim,
         );
-      case FlareMessageDeliveryStatus.failed:
+      case FlareMessageReceiptMark.failed:
+        // A filled circle whose exclamation mark is cut out: red on any
+        // surface, whatever the bubble's tint.
         return Icon(
-          Icons.error_outline,
-          size: dim,
+          Icons.error_rounded,
+          size: badge,
           color: colors.messageStatusFailed,
         );
     }

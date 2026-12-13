@@ -34,7 +34,7 @@ public struct MessageListView: View {
     private let onJumpToLatest: (() -> Void)?
     private let windowId: String?
     private let onAtBottomChange: ((Bool) -> Void)?
-    private let conversationId: String?
+    let conversationId: String?
     /// Whether the reader is at the bottom (`atBottom`), as last told to the host, for ``bottomConversationId``.
     @State private var bottom = FlareMessageListPaging.BottomReport()
     @State private var bottomConversationId: String?
@@ -54,15 +54,15 @@ public struct MessageListView: View {
     @State private var visibleId: String?
     @State private var rowFrames: [String: CGRect] = [:]
     @State private var restorationGeneration = 0
-    @State private var coordinateSpace = UUID()
+    @State var coordinateSpace = UUID()
     /// The quoted row a quote tap asked for; each tap bumps the generation, so a repeated
     /// tap on the same quote scrolls again.
-    @State private var locatedId: String?
+    @State var locatedId: String?
     @State private var locateMark: FlareLocateMark = .none
     /// Where VoiceOver is reading. Moving it is accessibility-only on this platform — it changes
     /// nothing about keyboard focus — so a jump can take the reader to the row it landed on.
-    @AccessibilityFocusState private var readingCursor: String?
-    @State private var locateGeneration = 0
+    @AccessibilityFocusState var readingCursor: String?
+    @State var locateGeneration = 0
     /// This list's identity on the host's handle: a list that goes away only lets go of an attachment
     /// it still owns.
     @State private var controllerToken = UUID()
@@ -76,9 +76,9 @@ public struct MessageListView: View {
     @State private var legacyVisibleId: String?
     @Environment(\.flareLegacyTimelineScrolling) private var legacyTimelineScrolling
     @Environment(\.flareTimelineBelowCountObserver) private var timelineBelowCountObserver
-    private let messages: [FlareMessageData]
-    private let currentUserId: String
-    private let conversationKind: FlareConversationKind
+    let messages: [FlareMessageData]
+    let currentUserId: String
+    let conversationKind: FlareConversationKind
     private let loading: Bool
     private let loadingOlder: Bool
     private let emptyText: String?
@@ -86,48 +86,49 @@ public struct MessageListView: View {
     /// knows — a filter, a first conversation, a chat nobody has written in yet. `emptyText`
     /// stays the shorthand for changing only the line.
     private let empty: AnyView?
-    private let mediaDownloadStates: [String: FlareMediaDownloadState]
-    private let onMessageLongPress: ((FlareMessageData) -> Void)?
-    private let onMediaAction: ((FlareMessageData, FlareMessageContent) -> Void)?
-    private let onMediaDownload: ((FlareMessageData, FlareMessageContent) -> Void)?
-    private let onMediaReveal: ((FlareMessageData, FlareMessageContent) -> Void)?
-    private let onOpenFile: ((FlareMessageData, FlareFileContent) -> Void)?
-    private let onOpenLink: ((FlareMessageData, String) -> Void)?
-    private let onVote: ((FlareMessageData, Int) -> Void)?
-    private let onTaskToggle: ((FlareMessageData, Bool) -> Void)?
-    private let onCardOpen: ((FlareMessageData, String) -> Void)?
-    private let onLocationOpen: ((FlareMessageData, FlareLocationContent) -> Void)?
-    private let onResend: ((FlareMessageData) -> Void)?
-    private let multiSelectMode: Bool
-    private let selectedIds: Set<String>
-    private let onToggleSelect: ((String) -> Void)?
-    private let onSwipeReply: ((FlareMessageData) -> Void)?
-    private let showIncomingAvatar: Bool
-    private let showSelfAvatar: Bool
-    private let showGroupSenderName: Bool
-    private let onReact: ((FlareMessageData, String) -> Void)?
-    private let onLocateMessage: ((String) -> Void)?
-    private let unreadFromId: String?
-    private let footer: AnyView?
+    let mediaDownloadStates: [String: FlareMediaDownloadState]
+    let onMessageLongPress: ((FlareMessageData) -> Void)?
+    let onMediaAction: ((FlareMessageData, FlareMessageContent) -> Void)?
+    let onMediaDownload: ((FlareMessageData, FlareMessageContent) -> Void)?
+    let onMediaReveal: ((FlareMessageData, FlareMessageContent) -> Void)?
+    let onOpenFile: ((FlareMessageData, FlareFileContent) -> Void)?
+    let onOpenLink: ((FlareMessageData, String) -> Void)?
+    let onVote: ((FlareMessageData, Int) -> Void)?
+    let onTaskToggle: ((FlareMessageData, Bool) -> Void)?
+    let onCardOpen: ((FlareMessageData, String) -> Void)?
+    let onLocationOpen: ((FlareMessageData, FlareLocationContent) -> Void)?
+    let onResend: ((FlareMessageData) -> Void)?
+    let resendDisabledReason: String?
+    let multiSelectMode: Bool
+    let selectedIds: Set<String>
+    let onToggleSelect: ((String) -> Void)?
+    let onSwipeReply: ((FlareMessageData) -> Void)?
+    let showIncomingAvatar: Bool
+    let showSelfAvatar: Bool
+    let showGroupSenderName: Bool
+    let onReact: ((FlareMessageData, String) -> Void)?
+    let onLocateMessage: ((String) -> Void)?
+    let unreadFromId: String?
+    let footer: AnyView?
     private let controller: FlareMessageListController?
-    private let onReadReceiptOpen: ((FlareMessageData) -> Void)?
-    private let onAvatarTap: ((FlareMessageData) -> Void)?
-    private let menu: FlareMessageMenuSource?
+    let onReadReceiptOpen: ((FlareMessageData) -> Void)?
+    let onAvatarTap: ((FlareMessageData) -> Void)?
+    let menu: FlareMessageMenuSource?
     /// The timeline's media defaults: the full-screen viewer and one voice message at a time.
-    @StateObject private var mediaSession = FlareMediaSession()
+    @StateObject var mediaSession = FlareMediaSession()
     /// Rows without a menu snapshot that came on screen, asked for in one call per turn of the run loop.
-    @StateObject private var menuPrefetcher = FlareMessageMenuPrefetcher()
-    /// The message the long-press sheet is open for.
-    @State private var menuTarget: FlareMessageMenuTarget?
+    @StateObject var menuPrefetcher = FlareMessageMenuPrefetcher()
+    /// A single active surface, keyed to a live row instead of retaining its old permissions.
+    @State var menuTarget: MessageMenuTarget?
     /// A long-pressed message whose snapshot the host is still reading: its sheet opens once the snapshot is there.
-    @State private var pendingMenuId: String?
+    @State var pendingMenuId: String?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.flareStrings) private var strings
+    @Environment(\.flareStrings) var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.locale) private var locale
-    @Environment(\.flareContentSurfaces) private var contentSurfaces
+    @Environment(\.locale) var locale
+    @Environment(\.flareContentSurfaces) var contentSurfaces
 
     /// - Parameters:
     ///   - onMediaAction: Takes every media tap. Without it the list opens images and videos in the
@@ -143,7 +144,7 @@ public struct MessageListView: View {
     ///     one's key downloads that picture with the message it belongs to; a video's key downloads that video.
     ///   - onMediaReveal: The folder key of a saved file, picture or video (message, the content): the host
     ///     shows it where it was saved — or, finding it gone, passes `idle` for it again, and the key is a
-    ///     download once more. An album's pictures keep the download key.
+    ///     download once more. Album actions use the original index via the menu source.
     ///   - onOpenFile: A file tap when there is no `onMediaAction`: the host opens the file (after
     ///     ``safeExternalURL(_:)`` for a remote one), and images, videos and voice keep the kit defaults.
     ///   - onOpenLink: A tapped link, in a text body or on a link card, with its raw URL. Without it the
@@ -191,12 +192,12 @@ public struct MessageListView: View {
     ///     their own) or gets the latest window they asked for. It is the bottom of the window shown, attached to the
     ///     latest or not (Vue `atBottomChange`).
     ///   - onAvatarTap: The host handles a visible sender avatar outside multi-select mode.
-    ///   - onReadReceiptOpen: A tap on the read summary of the viewer's own group message ("N 人未读"); the host
-    ///     fills its read receipt list from the SDK. Without it the summary is plain text.
-    ///   - menu: One source for the message menu (``FlareMessageMenuSource``): the kit opens the long-press sheet
-    ///     (``MessageActionSheetView``, reactions to `onReact`) and, on a pointer, draws the context menu — a secondary
-    ///     click on macOS, and on iPad, where it also takes the long press — from the same entries, and both send
-    ///     the chosen action to `perform`. Rows coming on screen without a snapshot are prefetched, and so is the
+    ///   - onReadReceiptOpen: Open the member list from a valid group read ring.
+    ///   - resendDisabledReason: Disables retry and explains why beside the failed message.
+    ///   - menu: One snapshot source for the long-press panel and pointer menu. A secondary
+    ///     click and the hover toolbar use the same commands as the panel. Presses on a
+    ///     touch screen always use the panel, even with a pointer attached.
+    ///     Rows coming on screen without a snapshot are prefetched, and so is the
     ///     message of an open pointer menu once the host drops its snapshot. With a `menu`, `onMessageLongPress` is
     ///     not called; without one the long press calls it as before.
     ///
@@ -222,6 +223,7 @@ public struct MessageListView: View {
         onCardOpen: ((FlareMessageData, String) -> Void)? = nil,
         onLocationOpen: ((FlareMessageData, FlareLocationContent) -> Void)? = nil,
         onResend: ((FlareMessageData) -> Void)? = nil,
+        resendDisabledReason: String? = nil,
         hasOlder: Bool = false, olderError: String? = nil, loadOlderText: String? = nil,
         onLoadOlder: (() -> Void)? = nil,
         hasNewer: Bool = false, loadingNewer: Bool = false, newerError: String? = nil,
@@ -276,6 +278,7 @@ public struct MessageListView: View {
         self.onCardOpen = onCardOpen
         self.onLocationOpen = onLocationOpen
         self.onResend = onResend
+        self.resendDisabledReason = resendDisabledReason
         self.multiSelectMode = multiSelectMode
         self.selectedIds = selectedIds
         self.onToggleSelect = onToggleSelect
@@ -291,54 +294,6 @@ public struct MessageListView: View {
         self.onReadReceiptOpen = onReadReceiptOpen
         self.onAvatarTap = onAvatarTap
         self.menu = menu
-    }
-
-    /// Long-press opens the message action sheet only outside multi-select mode
-    /// (Flutter parity: `onLongPress: multiSelectMode ? null : ...`).
-    static func longPressEnabled(multiSelectMode: Bool, onMessageLongPress: ((FlareMessageData) -> Void)?,
-                                 menu: FlareMessageMenuSource? = nil) -> Bool {
-        !multiSelectMode && (onMessageLongPress != nil || menu != nil)
-    }
-
-    /// A long press or the menu accessibility action on `message`: with a menu source the kit's sheet (now, or once
-    /// the host has read the snapshot), else the host's `onMessageLongPress`.
-    private func openMenu(_ message: FlareMessageData) {
-        guard let menu else { onMessageLongPress?(message); return }
-        if menu.availability(message) != nil {
-            pendingMenuId = nil
-            menuTarget = FlareMessageMenuTarget(message: message)
-            return
-        }
-        pendingMenuId = message.id
-        menuPrefetcher.ask(message.id, menu.prefetch)
-        // A snapshot that never comes does not open a sheet much later.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-            if pendingMenuId == message.id { pendingMenuId = nil }
-        }
-    }
-
-    /// Settles the rows whose snapshot has arrived since they were asked for (and the ones no longer in the list).
-    private func settleArrivedMenuSnapshots() {
-        guard let menu else { return }
-        menuPrefetcher.settleArrived { id in
-            guard let message = messages.first(where: { $0.id == id }) else { return true }
-            return menu.availability(message) != nil
-        }
-    }
-
-    /// The long-pressed message waiting for its snapshot, once the snapshot is there.
-    private var pendingMenuReady: String? {
-        guard let id = pendingMenuId, let menu, let message = messages.first(where: { $0.id == id }),
-              menu.availability(message) != nil else { return nil }
-        return id
-    }
-
-    /// The long-press sheet for `target`, from the menu source.
-    @ViewBuilder private func menuSheet(_ target: FlareMessageMenuTarget) -> some View {
-        if let menu {
-            Self.menuSheet(messages.first(where: { $0.id == target.id }) ?? target.message, menu: menu,
-                           onReact: onReact, done: { menuTarget = nil })
-        }
     }
 
     public var body: some View {
@@ -359,13 +314,15 @@ public struct MessageListView: View {
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { FlareLayerPlatform.endEditing() })
         #endif
-        // The menu source's long-press sheet, outside the timeline's own layout.
-        .modifier(MenuSheetHost(enabled: menu != nil, target: $menuTarget, title: strings.messageActionSheetLabel,
-                                pendingReady: pendingMenuReady, sheet: menuSheet) { id in
-            guard let message = messages.first(where: { $0.id == id }) else { return }
+        .flareMessageReceiptTips()
+        .modifier(MessageMenuHost())
+        .onChange(of: pendingMenuReady) { id in
+            guard let id else { return }
             pendingMenuId = nil
-            menuTarget = FlareMessageMenuTarget(message: message)
-        })
+            menuTarget = MessageMenuTarget(id: id)
+        }
+        .onChange(of: conversationId) { _ in pendingMenuId = nil; menuTarget = nil }
+        .onChange(of: multiSelectMode) { _ in pendingMenuId = nil; menuTarget = nil }
     }
 
     /// The two ends of the window (`spec/message-list-paging-vectors.json`): one rule above and below the timeline.
@@ -500,6 +457,7 @@ public struct MessageListView: View {
                 follow = TimelineFollow()
                 bottomForConversation()
                 mediaSession.voice.stop()
+                mediaSession.dismiss()
             }
             // An empty list is at its bottom (`atBottom`): the first layout of one answers that, and so does a window
             // that loses all its rows.
@@ -548,7 +506,7 @@ public struct MessageListView: View {
     /// The id of the empty row after the newest message: the end of the timeline.
     static let timelineEndId = "flare-timeline-end"
 
-    @ViewBuilder private var timeline: some View {
+    @ViewBuilder var timeline: some View {
         // What the follow rules read from the messages; the change handlers get it as their new value, because
         // their closures still see the previous messages.
         let followRows = messages.map { TimelineFollow.Row(id: $0.id, own: $0.senderId == currentUserId) }
@@ -829,120 +787,4 @@ public struct MessageListView: View {
         }
     }
 
-    /// The bubble's quote callback for `message`, routed by ``quoteLocateTarget(_:rows:hostLocates:)``.
-    private func locateCallback(_ message: FlareMessageData, rows: MessageRowIndex) -> ((String) -> Void)? {
-        switch Self.quoteLocateTarget(message, rows: rows, hostLocates: onLocateMessage != nil) {
-        case .row(let id)?:
-            return { _ in locatedId = id; locateGeneration += 1 }
-        case .host(let id)?:
-            return { _ in onLocateMessage?(id) }
-        case nil:
-            return nil
-        }
-    }
-
-    private func rows(reportsRowFrames: Bool, viewportHeight: CGFloat) -> some View {
-        let rowIndex = MessageRowIndex(messages)
-        // One pass over the timeline: each row's date pill, unread divider, run position, presentation and surface.
-        let layouts = Self.rowLayouts(
-            messages, currentUserId: currentUserId, conversationKind: conversationKind, unreadFromId: unreadFromId,
-            options: FlareMessageGroupingOptions(showIncomingAvatar: showIncomingAvatar, showSelfAvatar: showSelfAvatar,
-                                                 showGroupSenderName: showGroupSenderName),
-            surfaces: contentSurfaces)
-        let now = Date()
-        let pointerMenu = menu != nil && FlareMessageMenuSource.pointerIdiom
-        return LazyVStack(spacing: 0) {
-            ForEach(Array(messages.enumerated()), id: \.element.id) { index, msg in
-                let layout = layouts[index]
-                let actionable = Self.isActionable(msg)
-                VStack(spacing: 0) {
-                    // The day comes first, then where the unread messages start inside it.
-                    if let date = layout.date {
-                        DatePillView(label: Self.dateLabel(date, atMs: msg.sentAtMs, strings: strings, locale: locale,
-                                                           now: now))
-                            .padding(.vertical, FlareSizes.spacingSm)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    if let unread = layout.unread {
-                        UnreadDividerView(count: unread)
-                    }
-                    MessageBubbleView(message: msg, currentUserId: currentUserId, conversationKind: conversationKind,
-                        groupPosition: layout.position, rowPresentation: layout.presentation, surface: layout.surface,
-                        mediaState: mediaDownloadStates[msg.id],
-                        onMediaAction: onMediaAction, onMediaDownload: onMediaDownload, onMediaReveal: onMediaReveal,
-                        onOpenFile: onOpenFile,
-                        onOpenLink: onOpenLink, onResend: onResend,
-                        multiSelectMode: multiSelectMode,
-                        selected: Self.isSelected(msg.id, multiSelectMode: multiSelectMode, selectedIds: selectedIds),
-                        onToggleSelect: onToggleSelect,
-                        onReact: onReact,
-                        onLocateMessage: locateCallback(msg, rows: rowIndex),
-                        onVote: onVote, onTaskToggle: onTaskToggle,
-                        onCardOpen: onCardOpen, onLocationOpen: onLocationOpen,
-                        onAvatarTap: onAvatarTap, onReadReceiptOpen: onReadReceiptOpen)
-                        .mediaDefaults(mediaSession, gallery: FlareImageGallerySource(messages: messages, download: onMediaDownload,
-                                                                                      reveal: onMediaReveal))
-                        .environment(\.flareMessageConversationId, conversationId)
-                        .accessibilityFocused($readingCursor, equals: msg.id)
-                        .contentShape(Rectangle())
-                        .modifier(RowLongPress(enabled: actionable && FlareMessageMenuSource.longPressOpensSheet(pointerMenu: pointerMenu)
-                                               && Self.longPressEnabled(multiSelectMode: multiSelectMode,
-                                                                        onMessageLongPress: onMessageLongPress, menu: menu)) {
-                            openMenu(msg)
-                        })
-                        .modifier(RowPointerMenu(message: msg, menu: actionable && !multiSelectMode && pointerMenu ? menu : nil,
-                                                 prefetcher: menuPrefetcher))
-                        .onAppear {
-                            // A row coming on screen without a snapshot is read ahead of its menu.
-                            guard actionable, let menu else { return }
-                            if menu.availability(msg) == nil { menuPrefetcher.request(msg.id, menu.prefetch) }
-                            else { menuPrefetcher.settle(msg.id) }
-                        }
-                        .modifier(RowSwipeReply(enabled: actionable && !multiSelectMode && onSwipeReply != nil) {
-                            onSwipeReply?(msg)
-                        })
-                        .modifier(RowAccessibilityActions(
-                            actions: actionable && !multiSelectMode
-                                ? Self.accessibilityActions(msg, currentUserId: currentUserId, strings: strings,
-                                                            reply: onSwipeReply,
-                                                            menu: menu != nil || onMessageLongPress != nil ? openMenu : nil,
-                                                            resend: onResend)
-                                : []))
-                }
-                .id(msg.id)
-                .background {
-                    // The first row says how far the top of the timeline is above the viewport, for paging.
-                    if index == 0 {
-                        GeometryReader { proxy in
-                            Color.clear.preference(key: TimelineStart.self, value: proxy.frame(in: .named(coordinateSpace)).minY)
-                        }
-                    }
-                }
-                .background {
-                    // Row frames restore the reading position on iOS 16; later systems keep it themselves.
-                    if reportsRowFrames {
-                        GeometryReader { proxy in
-                            Color.clear.preference(key: TimelineRowFrames.self, value: [msg.id: proxy.frame(in: .named(coordinateSpace))])
-                        }
-                    }
-                }
-            }
-            if let footer { footer }
-            // The end of the timeline: how far it is below the viewport says whether the reader is at the newest message.
-            Color.clear.frame(height: 1)
-                .id(Self.timelineEndId)
-                .background(GeometryReader { proxy in
-                    Color.clear.preference(key: TimelineEnd.self, value: TimelineEnd.Position(
-                        distanceToBottom: proxy.frame(in: .named(coordinateSpace)).minY - viewportHeight,
-                        tailId: messages.last?.id))
-                })
-                .accessibilityHidden(true)
-        }
-        // Marks the rows as the scroll position's targets, so the scroll view can say which row the
-        // reader has at the bottom (``BottomVisibleRow``). Both paths need it: the iOS 16 path scrolls
-        // with the proxy but still reads its position from the system where the system has one.
-        .modifier(ScrollTargets())
-        .frame(maxWidth: FlareSizes.messageTimelineContentMaxWidth)
-        .frame(maxWidth: .infinity)
-    }
 }

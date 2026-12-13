@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 
 /** What the editor holds while it is open: the host keeps it to survive leaving the page (`FlareProfileDraft`). */
 data class FlareProfileDraft(val name: String, val signature: String) : java.io.Serializable
@@ -33,7 +32,7 @@ data class FlareProfileDraft(val name: String, val signature: String) : java.io.
  * Profile editor — the avatar card, the nickname (24) and signature (60) fields with their counters, and the
  * actions row: 未保存修改 while something changed, then cancel and save. Spec: Profile/ProfileEditor (`ProfileEditor`).
  *
- * Parity with `FlareProfileEditor.vue`: the avatar card (48 + 「更换头像」 + camera) is one button that asks the host to
+ * The avatar, label and camera glyph form one button that asks the host to
  * pick a picture ([onPickAvatar]); save is off while the name is blank, nothing changed or the host is [busy]; Enter
  * in the nickname saves. With [draft] and [onDraftChange] the host keeps the typing across navigation; a new [user]
  * id starts over from that user and drops the draft.
@@ -61,7 +60,7 @@ fun ProfileEditor(
         if (seenUser != user.id) { seenUser = user.id; value = initial; onDraftChange?.invoke(null) }
     }
     fun update(next: FlareProfileDraft) { value = next; onDraftChange?.invoke(next) }
-    val dirty = value.name != user.name || value.signature != (user.signature ?: "")
+    val dirty = value != initial
     val canSave = !busy && value.name.isNotBlank() && dirty
     val save = { if (canSave) onSave?.invoke(value.name, value.signature) }
 
@@ -74,7 +73,8 @@ fun ProfileEditor(
                 .padding(FlareSizes.spacingSm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Avatar(userId = user.id, displayName = value.name.ifEmpty { user.name }, avatarUrl = user.avatarUrl, size = 48.dp)
+            Avatar(userId = user.id, displayName = value.name.ifEmpty { user.name }, avatarUrl = user.avatarUrl,
+                size = FlareSizes.componentMeIdentityAvatarSize)
             Spacer(Modifier.width(FlareSizes.spacingMd))
             Text(strings.changeAvatar, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd, modifier = Modifier.weight(1f))
             FlareIcon("camera", size = FlareSizes.iconSizeMd, tint = colors.textSecondary)
@@ -87,11 +87,12 @@ fun ProfileEditor(
             Input(value = value.signature, onValueChange = { update(value.copy(signature = it)) }, placeholder = labels.bioPlaceholder,
                 multiline = true, maxLength = SIGNATURE_MAX, disabled = busy)
         }
+        // Keep both actions readable in the narrowest tablet detail pane and at large text sizes.
+        if (dirty) Text(labels.unsaved, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm), verticalAlignment = Alignment.CenterVertically) {
-            if (dirty) Text(labels.unsaved, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
             Box(Modifier.weight(1f)) {
                 Button(label = labels.cancel, variant = FlareButtonVariant.Secondary, size = FlareControlSize.Sm, block = true,
-                    disabled = busy, onClick = { onCancel?.invoke() })
+                    disabled = busy || onCancel == null, onClick = { onCancel?.invoke() })
             }
             Box(Modifier.weight(1f)) {
                 Button(label = labels.save, size = FlareControlSize.Sm, block = true, loading = busy, disabled = !canSave, onClick = save)
