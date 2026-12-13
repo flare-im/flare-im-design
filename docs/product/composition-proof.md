@@ -52,7 +52,7 @@ What the raw elements are:
 - **Layout wrappers:** `div`, `section`. They carry token-only flex or grid rules.
 - **Hidden file inputs:** in the chat and the avatar editor. They are the browser's file picker, triggered by kit attach actions.
 - **Report target line:** one `p` in the report form.
-- **Sign-in extras:** the sign-in page's form element and a short feature list. That list is finding P1-8 in `golden-app.md`.
+- **Sign-in extras:** the sign-in page's form element and a short feature list.
 
 None of these draws a row, bubble, menu, sheet, dialog, toast or control.
 
@@ -94,5 +94,5 @@ None of these draws a row, bubble, menu, sheet, dialog, toast or control.
 
 ## Limits of the proof
 
-- Static: it shows what the app renders and imports, not how each surface behaves when signed in. The live signed-in pass is still pending (`golden-app.md`, core IM loop). The report form, the overlay layer and the Round 3 compositions (unread divider, row menu, message menu dispatch, header identity, dialog and drawer presentation) were checked in browser harnesses.
+- Static: it shows what the app renders and imports, not how each surface behaves when signed in. The report form, the overlay layer and the Round 3 compositions (unread divider, row menu, message menu dispatch, header identity, dialog and drawer presentation) were checked in browser harnesses.
 - It covers the golden app only. Per-app escape hatches for the parity apps are in `design-system-escape-hatches.md`.

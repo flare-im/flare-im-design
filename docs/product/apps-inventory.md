@@ -6,7 +6,7 @@
 - Build status at audit time: web `vue-tsc` 2 errors and a blank page; Tauri `vue-tsc` 5 errors; Flutter `flutter analyze` 7 errors; Android `compileDebugKotlin` 22 errors; iOS `xcodebuild` fails. No app compiles against the current kit.
 - After the Round 0 migrations the same day, all five compile against the kit: web and Tauri `vue-tsc` 0 errors, Flutter `flutter analyze` 0 issues with 6/6 tests, Android `compileDebugKotlin` successful, iOS `xcodebuild` successful on the arm64 simulator (see `golden-app.md`).
 - The app gate `examples/apps/scripts/check-kit-reference.mjs` still reports 0 violations because it only greps literal visual code.
-- Rounds 1 to 3 changed much of what this snapshot records (toast and sheet hosts, rows, menus, search, QR codes). The entries below are not re-graded; current state is in `golden-app.md`, `design-system-friction.md` and `design-system-escape-hatches.md`.
+- Rounds 1 to 3 changed much of what this snapshot records (toast and sheet hosts, rows, menus, search, QR codes). The entries below are not re-graded; current state is in `im-feature-matrix.md`, `design-system-friction.md` and `design-system-escape-hatches.md`.
 
 ## Legend
 

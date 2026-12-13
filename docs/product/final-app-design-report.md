@@ -79,7 +79,7 @@ Two numbers deserve a footnote rather than a cheer. **Catalog coverage did not m
 | `docs/product/design-quality-report.md` | Gates, consumers, product scores, parity table, performance |
 | `docs/product/design-system-friction.md` | 149 classified entries (after Round 10) with resolutions and reasons for deferral |
 | `docs/product/product-refinement-audit.md` | The audit and everything that landed after it, with tests |
-| `docs/product/golden-app.md` | The golden app's review at every width, with the Round 5 scores and performance |
+| `docs/product/golden-app.md` | Which app is the golden reference (Flutter), why, and how a change is validated |
 | `docs/product/app-component-consumption.md`, `composition-proof.md`, `screen-inventory.md` | What each app composes, and from what |
 | `docs/product/design-system-escape-hatches.md`, `app-design-boundary.md` | Sanctioned hatches, and who owns what |
 | `docs/ICON-LIBRARY.md`, `docs/design/icon-coverage.md` | The 105 names, per-platform usage, the two ratchets, the decision on the 15 nominations |
