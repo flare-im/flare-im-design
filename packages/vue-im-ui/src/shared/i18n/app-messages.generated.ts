@@ -15,7 +15,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "requestSent": "已向 {name} 发送好友申请",
       "searchPlaceholder": "搜索 Flare ID 或昵称",
       "searching": "正在搜索",
-      "searchingHint": "正在获取结果…",
       "send": "发送申请",
       "sendFailed": "发送失败，请重试",
       "sheetTitleNamed": "添加 {name}"
@@ -26,7 +25,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
         "placeholder": "请输入账号"
       },
       "accountGone": "账号已不存在，请重新登录",
-      "backToLogin": "返回登录",
       "brand": {
         "description": "用同一个账号，在不同设备上查看消息、文件和群聊。",
         "eyebrow": "你的沟通空间",
@@ -35,33 +33,19 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
         "tagline": "即时沟通 · 多端连接"
       },
       "captchaFailed": "人机验证未能完成，请检查网络后重试。",
-      "code": {
-        "hint": "{count} 位数字，发送到这个账号。",
-        "hintOptional": "{count} 位数字。服务端当前不强制，可留空。",
-        "hintSent": "已发送 · {minutes} 分钟内有效 · {seconds} 秒后可重新发送",
-        "placeholder": "{count} 位验证码",
-        "resendIn": "{seconds} 秒",
-        "send": "获取验证码",
-        "sendFailed": "验证码没有发出，请稍后重试。",
-        "sending": "发送中…"
-      },
       "codeExpiredDetail": "验证码已过期，请重新获取",
       "codeLockedDetail": "验证码错误次数过多，本条已失效，请重新获取",
       "codeMismatchDetail": "验证码错误，请检查后重试",
       "codeRateLimited": "发送太频繁，请稍后再试",
-      "codeRateLimitedSeconds": "发送太频繁，请 {seconds} 秒后再试",
       "codeRequiredDetail": "需要验证码，请先点击「获取验证码」",
       "createAccount": "创建账号",
       "createAccountPrompt": "第一次使用 Flare IM？",
       "failure": {
         "accountTaken": "这个账号已被注册，请直接登录或换一个账号。",
-        "code": "登录失败，请检查验证码后重试。",
         "login": "暂时无法登录，请稍后重试。",
         "network": "连不上服务器，请检查网络后重试。",
-        "register": "暂时无法创建账号，请稍后重试。",
-        "reset": "密码没有重设，请检查验证码后重试。"
+        "register": "暂时无法创建账号，请稍后重试。"
       },
-      "forgotPassword": "忘记密码？",
       "haveAccountPrompt": "已有账号？",
       "imConnectionPending": "已登录，消息连接暂未就绪。请在「网络与线路」查看状态或重试。",
       "invalidCredentialsDetail": "账号或密码错误，请检查后重试",
@@ -71,7 +55,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "inviteRequiredDetail": "注册需要邀请码，请填写后再试。",
       "kickedOff": "账号在其他设备登录",
       "nickname": {
-        "hint": "可选",
         "placeholder": "别人看到的名字"
       },
       "password": {
@@ -79,8 +62,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
         "confirmPlaceholder": "再输入一次密码",
         "hint": "至少 {count} 位。",
         "label": "密码",
-        "mismatch": "两次输入的密码不一致。",
-        "newLabel": "新密码"
+        "mismatch": "两次输入的密码不一致。"
       },
       "registerSuccess": "注册成功，请登录。",
       "resetDone": "密码已更新，所有设备都已退出登录，请用新密码登录。",
@@ -90,18 +72,15 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "submit": {
         "busy": "正在连接…",
         "login": "登录",
-        "register": "创建账号",
-        "reset": "设置新密码"
+        "register": "创建账号"
       },
       "subtitle": {
         "login": "登录 Flare IM，继续与你在意的人保持连接。",
-        "register": "创建你的 Flare IM 账号，开启新的连接。",
-        "reset": "验证账号后设置新密码，其他设备会退出登录。"
+        "register": "创建你的 Flare IM 账号，开启新的连接。"
       },
       "title": {
         "login": "欢迎回来",
-        "register": "创建账号",
-        "reset": "重设密码"
+        "register": "创建账号"
       },
       "verifyingHuman": "正在完成人机验证…"
     },
@@ -117,7 +96,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
     },
     "chat": {
       "cameraUnavailable": "相机不可用",
-      "chatDetails": "聊天详情",
       "copied": "已复制",
       "copyFailed": "复制失败，请手动选择文字",
       "copyLink": "复制链接",
@@ -191,10 +169,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "selfName": "我",
       "sendFailed": "消息发送失败，请重试",
       "sendFailedOffline": "网络未连接，消息未发送",
-      "sendFailedResendHint": "消息发送失败，可在消息旁重新发送",
-      "someSendsFailed": "有消息发送失败，可在消息旁重新发送",
       "toolsLoadFailed": "聊天工具暂时无法加载，请重试",
-      "toolsLoading": "正在加载聊天工具…",
       "unpinFailed": "取消置顶失败，请重试"
     },
     "chatSearch": {
@@ -221,7 +196,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "startChatNoMatch": "没有找到好友",
       "startChatSearchPlaceholder": "搜索好友",
       "syncComplete": "同步完成",
-      "untitledConversation": "会话",
       "updateFailed": "暂时无法更新",
       "viewAll": "查看全部",
       "welcomeTitle": "和朋友聊起来"
@@ -229,7 +203,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
     "common": {
       "checkNetwork": "请检查网络后重试。",
       "none": "无",
-      "unnamedPerson": "未命名用户 {id}"
+      "refreshFailedDetail": "刷新失败：{error}"
     },
     "contactChat": {
       "viewProfile": "查看资料"
@@ -294,14 +268,12 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "newGroup": "新建群聊",
       "noMatchingRequests": "没有匹配的好友申请",
       "pendingApproval": "待审批 {count}",
-      "received": "收到的",
       "receivedRequests": "收到的申请",
       "rejectFailed": "拒绝好友申请失败，请重试",
       "requestsLoadFailed": "好友申请加载失败",
       "requestsStale": "好友申请没有刷新",
       "searchFriends": "搜索好友昵称或备注",
       "searchRequests": "搜索申请人或验证消息",
-      "sent": "发出的",
       "sentRequests": "我发出的申请",
       "sentRequestsEmpty": "暂无发出的申请",
       "sentRequestsEmptyHint": "你发出的好友申请会显示在这里。",
@@ -410,13 +382,8 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
     "invite": {
       "copied": "邀请码已复制",
       "copyFailed": "复制失败，请手动选中复制。",
-      "linkCopied": "邀请链接已复制",
       "loadFailed": "邀请信息加载失败",
       "moreFailed": "更多邀请的人没有加载出来，请重试。",
-      "regenerateCooldown": "更换太频繁，请稍后再试。",
-      "regenerateDisabled": "当前不允许自助更换邀请码。",
-      "regenerateFailed": "邀请码没有更换，请重试。",
-      "regenerated": "已换成新的邀请码，旧码已失效",
       "retryHint": "请检查网络后重试。"
     },
     "joinGroup": {
@@ -424,7 +391,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "applied": "已申请加入「{name}」，等待群主或管理员审核",
       "appliedGeneric": "已提交入群申请，等待群主或管理员审核",
       "byInvite": "用邀请码加入",
-      "codeFailed": "没能加入，请检查邀请码后重试。",
       "codeHint": "邀请码由群主或管理员在群资料的「邀请链接」里生成。",
       "codePlaceholder": "输入邀请码",
       "confirmApply": "申请加入",
@@ -438,9 +404,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "notFoundHint": "换个关键词试试。",
       "reasonHint": "群主或管理员会看到这段话。",
       "reasonLabel": "申请理由",
-      "reasonOptionalHint": "需要审核的群，群主或管理员会看到这段话。",
-      "reasonOptionalLabel": "申请理由（选填）",
-      "scanQr": "扫描群二维码",
       "searchErrorHint": "请检查网络后重试。",
       "searchHint": "输入群名称或群号进行搜索。",
       "searchPlaceholder": "搜索群名称 / 群号",
@@ -453,8 +416,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
     "me": {
       "allServices": "全部服务",
       "avatarUpdateFailed": "头像没有更新，请重试。",
-      "chooseFeature": "选择一个功能",
-      "chooseFeatureHint": "从左侧选择个人资料、设置或应用服务",
       "editProfile": "编辑资料",
       "myMoments": "我的动态",
       "myQrCode": "我的二维码",
@@ -511,9 +472,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "detailRefreshFailed": "评论已发送，列表暂未更新，请刷新查看",
       "emptyDescription": "发布第一条动态，或添加好友看看他们的分享。",
       "emptyTitle": "圈子还很安静",
-      "imageHint": "示例应用直接填链接。",
       "imageLoadFailed": "图片加载失败，请重试",
-      "imagePlaceholder": "图片 URL",
       "imageUploadFailed": "图片没有上传，请重试",
       "likeFailed": "点赞没有成功，请重试",
       "loadFailedDescription": "请检查网络后重试。",
@@ -539,7 +498,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "consentRevokeDescription": "收回后，插件下次使用时会重新询问你。",
       "consentRevokeFailed": "权限未能收回，请重试或取消",
       "consentRevokeTitle": "收回这项权限？",
-      "consents": "插件权限",
       "consentsEmpty": "还没有始终允许的插件权限",
       "consentsFailed": "插件权限没有读到，请稍后再试",
       "loadFailed": "页面没有加载出来",
@@ -569,17 +527,12 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "hideAndMute": "不让他看 / 不看他",
       "imConnection": "IM 连接",
       "keepEditing": "继续编辑",
-      "overview": "概览",
       "privacySaveFailed": "隐私设置没有保存，请重试",
       "processingStatus": "处理进度",
       "profileAndAvatar": "资料与头像",
-      "requests": "申请",
       "thisBrowser": "Web · 本机",
       "title": "个人中心",
       "warning": "告警"
-    },
-    "redPacket": {
-      "sendTitle": "发红包"
     },
     "report": {
       "description": "补充说明（选填）",
@@ -634,7 +587,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "accessPinFailed": "这条线路已不可用，列表已刷新",
       "accountSecurity": "账号与安全",
       "addToListFailed": "没能把 {name} 加入名单，请重试",
-      "advanced": "高级",
       "allowStrangerMessage": "允许陌生人发消息",
       "browserNotificationsBlocked": "浏览器已拦截本站的通知，可以在浏览器的网站设置里重新允许。",
       "checkNetwork": "请检查网络后重试。",
@@ -704,9 +656,7 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "createGroup": "创建群聊",
       "diagnostics": "联调诊断",
       "diagnosticsCopied": "已复制诊断信息",
-      "directoryCounts": "好友 / 群组 / 申请",
       "friendRequestBadge": "{count} 条好友申请",
-      "gateway": "网关",
       "globalSearchShortcut": "全局搜索 {shortcut}",
       "identityLabel": "{name}，我的资料",
       "logoutDescription": "退出后需要重新输入账号密码才能收发消息。",
@@ -731,7 +681,6 @@ export const flareAppMessagesZhCN: FlareMessageTree = {
       "imagesHint": "支持选择或拖入图片，最多 9 张；上传失败可单独重试。",
       "readyToSend": "待发送",
       "selectionLimit": "最多发送 {count} 张图片，已保留前 {count} 张，可在发送前移除。",
-      "sendFailed": "没有发送，已保留所选文件，请重试。",
       "upload": "上传"
     }
   }
@@ -750,7 +699,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "requestSent": "Friend request sent to {name}",
       "searchPlaceholder": "Search by Flare ID or nickname",
       "searching": "Searching",
-      "searchingHint": "Fetching results…",
       "send": "Send request",
       "sendFailed": "Couldn't send the request. Try again.",
       "sheetTitleNamed": "Add {name}"
@@ -761,7 +709,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
         "placeholder": "Enter your account"
       },
       "accountGone": "This account no longer exists. Sign in again.",
-      "backToLogin": "Back to sign in",
       "brand": {
         "description": "Use the same account to access your messages, files, and group chats across devices.",
         "eyebrow": "YOUR CONVERSATION SPACE",
@@ -770,33 +717,19 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
         "tagline": "MESSAGING, CONNECTED."
       },
       "captchaFailed": "Human verification could not complete. Check your connection and try again.",
-      "code": {
-        "hint": "{count} digits, sent to this account.",
-        "hintOptional": "{count} digits. The server does not require it right now, so you can leave it empty.",
-        "hintSent": "Sent · valid for {minutes} min · resend in {seconds}s",
-        "placeholder": "{count}-digit code",
-        "resendIn": "{seconds}s",
-        "send": "Get code",
-        "sendFailed": "The code could not be sent. Try again later.",
-        "sending": "Sending…"
-      },
       "codeExpiredDetail": "The code expired. Get a new one.",
       "codeLockedDetail": "Too many incorrect attempts invalidated this code. Get a new one.",
       "codeMismatchDetail": "The code is incorrect. Check it and try again.",
       "codeRateLimited": "Too many requests. Try again later.",
-      "codeRateLimitedSeconds": "Too many requests. Try again in {seconds} seconds.",
       "codeRequiredDetail": "A code is required. Select Get code first.",
       "createAccount": "Create account",
       "createAccountPrompt": "New to Flare IM?",
       "failure": {
         "accountTaken": "This account is already registered. Sign in, or use a different account.",
-        "code": "Sign-in failed. Check the verification code, then try again.",
         "login": "We couldn't sign you in. Try again shortly.",
         "network": "Can't reach the server. Check your connection, then try again.",
-        "register": "We couldn't create your account. Try again shortly.",
-        "reset": "The password was not reset. Check the verification code, then try again."
+        "register": "We couldn't create your account. Try again shortly."
       },
-      "forgotPassword": "Forgot password?",
       "haveAccountPrompt": "Already have an account?",
       "imConnectionPending": "Signed in. Messaging is not connected yet. Check Network & connections to retry.",
       "invalidCredentialsDetail": "The account or password is incorrect. Check it and try again.",
@@ -806,7 +739,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "inviteRequiredDetail": "Registration needs an invite code. Enter one and try again.",
       "kickedOff": "Your account signed in on another device",
       "nickname": {
-        "hint": "Optional",
         "placeholder": "The name others see"
       },
       "password": {
@@ -814,8 +746,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
         "confirmPlaceholder": "Enter the password again",
         "hint": "At least {count} characters.",
         "label": "Password",
-        "mismatch": "The two passwords do not match.",
-        "newLabel": "New password"
+        "mismatch": "The two passwords do not match."
       },
       "registerSuccess": "Registration successful. Please sign in.",
       "resetDone": "Password updated. All devices were signed out — sign in with the new password.",
@@ -825,18 +756,15 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "submit": {
         "busy": "Connecting…",
         "login": "Sign in",
-        "register": "Create account",
-        "reset": "Set new password"
+        "register": "Create account"
       },
       "subtitle": {
         "login": "Sign in to Flare IM and pick up the conversation.",
-        "register": "Create your Flare IM account and start connecting.",
-        "reset": "Verify your account and choose a new password. Other devices will be signed out."
+        "register": "Create your Flare IM account and start connecting."
       },
       "title": {
         "login": "Welcome back",
-        "register": "Create an account",
-        "reset": "Reset password"
+        "register": "Create an account"
       },
       "verifyingHuman": "Verifying your browser…"
     },
@@ -852,7 +780,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
     },
     "chat": {
       "cameraUnavailable": "Camera unavailable",
-      "chatDetails": "Chat details",
       "copied": "Copied",
       "copyFailed": "Could not copy. Select the text manually.",
       "copyLink": "Copy link",
@@ -926,10 +853,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "selfName": "Me",
       "sendFailed": "Message failed to send. Try again.",
       "sendFailedOffline": "Not connected — message not sent",
-      "sendFailedResendHint": "Message not sent — resend it from the message",
-      "someSendsFailed": "Some messages were not sent — resend them from the message",
       "toolsLoadFailed": "Couldn't load chat tools. Try again.",
-      "toolsLoading": "Loading chat tools…",
       "unpinFailed": "Could not unpin. Try again."
     },
     "chatSearch": {
@@ -956,7 +880,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "startChatNoMatch": "No contacts found",
       "startChatSearchPlaceholder": "Search contacts",
       "syncComplete": "Sync complete",
-      "untitledConversation": "Chat",
       "updateFailed": "Can't update right now",
       "viewAll": "View all",
       "welcomeTitle": "Start chatting with friends"
@@ -964,7 +887,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
     "common": {
       "checkNetwork": "Check your network and try again.",
       "none": "None",
-      "unnamedPerson": "Unnamed user {id}"
+      "refreshFailedDetail": "Could not refresh: {error}"
     },
     "contactChat": {
       "viewProfile": "View profile"
@@ -1029,14 +952,12 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "newGroup": "New group chat",
       "noMatchingRequests": "No matching friend requests",
       "pendingApproval": "Pending approval {count}",
-      "received": "Received",
       "receivedRequests": "Received requests",
       "rejectFailed": "Couldn't decline the request. Try again",
       "requestsLoadFailed": "Couldn't load friend requests",
       "requestsStale": "Friend requests didn't refresh",
       "searchFriends": "Search friends by name or remark",
       "searchRequests": "Search names or request messages",
-      "sent": "Sent",
       "sentRequests": "Sent requests",
       "sentRequestsEmpty": "No sent requests",
       "sentRequestsEmptyHint": "Friend requests you send appear here.",
@@ -1145,13 +1066,8 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
     "invite": {
       "copied": "Invite code copied",
       "copyFailed": "Copy failed. Select the code and copy it by hand.",
-      "linkCopied": "Invite link copied",
       "loadFailed": "Couldn't load your invite",
       "moreFailed": "More invitees didn't load. Try again.",
-      "regenerateCooldown": "Changed too recently. Try again later.",
-      "regenerateDisabled": "Changing your invite code isn't allowed right now.",
-      "regenerateFailed": "Invite code not changed. Try again.",
-      "regenerated": "New invite code issued. The old one no longer works.",
       "retryHint": "Check your network and try again."
     },
     "joinGroup": {
@@ -1159,7 +1075,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "applied": "Requested to join “{name}”, waiting for the owner or an admin to review it",
       "appliedGeneric": "Join request sent, waiting for the owner or an admin to review it",
       "byInvite": "Join with an invite code",
-      "codeFailed": "Could not join. Check the invite code and try again.",
       "codeHint": "The owner or an admin generates it from Invite link in the group profile.",
       "codePlaceholder": "Enter the invite code",
       "confirmApply": "Request to join",
@@ -1173,9 +1088,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "notFoundHint": "Try a different keyword.",
       "reasonHint": "The owner and admins will see this.",
       "reasonLabel": "Message",
-      "reasonOptionalHint": "If the group needs approval, the owner and admins will see this.",
-      "reasonOptionalLabel": "Message (optional)",
-      "scanQr": "Scan group QR code",
       "searchErrorHint": "Check your connection and try again.",
       "searchHint": "Search by group name or group ID.",
       "searchPlaceholder": "Search by group name or ID",
@@ -1188,8 +1100,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
     "me": {
       "allServices": "All services",
       "avatarUpdateFailed": "Avatar not updated. Try again.",
-      "chooseFeature": "Choose a feature",
-      "chooseFeatureHint": "Select your profile, a setting or an app service on the left",
       "editProfile": "Edit profile",
       "myMoments": "My moments",
       "myQrCode": "My QR code",
@@ -1246,9 +1156,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "detailRefreshFailed": "Comment sent. Refresh to update the list.",
       "emptyDescription": "Post your first moment, or add friends to see what they share.",
       "emptyTitle": "Nothing here yet",
-      "imageHint": "This example app takes a link.",
       "imageLoadFailed": "Couldn't load the image. Try again.",
-      "imagePlaceholder": "Image URL",
       "imageUploadFailed": "Couldn't upload the image. Try again.",
       "likeFailed": "Couldn't like it. Try again.",
       "loadFailedDescription": "Check your connection and try again.",
@@ -1274,7 +1182,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "consentRevokeDescription": "The plugin asks you again the next time it needs it.",
       "consentRevokeFailed": "Permission could not be revoked. Try again or cancel.",
       "consentRevokeTitle": "Take back this permission?",
-      "consents": "Plugin permissions",
       "consentsEmpty": "No plugin permission is allowed always yet",
       "consentsFailed": "Plugin permissions couldn't be read. Try again later.",
       "loadFailed": "The page didn't load",
@@ -1304,17 +1211,12 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "hideAndMute": "Hide mine / Hide theirs",
       "imConnection": "IM connection",
       "keepEditing": "Keep editing",
-      "overview": "Overview",
       "privacySaveFailed": "Could not save privacy settings. Try again.",
       "processingStatus": "Processing status",
       "profileAndAvatar": "Profile and avatar",
-      "requests": "Requests",
       "thisBrowser": "Web · This device",
       "title": "Profile",
       "warning": "Warning"
-    },
-    "redPacket": {
-      "sendTitle": "Send red packet"
     },
     "report": {
       "description": "Details (optional)",
@@ -1369,7 +1271,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "accessPinFailed": "This line is no longer available. The list has been refreshed.",
       "accountSecurity": "Account and security",
       "addToListFailed": "Could not add {name} to the list. Try again.",
-      "advanced": "Advanced",
       "allowStrangerMessage": "Allow messages from strangers",
       "browserNotificationsBlocked": "Your browser blocks notifications from this site. You can allow them again in the browser's site settings.",
       "checkNetwork": "Check your network and try again.",
@@ -1439,9 +1340,7 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "createGroup": "New group chat",
       "diagnostics": "Diagnostics",
       "diagnosticsCopied": "Diagnostics copied",
-      "directoryCounts": "Friends / groups / requests",
       "friendRequestBadge": "{count} friend requests",
-      "gateway": "Gateway",
       "globalSearchShortcut": "Global search {shortcut}",
       "identityLabel": "{name}, my profile",
       "logoutDescription": "You'll need to sign in again to send and receive messages.",
@@ -1466,7 +1365,6 @@ export const flareAppMessagesEnUS: FlareMessageTree = {
       "imagesHint": "Choose or drop up to 9 images. Failed images can be retried individually.",
       "readyToSend": "Ready to send",
       "selectionLimit": "Send up to {count} images. The first {count} are selected; remove any before sending.",
-      "sendFailed": "Nothing was sent. Your selection is retained. Try again.",
       "upload": "Upload"
     }
   }

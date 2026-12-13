@@ -9,7 +9,7 @@
  *   strings/app/common.json   every app, the web app included
  *   strings/app/native.json   the native apps only (transport settings, diagnostics, system permissions...)
  *
- * Each table is flat and bilingual, one entry per key: `{ "transport.mode.quic": { "zh-CN": "QUIC", "en-US": "QUIC" } }`.
+ * Each table is flat and bilingual, one entry per key: `{ "common.none": { "zh-CN": "无", "en-US": "None" } }`.
  * A key is dotted lowerCamel and carries both languages; a key in two tables fails the build.
  *
  *   Flutter  packages/flutter-im-ui/lib/src/tokens/flare_app_strings.dart       FlareAppStrings + FlareAppStringsScope
