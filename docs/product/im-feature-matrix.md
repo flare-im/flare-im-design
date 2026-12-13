@@ -89,8 +89,8 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Last message | C | C | C | C | C | C | C | C | — | kit, app | Preview tokens decoded in all apps; the kit parses the server preview-token grammar directly `kit-vue:utils/messagePreview.ts:178-245` |
 | Timestamp | C | C | C | C | C | C | C | C | — | kit | Row times shown everywhere with fixed zh or en formats; kit row formatting supports only en-US or zh-CN `kit-vue:components/conversation/FlareConversationRow.vue:117-129` |
 | Archive | C | C | M | M | M | M | M | M | APP | kit | Archive action removed because there is no archived view; rows archived elsewhere are still hidden with no way to reach them `tauri:components/chat/SessionList.vue:68-76`; `tauri:host/utils/conversationList.ts:164` |
-| Delete conversation | P | C | P | P | P | P | P | P | SERVER, SDK | kit | 仅文案：会话删除与清空记录仍写「本机」，因为核心确实只删本机 `ios:ConversationsView.swift:84-104` |
-| Search conversation | C | C | P | C | M | P | P | M | APP | — | No list filter; global search finds friends, groups and local message hits and opens their chats; 1:1 chats with non-friends are not found by name `web:views/MainView.vue:215-223` |
+| Delete conversation | P | C | P | P | P | P | P | P | SERVER, SDK | kit | 删除会话只删本机。清空记录：单聊清本机，群聊调 `clearConversationHistoryForSelf` 清本人各端 `flutter:screens/base_shell/shell_chats_tab.dart:366-367` |
+| Search conversation | C | C | P | P | P | P | P | P | APP | — | No app filters the list by keyword (Tauri shares the web views); the list's search opens global search for friends, groups and local messages `flutter:screens/base_shell/shell_chats_tab.dart:186-192` |
 | Create conversation | C | C | C | P | P | C | C | P | APP | kit, app | 发起聊天 picks a friend and opens conversation.get_or_create; 建群 creates the group and opens its chat; failures return to the list with a toast `web:components/ConversationPane.vue:66-84`; `web:views/MainView.vue:181-212` |
 
 ### Messaging
@@ -140,17 +140,17 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Reply | C | C | C | C | C | C | C | C | — | kit | Reply left the hidden set; the sheet sets a kit-built reply target and the send reaches `create_quote` `flutter:screens/chat_screen.dart:234, 272` |
 | Reaction | C | C | C | C | P | C | C | P | APP | kit | 操作表回应失败弹提示；与气泡回应同一条路径 `ios:ChatView.swift:416` |
 | Forward | C | C | C | C | C | C | C | C | — | kit | 逐个会话转发，失败保留选择器并点名失败会话 `ios:FlareSession.swift:2075` |
-| Merge forward | C | P | C | C | M | M | M | M | DESIGN_SYSTEM, APP | kit | Multi-select 合并转发 sends one merged create_forward record per destination `web:components/ChatArea.vue:471-473, 609-610` |
-| Multi-forward | P | C | C | C | M | M | M | M | SDK, APP | — | Several messages to several conversations, one unit per message and destination (no batch op); only failed destinations stay selected `web:im/store.ts:826-832, 876-894` |
+| Merge forward | C | P | C | C | C | C | P | P | DESIGN_SYSTEM, APP | kit | 多选后合并转发，每个目标一条合并记录；Android 先关选择器再发，失败目标不留选 `android:ChatMessageActions.kt:318-321` |
+| Multi-forward | P | C | C | C | C | C | P | P | SDK, APP | — | Several messages to several conversations, one unit per message and destination (no batch op); Android does not keep failed destinations selected `android:ChatMessageActions.kt:318-321` |
 | Delete | C | C | C | C | C | C | C | C | — | kit | 文案改成「从你的所有设备上删除」，与 delete_for_self 的用户级作用域一致（原文案说成本机）。 `flutter:screens/chat_screen.dart:260-266` |
-| Multi-delete | P | C | C | C | M | M | M | M | SDK, APP | — | Batch toolbar delete confirms, calls message.delete per message and keeps failed ones selected with the error in the dialog `web:components/ChatArea.vue:426-445`; `web:im/store.ts:793-814` |
+| Multi-delete | P | C | C | C | C | C | C | P | SDK | — | Batch delete confirms, calls message.delete per message and keeps failed ones selected, on all five apps `flutter:features/chat/message_actions_view_model.dart:229-242` |
 | Recall | C | C | C | C | C | C | C | C | — | kit | Recall offered by core availability, confirmed, failure kept for retry; recalled messages render the notice `ios:ChatView.swift:281-302` |
-| Pin | P | C | P | P | M | M | M | M | SERVER, SDK, APP | kit | Pin and unpin through message.pin_by_message_id with conversation scope; the pinned bar lists loaded messages only and others' pins need a reload (S20) `web:im/store.ts:903-913`; `web:components/chat/chatView.ts:43-56` |
-| Multi-select | NA | C | C | C | M | M | M | M | APP | kit | 多选 enters kit selection with the batch toolbar; Escape, back and 退出多选 leave it `web:components/ChatArea.vue:403-452, 603-614` |
-| Save | C | C | C | M | M | M | M | M | APP | kit | The kit save entry (canSave) is a browser download of the core's media URL for images, videos and files `web:components/ChatArea.vue:341-344, 389-401` |
+| Pin | P | C | P | P | P | P | P | P | SERVER, SDK | kit | All five pin and unpin through the message pin op; the pinned bar lists loaded messages only and others' pins need a reload (S20) `flutter:screens/chat_screen/chat_timeline_actions.dart:483-485` |
+| Multi-select | NA | C | C | C | C | C | C | C | — | kit | 多选从被长按的那条开始，批量条可逐条转发、合并转发、删除；Esc、返回或退出多选离开 `flutter:screens/chat_screen/chat_timeline_actions.dart:474-481` |
+| Save | C | C | C | C | C | C | C | C | — | kit | 菜单「保存」把媒体存到设备（相册传图序），存过后同位变为「在文件夹中显示」或「查看保存位置」 `flutter:features/media/media_view_model.dart:253-262` |
 | Download | C | C | C | P | C | C | C | P | APP | kit | Menu, hover and inline download resolve media.get_url and hand the address to a browser download; unresolved addresses toast. R10 gave all four kits the timeline download key (FR-144); R11 wired the three native apps to it (FR-047's sibling): Android writes the picture to the gallery through MediaStore, iOS hands it to the system share panel, and the Flutter app does both through its own host channel with no new dependency `android:ChatScreen.kt`, `ios:ChatView.swift`, `flutter:lib/host/gallery_save.dart` |
 | Translate | M | P | NS | NS | NS | NS | NS | NS | SDK, DESIGN_SYSTEM | kit | Only an AI-plugin capability stub; kit TranslationView exists but the closed menu union has no translate (verified) `sdk:CSDK/docs/plugin-marketplace.md:83-95` |
-| Report | C | P | C | M | M | M | M | M | DESIGN_SYSTEM, APP | — | 举报 is a kit menu extension on others' messages; the report sheet submits a message report and keeps errors in the sheet `web:components/ChatArea.vue:336-355`; `web:im/report.ts:35-51` |
+| Report | C | P | C | C | C | C | C | P | DESIGN_SYSTEM | — | 举报在他人消息菜单的普通列表里，提交消息举报，失败留在举报面板内 `flutter:screens/chat_screen/chat_timeline_actions.dart:242-248` |
 
 ### Composer
 
@@ -177,7 +177,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Topic | P | M | M | M | M | M | M | M | SDK, DESIGN_SYSTEM | — | No topic or thread action id in the kit (verified) and no thread list API; `create_thread_reply` unused `kit-vue:shared/contracts/composer.ts:68-87` |
 | Mini app | C | M | M | M | M | M | M | M | DESIGN_SYSTEM | kit | `create_mini_program` unused by all apps; kit has miniApp action ids but no picker `sdk:CORE/bindings/contract/dispatch.json:748-778` |
 | IME | NA | C | C | C | C | C | C | C | — | kit | 输入区按 navigationBars ∪ ime 让位，键盘打开时不再盖住输入框；未在设备上复核 `android:ChatScreen.kt:365-370` |
-| Keyboard shortcut | NA | P | P | C | P | M | M | M | DESIGN_SYSTEM, APP | kit | iOS and Android have none; Vue Enter-to-send is fixed and IMAppKit does not use DesktopAppShell shortcuts `kit-vue:components/layout/FlareDesktopAppShell.vue:37-51` |
+| Keyboard shortcut | NA | P | P | C | C | C | C | P | PLATFORM, DESIGN_SYSTEM | kit | Primary+K/N/F/Comma through the kit resolver; in a browser Web takes only K (N, F, Comma stay the browser's); Vue Enter-to-send is fixed `ios:MainShell.swift:71-77` |
 
 ### Group
 
@@ -201,11 +201,11 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 
 | Feature | SDK | Design System | Web | Tauri | Flutter | iOS | Android | Result | Blocking layer | Tests | Evidence / note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Conversation search | C | C | P | C | M | P | P | M | APP | — | Only Tauri filters the conversation list locally; web and native offer global search only `tauri:components/chat/SessionList.vue:93-104` |
-| Message search | P | C | P | P | M | P | P | M | SERVER, SDK, APP | kit | In-chat search uses message.search_by_query with type and time filters, but only over the local store, with no server search `web:components/ConversationSearch.vue:33-60` |
+| Conversation search | C | C | P | P | P | P | P | P | APP | — | No app filters the conversation list by keyword (Tauri shares the web views); every app offers local-first global search `flutter:screens/base_shell/shell_chats_tab.dart:186-192` |
+| Message search | P | C | P | P | P | P | P | P | SERVER, SDK | kit | In-chat search uses message.search_by_query with type and time filters, but only over the local store, with no server search `flutter:features/search/global_search_view_model.dart:56-62` |
 | Member search | M | P | P | P | P | P | P | M | SDK, DESIGN_SYSTEM | — | Kit 群成员 list searches loaded members, but the web loads at most 100 without paging and the SDK has no keyword filter (S4) `web:im/directory.ts:494-498`; `kit-vue:components/contacts/FlareGroupDetail.vue:253-259` |
-| Global search | P | C | P | C | M | P | P | M | SDK, APP | kit, app | 某一来源失败会明说并可重试，不再读成「没有结果」；消息命中仍不跳到那条消息 `android:FlareSession.kt:1171-1228` |
-| Search result navigation | P | P | P | P | M | P | P | M | SDK, DESIGN_SYSTEM, APP | kit | Hits open the chat and page back through up to 48 local pages to show the message; no load-around op `web:components/ChatArea.vue:111-132` |
+| Global search | P | C | P | C | P | P | P | P | SDK, APP | kit, app | 先搜本机好友、已加入群、本机消息和服务，「查找用户或群号」由用户显式发起；单个来源失败明说并可重试 `flutter:features/search/global_search_view_model.dart:22-27` |
+| Search result navigation | P | P | P | P | P | P | P | P | SDK, DESIGN_SYSTEM, APP | kit | Hits open the chat at the message: web pages back through up to 48 local pages, Flutter opens the timeline around it `flutter:screens/base_shell/shell_navigation.dart:392-396` |
 
 ### Media
 
@@ -241,7 +241,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Empty | NA | C | C | C | C | C | C | C | — | kit, app | EmptyState used throughout; kit ContactList and GroupList fall back to English empty text `kit-vue:components/contacts/FlareContactList.vue:32` |
 | Error | P | C | P | P | P | C | C | P | SDK | kit, app | 转发、表情回应、图片上传、全局搜索的失败现在都有可见结果 `ios:ChatView.swift:428` |
 | Offline | C | C | C | C | P | C | C | P | APP | kit | 无变化，列出以说明本批未触及连接类单元 — |
-| Reconnect | C | C | C | C | C | C | C | C | — | — | 连接通知跟到被 push 的聊天页和圈子 tab；被踢 / 过期在任何一页都看得到并能重新登录。 `flutter:host/connection_notice.dart:15-57`; `flutter:screens/base_shell.dart:196-210` |
+| Reconnect | C | C | C | C | C | C | C | C | — | — | 连接通知五端都只在会话列表顶部一条，同步中只用页头紧凑字样；被踢或过期进独立的「登录状态已失效」页 `flutter:screens/base_shell/shell_chats_tab.dart:56` |
 | Permission denied | NA | C | P | P | P | P | P | P | APP | kit | 相册权限被拒给出产品文案而不是未捕获异常；kit PermissionPrompt 仍未用，麦克风只有行内提示。 `flutter:screens/chat_screen.dart:441-470` |
 | Unsupported capability | P | C | P | P | P | P | P | P | SDK | kit, app | Web hides what it cannot do (no call buttons or coming-soon text); CapabilityBoundary unused; core capability events never reach bindings `web:components/ChatArea.vue:185-187` |
 
@@ -251,7 +251,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Theme | NA | C | C | P | P | C | P | P | APP | kit | R11: one theme vocabulary on four kits (`FlareThemeMode`, `spec/theme-mode-vectors.json`) and four apps; web and iOS persist the choice, Tauri and Flutter follow the system without offering one, and Android keeps the choice in memory `tauri:App.vue:71`; `android:FlareSession.kt:577` |
 | Dark mode | NA | C | C | M | P | C | P | M | APP | kit | The report form is now kit FormSheet, RadioGroup and Textarea on kit tokens, so it follows dark mode `web:components/ReportSheet.vue:6-15, 95-102` |
-| Notification | P | C | M | M | NS | NS | NS | M | SDK, APP | kit | Preferences removed because nothing read them; the web raises no browser notification for new messages `web:components/SettingsPanel.vue:14-16` |
+| Notification | P | C | P | P | NS | NS | NS | P | SDK, APP | kit | Web 弹浏览器通知，Tauri 弹系统通知，点按打开会话或消息；Windows 收进操作中心后点按不回传，未实机验证 `tauri:platform/notifications.ts:43-50` |
 | Language | NA | P | P | P | M | P | P | M | DESIGN_SYSTEM, APP | kit | Kit strings follow the host's language (the Vue provider watches it, the Compose labels read the strings table); the SwiftUI recorder keeps English literals and every app hard-codes Chinese `kit-compose:ApplicationComposition.kt:91-108` |
 | Appearance | NA | P | P | M | M | P | P | M | DESIGN_SYSTEM, APP | kit, app | 设置行区分 navigation / toggle / action / value；工作区在放不下可用聊天宽度时改为单面板并保留导航栏 `kit-compose:ApplicationComposition.kt:230-243` |
 | Account | P | P | P | P | P | P | P | P | SERVER, SDK, DESIGN_SYSTEM | kit, app | Flutter edits name and signature only and lists one fake local device with no revoke; no password change or username `flutter:screens/profile_center_screen.dart:297-305` |
@@ -263,6 +263,8 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 
 On 2026-12-13 the Result rule began counting all five app columns. No cell was re-graded: Result and Blocking layer were recomputed from the existing grades, and 20 rows dropped. Twelve fell from C to P or M, and APP was added to their Blocking layer, because Tauri, Flutter or Android was weaker than Web and iOS. The Result figures in brackets are from the earlier rule.
 
+On 2026-12-14 the rows the five-app alignment touched were re-graded against the working tree, with the file:line now in each row: the message menu rows (multi-select, merge and multi-forward, multi-delete, pin, save, report), the four search rows, keyboard shortcuts and notifications. Two Tauri cells fell from C to P: the list filter they cited is gone, and Tauri draws the web app's views. The first figures below count the rows after that re-grade.
+
 After Batches 5, 6 and 5.4, Round 9 (rich text, B6; albums, multi-image send and the conversation gallery, B7; poll and task intents, B8), Round 10 (the SDK column of both Rich text rows drops to P: S27) Round 11 (the three native apps save a picture, so Media / Message-actions Download moves off M; the theme row says what the four apps really do) and Round 12 (the same three apps save a received file, so Media / Download is C on all three and its Result with them), with the Round 5 re-grade in round brackets and the 2026-09-14 grading in square brackets.
 
 Recounted from the rows at R9-B7. Rounds 6 to 8 moved rows (drafts, typing, presence, message actions and others) without moving this table, so the first figures had fallen behind the rows by up to nine cells per column; they are now the rows' own count. Since Round 10 a gate keeps them there: `tooling/check-feature-matrix.mjs` (in `npm run check`) recounts the rows into the first figure of every cell, checks the feature count, and holds each row to the Result rule and the Blocking layer rule above. The figures in brackets are history and are not checked.
@@ -271,12 +273,12 @@ Recounted from the rows at R9-B7. Rounds 6 to 8 moved rows (drafts, typing, pres
 |---|---|---|---|---|---|
 | SDK | 84 (84) [86] | 35 (35) [33] | 3 (3) [3] | 0 (0) [0] | 13 (13) [13] |
 | Design System | 99 (91) [87] | 19 (26) [33] | 9 (9) [6] | 0 (0) [0] | 8 (9) [9] |
-| Web | 78 (74) [50] | 31 (33) [40] | 25 (27) [44] | 1 (1) [1] | 0 (0) [0] |
-| Tauri | 69 (65) [51] | 35 (35) [50] | 30 (34) [33] | 1 (1) [1] | 0 (0) [0] |
-| Flutter | 61 (43) [38] | 40 (46) [31] | 32 (44) [64] | 2 (2) [2] | 0 (0) [0] |
-| iOS | 70 (48) [36] | 40 (52) [48] | 23 (33) [49] | 2 (2) [2] | 0 (0) [0] |
-| Android | 66 (47) [34] | 43 (53) [51] | 24 (33) [48] | 2 (2) [2] | 0 (0) [0] |
-| Result | 48 (44) [27] | 41 (44) [47] | 45 (46) [60] | 1 (1) [1] | 0 (0) [0] |
+| Web | 78 (74) [50] | 32 (33) [40] | 24 (27) [44] | 1 (1) [1] | 0 (0) [0] |
+| Tauri | 69 (65) [51] | 38 (35) [50] | 27 (34) [33] | 1 (1) [1] | 0 (0) [0] |
+| Flutter | 68 (43) [38] | 45 (46) [31] | 20 (44) [64] | 2 (2) [2] | 0 (0) [0] |
+| iOS | 77 (48) [36] | 41 (52) [48] | 15 (33) [49] | 2 (2) [2] | 0 (0) [0] |
+| Android | 71 (47) [34] | 46 (53) [51] | 16 (33) [48] | 2 (2) [2] | 0 (0) [0] |
+| Result | 50 (44) [27] | 53 (44) [47] | 31 (46) [60] | 1 (1) [1] | 0 (0) [0] |
 
 The Design System column moved in both directions at the re-grade: the Vue and SwiftUI kits gained media defaults, mention spans, date separators, connection notices and the identity card, and lost points where the re-grade found gaps the earlier audit missed (Copy offered on messages with no text, text links with no handler, no rich-text body on the native kits). The two SDK cells that moved are Mention and composer Mention: `create_text` drops mentions by display name (S14).
 

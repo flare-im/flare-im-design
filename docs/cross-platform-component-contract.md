@@ -15,7 +15,8 @@ Every interactive component exposes a role, accessible name, state/value, visibl
 
 The kit draws dialogs, drawers, bottom sheets, menus, context menus, navigation bars, date and time pickers and refresh indicators on every platform. Platforms differ only where the operating system draws the surface or lacks the capability:
 
-- system permission prompts and the system photo, file and camera pickers;
+- system permission prompts and the system photo, file, camera and save-location pickers; the kit draws the explanation shown before a permission prompt, and cancelling a picker lands in the same place everywhere;
+- handing content to another app through the system share surface (iOS share sheet, Android share intent, browser `navigator.share`); the entry and copy are the same, and where the platform cannot share the app saves instead and says so in the same words;
 - the keyboard, input method, selection handles and system edit menu;
 - status bars, safe areas, window chrome and launch frames;
 - system notifications and app icon badges;

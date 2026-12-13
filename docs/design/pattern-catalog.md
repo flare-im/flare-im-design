@@ -107,8 +107,7 @@ Every presenter keeps the same queue, durations, close control and polite announ
 **Rules.**
 - The bubble appears on the next frame. Status goes sending, then sent or read; a failed send is never shown as read.
 - Receipts are projected from core state: proto status 4 is failed; status 1 without a conversation sequence is sending; read comes from `isRead`.
-- A failed message offers retry when the host wires resend. Retry re-sends the stored message with the same client id, so the row stays in place.
-- In Vue, an outgoing bubble with a visible failed status shows a text action with `@resend`, or a status label if the host supplies no retry handler.
+- A failed message shows a red round exclamation badge outside the bubble or media, on every kit, never a text retry (`spec/message-meta-placement-vectors.json` `failed`). With the host's resend wired, tapping it re-sends the stored message with the same client id, so the row stays in place. Offline the badge stays, retry is disabled and the reason shows on hover or tap.
 - A send that fails before the message exists gives the composer text back, unless the user has already started typing again.
 
 **API.** `status` or `lifecycle` on the message model (four kits). Resend: Vue `@resend`, Compose `onResend`. Composer text: Vue `v-model`, Flutter `controller`.
@@ -281,10 +280,10 @@ In Vue, `FlareIMAppKit.searchAction` points to the host's global search navigati
 **Rules.**
 - The host passes the core SDK's `connection://status` as it arrives; the kit decides what shows when, the same in every app (`spec/connection-notice-vectors.json`).
 - idle and online show nothing; a poor-quality line is the diagnostics page's business, not a banner. connecting, reconnecting, waitingForNetwork, serviceUnavailable and actionRequired show at once.
-- syncing shows once it has lasted 1 s and switching once it has lasted 2 s, so a quick sync or a quick line switch never flashes a banner; until then a banner that was already up keeps what it showed. A reconnecting banner stays up at least 1.5 s.
+- syncing never shows a banner: the shell's compact label `shell.syncing`, beside the list title, is the only sync status, and a banner that was up gives way at once. switching shows once it has lasted 2 s, so a quick line switch never flashes a banner; until then a banner that was already up keeps what it showed. A reconnecting banner stays up at least 1.5 s.
 - reconnecting counts down to the next attempt and offers 立即重试 (the SDK's `connection.reconnectNow`); serviceUnavailable offers 诊断; actionRequired is final and offers its way back: 重新登录 after a kick or an expired session (it clears the local session even when logout fails), 立即更新 when the server requires a newer app, nothing when the app is suspended. An action is drawn only while the host handles it.
 - Development mode wears a 开发模式 badge in every phase.
-- The notice sits above every tab, not inside one pane. A cold start whose SDK cannot load keeps the stored session; only a session the SDK rejects is cleared.
+- Every app shows one notice, at the top of the conversation list; the chat page and the shell do not repeat it. A session that has ended for good leaves the list for the full-page restore-failed or expired screen (`spec/restore-screen-vectors.json`). A cold start whose SDK cannot load keeps the stored session; only a session the SDK rejects is cleared.
 - The network and line diagnostics page is the kit's `AccessDiagnostics`: the host passes `access.getStatus` and `access.listAccessPoints` as they arrive and runs the actions; the page's state, the latency grades and what each result says are shared (`spec/access-diagnostics-vectors.json`). Recovering moves the recovery tools to the top. The entry lives in settings; a login page shows it only while the service is unavailable.
 - Vue `FlareAccessDiagnostics` with `compact` shows recovery first and groups the current and available lines into collapsed disclosures.
 

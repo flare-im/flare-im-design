@@ -22,7 +22,7 @@ The dimensions remain orthogonal. A message can be uploaded, server accepted, pa
 3. Read renders `read`.
 4. Otherwise it renders `sent`. Delivered and partially delivered stay `sent`: there is no delivered glyph (it had no real delivery data behind it and differed from read only by colour, which fails WCAG 1.4.1).
 
-The core SDK projects the receipt for every message (`MessageReceiptView {status, readSummary?}`); hosts pass `status` and, for their own group messages, `readSummary {readCount, unreadCount, total}`, which MessageMeta draws as "N unread" / "Read by all" in place of the check glyph.
+The core SDK projects the receipt for every message (`MessageReceiptView {status, readSummary?}`); hosts pass `status` and, for their own group messages, `readSummary {readCount, unreadCount, total}`, which MessageMeta draws as a read ring (empty, sector, solid with a check) in place of the check glyph; see [MessageMeta](components/message-meta.md).
 
 Mutation and ephemeral terminal states are rendered by message content or placeholders, not overloaded onto delivery ticks. Vue's `MessageLike.status` is a semantic `MessageStatusState`; numeric transport status adapters are intentionally outside the package.
 

@@ -21653,12 +21653,12 @@
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareRestoreScreenView.swift"
       },
       "docs": {
-        "zh": null,
-        "en": null
+        "zh": "website/components/restore-screen.md",
+        "en": "website/en/components/restore-screen.md"
       },
       "examples": {
         "live": false,
-        "code": false,
+        "code": true,
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#RestoreScreen",

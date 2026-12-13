@@ -75,7 +75,7 @@ Physical VoiceOver/TalkBack, native high-contrast coverage and full native keybo
 | Tauri | Same shared Vue reference | Same kit interaction | Desktop bridge and SDK |
 | Flutter | FlareConversationRow / list container | Kit swipe + ActionSheet + SettingsRow | Resource spans, sync, pin, confirmed delete |
 | iOS | ConversationRowAdapter -> ConversationRowView / list container | ConversationActionSheetView + SettingsRow | DTO mapping and commands |
-| Android | Adapter -> com.flare.im.ui.ConversationRow / list container | ActionSheet in native ModalBottomSheet + SettingsRow | DTO mapping and commands |
+| Android | Adapter -> com.flare.im.ui.ConversationRow / list container | ActionSheet in the kit BottomSheet + SettingsRow | DTO mapping and commands |
 
 Swift ConversationCard and quick-action/row renderers were removed, not hidden under an export. Flutter local row swipe styles and ListTile menu were removed. Open, mark-unread, local-history clear and Flutter sync were preserved as host commands composed with shared controls. The ownership scanner checks known canonical entry paths plus all Vue host style blocks; this is a regression guard, not proof that every native screen is free of unrelated duplicates.
 
