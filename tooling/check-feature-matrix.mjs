@@ -6,7 +6,7 @@
 //   * every status cell uses the vocabulary (C, P, M, NS, NA);
 //   * the Tally's current figures (the first number in each cell) are the rows' own count, and "N features per
 //     column" is the number of rows;
-//   * Result is the weakest of SDK, Design System, Web and iOS by the Result rule;
+//   * Result is the weakest of SDK, Design System and the five app columns by the Result rule;
 //   * Blocking layer is "—" exactly when Result is C, and otherwise names known layers, lowest first.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -54,14 +54,15 @@ for (const line of section("Feature matrix", "Tally").split("\n")) {
 // ── vocabulary, Result rule, Blocking layer rule ─────────────────────────────
 const strength = { M: 0, NS: 1, P: 2, C: 3 };
 /** The matrix's Result rule, as written under "Result rule". */
+const APPS = ["Web", "Tauri", "Flutter", "iOS", "Android"];
 function expectedResult(row) {
-  const appNotSupported = row.Web === "NS" || row.iOS === "NS";
+  const appNotSupported = APPS.some((app) => row[app] === "NS");
   const counted = [];
-  for (const column of ["SDK", "Design System", "Web", "iOS"]) {
+  for (const column of ["SDK", "Design System", ...APPS]) {
     let status = row[column];
     if (status === "NA") continue;
     // An app NS caused by the SDK is NS only when the SDK column is M (which then counts as NS too); else it counts as P.
-    if ((column === "Web" || column === "iOS") && status === "NS") status = row.SDK === "M" ? "NS" : "P";
+    if (APPS.includes(column) && status === "NS") status = row.SDK === "M" ? "NS" : "P";
     if (column === "SDK" && status === "M" && appNotSupported) status = "NS";
     counted.push(status);
   }
@@ -73,7 +74,7 @@ for (const row of rows) {
   const bad = COLUMNS.filter((column) => !STATUSES.includes(row[column]));
   if (bad.length) { errors.push(`${at}: ${bad.map((column) => `${column} "${row[column]}"`).join(", ")} is not one of ${STATUSES.join(", ")}`); continue; }
   const result = expectedResult(row);
-  if (row.Result !== result) errors.push(`${at}: Result is ${row.Result}, but the Result rule over SDK ${row.SDK}, Design System ${row["Design System"]}, Web ${row.Web} and iOS ${row.iOS} gives ${result}`);
+  if (row.Result !== result) errors.push(`${at}: Result is ${row.Result}, but the Result rule over SDK ${row.SDK}, Design System ${row["Design System"]} and ${APPS.map((app) => `${app} ${row[app]}`).join(", ")} gives ${result}`);
   if (row.blocking === "—") {
     if (row.Result !== "C") errors.push(`${at}: Result is ${row.Result}, so Blocking layer must name what keeps it below C, not "—"`);
   } else {

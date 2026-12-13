@@ -6,7 +6,7 @@
 
 **Sources.** The read-only audits of 2026-09-14 (`audit-sdk.md`, `audit-kit-vue.md`, `audit-web.md`, `audit-tauri.md`, `audit-flutter.md`, `audit-native.md`), and the Round 5 re-grade: five read-only passes (Web and the Vue kit, Tauri, iOS and the SwiftUI kit, Flutter, Android) that checked every cell of their column against the working tree and the core and IM op contracts. Where those disagreed with a self-assessment, source decided.
 
-**Reference apps.** Golden: Web (`flare-im-web-app`). Second reference: iOS (`flare-im-ios-app`). Tauri (`flare-im-tauri-app`), Flutter (`flare-im-flutter-app`) and Android (`flare-im-android-app`) are parity apps. Their columns never change Result.
+**Reference apps.** Golden: Flutter (`flare-im-flutter-app`). Web (`flare-im-web-app`), Tauri (`flare-im-tauri-app`), iOS (`flare-im-ios-app`) and Android (`flare-im-android-app`) are held to the same standard: a user does the same things the same way in all five, so every app column counts toward Result.
 
 **Build state (Round 8 · B3, round closed).** All five apps build against the kit working tree, as verified this round: web and Tauri `vue-tsc` 0 errors, Flutter `flutter analyze` 0 issues, iOS `swift build --target FlareIMApp` (the library target — the executable links the Rust FFI archive, which is cross-compiled for the simulator only and cannot link on macOS, as the app's README says), Android `:app:compileDebugKotlin` and `:app:compileDebugAndroidTestKotlin`. The simulator `xcodebuild` and the Gradle instrumented runs are External Validation Steps on this machine. App tests: web 80 unit and 58 application specs (including 12 application-visual baselines and 3 performance probes), Flutter 122, Android instrumented tests compiled (no emulator on this machine), iOS 26 logic checks in a harness outside the app repository (it was 52 until B8 moved the locate scenarios into the kit, where they are one shared table answered by four platforms instead of one app's rules), Tauri none. Kit tests: Vue 987, Flutter 1207, SwiftUI 513, Compose 378. IM SDK packages: TypeScript 69, Flutter 40, Apple 15. Server (`flare-im-core`, Round 8): `cargo check --workspace` clean, `flare-signaling-gateway` 56 and `flare-im-service-kit` 32 lib tests pass; `flare-im-arch-tests` has one **pre-existing** failure (`production_env_vars_are_registered`, seven undocumented env vars in files Round 8 did not touch).
 
@@ -39,7 +39,7 @@ In the SDK and Design System columns, C means the layer exposes what the feature
 
 ### Result rule
 
-Result is the weakest status among the SDK, Design System, Web and iOS columns, ignoring NA, ordered M, NS, P, C from weakest to strongest. An app NS caused by the SDK makes Result NS only when the SDK column is M (that SDK M then also counts as NS); otherwise the NS counts as P.
+Result is the weakest status among the SDK, Design System, Web, Tauri, Flutter, iOS and Android columns, ignoring NA, ordered M, NS, P, C from weakest to strongest. An app NS caused by the SDK makes Result NS only when the SDK column is M (that SDK M then also counts as NS); otherwise the NS counts as P.
 
 ### Blocking layer rule
 
@@ -90,8 +90,8 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Timestamp | C | C | C | C | C | C | C | C | — | kit | Row times shown everywhere with fixed zh or en formats; kit row formatting supports only en-US or zh-CN `kit-vue:components/conversation/FlareConversationRow.vue:117-129` |
 | Archive | C | C | M | M | M | M | M | M | APP | kit | Archive action removed because there is no archived view; rows archived elsewhere are still hidden with no way to reach them `tauri:components/chat/SessionList.vue:68-76`; `tauri:host/utils/conversationList.ts:164` |
 | Delete conversation | P | C | P | P | P | P | P | P | SERVER, SDK | kit | 仅文案：会话删除与清空记录仍写「本机」，因为核心确实只删本机 `ios:ConversationsView.swift:84-104` |
-| Search conversation | C | C | P | C | M | P | P | P | APP | — | No list filter; global search finds friends, groups and local message hits and opens their chats; 1:1 chats with non-friends are not found by name `web:views/MainView.vue:215-223` |
-| Create conversation | C | C | C | P | P | C | C | C | — | kit, app | 发起聊天 picks a friend and opens conversation.get_or_create; 建群 creates the group and opens its chat; failures return to the list with a toast `web:components/ConversationPane.vue:66-84`; `web:views/MainView.vue:181-212` |
+| Search conversation | C | C | P | C | M | P | P | M | APP | — | No list filter; global search finds friends, groups and local message hits and opens their chats; 1:1 chats with non-friends are not found by name `web:views/MainView.vue:215-223` |
+| Create conversation | C | C | C | P | P | C | C | P | APP | kit, app | 发起聊天 picks a friend and opens conversation.get_or_create; 建群 creates the group and opens its chat; failures return to the list with a toast `web:components/ConversationPane.vue:66-84`; `web:views/MainView.vue:181-212` |
 
 ### Messaging
 
@@ -102,8 +102,8 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Mention | P | C | P | P | P | P | P | P | SDK | kit | 选「所有人」写入 `@所有人`，核心能解析为 @全体；点名 @某人 仍被核心丢弃（S14） `kit-compose:FlareStrings.kt:112-113` |
 | Reply | C | C | C | C | C | C | C | C | — | kit | Reply sends six fields through `create_quote` then `message.send`; the returned quote block locates or reads history `flutter:screens/chat_screen.dart:272, 460-492, 665` |
 | Quote | C | C | C | C | C | C | C | C | — | kit | `imQuoteCreateParams` sends `quotedContent`, `quotedSenderId` and the kit summary, so the core no longer refuses the quote `flutter:sdk/im_client.dart:785-812`; `flutter:sdk/base_im_client.dart:1281` |
-| Reaction | C | C | C | C | P | C | C | C | — | kit | 气泡回应失败弹危险提示，不再静默；仍非乐观更新 `ios:ChatView.swift:416` |
-| Image | C | C | C | P | C | C | C | C | — | kit | 收图开 kit 预览；读图、写临时文件、上传发送三段失败各自提示 `ios:ChatView.swift:147` |
+| Reaction | C | C | C | C | P | C | C | P | APP | kit | 气泡回应失败弹危险提示，不再静默；仍非乐观更新 `ios:ChatView.swift:416` |
+| Image | C | C | C | P | C | C | C | P | APP | kit | 收图开 kit 预览；读图、写临时文件、上传发送三段失败各自提示 `ios:ChatView.swift:147` |
 | Multiple images | C | C | C | C | C | C | C | C | — | kit, app | R9-B7: all four kits draw an album (nine tiles, `+N`); apps pick up to nine and send one album, nothing if an upload fails `web:im/store.ts:793-830` |
 | Video | C | C | C | P | P | P | P | P | APP | kit | Received videos resolve their file id and play in the kit player; no video send, the picker takes images only `ios:FlareSession.swift:1158-1162` |
 | Audio | C | C | C | P | P | P | P | P | APP | kit | Received audio resolves its file id and plays as a voice bubble; no audio-file send `ios:FlareSession.swift:1155-1157` |
@@ -138,7 +138,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Copy | NA | C | C | C | C | C | C | C | — | kit | 组件库按内容判定可复制正文，图片/语音/文件不再出现空复制；核心 S22 仍记在 SDK 缺口。 `kit-flutter:src/components/flare_message_action_sheet.dart:84-101, 188` |
 | Reply | C | C | C | C | C | C | C | C | — | kit | Reply left the hidden set; the sheet sets a kit-built reply target and the send reaches `create_quote` `flutter:screens/chat_screen.dart:234, 272` |
-| Reaction | C | C | C | C | P | C | C | C | — | kit | 操作表回应失败弹提示；与气泡回应同一条路径 `ios:ChatView.swift:416` |
+| Reaction | C | C | C | C | P | C | C | P | APP | kit | 操作表回应失败弹提示；与气泡回应同一条路径 `ios:ChatView.swift:416` |
 | Forward | C | C | C | C | C | C | C | C | — | kit | 逐个会话转发，失败保留选择器并点名失败会话 `ios:FlareSession.swift:2075` |
 | Merge forward | C | P | C | C | M | M | M | M | DESIGN_SYSTEM, APP | kit | Multi-select 合并转发 sends one merged create_forward record per destination `web:components/ChatArea.vue:471-473, 609-610` |
 | Multi-forward | P | C | C | C | M | M | M | M | SDK, APP | — | Several messages to several conversations, one unit per message and destination (no batch op); only failed destinations stay selected `web:im/store.ts:826-832, 876-894` |
@@ -148,7 +148,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Pin | P | C | P | P | M | M | M | M | SERVER, SDK, APP | kit | Pin and unpin through message.pin_by_message_id with conversation scope; the pinned bar lists loaded messages only and others' pins need a reload (S20) `web:im/store.ts:903-913`; `web:components/chat/chatView.ts:43-56` |
 | Multi-select | NA | C | C | C | M | M | M | M | APP | kit | 多选 enters kit selection with the batch toolbar; Escape, back and 退出多选 leave it `web:components/ChatArea.vue:403-452, 603-614` |
 | Save | C | C | C | M | M | M | M | M | APP | kit | The kit save entry (canSave) is a browser download of the core's media URL for images, videos and files `web:components/ChatArea.vue:341-344, 389-401` |
-| Download | C | C | C | P | C | C | C | C | — | kit | Menu, hover and inline download resolve media.get_url and hand the address to a browser download; unresolved addresses toast. R10 gave all four kits the timeline download key (FR-144); R11 wired the three native apps to it (FR-047's sibling): Android writes the picture to the gallery through MediaStore, iOS hands it to the system share panel, and the Flutter app does both through its own host channel with no new dependency `android:ChatScreen.kt`, `ios:ChatView.swift`, `flutter:lib/host/gallery_save.dart` |
+| Download | C | C | C | P | C | C | C | P | APP | kit | Menu, hover and inline download resolve media.get_url and hand the address to a browser download; unresolved addresses toast. R10 gave all four kits the timeline download key (FR-144); R11 wired the three native apps to it (FR-047's sibling): Android writes the picture to the gallery through MediaStore, iOS hands it to the system share panel, and the Flutter app does both through its own host channel with no new dependency `android:ChatScreen.kt`, `ios:ChatView.swift`, `flutter:lib/host/gallery_save.dart` |
 | Translate | M | P | NS | NS | NS | NS | NS | NS | SDK, DESIGN_SYSTEM | kit | Only an AI-plugin capability stub; kit TranslationView exists but the closed menu union has no translate (verified) `sdk:CSDK/docs/plugin-marketplace.md:83-95` |
 | Report | C | P | C | M | M | M | M | M | DESIGN_SYSTEM, APP | — | 举报 is a kit menu extension on others' messages; the report sheet submits a message report and keeps errors in the sheet `web:components/ChatArea.vue:336-355`; `web:im/report.ts:35-51` |
 
@@ -159,7 +159,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Text input | NA | C | C | C | C | C | C | C | — | kit | Kit composer in all apps; web leaves it enabled while disconnected or muted because sendBlocked and readOnly are never passed `web:components/ChatArea.vue:249-270` |
 | Multiline | NA | C | C | C | C | C | C | C | — | — | Shift+Enter handled by every kit composer; Enter-to-send is not configurable in the Vue kit `kit-vue:components/composer/EnhancedComposer.vue:587` |
 | Emoji | C | C | C | C | P | P | P | P | APP | kit | 面板插入 `[key]` 并能发送；输入框里仍显示裸 token（Flutter TextField 内联图片的 kit 缺口）。 `kit-flutter:src/components/flare_composer.dart:748-753` |
-| Mention | P | C | P | M | P | P | P | P | SDK | kit | 成员选择器写入的全体词改为 `@所有人`；点名 mention 仍不到达（S14） `kit-compose:Composer.kt:205-206` |
+| Mention | P | C | P | M | P | P | P | M | SDK, APP | kit | 成员选择器写入的全体词改为 `@所有人`；点名 mention 仍不到达（S14） `kit-compose:Composer.kt:205-206` |
 | Reply preview | C | C | C | C | C | C | C | C | — | kit | Kit reply strip wired on the three native apps: cancel, chat switch and a successful send clear it; a failed send returns text and strip `flutter:chat_screen.dart:681-682` |
 | Rich text | P | C | C | P | C | C | C | P | SDK | kit | Desktop uses the expanded toolbar with the format toggle; rich sends normalise through the core and return the text on failure, which a list always is today (S27) `web:components/ChatArea.vue:96-98, 619-624` |
 | Paste image | C | M | M | M | M | M | M | M | DESIGN_SYSTEM | — | Kit rich input handles text/plain paste only (verified) and no app intercepts pasted images `kit-vue:components/composer/ComposerRichMarkdownInput.vue:1032-1037` |
@@ -201,22 +201,22 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 
 | Feature | SDK | Design System | Web | Tauri | Flutter | iOS | Android | Result | Blocking layer | Tests | Evidence / note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Conversation search | C | C | P | C | M | P | P | P | APP | — | Only Tauri filters the conversation list locally; web and native offer global search only `tauri:components/chat/SessionList.vue:93-104` |
-| Message search | P | C | P | P | M | P | P | P | SERVER, SDK | kit | In-chat search uses message.search_by_query with type and time filters, but only over the local store, with no server search `web:components/ConversationSearch.vue:33-60` |
+| Conversation search | C | C | P | C | M | P | P | M | APP | — | Only Tauri filters the conversation list locally; web and native offer global search only `tauri:components/chat/SessionList.vue:93-104` |
+| Message search | P | C | P | P | M | P | P | M | SERVER, SDK, APP | kit | In-chat search uses message.search_by_query with type and time filters, but only over the local store, with no server search `web:components/ConversationSearch.vue:33-60` |
 | Member search | M | P | P | P | P | P | P | M | SDK, DESIGN_SYSTEM | — | Kit 群成员 list searches loaded members, but the web loads at most 100 without paging and the SDK has no keyword filter (S4) `web:im/directory.ts:494-498`; `kit-vue:components/contacts/FlareGroupDetail.vue:253-259` |
-| Global search | P | C | P | C | M | P | P | P | SDK | kit, app | 某一来源失败会明说并可重试，不再读成「没有结果」；消息命中仍不跳到那条消息 `android:FlareSession.kt:1171-1228` |
-| Search result navigation | P | P | P | P | M | P | P | P | SDK, DESIGN_SYSTEM | kit | Hits open the chat and page back through up to 48 local pages to show the message; no load-around op `web:components/ChatArea.vue:111-132` |
+| Global search | P | C | P | C | M | P | P | M | SDK, APP | kit, app | 某一来源失败会明说并可重试，不再读成「没有结果」；消息命中仍不跳到那条消息 `android:FlareSession.kt:1171-1228` |
+| Search result navigation | P | P | P | P | M | P | P | M | SDK, DESIGN_SYSTEM, APP | kit | Hits open the chat and page back through up to 48 local pages to show the message; no load-around op `web:components/ChatArea.vue:111-132` |
 
 ### Media
 
 | Feature | SDK | Design System | Web | Tauri | Flutter | iOS | Android | Result | Blocking layer | Tests | Evidence / note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Image preview | C | C | C | P | C | C | C | C | — | kit | 未变；本轮只补了选图失败的说法，预览链路不动。 `kit-flutter:src/components/flare_message_content_view.dart:153-165` |
+| Image preview | C | C | C | P | C | C | C | P | APP | kit | 未变；本轮只补了选图失败的说法，预览链路不动。 `kit-flutter:src/components/flare_message_content_view.dart:153-165` |
 | Gallery | P | C | P | P | P | P | P | P | SDK | kit | R9-B7b: a tapped picture pages through every loaded picture of the timeline on all four kits; no media index for older history `kit-vue:components/messages/timelineImageGallery.ts:44` |
-| Video playback | C | C | C | P | C | C | C | C | — | kit | Videos map with resolved source and cover; the kit player plays, with a failed state and retry `ios:FlareSession.swift:1158-1162` |
-| Audio playback | C | C | C | P | C | C | C | C | — | kit | audioId resolves to a URL; the kit plays one voice message at a time in the bubble `ios:CoreMediaURLs.swift:46-47` |
+| Video playback | C | C | C | P | C | C | C | P | APP | kit | Videos map with resolved source and cover; the kit player plays, with a failed state and retry `ios:FlareSession.swift:1158-1162` |
+| Audio playback | C | C | C | P | C | C | C | P | APP | kit | audioId resolves to a URL; the kit plays one voice message at a time in the bubble `ios:CoreMediaURLs.swift:46-47` |
 | File preview | C | M | M | M | P | P | P | M | DESIGN_SYSTEM | — | Files open outside the app after safeExternalURL, with a toast when they cannot; no in-app viewer `ios:ChatView.swift:253-259` |
-| Download | C | C | C | P | C | C | C | C | — | kit | Received files, images and videos download from a fresh media.get_url address through the browser; failures toast. R11: the three native apps save a picture or a video from the preview (gallery / share panel / host channel). R12: they save a received file too — Android to `Download/Flare` through MediaStore, iOS through the system panel where Save to Files lives, Flutter through the host channel it already had, none of them with a new dependency `web:im/store.ts:922-936`; `flutter:lib/host/gallery_save.dart`, `android:GallerySave.kt`, `ios:ChatView.swift` |
+| Download | C | C | C | P | C | C | C | P | APP | kit | Received files, images and videos download from a fresh media.get_url address through the browser; failures toast. R11: the three native apps save a picture or a video from the preview (gallery / share panel / host channel). R12: they save a received file too — Android to `Download/Flare` through MediaStore, iOS through the system panel where Save to Files lives, Flutter through the host channel it already had, none of them with a new dependency `web:im/store.ts:922-936`; `flutter:lib/host/gallery_save.dart`, `android:GallerySave.kt`, `ios:ChatView.swift` |
 | Upload progress | P | C | M | M | M | M | M | M | SDK, APP | kit | localState is passed to the kit, but uploads finish before the message row exists and the core reports no upload progress (S5) `web:im/sdk.ts:323-342` |
 | Failure | C | C | P | P | P | C | C | P | APP | kit | 预览/播放器/语音失败态照旧，图片上传与发送失败不再静默 `ios:ChatView.swift:162` |
 | Retry | P | C | P | M | M | M | M | M | SDK, APP | kit | Failed sends that reach the timeline resend through message.send; a failed upload leaves no row to retry (no upload retry op) `web:im/store.ts:640-652, 720-733` |
@@ -240,7 +240,7 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 | Loading | NA | C | C | C | C | C | C | C | — | kit | Chat, details, directory and the first list load show kit loading states; only my QR code reads unavailable while it loads `web:components/ChatArea.vue:594-597`; `web:components/ConversationPane.vue:43-47` |
 | Empty | NA | C | C | C | C | C | C | C | — | kit, app | EmptyState used throughout; kit ContactList and GroupList fall back to English empty text `kit-vue:components/contacts/FlareContactList.vue:32` |
 | Error | P | C | P | P | P | C | C | P | SDK | kit, app | 转发、表情回应、图片上传、全局搜索的失败现在都有可见结果 `ios:ChatView.swift:428` |
-| Offline | C | C | C | C | P | C | C | C | — | kit | 无变化，列出以说明本批未触及连接类单元 — |
+| Offline | C | C | C | C | P | C | C | P | APP | kit | 无变化，列出以说明本批未触及连接类单元 — |
 | Reconnect | C | C | C | C | C | C | C | C | — | — | 连接通知跟到被 push 的聊天页和圈子 tab；被踢 / 过期在任何一页都看得到并能重新登录。 `flutter:host/connection_notice.dart:15-57`; `flutter:screens/base_shell.dart:196-210` |
 | Permission denied | NA | C | P | P | P | P | P | P | APP | kit | 相册权限被拒给出产品文案而不是未捕获异常；kit PermissionPrompt 仍未用，麦克风只有行内提示。 `flutter:screens/chat_screen.dart:441-470` |
 | Unsupported capability | P | C | P | P | P | P | P | P | SDK | kit, app | Web hides what it cannot do (no call buttons or coming-soon text); CapabilityBoundary unused; core capability events never reach bindings `web:components/ChatArea.vue:185-187` |
@@ -249,17 +249,19 @@ Blocking layer names the layers that keep Result below C, lowest first: SERVER, 
 
 | Feature | SDK | Design System | Web | Tauri | Flutter | iOS | Android | Result | Blocking layer | Tests | Evidence / note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Theme | NA | C | C | P | P | C | P | C | — | kit | R11: one theme vocabulary on four kits (`FlareThemeMode`, `spec/theme-mode-vectors.json`) and four apps; web and iOS persist the choice, Tauri and Flutter follow the system without offering one, and Android keeps the choice in memory `tauri:App.vue:71`; `android:FlareSession.kt:577` |
-| Dark mode | NA | C | C | M | P | C | P | C | — | kit | The report form is now kit FormSheet, RadioGroup and Textarea on kit tokens, so it follows dark mode `web:components/ReportSheet.vue:6-15, 95-102` |
+| Theme | NA | C | C | P | P | C | P | P | APP | kit | R11: one theme vocabulary on four kits (`FlareThemeMode`, `spec/theme-mode-vectors.json`) and four apps; web and iOS persist the choice, Tauri and Flutter follow the system without offering one, and Android keeps the choice in memory `tauri:App.vue:71`; `android:FlareSession.kt:577` |
+| Dark mode | NA | C | C | M | P | C | P | M | APP | kit | The report form is now kit FormSheet, RadioGroup and Textarea on kit tokens, so it follows dark mode `web:components/ReportSheet.vue:6-15, 95-102` |
 | Notification | P | C | M | M | NS | NS | NS | M | SDK, APP | kit | Preferences removed because nothing read them; the web raises no browser notification for new messages `web:components/SettingsPanel.vue:14-16` |
-| Language | NA | P | P | P | M | P | P | P | DESIGN_SYSTEM, APP | kit | Kit strings follow the host's language (the Vue provider watches it, the Compose labels read the strings table); the SwiftUI recorder keeps English literals and every app hard-codes Chinese `kit-compose:ApplicationComposition.kt:91-108` |
-| Appearance | NA | P | P | M | M | P | P | P | DESIGN_SYSTEM | kit, app | 设置行区分 navigation / toggle / action / value；工作区在放不下可用聊天宽度时改为单面板并保留导航栏 `kit-compose:ApplicationComposition.kt:230-243` |
+| Language | NA | P | P | P | M | P | P | M | DESIGN_SYSTEM, APP | kit | Kit strings follow the host's language (the Vue provider watches it, the Compose labels read the strings table); the SwiftUI recorder keeps English literals and every app hard-codes Chinese `kit-compose:ApplicationComposition.kt:91-108` |
+| Appearance | NA | P | P | M | M | P | P | M | DESIGN_SYSTEM, APP | kit, app | 设置行区分 navigation / toggle / action / value；工作区在放不下可用聊天宽度时改为单面板并保留导航栏 `kit-compose:ApplicationComposition.kt:230-243` |
 | Account | P | P | P | P | P | P | P | P | SERVER, SDK, DESIGN_SYSTEM | kit, app | Flutter edits name and signature only and lists one fake local device with no revoke; no password change or username `flutter:screens/profile_center_screen.dart:297-305` |
 | Privacy | C | C | P | C | P | C | P | P | APP | — | 陌生人开关读出来之前禁用、读失败可重试；仍只有这一项隐私设置 `ios:SettingsViews.swift:204` |
 
 ## Tally
 
 135 features per column.
+
+On 2026-12-13 the Result rule began counting all five app columns. No cell was re-graded: Result and Blocking layer were recomputed from the existing grades, and 20 rows dropped. Twelve fell from C to P or M, and APP was added to their Blocking layer, because Tauri, Flutter or Android was weaker than Web and iOS. The Result figures in brackets are from the earlier rule.
 
 After Batches 5, 6 and 5.4, Round 9 (rich text, B6; albums, multi-image send and the conversation gallery, B7; poll and task intents, B8), Round 10 (the SDK column of both Rich text rows drops to P: S27) Round 11 (the three native apps save a picture, so Media / Message-actions Download moves off M; the theme row says what the four apps really do) and Round 12 (the same three apps save a received file, so Media / Download is C on all three and its Result with them), with the Round 5 re-grade in round brackets and the 2026-09-14 grading in square brackets.
 
@@ -274,7 +276,7 @@ Recounted from the rows at R9-B7. Rounds 6 to 8 moved rows (drafts, typing, pres
 | Flutter | 61 (43) [38] | 40 (46) [31] | 32 (44) [64] | 2 (2) [2] | 0 (0) [0] |
 | iOS | 70 (48) [36] | 40 (52) [48] | 23 (33) [49] | 2 (2) [2] | 0 (0) [0] |
 | Android | 66 (47) [34] | 43 (53) [51] | 24 (33) [48] | 2 (2) [2] | 0 (0) [0] |
-| Result | 60 (44) [27] | 38 (44) [47] | 36 (46) [60] | 1 (1) [1] | 0 (0) [0] |
+| Result | 48 (44) [27] | 41 (44) [47] | 45 (46) [60] | 1 (1) [1] | 0 (0) [0] |
 
 The Design System column moved in both directions at the re-grade: the Vue and SwiftUI kits gained media defaults, mention spans, date separators, connection notices and the identity card, and lost points where the re-grade found gaps the earlier audit missed (Copy offered on messages with no text, text links with no handler, no rich-text body on the native kits). The two SDK cells that moved are Mention and composer Mention: `create_text` drops mentions by display name (S14).
 
