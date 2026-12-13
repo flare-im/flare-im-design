@@ -75,7 +75,12 @@ class FlareRedPacketCard extends StatelessWidget {
     final strings = FlareStrings.of(context);
     final status = statusFor(strings);
     final brand = brandName?.trim();
-    final brandLabel = brand == null || brand.isEmpty
+    // Packets store the configured brand; the stock Chinese default is the
+    // kit's own name, so it follows the reader's language like an empty one.
+    final brandLabel =
+        brand == null ||
+            brand.isEmpty ||
+            brand == const FlareStrings().packetBrand
         ? strings.packetBrand
         : brand;
     final dimmed = flareRedPacketCardDimmed(state);

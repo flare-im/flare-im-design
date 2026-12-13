@@ -36,6 +36,21 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Flare 红包'), findsOneWidget);
+      // The stock default stored with a packet follows the reader's language.
+      ((raw['presentation'] as Map)['props'] as Map)['brandName'] = 'Flare 红包';
+      await tester.pumpWidget(
+        MaterialApp(
+          home: FlareStringsScope(
+            strings: flareStringsEnglish,
+            child: Scaffold(
+              body: FlarePluginView(view: FlarePluginViewModel.fromJson(raw)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(flareStringsEnglish.packetBrand), findsOneWidget);
+      expect(find.text('Flare 红包'), findsNothing);
     },
   );
 
