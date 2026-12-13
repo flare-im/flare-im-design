@@ -15,3 +15,13 @@ it("delegates only system catalog keys and preserves parameters and the fallback
   expect(resolveSystemText).toHaveBeenCalledTimes(1);
   expect(displayTextFromStoredPreview(JSON.stringify(inner), "en-US")).toBe("fallback");
 });
+it("reads a plugin card line in the reader's language and falls back to the stored one", () => {
+  const pv = { "": "[通话] 语音通话 · 已拒绝", "zh-CN": "[通话] 语音通话 · 已拒绝", "en-US": "[Call] Voice call · Declined" };
+  const token = JSON.stringify({ k: "im.preview.custom", a: { d: "[Flare Calls] 语音通话", pv } });
+  expect(displayTextFromStoredPreview(token, "en-US")).toBe("[Call] Voice call · Declined");
+  expect(displayTextFromStoredPreview(token, "en-GB")).toBe("[Call] Voice call · Declined");
+  expect(displayTextFromStoredPreview(token, "zh-CN")).toBe("[通话] 语音通话 · 已拒绝");
+  expect(displayTextFromStoredPreview(token, "ja-JP")).toBe("[通话] 语音通话 · 已拒绝");
+  const old = JSON.stringify({ k: "im.preview.custom", a: { d: "[Flare Calls] 语音通话" } });
+  expect(displayTextFromStoredPreview(old, "en-US")).toBe("[Flare Calls] 语音通话");
+});

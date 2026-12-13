@@ -6,6 +6,8 @@
 
 ### 设计系统与跨端组件
 
+- 四端会话摘要读插件卡的 `pv`（Core 按卡片文档每种语言写的一行，`""` 是声明原文）：读者的语言精确匹配优先，其次同一语言，再其次 `""`，都没有时照旧显示 `d`。`spec/message-preview-vectors.json` 新增对应的 stored 用例。
+
 - 四端图标库新增统计图表 `chart` 和礼物 `gift`，在契约顺序中分别位于第 112 和 113 位。
 
 - **Web IM 应用对齐 Flutter：Vue 应用原先自己画的部件进 Kit**（Vue Kit 与契约；Flutter 已有）。

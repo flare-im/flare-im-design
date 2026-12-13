@@ -488,7 +488,13 @@ String _storedPreviewTokenText(
     case 'im.preview.announcement':
       return _or(_arg(args, const ['t']), strings.previewAnnouncement);
     case 'im.preview.custom':
-      return _or(_arg(args, const ['d']), strings.previewCustom);
+      return _or(
+        _localizedPreview(
+          args['pv'],
+          locale ?? PlatformDispatcher.instance.locale.toLanguageTag(),
+        ),
+        _or(_arg(args, const ['d']), strings.previewCustom),
+      );
     case 'im.preview.placeholder':
       return _or(_arg(args, const ['t']), strings.previewPlaceholder);
     case 'im.preview.unknown':
@@ -502,4 +508,23 @@ String _storedPreviewTokenText(
 String _named(String value, String Function(String) named, String plain) {
   final text = value.trim();
   return text.isEmpty ? plain : named(text);
+}
+
+/// A plugin card's line in the reader's language (`pv`, written by Core per
+/// language tag of the card's document, `''` for its declared text): the exact
+/// tag, else the same language, else the declared text; `''` without one.
+String _localizedPreview(Object? texts, String locale) {
+  if (texts is! Map) return '';
+  String tag(String value) => value.trim().toLowerCase().replaceAll('_', '-');
+  String language(String value) => tag(value).split('-').first;
+  final wanted = tag(locale);
+  final keys = texts.keys.whereType<String>().toList()..sort();
+  final key =
+      keys.where((k) => tag(k) == wanted).firstOrNull ??
+      keys
+          .where((k) => k.isNotEmpty && language(k) == language(wanted))
+          .firstOrNull ??
+      keys.where((k) => k.isEmpty).firstOrNull;
+  final text = key == null ? null : texts[key];
+  return text is String ? text.trim() : '';
 }

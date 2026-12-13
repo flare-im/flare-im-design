@@ -35,6 +35,23 @@ fun flareStoredPreviewText(
     ).trim()
 }
 
+/**
+ * A plugin card's line in the reader's language (`pv`, written by Core per language tag of the card's document, `""`
+ * for its declared text): the exact tag, else the same language, else the declared text; "" without one.
+ */
+private fun localizedPreview(texts: Any?, locale: String): String {
+    val lines = (texts as? Map<*, *>)?.entries
+        ?.mapNotNull { (key, value) -> (key as? String)?.let { it to (value as? String)?.trim().orEmpty() } }
+        ?.toMap() ?: return ""
+    fun tag(value: String) = value.trim().lowercase().replace('_', '-')
+    fun language(value: String) = tag(value).substringBefore('-')
+    val wanted = tag(locale)
+    val key = lines.keys.firstOrNull { tag(it) == wanted }
+        ?: lines.keys.firstOrNull { it.isNotEmpty() && language(it) == language(wanted) }
+        ?: lines.keys.firstOrNull { it.isEmpty() }
+    return key?.let(lines::get).orEmpty()
+}
+
 /** The token's kind and arguments, or null when [text] is not a token. */
 private fun storedPreviewToken(text: String): Pair<String, Map<*, *>>? {
     if (!text.startsWith("{")) return null
@@ -93,7 +110,8 @@ private fun storedTokenText(
         "im.preview.task" -> arg("t").ifEmpty { s.previewTask }
         "im.preview.schedule" -> s.previewSchedule
         "im.preview.announcement" -> arg("t").ifEmpty { s.previewAnnouncement }
-        "im.preview.custom" -> arg("d").ifEmpty { s.previewCustom }
+        "im.preview.custom" -> localizedPreview(args["pv"], locale ?: java.util.Locale.getDefault().toLanguageTag())
+            .ifEmpty { arg("d") }.ifEmpty { s.previewCustom }
         "im.preview.placeholder" -> arg("t").ifEmpty { s.previewPlaceholder }
         "im.preview.unknown" -> s.previewUnknown
         else -> ""

@@ -128,7 +128,8 @@ private func storedTokenText(
     case "im.preview.announcement":
         return or(arg("t"), s.previewAnnouncement)
     case "im.preview.custom":
-        return or(arg("d"), s.previewCustom)
+        return or(or(storedLocalizedPreview(args["pv"], locale: locale ?? Locale.current.identifier), arg("d")),
+                  s.previewCustom)
     case "im.preview.placeholder":
         return or(arg("t"), s.previewPlaceholder)
     case "im.preview.unknown":
@@ -175,4 +176,20 @@ private func storedEventName(_ args: [String: Any]) -> String {
 
 private func storedTrimmed(_ text: String?) -> String {
     (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+/// A plugin card's line in the reader's language (`pv`, written by Core per language tag of the card's document,
+/// `""` for its declared text): the exact tag, else the same language, else the declared text; "" without one.
+private func storedLocalizedPreview(_ texts: Any?, locale: String) -> String {
+    guard let lines = texts as? [String: Any] else { return "" }
+    func tag(_ value: String) -> String {
+        value.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "_", with: "-")
+    }
+    func language(_ value: String) -> Substring { tag(value).split(separator: "-").first ?? "" }
+    let wanted = tag(locale)
+    let keys = lines.keys.sorted()
+    let key = keys.first { tag($0) == wanted }
+        ?? keys.first { !$0.isEmpty && language($0) == language(wanted) }
+        ?? keys.first { $0.isEmpty }
+    return storedTrimmed(key.flatMap { lines[$0] as? String })
 }

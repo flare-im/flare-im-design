@@ -4,7 +4,7 @@ import type { ContentElem, MessageContentLike } from "./contentElem";
 import { normalizeToContentElem, pickNestedPayload, textBodyFromContent } from "./contentElem";
 import { imageInfoIsMotion } from "./motionImage";
 import { markdownToPlainText } from "./markdown";
-import { resolveFlareMessage } from "../shared/i18n/messages";
+import { currentFlareRuntimeLocale, resolveFlareMessage } from "../shared/i18n/messages";
 
 export function getContentDecodedPreview(
   decoded: ContentElem | null | undefined,
@@ -292,7 +292,11 @@ function storedPreviewPayloadVisual(payload: StoredPreviewPayload, locale?: stri
     case "im.preview.announcement":
       return textPreview(readString(args, "t") || resolveFlareMessage(locale, "preview.announcement"));
     case "im.preview.custom":
-      return textPreview(readString(args, "d") || resolveFlareMessage(locale, "preview.custom"));
+      return textPreview(
+        localizedPreview(args.pv, locale ?? currentFlareRuntimeLocale()) ||
+          readString(args, "d") ||
+          resolveFlareMessage(locale, "preview.custom"),
+      );
     case "im.preview.placeholder":
       return textPreview(readString(args, "t") || resolveFlareMessage(locale, "preview.placeholder"));
     case "im.preview.unknown":
@@ -300,6 +304,22 @@ function storedPreviewPayloadVisual(payload: StoredPreviewPayload, locale?: stri
     default:
       return null;
   }
+}
+
+/**
+ * A plugin card's line in the reader's language (`pv`, written by Core per language tag of the card's
+ * document, `""` for its declared text): the exact tag, else the same language, else the declared text.
+ */
+function localizedPreview(texts: unknown, locale: string): string {
+  const lines = asRecord(texts);
+  const language = (tag: string) => tag.trim().toLowerCase().replace(/_/g, "-").split("-")[0];
+  const tag = locale.trim().toLowerCase().replace(/_/g, "-");
+  const keys = Object.keys(lines);
+  const key =
+    keys.find((k) => k.toLowerCase().replace(/_/g, "-") === tag) ??
+    keys.find((k) => k !== "" && language(k) === language(tag)) ??
+    keys.find((k) => k === "");
+  return key === undefined ? "" : readString(lines, key);
 }
 
 function textPreview(text: string): MessagePreviewVisual | null {
