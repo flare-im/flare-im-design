@@ -28,6 +28,8 @@ describe("shared me menu", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(state.meMenu.value).toEqual(menu([item]));
     expect(state.meMenuIncomplete.value).toBe(false);
+    // The subtitle is asked in the menu's language.
+    expect(port.meMenuSummary).toHaveBeenCalledWith({ summary: item.summary, locale: "en-US" });
     expect(features).toHaveBeenCalledTimes(2);
   });
   it("bounds retries and permits a manual retry after exhaustion", async () => {

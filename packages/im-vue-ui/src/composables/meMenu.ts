@@ -45,7 +45,7 @@ export function createMeMenuState(options: {
         // An entry whose summary was removed must not keep its previous subtitle.
         if (!item.summary) { meMenuSummaries.delete(item.id); return; }
         try {
-          const { text } = await port.meMenuSummary({ summary: item.summary });
+          const { text } = await port.meMenuSummary({ summary: item.summary, ...(locale ? { locale } : {}) });
           if (mine !== generation) return;
           if (text) meMenuSummaries.set(item.id, text);
           else meMenuSummaries.delete(item.id);
