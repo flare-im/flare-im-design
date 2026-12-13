@@ -73,3 +73,46 @@ it("with overlay (a plugin bundle) opens its pickers as kit sheets, never as a N
   await flushPromises();
   expect(wrapper.findComponent(FlareTimePicker).findComponent({ name: "FlareBottomSheet" }).props("open")).toBe(true);
 });
+
+it("moves an end that follows a start to an hour after it, but keeps a later end and leaves filters alone", async () => {
+  const submits: Record<string, unknown>[] = [];
+  const mountForm = (presentation: "form" | "filters") => mount(
+    defineComponent({
+      setup() {
+        useFlareI18nProvider("zh-CN");
+        return () =>
+          h(FlarePluginForm as never, {
+            presentation,
+            inputs: [
+              { id: "startMs", kind: "datetime", label: "开始" },
+              { id: "endMs", kind: "datetime", label: "结束" },
+            ],
+            onSubmit: (values: Record<string, unknown>) => submits.push(values),
+          });
+      },
+    }),
+  );
+  const wrapper = mountForm("form");
+  const [startDate, endDate] = wrapper.findAllComponents({ name: "FlareDatePicker" });
+  const [startTime, endTime] = wrapper.findAllComponents(FlareTimePicker);
+  startDate.vm.$emit("update:modelValue", "2026-12-14");
+  startTime.vm.$emit("update:modelValue", "03:00");
+  await flushPromises();
+  expect(endDate.props("modelValue")).toBe("2026-12-14");
+  expect(endTime.props("modelValue")).toBe("04:00");
+  // A later end the user chose stays.
+  endTime.vm.$emit("update:modelValue", "06:00");
+  startTime.vm.$emit("update:modelValue", "05:00");
+  await flushPromises();
+  expect(endTime.props("modelValue")).toBe("06:00");
+  (wrapper.findComponent(FlarePluginForm).vm as unknown as { submit(): void }).submit();
+  expect(submits[0]).toEqual({
+    startMs: new Date(2026, 11, 14, 5, 0).getTime(),
+    endMs: new Date(2026, 11, 14, 6, 0).getTime(),
+  });
+
+  const filters = mountForm("filters");
+  filters.findAllComponents({ name: "FlareDatePicker" })[0].vm.$emit("update:modelValue", "2026-12-14");
+  await flushPromises();
+  expect(filters.findAllComponents({ name: "FlareDatePicker" })[1].props("modelValue")).toBe("");
+});

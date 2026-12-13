@@ -686,10 +686,11 @@ function filePolicyHint(input: FlarePluginInput): string {
         data-members-chosen="true"
         >{{ state.chosenNames(input.id) }}</span
       >
+      <span v-else-if="input.placeholder" class="flare-plugin-form__chosen flare-plugin-form__chosen--hint">{{ input.placeholder }}</span>
       <FlareButton
         variant="secondary"
         size="sm"
-        :label="input.placeholder || t('pluginForm.chooseMembers')"
+        :label="t('pluginForm.chooseMembers')"
         :disabled="state.busy"
         data-members-choose="true"
         @click="state.picking = input"
@@ -791,4 +792,5 @@ function filePolicyHint(input: FlarePluginInput): string {
   font-size: var(--flare-size-font-size-lg);
   color: var(--flare-color-text-primary);
 }
+.flare-plugin-form__chosen--hint { font-size: var(--flare-size-font-size-md); color: var(--flare-color-text-secondary); }
 </style>

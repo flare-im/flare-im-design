@@ -300,6 +300,23 @@ describe("FlarePluginForm (spec/plugin-view-vectors.json → form)", () => {
     await flushPromises();
     expect(field(wrapper, "owner").get("[data-members-chosen]").text()).toBe("Carol");
   });
+  it("keeps the members button's own label and shows the placeholder as a hint until someone is chosen", async () => {
+    const { wrapper } = render({
+      inputs: [{ id: "participants", kind: "members", label: "参与人", max: 10, placeholder: "不选表示会话全员" }],
+    });
+    expect(field(wrapper, "participants").get("[data-members-choose]").text()).toBe("选择");
+    expect(field(wrapper, "participants").get(".flare-plugin-form__chosen--hint").text()).toBe("不选表示会话全员");
+    await field(wrapper, "participants").get("[data-members-choose]").trigger("click");
+    await flushPromises();
+    const picker = document.body.querySelector(".flare-contact-picker") as HTMLElement;
+    ([...picker.querySelectorAll("button, [role=option], li")].find((n) => n.textContent?.includes("Carol")) as HTMLElement).click();
+    await flushPromises();
+    [...picker.querySelectorAll("button")].find((button) => button.textContent?.includes("确定"))?.click();
+    await flushPromises();
+    expect(field(wrapper, "participants").get("[data-members-chosen]").text()).toContain("Carol");
+    expect(field(wrapper, "participants").find(".flare-plugin-form__chosen--hint").exists()).toBe(false);
+    expect(field(wrapper, "participants").get("[data-members-choose]").text()).toBe("选择");
+  });
   it("keeps existing members while adding a user from remote search", async () => {
     const searches: string[] = [];
     const { wrapper, state, submits } = render({

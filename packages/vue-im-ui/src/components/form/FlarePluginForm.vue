@@ -272,6 +272,8 @@ function applyLocationFixes(): void {
 watch(() => props.locationStates, applyLocationFixes, { deep: true });
 const dateParts = reactive<Record<string, { date: string; time: string }>>({});
 const pad2 = (n: number) => String(n).padStart(2, "0");
+const datePartsOf = (ms: number, d = new Date(ms)) =>
+  ({ date: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`, time: `${pad2(d.getHours())}:${pad2(d.getMinutes())}` });
 /** A new form (other input rules or initial values): start over from them. */
 function reset(): void {
   if (fileScope.value) for (const input of props.inputs) if (flarePluginIsUpload(input.kind)) fileAction(input, "invalidate");
@@ -292,15 +294,8 @@ function reset(): void {
     const value = draft[input.id];
     if (input.kind === "number")
       numberText[input.id] = typeof value === "number" ? String(value) : "";
-    if (input.kind === "datetime") {
-      const d = typeof value === "number" ? new Date(value) : null;
-      dateParts[input.id] = d
-        ? {
-            date: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`,
-            time: `${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
-          }
-        : { date: "", time: "" };
-    }
+    if (input.kind === "datetime")
+      dateParts[input.id] = typeof value === "number" ? datePartsOf(value) : { date: "", time: "" };
   }
   initialValues.value = JSON.stringify(
     flarePluginFormValues(
@@ -447,6 +442,18 @@ function setDatePart(id: string, part: "date" | "time", value: string): void {
       ? new Date(y, m - 1, d, hh, mm).getTime()
       : Number.NaN;
   set(id, Number.isFinite(ms) ? ms : null);
+  if (Number.isFinite(ms) && props.presentation !== "filters") followEnd(id, ms);
+}
+/** A datetime right after a start is its end: empty or no longer later, it moves to an hour after the start. */
+function followEnd(id: string, start: number): void {
+  const inputs = visibleInputs.value;
+  const next = inputs[inputs.findIndex((input) => input.id === id) + 1];
+  if (next?.kind !== "datetime") return;
+  const end = draft[next.id];
+  if (typeof end === "number" && end > start) return;
+  const at = start + 60 * 60 * 1000;
+  dateParts[next.id] = datePartsOf(at);
+  set(next.id, at);
 }
 
 // ── options ──
