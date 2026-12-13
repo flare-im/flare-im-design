@@ -217,6 +217,12 @@ public struct FlarePluginBundleCalls {
     }
 }
 
+/// What a ``FlarePluginBundleCalls`` dispatch throws when the engine refuses: its `sdk.plugin_bundle.*` reason
+/// (`not_offered`, `unsupported`, `rejected`, ...), handed to the app's fallback.
+public protocol FlarePluginBundleRefusal: Error {
+    var reason: String { get }
+}
+
 // MARK: - What the host does for the app
 
 /// Where `ui.navigate` asks to go.
@@ -229,8 +235,10 @@ public enum FlarePluginBundleNavigationTarget: Equatable {
 
 /// Why the host gives the contribution back to its declarative variant.
 public enum FlarePluginBundleFallback: Equatable {
-    /// The bundle could not be opened (not offered, not downloadable, refused).
+    /// The bundle could not be opened here (blocked by crashes, a malformed answer, no entry).
     case unavailable
+    /// The engine refused to open it, with its reason (`not_offered`, `unsupported`, `rejected`, ...).
+    case refused(String)
     /// The page crashed ``FlarePluginBundleCrashLedger/limit`` times in this run of the app.
     case crashed
     /// The engine closed the page: `withdrawn`, `suspended`, `disabled`, `replaced` or `signedOut`.
@@ -469,8 +477,15 @@ public final class FlarePluginBundleHostController: ObservableObject {
     /// shows the declarative variant on nil.
     public static func open(_ request: FlarePluginBundleOpenRequest, calls: FlarePluginBundleCalls,
                             dark: Bool) async -> FlarePluginBundleSession? {
-        guard !FlarePluginBundleCrashLedger.isBlocked(pluginId: request.pluginId, contributionId: request.contributionId),
-              let answer = try? await calls.open(request.payload(mode: dark ? "dark" : "light")) else { return nil }
+        try? await attempt(request, calls: calls, dark: dark)
+    }
+
+    /// ``open(_:calls:dark:)`` that throws the engine's refusal, so the fallback can name it.
+    static func attempt(_ request: FlarePluginBundleOpenRequest, calls: FlarePluginBundleCalls,
+                        dark: Bool) async throws -> FlarePluginBundleSession? {
+        guard !FlarePluginBundleCrashLedger.isBlocked(pluginId: request.pluginId, contributionId: request.contributionId)
+        else { return nil }
+        let answer = try await calls.open(request.payload(mode: dark ? "dark" : "light"))
         guard let session = FlarePluginBundleSession(openAnswer: answer) else {
             if let id = answer["sessionId"] as? String { await calls.close(sessionId: id) }
             return nil
@@ -493,18 +508,31 @@ public final class FlarePluginBundleHostController: ObservableObject {
         phase = .opening
         if let old = session { session = nil; FlarePluginBundleEvents.unregister(sessionId: old.sessionId); await calls.close(sessionId: old.sessionId) }
         guard mine == generation else { return }
-        let opened = await Self.open(request, calls: calls, dark: mode == "dark")
+        var opened: FlarePluginBundleSession?
+        var refusal = FlarePluginBundleFallback.unavailable
+        do {
+            opened = try await Self.attempt(request, calls: calls, dark: mode == "dark")
+        } catch let refused as FlarePluginBundleRefusal {
+            refusal = .refused(refused.reason)
+        } catch {}
         guard mine == generation else {
             if let opened { await calls.close(sessionId: opened.sessionId) }
             return
         }
-        guard let opened else {
-            phase = .failed
-            actions.fallback?(.unavailable)
-            return
-        }
+        guard let opened else { return cannotOpen(refusal) }
         session = opened
         load(opened)
+    }
+
+    /// The page cannot open. An app that falls back replaces it at once, so it is handed back without drawing the
+    /// failure (it flashed before the replacement); a host without a fallback shows the failure and its Retry.
+    private func cannotOpen(_ fallback: FlarePluginBundleFallback) {
+        guard let handBack = actions.fallback else {
+            phase = .failed
+            return
+        }
+        phase = .ended("unavailable")
+        handBack(fallback)
     }
 
     /// The crash or failure state's Reload.
@@ -579,11 +607,7 @@ public final class FlarePluginBundleHostController: ObservableObject {
 
     private func load(_ session: FlarePluginBundleSession) {
         teardownWebView()
-        guard let url = session.entryURL else {
-            phase = .failed
-            actions.fallback?(.unavailable)
-            return
-        }
+        guard let url = session.entryURL else { return cannotOpen(.unavailable) }
         FlarePluginBundleEvents.register(self, sessionId: session.sessionId)
         let view = makeWebView(session)
         webView = view
@@ -1145,7 +1169,10 @@ public struct FlarePluginBundleHost: View {
             EmptyStateView(title: strings.pluginBundleUnavailable, actionText: strings.retry, icon: "warning",
                            tone: .error, onAction: { Task { await controller.reload() } })
         case .ended:
-            EmptyStateView(title: strings.pluginBundleClosed, icon: "info")
+            // An app that falls back puts its own view here; only a host without one says the page closed.
+            if controller.actions.fallback == nil {
+                EmptyStateView(title: strings.pluginBundleClosed, icon: "info")
+            }
         case .ready:
             EmptyView()
         }

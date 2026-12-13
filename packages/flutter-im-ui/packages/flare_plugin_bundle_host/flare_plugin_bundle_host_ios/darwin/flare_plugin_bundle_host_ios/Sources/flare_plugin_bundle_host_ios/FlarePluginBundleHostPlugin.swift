@@ -113,6 +113,7 @@ func bundleOpenRequest(_ object: [String: Any]) -> FlarePluginBundleOpenRequest?
 func bundleFallbackReason(_ fallback: FlarePluginBundleFallback) -> String {
     switch fallback {
     case .unavailable: return "unavailable"
+    case .refused(let reason): return reason
     case .crashed: return "crashed"
     case .closed(let reason): return reason
     }
@@ -131,8 +132,8 @@ func bundleNavigationParams(_ target: FlarePluginBundleNavigationTarget) -> [Str
     }
 }
 
-/// A refusal of the engine, with the reason Dart named (`not_offered`, ...).
-struct BundleEngineError: Error {
+/// A refusal of the engine, with the reason Dart named (`not_offered`, ...); the kit hands it to the fallback.
+struct BundleEngineError: FlarePluginBundleRefusal {
     let reason: String
 }
 

@@ -224,6 +224,24 @@ final class PluginBundleHostTests: XCTestCase {
         XCTAssertEqual(session?.sessionId, "s-1")
     }
 
+    private struct Refusal: FlarePluginBundleRefusal { let reason: String }
+
+    @MainActor
+    func testARefusedOpenIsHandedBackWithItsReasonWithoutDrawingTheFailure() async {
+        var fallbacks: [FlarePluginBundleFallback] = []
+        let refusing = FlarePluginBundleCalls { _, _ in throw Refusal(reason: "not_offered") }
+        let request = FlarePluginBundleOpenRequest(pluginId: "p", contributionId: "c", locale: "en")
+        let handed = FlarePluginBundleHostController(
+            request: request, calls: refusing, actions: FlarePluginBundleHostActions(fallback: { fallbacks.append($0) }))
+        await handed.start()
+        XCTAssertEqual(fallbacks, [.refused("not_offered")])
+        XCTAssertEqual(handed.phase, .ended("unavailable"), "the app replaces it; no failure flashes first")
+
+        let alone = FlarePluginBundleHostController(request: request, calls: refusing, actions: FlarePluginBundleHostActions())
+        await alone.start()
+        XCTAssertEqual(alone.phase, .failed, "without a fallback the failure and its Retry stay")
+    }
+
     @MainActor
     func testAMalformedOpenAnswerClosesTheSessionItOpened() async {
         var routes: [String] = []
