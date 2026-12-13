@@ -172,6 +172,8 @@ class _ChoiceRow extends StatelessWidget {
         child: ClipRRect(
           borderRadius: radius,
           child: Stack(
+            // The row is at least a touch target tall; keep the label centred in it.
+            alignment: AlignmentDirectional.centerStart,
             children: [
               if (showResults)
                 Positioned.fill(
