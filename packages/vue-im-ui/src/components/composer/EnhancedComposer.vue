@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from "vue";
-import { resolveFormKeyboardIntent } from "../../shared/contracts/form-behavior";
-import { canFocusFlareModalTarget } from "../../shared/useModalSurface";
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, type Component } from "vue";
 import {
   AddOutline,
   AtOutline,
@@ -13,7 +11,6 @@ import {
 } from "../../shared/icon-glyphs";
 import { NButton, NIcon, NInput } from "naive-ui";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
-import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import { useFileDrop } from "../../composables/composer/useFileDrop";
 import type { VoiceRecordingPayload as RecorderPayload } from "../../composables/composer/useVoiceRecorder";
 import type { FlareComposerAction, FlareComposerCapabilities } from "../../shared/contracts/composer";
@@ -27,9 +24,10 @@ import ComposerVoicePanel from "./ComposerVoicePanel.vue";
 import FlareComposerReplyStrip from "./FlareComposerReplyStrip.vue";
 import FlareComposerSendButton from "./FlareComposerSendButton.vue";
 import FlareMentionPicker from "./FlareMentionPicker.vue";
-import { PICKER_INTENTS, pickThrough } from "./enhanced/composerPicker";
 import { useComposerEditor } from "./enhanced/useComposerEditor";
+import { useComposerKeyboard } from "./enhanced/useComposerKeyboard";
 import { useComposerMentions } from "./enhanced/useComposerMentions";
+import { useComposerPanels, type ComposerPanel } from "./enhanced/useComposerPanels";
 import { useComposerTools } from "./enhanced/useComposerTools";
 import { useComposerVoice } from "./enhanced/useComposerVoice";
 import { useComposerWidth } from "./enhanced/useComposerWidth";
@@ -45,7 +43,6 @@ import { useComposerWidth } from "./enhanced/useComposerWidth";
  *     (`provideFlareVoiceRecorder`), never through the browser directly;
  *   · the mention roster is host-provided; the composer only filters and inserts.
  */
-type ComposerPanel = "emoji" | "sticker" | "more" | null;
 export type FlareComposerToolbarPresentation = "minimal" | "expanded";
 export type FlareComposerMentionCandidate = {
   userId: string;
@@ -161,7 +158,6 @@ const emit = defineEmits<{
   (event: "files-drop", files: File[]): void;
 }>();
 
-const platform = useFlarePlatformSafe();
 const { t } = useFlareI18n();
 const root = ref<HTMLElement | null>(null);
 const { isWide, mobilePanels, phoneToolbar } = useComposerWidth(root, () => props.formFactor);
@@ -261,74 +257,20 @@ const { voiceError, showVoiceError, recorder, voiceSubmitting, cancelVoiceRecord
 });
 
 // ── Panel choreography ─────────────────────────────────────────────────────
-function closePanels(): void {
-  closeMention();
-  voicePanelOpen.value = false;
-  cancelVoiceRecording();
-  if (resolvedActivePanel.value) setActivePanel(null);
-}
-function openVoicePanel(): void {
-  if (editingBlocked.value || !voiceToolAvailable.value) return;
-  const next = !voicePanelOpen.value;
-  closePanels();
-  if (next) dismissTouchKeyboard();
-  voicePanelOpen.value = next;
-}
-function onOutsidePointer(event: PointerEvent): void {
-  if (voicePanelOpen.value) return;
-  const target = event.target;
-  if (root.value?.contains(target as Node)) return;
-  // 格式条的文本样式菜单锚定后传送到 body,在 root 之外:点它的一项不是「点到了别处」,
-  // 不能顺手把正开着的表情 / 贴纸面板关掉(那会往宿主发一次 toggle-panel(null))。
-  if (target instanceof Element && target.closest(".flare-action-menu-popover")) return;
-  closePanels();
-  dismissTouchKeyboard();
-}
-function onPanelEscape(event: KeyboardEvent): void {
-  if (event.key !== "Escape") return;
-  if (resolvedActivePanel.value || mentionMenuOpen.value || voicePanelOpen.value) {
-    event.preventDefault();
-    event.stopPropagation();
-    const restoreVoiceToggle = voicePanelOpen.value && mobilePanels.value;
-    closePanels();
-    if (!mobilePanels.value) focusInput();
-    else if (restoreVoiceToggle) void nextTick(() => {
-      if (canFocusFlareModalTarget(root.value)) {
-        root.value?.querySelector<HTMLButtonElement>(".composer-toolbar__voice")?.focus({ preventScroll: true });
-      }
-    });
-  } else if (inputExpanded.value) {
-    event.preventDefault(); event.stopPropagation(); inputExpanded.value = false; focusInput();
-  }
-}
-watch(() => props.activePanel, panel => {
-  if (panel) { closeMention(); voicePanelOpen.value = false; cancelVoiceRecording(); }
+const { closePanels, openVoicePanel, onPanelEscape, toggle, toggleInputExpanded, toggleRichMode, build } = useComposerPanels(props, {
+  root, mobilePanels, editingBlocked, resolvedActivePanel, setActivePanel, voicePanelOpen, inputExpanded,
+  emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, richTextToolAvailable, moreAvailable, moreActions,
+  recorder, cancelVoiceRecording, drop,
+  // Set up further down; the panels only call them after setup.
+  closeMention: () => closeMention(),
+  mentionMenuOpen: () => mentionMenuOpen.value,
+  touchKeyboard: () => touchKeyboard(),
+  dismissTouchKeyboard: () => dismissTouchKeyboard(),
+  focusInput: () => focusInput(),
+  onToggleRichMode: (enabled) => emit("toggle-rich-mode", enabled),
+  onBuild: (intent) => emit("build", intent),
+  onFiles: (files) => emit("files-drop", files),
 });
-/** The tool behind each composer-owned panel: emoji and stickers share the emoji tool, "+" is attachments. */
-function panelToolAvailable(panel: Exclude<ComposerPanel, null>): boolean {
-  return panel === "more" ? moreAvailable.value : emojiToolAvailable.value;
-}
-// Taking a tool away closes what it opened, at once; the draft stays as it is.
-watch([emojiToolAvailable, moreAvailable], () => {
-  const panel = resolvedActivePanel.value;
-  if (panel && !panelToolAvailable(panel)) setActivePanel(null);
-});
-watch(mentionToolAvailable, (available) => {
-  if (!available) closeMention();
-});
-watch(voiceToolAvailable, (available) => {
-  if (!available && voicePanelOpen.value) { voicePanelOpen.value = false; cancelVoiceRecording(); }
-});
-watch(() => props.conversationKey, () => { closePanels(); recorder.clearPreview(); inputExpanded.value = false; drop.reset(); });
-watch(editingBlocked, blocked => { if (blocked) closePanels(); });
-watch(() => props.sendBlocked, blocked => {
-  if (!blocked || !voicePanelOpen.value) return;
-  // Connectivity may block sending, but does not revoke ownership of this draft.
-  // Pause capture and keep a finished clip; a pending acquisition has no clip yet.
-  if (recorder.recording.value) recorder.pause();
-  else if (recorder.requestPending.value) cancelVoiceRecording();
-});
-onMounted(() => document.addEventListener("pointerdown", onOutsidePointer));
 
 // ── Editor ─────────────────────────────────────────────────────────────────
 const {
@@ -355,33 +297,6 @@ function onInputFocus(): void {
   if (touchKeyboard() && (resolvedActivePanel.value || (mentionMenuOpen.value && mentionTriggerIndex.value < 0))) closePanels();
 }
 
-function toggle(panel: Exclude<ComposerPanel, null>): void {
-  if (editingBlocked.value || !panelToolAvailable(panel)) return;
-  const nextPanel = resolvedActivePanel.value === panel ? null : panel;
-  closeMention();
-  voicePanelOpen.value = false;
-  cancelVoiceRecording();
-  setActivePanel(nextPanel);
-  if (!touchKeyboard()) focusInput();
-  else if (nextPanel) dismissTouchKeyboard();
-}
-
-function toggleInputExpanded(): void {
-  if (editingBlocked.value) return;
-  closePanels();
-  const nextExpanded = !inputExpanded.value;
-  inputExpanded.value = nextExpanded;
-  focusInput();
-}
-
-function toggleRichMode(): void {
-  if (editingBlocked.value || !richTextToolAvailable.value) return;
-  closePanels();
-  emit("toggle-rich-mode", !props.richMode);
-  setActivePanel(null);
-  focusInput();
-}
-
 const {
   mentionMenuOpen, mentionPickerRef, mentionTriggerIndex, typedMentionContext, typedMentionQuery, pickerCandidates,
   closeMention, openMentionPicker, onMentionPick,
@@ -403,89 +318,13 @@ const {
   insertAtCursor,
 });
 
-function build(id: string): void {
-  const action = moreActions.value.find(item => item.id === id);
-  if (editingBlocked.value || action?.enabled === false) return;
-  const intent = action?.intent ?? id;
-  // Without the voice tool the recorder is not offered here either; the intent goes to the host.
-  if (intent === "voice" && voiceToolAvailable.value) {
-    closePanels();
-    voicePanelOpen.value = true;
-    return;
-  }
-  closePanels();
-  const picker = PICKER_INTENTS[intent as keyof typeof PICKER_INTENTS];
-  if (picker && platform.capabilities.value[picker.capability] === "supported") {
-    void pickThrough(platform.adapter.value, picker).then((files) => { if (files.length) emit("files-drop", files); });
-    if (!touchKeyboard()) focusInput();
-    return;
-  }
-  emit("build", intent);
-  if (!touchKeyboard()) focusInput();
-}
-
-function submit(): void {
-  if (!useRichEditor.value) {
-    const node = textarea();
-    if (node && node.value !== value.value) {
-      value.value = props.maxLength ? node.value.slice(0, props.maxLength) : node.value;
-    }
-  }
-  if (!canSend.value) return;
-  const submittedText = value.value;
-  const keepKeyboardClosed = mediaPanelActive.value && touchKeyboard();
-  inputExpanded.value = false;
-  closeMention();
-  setActivePanel(null);
-  emit("send", submittedText);
-  value.value = "";
-  if (!useRichEditor.value) {
-    plainInputResetKey.value += 1;
-  }
-  if (!keepKeyboardClosed) focusInput();
-}
-
-function handleKeydown(event: KeyboardEvent): void {
-  // The composer asks the shared contract rather than re-deciding: keyCode 229
-  // is the legacy IME signal some Android / Windows keyboards still send without
-  // setting `isComposing`.
-  const composing = event.isComposing || event.keyCode === 229;
-  if (resolveFormKeyboardIntent({ key: event.key, composing }) === "none" && composing) return;
-  if (mentionMenuOpen.value && typedMentionContext.value) {
-    mentionPickerRef.value?.onKeydown(event);
-    if (event.defaultPrevented) return;
-  }
-  if (event.key === "Escape" && resolvedActivePanel.value) {
-    event.preventDefault();
-    setActivePanel(null);
-    focusInput();
-    return;
-  }
-  if (event.key === "Escape" && props.editing) {
-    event.preventDefault();
-    emit("clear-edit");
-    focusInput();
-    return;
-  }
-  if (event.key === "Escape" && showReply.value) {
-    event.preventDefault();
-    emit("clear-reply");
-    focusInput();
-    return;
-  }
-  if (event.key === "Escape") {
-    if (useRichEditor.value) {
-      root.value?.querySelector<HTMLElement>(".composer-rich-markdown-input__editable")?.blur();
-    } else {
-      textarea()?.blur();
-    }
-    return;
-  }
-  if (event.shiftKey || event.altKey) return;
-  if (resolveFormKeyboardIntent({ key: event.key, composing, submitOnEnter: true }) !== "submit") return;
-  event.preventDefault();
-  submit();
-}
+const { submit, handleKeydown } = useComposerKeyboard(props, {
+  root, value, canSend, useRichEditor, mediaPanelActive, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
+  plainInputResetKey, textarea, touchKeyboard, focusInput, closeMention, mentionMenuOpen, typedMentionContext, mentionPickerRef,
+  onSend: (text) => emit("send", text),
+  onClearEdit: () => emit("clear-edit"),
+  onClearReply: () => emit("clear-reply"),
+});
 
 defineExpose({
   focus: focusInput,
@@ -499,7 +338,6 @@ watch(useRichEditor, (enabled) => {
 
 
 onBeforeUnmount(() => {
-  document.removeEventListener("pointerdown", onOutsidePointer);
   cancelVoiceRecording();
   recorder.clearPreview();
 });

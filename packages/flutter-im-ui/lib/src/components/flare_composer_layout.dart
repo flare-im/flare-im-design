@@ -1,0 +1,425 @@
+part of 'flare_composer.dart';
+
+// The composer layout: tool keys, the input field, inline panels, the width
+// metrics and the status hint over the field.
+extension _FlareComposerLayout on FlareComposerState {
+  Widget _tool(
+    IconData icon,
+    String label,
+    VoidCallback? action, {
+    bool active = false,
+    bool enabled = true,
+    bool compact = false,
+  }) {
+    final colors = FlareColors.of(context);
+    return IconButton(
+      tooltip: label,
+      onPressed: widget.disabled || !enabled ? null : action,
+      // Desktop uses a denser footprint, not a smaller glyph. Web keeps the
+      // toolbar artwork at 20px inside its compact 34–36px controls; shrinking
+      // the glyph to 14px made the Flutter desktop footer look visibly weak.
+      iconSize: compact ? FlareSizes.iconSizeMd : FlareSizes.iconSizeLg,
+      padding: EdgeInsets.zero,
+      constraints: BoxConstraints.tightFor(
+        width: compact ? 34 : FlareSizes.componentComposerActionWidth,
+        height: compact ? 36 : FlareSizes.componentComposerActionWidth,
+      ),
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.transparent,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: Size(
+          compact ? 34 : FlareSizes.componentComposerActionWidth,
+          compact ? 36 : FlareSizes.componentComposerActionWidth,
+        ),
+        maximumSize: Size(compact ? 34 : 44, compact ? 36 : 44),
+      ),
+      icon: Icon(
+        icon,
+        color: !enabled || widget.disabled
+            ? colors.textDisabled
+            : active
+            ? colors.primary
+            : colors.textSecondary,
+      ),
+    );
+  }
+
+  // The same ordered tools live beside the field on a wide chat and on their
+  // own touch-friendly row below it everywhere else.
+  Widget _tools(_Metrics m) {
+    final s = FlareStrings.of(context);
+    final keys = <Widget>[
+      if (m.wide) _resizeTool(m),
+      if (_allowsTool('emoji'))
+        _tool(
+          flareIconGlyph('emoji'),
+          s.composerEmoji,
+          () => _onEmoji(m),
+          active: _panel == _ComposerPanel.emoji,
+          compact: m.wide,
+        ),
+      if (widget.enableMentions && _allowsTool('mention'))
+        _tool(
+          flareIconGlyph('mention'),
+          s.composerMention,
+          () => _onMention(m),
+          active: _panel == _ComposerPanel.mention,
+          compact: m.wide,
+        ),
+      if (_voiceTool)
+        _tool(
+          flareIconGlyph('mic'),
+          s.composerVoiceInput,
+          widget.onVoiceSend == null
+              ? null
+              : () {
+                  _focusNode.unfocus();
+                  _setState(() {
+                    _voiceMode = true;
+                    _expanded = false;
+                    _closeTransientPanels();
+                  });
+                },
+          compact: m.wide,
+        ),
+      if (_allowsTool('image'))
+        _tool(
+          flareIconGlyph('image'),
+          s.actionImage,
+          _openImage,
+          compact: m.wide,
+        ),
+      if (_richTool)
+        _tool(
+          flareIconGlyph('rich-text'),
+          s.composerRichText,
+          _toggleRichMode,
+          active: _effectiveRich,
+          compact: m.wide,
+        ),
+      if (_plusShown)
+        _tool(
+          flareIconGlyph(_panel == _ComposerPanel.more ? 'close' : 'add'),
+          s.more,
+          () => _onPlus(m),
+          active: _panel == _ComposerPanel.more,
+          compact: m.wide,
+        ),
+      FlareComposerSendButton(
+        active:
+            !widget.disabled &&
+            !widget.sendBlocked &&
+            (_canSend || _controller.text.trim().isNotEmpty) &&
+            (widget.onSend != null || widget.onSendRich != null),
+        busy: _sending,
+        onTap: () {
+          _focusNode.unfocus();
+          _send();
+        },
+        compact: m.wide,
+        label: widget.editing ? s.composerSaveEdit : null,
+      ),
+    ];
+    return TapRegion(
+      groupId: _focusNode,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: m.toolInset),
+        child: Row(
+          // Spread across the band when there are keys; the send key alone
+          // sits at the end, not at the start.
+          mainAxisAlignment: m.wide || keys.length == 1
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.spaceBetween,
+          children: keys,
+        ),
+      ),
+    );
+  }
+
+  Widget _resizeTool(_Metrics m) {
+    final colors = FlareColors.of(context);
+    final label = _expanded
+        ? FlareStrings.of(context).collapse
+        : FlareStrings.of(context).expand;
+    return IconButton(
+      key: const ValueKey('composer-resize-action'),
+      tooltip: label,
+      onPressed: widget.disabled ? null : _toggleExpanded,
+      padding: EdgeInsets.zero,
+      constraints: BoxConstraints.tightFor(
+        width: m.wide ? 34 : FlareSizes.componentComposerActionWidth,
+        height: m.wide ? 36 : FlareSizes.componentComposerActionWidth,
+      ),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: Size(
+          m.wide ? 34 : FlareSizes.componentComposerActionWidth,
+          m.wide ? 36 : FlareSizes.componentComposerActionWidth,
+        ),
+        maximumSize: Size(m.wide ? 34 : 44, m.wide ? 36 : 44),
+      ),
+      color: _expanded ? colors.primary : colors.textSecondary,
+      disabledColor: colors.textDisabled,
+      icon: FlareComposerResizeIcon(expanded: _expanded),
+    );
+  }
+
+  /// Emoji, mention, [voice], image, rich text, more, send.
+  int get _keyCount =>
+      1 +
+      ['emoji', 'image'].where(_allowsTool).length +
+      (_richTool ? 1 : 0) +
+      (_plusShown ? 1 : 0) +
+      (_voiceTool ? 1 : 0) +
+      (widget.enableMentions && _allowsTool('mention') ? 1 : 0);
+
+  Widget _inputField(_Metrics m, FlareColors colors) {
+    final inline = _formatting.inlineStyles;
+    return Padding(
+      padding: m.text,
+      child: Focus(
+        onKeyEvent: (_, event) {
+          if (_panel != null &&
+              event is KeyDownEvent &&
+              event.logicalKey == LogicalKeyboardKey.escape) {
+            dismissPanel();
+            return KeyEventResult.handled;
+          }
+          if ((m.wide ||
+                  FlarePlatform.of(context).capabilities.keyboardShortcut) &&
+              event is KeyDownEvent &&
+              _shouldSubmit(event)) {
+            _send();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          // Dismiss after the tap reaches its target. Changing the keyboard
+          // inset on pointer down can move a toolbar button before it is tapped.
+          child: TapRegion(
+            groupId: _focusNode,
+            onTapUpOutside: (_) {
+              _focusNode.unfocus();
+              dismissPanel();
+            },
+            child: ExtendedTextField(
+              // Keep the editable state and its platform text-input connection
+              // alive while the async catalog arrives. Re-keying this field used
+              // to discard the first keystroke on a cold composer. The rebuilt
+              // span builder below is enough to repaint restored `[key]` drafts.
+              key: const ValueKey('composer-input'),
+              specialTextSpanBuilder: FlareComposerEmojiSpanBuilder(
+                delegate: widget.specialTextSpanBuilder,
+                locale: Localizations.localeOf(context).toLanguageTag(),
+              ),
+              controller: _controller,
+              focusNode: _focusNode,
+              groupId: _focusNode,
+              onTap: dismissPanel,
+              onTapAlwaysCalled: true,
+              onTapOutside: (_) {},
+              enabled: !widget.disabled,
+              minLines: _expanded ? 6 : 1,
+              maxLines: _expanded ? 14 : 6,
+              maxLength: widget.maxLength,
+              textInputAction: TextInputAction.newline,
+              onSubmitted: (_) => _send(),
+              buildCounter:
+                  (
+                    _, {
+                    required currentLength,
+                    maxLength,
+                    required isFocused,
+                  }) => null,
+              style: TextStyle(
+                color: inline.contains(RichComposerInlineStyle.link)
+                    ? colors.primary
+                    : colors.textPrimary,
+                fontSize: 15,
+                height: 1.45,
+                fontWeight: inline.contains(RichComposerInlineStyle.bold)
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+                fontStyle: inline.contains(RichComposerInlineStyle.italic)
+                    ? FontStyle.italic
+                    : FontStyle.normal,
+                decoration:
+                    inline.contains(RichComposerInlineStyle.strike) ||
+                        inline.contains(RichComposerInlineStyle.underline) ||
+                        inline.contains(RichComposerInlineStyle.link)
+                    ? TextDecoration.combine([
+                        if (inline.contains(RichComposerInlineStyle.strike))
+                          TextDecoration.lineThrough,
+                        if (inline.contains(
+                              RichComposerInlineStyle.underline,
+                            ) ||
+                            inline.contains(RichComposerInlineStyle.link))
+                          TextDecoration.underline,
+                      ])
+                    : null,
+              ),
+              decoration: InputDecoration(
+                isCollapsed: true,
+                border: InputBorder.none,
+                hintText: _placeholder,
+                hintStyle: TextStyle(color: colors.textTertiary),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _mentionPanel() {
+    final range = _typedMentionRange(_controller.value);
+    final query = range == null
+        ? ''
+        : _controller.text.substring(range.start + 1, range.end).toLowerCase();
+    final candidates = _availableMentionCandidates;
+    final conversationKey = widget.conversationKey;
+    final controller = _controller;
+    return FlareMentionPicker(
+      candidates: query.isEmpty
+          ? candidates
+          : candidates.where((candidate) {
+              return candidate.name.toLowerCase().contains(query) ||
+                  (candidate.detail?.toLowerCase().contains(query) ?? false);
+            }).toList(),
+      framed: false,
+      onClose: dismissPanel,
+      onSelect: (candidate) {
+        if (mounted &&
+            widget.conversationKey == conversationKey &&
+            identical(_controller, controller)) {
+          _selectMention(candidate);
+        }
+      },
+    );
+  }
+
+  Widget? _panelContent(_Metrics m) => switch (_panel) {
+    _ComposerPanel.emoji => FlareEmojiStickerPicker(
+      height: 240,
+      onInsertEmoji: (key) => _insert('[$key]'),
+      onSendSticker: widget.onSendSticker,
+    ),
+    _ComposerPanel.mention => _mentionPanel(),
+    _ComposerPanel.more => FlareComposerActionPanel(
+      actions: _resolvedActions,
+      onAction: _activatePanelAction,
+      loading: widget.actionPanelLoading,
+      formFactor: m.mobile
+          ? FlareComposerPanelFormFactor.mobile
+          : FlareComposerPanelFormFactor.desktop,
+    ),
+    null => null,
+  };
+}
+
+/// The two shapes a composer takes, resolved once from the width it is given so
+/// build() reads as one composer with values in it rather than two layouts
+/// interleaved.
+///
+/// [wide] follows the same container breakpoint as the Web composer. A wide
+/// chat puts the field and compact tools on one flat footer row; a narrower
+/// chat keeps full touch targets on a second row.
+class _Metrics {
+  const _Metrics({
+    required this.wide,
+    required this.mobile,
+    required this.text,
+    required this.stripHeight,
+    required this.stripInset,
+    required this.toolInset,
+  });
+
+  final bool wide;
+  final bool mobile;
+  final EdgeInsets text;
+  final double stripHeight;
+  final double stripInset;
+  final double toolInset;
+
+  factory _Metrics.of(double width, int keys, {required bool mobile}) {
+    // The Web kit's FLARE_BREAKPOINT_TABLET_MIN is the same 600px boundary.
+    if (width >= FlareSizes.navigationRailMinWidth) {
+      return _Metrics(
+        wide: true,
+        mobile: mobile,
+        text: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        stripHeight: 32,
+        stripInset: 0,
+        toolInset: 0,
+      );
+    }
+    // 11 above and below a 24px line is a 46px band: the text sits in the middle
+    // of it without the field growing into a panel of its own. The tool inset is
+    // whatever the keys do not need, up to 10 — seven 44px targets already fill
+    // a 320px screen, and the targets are the part that must not shrink.
+    return _Metrics(
+      wide: false,
+      mobile: mobile,
+      text: const EdgeInsets.fromLTRB(16, 11, 0, 11),
+      stripHeight: FlareSizes.componentComposerActionWidth,
+      stripInset: 6,
+      toolInset: ((width - keys * 44.0) / 2).clamp(0.0, 10.0),
+    );
+  }
+}
+
+/// Why the conversation takes no messages right now, over the field: a
+/// warning dot and the reason, announced as a status (Vue
+/// `.composer-status-hint`). A phone composer draws it full width, closed by a
+/// hairline like the reply strip.
+class _ComposerStatusHint extends StatelessWidget {
+  const _ComposerStatusHint({required this.text, required this.flush});
+
+  final String text;
+  final bool flush;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    return Semantics(
+      key: const ValueKey('composer-status-hint'),
+      container: true,
+      liveRegion: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: EdgeInsets.symmetric(
+          horizontal: flush ? FlareSizes.spacingLg : FlareSizes.spacingSm,
+          vertical: FlareSizes.spacingXs,
+        ),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.borderPrimary)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: FlareSizes.spacingSm,
+              height: FlareSizes.spacingSm,
+              decoration: BoxDecoration(
+                color: colors.warning,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: FlareSizes.spacingSm),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: colors.warningText,
+                  fontSize: FlareSizes.fontSizeSm,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

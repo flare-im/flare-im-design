@@ -460,7 +460,7 @@
           ]
         },
         "flutter": {
-          "file": "packages/flutter-im-ui/lib/src/components/flare_composer.dart",
+          "file": "packages/flutter-im-ui/lib/src/components/flare_composer_layout.dart",
           "require": [
             "FlareSizes.componentComposerActionWidth"
           ],

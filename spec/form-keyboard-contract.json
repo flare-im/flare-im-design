@@ -57,7 +57,7 @@
   },
   "composers": {
     "note": "The send path must ask the contract rather than re-deciding. A composer that reads the composition flag itself is how the rule drifts per platform.",
-    "vue": { "file": "packages/vue-im-ui/src/components/composer/EnhancedComposer.vue", "test": "packages/vue-im-ui/src/components/composer/EnhancedComposer.test.ts" },
+    "vue": { "file": "packages/vue-im-ui/src/components/composer/enhanced/useComposerKeyboard.ts", "test": "packages/vue-im-ui/src/components/composer/EnhancedComposer.test.ts" },
     "flutter": { "file": "packages/flutter-im-ui/lib/src/components/flare_composer.dart", "test": "packages/flutter-im-ui/test/composer_ime_test.dart" }
   }
 }

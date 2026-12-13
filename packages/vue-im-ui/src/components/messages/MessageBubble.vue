@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, h, ref, useId, type FunctionalComponent } from "vue";
+import { computed, getCurrentInstance, h, ref, type FunctionalComponent } from "vue";
 import type { FlareConversationKind } from "../../shared/contracts/conversation";
 import type { MessageMediaDownloadUiState } from "../../shared/contracts/media";
 import { EllipsisHorizontalOutline } from "../../shared/icon-glyphs";
 import { NIcon } from "naive-ui";
-import type { DropdownOption } from "naive-ui";
 import { messageContentTypeForUi } from "../../utils/messageContent";
-import { avatarTint } from "../../shared/avatar-tint";
 import { useLongPress } from "../../composables/useLongPress";
 import { useMessageMenuInteraction } from "../../composables/chat/useMessageMenuInteraction";
 import MessageContentView from "./MessageContentView.vue";
@@ -14,33 +12,25 @@ import type { FlareLocationValue } from "../../shared/contracts/location";
 import MessageBubbleHoverToolbar from "./MessageBubbleHoverToolbar.vue";
 import MessageMenu from "./MessageMenu.vue";
 import MessageMeta from "./MessageMeta.vue";
-import FlareReactionSummary from "./FlareReactionSummary.vue";
-import { injectTimelineFocus, messageTakesFocus } from "./timelineFocus";
+import { messageTakesFocus } from "./timelineFocus";
+import { useMessageBubbleCardQuote } from "./useMessageBubbleCardQuote";
+import { useMessageBubbleFocus } from "./useMessageBubbleFocus";
 import { useMessageBubbleMediaAction } from "./useMessageBubbleMediaAction";
+import { useMessageBubbleMeta } from "./useMessageBubbleMeta";
+import { useMessageBubbleReactions } from "./useMessageBubbleReactions";
+import { useMessageBubbleRow } from "./useMessageBubbleRow";
 import { resolveMessageId, type MessageLike } from "../../shared/contracts/messageRow";
-import {
-  isMessageMenuActionEnabled,
-  mergeMessageMenuConfig,
-  type MessageMenuConfig,
-} from "../../shared/config/messageMenu";
-import { buildMessageMenuContext, type MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
-import { MESSAGE_QUICK_REACTIONS } from "../../shared/constants/messageReactions";
+import type { MessageMenuConfig } from "../../shared/config/messageMenu";
+import type { MessageMenuExtension } from "../../utils/buildMessageMenuOptions";
 import { messageSurfaceOf } from "../../utils/messageSurface";
 import { previewTextFromMessageContent } from "../../utils/messagePreview";
-import { provideFlareMessageQuote, useFlareMessageRenderers } from "../../shared/message-renderers";
+import { useFlareMessageRenderers } from "../../shared/message-renderers";
 import MessageCardQuote from "./MessageCardQuote.vue";
 import { resolveMessageStatus } from "../../utils/messageStatus";
 import {
   flareMessageBubbleTone,
-  flareMessageMetaPlacement,
-  flareMessageMetaTone,
   type FlareMessageSurface,
 } from "../../shared/contracts/message-surface";
-import {
-  flareMessageAccessibilityLabel,
-  flareMessageReceiptPresentation,
-} from "../../shared/contracts/message-receipt";
-import { formatMessageTime } from "../../shared/timeline-label";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import type {
   FlareMessageGroupPosition,
@@ -154,34 +144,15 @@ const systemText = computed(() => previewTextFromMessageContent(
 ));
 const isRecalled = computed(() => props.message.isRecalled || isDeleted.value);
 const deliveryStatus = computed(() => resolveMessageStatus(props.message));
-const reactions = computed(() =>
-  (isRecalled.value ? [] : props.message.reactions ?? []).map((reaction) => ({
-    ...reaction,
-    reactedBySelf: reaction.selected,
-  })),
-);
 const messageRenderers = useFlareMessageRenderers();
 // The surface (C1): bubble, bareMedia (the media is the surface), card (the content's own shell is the surface: no
 // bubble background, border, padding or tail around it) or centered (a notice line).
 const surface = computed<FlareMessageSurface>(() => props.surface ?? messageSurfaceOf(props.message, messageRenderers));
 const isChromelessMedia = computed(() => surface.value === "bareMedia");
 const isChromelessCard = computed(() => surface.value === "card");
-// A card that replies keeps its surface and draws the quote inside its shell, at the top: a shell that knows how
-// (PluginView) claims it; for the others the row draws the same strip on top of the card.
-const cardQuoteClaimed = ref(false);
-const hasCardQuote = computed(() =>
-  isChromelessCard.value && Boolean(props.message.replyTo?.trim() || props.message.quotePreview?.trim()),
-);
-function locateCardQuote(): (() => void) | undefined {
-  const target = props.message.replyTo?.trim();
-  if (!target || props.quoteLocatable === false || props.multiSelectMode) return undefined;
-  return () => emit("locate-message", target);
-}
-provideFlareMessageQuote({
-  active: () => hasCardQuote.value,
-  preview: () => props.message.quotePreview?.trim() ?? "",
-  locate: locateCardQuote,
-  claim: () => { cardQuoteClaimed.value = true; },
+const { cardQuoteClaimed, hasCardQuote, locateCardQuote } = useMessageBubbleCardQuote(props, {
+  isChromelessCard,
+  onLocate: (target) => emit("locate-message", target),
 });
 // The id a custom renderer is handed: the server id the SDK and plugins key by, else the client id.
 const rendererMessageId = computed(() => props.message.serverId || props.message.clientMsgId);
@@ -202,25 +173,10 @@ const messageExtraForContent = computed(() => ({
   // Lets text bodies tell a mention of the reader from other mentions.
   currentUserId: props.currentUserId,
 }));
-const senderLabel = computed(
-  () =>
-    props.message.senderDisplayName?.trim() ||
-    props.message.senderId ||
-    t("composer.replyFallback"),
-);
-const senderAvatarUrl = computed(
-  () => props.message.senderAvatar?.trim() || "",
-);
-const senderInitial = computed(() => {
-  const source = senderLabel.value.trim() || props.message.senderId || "?";
-  return Array.from(source)[0]?.toUpperCase() ?? "?";
-});
-// Same deterministic pastel FlareAvatar uses, seeded by the display name — so a
-// sender's bubble avatar matches their avatar in the list + chat header (was a
-// fixed blue-cyan gradient for everyone).
-const senderTint = computed(() =>
-  avatarTint(props.message.senderDisplayName || props.message.senderId),
-);
+const {
+  senderLabel, senderAvatarUrl, senderInitial, senderTint, groupPosition, isGroupStart, isGroupEnd, rowPresentation,
+  showSenderMeta, showSenderAvatar, canOpenSender, reserveAvatarSpace, showSelectControl,
+} = useMessageBubbleRow(props, { t, surface, isSystemLike, isRecalled });
 const recalledHint = computed(() => {
   if (isDeleted.value) return t("message.deleted");
   if (props.self) return t("message.recalledSelf");
@@ -229,54 +185,12 @@ const recalledHint = computed(() => {
   }
   return t("message.recalledPeer");
 });
-const messageTimeText = computed(() =>
-  timeText(props.message.createdAt || props.message.clientCreatedAt),
-);
-const groupPosition = computed(() => props.groupPosition ?? "single");
-const isGroupStart = computed(() => groupPosition.value === "single" || groupPosition.value === "first");
-const isGroupEnd = computed(() => groupPosition.value === "single" || groupPosition.value === "last");
-const rowPresentation = computed<FlareMessageRowPresentation>(() => props.rowPresentation ?? ({
-  showAvatar: false,
-  reserveAvatarSpace: false,
-  showSenderName: false,
-  avatarPlacement: props.self ? "trailing" : "leading",
-  tail: surface.value === "bubble" && isGroupEnd.value,
-}));
-const showSenderMeta = computed(
-  () =>
-    !isSystemLike.value
-    && !isRecalled.value
-    && !props.multiSelectMode
-    && rowPresentation.value.showSenderName,
-);
-const showSenderAvatar = computed(
-  () =>
-    !isSystemLike.value
-    && !isRecalled.value
-    && !props.multiSelectMode
-    && rowPresentation.value.showAvatar,
-);
-const canOpenSender = computed(() => Boolean(props.interactiveSenderAvatar && props.message.senderId));
-const reserveAvatarSpace = computed(() =>
-  !isSystemLike.value && !isRecalled.value && !props.multiSelectMode && rowPresentation.value.reserveAvatarSpace,
-);
-const showMessageStatus = computed(() => {
-  if (!props.self || isSystemLike.value || isRecalled.value) return false;
-  return true;
+const {
+  messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, metaTone, readSummary,
+  bubbleA11yLabel,
+} = useMessageBubbleMeta(props, {
+  t, locale, surface, contentType, deliveryStatus, isFailed, isSystemLike, isRecalled, isEdited, messagePinned, senderLabel,
 });
-const messageEphemeral = computed(() => {
-  const value = props.message.attributes?.ephemeralState;
-  return value === "readOnce" || value === "burnAfterRead" || value === "expired" ? value : "none";
-});
-const showReactionFooter = computed(() => !isSystemLike.value && reactions.value.length > 0);
-const showMessageMeta = computed(() => Boolean(messageTimeText.value || isEdited.value || messagePinned.value || messageEphemeral.value !== "none" || showMessageStatus.value));
-// A failed delivery needs a visible recovery key on the original message.
-const metaPlacement = computed(() => isFailed.value && showMessageStatus.value ? "below" : flareMessageMetaPlacement(surface.value, contentType.value));
-const metaTone = computed(() => flareMessageMetaTone(metaPlacement.value, Boolean(props.self), deliveryStatus.value));
-// The SDK's read summary belongs to the viewer's own group messages only (C3).
-const readSummary = computed(() =>
-  props.self && props.conversationKind === "group" ? props.message.readSummary : undefined,
-);
 // Retry and the read summary are keys only while the host listens for them (listeners are read at render).
 const metaListeners = computed(() => {
   const listeners = bubbleInstance?.vnode.props;
@@ -301,78 +215,20 @@ const uploadProgressOnMedia = computed(() =>
   ["image", "image_group", "video"].includes(contentType.value),
 );
 
-const showSelectControl = computed(
-  () => Boolean(props.multiSelectMode) && !isSystemLike.value && !isRecalled.value,
-);
-
 const showMenuChrome = computed(
   () => !props.multiSelectMode && messageTakesFocus(props.message),
 );
 
 const bubbleKeyboardEnabled = computed(() => showMenuChrome.value);
 
-// In a message list only one bubble takes Tab (see timelineFocus.ts); the hover controls repeat
-// what the menu offers, so there they join the Tab sequence only while focus is inside this message.
-const timelineFocus = injectTimelineFocus();
-const rowFocused = ref(false);
-const bubbleBodyId = `flare-message-body-${useId()}`;
-const bubbleTabindex = computed(() => {
-  if (!bubbleKeyboardEnabled.value) return undefined;
-  return !timelineFocus || timelineFocus.target.value === messageId() ? 0 : -1;
+const { bubbleBodyId, bubbleTabindex, hoverControlsTabbable, onRowFocusin, onRowFocusout, onBubbleKeydown } =
+  useMessageBubbleFocus({ messageId, keyboardEnabled: bubbleKeyboardEnabled, openMenu: openTouchMenu });
+
+const { showReactionFooter, ReactionFooter, reactionPickerOptions, onReactionSelect } = useMessageBubbleReactions(props, {
+  isSystemLike, isRecalled, isChromelessCard, showMenuChrome, showMessageMeta, messageTimeText, isEdited, messagePinned,
+  messageEphemeral, showMessageStatus, deliveryStatus, metaPlacement, readSummary, metaListeners,
+  onReact: (emoji) => emit("react", messageId(), emoji),
 });
-const hoverControlsTabbable = computed(() => !timelineFocus || rowFocused.value);
-
-function onRowFocusin(): void {
-  rowFocused.value = true;
-  if (bubbleKeyboardEnabled.value) timelineFocus?.activate(messageId());
-}
-
-function onRowFocusout(event: FocusEvent): void {
-  const next = event.relatedTarget as Node | null;
-  if (next && (event.currentTarget as HTMLElement).contains(next)) return;
-  rowFocused.value = false;
-}
-
-// A reaction pill toggles the viewer's reaction when reacting is on for this message (same
-// gate as the reaction picker, so a host that does not handle `react` gets display-only pills).
-const canToggleReaction = computed(
-  () =>
-    showMenuChrome.value &&
-    isMessageMenuActionEnabled(
-      mergeMessageMenuConfig(props.menuConfig),
-      "react",
-      buildMessageMenuContext(props.message, props.currentUserId),
-    ),
-);
-
-// Both menu layouts use the same footer, so reaction and metadata actions
-// stay in the same order on desktop and touch.
-const ReactionFooter = () => h(
-  FlareReactionSummary,
-  {
-    class: {
-      "message-reactions": true,
-      "message-reactions--two-chips": !isChromelessCard.value && reactions.value.length > 1,
-    },
-    reactions: reactions.value,
-    readOnly: !canToggleReaction.value,
-    hideAdd: true,
-    onToggle: (emoji: string) => emit("react", messageId(), emoji),
-  },
-  {
-    trailing: () => showMessageMeta.value ? h(MessageMeta, {
-      timestamp: messageTimeText.value,
-      edited: isEdited.value,
-      pinned: messagePinned.value,
-      ephemeral: messageEphemeral.value,
-      status: showMessageStatus.value ? deliveryStatus.value : undefined,
-      tone: "default",
-      placement: metaPlacement.value === "inline" ? "bubbleFooter" : metaPlacement.value,
-      readSummary: readSummary.value,
-      ...metaListeners.value,
-    }) : null,
-  },
-);
 
 const { mediaHoverAction, mediaActionClassNames, fileInlineMediaAction } = useMessageBubbleMediaAction(props, {
   contentType,
@@ -424,14 +280,6 @@ const dropdownPlacement = computed(() =>
   profile.value.mode === "tablet" ? "right-start" : "bottom-start",
 );
 
-// Reaction quick-set — shared with the mobile long-press sheet so PC hover and
-// mobile show the exact same emoji (single source: MESSAGE_QUICK_REACTIONS).
-const reactionPickerOptions: DropdownOption[] = MESSAGE_QUICK_REACTIONS.map((emoji) => ({
-  label: emoji,
-  key: emoji,
-  icon: () => h("span", { style: "font-size:16px" }, emoji),
-}));
-
 useLongPress(bubbleAnchorRef, {
   enabled: () => showMenuChrome.value && profile.value.enableLongPress,
   delayMs: () => profile.value.longPressMs,
@@ -439,14 +287,6 @@ useLongPress(bubbleAnchorRef, {
     menuRef.value?.openMenu();
   },
 });
-
-function timeText(timestamp: number): string {
-  return timestamp ? formatMessageTime(timestamp, locale.value) : "";
-}
-
-function onReactionSelect(emoji: string): void {
-  emit("react", messageId(), emoji);
-}
 
 function openTouchMenu(): void {
   menuRef.value?.openMenu();
@@ -456,39 +296,6 @@ function emitMediaHoverAction(): void {
   const model = mediaHoverAction.value;
   if (!model?.action) return;
   emit("mediaAction", messageId(), model.action);
-}
-
-function onBubbleKeydown(event: KeyboardEvent): void {
-  if (!bubbleKeyboardEnabled.value || event.target !== event.currentTarget) return;
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    openTouchMenu();
-  }
-}
-
-/** The row's reading unit (spec/message-receipt-vectors.json accessibility): sender, summary, time, status. */
-function bubbleA11yLabel(): string {
-  let status = "";
-  if (showMessageStatus.value) {
-    const receipt = flareMessageReceiptPresentation({
-      conversationKind: props.conversationKind,
-      self: true,
-      status: deliveryStatus.value,
-      readSummary: readSummary.value,
-    });
-    if (receipt.summary) {
-      status = receipt.summary.allRead
-        ? t("message.readSummaryAllRead")
-        : t("message.readSummaryUnread", { count: receipt.summary.count ?? 0 });
-    } else {
-      status = deliveryStatus.value === "failed" ? t("message.sendFailedRetry") : t(`message.${deliveryStatus.value}`);
-    }
-  }
-  const summary = previewTextFromMessageContent(props.message.content, locale.value) || props.message.textPreview || "";
-  return flareMessageAccessibilityLabel(
-    [senderLabel.value, summary, timeText(props.message.createdAt || props.message.clientCreatedAt), status],
-    locale.value,
-  );
 }
 
 // In multi-select the content is inert and the whole row is the target: a tap anywhere toggles the selection.

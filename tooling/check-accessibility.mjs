@@ -140,7 +140,7 @@ const FOCUS_OUTLINE_VARS = new Set(["--flare-color-border-selected", "--studio-f
 // White, on the two surfaces that float over arbitrary media (photo viewer, call
 // chrome), where a violet ring has no defined backdrop to contrast against.
 const FOCUS_OUTLINE_ON_MEDIA = new Set([
-  "packages/vue-im-ui/src/components/message-preview/ImagePreviewModal.vue",
+  "packages/vue-im-ui/src/components/message-preview/image-preview-modal.css",
   "packages/vue-im-ui/src/components/call/FlareCallControls.vue",
 ]);
 function styleFiles(directory) {
