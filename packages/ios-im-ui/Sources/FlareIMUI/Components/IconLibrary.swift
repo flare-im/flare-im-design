@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Ordered list of the 113 semantic icon names supported by `IconView`.
+/// Ordered list of the semantic icon names supported by `IconView`.
 public let flareIconNames: [String] = [
     "search", "send", "more", "back", "close",
     "check", "add", "remove", "edit", "delete",
@@ -27,7 +27,7 @@ public let flareIconNames: [String] = [
     // Media
     "play", "pause", "expand", "collapse", "zoom-in", "zoom-out", "rotate",
     // Members
-    "group", "admin", "remove-member", "transfer-owner", "silence", "report",
+    "group", "admin", "remove-member", "transfer-owner", "silence", "report", "reports",
     // General
     "chevron-up", "chevron-left", "keyboard", "mini-app",
     "pin-self", "diagnostics", "card", "id", "join-request", "storage",
@@ -36,6 +36,8 @@ public let flareIconNames: [String] = [
     "locate",
     // The wallet entry of the 我 page (a plugin's account entry).
     "wallet", "scan", "flashlight", "chart", "gift",
+    "images", "key", "sliders", "help", "tags", "compose", "cloud-off",
+    "message-circle-plus", "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
 ]
 
 /// Maps each semantic icon name to the closest SF Symbol name. Every symbol is in the SF Symbols
@@ -92,10 +94,24 @@ public let flareIconMap: [String: String] = [
     "eye-off": "eye.slash",
     "lock": "lock",
     "qr": "qrcode",
-    "scan": "viewfinder",
+    "scan": "qrcode.viewfinder",
     "flashlight": "flashlight.on.fill",
     "chart": "chart.bar",
     "gift": "gift",
+    "images": "photo.on.rectangle",
+    "key": "key",
+    "sliders": "slider.horizontal.3",
+    "help": "questionmark.circle",
+    "tags": "tag",
+    "compose": "square.and.pencil",
+    "cloud-off": "icloud.slash",
+    "message-circle-plus": "plus.bubble",
+    "globe": "globe",
+    "flag": "flag",
+    "user-round": "person",
+    "smile": "face.smiling",
+    "list-filter": "line.3.horizontal.decrease",
+    "pencil-line": "pencil.line",
     "chats": "bubble.left.and.bubble.right",
     "moments": "safari",
     "block": "nosign",
@@ -120,7 +136,9 @@ public let flareIconMap: [String: String] = [
     "mention": "at",
     // SF Symbols has no double check; an opened envelope reads as "read".
     "read": "envelope.open",
-    "mark": "flag",
+    // The kit draws the bookmark with a plus (``FlareBookmarkAddIcon``), as the other kits do; SF Symbols has none,
+    // so the stand-in for a raw `Image(systemName:)` is the filled bookmark, unlike `pin-self`'s outline.
+    "mark": "bookmark.fill",
     // The kit draws the "T" (``FlareRichTextIcon``); `textformat` is a localized glyph, so the stand-in for a raw
     // `Image(systemName:)` is the plain letter in a square.
     "rich-text": "t.square",
@@ -150,7 +168,8 @@ public let flareIconMap: [String: String] = [
     // A member who cannot speak. SF Symbols has no slashed speech bubble; a silenced voice waveform
     // is the same concept and stays apart from `speaker-off` (audio output) and `mic-off`.
     "silence": "waveform.slash",
-    "report": "exclamationmark.octagon",
+    "report": "flag",
+    "reports": "exclamationmark.octagon",
     "chevron-up": "chevron.up",
     "chevron-left": "chevron.left",
     "keyboard": "keyboard",
@@ -179,9 +198,8 @@ let flareIconFloorSymbols: [String: String] = [
     "wallet": "creditcard",
 ]
 
-/// The names the kit draws itself rather than with an SF Symbol: ``FlareIconImage`` draws them, and the symbol in
-/// ``flareIconMap`` is only the stand-in for a raw `Image(systemName:)`.
-let flareKitGlyphNames: Set<String> = ["red-packet", "rich-text"]
+/// Names with custom drawing or transforms owned by ``FlareIconImage``.
+let flareKitGlyphNames: Set<String> = ["send", "red-packet", "rich-text", "mark"]
 
 /// A semantic icon at `size`: the registry's SF Symbol, or for a kit-drawn name (``flareKitGlyphNames``) the kit's
 /// own line glyph in a `size` square. Either takes the foreground colour, as a symbol does. Controls that draw a
@@ -191,12 +209,53 @@ struct FlareIconImage: View {
     let size: CGFloat
     var weight: Font.Weight = .regular
 
+    /// Flutter's glyph size is a square canvas. SF Symbol point sizes
+    /// describe the font, so wide symbols otherwise push the next label over.
+    static func symbol(_ name: String, size: CGFloat, weight: Font.Weight = .regular) -> some View {
+        let fraction: CGFloat
+        switch name {
+        case "chevron-right", "chevron-left", "chevron-down", "chevron-up": fraction = 0.5
+        case "close", "add", "more": fraction = 0.67
+        default: fraction = 20 / 24
+        }
+        let ink = size * fraction
+        return Image(systemName: flareIconSymbol(name))
+            .resizable()
+            .scaledToFit()
+            .fontWeight(weight)
+            .frame(width: ink, height: ink)
+            .rotationEffect(.degrees(name == "pin" ? 45 : 0))
+            .frame(width: size, height: size)
+    }
+
     var body: some View {
         switch name {
+        case "send":
+            // Rotate the northeast-pointing symbol first, then mirror the horizontal plane for RTL.
+            Self.symbol(name, size: size, weight: weight)
+                .rotationEffect(.degrees(45))
+                .environment(\.layoutDirection, .leftToRight)
+                .flipsForRightToLeftLayoutDirection(true)
         case "red-packet": FlareRedPacketIcon().frame(width: size, height: size)
         case "rich-text": FlareRichTextIcon().frame(width: size, height: size)
-        default: Image(systemName: flareIconSymbol(name)).font(.system(size: size, weight: weight))
+        case "mark": FlareBookmarkAddIcon(size: size, weight: weight)
+        default:
+            Self.symbol(name, size: size, weight: weight)
         }
+    }
+}
+
+/// `mark`: the bookmark with a plus that Flutter's `bookmark_add` and Lucide's `BookmarkPlus` draw, built from the
+/// outline bookmark symbol with a plus inside its body.
+struct FlareBookmarkAddIcon: View {
+    let size: CGFloat
+    var weight: Font.Weight = .regular
+
+    var body: some View {
+        Image(systemName: "bookmark")
+            .font(.system(size: size, weight: weight))
+            .overlay(Image(systemName: "plus").font(.system(size: size * 0.4, weight: weight)).offset(y: -size * 0.06))
+            .accessibilityHidden(true)
     }
 }
 
@@ -389,8 +448,7 @@ public struct IconView: View {
                 .accessibilityLabel(accessibilityLabel ?? "")
                 .accessibilityHidden(accessibilityLabel == nil)
         } else if let name = flareIconNameOrFallback(name) {
-            Image(systemName: flareIconSymbol(name))
-                .font(.system(size: size))
+            FlareIconImage.symbol(name, size: size)
                 .foregroundColor(tint)
                 .accessibilityLabel(accessibilityLabel ?? "")
                 .accessibilityHidden(accessibilityLabel == nil)

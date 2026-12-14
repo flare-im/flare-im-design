@@ -1,6 +1,9 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -36,20 +39,57 @@ class ComposerLayoutTest {
         }
     }
 
-    @Test fun thePanelTouchesItsOwnTriggerAndFitsInsideBothWindowEdges() {
-        val safe = IntRect(20, 40, 980, 740)
-        val emoji = IntRect(100, 680, 134, 714)
-        val more = IntRect(900, 630, 934, 664)
-        assertEquals(IntRect(20, 380, 420, 680), composerPanelBounds(emoji, safe, 400, 300))
-        assertEquals(IntRect(560, 330, 980, 630), composerPanelBounds(more, safe, 420, 300))
-        assertEquals(IntRect(307, 300, 707, 600), composerPanelBounds(IntRect(490, 600, 524, 634), safe, 400, 300))
+    @Test fun bothPanelsAlignInsideTheConversationAndClearTheComposer() {
+        val safe = IntRect(20, 40, 1400, 900)
+        val composer = IntRect(400, 839, 1400, 900)
+        with(Density(1f)) {
+            assertEquals(IntRect(990, 40, 1390, 833), composerPanelBounds(composer, safe, false, LayoutDirection.Ltr))
+            assertEquals(IntRect(950, 40, 1350, 833), composerPanelBounds(composer, safe, true, LayoutDirection.Ltr))
+            assertEquals(IntRect(410, 40, 810, 833), composerPanelBounds(composer, safe, false, LayoutDirection.Rtl))
+            assertEquals(IntRect(450, 40, 850, 833), composerPanelBounds(composer, safe, true, LayoutDirection.Rtl))
+        }
+    }
+
+    @Test fun theGapFollowsTheTopOfAnExpandedComposerAtDisplayDensity() {
+        val safe = IntRect(0, 0, 2800, 1800)
+        val composer = IntRect(300, 1270, 2300, 1800)
+        with(Density(2f)) {
+            val emoji = composerPanelBounds(composer, safe, true, LayoutDirection.Ltr)
+            val more = composerPanelBounds(composer, safe, false, LayoutDirection.Ltr)
+            assertEquals(12, composer.top - emoji.bottom)
+            assertEquals(emoji.bottom, more.bottom)
+            assertEquals(20, composer.right - more.right)
+        }
     }
 
     @Test fun panelsShrinkForInsetsShortWindowsAndTheKeyboard() {
         val safe = IntRect(12, 48, 324, 260)
-        for (width in listOf(400, 420)) {
-            assertEquals(safe, composerPanelBounds(IntRect(280, 280, 314, 314), safe, width, 300))
-            assertEquals(IntRect(12, 48, 324, 170), composerPanelBounds(IntRect(60, 170, 94, 204), safe, width, 300))
+        for (direction in LayoutDirection.entries) {
+            fun panel(top: Int) = Density(1f).composerPanelBounds(IntRect(0, top, 336, top + 34), safe, false, direction)
+            assertEquals(IntRect(22, 48, 314, 260), panel(280))
+            assertEquals(IntRect(22, 48, 314, 164), panel(170))
+            assertEquals(0, panel(50).height)
+        }
+    }
+
+    @Test fun onlyTheOpenDesktopPanelKeyGetsAFillAndItsGlyphStaysMute() {
+        for (colors in listOf(FlareColors.Light, FlareColors.Dark)) {
+            for (open in listOf("emoji", "more", "richText")) {
+                val keys = composerToolKeys(
+                    FlareStrings(), disabled = false, canEmoji = true, canVoice = true, canImage = true, canMore = true,
+                    richMode = open == "richText", panelOpen = open == "more", emojiOpen = open == "emoji",
+                )
+                for (key in keys) {
+                    val desktop = composerToolColors(key, compact = false, colors)
+                    assertEquals(if (key.id == open) colors.bgHover else Color.Transparent, desktop.fill)
+                    assertEquals(colors.textSecondary, desktop.glyph)
+                    val phone = composerToolColors(key, compact = true, colors)
+                    assertEquals(Color.Transparent, phone.fill)
+                    assertEquals(if (key.id == open && open != "more") colors.primary else colors.textSecondary, phone.glyph)
+                }
+                val disabled = composerToolColors(keys.single { it.id == open }.copy(enabled = false), false, colors)
+                assertEquals(ComposerToolColors(colors.textDisabled, Color.Transparent), disabled)
+            }
         }
     }
 

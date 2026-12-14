@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance } from "vue";
+import { flareDesignTokens } from "@flareim/design-tokens";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareCheckbox from "../form/FlareCheckbox.vue";
+import FlareIcon from "../general/FlareIcon.vue";
 import type { FlareContact } from "../../shared/contracts";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
+
+/** A directory row's avatar (`component.listAvatarSize`, 35). */
+const AVATAR_SIZE = parseFloat(flareDesignTokens.sizes.component.listAvatarSize);
 
 const props = withDefaults(
   defineProps<{
@@ -19,8 +25,10 @@ const props = withDefaults(
      * 用户看不出左边哪一行对应右边那一屏。会话行早就有这个态(activeId)。
      */
     current?: boolean;
+    /** The row stands for a group (a search match): its avatar is the group's rounded square. */
+    group?: boolean;
   }>(),
-  { showPresence: false, selectable: false, selected: false, current: false },
+  { showPresence: false, selectable: false, selected: false, current: false, group: false },
 );
 const emit = defineEmits<{ (e: "select"): void; (e: "toggleSelect"): void }>();
 // A row is drawn inside lists a host may mount without the provider, so the words are optional.
@@ -31,13 +39,17 @@ const relationTag = computed(() => {
   return relation && relation !== "none" ? t(`relationTag.${relation}`) : "";
 });
 
+/** The quiet end hint of a directory row: the person's tags, never the signature (the row has one line). */
+const hint = computed(() => props.item.tags?.map(tag => tag.trim()).filter(Boolean).join("、") ?? "");
+const { isH5 } = useFlareAdaptiveSafe();
+
 // A plain row is a button only when someone handles `select`; otherwise it is display-only.
 const instance = getCurrentInstance();
 const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
 </script>
 
 <template>
-  <div class="flare-contact-item" :class="{ 'is-selectable': selectable, 'is-current': current }" :aria-current="current ? 'true' : undefined">
+  <div class="flare-contact-item" :class="{ 'is-selectable': selectable, 'is-current': current, 'is-phone': isH5 }" :aria-current="current ? 'true' : undefined">
     <!-- The checkbox is the row's one focus stop, named by the contact; the whole row is its label. -->
     <FlareCheckbox
       v-if="selectable"
@@ -46,11 +58,8 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
       :aria-label="item.name"
       @update:model-value="emit('toggleSelect')"
     >
-      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :size="40" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
-      <span class="flare-contact-item__body">
-        <span class="flare-contact-item__name" :title="item.name">{{ item.name }}</span>
-        <span v-if="item.signature" class="flare-contact-item__sig">{{ item.signature }}</span>
-      </span>
+      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :size="AVATAR_SIZE" :group="group" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
+      <span class="flare-contact-item__name" :title="item.name">{{ item.name }}</span>
     </FlareCheckbox>
     <component
       :is="interactive ? 'button' : 'div'"
@@ -60,11 +69,10 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
       :class="{ 'is-interactive': interactive }"
       @click="interactive && emit('select')"
     >
-      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :size="40" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
-      <span class="flare-contact-item__body">
-        <span class="flare-contact-item__name" :title="item.name">{{ item.name }}</span>
-        <span v-if="item.signature" class="flare-contact-item__sig">{{ item.signature }}</span>
-      </span>
+      <FlareAvatar :user-id="item.id" :display-name="item.name" :avatar-url="item.avatarUrl" :size="AVATAR_SIZE" :group="group" :presence="showPresence ? item.presence : undefined" :aria-hidden="!showPresence || undefined" />
+      <span class="flare-contact-item__name" :title="item.name">{{ item.name }}</span>
+      <span v-if="hint" class="flare-contact-item__hint" :title="hint">{{ hint }}</span>
+      <span v-if="interactive && !$slots.trailing" class="flare-contact-item__chev" aria-hidden="true"><FlareIcon name="chevron-right" size="sm" /></span>
     </component>
     <span v-if="relationTag" class="flare-contact-item__relation">{{ relationTag }}</span>
     <!-- Row-end content (a status, an action): its own focus stops, and its clicks never reach the row. -->
@@ -75,28 +83,32 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
 <style scoped>
 .flare-contact-item.is-current { background: var(--flare-color-bg-selected); }
 .flare-contact-item.is-current .flare-contact-item__name { color: var(--flare-color-primary-text); font-weight: 600; }
+/* A directory row (the prototype's `.row`): full-bleed, 18 inset, a 35 avatar, one line of name, a chevron. */
 .flare-contact-item {
   display: flex;
   align-items: center;
   width: 100%;
-  border-radius: var(--flare-size-radius-lg);
+  background: var(--flare-color-bg-primary);
 }
 .flare-contact-item__main {
   box-sizing: border-box;
   flex: 1;
   min-width: 0;
+  min-height: var(--flare-size-component-list-row-min-height);
   display: flex;
   align-items: center;
-  gap: var(--flare-size-spacing-md);
-  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-2md);
+  gap: var(--flare-size-spacing-2md);
+  padding: var(--flare-size-spacing-md) var(--flare-size-layout-control-pad-xmd);
   border: 0;
   background: transparent;
   color: inherit;
   text-align: left;
   font: inherit;
-  border-radius: var(--flare-size-radius-lg);
+  font-size: var(--flare-text-list-row-font-size);
+  line-height: var(--flare-text-list-row-line-height);
   transition: background var(--flare-transition-fast);
 }
+.is-phone .flare-contact-item__main { gap: var(--flare-size-spacing-2sm); font-size: var(--flare-text-list-row-mobile-font-size); }
 .flare-contact-item__main.is-interactive,
 .flare-contact-item.is-selectable .flare-contact-item__main { cursor: pointer; }
 .flare-contact-item__main.is-interactive:hover,
@@ -108,39 +120,34 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
   outline: 2px solid var(--flare-color-border-selected);
   outline-offset: -2px;
 }
-/* A selectable row is the kit checkbox: its label wraps avatar + text and takes the row width so the text can truncate. */
-.flare-contact-item.is-selectable .flare-contact-item__main {
-  display: flex;
-  gap: var(--flare-size-spacing-md);
-}
+/* A selectable row is the kit checkbox: its label wraps avatar + name and takes the row width so the name can truncate. */
 .flare-contact-item.is-selectable :deep(.flare-checkbox__label) {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--flare-size-spacing-md);
-}
-.flare-contact-item__body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  gap: inherit;
 }
 .flare-contact-item__name {
+  flex: 1;
+  min-width: 0;
   color: var(--flare-color-text-primary);
-  font-size: var(--flare-size-font-size-lg);
-  font-weight: 500;
+  font-weight: var(--flare-text-list-row-weight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.flare-contact-item__sig {
-  font-size: var(--flare-size-font-size-sm);
-  color: var(--flare-color-text-tertiary);
+.flare-contact-item__hint {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  font-size: var(--flare-size-font-size-md);
+  color: var(--flare-color-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 240px;
 }
+.flare-contact-item__chev { flex: none; display: inline-flex; line-height: 1; color: var(--flare-color-text-secondary); }
 /* The relationship, said once and quietly: it is context for the name, not an action. */
 .flare-contact-item__relation {
   flex: none;
@@ -157,7 +164,7 @@ const interactive = computed(() => Boolean(instance?.vnode.props?.onSelect));
   display: flex;
   align-items: center;
   gap: var(--flare-size-spacing-sm);
-  padding-inline-end: 14px;
+  padding-inline-end: var(--flare-size-layout-control-pad-xmd);
 }
 @media (prefers-reduced-motion: reduce) { .flare-contact-item__main { transition: none; } }
 </style>

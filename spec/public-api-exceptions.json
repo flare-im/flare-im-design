@@ -5,7 +5,8 @@
     "flareIconNames": "The ordered icon-name list of FlareIcon, for pickers and docs.",
     "flareIconNameOrFallback": "FlareIcon's resolver for an icon name that arrives as data (a plugin, the SDK, host configuration): the name itself when the table has it, `plugin` for any other name (a development build warns once per name), null for none (spec/me-menu-vectors.json iconFallback).",
     "FLARE_ICON_FALLBACK": "The glyph name FlareIcon draws for a name outside the table (`plugin`).",
-    "FlareIconName": "Type of the icon names above."
+    "FlareIconName": "Type of the icon names above.",
+    "flareTileTone": "FlareIconTile's tone rule: the tile colour pair (`tile.<tone>.*` tokens) a registry icon name takes (green, blue, amber, orange, red, violet)."
   },
   "pendingMerge": [],
   "nativeCompanions": {

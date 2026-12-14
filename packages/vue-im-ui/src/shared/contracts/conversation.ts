@@ -21,7 +21,7 @@ export interface FlareConversationRowModel {
   id: string;
   displayName?: string;
   avatarUrl?: string;
-  /** `"group"` puts the group mark on the row's avatar. */
+  /** `"group"` draws the row's avatar as a group's rounded square. */
   kind?: FlareConversationKind;
   updatedAt?: number | string;
   /** Host-formatted, locale/timezone-aware time; preferred over updatedAt. */

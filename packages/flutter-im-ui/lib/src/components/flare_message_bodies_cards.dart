@@ -66,7 +66,7 @@ class FlareLocationMessage extends StatelessWidget {
         width: mapSize.width,
         decoration: BoxDecoration(
           color: c.bgPrimary,
-          border: Border.all(color: c.borderSecondary),
+          border: Border.all(color: c.borderPrimary),
           borderRadius: _bubbleRadius(),
         ),
         child: Column(
@@ -238,7 +238,7 @@ class FlareContactMessage extends StatelessWidget {
             ),
             if (footer != null) ...[
               const SizedBox(height: FlareSizes.spacingSm),
-              Divider(height: 1, thickness: 1, color: c.borderSecondary),
+              Divider(height: 1, thickness: 1, color: c.borderPrimary),
               const SizedBox(height: FlareSizes.spacingSm),
               Row(
                 children: [

@@ -190,9 +190,8 @@ void main() {
       expect(_pills(tester), ['2024/5/1', '2024/5/2']);
       final divider = find.byType(FlareUnreadDivider);
       expect(divider, findsOneWidget);
-      // Two unread messages from others below it; the reader's own is not
-      // counted.
-      expect(tester.widget<FlareUnreadDivider>(divider).count, 2);
+      // The kit's words, with no count.
+      expect(find.text(_strings.unreadDivider), findsOneWidget);
       final pill = tester.getRect(_lastPill(tester));
       final line = tester.getRect(divider);
       final message = tester.getRect(find.text('text b'));
@@ -200,38 +199,10 @@ void main() {
       expect(line.bottom, lessThanOrEqualTo(message.top));
     });
 
-    testWidgets('the unread divider starts a new sender run', (tester) async {
-      final base = DateTime(2024, 5, 1, 10);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: FlareMessageList(
-              messages: [
-                for (var i = 0; i < 3; i++)
-                  _msg('m$i', base.add(Duration(minutes: i))),
-              ],
-              currentUserId: 'me',
-              conversationKind: FlareConversationKind.group,
-              unreadFromId: 'm1',
-              locale: 'zh-CN',
-            ),
-          ),
-        ),
-      );
-      final positions = _topToBottom<FlareMessageBubble>(
-        tester,
-      ).map((bubble) => bubble.groupPosition).toList();
-      expect(positions, [
-        FlareMessageGroupPosition.single,
-        FlareMessageGroupPosition.first,
-        FlareMessageGroupPosition.last,
-      ]);
-    });
-
-    testWidgets('a sender run never continues across a date pill', (
+    testWidgets('every row repeats its sender across a date label', (
       tester,
     ) async {
-      // One minute apart, so only the new day separates them.
+      // One minute apart: no runs, so each group row shows its sender.
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -240,7 +211,6 @@ void main() {
                 _msg('a', DateTime(2024, 5, 1, 23, 58)),
                 _msg('b', DateTime(2024, 5, 1, 23, 59)),
                 _msg('c', DateTime(2024, 5, 2, 0, 0)),
-                _msg('d', DateTime(2024, 5, 2, 0, 1)),
               ],
               currentUserId: 'me',
               conversationKind: FlareConversationKind.group,
@@ -250,31 +220,11 @@ void main() {
         ),
       );
       expect(_pills(tester), ['2024/5/1', '2024/5/2']);
-      final positions = _topToBottom<FlareMessageBubble>(
-        tester,
-      ).map((bubble) => bubble.groupPosition).toList();
-      expect(positions, [
-        FlareMessageGroupPosition.first,
-        FlareMessageGroupPosition.last,
-        FlareMessageGroupPosition.first,
-        FlareMessageGroupPosition.last,
-      ]);
-      // The new day's first message shows its sender again in a group.
-      expect(find.text('bob'), findsNWidgets(2));
+      expect(find.text('bob'), findsNWidgets(3));
     });
 
-    testWidgets('the timeline pill is a quiet chip; a floating one keeps its '
+    testWidgets('the timeline date is plain text; a floating one keeps its '
         'surface', (tester) async {
-      BoxDecoration decoration(bool floating) {
-        final chip = find.descendant(
-          of: find.byWidgetPredicate(
-            (widget) => widget is FlareDatePill && widget.floating == floating,
-          ),
-          matching: find.byType(Container),
-        );
-        return tester.widget<Container>(chip).decoration! as BoxDecoration;
-      }
-
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -287,15 +237,14 @@ void main() {
           ),
         ),
       );
-      final colors = FlareColors.resolve(Brightness.light);
-      final quiet = decoration(false);
-      // Its ground differs from the timeline canvas (bgSecondary), so it reads
-      // as a pill (spec/message-grouping-vectors.json rules.datePill).
-      expect(quiet.color, colors.bgTertiary);
-      expect(quiet.color, isNot(colors.bgSecondary));
-      expect(quiet.border, isNull);
-      expect(quiet.boxShadow, isNull);
-      final floating = decoration(true);
+      Finder chip(String label) => find.descendant(
+        of: find.widgetWithText(FlareDatePill, label),
+        matching: find.byType(Container),
+      );
+      // rules.datePill: plain caption text with no fill.
+      expect(chip('今天'), findsNothing);
+      final floating =
+          tester.widget<Container>(chip('昨天')).decoration! as BoxDecoration;
       expect(floating.border, isNotNull);
       expect(floating.boxShadow, isNotEmpty);
     });

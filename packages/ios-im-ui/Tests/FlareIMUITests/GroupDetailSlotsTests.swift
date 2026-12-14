@@ -22,10 +22,16 @@ final class GroupDetailSlotsTests: XCTestCase {
                                       onOpenChat: { _, _ in })
         let order = try texts(detail)
         func index(_ text: String) throws -> Int { try XCTUnwrap(order.firstIndex(of: text), "\(text) is drawn") }
-        // afterInfo: after the group information section, before the next section.
-        XCTAssertLessThan(try index(copy.sectionInfo), try index("READ BAR"))
-        XCTAssertLessThan(try index(copy.members), try index("READ BAR"))
-        XCTAssertLessThan(try index("READ BAR"), try index(copy.sectionMyInGroup))
+        XCTAssertLessThan(try index(model.name), try index(copy.announcement))
+        XCTAssertLessThan(try index(copy.announcement), try index("READ BAR"))
+        XCTAssertLessThan(try index("READ BAR"), try index(copy.myNickname))
+        XCTAssertLessThan(try index(copy.myNickname), try index(copy.editName))
+        XCTAssertLessThan(try index(copy.editName), try index(copy.muteNotif))
+        XCTAssertLessThan(try index(copy.muteNotif), try index(copy.pinGroup))
+        XCTAssertEqual(copy.pinGroup, "置顶该群")
+        XCTAssertFalse(order.contains(copy.members))
+        XCTAssertTrue(try detail.inspect().findAll(FlareSectionTitle.self).isEmpty)
+        XCTAssertEqual(try detail.inspect().findAll(FlareSectionBand.self).count, 1, "only leaving has a band")
         // The footer slot follows the management actions in the scrollable content.
         XCTAssertLessThan(try index(copy.leave), try index("REPORT"))
         XCTAssertLessThan(try index("REPORT"), try index(copy.message))
@@ -33,16 +39,56 @@ final class GroupDetailSlotsTests: XCTestCase {
     }
 
     @MainActor
+    func testAnnouncementAlwaysNavigatesAndKeepsTheFullTextForReaders() throws {
+        for canEdit in [false, true] {
+            for announcement in ["", "First line\nSecond line"] {
+                let group = FlareGroupDetailModel(groupId: "g", name: "Team", announcement: announcement,
+                                                  capabilities: .init(canManageInfo: canEdit))
+                let detail = FlareGroupDetail(model: group)
+                let row = try detail.inspect().find(button: copy.announcement)
+                let symbols = try row.labelView().findAll(ViewType.Image.self).map { try $0.actualImage().name() }
+                XCTAssertEqual(symbols, [flareIconSymbol("announcement"), flareIconSymbol("chevron-right")])
+                XCTAssertEqual(detail.announcementText, announcement.isEmpty ? copy.notSet : announcement)
+                try row.tap()
+            }
+        }
+    }
+
+    @MainActor
+    func testReportRowPrecedesBandedCenteredLeaveAndEachEmitsItsOwnIntent() throws {
+        var taps = [String]()
+        let report = FlareAppStrings.zhCN.groupDetailReportGroup
+        let detail = FlareGroupDetail(model: model, onLeave: { taps.append("leave") },
+                                      extraActions: [.init(id: "report", label: report, icon: "report")],
+                                      onExtraAction: { taps.append($0) })
+        let tree = try detail.inspect()
+        XCTAssertEqual(try texts(detail).suffix(2), [report, copy.leave])
+        let flag = try tree.find(button: report)
+        XCTAssertEqual(try flag.labelView().find(ViewType.Image.self).actualImage().name(), "flag")
+        let band = try tree.find(FlareSectionBand.self).color()
+        XCTAssertEqual(try band.fixedHeight(), 8)
+        XCTAssertEqual(try band.value(), FlareColors.of(.light).bgSecondary)
+        let leave = try tree.find(button: copy.leave)
+        XCTAssertTrue(try leave.labelView().findAll(ViewType.Image.self).isEmpty)
+        let title = try leave.find(text: copy.leave)
+        XCTAssertEqual(try title.attributes().foregroundColor(), FlareColors.of(.light).errorText)
+        XCTAssertEqual(try title.flexFrame().alignment, .center)
+        try flag.tap()
+        try leave.tap()
+        XCTAssertEqual(taps, ["report", "leave"])
+    }
+
+    @MainActor
     func testSlotsKeepThePageInset() throws {
         let detail = FlareGroupDetail(model: model,
                                       afterInfo: AnyView(Text("READ BAR")), footer: AnyView(Text("REPORT")))
         let afterInfo = try detail.inspect().find(ViewType.AnyView.self, where: { try $0.text().string() == "READ BAR" })
-        XCTAssertEqual(try afterInfo.padding(), EdgeInsets(top: 0, leading: FlareSizes.spacingMd,
-                                                            bottom: 0, trailing: FlareSizes.spacingMd))
+        XCTAssertEqual(try afterInfo.padding(), EdgeInsets(top: 0, leading: FlareSizes.controlPadXMd,
+                                                            bottom: FlareSizes.spacingSm, trailing: FlareSizes.controlPadXMd))
         let footer = try detail.inspect().find(ViewType.AnyView.self, where: { try $0.text().string() == "REPORT" })
         // Both slots line up with the section cards' edge.
-        XCTAssertEqual(try footer.padding(), EdgeInsets(top: 0, leading: FlareSizes.spacingMd,
-                                                         bottom: 0, trailing: FlareSizes.spacingMd))
+        XCTAssertEqual(try footer.padding(), EdgeInsets(top: 0, leading: FlareSizes.controlPadXMd,
+                                                         bottom: 0, trailing: FlareSizes.controlPadXMd))
     }
 
     @MainActor

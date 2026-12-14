@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
-import { defineComponent, h } from "vue";
+import { computed, defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
-import { FLARE_DEFAULT_LOCALE } from "./messages";
+import { currentFlareRuntimeLocale, FLARE_DEFAULT_LOCALE, translateFlare } from "./messages";
 import { readStoredLocale, useFlareI18nProvider, type FlareI18nContext } from "./useFlareI18n";
 
 afterEach(() => localStorage.clear());
@@ -12,7 +12,7 @@ describe("readStoredLocale", () => {
     expect(readStoredLocale()).toBe(FLARE_DEFAULT_LOCALE);
   });
 
-  it("reads what the provider's setLocale stored", () => {
+  it("updates computed runtime translations and stores the provider's locale", () => {
     let i18n: FlareI18nContext | undefined;
     const view = mount(defineComponent({
       setup() {
@@ -20,7 +20,10 @@ describe("readStoredLocale", () => {
         return () => h("div");
       },
     }));
+    const caption = computed(() => [currentFlareRuntimeLocale(), translateFlare("common.cancel")]);
+    expect(caption.value).toEqual(["zh-CN", "取消"]);
     i18n?.setLocale("en-US");
+    expect(caption.value).toEqual(["en-US", "Cancel"]);
     expect(readStoredLocale()).toBe("en-US");
     view.unmount();
   });

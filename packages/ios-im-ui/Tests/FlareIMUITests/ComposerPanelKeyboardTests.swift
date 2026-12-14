@@ -24,6 +24,9 @@ final class ComposerPanelKeyboardTests: XCTestCase {
 
     func testPhoneNavigationFollowsPageChangesAndReturnCannotRunAnOffscreenTile() {
         let grid = ComposerPanelKeyboard(actions: actions(11), columns: 4, rowsPerPage: 2)
+        XCTAssertNil(grid.command(.enter, active: nil, page: 0))
+        XCTAssertEqual(grid.command(.right, active: nil, page: 0), .focus("a0", page: 0))
+        XCTAssertEqual(grid.command(.right, active: nil, page: 1), .focus("a8", page: 1))
         XCTAssertEqual(grid.command(.down, active: "a6", page: 0), .focus("a10", page: 1))
         XCTAssertEqual(grid.command(.up, active: "a10", page: 1), .focus("a6", page: 0))
         XCTAssertEqual(grid.command(.right, active: "a7", page: 0), .focus("a8", page: 1))

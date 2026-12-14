@@ -1,10 +1,20 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MaterialPresentationTest {
+    @Test fun controlsAndSheetUseTheSharedMetrics() {
+        assertEquals(44.dp, FlareControlSize.Lg.visualHeight())
+        assertEquals(36.dp, FlareControlSize.Md.visualHeight())
+        assertEquals(22.dp, FlareSizes.radiusSheet)
+        assertEquals(Color(0x66151220), FlareColors.Light.scrim)
+        assertEquals(Color(0x520C0E16), FlareColors.Light.messageSheetScrim)
+    }
+
     @Test fun materialColorsFollowEveryBrandAndAppearance() {
         for (brand in FlareBrandTheme.entries) for (dark in listOf(false, true)) {
             val colors = FlareColors.resolve(brand, dark)

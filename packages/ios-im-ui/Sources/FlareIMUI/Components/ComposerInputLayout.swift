@@ -23,40 +23,58 @@ enum ComposerFocus: Equatable {
     }
 }
 
-/// The same two children stay mounted across edits, panel changes and resizes.
-/// The phone's expand key lives beside the field. On wide screens it is the
-/// first key in the tool row, so it participates in the measured button width.
+/// On the phone the field and expand key receive separate, exact widths.
+/// An HStack can treat the empty UIKit editor as inflexible because its
+/// intrinsic (unconstrained) width deliberately excludes the placeholder.
+/// On wide screens expand is the first key in the measured tool row.
 struct ComposerInputLayout: Layout {
     let phone: Bool
     let hasNewline: Bool
+    let expanded: Bool
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? FlareSizes.chatMinWidth
         let frames = frames(width: width, subviews: subviews)
-        return CGSize(width: width, height: frames.tools.maxY)
+        return CGSize(width: width, height: frames.map(\.maxY).max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let positions = frames(width: bounds.width, subviews: subviews)
-        for (child, frame) in zip(subviews, [positions.field, positions.tools]) {
+        for (child, frame) in zip(subviews, positions) {
             child.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
                         proposal: ProposedViewSize(frame.size))
         }
     }
 
-    private func frames(width: CGFloat, subviews: Subviews) -> (field: CGRect, tools: CGRect) {
-        let tools = subviews[1].sizeThatFits(ProposedViewSize(width: phone ? width : nil, height: nil))
+    static func phoneFrames(width: CGFloat, fieldHeight: CGFloat, expanded: Bool) -> [CGRect] {
+        let key = FlareSizes.componentComposerActionWidth
+        let fieldWidth = max(0, width - key)
+        let height = max(key, fieldHeight)
+        return [
+            CGRect(x: 0, y: 0, width: fieldWidth, height: height),
+            CGRect(x: fieldWidth, y: expanded ? height - key : 0, width: key, height: key),
+            CGRect(x: 0, y: height, width: width, height: key)
+        ]
+    }
+
+    private func frames(width: CGFloat, subviews: Subviews) -> [CGRect] {
+        if phone {
+            let fieldWidth = max(0, width - FlareSizes.componentComposerActionWidth)
+            let field = subviews[0].sizeThatFits(ProposedViewSize(width: fieldWidth, height: nil))
+            return Self.phoneFrames(width: width, fieldHeight: field.height, expanded: expanded)
+        }
+        let tools = subviews[1].sizeThatFits(.unspecified)
         let reserved = tools.width + FlareSizes.spacingLg
-        let stacked = phone || composerNeedsSecondRow(
+        let stacked = composerNeedsSecondRow(
             singleLineWidth: subviews[0].sizeThatFits(.unspecified).width,
             containerWidth: width, buttonWidth: reserved, hasNewline: hasNewline)
         let available = stacked ? width : max(0, width - reserved)
         let field = subviews[0].sizeThatFits(ProposedViewSize(width: available, height: nil))
         let rowHeight = stacked ? field.height : max(field.height, tools.height)
-        return (
+        return [
             CGRect(x: 0, y: (rowHeight - field.height) / 2, width: available, height: field.height),
-            CGRect(x: width - tools.width, y: stacked ? rowHeight : rowHeight - tools.height,
+            CGRect(x: width - tools.width, y: stacked ? rowHeight : (rowHeight - tools.height) / 2,
                    width: tools.width, height: tools.height)
-        )
+        ]
     }
 }

@@ -28,6 +28,7 @@ internal fun progressArc(value: Double?): Float? = flareProgressBarValue(value).
 @Composable
 internal fun BusySpinner(
     size: Dp, tint: Color, label: String? = null, value: Double? = null, modifier: Modifier = Modifier,
+    track: Color? = null,
 ) {
     val sweep = progressArc(value)
     val angle = if (sweep != null || flareReducedMotion()) null else rememberInfiniteTransition(label = "progress").animateFloat(
@@ -42,12 +43,14 @@ internal fun BusySpinner(
     }
     val name = if (label == null) Modifier else Modifier.semantics { contentDescription = label }
     Canvas(modifier.size(size).then(status).then(name).padding(1.dp)) {
+        val stroke = Stroke(width = if (track == null) 1.dp.toPx() else 2.dp.toPx(), cap = StrokeCap.Round)
+        if (track != null) drawCircle(track, style = stroke)
         drawArc(
             color = tint,
             startAngle = if (sweep != null) -RightAngle else angle?.value ?: 0f,
-            sweepAngle = sweep ?: (FullCircle - RightAngle),
+            sweepAngle = sweep ?: if (track != null) RightAngle else (FullCircle - RightAngle),
             useCenter = false,
-            style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round),
+            style = stroke,
         )
     }
 }

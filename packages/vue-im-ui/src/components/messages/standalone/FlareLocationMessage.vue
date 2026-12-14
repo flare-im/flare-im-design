@@ -87,7 +87,6 @@ const attribution = computed(() => (props.provider === "osm" ? t("location.osmAt
   border-radius: var(--flare-size-radius-bubble) var(--flare-size-radius-bubble) var(--flare-size-radius-bubble) var(--flare-size-radius-bubble-tail);
   background: var(--flare-color-bg-primary);
   border: 1px solid var(--flare-color-border-secondary);
-  box-shadow: var(--flare-component-bubble-shadow);
 }
 .fm-loc.is-interactive { cursor: pointer; }
 .fm-loc.is-interactive:hover { border-color: var(--flare-color-border-hover); }

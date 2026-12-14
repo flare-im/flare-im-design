@@ -16,7 +16,7 @@ import {
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import MessageStatus from "./MessageStatus.vue";
 import { NIcon } from "naive-ui";
-import { PinOutline } from "../../shared/icon-glyphs";
+import { flareIcons } from "../../shared/icons";
 
 // The time, edited / ephemeral labels and the receipt mark of one message (spec/message-meta-placement-vectors.json,
 // spec/message-receipt-vectors.json marks). `placement` says where the row sits; the bubble lays it out. A failure is
@@ -91,7 +91,7 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
     :class="[`message-meta-row--${density}`, `message-meta-row--${toneClass}`, `message-meta-row--${placement}`]"
     :data-placement="placement"
   >
-    <span v-if="pinned" class="message-meta-row__pin" role="img" :aria-label="t('message.pinnedTitle')" :title="t('message.pinnedTitle')"><n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="PinOutline" /></span>
+    <span v-if="pinned" class="message-meta-row__pin" role="img" :aria-label="t('message.pinnedTitle')" :title="t('message.pinnedTitle')"><n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="flareIcons.pin" /></span>
     <span v-if="timestamp" class="message-meta-row__text">{{ timestamp }}</span>
     <span v-if="edited" class="message-meta-row__text">{{ t("message.edited") }}</span>
     <span v-if="ephemeralLabel" class="message-meta-row__text">{{ ephemeralLabel }}</span>
@@ -138,7 +138,7 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
   align-self: flex-end;
   min-height: var(--flare-size-icon-size-sm);
   gap: var(--flare-size-spacing-xs);
-  color: var(--flare-color-text-tertiary);
+  color: var(--flare-color-message-meta-foreground);
   white-space: nowrap;
 }
 
@@ -153,8 +153,8 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--flare-size-font-size-xs);
-  line-height: var(--flare-size-line-height-tight);
+  font-size: var(--flare-text-caption-font-size);
+  line-height: var(--flare-text-caption-line-height);
   color: currentColor;
 }
 
@@ -189,7 +189,7 @@ const showMark = computed(() => hasReceipt.value && !ring.value && effectiveStat
 
 button.message-meta-row__ring { cursor: pointer; }
 
-/* The ring button's hit area is at least layout.touchTarget. */
+/* The ring button's hit area is at least layout.touchTarget, drawn outside the 17 glyph so the row does not grow. */
 button.message-meta-row__ring::after {
   content: "";
   position: absolute;

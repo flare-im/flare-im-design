@@ -8,6 +8,7 @@ import SwiftUI
 /// conversations first, and a filtered or searched list keeps its own order. A pinned
 /// row keeps its pin mark.
 public struct ConversationListView: View {
+    @Environment(\.flareCompactOverlays) private var phone
     private let items: [ConversationRowData]
     private let activeId: String?
     private let loading: Bool
@@ -17,6 +18,8 @@ public struct ConversationListView: View {
     @AccessibilityFocusState private var focusedRow: String?
     private let onSelect: ((ConversationRowData) -> Void)?
     private let onLongPress: ((ConversationRowData) -> Void)?
+    private let capabilities: FlareConversationActionCapabilities
+    private let onAction: ((ConversationRowData, FlareConversationAction) -> Void)?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
@@ -28,7 +31,9 @@ public struct ConversationListView: View {
         emptyText: String? = nil,
         focusFirstOnAppear: Bool = false,
         onSelect: ((ConversationRowData) -> Void)? = nil,
-        onLongPress: ((ConversationRowData) -> Void)? = nil
+        onLongPress: ((ConversationRowData) -> Void)? = nil,
+        capabilities: FlareConversationActionCapabilities = .init(),
+        onAction: ((ConversationRowData, FlareConversationAction) -> Void)? = nil
     ) {
         self.items = items
         self.activeId = activeId
@@ -37,6 +42,8 @@ public struct ConversationListView: View {
         self.focusFirstOnAppear = focusFirstOnAppear
         self.onSelect = onSelect
         self.onLongPress = onLongPress
+        self.capabilities = capabilities
+        self.onAction = onAction
     }
 
     public var body: some View {
@@ -51,12 +58,17 @@ public struct ConversationListView: View {
             }
         } else {
             List(items) { item in
-                ConversationRowView(item: item, active: item.id == activeId, onSelect: onSelect, onLongPress: onLongPress)
+                ConversationRowView(item: item, active: item.id == activeId, onSelect: onSelect,
+                                    onLongPress: onLongPress, compact: !phone,
+                                    capabilities: capabilities, onAction: onAction)
                 .accessibilityFocused($focusedRow, equals: item.id)
                 .listRowInsets(EdgeInsets())
+                .listRowBackground(colors.bgPrimary)
                 .listRowSeparator(.hidden)
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(colors.bgPrimary)
             .onAppear { if focusFirstOnAppear { focusedRow = items.first?.id } }
         }
     }

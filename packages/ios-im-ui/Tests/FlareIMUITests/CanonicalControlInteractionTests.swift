@@ -39,12 +39,18 @@ final class CanonicalControlInteractionTests: XCTestCase {
     @MainActor
     func testPackPickerEmitsCatalogKeyAndDisablesUnavailableInsert() throws {
         let catalog = FlareEmojiStickerCatalog.shared
-        let key = try XCTUnwrap(catalog.loadedEmojiKeys().first)
+        let keys = catalog.loadedEmojiKeys()
+        let ordered = FlareEmojiStickerPicker.EmojiResults.orderedKeys(keys)
+        XCTAssertEqual(ordered.count, 157)
+        XCTAssertEqual(Set(ordered), Set(keys))
+        XCTAssertEqual(ordered.prefix(3), ["smiling_face", "face_with_tears_of_joy", "grinning_face_with_big_eyes"])
+        XCTAssertEqual(ordered[23], "grinning_cat")
+        XCTAssertEqual(ordered[24], "alien")
         var inserted: String?
         let picker = FlareEmojiStickerPicker(onInsertEmoji: { inserted = $0 })
         let first = try picker.inspect().find(FlareEmojiStickerPicker.EmojiResults.self).find(ViewType.Button.self)
         try first.tap()
-        XCTAssertEqual(inserted, key)
+        XCTAssertEqual(inserted, "smiling_face")
         let disabled = try FlareEmojiStickerPicker().inspect()
             .find(FlareEmojiStickerPicker.EmojiResults.self).find(ViewType.Button.self)
         XCTAssertTrue(disabled.isDisabled())

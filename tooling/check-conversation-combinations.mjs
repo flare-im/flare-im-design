@@ -11,7 +11,6 @@ for (const item of fixture.cases) {
   const kind = item.failed ? 'failed' : item.draft.trim() ? 'draft' : item.typing ? 'typing' : item.mentioned ? 'mention' : 'normal';
   assert.equal(item.expectedKind, kind, item.id);
   assert.equal(item.expectedUnread, item.unreadCount > 999 ? '999+' : String(Math.max(0, item.unreadCount)), item.id);
-  assert.equal(item.expectedEmphasis, item.unreadCount > 0 && !(item.muted && !item.mentioned) ? 'strong' : 'quiet', item.id);
 }
 const commands = [
   ['packages/vue-im-ui', 'npm', ['test', '--', 'FlareConversationRow.test.ts', '--maxWorkers=1']],

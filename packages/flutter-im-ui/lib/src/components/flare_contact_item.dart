@@ -6,17 +6,26 @@ import '../utils/latin_letters.dart';
 import '../utils/pinyin_initials.dart';
 import 'flare_avatar.dart';
 import 'flare_checkbox.dart';
+import 'flare_icon.dart';
+import 'flare_section_title.dart';
+import 'flare_settings_list.dart';
 
-/// Directory row — avatar, name, signature, presence.
+/// Directory row — avatar, name, presence, an optional hint and the chevron.
 /// Spec: Contacts/ContactItem (`FlareContactItem`).
+///
+/// A full-bleed row at least [FlareSizes.componentListRowMinHeight] high: the
+/// [FlareSizes.componentListAvatarSize] avatar, the name at the list-row size
+/// (16 on a phone, 15 wider), the contact's first tag as a quiet hint at the
+/// end, then the chevron when the row opens something. A directory row shows
+/// no signature.
 ///
 /// [selectable] turns the row into a checkbox for pickers: a leading
 /// [FlareCheckbox] shows [selected], tapping the row calls [onToggleSelect]
 /// instead of [onSelect], and the row is announced as a checkbox named after
-/// the contact. [trailing] sits at the row end; its controls keep their own
-/// focus and their taps stay with them. [current] marks the contact a
-/// neighbouring pane is showing (selected background, name in the primary
-/// colour), as the Vue row's `is-current`.
+/// the contact. [trailing] sits at the row end in place of the hint and the
+/// chevron; its controls keep their own focus and their taps stay with them.
+/// [current] marks the contact a neighbouring pane is showing (selected
+/// background, name in the primary colour), as the Vue row's `is-current`.
 class FlareContactItem extends StatelessWidget {
   const FlareContactItem({
     super.key,
@@ -28,9 +37,13 @@ class FlareContactItem extends StatelessWidget {
     this.onToggleSelect,
     this.trailing,
     this.current = false,
+    this.group = false,
   });
 
   final FlareContact item;
+
+  /// The row stands for a group: its avatar is the group's rounded square.
+  final bool group;
   final bool showPresence;
   final VoidCallback? onSelect;
   final bool selectable;
@@ -42,12 +55,13 @@ class FlareContactItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
+    final hint = item.tags.isEmpty ? '' : item.tags.first.trim();
+    final opens = !selectable && onSelect != null && trailing == null;
     Widget identity = Row(
       children: [
         if (selectable) ...[
           // The row is the control; the box only shows its state, so it takes
-          // only its drawn size in the row (its own touch area would make the
-          // row 64 high instead of Vue's 56).
+          // only its drawn size in the row.
           SizedBox.square(
             dimension: FlareSizes.iconSizeMd,
             child: OverflowBox(
@@ -62,38 +76,39 @@ class FlareContactItem extends StatelessWidget {
           userId: item.id,
           displayName: item.name,
           avatarUrl: item.avatarUrl,
-          size: FlareSizes.avatarSize,
+          size: FlareSizes.componentListAvatarSize,
           presence: showPresence ? item.presence : null,
+          group: group,
         ),
-        const SizedBox(width: FlareSizes.spacingMd),
+        const SizedBox(width: FlareSizes.spacing2sm),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                item.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: current ? colors.primaryText : colors.textPrimary,
-                  fontSize: FlareSizes.fontSizeLg,
-                  fontWeight: current ? FontWeight.w600 : FontWeight.w500,
-                ),
-              ),
-              if (item.signature != null && item.signature!.isNotEmpty)
-                Text(
-                  item.signature!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: colors.textTertiary,
-                    fontSize: FlareSizes.fontSizeSm,
-                  ),
-                ),
-            ],
+          child: Text(
+            item.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: current ? colors.primaryText : colors.textPrimary,
+              fontSize: FlareSettingsRow.labelSize(context),
+              height: 1.48,
+              fontWeight: current ? FontWeight.w600 : FontWeight.w400,
+            ),
           ),
         ),
+        if (hint.isNotEmpty && trailing == null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: FlareSizes.spacingSm,
+            ),
+            child: Text(
+              hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: FlareSizes.fontSizeMd,
+              ),
+            ),
+          ),
       ],
     );
     if (selectable) {
@@ -112,9 +127,12 @@ class FlareContactItem extends StatelessWidget {
       excludeFromSemantics: selectable,
       child: Ink(
         color: current ? colors.bgSelected : null,
-        child: Padding(
+        child: Container(
+          constraints: const BoxConstraints(
+            minHeight: FlareSizes.componentListRowMinHeight,
+          ),
           padding: const EdgeInsets.symmetric(
-            horizontal: FlareSizes.spacingMd,
+            horizontal: flarePageInset,
             vertical: FlareSizes.spacingSm,
           ),
           child: Row(
@@ -124,6 +142,12 @@ class FlareContactItem extends StatelessWidget {
                 const SizedBox(width: FlareSizes.spacingSm),
                 trailing!,
               ],
+              if (opens)
+                FlareIcon(
+                  'chevron-right',
+                  color: colors.textSecondary,
+                  size: FlareSizes.iconSizeSm,
+                ),
             ],
           ),
         ),

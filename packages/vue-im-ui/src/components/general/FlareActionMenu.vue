@@ -2,8 +2,8 @@
 /**
  * A small menu of actions — the "new", "more" and context menus of an IM app. On
  * pointer devices it is anchored to its trigger (or to a point, for a context menu);
- * on phones it is a bottom sheet whose accessible name is `label` (not drawn as a heading:
- * the items say it already). One item model and one grouping
+ * on phones it defaults to a bottom sheet. The quick launcher anchors on both and supports
+ * selecting by sliding from the trigger. One item model and one grouping
  * rule on four platforms (spec ActionMenu), drawing the shared `FlareActionItem`.
  * Selecting an action closes the menu, returns focus to the trigger, then reports its id.
  *
@@ -14,6 +14,8 @@ import { Comment, Fragment, cloneVNode, computed, nextTick, onMounted, onScopeDi
 import { NPopover } from "naive-ui";
 import FlareBottomSheet from "./FlareBottomSheet.vue";
 import FlareActionMenuList from "./FlareActionMenuList.vue";
+import FlareActionMenuAnchor from "./FlareActionMenuAnchor.vue";
+import { useActionMenuSlide } from "./action-menu-slide";
 import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import type { FlareActionItem, FlareActionMenuPresentation } from "../../shared/contracts/action-menu";
 
@@ -40,6 +42,10 @@ const props = withDefaults(
     trigger?: "click" | "manual";
     /** A fixed width for the anchored menu as a CSS length (a message's menu: messageContextMenuWidth). */
     width?: string;
+    /** A press-and-slide launcher below the trigger or beside a rail (right-start). */
+    quick?: boolean;
+    /** The phone sheet draws `label` as its heading with a close key. */
+    titled?: boolean;
   }>(),
   { open: undefined, x: undefined, y: undefined, placement: "bottom-end", presentation: "auto", trigger: "click", orientation: 'vertical' },
 );
@@ -51,9 +57,31 @@ const emit = defineEmits<{
 const slots = useSlots();
 const platform = useFlarePlatformSafe();
 const menuId = `flare-action-menu-${useId()}`;
+/** Opened at a point (a right click): the denser context menu. */
+const context = computed(() => props.x !== undefined && props.y !== undefined);
+// Beside a point (a message's menu) the menu stands off it by 8, 4 below. Beside its trigger (the rail's ＋) it opens
+// 8 past the rail's edge — 12 beyond the 48 key, less the popover's own 6 — and 5 below the key's top.
+const listStyle = computed(() => ({
+  ...(props.width ? { width: props.width, minWidth: 0 } : {}),
+  ...(props.placement === "right-start"
+    ? context.value ? { marginInlineStart: "8px", marginTop: "4px" } : { marginInlineStart: "14px", marginTop: "5px" }
+    : {}),
+}));
 const innerOpen = ref(false);
 const hasVisibleItems = computed(() => props.items.some((item) => item.visible !== false));
 const isOpen = computed(() => (props.open ?? innerOpen.value) && hasVisibleItems.value);
+const side = computed(() => props.placement === "right-start");
+const { press, onClickCapture, sliding, highlighted } = useActionMenuSlide({
+  id: menuId,
+  open: isOpen,
+  available: () => hasVisibleItems.value,
+  show: onTriggerClick,
+  dismiss: () => close(true),
+  select: onSelect,
+});
+watch(hasVisibleItems, (available) => {
+  if (props.quick && !available && (props.open ?? innerOpen.value)) setOpen(false);
+});
 const resolvedPresentation = computed<"anchored" | "sheet">(() => {
   if (props.presentation !== "auto") return props.presentation;
   return platform.capabilities.value.bottomSheet ? "sheet" : "anchored";
@@ -118,8 +146,19 @@ function close(restoreFocus: boolean): void {
 }
 
 function onSelect(id: string): void {
+  if (props.quick && !props.items.some(item => item.id === id && item.visible !== false && item.enabled !== false)) return;
   close(true);
   emit("select", id);
+}
+
+function onTriggerKey(event: KeyboardEvent) {
+  if (event.isComposing || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+  event.preventDefault();
+  if (!isOpen.value) onTriggerClick();
+  void nextTick(() => {
+    const rows = document.getElementById(menuId)?.querySelectorAll<HTMLElement>("[data-action-menu-item]");
+    if (rows?.length) rows[event.key === "ArrowUp" ? rows.length - 1 : 0].focus();
+  });
 }
 
 function onClickOutside(event: MouseEvent): void {
@@ -144,14 +183,47 @@ function triggerVNode(): VNode | null {
         "aria-expanded": isOpen.value,
         "aria-controls": isOpen.value ? menuId : undefined,
         onClick: onTriggerClick,
+        ...(props.quick ? {
+          "data-quick-trigger": "",
+          style: { touchAction: "none", userSelect: "none", WebkitTouchCallout: "none" },
+          onPointerdown: (event: PointerEvent) => press(event, side.value),
+          onContextmenu: (event: Event) => event.preventDefault(),
+          onKeydown: onTriggerKey,
+          onClickCapture,
+        } : {}),
       })
     : cloneVNode(node, { "data-action-menu-trigger": menuId });
 }
 </script>
 
 <template>
-    <NPopover
-    v-if="resolvedPresentation === 'anchored' && !overlay"
+  <template v-if="quick">
+    <component :is="triggerVNode()" v-if="$slots.default" />
+    <FlareActionMenuAnchor
+      v-if="isOpen"
+      :anchor="triggerElement"
+      :label="label"
+      :side="side"
+      :sliding="sliding"
+      @dismiss="close(true)"
+      @detach="close(false)"
+    >
+      <FlareActionMenuList
+        :menu-id="menuId"
+        :items="items"
+        :label="label"
+        presentation="anchored"
+        :quick="side ? 'side' : 'below'"
+        :sliding="sliding"
+        :highlighted="highlighted"
+        @select="onSelect"
+        @escape="close(true)"
+        @tab="close(false)"
+      />
+    </FlareActionMenuAnchor>
+  </template>
+  <NPopover
+    v-else-if="resolvedPresentation === 'anchored' && !overlay"
     :show="isOpen"
     trigger="manual"
     raw
@@ -161,6 +233,7 @@ function triggerVNode(): VNode | null {
     :y="y"
     :animated="!reduceMotion"
     class="flare-action-menu-popover"
+    :style="{ boxShadow: 'none' }"
     @clickoutside="onClickOutside"
   >
     <template v-if="$slots.default" #trigger>
@@ -172,7 +245,8 @@ function triggerVNode(): VNode | null {
       :label="label"
       presentation="anchored"
       :orientation="orientation"
-      :style="width ? { width, minWidth: 0 } : undefined"
+      :context="context"
+      :style="listStyle"
       @select="onSelect"
       @escape="close(true)"
       @tab="close(false)"
@@ -180,15 +254,15 @@ function triggerVNode(): VNode | null {
   </NPopover>
   <template v-else>
     <component :is="triggerVNode()" v-if="$slots.default" />
-    <!-- title-hidden: `label` 仍是这张面板的可及名称,但不画成一行可见标题 ——
-         底下每一条都是一句完整的动作,上面再写一遍「新建」只是把刚点的那颗按钮重复一次。 -->
-    <FlareBottomSheet :open="isOpen" :presentation="overlay ? 'auto' : 'sheet'" :title="label" title-hidden @close="close(true)">
+    <!-- `label` 总是这张面板的可及名称;只有 `titled` 才画成标题(带关闭键),别的菜单每一条都是一句完整的动作。 -->
+    <FlareBottomSheet :open="isOpen" :presentation="overlay ? 'auto' : 'sheet'" variant="menu" :title="label" :title-hidden="!titled" :show-close="titled" @close="close(true)">
       <FlareActionMenuList
         v-if="isOpen"
         :menu-id="menuId"
         :items="items"
         :label="label"
         presentation="sheet"
+        :navigates="titled"
         @select="onSelect"
         @escape="close(true)"
         @tab="close(false)"

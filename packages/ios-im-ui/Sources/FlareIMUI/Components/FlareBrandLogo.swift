@@ -6,6 +6,8 @@ import SwiftUI
 public enum FlareBrandLogoVariant: Sendable {
     case gradient
     case plate
+    /// Flat mark for neutral, low-contrast surfaces.
+    case mark
 }
 
 /// 品牌 F 字形(归一化 100×100 盒,前倾 italic)。公开以便复用。
@@ -71,7 +73,7 @@ public struct FlareBrandLogo: View {
         let c = FlareColors.of(scheme, brand: flareBrandTheme)
         ZStack {
             switch variant {
-            case .gradient:
+            case .gradient, .mark:
                 RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).fill(brandGradient(c))
                 FlareBrandIMShape().fill(Color.white).frame(width: size, height: size)
             case .plate:
@@ -80,7 +82,8 @@ public struct FlareBrandLogo: View {
             }
         }
         .frame(width: size, height: size)
-        .shadow(color: Color.black.opacity(0.12), radius: size * 0.25, y: size * 0.12)
+        .compositingGroup()
+        .shadow(color: variant == .mark ? .clear : Color.black.opacity(0.12), radius: size * 0.25, y: size * 0.12)
         .accessibilityLabel("Flare IM")
     }
 }

@@ -60,16 +60,15 @@ import {
   LanguageOutline,
   PhonePortraitOutline,
   LogOutOutline,
-  PinOutline,
   UndoOutline,
   PinOffOutline,
   GitMergeOutline,
   ChecklistOutline,
   ReaderOutline,
-  AddReactionOutline,
   AtOutline,
   CheckmarkDoneOutline,
   FlagOutline,
+  OctagonAlertOutline,
   TextOutline,
   DocumentAttachOutline,
   ChatbubbleDotOutline,
@@ -95,7 +94,7 @@ import {
   PersonRemoveOutline,
   KeyOutline,
   ChatbubbleOffOutline,
-  AlertOctagonOutline,
+  BookmarkAddOutline,
   ChevronUpOutline,
   ChevronBackOutline,
   KeyboardOutline,
@@ -115,8 +114,17 @@ import {
   WalletOutline,
   ScanOutline,
   FlashlightOutline,
+  ImagesOutline,
+  OptionsOutline,
+  HelpCircleOutline,
+  PricetagsOutline,
+  SquarePenOutline,
+  CloudOfflineOutline,
+  ChatbubblePlusOutline,
+  FilterOutline,
+  PencilLineOutline,
 } from "./icon-glyphs";
-import { RedPacketOutline } from "./icon-custom";
+import { PinSlantedOutline, RedPacketOutline } from "./icon-custom";
 
 /** The canonical Flare icon name set (single source; native maps the same keys). */
 export const flareIcons = {
@@ -177,18 +185,18 @@ export const flareIcons = {
   language: GlobeOutline,
   devices: PhonePortraitOutline,
   logout: LogOutOutline,
-  pin: PinOutline,
+  pin: PinSlantedOutline,
   poll: BarChartOutline,
   recall: UndoOutline,
   unpin: PinOffOutline,
   "merge-forward": GitMergeOutline,
   "multi-select": ChecklistOutline,
   quote: ReaderOutline,
-  reaction: AddReactionOutline,
+  reaction: HappyOutline,
   translate: LanguageOutline,
   mention: AtOutline,
   read: CheckmarkDoneOutline,
-  mark: FlagOutline,
+  mark: BookmarkAddOutline,
   "rich-text": TextOutline,
   attachment: DocumentAttachOutline,
   "mark-unread": ChatbubbleDotOutline,
@@ -214,7 +222,9 @@ export const flareIcons = {
   "remove-member": PersonRemoveOutline,
   "transfer-owner": KeyOutline,
   silence: ChatbubbleOffOutline,
-  report: AlertOctagonOutline,
+  report: FlagOutline,
+  // My report records (the 我 page row); the report action itself stays `report` (a flag).
+  reports: OctagonAlertOutline,
   "chevron-up": ChevronUpOutline,
   "chevron-left": ChevronBackOutline,
   keyboard: KeyboardOutline,
@@ -238,6 +248,21 @@ export const flareIcons = {
   flashlight: FlashlightOutline,
   chart: BarChartOutline,
   gift: GiftOutline,
+  // Prototype-fidelity names (client-navigation prototype, 2026-12).
+  images: ImagesOutline,
+  key: KeyOutline,
+  sliders: OptionsOutline,
+  help: HelpCircleOutline,
+  tags: PricetagsOutline,
+  compose: SquarePenOutline,
+  "cloud-off": CloudOfflineOutline,
+  "message-circle-plus": ChatbubblePlusOutline,
+  globe: GlobeOutline,
+  flag: FlagOutline,
+  "user-round": PersonOutline,
+  smile: HappyOutline,
+  "list-filter": FilterOutline,
+  "pencil-line": PencilLineOutline,
 } satisfies Record<string, Component>;
 
 export type FlareIconName = keyof typeof flareIcons;
@@ -279,4 +304,23 @@ export function flareIconNameOrFallback(name: string | null | undefined): FlareI
     console.warn(`[flare-im] "${trimmed}" is not a Flare icon name; drawing the "${FLARE_ICON_FALLBACK}" glyph`);
   }
   return FLARE_ICON_FALLBACK;
+}
+
+/** The colour pairs of a tinted icon tile (`tile.<tone>.*` tokens). */
+export type FlareTileTone = "green" | "blue" | "amber" | "orange" | "red" | "violet";
+
+const TILE_TONES: Record<string, FlareTileTone> = {
+  wallet: "green", people: "green", group: "green", image: "green", images: "green",
+  "person-add": "blue", "multi-select": "blue", admin: "blue", camera: "blue", chart: "blue", poll: "blue", check: "blue",
+  tag: "amber", tags: "amber", folder: "amber", file: "amber",
+  calendar: "orange",
+  gift: "red", location: "red", "red-packet": "red",
+};
+
+/**
+ * The tone the prototype gives a registry icon: money and people green, adding and checking blue, labels and files
+ * amber, dates orange, gifts and places red, anything else violet (the Flutter, iOS and Android kits map the same).
+ */
+export function flareTileTone(name: string | null | undefined): FlareTileTone {
+  return (name && Object.prototype.hasOwnProperty.call(TILE_TONES, name) ? TILE_TONES[name] : undefined) ?? "violet";
 }

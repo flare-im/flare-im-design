@@ -1,6 +1,7 @@
 <script setup>
 // Renders the REAL kit component so the docs cannot drift from the shipped bubble.
 import { FlareMessageBubble } from "@flareim/design-vue/components";
+import { messageRowPresentation } from "@flareim/design-vue/contracts";
 import DemoStage from "./DemoStage.vue";
 
 const me = "me";
@@ -36,9 +37,9 @@ const summarised = { ...msg({ id: 6, self: true, text: "周五下午三点评审
 const failedCard = { ...location, serverId: "7", clientMsgId: "7", status: "failed" };
 
 const thread = [
-  { m: msg({ id: 2, senderId: "ivy", name: "Ivy", text: "新版设计稿已经上传啦，帮忙看下～", ts: base }), self: false, gs: true, ge: true },
-  { m: msg({ id: 3, self: true, text: "收到，我下午过一遍给你反馈 👍", ts: base + 1000, status: "read" }), self: true, gs: true, ge: false },
-  { m: msg({ id: 4, self: true, text: "整体方向没问题", ts: base + 2000, status: "read" }), self: true, gs: false, ge: true },
+  { m: msg({ id: 2, senderId: "ivy", name: "Ivy", text: "新版设计稿已经上传啦，帮忙看下～", ts: base }), self: false },
+  { m: msg({ id: 3, self: true, text: "收到，我下午过一遍给你反馈 👍", ts: base + 1000, status: "read" }), self: true },
+  { m: msg({ id: 4, self: true, text: "整体方向没问题", ts: base + 2000, status: "read" }), self: true },
 ];
 </script>
 
@@ -52,7 +53,7 @@ const thread = [
         current-user-id="me"
         :self="row.self"
         conversation-kind="group"
-        :group-position="row.gs && row.ge ? 'single' : row.gs ? 'first' : row.ge ? 'last' : 'middle'"
+        :row-presentation="messageRowPresentation(row.m, me, 'group')"
       />
     </div>
     <!-- 单聊:有头像、没有名字行 —— 头像贴着气泡顶(群聊那一版贴着名字行)。
@@ -65,8 +66,7 @@ const thread = [
         current-user-id="me"
         :self="row.self"
         conversation-kind="single"
-        :group-position="row.gs && row.ge ? 'single' : row.gs ? 'first' : row.ge ? 'last' : 'middle'"
-        :row-presentation="{ showAvatar: !row.self && row.gs, reserveAvatarSpace: !row.self, showSenderName: false, avatarPlacement: 'leading', tail: row.ge }"
+        :row-presentation="messageRowPresentation(row.m, me, 'single')"
       />
     </div>
     <div class="canvas" aria-label="卡片与已读摘要">
@@ -84,13 +84,11 @@ const thread = [
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.canvas + .canvas {
-  margin-top: 12px;
   padding: 16px;
   border-radius: 14px;
   /* 与 app 里时间线同一种面(FlareAppLayout / --flare-component-chat-window-bg),
      否则文档里的气泡画在一张 app 从不使用的底上。 */
   background: var(--flare-component-chat-window-bg);
 }
+.canvas + .canvas { margin-top: 12px; }
 </style>

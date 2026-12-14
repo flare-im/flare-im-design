@@ -57,7 +57,7 @@ extension MessageListView {
         let actionable = Self.isActionable(msg)
         let handlesMenus = actionable && !multiSelectMode
         return MessageBubbleView(message: msg, currentUserId: currentUserId, conversationKind: conversationKind,
-            groupPosition: layout.position, rowPresentation: layout.presentation, surface: layout.surface,
+            rowPresentation: layout.presentation, surface: layout.surface,
             mediaState: mediaDownloadStates[msg.id],
             onMediaAction: onMediaAction, onMediaDownload: onMediaDownload, onMediaReveal: onMediaReveal,
             onOpenFile: onOpenFile,
@@ -105,15 +105,17 @@ extension MessageListView {
                     : []))
     }
 
-    func rows(reportsRowFrames: Bool, viewportHeight: CGFloat) -> some View {
+    func rows(viewportHeight: CGFloat) -> some View {
         let rowIndex = MessageRowIndex(messages)
-        // One pass over the timeline: each row's date pill, unread divider, run position, presentation and surface.
+        // One pass over the timeline: each row's date label, unread divider, presentation and surface.
         let layouts = Self.rowLayouts(
             messages, currentUserId: currentUserId, conversationKind: conversationKind, unreadFromId: unreadFromId,
             options: FlareMessageGroupingOptions(showIncomingAvatar: showIncomingAvatar, showSelfAvatar: showSelfAvatar,
                                                  showGroupSenderName: showGroupSenderName),
             surfaces: contentSurfaces)
         let now = Date()
+        // Each message already contributes half the 14-point gap.
+        let edge = (compactTimeline ? 11 : FlareSizes.spacingMd) - FlareSizes.spacing2md / 2
         return LazyVStack(spacing: 0) {
             ForEach(Array(messages.enumerated()), id: \.element.id) { index, msg in
                 let layout = layouts[index]
@@ -125,11 +127,13 @@ extension MessageListView {
                             .padding(.vertical, FlareSizes.spacingSm)
                             .accessibilityAddTraits(.isHeader)
                     }
-                    if let unread = layout.unread {
-                        UnreadDividerView(count: unread)
+                    if layout.unread {
+                        UnreadDividerView()
                     }
                     bubble(msg, layout: layout, rowIndex: rowIndex)
                 }
+                .padding(.top, index == 0 ? edge : 0)
+                .padding(.bottom, index == messages.count - 1 ? edge : 0)
                 .id(msg.id)
                 .background {
                     // The first row says how far the top of the timeline is above the viewport, for paging.
@@ -140,11 +144,10 @@ extension MessageListView {
                     }
                 }
                 .background {
-                    // Row frames restore the reading position on iOS 16; later systems keep it themselves.
-                    if reportsRowFrames {
-                        GeometryReader { proxy in
-                            Color.clear.preference(key: TimelineRowFrames.self, value: [msg.id: proxy.frame(in: .named(coordinateSpace))])
-                        }
+                    GeometryReader { proxy in
+                        let frame = proxy.frame(in: .named(coordinateSpace))
+                        let visible = frame.maxY > 0 && frame.minY < viewportHeight
+                        Color.clear.preference(key: TimelineRowFrames.self, value: visible ? [msg.id: frame] : [:])
                     }
                 }
             }
@@ -164,6 +167,7 @@ extension MessageListView {
         // with the proxy but still reads its position from the system where the system has one.
         .modifier(ScrollTargets())
         .frame(maxWidth: FlareSizes.messageTimelineContentMaxWidth)
+        .padding(.horizontal, compactTimeline ? 0 : 5)
         .frame(maxWidth: .infinity)
     }
 }

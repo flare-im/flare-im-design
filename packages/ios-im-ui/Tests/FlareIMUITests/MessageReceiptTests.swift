@@ -31,6 +31,26 @@ final class MessageReceiptTests: XCTestCase {
     }
 
     @MainActor
+    func testPinnedMessageUsesTheKitPinBesideItsEditMarker() throws {
+        for pinned in [true, false] {
+            let message = FlareMessageData(id: "p", senderId: "peer", senderName: "Ann",
+                                           content: FlareTextContent("更新"), timeLabel: "09:13",
+                                           edited: true, pinned: pinned)
+            let tree = try MessageBubbleView(message: message, currentUserId: "me").inspect()
+            let meta = try tree.find(MessageMetaView.self)
+            XCTAssertNoThrow(try meta.find(text: "09:13 · \(strings.messageEdited)"))
+            let icons = try meta.findAll(FlareIconImage.self).map { try $0.actualView().name }
+            XCTAssertEqual(icons, pinned ? ["pin"] : [])
+            for (copy, language, state) in [(strings, "zh", "已置顶"), (FlareStrings.english, "en", "Pinned")] {
+                let label = MessageBubbleView.accessibilityLabel(message, isSelf: false, conversationKind: .single,
+                                                                  strings: copy, locale: Locale(identifier: language))
+                XCTAssertEqual(label.contains(state), pinned)
+                XCTAssertFalse(label.contains(copy.messageActionPin))
+            }
+        }
+    }
+
+    @MainActor
     func testReadProgressNeverMovesTheTimeOrTheText() throws {
         let colors = FlareColors.of(.light)
         let labels = "12:34"
@@ -66,6 +86,20 @@ final class MessageReceiptTests: XCTestCase {
             let meta = try row.inspect().find(MessageMetaView.self)
             XCTAssertThrowsError(try meta.find(ViewType.Button.self))
             XCTAssertEqual(meta.findAll(MessageReadRingView.self).count, selecting ? 1 : 0)
+        }
+    }
+
+    @MainActor
+    func testVoiceTimeSitsBelowTheBubbleEvenWhenDeliveryFails() throws {
+        for status in [FlareMessageDeliveryStatus.sent, .failed] {
+            let message = FlareMessageData(id: "voice", senderId: "me", senderName: "me",
+                                           content: FlareAudioContent(url: "", durationSec: 12),
+                                           timeLabel: "12:34", status: status)
+            let voice = MessageBubbleView(message: message, currentUserId: "me", onMediaAction: { _, _ in })
+            let tree = try voice.inspect()
+            XCTAssertEqual(voice.surface, .bubble)
+            XCTAssertEqual(try tree.find(MessageMetaView.self).actualView().placement, .below)
+            XCTAssertNoThrow(try tree.find(text: "0:12"))
         }
     }
 

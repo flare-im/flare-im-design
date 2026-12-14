@@ -2,6 +2,14 @@
 
 export const flareDesignTokens = {
   "colors": {
+    "auth": {
+      "outline": "#828897",
+      "success": "#147658",
+      "hero": "#F1EDFF",
+      "orbit": "#DED6FB",
+      "disabled": "#EDE7FA",
+      "onDisabled": "#69588B"
+    },
     "bg": {
       "disabled": "#F1F2F5",
       "elevated": "#FFFFFF",
@@ -13,16 +21,21 @@ export const flareDesignTokens = {
     },
     "border": {
       "hover": "#C9CDD7",
-      "primary": "#E3E5EB",
+      "primary": "#E8E9ED",
       "secondary": "#ECEEF2",
       "selected": "#7C3AED"
     },
+    "menu": {
+      "text": "#20232D",
+      "icon": "#5C6371"
+    },
     "message": {
       "incoming": {
-        "background": "#ECEEF2",
+        "background": "#FFFFFF",
         "foreground": "#20232D",
-        "border": "#E3E5EB"
+        "border": "#E8E9ED"
       },
+      "canvas": "#F7F8FA",
       "outgoing": {
         "background": "#6D28D9",
         "foreground": "#FFFFFF",
@@ -41,12 +54,12 @@ export const flareDesignTokens = {
         "foreground": "#5C6371"
       },
       "status": {
-        "pending": "#5F6776",
-        "sent": "#5F6776",
+        "pending": "#5C6371",
+        "sent": "#5C6371",
         "delivered": "#5C6371",
         "read": "#6D28D9",
         "failed": "#DC2626",
-        "onOutgoing": "rgba(255, 255, 255, 0.8)",
+        "onOutgoing": "#FFFFFF",
         "readOnOutgoing": "#EDE9FE"
       },
       "reply": {
@@ -56,7 +69,8 @@ export const flareDesignTokens = {
       "reaction": {
         "background": "#F1F2F5",
         "selected": "#EDE9FE"
-      }
+      },
+      "sheetScrim": "rgba(12, 14, 22, 0.32)"
     },
     "error": "#C62828",
     "errorHover": "#BC2626",
@@ -84,7 +98,7 @@ export const flareDesignTokens = {
     },
     "warning": "#B45309",
     "warningText": "#B45309",
-    "scrim": "rgba(21, 18, 32, 0.44)",
+    "scrim": "rgba(21, 18, 32, 0.40)",
     "media": {
       "stage": "rgba(11, 9, 18, 0.94)",
       "onStage": "rgba(255, 255, 255, 0.92)",
@@ -155,10 +169,44 @@ export const flareDesignTokens = {
       "chip": "rgba(0, 0, 0, 0.42)",
       "popover": "#22232B",
       "errorText": "#F87171"
+    },
+    "tile": {
+      "green": {
+        "background": "#DCF5ED",
+        "foreground": "#137A65"
+      },
+      "blue": {
+        "background": "#E7EFFF",
+        "foreground": "#2359BF"
+      },
+      "amber": {
+        "background": "#FFEFD8",
+        "foreground": "#A3510C"
+      },
+      "orange": {
+        "background": "#FFF0DE",
+        "foreground": "#B7521C"
+      },
+      "red": {
+        "background": "#FFE8EA",
+        "foreground": "#C63550"
+      },
+      "violet": {
+        "background": "#F1EDFF",
+        "foreground": "#6750C5"
+      }
     }
   },
   "dark": {
     "colors": {
+      "auth": {
+        "outline": "#858B9A",
+        "success": "#83DFC0",
+        "hero": "#251E39",
+        "orbit": "#393052",
+        "disabled": "#403456",
+        "onDisabled": "#CDC1E4"
+      },
       "bg": {
         "disabled": "#292D37",
         "elevated": "#292D37",
@@ -174,14 +222,19 @@ export const flareDesignTokens = {
         "secondary": "rgba(255, 255, 255, 0.08)",
         "selected": "#A78BFA"
       },
+      "menu": {
+        "text": "#F2F2F2",
+        "icon": "#AAABB0"
+      },
       "message": {
         "incoming": {
-          "background": "#2E323C",
+          "background": "#20232B",
           "foreground": "rgba(255, 255, 255, 0.94)",
           "border": "rgba(255, 255, 255, 0.10)"
         },
+        "canvas": "#17191F",
         "outgoing": {
-          "background": "#6D28D9",
+          "background": "#5B21B6",
           "foreground": "#FFFFFF",
           "border": "#8B5CF6"
         },
@@ -203,7 +256,7 @@ export const flareDesignTokens = {
           "delivered": "rgba(255, 255, 255, 0.62)",
           "read": "#C4B5FD",
           "failed": "#F87171",
-          "onOutgoing": "rgba(255, 255, 255, 0.8)",
+          "onOutgoing": "#FFFFFF",
           "readOnOutgoing": "#EDE9FE"
         },
         "reply": {
@@ -213,7 +266,8 @@ export const flareDesignTokens = {
         "reaction": {
           "background": "rgba(255, 255, 255, 0.08)",
           "selected": "rgba(139, 92, 246, 0.28)"
-        }
+        },
+        "sheetScrim": "rgba(8, 6, 16, 0.6)"
       },
       "error": "#DC2626",
       "errorHover": "#D12424",
@@ -285,6 +339,32 @@ export const flareDesignTokens = {
         "series4": "#C98500",
         "series5": "#D55181",
         "series6": "#9085E9"
+      },
+      "tile": {
+        "green": {
+          "background": "#173D3A",
+          "foreground": "#86DEC6"
+        },
+        "blue": {
+          "background": "#25385A",
+          "foreground": "#A6C6FF"
+        },
+        "amber": {
+          "background": "#412C2A",
+          "foreground": "#FFBCA0"
+        },
+        "orange": {
+          "background": "#412C2A",
+          "foreground": "#FFBCA0"
+        },
+        "red": {
+          "background": "#412C2A",
+          "foreground": "#FFBCA0"
+        },
+        "violet": {
+          "background": "#3E335C",
+          "foreground": "#C2B6FD"
+        }
       }
     },
     "shadows": {
@@ -333,7 +413,7 @@ export const flareDesignTokens = {
       "authArtworkWidth": "320px",
       "avatarSize": "44px",
       "bubbleMaxWidth": "640px",
-      "messageTimelineContentMaxWidth": "920px",
+      "messageTimelineContentMaxWidth": "912px",
       "directoryContentMaxWidth": "880px",
       "chatMinWidth": "360px",
       "navigationRailWidth": "72px",
@@ -348,21 +428,22 @@ export const flareDesignTokens = {
       "detailPaneMaxWidth": "420px",
       "appShellCompactMinWidth": "900px",
       "appShellExpandedMinWidth": "1500px",
-      "controlHeightLg": "48px",
-      "controlHeightMd": "40px",
+      "controlHeightLg": "44px",
+      "controlHeightMd": "36px",
       "controlHeightSm": "32px",
       "controlPadXLg": "24px",
       "controlPadXMd": "18px",
       "controlPadXSm": "12px",
       "headerHeight": "60px",
+      "headerHeightMobile": "56px",
       "sessionItemHeight": "72px",
       "touchTarget": "48px",
       "touchTargetMin": "44px",
-      "conversationRowDesktopHeight": "64px",
-      "conversationRowMobileHeight": "68px",
+      "conversationRowDesktopHeight": "69px",
+      "conversationRowMobileHeight": "74px",
       "messageTimelinePaddingTop": "12px",
       "messageTimelinePaddingBottom": "12px",
-      "readableWidth": "680px"
+      "readableWidth": "740px"
     },
     "lineHeight": {
       "none": "1",
@@ -379,8 +460,9 @@ export const flareDesignTokens = {
       "lg": "10px",
       "card": "12px",
       "xl": "14px",
-      "bubble": "16px",
+      "bubble": "14px",
       "2xl": "18px",
+      "sheet": "22px",
       "full": "999px"
     },
     "spacing": {
@@ -415,7 +497,7 @@ export const flareDesignTokens = {
       "radioDot": "9px",
       "bubblePaddingX": "14px",
       "bubblePaddingY": "9px",
-      "messageAvatarSize": "40px",
+      "messageAvatarSize": "35px",
       "meIdentityAvatarSize": "64px",
       "messageSheetHandleWidth": "34px",
       "messageSheetHandleHeight": "4px",
@@ -431,8 +513,8 @@ export const flareDesignTokens = {
       "messageReactionPickerWidth": "224px",
       "readReceiptRingSize": "17px",
       "emojiPanelWidth": "400px",
-      "emojiPanelHeight": "300px",
-      "composerPanelWidth": "420px",
+      "emojiPanelHeight": "372px",
+      "composerPanelWidth": "400px",
       "personalCardWidth": "300px",
       "personalCardAvatarSize": "48px",
       "restoreLogoSize": "60px",
@@ -461,9 +543,11 @@ export const flareDesignTokens = {
       "richCardMediaHeight": "148px",
       "sheetWidth": "420px",
       "sheetDialogWidth": "480px",
-      "globalSearchModalWidth": "720px",
+      "globalSearchPanelWidth": "568px",
       "conversationRowMetaWidth": "60px",
-      "bubbleMaxWidthRatioCompact": "0.88",
+      "conversationRowMobilePaddingX": "17px",
+      "conversationRowMobilePaddingY": "11px",
+      "bubbleMaxWidthRatioCompact": "0.80",
       "bubbleMaxWidthRatioRegular": "0.62",
       "redPacketCardWidth": "248px",
       "redPacketEnvelopeWidth": "300px",
@@ -528,7 +612,14 @@ export const flareDesignTokens = {
       "capturePreviewRatio": "1.6",
       "pressScale": "0.98",
       "resultActionWidth": "240px",
-      "emptyStateIconSize": "44px"
+      "emptyStateIconSize": "34px",
+      "conversationAvatarMobileSize": "48px",
+      "listAvatarSize": "35px",
+      "listRowMinHeight": "57px",
+      "iconTileSize": "35px",
+      "quickTileSize": "46px",
+      "actionTileSize": "44px",
+      "headerNewSize": "32px"
     },
     "textRole": {
       "title": {
@@ -553,7 +644,42 @@ export const flareDesignTokens = {
       },
       "message": {
         "fontSize": "15px",
-        "lineHeight": "1.45",
+        "lineHeight": "1.55",
+        "weight": "400"
+      },
+      "screenTitleMobile": {
+        "fontSize": "24px",
+        "lineHeight": "1.48",
+        "weight": "600"
+      },
+      "screenTitle": {
+        "fontSize": "19px",
+        "lineHeight": "1.48",
+        "weight": "600"
+      },
+      "subPageTitleMobile": {
+        "fontSize": "17px",
+        "lineHeight": "1.48",
+        "weight": "600"
+      },
+      "stateTitle": {
+        "fontSize": "19px",
+        "lineHeight": "1.48",
+        "weight": "700"
+      },
+      "listRowMobile": {
+        "fontSize": "16px",
+        "lineHeight": "1.48",
+        "weight": "400"
+      },
+      "listRow": {
+        "fontSize": "15px",
+        "lineHeight": "1.48",
+        "weight": "400"
+      },
+      "messageMobile": {
+        "fontSize": "16px",
+        "lineHeight": "1.55",
         "weight": "400"
       }
     },
@@ -569,7 +695,8 @@ export const flareDesignTokens = {
     "muted": "0.7",
     "tintWeak": "0.10",
     "tintStrong": "0.24",
-    "dim": "0.4"
+    "dim": "0.4",
+    "sendDisabled": "0.38"
   },
   "zIndex": {
     "base": "0",
@@ -608,6 +735,14 @@ export const flareDesignTokens = {
       "label": "Violet",
       "light": {
         "colors": {
+          "auth": {
+            "outline": "#828897",
+            "success": "#147658",
+            "hero": "#F1EDFF",
+            "orbit": "#DED6FB",
+            "disabled": "#EDE7FA",
+            "onDisabled": "#69588B"
+          },
           "bg": {
             "disabled": "#F1F2F5",
             "elevated": "#FFFFFF",
@@ -619,16 +754,21 @@ export const flareDesignTokens = {
           },
           "border": {
             "hover": "#C9CDD7",
-            "primary": "#E3E5EB",
+            "primary": "#E8E9ED",
             "secondary": "#ECEEF2",
             "selected": "#7C3AED"
           },
+          "menu": {
+            "text": "#20232D",
+            "icon": "#5C6371"
+          },
           "message": {
             "incoming": {
-              "background": "#ECEEF2",
+              "background": "#FFFFFF",
               "foreground": "#20232D",
-              "border": "#E3E5EB"
+              "border": "#E8E9ED"
             },
+            "canvas": "#F7F8FA",
             "outgoing": {
               "background": "#6D28D9",
               "foreground": "#FFFFFF",
@@ -647,12 +787,12 @@ export const flareDesignTokens = {
               "foreground": "#5C6371"
             },
             "status": {
-              "pending": "#5F6776",
-              "sent": "#5F6776",
+              "pending": "#5C6371",
+              "sent": "#5C6371",
               "delivered": "#5C6371",
               "read": "#6D28D9",
               "failed": "#DC2626",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#EDE9FE"
             },
             "reply": {
@@ -662,7 +802,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "#F1F2F5",
               "selected": "#EDE9FE"
-            }
+            },
+            "sheetScrim": "rgba(12, 14, 22, 0.32)"
           },
           "error": "#C62828",
           "errorHover": "#BC2626",
@@ -690,7 +831,7 @@ export const flareDesignTokens = {
           },
           "warning": "#B45309",
           "warningText": "#B45309",
-          "scrim": "rgba(21, 18, 32, 0.44)",
+          "scrim": "rgba(21, 18, 32, 0.40)",
           "media": {
             "stage": "rgba(11, 9, 18, 0.94)",
             "onStage": "rgba(255, 255, 255, 0.92)",
@@ -761,11 +902,45 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#DCF5ED",
+              "foreground": "#137A65"
+            },
+            "blue": {
+              "background": "#E7EFFF",
+              "foreground": "#2359BF"
+            },
+            "amber": {
+              "background": "#FFEFD8",
+              "foreground": "#A3510C"
+            },
+            "orange": {
+              "background": "#FFF0DE",
+              "foreground": "#B7521C"
+            },
+            "red": {
+              "background": "#FFE8EA",
+              "foreground": "#C63550"
+            },
+            "violet": {
+              "background": "#F1EDFF",
+              "foreground": "#6750C5"
+            }
           }
         }
       },
       "dark": {
         "colors": {
+          "auth": {
+            "outline": "#858B9A",
+            "success": "#83DFC0",
+            "hero": "#251E39",
+            "orbit": "#393052",
+            "disabled": "#403456",
+            "onDisabled": "#CDC1E4"
+          },
           "bg": {
             "disabled": "#292D37",
             "elevated": "#292D37",
@@ -781,12 +956,17 @@ export const flareDesignTokens = {
             "secondary": "rgba(255, 255, 255, 0.08)",
             "selected": "#A78BFA"
           },
+          "menu": {
+            "text": "#F2F2F2",
+            "icon": "#AAABB0"
+          },
           "message": {
             "incoming": {
-              "background": "#2E323C",
+              "background": "#20232B",
               "foreground": "rgba(255, 255, 255, 0.94)",
               "border": "rgba(255, 255, 255, 0.10)"
             },
+            "canvas": "#17191F",
             "outgoing": {
               "background": "#5B21B6",
               "foreground": "#FFFFFF",
@@ -810,7 +990,7 @@ export const flareDesignTokens = {
               "delivered": "rgba(255, 255, 255, 0.62)",
               "read": "#C4B5FD",
               "failed": "#F87171",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#EDE9FE"
             },
             "reply": {
@@ -820,7 +1000,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "rgba(255, 255, 255, 0.08)",
               "selected": "rgba(139, 92, 246, 0.30)"
-            }
+            },
+            "sheetScrim": "rgba(8, 6, 16, 0.6)"
           },
           "error": "#DC2626",
           "errorHover": "#D12424",
@@ -919,6 +1100,32 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#173D3A",
+              "foreground": "#86DEC6"
+            },
+            "blue": {
+              "background": "#25385A",
+              "foreground": "#A6C6FF"
+            },
+            "amber": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "orange": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "red": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "violet": {
+              "background": "#3E335C",
+              "foreground": "#C2B6FD"
+            }
           }
         }
       }
@@ -927,6 +1134,14 @@ export const flareDesignTokens = {
       "label": "Ocean",
       "light": {
         "colors": {
+          "auth": {
+            "outline": "#828897",
+            "success": "#147658",
+            "hero": "#F1EDFF",
+            "orbit": "#DED6FB",
+            "disabled": "#EDE7FA",
+            "onDisabled": "#69588B"
+          },
           "bg": {
             "disabled": "#F1F2F5",
             "elevated": "#FFFFFF",
@@ -938,16 +1153,21 @@ export const flareDesignTokens = {
           },
           "border": {
             "hover": "#C9CDD7",
-            "primary": "#E3E5EB",
+            "primary": "#E8E9ED",
             "secondary": "#ECEEF2",
             "selected": "#2563EB"
           },
+          "menu": {
+            "text": "#20232D",
+            "icon": "#5C6371"
+          },
           "message": {
             "incoming": {
-              "background": "#ECEEF2",
+              "background": "#FFFFFF",
               "foreground": "#20232D",
-              "border": "#E3E5EB"
+              "border": "#E8E9ED"
             },
+            "canvas": "#F7F8FA",
             "outgoing": {
               "background": "#1D4ED8",
               "foreground": "#FFFFFF",
@@ -966,12 +1186,12 @@ export const flareDesignTokens = {
               "foreground": "#5C6371"
             },
             "status": {
-              "pending": "#5F6776",
-              "sent": "#5F6776",
+              "pending": "#5C6371",
+              "sent": "#5C6371",
               "delivered": "#5C6371",
               "read": "#1D4ED8",
               "failed": "#DC2626",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#DBEAFE"
             },
             "reply": {
@@ -981,7 +1201,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "#F1F2F5",
               "selected": "#DBEAFE"
-            }
+            },
+            "sheetScrim": "rgba(12, 14, 22, 0.32)"
           },
           "error": "#C62828",
           "errorHover": "#BC2626",
@@ -1009,7 +1230,7 @@ export const flareDesignTokens = {
           },
           "warning": "#B45309",
           "warningText": "#B45309",
-          "scrim": "rgba(21, 18, 32, 0.44)",
+          "scrim": "rgba(21, 18, 32, 0.40)",
           "media": {
             "stage": "rgba(11, 9, 18, 0.94)",
             "onStage": "rgba(255, 255, 255, 0.92)",
@@ -1080,11 +1301,45 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#DCF5ED",
+              "foreground": "#137A65"
+            },
+            "blue": {
+              "background": "#E7EFFF",
+              "foreground": "#2359BF"
+            },
+            "amber": {
+              "background": "#FFEFD8",
+              "foreground": "#A3510C"
+            },
+            "orange": {
+              "background": "#FFF0DE",
+              "foreground": "#B7521C"
+            },
+            "red": {
+              "background": "#FFE8EA",
+              "foreground": "#C63550"
+            },
+            "violet": {
+              "background": "#F1EDFF",
+              "foreground": "#6750C5"
+            }
           }
         }
       },
       "dark": {
         "colors": {
+          "auth": {
+            "outline": "#858B9A",
+            "success": "#83DFC0",
+            "hero": "#251E39",
+            "orbit": "#393052",
+            "disabled": "#403456",
+            "onDisabled": "#CDC1E4"
+          },
           "bg": {
             "disabled": "#292D37",
             "elevated": "#292D37",
@@ -1100,12 +1355,17 @@ export const flareDesignTokens = {
             "secondary": "rgba(255, 255, 255, 0.08)",
             "selected": "#60A5FA"
           },
+          "menu": {
+            "text": "#F2F2F2",
+            "icon": "#AAABB0"
+          },
           "message": {
             "incoming": {
-              "background": "#2E323C",
+              "background": "#20232B",
               "foreground": "rgba(255, 255, 255, 0.94)",
               "border": "rgba(255, 255, 255, 0.10)"
             },
+            "canvas": "#17191F",
             "outgoing": {
               "background": "#1E40AF",
               "foreground": "#FFFFFF",
@@ -1129,7 +1389,7 @@ export const flareDesignTokens = {
               "delivered": "rgba(255, 255, 255, 0.62)",
               "read": "#93C5FD",
               "failed": "#F87171",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#DBEAFE"
             },
             "reply": {
@@ -1139,7 +1399,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "rgba(255, 255, 255, 0.08)",
               "selected": "rgba(59, 130, 246, 0.30)"
-            }
+            },
+            "sheetScrim": "rgba(8, 6, 16, 0.6)"
           },
           "error": "#DC2626",
           "errorHover": "#D12424",
@@ -1238,6 +1499,32 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#173D3A",
+              "foreground": "#86DEC6"
+            },
+            "blue": {
+              "background": "#25385A",
+              "foreground": "#A6C6FF"
+            },
+            "amber": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "orange": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "red": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "violet": {
+              "background": "#3E335C",
+              "foreground": "#C2B6FD"
+            }
           }
         }
       }
@@ -1246,6 +1533,14 @@ export const flareDesignTokens = {
       "label": "Forest",
       "light": {
         "colors": {
+          "auth": {
+            "outline": "#828897",
+            "success": "#147658",
+            "hero": "#F1EDFF",
+            "orbit": "#DED6FB",
+            "disabled": "#EDE7FA",
+            "onDisabled": "#69588B"
+          },
           "bg": {
             "disabled": "#F1F2F5",
             "elevated": "#FFFFFF",
@@ -1257,16 +1552,21 @@ export const flareDesignTokens = {
           },
           "border": {
             "hover": "#C9CDD7",
-            "primary": "#E3E5EB",
+            "primary": "#E8E9ED",
             "secondary": "#ECEEF2",
             "selected": "#16A34A"
           },
+          "menu": {
+            "text": "#20232D",
+            "icon": "#5C6371"
+          },
           "message": {
             "incoming": {
-              "background": "#ECEEF2",
+              "background": "#FFFFFF",
               "foreground": "#20232D",
-              "border": "#E3E5EB"
+              "border": "#E8E9ED"
             },
+            "canvas": "#F7F8FA",
             "outgoing": {
               "background": "#15803D",
               "foreground": "#FFFFFF",
@@ -1285,12 +1585,12 @@ export const flareDesignTokens = {
               "foreground": "#5C6371"
             },
             "status": {
-              "pending": "#5F6776",
-              "sent": "#5F6776",
+              "pending": "#5C6371",
+              "sent": "#5C6371",
               "delivered": "#5C6371",
               "read": "#15803D",
               "failed": "#DC2626",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#DCFCE7"
             },
             "reply": {
@@ -1300,7 +1600,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "#F1F2F5",
               "selected": "#DCFCE7"
-            }
+            },
+            "sheetScrim": "rgba(12, 14, 22, 0.32)"
           },
           "error": "#C62828",
           "errorHover": "#BC2626",
@@ -1328,7 +1629,7 @@ export const flareDesignTokens = {
           },
           "warning": "#B45309",
           "warningText": "#B45309",
-          "scrim": "rgba(21, 18, 32, 0.44)",
+          "scrim": "rgba(21, 18, 32, 0.40)",
           "media": {
             "stage": "rgba(11, 9, 18, 0.94)",
             "onStage": "rgba(255, 255, 255, 0.92)",
@@ -1399,11 +1700,45 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#DCF5ED",
+              "foreground": "#137A65"
+            },
+            "blue": {
+              "background": "#E7EFFF",
+              "foreground": "#2359BF"
+            },
+            "amber": {
+              "background": "#FFEFD8",
+              "foreground": "#A3510C"
+            },
+            "orange": {
+              "background": "#FFF0DE",
+              "foreground": "#B7521C"
+            },
+            "red": {
+              "background": "#FFE8EA",
+              "foreground": "#C63550"
+            },
+            "violet": {
+              "background": "#F1EDFF",
+              "foreground": "#6750C5"
+            }
           }
         }
       },
       "dark": {
         "colors": {
+          "auth": {
+            "outline": "#858B9A",
+            "success": "#83DFC0",
+            "hero": "#251E39",
+            "orbit": "#393052",
+            "disabled": "#403456",
+            "onDisabled": "#CDC1E4"
+          },
           "bg": {
             "disabled": "#292D37",
             "elevated": "#292D37",
@@ -1419,12 +1754,17 @@ export const flareDesignTokens = {
             "secondary": "rgba(255, 255, 255, 0.08)",
             "selected": "#4ADE80"
           },
+          "menu": {
+            "text": "#F2F2F2",
+            "icon": "#AAABB0"
+          },
           "message": {
             "incoming": {
-              "background": "#2E323C",
+              "background": "#20232B",
               "foreground": "rgba(255, 255, 255, 0.94)",
               "border": "rgba(255, 255, 255, 0.10)"
             },
+            "canvas": "#17191F",
             "outgoing": {
               "background": "#166534",
               "foreground": "#FFFFFF",
@@ -1448,7 +1788,7 @@ export const flareDesignTokens = {
               "delivered": "rgba(255, 255, 255, 0.62)",
               "read": "#86EFAC",
               "failed": "#F87171",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#DCFCE7"
             },
             "reply": {
@@ -1458,7 +1798,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "rgba(255, 255, 255, 0.08)",
               "selected": "rgba(34, 197, 94, 0.28)"
-            }
+            },
+            "sheetScrim": "rgba(8, 6, 16, 0.6)"
           },
           "error": "#DC2626",
           "errorHover": "#D12424",
@@ -1557,6 +1898,32 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#173D3A",
+              "foreground": "#86DEC6"
+            },
+            "blue": {
+              "background": "#25385A",
+              "foreground": "#A6C6FF"
+            },
+            "amber": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "orange": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "red": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "violet": {
+              "background": "#3E335C",
+              "foreground": "#C2B6FD"
+            }
           }
         }
       }
@@ -1565,6 +1932,14 @@ export const flareDesignTokens = {
       "label": "Sunset",
       "light": {
         "colors": {
+          "auth": {
+            "outline": "#828897",
+            "success": "#147658",
+            "hero": "#F1EDFF",
+            "orbit": "#DED6FB",
+            "disabled": "#EDE7FA",
+            "onDisabled": "#69588B"
+          },
           "bg": {
             "disabled": "#F1F2F5",
             "elevated": "#FFFFFF",
@@ -1576,16 +1951,21 @@ export const flareDesignTokens = {
           },
           "border": {
             "hover": "#C9CDD7",
-            "primary": "#E3E5EB",
+            "primary": "#E8E9ED",
             "secondary": "#ECEEF2",
             "selected": "#EA580C"
           },
+          "menu": {
+            "text": "#20232D",
+            "icon": "#5C6371"
+          },
           "message": {
             "incoming": {
-              "background": "#ECEEF2",
+              "background": "#FFFFFF",
               "foreground": "#20232D",
-              "border": "#E3E5EB"
+              "border": "#E8E9ED"
             },
+            "canvas": "#F7F8FA",
             "outgoing": {
               "background": "#C2410C",
               "foreground": "#FFFFFF",
@@ -1604,12 +1984,12 @@ export const flareDesignTokens = {
               "foreground": "#5C6371"
             },
             "status": {
-              "pending": "#5F6776",
-              "sent": "#5F6776",
+              "pending": "#5C6371",
+              "sent": "#5C6371",
               "delivered": "#5C6371",
               "read": "#C2410C",
               "failed": "#DC2626",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#FFEDD5"
             },
             "reply": {
@@ -1619,7 +1999,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "#F1F2F5",
               "selected": "#FFEDD5"
-            }
+            },
+            "sheetScrim": "rgba(12, 14, 22, 0.32)"
           },
           "error": "#C62828",
           "errorHover": "#BC2626",
@@ -1647,7 +2028,7 @@ export const flareDesignTokens = {
           },
           "warning": "#B45309",
           "warningText": "#B45309",
-          "scrim": "rgba(21, 18, 32, 0.44)",
+          "scrim": "rgba(21, 18, 32, 0.40)",
           "media": {
             "stage": "rgba(11, 9, 18, 0.94)",
             "onStage": "rgba(255, 255, 255, 0.92)",
@@ -1718,11 +2099,45 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#DCF5ED",
+              "foreground": "#137A65"
+            },
+            "blue": {
+              "background": "#E7EFFF",
+              "foreground": "#2359BF"
+            },
+            "amber": {
+              "background": "#FFEFD8",
+              "foreground": "#A3510C"
+            },
+            "orange": {
+              "background": "#FFF0DE",
+              "foreground": "#B7521C"
+            },
+            "red": {
+              "background": "#FFE8EA",
+              "foreground": "#C63550"
+            },
+            "violet": {
+              "background": "#F1EDFF",
+              "foreground": "#6750C5"
+            }
           }
         }
       },
       "dark": {
         "colors": {
+          "auth": {
+            "outline": "#858B9A",
+            "success": "#83DFC0",
+            "hero": "#251E39",
+            "orbit": "#393052",
+            "disabled": "#403456",
+            "onDisabled": "#CDC1E4"
+          },
           "bg": {
             "disabled": "#292D37",
             "elevated": "#292D37",
@@ -1738,12 +2153,17 @@ export const flareDesignTokens = {
             "secondary": "rgba(255, 255, 255, 0.08)",
             "selected": "#FB923C"
           },
+          "menu": {
+            "text": "#F2F2F2",
+            "icon": "#AAABB0"
+          },
           "message": {
             "incoming": {
-              "background": "#2E323C",
+              "background": "#20232B",
               "foreground": "rgba(255, 255, 255, 0.94)",
               "border": "rgba(255, 255, 255, 0.10)"
             },
+            "canvas": "#17191F",
             "outgoing": {
               "background": "#9A3412",
               "foreground": "#FFFFFF",
@@ -1767,7 +2187,7 @@ export const flareDesignTokens = {
               "delivered": "rgba(255, 255, 255, 0.62)",
               "read": "#FDBA74",
               "failed": "#F87171",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#FFEDD5"
             },
             "reply": {
@@ -1777,7 +2197,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "rgba(255, 255, 255, 0.08)",
               "selected": "rgba(249, 115, 22, 0.28)"
-            }
+            },
+            "sheetScrim": "rgba(8, 6, 16, 0.6)"
           },
           "error": "#DC2626",
           "errorHover": "#D12424",
@@ -1876,6 +2297,32 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#173D3A",
+              "foreground": "#86DEC6"
+            },
+            "blue": {
+              "background": "#25385A",
+              "foreground": "#A6C6FF"
+            },
+            "amber": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "orange": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "red": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "violet": {
+              "background": "#3E335C",
+              "foreground": "#C2B6FD"
+            }
           }
         }
       }
@@ -1884,6 +2331,14 @@ export const flareDesignTokens = {
       "label": "Rose",
       "light": {
         "colors": {
+          "auth": {
+            "outline": "#828897",
+            "success": "#147658",
+            "hero": "#F1EDFF",
+            "orbit": "#DED6FB",
+            "disabled": "#EDE7FA",
+            "onDisabled": "#69588B"
+          },
           "bg": {
             "disabled": "#F1F2F5",
             "elevated": "#FFFFFF",
@@ -1895,16 +2350,21 @@ export const flareDesignTokens = {
           },
           "border": {
             "hover": "#C9CDD7",
-            "primary": "#E3E5EB",
+            "primary": "#E8E9ED",
             "secondary": "#ECEEF2",
             "selected": "#E11D48"
           },
+          "menu": {
+            "text": "#20232D",
+            "icon": "#5C6371"
+          },
           "message": {
             "incoming": {
-              "background": "#ECEEF2",
+              "background": "#FFFFFF",
               "foreground": "#20232D",
-              "border": "#E3E5EB"
+              "border": "#E8E9ED"
             },
+            "canvas": "#F7F8FA",
             "outgoing": {
               "background": "#BE123C",
               "foreground": "#FFFFFF",
@@ -1923,12 +2383,12 @@ export const flareDesignTokens = {
               "foreground": "#5C6371"
             },
             "status": {
-              "pending": "#5F6776",
-              "sent": "#5F6776",
+              "pending": "#5C6371",
+              "sent": "#5C6371",
               "delivered": "#5C6371",
               "read": "#BE123C",
               "failed": "#DC2626",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#FFE4E6"
             },
             "reply": {
@@ -1938,7 +2398,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "#F1F2F5",
               "selected": "#FFE4E6"
-            }
+            },
+            "sheetScrim": "rgba(12, 14, 22, 0.32)"
           },
           "error": "#C62828",
           "errorHover": "#BC2626",
@@ -1966,7 +2427,7 @@ export const flareDesignTokens = {
           },
           "warning": "#B45309",
           "warningText": "#B45309",
-          "scrim": "rgba(21, 18, 32, 0.44)",
+          "scrim": "rgba(21, 18, 32, 0.40)",
           "media": {
             "stage": "rgba(11, 9, 18, 0.94)",
             "onStage": "rgba(255, 255, 255, 0.92)",
@@ -2037,11 +2498,45 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#DCF5ED",
+              "foreground": "#137A65"
+            },
+            "blue": {
+              "background": "#E7EFFF",
+              "foreground": "#2359BF"
+            },
+            "amber": {
+              "background": "#FFEFD8",
+              "foreground": "#A3510C"
+            },
+            "orange": {
+              "background": "#FFF0DE",
+              "foreground": "#B7521C"
+            },
+            "red": {
+              "background": "#FFE8EA",
+              "foreground": "#C63550"
+            },
+            "violet": {
+              "background": "#F1EDFF",
+              "foreground": "#6750C5"
+            }
           }
         }
       },
       "dark": {
         "colors": {
+          "auth": {
+            "outline": "#858B9A",
+            "success": "#83DFC0",
+            "hero": "#251E39",
+            "orbit": "#393052",
+            "disabled": "#403456",
+            "onDisabled": "#CDC1E4"
+          },
           "bg": {
             "disabled": "#292D37",
             "elevated": "#292D37",
@@ -2057,12 +2552,17 @@ export const flareDesignTokens = {
             "secondary": "rgba(255, 255, 255, 0.08)",
             "selected": "#FB7185"
           },
+          "menu": {
+            "text": "#F2F2F2",
+            "icon": "#AAABB0"
+          },
           "message": {
             "incoming": {
-              "background": "#2E323C",
+              "background": "#20232B",
               "foreground": "rgba(255, 255, 255, 0.94)",
               "border": "rgba(255, 255, 255, 0.10)"
             },
+            "canvas": "#17191F",
             "outgoing": {
               "background": "#9F1239",
               "foreground": "#FFFFFF",
@@ -2086,7 +2586,7 @@ export const flareDesignTokens = {
               "delivered": "rgba(255, 255, 255, 0.62)",
               "read": "#FDA4AF",
               "failed": "#F87171",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#FFE4E6"
             },
             "reply": {
@@ -2096,7 +2596,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "rgba(255, 255, 255, 0.08)",
               "selected": "rgba(244, 63, 94, 0.28)"
-            }
+            },
+            "sheetScrim": "rgba(8, 6, 16, 0.6)"
           },
           "error": "#DC2626",
           "errorHover": "#D12424",
@@ -2195,6 +2696,32 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#173D3A",
+              "foreground": "#86DEC6"
+            },
+            "blue": {
+              "background": "#25385A",
+              "foreground": "#A6C6FF"
+            },
+            "amber": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "orange": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "red": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "violet": {
+              "background": "#3E335C",
+              "foreground": "#C2B6FD"
+            }
           }
         }
       }
@@ -2203,6 +2730,14 @@ export const flareDesignTokens = {
       "label": "Graphite",
       "light": {
         "colors": {
+          "auth": {
+            "outline": "#828897",
+            "success": "#147658",
+            "hero": "#F1EDFF",
+            "orbit": "#DED6FB",
+            "disabled": "#EDE7FA",
+            "onDisabled": "#69588B"
+          },
           "bg": {
             "disabled": "#F1F2F5",
             "elevated": "#FFFFFF",
@@ -2214,16 +2749,21 @@ export const flareDesignTokens = {
           },
           "border": {
             "hover": "#C9CDD7",
-            "primary": "#E3E5EB",
+            "primary": "#E8E9ED",
             "secondary": "#ECEEF2",
             "selected": "#64748B"
           },
+          "menu": {
+            "text": "#20232D",
+            "icon": "#5C6371"
+          },
           "message": {
             "incoming": {
-              "background": "#ECEEF2",
+              "background": "#FFFFFF",
               "foreground": "#20232D",
-              "border": "#E3E5EB"
+              "border": "#E8E9ED"
             },
+            "canvas": "#F7F8FA",
             "outgoing": {
               "background": "#475569",
               "foreground": "#FFFFFF",
@@ -2242,12 +2782,12 @@ export const flareDesignTokens = {
               "foreground": "#5C6371"
             },
             "status": {
-              "pending": "#5F6776",
-              "sent": "#5F6776",
+              "pending": "#5C6371",
+              "sent": "#5C6371",
               "delivered": "#5C6371",
               "read": "#475569",
               "failed": "#DC2626",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#E2E8F0"
             },
             "reply": {
@@ -2257,7 +2797,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "#F1F2F5",
               "selected": "#E2E8F0"
-            }
+            },
+            "sheetScrim": "rgba(12, 14, 22, 0.32)"
           },
           "error": "#C62828",
           "errorHover": "#BC2626",
@@ -2285,7 +2826,7 @@ export const flareDesignTokens = {
           },
           "warning": "#B45309",
           "warningText": "#B45309",
-          "scrim": "rgba(21, 18, 32, 0.44)",
+          "scrim": "rgba(21, 18, 32, 0.40)",
           "media": {
             "stage": "rgba(11, 9, 18, 0.94)",
             "onStage": "rgba(255, 255, 255, 0.92)",
@@ -2356,11 +2897,45 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#DCF5ED",
+              "foreground": "#137A65"
+            },
+            "blue": {
+              "background": "#E7EFFF",
+              "foreground": "#2359BF"
+            },
+            "amber": {
+              "background": "#FFEFD8",
+              "foreground": "#A3510C"
+            },
+            "orange": {
+              "background": "#FFF0DE",
+              "foreground": "#B7521C"
+            },
+            "red": {
+              "background": "#FFE8EA",
+              "foreground": "#C63550"
+            },
+            "violet": {
+              "background": "#F1EDFF",
+              "foreground": "#6750C5"
+            }
           }
         }
       },
       "dark": {
         "colors": {
+          "auth": {
+            "outline": "#858B9A",
+            "success": "#83DFC0",
+            "hero": "#251E39",
+            "orbit": "#393052",
+            "disabled": "#403456",
+            "onDisabled": "#CDC1E4"
+          },
           "bg": {
             "disabled": "#292D37",
             "elevated": "#292D37",
@@ -2376,12 +2951,17 @@ export const flareDesignTokens = {
             "secondary": "rgba(255, 255, 255, 0.08)",
             "selected": "#94A3B8"
           },
+          "menu": {
+            "text": "#F2F2F2",
+            "icon": "#AAABB0"
+          },
           "message": {
             "incoming": {
-              "background": "#2E323C",
+              "background": "#20232B",
               "foreground": "rgba(255, 255, 255, 0.94)",
               "border": "rgba(255, 255, 255, 0.10)"
             },
+            "canvas": "#17191F",
             "outgoing": {
               "background": "#475569",
               "foreground": "#FFFFFF",
@@ -2405,7 +2985,7 @@ export const flareDesignTokens = {
               "delivered": "rgba(255, 255, 255, 0.62)",
               "read": "#CBD5E1",
               "failed": "#F87171",
-              "onOutgoing": "rgba(255, 255, 255, 0.8)",
+              "onOutgoing": "#FFFFFF",
               "readOnOutgoing": "#E2E8F0"
             },
             "reply": {
@@ -2415,7 +2995,8 @@ export const flareDesignTokens = {
             "reaction": {
               "background": "rgba(255, 255, 255, 0.08)",
               "selected": "rgba(148, 163, 184, 0.28)"
-            }
+            },
+            "sheetScrim": "rgba(8, 6, 16, 0.6)"
           },
           "error": "#DC2626",
           "errorHover": "#D12424",
@@ -2514,6 +3095,32 @@ export const flareDesignTokens = {
             "chip": "rgba(0, 0, 0, 0.42)",
             "popover": "#22232B",
             "errorText": "#F87171"
+          },
+          "tile": {
+            "green": {
+              "background": "#173D3A",
+              "foreground": "#86DEC6"
+            },
+            "blue": {
+              "background": "#25385A",
+              "foreground": "#A6C6FF"
+            },
+            "amber": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "orange": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "red": {
+              "background": "#412C2A",
+              "foreground": "#FFBCA0"
+            },
+            "violet": {
+              "background": "#3E335C",
+              "foreground": "#C2B6FD"
+            }
           }
         }
       }

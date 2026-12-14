@@ -28,7 +28,7 @@ public struct FlareAccessRecovering: Equatable, Sendable {
 public struct FlareAccessStatus: Equatable, Sendable {
     /// The directory holds a usable manifest.
     public let loaded: Bool
-    public let serial: Int64?
+    public let serial: UInt64?
     /// seed, https:<mirror base>, wellKnown:<apId>, recovery, development or none.
     public let source: String?
     /// Past its expiry: still connectable.
@@ -41,7 +41,7 @@ public struct FlareAccessStatus: Equatable, Sendable {
     public let connectAck: FlareAccessConnectAck?
     public let recovering: FlareAccessRecovering?
 
-    public init(loaded: Bool, serial: Int64? = nil, source: String? = nil, stale: Bool = false,
+    public init(loaded: Bool, serial: UInt64? = nil, source: String? = nil, stale: Bool = false,
                 developmentMode: Bool = false, regionId: String? = nil, accessPointId: String? = nil,
                 protocol: String? = nil, connectAck: FlareAccessConnectAck? = nil,
                 recovering: FlareAccessRecovering? = nil) {

@@ -52,6 +52,17 @@ final class SwipeReplyVectorsTests: XCTestCase {
         }
     }
 
+    func testReplyYieldsAtTouchDownEvenWhenTheDragWouldArmAReply() {
+        XCTAssertTrue(FlareSwipeReply.resolve(dx: 100, dy: 4, rtl: false).armed)
+        for start in [0, 8, 24, 32] as [CGFloat] {
+            XCTAssertFalse(FlareSwipeReply.acceptsStart(x: start, width: 390, rtl: false))
+            XCTAssertFalse(FlareSwipeReply.acceptsStart(x: 390 - start, width: 390, rtl: true))
+        }
+        XCTAssertTrue(FlareSwipeReply.acceptsStart(x: 33, width: 390, rtl: false))
+        XCTAssertTrue(FlareSwipeReply.acceptsStart(x: 355, width: 390, rtl: true))
+        XCTAssertTrue(FlareSwipeReply.acceptsStart(x: 175, width: 390, rtl: false))
+    }
+
     /// The pan that carries the swipe on iOS 18 begins only on a drag that the table would also give to the row:
     /// a vertical or mostly vertical drag is the timeline's from its first point.
     func testOnlyAMostlySidewaysDragIsTheSwipes() {

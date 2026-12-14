@@ -1,21 +1,14 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 
 private val contactDefaults = FlareStrings()
 
@@ -33,12 +27,6 @@ data class FlareContactDetailLabels(
     val message: String = contactDefaults.sendMessage,
     val voice: String = contactDefaults.contactDetailVoice,
     val video: String = contactDefaults.contactDetailVideo,
-    val infoSection: String = contactDefaults.contactDetailInfoSection,
-    val flareId: String = contactDefaults.contactDetailFlareId,
-    val remark: String = contactDefaults.contactDetailRemark,
-    val description: String = contactDefaults.contactDetailDescription,
-    val star: String = contactDefaults.contactDetailStar,
-    val notSet: String = contactDefaults.contactDetailNotSet,
     val block: String = contactDefaults.contactDetailBlock,
     val remove: String = contactDefaults.contactDetailRemove,
 )
@@ -52,12 +40,6 @@ fun flareContactDetailLabels(strings: FlareStrings): FlareContactDetailLabels = 
     message = strings.sendMessage,
     voice = strings.contactDetailVoice,
     video = strings.contactDetailVideo,
-    infoSection = strings.contactDetailInfoSection,
-    flareId = strings.contactDetailFlareId,
-    remark = strings.contactDetailRemark,
-    description = strings.contactDetailDescription,
-    star = strings.contactDetailStar,
-    notSet = strings.contactDetailNotSet,
     block = strings.contactDetailBlock,
     remove = strings.contactDetailRemove,
 )
@@ -93,116 +75,86 @@ internal fun contactDetailKeyBusy(key: ContactDetailRowKey, primaryActionBusy: B
 
 private const val EXTRA_PREFIX = "extra:"
 
-/** The public handle, never the account id. A stranger has no friend-only rows. */
-internal fun contactDetailInfoItems(
-    contact: Contact,
-    starred: Boolean,
-    description: String?,
-    labels: FlareContactDetailLabels,
-    editsRemark: Boolean,
-    editsDescription: Boolean,
-    togglesStar: Boolean,
-    extras: List<FlareDetailExtraAction> = emptyList(),
-): List<SettingsItem> = buildList {
-    contact.flareId?.takeIf { it.isNotBlank() }?.let { handle ->
-        add(SettingsItem("flareId", labels.flareId, icon = "id", kind = FlareSettingKind.Value, detail = handle))
-    }
-    val remark = contact.remark.orEmpty()
-    if (editsRemark || remark.isNotEmpty()) {
-        val kind = if (editsRemark) FlareSettingKind.Navigation else FlareSettingKind.Value
-        add(SettingsItem("remark", labels.remark, icon = "edit", kind = kind, detail = remark.ifEmpty { labels.notSet }))
-    }
-    if (!editsDescription && !description.isNullOrEmpty()) {
-        add(SettingsItem("description", labels.description, icon = "comment", kind = FlareSettingKind.Value, detail = description))
-    }
-    if (togglesStar) add(SettingsItem("star", labels.star, icon = "star", kind = FlareSettingKind.Toggle, value = starred))
-    for (extra in extras) {
-        if (!extra.danger) add(SettingsItem(EXTRA_PREFIX + extra.id, extra.label))
-    }
-}
+/** Only the public handle is displayed, never the internal account id. */
+internal fun contactAccountLine(contact: Contact, account: String): String? =
+    contact.flareId?.trim()?.takeIf { it.isNotEmpty() }?.let { "$account　$it" }
 
-/** Keep secondary editing separate from destructive commands. Prefix host keys so they cannot invoke built-ins. */
+/** Only a host offering the friend page may expose the viewer's private remark. */
+internal fun contactRemarkAndTagsItem(label: String, handled: Boolean): SettingsItem? =
+    if (!handled) null else SettingsItem(
+        "remarkAndTags", label, icon = "edit",
+    )
+
 internal fun contactDetailMoreItems(
-    labels: FlareContactDetailLabels,
-    editsDescription: Boolean,
-    blocks: Boolean,
-    removes: Boolean,
-    extras: List<FlareDetailExtraAction>,
+    labels: FlareContactDetailLabels, blocks: Boolean, removes: Boolean, extras: List<FlareDetailExtraAction>,
 ): List<FlareActionItem> = buildList {
-    if (editsDescription) add(FlareActionItem("description", labels.description, group = "profile"))
     for (extra in extras) {
-        if (extra.danger) add(FlareActionItem(EXTRA_PREFIX + extra.id, extra.label, group = "danger", danger = true))
+        add(FlareActionItem(EXTRA_PREFIX + extra.id, extra.label, icon = extra.icon, danger = extra.danger))
     }
-    if (blocks) add(FlareActionItem("block", labels.block, group = "danger", danger = true))
-    if (removes) add(FlareActionItem("remove", labels.remove, group = "danger", danger = true))
+    if (blocks) add(FlareActionItem("block", labels.block, icon = "block", group = "manage"))
+    if (removes) add(FlareActionItem("remove", labels.remove, icon = "delete", group = "manage", danger = true))
 }
 
 @Composable
-private fun ContactDetailHeader(
-    contact: Contact, contextLines: List<String>, starLabel: String?, moreLabel: String,
-    more: List<FlareActionItem>, onSelect: (String) -> Unit,
-) {
+private fun ContactDetailHeader(contact: Contact, contextLines: List<String>) {
     val colors = flareColors()
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingLg),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2md),
+    val role = FlareTextRoles.StateTitle
+    Column(
+        Modifier.fillMaxWidth().padding(
+            start = pageInset, end = pageInset, top = FlareSizes.spacingXl, bottom = FlareSizes.spacingLg + FlareSizes.spacing2sm,
+        ),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Avatar(contact.id, contact.name, size = FlareSizes.componentMeIdentityAvatarSize, presence = contact.presence, avatarUrl = contact.avatarUrl)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                Text(
-                    contact.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false),
-                )
-                if (starLabel != null) Icon(
-                    flareIconVector("star"), contentDescription = starLabel,
-                    tint = colors.primaryText, modifier = Modifier.size(FlareSizes.iconSizeSm),
-                )
-            }
-            if (!contact.signature.isNullOrEmpty()) {
-                Text(contact.signature, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
-            }
-            for (line in contextLines) if (line.isNotBlank()) {
-                Text(line, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
-            }
-        }
-        if (more.isNotEmpty()) Box {
-            var expanded by remember(contact.id) { mutableStateOf(false) }
-            IconButton("more", moreLabel, customSize = FlareSizes.touchTarget, onClick = { expanded = true })
-            ActionMenu(expanded, more, onDismiss = { expanded = false }, onSelect = onSelect, label = moreLabel)
+        Avatar(contact.id, contact.name, size = 86.dp, avatarUrl = contact.avatarUrl, presence = contact.presence)
+        Text(
+            contact.name, color = colors.textPrimary, fontSize = role.fontSize, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center, lineHeight = role.fontSize * role.lineHeight,
+            modifier = Modifier.padding(top = FlareSizes.spacing2xs),
+        )
+        val account = contactAccountLine(contact, LocalFlareAppStrings.current.authAccountLabel)
+        val lines = (listOfNotNull(account, contact.signature) + contextLines).filter { it.isNotBlank() }
+        if (lines.isNotEmpty()) Column(
+            Modifier.padding(top = FlareSizes.spacingSm),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+        ) {
+            for (line in lines) Text(
+                line, color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg,
+                textAlign = TextAlign.Center, lineHeight = FlareSizes.fontSizeLg * 1.65f,
+            )
         }
     }
 }
 
-/**
- * Contact profile. Only handled intents are shown. The message button is primary unless the host supplies
- * [primaryActionLabel] and [onPrimaryAction] together (for example, adding a contact).
- *
- * The profile rows include remark, star and the host's ordinary [extraActions]. The header's [moreLabel]
- * menu groups the description editor, destructive host actions, block and remove. The host owns confirmations.
- */
-@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ContactMenu(label: String, items: List<FlareActionItem>, select: (String) -> Unit) {
+    if (items.isEmpty()) return
+    Box {
+        var expanded by remember { mutableStateOf(false) }
+        IconButton("more", label, tint = flareColors().textPrimary, onClick = { expanded = true })
+        ActionMenu(expanded, items, onDismiss = { expanded = false }, onSelect = { expanded = false; select(it) }, label = label)
+    }
+}
+
+/** A page when [onBack] is supplied, or a profile inside the host's existing page. */
 @Composable
 fun ContactDetail(
     contact: Contact,
     modifier: Modifier = Modifier,
-    /** Whether the viewer has starred (favorited) this contact. */
-    starred: Boolean = false,
-    /** Free-text description the viewer set for this contact. */
-    description: String? = null,
     labels: FlareContactDetailLabels = flareContactDetailLabels(flareStrings()),
     onMessage: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    notice: (@Composable () -> Unit)? = null,
     onCall: (() -> Unit)? = null,
     onVideo: (() -> Unit)? = null,
-    /** Edit the remark (备注). */
-    onEditRemark: (() -> Unit)? = null,
-    /** Edit the description (描述). */
-    onEditDescription: (() -> Unit)? = null,
-    onToggleStar: ((Boolean) -> Unit)? = null,
+    /** Opens the host's 备注与标签 page. Omit it for non-friends. */
+    onRemarkAndTags: (() -> Unit)? = null,
     onBlock: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null,
-    /** Normal actions appear as profile links. Destructive ones go in the menu. */
+    /** The relation bar scrolls below the profile controls. */
+    after: (@Composable () -> Unit)? = null,
+    /** Extra menu items appear before block and remove, separate from inline profile links. */
+    menuActions: List<FlareDetailExtraAction> = emptyList(),
     extraActions: List<FlareDetailExtraAction> = emptyList(),
     onExtraAction: ((String) -> Unit)? = null,
     /** The page's primary action for someone who is not a contact yet ("Add to contacts"), first in the action row. */
@@ -214,56 +166,52 @@ fun ContactDetail(
     /** Localized context such as a relationship or referral, kept separate from the contact's own signature. */
     contextLines: List<String> = emptyList(),
 ) {
-    val colors = flareColors()
+    val app = LocalFlareAppStrings.current
     val extras = if (onExtraAction != null) extraActions else emptyList()
-    val more = contactDetailMoreItems(labels, onEditDescription != null, onBlock != null, onRemove != null, extras)
+    val more = contactDetailMoreItems(labels, onBlock != null, onRemove != null, menuActions.takeIf { onExtraAction != null }.orEmpty())
+    val notes = contactRemarkAndTagsItem(app.contactDetailRemarkAndTags, onRemarkAndTags != null)
     fun select(id: String) {
         when (id) {
-            "remark" -> onEditRemark?.invoke()
-            "description" -> onEditDescription?.invoke()
             "block" -> onBlock?.invoke()
             "remove" -> onRemove?.invoke()
             else -> if (id.startsWith(EXTRA_PREFIX)) onExtraAction?.invoke(id.removePrefix(EXTRA_PREFIX))
         }
     }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ContactDetailHeader(contact, contextLines, labels.star.takeIf { starred }, moreLabel, more, ::select)
-        val row = contactDetailRow(
-            hasPrimary = contactDetailHasPrimaryAction(primaryActionLabel, onPrimaryAction != null),
-            intents = contactDetailActions(onMessage != null, onCall != null, onVideo != null),
-        )
-        if (row.isNotEmpty()) FlowRow(
-            Modifier.fillMaxWidth().background(colors.bgPrimary)
-                .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
-            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm),
-            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm),
-        ) {
-            row.forEach { key ->
-                when (key.intent) {
-                    null -> action(primaryActionLabel.orEmpty(), "person-add", onPrimaryAction, primary = true, busy = contactDetailKeyBusy(key, primaryActionBusy))
-                    ContactDetailAction.Message -> action(labels.message, null, onMessage, primary = key.primary)
-                    ContactDetailAction.Call -> action(labels.voice, "phone", onCall)
-                    ContactDetailAction.Video -> action(labels.video, "video", onVideo)
+    val content: @Composable () -> Unit = {
+        Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = FlareSizes.spacingLg)) {
+            notice?.invoke()
+            Box(Modifier.fillMaxWidth()) {
+                ContactDetailHeader(contact, contextLines)
+                if (onBack == null) Box(Modifier.align(Alignment.TopEnd)) { ContactMenu(moreLabel, more, ::select) }
+            }
+            if (notes != null) SettingsRow(notes, onSelect = { onRemarkAndTags?.invoke() })
+            for (extra in extras) SettingsRow(
+                SettingsItem(EXTRA_PREFIX + extra.id, extra.label, icon = extra.icon), onSelect = { select(it.key) },
+            )
+            val row = contactDetailRow(
+                hasPrimary = contactDetailHasPrimaryAction(primaryActionLabel, onPrimaryAction != null),
+                intents = contactDetailActions(onMessage != null, onCall != null, onVideo != null),
+            )
+            if (row.isNotEmpty()) Column(
+                Modifier.fillMaxWidth().padding(horizontal = pageInset).padding(top = FlareSizes.spacingLg),
+                verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg),
+            ) {
+                row.forEach { key ->
+                    when (key.intent) {
+                        null -> action(primaryActionLabel.orEmpty(), "person-add", onPrimaryAction, primary = true, busy = contactDetailKeyBusy(key, primaryActionBusy))
+                        ContactDetailAction.Message -> action(labels.message, null, onMessage, primary = key.primary)
+                        ContactDetailAction.Call -> action(labels.voice, "phone", onCall)
+                        ContactDetailAction.Video -> action(labels.video, "video", onVideo)
+                    }
                 }
             }
-        }
-        val infoItems = contactDetailInfoItems(
-            contact, starred, description, labels,
-            editsRemark = onEditRemark != null,
-            editsDescription = onEditDescription != null,
-            togglesStar = onToggleStar != null,
-            extras = extras,
-        )
-        if (infoItems.isNotEmpty()) {
-            Spacer(Modifier.height(FlareSizes.spacingSm))
-            SettingsList(
-                scrollable = false,
-                sections = listOf(SettingsSection(title = labels.infoSection, items = infoItems)),
-                onSelect = { item -> select(item.key) },
-                onToggle = { item, v -> if (item.key == "star") onToggleStar?.invoke(v) },
-            )
+            if (after != null) Box(Modifier.padding(top = FlareSizes.spacingSm)) { after() }
         }
     }
+    if (onBack == null) content() else FlareScreen(
+        title = app.contactDetailFriendTitle, onBack = onBack, scroll = false,
+        actions = { ContactMenu(moreLabel, more, ::select) }, content = content,
+    )
 }
 
 @Composable
@@ -280,7 +228,7 @@ private fun action(
         icon = icon,
         variant = if (primary) FlareButtonVariant.Primary else FlareButtonVariant.Secondary,
         size = FlareControlSize.Lg,
-        block = primary,
+        block = true,
         loading = busy,
         maintainTouchTarget = true,
         onClick = onClick,

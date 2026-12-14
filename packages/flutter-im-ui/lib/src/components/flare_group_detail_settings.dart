@@ -7,68 +7,34 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
     FlareGroupJoinPolicy.invite => _l.joinInvite,
   };
 
-  /// The group's name, 18 semibold on one line; a button with the touch
-  /// target when [onRename] is set (it replaces the 群名称 row).
-  Widget _titleText(String name, FlareColors colors, VoidCallback? onRename) {
-    final text = Text(
-      name,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        color: colors.textPrimary,
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-    if (onRename == null) return Semantics(header: true, child: text);
-    return Semantics(
-      header: true,
-      button: true,
-      child: InkWell(
-        onTap: onRename,
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: FlareSizes.touchTarget),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FlareSizes.spacingSm,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: 1,
-              child: text,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   // ── Settings model ─────────────────────────────────────────────────────────
   List<FlareSettingsSection> _sections() {
     final m = _m;
     if (m == null) return const [];
     final sections = <FlareSettingsSection>[
       FlareSettingsSection(
-        title: _l.info,
+        separated: false,
         items: [
-          // No 群名称 row: the title is the rename entry, so the name is
-          // written once (Vue FlareGroupDetail).
           FlareSettingsItem(
             key: 'announcement',
             label: _l.announcement,
             icon: 'announcement',
-            kind: _can(FlareGroupManagementEntry.editAnnouncement)
-                ? FlareSettingKind.navigation
-                : FlareSettingKind.value,
+            // It always opens the announcement to read (D12).
+            kind: FlareSettingKind.navigation,
             detail: (m.announcement?.isNotEmpty ?? false)
                 ? m.announcement!
                 : _l.notSet,
           ),
+          if (widget.onSearchHistory != null)
+            FlareSettingsItem(
+              key: 'searchHistory',
+              label: FlareAppStrings.of(context).chatSearchHistory,
+              icon: 'search',
+            ),
         ],
       ),
       FlareSettingsSection(
-        title: _l.myInGroup,
+        separated: false,
         items: [
           if (m.myRemarkName case final remark?)
             FlareSettingsItem(
@@ -91,6 +57,15 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
                 ? m.myNickname!
                 : _l.notSet,
           ),
+          // The member head only names the group (R16), so renaming is a row,
+          // as on iOS and Android.
+          if (_can(FlareGroupManagementEntry.editName))
+            FlareSettingsItem(
+              key: 'name',
+              label: _l._editName ?? _strings.groupDetailEditName,
+              icon: 'edit',
+              kind: FlareSettingKind.navigation,
+            ),
           // A setting that could not be read claims neither state: it shows
           // as information, not as a switch that is off.
           if (m.myMuted case final muted?)
@@ -182,7 +157,7 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
         ),
     ];
     if (manage.isNotEmpty) {
-      sections.add(FlareSettingsSection(title: _l.manage, items: manage));
+      sections.add(FlareSettingsSection(separated: false, items: manage));
     }
     final forbidGroupFriendRequests = m.forbidGroupFriendRequests;
     final perms = [
@@ -220,7 +195,7 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
         ),
     ];
     if (perms.isNotEmpty) {
-      sections.add(FlareSettingsSection(title: _l.perms, items: perms));
+      sections.add(FlareSettingsSection(separated: false, items: perms));
     }
     return sections;
   }
@@ -229,6 +204,8 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
     final m = _m;
     if (m == null) return;
     switch (item.key) {
+      case 'searchHistory':
+        widget.onSearchHistory?.call();
       case 'myRemarkName':
         _editRemarkName();
       case 'myNickname':
@@ -236,9 +213,7 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
       case 'name':
         if (_can(FlareGroupManagementEntry.editName)) _editName();
       case 'announcement':
-        if (_can(FlareGroupManagementEntry.editAnnouncement)) {
-          _editAnnouncement();
-        }
+        _showAnnouncement();
       case 'joinPolicy':
         if (_can(FlareGroupManagementEntry.joinPolicy)) _pickJoinPolicy();
       case 'joinRequests':
@@ -330,6 +305,49 @@ extension _FlareGroupDetailSettings on _FlareGroupDetailState {
     multiline: true,
     maxLength: 200,
   );
+
+  /// The announcement to read, with an edit key for whoever may edit it; an
+  /// empty one goes straight to the editor for them (D12).
+  Future<void> _showAnnouncement() async {
+    final text = _m?.announcement ?? '';
+    final canEdit = _can(FlareGroupManagementEntry.editAnnouncement);
+    if (text.isEmpty && canEdit) return _editAnnouncement();
+    final edit = await FlareBottomSheet.show<bool>(
+      context,
+      title: _l.announcement,
+      builder: (c) => SingleChildScrollView(
+        padding: const EdgeInsets.all(FlareSizes.spacingXl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SelectableText(
+              text.isEmpty ? _l.notSet : text,
+              style: TextStyle(
+                color: text.isEmpty
+                    ? FlareColors.of(c).textTertiary
+                    : FlareColors.of(c).textPrimary,
+                fontSize: FlareSizes.fontSizeLg,
+                height: 1.6,
+              ),
+            ),
+            if (canEdit) ...[
+              const SizedBox(height: FlareSizes.spacingXl),
+              FlareButton(
+                block: true,
+                label:
+                    _l._editAnnouncement ??
+                    _strings.groupDetailEditAnnouncement,
+                icon: 'edit',
+                onPressed: () => Navigator.pop(c, true),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (edit == true && mounted) await _editAnnouncement();
+  }
 
   Future<void> _editRemarkName() async {
     final submit = widget.submitRemarkName;

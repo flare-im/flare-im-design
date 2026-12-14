@@ -10,8 +10,15 @@ public struct FlareSceneEntry:Identifiable {
  public init(id:String,title:String,detail:String,badge:String?=nil,busy:Bool=false,actions:[FlareSceneAction]=[],error:String?=nil){self.id=id;self.title=title;self.detail=detail;self.badge=badge;self.busy=busy;self.actions=actions;self.error=error}
 }
 public struct FlareDeviceSessionEntry {
- public let entry:FlareSceneEntry;public let current:Bool
- public init(entry:FlareSceneEntry,current:Bool=false){self.entry=entry;self.current=current}
+    public let entry: FlareSceneEntry
+    public let current: Bool
+    /// Only other, explicitly identified sessions on this device can be acted on from a current row.
+    let otherSessionActions: [FlareSceneAction]
+    public init(entry: FlareSceneEntry, current: Bool = false, otherSessionActions: [FlareSceneAction] = []) {
+        self.entry = entry
+        self.current = current
+        self.otherSessionActions = otherSessionActions.filter { $0.id != entry.id }
+    }
 }
 public enum FlareMediaAvailability {case available,expired,unavailable}
 public enum FlareMediaKind {case image,video,audio,file}
@@ -24,53 +31,53 @@ public struct FlareNotificationPreference:Identifiable {
  public init(id:String,title:String,detail:String,value:Bool,enabled:Bool,busy:Bool=false){self.id=id;self.title=title;self.detail=detail;self.value=value;self.enabled=enabled;self.busy=busy}
 }
 private struct SceneList: View {
- let title: String
- let items: [FlareSceneEntry]
- let loading: Bool
- let error: String?
- let onAction: ((String, String) -> Void)?
- let onReload: (() -> Void)?
- @Environment(\.flareStrings) private var strings
- @Environment(\.colorScheme) private var scheme
+    let title: String
+    let items: [FlareSceneEntry]
+    let loading: Bool
+    let error: String?
+    let onAction: ((String, String) -> Void)?
+    let onReload: (() -> Void)?
+    @Environment(\.flareStrings) private var strings
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
- var body: some View {
-  let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-  VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
-   Text(title).font(.headline).foregroundColor(colors.textPrimary).accessibilityAddTraits(.isHeader)
-   if loading { ProgressView().accessibilityLabel(title) }
-   if let error { StatusBannerView(text: error, tone: .danger, actionText: strings.retry, onAction: loading ? nil : onReload) }
-   if items.isEmpty && !loading && error == nil { EmptyStateView(title: strings.noContent) }
-   ForEach(items) { item in
-    VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-     ViewThatFits(in: .horizontal) {
-      HStack(spacing: FlareSizes.spacingMd) { identity(item, colors); Spacer(minLength: FlareSizes.spacingSm); actions(item) }
-      VStack(alignment: .leading, spacing: FlareSizes.spacingSm) { identity(item, colors); actions(item) }
-     }
-     if let error = item.error { StatusBannerView(text: error, tone: .danger) }
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    var body: some View {
+        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.system(size: FlareSizes.fontSize2xl * scale, weight: .medium))
+                .accessibilityAddTraits(.isHeader)
+            if loading { ProgressBarView(indeterminate: true, label: title) }
+            if let error {
+                StatusBannerView(text: error, tone: .danger, actionText: strings.retry, onAction: loading ? nil : onReload)
+            }
+            if items.isEmpty && !loading && error == nil {
+                Text(strings.noContent).padding(FlareSizes.spacingLg)
+            }
+            ForEach(items) { item in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(item.title).fontWeight(.medium)
+                    if let badge = item.badge { Text(badge) }
+                    Text(item.detail).fixedSize(horizontal: false, vertical: true)
+                    if let error = item.error { Text(error).foregroundColor(colors.errorText).onAppear { flareAnnounce(error) } }
+                    if item.busy { ProgressBarView(indeterminate: true, label: item.title) }
+                    FlareFlowLayout(spacing: FlareSizes.spacingSm, lineSpacing: 0, constrainSubviews: true) {
+                        ForEach(item.actions.filter { !$0.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) { action in
+                            ButtonView(label: action.label, variant: action.destructive ? .danger : .text, size: .sm,
+                                       disabled: item.busy || action.disabled || onAction == nil,
+                                       appearance: .text, maintainTouchTarget: true) { onAction?(item.id, action.id) }
+                        }
+                    }
+                }
+                .padding(.vertical, FlareSizes.spacingMd)
+            }
+        }
+        .font(.system(size: FlareSizes.fontSizeLg * scale))
+        .foregroundColor(colors.textPrimary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(FlareSizes.spacingMd)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(colors.bgSecondary, in: RoundedRectangle(cornerRadius: FlareSizes.radiusMd))
-   }
-  }
- }
- private func identity(_ item: FlareSceneEntry, _ colors: FlareColors) -> some View {
-  VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
-   Text(item.title).font(.body.weight(.medium)).foregroundColor(colors.textPrimary)
-   if let badge = item.badge { Text(badge).font(.caption).foregroundColor(colors.primaryText) }
-   Text(item.detail).font(.footnote).foregroundColor(colors.textSecondary).fixedSize(horizontal: false, vertical: true)
-  }
- }
- private func actions(_ item: FlareSceneEntry) -> some View {
-  HStack(spacing: FlareSizes.spacingSm) {
-   if item.busy { ProgressView().accessibilityLabel(item.title) }
-   ForEach(item.actions.filter { !$0.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) { action in
-    ButtonView(label: action.label, variant: action.destructive ? .danger : .secondary, size: .sm,
-      disabled: item.busy || action.disabled || onAction == nil) { onAction?(item.id, action.id) }
-   }
-  }
- }
 }
+
 public struct MemberPanelView:View {
  let items:[FlareSceneEntry];let title:String?;let loading:Bool;let error:String?;let onAction:((String,String)->Void)?;let onReload:(()->Void)?
  @Environment(\.flareStrings) private var strings
@@ -82,7 +89,7 @@ public struct DeviceSessionsView:View {
  @Environment(\.flareStrings) private var strings
 let loading:Bool;let error:String?;let onAction:((String,String)->Void)?;let onReload:(()->Void)?
  public init(items:[FlareDeviceSessionEntry],title:String?=nil,currentText:String?=nil,loading:Bool=false,error:String?=nil,onAction:((String,String)->Void)?=nil,onReload:(()->Void)?=nil){self.items=items;self.title=title;self.currentText=currentText;self.loading=loading;self.error=error;self.onAction=onAction;self.onReload=onReload}
- public var body:some View {SceneList(title:title ?? strings.loginDevices,items:items.map{i in FlareSceneEntry(id:i.entry.id,title:i.entry.title,detail:i.entry.detail,badge:i.current ? (currentText ?? strings.currentDevice) : i.entry.badge,busy:i.entry.busy,actions:i.current ? [] : i.entry.actions,error:i.entry.error)},loading:loading,error:error,onAction:onAction,onReload:onReload)}
+ public var body:some View {SceneList(title:title ?? strings.loginDevices,items:items.map{i in FlareSceneEntry(id:i.entry.id,title:i.entry.title,detail:i.entry.detail,badge:i.current ? (currentText ?? strings.currentDevice) : i.entry.badge,busy:i.entry.busy,actions:(i.current ? [] : i.entry.actions) + i.otherSessionActions,error:i.entry.error)},loading:loading,error:error,onAction:onAction,onReload:onReload)}
 }
 public struct MediaCenterView:View {
  let items:[FlareMediaEntry];let transfers:[FlareTransferQueueItem]?;let title:String?;

@@ -307,8 +307,8 @@ public struct AnnouncementReadBarView: View {
         let allRead = memberCount > 0 && readCount >= memberCount
 
         HStack(spacing: FlareSizes.spacingSm) {
-            Image(systemName: selfRead ? "checkmark.circle.fill" : "megaphone")
-                .font(.system(size: 16))
+            FlareIconImage(name: selfRead ? "success" : "announcement", size: FlareSizes.iconSizeSm)
+                .accessibilityHidden(true)
                 .foregroundColor(selfRead ? colors.textTertiary : colors.textSecondary)
             if showCount {
                 Text(copy.readCount(readCount, memberCount))
@@ -321,14 +321,18 @@ public struct AnnouncementReadBarView: View {
                     Text(copy.confirmRead)
                         .font(.system(size: FlareSizes.fontSizeMd, weight: .medium))
                         .foregroundColor(colors.primaryText)
+                        .padding(FlareSizes.spacingXs)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            if canViewUnread && !allRead {
-                Button { onViewUnread?() } label: {
+            if canViewUnread, !allRead, let onViewUnread {
+                Button(action: onViewUnread) {
                     Text(copy.viewUnread)
                         .font(.system(size: FlareSizes.fontSizeMd))
                         .foregroundColor(colors.textSecondary)
+                        .padding(FlareSizes.spacingXs)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

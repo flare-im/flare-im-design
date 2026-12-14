@@ -10,8 +10,7 @@ import SwiftUI
 /// - The box is ``FlareSizes/componentSheetDialogWidth`` wide by default (`width` overrides), never wider than
 ///   the window less an extra-large gutter each side. The smaller of `maxHeight` and `maxHeightRatio` of
 ///   the available height applies, defaulting to 72% when neither is supplied. `fill` keeps it at that height,
-///   so page-like content (global search) does
-///   not resize as results arrive.
+///   so the panel stays the same size as results arrive.
 /// - `scrollable` (default) scrolls the body; false hands the content bounded constraints and its own scrolling.
 /// - Header: title … [actions] [close]; none when there is no visible title, no actions and `showClose` is false.
 ///   `footer` is the button row under the body.

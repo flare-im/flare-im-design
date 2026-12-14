@@ -408,8 +408,10 @@ class FlareVoiceMessage extends StatelessWidget {
   }
 }
 
-/// file — icon / name / size / ext; emits `onOpen` (card), `onDownload` and
-/// `onReveal`. Override the leading [icon] to show a per-file-type glyph.
+/// file — type badge / name / size / ext; emits `onOpen` (card), `onDownload`
+/// and `onReveal`. The leading badge is the prototype's 35 × 44 tinted tile
+/// with the extension (red for a PDF, the file tone otherwise); [icon]
+/// replaces it.
 ///
 /// The key on the right follows [downloadState]: a download key while the file
 /// is not on this device ([onDownload]), progress while it downloads (not a
@@ -480,13 +482,8 @@ class FlareFileMessage extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            icon ??
-                Icon(
-                  Icons.insert_drive_file_outlined,
-                  size: 20,
-                  color: c.primary,
-                ),
-            const SizedBox(width: 10),
+            icon ?? _badge(c),
+            const SizedBox(width: FlareSizes.spacing2sm),
             Flexible(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,8 +494,8 @@ class FlareFileMessage extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: FlareSizes.fontSizeLg,
-                      fontWeight: FontWeight.w500,
+                      fontSize: FlareSizes.fontSizeXl,
+                      fontWeight: FontWeight.w600,
                       color: c.textPrimary,
                     ),
                   ),
@@ -508,8 +505,8 @@ class FlareFileMessage extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: FlareSizes.fontSizeXs,
-                        color: c.textTertiary,
+                        fontSize: FlareSizes.fontSizeSm,
+                        color: c.messageMetaForeground,
                       ),
                     ),
                 ],
@@ -522,6 +519,75 @@ class FlareFileMessage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// The type badge: the extension on a tinted 35 × 44 page with a folded
+  /// corner and two text lines over it (prototype `.vf-file`, M3).
+  Widget _badge(FlareColors c) {
+    final label = (ext ?? '').toUpperCase();
+    final pdf = label == 'PDF';
+    final fg = pdf ? c.tileRedForeground : c.tileAmberForeground;
+    return Container(
+      width: 35,
+      height: 44,
+      alignment: Alignment.center,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: pdf ? c.tileRedBackground : c.tileAmberBackground,
+        borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+      ),
+      child: label.isEmpty
+          ? FlareIcon('file', size: FlareSizes.iconSizeMd, color: fg)
+          : Stack(
+              children: [
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: fg.withValues(alpha: 0.22),
+                      borderRadius: const BorderRadiusDirectional.only(
+                        bottomStart: Radius.circular(FlareSizes.radiusXs),
+                      ),
+                    ),
+                  ),
+                ),
+                for (final top in const [15.0, 19.0])
+                  Positioned(
+                    top: top,
+                    left: 9,
+                    right: 9,
+                    height: 2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: fg.withValues(alpha: 0.38),
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    ),
+                  ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: FlareSizes.spacingSm,
+                    ),
+                    child: Text(
+                      label.length > 4 ? label.substring(0, 4) : label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: fg,
+                        fontSize: FlareSizes.fontSizeXs,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 
@@ -559,15 +625,24 @@ class FlareFileMessage extends StatelessWidget {
         ),
       );
     }
-    final (icon, label, onTap, color) = saved
-        ? ('folder', strings.showInFolder, onReveal, c.primary)
-        : ('download', downloadLabel, onDownload, c.textTertiary);
+    final (icon, label, onTap) = saved
+        ? ('folder', strings.showInFolder, onReveal)
+        : ('download', downloadLabel, onDownload);
     if (onTap == null) return null;
+    // The prototype's round 44 save key: an accent glyph on the soft fill.
     return FlareIconControl(
       label: label,
       onTap: onTap,
       tooltip: false,
-      child: FlareIcon(icon, size: FlareSizes.iconSizeMd, color: color),
+      minWidth: FlareSizes.touchTargetMin,
+      minHeight: FlareSizes.touchTargetMin,
+      child: Container(
+        width: FlareSizes.touchTargetMin,
+        height: FlareSizes.touchTargetMin,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.bgTertiary, shape: BoxShape.circle),
+        child: FlareIcon(icon, size: FlareSizes.iconSizeMd, color: c.primary),
+      ),
     );
   }
 }

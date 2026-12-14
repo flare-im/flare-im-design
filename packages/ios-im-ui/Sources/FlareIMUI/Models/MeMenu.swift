@@ -127,7 +127,8 @@ public func flareMePage(_ menu: FlareMeMenu, labels: [String: String] = [:],
         case .plugin:
             let title = item.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             services.append(FlareSettingsItem(key: item.id, label: title.isEmpty ? strings.meMenuPluginFallback : title,
-                                              icon: icon, tag: item.upgrade == nil ? nil : strings.pluginUpgradeBadge))
+                                              icon: icon, tag: item.upgrade == nil ? nil : strings.pluginUpgradeBadge,
+                                              tile: .forIcon(item.icon ?? icon)))
         case .builtin:
             guard let copy = flareMeMenuBuiltinLabel(item.id, strings, appStrings) else { continue }
             let label = labels[item.id] ?? copy

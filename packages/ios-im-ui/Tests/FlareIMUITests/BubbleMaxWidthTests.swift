@@ -1,18 +1,11 @@
 import XCTest
 @testable import FlareIMUI
 
-/// 气泡最大宽是四端共享的一条规则，这里断言规则本身而不是某一次渲染的结果。
-///
-/// 为什么值得一条专门的测试：改前四端是四种规则 —— 这一端完全不设上限（宽栏/iPad 上
-/// 一条长消息贴满整栏）、Android 固定 320dp（平板上气泡不跟窗格长）、Flutter 取**屏宽**
-/// 而不是窗格宽的 72%、web 是 `min(62%, 640)` 且窄栏给到 88%。同一条长消息四种宽度，
-/// 而气泡是全 app 出现频率最高的组件。
 final class BubbleMaxWidthTests: XCTestCase {
-    func testNarrowPanesGetTheFullerRatio() {
-        // 手机宽：给得更满，否则右边留一大条空白。
-        let phone: CGFloat = 390
-        XCTAssertEqual(flareBubbleMaxWidth(paneWidth: phone),
-                       phone * FlareSizes.componentBubbleMaxWidthRatioCompact, accuracy: 0.01)
+    func testPhoneBubblesTakeEightyPercentInsideTheThreadGutters() {
+        XCTAssertEqual(flareBubbleMaxWidth(paneWidth: 390), 294.4, accuracy: 0.01)
+        XCTAssertEqual(flareBubbleMaxWidth(paneWidth: 320), 238.4, accuracy: 0.01)
+        XCTAssertEqual(flareBubbleMaxWidth(paneWidth: 0), 0)
     }
 
     func testWidePanesGetTheNarrowerRatio() {
@@ -30,7 +23,7 @@ final class BubbleMaxWidthTests: XCTestCase {
     func testTheRatioSwitchesAtTheKitBreakpoint() {
         let bp = FlareSizes.navigationRailMinWidth
         XCTAssertEqual(flareBubbleMaxWidth(paneWidth: bp - 1),
-                       (bp - 1) * FlareSizes.componentBubbleMaxWidthRatioCompact, accuracy: 0.01)
+                       (bp - 1 - 22) * 0.8, accuracy: 0.01)
         XCTAssertEqual(flareBubbleMaxWidth(paneWidth: bp),
                        bp * FlareSizes.componentBubbleMaxWidthRatioRegular, accuracy: 0.01)
     }

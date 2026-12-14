@@ -10,19 +10,23 @@ import tokens from "../../../../tokens/tokens.json";
 
 const roles = tokens.sizes.textRole as Record<string, { fontSize: string; lineHeight: string; weight: string }>;
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 
 describe("text roles", () => {
-  it("names the five roles a screen needs", () => {
-    expect(Object.keys(roles)).toEqual(["title", "section", "body", "caption", "message"]);
+  it("names the roles a screen needs", () => {
+    expect(Object.keys(roles)).toEqual([
+      "title", "section", "body", "caption", "message",
+      "screenTitleMobile", "screenTitle", "subPageTitleMobile", "stateTitle", "listRowMobile", "listRow", "messageMobile",
+    ]);
   });
 
   it("reaches the web as three custom properties per role", () => {
     const css = read("../../../../tokens/dist/tokens.css");
     for (const [name, role] of Object.entries(roles)) {
-      expect(css, name).toContain(`--flare-text-${name}-font-size: ${role.fontSize};`);
-      expect(css).toContain(`--flare-text-${name}-line-height: ${role.lineHeight};`);
-      expect(css).toContain(`--flare-text-${name}-weight: ${role.weight};`);
+      expect(css, name).toContain(`--flare-text-${kebab(name)}-font-size: ${role.fontSize};`);
+      expect(css).toContain(`--flare-text-${kebab(name)}-line-height: ${role.lineHeight};`);
+      expect(css).toContain(`--flare-text-${kebab(name)}-weight: ${role.weight};`);
     }
   });
 
@@ -51,7 +55,7 @@ describe("text roles", () => {
  * 下面这条改成读**组件源码**:每个角色在每端被引用了多少次,只许涨不许跌。
  */
 const PLATFORMS = [
-  { name: "vue", dir: "packages/vue-im-ui/src", ext: [".vue", ".css", ".ts"], ref: (r: string) => `--flare-text-${r}-`,
+  { name: "vue", dir: "packages/vue-im-ui/src", ext: [".vue", ".css", ".ts"], ref: (r: string) => `--flare-text-${kebab(r)}-`,
     skip: ["/dist/", ".test.", "/theme/"] },
   { name: "ios", dir: "packages/ios-im-ui/Sources", ext: [".swift"], ref: (r: string) => `FlareTextRoles.${r}`,
     skip: ["Tokens/FlareTokens.swift", ".build"] },
@@ -62,15 +66,22 @@ const PLATFORMS = [
 ] as const;
 
 /**
- * 今天的采用率。只许涨不许跌 —— 这张表就是进度本身。
- * 还是 0 的那几个是真实欠账:title / body / caption 目前仍由各组件手写字号字重。
+ * 今天的采用率(2026-12-14,五端 UI 对齐第三轮之后)。只许涨不许跌 —— 这张表就是进度本身。
+ * 计数是子串匹配:message 也数到 messageMobile。合并到一个 helper 会让数变小,那时把底线跟着降并写明原因。
  */
 const ADOPTION_FLOOR: Record<string, Record<string, number>> = {
-  title: { vue: 0, ios: 0, compose: 0, flutter: 0 },
-  section: { vue: 3, ios: 0, compose: 0, flutter: 0 },
-  body: { vue: 0, ios: 0, compose: 0, flutter: 0 },
-  caption: { vue: 0, ios: 0, compose: 0, flutter: 0 },
-  message: { vue: 2, ios: 1, compose: 3, flutter: 3 },
+  title: { vue: 0, ios: 2, compose: 6, flutter: 5 },
+  section: { vue: 17, ios: 8, compose: 13, flutter: 6 },
+  body: { vue: 30, ios: 17, compose: 8, flutter: 11 },
+  caption: { vue: 56, ios: 24, compose: 26, flutter: 28 },
+  message: { vue: 7, ios: 4, compose: 2, flutter: 2 },
+  messageMobile: { vue: 2, ios: 2, compose: 1, flutter: 1 },
+  screenTitle: { vue: 16, ios: 4, compose: 4, flutter: 6 },
+  screenTitleMobile: { vue: 7, ios: 1, compose: 2, flutter: 3 },
+  subPageTitleMobile: { vue: 7, ios: 4, compose: 5, flutter: 3 },
+  stateTitle: { vue: 6, ios: 2, compose: 5, flutter: 4 },
+  listRow: { vue: 27, ios: 21, compose: 18, flutter: 7 },
+  listRowMobile: { vue: 5, ios: 10, compose: 7, flutter: 3 },
 };
 
 function walk(dir: string, ext: readonly string[], skip: readonly string[]): string[] {
@@ -103,7 +114,6 @@ describe("text roles are used, not merely generated", () => {
     for (const role of Object.keys(roles)) {
       const total = PLATFORMS.reduce((n, p) => n + ADOPTION_FLOOR[role][p.name], 0);
       // 声明一个没人用的角色,就是把这层重新变成死代码。
-      if (total === 0) continue; // 已登记的欠账,见上面的 ADOPTION_FLOOR 注释
       expect(total, role).toBeGreaterThan(0);
     }
     // message 是四端共同的那条契约:产品里最常读的文字,四端都必须引用同一个角色。

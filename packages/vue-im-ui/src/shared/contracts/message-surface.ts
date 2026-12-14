@@ -35,10 +35,10 @@ const SPEC_TYPE: Readonly<Record<string, string>> = {
   voice: "audio",
 };
 
-const BUBBLE = new Set(["text", "richText", "audio", "file", "imageGroup", "quote", "placeholder"]);
+const BUBBLE = new Set(["text", "richText", "audio", "imageGroup", "quote", "placeholder"]);
 const BARE_MEDIA = new Set(["image", "sticker", "emoji"]);
 const CARD = new Set([
-  "location", "card", "app_card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom",
+  "file", "location", "card", "app_card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom",
 ]);
 const CENTERED = new Set(["system", "notification"]);
 
@@ -66,7 +66,9 @@ export function flareMessageSurface(input: FlareMessageSurfaceInput): FlareMessa
 export function flareMessageMetaPlacement(surface: FlareMessageSurface, contentType: string): FlareMessageMetaPlacement {
   if (surface === "centered") return "none";
   if (surface === "bareMedia" || surface === "card") return "below";
-  return flareSpecContentType(contentType) === "text" ? "inline" : "bubbleFooter";
+  const type = flareSpecContentType(contentType);
+  if (type === "audio") return "below";
+  return type === "text" ? "inline" : "bubbleFooter";
 }
 
 /** How a bubble surface is painted (spec/message-surface-vectors.json palette). */

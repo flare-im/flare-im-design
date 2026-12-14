@@ -43,7 +43,7 @@ public struct ConversationRowData: Identifiable, Sendable {
     /// Member count for group conversations (Feishu-style "N 人" header subtitle).
     /// `nil` when unknown or not a group.
     public let memberCount: Int?
-    /// `.group` puts the group mark on the row's avatar (Vue `FlareConversationRowModel.kind`).
+    /// `.group` uses a rounded-square avatar (Vue `FlareConversationRowModel.kind`).
     public let kind: FlareConversationKind?
 
     public init(
@@ -107,7 +107,5 @@ public struct ConversationRowData: Identifiable, Sendable {
         if typing { return "typing" }
         return mentioned ? "mention" : "normal"
     }
-    /// Title weight tier: strong only when unread and not quiet (muted without a mention).
-    public var titleEmphasis: String { hasUnread && !(muted && !mentioned) ? "strong" : "quiet" }
     public var unreadLabel: String { unreadCount > 999 ? "999+" : String(max(0, unreadCount)) }
 }

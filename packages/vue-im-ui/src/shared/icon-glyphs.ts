@@ -22,6 +22,7 @@ import {
   Bell as LuBell,
   BellOff as LuBellOff,
   Bookmark as LuBookmark,
+  BookmarkPlus as LuBookmarkPlus,
   Bug as LuBug,
   Calendar as LuCalendar,
   Camera as LuCamera,
@@ -36,10 +37,12 @@ import {
   CircleCheck as LuCircleCheck,
   CirclePlay as LuCirclePlay,
   CirclePlus as LuCirclePlus,
+  CircleQuestionMark as LuCircleQuestionMark,
   CircleX as LuCircleX,
   Clock as LuClock,
   CloudCheck as LuCloudCheck,
   CloudDownload as LuCloudDownload,
+  CloudOff as LuCloudOff,
   Code as LuCode,
   CodeXml as LuCodeXml,
   Compass as LuCompass,
@@ -55,7 +58,6 @@ import {
   Eye as LuEye,
   EyeOff as LuEyeOff,
   FaceSlightlySmiling as LuFaceSlightlySmiling,
-  FaceSlightlySmilingPlus as LuFaceSlightlySmilingPlus,
   File as LuFile,
   FileText as LuFileText,
   Flag as LuFlag,
@@ -73,6 +75,7 @@ import {
   Heart as LuHeart,
   HeartOff as LuHeartOff,
   Image as LuImage,
+  Images as LuImages,
   Inbox as LuInbox,
   Info as LuInfo,
   KeyRound as LuKeyRound,
@@ -83,9 +86,10 @@ import {
   Link as LuLink,
   List as LuList,
   ListChecks as LuListChecks,
+  ListFilter as LuListFilter,
   ListOrdered as LuListOrdered,
   LocateFixed as LuLocateFixed,
-  Lock as LuLock,
+  LockKeyhole as LuLockKeyhole,
   LogIn as LuLogIn,
   LogOut as LuLogOut,
   Mail as LuMail,
@@ -95,6 +99,7 @@ import {
   Merge as LuMerge,
   MessageCircle as LuMessageCircle,
   MessageCircleMore as LuMessageCircleMore,
+  MessageCirclePlus as LuMessageCirclePlus,
   MessageSquareDot as LuMessageSquareDot,
   MessageSquareOff as LuMessageSquareOff,
   MessagesSquare as LuMessagesSquare,
@@ -108,6 +113,7 @@ import {
   Paperclip as LuPaperclip,
   Pause as LuPause,
   Pencil as LuPencil,
+  PencilLine as LuPencilLine,
   Phone as LuPhone,
   PhoneOff as LuPhoneOff,
   Pin as LuPin,
@@ -123,27 +129,30 @@ import {
   ScanLine as LuScanLine,
   ScreenShare as LuScreenShare,
   Search as LuSearch,
-  Send as LuSend,
+  SendHorizontal as LuSendHorizontal,
   Settings as LuSettings,
   Share2 as LuShare2,
   ShieldCheck as LuShieldCheck,
   Shrink as LuShrink,
   SkipBack as LuSkipBack,
   SkipForward as LuSkipForward,
+  SlidersHorizontal as LuSlidersHorizontal,
   Sparkles as LuSparkles,
   SquareCheck as LuSquareCheck,
+  SquarePen as LuSquarePen,
   Star as LuStar,
   SwitchCamera as LuSwitchCamera,
   Tag as LuTag,
+  Tags as LuTags,
   Terminal as LuTerminal,
   ThumbsUp as LuThumbsUp,
   Trash as LuTrash,
   TriangleAlert as LuTriangleAlert,
   Type as LuType,
   Undo2 as LuUndo2,
-  User as LuUser,
   UserMinus as LuUserMinus,
   UserPlus as LuUserPlus,
+  UserRound as LuUserRound,
   Users as LuUsers,
   UsersRound as LuUsersRound,
   Video as LuVideo,
@@ -171,6 +180,7 @@ const REGISTRY: Record<string, Component> = {
   Bell: LuBell,
   BellOff: LuBellOff,
   Bookmark: LuBookmark,
+  BookmarkPlus: LuBookmarkPlus,
   Bug: LuBug,
   Calendar: LuCalendar,
   Camera: LuCamera,
@@ -185,10 +195,12 @@ const REGISTRY: Record<string, Component> = {
   CircleCheck: LuCircleCheck,
   CirclePlay: LuCirclePlay,
   CirclePlus: LuCirclePlus,
+  CircleQuestionMark: LuCircleQuestionMark,
   CircleX: LuCircleX,
   Clock: LuClock,
   CloudCheck: LuCloudCheck,
   CloudDownload: LuCloudDownload,
+  CloudOff: LuCloudOff,
   Code: LuCode,
   CodeXml: LuCodeXml,
   Compass: LuCompass,
@@ -204,7 +216,6 @@ const REGISTRY: Record<string, Component> = {
   Eye: LuEye,
   EyeOff: LuEyeOff,
   FaceSlightlySmiling: LuFaceSlightlySmiling,
-  FaceSlightlySmilingPlus: LuFaceSlightlySmilingPlus,
   File: LuFile,
   FileText: LuFileText,
   Flag: LuFlag,
@@ -222,6 +233,7 @@ const REGISTRY: Record<string, Component> = {
   Heart: LuHeart,
   HeartOff: LuHeartOff,
   Image: LuImage,
+  Images: LuImages,
   Inbox: LuInbox,
   Info: LuInfo,
   KeyRound: LuKeyRound,
@@ -232,9 +244,10 @@ const REGISTRY: Record<string, Component> = {
   Link: LuLink,
   List: LuList,
   ListChecks: LuListChecks,
+  ListFilter: LuListFilter,
   ListOrdered: LuListOrdered,
   LocateFixed: LuLocateFixed,
-  Lock: LuLock,
+  LockKeyhole: LuLockKeyhole,
   LogIn: LuLogIn,
   LogOut: LuLogOut,
   Mail: LuMail,
@@ -244,6 +257,7 @@ const REGISTRY: Record<string, Component> = {
   Merge: LuMerge,
   MessageCircle: LuMessageCircle,
   MessageCircleMore: LuMessageCircleMore,
+  MessageCirclePlus: LuMessageCirclePlus,
   MessageSquareDot: LuMessageSquareDot,
   MessageSquareOff: LuMessageSquareOff,
   MessagesSquare: LuMessagesSquare,
@@ -257,6 +271,7 @@ const REGISTRY: Record<string, Component> = {
   Paperclip: LuPaperclip,
   Pause: LuPause,
   Pencil: LuPencil,
+  PencilLine: LuPencilLine,
   Phone: LuPhone,
   PhoneOff: LuPhoneOff,
   Pin: LuPin,
@@ -272,27 +287,30 @@ const REGISTRY: Record<string, Component> = {
   ScanLine: LuScanLine,
   ScreenShare: LuScreenShare,
   Search: LuSearch,
-  Send: LuSend,
+  SendHorizontal: LuSendHorizontal,
   Settings: LuSettings,
   Share2: LuShare2,
   ShieldCheck: LuShieldCheck,
   Shrink: LuShrink,
   SkipBack: LuSkipBack,
   SkipForward: LuSkipForward,
+  SlidersHorizontal: LuSlidersHorizontal,
   Sparkles: LuSparkles,
   SquareCheck: LuSquareCheck,
+  SquarePen: LuSquarePen,
   Star: LuStar,
   SwitchCamera: LuSwitchCamera,
   Tag: LuTag,
+  Tags: LuTags,
   Terminal: LuTerminal,
   ThumbsUp: LuThumbsUp,
   Trash: LuTrash,
   TriangleAlert: LuTriangleAlert,
   Type: LuType,
   Undo2: LuUndo2,
-  User: LuUser,
   UserMinus: LuUserMinus,
   UserPlus: LuUserPlus,
+  UserRound: LuUserRound,
   Users: LuUsers,
   UsersRound: LuUsersRound,
   Video: LuVideo,
@@ -328,6 +346,7 @@ export const ArrowRedoOutline = /*#__PURE__*/ glyph("Forward");
 export const ArrowUndoOutline = /*#__PURE__*/ glyph("Reply");
 export const AtOutline = /*#__PURE__*/ glyph("AtSign");
 export const BanOutline = /*#__PURE__*/ glyph("Ban");
+export const BookmarkAddOutline = /*#__PURE__*/ glyph("BookmarkPlus");
 export const BookmarkOutline = /*#__PURE__*/ glyph("Bookmark");
 export const CalendarOutline = /*#__PURE__*/ glyph("Calendar");
 export const CallOutline = /*#__PURE__*/ glyph("Phone");
@@ -383,7 +402,7 @@ export const LibraryOutline = /*#__PURE__*/ glyph("Library");
 export const LinkOutline = /*#__PURE__*/ glyph("Link");
 export const ListOutline = /*#__PURE__*/ glyph("List");
 export const LocationOutline = /*#__PURE__*/ glyph("MapPin");
-export const LockClosedOutline = /*#__PURE__*/ glyph("Lock");
+export const LockClosedOutline = /*#__PURE__*/ glyph("LockKeyhole");
 export const LogInOutline = /*#__PURE__*/ glyph("LogIn");
 export const LogOutOutline = /*#__PURE__*/ glyph("LogOut");
 export const MailUnreadOutline = /*#__PURE__*/ glyph("MailOpen");
@@ -398,7 +417,7 @@ export const NotificationsOutline = /*#__PURE__*/ glyph("Bell");
 export const PauseOutline = /*#__PURE__*/ glyph("Pause");
 export const PeopleOutline = /*#__PURE__*/ glyph("Users");
 export const PersonAddOutline = /*#__PURE__*/ glyph("UserPlus");
-export const PersonOutline = /*#__PURE__*/ glyph("User");
+export const PersonOutline = /*#__PURE__*/ glyph("UserRound");
 export const PinOutline = /*#__PURE__*/ glyph("Pin");
 export const PlanetOutline = /*#__PURE__*/ glyph("Compass");
 export const PlayCircleOutline = /*#__PURE__*/ glyph("CirclePlay");
@@ -410,7 +429,7 @@ export const RemoveOutline = /*#__PURE__*/ glyph("Minus");
 export const ReorderThreeOutline = /*#__PURE__*/ glyph("ListOrdered");
 export const ReturnUpBackOutline = /*#__PURE__*/ glyph("Reply");
 export const SearchOutline = /*#__PURE__*/ glyph("Search");
-export const SendOutline = /*#__PURE__*/ glyph("Send");
+export const SendOutline = /*#__PURE__*/ glyph("SendHorizontal");
 export const SettingsOutline = /*#__PURE__*/ glyph("Settings");
 export const ShareOutline = /*#__PURE__*/ glyph("Share2");
 export const Star = /*#__PURE__*/ glyph("Star", true);
@@ -443,8 +462,6 @@ export const SparklesOutline = /*#__PURE__*/ glyph("Sparkles");
 export const Time = /*#__PURE__*/ glyph("Clock", true);
 export const WifiOutline = /*#__PURE__*/ glyph("Wifi");
 export const PodiumOutline = /*#__PURE__*/ glyph("Vote");
-export const AddReactionOutline = /*#__PURE__*/ glyph("FaceSlightlySmilingPlus");
-export const AlertOctagonOutline = /*#__PURE__*/ glyph("OctagonAlert");
 export const ArchiveRestoreOutline = /*#__PURE__*/ glyph("ArchiveRestore");
 export const BarChartOutline = /*#__PURE__*/ glyph("ChartColumn");
 export const CallEndOutline = /*#__PURE__*/ glyph("PhoneOff");
@@ -473,3 +490,15 @@ export const WalletOutline = /*#__PURE__*/ glyph("Wallet");
 export const ScanOutline = /*#__PURE__*/ glyph("ScanLine");
 export const FlashlightOutline = /*#__PURE__*/ glyph("Flashlight");
 export const ReorderTwoOutline = /*#__PURE__*/ glyph("GripVertical");
+export const ImagesOutline = /*#__PURE__*/ glyph("Images");
+export const OptionsOutline = /*#__PURE__*/ glyph("SlidersHorizontal");
+export const HelpCircleOutline = /*#__PURE__*/ glyph("CircleQuestionMark");
+export const PricetagsOutline = /*#__PURE__*/ glyph("Tags");
+export const SquarePenOutline = /*#__PURE__*/ glyph("SquarePen");
+export const CloudOfflineOutline = /*#__PURE__*/ glyph("CloudOff");
+export const ChatbubblePlusOutline = /*#__PURE__*/ glyph("MessageCirclePlus");
+export const FilterOutline = /*#__PURE__*/ glyph("ListFilter");
+export const PencilLineOutline = /*#__PURE__*/ glyph("PencilLine");
+export const OctagonAlertOutline = /*#__PURE__*/ glyph("OctagonAlert");
+export const Play = /*#__PURE__*/ glyph("Play", true);
+export const Pause = /*#__PURE__*/ glyph("Pause", true);

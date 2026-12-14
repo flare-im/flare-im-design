@@ -1,18 +1,18 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,11 +24,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
 /** One person [ContactPicker] offers. [isSelf] marks the user themselves, whose name carries `contactPickerSelfSuffix`. */
@@ -81,8 +85,24 @@ internal fun contactPickerPicked(ids: List<String>, groups: List<FlareContactPic
 }
 
 /** [ids] with [userId] added at the end, or taken out. */
-internal fun contactPickerToggled(ids: List<String>, userId: String): List<String> =
-    if (userId in ids) ids - userId else ids + userId
+internal fun contactPickerToggled(ids: List<String>, userId: String, maxSelected: Int? = null): List<String> = when {
+    userId in ids -> ids - userId
+    maxSelected != null && ids.size >= maxSelected -> ids
+    else -> ids + userId
+}
+
+internal fun contactPickerSelection(
+    ids: List<String>, groups: List<FlareContactPickerGroup>, capacity: Int?, remote: Boolean,
+): List<String> {
+    val current = if (remote || ids.isEmpty()) ids else contactPickerPicked(ids, groups).map { it.userId }
+    return if (capacity == null) current else current.take(capacity.coerceAtLeast(0))
+}
+
+internal fun contactPickerConfirm(label: String, size: Int, limit: Int?): String = when {
+    size == 0 -> label
+    limit == null -> "$label ($size)"
+    else -> "$label ($size/$limit)"
+}
 
 /** Whether [userId]'s row spins: the host is [sending] and a single-mode tap answered with it ([pending]). */
 internal fun contactPickerRowPending(userId: String, pending: String?, sending: Boolean, multiple: Boolean): Boolean =
@@ -124,17 +144,28 @@ fun ContactPicker(
     loading: Boolean = false,
     error: String? = null,
     onRetry: (() -> Unit)? = null,
+    maxSelected: Int? = null,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
     var activeGroup by remember { mutableStateOf(groups.firstOrNull()?.id.orEmpty()) }
     var query by remember { mutableStateOf("") }
-    var picked by remember { mutableStateOf(emptyList<String>()) }
+    var selection by remember { mutableStateOf(emptyList<String>()) }
+    val snapshots = remember { mutableMapOf<String, FlareContactPickerEntry>() }
+    val picked = remember(selection, groups, maxSelected, onSearch != null) {
+        contactPickerSelection(selection, groups, maxSelected, onSearch != null)
+    }
+    LaunchedEffect(picked) {
+        if (selection != picked) selection = picked
+        snapshots.keys.retainAll(picked.toSet())
+    }
+    val list = rememberLazyListState()
     // The row a single-mode tap answered with: it spins while the host sends, and is forgotten once the send settles.
     var pending by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(sending) { if (!sending) pending = null }
     val open = groups.firstOrNull { it.id == activeGroup } ?: groups.firstOrNull()
     val entries = if (onSearch != null) open?.entries.orEmpty() else filterContactPickerEntries(open?.entries.orEmpty(), if (searchable) query else "")
+    LaunchedEffect(open?.id, query) { list.scrollToItem(0) }
     val currentGroups by rememberUpdatedState(groups)
     val blocked by rememberUpdatedState(sending || loading || !error.isNullOrBlank())
     val select by rememberUpdatedState(onSelect)
@@ -148,27 +179,46 @@ fun ContactPicker(
     FlareSheetOwnHeader()
 
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingSm)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = FlareSizes.controlHeightLg).padding(horizontal = FlareSizes.spacingMd),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                Button(label = strings.cancel, variant = FlareButtonVariant.Text, maintainTouchTarget = true,
+                    size = FlareControlSize.Sm, onClick = onCancel) {
+                    Text(strings.cancel, color = colors.textSecondary, fontSize = FlareSizes.fontSizeXl)
+                }
+            }
             Text(
                 title ?: strings.contactPickerTitle, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl,
-                fontWeight = FontWeight.SemiBold, modifier = Modifier.align(Alignment.Center).semantics { heading() },
+                fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() },
             )
-            Box(Modifier.align(Alignment.CenterStart)) {
-                Button(label = strings.cancel, variant = FlareButtonVariant.Text, size = FlareControlSize.Sm, onClick = { onCancel?.invoke() })
-            }
-        }
-        if (groups.size > 1) {
-            Box(Modifier.fillMaxWidth().padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, bottom = FlareSizes.spacingSm)) {
-                FilterTabs(
-                    options = groups.map { FlareFilterTabOption(it.id, it.resolvedLabel(strings)) },
-                    selected = open?.id.orEmpty(),
-                    onSelect = { activeGroup = it },
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                if (multiple) Button(
+                    label = contactPickerConfirm(strings.confirm, picked.size, maxSelected),
+                    size = FlareControlSize.Sm, disabled = picked.isEmpty() || loading || !error.isNullOrBlank(),
+                    loading = sending, maintainTouchTarget = true,
+                    onClick = {
+                        if (!blocked) {
+                            val current = contactPickerPicked(picked, currentGroups).associateBy { it.userId }
+                            val rows = picked.mapNotNull { current[it] ?: snapshots[it]?.takeIf { onSearch != null } }
+                            if (rows.isNotEmpty()) select?.invoke(rows)
+                        }
+                    },
                 )
             }
         }
         if (searchable) {
-            Box(Modifier.padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, bottom = FlareSizes.spacingSm)) {
+            Box(Modifier.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs)) {
                 SearchBar(value = query, onValueChange = { query = it; onSearch?.invoke(it) }, placeholder = strings.contactPickerSearch)
+            }
+        }
+        if (groups.size > 1) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd)) {
+                FilterTabs(
+                    options = groups.map { FlareFilterTabOption(it.id, it.resolvedLabel(strings)) },
+                    selected = open?.id.orEmpty(), quiet = true, onSelect = { activeGroup = it },
+                )
             }
         }
         // In a filled sheet the list takes the height left; elsewhere it stays bounded.
@@ -179,47 +229,59 @@ fun ContactPicker(
             Box(listModifier.fillMaxWidth()) { EmptyState(title = error, tone = FlareEmptyStateTone.Error,
                 actionText = if (onRetry != null) strings.retry else null, onAction = onRetry) }
         } else if (entries.isEmpty()) {
-            Box(listModifier.fillMaxWidth()) { EmptyState(title = strings.contactPickerEmpty, icon = "people") }
+            Box(listModifier.fillMaxWidth()) { EmptyState(title = strings.contactPickerEmpty, icon = if (query.isBlank()) "people" else "search") }
         } else {
-            LazyColumn(listModifier) {
+            LazyColumn(listModifier, state = list) {
                 items(entries, key = { it.userId }) { entry ->
-                    val contact = Contact(id = entry.userId, name = contactPickerDisplayName(entry, strings),
-                        avatarUrl = entry.avatarUrl, signature = entry.subtitle)
-                    val spins = contactPickerRowPending(entry.userId, pending, sending, multiple)
-                    // While sending the rows take no clicks: no handler, and read as unavailable.
-                    Box(
-                        Modifier.fillMaxWidth()
-                            .background(if (spins) colors.bgSelected else Color.Transparent)
-                            .semantics(mergeDescendants = sending) {
-                                if (sending) disabled()
-                                if (spins) selected = true
-                            },
+                    val chosen = entry.userId in picked
+                    val limited = multiple && maxSelected != null && picked.size >= maxSelected && !chosen
+                    ContactPickerRow(
+                        entry = entry, multiple = multiple, chosen = chosen,
+                        pending = contactPickerRowPending(entry.userId, pending, sending, multiple),
+                        enabled = !blocked && !limited,
                     ) {
-                        ContactItem(
-                            item = contact, showPresence = false,
-                            onSelect = if (multiple || sending) null else { { choose(entry) } },
-                            selectable = multiple, selected = entry.userId in picked,
-                            onToggleSelect = if (multiple && !sending) { { if (!blocked) picked = contactPickerToggled(picked, entry.userId) } } else null,
-                            trailing = if (spins) { { BusySpinner(FlareSizes.iconSizeSm, colors.primaryText, flareStrings().loading) } } else null,
-                        )
+                        if (!multiple) choose(entry)
+                        else if (!blocked) {
+                            selection = contactPickerToggled(selection, entry.userId, maxSelected)
+                            if (onSearch != null && entry.userId in selection) snapshots[entry.userId] = entry
+                        }
                     }
                 }
             }
         }
-        if (multiple) {
-            HorizontalDivider(color = colors.borderPrimary)
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingMd),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
-            ) {
-                Text(strings.selectedCount(picked.size), color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
-                Spacer(Modifier.weight(1f))
-                Button(
-                    label = strings.confirm, disabled = picked.isEmpty() || loading || !error.isNullOrBlank(), loading = sending,
-                    onClick = { if (!blocked) select?.invoke(contactPickerPicked(picked, currentGroups)) },
-                )
+    }
+}
+
+/** The entire 60 dp row handles selection. The optional subtitle sits below the name. */
+@Composable
+private fun ContactPickerRow(
+    entry: FlareContactPickerEntry, multiple: Boolean, chosen: Boolean, pending: Boolean,
+    enabled: Boolean, onTap: () -> Unit,
+) {
+    val colors = flareColors()
+    val click = if (multiple) {
+        Modifier.toggleable(chosen, enabled = enabled, role = Role.Checkbox) { onTap() }
+    } else Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onTap)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp)
+            .background(if (chosen || pending) colors.bgSelected else Color.Transparent)
+            .then(click).semantics { if (pending) selected = true }.padding(horizontal = FlareSizes.spacingLg),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
+    ) {
+        if (multiple) FlareCheckboxMark(chosen)
+        Avatar(userId = entry.userId, displayName = entry.name, size = FlareSizes.controlHeightMd, avatarUrl = entry.avatarUrl)
+        Column(Modifier.weight(1f)) {
+            val label = contactPickerDisplayName(entry, flareStrings())
+            val styled = buildAnnotatedString {
+                append(entry.name)
+                withStyle(SpanStyle(color = colors.textTertiary)) { append(label.removePrefix(entry.name)) }
+            }
+            Text(styled, color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            entry.subtitle?.trim()?.takeIf { it.isNotBlank() }?.let {
+                Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        if (pending) BusySpinner(FlareSizes.iconSizeSm, colors.primaryText, flareStrings().loading)
     }
 }

@@ -114,6 +114,7 @@ public struct FlareStringsTable: Sendable {
     public var messageSent: String = "已发送"
     public var messageFailed: String = "发送失败"
     public var messageEdited: String = "已编辑"
+    public var messagePinned: String = "已置顶"
     public var messageReadOnce: String = "仅可查看一次"
     public var messageBurnAfterRead: String = "阅后即焚"
     public var messageExpired: String = "已过期"
@@ -148,6 +149,7 @@ public struct FlareStringsTable: Sendable {
     public var typingOne: @Sendable (String) -> String = { name in "\(name) 正在输入…" }
     public var typingMany: @Sendable (Int) -> String = { count in "\(count) 人正在输入…" }
     public var newMessages: @Sendable (Int) -> String = { $0 > 0 ? "\($0) 条新消息" : "新消息" }
+    public var unreadDivider: String = "以下是新消息"
     // Profile card / group call
     public var sendMessage: String = "发消息"
     public var voiceCall: String = "语音"
@@ -224,6 +226,7 @@ public struct FlareStringsTable: Sendable {
     public var hideOriginal: String = "隐藏原文"
     public var showOriginal: String = "显示原文"
     public var scanToAddMe: String = "扫一扫加我"
+    public var qrCardHint: String = "扫一扫，加我为好友"
     /// `QRCardView` frame without a code (en: "QR code unavailable").
     public var qrCardUnavailable: String = "二维码暂不可用"
     // Recording / poll
@@ -262,6 +265,9 @@ public struct FlareStringsTable: Sendable {
     public var recent: String = "最近"
     public var searchEmoji: String = "搜索表情"
     public var emojiRecent: String = "最近使用"
+    public var emojiAll: String = "全部表情"
+    public var emojiPanelCollapse: String = "收起面板"
+    public var emojiSearchResults: String = "搜索结果"
     public var stickerTapToSend: String = "点按即发送"
     public var noMatchingEmoji: String = "没有匹配的表情"
     public var emptyStickerPack: String = "该表情包暂无贴纸"
@@ -323,6 +329,7 @@ public struct FlareStringsTable: Sendable {
     public var moments: String = "圈子"
     public var settings: String = "设置"
     // Theme mode options a host draws in its settings (`spec/theme-mode-vectors.json`)
+    public var meTheme: String = "主题"
     public var themeSystem: String = "跟随系统"
     public var themeLight: String = "浅色"
     public var themeDark: String = "深色"
@@ -384,6 +391,8 @@ public struct FlareStringsTable: Sendable {
     public var groupAdmin: String = "管理员"
     public var addMember: String = "加成员"
     public var loginDevices: String = "登录设备"
+    public var loginSession: String = "登录会话"
+    public var signOutOneSession: String = "仅下线所选会话。这台设备上的其他会话将保持登录。"
     public var currentDevice: String = "当前设备"
     public var filesAndMedia: String = "文件与媒体"
     public var notificationSettings: String = "通知设置"
@@ -457,10 +466,6 @@ public struct FlareStringsTable: Sendable {
     public var searchEmptyHint: String = "换个关键词试试"
     /// A search running with no results on screen yet.
     public var searchSearching: String = "正在搜索…"
-    // RecentSearchesView
-    public var recentSearchesTitle: String = "最近搜索"
-    public var recentSearchesClear: String = "清除"
-    public var recentSearchesClearLabel: String = "清除最近搜索"
     // Message status
     public var resend: String = "重新发送"
     // GroupPermissionMatrixView
@@ -502,17 +507,17 @@ public struct FlareStringsTable: Sendable {
     // StorageUsageView
     // Invite (InviteCodeField / MyInvitePanel)
     public var inviteCodeLabel: String = "邀请码"
-    public var inviteCodePlaceholder: String = "请输入邀请码"
+    public var inviteCodePlaceholder: String = "输入邀请码"
     public var inviteCodeOptional: String = "选填"
-    public var inviteCodeChecking: String = "正在校验邀请码…"
+    public var inviteCodeChecking: String = "正在检查邀请码…"
     public var inviteCodeValid: String = "邀请码可用"
-    public var inviteCodeInviter: String = "邀请人：{name}"
+    public var inviteCodeInviter: String = "{name} 邀请你加入"
     /// The contact list's side index (Vue `contact.index`) and one of its letters (`contact.jumpTo`).
     public var contactIndex: String = "联系人索引"
     public var contactJumpTo: String = "跳到 {letter}"
-    public var inviteCodeInvalid: String = "邀请码无效"
+    public var inviteCodeInvalid: String = "未能确认邀请码，请核对后提交。"
     /// The invite field's scan button (accessibility label).
-    public var inviteCodeScan: String = "扫码填入邀请码"
+    public var inviteCodeScan: String = "扫描邀请码"
     public var myInviteTitle: String = "我的邀请"
     public var myInviteCodeLabel: String = "我的邀请码"
     public var myInviteCodeUnavailable: String = "邀请码暂不可用"
@@ -644,7 +649,7 @@ public struct FlareStringsTable: Sendable {
     public var conversationWorkspaceListFailure: String = "会话列表加载失败"
     public var conversationWorkspaceChatFailure: String = "消息加载失败"
     public var conversationWorkspaceDetailFailure: String = "详情加载失败"
-    public var conversationWorkspaceListLoading: String = "正在加载会话列表"
+    public var conversationWorkspaceListLoading: String = "正在读取消息"
     public var conversationWorkspaceChatLoading: String = "正在加载消息"
     public var conversationWorkspaceDetailLoading: String = "正在加载详情"
     // SearchDateRangeFilterView
@@ -677,7 +682,7 @@ public struct FlareStringsTable: Sendable {
     public var unknownMessageDiagnostic: String = "消息类型"
     // ConversationRowView
     public var conversationRowDraft: String = "[草稿] "
-    public var conversationRowMention: String = "[@我] "
+    public var conversationRowMention: String = "[有人@我] "
     // MessageListView
     public var messageListEmpty: String = "还没有消息"
     public var messageListLoadOlder: String = "加载更早消息"
@@ -717,6 +722,8 @@ public struct FlareStringsTable: Sendable {
     public var groupDetailName: String = "群名称"
     public var groupDetailAnnouncementEmpty: String = "暂无群公告"
     public var groupDetailMyNickname: String = "我的群昵称"
+    public var groupDetailMyRemarkName: String = "群备注"
+    public var groupDetailRemarkPlaceholder: String = "仅自己可见，留空清除"
     public var groupDetailMuteNotif: String = "消息免打扰"
     public var groupDetailPinGroup: String = "置顶该群"
     public var groupDetailDiscoverable: String = "允许搜索到本群"
@@ -741,6 +748,8 @@ public struct FlareStringsTable: Sendable {
     public var groupDetailUnmute: String = "解除禁言"
     public var groupDetailTransferOwner: String = "转让群主"
     public var groupDetailTransferConfirm: String = "确定把群主转让给「{name}」？转让后你将成为普通成员，此操作不可撤销。"
+    public var groupDetailConfirmTransfer: String = "确认转让"
+    public var groupDetailInviteConfirm: @Sendable (Int) -> String = { count in "邀请 (\(count))" }
     public var groupDetailRequestFriend: String = "加好友"
     public var groupDetailRemoveMember: String = "移出群聊"
     public var groupDetailNoRequests: String = "暂无入群申请。"
@@ -828,6 +837,7 @@ public struct FlareStringsTable: Sendable {
     public var composerRichText: String = "富文本"
     /// en: "More actions"
     public var composerMore: String = "更多功能"
+    public var composerToolsTitle: String = "聊天工具"
     /// en: "Expand input"
     public var composerExpandInput: String = "展开输入"
     /// en: "Collapse input"
@@ -838,12 +848,14 @@ public struct FlareStringsTable: Sendable {
     public var composerFormatItalic: String = "斜体"
     /// en: "Strikethrough"
     public var composerFormatStrike: String = "删除线"
+    public var composerFormatUnderline: String = "下划线"
     /// en: "Code"
     public var composerFormatCode: String = "代码"
     /// en: "Link"
     public var composerFormatLink: String = "链接"
     /// en: "Heading"
     public var composerFormatHeading: String = "标题"
+    public var composerFormatParagraph: String = "正文"
     /// en: "Quote"
     public var composerFormatQuote: String = "引用"
     /// en: "Bulleted list"
@@ -948,7 +960,7 @@ public struct FlareStringsTable: Sendable {
     /// en: "\(n) stars"
     public var ratingStar: @Sendable (Int) -> String = { value in "\(value) 星" }
     /// en: "Search messages" — the conversation header's default search action.
-    public var conversationHeaderSearch: String = "搜索消息"
+    public var conversationHeaderSearch: String = "查找聊天记录"
     /// en: "Start audio call" — the conversation header's default audio call action.
     public var conversationHeaderAudioCall: String = "发起语音通话"
     /// en: "Start video call" — the conversation header's default video call action.
@@ -958,7 +970,7 @@ public struct FlareStringsTable: Sendable {
     /// en: "Share conversation" — the conversation header's default share action.
     public var conversationHeaderShare: String = "分享会话"
     /// en: "Details" — the conversation header's default details action.
-    public var conversationHeaderDetails: String = "会话详情"
+    public var conversationHeaderDetails: String = "聊天详情"
     /// en: "Online" — a presence shown as text (the conversation header subtitle).
     public var presenceOnline: String = "在线"
     /// en: "Offline"
@@ -976,7 +988,7 @@ public struct FlareStringsTable: Sendable {
     /// en: "Connection lost. Reconnecting…"
     public var connectionReconnecting: String = "连接已断开，正在重连…"
     /// en: "No network. Reconnects when it is back."
-    public var connectionWaitingForNetwork: String = "网络不可用，恢复后会自动重连"
+    public var connectionWaitingForNetwork: String = "离线中 · 显示本机消息"
     /// en: "Service temporarily unavailable. Recovering…"
     public var connectionServiceUnavailable: String = "服务暂时不可用，正在自动恢复…"
     /// en: "Signed in on another device"
@@ -990,7 +1002,7 @@ public struct FlareStringsTable: Sendable {
     /// en: "Retrying in \(n)s" — the reconnect countdown.
     public var connectionRetryIn: @Sendable (Int) -> String = { seconds in "\(seconds) 秒后重试" }
     /// en: "Retry now" — reconnect without waiting for the countdown.
-    public var connectionRetry: String = "立即重试"
+    public var connectionRetry: String = "重连"
     /// en: "Sign in again" — the way back after being signed out by the server.
     public var connectionSignIn: String = "重新登录"
     /// en: "Update" — the way back when the server requires a newer app.
@@ -1143,6 +1155,9 @@ public struct FlareStringsTable: Sendable {
     public var composerEditingPlaceholder: String = "编辑这条消息"
     /// The title of the sheet that confirms picked attachments before they are sent.
     public var composerAttachmentPreview: String = "发送附件"
+    public var composerImageCaption: String = "添加图片说明"
+    public var composerImagePreview: String = "发送图片"
+    public var composerVideoCaption: String = "添加视频说明"
     public var updatePromptMessageMetered: String = "当前是计费网络，这次下载约"
     public var updatePromptMessageMeteredUnknown: String = "当前是计费网络，下载会消耗流量。"
     public var updatePromptMessageReady: String = "重启后新版本生效，应用不会自动重启。"
@@ -1191,6 +1206,10 @@ public struct FlareStringsTable: Sendable {
     public var profilePanelEditProfile: @Sendable (String) -> String = { name in "\(name)，编辑资料" }
     /// en: "Reply to \(name): \(text)" — a moment comment row that replies to its comment.
     public var momentReplyToComment: @Sendable (String, String) -> String = { name, text in "回复 \(name)：\(text)" }
+    public var momentCommentsTitle: String = "评论"
+    public var momentDetailTitle: String = "动态详情"
+    public var momentLocatedComment: String = "已定位评论"
+    public var momentNoComments: String = "还没有评论"
     // Message preview — the one-line summary of a message whose body is not plain text
     // (``flareMessagePreviewText(_:strings:)``). Same vocabulary and keys as the other three
     // kits' `preview.*` entries; the shared rule table is `spec/message-preview-vectors.json`.
@@ -1615,7 +1634,7 @@ public struct FlareStringsTable: Sendable {
     public var scanShareCode: String = "分享二维码"
     public var scanCodeExpired: String = "二维码已过期，请刷新"
 
-    public var scanLoginRequired: String = "登录后继续处理扫码结果"
+    public var scanLoginRequired: String = "登录后继续处理扫码请求"
     public var scanForeignCode: String = "这是其他应用或环境的二维码"
     public var scanText: String = "二维码内容"
     public var scanExternalLink: String = "外部链接"

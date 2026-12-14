@@ -8,6 +8,18 @@ import kotlin.test.assertTrue
 
 /** The quiet moments cover without an image, and the words the moment controls are named with. */
 class MomentsPresentationTest {
+    @Test fun composerCountsOnlyCompletedUploadsAndWaitsForTransfers() {
+        val picked = listOf("content://picker/1")
+        assertFalse(momentCanPost(" ", emptyList(), emptyList(), false))
+        assertFalse(momentCanPost(" ", picked, listOf(FlareImageUploadState.Failed), false))
+        assertTrue(momentCanPost("body", picked, listOf(FlareImageUploadState.Failed), false))
+        for (state in listOf(FlareImageUploadState.Empty, FlareImageUploadState.Uploading)) {
+            assertFalse(momentCanPost("body", picked, listOf(state), false))
+        }
+        assertTrue(momentCanPost("", picked, listOf(FlareImageUploadState.Uploaded), false))
+        assertFalse(momentCanPost("", picked, listOf(FlareImageUploadState.Uploaded), true))
+    }
+
     // No photo, no band: the header collapses to a compact identity row (see MomentsCoverLook). The
     // 140dp band this once asserted only made sense as photo geometry with nothing under it.
     @Test fun aCoverWithoutAnImageReservesNoBand() {

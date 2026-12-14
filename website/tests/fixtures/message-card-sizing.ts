@@ -35,7 +35,7 @@ export function mountCardSizingFixture(width: number) {
         timelineKey: `packet-${self}`, timelineSortTs: 1, attributes: {},
         ...(quoted ? { quotePreview: "Earlier message with a long summary", replyTo: "earlier" } : {}),
       },
-      currentUserId: "me", self, conversationKind: "single", groupPosition: "single",
+      currentUserId: "me", self, conversationKind: "single",
       rowPresentation: { showAvatar: !self, reserveAvatarSpace: !self, showSenderName: false, avatarPlacement: "leading", tail: true },
       onReply: () => undefined,
     }));

@@ -9,9 +9,19 @@ import { reactive } from "vue";
 
 type AssetUrlLoader = () => Promise<string>;
 
-const EMOJI_KEYS = Object.keys((packLocales as { en?: Record<string, string> }).en ?? {}).sort((a, b) =>
+/** The catalog opens with the prototype's everyday faces (微笑, 笑哭了, 哈哈 …); the rest follow by key. */
+const LEADING_EMOJI_KEYS = [
+  "smiling_face", "face_with_tears_of_joy", "grinning_face_with_big_eyes", "winking_face", "smiling_face_with_open_hands",
+  "smiling_face_with_hearts", "thinking_face", "red_heart", "partying_face", "smiling_face_with_sunglasses",
+  "beaming_face_with_smiling_eyes", "rolling_on_the_floor_laughing", "smiling_face_with_smiling_eyes",
+  "grinning_face_with_smiling_eyes", "face_blowing_a_kiss", "smirking_face", "face_with_open_mouth", "loudly_crying_face",
+  "face_holding_back_tears", "saluting_face", "squinting_face_with_tongue", "grinning_squinting_face", "expressionless_face",
+  "grinning_cat",
+];
+const BUNDLED_KEYS = Object.keys((packLocales as { en?: Record<string, string> }).en ?? {}).sort((a, b) =>
   a.localeCompare(b, "en", { numeric: true }),
 );
+const EMOJI_KEYS = [...new Set([...LEADING_EMOJI_KEYS.filter((key) => BUNDLED_KEYS.includes(key)), ...BUNDLED_KEYS])];
 
 /** The keys that ship with the kit, which a resource pack may not replace. */
 export function bundledComposerEmojiKeys(): readonly string[] {

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.compose.ui.window.DialogWindowProvider
 
 // The overlay family — BottomSheet, Modal and Drawer — shares one scaffold: a full-display dialog window with
@@ -125,7 +126,7 @@ internal enum class FlareResolvedOverlay { Sheet, Modal }
 /** Automatic sheets adapt to the form factor. Explicit and message sheets always stay at the bottom. */
 internal fun resolveOverlayPresentation(requested: FlareSheetPresentation, compact: Boolean): FlareResolvedOverlay =
     when (requested) {
-        FlareSheetPresentation.Sheet, FlareSheetPresentation.Message -> FlareResolvedOverlay.Sheet
+        FlareSheetPresentation.Sheet, FlareSheetPresentation.Message, FlareSheetPresentation.Actions -> FlareResolvedOverlay.Sheet
         FlareSheetPresentation.Auto -> if (compact) FlareResolvedOverlay.Sheet else FlareResolvedOverlay.Modal
     }
 
@@ -246,6 +247,7 @@ internal fun FlareOverlayScaffold(
     boundsModifier: Modifier = Modifier,
     focusKey: Any? = null,
     onClosing: (() -> Unit)? = null,
+    secure: Boolean = false,
     surface: @Composable (close: () -> Unit, bounds: FlareOverlayBounds) -> Unit,
 ) {
     val currentOnClose by rememberUpdatedState(onClose)
@@ -300,6 +302,7 @@ internal fun FlareOverlayScaffold(
         onDismissRequest = { currentBack() },
         properties = DialogProperties(
             // One kit back handler decides instead (below): locked, step back, or close with the animation.
+            securePolicy = if (secure) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit,
             dismissOnBackPress = false,
             dismissOnClickOutside = false,
             usePlatformDefaultWidth = false,

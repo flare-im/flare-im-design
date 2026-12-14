@@ -73,7 +73,7 @@ public struct RedPacketCardView: View {
         .frame(maxWidth: FlareSizes.componentRedPacketCardWidth, minHeight: FlareSizes.touchTarget, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: FlareSizes.radiusXl).fill(RedPacketPalette.cover(colors, faded: faded)))
         .compositingGroup()
-        .shadow(color: colors.redPacketEnd.opacity(faded ? 0 : 0.3), radius: FlareSizes.spacingSm, y: FlareSizes.spacingXs)
+        .flareShadow(faded ? [] : FlareShadows.of(scheme).md)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .contain)
     }
@@ -87,7 +87,7 @@ public struct RedPacketCardView: View {
 
     private var brandLabel: String {
         let value = brandName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return value.isEmpty ? strings.packetBrand : value
+        return value.isEmpty || value == FlareStrings().packetBrand ? strings.packetBrand : value
     }
 
     private var badge: String? { FlareRedPacketCardRules.badge(kind, strings: strings) }

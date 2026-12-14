@@ -2,13 +2,13 @@ import SwiftUI
 
 public extension View {
     /// Install on the chat pane containing the timeline and composer. Only the
-    /// overlay consumes the trigger anchor. Opening it never resizes the timeline.
+    /// overlay consumes the composer anchor. Opening it never resizes the timeline.
     func flareComposerPanelHost() -> some View {
         environment(\.composerPanelHosted, true)
             .overlayPreferenceValue(ComposerPopupKey.self) { popup in
                 if let popup {
                     GeometryReader { proxy in
-                        ComposerPanelLayer(popup: popup, trigger: proxy[popup.anchor], size: proxy.size)
+                        ComposerPanelLayer(popup: popup, composer: proxy[popup.anchor], size: proxy.size)
                     }
                 }
             }
@@ -40,7 +40,7 @@ struct ComposerPanelHost: ViewModifier {
                     GeometryReader { proxy in
                         let above = max(0, proxy.frame(in: .global).minY)
                         let size = CGSize(width: proxy.size.width, height: proxy.size.height + above)
-                        ComposerPanelLayer(popup: popup, trigger: proxy[popup.anchor].offsetBy(dx: 0, dy: above), size: size)
+                        ComposerPanelLayer(popup: popup, composer: proxy[popup.anchor].offsetBy(dx: 0, dy: above), size: size)
                             .frame(width: size.width, height: size.height)
                             .offset(y: -above)
                     }
@@ -65,28 +65,38 @@ struct ComposerPopupKey: PreferenceKey {
 }
 
 enum ComposerPanelPlacement {
-    static func frame(for panel: ComposerPanel, trigger: CGRect, in size: CGSize) -> CGRect {
+    static func frame(for panel: ComposerPanel, composer: CGRect, in size: CGSize,
+                      direction: LayoutDirection) -> CGRect {
         let emoji = panel == .emoji
-        let width = min(size.width, emoji ? FlareSizes.componentEmojiPanelWidth : FlareSizes.componentComposerPanelWidth)
-        let bottom = min(size.height, max(0, trigger.minY))
+        let left = min(size.width, max(0, composer.minX))
+        let right = min(size.width, max(0, composer.maxX))
+        let available = right - left
+        let inset = min(available / 2, FlareSizes.spacing2sm)
+        let width = min(available - 2 * inset,
+                        emoji ? FlareSizes.componentEmojiPanelWidth : FlareSizes.componentComposerPanelWidth)
+        let bottom = min(size.height, max(0, composer.minY - FlareSizes.spacing2xs))
         let height = min(bottom, emoji ? FlareSizes.componentEmojiPanelHeight : FlareComposerActionPanel.defaultDesktopHeight)
-        let x = min(max(0, trigger.midX - width / 2), size.width - width)
+        let trailing = emoji ? max(inset, min(76, available * 0.05, available - width - inset)) : inset
+        let x = direction == .rightToLeft ? left + trailing : right - width - trailing
         return CGRect(x: x, y: bottom - height, width: width, height: height)
     }
 }
 
 private struct ComposerPanelLayer: View {
     let popup: ComposerPopup
-    let trigger: CGRect
+    let composer: CGRect
     let size: CGSize
+    @Environment(\.layoutDirection) private var direction
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.flareFeedback) private var feedback
     @State private var presence = UUID()
 
     var body: some View {
-        let frame = ComposerPanelPlacement.frame(for: popup.panel, trigger: trigger, in: size)
+        let frame = ComposerPanelPlacement.frame(for: popup.panel, composer: composer, in: size, direction: direction)
         let colors = FlareColors.of(scheme, brand: brand)
+        let emoji = popup.panel == .emoji
+        let shape = RoundedRectangle(cornerRadius: emoji ? 15 : FlareSizes.radiusXl)
         ZStack {
             // A real button consumes the outside press even over a scroll view.
             Button(action: popup.dismiss) { Color.clear.contentShape(Rectangle()) }
@@ -94,9 +104,10 @@ private struct ComposerPanelLayer: View {
                 .accessibilityHidden(true)
             popup.content
                 .frame(width: frame.width, height: frame.height)
-                .background(colors.bgElevated)
-                .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard))
-                .flareShadow(FlareShadows.of(scheme).md)
+                .background(colors.bgPrimary)
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(colors.borderPrimary).allowsHitTesting(false))
+                .shadow(color: .black.opacity(emoji ? 0.12 : 0.09), radius: emoji ? 16 : 15, y: emoji ? 8 : 6)
                 .position(x: frame.midX, y: frame.midY)
                 .accessibilityAddTraits(.isModal)
         }

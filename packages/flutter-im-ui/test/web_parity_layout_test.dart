@@ -9,9 +9,7 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('quiet inbox filters match the compact Web strip', (
-    tester,
-  ) async {
+  testWidgets('quiet inbox filters match the prototype strip', (tester) async {
     await tester.pumpWidget(
       _host(
         SizedBox(
@@ -33,7 +31,8 @@ void main() {
 
     final size = tester.getSize(find.byType(FlareFilterTabs));
     expect(size.width, 320);
-    expect(size.height, lessThanOrEqualTo(34));
+    // Prototype `.filters`: 4 above 44-high tabs, then the 1px rule.
+    expect(size.height, 4 + 44 + 1);
   });
 
   testWidgets('a non-mobile shell uses the Web 64px pane conversation row', (

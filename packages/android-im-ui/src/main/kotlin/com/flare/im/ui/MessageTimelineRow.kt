@@ -87,7 +87,7 @@ internal suspend fun LazyListState.scrollToLocatedRow(index: Int, reducedMotion:
 internal fun viewportSizeOf(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Int =
     info.viewportEndOffset - info.viewportStartOffset
 
-/** One row of the timeline: a day's date pill, the unread divider, or a message. [contentType] lets the lazy list reuse rows of a kind. */
+/** One row of the timeline: a day's date label, the unread divider, or a message. [contentType] lets the lazy list reuse rows of a kind. */
 internal sealed interface MessageTimelineRow {
     val key: String
     val contentType: String
@@ -96,88 +96,35 @@ internal sealed interface MessageTimelineRow {
         override val contentType get() = "day"
     }
 
-    data class Unread(override val key: String, val count: Int) : MessageTimelineRow {
+    data class Unread(override val key: String) : MessageTimelineRow {
         override val contentType get() = "unread"
     }
 
     data class Message(
         override val key: String,
         val index: Int,
-        val groupPosition: MessageGroupPosition,
         val surface: FlareMessageSurface = FlareMessageSurface.Bubble,
     ) : MessageTimelineRow {
         override val contentType get() = "message"
     }
 }
 
-/**
- * The rows of a timeline (Vue `timelineRows`, spec/message-grouping-vectors.json). A date pill goes before the first
- * dated message and before each message on another local calendar day than the dated message before it ([dayLabel]
- * names the day); time gaps within a day get none, since every bubble shows its time. The unread divider goes before
- * [unreadFromId], after that message's date pill, and counts the messages from others from there on. A sender run ends
- * at a date pill, at the unread divider, at a centred row and where the surface switches between a card and the others
- * ([messagesShareGroup]). Days are compared as numbers; only the pills are labelled.
- */
-internal fun messageTimelineRowsOf(
-    items: List<FlareMessageGroupingItem>,
-    currentUserId: String,
-    unreadFromId: String?,
-    zone: ZoneId,
-    dayLabel: (epochMs: Long) -> String,
-): List<MessageTimelineRow> {
-    val unreadIndex = unreadFromId?.let { id -> items.indexOfFirst { it.id == id } } ?: -1
-    // Where a date pill goes: before the first dated message and wherever the local day changes.
-    val startsDay = BooleanArray(items.size)
-    var previousDay: Long? = null
-    items.forEachIndexed { index, item ->
-        if (item.atMs > 0) {
-            val day = flareLocalEpochDay(item.atMs, zone)
-            startsDay[index] = day != previousDay
-            previousDay = day
-        }
-    }
-    fun dividerBefore(index: Int) = index == unreadIndex || (index in 1 until items.size && startsDay[index])
-    val rows = ArrayList<MessageTimelineRow>(items.size + 2)
-    items.forEachIndexed { index, item ->
-        if (startsDay[index]) rows += MessageTimelineRow.Day("day:${item.id}", dayLabel(item.atMs))
-        if (index == unreadIndex) {
-            val fromOthers = (index until items.size).count { items[it].senderId != currentUserId }
-            rows += MessageTimelineRow.Unread("unread:${item.id}", fromOthers)
-        }
-        val position = messageRunAtDividers(messageGroupPosition(items, index), dividerBefore(index), dividerBefore(index + 1))
-        rows += MessageTimelineRow.Message(item.id, index, position, item.surface)
-    }
-    return rows
-}
-
-/** [messageTimelineRowsOf] for [messages] on their [surfaces] (derived without host registrations when null). */
+/** A date label starts each local day. At the unread boundary its divider follows that label. */
 internal fun messageTimelineRows(
     messages: List<FlareMessageData>,
-    currentUserId: String,
     unreadFromId: String?,
     zone: ZoneId,
     surfaces: List<FlareMessageSurface>? = null,
     dayLabel: (epochMs: Long) -> String,
-): List<MessageTimelineRow> = messageTimelineRowsOf(
-    messages.mapIndexed { index, message -> message.groupingItem(surfaces?.getOrNull(index) ?: flareMessageSurface(message)) },
-    currentUserId, unreadFromId, zone, dayLabel,
-)
-
-/**
- * A divider (date pill or unread divider) ends a sender run (Vue `breakRunAtDividers`): one right
- * before a message opens a new run there; one right after it closes the run.
- */
-internal fun messageRunAtDividers(position: MessageGroupPosition, dividerBefore: Boolean, dividerAfter: Boolean): MessageGroupPosition {
-    var next = position
-    if (dividerBefore) next = when (next) {
-        MessageGroupPosition.Middle -> MessageGroupPosition.First
-        MessageGroupPosition.Last -> MessageGroupPosition.Single
-        else -> next
+): List<MessageTimelineRow> = buildList(messages.size + 2) {
+    var previousDay: Long? = null
+    messages.forEachIndexed { index, message ->
+        if (message.sentAtMs > 0) {
+            val day = flareLocalEpochDay(message.sentAtMs, zone)
+            if (day != previousDay) add(MessageTimelineRow.Day("day:${message.id}", dayLabel(message.sentAtMs)))
+            previousDay = day
+        }
+        if (message.id == unreadFromId) add(MessageTimelineRow.Unread("unread:${message.id}"))
+        add(MessageTimelineRow.Message(message.id, index, surfaces?.get(index) ?: flareMessageSurface(message)))
     }
-    if (dividerAfter) next = when (next) {
-        MessageGroupPosition.Middle -> MessageGroupPosition.Last
-        MessageGroupPosition.First -> MessageGroupPosition.Single
-        else -> next
-    }
-    return next
 }

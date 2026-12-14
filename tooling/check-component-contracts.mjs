@@ -43,7 +43,7 @@ const GEOMETRY = [
     what: "Button box radius",
     sites: {
       vue: ["packages/vue-im-ui/src/components/general/FlareButton.vue", ".flare-button {", /border-radius:\s*var\(--flare-size-radius-(\w+)\)/],
-      flutter: ["packages/flutter-im-ui/lib/src/components/flare_button.dart", "class FlareButton", /BorderRadius\.circular\(FlareSizes\.radius(\w+)\)/],
+      flutter: ["packages/flutter-im-ui/lib/src/components/flare_button.dart", ": !_stateAction && !_headerLink", /BorderRadius\.circular\(FlareSizes\.radius(\w+)\)/],
       compose: ["packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FormComponents.kt", "fun Button(", /RoundedCornerShape\(FlareSizes\.radius(\w+)\)/],
       ios: ["packages/ios-im-ui/Sources/FlareIMUI/Components/FormViews.swift", "public struct ButtonView", /cornerRadius:\s*FlareSizes\.radius(\w+)/],
     },
@@ -52,9 +52,28 @@ const GEOMETRY = [
     what: "Input field radius",
     sites: {
       vue: ["packages/vue-im-ui/src/components/general/FlareInput.vue", ".flare-input__field {", /border-radius:\s*var\(--flare-size-radius-(\w+)\)/],
-      flutter: ["packages/flutter-im-ui/lib/src/components/flare_input.dart", "class _FlareInputState", /BorderRadius\.circular\(FlareSizes\.radius(\w+)\)/],
+      flutter: ["packages/flutter-im-ui/lib/src/components/flare_input.dart", "final radius = BorderRadius.circular(", /_auth\s*\?\s*FlareSizes\.radius\w+\s*:\s*FlareSizes\.radius(\w+)/],
       compose: ["packages/android-im-ui/src/main/kotlin/com/flare/im/ui/Input.kt", "fun Input(", /RoundedCornerShape\(FlareSizes\.radius(\w+)\)/],
-      ios: ["packages/ios-im-ui/Sources/FlareIMUI/Components/GeneralViews.swift", "public struct InputView", /cornerRadius:\s*FlareSizes\.radius(\w+)/],
+      ios: ["packages/ios-im-ui/Sources/FlareIMUI/Components/GeneralViews.swift", "public struct InputView", /cornerRadius:\s*auth\s*\?\s*FlareSizes\.radius\w+\s*:\s*FlareSizes\.radius(\w+)/],
+    },
+  },
+  // The form uses a separate geometry. Compare both variants so changing one cannot mask drift in the other.
+  {
+    what: "AuthShell button radius",
+    sites: {
+      vue: ["packages/vue-im-ui/src/components/general/FlareButton.vue", ".flare-auth-shell__content .flare-button--primary.is-block {", /border-radius:\s*var\(--flare-size-radius-(\w+)\)/],
+      flutter: ["packages/flutter-im-ui/lib/src/components/flare_button.dart", "borderRadius: _authSubmit", /BorderRadius\.circular\(FlareSizes\.radius(\w+)\)/],
+      compose: ["packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FormComponents.kt", "val authSubmitLayout =", /RoundedCornerShape\(FlareSizes\.radius(\w+)\)/],
+      ios: ["packages/ios-im-ui/Sources/FlareIMUI/Components/FormViews.swift", "let shape = authSubmit ?", /cornerRadius:\s*FlareSizes\.radius(\w+)/],
+    },
+  },
+  {
+    what: "AuthShell input radius",
+    sites: {
+      vue: ["packages/vue-im-ui/src/components/general/FlareInput.vue", ".flare-auth-shell .flare-input .flare-input__field.is-single-line {", /border-radius:\s*var\(--flare-size-radius-(\w+)\)/],
+      flutter: ["packages/flutter-im-ui/lib/src/components/flare_input.dart", "final radius = BorderRadius.circular(", /_auth\s*\?\s*FlareSizes\.radius(\w+)/],
+      compose: ["packages/android-im-ui/src/main/kotlin/com/flare/im/ui/Input.kt", "val authInputShape =", /RoundedCornerShape\(FlareSizes\.radius(\w+)\)/],
+      ios: ["packages/ios-im-ui/Sources/FlareIMUI/Components/GeneralViews.swift", "public struct InputView", /cornerRadius:\s*auth\s*\?\s*FlareSizes\.radius(\w+)/],
     },
   },
 ];

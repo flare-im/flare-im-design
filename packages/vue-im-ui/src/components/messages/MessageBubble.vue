@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, h, ref, type FunctionalComponent } from "vue";
+import { computed, getCurrentInstance, h, ref, type Directive, type FunctionalComponent } from "vue";
 import type { FlareConversationKind } from "../../shared/contracts/conversation";
 import type { MessageMediaDownloadUiState } from "../../shared/contracts/media";
 import { EllipsisHorizontalOutline } from "../../shared/icon-glyphs";
@@ -33,10 +33,7 @@ import {
   type FlareMessageSurface,
 } from "../../shared/contracts/message-surface";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
-import type {
-  FlareMessageGroupPosition,
-  FlareMessageRowPresentation,
-} from "../../shared/contracts/message-grouping";
+import type { FlareMessageRowPresentation } from "../../shared/contracts/message-grouping";
 
 export type { MessageLike } from "../../shared/contracts/messageRow";
 
@@ -52,7 +49,6 @@ const props = defineProps<{
   /** Host actions (report, translate, ...) listed in the message menu; selecting one emits `action`. */
   actions?: readonly MessageMenuExtension[];
   conversationKind?: FlareConversationKind;
-  groupPosition?: FlareMessageGroupPosition;
   rowPresentation?: FlareMessageRowPresentation;
   /**
    * The surface the content is drawn on (spec/message-surface-vectors.json). Absent: derived from the content, the
@@ -175,7 +171,7 @@ const messageExtraForContent = computed(() => ({
   currentUserId: props.currentUserId,
 }));
 const {
-  senderLabel, senderAvatarUrl, senderInitial, senderTint, groupPosition, isGroupStart, isGroupEnd, rowPresentation,
+  senderLabel, senderAvatarUrl, senderInitial, senderTint, rowPresentation,
   showSenderMeta, showSenderAvatar, canOpenSender, reserveAvatarSpace, showSelectControl,
 } = useMessageBubbleRow(props, { t, surface, isSystemLike, isRecalled });
 const recalledHint = computed(() => {
@@ -187,8 +183,8 @@ const recalledHint = computed(() => {
   return t("message.recalledPeer");
 });
 const {
-  messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, metaTone, readSummary,
-  metaStatus, showFailedBadge, bubbleA11yLabel,
+  messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, readSummary,
+  metaStatus, metaProps, metaUnderSurface, showFailedBadge, bubbleA11yLabel,
 } = useMessageBubbleMeta(props, {
   t, locale, surface, contentType, deliveryStatus, isFailed, isSystemLike, isRecalled, isEdited, messagePinned, senderLabel,
 });
@@ -258,6 +254,11 @@ ToolbarRow.props = ["on", "self"];
  */
 const inlineMeta = computed(() => showMessageMeta.value && !showReactionFooter.value && metaPlacement.value === "inline");
 
+// Inspect the rendered Markdown on mount and after edits, without parsing every message twice.
+const vBlockEnding: Directive<HTMLElement, boolean> = (bubble, { value }) => {
+  bubble.toggleAttribute("data-block-ending", value && !!bubble.querySelector(".fm-text > div > :last-child:not(p)"));
+};
+
 const bubbleClassNames = computed(() => [
   `message-bubble--${contentType.value}`,
   {
@@ -266,7 +267,6 @@ const bubbleClassNames = computed(() => [
     "message-bubble--pinned": isPinned(props.message),
     "message-bubble--chromeless-media": isChromelessMedia.value,
     "message-bubble--chromeless-card": isChromelessCard.value,
-    "message-bubble--audio-with-action": contentType.value === "audio" && Boolean(mediaHoverAction.value),
   },
 ]);
 
@@ -318,9 +318,6 @@ function onRowClick(event: MouseEvent): void {
       'message-row--recalled': isRecalled,
       'message-row--selectable': showSelectControl,
       'message-row--failed': isFailed,
-      'message-row--group-start': isGroupStart,
-      'message-row--group-end': isGroupEnd,
-      [`message-row--group-${groupPosition}`]: true,
       'message-row--fresh': fresh,
       'message-row--with-meta': showSenderMeta,
       'message-row--with-avatar': showSenderAvatar,
@@ -414,6 +411,7 @@ function onRowClick(event: MouseEvent): void {
         >
           <div
             ref="bubbleAnchorRef"
+            v-block-ending="inlineMeta"
             class="message-bubble"
             :class="[
               ...bubbleClassNames,
@@ -479,18 +477,7 @@ function onRowClick(event: MouseEvent): void {
             >
               <n-icon size="var(--flare-size-icon-size-md)" aria-hidden="true" :component="mediaHoverAction.icon" />
             </button>
-            <MessageMeta
-              v-if="showMessageMeta && !showReactionFooter"
-              :timestamp="messageTimeText"
-              :edited="isEdited"
-              :pinned="messagePinned"
-              :ephemeral="messageEphemeral"
-              :status="showMessageStatus ? metaStatus : undefined"
-              :tone="metaTone"
-              :placement="metaPlacement"
-              :read-summary="readSummary"
-              v-bind="metaListeners"
-            />
+            <MessageMeta v-if="showMessageMeta && !showReactionFooter && !metaUnderSurface" v-bind="{ ...metaProps, ...metaListeners }" />
             <div
               v-if="showUploadProgress"
               class="message-upload-progress"
@@ -506,6 +493,11 @@ function onRowClick(event: MouseEvent): void {
               <span class="message-upload-progress__text">{{ uploadProgress }}%</span>
             </div>
           </div>
+          <MessageMeta
+            v-if="showMessageMeta && !showReactionFooter && metaUnderSurface"
+            class="message-meta-row--under-surface"
+            v-bind="{ ...metaProps, ...metaListeners }"
+          />
           <ReactionFooter v-if="showReactionFooter" />
         </MessageMenu>
         <MessageBubbleHoverToolbar

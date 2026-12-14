@@ -42,6 +42,21 @@ final class EmojiRecentTests: XCTestCase {
     }
 
     @MainActor
+    func testComposerPickerShowsBothTabsAndHandsCloseToHost() throws {
+        var closes = 0
+        let picker = FlareEmojiStickerPicker(onClose: { closes += 1 })
+        let tree = try picker.inspect()
+        XCTAssertNoThrow(try tree.find(text: FlareStrings().composerEmoji))
+        XCTAssertNoThrow(try tree.find(text: FlareStrings().sticker))
+        XCTAssertEqual(try tree.vStack().fixedHeight(), FlareSizes.componentEmojiPanelHeight)
+        XCTAssertNoThrow(try tree.find(text: FlareStrings().emojiAll))
+        let close = try tree.find(IconButtonView.self).find(ViewType.Button.self)
+        XCTAssertEqual(try close.accessibilityLabel().string(), FlareStrings().emojiPanelCollapse)
+        try close.tap()
+        XCTAssertEqual(closes, 1)
+    }
+
+    @MainActor
     func testRecentGridSkipsMissingAssetsAndDoesNotReorderBetweenTaps() throws {
         var saved = ["retired", "two_hearts", "hundred_points"]
         func open() -> FlareEmojiStickerPicker {
@@ -74,12 +89,15 @@ final class EmojiRecentTests: XCTestCase {
         }
         for term in ["一百分", "  HUNDRED_pOin  "] {
             let tree = try results(term).inspect()
+            XCTAssertNoThrow(try tree.find(text: FlareStrings().emojiSearchResults))
+            XCTAssertThrowsError(try tree.find(text: FlareStrings().emojiAll))
             XCTAssertThrowsError(try tree.find(text: FlareStrings().emojiRecent))
             XCTAssertEqual(tree.findAll(ViewType.Button.self).count, 1)
             try tree.find(ViewType.Button.self).tap()
         }
         XCTAssertEqual(inserted, ["hundred_points", "hundred_points"])
         let empty = try results("not_a_catalog_key").inspect()
+        XCTAssertThrowsError(try empty.find(text: FlareStrings().emojiSearchResults))
         XCTAssertNoThrow(try empty.find(text: FlareStrings().noMatchingEmoji))
         XCTAssertTrue(empty.findAll(ViewType.Button.self).isEmpty)
         XCTAssertNoThrow(try results(" \n ").inspect().find(text: FlareStrings().emojiRecent))

@@ -47,6 +47,11 @@ data class FlarePromptOptions(
     val title: String,
     /** A line above the field explaining what the value is for; null shows none. */
     val message: String? = null,
+    /** Field label, required marker, help text and clear action use the same layout as an inline form. */
+    val label: String? = null,
+    val required: Boolean = false,
+    val hint: String? = null,
+    val clearable: Boolean = false,
     /** The draft the field opens with (the current remark, say). */
     val value: String = "",
     val placeholder: String? = null,
@@ -235,16 +240,16 @@ private fun FlarePromptDialog(
             options.message?.takeIf { it.isNotBlank() }?.let {
                 Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
             }
-            // A long text counts itself once it nears its limit (Vue `FlareTextarea`: from 80%).
-            val max = options.maxLength
-            FormField(error = error, counter = if (options.multiline && max != null && draft.length >= max * 4 / 5) "${draft.length}/$max" else null) {
+            FormField(
+                label = options.label, required = options.required, hint = options.hint, error = error,
+            ) {
                 Box(Modifier.focusRequester(focus)) {
                     Input(
                         value = draft,
                         onValueChange = { draft = it },
                         placeholder = options.placeholder,
                         multiline = options.multiline,
-                        maxLength = options.maxLength,
+                        maxLength = options.maxLength, clearable = options.clearable,
                         disabled = busy,
                         onSubmit = { if (filled && !busy && !options.multiline) onConfirm(draft) },
                     )

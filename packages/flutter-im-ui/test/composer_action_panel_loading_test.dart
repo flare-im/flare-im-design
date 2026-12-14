@@ -32,7 +32,7 @@ void main() {
     );
     expect(
       tester.getSize(find.byKey(FlareComposerActionPanel.skeletonKey).first),
-      const Size.square(52),
+      const Size.square(FlareSizes.componentActionTileSize),
     );
     expect(
       find.descendant(

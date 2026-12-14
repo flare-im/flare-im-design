@@ -35,7 +35,18 @@ struct ContactIndexLayout {
     }
 }
 
-/// A dedicated rail keeps the index from intercepting taps on row controls.
+/// Precise clicks can distinguish a chevron from the letter beside it. Touch and
+/// assistive activation use the full key. Only the stack of letters takes drags.
+private struct ContactIndexTarget: Shape {
+    let width: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let side = min(rect.width, width)
+        return Path(CGRect(x: rect.maxX - side, y: rect.minY, width: side, height: rect.height))
+    }
+}
+
+/// Draw letters in the row's trailing inset while keeping each jump target at full size.
 struct ContactIndexView: View {
     let letters: [String]
     let onJump: (String) -> Void
@@ -47,13 +58,20 @@ struct ContactIndexView: View {
     @Environment(\.flareAppStrings) private var copy
 
     private var extent: CGFloat { ContactIndexLayout.extent(for: fontSize) }
+    private var hitWidth: CGFloat {
+        #if os(macOS)
+        return FlareSizes.controlPadXMd
+        #else
+        return extent
+        #endif
+    }
 
     var body: some View {
         let colors = FlareColors.of(scheme, brand: brand)
         GeometryReader { proxy in
             let layout = ContactIndexLayout(letters: letters, height: proxy.size.height, extent: extent)
-            keys(layout.visible, colors: colors)
-                .contentShape(Rectangle())
+            keys(layout.visible, colors: colors, hitWidth: hitWidth)
+                .contentShape(ContactIndexTarget(width: hitWidth))
                 .highPriorityGesture(DragGesture().updating($sliding) { drag, letter, _ in
                     letter = layout.letter(at: drag.location.y)
                 })
@@ -64,7 +82,7 @@ struct ContactIndexView: View {
                     if let sliding {
                         Text(sliding)
                             .font(.system(size: fontSize, weight: .bold))
-                            .foregroundColor(colors.primaryText)
+                            .foregroundColor(colors.textSecondary)
                             .fixedSize()
                             .frame(minWidth: extent, minHeight: extent)
                             .background(colors.bgSecondary, in: Circle())
@@ -73,7 +91,7 @@ struct ContactIndexView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .accessibilityRepresentation { keys(layout.letters, colors: colors) }
+                .accessibilityRepresentation { keys(layout.letters, colors: colors, hitWidth: extent) }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(strings.contactIndex)
                 .frame(maxHeight: .infinity)
@@ -81,16 +99,17 @@ struct ContactIndexView: View {
         .frame(width: extent)
     }
 
-    private func keys(_ labels: [String], colors: FlareColors) -> some View {
+    private func keys(_ labels: [String], colors: FlareColors, hitWidth: CGFloat) -> some View {
         VStack(spacing: 0) {
             ForEach(labels, id: \.self) { letter in
                 Button { onJump(letter) } label: {
                     Text(letter)
                         .font(.system(size: fontSize, weight: .semibold))
-                        .foregroundColor(colors.primaryText)
+                        .foregroundColor(colors.textSecondary)
                         .fixedSize()
-                        .frame(minWidth: extent, minHeight: extent)
-                        .contentShape(Rectangle())
+                        .frame(width: FlareSizes.controlPadXMd)
+                        .frame(minWidth: extent, minHeight: extent, alignment: .trailing)
+                        .contentShape(ContactIndexTarget(width: hitWidth))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(copy.contactsIndexLetter(letter: letter))

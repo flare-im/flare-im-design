@@ -53,6 +53,14 @@ and action panels open above their buttons. Escape and outside taps return focus
 Arrow keys move among enabled actions and Enter chooses the focused action.
 
 Feed controlled edits back into `value` immediately, including whitespace. Persist drafts separately.
+With `editing = true`, pass the original summary as `editPreview` and restore the draft on cancel
+or successful save. The editor keeps the changed text on failure. Hardware Enter submits,
+Shift+Enter inserts a newline and an active IME composition owns Enter.
+
+Use `ComposerMediaPreview` after a picker returns. Keep its items and caption until submission
+succeeds. A thumbnail can open `ImageGallery` with the selected index. Local files need to stay
+available through upload and retry. Set the outgoing row's `uploadProgress` from the timeline
+and keep its client ID when retrying. `VideoPlayer` exposes the current time and a seek slider.
 Bind the current application's and user's history with `emojiRecents = FlareEmojiRecents(keys, onUse)`.
 In `onUse`, store `flareRecordEmojiUse(previousKeys, key)`. The panel snapshots those keys when opened and
 uses `flareVisibleRecentEmoji` to hide unavailable resources. A standalone `FlareEmojiStickerPicker`
@@ -97,6 +105,19 @@ token-based typography. Page composition can read `MaterialTheme.typography`
 without maintaining another app type scale. Pass the matching `dark` value for
 custom color sets; the provider remains the theme owner.
 
+## 登录与注册
+
+`FlareAuthShell` 从可用窗口计算布局。宽度达到 900 且字体有足够空间时，
+左侧展示品牌插画，右侧表单最大宽度为 420。标题 `headline` 的换行后部分采用主题色。
+`registering` 启用紧凑间距。`notice` 位于任务说明下，`content` 按视觉顺序放置
+`FormField` 与 `InviteCodeField`，`feedback`、`submit`、`switchAction` 分别放置
+`StatusBanner`、全宽 `Button` 和 `AuthFooter`。没有内容的插槽传 `null`。
+
+壳内 `Input` 使用描边样式。通过 `autofill` 指定用户名、当前密码、新密码或一次性验证码，
+通过 `focusRequester`、`onNext`、`onSubmit` 和 `onBlur` 连接宿主的焦点顺序及校验。
+验证码的文字按钮放在 `trailing`，窄窗与大字号下自动在描边内换行。
+宿主决定是否显示邀请码，按当前输入丢弃过时的预检结果，负责所有网络操作和表单值的清除。
+
 ## Locale
 
 Times, date pills and file sizes the kit formats follow the kit's locale, never the device's. Provide the locale of
@@ -123,11 +144,36 @@ The host owns retry and sign-in. Return to the destination as soon as the accoun
 
 `ConversationListContainer` accepts an `empty` slot for filtered results and confirmed empty accounts.
 Set `focusErrorTitle` only for the active list. A failed refresh with trusted rows uses `stale = true`.
-Loading uses static conversation placeholders excluded from accessibility.
+Use `ConversationLoadingHeader` during the first read. Static placeholders are excluded from accessibility.
+Place `ConversationScopeMenu` in the trailing slot of `FilterTabs` to narrow the current tab by chat type
+or mute state. Pass the menu choices through `menuLabel` and the applied filter through `activeLabel`.
+Use a null `activeLabel` for all chats. The host supplies recent conversations and shortcuts to global search. On wide screens,
+`GlobalSearchOverlay` anchors the results panel next to the rail.
+
+`SettingsList` draws full-width groups separated by a background band. Use `FlareIconTile` for
+tinted leading icons, quick links and composer actions.
+
+`ContactList(indexed = false)` hides the side index and keeps the letter groups, including `#`.
+The headings and checkboxes share an 18 dp inset. In the create-group sheet, wrap the entire
+list and its fields in `FlareSizes.spacingLg` (16 dp) for a total inset of 34 dp.
+Keep the same `listState` when a profile covers the results.
+
+In `FlareGroupDetail`, the announcement row opens the full text. Only viewers with
+`EditAnnouncement` get the edit key. The host supplies a `report` action for the group and
+confirms the centered leave or dissolve action. Use `reports` for the personal report history.
+Pass the short invitation code and the encoded scan URL separately in `FlareGroupInvite`.
+The dialog displays and copies `code`. Set `qrPayload` to null when the URL is unavailable
+to keep the copy action available without a QR image.
 
 ## Sheets, choices and refresh
 
-`BottomSheet` uses the same handle, top corners and maximum height for regular and message sheets.
+Use `QuickMenu(items, label, onSelect)` for the phone header’s ＋ button. Supply the same actions
+and spoken label to `FlareNavigationRailHeader` on wide layouts. Give the optional final action its
+own `group` so the divider disappears along with the action. Tapping, sliding and keyboard selection
+all dismiss the menu before reporting an enabled item’s id.
+
+Use `ActionMenuSheet` for a list of actions with a visible title and close key. The `Message`
+presentation of `BottomSheet` reserves a compact handle above the reaction and action rows.
 `Auto` remains a centered `Modal` on wide layouts. Use `Sheet` to keep a picker at the bottom on a
 tablet. Give long content a bounded scrolling child and keep the actions outside that child.
 `Select`, `DatePicker` and `TimePicker` handle dismissal and return focus to the field. Choosing a
@@ -144,15 +190,19 @@ only when the user releases a sufficient pull at the top of the list.
 
 ## Message surfaces
 
-A timeline row draws its content on one surface (`FlareMessageSurface`): a bubble, bare media, a card (plugin cards,
-red packets, locations, contact and link cards: the component's own shell, no bubble around it) or a centred notice.
-Every custom and plugin body is a card by default; register a surface in `FlareContentScope(surfaces = ...)` only for
-a new content type.
+Each timeline message has its own avatar and every bubble has a narrow top corner next to it.
+The timeline uses the message canvas color, plain dates and count-free unread separators.
+`FlareMessageSurface` selects a bubble, bare media, a card or a centered notice. Files, plugin cards,
+red packets, locations, contacts and links draw their own card. Custom and plugin bodies default
+to cards. Register a surface in `FlareContentScope(surfaces = ...)` only for a new content type.
 
 For contact cards, set `FlareCardContent.kind` or `ContactMessage(kind = …)` to `FlareCardKind.Personal` or
 `Group`. A personal card needs a resolved `userId` and a handler to show its disclosure arrow. Groups only display
 their read-only footer. Leave unrelated cards `Generic`. The optional localized `sourceLabel` takes the secondary
 line on a message. Use `ContactDetail(contextLines = …)` for profile context without overwriting a signature.
+For friends, pass `ContactDetail(onRemarkAndTags = …)` to show a link with `Contact.remark` as its hint.
+Omit the callback to hide the link and the private remark. The host opens the page and handles the two
+edit prompts and the star switch.
 
 ## Ownership
 
@@ -165,3 +215,10 @@ The package owns native rendering, focus, semantics, adaptive composition, and d
 ```
 
 Generated tokens live in `src/main/kotlin/com/flare/im/ui/FlareTokens.kt`. Edit `../../tokens/tokens.json` or `../../tokens/themes.json` and run the repository generator instead of editing that file.
+
+
+## 资料和线路诊断
+
+`ProfilePanel.identity` 只替换资料区域。加载时传入 `Skeleton(SkeletonVariant.Profile)`，失败时传入带重试的 `EmptyState`，其余入口保留。
+
+`AccessDiagnostics` 接受状态、线路和操作回调。切换与取消固定时传入 `switching`，更新、恢复、复制分别使用 `refreshing`、`importing`、`exporting`。任一操作执行期间锁定动作。被拒的恢复链接显示对应原因及拒绝码，链接文本仅留在当前页面。宿主负责页面生命周期、重试和写入剪贴板。

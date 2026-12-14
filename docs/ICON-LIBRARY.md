@@ -13,7 +13,7 @@
 
 ---
 
-## 一、语义名（113 个，四端一致）
+## 一、语义名（127 个，四端一致）
 
 ```
 通用      search send more back close check add remove edit delete
@@ -27,7 +27,7 @@
 会话      mark-unread archive unarchive clear-history
 通话      mic-off camera-off speaker speaker-off end-call switch-camera screen-share
 媒体      play pause expand collapse zoom-in zoom-out rotate
-成员与群  group admin remove-member transfer-owner silence report
+成员与群  group admin remove-member transfer-owner silence report reports
 通用补充  chevron-up chevron-left keyboard mini-app
 概念补充  pin-self diagnostics card id join-request storage
 自绘      red-packet
@@ -36,6 +36,8 @@
 钱包      wallet
 扫码      scan flashlight
 图表礼物  chart gift
+原型补充  images key sliders help tags compose cloud-off message-circle-plus globe flag
+          user-round smile list-filter pencil-line
 ```
 
 - 这份清单是跨端契约：四端的 `flareIconNames`（Vue 为 `flareIcons` 的键）**名字、数量、顺序**完全一致，每个名字在每端都有字形。`npm run check` 的 `icon registry parity` 一项（`node tooling/check-icon-registry.mjs`）检查这一点，改动必须四端同一次提交。
@@ -163,10 +165,10 @@ FlareIcon(name = "recall", tint = MaterialTheme.colorScheme.onSurfaceVariant)
 kit 组件从中央 shim 取字形：
 
 ```
-packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 生成，150 个导出）
+packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 生成，167 个导出）
 ```
 
-- 导出名沿用 ionicons 风格（`SendOutline`），每个导出渲染一个 Lucide 字形：`size: "1em"`（让 naive `<n-icon>` 用 `font-size` 控制大小）、`stroke-width: 1.75`；heart、star、success、error、info 的填充变体加 `fill: "currentColor"`。
+- 导出名沿用 ionicons 风格（`SendOutline`），每个导出渲染一个 Lucide 字形：`size: "1em"`（让 naive `<n-icon>` 用 `font-size` 控制大小）、`stroke-width: 1.75`；heart、star、success、error、info 的填充变体，以及语音条的实心播放键 `Play` / `Pause`（语义名 `play` / `pause` 仍是细线），加 `fill: "currentColor"`。
 - 改映射或加字形：编辑 `scripts/gen-icon-shim.mjs` 的 MAP，再运行 `npm run gen:icons`（在 `packages/vue-im-ui`）。
 - 语义层 `shared/icons.ts` 的 `flareIcons` 从 shim 取字形；组件优先用语义名（`flareIcons.recall`），只有没有跨端含义的字形（如富文本格式按钮）才直接用 shim 导出。
 - shim 是 kit 的实现接缝，不是应用 API（见第二节门禁）。
@@ -180,7 +182,7 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 | Name | Web (Lucide) | Flutter (Icons.) | iOS (SF Symbol) | Compose (Icons.) |
 |---|---|---|---|---|
 | `search` | `Search` | `search` | `magnifyingglass` | `Outlined.Search` |
-| `send` | `Send` | `send_outlined` | `paperplane` | `AutoMirrored.Outlined.Send` |
+| `send` | `SendHorizontal` | `send_outlined` | `paperplane` | `AutoMirrored.Outlined.Send` |
 | `more` | `Ellipsis` | `more_horiz` | `ellipsis` | `Outlined.MoreHoriz` |
 | `back` | `ArrowLeft` | `arrow_back` | `arrow.left` | `AutoMirrored.Outlined.ArrowBack` |
 | `close` | `X` | `close` | `xmark` | `Outlined.Close` |
@@ -201,7 +203,7 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 | `phone` | `Phone` | `phone_outlined` | `phone` | `Outlined.Call` |
 | `video` | `Video` | `videocam_outlined` | `video` | `Outlined.Videocam` |
 | `settings` | `Settings` | `settings_outlined` | `gearshape` | `Outlined.Settings` |
-| `person` | `User` | `person_outline` | `person` | `Outlined.Person` |
+| `person` | `UserRound` | `person_outline` | `person` | `Outlined.Person` |
 | `people` | `Users` | `people_outline` | `person.2` | `Outlined.People` |
 | `person-add` | `UserPlus` | `person_add_alt_1_outlined` | `person.badge.plus` | `Outlined.PersonAddAlt` |
 | `star` | `Star` | `star_border` | `star` | `Outlined.StarBorder` |
@@ -227,7 +229,7 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 | `clock` | `Clock` | `access_time` | `clock` | `Outlined.Schedule` |
 | `eye` | `Eye` | `visibility_outlined` | `eye` | `Outlined.Visibility` |
 | `eye-off` | `EyeOff` | `visibility_off_outlined` | `eye.slash` | `Outlined.VisibilityOff` |
-| `lock` | `Lock` | `lock_outline` | `lock` | `Outlined.Lock` |
+| `lock` | `LockKeyhole` | `lock_outline` | `lock` | `Outlined.Lock` |
 | `qr` | `QrCode` | `qr_code` | `qrcode` | `Outlined.QrCode` |
 | `block` | `Ban` | `block` | `nosign` | `Outlined.Block` |
 | `tag` | `Tag` | `label_outline` | `tag` | `AutoMirrored.Outlined.Label` |
@@ -236,18 +238,18 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 | `language` | `Globe` | `language` | `globe` | `Outlined.Language` |
 | `devices` | `MonitorSmartphone` | `devices_outlined` | `laptopcomputer.and.iphone` | `Outlined.Devices` |
 | `logout` | `LogOut` | `logout` | `rectangle.portrait.and.arrow.right` | `AutoMirrored.Outlined.Logout` |
-| `pin` | `Pin` | `push_pin_outlined` | `pin` | `Outlined.PushPin` |
+| `pin` | `Pin`（转 45°，kit 自绘 `PinSlanted`） | `push_pin_outlined`（转 45°） | `pin`（转 45°） | `FlarePinGlyph` |
 | `poll` | `ChartColumn` | `poll_outlined` | `chart.bar` | `Outlined.Poll` |
 | `recall` | `Undo2` | `undo_outlined` | `arrow.uturn.backward` | `AutoMirrored.Outlined.Undo` |
 | `unpin` | `PinOff` | `push_pin` | `pin.slash` | `Filled.PushPin` |
 | `merge-forward` | `Merge` | `merge_outlined` | `arrow.triangle.merge` | `Outlined.Merge` |
 | `multi-select` | `ListChecks` | `checklist_outlined` | `checklist` | `Outlined.Checklist` |
 | `quote` | `Quote` | `format_quote_outlined` | `quote.opening` | `Outlined.FormatQuote` |
-| `reaction` | `FaceSlightlySmilingPlus` | `add_reaction_outlined` | `face.smiling` | `Outlined.AddReaction` |
+| `reaction` | `FaceSlightlySmiling` | `sentiment_satisfied_outlined` | `face.smiling` | `Outlined.SentimentSatisfiedAlt` |
 | `translate` | `Languages` | `translate_outlined` | `character.bubble` | `Outlined.Translate` |
 | `mention` | `AtSign` | `alternate_email_outlined` | `at` | `Outlined.AlternateEmail` |
 | `read` | `CheckCheck` | `done_all_outlined` | `envelope.open` | `Outlined.DoneAll` |
-| `mark` | `Flag` | `flag_outlined` | `flag` | `Outlined.Flag` |
+| `mark` | `BookmarkPlus` | `bookmark_add_outlined` | `bookmark.fill`（kit 自绘 `FlareBookmarkAddIcon`） | `Outlined.BookmarkAdd` |
 | `rich-text` | `Type` | `flareKitRichText` | `t.square` | `FlareRichTextGlyph` |
 | `attachment` | `Paperclip` | `attach_file_outlined` | `paperclip` | `Outlined.AttachFile` |
 | `mark-unread` | `MessageSquareDot` | `mark_chat_unread_outlined` | `message.badge` | `Outlined.MarkChatUnread` |
@@ -273,7 +275,8 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 | `remove-member` | `UserMinus` | `person_remove_outlined` | `person.badge.minus` | `Outlined.PersonRemove` |
 | `transfer-owner` | `KeyRound` | `key_outlined` | `key` | `Outlined.Key` |
 | `silence` | `MessageSquareOff` | `comments_disabled_outlined` | `waveform.slash` | `Outlined.CommentsDisabled` |
-| `report` | `OctagonAlert` | `report_outlined` | `exclamationmark.octagon` | `Outlined.Report` |
+| `report` | `Flag` | `flag_outlined` | `flag` | `Outlined.Flag` |
+| `reports` | `OctagonAlert` | `report_outlined` | `exclamationmark.octagon` | `Outlined.Report` |
 | `chevron-up` | `ChevronUp` | `expand_less_outlined` | `chevron.up` | `Outlined.ExpandLess` |
 | `chevron-left` | `ChevronLeft` | `chevron_left_outlined` | `chevron.left` | `Outlined.ChevronLeft` |
 | `keyboard` | `Keyboard` | `keyboard_outlined` | `keyboard` | `Outlined.Keyboard` |
@@ -292,6 +295,20 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 | `flashlight` | `Flashlight` | `flashlight_on_outlined` | `flashlight.on.fill` | `Outlined.FlashlightOn` |
 | `chart` | `ChartColumn` | `bar_chart_outlined` | `chart.bar` | `Outlined.BarChart` |
 | `gift` | `Gift` | `card_giftcard_outlined` | `gift` | `Outlined.CardGiftcard` |
+| `images` | `Images` | `photo_library_outlined` | `photo.on.rectangle` | `Outlined.Collections` |
+| `key` | `KeyRound` | `key_outlined` | `key` | `Outlined.Key` |
+| `sliders` | `SlidersHorizontal` | `tune` | `slider.horizontal.3` | `Outlined.Tune` |
+| `help` | `CircleQuestionMark`（旧名 CircleHelp） | `help_outline` | `questionmark.circle` | `AutoMirrored.Outlined.HelpOutline` |
+| `tags` | `Tags` | `sell_outlined` | `tag` | `Outlined.Sell` |
+| `compose` | `SquarePen` | `edit_square` | `square.and.pencil` | `Outlined.EditNote` |
+| `cloud-off` | `CloudOff` | `cloud_off_outlined` | `icloud.slash` | `Outlined.CloudOff` |
+| `message-circle-plus` | `MessageCirclePlus` | `add_comment_outlined` | `plus.bubble` | `Outlined.AddComment` |
+| `globe` | `Globe` | `language` | `globe` | `Outlined.Language` |
+| `flag` | `Flag` | `flag_outlined` | `flag` | `Outlined.Flag` |
+| `user-round` | `UserRound` | `person_outline` | `person` | `Outlined.Person` |
+| `smile` | `FaceSlightlySmiling`（旧名 Smile） | `sentiment_satisfied_outlined` | `face.smiling` | `Outlined.SentimentSatisfiedAlt` |
+| `list-filter` | `ListFilter` | `filter_list` | `line.3.horizontal.decrease` | `Outlined.FilterList` |
+| `pencil-line` | `PencilLine` | `border_color_outlined` | `pencil.line` | `Outlined.BorderColor` |
 
 ### 已接受的平台差异
 
@@ -301,7 +318,8 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 - iOS `read` 用 `envelope.open`：SF Symbols 没有双对勾。
 - iOS `translate` 用 `character.bubble`：`translate` 符号要 iOS 17.4，kit 下限是 iOS 16。
 - iOS `silence` 用 `waveform.slash`，`screen-share` 用 `rectangle.on.rectangle`：iOS 16 没有带斜线的对话气泡与屏幕共享符号。
-- iOS `reaction` 与 `emoji` 同为 `face.smiling`：没有带加号的笑脸符号，两者不会出现在同一个界面里。
+- Web 与 iOS 的 `reaction` 与 `emoji` 同为一个笑脸（`FaceSlightlySmiling` / `face.smiling`）：`reaction` 按 Flutter 画不带加号的笑脸，Lucide 与 SF Symbols 没有第二个笑脸可用，两者不会出现在同一个界面里。
+- `report` 与 `flag` 四端同一个旗子：举报按 Flutter 画旗子。`reports`（我页的「我的举报」）是另一个字形：八角形里一个感叹号（Material `report`），不和举报动作的旗子混用。
 - Flutter 与 Compose 的 `unpin` 是实心图钉（Material 用实心表示已置顶状态）。
 - Compose 的方向性字形（`send`、`back`、`recall`、`speaker`、`rotate` 等）用 AutoMirrored 版本，RTL 下自动镜像；material-icons 1.7.6 已弃用对应的非镜像版本。
 
@@ -332,6 +350,7 @@ packages/vue-im-ui/src/shared/icon-glyphs.ts   （由 scripts/gen-icon-shim.mjs 
 - **1em 尺寸**：shim 组件必须以 `size: "1em"` 渲染，`<n-icon>` 才能用 `font-size` 控制大小；直接用 Lucide 组件会固定 24px。
 - **SF Symbol 名在运行时解析**：iOS 端名字写错不会编译报错，只会渲染 `questionmark`。`IconRegistryTests` 检查每个符号在 CoreGlyphs 里存在。
 - **图标库没有的概念由 Kit 自绘**：`red-packet`（红包卡片小信封的单色轮廓：圆角信封身、封盖弧线、实心封印）。Vue 是 `src/shared/icon-custom.ts` 里的内联 SVG 组件，沿用 Lucide 的 24 网格与描边；Flutter 是 `fonts/FlareKitIcons.ttf` 里的字形（`scripts/build-icon-font.mjs` 生成，`--check` 校验），所以在所有经 `flareIconGlyph` 解析名字的地方都是普通 `IconData`，跟随 tint 着色；iOS 与 Compose 各用本端矢量绘制同一几何。
+- **SF Symbols 缺的概念由 iOS 组合自绘**：`mark` 四端都是带加号的书签（Flutter `bookmark_add_outlined`、Lucide `BookmarkPlus`、Material `BookmarkAdd`）；SF Symbols 没有，iOS 用 `FlareBookmarkAddIcon`（`bookmark` 轮廓里叠一个 `plus`，走 `FlareIconImage`），原始 `Image(systemName:)` 的替身是 `bookmark.fill`。
 - **系统字形会本地化或长得不一样时，原生端也自绘**：`rich-text`（输入栏「格式」键）四端都是 Lucide `Type` 的「T」。SF `textformat` 在中文环境显示成「格式」，Material `TextFormat` 是带下划线的 A，Material `title` 的「T」字形也不同，所以 iOS（`FlareRichTextIcon`，走 `FlareIconImage`）、Compose（`FlareRichTextGlyph`）与 Flutter（`fonts/FlareKitIcons.ttf` 的 U+E001，`flareKitRichText`）按同一几何自绘：顶横 4 到 20、两端下折到 7（圆角 1），竖画 4 到 20，底横 9 到 15，圆头圆角；线宽沿用各端惯例（iOS 1.8，Compose 与 Flutter 2）。Vue 直接用 Lucide `Type`。
 - **Android 需要 material-icons-extended**：注册表 105 个字形里 85 个来自扩展包，`build.gradle.kts` 已含该依赖。
 - **SwiftUI 命中区**：按钮外层的 background、overlay、负 padding、contentShape 或外部 frame 都不会扩大可点区域，只有 label 自身的最小 frame 有效。kit 用 `flareTouchTarget` 扩到 44pt，`TouchTargetHitTests` 用真实点击锁定。

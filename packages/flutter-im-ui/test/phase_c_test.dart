@@ -121,7 +121,7 @@ void main() {
   ) async {
     const user = FlareUserProfile(id: 'me', name: '我', flareId: 'flare_me');
     await tester.pumpWidget(_host(const FlareProfilePanel(user: user)));
-    expect(find.text('Flare ID: flare_me'), findsOneWidget);
+    expect(find.text('Flare ID · flare_me'), findsOneWidget);
     await tester.pumpWidget(_host(const FlareProfileEditor(user: user)));
     await tester.pumpWidget(
       _host(

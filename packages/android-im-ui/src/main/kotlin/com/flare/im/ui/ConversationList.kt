@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 /** The lazy column is a focus group. Register the result inside it, on the first visible row. */
@@ -36,13 +37,11 @@ fun ConversationList(
     activeId: String? = null,
     loading: Boolean = false,
     emptyText: String? = null,
-    /** Null takes the kit's copy (`conversationRowDraft` / `conversationRowMention`), like [ConversationRow]. */
-    draftLabel: String? = null,
-    mentionLabel: String? = null,
     emptyDescription: String? = null,
     /** Hoist the anchor for navigation, including a return to the top of an already visible root. */
     listState: LazyListState = rememberLazyListState(),
     onSelect: ((ConversationRowData) -> Unit)? = null,
+    onContextMenu: ((ConversationRowData, IntOffset) -> Unit)? = null,
     onLongPress: ((ConversationRowData) -> Unit)? = null,
 ) {
     val strings = flareStrings()
@@ -64,11 +63,10 @@ fun ConversationList(
                     Modifier.focusRequester(result).focusProperties { canFocus = true } else Modifier
                 Box(target) {
                     ConversationRow(
-                        draftLabel = draftLabel,
-                        mentionLabel = mentionLabel,
                         item = item,
                         active = item.id == activeId,
                         onSelect = onSelect?.let { cb -> { cb(item) } },
+                        onContextMenu = onContextMenu?.let { cb -> { point -> cb(item, point) } },
                         onLongPress = onLongPress?.let { cb -> { cb(item) } },
                     )
                 }

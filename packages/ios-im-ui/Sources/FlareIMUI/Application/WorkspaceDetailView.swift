@@ -55,7 +55,7 @@ public struct WorkspaceDetailView: View {
             GeometryReader { geometry in
                 HStack(spacing: .zero) {
                     primary.frame(width: Self.primaryWidth(available: geometry.size.width))
-                        .overlay(alignment: .trailing) { Divider() }
+                        .overlay(alignment: .trailing) { FlareHairline(.vertical) }
                     content.frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
@@ -78,7 +78,7 @@ public struct WorkspaceDetailView: View {
                         .environment(\.flareWorkspaceDetailPresentation, placement)
                         .frame(maxHeight: .infinity)
                         .background(FlareColors.of(scheme, brand: brand).bgPrimary)
-                        .overlay(alignment: .leading) { Divider() }
+                        .overlay(alignment: .leading) { FlareHairline(.vertical) }
                 }
             }
         }

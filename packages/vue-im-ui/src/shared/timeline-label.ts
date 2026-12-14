@@ -13,7 +13,7 @@ function sameDay(left: Date, right: Date): boolean {
 // Building an Intl.DateTimeFormat costs far more than formatting with one, and a timeline asks
 // for a label per bubble; keep one formatter per locale and shape.
 const formatters = new Map<string, Intl.DateTimeFormat>();
-function formatter(locale: string, shape: "time" | "day" | "date"): Intl.DateTimeFormat {
+function formatter(locale: string, shape: "time" | "day" | "date" | "shortDate"): Intl.DateTimeFormat {
   const key = `${shape}\u0000${locale}`;
   let cached = formatters.get(key);
   if (!cached) {
@@ -23,7 +23,10 @@ function formatter(locale: string, shape: "time" | "day" | "date"): Intl.DateTim
       const hour = hourCycle === "h23" || hourCycle === "h24" ? "2-digit" : "numeric";
       cached = new Intl.DateTimeFormat(locale, { hour, minute: "2-digit" });
     } else {
-      cached = new Intl.DateTimeFormat(locale, shape === "day" ? { month: "numeric", day: "numeric" } : { year: "numeric", month: "numeric", day: "numeric" });
+      cached = new Intl.DateTimeFormat(locale, {
+        year: shape === "day" ? undefined : shape === "shortDate" ? "2-digit" : "numeric",
+        month: "numeric", day: "numeric",
+      });
     }
     formatters.set(key, cached);
   }
@@ -50,11 +53,18 @@ function formatDay(date: Date, locale: string, now: Date): string {
  * word) the day before, the month and day earlier this year, the full date before that.
  */
 export function formatConversationTime(timestamp: number, locale: string, yesterday: string, now: number = Date.now()): string {
+  return conversationTimeLabels(timestamp, locale, yesterday, now).full;
+}
+
+/** Keep the full year for the accessible name and tooltip. The row has room for a short numeric date. */
+export function conversationTimeLabels(timestamp: number, locale: string, yesterday: string, now = Date.now()): { full: string; compact?: string } {
   const date = new Date(timestamp);
   const today = new Date(now);
-  if (sameDay(date, today)) return formatMessageTime(timestamp, locale);
-  if (isYesterday(date, today)) return yesterday;
-  return formatDay(date, locale, today);
+  if (sameDay(date, today)) return { full: formatMessageTime(timestamp, locale) };
+  if (isYesterday(date, today)) return { full: yesterday };
+  const full = formatDay(date, locale, today);
+  if (date.getFullYear() === today.getFullYear()) return { full };
+  return { full, compact: formatter(locale, "shortDate").format(date) };
 }
 
 /**

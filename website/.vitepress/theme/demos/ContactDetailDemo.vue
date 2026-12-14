@@ -24,14 +24,12 @@ const contact = {
     <div class="stage">
       <FlareContactDetail
         :contact="contact"
-        starred
-        description="设计评审组核心 · 响应快"
         @message="show('message')"
         @call="show('call')"
         @video="show('video')"
-        @edit="show('edit')"
-        @edit-description="show('editDescription')"
-        @toggle-star="show('toggleStar')"
+        @remark-and-tags="show('remarkAndTags')"
+        @moments="show('moments')"
+        @permissions="show('permissions')"
         @block="show('block')"
         @remove="show('remove')"
       />

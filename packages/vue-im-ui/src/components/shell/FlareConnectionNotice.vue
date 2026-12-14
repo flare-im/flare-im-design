@@ -113,10 +113,11 @@ function perform() {
     <FlareStatusBanner
       v-if="model.visible"
       :text="bannerText"
-      :tone="model.tone ?? 'info'"
+      :tone="model.tone ?? 'neutral'"
       :pulse="model.pulse"
       :action-text="actionText"
       :floating="floating"
+      :strip="!floating"
       aria-live="off"
       @action="perform"
     />
@@ -128,11 +129,6 @@ function perform() {
   display: flex;
   flex-direction: column;
   gap: var(--flare-size-spacing-xs);
-}
-/* Placed above the shell, the banner is a strip across the window, not a card floating in it. */
-.flare-connection-notice > .flare-status-banner:not(.is-floating) {
-  border-width: 0 0 1px;
-  border-radius: 0;
 }
 .flare-connection-notice__badge {
   align-self: flex-end;

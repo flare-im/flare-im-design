@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
 const props = withDefaults(
   defineProps<{
@@ -18,10 +19,12 @@ const props = withDefaults(
 );
 
 const list = computed(() => Array.from({ length: Math.max(1, props.rows) }, (_, i) => i));
+// Conversation rows stand in for the real rows: the phone's 48 avatar and wider gutter, or the desktop's 44.
+const { isH5 } = useFlareAdaptiveSafe();
 </script>
 
 <template>
-  <div class="flare-skeleton" :class="[`flare-skeleton--${variant}`, { 'is-still': still }]" aria-hidden="true">
+  <div class="flare-skeleton" :class="[`flare-skeleton--${variant}`, { 'is-still': still, 'is-phone': isH5 }]" aria-hidden="true">
     <!-- conversation / contact list rows -->
     <template v-if="variant === 'conversation'">
       <div v-for="i in list" :key="i" class="sk-row">
@@ -117,6 +120,10 @@ const list = computed(() => Array.from({ length: Math.max(1, props.rows) }, (_, 
 .sk-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .sk-time { width: 34px; height: 11px; flex: 0 0 auto; }
 .sk-row { display: flex; align-items: center; gap: 12px; }
+.flare-skeleton--conversation { gap: 0; }
+.flare-skeleton--conversation .sk-row { gap: 11px; padding: 11px 14px; }
+.flare-skeleton--conversation.is-phone .sk-row { gap: 14px; padding: 12.5px var(--flare-size-spacing-lg); }
+.flare-skeleton--conversation.is-phone .sk-avatar { width: var(--flare-size-component-conversation-avatar-mobile-size); height: var(--flare-size-component-conversation-avatar-mobile-size); }
 
 .flare-skeleton--message { gap: 18px; }
 .sk-msg { display: flex; align-items: flex-end; gap: 8px; }

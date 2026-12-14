@@ -77,7 +77,7 @@
         "ios": {
           "package": "FlareIMUI",
           "symbol": "AdaptiveNavigationView",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift"
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Application/AdaptiveNavigationView.swift"
         }
       }
     },
@@ -623,7 +623,7 @@
         "ios": {
           "package": "FlareIMUI",
           "symbol": "ImageMessageView",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
         }
       }
     },
@@ -675,7 +675,7 @@
         "ios": {
           "package": "FlareIMUI",
           "symbol": "VideoMessageView",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
         }
       }
     },
@@ -701,7 +701,7 @@
         "ios": {
           "package": "FlareIMUI",
           "symbol": "VoiceMessageView",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
         }
       }
     },
@@ -727,7 +727,7 @@
         "ios": {
           "package": "FlareIMUI",
           "symbol": "FileMessageView",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
         }
       }
     },
@@ -1258,7 +1258,7 @@
         "ios": {
           "package": "FlareIMUI",
           "symbol": "SearchBarView",
-          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/GeneralViews.swift"
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/SearchBarView.swift"
         }
       }
     },
@@ -1415,6 +1415,70 @@
           "package": "FlareIMUI",
           "symbol": "ConnectionNoticeView",
           "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConnectionNoticeView.swift"
+        }
+      }
+    },
+    {
+      "name": "SyncIndicator",
+      "status": "stable",
+      "platforms": {
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareSyncIndicator",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_screen_header.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationSyncStatus",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConversationListHeader.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationSyncStatus",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationWorkspaceView.swift"
+        }
+      }
+    },
+    {
+      "name": "ConversationScopeMenu",
+      "status": "stable",
+      "platforms": {
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationScopeMenu",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConversationListHeader.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationScopeButton",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationWorkspaceView.swift"
+        }
+      }
+    },
+    {
+      "name": "ConversationLoadingHeader",
+      "status": "stable",
+      "platforms": {
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationLoadingHeader",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/SkeletonView.swift"
+        }
+      }
+    },
+    {
+      "name": "ConversationRestingPane",
+      "status": "stable",
+      "platforms": {
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationRestingPane",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareBrandLogo.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationRestingPane",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationWorkspaceView.swift"
         }
       }
     },
@@ -1737,6 +1801,48 @@
       }
     },
     {
+      "name": "ProfileOverview",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareProfileOverview",
+          "sourcePath": "packages/vue-im-ui/src/components/profile/FlareProfileOverview.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareProfileOverview",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_profile_overview.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ProfileOverview",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ProfilePanel.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ProfileOverviewView",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ProfileOverviewView.swift"
+        }
+      }
+    },
+    {
+      "name": "QuickTiles",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareQuickTiles",
+          "sourcePath": "packages/vue-im-ui/src/components/profile/FlareQuickTiles.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareQuickTiles",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_quick_tiles.dart"
+        }
+      }
+    },
+    {
       "name": "ProfileEditor",
       "status": "stable",
       "platforms": {
@@ -1785,6 +1891,32 @@
           "package": "FlareIMUI",
           "symbol": "SettingsListView",
           "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/ProfileViews.swift"
+        }
+      }
+    },
+    {
+      "name": "SettingsNotice",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareSettingsNotice",
+          "sourcePath": "packages/vue-im-ui/src/components/layout/FlareSettingsNotice.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareSettingsNotice",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_section_title.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "SettingsNotice",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/SettingsList.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "FlareSettingsNotice",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareCapabilityConsent.swift"
         }
       }
     },
@@ -1915,6 +2047,22 @@
           "package": "FlareIMUI",
           "symbol": "ResponsiveLayoutView",
           "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/LayoutViews.swift"
+        }
+      }
+    },
+    {
+      "name": "SectionTitle",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareSectionTitle",
+          "sourcePath": "packages/vue-im-ui/src/components/layout/FlareSectionTitle.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareSectionTitle",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_section_title.dart"
         }
       }
     },
@@ -3790,6 +3938,32 @@
       }
     },
     {
+      "name": "IconTile",
+      "status": "stable",
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareIconTile",
+          "sourcePath": "packages/vue-im-ui/src/components/general/FlareIconTile.vue"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareIconTile",
+          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_icon_tile.dart"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "FlareIconTile",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareIconTile.kt"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "FlareIconTile",
+          "sourcePath": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareIconTile.swift"
+        }
+      }
+    },
+    {
       "name": "ConfigProvider",
       "status": "stable",
       "platforms": {
@@ -3983,18 +4157,24 @@
       }
     },
     {
-      "name": "RecentSearches",
+      "name": "GlobalSearchOverlay",
       "status": "stable",
       "platforms": {
-        "vue": {
-          "package": "@flareim/design-vue",
-          "symbol": "FlareRecentSearches",
-          "sourcePath": "packages/vue-im-ui/src/components/general/FlareRecentSearches.vue"
-        },
-        "flutter": {
-          "package": "flare_im_design",
-          "symbol": "FlareRecentSearches",
-          "sourcePath": "packages/flutter-im-ui/lib/src/components/flare_recent_searches.dart"
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "GlobalSearchOverlay",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/GlobalSearchOverlay.kt"
+        }
+      }
+    },
+    {
+      "name": "GlobalSearchPanel",
+      "status": "stable",
+      "platforms": {
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "GlobalSearchPanel",
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/GlobalSearchPanel.kt"
         }
       }
     },

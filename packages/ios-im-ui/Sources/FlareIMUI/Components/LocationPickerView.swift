@@ -323,26 +323,26 @@ public struct LocationPickerView: View {
         VStack(spacing: 0) {
             header(colors)
             map(colors)
-                .padding(.horizontal, FlareSizes.spacingLg)
-            if model.statuses.contains(.denied) {
-                Text(strings.locationDenied)
-                    .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, FlareSizes.spacingLg).padding(.top, FlareSizes.spacingSm)
-            }
             SearchBarView(text: Binding(get: { model.query }, set: { model.queryChanged($0) }),
                           placeholder: strings.locationSearchPlaceholder,
                           loading: model.statuses.contains(.searching))
-                .padding(.horizontal, FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm)
+                .padding(.horizontal, FlareSizes.spacingMd)
+                .padding(.top, FlareSizes.spacingSm).padding(.bottom, FlareSizes.spacingXs)
+            if model.statuses.contains(.denied) {
+                Text(strings.locationDenied)
+                    .font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, FlareSizes.spacingMd).padding(.bottom, FlareSizes.spacingXs)
+            }
             list(colors)
-            Divider().overlay(colors.borderPrimary)
+            Divider().overlay(colors.borderSecondary)
             // Loading disables the key without dimming it, as on every kit busy key.
-            ButtonView(label: strings.locationSend, size: .lg, loading: sending, disabled: model.selected == nil,
+            ButtonView(label: strings.locationSend, loading: sending, disabled: model.selected == nil,
                        block: true) {
                 guard !sending, let place = model.sendable(fallbackTitle: strings.locationCurrent) else { return }
                 onSend?(place)
             }
-            .padding(.horizontal, FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingMd)
+            .padding(.horizontal, FlareSizes.spacingMd).padding(.vertical, FlareSizes.spacingSm)
         }
         .frame(maxWidth: .infinity)
         .background(colors.bgPrimary)
@@ -369,11 +369,11 @@ public struct LocationPickerView: View {
                 .font(.system(size: FlareSizes.fontSize2xl, weight: .semibold)).foregroundColor(colors.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                ButtonView(label: strings.cancel, variant: .text, size: .sm) { onCancel?() }
+                ButtonView(label: strings.cancel, variant: .text, size: .sm, disabled: sending || onCancel == nil, action: onCancel)
                 Spacer()
             }
         }
-        .padding(.horizontal, FlareSizes.spacingSm).padding(.vertical, FlareSizes.spacingSm)
+        .padding(.horizontal, FlareSizes.spacingMd).frame(minHeight: FlareSizes.controlHeightLg)
     }
 
     private func map(_ colors: FlareColors) -> some View {
@@ -413,13 +413,13 @@ public struct LocationPickerView: View {
             Color.clear.preference(key: FlareMapWidthKey.self, value: geo.size.width)
         })
         .onPreferenceChange(FlareMapWidthKey.self) { mapWidth = $0 }
-        .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard, style: .continuous))
+        .clipped()
         .overlay(alignment: .bottomTrailing) {
             IconButtonView(icon: "locate", accessibilityLabel: strings.locationLocateMe, variant: .tinted,
-                           active: model.statuses.contains(.locating), background: colors.bgPrimary) {
+                           disabled: model.statuses.contains(.locating), background: colors.bgElevated) {
                 locateRun += 1
             }
-            .padding(FlareSizes.spacingSm)
+            .padding(FlareSizes.spacingMd)
         }
     }
 
@@ -447,9 +447,9 @@ public struct LocationPickerView: View {
     }
 
     private func locatingRow(_ colors: FlareColors) -> some View {
-        HStack(spacing: FlareSizes.spacingSm) {
-            ProgressView().controlSize(.small).tint(colors.primaryText)
-            Text(strings.locationLocating).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textSecondary)
+        HStack(spacing: FlareSizes.spacingXs) {
+            FlareIconImage(name: "locate", size: FlareSizes.iconSizeSm).foregroundColor(colors.textSecondary)
+            Text(strings.locationLocating).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, FlareSizes.spacingLg).frame(minHeight: FlareSizes.touchTarget)
@@ -460,26 +460,34 @@ public struct LocationPickerView: View {
         let isCurrent = place.id == FlareLocationPlace.currentId
         let selected = model.selected?.id == place.id
         let title = place.title.isEmpty ? strings.locationCurrent : place.title
-        let detail = [place.address, isCurrent && model.statuses.contains(.locating) ? strings.locationLocating : nil,
-                      FlareLocationFormat.distance(place.distanceM)]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { model.select(place) } label: {
-            HStack(spacing: FlareSizes.spacingMd) {
-                VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
-                    Text(title).font(.system(size: FlareSizes.fontSizeLg, weight: isCurrent ? .semibold : .regular))
-                        .foregroundColor(colors.textPrimary).lineLimit(1)
-                    if !detail.isEmpty {
-                        Text(detail).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary).lineLimit(1)
+            HStack(spacing: FlareSizes.spacingSm) {
+                FlareIconImage(name: isCurrent ? "locate" : "location", size: FlareSizes.iconSizeSm)
+                    .foregroundColor(isCurrent ? colors.primaryText : colors.textTertiary)
+                    .padding(.trailing, FlareSizes.spacingXs)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).font(.system(size: FlareSizes.fontSizeXl, weight: selected ? .medium : .regular))
+                        .foregroundColor(selected ? colors.primaryText : colors.textPrimary).lineLimit(1)
+                    if !place.address.isEmpty {
+                        Text(place.address).font(.system(size: FlareSizes.fontSizeSm))
+                            .foregroundColor(colors.textTertiary).lineLimit(1)
                     }
                 }
-                Spacer(minLength: 0)
-                if selected {
-                    FlareIconImage(name: "check", size: FlareSizes.iconSizeMd, weight: .semibold)
-                        .foregroundColor(colors.primaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let distance = FlareLocationFormat.distance(place.distanceM) {
+                    Text(distance).font(.system(size: FlareSizes.fontSizeSm).monospacedDigit())
+                        .foregroundColor(colors.textTertiary).fixedSize()
                 }
+                Color.clear.frame(width: FlareSizes.iconSizeSm, height: FlareSizes.iconSizeSm)
+                    .overlay {
+                        if selected {
+                            FlareIconImage(name: "check", size: FlareSizes.iconSizeSm).foregroundColor(colors.primaryText)
+                        }
+                    }
             }
             .padding(.horizontal, FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm)
-            .frame(minHeight: FlareSizes.touchTarget)
+            .frame(minHeight: 56)
+            .overlay(alignment: .bottom) { Divider().overlay(colors.borderSecondary) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

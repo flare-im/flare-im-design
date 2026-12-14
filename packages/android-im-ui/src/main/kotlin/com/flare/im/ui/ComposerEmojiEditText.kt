@@ -14,7 +14,9 @@ import android.text.style.DynamicDrawableSpan
 import android.text.style.ImageSpan
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.inputmethod.BaseInputConnection
 import android.widget.EditText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -71,6 +73,8 @@ internal fun FlareComposerEmojiEditText(
     emojiSize: Dp = FlareSizes.iconSizeLg + FlareSizes.spacing3xs,
     metrics: ComposerEditorMetrics? = null,
     onFocus: () -> Unit = {},
+    onSubmit: (() -> Unit)? = null,
+    editPreview: String? = null,
     replacement: ComposerReplacement? = null,
     /** The selection as the person moves it, for a format key to wrap or prefix. */
     onSelectionChange: (Int, Int) -> Unit = { _, _ -> },
@@ -78,6 +82,7 @@ internal fun FlareComposerEmojiEditText(
     val catalogLoaded = rememberCatalogLoaded()
     val catalogRevision by FlareEmojiStickerCatalog.revision.collectAsState()
     val currentOnValueChange = rememberUpdatedState(onValueChange)
+    val currentSubmit = rememberUpdatedState(onSubmit)
     val currentOnFocus = rememberUpdatedState(onFocus)
     val inputMode = LocalInputModeManager.current
     val currentMetrics = rememberUpdatedState(metrics)
@@ -85,6 +90,16 @@ internal fun FlareComposerEmojiEditText(
     val emojiSizePx = with(LocalDensity.current) { emojiSize.roundToPx() }
     val editorHolder = remember { arrayOfNulls<FlareEmojiEditText>(1) }
     var focusedState by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(editPreview) {
+        if (editPreview != null && enabled) {
+            val field = editorHolder[0] ?: return@LaunchedEffect
+            if (field.requestFocus()) {
+                field.setSelection(field.length())
+                field.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    ?.showSoftInput(field, 0)
+            }
+        }
+    }
     val selection = editorHolder[0]?.let {
         TextRange(it.selectionStart.coerceAtLeast(0), it.selectionEnd.coerceAtLeast(0))
     } ?: TextRange(value.length)
@@ -119,6 +134,15 @@ internal fun FlareComposerEmojiEditText(
         factory = { context ->
             FlareEmojiEditText(context).apply {
                 editorHolder[0] = this
+                setOnKeyListener { _, code, event ->
+                    val submit = currentSubmit.value ?: return@setOnKeyListener false
+                    if (!composerHardwareSubmit(
+                            code, event.isShiftPressed, BaseInputConnection.getComposingSpanStart(text) >= 0,
+                            event.flags and KeyEvent.FLAG_SOFT_KEYBOARD != 0,
+                        )) return@setOnKeyListener false
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) submit()
+                    true
+                }
                 pointerDown = { currentMetrics.value?.focus = ComposerFocus.Pointer }
                 setOnFocusChangeListener { _, focused ->
                     focusedState = focused
@@ -157,6 +181,11 @@ internal fun FlareComposerEmojiEditText(
         },
     )
 }
+
+/** Shift remains a native line break. IME commits and software keyboards keep their own Enter. */
+internal fun composerHardwareSubmit(code: Int, shift: Boolean, composing: Boolean, software: Boolean): Boolean =
+    !software && !shift && (code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
+        resolveFormKeyboardIntent("enter", composing = composing, submitOnEnter = true) == FlareFormKeyboardIntent.Submit
 
 private class FlareEmojiEditText(context: Context) : EditText(context) {
     var rawTextChanged: (String) -> Unit = {}
@@ -199,7 +228,9 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
         isSingleLine = false
         includeFontPadding = false
         setPadding(0, 0, 0, 0)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, FlareSizes.fontSizeXl.value)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, FlareSizes.fontSize2xl.value)
+        val lineHeightPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, FlareSizes.fontSize2xl.value * FlareSizes.lineHeightNormal, resources.displayMetrics)
+        setLineSpacing(lineHeightPx - paint.getFontMetricsInt(null), 1f)
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -230,7 +261,7 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
         this.hint = hint
         setTextColor(textColor)
         setHintTextColor(hintColor)
-        minLines = if (expanded) 9 else 1
+        minLines = if (expanded) 6 else 1
         maxLines = when {
             expanded -> 14
             raw.isEmpty() -> 1 // A long conversation title must not grow an empty composer.

@@ -27,7 +27,7 @@ final class AccessDiagnosticsTests: XCTestCase {
     private struct Recovering: Decodable { let rounds: Int; let nextRoundAtMs: Int64? }
     private struct Status: Decodable {
         let loaded: Bool
-        let serial: Int64?
+        let serial: UInt64?
         let source: String?
         let stale: Bool?
         let developmentMode: Bool?
@@ -241,6 +241,15 @@ final class AccessDiagnosticsTests: XCTestCase {
         let view = try AccessDiagnosticsView(status: status).inspect()
         XCTAssertNoThrow(try view.find(text: "服务端报告的接入点与当前线路不一致，连接不受影响"))
         XCTAssertNoThrow(try view.find(text: "ap-b"))
+    }
+
+    func testTheFullSerialAndTheSpecificRejectionCodeAreVisible() throws {
+        let state = FlareAccessStatus(loaded: true, serial: .max)
+        let view = try AccessDiagnosticsView(status: state, importOutcome: "rejected", importCode: "unknownKey",
+                                             onImportRecovery: { _ in }).inspect()
+        XCTAssertNoThrow(try view.find(text: String(UInt64.max)))
+        let reason = FlareAccessImportText.untrusted.label(FlareStrings())
+        XCTAssertNoThrow(try view.find(text: "\(reason) (unknownKey)"))
     }
 
     func testTheRecoveryToolsAreDrawnOnlyWhileTheHostHandlesThem() throws {

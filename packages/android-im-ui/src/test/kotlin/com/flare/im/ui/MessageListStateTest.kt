@@ -53,7 +53,7 @@ class MessageListStateTest {
             FlareMessageData(id = "cli-2", senderId = "me", senderName = "Me", content = FlareTextContent("我发的"), serverId = "srv-2"),
             FlareMessageData(id = "srv-3", senderId = "ann", senderName = "Ann", content = FlareTextContent("收到的")),
         )
-        val rows = messageTimelineRows(messages, currentUserId = "me", unreadFromId = null, zone = java.time.ZoneId.of("Asia/Shanghai")) { "那天" }
+        val rows = messageTimelineRows(messages, unreadFromId = null, zone = java.time.ZoneId.of("Asia/Shanghai")) { "那天" }
         val state = FlareMessageListState()
         state.attach(owner, messageRowIndexByAnyId(rows, messages), reducedMotion = false)
         assertEquals(0, state.rowIndexOf("srv-2"))

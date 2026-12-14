@@ -202,7 +202,6 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
         :actions="configuration.navigationActions"
         :search-action="searchAction"
         :new-action="newAction"
-        :appearance="appearance"
         @navigate="forwardNavigation"
       />
     </div>
@@ -225,7 +224,6 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
       responsive-mode="mobile"
       presentation="bottom"
       :label="label"
-      :appearance="appearance"
       @navigate="forwardNavigation"
     />
     <div class="flare-im-app-kit__overlay"><slot name="overlay" /></div>
@@ -262,9 +260,6 @@ const emitIntent = (intent: FlareNavigationIntent) => emit("intent", intent);
 .flare-im-app-kit__bottom { grid-area: bottom; }
 .flare-im-app-kit[data-appearance="workspace"]:not([data-responsive-mode="mobile"]) {
   background: var(--flare-color-bg-secondary);
-}
-.flare-im-app-kit[data-appearance="workspace"] .flare-im-app-kit__bottom {
-  padding-block-start: var(--flare-size-spacing-sm);
 }
 /* The overlay region covers the shell (global search, full-pane pickers); it lets pointer events through
    wherever it has no content. */

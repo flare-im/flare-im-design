@@ -1,5 +1,6 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -10,9 +11,22 @@ class ContactIndexBarTest {
 
     @Test fun indexButtonsOnlyGrowForLargeText() {
         val minimum = FlareSizes.touchTargetMin
-        assertEquals(minimum, contactIndexSide(minimum / 2))
-        assertEquals(minimum, contactIndexSide(minimum))
-        assertEquals(minimum * 2, contactIndexSide(minimum * 2))
+        assertEquals(minimum, ContactIndexLayout(minimum / 2).side)
+        assertEquals(minimum, ContactIndexLayout(minimum).side)
+        assertEquals(minimum * 2, ContactIndexLayout(minimum * 2).side)
+    }
+
+    @Test fun floatingLettersFitTheGutterAfterTheFullWidthContactChevron() {
+        val width = 390.dp
+        val chevron = width - pageInset - FlareSizes.iconSizeSm
+        assertEquals(356.dp, chevron)
+        for (lineHeight in listOf(15.dp, 54.dp)) {
+            val index = ContactIndexLayout(lineHeight)
+            val letterStart = width - index.side + index.labelInset
+            assertTrue(index.side >= 44.dp)
+            assertEquals(chevron + FlareSizes.iconSizeSm, letterStart)
+            assertEquals(18.dp, width - letterStart)
+        }
     }
 
     @Test fun aShortIndexCompactsWholeButtonsAndPreservesItsEnds() {

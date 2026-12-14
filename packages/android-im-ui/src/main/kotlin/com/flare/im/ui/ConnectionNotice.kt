@@ -123,11 +123,11 @@ class FlareConnectionNoticeTracker {
         this.status = status
     }
 
-    /** What the notice shows at [nowMs]. */
-    fun present(nowMs: Long): FlareConnectionNoticeModel {
+    /** Hosts with their own recovery UI can suppress the banner while retaining the endpoint badge. */
+    fun present(nowMs: Long, showBanner: Boolean = true): FlareConnectionNoticeModel {
         val status = status ?: return FlareConnectionNoticeModel.Hidden
         val badge = status.developmentMode
-        if (status.phase == FlareConnectionPhase.Idle) return FlareConnectionNoticeModel(visible = false, badge = badge)
+        if (!showBanner || status.phase == FlareConnectionPhase.Idle) return FlareConnectionNoticeModel(visible = false, badge = badge)
         val base = base(status, nowMs)
         if (base.visible) return base.copy(badge = badge)
         val shown = lastShown
@@ -163,19 +163,19 @@ class FlareConnectionNoticeTracker {
     private fun base(status: FlareConnectionStatus, nowMs: Long): FlareConnectionNoticeModel = when (status.phase) {
         FlareConnectionPhase.Idle, FlareConnectionPhase.Online, FlareConnectionPhase.Syncing -> FlareConnectionNoticeModel.Hidden
         FlareConnectionPhase.Connecting ->
-            FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Connecting, FlareStatusTone.Info, pulse = true)
+            FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Connecting, FlareStatusTone.Neutral, pulse = true)
         FlareConnectionPhase.Switching ->
             if (belowDelay(status, nowMs)) FlareConnectionNoticeModel.Hidden
-            else FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Switching, FlareStatusTone.Info, pulse = true)
+            else FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Switching, FlareStatusTone.Neutral, pulse = true)
         FlareConnectionPhase.Reconnecting -> FlareConnectionNoticeModel(
-            true, FlareConnectionNoticeText.Reconnecting, FlareStatusTone.Warning, pulse = true,
+            true, FlareConnectionNoticeText.Reconnecting, FlareStatusTone.Neutral, pulse = true,
             countdown = status.nextRetryAt?.let { flareConnectionCountdown(it, nowMs) },
             action = FlareConnectionNoticeAction.Retry,
         )
         FlareConnectionPhase.WaitingForNetwork ->
-            FlareConnectionNoticeModel(true, FlareConnectionNoticeText.WaitingForNetwork, FlareStatusTone.Warning, pulse = false)
+            FlareConnectionNoticeModel(true, FlareConnectionNoticeText.WaitingForNetwork, FlareStatusTone.Neutral)
         FlareConnectionPhase.ServiceUnavailable -> FlareConnectionNoticeModel(
-            true, FlareConnectionNoticeText.ServiceUnavailable, FlareStatusTone.Warning, pulse = true,
+            true, FlareConnectionNoticeText.ServiceUnavailable, FlareStatusTone.Neutral, pulse = true,
             action = FlareConnectionNoticeAction.Diagnose,
         )
         FlareConnectionPhase.ActionRequired -> when (status.actionReason ?: FlareConnectionActionReason.Expired) {
@@ -257,22 +257,26 @@ fun ConnectionNotice(
     onSignIn: (() -> Unit)? = null,
     onUpdate: (() -> Unit)? = null,
     onDiagnose: (() -> Unit)? = null,
+    offlineText: String? = null,
+    showBanner: Boolean = true,
 ) {
     val strings = LocalFlareStrings.current
     val colors = flareColors()
     val view = LocalView.current
     val tracker = remember { FlareConnectionNoticeTracker() }
     var model by remember { mutableStateOf(FlareConnectionNoticeModel.Hidden) }
-    LaunchedEffect(status) {
+    LaunchedEffect(status, showBanner) {
         tracker.observe(status ?: FlareConnectionStatus(FlareConnectionPhase.Idle), System.currentTimeMillis())
         while (true) {
             val now = System.currentTimeMillis()
-            model = tracker.present(now)
+            model = tracker.present(now, showBanner)
+            if (!showBanner) break
             val wake = tracker.nextChangeAt(now) ?: break
             delay((wake - now).coerceAtLeast(0L))
         }
     }
-    val spoken = if (model.visible) model.message(strings) else null
+    val offline = model.text == FlareConnectionNoticeText.Reconnecting || model.text == FlareConnectionNoticeText.WaitingForNetwork
+    val spoken = if (model.visible) offlineText?.takeIf { offline } ?: model.message(strings) else null
     LaunchedEffect(spoken) { if (spoken != null) view.announceForAccessibility(spoken) }
     val perform = when (model.action) {
         FlareConnectionNoticeAction.Retry -> onRetry
@@ -296,8 +300,8 @@ fun ConnectionNotice(
         }
         if (model.visible) {
             StatusBanner(
-                text = model.bannerText(strings),
-                tone = model.tone ?: FlareStatusTone.Info,
+                text = offlineText?.takeIf { offline } ?: model.bannerText(strings),
+                tone = model.tone ?: FlareStatusTone.Neutral,
                 pulse = model.pulse,
                 actionText = if (perform != null) model.action?.label(strings) else null,
                 onAction = perform,

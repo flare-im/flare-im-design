@@ -81,6 +81,7 @@ extension FlareStrings {
         s.conversationHeaderIdentityLabel = { title, action in "\(title), \(action)" }
         s.momentAudienceSheetSelected = { englishCount($0, "{count} person selected", "{count} people selected") }
         s.announcementReadBarReadCount = { read, total in "\(read)/\(total) read" }
+        s.groupDetailInviteConfirm = { count in "Invite (\(count))" }
         s.imagePreviewPosition = { index, count in "\(index) of \(count)" }
         s.voiceSeconds = { englishCount($0, "{count} second", "{count} seconds") }
         s.ratingStar = { englishCount($0, "{count} star", "{count} stars") }

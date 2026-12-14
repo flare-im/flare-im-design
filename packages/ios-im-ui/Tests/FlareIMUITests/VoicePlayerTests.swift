@@ -19,6 +19,43 @@ final class VoicePlayerTests: XCTestCase {
     }
 
     @MainActor
+    func testWaveformUsesAccentAtRestAndDimsOnlyTheUnplayedPortion() {
+        for colors in [FlareColors.violetLight, .violetDark] {
+            for outbound in [false, true] {
+                let ink = outbound ? colors.messageOutgoingForeground : colors.primaryText
+                let idle = FlareVoiceWaveform(colors: colors, outbound: outbound, played: 0)
+                XCTAssertEqual(idle.color(at: 0), ink.opacity(0.76))
+                let active = FlareVoiceWaveform(colors: colors, outbound: outbound, played: 16)
+                XCTAssertEqual(active.color(at: 15), ink)
+                XCTAssertEqual(active.color(at: 16), ink.opacity(0.34))
+            }
+        }
+    }
+
+    @MainActor
+    func testVoiceDiscSitsInsideTheFullPlayTargetAndInvertsOnSentBubbles() throws {
+        for outgoing in [false, true] {
+            let media = FlareMediaSession(voice: FlareVoicePlayback(engine: FakeVoiceEngine()))
+            let message = FlareMessageData(id: "m", senderId: outgoing ? "me" : "peer", senderName: "Ann", content: clip)
+            let body = MessageBubbleView(message: message, currentUserId: "me").mediaDefaults(media)
+            let tree = try player(body).inspect()
+            let play = try tree.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == self.strings.play })
+            let hit = try play.labelView().flexFrame()
+            XCTAssertEqual(hit.minWidth, 44)
+            XCTAssertEqual(hit.minHeight, 44)
+            let disc = try play.find(FlareVoicePlayDisc.self)
+            XCTAssertEqual(try disc.actualView().outbound, outgoing)
+            let circle = try disc.find(ViewType.Image.self).fixedFrame()
+            XCTAssertEqual(circle.width, 34)
+            XCTAssertEqual(circle.height, 34)
+            XCTAssertEqual(try tree.find(button: "1×").labelView().fixedHeight(), 44)
+            XCTAssertThrowsError(try tree.find(button: strings.showTranscript))
+            let external = MessageBubbleView(message: message, currentUserId: "me", onMediaAction: { _, _ in })
+            XCTAssertEqual(try external.inspect().find(FlareVoicePlayDisc.self).actualView().outbound, outgoing)
+        }
+    }
+
+    @MainActor
     func testReceivedBubbleCyclesSpeedWithoutRestartingOrUnpausing() throws {
         let engine = FakeVoiceEngine()
         let media = FlareMediaSession(voice: FlareVoicePlayback(engine: engine))

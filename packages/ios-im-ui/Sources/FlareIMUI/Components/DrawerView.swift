@@ -277,7 +277,7 @@ struct FlareDrawerPresenter<DrawerContent: View>: ViewModifier {
         if let title, !title.isEmpty, !navigable {
             drawerContent().flareScreenHeader(title)
         } else {
-            drawerContent().flareStackChromeHidden()
+            drawerContent().modifier(FlarePushedDrawerPage(dismissible: dismissible))
         }
     }
 }

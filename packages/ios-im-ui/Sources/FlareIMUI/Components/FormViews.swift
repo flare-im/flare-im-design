@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Size helpers
 
 extension FlareControlSize {
-    /// Control height. sm 32 / md 40 / lg 48.
+    /// Visual height, independent of the minimum touch target.
     var height: CGFloat { self == .sm ? FlareSizes.controlHeightSm : self == .md ? FlareSizes.controlHeightMd : FlareSizes.controlHeightLg }
     /// Square (icon-button) side. 30 / 38 / 46.
     var square: CGFloat { self == .sm ? FlareSizes.componentIconButtonSideSm : self == .md ? FlareSizes.componentIconButtonSideMd : FlareSizes.componentIconButtonSideLg }
@@ -26,7 +26,7 @@ extension FlareControlSize {
 /// General-purpose button. Spec: Form/Button (`ButtonView`).
 /// Five variants (`primary` brand fill, `secondary` outline, `ghost` tinted outline,
 /// `danger` error fill, `text` link), three sizes, plus loading / disabled / block / icon.
-public enum FlareButtonAppearance: Sendable { case standard, text }
+public enum FlareButtonAppearance: Sendable { case standard, text, pageAction }
 
 public struct ButtonView: View {
     private let label: String?
@@ -37,6 +37,7 @@ public struct ButtonView: View {
     private let disabled: Bool
     private let block: Bool
     private let maintainTouchTarget: Bool
+    private var emptyStateAction = false
     /// Semantic kit icon name (``flareIconNames``) before the label; nil draws none.
     private let icon: String?
     private let action: (() -> Void)?
@@ -55,7 +56,52 @@ public struct ButtonView: View {
         self.maintainTouchTarget = maintainTouchTarget
     }
 
+    init(emptyStateAction label: String, action: (() -> Void)?) {
+        self.init(label: label, size: .lg, action: action)
+        emptyStateAction = true
+    }
+
+    @Environment(\.flareCompactOverlays) private var phone
+    @Environment(\.flareHeaderIcons) private var inHeader
+    @Environment(\.flareAuthLayout) private var layout
+    @Environment(\.flareAuthInputAction) private var inputAction
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var authSubmit: Bool { layout.active && block && variant == .primary && appearance == .standard }
+    private var inactiveSubmit: Bool { authSubmit && !loading && (disabled || action == nil) }
+    private var headerLink: Bool { inHeader && appearance == .text }
+
+    private var minimumWidth: CGFloat? {
+        if emptyStateAction { return FlareSizes.componentActionMinWidth }
+        if headerLink { return phone ? 76 : 50 }
+        return appearance == .text ? FlareSizes.touchTarget : nil
+    }
+
+    private var labelSize: CGFloat {
+        if authSubmit { return FlareAuthLayout.inputSize }
+        if layout.active && appearance == .text { return inputAction ? FlareSizes.fontSizeLg : FlareSizes.fontSizeXl }
+        switch appearance {
+        case .pageAction: return phone ? FlareTextRoles.listRowMobile.fontSize : FlareTextRoles.listRow.fontSize
+        case .text: return FlareTextRoles.listRow.fontSize
+        case .standard: return size == .lg ? FlareTextRoles.listRowMobile.fontSize : size.font
+        }
+    }
+
+    private var height: CGFloat {
+        if authSubmit { return FlareAuthLayout.controlHeight }
+        if headerLink || appearance == .pageAction { return phone ? FlareSizes.controlHeightLg : FlareSizes.controlHeightMd }
+        return size.height
+    }
+
+    private var horizontalInset: CGFloat {
+        if layout.active && appearance == .text { return inputAction ? FlareSizes.spacingMd : FlareSizes.spacingXs }
+        if authSubmit { return FlareSizes.spacingMd }
+        if appearance == .text { return 0 }
+        if appearance == .pageAction { return phone ? 28 : FlareSizes.spacingLg }
+        return size == .lg ? 28 : size.hPadding
+    }
+
     private func fill(_ colors: FlareColors) -> Color {
+        if inactiveSubmit { return colors.authDisabled }
         if appearance == .text {
             return focused && !disabled && !loading && action != nil ? fg(colors).opacity(0.1) : .clear
         }
@@ -92,6 +138,7 @@ public struct ButtonView: View {
     }
 
     private func fg(_ colors: FlareColors) -> Color {
+        if inactiveSubmit { return colors.authOnDisabled }
         if appearance == .text {
             switch variant {
             case .primary, .text, .ghost: return colors.primaryText
@@ -112,103 +159,54 @@ public struct ButtonView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+        let standard = !emptyStateAction && !headerLink && appearance != .pageAction
+        let standardShape = standard
+            ? RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
+            : RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
+        let shape = authSubmit ? RoundedRectangle(cornerRadius: FlareSizes.radiusCard) : standardShape
         let solid = appearance != .text && (variant == .primary || variant == .danger)
         Button { action?() } label: {
-            HStack(spacing: FlareSizes.spacingSm) {
+            HStack(spacing: headerLink ? (phone ? FlareSizes.spacing2xs : 0) : FlareSizes.spacingSm) {
                 if loading {
-                    ProgressView().controlSize(.small).tint(solid ? .white : colors.primaryText)
+                    if !reduceMotion {
+                        ProgressView().controlSize(.small).tint(solid ? .white : colors.primaryText)
+                            .accessibilityHidden(true)
+                    }
                 } else if let icon {
-                    FlareIconImage(name: icon, size: size.font + 4, weight: .semibold)
+                    FlareIconImage(name: icon, size: appearance == .pageAction ? FlareSizes.iconSizeSm : FlareSizes.iconSizeMd)
+                        .frame(width: headerLink ? FlareSizes.iconSizeMd : nil,
+                               height: headerLink ? FlareSizes.iconSizeMd : nil)
                 }
                 if let label {
-                    Text(label).font(.system(size: size.font * textScale, weight: appearance == .text && focused ? .bold : .semibold))
+                    Text(label).font(.system(size: labelSize * (layout.active ? layout.scale : textScale),
+                                             weight: layout.active ? .semibold : .medium))
                         .underline(false)
                 }
             }
             .foregroundColor(fg(colors))
             .frame(maxWidth: block ? .infinity : nil)
-            .padding(.vertical, FlareSizes.spacing2xs)
-            .frame(minHeight: size.height)
-            .padding(.horizontal, appearance == .text ? 0 : size.hPadding)
-            .frame(minWidth: appearance == .text ? FlareSizes.touchTarget : nil,
-                   minHeight: appearance == .text ? FlareSizes.touchTarget : nil)
+            .padding(.vertical, authSubmit ? 11 : emptyStateAction || headerLink ? 0 : FlareSizes.spacing2xs)
+            .frame(minHeight: height)
+            .padding(.horizontal, horizontalInset)
+            .frame(minWidth: minimumWidth,
+                   minHeight: appearance == .text && !headerLink ? FlareSizes.touchTarget : nil)
             .background(FlareButtonFill(
-                base: fill(colors),
+                shape: shape, base: fill(colors),
                 hover: Self.feedbackFill(variant: variant, appearance: appearance, pressed: false, base: fill(colors),
                                          ink: fg(colors), colors: colors),
                 pressed: Self.feedbackFill(variant: variant, appearance: appearance, pressed: true, base: fill(colors),
                                            ink: fg(colors), colors: colors)))
-            .overlay(
-                RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-                    .stroke(stroke(colors), lineWidth: 1)
-            )
+            .overlay(shape.stroke(stroke(colors), lineWidth: 1))
             .frame(minWidth: maintainTouchTarget ? FlareSizes.touchTarget : nil,
                    minHeight: maintainTouchTarget ? FlareSizes.touchTarget : nil)
             .contentShape(Rectangle())
         }
-        .buttonStyle(FlareButtonFeedbackStyle())
+        .buttonStyle(FlareButtonFeedbackStyle(preserveDisabledColors: authSubmit))
         .focused($focused)
         .disabled(disabled || loading || action == nil)
-        // The style dims a disabled button by half (web `--flare-opacity-disabled`), once.
-    }
-}
-
-/// §7 button feedback: pressed scales to 0.98 and takes the pressed fill, a pointer over it the hover fill, both over
-/// `FlareMotion.fast`; Reduce Motion keeps the colour and drops the scale; a disabled button gives none and is dimmed
-/// by half. Sizes and hit areas are the label's own.
-struct FlareButtonFeedbackStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { Feedback(configuration: configuration) }
-
-    /// The scale of a press (§7).
-    static func scale(pressed: Bool, enabled: Bool, reduceMotion: Bool) -> CGFloat {
-        enabled && pressed && !reduceMotion ? FlareSizes.componentPressScale : 1
-    }
-
-    private struct Feedback: View {
-        let configuration: Configuration
-        @State private var hovering = false
-        @Environment(\.isEnabled) private var enabled
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        var body: some View {
-            let pressed = enabled && configuration.isPressed
-            configuration.label
-                .environment(\.flareButtonFeedback, FlareButtonFeedback(pressed: pressed, hovering: enabled && hovering))
-                .scaleEffect(FlareButtonFeedbackStyle.scale(pressed: configuration.isPressed, enabled: enabled,
-                                                            reduceMotion: reduceMotion))
-                .animation(FlareMotion.fastAnimation, value: pressed)
-                .animation(FlareMotion.fastAnimation, value: hovering)
-                .opacity(enabled ? 1 : FlareOpacity.disabled)
-                .onHover { hovering = $0 }
+        .onChange(of: loading) { busy in
+            if layout.active, busy, let label { flareAnnounce(label) }
         }
-    }
-}
-
-/// What a kit button's fill shows now.
-struct FlareButtonFeedback: Equatable {
-    var pressed = false
-    var hovering = false
-}
-
-private struct FlareButtonFeedbackKey: EnvironmentKey { static let defaultValue = FlareButtonFeedback() }
-
-extension EnvironmentValues {
-    var flareButtonFeedback: FlareButtonFeedback {
-        get { self[FlareButtonFeedbackKey.self] }
-        set { self[FlareButtonFeedbackKey.self] = newValue }
-    }
-}
-
-/// A kit button's ground: its base fill, the hover fill under a pointer and the pressed fill while pressed.
-struct FlareButtonFill: View {
-    let base: Color
-    let hover: Color
-    let pressed: Color
-    @Environment(\.flareButtonFeedback) private var feedback
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-            .fill(feedback.pressed ? pressed : feedback.hovering ? hover : base)
     }
 }
 
@@ -223,6 +221,29 @@ extension EnvironmentValues {
     var flareHeaderIcons: Bool {
         get { self[FlareHeaderIconScopeKey.self] }
         set { self[FlareHeaderIconScopeKey.self] = newValue }
+    }
+}
+
+/// Label for a header menu that supplies its own button and accessibility name.
+public struct FlareHeaderIconLabel: View {
+    private let icon: String
+    @Environment(\.flareCompactOverlays) private var compact
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    public init(_ icon: String) { self.icon = icon }
+
+    static func size(compact: Bool) -> CGSize {
+        compact ? CGSize(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
+                : CGSize(width: FlareSizes.componentIconButtonSideMd, height: FlareSizes.controlHeightMd)
+    }
+
+    public var body: some View {
+        let target = Self.size(compact: compact)
+        FlareIconImage(name: icon, size: FlareSizes.iconSizeMd, weight: .medium)
+            .foregroundColor(FlareColors.of(scheme, brand: brand).textPrimary)
+            .frame(width: target.width, height: target.height)
+            .contentShape(RoundedRectangle(cornerRadius: FlareSizes.radiusMd))
     }
 }
 
@@ -256,32 +277,33 @@ public struct IconButtonView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let largeHeader = headerIcons && compactOverlays
         let baseSide = customSize ?? size.square
-        let side = largeHeader ? max(baseSide, FlareSizes.touchTarget) : baseSide
+        let target = FlareHeaderIconLabel.size(compact: compactOverlays)
         let bg: Color = background ?? (active ? colors.bgSelected
             : variant == .solid ? colors.primary
             : variant == .tinted ? colors.bgSecondary
             : .clear)
         let fg: Color = tint ?? (variant == .solid ? .white
-            : active ? colors.primary
+            : active ? colors.primaryText
             : colors.textSecondary)
         let baseGlyph = customSize.map { (($0 * 0.46).rounded()) } ?? size.glyph
-        let glyphFloor = largeHeader ? FlareSizes.iconSizeLg : compactOverlays ? FlareSizes.iconSizeMd : 0
-        let iconSize = max(baseGlyph, glyphFloor)
+        let iconSize = max(baseGlyph, compactOverlays ? FlareSizes.iconSizeMd : 0)
         // §12.10: hover and press change the ground (solid: primaryHover / primaryActive; others bgHover); a host's
         // own `background` keeps its colour and only scales.
         let hover: Color = background ?? (active ? colors.bgSelected : variant == .solid ? colors.primaryHover : colors.bgHover)
         let pressed: Color = background ?? (active ? colors.bgSelected : variant == .solid ? colors.primaryActive : colors.bgHover)
         Button { action?() } label: {
-            FlareIconImage(name: icon, size: iconSize, weight: .medium)
-                .foregroundColor(fg)
-                .frame(width: side, height: side)
-                // sm (30) and md (38) draw below the 44pt minimum; the target around them does not.
-                .flareTouchTarget()
+            if headerIcons {
+                FlareHeaderIconLabel(icon)
+            } else {
+                FlareIconImage(name: icon, size: iconSize, weight: .medium)
+                    .foregroundColor(fg)
+                    .frame(width: baseSide, height: baseSide)
+                    .flareTouchTarget()
+            }
         }
-        .buttonStyle(FlarePressStyle(fill: bg, pressed: pressed, size: side, hover: hover, shape: shape))
-        .flareCompactLayout(width: side, height: side)
+        .buttonStyle(FlarePressStyle(fill: bg, pressed: pressed, size: headerIcons ? nil : baseSide, hover: hover, shape: shape))
+        .flareCompactLayout(width: headerIcons ? target.width : baseSide, height: headerIcons ? target.height : baseSide)
         .disabled(disabled || action == nil)
         .accessibilityLabel(accessibilityLabel)
         // `active` is the selected look, so it is also the selected state.
@@ -289,32 +311,7 @@ public struct IconButtonView: View {
     }
 
     private var shape: AnyShape {
-        square ? AnyShape(RoundedRectangle(cornerRadius: FlareSizes.radiusMd)) : AnyShape(Circle())
-    }
-}
-
-// MARK: - Touch target
-
-extension View {
-    /// Applied to a button's label: the label grows to the 44pt minimum touch target
-    /// (`FlareSizes.touchTargetMin`) on each axis, what it draws keeps its size and sits at `alignment`,
-    /// and the whole frame takes the tap.
-    ///
-    /// SwiftUI hit-tests a button by the frame of its label, so this is the only way to a larger target:
-    /// a background, overlay, inset content shape or negative padding reaching past the label is not
-    /// hit, and neither is a frame set on the button from outside.
-    func flareTouchTarget(alignment: Alignment = .center) -> some View {
-        frame(minWidth: FlareSizes.touchTargetMin, minHeight: FlareSizes.touchTargetMin, alignment: alignment)
-            .contentShape(Rectangle())
-    }
-
-    /// Applied to a button whose label is a ``flareTouchTarget(alignment:)``, where the design draws the
-    /// control smaller than 44pt (a dock key, a stepper key, a thumbnail's remove badge): the layout
-    /// gives the button `width` x `height` (nil leaves that axis at the target's size), so nothing around
-    /// it moves, and the part of the 44pt target outside that box still takes taps, because the label
-    /// keeps its own frame. Mind the neighbours: where two targets overlap, the later one wins.
-    func flareCompactLayout(width: CGFloat? = nil, height: CGFloat? = nil) -> some View {
-        frame(width: width, height: height)
+        square || headerIcons ? AnyShape(RoundedRectangle(cornerRadius: FlareSizes.radiusMd)) : AnyShape(Circle())
     }
 }
 
@@ -332,6 +329,9 @@ public struct FormFieldView<Content: View>: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
 
+    @Environment(\.flareAuthLayout) private var layout
+    @State private var fieldID = UUID()
+
     /// - Parameter counter: R6: the "n/max" counter, under the control at the trailing end.
     public init(label: String? = nil, required: Bool = false, hint: String? = nil,
                 error: String? = nil, counter: String? = nil, @ViewBuilder content: () -> Content) {
@@ -341,20 +341,12 @@ public struct FormFieldView<Content: View>: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let caption = Font.system(size: FlareTextRoles.caption.fontSize * textScale)
-        // R6: label 13/500 primary, `*` in the error colour read as "必填"; the error (icon 16 + caption) or the help
-        // under the control, the counter at its end; the control draws the error outline and reads it as its hint.
-        VStack(alignment: .leading, spacing: FlareSizes.spacing2xs) {
-            if let label {
-                HStack(spacing: FlareSizes.spacing3xs) {
-                    Text(label).font(.system(size: FlareSizes.fontSizeMd * textScale, weight: .medium))
-                        .foregroundColor(colors.textPrimary)
-                    if required { Text("*").font(.system(size: FlareSizes.fontSizeMd * textScale, weight: .medium)).foregroundColor(colors.errorText) }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(required ? "\(label), \(strings.pluginFormRequired)" : label)
-            }
-            content.environment(\.flareFieldError, error)
+        let caption = Font.system(size: layout.active ? FlareSizes.fontSizeLg * layout.scale : FlareTextRoles.caption.fontSize * textScale)
+        VStack(alignment: .leading, spacing: layout.active ? layout.labelGap : FlareSizes.spacing2xs) {
+            if let label { fieldLabel(label, colors: colors) }
+            content
+                .environment(\.flareFieldError, error)
+                .environment(\.flareAuthField, authField)
             if error != nil || hint != nil || counter != nil {
                 HStack(alignment: .firstTextBaseline, spacing: FlareSizes.spacingSm) {
                     if let error {
@@ -373,6 +365,42 @@ public struct FormFieldView<Content: View>: View {
                     }
                 }
             }
+        }
+        .id(fieldID)
+        .onChange(of: error) { message in
+            if layout.active, let message { flareAnnounce(message) }
+        }
+    }
+
+    private var authField: FlareAuthField? {
+        guard layout.active, let label else { return nil }
+        let qualifier = required ? strings.pluginFormRequired : strings.inviteCodeOptional
+        return FlareAuthField(id: fieldID, label: "\(label), \(qualifier)", hint: hint)
+    }
+
+    @ViewBuilder private func fieldLabel(_ label: String, colors: FlareColors) -> some View {
+        if layout.active {
+            let size = FlareSizes.fontSizeXl * layout.scale
+            HStack(spacing: 9) {
+                Text(label).font(.system(size: size, weight: .semibold))
+                    .foregroundColor(colors.textPrimary)
+                if !required {
+                    Text(strings.inviteCodeOptional)
+                        .font(.system(size: FlareSizes.fontSizeLg * layout.scale))
+                        .foregroundColor(colors.textSecondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minHeight: size * 1.45)
+            .accessibilityHidden(true)
+        } else {
+            HStack(spacing: FlareSizes.spacing3xs) {
+                Text(label).foregroundColor(colors.textPrimary)
+                if required { Text("*").foregroundColor(colors.errorText) }
+            }
+            .font(.system(size: FlareSizes.fontSizeMd * textScale, weight: .medium))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(required ? "\(label), \(strings.pluginFormRequired)" : label)
         }
     }
 }
@@ -432,6 +460,8 @@ public struct SwitchView: View {
 struct FlareSwitchStyle: ToggleStyle {
     let size: FlareControlSize
     let fillsRow: Bool
+    var inset: CGFloat = 0
+    var rowHeight: CGFloat = FlareSizes.touchTarget
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -464,7 +494,8 @@ struct FlareSwitchStyle: ToggleStyle {
                     .frame(width: geometry.width, height: geometry.height)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: configuration.isOn)
             }
-            .frame(minWidth: FlareSizes.touchTarget, maxWidth: fillsRow ? .infinity : nil, minHeight: FlareSizes.touchTarget)
+            .padding(.horizontal, inset)
+            .frame(minWidth: FlareSizes.touchTarget, maxWidth: fillsRow ? .infinity : nil, minHeight: rowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -478,6 +509,7 @@ struct FlareSwitchStyle: ToggleStyle {
 /// Checkbox with optional label + indeterminate state. Spec: Form/Checkbox (`CheckboxView`).
 public struct CheckboxView: View {
     @Binding private var isOn: Bool
+    private var circular = false
     private let label: String?
     private let indeterminate: Bool
     private let disabled: Bool
@@ -489,16 +521,23 @@ public struct CheckboxView: View {
         self._isOn = isOn; self.label = label; self.indeterminate = indeterminate; self.disabled = disabled
     }
 
+    func circularMark() -> Self {
+        var result = self
+        result.circular = true
+        return result
+    }
+
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let filled = isOn || indeterminate
+        let radius = circular ? FlareSizes.iconSizeMd / 2 : FlareSizes.radiusSm
         Button { isOn.toggle() } label: {
           HStack(spacing: FlareSizes.spacingSm) {
-            RoundedRectangle(cornerRadius: FlareSizes.radiusSm)
+            RoundedRectangle(cornerRadius: radius)
                 .fill(filled ? colors.primary : colors.bgPrimary)
                 .frame(width: FlareSizes.iconSizeMd, height: FlareSizes.iconSizeMd)
                 .overlay(
-                    RoundedRectangle(cornerRadius: FlareSizes.radiusSm)
+                    RoundedRectangle(cornerRadius: radius)
                         .stroke(filled ? colors.primary : colors.borderHover, lineWidth: 1.5)
                 )
                 .overlay(

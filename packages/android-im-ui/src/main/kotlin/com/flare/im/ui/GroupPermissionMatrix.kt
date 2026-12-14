@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -279,7 +278,7 @@ fun GroupPermissionMatrix(
         }
 
         rows.forEachIndexed { index, row ->
-            if (index > 0) HorizontalDivider(color = colors.borderSecondary)
+            if (index > 0) FlareHairline()
             Column(Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacingSm)) {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = FlareSizes.touchTarget),

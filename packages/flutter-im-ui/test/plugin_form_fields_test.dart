@@ -133,26 +133,27 @@ void main() {
     );
   });
 
-  testWidgets('inputs are 48 on a phone and 40 from the PC breakpoint', (
-    tester,
-  ) async {
-    _surface(tester, 390);
-    await tester.pumpWidget(_host(FlarePluginForm(inputs: [_name])));
-    expect(
-      tester.getSize(find.byType(FlareInput)).height,
-      FlareSizes.controlHeightLg,
-    );
-    _surface(tester, FlareSizes.appShellCompactMinWidth);
-    await tester.pumpWidget(
-      _host(FlarePluginForm(inputs: [_name]), platform: TargetPlatform.macOS),
-    );
-    // The theme animates to the new platform; read it once it has settled.
-    await tester.pumpAndSettle();
-    expect(
-      tester.getSize(find.byType(FlareInput)).height,
-      FlareSizes.controlHeightMd,
-    );
-  });
+  testWidgets(
+    'inputs are controlHeightLg on a phone and controlHeightMd from the PC breakpoint',
+    (tester) async {
+      _surface(tester, 390);
+      await tester.pumpWidget(_host(FlarePluginForm(inputs: [_name])));
+      expect(
+        tester.getSize(find.byType(FlareInput)).height,
+        FlareSizes.controlHeightLg,
+      );
+      _surface(tester, FlareSizes.appShellCompactMinWidth);
+      await tester.pumpWidget(
+        _host(FlarePluginForm(inputs: [_name]), platform: TargetPlatform.macOS),
+      );
+      // The theme animates to the new platform; read it once it has settled.
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(FlareInput)).height,
+        FlareSizes.controlHeightMd,
+      );
+    },
+  );
 
   testWidgets('Enter in a single-line input runs the submit key\'s path', (
     tester,

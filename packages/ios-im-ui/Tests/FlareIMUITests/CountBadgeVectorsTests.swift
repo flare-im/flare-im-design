@@ -57,7 +57,7 @@ final class CountBadgeVectorsTests: XCTestCase {
             XCTAssertNoThrow(try navigation.inspect().find(text: row.text), row.id)
             let item = FlareSettingsItem(key: "requests", label: "Requests", badgeCount: row.count, badgeMore: more)
             XCTAssertEqual(FlareSettingsRow.drawsCountBadge(item), row.drawn, row.id)
-            let settings = SettingsListView(sections: [.init(items: [item])], scrollable: false, flush: true)
+            let settings = SettingsListView(sections: [.init(items: [item])], scrollable: false)
             if row.drawn {
                 let badge = try settings.inspect().find(NavigationBadgeView.self)
                 XCTAssertNoThrow(try badge.find(text: row.text), row.id)

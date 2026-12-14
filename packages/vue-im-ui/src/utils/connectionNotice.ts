@@ -75,7 +75,7 @@ export type FlareConnectionNoticeText =
 /** The action a visible banner offers; the host performs it. */
 export type FlareConnectionNoticeAction = "retry" | "signIn" | "update" | "diagnose";
 
-export type FlareConnectionNoticeTone = "info" | "warning" | "danger";
+export type FlareConnectionNoticeTone = "neutral" | "danger";
 
 /** What the notice shows at one moment. */
 export interface FlareConnectionNoticeModel {
@@ -187,18 +187,18 @@ export class FlareConnectionNoticeTracker {
       case "syncing":
         return HIDDEN;
       case "connecting":
-        return shown("connecting", "info", true);
+        return shown("connecting", "neutral", true);
       case "switching":
-        return this.belowDelay(status, nowMs) ? HIDDEN : shown("switching", "info", true);
+        return this.belowDelay(status, nowMs) ? HIDDEN : shown("switching", "neutral", true);
       case "reconnecting":
-        return shown("reconnecting", "warning", true, {
+        return shown("reconnecting", "neutral", true, {
           countdown: flareConnectionCountdown(status.nextRetryAt, nowMs),
           action: "retry",
         });
       case "waitingForNetwork":
-        return shown("waitingForNetwork", "warning", false);
+        return shown("waitingForNetwork", "neutral", false);
       case "serviceUnavailable":
-        return shown("serviceUnavailable", "warning", true, { action: "diagnose" });
+        return shown("serviceUnavailable", "neutral", true, { action: "diagnose" });
       case "actionRequired": {
         const reason = flareConnectionActionReason(status.reason);
         return shown(reason, "danger", false, { action: ACTION_BY_REASON[reason] });

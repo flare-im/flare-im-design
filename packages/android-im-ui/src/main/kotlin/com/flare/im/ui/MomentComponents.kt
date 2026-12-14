@@ -20,21 +20,25 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -50,7 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -168,88 +171,43 @@ fun CommentThread(
     }
 }
 
-// MARK: - MomentActionPopover
+/** More only holds actions concerning this post. Likes and comments stay on the feed. */
+internal fun momentOption(strings: FlareStrings, delete: Boolean, report: Boolean): FlareActionItem? = when {
+    delete -> FlareActionItem("delete", strings.delete, icon = "delete", danger = true)
+    report -> FlareActionItem("report", strings.report, icon = "flag")
+    else -> null
+}
 
-/**
- * Dark like/comment capsule from the ··· button. Spec: Moments/MomentActionPopover.
- *
- * [canDelete] adds a trailing destructive **Delete** action — shown only for the current user's own
- * moments; [canReport] adds **Report** in the same slot for everyone else's (parity with
- * `FlareMomentActionPopover.vue`'s `canDelete` / `canReport` gates). Like and Comment appear only when [onLike] /
- * [onComment] are handled: the host leaves a switch that is off unhandled (an existing like stays undoable).
- *
- * 二者同形是故意的：删除和举报都是「对这一条动作」、都低频、且互斥（自己的东西删，别人的
- * 东西报）。宿主原先没地方放举报，就在卡片**下面**另挂一条文字按钮 —— 属于这条动态的动作
- * 画在了这条动态外面，而且只有别人的动态才有，信息流的行距一条一个样。
- */
 @Composable
-fun MomentActionPopover(
-    liked: Boolean,
-    canDelete: Boolean = false,
-    canReport: Boolean = false,
-    onLike: (() -> Unit)? = null,
-    onComment: (() -> Unit)? = null,
-    onDelete: (() -> Unit)? = null,
-    onReport: (() -> Unit)? = null,
-) {
+fun MomentActionPopover(onDelete: (() -> Unit)? = null, onReport: (() -> Unit)? = null) {
+    val strings = flareStrings()
+    val item = momentOption(strings, onDelete != null, onReport != null) ?: return
     val colors = flareColors()
+    val shape = RoundedCornerShape(FlareSizes.radiusMd)
+    Box(Modifier.shadow(12.dp, shape).background(colors.bgPrimary, shape).border(1.dp, colors.borderSecondary, shape)) {
+        Button(
+            variant = FlareButtonVariant.Quiet, size = FlareControlSize.Sm, maintainTouchTarget = true,
+            onClick = if (item.id == "delete") onDelete else onReport,
+        ) {
+            val tone = if (item.danger) colors.errorText else colors.textPrimary
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
+                Icon(flareIconVector(requireNotNull(item.icon)), null, Modifier.size(FlareSizes.iconSizeSm), tint = tone)
+                Text(item.label, color = tone, fontSize = FlareSizes.fontSizeMd)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MomentAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, active: Boolean = false) {
+    val tint = if (active) flareColors().errorText else flareColors().textSecondary
     Row(
-        Modifier.height(34.dp)
-            .shadow(4.dp, RoundedCornerShape(FlareSizes.radiusMd), clip = false)
-            .clip(RoundedCornerShape(FlareSizes.radiusMd)).background(colors.bgPrimary)
-            .border(1.dp, colors.borderSecondary, RoundedCornerShape(FlareSizes.radiusMd)),
-        verticalAlignment = Alignment.CenterVertically,
+        Modifier.heightIn(min = FlareSizes.touchTargetMin).clip(RoundedCornerShape(FlareSizes.radiusMd))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = FlareSizes.spacing2sm),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        var separator = false
-        if (onLike != null) {
-            Row(
-                Modifier.fillMaxSize().weight(1f, fill = false).clickable { onLike() }.padding(horizontal = FlareSizes.spacing2md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = null,
-                    tint = colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
-                Spacer(Modifier.width(5.dp))
-                Text(if (liked) flareStrings().unlike else flareStrings().like, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd)
-            }
-            separator = true
-        }
-        if (onComment != null) {
-            if (separator) Box(Modifier.width(1.dp).height(18.dp).background(colors.borderSecondary))
-            Row(
-                Modifier.fillMaxSize().weight(1f, fill = false).clickable { onComment() }.padding(horizontal = FlareSizes.spacing2md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null,
-                    tint = colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
-                Spacer(Modifier.width(5.dp))
-                Text(flareStrings().comment, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd)
-            }
-            separator = true
-        }
-        if (canDelete) {
-            if (separator) Box(Modifier.width(1.dp).height(18.dp).background(colors.borderSecondary))
-            Row(
-                Modifier.fillMaxSize().weight(1f, fill = false).clickable { onDelete?.invoke() }.padding(horizontal = FlareSizes.spacing2md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = null,
-                    tint = colors.errorText, modifier = Modifier.size(FlareSizes.iconSizeSm))
-                Spacer(Modifier.width(5.dp))
-                Text(flareStrings().delete, color = colors.errorText, fontSize = FlareSizes.fontSizeMd)
-            }
-        } else if (canReport) {
-            // 举报不销毁我自己的东西，所以用常规色：危险色留给「这会删掉你的东西」。
-            if (separator) Box(Modifier.width(1.dp).height(18.dp).background(colors.borderSecondary))
-            Row(
-                Modifier.fillMaxSize().weight(1f, fill = false).clickable { onReport?.invoke() }.padding(horizontal = FlareSizes.spacing2md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(flareIconVector("report"), contentDescription = null,
-                    tint = colors.textPrimary, modifier = Modifier.size(FlareSizes.iconSizeSm))
-                Spacer(Modifier.width(5.dp))
-                Text(flareStrings().report, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd)
-            }
-        }
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        Text(label, fontWeight = FontWeight.Medium, color = flareColors().textSecondary, fontSize = FlareSizes.fontSize2xl)
     }
 }
 
@@ -344,7 +302,7 @@ fun MomentsCoverHeader(
                 // Nothing here is positioned relative to a picture that does not exist: no overhang, no
                 // right alignment. Vue's `--empty`: the page surface, a hairline under it, lg padding.
                 Modifier.fillMaxWidth().background(colors.bgPrimary)
-                    .drawBehind { drawLine(colors.borderSecondary, Offset(0f, size.height - 0.5.dp.toPx()), Offset(size.width, size.height - 0.5.dp.toPx()), 1.dp.toPx()) }
+                    .drawBehind { drawLine(colors.borderPrimary, Offset(0f, size.height - 0.5.dp.toPx()), Offset(size.width, size.height - 0.5.dp.toPx()), 1.dp.toPx()) }
                     .padding(FlareSizes.spacingLg)
             },
             horizontalArrangement = if (look.photo) Arrangement.End else Arrangement.Start,
@@ -449,10 +407,22 @@ fun MomentComposer(
     val colors = flareColors()
     val strings = flareStrings()
     var text by draft
+    var locationEdit by remember(draft) { mutableStateOf<String?>(null) }
+    var focused by remember { mutableStateOf(false) }
+    fun commitLocation() {
+        if (busy) return
+        locationEdit?.let { onLocationChange?.invoke(it.trim().ifEmpty { null }) }
+        locationEdit = null
+    }
     val uploading = imageStates.any { it == FlareImageUploadState.Uploading || it == FlareImageUploadState.Empty }
-    val canPost = (text.trim().isNotEmpty() || images.isNotEmpty()) && !busy && !uploading
+    val canPost = momentCanPost(text, images, imageStates, busy)
     val focus = remember { FocusRequester() }
-    if (page) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    if (page) LaunchedEffect(Unit) { if (!busy) focus.requestFocus() }
+    fun submit(send: ((String) -> Unit)?) {
+        if (!canPost || send == null) return
+        commitLocation()
+        send(text.trim())
+    }
 
     Column(
         if (page) Modifier.fillMaxSize().background(colors.bgPrimary)
@@ -462,30 +432,39 @@ fun MomentComposer(
             .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusXl)),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacing2md, vertical = FlareSizes.spacingMd),
+            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacing2md, vertical = FlareSizes.spacingSm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Vue: a small ghost 取消 and a small primary 发表, the kit's own buttons.
-            Button(label = strings.cancel, variant = FlareButtonVariant.Ghost, size = FlareControlSize.Sm, disabled = busy,
+            Button(label = strings.cancel, variant = FlareButtonVariant.Ghost, size = FlareControlSize.Sm, disabled = busy, maintainTouchTarget = true,
                 onClick = { onCancel?.invoke() })
             Spacer(Modifier.weight(1f))
-            Button(label = strings.post, size = FlareControlSize.Sm, disabled = !canPost, onClick = { onSubmit?.invoke(text.trim()) })
+            Button(label = strings.post, size = FlareControlSize.Sm, disabled = !canPost, maintainTouchTarget = true, onClick = { submit(onSubmit) })
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
         Column(if (page) Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
-            if (error != null && !busy) {
-                Box(Modifier.padding(horizontal = FlareSizes.spacing2md).padding(top = FlareSizes.spacingSm)) {
-                    StatusBanner(error, tone = FlareStatusTone.Danger, actionText = strings.retry,
-                        onAction = onRetry?.let { retry -> { retry(text.trim()) } })
+            if (!error.isNullOrEmpty() && !busy) {
+                Box(Modifier.padding(horizontal = FlareSizes.spacingLg).padding(top = FlareSizes.spacingMd)) {
+                    StatusBanner(
+                        error, tone = FlareStatusTone.Danger, dot = false,
+                        actionText = strings.retry.takeIf { canPost && onRetry != null },
+                        onAction = { submit(onRetry) },
+                    )
                 }
             }
             BasicTextField(
                 value = text, onValueChange = { text = it },
                 enabled = !busy,
-                textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl),
+                textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl, lineHeight = FlareSizes.fontSizeXl * 1.55f),
                 cursorBrush = SolidColor(colors.primary),
                 minLines = 3, maxLines = if (page) 8 else Int.MAX_VALUE,
-                modifier = Modifier.fillMaxWidth().focusRequester(focus)
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused }
+                    .drawBehind {
+                        if (focused) {
+                            val y = size.height - 1.dp.toPx()
+                            drawLine(colors.borderSelected, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+                        }
+                    }
                     .then(if (page) Modifier else Modifier.heightIn(min = 96.dp)).padding(FlareSizes.spacing2md),
                 decorationBox = { inner ->
                     if (text.isEmpty()) Text(strings.momentTextHint, color = colors.textTertiary, fontSize = FlareSizes.fontSizeXl)
@@ -495,27 +474,34 @@ fun MomentComposer(
             if (maxImages > 0 || images.isNotEmpty()) {
                 val columns = if (page) 3 else 4
                 val showAdd = images.size < maxImages && !uploading && !busy && onAddImage != null
-                Column(Modifier.padding(horizontal = FlareSizes.spacing2md).padding(bottom = FlareSizes.spacingMd), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
+                Column(
+                    Modifier.padding(horizontal = FlareSizes.spacing2md).padding(bottom = FlareSizes.spacingMd)
+                        .widthIn(max = FlareSizes.componentMediaImageMaxWidth),
+                    verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+                ) {
                     // Vue `layout="images"`: only the count shows; the title names the add tile and the hint is its click label.
                     if (imageHint != null) {
-                        Text("${images.size} / $maxImages", color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm, modifier = Modifier.align(Alignment.End))
+                        Text("${images.size} / $maxImages", color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, modifier = Modifier.align(Alignment.End))
                     }
                     val rows = (images.indices.toList() + if (showAdd) listOf(-1) else emptyList()).chunked(columns)
                     rows.forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
                             row.forEach { idx ->
-                                if (idx >= 0) ComposerImageTile(images[idx], imageStates.getOrNull(idx) ?: FlareImageUploadState.Uploaded, busy,
-                                    onRemove = onRemoveImage?.let { remove -> { remove(idx) } },
-                                    onRetry = onRetryImage?.let { retry -> { retry(idx) } },
-                                    onOpen = onOpenImage?.let { open -> { open(idx) } },
-                                    modifier = Modifier.weight(1f))
-                                else Box(
+                                if (idx >= 0) {
+                                    val state = imageStates.getOrNull(idx) ?: FlareImageUploadState.Uploaded
+                                    val locked = (busy || uploading) && state != FlareImageUploadState.Empty
+                                    ComposerImageTile(images[idx], state, locked,
+                                        onRemove = onRemoveImage?.let { remove -> { remove(idx) } },
+                                        onRetry = onRetryImage?.let { retry -> { retry(idx) } },
+                                        onOpen = onOpenImage?.let { open -> { open(idx) } },
+                                        modifier = Modifier.weight(1f))
+                                } else Box(
                                     Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(FlareSizes.radiusMd))
                                         .background(colors.bgSecondary)
                                         .border(1.dp, colors.borderHover, RoundedCornerShape(FlareSizes.radiusMd))
                                         .clickable(role = Role.Button, onClickLabel = imageHint) { onAddImage?.invoke() },
                                     contentAlignment = Alignment.Center,
-                                ) { Icon(Icons.Outlined.Add, contentDescription = strings.addImage, tint = colors.textTertiary, modifier = Modifier.size(26.dp)) }
+                                ) { Icon(flareIconVector("add"), contentDescription = strings.addImage, tint = colors.textSecondary, modifier = Modifier.size(26.dp)) }
                             }
                             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
@@ -523,13 +509,24 @@ fun MomentComposer(
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
-            if (onLocationChange != null) {
-                ComposerLocationRow(location, locationPlaceholder ?: strings.pickLocation, enabled = !busy, onChange = onLocationChange)
+            val editing = locationEdit
+            if (editing != null) {
+                ComposerLocationRow(
+                    draft = editing, placeholder = locationPlaceholder ?: strings.pickLocation, busy = busy,
+                    onChange = { locationEdit = it }, confirm = ::commitLocation, cancel = { locationEdit = null },
+                )
             } else {
-                composerRow(colors, Icons.Outlined.LocationOn, location ?: strings.pickLocation) { onPickLocation?.invoke() }
+                ComposerChoiceRow(
+                    Icons.Outlined.LocationOn, location?.takeIf { it.isNotEmpty() } ?: strings.pickLocation,
+                    when {
+                        busy -> null
+                        onLocationChange != null -> ({ locationEdit = location.orEmpty() })
+                        else -> onPickLocation
+                    },
+                )
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
-            composerRow(colors, Icons.Outlined.Public, visibility ?: strings.pickVisibility) { if (!busy) onPickVisibility?.invoke() }
+            ComposerChoiceRow(Icons.Outlined.Public, visibility ?: strings.pickVisibility, onPickVisibility.takeUnless { busy })
         }
     }
 }
@@ -539,6 +536,9 @@ fun MomentComposer(
 /** A feed moment's text folds past this many characters or [MOMENT_FOLD_LINES] lines. */
 internal const val MOMENT_FOLD_CHARS = 280
 internal const val MOMENT_FOLD_LINES = 6
+
+internal fun momentTextFolds(text: String): Boolean =
+    text.length > MOMENT_FOLD_CHARS || text.count { it == '\n' } >= MOMENT_FOLD_LINES
 
 /**
  * Moments feed card. Spec: Moments/MomentCard.
@@ -569,139 +569,125 @@ fun MomentCard(
     detail: Boolean = false,
     /** The comment the reader was sent to, marked and brought into view ([CommentThread]). */
     highlightCommentId: String? = null,
-    /** Vue's `appearance="feed"`: a full-width row of the feed — no card lift or corners, a hairline under it. */
-    feed: Boolean = false,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
-    var menuOpen by remember { mutableStateOf(false) }
-    // No action to offer, no ··· key (DM-00.1: what is not handled is not drawn).
-    val hasActions = onLike != null || onComment != null || canDelete || canReport
-    // The card uses a restrained theme-tinted lift in dark mode.
-    val cardDark = isSystemInDarkTheme()
-    Row(
-        (if (feed) Modifier.fillMaxWidth().background(colors.bgElevated)
-            .drawBehind { drawLine(colors.borderSecondary, Offset(0f, size.height - 0.5.dp.toPx()), Offset(size.width, size.height - 0.5.dp.toPx()), 1.dp.toPx()) }
-        else Modifier.fillMaxWidth()
-            .shadow(
-                if (cardDark) 14.dp else 10.dp, RoundedCornerShape(FlareSizes.radius2xl), clip = false,
-                ambientColor = if (cardDark) colors.primary else Color(0xFF151320),
-                spotColor = if (cardDark) colors.primary else Color(0xFF151320),
-            )
-            .clip(RoundedCornerShape(FlareSizes.radius2xl)).background(colors.bgElevated)).padding(FlareSizes.spacingLg),
+    var menuOpen by remember(moment.id) { mutableStateOf(false) }
+    val hasOptions = canDelete && onDelete != null || canReport && onReport != null
+    val authorSize = if (flareCompactOverlays()) FlareSizes.fontSize2xl else FlareSizes.fontSizeXl
+    val feed = if (detail) Modifier else Modifier.background(colors.bgPrimary)
+        .drawBehind { drawLine(colors.borderPrimary, Offset(0f, size.height - 0.5.dp.toPx()), Offset(size.width, size.height - 0.5.dp.toPx()), 1.dp.toPx()) }
+    Column(
+        Modifier.fillMaxWidth().then(feed)
+            .onPreviewKeyEvent { event ->
+                if (menuOpen && event.key == Key.Escape && event.type == KeyEventType.KeyDown) {
+                    menuOpen = false
+                    true
+                } else false
+            }
+            .padding(horizontal = FlareSizes.spacingLg + FlareSizes.spacing3xs, vertical = FlareSizes.spacingXl),
     ) {
-        // The avatar repeats the name: with a name control it is a pointer shortcut hidden from accessibility.
-        Box(if (onSelectAuthor != null) Modifier.clearAndSetSemantics {}.clickable { onSelectAuthor(moment.author.id) } else Modifier) {
-            Avatar(
-                userId = moment.author.id, displayName = moment.author.name, size = 42.dp,
-                image = moment.author.avatarUrl?.let { url ->
-                    { AsyncImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                },
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm)) {
+            Box(if (onSelectAuthor != null) Modifier.clearAndSetSemantics {}.clickable { onSelectAuthor(moment.author.id) } else Modifier) {
+                Avatar(moment.author.id, moment.author.name, size = FlareSizes.componentListAvatarSize, avatarUrl = moment.author.avatarUrl)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    moment.author.name, color = colors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = authorSize,
+                    modifier = if (onSelectAuthor != null) Modifier.clickable(role = Role.Button) { onSelectAuthor(moment.author.id) } else Modifier,
+                )
+                moment.time?.let { Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd) }
+            }
+            if (hasOptions) IconButton(
+                "more", strings.momentActions, tint = if (menuOpen) colors.primaryText else colors.textPrimary,
+                customSize = FlareSizes.touchTargetMin, onClick = { menuOpen = !menuOpen },
             )
         }
-        Spacer(Modifier.width(FlareSizes.spacingMd))
-        Column(Modifier.weight(1f)) {
-            Text(moment.author.name, color = colors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSizeXl,
-                modifier = if (onSelectAuthor != null) Modifier.clickable(role = Role.Button) { onSelectAuthor(moment.author.id) } else Modifier)
-            moment.text?.let { text ->
-                // The feed folds a long text (over 280 characters or 6 lines) behind 展开 / 收起; the detail shows it all.
-                var expanded by remember(moment.id) { mutableStateOf(false) }
-                var overflows by remember(moment.id) { mutableStateOf(false) }
-                val folded = !detail && !expanded
-                val long = !detail && text.length > MOMENT_FOLD_CHARS
-                Text(
-                    if (folded && long) text.take(MOMENT_FOLD_CHARS) + "…" else text,
-                    color = colors.textPrimary, fontSize = FlareSizes.fontSizeXl,
-                    maxLines = if (folded) MOMENT_FOLD_LINES else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { if (folded) overflows = it.hasVisualOverflow },
-                    modifier = Modifier.padding(top = FlareSizes.spacingXs),
+        if (hasOptions && menuOpen) Box(Modifier.align(Alignment.End)) {
+            MomentActionPopover(
+                onDelete = onDelete?.takeIf { canDelete }?.let { action -> { menuOpen = false; action() } },
+                onReport = onReport?.takeIf { canReport }?.let { action -> { menuOpen = false; action() } },
+            )
+        }
+        moment.text?.takeIf { it.isNotEmpty() }?.let { text ->
+            var expanded by remember(moment.id) { mutableStateOf(false) }
+            val fold = !detail && momentTextFolds(text)
+            Text(
+                text, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl, lineHeight = FlareSizes.fontSize2xl * 1.7f,
+                maxLines = if (fold && !expanded) MOMENT_FOLD_LINES else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = FlareSizes.spacing2md, bottom = 13.dp),
+            )
+            if (fold) Box(
+                Modifier.clickable(role = Role.Button) { expanded = !expanded }.heightIn(min = FlareSizes.touchTargetMin),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(if (expanded) strings.collapse else strings.expand, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd)
+            }
+        }
+        if (moment.images.isNotEmpty()) {
+            Box(Modifier.padding(top = if (moment.text.isNullOrEmpty()) 13.dp else 0.dp)) {
+                ImageGrid(images = moment.images, onOpen = onOpenImage)
+            }
+        }
+        moment.location?.takeIf { it.isNotEmpty() }?.let {
+            Row(Modifier.padding(top = FlareSizes.spacingSm), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = colors.primaryText.copy(alpha = 0.8f), modifier = Modifier.size(13.dp))
+                Spacer(Modifier.width(3.dp))
+                Text(it, color = colors.primaryText.copy(alpha = 0.8f), fontSize = FlareSizes.fontSizeSm)
+            }
+        }
+        if (onLike != null || onComment != null) {
+            FlowRow(Modifier.fillMaxWidth().padding(top = FlareSizes.spacingSm), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
+                if (onLike != null) MomentAction(
+                    if (moment.likedBySelf) strings.unlike else strings.like,
+                    if (moment.likedBySelf) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    onLike, active = moment.likedBySelf,
                 )
-                if (!detail && (long || overflows || expanded)) {
-                    Text(
-                        if (expanded) strings.collapse else strings.expand, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd,
-                        modifier = Modifier.padding(top = FlareSizes.spacing2xs).clickable(role = Role.Button) { expanded = !expanded },
-                    )
-                }
+                if (onComment != null) MomentAction(strings.comment, Icons.Outlined.ChatBubbleOutline, onComment)
             }
-            if (moment.images.isNotEmpty()) {
-                Box(Modifier.padding(top = FlareSizes.spacing2sm)) { ImageGrid(images = moment.images, onOpen = onOpenImage) }
-            }
-            moment.location?.let {
-                Row(Modifier.padding(top = FlareSizes.spacingSm), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = colors.primaryText.copy(alpha = 0.8f), modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(3.dp))
-                    Text(it, color = colors.primaryText.copy(alpha = 0.8f), fontSize = FlareSizes.fontSizeSm)
-                }
-            }
-            Row(Modifier.fillMaxWidth().padding(top = FlareSizes.spacing2sm), verticalAlignment = Alignment.CenterVertically) {
-                Text(moment.time ?: "", color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
-                Spacer(Modifier.weight(1f))
-                if (menuOpen && hasActions) {
-                    MomentActionPopover(
-                        liked = moment.likedBySelf,
-                        canDelete = canDelete,
-                        canReport = canReport,
-                        onLike = onLike?.let { like -> { menuOpen = false; like() } },
-                        onComment = onComment?.let { comment -> { menuOpen = false; comment() } },
-                        onDelete = { menuOpen = false; onDelete?.invoke() },
-                        onReport = { menuOpen = false; onReport?.invoke() },
-                    )
-                    Spacer(Modifier.width(FlareSizes.spacing2xs))
-                }
-                // 30×24 drawn, a touch target taken (Vue: 24 visible, 48 hit area).
-                if (hasActions) Box(
-                    Modifier.size(FlareSizes.touchTarget).clickable(role = androidx.compose.ui.semantics.Role.Button) { menuOpen = !menuOpen },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        Modifier.size(width = 30.dp, height = 24.dp).clip(RoundedCornerShape(FlareSizes.radiusSm))
-                            .background(if (menuOpen) colors.bgSelected else colors.bgSecondary),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Outlined.MoreHoriz, contentDescription = flareStrings().more, tint = if (menuOpen) colors.primaryText else colors.textSecondary, modifier = Modifier.size(FlareSizes.iconSizeSm)) }
-                }
-            }
-            if (detail || moment.likes.isNotEmpty() || moment.comments.isNotEmpty()) {
-                // Vue `.flare-moment__engagement`: likes and comments under a hairline, on the card's own surface.
-                Column(
-                    Modifier.fillMaxWidth().padding(top = FlareSizes.spacing2xs)
-                        .drawBehind { drawLine(colors.borderSecondary, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), 1.dp.toPx()) }
-                        .padding(top = FlareSizes.spacingSm),
-                ) {
-                    if (moment.likes.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = colors.errorText, modifier = Modifier.size(FlareSizes.iconSizeXs))
-                            Spacer(Modifier.width(FlareSizes.spacing2xs))
-                            // Each liker is its own control when the host opens people; otherwise the names are text.
-                            FlowRow {
-                                moment.likes.forEachIndexed { i, l ->
-                                    val separator = if (i < moment.likes.size - 1) ", " else ""
-                                    if (onSelectLiker != null) {
-                                        Text(l.name, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd,
-                                            modifier = Modifier.clickable(role = Role.Button) { onSelectLiker(l.id) })
-                                        if (separator.isNotEmpty()) Text(separator, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd)
-                                    } else {
-                                        Text(l.name + separator, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd)
-                                    }
+        }
+        if (detail || moment.likes.isNotEmpty() || moment.comments.isNotEmpty()) {
+            // Vue `.flare-moment__engagement`: likes and comments under a hairline, on the card's own surface.
+            Column(
+                Modifier.fillMaxWidth().padding(top = FlareSizes.spacingXs)
+                    .drawBehind { drawLine(colors.borderPrimary, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), 1.dp.toPx()) }
+                    .padding(top = FlareSizes.spacingSm),
+            ) {
+                if (moment.likes.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = colors.errorText, modifier = Modifier.size(FlareSizes.iconSizeXs))
+                        Spacer(Modifier.width(FlareSizes.spacing2xs))
+                        // Each liker is its own control when the host opens people; otherwise the names are text.
+                        FlowRow {
+                            moment.likes.forEachIndexed { i, l ->
+                                val separator = if (i < moment.likes.size - 1) ", " else ""
+                                if (onSelectLiker != null) {
+                                    Text(l.name, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd,
+                                        modifier = Modifier.clickable(role = Role.Button) { onSelectLiker(l.id) })
+                                    if (separator.isNotEmpty()) Text(separator, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd)
+                                } else {
+                                    Text(l.name + separator, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd)
                                 }
                             }
                         }
                     }
-                    if (moment.likes.isNotEmpty() && (detail || moment.comments.isNotEmpty())) {
-                        Box(Modifier.fillMaxWidth().padding(vertical = 7.dp).height(1.dp).background(colors.textTertiary.copy(alpha = 0.22f)))
-                    }
-                    if (detail) {
-                        Text(
-                            if (moment.comments.isEmpty()) strings.momentNoComments else "${strings.momentCommentsTitle} ${moment.comments.size}",
-                            color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(bottom = FlareSizes.spacing2xs),
-                        )
-                    }
-                    if (moment.comments.isNotEmpty()) {
-                        CommentThread(
-                            comments = moment.comments, onSelect = onSelectComment, onSelectAuthor = onSelectAuthor,
-                            foldLines = if (detail) 5 else 3, highlightId = highlightCommentId,
-                        )
-                    }
+                }
+                if (moment.likes.isNotEmpty() && (detail || moment.comments.isNotEmpty())) {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 7.dp).height(1.dp).background(colors.textTertiary.copy(alpha = 0.22f)))
+                }
+                if (detail) {
+                    Text(
+                        if (moment.comments.isEmpty()) strings.momentNoComments else "${strings.momentCommentsTitle} ${moment.comments.size}",
+                        color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(bottom = FlareSizes.spacing2xs),
+                    )
+                }
+                if (moment.comments.isNotEmpty()) {
+                    CommentThread(
+                        comments = moment.comments, onSelect = onSelectComment, onSelectAuthor = onSelectAuthor,
+                        foldLines = if (detail) 5 else 3, highlightId = highlightCommentId,
+                    )
                 }
             }
         }

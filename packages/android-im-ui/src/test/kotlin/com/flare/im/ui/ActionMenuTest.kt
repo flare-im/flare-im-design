@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -86,6 +87,14 @@ class ActionMenuTest {
         assertEquals(items, rows.map { it.item })
         assertEquals(listOf(null, null, true, false), rows.map { it.item.pressed })
         assertFalse(rows[1].item.enabled)
+    }
+
+    @Test fun theSheetCheckUsesSecondaryInkAndKeepsItsDisabledState() {
+        for (colors in listOf(FlareColors.Light, FlareColors.Dark)) {
+            assertEquals(colors.textSecondary, ActionMenuLayout.Sheet.checkTint(colors, enabled = true))
+            assertEquals(colors.textDisabled, ActionMenuLayout.Sheet.checkTint(colors, enabled = false))
+            assertEquals(colors.primaryText, ActionMenuLayout.Standard.checkTint(colors, enabled = true))
+        }
     }
 
     @Test fun anEnabledItemClosesTheMenuBeforeReportingAndADisabledOneNeverReports() {
@@ -183,12 +192,29 @@ class ActionMenuTest {
     private val card = IntSize(400, 600)
     private val edge = 126
 
+    @Test fun aContextMenuUsesThePointerAndStaysInsideTheWindow() {
+        fun place(point: IntOffset) = ActionMenuPositionProvider(0, 0, anchorInWindow = point)
+            .calculatePosition(IntRect(0, 0, 320, 48), window, LayoutDirection.Ltr, card)
+        assertEquals(IntOffset(300, 640), place(IntOffset(300, 640)))
+        assertEquals(IntOffset(650, 1300), place(IntOffset(1050, 1900)))
+    }
+
     @Test fun theRailMenuOpensBesideTheTriggerAndMovesUpInAShortWindow() {
         fun place(anchor: IntRect, direction: LayoutDirection = LayoutDirection.Ltr) =
             actionMenuCardBounds(anchor, window, card, direction, edge, FlareActionMenuPlacement.End)
         assertEquals(IntRect(120, 180, 520, 780), place(IntRect(0, 180, 120, 300)))
         assertEquals(IntRect(560, 180, 960, 780), place(IntRect(960, 180, 1080, 300), LayoutDirection.Rtl))
         assertEquals(window.height - edge, place(IntRect(0, 1700, 120, 1820)).bottom)
+    }
+
+    @Test fun desktopNewOffsetsFromTheRailAndMirrorsAtTheOtherEdge() {
+        val offset = Density(1f).railMenuOffset()
+        val provider = ActionMenuPositionProvider(0, 0, FlareActionMenuPlacement.End, railOffset = offset)
+        val window = IntSize(1440, 900)
+        val card = IntSize(206, 182)
+        assertEquals(IntOffset(80, 78), provider.calculatePosition(IntRect(12, 73, 60, 121), window, LayoutDirection.Ltr, card))
+        assertEquals(IntOffset(1154, 78), provider.calculatePosition(IntRect(1380, 73, 1428, 121), window, LayoutDirection.Rtl, card))
+        assertEquals(IntOffset(50, 13), Density(2.5f).railMenuOffset())
     }
 
     @Test fun railAndMenuKeysMoveFocusOnlyAmongEnabledItems() {

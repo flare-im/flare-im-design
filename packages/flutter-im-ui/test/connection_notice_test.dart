@@ -207,11 +207,11 @@ void main() {
       );
       expect(find.textContaining('连接已断开，正在重连…'), findsOneWidget);
       expect(find.textContaining('秒后重试'), findsOneWidget);
-      await tester.tap(find.text('立即重试'));
+      await tester.tap(find.text(const FlareStrings().connectionRetry));
       expect(retried, 1);
 
       await tester.pumpWidget(host(FlareConnectionNotice(status: status)));
-      expect(find.text('立即重试'), findsNothing);
+      expect(find.text(const FlareStrings().connectionRetry), findsNothing);
     },
   );
 

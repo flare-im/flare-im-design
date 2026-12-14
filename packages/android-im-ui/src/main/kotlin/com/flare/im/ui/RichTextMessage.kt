@@ -41,7 +41,6 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * rich text — the RichDoc v2 document the core stores for a rich-text message ([docJson]), drawn as
@@ -85,10 +84,10 @@ fun RichTextMessage(
         Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
             val heading = title.trim()
             if (heading.isNotEmpty()) {
-                Text(heading, color = foreground, fontSize = FlareSizes.fontSizeXl * 1.12f, fontWeight = FontWeight.Bold)
+                Text(heading, color = foreground, fontSize = messageTextRole().fontSize * 1.12f, fontWeight = FontWeight.Bold)
             }
             if (blocks.isNullOrEmpty()) {
-                Text(plainText.trim().ifEmpty { strings.previewRichText }, color = foreground, fontSize = FlareSizes.fontSizeXl)
+                Text(plainText.trim().ifEmpty { strings.previewRichText }, color = foreground, fontSize = messageTextRole().fontSize)
             } else {
                 for (block in blocks) RichBlock(block, paint, inlineEmoji, onLinkTap) { revealed = true }
             }
@@ -117,10 +116,10 @@ private fun RichBlock(
     onReveal: () -> Unit,
 ) {
     when (block) {
-        is FlareRichBlock.Paragraph -> RichRuns(block.runs, paint, FlareSizes.fontSizeXl, FontWeight.Normal, inlineEmoji, onLinkTap, onReveal)
+        is FlareRichBlock.Paragraph -> RichRuns(block.runs, paint, messageTextRole().fontSize, FontWeight.Normal, inlineEmoji, onLinkTap, onReveal)
         is FlareRichBlock.Heading -> {
             val scale = when (block.level) { 1 -> 1.18f; 2 -> 1.12f; else -> 1.04f }
-            RichRuns(block.runs, paint, FlareSizes.fontSizeXl * scale, FontWeight.Bold, inlineEmoji, onLinkTap, onReveal)
+            RichRuns(block.runs, paint, messageTextRole().fontSize * scale, FontWeight.Bold, inlineEmoji, onLinkTap, onReveal)
         }
         is FlareRichBlock.Quote -> Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(paint.foreground.copy(alpha = 0.42f)))
@@ -140,12 +139,12 @@ private fun RichBlock(
                 .padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
         ) {
             Text(block.text, color = paint.foreground, fontFamily = FontFamily.Monospace,
-                fontSize = FlareSizes.fontSizeXl * 0.92f, softWrap = false)
+                fontSize = messageTextRole().fontSize * 0.92f, softWrap = false)
         }
         is FlareRichBlock.ListBlock -> Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
             block.items.forEachIndexed { index, item ->
                 Row(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-                    Text(if (block.ordered) "${index + 1}." else "•", color = paint.foreground, fontSize = FlareSizes.fontSizeXl)
+                    Text(if (block.ordered) "${index + 1}." else "•", color = paint.foreground, fontSize = messageTextRole().fontSize)
                     Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
                         for (child in item) RichBlock(child, paint, inlineEmoji, onLinkTap, onReveal)
                     }
@@ -173,7 +172,7 @@ private fun RichRuns(
         color = paint.foreground,
         fontSize = fontSize,
         fontWeight = weight,
-        lineHeight = (fontSize.value * 1.45f).sp,
+        lineHeight = fontSize * messageTextRole().lineHeight,
         inlineContent = inlineEmoji,
         modifier = if (covered) Modifier.semantics { contentDescription = flareRichSpokenText(runs, paint) } else Modifier,
     )

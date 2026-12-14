@@ -9,8 +9,7 @@ import { useResolvedMediaUrl } from "../../../../composables/useMediaResolver";
 import { useFlareI18n } from "../../../../shared/i18n/useFlareI18n";
 import FlareFileMessage from "../../standalone/FlareFileMessage.vue";
 
-// Timeline adapter: file payload + the host's download lifecycle → the contract
-// body. URL resolution and the media-action wiring stay here; the body only
+// Timeline adapter: file payload + the host's download lifecycle → the file card. URL resolution and the media-action wiring stay here; the body only
 // renders name / meta / state.
 const props = defineProps<{
   content: ContentElem;
@@ -89,7 +88,6 @@ function bodyListeners(): Record<string, () => void> {
 <template>
   <div class="im-file" :class="{ 'im-file--self': isSelf }">
     <FlareFileMessage
-      embedded
       :name="fileName"
       :size="fileSize"
       :ext="fileExt"
@@ -101,10 +99,9 @@ function bodyListeners(): Record<string, () => void> {
 </template>
 
 <style scoped>
+/* The file is its own card surface (spec/message-surface-vectors.json): the card sets its width. */
 .im-file {
-  display: inline-flex;
-  min-width: min(var(--flare-component-media-card-min-width), 100%);
-  max-width: min(360px, 72vw);
-  color: inherit;
+  display: flex;
+  max-width: 100%;
 }
 </style>

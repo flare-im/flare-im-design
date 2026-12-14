@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
+import 'flare_conversation_row.dart' show FlareConversationRow;
 
 /// [card]: one 160-high card (then [FlareSkeleton.rows] list rows), [list]:
 /// rows of list height, [form]: labelled field placeholders — the plugin page
@@ -56,7 +57,7 @@ class _FlareSkeletonState extends State<FlareSkeleton>
     final colors = FlareColors.of(context);
     final animate = !widget.still && !MediaQuery.of(context).disableAnimations;
     final content = switch (widget.variant) {
-      FlareSkeletonVariant.conversation => _conversation(colors),
+      FlareSkeletonVariant.conversation => _conversation(context, colors),
       FlareSkeletonVariant.message => _message(colors),
       FlareSkeletonVariant.profile => _profile(colors),
       FlareSkeletonVariant.text => _text(colors),
@@ -108,14 +109,14 @@ class _FlareSkeletonState extends State<FlareSkeleton>
     FlareColors colors, {
     double? width,
     required double height,
-    double radius = FlareSizes.radiusSm,
+    double radius = 5,
     bool circle = false,
   }) {
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: colors.bgSecondary,
+        color: colors.bgTertiary,
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: circle ? null : BorderRadius.circular(radius),
       ),
@@ -130,37 +131,38 @@ class _FlareSkeletonState extends State<FlareSkeleton>
     );
   }
 
-  Widget _conversation(FlareColors colors) {
+  /// Prototype `.ghostRow`: the row's own avatar (48 on a phone, 44 in a
+  /// list pane) beside a 12px and a 10px bar.
+  Widget _conversation(BuildContext context, FlareColors colors) {
+    final dense = FlareConversationRow.denseIn(context);
+    final avatar = dense
+        ? FlareSizes.avatarSize
+        : FlareSizes.componentConversationAvatarMobileSize;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < widget.rows; i++)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FlareSizes.spacingLg,
-              vertical: FlareSizes.spacingSm,
+            padding: EdgeInsets.symmetric(
+              horizontal: dense ? FlareSizes.spacing2md : FlareSizes.spacingLg,
+              vertical: dense ? 11 : 12.5,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _block(colors, width: 44, height: 44, circle: true),
-                const SizedBox(width: FlareSizes.spacingMd),
+                _block(colors, width: avatar, height: avatar, circle: true),
+                SizedBox(width: dense ? 11 : FlareSizes.spacing2md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const SizedBox(height: 4),
-                      _line(colors, 0.42, 11),
-                      const SizedBox(height: 8),
-                      _line(colors, 0.68, 11),
+                      const SizedBox(height: 7),
+                      _line(colors, 0.42, 12),
+                      const SizedBox(height: 11),
+                      _line(colors, 0.68, 10),
                     ],
                   ),
-                ),
-                const SizedBox(width: FlareSizes.spacingMd),
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: _block(colors, width: 34, height: 11),
                 ),
               ],
             ),

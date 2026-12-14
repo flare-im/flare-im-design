@@ -1,23 +1,37 @@
 package com.flare.im.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+
+internal data class ComposerToolColors(val glyph: Color, val fill: Color)
+
+internal fun composerToolColors(key: FlareIconControlSpec, compact: Boolean, colors: FlareColors): ComposerToolColors {
+    val open = !compact && key.enabled && key.checked == true &&
+        (key.id == "emoji" || key.id == "more" || key.id == "richText")
+    val glyph = when {
+        !key.enabled -> colors.textDisabled
+        !open && ((key.checked == true && key.id != "more") || key.icon == "collapse") -> colors.primary
+        else -> colors.textSecondary
+    }
+    return ComposerToolColors(glyph, if (open) colors.bgHover else Color.Transparent)
+}
 
 @Composable
 internal fun ComposerTool(
@@ -26,17 +40,11 @@ internal fun ComposerTool(
     modifier: Modifier = Modifier,
     action: () -> Unit,
 ) {
-    val colors = flareColors()
+    val colors = composerToolColors(key, compact, flareColors())
     val glyph: @Composable () -> Unit = {
-        val size = if (compact) FlareSizes.iconSizeLg else FlareSizes.iconSizeMd
-        val tint = when {
-            !key.enabled -> colors.textDisabled
-            key.checked == true -> colors.primaryText
-            else -> colors.textSecondary
-        }
-        Icon(flareIconVector(key.icon), key.label, Modifier.size(size), tint = tint)
+        Icon(flareIconVector(key.icon), key.label, Modifier.size(FlareSizes.iconSizeMd), tint = colors.glyph)
     }
-    val button = modifier.size(if (compact) FlareSizes.touchTargetMin else FlareSizes.componentComposerToolbarIcon)
+    val button = modifier.composerKeySize(compact).background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
     val checked = key.checked
     if (checked == null) IconButton(onClick = action, enabled = key.enabled, modifier = button, content = glyph)
     else IconToggleButton(checked, { action() }, modifier = button, enabled = key.enabled, content = glyph)
@@ -45,6 +53,7 @@ internal fun ComposerTool(
 @Composable
 internal fun ComposerTools(
     compact: Boolean,
+    inline: Boolean,
     panels: ComposerPanels,
     keys: List<FlareIconControlSpec>,
     recentEmojiKeys: List<String>,
@@ -73,7 +82,7 @@ internal fun ComposerTools(
         block?.invoke()
     }
     fun toggle(key: FlareIconControlSpec, panel: ComposerPanel) {
-        if (compact || panel is ComposerPanel.Mention) dismissKeyboard()
+        if (inline || panel is ComposerPanel.Mention) dismissKeyboard()
         if (key.checked == true) panels.dismiss() else panels.active = panel
     }
     val row: @Composable () -> Unit = {
@@ -104,15 +113,11 @@ internal fun ComposerTools(
         FlareComposerSendButton(active = canSend, label = if (editing) flareStrings().composerSaveEdit else null, onSend = onSend)
     }
     if (compact) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val free = maxWidth - FlareSizes.touchTargetMin * (keys.size + 1)
-            val inset = (free / 2).coerceIn(0.dp, FlareSizes.spacing2sm)
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = inset),
-                horizontalArrangement = if (keys.isEmpty()) Arrangement.End else Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) { row() }
-        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = if (keys.isEmpty()) Arrangement.End else Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) { row() }
     } else {
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { row() }
     }

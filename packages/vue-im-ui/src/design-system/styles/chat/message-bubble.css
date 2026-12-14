@@ -1,15 +1,15 @@
 /* 消息行 / 气泡展示（Flare IM token 驱动） */
 
+/* Every message is its own row (spec/message-grouping-vectors.json): no runs, 14 between rows (the margins of
+   neighbouring rows collapse), the sender name 4 above its bubble. */
 .message-row {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--flare-size-spacing-xs);
   min-width: 0;
   max-width: 100%;
-  padding: var(--flare-size-component-message-row-padding-block) 0;
-  /* Tight default so consecutive same-sender messages read as one group. */
-  margin-bottom: 0;
+  margin-block: var(--flare-size-spacing-2md);
 }
 
 /* The mark a located row wears, so the reader can see which row the jump landed
@@ -52,10 +52,6 @@
   }
 }
 
-.message-row--group-end {
-  margin-bottom: var(--flare-size-component-message-group-gap);
-}
-
 /* One-shot entrance for a just-arrived message (sent/received now). Gated by
    MessageList so virtualized re-mounts on scroll never replay it. */
 @keyframes im-bubble-enter {
@@ -80,12 +76,6 @@
   }
 }
 
-/* A clear breath before a new sender's run (any sender); continuations above
-   stay tight — so runs group visually and different senders separate. */
-.message-row--group-start:not(.message-row--system) {
-  padding-top: var(--flare-size-component-message-group-start-padding);
-}
-
 .message-row--self {
   align-items: flex-end;
 }
@@ -94,14 +84,19 @@
   align-items: flex-start;
 }
 
-/* 头像槽 = 头像 + 一个 spacing-sm 的缝,四端同一算式(原生:avatar + spacingSm)。
-   所有宽度一个值:三个原生端只有一种头像尺寸,Vue 不再按容器宽另立 34/36 两档。 */
+/* The avatar gutter (prototype): on a pointer timeline the 35 avatar and an 11 gap; on a phone-width timeline the
+   avatar sits centred in a 44 key with a 6 gap (see the container query below). */
+.message-row {
+  --flare-message-avatar-box: var(--flare-size-component-message-avatar-size);
+  --flare-message-avatar-gap: 11px;
+}
+
 .message-row--avatar-gutter:not(.message-row--avatar-trailing):not(.message-row--system) {
-  padding-left: calc(var(--flare-size-component-message-avatar-size) + var(--flare-size-spacing-sm));
+  padding-left: calc(var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
 }
 
 .message-row--avatar-gutter.message-row--avatar-trailing:not(.message-row--system) {
-  padding-right: calc(var(--flare-size-component-message-avatar-size) + var(--flare-size-spacing-sm));
+  padding-right: calc(var(--flare-message-avatar-box) + var(--flare-message-avatar-gap));
 }
 
 .message-row--selectable {
@@ -175,10 +170,7 @@
   transform-origin: center;
 }
 
-/* 头像顶边 = 这一行内容的顶边(行的 padding-top),与三个原生端的顶对齐一致;有发送者名字行时
-   自然就贴着名字行(飞书 / Slack),不再另写一条规则往下挪。改前是四个魔数(16/24/17/25)把 34px
-   的头像底边对到单行气泡的底边 —— 一行以上的消息头像就飘在半空。40 与一条单行气泡等高
-   (9 + 一行正文 + 9),所以每个 run 的第一条消息与它的头像上下两边都齐。 */
+/* The avatar's top is the row's top, level with the sender name (or the bubble without one). */
 button.message-avatar {
   border: 0;
   padding: 0;
@@ -187,8 +179,8 @@ button.message-avatar {
 
 .message-avatar {
   position: absolute;
-  top: var(--flare-size-spacing-sm);
-  left: 0;
+  top: calc((var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
+  left: calc((var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
   display: grid;
   place-items: center;
   width: var(--flare-size-component-message-avatar-size);
@@ -199,16 +191,23 @@ button.message-avatar {
      avatarTint util, matching FlareAvatar in the list + chat header. */
   background: var(--flare-color-bg-tertiary);
   color: var(--flare-color-text-secondary);
-  box-shadow: 0 1px 4px color-mix(in srgb, #111827 10%, transparent);
-  /* 首字母按 FlareAvatar 的比例(0.4 × 40 = 16),列表里同一个人的头像字号一致。 */
-  font-size: var(--flare-size-font-size-2xl);
+  /* 首字母按 FlareAvatar 的比例(0.4 × 35 ≈ 14),列表里同一个人的头像字号一致;字体随应用(R13),不用按钮的默认字体。 */
+  font-family: inherit;
+  font-size: var(--flare-size-font-size-lg);
   font-weight: var(--flare-size-font-weight-bold);
   line-height: 1;
 }
 
 .message-avatar--trailing {
-  right: 0;
+  right: calc((var(--flare-message-avatar-box) - var(--flare-size-component-message-avatar-size)) / 2);
   left: auto;
+}
+
+/* The key reaches the row's 44 avatar box on a phone. */
+button.message-avatar::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--flare-size-component-message-avatar-size) - var(--flare-message-avatar-box)) / 2);
 }
 
 .message-avatar img {
@@ -226,15 +225,13 @@ button.message-avatar {
   align-items: baseline;
   gap: var(--flare-size-spacing-sm);
   max-width: min(var(--flare-component-bubble-max-width), 100%);
-  padding-inline: var(--flare-size-spacing-xs);
-  color: var(--flare-color-text-tertiary);
-  font-size: var(--flare-size-font-size-xs);
-  line-height: 1.3;
+  color: var(--flare-color-message-meta-foreground);
+  font-size: var(--flare-size-font-size-md);
+  line-height: 1.48;
 }
 
 .message-meta__name {
-  color: var(--flare-color-text-secondary);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .message-row--self .message-meta {
@@ -252,24 +249,16 @@ button.message-avatar {
   transition: box-shadow var(--flare-component-motion-fast);
 }
 
-/* 气泡靠**面的色差**立住，不靠描边。
-   改前进来的一条是「和画布同色 + 1px 发丝线」：浅色 #FFFFFF 的气泡画在 #FFFFFF 的画布上、
-   暗色 #20232B 的气泡画在 #20232B 的画布上 —— 两边都是 1.00:1，那条线不是装饰，是气泡
-   唯一的轮廓。于是尾巴那块纯填充一盖上去就把线抹掉一段，出现豁口；描边和填充本来就在
-   打架。现在底色自己就是轮廓：进来的一条取 message.incoming（浅 #ECEEF2 / 暗 #2E323C，
-   比画布深一档：1.16:1 / 1.22:1；原先的 tertiary 1.12:1 在原生端铺 bg.secondary 的画布上
-   只剩 1.05:1，同一个人连发的几条连成一片），画布留在 primary（四端同一张），尾巴与气泡
-   同一种填充，接缝无处可露。发出去的一条本来就是实色紫，
-   三个原生端也从来没给它描过边 —— 这次一并去掉，四端同一套画法。 */
+/* 气泡靠**面的色差**立住，不靠描边，也不靠阴影（spec/message-surface-vectors.json palette.canvas）：
+   进来的一条是白色 message.incoming，画在灰色 message.canvas 的时间线上（暗色同理）。
+   每个气泡都有尾角：挨着头像的那个顶角取 radius.bubbleTail，其余取 radius.bubble。 */
 .message-bubble:not(.message-bubble--chromeless-media) {
-  --flare-component-bubble-tail-fill: var(--flare-color-message-incoming-background);
-
-  padding: var(--flare-size-component-message-bubble-padding-block-compact) var(--flare-size-component-bubble-padding-x);
+  padding: var(--flare-size-component-bubble-padding-y) var(--flare-size-component-bubble-padding-x);
   border: 0;
-  border-radius: var(--flare-size-radius-bubble) var(--flare-size-radius-bubble)
-    var(--flare-size-radius-bubble) var(--flare-size-radius-bubble-tail);
-  background: var(--flare-component-bubble-tail-fill);
-  box-shadow: var(--flare-shadow-sm);
+  border-radius: var(--flare-size-radius-bubble-tail) var(--flare-size-radius-bubble)
+    var(--flare-size-radius-bubble) var(--flare-size-radius-bubble);
+  background: var(--flare-color-message-incoming-background);
+  box-shadow: none;
   outline: none;
 }
 
@@ -281,9 +270,8 @@ button.message-avatar {
 }
 
 .message-bubble.message-bubble-self:not(.message-bubble--chromeless-media) {
-  --flare-component-bubble-tail-fill: var(--flare-color-message-outgoing-background);
-  border-radius: var(--flare-size-radius-bubble) var(--flare-size-radius-bubble)
-    var(--flare-size-radius-bubble-tail) var(--flare-size-radius-bubble);
+  border-radius: var(--flare-size-radius-bubble) var(--flare-size-radius-bubble-tail)
+    var(--flare-size-radius-bubble) var(--flare-size-radius-bubble);
   color: var(--flare-color-message-outgoing-foreground);
   background: var(--flare-color-message-outgoing-background);
   box-shadow: none;
@@ -312,8 +300,9 @@ button.message-avatar {
   }
 }
 
-.message-bubble--file:not(.message-bubble--chromeless-media) {
-  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-md);
+/* A voice note sits in a tight bubble around its 44 keys (prototype padding 4 7). */
+.message-bubble--audio:not(.message-bubble--chromeless-media) {
+  padding: var(--flare-size-spacing-xs) 7px;
 }
 
 .message-bubble--rich_text:not(.message-bubble--chromeless-card):not(.message-bubble--chromeless-media),
@@ -328,42 +317,7 @@ button.message-avatar {
   width: 100%;
 }
 
-.message-row--group-end:not(.message-row--self) .message-bubble:not(.message-bubble--chromeless-media) {
-  border-bottom-left-radius: 7px;
-}
-
-.message-row--self.message-row--group-end .message-bubble.message-bubble-self:not(.message-bubble--chromeless-media) {
-  border-bottom-right-radius: 7px;
-}
-
-.message-row--avatar-gutter.message-row--group-end:not(.message-row--self) .message-bubble:not(.message-bubble--chromeless-media)::after {
-  content: "";
-  position: absolute;
-  left: -9px;
-  bottom: -1px;
-  z-index: 0;
-  width: 18px;
-  height: 15px;
-  background: var(--flare-component-bubble-tail-fill);
-  clip-path: path("M18 1 C14 7 9 10 0 12 C5 15 13 15 18 9 Z");
-  pointer-events: none;
-}
-
-.message-row--self.message-row--group-end .message-bubble.message-bubble-self:not(.message-bubble--chromeless-media)::after {
-  content: "";
-  position: absolute;
-  right: -9px;
-  bottom: -1px;
-  z-index: 0;
-  width: 18px;
-  height: 15px;
-  background: var(--flare-component-bubble-tail-fill);
-  clip-path: path("M0 1 C4 7 9 10 18 12 C13 15 5 15 0 9 Z");
-  pointer-events: none;
-}
-
 .message-row--failed .message-bubble:not(.message-bubble--chromeless-media) {
-  --flare-component-bubble-tail-fill: var(--flare-color-message-failed-background);
   color: var(--flare-color-message-failed-foreground);
   /* 失败是唯一还描边的状态：它要在一眼扫过时从一列正常气泡里跳出来，
      而这条边是红的、有语义，不是用来补轮廓的发丝线。 */
@@ -376,48 +330,6 @@ button.message-avatar {
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-}
-
-.message-bubble--audio-with-action {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--flare-size-spacing-xs);
-}
-
-.message-bubble--audio-with-action > :is(.message-meta-row, .message-upload-progress) {
-  grid-column: 1 / -1;
-}
-
-.message-voice-action {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--flare-size-radius-md);
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-
-.message-voice-action:not(:disabled):hover,
-.message-voice-action--folder {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
-
-.message-voice-action:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.message-voice-action:disabled {
-  cursor: default;
-}
-
-.message-voice-action--downloading .n-icon {
-  animation: im-media-download-spin 900ms linear infinite;
 }
 
 .message-bubble-footer {
@@ -634,123 +546,37 @@ button.message-avatar {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .message-voice-action--downloading .n-icon {
-    animation: none;
-  }
-}
 
-.message-menu-anchor.has-reactions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: fit-content;
-}
-
-.message-row--self .message-menu-anchor.has-reactions {
-  align-items: flex-end;
-}
-
-.message-reactions {
-  /* Let the surface determine the width, with a little room on very small bubbles.
-     The entire list of reactions cannot stretch a content-sized card. */
-  --reaction-footer-chip-width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-spacing-xs));
-  --reaction-footer-meta-width: var(--flare-size-layout-touch-target-min);
-  contain: inline-size;
-  contain-intrinsic-inline-size: calc(var(--reaction-footer-chip-width) + var(--reaction-footer-meta-width));
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin-block-start: var(--flare-size-spacing-xs);
-}
-
-.message-reactions--two-chips {
-  contain-intrinsic-inline-size: calc(2 * var(--reaction-footer-chip-width) + var(--reaction-footer-meta-width));
-}
-
-.message-row--self .message-reactions {
-  /* Reserve the extra space a delivery indicator uses next to the time. */
-  --reaction-footer-meta-width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-icon-size-md));
-  justify-content: flex-end;
-}
-
-.message-reactions > footer.message-meta-row {
-  flex: 0 0 auto;
-  align-self: flex-start;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  min-height: var(--flare-reaction-pill-height);
-  white-space: normal;
-  color: var(--flare-color-message-meta-foreground);
-}
-
-.message-row--self .message-reactions > .message-meta-row {
-  margin-inline-start: 0;
-}
-
-.message-reactions .message-meta-row > *,
-.message-reactions .message-meta-row .status-failed {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--flare-reaction-pill-height);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* The other placements may use hit slop. Here every touch target reserves
-   its own box so the retry and receipt buttons cannot cover a pill. */
-.message-reactions button.message-meta-row__summary::after,
-.message-reactions button.message-meta-row__retry::after,
-.message-reactions button.status-failed::before {
-  content: none;
-}
-
-@media (pointer: coarse) {
-  .message-reactions .message-meta-row button {
-    box-sizing: border-box;
-    min-width: var(--flare-size-layout-touch-target-min);
-    min-height: var(--flare-size-layout-touch-target-min);
-    padding-block-end: calc(var(--flare-size-layout-touch-target-min) - var(--flare-reaction-pill-height));
-  }
-}
-
-.message-row--system,
-.message-row--recalled {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  align-items: center;
-  width: 100%;
-}
-
-.message-row--system .message-bubble-host,
-.message-row--system .message-reactions,
-.message-row--recalled .message-reactions {
-  align-items: center;
-  align-self: center;
-  justify-content: center;
-  margin-inline: auto;
-}
-
-/* 时间戳与状态跟在正文右侧，而不是自己另起一行。
-   气泡里是两个兄弟：`.message-bubble-body`（正文）和 `footer.message-meta-row`。
-   气泡原本是块级，于是每条消息的时间戳都独占一行 —— 实测一条两行的中文消息
-   42px 正文 + 16px 时间戳 + 内距 = 79px，约四分之一高度花在只写着「21:15」的一行上。
-   时间线是这个产品看得最多的一屏。只对纯文本开：媒体和卡片各有自己的排版。 */
+/* 时间戳与状态跟在正文最后一行的行尾，而不是自己另起一行（spec C2 inline，原型 .ux-meta 的 float，Flutter 的
+   inlineMeta）。正文用满气泡宽度：meta 浮在末行行尾，末行放不下就落到下一行行尾 —— 带置顶、「已编辑」的宽 meta
+   也不再把正文挤成一条窄栏（D13）。为此正文到末段一路是行内的；更早的段落、引用卡片仍是块。
+   只对纯文本开：媒体和卡片各有自己的排版。 */
 .message-bubble--inline-meta {
+  display: inline-block;
+}
+
+/* Text that ends in a paragraph: inline down to that paragraph, so the floated meta joins its last line. */
+.message-bubble--inline-meta:not([data-block-ending]) > .message-bubble-body,
+.message-bubble--inline-meta:not([data-block-ending]) > .message-bubble-body > .im-content-view,
+.message-bubble--inline-meta:not([data-block-ending]) .fm-text,
+.message-bubble--inline-meta:not([data-block-ending]) .fm-text > div,
+.message-bubble--inline-meta:not([data-block-ending]) .fm-text > div > p:last-child,
+.message-bubble--inline-meta:not([data-block-ending]) .fm-text > p {
+  display: inline;
+}
+
+/* Text that ends in a list, a code block or a quote: the meta sits beside that block, bottom-aligned
+   (its start margin is the gap; a flex item does not float). */
+.message-bubble--inline-meta[data-block-ending] {
   display: inline-flex;
   align-items: flex-end;
-  gap: var(--flare-size-spacing-sm);
 }
 
-.message-bubble--inline-meta > .message-bubble-body {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.message-bubble--inline-meta > .message-meta-row {
-  flex: 0 0 auto;
-  margin-inline-start: 0;
+/* Override MessageMeta's scoped auto margin even when its stylesheet loads last. */
+.message-bubble.message-bubble--inline-meta > .message-meta-row {
+  float: inline-end;
+  margin-block-start: calc(var(--flare-text-message-font-size) * var(--flare-text-message-line-height) - var(--flare-text-caption-font-size) * var(--flare-text-caption-line-height));
+  margin-inline-start: var(--flare-size-spacing-md);
 }
 
 .bubble-inline-status {
@@ -819,10 +645,6 @@ button.message-avatar {
   align-items: flex-start;
 }
 
-.message-bubble.message-bubble--chromeless-card::after {
-  display: none !important;
-}
-
 /* A card is its own surface (spec/message-surface-vectors.json): the time and the receipt go under it, at the
    trailing edge in the timeline's palette, the same place as under a picture — never over the card's controls.
    A failure shows the "Failed to send. Retry" key here instead of painting a red bubble around the card. */
@@ -848,16 +670,6 @@ button.message-avatar {
   box-shadow: none !important;
 }
 
-.message-row--self .message-bubble.message-bubble--chromeless-media {
-  border-top-left-radius: var(--flare-size-radius-bubble);
-  border-top-right-radius: var(--flare-size-radius-bubble-tail);
-}
-
-.message-row:not(.message-row--self) .message-bubble.message-bubble--chromeless-media {
-  border-top-left-radius: var(--flare-size-radius-bubble-tail);
-  border-top-right-radius: var(--flare-size-radius-bubble);
-}
-
 .message-bubble-self .message-status-bubble-overlay {
   position: absolute;
   right: 1px;
@@ -873,30 +685,30 @@ button.message-avatar {
   opacity: 1;
 }
 
-/* System and recall notices are a quiet chip, the same as the native kits' notice line: no border,
+/* System and recall notices are one plain centred caption line (the prototype's notice): no chip, border,
    shadow or bold weight, so a notice never outranks the messages around it. */
 .message-recalled-hint {
   width: max-content;
   max-width: min(78%, 520px);
-  margin: var(--flare-size-spacing-sm) auto var(--flare-size-spacing-2sm);
-  padding: 3px var(--flare-size-spacing-md);
-  border-radius: var(--flare-component-radius-pill);
-  color: var(--flare-color-text-tertiary);
-  background: var(--flare-color-bg-tertiary);
-  font-size: var(--flare-size-font-size-sm);
-  line-height: 1.45;
+  margin: 0 auto;
+  color: var(--flare-color-message-meta-foreground);
+  font-size: var(--flare-text-caption-font-size);
+  line-height: var(--flare-text-caption-line-height);
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 @container flare-timeline (max-width: 899px) {
-  .message-bubble-host {
-    width: fit-content;
-    max-width: min(var(--flare-component-bubble-max-width), calc(100% - var(--flare-component-message-tail-space)));
+  /* Phone width: 44 avatar keys 6 from the bubble, and message text in the phone role (16 / 1.55). */
+  .message-row {
+    --flare-message-avatar-box: var(--flare-size-layout-touch-target-min);
+    --flare-message-avatar-gap: 6px;
+    --flare-text-message-font-size: var(--flare-text-message-mobile-font-size);
+    --flare-text-message-line-height: var(--flare-text-message-mobile-line-height);
   }
 
-  .message-row--self:not(.message-row--system) {
-    padding-right: var(--flare-component-message-tail-space);
+  .message-bubble-host {
+    width: fit-content;
   }
 
   .message-row--selectable:not(.message-row--self):not(.message-row--system):not(.message-row--recalled) {
@@ -932,19 +744,5 @@ button.message-avatar {
 
   .message-row--selectable .message-select {
     left: var(--flare-size-spacing-lg);
-  }
-
-  .message-bubble-host--toolbar-beside:hover .message-bubble:not(.message-bubble--chromeless-media):not(.message-bubble--chromeless-card):not(.message-bubble-self),
-  .message-bubble-host--toolbar-beside:focus-within .message-bubble:not(.message-bubble--chromeless-media):not(.message-bubble--chromeless-card):not(.message-bubble-self) {
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, #ffffff 7%, transparent),
-      0 2px 8px rgba(17, 19, 24, 0.06),
-      0 0 0 1px color-mix(in srgb, var(--flare-color-primary) 10%, transparent);
-  }
-
-  /* Hover feedback must not move the bubble beneath the pointer. */
-  .message-bubble-host--toolbar-beside:hover .message-bubble.message-bubble-self:not(.message-bubble--chromeless-media):not(.message-bubble--chromeless-card),
-  .message-bubble-host--toolbar-beside:focus-within .message-bubble.message-bubble-self:not(.message-bubble--chromeless-media):not(.message-bubble--chromeless-card) {
-    box-shadow: var(--flare-component-bubble-glow);
   }
 }

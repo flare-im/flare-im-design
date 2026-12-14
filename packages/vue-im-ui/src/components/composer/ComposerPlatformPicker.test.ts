@@ -32,6 +32,24 @@ afterEach(() => {
 });
 
 describe("the composer and the platform pickers", () => {
+  it.each([
+    ["CANCELLED", undefined], ["UNSUPPORTED", "unavailable"], ["PERMISSION_DENIED", "unavailable"], ["FAILED", "failed"],
+  ] as const)("camera %s is distinct from a successful capture", async (code, reason) => {
+    const composer = setup({ pickImages: async () => platformErr(code) }, { activePanel: "more" });
+    await composer.get('[data-action-id="camera"]').trigger("click");
+    await flushPromises();
+    expect(composer.emitted("camera-error")).toEqual(reason ? [[reason]] : undefined);
+    expect(composer.emitted("files-drop")).toBeUndefined();
+  });
+
+  it("reports a captured but unreadable file without passing it to the send sheet", async () => {
+    const composer = setup({ pickImages: async () => platformOk([{ name: "photo.jpg", file: new File([], "photo.jpg") }]) }, { activePanel: "more" });
+    await composer.get('[data-action-id="camera"]').trigger("click");
+    await flushPromises();
+    expect(composer.emitted("camera-error")).toEqual([["failed"]]);
+    expect(composer.emitted("files-drop")).toBeUndefined();
+  });
+
   it("offers the video picker through the attachment menu on desktop", async () => {
     const file = new File(["video"], "clip.mp4", { type: "video/mp4" });
     const pickFiles = vi.fn(async () => platformOk([{ name: file.name, file }]));

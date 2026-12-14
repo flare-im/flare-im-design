@@ -14,19 +14,16 @@ Widget _pressHost(Widget child, {bool reduceMotion = false}) => MaterialApp(
   ),
 );
 
-Color? _fill(WidgetTester tester, Type type) =>
-    (tester
-                .widget<AnimatedContainer>(
-                  find
-                      .descendant(
-                        of: find.byType(type),
-                        matching: find.byType(AnimatedContainer),
-                      )
-                      .first,
-                )
-                .decoration!
-            as BoxDecoration)
-        .color;
+BoxDecoration _decoration(WidgetTester tester, Type type) {
+  final surface = find.descendant(
+    of: find.byType(type),
+    matching: find.byType(AnimatedContainer),
+  );
+  return tester.widget<AnimatedContainer>(surface.first).decoration!
+      as BoxDecoration;
+}
+
+Color? _fill(WidgetTester tester, Type type) => _decoration(tester, type).color;
 
 double _scale(WidgetTester tester, Type type) => tester
     .widget<AnimatedScale>(
@@ -45,6 +42,24 @@ Future<TestGesture> _hold(WidgetTester tester, Type type) async {
 }
 
 void main() {
+  testWidgets('only the empty state changes a large action’s corners', (
+    tester,
+  ) async {
+    const button = FlareButton(label: 'Add', size: FlareControlSize.lg);
+    await tester.pumpWidget(_pressHost(button));
+    expect(
+      _decoration(tester, FlareButton).borderRadius,
+      BorderRadius.circular(FlareSizes.radiusLg),
+    );
+    await tester.pumpWidget(
+      _pressHost(const FlareEmptyState(title: 'Empty', actions: [button])),
+    );
+    expect(
+      _decoration(tester, FlareButton).borderRadius,
+      BorderRadius.circular(FlareSizes.radiusMd),
+    );
+  });
+
   testWidgets(
     'a long inline label wraps inside a narrow parent at large text size',
     (tester) async {

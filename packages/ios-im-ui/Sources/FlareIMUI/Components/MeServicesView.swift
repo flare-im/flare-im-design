@@ -5,7 +5,7 @@ import SwiftUI
 public struct MeServicesView: View {
     private let services: FlareMeServices
     private let onSelect: (FlareSettingsItem) -> Void
-    private let onAll: () -> Void
+    private let onAll: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.flareAppStrings) private var strings
     @Environment(\.flareBrandTheme) private var brand
@@ -19,6 +19,13 @@ public struct MeServicesView: View {
         self.onAll = onAll
     }
 
+    /// In the service center the same shortcuts have a separate title and no directory link.
+    public init(directory: FlareMeServices, onSelect: @escaping (FlareSettingsItem) -> Void) {
+        services = directory
+        self.onSelect = onSelect
+        onAll = nil
+    }
+
     static func stacks(_ size: DynamicTypeSize) -> Bool {
         size >= .xxxLarge
     }
@@ -26,20 +33,21 @@ public struct MeServicesView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: brand)
         VStack(spacing: .zero) {
-            if services.heading {
+            if services.heading || onAll == nil {
                 heading(colors)
             }
-            if !services.heading || Self.stacks(typeSize) {
+            if (!services.heading && onAll != nil) || Self.stacks(typeSize) {
                 SettingsListView(sections: [.init(items: services.items)], onSelect: onSelect, scrollable: false)
             } else {
-                HStack(alignment: .top, spacing: FlareSizes.spacingXs) {
+                HStack(alignment: .top, spacing: .zero) {
                     ForEach(services.items) { item in
                         shortcut(item, colors)
                     }
+                    ForEach(services.items.count..<3, id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity).frame(height: 0).accessibilityHidden(true)
+                    }
                 }
-                .padding(FlareSizes.spacingSm)
-                .flareGroupedCard(colors, dark: scheme == .dark)
-                .padding(.horizontal, FlareSizes.spacingMd)
+                .padding(.bottom, FlareSizes.spacingSm)
             }
         }
     }
@@ -49,46 +57,50 @@ public struct MeServicesView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: .zero))
             : AnyLayout(HStackLayout(spacing: FlareSizes.spacingSm))
         return layout {
-            Text(strings.meServicesHeading)
-                .font(.system(size: labelSize, weight: .medium))
+            Text(onAll == nil ? strings.meFrequentServices : strings.meServicesHeading)
+                .font(FlareTextRoles.section.font)
                 .foregroundColor(colors.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            if services.all {
+            if services.all, let onAll {
                 Button(action: onAll) {
-                    HStack(spacing: FlareSizes.spacingXs) {
+                    HStack(spacing: .zero) {
                         Text(strings.meAllServices).font(.system(size: labelSize))
-                        IconView("chevron-right", size: FlareSizes.iconSizeSm, color: colors.textSecondary)
+                        IconView("chevron-right", size: FlareSizes.iconSizeXs, color: colors.primaryText)
                             .accessibilityHidden(true)
                     }
-                    .foregroundColor(colors.textSecondary)
-                    .frame(minHeight: FlareSizes.touchTarget)
+                    .foregroundColor(colors.primaryText)
+                    .frame(minHeight: FlareSizes.touchTargetMin)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(strings.meAllServices)
             }
         }
-        .padding(.horizontal, FlareSizes.spacingLg)
+        .padding(.horizontal, FlareSizes.controlPadXMd)
+        .frame(minHeight: 34)
     }
 
     private func shortcut(_ item: FlareSettingsItem, _ colors: FlareColors) -> some View {
         Button { onSelect(item) } label: {
-            VStack(spacing: FlareSizes.spacingXs) {
-                IconView(item.icon ?? "plugin", size: FlareSizes.iconSizeLg, color: colors.primaryText)
-                    .accessibilityHidden(true)
+            VStack(spacing: .zero) {
+                FlareIconTile(item.icon ?? "plugin", tone: item.tile, size: .quick)
+                    .padding(.bottom, FlareSizes.spacingSm)
                 Text(item.label)
-                    .font(.system(size: labelSize, weight: .medium))
+                    .font(.system(size: labelSize))
                     .foregroundColor(colors.textPrimary)
                     .multilineTextAlignment(.center)
+                    .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if let tag = item.tag {
-                    PluginBadgeView(badge: PluginBadge(text: tag, tone: .warning), lineLimit: nil)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(tag).font(.system(size: FlareSizes.fontSizeXs))
+                        .foregroundColor(colors.textTertiary)
+                        .lineLimit(1)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: FlareSizes.touchTarget)
-            .padding(.vertical, FlareSizes.spacingSm)
+            .padding(.horizontal, FlareSizes.spacingXs)
+            .padding(.vertical, FlareSizes.spacing2xs)
+            .frame(maxWidth: .infinity, minHeight: FlareSizes.touchTargetMin)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

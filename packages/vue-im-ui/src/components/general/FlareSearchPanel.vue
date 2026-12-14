@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import FlareSearchBar from './FlareSearchBar.vue';
 import FlareFilterTabs, { type FlareFilterTabOption } from './FlareFilterTabs.vue';
 import FlareActionMenu from './FlareActionMenu.vue';
@@ -11,25 +11,21 @@ import type { FlareSearchResultItem, FlareSearchResultGroup } from '../../shared
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 
 /**
- * Search with filters: a search bar, ONE compact row of result types (plus a trailing time-range
- * capsule that opens a menu — anchored on desktop, a bottom sheet on a phone), and the
- * results. The host runs the search and reports it back through `snapshot`. Typing searches after a
- * short pause (never while an IME is composing); Enter, clearing, a type or a time range searches at
- * once. With nothing typed and the first type and no time range chosen the panel rests idle.
+ * The host runs the search and supplies its snapshot. A short pause submits new words outside IME
+ * composition. Return and filter changes submit immediately. Hosts can flush a pending draft before
+ * leaving for a result and restore the selected row and scroll offset when the panel reopens.
  *
- * `layout="page"` is the panel as a whole page (a phone's search screen, a search dialog): the field and
- * the type row do not scroll — only the results under their hairline do, and a new query's results
- * start at the top — and the panel owns the page gutter and the safe areas, with result rows running
- * edge to edge. Give it a height: a non-scrolling screen does; a FlareBottomSheet only caps its own, so
- * inside one wrap the panel in a box with a height, or a centred dialog re-centres — and the field jumps —
- * with every change in the number of results. A host that listens to `cancel` gets the search bar's own
- * way out beside the field (取消). The `idle` slot replaces the idle line and is handed `search(term)`,
- * which searches for a term at once and puts the caret back in the field, and `focusField()` for a slot
- * action that removes what was focused (clearing recent searches); put `v-if` on the `<template #idle>`
- * itself, because a slot that renders nothing still replaces the idle line.
+ * A page or palette needs a bounded height so only the results scroll. In a FlareBottomSheet give
+ * the panel a fixed-height parent to prevent the field jumping as the result count changes.
+ * Return in the palette opens the marked result. Listening to cancel adds the bar's own exit key.
+ * The idle slot provides search(term) and focusField() for custom actions. Put v-if on the slot
+ * itself because an empty slot still replaces the default idle line.
  */
 const props = withDefaults(defineProps<{
   snapshot: FlareSearchSnapshot;
+  selectedItem?: FlareSearchResultItem;
+  idleGroups?: FlareSearchResultGroup[];
+  initialScrollTop?: number;
   filters: Record<string, string>;
   searchText?: string;
   idleText?: string;
@@ -37,8 +33,8 @@ const props = withDefaults(defineProps<{
   timeRangeText?: string;
   /** Put the caret in the search field when the panel opens. */
   autofocus?: boolean;
-  /** `inline` (default) sits inside a padded surface; `page` pins its head and owns the gutters. */
-  layout?: "inline" | "page";
+  /** `inline` (default) sits inside a padded surface; `page` and `palette` pin their head and own the gutters. */
+  layout?: "inline" | "page" | "palette";
   /**
    * A type or a time range alone is not a search: the panel rests idle until something is typed. For a
    * search across kinds (联系人 / 群聊 / 聊天记录), where "every contact" is the contact list's job. Off
@@ -47,6 +43,8 @@ const props = withDefaults(defineProps<{
   requireQuery?: boolean;
   /** The remote lookup row of FlareSearchResults (查找用户或群号), drawn while the host listens for `lookup`. */
   lookupText?: string;
+  /** The lookup row's second line (用当前关键词在线查找). */
+  lookupHint?: string;
   /** Replaces the no-results hint (FlareSearchResults `emptyText`). */
   emptyText?: string;
 }>(), { timeRanges: () => [], autofocus: false, layout: "inline", requireQuery: false });
@@ -58,7 +56,7 @@ const strings = computed(() => ({
   typeText: t("searchPanel.type"),
   searching: t("searchPanel.searching"),
 }));
-const emit = defineEmits<{ search: [criteria: FlareSearchCriteria]; open: [item: FlareSearchResultItem]; viewAll: [kind: FlareSearchResultGroup['kind']]; cancel: []; lookup: [] }>();
+const emit = defineEmits<{ search: [criteria: FlareSearchCriteria]; open: [item: FlareSearchResultItem]; viewAll: [kind: FlareSearchResultGroup['kind']]; cancel: []; lookup: []; idle: [criteria: FlareSearchCriteria] }>();
 // Leaving search already has an owner: the bar draws its cancel key for a host that listens. The panel
 // passes the listener through only when its own host listens, so a panel inside a page with a back
 // button does not grow a second way out.
@@ -110,12 +108,17 @@ const waiting = computed(() => !idle.value && (!current.value || props.snapshot.
 // The last results stay on screen while the next query runs, so typing does not blank the list.
 const shown = ref<{ groups: FlareSearchResultGroup[]; query: string } | null>(null);
 const body = ref<HTMLElement | null>(null);
-let shownFor: FlareSearchCriteria | null = null;
+defineExpose({
+  scrollOffset: () => body.value?.scrollTop ?? 0,
+  flushPendingSearch() { if (timer !== undefined) submit(); },
+});
+onMounted(() => { if (body.value && props.initialScrollTop) body.value.scrollTop = props.initialScrollTop; });
+let shownFor: FlareSearchCriteria = props.snapshot.criteria;
 watch(() => props.snapshot, (snapshot) => {
   if (snapshot.state === 'success') {
     shown.value = { groups: snapshot.groups, query: snapshot.criteria.query };
     // Another query's results start at the top (the page layout scrolls its own body).
-    if (!shownFor || !sameSearchCriteria(shownFor, snapshot.criteria)) void nextTick(() => { if (body.value) body.value.scrollTop = 0; });
+    if (!sameSearchCriteria(shownFor, snapshot.criteria)) void nextTick(() => { if (body.value) body.value.scrollTop = 0; });
     shownFor = { ...snapshot.criteria };
   }
   // A host that resets its search to idle (a closed sheet, a cancel) resets the panel with it — words
@@ -140,6 +143,12 @@ function cancelPending(): void {
 }
 onBeforeUnmount(cancelPending);
 
+function submitField(): void {
+  // Only Return opens the marked row, including a recent item while idle.
+  if (props.layout === 'palette' && current.value && !waiting.value && draft.value.trim() === submitted.value.query
+    && results.value?.openDefault()) return;
+  submit();
+}
 function submit(): void {
   cancelPending();
   const criteria: FlareSearchCriteria = { query: draft.value.trim(), filterId: filter.value, ...range.value };
@@ -147,6 +156,9 @@ function submit(): void {
   submitted.value = criteria;
   if (isIdle(criteria)) {
     shown.value = null;
+    shownFor = criteria;
+    if (body.value) body.value.scrollTop = 0;
+    emit('idle', { ...criteria });
     return;
   }
   emit('search', { ...criteria });
@@ -186,7 +198,7 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || composing.value
     || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'search') return;
-  if (waiting.value || draft.value.trim() !== shown.value?.query) return;
+  if (waiting.value || draft.value.trim() !== submitted.value.query) return;
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     const moved = results.value?.focusResult(event.key === 'ArrowDown' ? 'first' : 'last');
     if (moved) event.preventDefault();
@@ -222,15 +234,18 @@ function onViewAll(kind: FlareSearchResultGroup['kind']): void {
         :placeholder="strings.searchText"
         :loading="waiting"
         :autofocus="autofocus"
+        :appearance="layout === 'palette' ? 'palette' : 'filled'"
+        class="flare-search-panel__field"
         v-on="barListeners"
-        @submit="submit"
+        @submit="submitField"
         @clear="submit"
       />
       <div v-if="filterOptions.length > 1 || rangeTabs.length" class="flare-search-panel__filters" :class="{ 'has-range': rangeTabs.length }">
         <FlareFilterTabs
           v-if="filterOptions.length > 1"
           class="flare-search-panel__types"
-          size="sm"
+          :size="layout === 'inline' ? 'sm' : 'md'"
+          :appearance="layout === 'inline' ? 'filled' : 'quiet'"
           :model-value="filter"
           :options="filterOptions"
           :aria-label="strings.typeText"
@@ -259,14 +274,16 @@ function onViewAll(kind: FlareSearchResultGroup['kind']): void {
     <div ref="body" class="flare-search-panel__body">
       <template v-if="idle">
         <slot name="idle" :search="searchNow" :focus-field="focusField">
-          <p class="flare-search-panel__status" role="status">{{ strings.idleText }}</p>
+          <FlareSearchResults v-if="idleGroups" ref="results" :groups="idleGroups" query="" :selected-item="selectedItem"
+            :variant="layout === 'palette' ? 'palette' : 'list'" @open="emit('open', $event)" @focus-search="focusField" />
+          <p v-else class="flare-search-panel__status" role="status">{{ strings.idleText }}</p>
         </slot>
       </template>
       <FlareStatusBanner v-else-if="current && snapshot.state === 'failure'" class="flare-search-panel__banner" :text="snapshot.error || strings.idleText" tone="danger" :action-text="t('common.retry')" @action="retry" />
       <template v-else-if="shown">
         <FlareStatusBanner v-if="current && snapshot.state === 'success' && snapshot.warning" class="flare-search-panel__banner" :text="snapshot.warning" tone="warning" :action-text="t('common.retry')" @action="retry" />
         <div class="flare-search-panel__results" :aria-busy="waiting">
-          <FlareSearchResults ref="results" :groups="shown.groups" :query="shown.query" :lookup-text="lookupText" :empty-text="emptyText" v-on="resultListeners" @open="emit('open', $event)" @view-all="onViewAll" @focus-search="focusField" />
+          <FlareSearchResults ref="results" :selected-item="selectedItem" :groups="shown.groups" :query="shown.query" :lookup-text="lookupText" :lookup-hint="lookupHint" :empty-text="emptyText" :variant="layout === 'palette' ? 'palette' : 'list'" v-on="resultListeners" @open="emit('open', $event)" @view-all="onViewAll" @focus-search="focusField" />
         </div>
       </template>
       <p v-else class="flare-search-panel__status" role="status">{{ strings.searching }}</p>
@@ -283,28 +300,50 @@ function onViewAll(kind: FlareSearchResultGroup['kind']): void {
    its own (nothing passes under it) and sits over a hairline that divides the field from the results;
    the panel owns the page gutter and the insets, and the rows below take the same gutter through
    `--flare-search-gutter`, running edge to edge. */
-.flare-search-panel--page {
-  --flare-search-gutter: var(--flare-size-spacing-lg);
+.flare-search-panel--page,
+.flare-search-panel--palette {
+  --flare-search-gutter: 18px;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0;
   height: 100%;
   min-height: 0;
 }
-.flare-search-panel--page .flare-search-panel__head {
+.flare-search-panel--page .flare-search-panel__head,
+.flare-search-panel--palette .flare-search-panel__head {
   display: grid;
   gap: var(--flare-size-spacing-sm);
-  padding: max(var(--flare-size-spacing-sm), env(safe-area-inset-top)) var(--flare-search-gutter) var(--flare-size-spacing-sm);
-  border-bottom: 1px solid var(--flare-color-border-secondary);
+  padding-top: var(--flare-size-spacing-lg);
+  border-bottom: 1px solid var(--flare-color-border-primary);
 }
-.flare-search-panel--page .flare-search-panel__body {
+/* The phone page: the field 14 under the header, the types 5 above the hairline. */
+.flare-search-panel--page .flare-search-panel__head { padding-block: var(--flare-size-spacing-2md) 5px; }
+.flare-search-panel--page .flare-search-panel__field { margin-inline: var(--flare-size-spacing-lg); }
+.flare-search-panel--palette .flare-search-panel__head { gap: 0; padding-top: 0; }
+/* The head's hairline is the types' own edge; the palette spreads them wider from a deeper inset. Search types are
+   underlined by a 2px rule the width of the label, not the list filter's 22x3 bar. */
+.flare-search-panel__types.flare-filter-tabs--quiet {
+  border-block-end: 0;
+  --flare-filter-tabs-underline-width: 100%;
+  --flare-filter-tabs-underline-height: 2px;
+  --flare-filter-tabs-underline-radius: 0;
+}
+.flare-search-panel--palette .flare-search-panel__types { --flare-filter-tabs-gap: 23px; --flare-filter-tabs-inset: 20px; }
+.flare-search-panel--page .flare-search-panel__types { --flare-filter-tabs-gap: 14px; }
+.flare-search-panel--page .flare-search-panel__body,
+.flare-search-panel--palette .flare-search-panel__body {
   display: block;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-block: var(--flare-size-spacing-sm) max(var(--flare-size-spacing-sm), env(safe-area-inset-bottom));
+  padding-block: var(--flare-size-spacing-xs) max(var(--flare-size-spacing-sm), env(safe-area-inset-bottom));
 }
-.flare-search-panel--page .flare-search-panel__status { padding-inline: var(--flare-search-gutter); }
-.flare-search-panel--page .flare-search-panel__banner { margin: 0 var(--flare-search-gutter) var(--flare-size-spacing-sm); }
+.flare-search-panel--palette .flare-search-panel__body { padding-block: 0; }
+.flare-search-panel--page .flare-search-panel__status,
+.flare-search-panel--palette .flare-search-panel__status { padding-inline: var(--flare-search-gutter); }
+.flare-search-panel--page .flare-search-panel__banner,
+.flare-search-panel--palette .flare-search-panel__banner { margin: var(--flare-size-spacing-sm) var(--flare-search-gutter); }
+.flare-search-panel--page .flare-search-panel__filters,
+.flare-search-panel--palette .flare-search-panel__filters { padding-inline-end: var(--flare-size-spacing-lg); }
 /* 类型占满余下宽度并自己横滚;时间范围钉在行尾,不跟着滚走。 */
 .flare-search-panel__filters { display: flex; align-items: center; gap: var(--flare-size-spacing-sm); min-width: 0; }
 .flare-search-panel__types { flex: 1 1 auto; min-width: 0; }
@@ -313,6 +352,8 @@ function onViewAll(kind: FlareSearchResultGroup['kind']): void {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
+    /* Leave room for the 48px hit boxes above and below the two compact rows. */
+    row-gap: var(--flare-size-spacing-lg);
   }
   .flare-search-panel__filters.has-range .flare-search-panel__types { width: 100%; }
 }

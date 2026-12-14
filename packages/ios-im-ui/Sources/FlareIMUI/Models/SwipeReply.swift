@@ -25,6 +25,13 @@ enum FlareSwipeReply {
     private static let resistance: CGFloat = 0.35
     private static let dominance: CGFloat = 1.25
 
+    /// Reserve the leading edge for interactive back, even if that swipe is later cancelled.
+    /// Use the position at touch-down, before the pan has travelled far enough to begin.
+    static func acceptsStart(x: CGFloat, width: CGFloat, rtl: Bool) -> Bool {
+        let backEdgeWidth: CGFloat = 32
+        return (rtl ? width - x : x) > backEdgeWidth
+    }
+
     /// Whether a drag that is just starting is the swipe's rather than the timeline's: moving mostly sideways, by
     /// the same dominance as ``resolve(dx:dy:rtl:)``. A recognizer that declines here leaves the drag to the list's
     /// own scrolling. `dx` and `dy` are the drag's velocity (or travel) at that moment.

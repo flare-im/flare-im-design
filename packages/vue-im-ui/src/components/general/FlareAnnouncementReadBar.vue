@@ -9,7 +9,8 @@
  * 数字 —— 而且这种错不会报错，只会一直显示错误值。
  */
 import { computed, getCurrentInstance } from "vue";
-import { NButton, NIcon } from "naive-ui";
+import { NIcon } from "naive-ui";
+import FlareButton from "./FlareButton.vue";
 import { CheckmarkCircle, MegaphoneOutline } from "../../shared/icon-glyphs";
 import { useFlareI18n } from "../../shared/i18n";
 
@@ -50,23 +51,23 @@ const allRead = computed(
     </span>
 
     <div class="flare-announcement-read-bar__actions">
-      <NButton
+      <FlareButton
         v-if="!selfRead"
-        size="small"
-        type="primary"
-        text
+        size="sm"
+        appearance="text"
         @click="emit('confirm')"
       >
         {{ t("announcement.confirmRead") }}
-      </NButton>
-      <NButton
+      </FlareButton>
+      <FlareButton
         v-if="offersViewUnread && !allRead"
-        size="small"
-        text
+        size="sm"
+        variant="secondary"
+        appearance="text"
         @click="emit('viewUnread')"
       >
         {{ t("announcement.viewUnread") }}
-      </NButton>
+      </FlareButton>
     </div>
   </div>
 </template>

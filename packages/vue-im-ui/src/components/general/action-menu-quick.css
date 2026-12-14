@@ -1,0 +1,59 @@
+.flare-action-menu--anchored.flare-action-menu--quick {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: inherit;
+  overscroll-behavior: contain;
+  font-family: var(--flare-component-font-family);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: var(--flare-color-bg-primary);
+}
+.flare-action-menu--quick .flare-action-menu__item {
+  position: relative;
+  flex: none;
+  padding-block: 7px;
+  line-height: 1.4;
+  font-size: .875rem;
+  font-weight: 400;
+  color: var(--flare-color-menu-text);
+  white-space: normal;
+}
+.flare-action-menu--quick.is-below { box-shadow: 0 6px 26px -5px rgba(24, 19, 44, .15), 0 2px 6px rgba(24, 19, 44, .04); }
+.flare-action-menu--quick.is-below .flare-action-menu__item {
+  min-height: var(--flare-size-layout-touch-target);
+  font-size: 1.0625rem;
+}
+.flare-action-menu--quick .flare-action-menu__icon { color: var(--flare-color-menu-icon); }
+.flare-action-menu--quick .flare-action-menu__icon :deep(svg) { stroke-width: 1.85; }
+.flare-action-menu--quick .flare-action-menu__separator { margin: 3px var(--flare-size-spacing-2sm); }
+.flare-action-menu--quick:not(.is-sliding) .flare-action-menu__item:not(.is-disabled):is(:active, :focus-visible),
+.flare-action-menu--quick .flare-action-menu__item.is-highlighted {
+  background: var(--flare-color-bg-selected);
+  color: var(--flare-color-primary-text);
+}
+.flare-action-menu--quick:not(.is-sliding) .flare-action-menu__item:is(:active, :focus-visible) .flare-action-menu__icon,
+.flare-action-menu--quick .flare-action-menu__item.is-highlighted .flare-action-menu__icon {
+  color: inherit;
+}
+.flare-action-menu--quick:not(.is-sliding) .flare-action-menu__item:focus-visible::before,
+.flare-action-menu--quick .flare-action-menu__item.is-highlighted::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  width: 3px;
+  height: var(--flare-size-icon-size-md);
+  border-radius: var(--flare-size-radius-full);
+  background: currentColor;
+}
+:global([data-flare-theme="dark"] .flare-action-menu--anchored.flare-action-menu--quick) {
+  border-color: color-mix(in srgb, var(--flare-color-menu-icon) 29%, var(--flare-color-bg-primary));
+  box-shadow: 0 14px 50px rgb(0 0 0 / 40%);
+}
+:global([data-flare-theme="dark"] .flare-action-menu--quick.is-below) {
+  box-shadow: 0 8px 30px rgb(0 0 0 / 40%);
+}
+@media (forced-colors: active) {
+  .flare-action-menu--quick { border-color: CanvasText; }
+  .flare-action-menu--quick .flare-action-menu__item:is(:focus-visible, .is-highlighted) { outline: 2px solid Highlight; }
+}

@@ -14,16 +14,26 @@ function mountPicker(locale: "zh-CN" | "en-US", props: Record<string, unknown> =
 }
 
 describe("EmojiStickerPicker", () => {
-  it("speaks the provider locale in headings, tabs and the send button", () => {
-    const host = mountPicker("zh-CN", { canSend: true });
+  it("puts the 表情 / 贴纸 modes and a close key on top, in the provider locale", async () => {
+    const onClose = vi.fn();
+    const onUpdateActiveTab = vi.fn();
+    const host = mountPicker("zh-CN", { onClose, "onUpdate:activeTab": onUpdateActiveTab });
     expect(host.get("section.composer-emoji-sticker-panel").attributes("aria-label")).toBe("表情与贴纸");
-    expect(host.findAll(".section-heading").map((heading) => heading.text())).toContain("所有表情");
-    expect(host.get(".panel-send-btn").text()).toBe("发送");
-    const emojiTab = host.get("button.tab-btn");
-    expect(emojiTab.attributes("aria-label")).toBe("表情");
-    expect(emojiTab.attributes("aria-pressed")).toBe("true");
+    expect(host.findAll(".section-heading").map((heading) => heading.text())).toContain("全部表情");
+    const [emojiTab, stickerTab] = host.findAll(".panel-head .mode-tab");
+    expect([emojiTab!.text(), stickerTab!.text()]).toEqual(["表情", "贴纸"]);
+    expect(emojiTab!.attributes("aria-pressed")).toBe("true");
+    await stickerTab!.trigger("click");
+    expect(onUpdateActiveTab).toHaveBeenCalledWith("sticker");
+    await host.get(".panel-close").trigger("click");
+    expect(onClose).toHaveBeenCalledOnce();
     expect(host.html()).not.toMatch(/Frequently used|Default emoji|More emoji|Sticker packs/);
     host.unmount();
+  });
+
+  it("opens the catalog with 微笑, 笑哭了, 哈哈", () => {
+    expect(COMPOSER_EMOJI_ITEMS.slice(0, 3).map((item) => item.key))
+      .toEqual(["smiling_face", "face_with_tears_of_joy", "grinning_face_with_big_eyes"]);
   });
 
   it("names every emoji cell by its localized label rather than the asset key", () => {
@@ -38,12 +48,11 @@ describe("EmojiStickerPicker", () => {
     host.unmount();
   });
 
-  it("renders only controls that do something", () => {
-    const host = mountPicker("zh-CN");
-    for (const button of host.findAll(".panel-tabbar button")) {
+  it("names every control", () => {
+    const host = mountPicker("zh-CN", { activeTab: "sticker" });
+    for (const button of host.findAll(".panel-head button, .panel-packs button")) {
       expect(button.attributes("aria-label") || button.text()).toBeTruthy();
     }
-    expect(host.find(".tab-btn--plus").exists()).toBe(false);
     host.unmount();
   });
 
@@ -51,9 +60,10 @@ describe("EmojiStickerPicker", () => {
   it("searches by the Chinese name or the English key and says when nothing matches", async () => {
     const host = mountPicker("en-US");
     const search = host.get(".panel-search input");
-    // The first bundled key is `alien`, 外星人 in Chinese.
-    const alien = COMPOSER_EMOJI_ITEMS[0]!;
-    const alienLabel = host.findAll(".asset-grid--emoji button")[0]!.attributes("aria-label");
+    // `alien` is 外星人 in Chinese.
+    const alienIndex = COMPOSER_EMOJI_ITEMS.findIndex((item) => item.key === "alien");
+    const alien = COMPOSER_EMOJI_ITEMS[alienIndex]!;
+    const alienLabel = host.findAll(".asset-grid--emoji button")[alienIndex]!.attributes("aria-label");
     await search.setValue(alien.key.toUpperCase());
     expect(host.findAll(".asset-grid--emoji button").map((cell) => cell.attributes("aria-label"))).toContain(alienLabel);
     await search.setValue("外星人");

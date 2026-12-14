@@ -2,7 +2,7 @@
 //
 // 视频播放器的下载键：与图片预览一致，只在宿主接了 download 时出现；下载中显示百分比。
 import { afterEach, describe, expect, it } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h, type Component } from "vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import VideoPlayerModal from "./VideoPlayerModal.vue";
@@ -32,6 +32,25 @@ function mountPlayer(extra: Record<string, unknown>) {
 }
 
 const downloadKey = () => document.querySelector<HTMLButtonElement>('button[aria-label="下载视频"]');
+
+it("offers a localized retry after playback fails and reloads even an unchanged source", async () => {
+  const errors: string[] = [];
+  let retries = 0;
+  mountPlayer({ onLoadError: (url: string) => errors.push(url), onRetry: () => { retries++; } });
+  const video = document.querySelector("video")!;
+  video.dispatchEvent(new Event("error"));
+  await flushPromises();
+  expect(errors).toEqual(["https://example.test/clip.mp4"]);
+  const retry = document.querySelector<HTMLButtonElement>('[role="alert"] button')!;
+  expect(retry.textContent).toContain("重试");
+  retry.click();
+  await flushPromises();
+  expect(retries).toBe(1);
+  expect(document.querySelector('[role="alert"]')).toBeNull();
+  expect(document.querySelector("video")).not.toBe(video);
+  expect(document.querySelector("video")?.src).toBe(video.src);
+  expect(document.querySelector("video")?.autoplay).toBe(true);
+});
 
 it("names the dialog after the displayed video and localizes missing media", () => {
   mountPlayer({ title: "  版本演示  ", videoSrc: "" });

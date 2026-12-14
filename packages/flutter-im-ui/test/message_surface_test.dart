@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -214,6 +216,9 @@ void main() {
         final lines = paragraph
             .getBoxesForSelection(
               TextSelection(baseOffset: 0, extentOffset: text.length),
+              // Whole line boxes: the 1.55 line puts its leading outside the
+              // glyphs, and the meta aligns with the line, not the ink.
+              boxHeightStyle: ui.BoxHeightStyle.max,
             )
             .map((box) => box.toRect().shift(origin))
             .toList();
@@ -587,10 +592,38 @@ void main() {
     final bubble = tester.getSize(
       find.byKey(FlareMessageBubble.bubbleSurfaceKey),
     );
-    // 420 is a compact pane: at most 0.88 of it.
+    // 420 is a compact pane: at most 0.80 of it.
     expect(
       bubble.width,
       lessThanOrEqualTo(420 * FlareSizes.componentBubbleMaxWidthRatioCompact),
+    );
+  });
+
+  testWidgets('a phone bubble reaches 0.80 of the thread inside its 11 '
+      'gutters: about 294 at 390 (T6)', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const long = '一条足够长的消息一条足够长的消息一条足够长的消息一条足够长的消息一条足够长的消息一条足够长的消息';
+    await tester.pumpWidget(
+      _host(
+        FlareMessageBubble(
+          message: _msg(sender: 'me', content: const FlareTextContent(long)),
+          currentUserId: 'me',
+        ),
+        width: 390,
+      ),
+    );
+    final bubble = tester.getSize(
+      find.byKey(FlareMessageBubble.bubbleSurfaceKey),
+    );
+    expect(
+      bubble.width,
+      closeTo(
+        (390 - 2 * 11) * FlareSizes.componentBubbleMaxWidthRatioCompact,
+        1,
+      ),
     );
   });
 

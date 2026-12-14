@@ -34,7 +34,8 @@ public struct FlareMessageData: Identifiable {
     public let serverId: String?
     public let senderId: String
     public let senderName: String
-    public let senderAvatarURL: String?
+    /// The host may apply a newer profile image to its copy of a timeline row.
+    public var senderAvatarURL: String?
     public let content: FlareMessageContent
     public let timeLabel: String
     public let sentAtMs: Int64
@@ -46,6 +47,8 @@ public struct FlareMessageData: Identifiable {
     public let readSummary: FlareMessageReadSummary?
     public let lifecycle: FlareMessageLifecycle?
     public let edited: Bool
+    /// The pin shown beside this message's time and edit marker.
+    public let pinned: Bool
     /// Aggregated reactions shown under the bubble; empty shows none.
     public let reactions: [ReactionGroup]
     /// The message this one replies to, quoted at the top of the bubble; nil shows no quote.
@@ -66,6 +69,7 @@ public struct FlareMessageData: Identifiable {
         readSummary: FlareMessageReadSummary? = nil,
         lifecycle: FlareMessageLifecycle? = nil,
         edited: Bool = false,
+        pinned: Bool = false,
         reactions: [ReactionGroup] = [],
         replyTo: FlareReplyTarget? = nil,
         uploadProgress: Int? = nil
@@ -82,6 +86,7 @@ public struct FlareMessageData: Identifiable {
         self.readSummary = readSummary
         self.lifecycle = lifecycle
         self.edited = edited
+        self.pinned = pinned
         self.reactions = reactions
         self.replyTo = replyTo
         self.uploadProgress = uploadProgress

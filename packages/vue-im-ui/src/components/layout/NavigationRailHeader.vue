@@ -77,7 +77,9 @@ function onAction(action: FlareNavigationItem, event: MouseEvent): void {
         v-model:open="openMenus[action.id]"
         :items="[...action.menu]"
         :label="action.label"
+        :quick="action.id === newAction"
         placement="right-start"
+        :width="action.id === newAction ? undefined : '206px'"
         @select="emit('navigate', $event)"
       >
         <button
@@ -93,8 +95,8 @@ function onAction(action: FlareNavigationItem, event: MouseEvent): void {
           @mouseleave="hideTip"
           @blur="hideTip"
         >
-          <span v-if="action.id === newAction" class="flare-navigation-rail-header__new"><FlareGlyph icon="add" size="sm" /></span>
-          <FlareGlyph v-else :icon="action.icon || 'add'" />
+          <span v-if="action.id === newAction" class="flare-navigation-rail-header__new"><FlareGlyph icon="add" /></span>
+          <FlareGlyph v-else :icon="action.icon || 'add'" size="lg" />
         </button>
       </FlareActionMenu>
       <button
@@ -111,7 +113,7 @@ function onAction(action: FlareNavigationItem, event: MouseEvent): void {
         @mouseleave="hideTip"
         @blur="hideTip"
       >
-        <FlareGlyph :icon="action.icon || 'add'" />
+        <FlareGlyph :icon="action.icon || 'add'" size="lg" />
       </button>
     </template>
     <hr class="flare-navigation-rail-header__divider" />
@@ -132,7 +134,7 @@ function onAction(action: FlareNavigationItem, event: MouseEvent): void {
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: var(--flare-size-spacing-sm);
+  gap: var(--flare-size-spacing-2xs);
 }
 .flare-navigation-rail-header__identity,
 .flare-navigation-rail-header__action {
@@ -140,23 +142,25 @@ function onAction(action: FlareNavigationItem, event: MouseEvent): void {
   flex: none;
   align-items: center;
   justify-content: center;
+  width: var(--flare-size-layout-touch-target);
+  height: var(--flare-size-layout-touch-target);
   padding: 0;
   border: 0;
   color: inherit;
   background: transparent;
+  font: inherit;
   cursor: pointer;
 }
-.flare-navigation-rail-header__identity { border-radius: var(--flare-size-radius-full); }
-.flare-navigation-rail-header__action {
-  width: var(--flare-size-layout-touch-target);
-  height: var(--flare-size-layout-touch-target);
-  border-radius: var(--flare-size-radius-md);
-}
+.flare-navigation-rail-header__identity { margin-bottom: 5px; border-radius: var(--flare-size-radius-full); }
+/* A hairline keeps a light photo off the rail's ground. */
+.flare-navigation-rail-header__identity :deep(.im-avatar) { box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.05); }
+.flare-navigation-rail-header__action { border-radius: var(--flare-size-radius-card); }
+.flare-navigation-rail-header__action :deep(svg) { stroke-width: 2; }
 .flare-navigation-rail-header__identity:focus-visible,
 .flare-navigation-rail-header__action:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
-/* Actions are not destinations: no selected state, only hover and an open menu. */
-.flare-navigation-rail-header__action:not(.is-new):hover:not(:disabled),
-.flare-navigation-rail-header__action:not(.is-new).is-open { color: var(--flare-color-primary-text); background: var(--flare-color-bg-hover); }
+/* Actions are not destinations: no selected state, only hover and an open menu, which wear the same ground. */
+.flare-navigation-rail-header__action:hover:not(:disabled),
+.flare-navigation-rail-header__action.is-open { color: var(--flare-color-text-primary); background: var(--flare-color-bg-tertiary); }
 .flare-navigation-rail-header__action:disabled { opacity: var(--flare-opacity-disabled); cursor: not-allowed; }
 .flare-navigation-rail-header__new {
   display: inline-flex;
@@ -165,16 +169,15 @@ function onAction(action: FlareNavigationItem, event: MouseEvent): void {
   width: var(--flare-size-layout-navigation-rail-new-size);
   height: var(--flare-size-layout-navigation-rail-new-size);
   border-radius: var(--flare-size-radius-full);
-  color: white;
+  color: var(--flare-color-message-outgoing-foreground);
   background: var(--flare-color-primary);
 }
-.flare-navigation-rail-header__action:hover:not(:disabled) .flare-navigation-rail-header__new { background: var(--flare-color-primary-hover); }
-.flare-navigation-rail-header__action.is-open .flare-navigation-rail-header__new { background: var(--flare-color-primary-active); }
+.flare-navigation-rail-header__new :deep(svg) { stroke-width: 2.25; }
 .flare-navigation-rail-header__divider {
   width: var(--flare-size-layout-navigation-rail-divider-width);
-  margin: 0;
+  margin: 4px 0 7px;
   border: 0;
-  border-block-start: 1px solid var(--flare-color-border-primary);
+  border-block-start: 1px solid color-mix(in srgb, var(--flare-color-text-tertiary) 12%, var(--flare-color-border-primary));
 }
 .flare-navigation-rail-header__tip {
   position: fixed;

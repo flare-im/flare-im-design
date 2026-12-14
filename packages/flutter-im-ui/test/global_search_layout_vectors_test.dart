@@ -20,7 +20,7 @@ void main() {
   test('the section order is the shared one', () {
     expect(_table['sectionOrder'], [
       for (final kind in FlareSearchSectionKind.values)
-        if (kind != FlareSearchSectionKind.recent) kind.name,
+        if (kind != FlareSearchSectionKind.recentConversations) kind.name,
     ]);
   });
 
@@ -36,7 +36,7 @@ void main() {
       final got = layoutGlobalSearch(
         v['query'] as String,
         results,
-        _ids(v['recent']),
+        _ids(v['recentConversations']),
       );
       final want = v['expected'] as Map<String, dynamic>;
       expect(
@@ -49,6 +49,7 @@ void main() {
             {'kind': section['kind'], 'ids': _ids(section['ids'])},
         ],
       );
+      expect(got.quickAccess, want['quickAccess']);
       expect(got.lookup, want['lookup']);
       expect(got.localEmpty, want['localEmpty']);
     });

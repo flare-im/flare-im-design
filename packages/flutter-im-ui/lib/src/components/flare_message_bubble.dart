@@ -36,7 +36,9 @@ part 'flare_message_bubble_layout.dart';
 /// join the three that were always here, so a header never needs words of its own.
 enum FlareConversationKind { single, group, channel, ai, system }
 
-/// One message in a thread — content, sender, grouping, receipt.
+/// One message in a thread — content, sender, receipt. Every row stands alone
+/// (`spec/message-grouping-vectors.json`): its own avatar, its sender name in
+/// groups and a tail on its bubble.
 /// Spec: Message/MessageBubble (`FlareMessageBubble`). Pure/presentational:
 /// status comes from host-owned state (the core SDK's receipt projection),
 /// never a network wait.
@@ -57,9 +59,10 @@ enum FlareConversationKind { single, group, channel, ai, system }
 /// The retry and
 /// summary keys answer a tap anywhere in their `layout.touchTarget` square.
 ///
-/// The bubble is at most the pane's width (the space the row is given) times
-/// the compact or regular ratio, capped by `layout.bubbleMaxWidth`; cards keep
-/// their own width (`richCardWidth`).
+/// The bubble is at most the compact ratio of the row inside its 11 gutters on
+/// a phone-width pane (the prototype's `.phone .bubble>div{max-width:80%}`),
+/// or the regular ratio of the room beside the avatar wider, capped by
+/// `layout.bubbleMaxWidth`; cards keep their own width (`richCardWidth`).
 ///
 /// In [multiSelectMode] the content is inert and a tap anywhere on the row
 /// toggles its selection. With a fine pointer (desktop, web) a secondary click
@@ -76,7 +79,6 @@ class FlareMessageBubble extends StatelessWidget {
     required this.currentUserId,
     this.conversationKind = FlareConversationKind.single,
     this.conversationId,
-    this.groupPosition = FlareMessageGroupPosition.single,
     this.rowPresentation = const FlareMessageRowPresentation(),
     this.surface,
     this.selected = false,
@@ -112,7 +114,6 @@ class FlareMessageBubble extends StatelessWidget {
   /// The conversation the message is in; custom content builders receive it
   /// in `FlareContentContext.conversationId`. [FlareMessageList] fills it in.
   final String? conversationId;
-  final FlareMessageGroupPosition groupPosition;
   final FlareMessageRowPresentation rowPresentation;
 
   /// The surface the row draws its content on; null derives it from the
@@ -306,12 +307,6 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     final capabilities = flareCapabilitiesOf(context);
     final self = _self;
     final presentation = b.rowPresentation;
-    final groupStart =
-        b.groupPosition == FlareMessageGroupPosition.single ||
-        b.groupPosition == FlareMessageGroupPosition.first;
-    final groupEnd =
-        b.groupPosition == FlareMessageGroupPosition.single ||
-        b.groupPosition == FlareMessageGroupPosition.last;
     final selecting = b.multiSelectMode;
     final toolbarAvailable =
         capabilities.hover && !selecting && _toolbarCount > 0;
@@ -344,17 +339,18 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
         final pane = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
+        final avatar = presentation.reserveAvatarSpace
+            ? _avatar(presentation.showAvatar, _avatarGap(pane))
+            : null;
         return Row(
           mainAxisAlignment: self
               ? MainAxisAlignment.end
               : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!self && presentation.reserveAvatarSpace)
-              _leadingAvatar(presentation.showAvatar),
+            if (!self && avatar != null) avatar,
             Flexible(child: _column(context, colors, pane, toolbar: toolbar)),
-            if (self && presentation.reserveAvatarSpace)
-              _trailingAvatar(presentation.showAvatar),
+            if (self && avatar != null) avatar,
           ],
         );
       },
@@ -381,11 +377,15 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     final pointerMenu = capabilities.contextMenu && !selecting && _hasMenu;
     final body = Container(
       color: b.selected ? colors.messageSelectedBackground : Colors.transparent,
-      padding: EdgeInsets.only(
-        left: FlareSizes.spacingMd,
-        right: FlareSizes.spacingMd,
-        top: groupStart ? FlareSizes.spacingSm : 2,
-        bottom: groupEnd ? FlareSizes.spacingSm : 2,
+      // The desktop column is 880 inside the 912 timeline; a phone's gutter is
+      // the prototype thread's 11 (T6).
+      padding: EdgeInsets.symmetric(
+        horizontal:
+            (MediaQuery.maybeSizeOf(context)?.width ?? double.infinity) <
+                FlareSizes.navigationRailMinWidth
+            ? FlareSizes.spacing2sm + 1
+            : FlareSizes.spacingLg,
+        vertical: rowPadding,
       ),
       child: content,
     );
@@ -481,40 +481,38 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
     );
   }
 
-  Widget _leadingAvatar(bool show) {
-    if (!show) {
-      return const SizedBox(
-        width: FlareSizes.componentMessageAvatarSize + FlareSizes.spacingSm,
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(right: FlareSizes.spacingSm),
-      child: GestureDetector(
-        onTap: b.multiSelectMode ? null : () => b.onAvatarTap?.call(message),
-        child: FlareAvatar(
-          userId: message.senderId,
-          displayName: message.senderName,
-          avatarUrl: message.senderAvatarUrl,
-          size: FlareSizes.componentMessageAvatarSize,
-        ),
-      ),
-    );
-  }
+  /// Half the space between two rows (the prototype's 14).
+  static const double rowPadding = FlareSizes.spacing2md / 2;
 
-  Widget _trailingAvatar(bool show) {
-    if (!show) {
-      return const SizedBox(
-        width: FlareSizes.componentMessageAvatarSize + FlareSizes.spacingSm,
-      );
-    }
+  /// The space between the avatar and the surface: 6 in a phone pane, 11 in
+  /// a wide one (the prototype's daily chat).
+  double _avatarGap(double pane) => pane < FlareSizes.navigationRailMinWidth
+      ? FlareSizes.spacing2xs
+      : FlareSizes.spacing2sm + 1;
+
+  /// The sender's avatar beside the surface: leading for others (a tap opens
+  /// the profile), trailing for the viewer's own.
+  Widget _avatar(bool show, double gap) {
+    const size = FlareSizes.componentMessageAvatarSize;
+    if (!show) return SizedBox(width: size + gap);
+    final avatar = FlareAvatar(
+      userId: message.senderId,
+      displayName: message.senderName,
+      avatarUrl: message.senderAvatarUrl,
+      size: size,
+    );
     return Padding(
-      padding: const EdgeInsets.only(left: FlareSizes.spacingSm),
-      child: FlareAvatar(
-        userId: message.senderId,
-        displayName: message.senderName,
-        avatarUrl: message.senderAvatarUrl,
-        size: FlareSizes.componentMessageAvatarSize,
-      ),
+      padding: _self
+          ? EdgeInsetsDirectional.only(start: gap)
+          : EdgeInsetsDirectional.only(end: gap),
+      child: _self
+          ? avatar
+          : GestureDetector(
+              onTap: b.multiSelectMode
+                  ? null
+                  : () => b.onAvatarTap?.call(message),
+              child: avatar,
+            ),
     );
   }
 
@@ -548,14 +546,14 @@ class _FlareMessageRowState extends State<_FlareMessageRow> {
       children: [
         if (b.rowPresentation.showSenderName)
           Padding(
-            padding: const EdgeInsets.only(bottom: 2, left: 2),
+            padding: const EdgeInsets.only(bottom: FlareSizes.spacingXs),
             // Read in the row's label.
             child: ExcludeSemantics(
               child: Text(
                 message.senderName,
                 style: TextStyle(
-                  color: colors.textTertiary,
-                  fontSize: FlareSizes.fontSizeSm,
+                  color: colors.messageMetaForeground,
+                  fontSize: FlareSizes.fontSizeMd,
                 ),
               ),
             ),

@@ -1,18 +1,31 @@
 package com.flare.im.ui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.AddComment
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.automirrored.outlined.ScreenShare
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.AddReaction
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.AttachFile
@@ -59,7 +72,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The icon registry contract: the same 113 kebab-case names, in the same order, as the other three kits. */
+/** The icon registry contract: the same 128 kebab-case names, in the same order, as the other three kits. */
 class IconLibraryTest {
     private val canonical = listOf(
         "search", "send", "more", "back", "close", "check", "add", "remove", "edit", "delete",
@@ -71,17 +84,44 @@ class IconLibraryTest {
         "recall", "unpin", "merge-forward", "multi-select", "quote", "reaction", "translate", "mention", "read", "mark",
         "rich-text", "attachment", "mark-unread", "archive", "unarchive", "clear-history", "mic-off", "camera-off", "speaker", "speaker-off",
         "end-call", "switch-camera", "screen-share", "play", "pause", "expand", "collapse", "zoom-in", "zoom-out", "rotate",
-        "group", "admin", "remove-member", "transfer-owner", "silence", "report", "chevron-up", "chevron-left", "keyboard", "mini-app",
+        "group", "admin", "remove-member", "transfer-owner", "silence", "report", "reports", "chevron-up", "chevron-left", "keyboard", "mini-app",
         "pin-self", "diagnostics", "card", "id", "join-request", "storage",
         "red-packet", "plugin", "locate", "wallet", "scan", "flashlight", "chart", "gift",
+        "images", "key", "sliders", "help", "tags", "compose", "cloud-off", "message-circle-plus",
+        "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
     )
 
     @Test fun kebabCaseNamesInCanonicalOrder() {
-        assertEquals(113, flareIconNames.size)
-        assertEquals(listOf("chart", "gift"), flareIconNames.takeLast(2))
+        assertEquals(128, flareIconNames.size)
+        assertEquals(listOf("list-filter", "pencil-line"), flareIconNames.takeLast(2))
         assertEquals(canonical, flareIconNames)
         assertEquals(flareIconNames.size, flareIconNames.toSet().size, "names are unique")
         for (name in flareIconNames) assertTrue(Regex("^[a-z]+(-[a-z]+)*$").matches(name), "$name is kebab-case")
+    }
+
+    @Test fun prototypeGlyphs() {
+        assertEquals(Icons.AutoMirrored.Outlined.Send, flareIconVector("send"))
+        assertTrue(flareIconVector("send").autoMirror)
+        val expected = mapOf(
+            "images" to Icons.Outlined.Collections,
+            "key" to Icons.Outlined.Key,
+            "sliders" to Icons.Outlined.Tune,
+            "help" to Icons.AutoMirrored.Outlined.HelpOutline,
+            "tags" to Icons.Outlined.Sell,
+            "compose" to Icons.Outlined.EditNote,
+            "cloud-off" to Icons.Outlined.CloudOff,
+            "message-circle-plus" to Icons.Outlined.AddComment,
+            "globe" to Icons.Outlined.Language,
+            "flag" to Icons.Outlined.Flag,
+            "user-round" to Icons.Outlined.Person,
+            "smile" to Icons.Outlined.SentimentSatisfiedAlt,
+            "list-filter" to Icons.Outlined.FilterList,
+            "pencil-line" to Icons.Outlined.BorderColor,
+        )
+        assertEquals(canonical.takeLast(expected.size), expected.keys.toList())
+        for ((name, glyph) in expected) assertEquals(glyph, flareIconVector(name), name)
+        assertEquals(flareIconVector("user-round"), flareIconVector("person"))
+        assertEquals(FlarePinGlyph, flareIconVector("pin"))
     }
 
     @Test fun everyNameResolvesAndNothingElseDoes() {
@@ -127,20 +167,20 @@ class IconLibraryTest {
 
     /** `plugin` is the generic plugin glyph a plugin's "+" tile draws when its icon is not a registry name. */
     @Test fun pluginIsAPuzzlePiece() {
-        assertEquals("plugin", flareIconNames[106])
+        assertEquals("plugin", flareIconNames[107])
         assertEquals(Icons.Outlined.Extension, flareIconVector("plugin"))
     }
 
     /** `locate`: the location picker's "use current location" key, a crosshair unlike the `location` pin. */
     @Test fun locateIsACrosshair() {
-        assertEquals("locate", flareIconNames[107])
+        assertEquals("locate", flareIconNames[108])
         assertEquals(Icons.Outlined.MyLocation, flareIconVector("locate"))
         assertNotEquals(flareIconVector("location"), flareIconVector("locate"))
     }
 
     /** `wallet` keeps its original registry position: the 我 page's wallet entry. */
     @Test fun walletKeepsItsCanonicalPosition() {
-        assertEquals("wallet", flareIconNames[108])
+        assertEquals("wallet", flareIconNames[109])
         assertEquals(Icons.Outlined.AccountBalanceWallet, flareIconVector("wallet"))
     }
 
@@ -155,11 +195,11 @@ class IconLibraryTest {
             "merge-forward" to Icons.Outlined.Merge,
             "multi-select" to Icons.Outlined.Checklist,
             "quote" to Icons.Outlined.FormatQuote,
-            "reaction" to Icons.Outlined.AddReaction,
+            "reaction" to Icons.Outlined.SentimentSatisfiedAlt,
             "translate" to Icons.Outlined.Translate,
             "mention" to Icons.Outlined.AlternateEmail,
             "read" to Icons.Outlined.DoneAll,
-            "mark" to Icons.Outlined.Flag,
+            "mark" to Icons.Outlined.BookmarkAdd,
             "rich-text" to FlareRichTextGlyph,
             "attachment" to Icons.Outlined.AttachFile,
             "mark-unread" to Icons.Outlined.MarkChatUnread,
@@ -185,14 +225,15 @@ class IconLibraryTest {
             "remove-member" to Icons.Outlined.PersonRemove,
             "transfer-owner" to Icons.Outlined.Key,
             "silence" to Icons.Outlined.CommentsDisabled,
-            "report" to Icons.Outlined.Report,
+            "report" to Icons.Outlined.Flag,
+            "reports" to Icons.Outlined.Report,
             "chevron-up" to Icons.Outlined.ExpandLess,
             "chevron-left" to Icons.Outlined.ChevronLeft,
             "keyboard" to Icons.Outlined.Keyboard,
             "mini-app" to Icons.Outlined.Apps,
         )
-        assertEquals(40, expected.size)
-        assertEquals(canonical.subList(59, 99), expected.keys.toList(), "the 40 names follow the 59 kept ones")
+        assertEquals(41, expected.size)
+        assertEquals(canonical.subList(59, 100), expected.keys.toList())
         for ((name, glyph) in expected) assertEquals(glyph, flareIconVector(name), name)
     }
 
@@ -205,13 +246,14 @@ class IconLibraryTest {
             "join-request" to Icons.Outlined.MoveToInbox,
             "storage" to Icons.Outlined.Storage,
         )
-        assertEquals(canonical.drop(99).take(6), expected.keys.toList(), "the 6 names follow the 99 before them")
+        assertEquals(canonical.drop(100).take(6), expected.keys.toList())
         for ((name, glyph) in expected) assertEquals(glyph, flareIconVector(name), name)
     }
 
     @Test fun conceptsThatUsedToShareAGlyphNoLongerDo() {
         // Each pair was one glyph with two meanings before the registry named them apart.
         for ((a, b) in listOf(
+            "report" to "reports",
             "pin" to "unpin", "reply" to "recall", "logout" to "remove-member", "star" to "transfer-owner",
             "notification" to "silence", "mute" to "silence", "delete" to "clear-history", "phone" to "end-call",
             "language" to "translate", "devices" to "screen-share", "emoji" to "reaction",

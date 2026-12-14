@@ -31,6 +31,35 @@ function mountList(props: Record<string, unknown>) {
 }
 
 describe("MessageList host intents", () => {
+  it("stops and rewinds the previous voice before playing another, keeping the timeline speed", async () => {
+    const host = mountList({ messages: [1, 2].map(i => message(String(i), i, {
+      contentType: "audio", audio: { durationMs: 7000, url: `https://cdn.example/${i}.webm` },
+    })) });
+    try {
+      await flushPromises();
+      const [first, second] = host.findAll("audio").map(wrapper => wrapper.element as HTMLAudioElement);
+      const buttons = host.findAll(".flare-voice-player__play");
+      const events: string[] = [];
+      vi.spyOn(first, "play").mockImplementation(async () => { first.dispatchEvent(new Event("play")); });
+      vi.spyOn(first, "pause").mockImplementation(() => { events.push("pause first"); });
+      vi.spyOn(second, "play").mockImplementation(async () => {
+        events.push("play second");
+        second.dispatchEvent(new Event("play"));
+      });
+      await buttons[0].trigger("click");
+      first.currentTime = 3;
+      first.dispatchEvent(new Event("timeupdate"));
+      await host.findAll(".flare-voice-player__speed")[0].trigger("click");
+      await buttons[1].trigger("click");
+      first.dispatchEvent(new Event("play"));
+      await flushPromises();
+      expect(events).toEqual(["pause first", "play second"]);
+      expect(first.currentTime).toBe(0);
+      expect(second.playbackRate).toBe(1.5);
+      expect(host.findAll(".flare-voice-player__wave")[0].classes()).not.toContain("has-progress");
+    } finally { host.unmount(); }
+  });
+
   it("reports file drops when enabled and suppresses navigation on blocked drops", async () => {
     const file = new File(["hello"], "notes.txt", { type: "text/plain" });
     const dataTransfer = { types: ["Files"], files: [file] };

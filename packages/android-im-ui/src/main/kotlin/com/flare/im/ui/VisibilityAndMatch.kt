@@ -60,15 +60,23 @@ enum class MomentsVisibilityRuleKind {
     MUTE,
 }
 
-/** Chinese-default labels for [MomentsVisibilityRuleList]. Kept per-kind on purpose. */
+/** Semantic labels keep the two directions distinct, including in translated resource packs. */
 data class FlareMomentsVisibilityLabels(
-    val hideFromTitle: String = "不让他看我的朋友圈",
-    val hideFromHint: String = "名单中的人看不到你发的内容",
-    val muteTitle: String = "不看他的朋友圈",
-    val muteHint: String = "你不会看到名单中的人发的内容",
-    val empty: String = "名单为空",
-    val remove: String = "移出",
-)
+    val hideFromTitle: String = FlareStrings().momentsVisibilityRuleListHideFromTitle,
+    val hideFromHint: String = FlareStrings().momentsVisibilityRuleListHideFromHint,
+    val muteTitle: String = FlareStrings().momentsVisibilityRuleListMuteTitle,
+    val muteHint: String = FlareStrings().momentsVisibilityRuleListMuteHint,
+    val empty: String = FlareStrings().momentsVisibilityRuleListEmpty,
+    val remove: String = FlareStrings().momentsVisibilityRuleListRemove,
+) {
+    companion object {
+        fun from(s: FlareStrings) = FlareMomentsVisibilityLabels(
+            s.momentsVisibilityRuleListHideFromTitle, s.momentsVisibilityRuleListHideFromHint,
+            s.momentsVisibilityRuleListMuteTitle, s.momentsVisibilityRuleListMuteHint,
+            s.momentsVisibilityRuleListEmpty, s.momentsVisibilityRuleListRemove,
+        )
+    }
+}
 
 /**
  * Moments visibility list — the members under one rule, with add / remove.
@@ -84,7 +92,7 @@ fun MomentsVisibilityRuleList(
     kind: MomentsVisibilityRuleKind,
     members: List<ContactBrief>,
     loading: Boolean = false,
-    labels: FlareMomentsVisibilityLabels = FlareMomentsVisibilityLabels(),
+    labels: FlareMomentsVisibilityLabels = FlareMomentsVisibilityLabels.from(flareStrings()),
     onAdd: (() -> Unit)? = null,
     onRemove: ((ContactBrief) -> Unit)? = null,
     onSelectMember: ((ContactBrief) -> Unit)? = null,
@@ -102,7 +110,7 @@ fun MomentsVisibilityRuleList(
                 contentDescription = null,
                 // Distinct accents so both rules on one screen stay tellable apart.
                 tint = if (isHideFrom) colors.warningText else colors.textTertiary,
-                modifier = Modifier.size(FlareSizes.iconSizeSm).padding(top = FlareSizes.spacing3xs),
+                modifier = Modifier.padding(top = FlareSizes.spacing3xs).size(FlareSizes.iconSizeSm),
             )
             Spacer(Modifier.width(FlareSizes.spacingSm))
             Column(Modifier.weight(1f)) {
@@ -110,16 +118,14 @@ fun MomentsVisibilityRuleList(
                     if (isHideFrom) labels.hideFromTitle else labels.muteTitle,
                     color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp,
                 )
+                Spacer(Modifier.height(FlareSizes.spacing3xs))
                 Text(
                     if (isHideFrom) labels.hideFromHint else labels.muteHint,
                     color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
                 )
             }
-            if (onAdd != null) {
-                // A 20 dp glyph in a 48 dp named target beside the title and hint.
-                FlareIconControl(label = flareStrings().momentsVisibilityRuleListAdd, onClick = onAdd) {
-                    Icon(flareIconVector("person-add"), contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(FlareSizes.iconSizeMd))
-                }
+            FlareIconControl(label = flareStrings().momentsVisibilityRuleListAdd, onClick = onAdd) {
+                FlareIcon("person-add", tint = colors.textSecondary, size = 18.dp)
             }
         }
 
@@ -145,7 +151,7 @@ fun MomentsVisibilityRuleList(
                         .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(userId = m.userId, displayName = m.displayName, size = 32.dp)
+                    Avatar(userId = m.userId, displayName = m.displayName, avatarUrl = m.avatarUrl, size = 32.dp)
                     Spacer(Modifier.width(FlareSizes.spacingSm))
                     Text(
                         m.displayName, color = colors.textPrimary,
@@ -153,13 +159,11 @@ fun MomentsVisibilityRuleList(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    if (onRemove != null) {
-                        Text(
-                            labels.remove, color = colors.textSecondary,
-                            fontSize = FlareSizes.fontSizeMd.value.sp,
-                            modifier = Modifier.clickable { onRemove(m) },
-                        )
-                    }
+                    Button(
+                        label = labels.remove, size = FlareControlSize.Sm, variant = FlareButtonVariant.Text,
+                        appearance = FlareButtonAppearance.Text, disabled = onRemove == null, maintainTouchTarget = true,
+                        onClick = { onRemove?.invoke(m) },
+                    )
                 }
             }
         }
@@ -247,15 +251,15 @@ fun ContactMatchList(
     }
 }
 
-/** Chinese-default labels for [AnnouncementReadBar]. */
+/** Labels follow the host locale, including the count formatter. */
 data class FlareAnnouncementReadLabels(
-    val confirmRead: String = "已读",
-    val viewUnread: String = "查看未读",
-    /**
-     * Formats the x/y line. A lambda rather than a template so locales that reorder
-     * or pluralise the counts can express it.
-     */
-    val readCount: (Int, Int) -> String = { read, total -> "$read/$total 人已读" },
+    val confirmRead: String = FlareStrings().announcementReadBarConfirmRead,
+    val viewUnread: String = FlareStrings().announcementReadBarViewUnread,
+    val readCount: (Int, Int) -> String = FlareStrings().announcementReadBarReadCount,
+)
+
+internal fun announcementReadLabels(strings: FlareStrings) = FlareAnnouncementReadLabels(
+    strings.announcementReadBarConfirmRead, strings.announcementReadBarViewUnread, strings.announcementReadBarReadCount,
 )
 
 /**
@@ -273,7 +277,7 @@ fun AnnouncementReadBar(
     memberCount: Int,
     selfRead: Boolean,
     canViewUnread: Boolean = false,
-    labels: FlareAnnouncementReadLabels = FlareAnnouncementReadLabels(),
+    labels: FlareAnnouncementReadLabels = announcementReadLabels(flareStrings()),
     onConfirm: (() -> Unit)? = null,
     onViewUnread: (() -> Unit)? = null,
 ) {
@@ -306,7 +310,7 @@ fun AnnouncementReadBar(
             Text(
                 labels.confirmRead, color = colors.primaryText, fontWeight = FontWeight.Medium,
                 fontSize = FlareSizes.fontSizeMd.value.sp,
-                modifier = Modifier.clickable { onConfirm() },
+                modifier = Modifier.clickable { onConfirm() }.padding(FlareSizes.spacingXs),
             )
         }
         if (canViewUnread && !allRead && onViewUnread != null) {
@@ -314,7 +318,7 @@ fun AnnouncementReadBar(
             Text(
                 labels.viewUnread, color = colors.textSecondary,
                 fontSize = FlareSizes.fontSizeMd.value.sp,
-                modifier = Modifier.clickable { onViewUnread() },
+                modifier = Modifier.clickable { onViewUnread() }.padding(FlareSizes.spacingXs),
             )
         }
     }

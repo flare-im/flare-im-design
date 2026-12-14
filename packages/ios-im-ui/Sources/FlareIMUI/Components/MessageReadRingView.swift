@@ -26,7 +26,7 @@ struct MessageReadRingView: View {
 
     var body: some View {
         let size = FlareSizes.componentReadReceiptRingSize
-        let line = FlareSizes.spacing3xs
+        let line: CGFloat = 1
         ZStack {
             switch ring.state {
             case .none:

@@ -539,7 +539,7 @@ public struct FlarePluginPage: View {
 
     /// The embedded view's actions as page actions: the page and the view's data go with each.
     private func pageAction(_ view: PluginPageViewModel) -> ((String, PluginActionPayload) -> Void)? {
-        guard let onAction else { return nil }
+        guard !offline, let onAction else { return nil }
         let page = page
         return { id, payload in onAction(id, PluginPageActionPayload(page: page, view: view, payload: payload)) }
     }

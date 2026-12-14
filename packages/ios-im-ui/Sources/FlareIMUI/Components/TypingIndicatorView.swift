@@ -54,8 +54,8 @@ public struct TypingIndicatorView: View {
         // Radius 16 with a 4pt bottom-leading tail, the same tail incoming bubbles use.
         .background(
             variant == .bubble
-                ? AnyView(flareBubbleShape(.bottomLeading).fill(colors.bgPrimary)
-                    .overlay(flareBubbleShape(.bottomLeading).stroke(colors.borderPrimary, lineWidth: 1)))
+                ? AnyView(flareBubbleShape(.topLeading).fill(colors.bgPrimary)
+                    .overlay(flareBubbleShape(.topLeading).stroke(colors.borderPrimary, lineWidth: 1)))
                 : AnyView(Color.clear)
         )
 

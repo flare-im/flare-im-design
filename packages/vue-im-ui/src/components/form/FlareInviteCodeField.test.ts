@@ -43,7 +43,7 @@ describe("FlareInviteCodeField", () => {
     expect(plain.host.find('button[aria-label="Scan an invite code"]').exists()).toBe(false);
     const scans: number[] = [];
     const host = mount(defineComponent({ setup() { useFlareI18nProvider("en-US"); return () => h(FlareInviteCodeField, { modelValue: "", scannable: true, onScan: () => { scans.push(1); } }); } }));
-    await host.find('button[aria-label="Scan an invite code"]').trigger("click");
+    await host.get('.flare-input__action button[aria-label="Scan an invite code"]').trigger("click");
     expect(scans).toEqual([1]);
     const disabled = mount(defineComponent({ setup() { useFlareI18nProvider("en-US"); return () => h(FlareInviteCodeField, { modelValue: "", scannable: true, disabled: true }); } }));
     expect(disabled.find('button[aria-label="Scan an invite code"]').attributes("disabled")).toBeDefined();
@@ -69,7 +69,8 @@ describe("FlareInviteCodeField", () => {
   it("is optional by default and required in required mode", () => {
     const optional = mountField({ mode: "optional" });
     expect(optional.host.get("input").attributes("aria-required")).toBeUndefined();
-    expect(optional.host.get("label").text()).toBe("Invite code");
+    expect(optional.host.get("label").text()).toContain("Invite code");
+    expect(optional.host.get(".flare-form-field__optional").text()).toBe("Optional");
     expect(optional.host.find(".flare-form-field__hint").exists()).toBe(false);
     const required = mountField({ mode: "required" });
     expect(required.host.get("input").attributes("aria-required")).toBe("true");
@@ -83,7 +84,7 @@ describe("FlareInviteCodeField", () => {
     await type(host, "AB01117ABCDEFGH");
     expect(value.value).toBe("AB01117ABCDEFGH");
     expect((host.get("input").element as HTMLInputElement).value).toBe(value.value);
-    expect(host.get(".flare-form-field__error").text()).toBe("Invalid invite code");
+    expect(host.get(".flare-form-field__error").text()).toBe("Enter a 4–12 character invite code.");
     vi.advanceTimersByTime(400);
     expect(checks).toEqual([]);
     expect(host.get(".flare-input__field").classes()).toContain("is-monospace");
@@ -116,6 +117,19 @@ describe("FlareInviteCodeField", () => {
     expect(checks).toEqual(["AB12CD", "AB12CE", "AB12CE"]);
   });
 
+  it("rejects a malformed deep link and cancels a pending check when the policy hides the field", async () => {
+    const { host, value, checks, state } = mountField({ prefill: "ab-" });
+    await nextTick();
+    expect(value.value).toBe("");
+    await type(host, "ab12cd");
+    vi.advanceTimersByTime(399);
+    state.value = { mode: "off" };
+    await nextTick();
+    vi.advanceTimersByTime(500);
+    expect(checks).toEqual([]);
+    expect(host.find("input").exists()).toBe(false);
+  });
+
   it("applies a deep-link prefill once, then checks it like a paste", async () => {
     const { host, value, checks, state } = mountField({ prefill: "ab12cd" });
     await nextTick();
@@ -137,13 +151,13 @@ describe("FlareInviteCodeField", () => {
 
     state.value = { checking: false, checkResult: { valid: true, inviterDisplayName: "A**n" } };
     await nextTick();
-    expect(host.get("[role=status]").text()).toBe("Inviter: A**n");
+    expect(host.get("[role=status]").text()).toBe("A**n invited you to join");
     expect(field().classes()).toContain("flare-invite-code--valid");
 
     state.value = { checkResult: { valid: false } };
     await nextTick();
     expect(host.find("[role=status]").exists()).toBe(false);
-    expect(host.get(".flare-form-field__error").text()).toBe("Invalid invite code");
+    expect(host.get(".flare-form-field__error").text()).toBe("Check the invite code before submitting.");
     expect(host.get("input").attributes("aria-invalid")).toBe("true");
 
     state.value = { checkResult: { valid: true, inviterDisplayName: "Ann" }, error: "Please enter your invite code" };

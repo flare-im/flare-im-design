@@ -162,8 +162,8 @@ void main() {
         final card = tester.getRect(find.byType(FlareFileMessage));
         final key = tester.getRect(find.bySemanticsLabel(label));
         expect(key.right, card.right);
-        expect(key.width, greaterThanOrEqualTo(FlareSizes.touchTarget));
-        expect(key.height, greaterThanOrEqualTo(FlareSizes.touchTarget));
+        expect(key.width, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
+        expect(key.height, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
         await tester.tap(find.bySemanticsLabel(label));
         expect(taps, ['download']);
         await tester.tap(find.text('spec.pdf'));
@@ -236,7 +236,9 @@ void main() {
           ),
         ),
       );
-      expect(find.byType(FlareIcon), findsNothing);
+      // The type badge stays; there is no download or reveal key.
+      expect(_cardGlyph('download'), findsNothing);
+      expect(_cardGlyph('folder'), findsNothing);
     });
 
     testWidgets('in the timeline the key follows the host state, and the '
@@ -414,28 +416,35 @@ void main() {
       expect(body.right, lessThan(r.meta.right));
     });
 
-    testWidgets('an incoming file card has its time at the bottom right', (
-      tester,
-    ) async {
-      final r = await layout(
-        tester,
-        _incoming(
-          'f',
-          const FlareFileContent(name: '连调测试.txt', url: '', sizeBytes: 8704),
-        ),
-      );
-      expect(
-        r.meta.right,
-        moreOrLessEquals(r.bubble.right - FlareSizes.componentBubblePaddingX),
-      );
-      expect(r.meta.bottom, lessThan(r.bubble.bottom));
-      expect(
-        r.meta.top,
-        greaterThanOrEqualTo(
-          tester.getRect(find.byType(FlareFileMessage)).bottom,
-        ),
-      );
-    });
+    testWidgets(
+      'an incoming file card has its time below it, at its trailing edge',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: FlareMessageBubble(
+                message: _incoming(
+                  'f',
+                  const FlareFileContent(
+                    name: '连调测试.txt',
+                    url: '',
+                    sizeBytes: 8704,
+                  ),
+                ),
+                currentUserId: 'me',
+              ),
+            ),
+          ),
+        );
+        // spec/message-meta-placement-vectors.json file-incoming: card surface, placement below.
+        final card = tester.getRect(find.byType(FlareFileMessage));
+        final meta = tester.getRect(find.byType(FlareMessageMeta));
+        expect(meta.top, greaterThanOrEqualTo(card.bottom));
+        // Trailing: it ends at the card frame's edge (the frame pads the file row), not under the name.
+        expect(meta.right, greaterThanOrEqualTo(card.right));
+        expect(meta.center.dx, greaterThan(card.center.dx));
+      },
+    );
 
     testWidgets('an own bubble keeps its time on the right', (tester) async {
       final r = await layout(

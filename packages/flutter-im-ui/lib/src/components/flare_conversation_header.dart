@@ -4,7 +4,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_action_menu.dart';
-import 'flare_avatar.dart';
+import 'flare_icon_button.dart' show FlareHeaderIconScope;
 
 enum FlareConversationHeaderKind { direct, group, channel, bot, system }
 
@@ -16,8 +16,6 @@ class FlareConversationIdentity {
     required this.title,
     this.kind = FlareConversationHeaderKind.direct,
     this.subtitle,
-    this.avatarUrl,
-    this.presence,
     this.memberCount,
     this.typingText,
     this.accessibilityLabel,
@@ -28,14 +26,12 @@ class FlareConversationIdentity {
   final String title;
   final FlareConversationHeaderKind kind;
   final String? subtitle;
-  final String? avatarUrl;
-  final FlarePresence? presence;
   final int? memberCount;
   final String? typingText;
   final String? accessibilityLabel;
 
-  /// Makes the whole identity block (avatar, title, subtitle) one button that
-  /// reports this action, typically opening the conversation details.
+  /// Makes the whole identity block (title and its inline note) one button
+  /// that reports this action, typically opening the conversation details.
   final FlareConversationHeaderAction? action;
 }
 
@@ -188,7 +184,11 @@ List<FlareConversationHeaderAction> resolveConversationHeaderActions({
   return result;
 }
 
-/// Opinionated conversation identity plus capability-aware host actions.
+/// Opinionated conversation identity plus capability-aware host actions, as
+/// the prototype draws it: no avatar and no presence, the title (17/600 on a
+/// phone, 19/600 wider) with the typing text, host subtitle or member count
+/// inline after it in 13px mute, and ink keys (a 20 glyph in a 44 square on a
+/// phone, a 38 × 36 pointer key wider). 56 high on a phone, 60 wider.
 class FlareConversationHeader extends StatelessWidget
     implements PreferredSizeWidget {
   const FlareConversationHeader({
@@ -221,10 +221,22 @@ class FlareConversationHeader extends StatelessWidget
   actionIconBuilder;
   final Widget? trailing;
 
-  /// The bar's own height. Used as a Scaffold app bar it is given the top safe
-  /// area on top of this and draws its background there.
+  /// The bar's own height: 56 in a phone-wide window, 60 wider. Used as a
+  /// Scaffold app bar it is given the top safe area on top of this and draws
+  /// its background there.
   @override
-  Size get preferredSize => const Size.fromHeight(FlareSizes.headerHeight);
+  Size get preferredSize {
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    final width = view == null
+        ? double.infinity
+        : view.physicalSize.width / view.devicePixelRatio;
+    return Size.fromHeight(_height(width));
+  }
+
+  static double _height(double width) =>
+      width < FlareSizes.navigationRailMinWidth
+      ? FlareSizes.headerHeightMobile
+      : FlareSizes.headerHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -264,6 +276,7 @@ class FlareConversationHeader extends StatelessWidget
           ),
         ];
 
+        final phone = FlareHeaderIconScope.phoneWidth(context);
         return Semantics(
           container: true,
           label: identity.accessibilityLabel ?? identity.title,
@@ -273,38 +286,37 @@ class FlareConversationHeader extends StatelessWidget
           // back button landed in the system's status-bar touch zone.
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.bgSecondary,
+              color: colors.bgPrimary,
               border: Border(bottom: BorderSide(color: colors.borderPrimary)),
             ),
             child: SafeArea(
               bottom: false,
               child: Container(
-                height: FlareSizes.headerHeight,
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact
-                      ? FlareSizes.spacingSm
-                      : FlareSizes.spacingLg,
-                ),
+                height: _height(MediaQuery.maybeSizeOf(context)?.width ?? 0),
+                padding: phone
+                    ? const EdgeInsetsDirectional.fromSTEB(5, 5, 12, 5)
+                    : const EdgeInsetsDirectional.fromSTEB(18, 6, 10, 6),
                 child: Row(
+                  spacing: phone ? 3 : 0,
                   children: [
                     if (showBack)
-                      IconButton(
+                      _key(
+                        phone,
+                        colors,
                         tooltip: strings.back,
                         onPressed: onBack,
-                        icon: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: _headerGlyph(context),
-                        ),
+                        icon: const Icon(Icons.arrow_back_rounded),
                       ),
                     Expanded(
                       child:
                           identityBuilder?.call(context, identity) ??
-                          _identity(colors, strings, compact, identityAction),
+                          _identity(colors, strings, phone, identityAction),
                     ),
                     for (final action in primary)
-                      _actionButton(context, action, colors),
+                      _actionButton(context, phone, action, colors),
                     if (add.isNotEmpty)
                       _menu(
+                        phone,
                         add,
                         Icons.add_rounded,
                         strings.conversationHeaderAddActions,
@@ -315,15 +327,14 @@ class FlareConversationHeader extends StatelessWidget
                     if (overflow.length == 1)
                       _actionButton(
                         context,
+                        phone,
                         overflow.single,
                         colors,
-                        icon: Icon(
-                          Icons.more_horiz_rounded,
-                          size: _headerGlyph(context),
-                        ),
+                        icon: const Icon(Icons.more_horiz_rounded),
                       )
                     else if (overflow.isNotEmpty)
                       _menu(
+                        phone,
                         overflow,
                         Icons.more_horiz_rounded,
                         strings.conversationHeaderMoreActions,
@@ -361,66 +372,55 @@ class FlareConversationHeader extends StatelessWidget
   Widget _identity(
     FlareColors colors,
     FlareStrings strings,
-    bool compact,
+    bool phone,
     FlareConversationHeaderAction? action,
   ) {
     final memberCount = identity.memberCount;
     final grouped =
         identity.kind == FlareConversationHeaderKind.group ||
         identity.kind == FlareConversationHeaderKind.channel;
-    final subtitle = identity.typingText?.trim().isNotEmpty == true
+    final note = identity.typingText?.trim().isNotEmpty == true
         ? identity.typingText!
         : identity.subtitle?.trim().isNotEmpty == true
         ? identity.subtitle!
         : grouped && memberCount != null
         ? strings.conversationHeaderMemberCount(memberCount)
-        : switch (identity.presence) {
-            FlarePresence.online => strings.presenceOnline,
-            FlarePresence.offline => strings.presenceOffline,
-            FlarePresence.busy => strings.presenceBusy,
-            FlarePresence.away => strings.presenceAway,
-            null => '',
-          };
+        : '';
+    final role = phone
+        ? FlareTextRoles.subPageTitleMobile
+        : FlareTextRoles.screenTitle;
     final block = Row(
       children: [
-        FlareAvatar(
-          userId: identity.id,
-          displayName: identity.title,
-          avatarUrl: identity.avatarUrl,
-          size: compact ? 36 : 40,
-          presence: identity.presence,
+        Flexible(
+          child: Text(
+            identity.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.textPrimary,
+              fontSize: role.fontSize,
+              height: role.lineHeight,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
-        const SizedBox(width: FlareSizes.spacingSm),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                identity.title,
+        if (note.isNotEmpty)
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: FlareSizes.spacingSm,
+              ),
+              child: Text(
+                note,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: colors.textPrimary,
-                  fontSize: FlareSizes.fontSize2xl,
-                  fontWeight: FontWeight.w600,
+                  color: colors.messageMetaForeground,
+                  fontSize: FlareSizes.fontSizeMd,
                 ),
               ),
-              if (subtitle.isNotEmpty)
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: identity.presence == FlarePresence.online
-                        ? colors.success
-                        : colors.textTertiary,
-                    fontSize: FlareSizes.fontSizeSm,
-                  ),
-                ),
-            ],
+            ),
           ),
-        ),
       ],
     );
     if (action == null) return block;
@@ -451,20 +451,47 @@ class FlareConversationHeader extends StatelessWidget
     );
   }
 
+  /// A header key: a 20 glyph in a 44 square on a phone, a 38 × 36 pointer
+  /// key wider, ink unless [color] says otherwise.
+  Widget _key(
+    bool phone,
+    FlareColors colors, {
+    required String tooltip,
+    required VoidCallback? onPressed,
+    required Widget icon,
+    Color? color,
+    ButtonStyle? style,
+  }) => IconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    icon: icon,
+    iconSize: FlareSizes.iconSizeMd,
+    color: color ?? colors.textPrimary,
+    style: style,
+    padding: EdgeInsets.zero,
+    constraints: phone
+        ? const BoxConstraints.tightFor(
+            width: FlareSizes.touchTargetMin,
+            height: FlareSizes.touchTargetMin,
+          )
+        : const BoxConstraints.tightFor(width: 38, height: 36),
+  );
+
   /// A primary action as its own button. [icon] replaces the action's glyph,
   /// as for the sole overflow action, which keeps the More glyph.
   Widget _actionButton(
     BuildContext context,
+    bool phone,
     FlareConversationHeaderAction action,
     FlareColors colors, {
     Widget? icon,
   }) {
     final pressed = action.pressed;
     final glyph =
-        icon ??
-        actionIconBuilder?.call(context, action) ??
-        Icon(_icon(action), size: _headerGlyph(context));
-    return IconButton(
+        icon ?? actionIconBuilder?.call(context, action) ?? Icon(_icon(action));
+    return _key(
+      phone,
+      colors,
       tooltip:
           action.disabledReason ?? action.accessibilityLabel ?? action.label,
       onPressed: action.enabled && onAction != null
@@ -474,7 +501,7 @@ class FlareConversationHeader extends StatelessWidget
           ? IconButton.styleFrom(backgroundColor: colors.bgSelected)
           : null,
       icon: pressed == null ? glyph : Semantics(toggled: pressed, child: glyph),
-      color: pressed == true ? colors.primary : colors.textSecondary,
+      color: pressed == true ? colors.primary : null,
     );
   }
 
@@ -482,6 +509,7 @@ class FlareConversationHeader extends StatelessWidget
   /// so a pressed action is a checked item, a disabled one keeps its reason and
   /// a group change draws a separator.
   Widget _menu(
+    bool phone,
     List<FlareConversationHeaderAction> actions,
     IconData trigger,
     String label,
@@ -500,14 +528,12 @@ class FlareConversationHeader extends StatelessWidget
           }
         }
       },
-      builder: (context, open) => IconButton(
+      builder: (context, open) => _key(
+        phone,
+        colors,
         tooltip: label,
         onPressed: onAction == null ? null : open,
-        icon: Icon(
-          trigger,
-          size: _headerGlyph(context),
-          color: colors.textSecondary,
-        ),
+        icon: Icon(trigger),
       ),
     );
   }
@@ -529,10 +555,4 @@ class FlareConversationHeader extends StatelessWidget
 
   IconData _icon(FlareConversationHeaderAction action) =>
       flareActionIcon(action.icon ?? action.id) ?? Icons.more_horiz_rounded;
-
-  double _headerGlyph(BuildContext context) =>
-      (MediaQuery.maybeSizeOf(context)?.width ?? double.infinity) <
-          FlareSizes.navigationRailMinWidth
-      ? FlareSizes.iconSizeLg
-      : FlareSizes.iconSizeMd;
 }

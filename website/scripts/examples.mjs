@@ -4,8 +4,10 @@
 //
 // Avoid `${` inside the code strings (would interpolate); use plain values.
 
-export const curatedExamples = {
+import { applicationExamples } from "./application-examples.mjs";
 
+export const curatedExamples = {
+  ...applicationExamples,
   QRMatrix: [
     {
       title: { en: "A code image inside a host-sized panel", zh: "在宿主约束的区域内显示二维码" },
@@ -274,7 +276,10 @@ ProgressBarView(indeterminate: true, label: "Verifying")`,
       vue: `<FlareInviteCodeField
   v-model="inviteCode"
   :mode="features.inviteMode"
-  :prefill="route.query.code"
+  :prefill="validatedInvite"
+  :scannable="scanEnabled"
+  @scan="scanInvite"
+  @submit="focusNext"
   :checking="checking"
   :check-result="checkResult"
   :error="errors.inviteCode"
@@ -285,6 +290,8 @@ ProgressBarView(indeterminate: true, label: "Verifying")`,
   controller: inviteCode,
   mode: features.inviteMode,
   prefill: deepLinkCode,
+  onScan: scanEnabled ? scanInvite : null,
+  textInputAction: TextInputAction.next,
   checking: checking,
   checkResult: checkResult,
   error: errors.inviteCode,
@@ -947,47 +954,51 @@ FlareComposerActionPanel(actions = myActions, onAction = ::pick)`,
   AuthShell: [
     {
       title: { en: "Sign-in page", zh: "登录页" },
-      description: { en: "The kit draws the brand panel, the heading and the back key; the form, its validation and the submit stay in the app. Copy comes from the app's own strings.", zh: "组件库画品牌面板、标题与返回键；表单、校验与提交留在应用里。文案来自应用自己的字符串表。" },
+      description: { en: "The shell provides the brand, outlined controls and spacing. Use the shared sign-in copy and bind the submit action to the host.", zh: "认证外壳提供品牌区、描边输入框和表单间距。登录页使用共享文案，提交由宿主处理。" },
       vue: `<FlareAuthShell
-  :product="t('auth.product')"
-  :tagline="t('auth.tagline')"
-  :headline="t('auth.headline')"
-  :description="t('auth.description')"
-  :title="t('auth.signIn')"
-  :subtitle="t('auth.signInHint')"
+  :product="t('app.auth.brand.product')"
+  :headline="t('app.auth.brand.headline')"
+  :description="t('app.auth.brand.description')"
+  :title="t('app.auth.title.login')"
+  :subtitle="t('app.auth.subtitle.login')"
 >
   <form @submit.prevent="submit">
-    <FlareFormField :label="t('auth.account')" required>
-      <FlareInput v-model="account" autocomplete="username" @submit="submit" />
+    <FlareFormField :label="t('app.auth.account.label')" required>
+      <FlareInput v-model="account" autocomplete="username" :placeholder="t('app.auth.account.placeholder')" enterkeyhint="next" @submit="focusPassword" />
     </FlareFormField>
-    <FlareFormField :label="t('auth.password')" required>
-      <FlareInput v-model="password" secure revealable autocomplete="current-password" @submit="submit" />
+    <FlareFormField :label="t('app.auth.password.label')" required>
+      <FlareInput v-model="password" secure revealable autocomplete="current-password" :placeholder="t('app.auth.passwordPlaceholder')" @submit="submit" />
     </FlareFormField>
-    <FlareButton block :label="t('auth.signIn')" :loading="busy" @click="submit" />
+    <FlareButton type="submit" block :label="t('app.auth.submit.login')" :loading="busy" :disabled="!canSubmit" />
   </form>
+  <template #footer>
+    <span>{{ t('app.auth.createAccountPrompt') }}</span>
+    <FlareButton variant="text" :label="t('app.auth.createAccount')" :disabled="busy" @click="openRegister" />
+  </template>
 </FlareAuthShell>`,
       flutter: `FlareAuthShell(
-  product: strings.product,
-  title: strings.signIn,
-  subtitle: strings.signInHint,
-  tagline: strings.tagline,
-  backLabel: strings.back,
-  onBack: () => Navigator.of(context).pop(),
+  product: strings.authBrandProduct,
+  title: strings.authTitleLogin,
+  subtitle: strings.authSubtitleLogin,
+  headline: strings.authBrandHeadline,
+  description: strings.authBrandDescription,
   child: SignInForm(onSubmit: submit),
 )`,
       ios: `FlareAuthShell(
-    product: strings.product,
-    title: strings.signIn,
-    subtitle: strings.signInHint,
-    tagline: strings.tagline
+    product: strings.authBrandProduct,
+    title: strings.authTitleLogin,
+    subtitle: strings.authSubtitleLogin,
+    headline: strings.authBrandHeadline,
+    description: strings.authBrandDescription
 ) {
     SignInForm(onSubmit: submit)
 }`,
       compose: `FlareAuthShell(
-    product = strings.product,
-    title = strings.signIn,
-    subtitle = strings.signInHint,
-    tagline = strings.tagline,
+    product = strings.authBrandProduct,
+    title = strings.authTitleLogin,
+    subtitle = strings.authSubtitleLogin,
+    headline = strings.authBrandHeadline,
+    description = strings.authBrandDescription,
 ) {
     SignInForm(onSubmit = ::submit)
 }`,

@@ -84,6 +84,12 @@ private struct FlareThemeScheme: ViewModifier {
 
 /// Flare IM semantic colors resolved by brand and color scheme.
 public struct FlareColors: Sendable {
+    public let authOutline: Color
+    public let authSuccess: Color
+    public let authHero: Color
+    public let authOrbit: Color
+    public let authDisabled: Color
+    public let authOnDisabled: Color
     public let bgDisabled: Color
     public let bgElevated: Color
     public let bgHover: Color
@@ -95,9 +101,12 @@ public struct FlareColors: Sendable {
     public let borderPrimary: Color
     public let borderSecondary: Color
     public let borderSelected: Color
+    public let menuText: Color
+    public let menuIcon: Color
     public let messageIncomingBackground: Color
     public let messageIncomingForeground: Color
     public let messageIncomingBorder: Color
+    public let messageCanvas: Color
     public let messageOutgoingBackground: Color
     public let messageOutgoingForeground: Color
     public let messageOutgoingBorder: Color
@@ -118,6 +127,7 @@ public struct FlareColors: Sendable {
     public let messageReplyBorder: Color
     public let messageReactionBackground: Color
     public let messageReactionSelected: Color
+    public let messageSheetScrim: Color
     public let error: Color
     public let errorHover: Color
     public let errorActive: Color
@@ -192,8 +202,26 @@ public struct FlareColors: Sendable {
     public let callChip: Color
     public let callPopover: Color
     public let callErrorText: Color
+    public let tileGreenBackground: Color
+    public let tileGreenForeground: Color
+    public let tileBlueBackground: Color
+    public let tileBlueForeground: Color
+    public let tileAmberBackground: Color
+    public let tileAmberForeground: Color
+    public let tileOrangeBackground: Color
+    public let tileOrangeForeground: Color
+    public let tileRedBackground: Color
+    public let tileRedForeground: Color
+    public let tileVioletBackground: Color
+    public let tileVioletForeground: Color
 
     public init(
+        authOutline: Color,
+        authSuccess: Color,
+        authHero: Color,
+        authOrbit: Color,
+        authDisabled: Color,
+        authOnDisabled: Color,
         bgDisabled: Color,
         bgElevated: Color,
         bgHover: Color,
@@ -205,9 +233,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color,
         borderSecondary: Color,
         borderSelected: Color,
+        menuText: Color,
+        menuIcon: Color,
         messageIncomingBackground: Color,
         messageIncomingForeground: Color,
         messageIncomingBorder: Color,
+        messageCanvas: Color,
         messageOutgoingBackground: Color,
         messageOutgoingForeground: Color,
         messageOutgoingBorder: Color,
@@ -228,6 +259,7 @@ public struct FlareColors: Sendable {
         messageReplyBorder: Color,
         messageReactionBackground: Color,
         messageReactionSelected: Color,
+        messageSheetScrim: Color,
         error: Color,
         errorHover: Color,
         errorActive: Color,
@@ -301,8 +333,26 @@ public struct FlareColors: Sendable {
         callTile: Color,
         callChip: Color,
         callPopover: Color,
-        callErrorText: Color
+        callErrorText: Color,
+        tileGreenBackground: Color,
+        tileGreenForeground: Color,
+        tileBlueBackground: Color,
+        tileBlueForeground: Color,
+        tileAmberBackground: Color,
+        tileAmberForeground: Color,
+        tileOrangeBackground: Color,
+        tileOrangeForeground: Color,
+        tileRedBackground: Color,
+        tileRedForeground: Color,
+        tileVioletBackground: Color,
+        tileVioletForeground: Color
     ) {
+        self.authOutline = authOutline
+        self.authSuccess = authSuccess
+        self.authHero = authHero
+        self.authOrbit = authOrbit
+        self.authDisabled = authDisabled
+        self.authOnDisabled = authOnDisabled
         self.bgDisabled = bgDisabled
         self.bgElevated = bgElevated
         self.bgHover = bgHover
@@ -314,9 +364,12 @@ public struct FlareColors: Sendable {
         self.borderPrimary = borderPrimary
         self.borderSecondary = borderSecondary
         self.borderSelected = borderSelected
+        self.menuText = menuText
+        self.menuIcon = menuIcon
         self.messageIncomingBackground = messageIncomingBackground
         self.messageIncomingForeground = messageIncomingForeground
         self.messageIncomingBorder = messageIncomingBorder
+        self.messageCanvas = messageCanvas
         self.messageOutgoingBackground = messageOutgoingBackground
         self.messageOutgoingForeground = messageOutgoingForeground
         self.messageOutgoingBorder = messageOutgoingBorder
@@ -337,6 +390,7 @@ public struct FlareColors: Sendable {
         self.messageReplyBorder = messageReplyBorder
         self.messageReactionBackground = messageReactionBackground
         self.messageReactionSelected = messageReactionSelected
+        self.messageSheetScrim = messageSheetScrim
         self.error = error
         self.errorHover = errorHover
         self.errorActive = errorActive
@@ -411,9 +465,27 @@ public struct FlareColors: Sendable {
         self.callChip = callChip
         self.callPopover = callPopover
         self.callErrorText = callErrorText
+        self.tileGreenBackground = tileGreenBackground
+        self.tileGreenForeground = tileGreenForeground
+        self.tileBlueBackground = tileBlueBackground
+        self.tileBlueForeground = tileBlueForeground
+        self.tileAmberBackground = tileAmberBackground
+        self.tileAmberForeground = tileAmberForeground
+        self.tileOrangeBackground = tileOrangeBackground
+        self.tileOrangeForeground = tileOrangeForeground
+        self.tileRedBackground = tileRedBackground
+        self.tileRedForeground = tileRedForeground
+        self.tileVioletBackground = tileVioletBackground
+        self.tileVioletForeground = tileVioletForeground
     }
 
     public func copy(
+        authOutline: Color? = nil,
+        authSuccess: Color? = nil,
+        authHero: Color? = nil,
+        authOrbit: Color? = nil,
+        authDisabled: Color? = nil,
+        authOnDisabled: Color? = nil,
         bgDisabled: Color? = nil,
         bgElevated: Color? = nil,
         bgHover: Color? = nil,
@@ -425,9 +497,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color? = nil,
         borderSecondary: Color? = nil,
         borderSelected: Color? = nil,
+        menuText: Color? = nil,
+        menuIcon: Color? = nil,
         messageIncomingBackground: Color? = nil,
         messageIncomingForeground: Color? = nil,
         messageIncomingBorder: Color? = nil,
+        messageCanvas: Color? = nil,
         messageOutgoingBackground: Color? = nil,
         messageOutgoingForeground: Color? = nil,
         messageOutgoingBorder: Color? = nil,
@@ -448,6 +523,7 @@ public struct FlareColors: Sendable {
         messageReplyBorder: Color? = nil,
         messageReactionBackground: Color? = nil,
         messageReactionSelected: Color? = nil,
+        messageSheetScrim: Color? = nil,
         error: Color? = nil,
         errorHover: Color? = nil,
         errorActive: Color? = nil,
@@ -521,9 +597,27 @@ public struct FlareColors: Sendable {
         callTile: Color? = nil,
         callChip: Color? = nil,
         callPopover: Color? = nil,
-        callErrorText: Color? = nil
+        callErrorText: Color? = nil,
+        tileGreenBackground: Color? = nil,
+        tileGreenForeground: Color? = nil,
+        tileBlueBackground: Color? = nil,
+        tileBlueForeground: Color? = nil,
+        tileAmberBackground: Color? = nil,
+        tileAmberForeground: Color? = nil,
+        tileOrangeBackground: Color? = nil,
+        tileOrangeForeground: Color? = nil,
+        tileRedBackground: Color? = nil,
+        tileRedForeground: Color? = nil,
+        tileVioletBackground: Color? = nil,
+        tileVioletForeground: Color? = nil
     ) -> FlareColors {
         FlareColors(
+            authOutline: authOutline ?? self.authOutline,
+            authSuccess: authSuccess ?? self.authSuccess,
+            authHero: authHero ?? self.authHero,
+            authOrbit: authOrbit ?? self.authOrbit,
+            authDisabled: authDisabled ?? self.authDisabled,
+            authOnDisabled: authOnDisabled ?? self.authOnDisabled,
             bgDisabled: bgDisabled ?? self.bgDisabled,
             bgElevated: bgElevated ?? self.bgElevated,
             bgHover: bgHover ?? self.bgHover,
@@ -535,9 +629,12 @@ public struct FlareColors: Sendable {
             borderPrimary: borderPrimary ?? self.borderPrimary,
             borderSecondary: borderSecondary ?? self.borderSecondary,
             borderSelected: borderSelected ?? self.borderSelected,
+            menuText: menuText ?? self.menuText,
+            menuIcon: menuIcon ?? self.menuIcon,
             messageIncomingBackground: messageIncomingBackground ?? self.messageIncomingBackground,
             messageIncomingForeground: messageIncomingForeground ?? self.messageIncomingForeground,
             messageIncomingBorder: messageIncomingBorder ?? self.messageIncomingBorder,
+            messageCanvas: messageCanvas ?? self.messageCanvas,
             messageOutgoingBackground: messageOutgoingBackground ?? self.messageOutgoingBackground,
             messageOutgoingForeground: messageOutgoingForeground ?? self.messageOutgoingForeground,
             messageOutgoingBorder: messageOutgoingBorder ?? self.messageOutgoingBorder,
@@ -558,6 +655,7 @@ public struct FlareColors: Sendable {
             messageReplyBorder: messageReplyBorder ?? self.messageReplyBorder,
             messageReactionBackground: messageReactionBackground ?? self.messageReactionBackground,
             messageReactionSelected: messageReactionSelected ?? self.messageReactionSelected,
+            messageSheetScrim: messageSheetScrim ?? self.messageSheetScrim,
             error: error ?? self.error,
             errorHover: errorHover ?? self.errorHover,
             errorActive: errorActive ?? self.errorActive,
@@ -631,11 +729,29 @@ public struct FlareColors: Sendable {
             callTile: callTile ?? self.callTile,
             callChip: callChip ?? self.callChip,
             callPopover: callPopover ?? self.callPopover,
-            callErrorText: callErrorText ?? self.callErrorText
+            callErrorText: callErrorText ?? self.callErrorText,
+            tileGreenBackground: tileGreenBackground ?? self.tileGreenBackground,
+            tileGreenForeground: tileGreenForeground ?? self.tileGreenForeground,
+            tileBlueBackground: tileBlueBackground ?? self.tileBlueBackground,
+            tileBlueForeground: tileBlueForeground ?? self.tileBlueForeground,
+            tileAmberBackground: tileAmberBackground ?? self.tileAmberBackground,
+            tileAmberForeground: tileAmberForeground ?? self.tileAmberForeground,
+            tileOrangeBackground: tileOrangeBackground ?? self.tileOrangeBackground,
+            tileOrangeForeground: tileOrangeForeground ?? self.tileOrangeForeground,
+            tileRedBackground: tileRedBackground ?? self.tileRedBackground,
+            tileRedForeground: tileRedForeground ?? self.tileRedForeground,
+            tileVioletBackground: tileVioletBackground ?? self.tileVioletBackground,
+            tileVioletForeground: tileVioletForeground ?? self.tileVioletForeground
         )
     }
 
     public static let violetLight = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5098, green: 0.5333, blue: 0.5922, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.0784, green: 0.4627, blue: 0.3451, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.8706, green: 0.8392, blue: 0.9843, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.9294, green: 0.9059, blue: 0.9804, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.4118, green: 0.3451, blue: 0.5451, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         bgHover: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
@@ -644,12 +760,15 @@ public struct FlareColors: Sendable {
         bgSelected: Color(.sRGB, red: 0.9412, green: 0.9255, blue: 0.9882, opacity: 1.0),
         bgTertiary: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         borderHover: Color(.sRGB, red: 0.7882, green: 0.8039, blue: 0.8431, opacity: 1.0),
-        borderPrimary: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        borderPrimary: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
         borderSecondary: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
         borderSelected: Color(.sRGB, red: 0.4863, green: 0.2275, blue: 0.9294, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
-        messageIncomingBorder: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        messageIncomingBorder: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
+        messageCanvas: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.4275, green: 0.1569, blue: 0.8510, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.3569, green: 0.1294, blue: 0.7137, opacity: 1.0),
@@ -659,17 +778,18 @@ public struct FlareColors: Sendable {
         messageFailedForeground: Color(.sRGB, red: 0.7255, green: 0.1098, blue: 0.1098, opacity: 1.0),
         messageFailedBorder: Color(.sRGB, red: 0.9882, green: 0.6471, blue: 0.6471, opacity: 1.0),
         messageMetaForeground: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
-        messageStatusPending: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
-        messageStatusSent: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
+        messageStatusPending: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageStatusSent: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusDelivered: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusRead: Color(.sRGB, red: 0.4275, green: 0.1569, blue: 0.8510, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.9294, green: 0.9137, blue: 0.9961, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageReplyBorder: Color(.sRGB, red: 0.5451, green: 0.3608, blue: 0.9647, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         messageReactionSelected: Color(.sRGB, red: 0.9294, green: 0.9137, blue: 0.9961, opacity: 1.0),
+        messageSheetScrim: Color(.sRGB, red: 0.0471, green: 0.0549, blue: 0.0863, opacity: 0.3200),
         error: Color(.sRGB, red: 0.7765, green: 0.1569, blue: 0.1569, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.7373, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.6980, green: 0.1412, blue: 0.1412, opacity: 1.0),
@@ -694,7 +814,7 @@ public struct FlareColors: Sendable {
         textTertiary: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
         warning: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
         warningText: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
-        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4400),
+        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4000),
         mediaStage: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.9400),
         mediaOnStage: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9200),
         mediaStageShade: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.5500),
@@ -743,10 +863,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.8627, green: 0.9608, blue: 0.9294, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.0745, green: 0.4784, blue: 0.3961, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.9059, green: 0.9373, blue: 1.0000, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.1373, green: 0.3490, blue: 0.7490, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 1.0000, green: 0.9373, blue: 0.8471, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 0.6392, green: 0.3176, blue: 0.0471, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 1.0000, green: 0.9412, blue: 0.8706, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 0.7176, green: 0.3216, blue: 0.1098, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 1.0000, green: 0.9098, blue: 0.9176, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 0.7765, green: 0.2078, blue: 0.3137, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.4039, green: 0.3137, blue: 0.7725, opacity: 1.0)
     )
 
     public static let violetDark = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5216, green: 0.5451, blue: 0.6039, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.5137, green: 0.8745, blue: 0.7529, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.1451, green: 0.1176, blue: 0.2235, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.2235, green: 0.1882, blue: 0.3216, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.2510, green: 0.2039, blue: 0.3373, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.8039, green: 0.7569, blue: 0.8941, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgHover: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
@@ -758,9 +896,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
         borderSecondary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         borderSelected: Color(.sRGB, red: 0.6549, green: 0.5451, blue: 0.9804, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.1804, green: 0.1961, blue: 0.2353, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.9490, green: 0.9490, blue: 0.9490, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.6667, green: 0.6706, blue: 0.6902, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1686, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9400),
         messageIncomingBorder: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
+        messageCanvas: Color(.sRGB, red: 0.0902, green: 0.0980, blue: 0.1216, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.3569, green: 0.1294, blue: 0.7137, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.5451, green: 0.3608, blue: 0.9647, opacity: 1.0),
@@ -775,12 +916,13 @@ public struct FlareColors: Sendable {
         messageStatusDelivered: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.6200),
         messageStatusRead: Color(.sRGB, red: 0.7686, green: 0.7098, blue: 0.9922, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.9294, green: 0.9137, blue: 0.9961, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0700),
         messageReplyBorder: Color(.sRGB, red: 0.6549, green: 0.5451, blue: 0.9804, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         messageReactionSelected: Color(.sRGB, red: 0.5451, green: 0.3608, blue: 0.9647, opacity: 0.3000),
+        messageSheetScrim: Color(.sRGB, red: 0.0314, green: 0.0235, blue: 0.0627, opacity: 0.6000),
         error: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.8196, green: 0.1412, blue: 0.1412, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.7765, green: 0.1333, blue: 0.1333, opacity: 1.0),
@@ -854,10 +996,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.0902, green: 0.2392, blue: 0.2275, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.5255, green: 0.8706, blue: 0.7765, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.1451, green: 0.2196, blue: 0.3529, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.6510, green: 0.7765, blue: 1.0000, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.2431, green: 0.2000, blue: 0.3608, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.7608, green: 0.7137, blue: 0.9922, opacity: 1.0)
     )
 
     public static let oceanLight = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5098, green: 0.5333, blue: 0.5922, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.0784, green: 0.4627, blue: 0.3451, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.8706, green: 0.8392, blue: 0.9843, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.9294, green: 0.9059, blue: 0.9804, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.4118, green: 0.3451, blue: 0.5451, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         bgHover: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
@@ -866,12 +1026,15 @@ public struct FlareColors: Sendable {
         bgSelected: Color(.sRGB, red: 0.9373, green: 0.9647, blue: 1.0000, opacity: 1.0),
         bgTertiary: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         borderHover: Color(.sRGB, red: 0.7882, green: 0.8039, blue: 0.8431, opacity: 1.0),
-        borderPrimary: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        borderPrimary: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
         borderSecondary: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
         borderSelected: Color(.sRGB, red: 0.1451, green: 0.3882, blue: 0.9216, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
-        messageIncomingBorder: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        messageIncomingBorder: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
+        messageCanvas: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.1137, green: 0.3059, blue: 0.8471, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.1176, green: 0.2510, blue: 0.6863, opacity: 1.0),
@@ -881,17 +1044,18 @@ public struct FlareColors: Sendable {
         messageFailedForeground: Color(.sRGB, red: 0.7255, green: 0.1098, blue: 0.1098, opacity: 1.0),
         messageFailedBorder: Color(.sRGB, red: 0.9882, green: 0.6471, blue: 0.6471, opacity: 1.0),
         messageMetaForeground: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
-        messageStatusPending: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
-        messageStatusSent: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
+        messageStatusPending: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageStatusSent: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusDelivered: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusRead: Color(.sRGB, red: 0.1137, green: 0.3059, blue: 0.8471, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.8588, green: 0.9176, blue: 0.9961, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageReplyBorder: Color(.sRGB, red: 0.2314, green: 0.5098, blue: 0.9647, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         messageReactionSelected: Color(.sRGB, red: 0.8588, green: 0.9176, blue: 0.9961, opacity: 1.0),
+        messageSheetScrim: Color(.sRGB, red: 0.0471, green: 0.0549, blue: 0.0863, opacity: 0.3200),
         error: Color(.sRGB, red: 0.7765, green: 0.1569, blue: 0.1569, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.7373, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.6980, green: 0.1412, blue: 0.1412, opacity: 1.0),
@@ -916,7 +1080,7 @@ public struct FlareColors: Sendable {
         textTertiary: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
         warning: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
         warningText: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
-        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4400),
+        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4000),
         mediaStage: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.9400),
         mediaOnStage: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9200),
         mediaStageShade: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.5500),
@@ -965,10 +1129,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.8627, green: 0.9608, blue: 0.9294, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.0745, green: 0.4784, blue: 0.3961, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.9059, green: 0.9373, blue: 1.0000, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.1373, green: 0.3490, blue: 0.7490, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 1.0000, green: 0.9373, blue: 0.8471, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 0.6392, green: 0.3176, blue: 0.0471, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 1.0000, green: 0.9412, blue: 0.8706, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 0.7176, green: 0.3216, blue: 0.1098, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 1.0000, green: 0.9098, blue: 0.9176, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 0.7765, green: 0.2078, blue: 0.3137, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.4039, green: 0.3137, blue: 0.7725, opacity: 1.0)
     )
 
     public static let oceanDark = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5216, green: 0.5451, blue: 0.6039, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.5137, green: 0.8745, blue: 0.7529, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.1451, green: 0.1176, blue: 0.2235, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.2235, green: 0.1882, blue: 0.3216, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.2510, green: 0.2039, blue: 0.3373, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.8039, green: 0.7569, blue: 0.8941, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgHover: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
@@ -980,9 +1162,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
         borderSecondary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         borderSelected: Color(.sRGB, red: 0.3765, green: 0.6471, blue: 0.9804, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.1804, green: 0.1961, blue: 0.2353, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.9490, green: 0.9490, blue: 0.9490, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.6667, green: 0.6706, blue: 0.6902, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1686, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9400),
         messageIncomingBorder: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
+        messageCanvas: Color(.sRGB, red: 0.0902, green: 0.0980, blue: 0.1216, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.1176, green: 0.2510, blue: 0.6863, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.2314, green: 0.5098, blue: 0.9647, opacity: 1.0),
@@ -997,12 +1182,13 @@ public struct FlareColors: Sendable {
         messageStatusDelivered: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.6200),
         messageStatusRead: Color(.sRGB, red: 0.5765, green: 0.7725, blue: 0.9922, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.8588, green: 0.9176, blue: 0.9961, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0700),
         messageReplyBorder: Color(.sRGB, red: 0.3765, green: 0.6471, blue: 0.9804, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         messageReactionSelected: Color(.sRGB, red: 0.2314, green: 0.5098, blue: 0.9647, opacity: 0.3000),
+        messageSheetScrim: Color(.sRGB, red: 0.0314, green: 0.0235, blue: 0.0627, opacity: 0.6000),
         error: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.8196, green: 0.1412, blue: 0.1412, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.7765, green: 0.1333, blue: 0.1333, opacity: 1.0),
@@ -1076,10 +1262,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.0902, green: 0.2392, blue: 0.2275, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.5255, green: 0.8706, blue: 0.7765, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.1451, green: 0.2196, blue: 0.3529, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.6510, green: 0.7765, blue: 1.0000, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.2431, green: 0.2000, blue: 0.3608, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.7608, green: 0.7137, blue: 0.9922, opacity: 1.0)
     )
 
     public static let forestLight = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5098, green: 0.5333, blue: 0.5922, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.0784, green: 0.4627, blue: 0.3451, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.8706, green: 0.8392, blue: 0.9843, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.9294, green: 0.9059, blue: 0.9804, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.4118, green: 0.3451, blue: 0.5451, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         bgHover: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
@@ -1088,12 +1292,15 @@ public struct FlareColors: Sendable {
         bgSelected: Color(.sRGB, red: 0.9412, green: 0.9922, blue: 0.9569, opacity: 1.0),
         bgTertiary: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         borderHover: Color(.sRGB, red: 0.7882, green: 0.8039, blue: 0.8431, opacity: 1.0),
-        borderPrimary: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        borderPrimary: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
         borderSecondary: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
         borderSelected: Color(.sRGB, red: 0.0863, green: 0.6392, blue: 0.2902, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
-        messageIncomingBorder: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        messageIncomingBorder: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
+        messageCanvas: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.0824, green: 0.5020, blue: 0.2392, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.0863, green: 0.3961, blue: 0.2039, opacity: 1.0),
@@ -1103,17 +1310,18 @@ public struct FlareColors: Sendable {
         messageFailedForeground: Color(.sRGB, red: 0.7255, green: 0.1098, blue: 0.1098, opacity: 1.0),
         messageFailedBorder: Color(.sRGB, red: 0.9882, green: 0.6471, blue: 0.6471, opacity: 1.0),
         messageMetaForeground: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
-        messageStatusPending: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
-        messageStatusSent: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
+        messageStatusPending: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageStatusSent: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusDelivered: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusRead: Color(.sRGB, red: 0.0824, green: 0.5020, blue: 0.2392, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.8627, green: 0.9882, blue: 0.9059, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageReplyBorder: Color(.sRGB, red: 0.1333, green: 0.7725, blue: 0.3686, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         messageReactionSelected: Color(.sRGB, red: 0.8627, green: 0.9882, blue: 0.9059, opacity: 1.0),
+        messageSheetScrim: Color(.sRGB, red: 0.0471, green: 0.0549, blue: 0.0863, opacity: 0.3200),
         error: Color(.sRGB, red: 0.7765, green: 0.1569, blue: 0.1569, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.7373, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.6980, green: 0.1412, blue: 0.1412, opacity: 1.0),
@@ -1138,7 +1346,7 @@ public struct FlareColors: Sendable {
         textTertiary: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
         warning: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
         warningText: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
-        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4400),
+        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4000),
         mediaStage: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.9400),
         mediaOnStage: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9200),
         mediaStageShade: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.5500),
@@ -1187,10 +1395,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.8627, green: 0.9608, blue: 0.9294, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.0745, green: 0.4784, blue: 0.3961, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.9059, green: 0.9373, blue: 1.0000, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.1373, green: 0.3490, blue: 0.7490, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 1.0000, green: 0.9373, blue: 0.8471, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 0.6392, green: 0.3176, blue: 0.0471, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 1.0000, green: 0.9412, blue: 0.8706, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 0.7176, green: 0.3216, blue: 0.1098, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 1.0000, green: 0.9098, blue: 0.9176, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 0.7765, green: 0.2078, blue: 0.3137, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.4039, green: 0.3137, blue: 0.7725, opacity: 1.0)
     )
 
     public static let forestDark = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5216, green: 0.5451, blue: 0.6039, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.5137, green: 0.8745, blue: 0.7529, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.1451, green: 0.1176, blue: 0.2235, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.2235, green: 0.1882, blue: 0.3216, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.2510, green: 0.2039, blue: 0.3373, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.8039, green: 0.7569, blue: 0.8941, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgHover: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
@@ -1202,9 +1428,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
         borderSecondary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         borderSelected: Color(.sRGB, red: 0.2902, green: 0.8706, blue: 0.5020, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.1804, green: 0.1961, blue: 0.2353, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.9490, green: 0.9490, blue: 0.9490, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.6667, green: 0.6706, blue: 0.6902, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1686, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9400),
         messageIncomingBorder: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
+        messageCanvas: Color(.sRGB, red: 0.0902, green: 0.0980, blue: 0.1216, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.0863, green: 0.3961, blue: 0.2039, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.1333, green: 0.7725, blue: 0.3686, opacity: 1.0),
@@ -1219,12 +1448,13 @@ public struct FlareColors: Sendable {
         messageStatusDelivered: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.6200),
         messageStatusRead: Color(.sRGB, red: 0.5255, green: 0.9373, blue: 0.6745, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.8627, green: 0.9882, blue: 0.9059, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0700),
         messageReplyBorder: Color(.sRGB, red: 0.2902, green: 0.8706, blue: 0.5020, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         messageReactionSelected: Color(.sRGB, red: 0.1333, green: 0.7725, blue: 0.3686, opacity: 0.2800),
+        messageSheetScrim: Color(.sRGB, red: 0.0314, green: 0.0235, blue: 0.0627, opacity: 0.6000),
         error: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.8196, green: 0.1412, blue: 0.1412, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.7765, green: 0.1333, blue: 0.1333, opacity: 1.0),
@@ -1298,10 +1528,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.0902, green: 0.2392, blue: 0.2275, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.5255, green: 0.8706, blue: 0.7765, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.1451, green: 0.2196, blue: 0.3529, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.6510, green: 0.7765, blue: 1.0000, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.2431, green: 0.2000, blue: 0.3608, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.7608, green: 0.7137, blue: 0.9922, opacity: 1.0)
     )
 
     public static let sunsetLight = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5098, green: 0.5333, blue: 0.5922, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.0784, green: 0.4627, blue: 0.3451, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.8706, green: 0.8392, blue: 0.9843, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.9294, green: 0.9059, blue: 0.9804, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.4118, green: 0.3451, blue: 0.5451, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         bgHover: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
@@ -1310,12 +1558,15 @@ public struct FlareColors: Sendable {
         bgSelected: Color(.sRGB, red: 1.0000, green: 0.9686, blue: 0.9294, opacity: 1.0),
         bgTertiary: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         borderHover: Color(.sRGB, red: 0.7882, green: 0.8039, blue: 0.8431, opacity: 1.0),
-        borderPrimary: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        borderPrimary: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
         borderSecondary: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
         borderSelected: Color(.sRGB, red: 0.9176, green: 0.3451, blue: 0.0471, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
-        messageIncomingBorder: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        messageIncomingBorder: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
+        messageCanvas: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.7608, green: 0.2549, blue: 0.0471, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.6039, green: 0.2039, blue: 0.0706, opacity: 1.0),
@@ -1325,17 +1576,18 @@ public struct FlareColors: Sendable {
         messageFailedForeground: Color(.sRGB, red: 0.7255, green: 0.1098, blue: 0.1098, opacity: 1.0),
         messageFailedBorder: Color(.sRGB, red: 0.9882, green: 0.6471, blue: 0.6471, opacity: 1.0),
         messageMetaForeground: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
-        messageStatusPending: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
-        messageStatusSent: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
+        messageStatusPending: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageStatusSent: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusDelivered: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusRead: Color(.sRGB, red: 0.7608, green: 0.2549, blue: 0.0471, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 1.0000, green: 0.9294, blue: 0.8353, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageReplyBorder: Color(.sRGB, red: 0.9765, green: 0.4510, blue: 0.0863, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         messageReactionSelected: Color(.sRGB, red: 1.0000, green: 0.9294, blue: 0.8353, opacity: 1.0),
+        messageSheetScrim: Color(.sRGB, red: 0.0471, green: 0.0549, blue: 0.0863, opacity: 0.3200),
         error: Color(.sRGB, red: 0.7765, green: 0.1569, blue: 0.1569, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.7373, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.6980, green: 0.1412, blue: 0.1412, opacity: 1.0),
@@ -1360,7 +1612,7 @@ public struct FlareColors: Sendable {
         textTertiary: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
         warning: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
         warningText: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
-        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4400),
+        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4000),
         mediaStage: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.9400),
         mediaOnStage: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9200),
         mediaStageShade: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.5500),
@@ -1409,10 +1661,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.8627, green: 0.9608, blue: 0.9294, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.0745, green: 0.4784, blue: 0.3961, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.9059, green: 0.9373, blue: 1.0000, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.1373, green: 0.3490, blue: 0.7490, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 1.0000, green: 0.9373, blue: 0.8471, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 0.6392, green: 0.3176, blue: 0.0471, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 1.0000, green: 0.9412, blue: 0.8706, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 0.7176, green: 0.3216, blue: 0.1098, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 1.0000, green: 0.9098, blue: 0.9176, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 0.7765, green: 0.2078, blue: 0.3137, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.4039, green: 0.3137, blue: 0.7725, opacity: 1.0)
     )
 
     public static let sunsetDark = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5216, green: 0.5451, blue: 0.6039, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.5137, green: 0.8745, blue: 0.7529, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.1451, green: 0.1176, blue: 0.2235, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.2235, green: 0.1882, blue: 0.3216, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.2510, green: 0.2039, blue: 0.3373, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.8039, green: 0.7569, blue: 0.8941, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgHover: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
@@ -1424,9 +1694,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
         borderSecondary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         borderSelected: Color(.sRGB, red: 0.9843, green: 0.5725, blue: 0.2353, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.1804, green: 0.1961, blue: 0.2353, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.9490, green: 0.9490, blue: 0.9490, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.6667, green: 0.6706, blue: 0.6902, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1686, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9400),
         messageIncomingBorder: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
+        messageCanvas: Color(.sRGB, red: 0.0902, green: 0.0980, blue: 0.1216, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.6039, green: 0.2039, blue: 0.0706, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.9176, green: 0.3451, blue: 0.0471, opacity: 1.0),
@@ -1441,12 +1714,13 @@ public struct FlareColors: Sendable {
         messageStatusDelivered: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.6200),
         messageStatusRead: Color(.sRGB, red: 0.9922, green: 0.7294, blue: 0.4549, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 1.0000, green: 0.9294, blue: 0.8353, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0700),
         messageReplyBorder: Color(.sRGB, red: 0.9843, green: 0.5725, blue: 0.2353, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         messageReactionSelected: Color(.sRGB, red: 0.9765, green: 0.4510, blue: 0.0863, opacity: 0.2800),
+        messageSheetScrim: Color(.sRGB, red: 0.0314, green: 0.0235, blue: 0.0627, opacity: 0.6000),
         error: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.8196, green: 0.1412, blue: 0.1412, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.7765, green: 0.1333, blue: 0.1333, opacity: 1.0),
@@ -1520,10 +1794,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.0902, green: 0.2392, blue: 0.2275, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.5255, green: 0.8706, blue: 0.7765, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.1451, green: 0.2196, blue: 0.3529, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.6510, green: 0.7765, blue: 1.0000, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.2431, green: 0.2000, blue: 0.3608, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.7608, green: 0.7137, blue: 0.9922, opacity: 1.0)
     )
 
     public static let roseLight = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5098, green: 0.5333, blue: 0.5922, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.0784, green: 0.4627, blue: 0.3451, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.8706, green: 0.8392, blue: 0.9843, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.9294, green: 0.9059, blue: 0.9804, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.4118, green: 0.3451, blue: 0.5451, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         bgHover: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
@@ -1532,12 +1824,15 @@ public struct FlareColors: Sendable {
         bgSelected: Color(.sRGB, red: 1.0000, green: 0.9451, blue: 0.9490, opacity: 1.0),
         bgTertiary: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         borderHover: Color(.sRGB, red: 0.7882, green: 0.8039, blue: 0.8431, opacity: 1.0),
-        borderPrimary: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        borderPrimary: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
         borderSecondary: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
         borderSelected: Color(.sRGB, red: 0.8824, green: 0.1137, blue: 0.2824, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
-        messageIncomingBorder: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        messageIncomingBorder: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
+        messageCanvas: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.7451, green: 0.0706, blue: 0.2353, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.6235, green: 0.0706, blue: 0.2235, opacity: 1.0),
@@ -1547,17 +1842,18 @@ public struct FlareColors: Sendable {
         messageFailedForeground: Color(.sRGB, red: 0.7255, green: 0.1098, blue: 0.1098, opacity: 1.0),
         messageFailedBorder: Color(.sRGB, red: 0.9882, green: 0.6471, blue: 0.6471, opacity: 1.0),
         messageMetaForeground: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
-        messageStatusPending: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
-        messageStatusSent: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
+        messageStatusPending: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageStatusSent: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusDelivered: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusRead: Color(.sRGB, red: 0.7451, green: 0.0706, blue: 0.2353, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 1.0000, green: 0.8941, blue: 0.9020, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageReplyBorder: Color(.sRGB, red: 0.9569, green: 0.2471, blue: 0.3686, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         messageReactionSelected: Color(.sRGB, red: 1.0000, green: 0.8941, blue: 0.9020, opacity: 1.0),
+        messageSheetScrim: Color(.sRGB, red: 0.0471, green: 0.0549, blue: 0.0863, opacity: 0.3200),
         error: Color(.sRGB, red: 0.7765, green: 0.1569, blue: 0.1569, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.7373, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.6980, green: 0.1412, blue: 0.1412, opacity: 1.0),
@@ -1582,7 +1878,7 @@ public struct FlareColors: Sendable {
         textTertiary: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
         warning: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
         warningText: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
-        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4400),
+        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4000),
         mediaStage: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.9400),
         mediaOnStage: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9200),
         mediaStageShade: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.5500),
@@ -1631,10 +1927,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.8627, green: 0.9608, blue: 0.9294, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.0745, green: 0.4784, blue: 0.3961, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.9059, green: 0.9373, blue: 1.0000, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.1373, green: 0.3490, blue: 0.7490, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 1.0000, green: 0.9373, blue: 0.8471, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 0.6392, green: 0.3176, blue: 0.0471, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 1.0000, green: 0.9412, blue: 0.8706, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 0.7176, green: 0.3216, blue: 0.1098, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 1.0000, green: 0.9098, blue: 0.9176, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 0.7765, green: 0.2078, blue: 0.3137, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.4039, green: 0.3137, blue: 0.7725, opacity: 1.0)
     )
 
     public static let roseDark = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5216, green: 0.5451, blue: 0.6039, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.5137, green: 0.8745, blue: 0.7529, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.1451, green: 0.1176, blue: 0.2235, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.2235, green: 0.1882, blue: 0.3216, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.2510, green: 0.2039, blue: 0.3373, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.8039, green: 0.7569, blue: 0.8941, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgHover: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
@@ -1646,9 +1960,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
         borderSecondary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         borderSelected: Color(.sRGB, red: 0.9843, green: 0.4431, blue: 0.5216, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.1804, green: 0.1961, blue: 0.2353, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.9490, green: 0.9490, blue: 0.9490, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.6667, green: 0.6706, blue: 0.6902, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1686, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9400),
         messageIncomingBorder: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
+        messageCanvas: Color(.sRGB, red: 0.0902, green: 0.0980, blue: 0.1216, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.6235, green: 0.0706, blue: 0.2235, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.8824, green: 0.1137, blue: 0.2824, opacity: 1.0),
@@ -1663,12 +1980,13 @@ public struct FlareColors: Sendable {
         messageStatusDelivered: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.6200),
         messageStatusRead: Color(.sRGB, red: 0.9922, green: 0.6431, blue: 0.6863, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 1.0000, green: 0.8941, blue: 0.9020, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0700),
         messageReplyBorder: Color(.sRGB, red: 0.9843, green: 0.4431, blue: 0.5216, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         messageReactionSelected: Color(.sRGB, red: 0.9569, green: 0.2471, blue: 0.3686, opacity: 0.2800),
+        messageSheetScrim: Color(.sRGB, red: 0.0314, green: 0.0235, blue: 0.0627, opacity: 0.6000),
         error: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.8196, green: 0.1412, blue: 0.1412, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.7765, green: 0.1333, blue: 0.1333, opacity: 1.0),
@@ -1742,10 +2060,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.0902, green: 0.2392, blue: 0.2275, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.5255, green: 0.8706, blue: 0.7765, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.1451, green: 0.2196, blue: 0.3529, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.6510, green: 0.7765, blue: 1.0000, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.2431, green: 0.2000, blue: 0.3608, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.7608, green: 0.7137, blue: 0.9922, opacity: 1.0)
     )
 
     public static let graphiteLight = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5098, green: 0.5333, blue: 0.5922, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.0784, green: 0.4627, blue: 0.3451, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.8706, green: 0.8392, blue: 0.9843, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.9294, green: 0.9059, blue: 0.9804, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.4118, green: 0.3451, blue: 0.5451, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         bgHover: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
@@ -1754,12 +2090,15 @@ public struct FlareColors: Sendable {
         bgSelected: Color(.sRGB, red: 0.9451, green: 0.9608, blue: 0.9765, opacity: 1.0),
         bgTertiary: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         borderHover: Color(.sRGB, red: 0.7882, green: 0.8039, blue: 0.8431, opacity: 1.0),
-        borderPrimary: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        borderPrimary: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
         borderSecondary: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
         borderSelected: Color(.sRGB, red: 0.3922, green: 0.4549, blue: 0.5451, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.9255, green: 0.9333, blue: 0.9490, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1765, opacity: 1.0),
-        messageIncomingBorder: Color(.sRGB, red: 0.8902, green: 0.8980, blue: 0.9216, opacity: 1.0),
+        messageIncomingBorder: Color(.sRGB, red: 0.9098, green: 0.9137, blue: 0.9294, opacity: 1.0),
+        messageCanvas: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.2784, green: 0.3333, blue: 0.4118, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.2000, green: 0.2549, blue: 0.3333, opacity: 1.0),
@@ -1769,17 +2108,18 @@ public struct FlareColors: Sendable {
         messageFailedForeground: Color(.sRGB, red: 0.7255, green: 0.1098, blue: 0.1098, opacity: 1.0),
         messageFailedBorder: Color(.sRGB, red: 0.9882, green: 0.6471, blue: 0.6471, opacity: 1.0),
         messageMetaForeground: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
-        messageStatusPending: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
-        messageStatusSent: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
+        messageStatusPending: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
+        messageStatusSent: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusDelivered: Color(.sRGB, red: 0.3608, green: 0.3882, blue: 0.4431, opacity: 1.0),
         messageStatusRead: Color(.sRGB, red: 0.2784, green: 0.3333, blue: 0.4118, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.8863, green: 0.9098, blue: 0.9412, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 0.9686, green: 0.9725, blue: 0.9804, opacity: 1.0),
         messageReplyBorder: Color(.sRGB, red: 0.3922, green: 0.4549, blue: 0.5451, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 0.9451, green: 0.9490, blue: 0.9608, opacity: 1.0),
         messageReactionSelected: Color(.sRGB, red: 0.8863, green: 0.9098, blue: 0.9412, opacity: 1.0),
+        messageSheetScrim: Color(.sRGB, red: 0.0471, green: 0.0549, blue: 0.0863, opacity: 0.3200),
         error: Color(.sRGB, red: 0.7765, green: 0.1569, blue: 0.1569, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.7373, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.6980, green: 0.1412, blue: 0.1412, opacity: 1.0),
@@ -1804,7 +2144,7 @@ public struct FlareColors: Sendable {
         textTertiary: Color(.sRGB, red: 0.3725, green: 0.4039, blue: 0.4627, opacity: 1.0),
         warning: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
         warningText: Color(.sRGB, red: 0.7059, green: 0.3255, blue: 0.0353, opacity: 1.0),
-        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4400),
+        scrim: Color(.sRGB, red: 0.0824, green: 0.0706, blue: 0.1255, opacity: 0.4000),
         mediaStage: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.9400),
         mediaOnStage: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9200),
         mediaStageShade: Color(.sRGB, red: 0.0431, green: 0.0353, blue: 0.0706, opacity: 0.5500),
@@ -1853,10 +2193,28 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.8627, green: 0.9608, blue: 0.9294, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.0745, green: 0.4784, blue: 0.3961, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.9059, green: 0.9373, blue: 1.0000, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.1373, green: 0.3490, blue: 0.7490, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 1.0000, green: 0.9373, blue: 0.8471, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 0.6392, green: 0.3176, blue: 0.0471, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 1.0000, green: 0.9412, blue: 0.8706, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 0.7176, green: 0.3216, blue: 0.1098, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 1.0000, green: 0.9098, blue: 0.9176, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 0.7765, green: 0.2078, blue: 0.3137, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.9451, green: 0.9294, blue: 1.0000, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.4039, green: 0.3137, blue: 0.7725, opacity: 1.0)
     )
 
     public static let graphiteDark = FlareColors(
+        authOutline: Color(.sRGB, red: 0.5216, green: 0.5451, blue: 0.6039, opacity: 1.0),
+        authSuccess: Color(.sRGB, red: 0.5137, green: 0.8745, blue: 0.7529, opacity: 1.0),
+        authHero: Color(.sRGB, red: 0.1451, green: 0.1176, blue: 0.2235, opacity: 1.0),
+        authOrbit: Color(.sRGB, red: 0.2235, green: 0.1882, blue: 0.3216, opacity: 1.0),
+        authDisabled: Color(.sRGB, red: 0.2510, green: 0.2039, blue: 0.3373, opacity: 1.0),
+        authOnDisabled: Color(.sRGB, red: 0.8039, green: 0.7569, blue: 0.8941, opacity: 1.0),
         bgDisabled: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgElevated: Color(.sRGB, red: 0.1608, green: 0.1765, blue: 0.2157, opacity: 1.0),
         bgHover: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
@@ -1868,9 +2226,12 @@ public struct FlareColors: Sendable {
         borderPrimary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
         borderSecondary: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         borderSelected: Color(.sRGB, red: 0.5804, green: 0.6392, blue: 0.7216, opacity: 1.0),
-        messageIncomingBackground: Color(.sRGB, red: 0.1804, green: 0.1961, blue: 0.2353, opacity: 1.0),
+        menuText: Color(.sRGB, red: 0.9490, green: 0.9490, blue: 0.9490, opacity: 1.0),
+        menuIcon: Color(.sRGB, red: 0.6667, green: 0.6706, blue: 0.6902, opacity: 1.0),
+        messageIncomingBackground: Color(.sRGB, red: 0.1255, green: 0.1373, blue: 0.1686, opacity: 1.0),
         messageIncomingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.9400),
         messageIncomingBorder: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.1000),
+        messageCanvas: Color(.sRGB, red: 0.0902, green: 0.0980, blue: 0.1216, opacity: 1.0),
         messageOutgoingBackground: Color(.sRGB, red: 0.2784, green: 0.3333, blue: 0.4118, opacity: 1.0),
         messageOutgoingForeground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageOutgoingBorder: Color(.sRGB, red: 0.3922, green: 0.4549, blue: 0.5451, opacity: 1.0),
@@ -1885,12 +2246,13 @@ public struct FlareColors: Sendable {
         messageStatusDelivered: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.6200),
         messageStatusRead: Color(.sRGB, red: 0.7961, green: 0.8353, blue: 0.8824, opacity: 1.0),
         messageStatusFailed: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
-        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.8000),
+        messageStatusOnOutgoing: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 1.0),
         messageStatusReadOnOutgoing: Color(.sRGB, red: 0.8863, green: 0.9098, blue: 0.9412, opacity: 1.0),
         messageReplyBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0700),
         messageReplyBorder: Color(.sRGB, red: 0.5804, green: 0.6392, blue: 0.7216, opacity: 1.0),
         messageReactionBackground: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0800),
         messageReactionSelected: Color(.sRGB, red: 0.5804, green: 0.6392, blue: 0.7216, opacity: 0.2800),
+        messageSheetScrim: Color(.sRGB, red: 0.0314, green: 0.0235, blue: 0.0627, opacity: 0.6000),
         error: Color(.sRGB, red: 0.8627, green: 0.1490, blue: 0.1490, opacity: 1.0),
         errorHover: Color(.sRGB, red: 0.8196, green: 0.1412, blue: 0.1412, opacity: 1.0),
         errorActive: Color(.sRGB, red: 0.7765, green: 0.1333, blue: 0.1333, opacity: 1.0),
@@ -1964,7 +2326,19 @@ public struct FlareColors: Sendable {
         callTile: Color(.sRGB, red: 1.0000, green: 1.0000, blue: 1.0000, opacity: 0.0600),
         callChip: Color(.sRGB, red: 0.0000, green: 0.0000, blue: 0.0000, opacity: 0.4200),
         callPopover: Color(.sRGB, red: 0.1333, green: 0.1373, blue: 0.1686, opacity: 1.0),
-        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0)
+        callErrorText: Color(.sRGB, red: 0.9725, green: 0.4431, blue: 0.4431, opacity: 1.0),
+        tileGreenBackground: Color(.sRGB, red: 0.0902, green: 0.2392, blue: 0.2275, opacity: 1.0),
+        tileGreenForeground: Color(.sRGB, red: 0.5255, green: 0.8706, blue: 0.7765, opacity: 1.0),
+        tileBlueBackground: Color(.sRGB, red: 0.1451, green: 0.2196, blue: 0.3529, opacity: 1.0),
+        tileBlueForeground: Color(.sRGB, red: 0.6510, green: 0.7765, blue: 1.0000, opacity: 1.0),
+        tileAmberBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileAmberForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileOrangeBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileOrangeForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileRedBackground: Color(.sRGB, red: 0.2549, green: 0.1725, blue: 0.1647, opacity: 1.0),
+        tileRedForeground: Color(.sRGB, red: 1.0000, green: 0.7373, blue: 0.6275, opacity: 1.0),
+        tileVioletBackground: Color(.sRGB, red: 0.2431, green: 0.2000, blue: 0.3608, opacity: 1.0),
+        tileVioletForeground: Color(.sRGB, red: 0.7608, green: 0.7137, blue: 0.9922, opacity: 1.0)
     )
 
     public static let light = violetLight
@@ -1990,7 +2364,14 @@ public enum FlareTextRoles {
     public static let section = FlareTextRole(fontSize: 13, lineHeight: 1.2, weight: 500)
     public static let body = FlareTextRole(fontSize: 14, lineHeight: 1.5, weight: 400)
     public static let caption = FlareTextRole(fontSize: 12, lineHeight: 1.5, weight: 400)
-    public static let message = FlareTextRole(fontSize: 15, lineHeight: 1.45, weight: 400)
+    public static let message = FlareTextRole(fontSize: 15, lineHeight: 1.55, weight: 400)
+    public static let screenTitleMobile = FlareTextRole(fontSize: 24, lineHeight: 1.48, weight: 600)
+    public static let screenTitle = FlareTextRole(fontSize: 19, lineHeight: 1.48, weight: 600)
+    public static let subPageTitleMobile = FlareTextRole(fontSize: 17, lineHeight: 1.48, weight: 600)
+    public static let stateTitle = FlareTextRole(fontSize: 19, lineHeight: 1.48, weight: 700)
+    public static let listRowMobile = FlareTextRole(fontSize: 16, lineHeight: 1.48, weight: 400)
+    public static let listRow = FlareTextRole(fontSize: 15, lineHeight: 1.48, weight: 400)
+    public static let messageMobile = FlareTextRole(fontSize: 16, lineHeight: 1.55, weight: 400)
 }
 
 /// Flare IM spacing / radius / font-size / line-height / layout tokens (logical px).
@@ -2018,7 +2399,7 @@ public enum FlareSizes {
     public static let authArtworkWidth: CGFloat = 320.0
     public static let avatarSize: CGFloat = 44.0
     public static let bubbleMaxWidth: CGFloat = 640.0
-    public static let messageTimelineContentMaxWidth: CGFloat = 920.0
+    public static let messageTimelineContentMaxWidth: CGFloat = 912.0
     public static let directoryContentMaxWidth: CGFloat = 880.0
     public static let chatMinWidth: CGFloat = 360.0
     public static let navigationRailWidth: CGFloat = 72.0
@@ -2033,21 +2414,22 @@ public enum FlareSizes {
     public static let detailPaneMaxWidth: CGFloat = 420.0
     public static let appShellCompactMinWidth: CGFloat = 900.0
     public static let appShellExpandedMinWidth: CGFloat = 1500.0
-    public static let controlHeightLg: CGFloat = 48.0
-    public static let controlHeightMd: CGFloat = 40.0
+    public static let controlHeightLg: CGFloat = 44.0
+    public static let controlHeightMd: CGFloat = 36.0
     public static let controlHeightSm: CGFloat = 32.0
     public static let controlPadXLg: CGFloat = 24.0
     public static let controlPadXMd: CGFloat = 18.0
     public static let controlPadXSm: CGFloat = 12.0
     public static let headerHeight: CGFloat = 60.0
+    public static let headerHeightMobile: CGFloat = 56.0
     public static let sessionItemHeight: CGFloat = 72.0
     public static let touchTarget: CGFloat = 48.0
     public static let touchTargetMin: CGFloat = 44.0
-    public static let conversationRowDesktopHeight: CGFloat = 64.0
-    public static let conversationRowMobileHeight: CGFloat = 68.0
+    public static let conversationRowDesktopHeight: CGFloat = 69.0
+    public static let conversationRowMobileHeight: CGFloat = 74.0
     public static let messageTimelinePaddingTop: CGFloat = 12.0
     public static let messageTimelinePaddingBottom: CGFloat = 12.0
-    public static let readableWidth: CGFloat = 680.0
+    public static let readableWidth: CGFloat = 740.0
     public static let lineHeightNone: CGFloat = 1.0
     public static let lineHeightTight: CGFloat = 1.2
     public static let lineHeightSnug: CGFloat = 1.4
@@ -2060,8 +2442,9 @@ public enum FlareSizes {
     public static let radiusLg: CGFloat = 10.0
     public static let radiusCard: CGFloat = 12.0
     public static let radiusXl: CGFloat = 14.0
-    public static let radiusBubble: CGFloat = 16.0
+    public static let radiusBubble: CGFloat = 14.0
     public static let radius2xl: CGFloat = 18.0
+    public static let radiusSheet: CGFloat = 22.0
     public static let radiusFull: CGFloat = 999.0
     public static let spacing3xs: CGFloat = 2.0
     public static let spacingXs: CGFloat = 4.0
@@ -2092,7 +2475,7 @@ public enum FlareSizes {
     public static let componentRadioDot: CGFloat = 9.0
     public static let componentBubblePaddingX: CGFloat = 14.0
     public static let componentBubblePaddingY: CGFloat = 9.0
-    public static let componentMessageAvatarSize: CGFloat = 40.0
+    public static let componentMessageAvatarSize: CGFloat = 35.0
     public static let componentMeIdentityAvatarSize: CGFloat = 64.0
     public static let componentMessageSheetHandleWidth: CGFloat = 34.0
     public static let componentMessageSheetHandleHeight: CGFloat = 4.0
@@ -2108,8 +2491,8 @@ public enum FlareSizes {
     public static let componentMessageReactionPickerWidth: CGFloat = 224.0
     public static let componentReadReceiptRingSize: CGFloat = 17.0
     public static let componentEmojiPanelWidth: CGFloat = 400.0
-    public static let componentEmojiPanelHeight: CGFloat = 300.0
-    public static let componentComposerPanelWidth: CGFloat = 420.0
+    public static let componentEmojiPanelHeight: CGFloat = 372.0
+    public static let componentComposerPanelWidth: CGFloat = 400.0
     public static let componentPersonalCardWidth: CGFloat = 300.0
     public static let componentPersonalCardAvatarSize: CGFloat = 48.0
     public static let componentRestoreLogoSize: CGFloat = 60.0
@@ -2138,9 +2521,11 @@ public enum FlareSizes {
     public static let componentRichCardMediaHeight: CGFloat = 148.0
     public static let componentSheetWidth: CGFloat = 420.0
     public static let componentSheetDialogWidth: CGFloat = 480.0
-    public static let componentGlobalSearchModalWidth: CGFloat = 720.0
+    public static let componentGlobalSearchPanelWidth: CGFloat = 568.0
     public static let componentConversationRowMetaWidth: CGFloat = 60.0
-    public static let componentBubbleMaxWidthRatioCompact: CGFloat = 0.88
+    public static let componentConversationRowMobilePaddingX: CGFloat = 17.0
+    public static let componentConversationRowMobilePaddingY: CGFloat = 11.0
+    public static let componentBubbleMaxWidthRatioCompact: CGFloat = 0.8
     public static let componentBubbleMaxWidthRatioRegular: CGFloat = 0.62
     public static let componentRedPacketCardWidth: CGFloat = 248.0
     public static let componentRedPacketEnvelopeWidth: CGFloat = 300.0
@@ -2205,7 +2590,14 @@ public enum FlareSizes {
     public static let componentCapturePreviewRatio: CGFloat = 1.6
     public static let componentPressScale: CGFloat = 0.98
     public static let componentResultActionWidth: CGFloat = 240.0
-    public static let componentEmptyStateIconSize: CGFloat = 44.0
+    public static let componentEmptyStateIconSize: CGFloat = 34.0
+    public static let componentConversationAvatarMobileSize: CGFloat = 48.0
+    public static let componentListAvatarSize: CGFloat = 35.0
+    public static let componentListRowMinHeight: CGFloat = 57.0
+    public static let componentIconTileSize: CGFloat = 35.0
+    public static let componentQuickTileSize: CGFloat = 46.0
+    public static let componentActionTileSize: CGFloat = 44.0
+    public static let componentHeaderNewSize: CGFloat = 32.0
 }
 
 /// Opacity tokens (disabled / muted / tint overlays).
@@ -2215,6 +2607,7 @@ public enum FlareOpacity {
     public static let tintWeak: Double = 0.1
     public static let tintStrong: Double = 0.24
     public static let dim: Double = 0.4
+    public static let sendDisabled: Double = 0.38
 }
 
 public struct FlareShadowLayer: Sendable {

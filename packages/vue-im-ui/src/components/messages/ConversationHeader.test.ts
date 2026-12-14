@@ -4,7 +4,6 @@ import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, type Component } from "vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import ConversationHeader from "./ConversationHeader.vue";
-import FlareAvatar from "../conversation/FlareAvatar.vue";
 
 let host: ReturnType<typeof mount>;
 afterEach(() => {
@@ -56,13 +55,16 @@ describe("FlareConversationHeader", () => {
     expect(header.classes()).toContain("flare-conversation-header--compact");
   });
 
-  it("renders an opinionated identity with avatar and semantic subtitle", () => {
-    const header = mountHeader({
-      identity: { id: "ivy", title: "Ivy Chen", kind: "direct", presence: "online" },
-    });
-    expect(header.get("h2").text()).toBe("Ivy Chen");
-    expect(header.get("p").text()).toBe("Online");
-    expect(header.findComponent(FlareAvatar).props()).toMatchObject({ userId: "ivy", presence: "online" });
+  it("names the conversation without an avatar, a group's member count inline after the title", () => {
+    const direct = mountHeader({ identity: { id: "ivy", title: "Ivy Chen", kind: "direct" } });
+    expect(direct.get("h2").text()).toBe("Ivy Chen");
+    expect(direct.find(".flare-conversation-header__subtitle").exists()).toBe(false);
+    expect(direct.find(".flare-avatar").exists()).toBe(false);
+    host.unmount();
+    const group = mountHeader({ identity: { id: "room", title: "Product room", kind: "group", memberCount: 5 } });
+    // The heading is the name alone; the count sits beside it (screen readers read "Product room", then "5 …").
+    expect(group.get("h2").text()).toBe("Product room");
+    expect(group.get(".flare-conversation-header__copy .flare-conversation-header__subtitle").text()).toContain("5");
   });
 
   it("shows default primary, Plus, and More actions", () => {
@@ -71,7 +73,7 @@ describe("FlareConversationHeader", () => {
     expect(header.find('[data-header-menu="add"]').exists()).toBe(true);
     // Details is the only overflow action by default, so the More button opens it directly.
     expect(header.find('[data-header-menu="more"]').exists()).toBe(false);
-    expect(header.get('[data-header-action="details"]').attributes("aria-label")).toBe("Details");
+    expect(header.get('[data-header-action="details"]').attributes("aria-label")).toBe("Chat details");
   });
 
   it("keeps a More menu when more than one action overflows", async () => {
@@ -84,7 +86,7 @@ describe("FlareConversationHeader", () => {
     await more.trigger("click");
     await nextTick();
     expect(document.body.textContent).toContain("Report");
-    expect(document.body.textContent).toContain("Details");
+    expect(document.body.textContent).toContain("Chat details");
   });
 
   it("draws an action's red dot and says it in the action's name", () => {
@@ -158,7 +160,7 @@ describe("FlareConversationHeader", () => {
       identity: {
         id: "ivy",
         title: "Ivy Chen",
-        presence: "online",
+        subtitle: "Typing",
         action: { id: "profile", label: "Open profile", icon: "person" },
       },
       capabilities: { availableActionIds: ["profile"] },
@@ -166,9 +168,8 @@ describe("FlareConversationHeader", () => {
     const identity = header.get('[data-header-action="identity"]');
     expect(identity.element.tagName).toBe("BUTTON");
     expect(identity.attributes("aria-label")).toBe("Ivy Chen, Open profile");
-    expect(identity.findComponent(FlareAvatar).exists()).toBe(true);
     expect(identity.text()).toContain("Ivy Chen");
-    expect(identity.text()).toContain("Online");
+    expect(identity.text()).toContain("Typing");
     await identity.trigger("click");
     expect(header.emitted("action")?.[0]?.[0]).toMatchObject({ id: "profile" });
     const filtered = mountHeader({

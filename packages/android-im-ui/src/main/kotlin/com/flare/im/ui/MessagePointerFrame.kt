@@ -1,6 +1,7 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -52,6 +54,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 
+internal fun messageRowInset(compact: Boolean): Dp = if (compact) 11.dp else FlareSizes.spacingLg
+
+private val toolbarKeySize = 34.dp
+private val toolbarBorder = 1.dp
+private fun toolbarExtent(count: Int) = toolbarKeySize * count + toolbarBorder * 2
+
 internal enum class MessageTool { React, Reply, More }
 
 /** Observe before nested media controls. Only a completed hold takes the release away from them. */
@@ -90,7 +98,7 @@ internal fun messageToolbarTools(menu: FlareMessageMenu?, window: Dp, room: Dp):
         if (menu?.actions?.firstOrNull { it.id == "reply" }?.enabled == true) add(MessageTool.Reply)
         add(MessageTool.More)
     }
-    return if (window >= FlareSizes.appShellCompactMinWidth && room >= FlareSizes.componentIconButtonSideSm * tools.size) {
+    return if (window >= FlareSizes.appShellCompactMinWidth && room >= toolbarExtent(tools.size)) {
         tools
     } else listOf(MessageTool.More)
 }
@@ -103,6 +111,8 @@ internal class MessagePointerState {
     var restoreFocus by mutableStateOf(false)
     val focus = FocusRequester()
     val interaction = MutableInteractionSource()
+
+    fun showsToolbar(hovered: Boolean) = panel == MessagePointerPanel.Closed && (hovered || focusWithin)
 
     fun open(next: MessagePointerPanel, click: IntOffset? = null) {
         point = click
@@ -179,24 +189,19 @@ internal fun MessagePointerFrame(
     val hovered by state.interaction.collectIsHoveredAsState()
     val rowWidth = remember(message.id) { mutableIntStateOf(0) }
     val pane = LocalFlareTimelinePaneWidth.current ?: FlareSizes.bubbleMaxWidth
-    val extra = FlareSizes.componentIconButtonSideSm + FlareSizes.spacingXs - FlareSizes.spacingMd
+    val compact = flareCompactOverlays()
+    val insetX = messageRowInset(compact)
+    val extra = if (compact) 0.dp else toolbarExtent(1) + FlareSizes.spacingSm - insetX
     val input = Modifier.messagePointerInput(state, album).focusable()
     Box(input.then(modifier), contentAlignment = if (self) Alignment.TopEnd else Alignment.TopStart) {
         row(Modifier.widthIn(max = (pane - extra).coerceAtLeast(Dp.Hairline)).onSizeChanged { rowWidth.intValue = it.width })
-        if (hovered || state.focusWithin || state.panel != MessagePointerPanel.Closed) {
-            val target = FlareMessageMenuScope(if (state.point != null) album?.index else null)
+        val showToolbar = state.showsToolbar(hovered)
+        if (showToolbar || state.panel != MessagePointerPanel.Closed) {
+            val target = FlareMessageMenuScope(if (!showToolbar && state.point != null) album?.index else null)
             val snapshot = menu(target, message)
             val width = with(LocalDensity.current) { rowWidth.intValue.toDp() }
-            val inset = (width - FlareSizes.spacingMd + FlareSizes.spacingXs).coerceAtLeast(Dp.Hairline)
-            val pad = if (self) Modifier.padding(end = inset) else Modifier.padding(start = inset)
-            BoxWithConstraints(
-                Modifier.matchParentSize().then(pad),
-                contentAlignment = if (self) Alignment.TopEnd else Alignment.TopStart,
-            ) {
-                val tools = messageToolbarTools(snapshot, LocalConfiguration.current.screenWidthDp.dp, maxWidth)
-                MessageToolbar(tools, state, snapshot)
-            }
-            if (state.point != null) MessagePointerPopup(snapshot, state)
+            val inset = (width - insetX + FlareSizes.spacingSm).coerceAtLeast(Dp.Hairline)
+            MessagePointerControls(state, snapshot, showToolbar, self, inset)
         }
     }
     if (state.restoreFocus) LaunchedEffect(state) {
@@ -206,31 +211,60 @@ internal fun MessagePointerFrame(
 }
 
 @Composable
+private fun BoxScope.MessagePointerControls(
+    state: MessagePointerState,
+    menu: FlareMessageMenu?,
+    showToolbar: Boolean,
+    self: Boolean,
+    inset: Dp,
+) {
+    if (!showToolbar && state.point != null) {
+        MessagePointerPopup(menu, state)
+        return
+    }
+    val pad = if (self) Modifier.padding(end = inset) else Modifier.padding(start = inset)
+    BoxWithConstraints(
+        Modifier.matchParentSize().then(pad),
+        contentAlignment = if (self) Alignment.TopEnd else Alignment.TopStart,
+    ) {
+        val tools = messageToolbarTools(menu, LocalConfiguration.current.screenWidthDp.dp, maxWidth)
+        if (showToolbar) {
+            MessageToolbar(tools, state, menu)
+        } else {
+            // Keyboard and button invocations keep the toolbar's anchor without its interactive keys.
+            Box(Modifier.size(toolbarExtent(tools.size), toolbarExtent(1))) {
+                MessagePointerPopup(menu, state)
+            }
+        }
+    }
+}
+
+@Composable
 private fun MessageToolbar(tools: List<MessageTool>, state: MessagePointerState, menu: FlareMessageMenu?) {
     val colors = flareColors()
     val strings = flareStrings()
-    val shape = RoundedCornerShape(FlareSizes.radiusLg)
-    Box {
-        Row(Modifier.shadow(flareShadowElevation(flareShadows().sm), shape).background(colors.bgElevated)) {
-            for (tool in tools) key(tool) {
-                val (icon, label) = when (tool) {
-                    MessageTool.React -> "emoji" to strings.messageActionReactions
-                    MessageTool.Reply -> "reply" to strings.messageActionReply
-                    MessageTool.More -> "more" to strings.more
-                }
-                FlareIconControl(
-                    label = label, minSize = FlareSizes.componentIconButtonSideSm,
-                    modifier = Modifier.navigationFocusRing(),
-                    onClick = {
-                        when (tool) {
-                            MessageTool.React -> state.open(MessagePointerPanel.QuickReactions)
-                            MessageTool.Reply -> menu?.onAction?.invoke("reply")
-                            MessageTool.More -> state.open(MessagePointerPanel.Menu)
-                        }
-                    },
-                ) { FlareIcon(icon, size = FlareSizes.componentIconButtonGlyphSm, tint = colors.textSecondary) }
+    val shape = RoundedCornerShape(9.dp)
+    Row(
+        Modifier.shadow(flareShadowElevation(flareShadows().sm), shape)
+            .background(colors.bgPrimary).border(toolbarBorder, colors.borderPrimary, shape).padding(toolbarBorder),
+    ) {
+        for (tool in tools) key(tool) {
+            val (icon, label) = when (tool) {
+                MessageTool.React -> "smile" to strings.messageActionReactions
+                MessageTool.Reply -> "reply" to strings.messageActionReply
+                MessageTool.More -> "more" to strings.more
             }
+            FlareIconControl(
+                label = label, minSize = toolbarKeySize,
+                modifier = Modifier.navigationFocusRing(),
+                onClick = {
+                    when (tool) {
+                        MessageTool.React -> state.open(MessagePointerPanel.QuickReactions)
+                        MessageTool.Reply -> menu?.onAction?.invoke("reply")
+                        MessageTool.More -> state.open(MessagePointerPanel.Menu)
+                    }
+                },
+            ) { FlareIcon(icon, size = FlareSizes.iconSizeMd, tint = colors.textSecondary) }
         }
-        if (state.point == null) MessagePointerPopup(menu, state)
     }
 }

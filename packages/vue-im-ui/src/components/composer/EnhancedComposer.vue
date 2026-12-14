@@ -82,7 +82,6 @@ const props = withDefaults(defineProps<{
   readOnly?: boolean;
   moreSearchVisible?: boolean;
   moreCloseVisible?: boolean;
-  moreTitleVisible?: boolean;
   disabled?: boolean;
   targetName?: string;
   /** Reset transient panels and recordings when the host changes conversation. */
@@ -120,7 +119,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   sending: false,
   sendBlocked: false, readOnly: false,
-  moreSearchVisible: false, moreCloseVisible: false, moreTitleVisible: false,
+  moreSearchVisible: false, moreCloseVisible: false,
   disabled: false,
   targetName: "",
   richMode: false,
@@ -159,6 +158,7 @@ const emit = defineEmits<{
    * composer asked for (FR-053). One event either way, so a host uploads in one place.
    */
   (event: "files-drop", files: File[]): void;
+  (event: "camera-error", reason: "unavailable" | "failed"): void;
 }>();
 
 const { t } = useFlareI18n();
@@ -272,6 +272,7 @@ const { closePanels, openVoicePanel, onPanelEscape, toggle, toggleInputExpanded,
   focusInput: () => focusInput(),
   onToggleRichMode: (enabled) => emit("toggle-rich-mode", enabled),
   onBuild: (intent) => emit("build", intent),
+  onCameraError: (reason) => emit("camera-error", reason),
   onFiles: (files) => emit("files-drop", files),
 });
 
@@ -566,7 +567,6 @@ onBeforeUnmount(() => {
         </n-button>
         <FlareComposerSendButton
           class="composer-toolbar__send"
-          :glyph-size="phoneToolbar ? 'lg' : 'md'"
           :active="canSend && !sending"
           :label="sendTitle"
           :title="sendTitle"
@@ -623,7 +623,6 @@ onBeforeUnmount(() => {
       :loading="actionsLoading"
       :form-factor="mobilePanels ? 'mobile' : 'desktop'"
       :search-visible="moreSearchVisible"
-      :title-visible="moreTitleVisible"
       :close-visible="moreCloseVisible"
       :class="{ 'composer-popover': popover }"
       :style="popover ? popoverAnchor : undefined"

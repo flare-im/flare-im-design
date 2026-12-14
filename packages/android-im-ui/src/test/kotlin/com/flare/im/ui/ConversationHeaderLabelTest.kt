@@ -3,7 +3,7 @@ package com.flare.im.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The header's default actions, member count and presence speak the strings table; host labels show as given. */
+/** The header's default actions, member count speak the strings table; host labels show as given. */
 class ConversationHeaderLabelTest {
     private val s = FlareStrings()
 
@@ -22,7 +22,7 @@ class ConversationHeaderLabelTest {
             group.map { conversationHeaderActionLabel(it, ConversationHeaderKind.Group, s) },
         )
         assertEquals(
-            listOf("搜索消息", "发起语音通话", "发起视频通话", "添加成员", "分享会话", "会话详情"),
+            listOf("查找聊天记录", "发起语音通话", "发起视频通话", "添加成员", "分享会话", "聊天详情"),
             listOf(s.conversationHeaderSearch, s.conversationHeaderAudioCall, s.conversationHeaderVideoCall, s.conversationHeaderAddMember, s.conversationHeaderShare, s.conversationHeaderDetails),
         )
         // A channel reads the group defaults.
@@ -46,19 +46,12 @@ class ConversationHeaderLabelTest {
         assertEquals("Conversation details", details.toActionItem().label)
     }
 
-    @Test fun thePresenceSubtitleIsWordsFromTheStringsTable() {
+    @Test fun onlyGroupsAndChannelsGetMemberCounts() {
         fun subtitle(identity: ConversationIdentity) = conversationHeaderSubtitle(identity, s)
-        assertEquals("在线", subtitle(ConversationIdentity("u1", "Ada", presence = FlarePresence.Online)))
-        assertEquals(s.presenceOffline, subtitle(ConversationIdentity("u1", "Ada", presence = FlarePresence.Offline)))
-        assertEquals(s.presenceBusy, subtitle(ConversationIdentity("u1", "Ada", presence = FlarePresence.Busy)))
-        assertEquals(s.presenceAway, subtitle(ConversationIdentity("u1", "Ada", presence = FlarePresence.Away)))
-        assertEquals(listOf("离线", "忙碌", "离开"), listOf(s.presenceOffline, s.presenceBusy, s.presenceAway))
-        // A group's member count comes before a presence; a direct conversation shows no member count (Vue).
-        assertEquals("8 位成员", subtitle(ConversationIdentity("g1", "Room", ConversationHeaderKind.Group, presence = FlarePresence.Online, memberCount = 8)))
+        assertEquals(s.conversationHeaderMemberCount(8), subtitle(ConversationIdentity("g1", "Room", ConversationHeaderKind.Group, memberCount = 8)))
         assertEquals(s.conversationHeaderMemberCount(12), subtitle(ConversationIdentity("c1", "Channel", ConversationHeaderKind.Channel, memberCount = 12)))
-        assertEquals(s.presenceOnline, subtitle(ConversationIdentity("u1", "Ada", presence = FlarePresence.Online, memberCount = 2)))
-        // Typing wins, then a host subtitle; a blank subtitle does not count.
-        assertEquals("Ada 正在输入", subtitle(ConversationIdentity("u1", "Ada", subtitle = " ", presence = FlarePresence.Online, typingText = "Ada 正在输入")))
+        assertEquals("", subtitle(ConversationIdentity("u1", "Ada", memberCount = 2)))
+        assertEquals("Ada 正在输入", subtitle(ConversationIdentity("u1", "Ada", subtitle = " ", typingText = "Ada 正在输入")))
         assertEquals("3 人", subtitle(ConversationIdentity("g1", "Room", ConversationHeaderKind.Group, subtitle = "3 人", memberCount = 3)))
         assertEquals("", subtitle(ConversationIdentity("u1", "Ada")))
         assertEquals("{count} members".replace("{count}", "8"), FlareStrings { conversationHeaderMemberCount = { "$it members" } }.conversationHeaderMemberCount(8))

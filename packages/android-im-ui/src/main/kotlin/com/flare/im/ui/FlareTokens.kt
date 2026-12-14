@@ -17,8 +17,18 @@ import androidx.compose.animation.core.Easing
 
 enum class FlareBrandTheme { Violet, Ocean, Forest, Sunset, Rose, Graphite }
 
+data class FlareAuthColors(
+    val outline: Color,
+    val success: Color,
+    val hero: Color,
+    val orbit: Color,
+    val disabled: Color,
+    val onDisabled: Color,
+)
+
 /** Flare IM semantic colors resolved by brand and dark mode. */
 data class FlareColors(
+    val auth: FlareAuthColors,
     val bgDisabled: Color,
     val bgElevated: Color,
     val bgHover: Color,
@@ -30,9 +40,12 @@ data class FlareColors(
     val borderPrimary: Color,
     val borderSecondary: Color,
     val borderSelected: Color,
+    val menuText: Color,
+    val menuIcon: Color,
     val messageIncomingBackground: Color,
     val messageIncomingForeground: Color,
     val messageIncomingBorder: Color,
+    val messageCanvas: Color,
     val messageOutgoingBackground: Color,
     val messageOutgoingForeground: Color,
     val messageOutgoingBorder: Color,
@@ -53,6 +66,7 @@ data class FlareColors(
     val messageReplyBorder: Color,
     val messageReactionBackground: Color,
     val messageReactionSelected: Color,
+    val messageSheetScrim: Color,
     val error: Color,
     val errorHover: Color,
     val errorActive: Color,
@@ -127,9 +141,36 @@ data class FlareColors(
     val callChip: Color,
     val callPopover: Color,
     val callErrorText: Color,
+    val tileGreenBackground: Color,
+    val tileGreenForeground: Color,
+    val tileBlueBackground: Color,
+    val tileBlueForeground: Color,
+    val tileAmberBackground: Color,
+    val tileAmberForeground: Color,
+    val tileOrangeBackground: Color,
+    val tileOrangeForeground: Color,
+    val tileRedBackground: Color,
+    val tileRedForeground: Color,
+    val tileVioletBackground: Color,
+    val tileVioletForeground: Color,
 ) {
+    val authOutline: Color get() = auth.outline
+    val authSuccess: Color get() = auth.success
+    val authHero: Color get() = auth.hero
+    val authOrbit: Color get() = auth.orbit
+    val authDisabled: Color get() = auth.disabled
+    val authOnDisabled: Color get() = auth.onDisabled
+
     companion object {
         val VioletLight = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF828897),
+                success = Color(0xFF147658),
+                hero = Color(0xFFF1EDFF),
+                orbit = Color(0xFFDED6FB),
+                disabled = Color(0xFFEDE7FA),
+                onDisabled = Color(0xFF69588B),
+            ),
             bgDisabled = Color(0xFFF1F2F5),
             bgElevated = Color(0xFFFFFFFF),
             bgHover = Color(0xFFF1F2F5),
@@ -138,12 +179,15 @@ data class FlareColors(
             bgSelected = Color(0xFFF0ECFC),
             bgTertiary = Color(0xFFF1F2F5),
             borderHover = Color(0xFFC9CDD7),
-            borderPrimary = Color(0xFFE3E5EB),
+            borderPrimary = Color(0xFFE8E9ED),
             borderSecondary = Color(0xFFECEEF2),
             borderSelected = Color(0xFF7C3AED),
-            messageIncomingBackground = Color(0xFFECEEF2),
+            menuText = Color(0xFF20232D),
+            menuIcon = Color(0xFF5C6371),
+            messageIncomingBackground = Color(0xFFFFFFFF),
             messageIncomingForeground = Color(0xFF20232D),
-            messageIncomingBorder = Color(0xFFE3E5EB),
+            messageIncomingBorder = Color(0xFFE8E9ED),
+            messageCanvas = Color(0xFFF7F8FA),
             messageOutgoingBackground = Color(0xFF6D28D9),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF5B21B6),
@@ -153,17 +197,18 @@ data class FlareColors(
             messageFailedForeground = Color(0xFFB91C1C),
             messageFailedBorder = Color(0xFFFCA5A5),
             messageMetaForeground = Color(0xFF5C6371),
-            messageStatusPending = Color(0xFF5F6776),
-            messageStatusSent = Color(0xFF5F6776),
+            messageStatusPending = Color(0xFF5C6371),
+            messageStatusSent = Color(0xFF5C6371),
             messageStatusDelivered = Color(0xFF5C6371),
             messageStatusRead = Color(0xFF6D28D9),
             messageStatusFailed = Color(0xFFDC2626),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFEDE9FE),
             messageReplyBackground = Color(0xFFF7F8FA),
             messageReplyBorder = Color(0xFF8B5CF6),
             messageReactionBackground = Color(0xFFF1F2F5),
             messageReactionSelected = Color(0xFFEDE9FE),
+            messageSheetScrim = Color(0x520C0E16),
             error = Color(0xFFC62828),
             errorHover = Color(0xFFBC2626),
             errorActive = Color(0xFFB22424),
@@ -188,7 +233,7 @@ data class FlareColors(
             textTertiary = Color(0xFF5F6776),
             warning = Color(0xFFB45309),
             warningText = Color(0xFFB45309),
-            scrim = Color(0x70151220),
+            scrim = Color(0x66151220),
             mediaStage = Color(0xF00B0912),
             mediaOnStage = Color(0xEBFFFFFF),
             mediaStageShade = Color(0x8C0B0912),
@@ -238,9 +283,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFFDCF5ED),
+            tileGreenForeground = Color(0xFF137A65),
+            tileBlueBackground = Color(0xFFE7EFFF),
+            tileBlueForeground = Color(0xFF2359BF),
+            tileAmberBackground = Color(0xFFFFEFD8),
+            tileAmberForeground = Color(0xFFA3510C),
+            tileOrangeBackground = Color(0xFFFFF0DE),
+            tileOrangeForeground = Color(0xFFB7521C),
+            tileRedBackground = Color(0xFFFFE8EA),
+            tileRedForeground = Color(0xFFC63550),
+            tileVioletBackground = Color(0xFFF1EDFF),
+            tileVioletForeground = Color(0xFF6750C5),
         )
 
         val VioletDark = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF858B9A),
+                success = Color(0xFF83DFC0),
+                hero = Color(0xFF251E39),
+                orbit = Color(0xFF393052),
+                disabled = Color(0xFF403456),
+                onDisabled = Color(0xFFCDC1E4),
+            ),
             bgDisabled = Color(0xFF292D37),
             bgElevated = Color(0xFF292D37),
             bgHover = Color(0x0FFFFFFF),
@@ -252,9 +317,12 @@ data class FlareColors(
             borderPrimary = Color(0x1AFFFFFF),
             borderSecondary = Color(0x14FFFFFF),
             borderSelected = Color(0xFFA78BFA),
-            messageIncomingBackground = Color(0xFF2E323C),
+            menuText = Color(0xFFF2F2F2),
+            menuIcon = Color(0xFFAAABB0),
+            messageIncomingBackground = Color(0xFF20232B),
             messageIncomingForeground = Color(0xF0FFFFFF),
             messageIncomingBorder = Color(0x1AFFFFFF),
+            messageCanvas = Color(0xFF17191F),
             messageOutgoingBackground = Color(0xFF5B21B6),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF8B5CF6),
@@ -269,12 +337,13 @@ data class FlareColors(
             messageStatusDelivered = Color(0x9EFFFFFF),
             messageStatusRead = Color(0xFFC4B5FD),
             messageStatusFailed = Color(0xFFF87171),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFEDE9FE),
             messageReplyBackground = Color(0x12FFFFFF),
             messageReplyBorder = Color(0xFFA78BFA),
             messageReactionBackground = Color(0x14FFFFFF),
             messageReactionSelected = Color(0x4D8B5CF6),
+            messageSheetScrim = Color(0x99080610),
             error = Color(0xFFDC2626),
             errorHover = Color(0xFFD12424),
             errorActive = Color(0xFFC62222),
@@ -349,9 +418,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFF173D3A),
+            tileGreenForeground = Color(0xFF86DEC6),
+            tileBlueBackground = Color(0xFF25385A),
+            tileBlueForeground = Color(0xFFA6C6FF),
+            tileAmberBackground = Color(0xFF412C2A),
+            tileAmberForeground = Color(0xFFFFBCA0),
+            tileOrangeBackground = Color(0xFF412C2A),
+            tileOrangeForeground = Color(0xFFFFBCA0),
+            tileRedBackground = Color(0xFF412C2A),
+            tileRedForeground = Color(0xFFFFBCA0),
+            tileVioletBackground = Color(0xFF3E335C),
+            tileVioletForeground = Color(0xFFC2B6FD),
         )
 
         val OceanLight = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF828897),
+                success = Color(0xFF147658),
+                hero = Color(0xFFF1EDFF),
+                orbit = Color(0xFFDED6FB),
+                disabled = Color(0xFFEDE7FA),
+                onDisabled = Color(0xFF69588B),
+            ),
             bgDisabled = Color(0xFFF1F2F5),
             bgElevated = Color(0xFFFFFFFF),
             bgHover = Color(0xFFF1F2F5),
@@ -360,12 +449,15 @@ data class FlareColors(
             bgSelected = Color(0xFFEFF6FF),
             bgTertiary = Color(0xFFF1F2F5),
             borderHover = Color(0xFFC9CDD7),
-            borderPrimary = Color(0xFFE3E5EB),
+            borderPrimary = Color(0xFFE8E9ED),
             borderSecondary = Color(0xFFECEEF2),
             borderSelected = Color(0xFF2563EB),
-            messageIncomingBackground = Color(0xFFECEEF2),
+            menuText = Color(0xFF20232D),
+            menuIcon = Color(0xFF5C6371),
+            messageIncomingBackground = Color(0xFFFFFFFF),
             messageIncomingForeground = Color(0xFF20232D),
-            messageIncomingBorder = Color(0xFFE3E5EB),
+            messageIncomingBorder = Color(0xFFE8E9ED),
+            messageCanvas = Color(0xFFF7F8FA),
             messageOutgoingBackground = Color(0xFF1D4ED8),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF1E40AF),
@@ -375,17 +467,18 @@ data class FlareColors(
             messageFailedForeground = Color(0xFFB91C1C),
             messageFailedBorder = Color(0xFFFCA5A5),
             messageMetaForeground = Color(0xFF5C6371),
-            messageStatusPending = Color(0xFF5F6776),
-            messageStatusSent = Color(0xFF5F6776),
+            messageStatusPending = Color(0xFF5C6371),
+            messageStatusSent = Color(0xFF5C6371),
             messageStatusDelivered = Color(0xFF5C6371),
             messageStatusRead = Color(0xFF1D4ED8),
             messageStatusFailed = Color(0xFFDC2626),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFDBEAFE),
             messageReplyBackground = Color(0xFFF7F8FA),
             messageReplyBorder = Color(0xFF3B82F6),
             messageReactionBackground = Color(0xFFF1F2F5),
             messageReactionSelected = Color(0xFFDBEAFE),
+            messageSheetScrim = Color(0x520C0E16),
             error = Color(0xFFC62828),
             errorHover = Color(0xFFBC2626),
             errorActive = Color(0xFFB22424),
@@ -410,7 +503,7 @@ data class FlareColors(
             textTertiary = Color(0xFF5F6776),
             warning = Color(0xFFB45309),
             warningText = Color(0xFFB45309),
-            scrim = Color(0x70151220),
+            scrim = Color(0x66151220),
             mediaStage = Color(0xF00B0912),
             mediaOnStage = Color(0xEBFFFFFF),
             mediaStageShade = Color(0x8C0B0912),
@@ -460,9 +553,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFFDCF5ED),
+            tileGreenForeground = Color(0xFF137A65),
+            tileBlueBackground = Color(0xFFE7EFFF),
+            tileBlueForeground = Color(0xFF2359BF),
+            tileAmberBackground = Color(0xFFFFEFD8),
+            tileAmberForeground = Color(0xFFA3510C),
+            tileOrangeBackground = Color(0xFFFFF0DE),
+            tileOrangeForeground = Color(0xFFB7521C),
+            tileRedBackground = Color(0xFFFFE8EA),
+            tileRedForeground = Color(0xFFC63550),
+            tileVioletBackground = Color(0xFFF1EDFF),
+            tileVioletForeground = Color(0xFF6750C5),
         )
 
         val OceanDark = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF858B9A),
+                success = Color(0xFF83DFC0),
+                hero = Color(0xFF251E39),
+                orbit = Color(0xFF393052),
+                disabled = Color(0xFF403456),
+                onDisabled = Color(0xFFCDC1E4),
+            ),
             bgDisabled = Color(0xFF292D37),
             bgElevated = Color(0xFF292D37),
             bgHover = Color(0x0FFFFFFF),
@@ -474,9 +587,12 @@ data class FlareColors(
             borderPrimary = Color(0x1AFFFFFF),
             borderSecondary = Color(0x14FFFFFF),
             borderSelected = Color(0xFF60A5FA),
-            messageIncomingBackground = Color(0xFF2E323C),
+            menuText = Color(0xFFF2F2F2),
+            menuIcon = Color(0xFFAAABB0),
+            messageIncomingBackground = Color(0xFF20232B),
             messageIncomingForeground = Color(0xF0FFFFFF),
             messageIncomingBorder = Color(0x1AFFFFFF),
+            messageCanvas = Color(0xFF17191F),
             messageOutgoingBackground = Color(0xFF1E40AF),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF3B82F6),
@@ -491,12 +607,13 @@ data class FlareColors(
             messageStatusDelivered = Color(0x9EFFFFFF),
             messageStatusRead = Color(0xFF93C5FD),
             messageStatusFailed = Color(0xFFF87171),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFDBEAFE),
             messageReplyBackground = Color(0x12FFFFFF),
             messageReplyBorder = Color(0xFF60A5FA),
             messageReactionBackground = Color(0x14FFFFFF),
             messageReactionSelected = Color(0x4D3B82F6),
+            messageSheetScrim = Color(0x99080610),
             error = Color(0xFFDC2626),
             errorHover = Color(0xFFD12424),
             errorActive = Color(0xFFC62222),
@@ -571,9 +688,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFF173D3A),
+            tileGreenForeground = Color(0xFF86DEC6),
+            tileBlueBackground = Color(0xFF25385A),
+            tileBlueForeground = Color(0xFFA6C6FF),
+            tileAmberBackground = Color(0xFF412C2A),
+            tileAmberForeground = Color(0xFFFFBCA0),
+            tileOrangeBackground = Color(0xFF412C2A),
+            tileOrangeForeground = Color(0xFFFFBCA0),
+            tileRedBackground = Color(0xFF412C2A),
+            tileRedForeground = Color(0xFFFFBCA0),
+            tileVioletBackground = Color(0xFF3E335C),
+            tileVioletForeground = Color(0xFFC2B6FD),
         )
 
         val ForestLight = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF828897),
+                success = Color(0xFF147658),
+                hero = Color(0xFFF1EDFF),
+                orbit = Color(0xFFDED6FB),
+                disabled = Color(0xFFEDE7FA),
+                onDisabled = Color(0xFF69588B),
+            ),
             bgDisabled = Color(0xFFF1F2F5),
             bgElevated = Color(0xFFFFFFFF),
             bgHover = Color(0xFFF1F2F5),
@@ -582,12 +719,15 @@ data class FlareColors(
             bgSelected = Color(0xFFF0FDF4),
             bgTertiary = Color(0xFFF1F2F5),
             borderHover = Color(0xFFC9CDD7),
-            borderPrimary = Color(0xFFE3E5EB),
+            borderPrimary = Color(0xFFE8E9ED),
             borderSecondary = Color(0xFFECEEF2),
             borderSelected = Color(0xFF16A34A),
-            messageIncomingBackground = Color(0xFFECEEF2),
+            menuText = Color(0xFF20232D),
+            menuIcon = Color(0xFF5C6371),
+            messageIncomingBackground = Color(0xFFFFFFFF),
             messageIncomingForeground = Color(0xFF20232D),
-            messageIncomingBorder = Color(0xFFE3E5EB),
+            messageIncomingBorder = Color(0xFFE8E9ED),
+            messageCanvas = Color(0xFFF7F8FA),
             messageOutgoingBackground = Color(0xFF15803D),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF166534),
@@ -597,17 +737,18 @@ data class FlareColors(
             messageFailedForeground = Color(0xFFB91C1C),
             messageFailedBorder = Color(0xFFFCA5A5),
             messageMetaForeground = Color(0xFF5C6371),
-            messageStatusPending = Color(0xFF5F6776),
-            messageStatusSent = Color(0xFF5F6776),
+            messageStatusPending = Color(0xFF5C6371),
+            messageStatusSent = Color(0xFF5C6371),
             messageStatusDelivered = Color(0xFF5C6371),
             messageStatusRead = Color(0xFF15803D),
             messageStatusFailed = Color(0xFFDC2626),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFDCFCE7),
             messageReplyBackground = Color(0xFFF7F8FA),
             messageReplyBorder = Color(0xFF22C55E),
             messageReactionBackground = Color(0xFFF1F2F5),
             messageReactionSelected = Color(0xFFDCFCE7),
+            messageSheetScrim = Color(0x520C0E16),
             error = Color(0xFFC62828),
             errorHover = Color(0xFFBC2626),
             errorActive = Color(0xFFB22424),
@@ -632,7 +773,7 @@ data class FlareColors(
             textTertiary = Color(0xFF5F6776),
             warning = Color(0xFFB45309),
             warningText = Color(0xFFB45309),
-            scrim = Color(0x70151220),
+            scrim = Color(0x66151220),
             mediaStage = Color(0xF00B0912),
             mediaOnStage = Color(0xEBFFFFFF),
             mediaStageShade = Color(0x8C0B0912),
@@ -682,9 +823,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFFDCF5ED),
+            tileGreenForeground = Color(0xFF137A65),
+            tileBlueBackground = Color(0xFFE7EFFF),
+            tileBlueForeground = Color(0xFF2359BF),
+            tileAmberBackground = Color(0xFFFFEFD8),
+            tileAmberForeground = Color(0xFFA3510C),
+            tileOrangeBackground = Color(0xFFFFF0DE),
+            tileOrangeForeground = Color(0xFFB7521C),
+            tileRedBackground = Color(0xFFFFE8EA),
+            tileRedForeground = Color(0xFFC63550),
+            tileVioletBackground = Color(0xFFF1EDFF),
+            tileVioletForeground = Color(0xFF6750C5),
         )
 
         val ForestDark = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF858B9A),
+                success = Color(0xFF83DFC0),
+                hero = Color(0xFF251E39),
+                orbit = Color(0xFF393052),
+                disabled = Color(0xFF403456),
+                onDisabled = Color(0xFFCDC1E4),
+            ),
             bgDisabled = Color(0xFF292D37),
             bgElevated = Color(0xFF292D37),
             bgHover = Color(0x0FFFFFFF),
@@ -696,9 +857,12 @@ data class FlareColors(
             borderPrimary = Color(0x1AFFFFFF),
             borderSecondary = Color(0x14FFFFFF),
             borderSelected = Color(0xFF4ADE80),
-            messageIncomingBackground = Color(0xFF2E323C),
+            menuText = Color(0xFFF2F2F2),
+            menuIcon = Color(0xFFAAABB0),
+            messageIncomingBackground = Color(0xFF20232B),
             messageIncomingForeground = Color(0xF0FFFFFF),
             messageIncomingBorder = Color(0x1AFFFFFF),
+            messageCanvas = Color(0xFF17191F),
             messageOutgoingBackground = Color(0xFF166534),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF22C55E),
@@ -713,12 +877,13 @@ data class FlareColors(
             messageStatusDelivered = Color(0x9EFFFFFF),
             messageStatusRead = Color(0xFF86EFAC),
             messageStatusFailed = Color(0xFFF87171),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFDCFCE7),
             messageReplyBackground = Color(0x12FFFFFF),
             messageReplyBorder = Color(0xFF4ADE80),
             messageReactionBackground = Color(0x14FFFFFF),
             messageReactionSelected = Color(0x4722C55E),
+            messageSheetScrim = Color(0x99080610),
             error = Color(0xFFDC2626),
             errorHover = Color(0xFFD12424),
             errorActive = Color(0xFFC62222),
@@ -793,9 +958,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFF173D3A),
+            tileGreenForeground = Color(0xFF86DEC6),
+            tileBlueBackground = Color(0xFF25385A),
+            tileBlueForeground = Color(0xFFA6C6FF),
+            tileAmberBackground = Color(0xFF412C2A),
+            tileAmberForeground = Color(0xFFFFBCA0),
+            tileOrangeBackground = Color(0xFF412C2A),
+            tileOrangeForeground = Color(0xFFFFBCA0),
+            tileRedBackground = Color(0xFF412C2A),
+            tileRedForeground = Color(0xFFFFBCA0),
+            tileVioletBackground = Color(0xFF3E335C),
+            tileVioletForeground = Color(0xFFC2B6FD),
         )
 
         val SunsetLight = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF828897),
+                success = Color(0xFF147658),
+                hero = Color(0xFFF1EDFF),
+                orbit = Color(0xFFDED6FB),
+                disabled = Color(0xFFEDE7FA),
+                onDisabled = Color(0xFF69588B),
+            ),
             bgDisabled = Color(0xFFF1F2F5),
             bgElevated = Color(0xFFFFFFFF),
             bgHover = Color(0xFFF1F2F5),
@@ -804,12 +989,15 @@ data class FlareColors(
             bgSelected = Color(0xFFFFF7ED),
             bgTertiary = Color(0xFFF1F2F5),
             borderHover = Color(0xFFC9CDD7),
-            borderPrimary = Color(0xFFE3E5EB),
+            borderPrimary = Color(0xFFE8E9ED),
             borderSecondary = Color(0xFFECEEF2),
             borderSelected = Color(0xFFEA580C),
-            messageIncomingBackground = Color(0xFFECEEF2),
+            menuText = Color(0xFF20232D),
+            menuIcon = Color(0xFF5C6371),
+            messageIncomingBackground = Color(0xFFFFFFFF),
             messageIncomingForeground = Color(0xFF20232D),
-            messageIncomingBorder = Color(0xFFE3E5EB),
+            messageIncomingBorder = Color(0xFFE8E9ED),
+            messageCanvas = Color(0xFFF7F8FA),
             messageOutgoingBackground = Color(0xFFC2410C),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF9A3412),
@@ -819,17 +1007,18 @@ data class FlareColors(
             messageFailedForeground = Color(0xFFB91C1C),
             messageFailedBorder = Color(0xFFFCA5A5),
             messageMetaForeground = Color(0xFF5C6371),
-            messageStatusPending = Color(0xFF5F6776),
-            messageStatusSent = Color(0xFF5F6776),
+            messageStatusPending = Color(0xFF5C6371),
+            messageStatusSent = Color(0xFF5C6371),
             messageStatusDelivered = Color(0xFF5C6371),
             messageStatusRead = Color(0xFFC2410C),
             messageStatusFailed = Color(0xFFDC2626),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFFFEDD5),
             messageReplyBackground = Color(0xFFF7F8FA),
             messageReplyBorder = Color(0xFFF97316),
             messageReactionBackground = Color(0xFFF1F2F5),
             messageReactionSelected = Color(0xFFFFEDD5),
+            messageSheetScrim = Color(0x520C0E16),
             error = Color(0xFFC62828),
             errorHover = Color(0xFFBC2626),
             errorActive = Color(0xFFB22424),
@@ -854,7 +1043,7 @@ data class FlareColors(
             textTertiary = Color(0xFF5F6776),
             warning = Color(0xFFB45309),
             warningText = Color(0xFFB45309),
-            scrim = Color(0x70151220),
+            scrim = Color(0x66151220),
             mediaStage = Color(0xF00B0912),
             mediaOnStage = Color(0xEBFFFFFF),
             mediaStageShade = Color(0x8C0B0912),
@@ -904,9 +1093,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFFDCF5ED),
+            tileGreenForeground = Color(0xFF137A65),
+            tileBlueBackground = Color(0xFFE7EFFF),
+            tileBlueForeground = Color(0xFF2359BF),
+            tileAmberBackground = Color(0xFFFFEFD8),
+            tileAmberForeground = Color(0xFFA3510C),
+            tileOrangeBackground = Color(0xFFFFF0DE),
+            tileOrangeForeground = Color(0xFFB7521C),
+            tileRedBackground = Color(0xFFFFE8EA),
+            tileRedForeground = Color(0xFFC63550),
+            tileVioletBackground = Color(0xFFF1EDFF),
+            tileVioletForeground = Color(0xFF6750C5),
         )
 
         val SunsetDark = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF858B9A),
+                success = Color(0xFF83DFC0),
+                hero = Color(0xFF251E39),
+                orbit = Color(0xFF393052),
+                disabled = Color(0xFF403456),
+                onDisabled = Color(0xFFCDC1E4),
+            ),
             bgDisabled = Color(0xFF292D37),
             bgElevated = Color(0xFF292D37),
             bgHover = Color(0x0FFFFFFF),
@@ -918,9 +1127,12 @@ data class FlareColors(
             borderPrimary = Color(0x1AFFFFFF),
             borderSecondary = Color(0x14FFFFFF),
             borderSelected = Color(0xFFFB923C),
-            messageIncomingBackground = Color(0xFF2E323C),
+            menuText = Color(0xFFF2F2F2),
+            menuIcon = Color(0xFFAAABB0),
+            messageIncomingBackground = Color(0xFF20232B),
             messageIncomingForeground = Color(0xF0FFFFFF),
             messageIncomingBorder = Color(0x1AFFFFFF),
+            messageCanvas = Color(0xFF17191F),
             messageOutgoingBackground = Color(0xFF9A3412),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFFEA580C),
@@ -935,12 +1147,13 @@ data class FlareColors(
             messageStatusDelivered = Color(0x9EFFFFFF),
             messageStatusRead = Color(0xFFFDBA74),
             messageStatusFailed = Color(0xFFF87171),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFFFEDD5),
             messageReplyBackground = Color(0x12FFFFFF),
             messageReplyBorder = Color(0xFFFB923C),
             messageReactionBackground = Color(0x14FFFFFF),
             messageReactionSelected = Color(0x47F97316),
+            messageSheetScrim = Color(0x99080610),
             error = Color(0xFFDC2626),
             errorHover = Color(0xFFD12424),
             errorActive = Color(0xFFC62222),
@@ -1015,9 +1228,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFF173D3A),
+            tileGreenForeground = Color(0xFF86DEC6),
+            tileBlueBackground = Color(0xFF25385A),
+            tileBlueForeground = Color(0xFFA6C6FF),
+            tileAmberBackground = Color(0xFF412C2A),
+            tileAmberForeground = Color(0xFFFFBCA0),
+            tileOrangeBackground = Color(0xFF412C2A),
+            tileOrangeForeground = Color(0xFFFFBCA0),
+            tileRedBackground = Color(0xFF412C2A),
+            tileRedForeground = Color(0xFFFFBCA0),
+            tileVioletBackground = Color(0xFF3E335C),
+            tileVioletForeground = Color(0xFFC2B6FD),
         )
 
         val RoseLight = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF828897),
+                success = Color(0xFF147658),
+                hero = Color(0xFFF1EDFF),
+                orbit = Color(0xFFDED6FB),
+                disabled = Color(0xFFEDE7FA),
+                onDisabled = Color(0xFF69588B),
+            ),
             bgDisabled = Color(0xFFF1F2F5),
             bgElevated = Color(0xFFFFFFFF),
             bgHover = Color(0xFFF1F2F5),
@@ -1026,12 +1259,15 @@ data class FlareColors(
             bgSelected = Color(0xFFFFF1F2),
             bgTertiary = Color(0xFFF1F2F5),
             borderHover = Color(0xFFC9CDD7),
-            borderPrimary = Color(0xFFE3E5EB),
+            borderPrimary = Color(0xFFE8E9ED),
             borderSecondary = Color(0xFFECEEF2),
             borderSelected = Color(0xFFE11D48),
-            messageIncomingBackground = Color(0xFFECEEF2),
+            menuText = Color(0xFF20232D),
+            menuIcon = Color(0xFF5C6371),
+            messageIncomingBackground = Color(0xFFFFFFFF),
             messageIncomingForeground = Color(0xFF20232D),
-            messageIncomingBorder = Color(0xFFE3E5EB),
+            messageIncomingBorder = Color(0xFFE8E9ED),
+            messageCanvas = Color(0xFFF7F8FA),
             messageOutgoingBackground = Color(0xFFBE123C),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF9F1239),
@@ -1041,17 +1277,18 @@ data class FlareColors(
             messageFailedForeground = Color(0xFFB91C1C),
             messageFailedBorder = Color(0xFFFCA5A5),
             messageMetaForeground = Color(0xFF5C6371),
-            messageStatusPending = Color(0xFF5F6776),
-            messageStatusSent = Color(0xFF5F6776),
+            messageStatusPending = Color(0xFF5C6371),
+            messageStatusSent = Color(0xFF5C6371),
             messageStatusDelivered = Color(0xFF5C6371),
             messageStatusRead = Color(0xFFBE123C),
             messageStatusFailed = Color(0xFFDC2626),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFFFE4E6),
             messageReplyBackground = Color(0xFFF7F8FA),
             messageReplyBorder = Color(0xFFF43F5E),
             messageReactionBackground = Color(0xFFF1F2F5),
             messageReactionSelected = Color(0xFFFFE4E6),
+            messageSheetScrim = Color(0x520C0E16),
             error = Color(0xFFC62828),
             errorHover = Color(0xFFBC2626),
             errorActive = Color(0xFFB22424),
@@ -1076,7 +1313,7 @@ data class FlareColors(
             textTertiary = Color(0xFF5F6776),
             warning = Color(0xFFB45309),
             warningText = Color(0xFFB45309),
-            scrim = Color(0x70151220),
+            scrim = Color(0x66151220),
             mediaStage = Color(0xF00B0912),
             mediaOnStage = Color(0xEBFFFFFF),
             mediaStageShade = Color(0x8C0B0912),
@@ -1126,9 +1363,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFFDCF5ED),
+            tileGreenForeground = Color(0xFF137A65),
+            tileBlueBackground = Color(0xFFE7EFFF),
+            tileBlueForeground = Color(0xFF2359BF),
+            tileAmberBackground = Color(0xFFFFEFD8),
+            tileAmberForeground = Color(0xFFA3510C),
+            tileOrangeBackground = Color(0xFFFFF0DE),
+            tileOrangeForeground = Color(0xFFB7521C),
+            tileRedBackground = Color(0xFFFFE8EA),
+            tileRedForeground = Color(0xFFC63550),
+            tileVioletBackground = Color(0xFFF1EDFF),
+            tileVioletForeground = Color(0xFF6750C5),
         )
 
         val RoseDark = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF858B9A),
+                success = Color(0xFF83DFC0),
+                hero = Color(0xFF251E39),
+                orbit = Color(0xFF393052),
+                disabled = Color(0xFF403456),
+                onDisabled = Color(0xFFCDC1E4),
+            ),
             bgDisabled = Color(0xFF292D37),
             bgElevated = Color(0xFF292D37),
             bgHover = Color(0x0FFFFFFF),
@@ -1140,9 +1397,12 @@ data class FlareColors(
             borderPrimary = Color(0x1AFFFFFF),
             borderSecondary = Color(0x14FFFFFF),
             borderSelected = Color(0xFFFB7185),
-            messageIncomingBackground = Color(0xFF2E323C),
+            menuText = Color(0xFFF2F2F2),
+            menuIcon = Color(0xFFAAABB0),
+            messageIncomingBackground = Color(0xFF20232B),
             messageIncomingForeground = Color(0xF0FFFFFF),
             messageIncomingBorder = Color(0x1AFFFFFF),
+            messageCanvas = Color(0xFF17191F),
             messageOutgoingBackground = Color(0xFF9F1239),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFFE11D48),
@@ -1157,12 +1417,13 @@ data class FlareColors(
             messageStatusDelivered = Color(0x9EFFFFFF),
             messageStatusRead = Color(0xFFFDA4AF),
             messageStatusFailed = Color(0xFFF87171),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFFFE4E6),
             messageReplyBackground = Color(0x12FFFFFF),
             messageReplyBorder = Color(0xFFFB7185),
             messageReactionBackground = Color(0x14FFFFFF),
             messageReactionSelected = Color(0x47F43F5E),
+            messageSheetScrim = Color(0x99080610),
             error = Color(0xFFDC2626),
             errorHover = Color(0xFFD12424),
             errorActive = Color(0xFFC62222),
@@ -1237,9 +1498,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFF173D3A),
+            tileGreenForeground = Color(0xFF86DEC6),
+            tileBlueBackground = Color(0xFF25385A),
+            tileBlueForeground = Color(0xFFA6C6FF),
+            tileAmberBackground = Color(0xFF412C2A),
+            tileAmberForeground = Color(0xFFFFBCA0),
+            tileOrangeBackground = Color(0xFF412C2A),
+            tileOrangeForeground = Color(0xFFFFBCA0),
+            tileRedBackground = Color(0xFF412C2A),
+            tileRedForeground = Color(0xFFFFBCA0),
+            tileVioletBackground = Color(0xFF3E335C),
+            tileVioletForeground = Color(0xFFC2B6FD),
         )
 
         val GraphiteLight = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF828897),
+                success = Color(0xFF147658),
+                hero = Color(0xFFF1EDFF),
+                orbit = Color(0xFFDED6FB),
+                disabled = Color(0xFFEDE7FA),
+                onDisabled = Color(0xFF69588B),
+            ),
             bgDisabled = Color(0xFFF1F2F5),
             bgElevated = Color(0xFFFFFFFF),
             bgHover = Color(0xFFF1F2F5),
@@ -1248,12 +1529,15 @@ data class FlareColors(
             bgSelected = Color(0xFFF1F5F9),
             bgTertiary = Color(0xFFF1F2F5),
             borderHover = Color(0xFFC9CDD7),
-            borderPrimary = Color(0xFFE3E5EB),
+            borderPrimary = Color(0xFFE8E9ED),
             borderSecondary = Color(0xFFECEEF2),
             borderSelected = Color(0xFF64748B),
-            messageIncomingBackground = Color(0xFFECEEF2),
+            menuText = Color(0xFF20232D),
+            menuIcon = Color(0xFF5C6371),
+            messageIncomingBackground = Color(0xFFFFFFFF),
             messageIncomingForeground = Color(0xFF20232D),
-            messageIncomingBorder = Color(0xFFE3E5EB),
+            messageIncomingBorder = Color(0xFFE8E9ED),
+            messageCanvas = Color(0xFFF7F8FA),
             messageOutgoingBackground = Color(0xFF475569),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF334155),
@@ -1263,17 +1547,18 @@ data class FlareColors(
             messageFailedForeground = Color(0xFFB91C1C),
             messageFailedBorder = Color(0xFFFCA5A5),
             messageMetaForeground = Color(0xFF5C6371),
-            messageStatusPending = Color(0xFF5F6776),
-            messageStatusSent = Color(0xFF5F6776),
+            messageStatusPending = Color(0xFF5C6371),
+            messageStatusSent = Color(0xFF5C6371),
             messageStatusDelivered = Color(0xFF5C6371),
             messageStatusRead = Color(0xFF475569),
             messageStatusFailed = Color(0xFFDC2626),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFE2E8F0),
             messageReplyBackground = Color(0xFFF7F8FA),
             messageReplyBorder = Color(0xFF64748B),
             messageReactionBackground = Color(0xFFF1F2F5),
             messageReactionSelected = Color(0xFFE2E8F0),
+            messageSheetScrim = Color(0x520C0E16),
             error = Color(0xFFC62828),
             errorHover = Color(0xFFBC2626),
             errorActive = Color(0xFFB22424),
@@ -1298,7 +1583,7 @@ data class FlareColors(
             textTertiary = Color(0xFF5F6776),
             warning = Color(0xFFB45309),
             warningText = Color(0xFFB45309),
-            scrim = Color(0x70151220),
+            scrim = Color(0x66151220),
             mediaStage = Color(0xF00B0912),
             mediaOnStage = Color(0xEBFFFFFF),
             mediaStageShade = Color(0x8C0B0912),
@@ -1348,9 +1633,29 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFFDCF5ED),
+            tileGreenForeground = Color(0xFF137A65),
+            tileBlueBackground = Color(0xFFE7EFFF),
+            tileBlueForeground = Color(0xFF2359BF),
+            tileAmberBackground = Color(0xFFFFEFD8),
+            tileAmberForeground = Color(0xFFA3510C),
+            tileOrangeBackground = Color(0xFFFFF0DE),
+            tileOrangeForeground = Color(0xFFB7521C),
+            tileRedBackground = Color(0xFFFFE8EA),
+            tileRedForeground = Color(0xFFC63550),
+            tileVioletBackground = Color(0xFFF1EDFF),
+            tileVioletForeground = Color(0xFF6750C5),
         )
 
         val GraphiteDark = FlareColors(
+            auth = FlareAuthColors(
+                outline = Color(0xFF858B9A),
+                success = Color(0xFF83DFC0),
+                hero = Color(0xFF251E39),
+                orbit = Color(0xFF393052),
+                disabled = Color(0xFF403456),
+                onDisabled = Color(0xFFCDC1E4),
+            ),
             bgDisabled = Color(0xFF292D37),
             bgElevated = Color(0xFF292D37),
             bgHover = Color(0x0FFFFFFF),
@@ -1362,9 +1667,12 @@ data class FlareColors(
             borderPrimary = Color(0x1AFFFFFF),
             borderSecondary = Color(0x14FFFFFF),
             borderSelected = Color(0xFF94A3B8),
-            messageIncomingBackground = Color(0xFF2E323C),
+            menuText = Color(0xFFF2F2F2),
+            menuIcon = Color(0xFFAAABB0),
+            messageIncomingBackground = Color(0xFF20232B),
             messageIncomingForeground = Color(0xF0FFFFFF),
             messageIncomingBorder = Color(0x1AFFFFFF),
+            messageCanvas = Color(0xFF17191F),
             messageOutgoingBackground = Color(0xFF475569),
             messageOutgoingForeground = Color(0xFFFFFFFF),
             messageOutgoingBorder = Color(0xFF64748B),
@@ -1379,12 +1687,13 @@ data class FlareColors(
             messageStatusDelivered = Color(0x9EFFFFFF),
             messageStatusRead = Color(0xFFCBD5E1),
             messageStatusFailed = Color(0xFFF87171),
-            messageStatusOnOutgoing = Color(0xCCFFFFFF),
+            messageStatusOnOutgoing = Color(0xFFFFFFFF),
             messageStatusReadOnOutgoing = Color(0xFFE2E8F0),
             messageReplyBackground = Color(0x12FFFFFF),
             messageReplyBorder = Color(0xFF94A3B8),
             messageReactionBackground = Color(0x14FFFFFF),
             messageReactionSelected = Color(0x4794A3B8),
+            messageSheetScrim = Color(0x99080610),
             error = Color(0xFFDC2626),
             errorHover = Color(0xFFD12424),
             errorActive = Color(0xFFC62222),
@@ -1459,6 +1768,18 @@ data class FlareColors(
             callChip = Color(0x6B000000),
             callPopover = Color(0xFF22232B),
             callErrorText = Color(0xFFF87171),
+            tileGreenBackground = Color(0xFF173D3A),
+            tileGreenForeground = Color(0xFF86DEC6),
+            tileBlueBackground = Color(0xFF25385A),
+            tileBlueForeground = Color(0xFFA6C6FF),
+            tileAmberBackground = Color(0xFF412C2A),
+            tileAmberForeground = Color(0xFFFFBCA0),
+            tileOrangeBackground = Color(0xFF412C2A),
+            tileOrangeForeground = Color(0xFFFFBCA0),
+            tileRedBackground = Color(0xFF412C2A),
+            tileRedForeground = Color(0xFFFFBCA0),
+            tileVioletBackground = Color(0xFF3E335C),
+            tileVioletForeground = Color(0xFFC2B6FD),
         )
 
         val Light = VioletLight
@@ -1530,7 +1851,14 @@ object FlareTextRoles {
     val Section = FlareTextRole(13.sp, 1.2f, 500)
     val Body = FlareTextRole(14.sp, 1.5f, 400)
     val Caption = FlareTextRole(12.sp, 1.5f, 400)
-    val Message = FlareTextRole(15.sp, 1.45f, 400)
+    val Message = FlareTextRole(15.sp, 1.55f, 400)
+    val ScreenTitleMobile = FlareTextRole(24.sp, 1.48f, 600)
+    val ScreenTitle = FlareTextRole(19.sp, 1.48f, 600)
+    val SubPageTitleMobile = FlareTextRole(17.sp, 1.48f, 600)
+    val StateTitle = FlareTextRole(19.sp, 1.48f, 700)
+    val ListRowMobile = FlareTextRole(16.sp, 1.48f, 400)
+    val ListRow = FlareTextRole(15.sp, 1.48f, 400)
+    val MessageMobile = FlareTextRole(16.sp, 1.55f, 400)
 }
 
 /** Flare IM spacing / radius / font-size / line-height / layout tokens. */
@@ -1558,7 +1886,7 @@ object FlareSizes {
     val authArtworkWidth: Dp = 320.dp
     val avatarSize: Dp = 44.dp
     val bubbleMaxWidth: Dp = 640.dp
-    val messageTimelineContentMaxWidth: Dp = 920.dp
+    val messageTimelineContentMaxWidth: Dp = 912.dp
     val directoryContentMaxWidth: Dp = 880.dp
     val chatMinWidth: Dp = 360.dp
     val navigationRailWidth: Dp = 72.dp
@@ -1573,21 +1901,22 @@ object FlareSizes {
     val detailPaneMaxWidth: Dp = 420.dp
     val appShellCompactMinWidth: Dp = 900.dp
     val appShellExpandedMinWidth: Dp = 1500.dp
-    val controlHeightLg: Dp = 48.dp
-    val controlHeightMd: Dp = 40.dp
+    val controlHeightLg: Dp = 44.dp
+    val controlHeightMd: Dp = 36.dp
     val controlHeightSm: Dp = 32.dp
     val controlPadXLg: Dp = 24.dp
     val controlPadXMd: Dp = 18.dp
     val controlPadXSm: Dp = 12.dp
     val headerHeight: Dp = 60.dp
+    val headerHeightMobile: Dp = 56.dp
     val sessionItemHeight: Dp = 72.dp
     val touchTarget: Dp = 48.dp
     val touchTargetMin: Dp = 44.dp
-    val conversationRowDesktopHeight: Dp = 64.dp
-    val conversationRowMobileHeight: Dp = 68.dp
+    val conversationRowDesktopHeight: Dp = 69.dp
+    val conversationRowMobileHeight: Dp = 74.dp
     val messageTimelinePaddingTop: Dp = 12.dp
     val messageTimelinePaddingBottom: Dp = 12.dp
-    val readableWidth: Dp = 680.dp
+    val readableWidth: Dp = 740.dp
     const val lineHeightNone: Float = 1.0f
     const val lineHeightTight: Float = 1.2f
     const val lineHeightSnug: Float = 1.4f
@@ -1600,8 +1929,9 @@ object FlareSizes {
     val radiusLg: Dp = 10.dp
     val radiusCard: Dp = 12.dp
     val radiusXl: Dp = 14.dp
-    val radiusBubble: Dp = 16.dp
+    val radiusBubble: Dp = 14.dp
     val radius2xl: Dp = 18.dp
+    val radiusSheet: Dp = 22.dp
     val radiusFull: Dp = 999.dp
     val spacing3xs: Dp = 2.dp
     val spacingXs: Dp = 4.dp
@@ -1632,7 +1962,7 @@ object FlareSizes {
     val componentRadioDot: Dp = 9.dp
     val componentBubblePaddingX: Dp = 14.dp
     val componentBubblePaddingY: Dp = 9.dp
-    val componentMessageAvatarSize: Dp = 40.dp
+    val componentMessageAvatarSize: Dp = 35.dp
     val componentMeIdentityAvatarSize: Dp = 64.dp
     val componentMessageSheetHandleWidth: Dp = 34.dp
     val componentMessageSheetHandleHeight: Dp = 4.dp
@@ -1648,8 +1978,8 @@ object FlareSizes {
     val componentMessageReactionPickerWidth: Dp = 224.dp
     val componentReadReceiptRingSize: Dp = 17.dp
     val componentEmojiPanelWidth: Dp = 400.dp
-    val componentEmojiPanelHeight: Dp = 300.dp
-    val componentComposerPanelWidth: Dp = 420.dp
+    val componentEmojiPanelHeight: Dp = 372.dp
+    val componentComposerPanelWidth: Dp = 400.dp
     val componentPersonalCardWidth: Dp = 300.dp
     val componentPersonalCardAvatarSize: Dp = 48.dp
     val componentRestoreLogoSize: Dp = 60.dp
@@ -1678,9 +2008,11 @@ object FlareSizes {
     val componentRichCardMediaHeight: Dp = 148.dp
     val componentSheetWidth: Dp = 420.dp
     val componentSheetDialogWidth: Dp = 480.dp
-    val componentGlobalSearchModalWidth: Dp = 720.dp
+    val componentGlobalSearchPanelWidth: Dp = 568.dp
     val componentConversationRowMetaWidth: Dp = 60.dp
-    const val componentBubbleMaxWidthRatioCompact: Float = 0.88f
+    val componentConversationRowMobilePaddingX: Dp = 17.dp
+    val componentConversationRowMobilePaddingY: Dp = 11.dp
+    const val componentBubbleMaxWidthRatioCompact: Float = 0.8f
     const val componentBubbleMaxWidthRatioRegular: Float = 0.62f
     val componentRedPacketCardWidth: Dp = 248.dp
     val componentRedPacketEnvelopeWidth: Dp = 300.dp
@@ -1745,7 +2077,14 @@ object FlareSizes {
     const val componentCapturePreviewRatio: Float = 1.6f
     const val componentPressScale: Float = 0.98f
     val componentResultActionWidth: Dp = 240.dp
-    val componentEmptyStateIconSize: Dp = 44.dp
+    val componentEmptyStateIconSize: Dp = 34.dp
+    val componentConversationAvatarMobileSize: Dp = 48.dp
+    val componentListAvatarSize: Dp = 35.dp
+    val componentListRowMinHeight: Dp = 57.dp
+    val componentIconTileSize: Dp = 35.dp
+    val componentQuickTileSize: Dp = 46.dp
+    val componentActionTileSize: Dp = 44.dp
+    val componentHeaderNewSize: Dp = 32.dp
 }
 
 /** Opacity tokens (disabled / muted / tint overlays). */
@@ -1755,6 +2094,7 @@ object FlareOpacity {
     const val tintWeak: Float = 0.1f
     const val tintStrong: Float = 0.24f
     const val dim: Float = 0.4f
+    const val sendDisabled: Float = 0.38f
 }
 
 data class FlareShadowLayer(val color: Color, val offset: Offset, val blur: Dp)

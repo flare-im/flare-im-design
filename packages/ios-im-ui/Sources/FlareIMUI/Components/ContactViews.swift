@@ -3,10 +3,12 @@ import SwiftUI
 /// Directory row. Spec: Contacts/ContactItem (`ContactItemView`).
 public struct ContactItemView: View {
     private let item: Contact
+    private var pickerSuffix: String?
     private let showPresence: Bool
     private let selectable: Bool
     private let selected: Bool
     private let current: Bool
+    private let group: Bool
     private let trailing: AnyView?
     private let onSelect: (() -> Void)?
     private let onToggleSelect: (() -> Void)?
@@ -23,10 +25,10 @@ public struct ContactItemView: View {
     ///   - onSelect: Tapping the row outside selection mode. Without a handler for the current mode
     ///     the row is not a control.
     public init(item: Contact, showPresence: Bool = true, selectable: Bool = false, selected: Bool = false,
-                current: Bool = false,
+                current: Bool = false, group: Bool = false,
                 trailing: AnyView? = nil, onSelect: (() -> Void)? = nil, onToggleSelect: (() -> Void)? = nil) {
         self.item = item; self.showPresence = showPresence
-        self.selectable = selectable; self.selected = selected; self.current = current; self.trailing = trailing
+        self.selectable = selectable; self.selected = selected; self.current = current; self.group = group; self.trailing = trailing
         self.onSelect = onSelect; self.onToggleSelect = onToggleSelect
     }
 
@@ -37,7 +39,7 @@ public struct ContactItemView: View {
     }
 
     public var body: some View {
-        HStack(spacing: FlareSizes.spacingMd) {
+        HStack(spacing: FlareSizes.spacingSm) {
             if let action = Self.rowAction(selectable: selectable, onSelect: onSelect, onToggleSelect: onToggleSelect) {
                 Button(action: action) { row }
                     .buttonStyle(.plain)
@@ -47,7 +49,7 @@ public struct ContactItemView: View {
                 row.modifier(RowSemantics(name: item.name, selectable: selectable, selected: selected, current: current,
                                           control: false))
             }
-            if let trailing { trailing }
+            if let trailing { trailing.padding(.trailing, FlareSizes.controlPadXMd) }
         }
     }
 
@@ -74,30 +76,92 @@ public struct ContactItemView: View {
         }
     }
 
+    @Environment(\.flareCompactOverlays) private var compact
+
+    /// A picker carries the secondary text below the name and selects in
+    /// place, so it has no navigation chevron or trailing directory hint.
+    func pickerRow(suffix: String) -> Self {
+        var copy = self
+        copy.pickerSuffix = suffix
+        return copy
+    }
+
+    @ViewBuilder
+    private var check: some View {
+        let box = CheckboxView(isOn: .constant(selected))
+        if pickerSuffix != nil { box.circularMark() } else { box }
+    }
+
     private var row: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        return HStack(spacing: FlareSizes.spacingMd) {
+        let role = compact ? FlareTextRoles.listRowMobile : FlareTextRoles.listRow
+        let picking = pickerSuffix != nil
+        let spacing = picking ? FlareSizes.spacingMd : FlareSizes.spacing2sm
+        return HStack(spacing: spacing) {
             if selectable {
-                // The row is the control: the kit checkbox only shows the state.
-                CheckboxView(isOn: .constant(selected)).allowsHitTesting(false).accessibilityHidden(true)
+                // The row owns the tap target. Reserve just the box and its gap before the avatar.
+                check
+                    .frame(width: FlareSizes.iconSizeMd, height: FlareSizes.iconSizeMd)
+                    .padding(.trailing, FlareSizes.spacingMd - spacing)
+                    .allowsHitTesting(false).accessibilityHidden(true)
             }
             AvatarView(userId: item.id, displayName: item.name, avatarURL: item.avatarURL,
-                       size: FlareSizes.avatarSize, presence: showPresence ? item.presence : nil)
-            VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
-                Text(item.name).font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))
+                       size: picking ? FlareSizes.controlHeightMd : FlareSizes.componentListAvatarSize,
+                       presence: showPresence ? item.presence : nil, group: group)
+            if let pickerSuffix {
+                VStack(alignment: .leading, spacing: 0) {
+                    if pickerSuffix.isEmpty {
+                        Text(item.name).foregroundColor(colors.textPrimary)
+                    } else {
+                        Text(item.name).foregroundColor(colors.textPrimary) +
+                            Text(pickerSuffix).foregroundColor(colors.textTertiary)
+                    }
+                    if let subtitle = item.signature, !subtitle.isEmpty {
+                        Text(subtitle).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
+                    }
+                }
+                .font(FlareTextRoles.listRow.font).lineLimit(1)
+            } else {
+                Text(item.name).font(role.font.weight(current ? .semibold : .regular))
                     .foregroundColor(current ? colors.primaryText : colors.textPrimary)
-                if let s = item.signature, !s.isEmpty {
-                    Text(s).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary).lineLimit(1)
+                    .lineLimit(1)
+                    .layoutPriority(1)
+            }
+            Spacer(minLength: 0)
+            if !picking, !selectable, trailing == nil {
+                if let hint = Self.hint(item) {
+                    Text(hint).font(.system(size: FlareSizes.fontSizeMd))
+                        .foregroundColor(colors.textSecondary).lineLimit(1)
+                }
+                if onSelect != nil {
+                    FlareIconImage(name: "chevron-right", size: FlareSizes.iconSizeSm)
+                        .frame(width: FlareSizes.iconSizeSm, height: FlareSizes.iconSizeSm)
+                        .foregroundColor(colors.textSecondary)
+                        .accessibilityHidden(true)
                 }
             }
-            Spacer()
         }
+        .frame(minHeight: picking ? 60 : FlareSizes.componentListRowMinHeight)
+        // ContactList keeps the checkbox aligned with its letter heading. The separate picker owns its inset.
+        .padding(.leading, picking ? FlareSizes.spacingLg : FlareSizes.controlPadXMd)
+        .padding(.trailing, picking ? FlareSizes.spacingLg : trailing != nil ? 0 : FlareSizes.controlPadXMd)
         .contentShape(Rectangle())
+    }
+
+    /// The display name already reflects the viewer's remark. Only the first tag is a hint.
+    static func hint(_ item: Contact) -> String? {
+        guard let hint = item.tags.first?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !hint.isEmpty else { return nil }
+        return hint
     }
 }
 
 /// Directory grouped A-Z with a side index. Spec: Contacts/ContactList (`ContactListView`).
 public struct ContactListView: View {
+    @Environment(\.flareAppStrings) private var app
+    private let matchingGroups: [GroupSummary]
+    private let onSelectGroup: ((GroupSummary) -> Void)?
+    private let activeGroupId: String?
     private let scrollToTop: Int
     private let items: [Contact]
     private let indexed: Bool
@@ -138,7 +202,11 @@ public struct ContactListView: View {
                 onSelect: ((Contact) -> Void)? = nil, onToggleSelect: ((Contact) -> Void)? = nil,
                 selection: [Contact] = [], selectionLabel: String? = nil,
                 removeSelectionLabel: ((String) -> String)? = nil, activeId: String? = nil,
-                scrollToTop: Int = 0) {
+                scrollToTop: Int = 0, matchingGroups: [GroupSummary] = [], activeGroupId: String? = nil,
+                onSelectGroup: ((GroupSummary) -> Void)? = nil) {
+        self.matchingGroups = matchingGroups
+        self.onSelectGroup = onSelectGroup
+        self.activeGroupId = activeGroupId
         self.scrollToTop = scrollToTop
         self.items = items; self.indexed = indexed; self.loading = loading
         self.selectable = selectable; self.selectedIds = selectedIds; self.trailing = trailing
@@ -247,7 +315,7 @@ public struct ContactListView: View {
     @ViewBuilder
     private var rows: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        if items.isEmpty {
+        if items.isEmpty && matchingGroups.isEmpty {
             if loading {
                 ProgressView()
             } else if let empty {
@@ -257,39 +325,45 @@ public struct ContactListView: View {
             }
         } else {
             let groups = Self.indexGroups(items)
+            let showsIndex = indexed && groups.count > 1
             ScrollViewReader { proxy in
-                HStack(spacing: 0) {
-                    ScrollView {
-                        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                            ForEach(groups, id: \.letter) { g in
-                                Section {
-                                    ForEach(g.people) { c in
-                                        let current = !selectable && activeId != nil && c.id == activeId
-                                        ContactItemView(item: c, selectable: selectable, selected: selectedIds.contains(c.id),
-                                                        current: current,
-                                                        trailing: trailing?(c),
-                                                        onSelect: onSelect.map { select in { select(c) } },
-                                                        onToggleSelect: onToggleSelect.map { toggle in { toggle(c) } })
-                                            .padding(.horizontal, FlareSizes.spacingMd)
-                                            .padding(.vertical, FlareSizes.spacingSm)
-                                            .background(current ? colors.bgSelected : Color.clear)
-                                    }
-                                } header: {
-                                    Text(g.letter)
-                                        .font(.system(size: FlareSizes.fontSizeSm, weight: .semibold))
-                                        .foregroundColor(colors.textTertiary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.horizontal, FlareSizes.spacingMd).padding(.vertical, 4)
-                                        .background(colors.bgSecondary)
-                                        .id(g.letter)
+                ScrollView {
+                    LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                        ForEach(groups, id: \.letter) { g in
+                            Section {
+                                ForEach(g.people) { c in
+                                    let current = !selectable && activeId != nil && c.id == activeId
+                                    let control = trailing?(c)
+                                    ContactItemView(item: c, selectable: selectable, selected: selectedIds.contains(c.id),
+                                                    current: current, trailing: control,
+                                                    onSelect: onSelect.map { select in { select(c) } },
+                                                    onToggleSelect: onToggleSelect.map { toggle in { toggle(c) } })
+                                        // Keep independent trailing controls out of the jump targets.
+                                        .padding(.trailing, showsIndex && control != nil ? FlareSizes.touchTargetMin : 0)
+                                        .background(current ? colors.bgSelected : Color.clear)
                                 }
+                            } header: {
+                                FlareSectionTitle(title: g.letter)
+                                    .background(colors.bgPrimary)
+                                    .id(g.letter)
+                            }
+                        }
+                        if !matchingGroups.isEmpty {
+                            FlareSectionTitle(title: app.searchGroups)
+                            ForEach(matchingGroups) { group in
+                                ContactItemView(item: .init(id: group.id, name: group.name, avatarURL: group.avatarURL),
+                                                current: group.id == activeGroupId, group: true,
+                                                onSelect: onSelectGroup.map { select in { select(group) } })
+                                    .background(group.id == activeGroupId ? colors.bgSelected : Color.clear)
                             }
                         }
                     }
-                    .onChange(of: scrollToTop) { _ in
-                        if let first = groups.first { proxy.scrollTo(first.letter, anchor: .top) }
-                    }
-                    if indexed && groups.count > 1 {
+                }
+                .onChange(of: scrollToTop) { _ in
+                    if let first = groups.first { proxy.scrollTo(first.letter, anchor: .top) }
+                }
+                .overlay(alignment: .trailing) {
+                    if showsIndex {
                         ContactIndexView(letters: groups.map(\.letter)) { letter in
                             proxy.scrollTo(letter, anchor: .top)
                         }
@@ -459,8 +533,8 @@ public struct GroupListView: View {
     /// - Parameters:
     ///   - emptyText: Replaces the line the kit writes when there is no group.
     ///   - empty: Replaces the whole empty state, so it can say what to do about it.
-    ///   - activeId: The group the detail pane beside the list shows (Vue `activeId`): that row on the selected ground
-    ///     with a primary bar at its start, its name in the primary colour and semibold, read as selected.
+    ///   - activeId: The group the detail pane beside the list shows (Vue `activeId`): that row on the selected ground,
+    ///     its name in the primary colour and semibold, read as selected.
     public init(items: [GroupSummary], emptyText: String? = nil, empty: AnyView? = nil,
                 onSelect: ((GroupSummary) -> Void)? = nil, activeId: String? = nil) {
         self.items = items; self.emptyText = emptyText; self.empty = empty; self.onSelect = onSelect
@@ -468,34 +542,53 @@ public struct GroupListView: View {
     }
 
     public var body: some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         if items.isEmpty {
             if let empty { empty } else { EmptyStateView(title: emptyText ?? strings.noGroups, icon: "group") }
         } else {
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(items) { g in
-                        let current = activeId != nil && g.id == activeId
-                        Button { onSelect?(g) } label: {
-                            HStack(spacing: FlareSizes.spacingMd) {
-                                AvatarView(userId: g.id, displayName: g.name, avatarURL: g.avatarURL, size: FlareSizes.avatarSize)
-                                VStack(alignment: .leading) {
-                                    Text(g.name).font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))
-                                        .foregroundColor(current ? colors.primaryText : colors.textPrimary)
-                                    Text(strings.memberCount(g.memberCount)).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
-                                }
-                                Spacer()
-                            }
-                            .contentShape(Rectangle())
-                            .padding(.horizontal, FlareSizes.spacingMd).padding(.vertical, FlareSizes.spacingSm)
-                            .background(current ? colors.bgSelected : Color.clear)
-                            .overlay(alignment: .leading) { if current { Rectangle().fill(colors.primary).frame(width: 3) } }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(current ? .isSelected : [])
-                    }
+                    GroupDirectoryRows(items: items, activeId: activeId, onSelect: onSelect)
                 }
             }
+        }
+    }
+}
+
+/// The group directory shows a count under each name. Search matches use single-line contact rows.
+private struct GroupDirectoryRows: View {
+    let items: [GroupSummary]
+    let activeId: String?
+    let onSelect: ((GroupSummary) -> Void)?
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    @Environment(\.flareStrings) private var strings
+
+    var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        ForEach(items) { group in
+            let current = group.id == activeId
+            Button { onSelect?(group) } label: {
+                HStack(spacing: FlareSizes.spacingMd) {
+                    AvatarView(userId: group.id, displayName: group.name, avatarURL: group.avatarURL,
+                               size: FlareSizes.avatarSize)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(group.name)
+                            .font(.system(size: FlareSizes.fontSizeLg, weight: current ? .semibold : .medium))
+                            .foregroundColor(current ? colors.primaryText : colors.textPrimary)
+                            .lineLimit(1)
+                        Text(strings.memberCount(group.memberCount))
+                            .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
+                    }
+                    Spacer(minLength: .zero)
+                }
+                .padding(.horizontal, FlareSizes.spacing2md)
+                .padding(.vertical, FlareSizes.spacingSm)
+                .background(current ? colors.bgSelected : Color.clear)
+                .overlay(alignment: .leading) { if current { colors.primary.frame(width: 3) } }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(current ? .isSelected : [])
         }
     }
 }

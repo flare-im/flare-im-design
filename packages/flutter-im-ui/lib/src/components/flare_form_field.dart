@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'auth_scope.dart';
 import 'flare_icon.dart';
 
-/// A labelled form-field wrapper: an optional [label] (with a required mark
-/// read as "required"), the [child] control, and one line under it — the
-/// [error] (error icon + text, replacing the [hint]) or the [hint], with the
-/// [counter] at its end. Spec: Form/FormField.
+/// Persistent label, control, then one hint or error. Under FlareAuthShell
+/// requiredness belongs to the editor's semantics and only optional fields
+/// carry a visible marker.
 class FlareFormField extends StatelessWidget {
   const FlareFormField({
     super.key,
@@ -36,10 +36,12 @@ class FlareFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
+    final scope = FlareAuthScope.maybeOf(context);
+    final auth = scope != null;
     final note = error ?? hint;
     final caption = TextStyle(
-      fontSize: FlareTextRoles.caption.fontSize,
-      height: FlareTextRoles.caption.lineHeight,
+      fontSize: auth ? FlareSizes.fontSizeLg : FlareTextRoles.caption.fontSize,
+      height: auth ? 1.5 : FlareTextRoles.caption.lineHeight,
       color: colors.textSecondary,
     );
     return Column(
@@ -47,55 +49,48 @@ class FlareFormField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) ...[
-          // The `*` is drawn, "required" is read.
-          Semantics(
-            container: required,
-            label: required
-                ? '$label ${FlareStrings.of(context).pluginFormRequired}'
-                : null,
-            excludeSemantics: required,
-            child: Text.rich(
-              TextSpan(
-                text: label,
-                style: TextStyle(
-                  fontSize: FlareSizes.fontSizeMd,
-                  fontWeight: FontWeight.w500,
-                  color: labelColor ?? colors.textSecondary,
-                ),
-                children: [
-                  if (required)
-                    TextSpan(
-                      text: ' *',
-                      style: TextStyle(color: colors.errorText),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: FlareSizes.spacing2xs),
+          if (auth)
+            ExcludeSemantics(child: _authLabel(context, colors))
+          else
+            _label(context, colors),
+          SizedBox(height: scope?.labelGap ?? FlareSizes.spacing2xs),
         ],
-        child,
+        if (auth)
+          FlareAuthField(
+            label: label,
+            required: required,
+            error: error,
+            child: child,
+          )
+        else
+          child,
         if (note != null || counter != null) ...[
           const SizedBox(height: FlareSizes.spacing2xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (error != null) ...[
-                FlareIcon(
-                  'error',
-                  size: FlareSizes.iconSizeSm,
-                  color: colors.errorText,
+                Padding(
+                  padding: EdgeInsets.only(top: auth ? 2 : 0),
+                  child: FlareIcon(
+                    'error',
+                    size: FlareSizes.iconSizeSm,
+                    color: colors.errorText,
+                  ),
                 ),
-                const SizedBox(width: FlareSizes.spacingXs),
+                SizedBox(width: auth ? 7 : FlareSizes.spacingXs),
               ],
               Expanded(
                 child: note == null
                     ? const SizedBox.shrink()
-                    : Text(
-                        note,
-                        style: error != null
-                            ? caption.copyWith(color: colors.errorText)
-                            : caption,
+                    : Semantics(
+                        liveRegion: auth && error != null,
+                        child: Text(
+                          note,
+                          style: error != null
+                              ? caption.copyWith(color: colors.errorText)
+                              : caption,
+                        ),
                       ),
               ),
               if (counter != null) ...[
@@ -108,4 +103,56 @@ class FlareFormField extends StatelessWidget {
       ],
     );
   }
+
+  Widget _authLabel(BuildContext context, FlareColors colors) => Wrap(
+    spacing: 9,
+    runSpacing: FlareSizes.spacingXs,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        label!,
+        style: TextStyle(
+          color: labelColor ?? colors.textPrimary,
+          fontSize: FlareSizes.fontSizeXl,
+          fontWeight: FontWeight.w600,
+          height: 1.45,
+          letterSpacing: 0,
+        ),
+      ),
+      if (!required)
+        Text(
+          FlareStrings.of(context).inviteCodeOptional,
+          style: TextStyle(
+            fontSize: FlareSizes.fontSizeLg,
+            color: colors.textSecondary,
+            height: 1.45,
+          ),
+        ),
+    ],
+  );
+
+  Widget _label(BuildContext context, FlareColors colors) => Semantics(
+    container: required,
+    label: required
+        ? '$label ${FlareStrings.of(context).pluginFormRequired}'
+        : null,
+    excludeSemantics: required,
+    child: Text.rich(
+      TextSpan(
+        text: label,
+        style: TextStyle(
+          fontSize: FlareSizes.fontSizeMd,
+          fontWeight: FontWeight.w500,
+          color: labelColor ?? colors.textSecondary,
+        ),
+        children: [
+          if (required)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(color: colors.errorText),
+            ),
+        ],
+      ),
+    ),
+  );
 }

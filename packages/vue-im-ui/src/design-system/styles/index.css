@@ -9,6 +9,7 @@
 @import "./conversation-list.css";
 @import "./chat/messages.css";
 @import "./chat/message-bubble.css";
+@import "./chat/message-footer.css";
 @import "./chat/message-menu.css";
 @import "./chat/message-context-sheet.css";
 @import "./messages-view.css";

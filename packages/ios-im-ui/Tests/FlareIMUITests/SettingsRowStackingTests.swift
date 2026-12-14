@@ -36,6 +36,44 @@ final class SettingsRowStackingTests: XCTestCase {
         XCTAssertThrowsError(try short.find(ViewType.VStack.self))
     }
 
+    #if os(macOS)
+    @MainActor
+    func testSettingsListAcceptsClicksInTheSpacerAndBothInsets() throws {
+        _ = NSApplication.shared
+        let size = CGSize(width: 390, height: FlareSizes.componentListRowMinHeight)
+        for kind: FlareSettingKind in [.navigation, .action, .toggle] {
+            var hits = [String]()
+            let list = SettingsListView(sections: [.init(items: [item(nil, kind: kind)])],
+                                        onToggle: { row, _ in hits.append(row.key) },
+                                        onSelect: { hits.append($0.key) }, scrollable: false)
+            let window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless,
+                                  backing: .buffered, defer: false)
+            let host = NSHostingView(rootView: list)
+            window.contentView = host
+            host.setFrameSize(size)
+            host.layoutSubtreeIfNeeded()
+            window.orderFront(nil)
+            window.displayIfNeeded()
+            defer { window.orderOut(nil) }
+            for x: CGFloat in [2, 215, size.width - 2] {
+                let count = hits.count
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    let event = try XCTUnwrap(NSEvent.mouseEvent(
+                        with: type, location: CGPoint(x: x, y: size.height / 2), modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                        context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+                    window.sendEvent(event)
+                }
+                let deadline = Date().addingTimeInterval(1)
+                while hits.count == count && Date() < deadline {
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+                }
+                XCTAssertEqual(hits.count, count + 1, "\(kind) target at x=\(x)")
+            }
+        }
+    }
+    #endif
+
     func testABadgeDrawsADotOnEveryKindButAToggle() {
         for kind: FlareSettingKind in [.navigation, .action, .value] {
             let badged = FlareSettingsItem(key: "k", label: "关于", kind: kind, badge: true)

@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../tokens/flare_strings.dart';
 import '../../tokens/flare_tokens.dart';
-import '../action_icon.dart';
 import '../flare_icon.dart' show flareIconMap;
+import '../flare_icon_tile.dart';
 import '../flare_skeleton.dart';
 
 /// Where a "+" tile comes from: a built-in [feature] the app's feature
@@ -152,7 +152,9 @@ List<FlareComposerAction> resolveFlareComposerActions({
 enum FlareComposerPanelFormFactor { mobile, desktop }
 
 /// The composer's bottom function area (下方功能区) — an inline, expandable grid
-/// of attachment actions (image / file / card / vote / …). A composable part:
+/// of attachment actions (image / file / card / vote / …) under a 聊天工具
+/// heading, each a 44 badge tinted by its kind ([flareTileTone]) over a 13/500
+/// ink label, as the prototype draws it (P2–P4). A composable part:
 /// wrap it in an [AnimatedSize]/visibility to expand under the input, or use it
 /// standalone. This is the one attachment grid; the message long-press sheet
 /// is [FlareMessageActionSheet].
@@ -198,8 +200,8 @@ class FlareComposerActionPanel extends StatefulWidget {
   /// A skeleton square (tests).
   static const Key skeletonKey = ValueKey('flare-action-panel-skeleton');
 
-  /// Height of one row of tiles.
-  static const double rowExtent = 76;
+  /// Height of one row of tiles: 6 + a 44 badge + 5 + a 13px label + 6.
+  static const double rowExtent = 81;
 
   /// The built-in features of the panel, in the order every platform shows
   /// them (contract `composerActions.defaults`). Labels come from
@@ -312,7 +314,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
           );
     final height =
         _rows * FlareComposerActionPanel.rowExtent +
-        (_rows - 1) * FlareSizes.spacingLg;
+        (_rows - 1) * FlareSizes.spacing2sm;
     final Widget body;
     if (_paged) {
       final size = _rows * widget.crossAxisCount;
@@ -378,7 +380,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
     return Container(
       width: double.infinity,
       color: colors.bgPrimary,
-      padding: const EdgeInsets.all(FlareSizes.spacingLg),
+      padding: const EdgeInsets.all(FlareSizes.spacing2sm),
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
@@ -391,7 +393,34 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
           }
           return KeyEventResult.ignored;
         },
-        child: FocusTraversalGroup(child: body),
+        child: FocusTraversalGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  FlareSizes.spacing2xs,
+                  FlareSizes.spacingXs,
+                  FlareSizes.spacing2xs,
+                  FlareSizes.spacingSm,
+                ),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    strings.composerToolsTitle,
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: FlareTextRoles.section.fontSize,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+              body,
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -412,11 +441,12 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
       children: [
         for (var r = 0; r < rows.length; r++)
           Padding(
-            padding: EdgeInsets.only(top: r == 0 ? 0 : FlareSizes.spacingLg),
+            padding: EdgeInsets.only(top: r == 0 ? 0 : FlareSizes.spacing2sm),
             child: SizedBox(
               height: FlareComposerActionPanel.rowExtent,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: FlareSizes.spacingXs,
                 children: [
                   for (final a in rows[r]) Expanded(child: tile(a)),
                   for (var k = rows[r].length; k < widget.crossAxisCount; k++)
@@ -434,7 +464,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
   Widget _skeleton(FlareStrings strings, {required bool first}) {
     const square = SizedBox.square(
       key: FlareComposerActionPanel.skeletonKey,
-      dimension: 52,
+      dimension: FlareSizes.componentActionTileSize,
       child: FlareSkeleton(variant: FlareSkeletonVariant.tile),
     );
     return Align(
@@ -473,43 +503,47 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
           );
         },
         borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: colors.bgSecondary,
-                borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: FlareSizes.spacing2xs,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 5,
+            children: [
+              DecoratedBox(
+                // The keyboard's place: a ring that does not move the tile.
+                position: DecorationPosition.foreground,
+                decoration: ringed
+                    ? BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          FlareSizes.radiusLg,
+                        ),
+                        border: Border.all(
+                          color: colors.borderSelected,
+                          width: FlareSizes.componentFocusRingWidth,
+                        ),
+                      )
+                    : const BoxDecoration(),
+                child: FlareIconTile(
+                  icon: action.resolvedIcon,
+                  size: FlareSizes.componentActionTileSize,
+                ),
               ),
-              // The keyboard's place: a ring that does not move the tile.
-              foregroundDecoration: ringed
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-                      border: Border.all(
-                        color: colors.borderSelected,
-                        width: FlareSizes.componentFocusRingWidth,
-                      ),
-                    )
-                  : null,
-              child: Icon(
-                flareIconGlyph(action.resolvedIcon),
-                color: colors.textPrimary,
-                size: 24,
+              Text(
+                action.resolveLabel(strings),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: FlareSizes.fontSizeMd,
+                  fontWeight: FontWeight.w500,
+                  height: 1.3,
+                ),
               ),
-            ),
-            const SizedBox(height: FlareSizes.spacingXs),
-            Text(
-              action.resolveLabel(strings),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: FlareSizes.fontSizeXs,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

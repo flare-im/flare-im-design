@@ -38,6 +38,35 @@ function setup(a: FlareVoiceRecorderAdapter, onError = vi.fn()) {
 afterEach(() => { host?.unmount(); host = undefined; vi.restoreAllMocks(); });
 
 describe("useVoiceRecorder", () => {
+  it("pauses when hidden or unfocused, retaining the preview until explicit resume", async () => {
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    const session = new FakeSession();
+    const { recorder } = setup(adapter(session));
+    await recorder.start();
+    hidden.mockReturnValue(true);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(session.state).toBe("paused");
+    expect(recorder.preview.value?.blob.size).toBeGreaterThan(0);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("focus"));
+    expect(recorder.paused.value).toBe(true);
+    recorder.resume();
+    expect(session.state).toBe("recording");
+    window.dispatchEvent(new Event("blur"));
+    expect(session.state).toBe("paused");
+  });
+
+  it("releases a pending microphone request when the page leaves", async () => {
+    const session = new FakeSession();
+    const { recorder } = setup(adapter(session));
+    const pending = recorder.start();
+    window.dispatchEvent(new Event("pagehide"));
+    await pending;
+    expect(session.released).toBe(1);
+    expect(recorder.hasSession.value).toBe(false);
+  });
+
   it("reports an unsupported runtime without touching the adapter", async () => {
     const session = new FakeSession();
     const open = vi.fn(() => Promise.resolve<FlareVoiceCaptureSession>(session));

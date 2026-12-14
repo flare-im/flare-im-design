@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -55,6 +56,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
@@ -264,6 +266,7 @@ fun Slider(
         Modifier.fillMaxWidth().height(FlareSizes.touchTarget).flareDimmed(if (disabled) FlareOpacity.disabled else 1f)
             .semantics {
                 progressBarRangeInfo = ProgressBarRangeInfo(value, min..max, if (step > 0f) ((max - min) / step).toInt() else 0)
+                if (!disabled && onChange != null) setProgress { emit((it - min) / span); true }
             },
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -272,7 +275,9 @@ fun Slider(
         val trackPx = with(density) { trackW.toPx() }
         val usable = max(1f, trackPx - thumbPx)
         val gestureMod = if (!disabled) {
-            Modifier.pointerInput(min, max, step) {
+            Modifier.pointerInput(min, max, step, usable) {
+                detectTapGestures { emit((it.x - thumbPx / 2f) / usable) }
+            }.pointerInput(min, max, step, usable) {
                 detectHorizontalDragGestures(
                     onDragStart = { dragging = true },
                     onDragEnd = { dragging = false },
@@ -284,8 +289,9 @@ fun Slider(
             }
         } else Modifier
 
-        // track
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(FlareSizes.radiusFull)).background(colors.borderHover).then(gestureMod))
+        // The interaction surface covers the entire touch target, including the thumb.
+        Box(Modifier.fillMaxWidth().height(FlareSizes.touchTarget).then(gestureMod))
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(FlareSizes.radiusFull)).background(colors.borderHover))
         // fill
         Box(
             Modifier.width((trackW - thumb) * pct + thumb / 2)

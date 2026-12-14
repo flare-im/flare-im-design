@@ -13,21 +13,25 @@ extension _FlareComposerLayout on FlareComposerState {
     FocusNode? focusNode,
   }) {
     final colors = FlareColors.of(context);
+    // On a desktop the key of the open panel takes the prototype's soft fill
+    // behind a mute glyph (D3); a phone tints the glyph instead.
+    final filled = active && compact;
     return IconButton(
       focusNode: focusNode,
       tooltip: label,
       onPressed: widget.disabled || !enabled ? null : action,
-      // Desktop uses a denser footprint, not a smaller glyph. Web keeps the
-      // toolbar artwork at 20px inside its compact 34–36px controls; shrinking
-      // the glyph to 14px made the Flutter desktop footer look visibly weak.
-      iconSize: compact ? FlareSizes.iconSizeMd : FlareSizes.iconSizeLg,
+      // A 20 glyph everywhere (C5); desktop only packs the keys denser.
+      iconSize: FlareSizes.iconSizeMd,
       padding: EdgeInsets.zero,
       constraints: BoxConstraints.tightFor(
         width: compact ? 34 : FlareSizes.componentComposerActionWidth,
         height: compact ? 36 : FlareSizes.componentComposerActionWidth,
       ),
       style: IconButton.styleFrom(
-        backgroundColor: Colors.transparent,
+        backgroundColor: filled ? colors.bgHover : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+        ),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         minimumSize: Size(
           compact ? 34 : FlareSizes.componentComposerActionWidth,
@@ -39,7 +43,7 @@ extension _FlareComposerLayout on FlareComposerState {
         icon,
         color: !enabled || widget.disabled
             ? colors.textDisabled
-            : active
+            : active && !compact
             ? colors.primary
             : colors.textSecondary,
       ),
@@ -100,12 +104,13 @@ extension _FlareComposerLayout on FlareComposerState {
           active: _effectiveRich,
           compact: m.wide,
         ),
+      // Open, the key turns into ×, still mute (C8); a desktop fills it (D3).
       if (_plusShown)
         _tool(
           flareIconGlyph(_panel == _ComposerPanel.more ? 'close' : 'add'),
           s.composerMore,
           () => _onPlus(m),
-          active: _panel == _ComposerPanel.more,
+          active: m.wide && _panel == _ComposerPanel.more,
           compact: m.wide,
           focusNode: _moreTrigger,
         ),
@@ -166,7 +171,10 @@ extension _FlareComposerLayout on FlareComposerState {
       ),
       color: _expanded ? colors.primary : colors.textSecondary,
       disabledColor: colors.textDisabled,
-      icon: FlareComposerResizeIcon(expanded: _expanded),
+      icon: FlareComposerResizeIcon(
+        expanded: _expanded,
+        size: FlareSizes.iconSizeMd,
+      ),
     );
   }
 
@@ -248,8 +256,8 @@ extension _FlareComposerLayout on FlareComposerState {
                   color: inline.contains(RichComposerInlineStyle.link)
                       ? colors.primary
                       : colors.textPrimary,
-                  fontSize: 15,
-                  height: 1.45,
+                  fontSize: FlareSizes.fontSize2xl,
+                  height: FlareSizes.lineHeightNormal,
                   fontWeight: inline.contains(RichComposerInlineStyle.bold)
                       ? FontWeight.bold
                       : FontWeight.normal,
@@ -275,7 +283,7 @@ extension _FlareComposerLayout on FlareComposerState {
                   isCollapsed: true,
                   border: InputBorder.none,
                   hintText: _placeholder,
-                  hintStyle: TextStyle(color: colors.textTertiary),
+                  hintStyle: TextStyle(color: colors.textSecondary),
                   // The field row measures the text alone, not the hint.
                   maintainHintSize: false,
                 ),
@@ -341,6 +349,9 @@ class _Metrics {
     required this.toolInset,
   });
 
+  /// The phone band's side inset (C1).
+  static const double phoneInset = 6;
+
   final bool wide;
   final bool mobile;
   final EdgeInsets text;
@@ -354,23 +365,31 @@ class _Metrics {
       return _Metrics(
         wide: true,
         mobile: mobile,
-        text: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        text: const EdgeInsets.symmetric(
+          horizontal: FlareSizes.spacingLg,
+          vertical: FlareSizes.spacing2sm,
+        ),
         stripHeight: 32,
         stripInset: 0,
         toolInset: 0,
       );
     }
-    // 11 above and below a 24px line is a 46px band: the text sits in the middle
-    // of it without the field growing into a panel of its own. The tool inset is
-    // whatever the keys do not need, up to 10 — seven 44px targets already fill
-    // a 320px screen, and the targets are the part that must not shrink.
+    // The prototype's phone field: a 16/24 line with 10 above and below, the
+    // text 9 in from the band's 6 inset (C2). The keys spread edge to edge
+    // inside that inset (C4); seven 44px targets already fill a 320px screen,
+    // so the inset gives way first — the targets must not shrink.
     return _Metrics(
       wide: false,
       mobile: mobile,
-      text: const EdgeInsets.fromLTRB(16, 11, 0, 11),
+      text: const EdgeInsets.fromLTRB(
+        9,
+        FlareSizes.spacing2sm,
+        0,
+        FlareSizes.spacing2sm,
+      ),
       stripHeight: FlareSizes.componentComposerActionWidth,
       stripInset: 6,
-      toolInset: ((width - keys * 44.0) / 2).clamp(0.0, 10.0),
+      toolInset: ((width - keys * 44.0) / 2).clamp(0.0, phoneInset),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/icon_control.dart';
 import 'package:flare_im_design/src/components/media_source.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,13 +139,13 @@ List<FlareVoicePlayer> _voices(WidgetTester tester) =>
 /// The play key of the voice message at [index], counting from the oldest.
 Finder _voiceAt(WidgetTester tester, int index) => find.descendant(
   of: find.byWidget(_voices(tester)[index]),
-  matching: find.byType(FlareIcon),
+  matching: find.byType(FlareIconControl),
 );
 
 /// The play key of the only voice message.
 final _playKey = find.descendant(
   of: find.byType(FlareVoicePlayer),
-  matching: find.byType(FlareIcon),
+  matching: find.byType(FlareIconControl),
 );
 
 void main() {
@@ -198,7 +199,9 @@ void main() {
     },
   );
 
-  testWidgets('authorized local video shows a paused frame and plays locally', (tester) async {
+  testWidgets('authorized local video shows a paused frame and plays locally', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _chat([
         _message(

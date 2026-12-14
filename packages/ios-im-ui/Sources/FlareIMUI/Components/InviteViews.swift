@@ -222,6 +222,12 @@ public struct InviteCodeFieldView: View {
     private let checking: Bool
     private let checkResult: FlareInviteCodeCheckResult?
     private let error: String?
+    private let hint: String?
+    private let focusRequest: Int
+    private let onSubmit: (() -> Void)?
+    private let onBlur: (() -> Void)?
+    @Environment(\.flareAuthLayout) private var layout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let disabled: Bool
     private let label: String?
     private let placeholder: String?
@@ -236,9 +242,14 @@ public struct InviteCodeFieldView: View {
 
     public init(text: Binding<String>, mode: FlareInviteCodeMode = .optional, prefill: String? = nil,
                 checking: Bool = false, checkResult: FlareInviteCodeCheckResult? = nil, error: String? = nil,
-                disabled: Bool = false,
+                hint: String? = nil, disabled: Bool = false,
                 label: String? = nil, placeholder: String? = nil, onCheck: ((String) -> Void)? = nil,
-                onScan: (() -> Void)? = nil) {
+                onScan: (() -> Void)? = nil, focusRequest: Int = 0,
+                onBlur: (() -> Void)? = nil, onSubmit: (() -> Void)? = nil) {
+        self.hint = hint
+        self.focusRequest = focusRequest
+        self.onBlur = onBlur
+        self.onSubmit = onSubmit
         self._text = text; self.mode = mode; self.prefill = prefill; self.checking = checking
         self.checkResult = checkResult; self.error = error; self.disabled = disabled
         self.label = label; self.placeholder = placeholder; self.onCheck = onCheck; self.onScan = onScan
@@ -253,6 +264,8 @@ public struct InviteCodeFieldView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let state = self.state
+        let ink = layout.active ? colors.authSuccess : colors.successText
+        let caption = layout.active ? FlareSizes.fontSizeLg * layout.scale : FlareSizes.fontSizeSm
         if state != .off {
             // A stale result for another code must not be shown as this code's verdict.
             let resultMatches = checkResult == nil || inviteCodeToCheck(value: text) != nil
@@ -263,37 +276,50 @@ public struct InviteCodeFieldView: View {
                 if state == .invalid && resultMatches { return strings.inviteCodeInvalid }
                 return nil
             }()
-            FormFieldView(label: label ?? strings.inviteCodeLabel, required: mode == .required, error: errorLine) {
+            FormFieldView(label: label ?? strings.inviteCodeLabel, required: mode == .required,
+                          hint: hint, error: errorLine) {
                 VStack(alignment: .leading, spacing: FlareSizes.spacing2xs) {
                     HStack(spacing: FlareSizes.spacingSm) {
                         InputView(text: normalizedBinding, placeholder: placeholder ?? strings.inviteCodePlaceholder,
-                                  disabled: disabled, monospace: true)
+                                  disabled: disabled, monospace: !layout.active, focusRequest: focusRequest,
+                                  onBlur: onBlur, onSubmit: onSubmit)
+                            .inviteScan(layout.active ? onScan : nil)
                             .autocorrectionDisabled()
+                            #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            #endif
                         // The host opens its scanner and writes the code it reads back through `text`.
-                        if let onScan {
+                        if !layout.active, let onScan {
                             IconButtonView(icon: "scan", accessibilityLabel: strings.inviteCodeScan, variant: .tinted,
                                            disabled: disabled, action: onScan)
                         }
                     }
                     if state == .checking {
                         HStack(spacing: FlareSizes.spacing2xs) {
-                            ProgressView().controlSize(.small)
+                            if !reduceMotion { ProgressView().controlSize(.small) }
                             Text(strings.inviteCodeChecking)
-                                .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
+                                .font(.system(size: caption)).foregroundColor(colors.textSecondary)
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.updatesFrequently)
                     } else if state == .valid && resultMatches {
                         HStack(spacing: FlareSizes.spacing2xs) {
-                            IconView("success", size: FlareSizes.iconSizeSm, color: colors.successText)
+                            IconView("success", size: FlareSizes.iconSizeSm, color: ink)
+                                .accessibilityHidden(true)
                             Text(inviter.isEmpty ? strings.inviteCodeValid : strings.inviteCodeInviter.replacingOccurrences(of: "{name}", with: inviter))
-                                .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.successText)
+                                .font(.system(size: caption)).foregroundColor(ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(minHeight: layout.active ? caption * 1.5 : nil)
                         }
                         .accessibilityElement(children: .combine)
                     }
                 }
             }
-            .onAppear(perform: applyPrefill)
+            .onAppear {
+                applyPrefill()
+                // A scanned or deep-linked code may already be in the host binding on insertion.
+                if !text.isEmpty && checkResult == nil && !checking { scheduleCheck(text) }
+            }
             .onChange(of: prefill) { _ in applyPrefill() }
             .onChange(of: text) { next in scheduleCheck(next) }
             .onDisappear { pending?.cancel() }

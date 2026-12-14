@@ -98,6 +98,7 @@
       "typingOne",
       "typingMany",
       "newMessages",
+      "unreadDivider",
       "",
       "// 名片 / 群通话",
       "sendMessage",
@@ -170,6 +171,8 @@
       "hideOriginal",
       "showOriginal",
       "scanToAddMe",
+      "chatPickCallInvitees",
+      "qrCardHint",
       "/** [QRCard] frame without a code (en: \"QR code unavailable\"). */",
       "qrCardUnavailable",
       "",
@@ -231,6 +234,9 @@
       "recent",
       "searchEmoji",
       "emojiRecent",
+      "emojiAll",
+      "emojiPanelCollapse",
+      "emojiSearchResults",
       "stickerTapToSend",
       "noMatchingEmoji",
       "emptyStickerPack",
@@ -434,6 +440,7 @@
       "composerImage",
       "composerRichText",
       "composerMore",
+      "composerToolsTitle",
       "composerExpandInput",
       "composerCollapseInput",
       "composerFormatBold",
@@ -477,8 +484,6 @@
       "inlineVoiceComposerDiscard",
       "inlineVoiceComposerSendFailed",
       "emojiStickerPickerEmoji",
-      "// 表情网格的小标题（Vue `emoji.all`）；en: \"All emoji\"",
-      "emojiStickerPickerAll",
       "// 表情目录尚未载入时的进度名；en: \"Loading emoji\"",
       "emojiStickerPickerLoading",
       "",
@@ -833,6 +838,7 @@
       "groupDetailTransferConfirm",
       "groupDetailConfirmTransfer",
       "groupDetailInvite",
+      "groupDetailInviteConfirm",
       "groupDetailInviteSearchPlaceholder",
       "groupDetailLoading",
       "groupDetailNoRequests",
@@ -913,10 +919,7 @@
       "listRefreshRefreshing",
       "groupDetailMyRemarkName",
       "groupDetailRemarkPlaceholder",
-      "// 全局搜索页（Web `searchPanel` / `recentSearches` / `search.*`）",
-      "recentSearchesTitle",
-      "recentSearchesClear",
-      "recentSearchesClearLabel",
+      "// 全局搜索页（Web `searchPanel` / `search.*`）",
       "searchEmpty",
       "searchEmptyHint",
       "searchSearching",
@@ -980,6 +983,9 @@
       "accessDiagnosticsNoLines",
       "accessDiagnosticsRefresh",
       "accessDiagnosticsExport",
+      "accessDiagnosticsExportHint",
+      "accessDiagnosticsReadFailed",
+      "accessDiagnosticsUnpinFailed",
       "accessDiagnosticsImport",
       "accessDiagnosticsImportLabel",
       "accessDiagnosticsImportPlaceholder",
@@ -1021,6 +1027,9 @@
       "composerCancelEdit",
       "composerSaveEdit",
       "composerAttachmentPreview",
+      "composerImageCaption",
+      "composerImagePreview",
+      "composerVideoCaption",
       "updatePromptMessageMetered",
       "updatePromptMessageMeteredUnknown",
       "updatePromptMessageReady",
@@ -1083,6 +1092,7 @@
       "// 个人资料卡与圈子（资料卡的编辑入口、我的二维码、评论回复）; en: \"{name}, edit profile\" / \"My QR code\" / \"replying to\" / \"Reply to {name}: {text}\"",
       "profilePanelEditProfile",
       "myQrCode",
+      "momentActions",
       "momentReplyTo",
       "momentReplyToComment",
       "",
@@ -1092,6 +1102,7 @@
       "settings",
       "",
       "// 主题模式的三个选项，宿主的设置页画（`spec/theme-mode-vectors.json`）; en: \"System\" / \"Light\" / \"Dark\"",
+      "meTheme",
       "themeSystem",
       "themeLight",
       "themeDark",
@@ -1637,6 +1648,7 @@
       "typingOne",
       "typingMany",
       "newMessages",
+      "unreadDivider",
       "",
       "// en: Back to latest",
       "/// The timeline's go-to-newest control (`FlareScrollToLatest`).",
@@ -2057,6 +2069,9 @@
       "recent",
       "searchEmoji",
       "emojiRecent",
+      "emojiAll",
+      "emojiPanelCollapse",
+      "emojiSearchResults",
       "stickerTapToSend",
       "noMatchingEmoji",
       "emptyStickerPack",
@@ -2235,13 +2250,6 @@
       "// en: Searching…",
       "/// A search panel's first search is running and has nothing to show yet.",
       "searchPanelSearching",
-      "// 最近搜索（FlareRecentSearches）",
-      "// en: Recent searches",
-      "recentSearchesTitle",
-      "// en: Clear",
-      "recentSearchesClear",
-      "// en: Clear recent searches",
-      "recentSearchesClearLabel",
       "permissionDismiss",
       "// 权限提示的轻询问（FlarePermissionPrompt(softAsk: true)）",
       "permissionNotNow",
@@ -2288,6 +2296,7 @@
       "composerVoiceInput",
       "composerRichText",
       "composerMore",
+      "composerToolsTitle",
       "composerExpandInput",
       "composerCollapseInput",
       "// InlineVoice（录音条）",
@@ -3263,6 +3272,7 @@
       "messageSent",
       "messageFailed",
       "messageEdited",
+      "messagePinned",
       "messageReadOnce",
       "messageBurnAfterRead",
       "messageExpired",
@@ -3297,6 +3307,7 @@
       "typingOne",
       "typingMany",
       "newMessages",
+      "unreadDivider",
       "// Profile card / group call",
       "sendMessage",
       "voiceCall",
@@ -3373,6 +3384,7 @@
       "hideOriginal",
       "showOriginal",
       "scanToAddMe",
+      "qrCardHint",
       "/// `QRCardView` frame without a code (en: \"QR code unavailable\").",
       "qrCardUnavailable",
       "// Recording / poll",
@@ -3411,6 +3423,9 @@
       "recent",
       "searchEmoji",
       "emojiRecent",
+      "emojiAll",
+      "emojiPanelCollapse",
+      "emojiSearchResults",
       "stickerTapToSend",
       "noMatchingEmoji",
       "emptyStickerPack",
@@ -3472,6 +3487,7 @@
       "moments",
       "settings",
       "// Theme mode options a host draws in its settings (`spec/theme-mode-vectors.json`)",
+      "meTheme",
       "themeSystem",
       "themeLight",
       "themeDark",
@@ -3503,6 +3519,8 @@
       "groupAdmin",
       "addMember",
       "loginDevices",
+      "loginSession",
+      "signOutOneSession",
       "currentDevice",
       "filesAndMedia",
       "notificationSettings",
@@ -3576,10 +3594,6 @@
       "searchEmptyHint",
       "/// A search running with no results on screen yet.",
       "searchSearching",
-      "// RecentSearchesView",
-      "recentSearchesTitle",
-      "recentSearchesClear",
-      "recentSearchesClearLabel",
       "// Message status",
       "resend",
       "// GroupPermissionMatrixView",
@@ -3836,6 +3850,8 @@
       "groupDetailName",
       "groupDetailAnnouncementEmpty",
       "groupDetailMyNickname",
+      "groupDetailMyRemarkName",
+      "groupDetailRemarkPlaceholder",
       "groupDetailMuteNotif",
       "groupDetailPinGroup",
       "groupDetailDiscoverable",
@@ -3860,6 +3876,8 @@
       "groupDetailUnmute",
       "groupDetailTransferOwner",
       "groupDetailTransferConfirm",
+      "groupDetailConfirmTransfer",
+      "groupDetailInviteConfirm",
       "groupDetailRequestFriend",
       "groupDetailRemoveMember",
       "groupDetailNoRequests",
@@ -3947,6 +3965,7 @@
       "composerRichText",
       "/// en: \"More actions\"",
       "composerMore",
+      "composerToolsTitle",
       "/// en: \"Expand input\"",
       "composerExpandInput",
       "/// en: \"Collapse input\"",
@@ -3957,12 +3976,14 @@
       "composerFormatItalic",
       "/// en: \"Strikethrough\"",
       "composerFormatStrike",
+      "composerFormatUnderline",
       "/// en: \"Code\"",
       "composerFormatCode",
       "/// en: \"Link\"",
       "composerFormatLink",
       "/// en: \"Heading\"",
       "composerFormatHeading",
+      "composerFormatParagraph",
       "/// en: \"Quote\"",
       "composerFormatQuote",
       "/// en: \"Bulleted list\"",
@@ -4262,6 +4283,9 @@
       "composerEditingPlaceholder",
       "/// The title of the sheet that confirms picked attachments before they are sent.",
       "composerAttachmentPreview",
+      "composerImageCaption",
+      "composerImagePreview",
+      "composerVideoCaption",
       "updatePromptMessageMetered",
       "updatePromptMessageMeteredUnknown",
       "updatePromptMessageReady",
@@ -4310,6 +4334,10 @@
       "profilePanelEditProfile",
       "/// en: \"Reply to \\(name): \\(text)\" — a moment comment row that replies to its comment.",
       "momentReplyToComment",
+      "momentCommentsTitle",
+      "momentDetailTitle",
+      "momentLocatedComment",
+      "momentNoComments",
       "// Message preview — the one-line summary of a message whose body is not plain text",
       "// (``flareMessagePreviewText(_:strings:)``). Same vocabulary and keys as the other three",
       "// kits' `preview.*` entries; the shared rule table is `spec/message-preview-vectors.json`.",
@@ -5302,6 +5330,27 @@
         "android",
         "flutter",
         "ios"
+      ]
+    },
+    "accessDiagnosticsExportHint": {
+      "zh": "复制的 JSON 包含线路主机、连接状态和故障原因，请仅与可信人员分享。",
+      "en": "The JSON includes hosts, connection status and failure reasons. Share it only with someone you trust.",
+      "kits": [
+        "android"
+      ]
+    },
+    "accessDiagnosticsReadFailed": {
+      "zh": "无法读取线路",
+      "en": "Could not load lines",
+      "kits": [
+        "android"
+      ]
+    },
+    "accessDiagnosticsUnpinFailed": {
+      "zh": "取消固定失败",
+      "en": "Could not unpin this line",
+      "kits": [
+        "android"
       ]
     },
     "accessDiagnosticsTitle": {
@@ -6674,7 +6723,8 @@
       "zh": "正文",
       "en": "Paragraph",
       "kits": [
-        "android"
+        "android",
+        "ios"
       ]
     },
     "composerFormatQuote": {
@@ -6711,7 +6761,8 @@
       "zh": "下划线",
       "en": "Underline",
       "kits": [
-        "android"
+        "android",
+        "ios"
       ]
     },
     "composerHeading": {
@@ -6733,14 +6784,18 @@
       "zh": "添加图片说明",
       "en": "Add an image caption",
       "kits": [
-        "flutter"
+        "android",
+        "flutter",
+        "ios"
       ]
     },
     "composerImagePreview": {
       "zh": "发送图片",
       "en": "Send images",
       "kits": [
-        "flutter"
+        "android",
+        "flutter",
+        "ios"
       ]
     },
     "composerItalic": {
@@ -6776,6 +6831,15 @@
     "composerMore": {
       "zh": "更多功能",
       "en": "More actions",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "composerToolsTitle": {
+      "zh": "聊天工具",
+      "en": "Chat tools",
       "kits": [
         "android",
         "flutter",
@@ -6924,7 +6988,9 @@
       "zh": "添加视频说明",
       "en": "Add a video caption",
       "kits": [
-        "flutter"
+        "android",
+        "flutter",
+        "ios"
       ]
     },
     "composerVoice": {
@@ -7052,8 +7118,8 @@
       ]
     },
     "connectionRetry": {
-      "zh": "立即重试",
-      "en": "Retry now",
+      "zh": "重连",
+      "en": "Reconnect",
       "kits": [
         "android",
         "flutter",
@@ -7146,8 +7212,8 @@
       ]
     },
     "connectionWaitingForNetwork": {
-      "zh": "网络不可用，恢复后会自动重连",
-      "en": "No network. Reconnects when it is back.",
+      "zh": "离线中 · 显示本机消息",
+      "en": "Offline · showing messages on this device",
       "kits": [
         "android",
         "flutter",
@@ -7716,8 +7782,8 @@
       ]
     },
     "conversationHeaderDetails": {
-      "zh": "会话详情",
-      "en": "Conversation details",
+      "zh": "聊天详情",
+      "en": "Chat details",
       "kits": [
         "android",
         "flutter",
@@ -7771,8 +7837,8 @@
       ]
     },
     "conversationHeaderSearch": {
-      "zh": "搜索消息",
-      "en": "Search messages",
+      "zh": "查找聊天记录",
+      "en": "Search chat history",
       "kits": [
         "android",
         "flutter",
@@ -7807,7 +7873,7 @@
       ]
     },
     "conversationRowMention": {
-      "zh": "[@我] ",
+      "zh": "[有人@我] ",
       "en": "[Mentioned you] ",
       "kits": [
         "android",
@@ -7886,8 +7952,8 @@
       ]
     },
     "conversationWorkspaceListLoading": {
-      "zh": "正在加载会话列表",
-      "en": "Loading conversations",
+      "zh": "正在读取消息",
+      "en": "Reading messages",
       "kits": [
         "android",
         "flutter",
@@ -8298,13 +8364,6 @@
         "flutter"
       ]
     },
-    "emojiStickerPickerAll": {
-      "zh": "所有表情",
-      "en": "All emoji",
-      "kits": [
-        "android"
-      ]
-    },
     "emojiStickerPickerEmoji": {
       "zh": "表情",
       "en": "Emoji",
@@ -8601,7 +8660,8 @@
       "en": "Transfer",
       "kits": [
         "android",
-        "flutter"
+        "flutter",
+        "ios"
       ]
     },
     "groupDetailCopied": {
@@ -8756,12 +8816,20 @@
     "groupDetailInviteConfirm": {
       "zh": "邀请 ({count})",
       "kits": [
-        "flutter"
+        "android",
+        "flutter",
+        "ios"
       ],
       "params": [
         "count"
       ],
       "kit": {
+        "ios": {
+          "type": "@Sendable (Int) -> String"
+        },
+        "android": {
+          "type": "(Int) -> String"
+        },
         "flutter": {
           "type": "String Function(int count)"
         }
@@ -9004,7 +9072,8 @@
       "zh": "群备注",
       "en": "Group remark",
       "kits": [
-        "android"
+        "android",
+        "ios"
       ]
     },
     "groupDetailName": {
@@ -9086,7 +9155,7 @@
     },
     "groupDetailPinGroup": {
       "zh": "置顶该群",
-      "en": "Pin this group",
+      "en": "Pin chat",
       "kits": [
         "android",
         "flutter",
@@ -9097,7 +9166,8 @@
       "zh": "仅自己可见，留空清除",
       "en": "Only visible to you. Leave blank to clear.",
       "kits": [
-        "android"
+        "android",
+        "ios"
       ]
     },
     "groupDetailRemoveMember": {
@@ -9824,7 +9894,7 @@
       ]
     },
     "inviteCodeChecking": {
-      "zh": "正在校验邀请码…",
+      "zh": "正在检查邀请码…",
       "en": "Checking invite code…",
       "kits": [
         "android",
@@ -9833,8 +9903,8 @@
       ]
     },
     "inviteCodeInvalid": {
-      "zh": "邀请码无效",
-      "en": "Invalid invite code",
+      "zh": "未能确认邀请码，请核对后提交。",
+      "en": "Check the invite code before submitting.",
       "kits": [
         "android",
         "flutter",
@@ -9842,8 +9912,8 @@
       ]
     },
     "inviteCodeInviter": {
-      "zh": "邀请人：{name}",
-      "en": "Inviter: {name}",
+      "zh": "{name} 邀请你加入",
+      "en": "{name} invited you to join",
       "kits": [
         "android",
         "flutter",
@@ -9869,7 +9939,7 @@
       ]
     },
     "inviteCodePlaceholder": {
-      "zh": "请输入邀请码",
+      "zh": "输入邀请码",
       "en": "Enter an invite code",
       "kits": [
         "android",
@@ -9878,7 +9948,7 @@
       ]
     },
     "inviteCodeScan": {
-      "zh": "扫码填入邀请码",
+      "zh": "扫描邀请码",
       "en": "Scan an invite code",
       "kits": [
         "android",
@@ -10094,6 +10164,20 @@
       "kits": [
         "android",
         "flutter",
+        "ios"
+      ]
+    },
+    "loginSession": {
+      "zh": "登录会话",
+      "en": "Session",
+      "kits": [
+        "ios"
+      ]
+    },
+    "signOutOneSession": {
+      "zh": "仅下线所选会话。这台设备上的其他会话将保持登录。",
+      "en": "Only the selected session will be signed out. Other sessions on this device will stay signed in.",
+      "kits": [
         "ios"
       ]
     },
@@ -10715,6 +10799,13 @@
         "ios"
       ]
     },
+    "messagePinned": {
+      "zh": "已置顶",
+      "en": "Pinned",
+      "kits": [
+        "ios"
+      ]
+    },
     "messageQuoteLabel": {
       "kits": [
         "android",
@@ -10888,6 +10979,7 @@
       "zh": "动态操作",
       "en": "Moment actions",
       "kits": [
+        "android",
         "flutter",
         "ios"
       ]
@@ -11027,7 +11119,8 @@
       "en": "Comments",
       "kits": [
         "android",
-        "flutter"
+        "flutter",
+        "ios"
       ]
     },
     "momentDetailTitle": {
@@ -11035,7 +11128,8 @@
       "en": "Post details",
       "kits": [
         "android",
-        "flutter"
+        "flutter",
+        "ios"
       ]
     },
     "momentLocatedComment": {
@@ -11043,7 +11137,8 @@
       "en": "Located comment",
       "kits": [
         "android",
-        "flutter"
+        "flutter",
+        "ios"
       ]
     },
     "momentNoComments": {
@@ -11051,7 +11146,8 @@
       "en": "No comments yet",
       "kits": [
         "android",
-        "flutter"
+        "flutter",
+        "ios"
       ]
     },
     "momentReplyTo": {
@@ -11720,6 +11816,15 @@
           "code": "{ $0 > 0 ? \"\\($0) 条新消息\" : \"新消息\" }"
         }
       }
+    },
+    "unreadDivider": {
+      "zh": "以下是新消息",
+      "en": "New messages below",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
     },
     "nextMonth": {
       "zh": "下个月",
@@ -14692,11 +14797,20 @@
         "ios"
       ]
     },
+    "chatPickCallInvitees": {
+      "zh": "选择通话成员",
+      "en": "Choose call participants",
+      "kits": [
+        "android"
+      ]
+    },
     "qrCardHint": {
       "zh": "扫一扫，加我为好友",
       "en": "Scan this to add me",
       "kits": [
-        "flutter"
+        "android",
+        "flutter",
+        "ios"
       ]
     },
     "qrCardUnavailable": {
@@ -15040,33 +15154,6 @@
         "ios"
       ]
     },
-    "recentSearchesClear": {
-      "zh": "清除",
-      "en": "Clear",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "recentSearchesClearLabel": {
-      "zh": "清除最近搜索",
-      "en": "Clear recent searches",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
-    "recentSearchesTitle": {
-      "zh": "最近搜索",
-      "en": "Recent searches",
-      "kits": [
-        "android",
-        "flutter",
-        "ios"
-      ]
-    },
     "reject": {
       "zh": "拒绝",
       "en": "Reject",
@@ -15404,7 +15491,7 @@
       ]
     },
     "scanLoginRequired": {
-      "zh": "登录后继续处理扫码结果",
+      "zh": "登录后继续处理扫码请求",
       "en": "Sign in to continue with this scan",
       "kits": [
         "android",
@@ -15793,6 +15880,33 @@
     "emojiRecent": {
       "zh": "最近使用",
       "en": "Recently used",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "emojiAll": {
+      "zh": "全部表情",
+      "en": "All emoji",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "emojiPanelCollapse": {
+      "zh": "收起面板",
+      "en": "Collapse panel",
+      "kits": [
+        "android",
+        "flutter",
+        "ios"
+      ]
+    },
+    "emojiSearchResults": {
+      "zh": "搜索结果",
+      "en": "Results",
       "kits": [
         "android",
         "flutter",
@@ -16423,13 +16537,17 @@
         "ios"
       ]
     },
+    "meTheme": {
+      "zh": "主题",
+      "en": "Theme",
+      "kits": [
+        "android",
+        "ios"
+      ]
+    },
     "themeDark": {
       "zh": "深色",
       "en": "Dark",
-      "enKits": [
-        "android",
-        "flutter"
-      ],
       "kits": [
         "android",
         "flutter",
@@ -16439,10 +16557,6 @@
     "themeLight": {
       "zh": "浅色",
       "en": "Light",
-      "enKits": [
-        "android",
-        "flutter"
-      ],
       "kits": [
         "android",
         "flutter",
@@ -16452,10 +16566,6 @@
     "themeSystem": {
       "zh": "跟随系统",
       "en": "Match system",
-      "enKits": [
-        "android",
-        "flutter"
-      ],
       "kits": [
         "android",
         "flutter",

@@ -147,8 +147,12 @@ test.describe("leaving the selection", () => {
     // 前提:适配器把当前历史条目标记成了「有层在听」,否则 goBack 只是把页面导航走 —— 那是假绿。
     await expect.poll(() => page.evaluate(() => Boolean((history.state as Record<string, unknown> | null)?.flareNativeBack))).toBe(true);
     const url = page.url();
+    const draft = page.getByRole("textbox", { name: "草稿" });
+    await draft.fill("keep this draft");
     await page.goBack();
     await expect(page.locator(".flare-batch-toolbar")).toHaveCount(0);
+    await expect(draft).toHaveValue("keep this draft");
+    await expect(page.locator("[data-demo-status]")).toHaveText("已退出多选。");
     expect(page.url()).toBe(url);
   });
 

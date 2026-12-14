@@ -15,7 +15,7 @@ enum class FlareMessageHostAction(val id: String) {
 
     fun entry(strings: FlareStrings): FlareMessageMenuEntry = when (this) {
         Scan -> FlareMessageMenuEntry(id, strings.messageActionScan, "scan")
-        Report -> FlareMessageMenuEntry(id, strings.report, "report")
+        Report -> FlareMessageMenuEntry(id, strings.report, "flag")
         DeleteForMembers -> FlareMessageMenuEntry(id, strings.messageActionDeleteForMembers, "delete")
     }
 }

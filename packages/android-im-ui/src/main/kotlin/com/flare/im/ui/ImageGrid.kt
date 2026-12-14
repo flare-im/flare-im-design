@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,10 +37,10 @@ fun ImageGrid(
 
     if (visible.size == 1) {
         Box(
-            Modifier.widthIn(max = 220.dp).heightIn(max = 260.dp)
+            Modifier.fillMaxWidth().aspectRatio(354f / 179f)
                 .clip(RoundedCornerShape(FlareSizes.radiusCard)).background(colors.bgSecondary)
-                .clickable { onOpen?.invoke(0) },
-        ) { imageOrPlaceholder(visible[0].url, ContentScale.Fit) }
+                .then(if (onOpen != null) Modifier.clickable { onOpen(0) } else Modifier),
+        ) { imageOrPlaceholder(visible[0].url, ContentScale.Crop) }
         return
     }
 
@@ -56,8 +56,8 @@ fun ImageGrid(
                 row.forEachIndexed { colIdx, img ->
                     val index = rowIdx * cols + colIdx
                     Box(
-                        Modifier.size(84.dp).clip(RoundedCornerShape(FlareSizes.radiusMd))
-                            .background(colors.bgSecondary).clickable { onOpen?.invoke(index) },
+                        Modifier.size(84.dp).clip(RoundedCornerShape(FlareSizes.radiusCard))
+                            .background(colors.bgSecondary).then(if (onOpen != null) Modifier.clickable { onOpen(index) } else Modifier),
                     ) {
                         imageOrPlaceholder(img.url, ContentScale.Crop)
                         if (overflow > 0 && index == visible.size - 1) {

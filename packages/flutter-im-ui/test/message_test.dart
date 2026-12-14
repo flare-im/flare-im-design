@@ -240,6 +240,34 @@ void main() {
       expect(focused, ['p1']);
       expect(find.text('second'), findsOneWidget);
     });
+
+    testWidgets('a border.primary hairline closes the bar (G1)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const FlarePinnedMessageBar(
+            items: [FlarePinnedMessage(id: 'p1', summary: 'first')],
+          ),
+        ),
+      );
+      final border =
+          tester
+                  .widget<Container>(
+                    find
+                        .ancestor(
+                          of: find.text('first'),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration!
+              as BoxDecoration;
+      expect(
+        (border.border! as Border).bottom,
+        BorderSide(color: FlareColors.light.borderPrimary),
+      );
+    });
   });
 
   testWidgets('FlareConversationHeader shows identity and fires actions', (
@@ -253,7 +281,6 @@ void main() {
             id: 'team',
             title: 'Team Flare',
             subtitle: '在线',
-            presence: FlarePresence.online,
           ),
           capabilities: const FlareConversationHeaderCapabilities(
             availableActionIds: {'search'},

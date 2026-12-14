@@ -35,7 +35,10 @@ for (const width of [320, 390, 1360]) {
           expect(overflow, `${item.id}/${item.variant}/${item.locale}: overflowing actions`).toEqual([]);
           if (item.view.presentation.props.layout === "flow") await expect(page.locator("[data-account-balance], [data-account-empty]")).toHaveCount(0);
           if (item.id === "home") {
-            await expect(page.locator(".flare-account-view__wallet-header [data-action-id]")).toHaveCount(3);
+            const actions = item.view.presentation.actions;
+            const quick = page.locator('[data-overview-card] [data-place="quick"] [data-action-id]');
+            expect(await quick.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-action-id")))).toEqual([actions.primary, actions.secondary]);
+            await expect(page.locator(`.flare-account-view__navigation [data-action-id="${actions.tertiary}"]`)).toBeVisible();
             await expect(page.locator(".flare-account-view__date")).toHaveCount(0);
           }
         }
@@ -55,23 +58,26 @@ for (const width of [320, 390, 1360]) {
         const fixture = await import("/tests/fixtures/wallet-flow.ts");
         fixture.mountMultipleWalletFixture();
       });
-      const cards = page.locator('[data-wallet-card]');
+      const cards = page.locator('[data-account-entry]');
       await expect(cards).toHaveCount(2);
-      await expect(page.locator('[data-account-balance]')).toHaveText(['1000.00', '88.50']);
+      await expect(page.locator('[data-wallet-card]')).toHaveCount(width < 600 ? 1 : 2);
+      await expect(page.locator('[data-other-wallets] [data-account-entry]')).toHaveCount(width < 600 ? 1 : 0);
+      const amounts = page.locator('[data-account-balance], .flare-account-view__other-wallet-balance');
+      await expect(amounts).toHaveText(['1000.00', '88.50']);
       await expect(page.getByRole('heading', {name: '我的钱包', exact: true})).toHaveCount(1);
       const first = await cards.nth(0).boundingBox(), second = await cards.nth(1).boundingBox();
       if (width > 880) expect(Math.abs(first!.y - second!.y)).toBeLessThan(1);
       else expect(second!.y).toBeGreaterThan(first!.y + first!.height);
-      const order = await page.locator('.flare-account-view').evaluate(node => {
-        const info = node.querySelector('details')!, services = node.querySelector('.flare-account-view__navigation')!;
-        return Boolean(info.compareDocumentPosition(services) & Node.DOCUMENT_POSITION_FOLLOWING);
-      });
-      expect(order).toBe(true);
+      const firstDestination = page.locator('.flare-account-view__navigation [data-account-information], .flare-account-view__navigation [data-action-id]').first();
+      await expect(firstDestination).toHaveAttribute("data-account-information", "true");
       await page.screenshot({path: testInfo.outputPath('multiple-wallets.png'), fullPage: true});
       await page.getByRole('button', {name: '隐藏余额', exact: true}).click();
-      await expect(page.locator('[data-account-balance]')).toHaveText(['••••', '••••']);
-      await page.locator('details summary').click();
-      await expect(page.locator('details')).not.toContainText('900.00');
+      await expect(amounts).toHaveText(['••••', '••••']);
+      await firstDestination.click();
+      const information = page.locator('[data-account-information-panel]');
+      await expect(information).toBeVisible();
+      await expect(information).toContainText("••••");
+      await expect(information).not.toContainText('900.00');
     });
   }
 }

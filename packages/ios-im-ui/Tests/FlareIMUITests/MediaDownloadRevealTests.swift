@@ -53,6 +53,18 @@ final class MediaDownloadRevealTests: XCTestCase {
     }
 
     @MainActor
+    func testPDFTitleUsesTheDocumentWeightAndCanWrap() throws {
+        let view = try FileMessageView(name: "沿途风景与装备清单.pdf").inspect()
+        let name = try view.find(text: "沿途风景与装备清单.pdf")
+        XCTAssertEqual(try name.attributes().font().size(), 15)
+        XCTAssertEqual(try name.attributes().font().weight(), .semibold)
+        XCTAssertEqual(try name.lineLimit(), 2)
+        XCTAssertEqual(try view.find(text: "PDF").attributes().font().size(), 11)
+        XCTAssertNoThrow(try FileMessageView(name: "data.markdown").inspect().find(text: "MARK"))
+        XCTAssertEqual(try FileMessageView(name: "README").inspect().find(FlareIconImage.self).actualView().name, "file")
+    }
+
+    @MainActor
     func testTheFileCardDrawsItsKeyWithTheKitIconsAndNames() throws {
         var calls: [String] = []
         func card(_ state: FlareMediaDownloadState?) -> FileMessageView {
@@ -61,6 +73,7 @@ final class MediaDownloadRevealTests: XCTestCase {
                             onReveal: { calls.append("reveal") })
         }
 
+        XCTAssertNoThrow(try card(nil).inspect().find(text: "TXT"))
         let idle = try button(card(nil), s.download)
         XCTAssertEqual(try idle.labelView().find(ViewType.Image.self).actualImage().name(), flareIconMap["download"])
         XCTAssertGreaterThanOrEqual(try idle.labelView().fixedFrame().width, FlareSizes.touchTargetMin,
@@ -255,11 +268,13 @@ final class MediaDownloadRevealTests: XCTestCase {
         func size(_ w: Double?, _ h: Double?) -> CGSize {
             MessageContentView.imageSize(FlareImageContent(url: "https://cdn.example/p.jpg", width: w, height: h))
         }
-        XCTAssertEqual(size(nil, nil), CGSize(width: 240, height: 180), "4:3 while the size is unknown")
-        XCTAssertEqual(size(1000, 500), CGSize(width: 240, height: 120))
-        XCTAssertEqual(size(100, 1000), CGSize(width: 240, height: 240), "a tall picture stops at a square")
-        XCTAssertEqual(size(1000, 10), CGSize(width: 240, height: 48), "a strip keeps a tappable height")
-        XCTAssertEqual(size(0, 10), CGSize(width: 240, height: 180))
+        let phone = MessageContentView.imageSize(FlareImageContent(url: "", width: 800, height: 400), columnWidth: 368)
+        XCTAssertEqual(phone, CGSize(width: 276, height: 138))
+        XCTAssertEqual(size(nil, nil), CGSize(width: 290, height: 217.5), "4:3 while the size is unknown")
+        XCTAssertEqual(size(1000, 500), CGSize(width: 290, height: 145))
+        XCTAssertEqual(size(100, 1000), CGSize(width: 290, height: 290), "a tall picture stops at a square")
+        XCTAssertEqual(size(1000, 10), CGSize(width: 290, height: 48), "a strip keeps a tappable height")
+        XCTAssertEqual(size(0, 10), CGSize(width: 290, height: 217.5))
     }
 
     func testAFileCardNamesItsTypeFromTheFileName() {
@@ -332,6 +347,63 @@ final class MediaDownloadRevealHostedTests: XCTestCase {
         return Pixels(width: image.width, height: image.height, scale: CGFloat(image.width) / size.width, bytes: bytes)
     }
 
+    @MainActor
+    func testPDFBadgeRendersFoldBothRulesAndBottomLabelInTheTilePalette() throws {
+        for colors in [FlareColors.violetLight, .violetDark] {
+            let badge = FlareFileBadge(fileType: "PDF", colors: colors)
+            let image = try XCTUnwrap(ImageRenderer(content: badge).cgImage)
+            XCTAssertEqual(image.width, 35)
+            XCTAssertEqual(image.height, 44)
+            let px = try render(badge, size: NSSize(width: 35, height: 44))
+            func at(_ x: Int, _ y: Int) -> (Int, Int, Int) {
+                px.rgb(Int(CGFloat(x) * px.scale), Int(CGFloat(y) * px.scale))
+            }
+            let paper = at(5, 10)
+            let expected = RedPacketPalette.rgb(colors.tileRedBackground)
+            XCTAssertFalse(px.differs(paper, (Int(expected.r * 255), Int(expected.g * 255), Int(expected.b * 255)), by: 6))
+            XCTAssertTrue(px.differs(paper, at(28, 5), by: 20))
+            XCTAssertTrue(px.differs(paper, at(16, 15)))
+            XCTAssertFalse(px.differs(paper, at(16, 18)))
+            XCTAssertTrue(px.differs(paper, at(16, 19)))
+            XCTAssertFalse(px.differs(paper, at(6, 19)))
+            XCTAssertTrue((25...35).contains { y in (4...30).contains { x in px.differs(paper, at(x, y), by: 100) } })
+        }
+    }
+
+    @MainActor
+    func testVoicePlayTriangleIsSolid() throws {
+        let px = try render(FlareVoicePlayDisc(icon: "play", colors: .violetLight), size: NSSize(width: 34, height: 34))
+        let center = px.rgb(px.width / 2, px.height / 2)
+        XCTAssertFalse(px.differs(center, (255, 255, 255)), "the centre of the triangle must be filled")
+    }
+
+    @MainActor
+    func testPinnedEditedMetaWrapsBelowAFullWidthPhoneLine() throws {
+        // Thirteen characters leave space for the time alone. The pin and edit label travel with it.
+        for count in [2, 13, 16] {
+            let message = FlareMessageData(id: "p", senderId: "peer", senderName: "Ann",
+                                           content: FlareTextContent(String(repeating: "图", count: count)),
+                                           timeLabel: "09:13", edited: true, pinned: true)
+            let bubble = MessageBubbleView(message: message, currentUserId: "me", rowPresentation: .init())
+                .environment(\.flareBubbleMaxWidth, flareBubbleMaxWidth(paneWidth: 390))
+            let px = try render(bubble, size: NSSize(width: 390, height: 124))
+            var textX = [Int](), textY = [Int](), pinY = [Int]()
+            for y in 0..<px.height { for x in 0..<px.width {
+                let (r, g, b) = px.rgb(x, y)
+                if r < 80 && g < 80 && b < 90 { textX.append(x); textY.append(y) }
+                if r < 165 && g < 120 && b > 140 { pinY.append(y) }
+            } }
+            let span = try px.points(XCTUnwrap(textX.max()) - XCTUnwrap(textX.min()))
+            let textBottom = try XCTUnwrap(textY.max()), pinTop = try XCTUnwrap(pinY.min())
+            if count > 2 {
+                XCTAssertGreaterThan(span, CGFloat(count * 16) - 11, "the whole line fits inside 294.4 pt")
+                XCTAssertGreaterThan(pinTop, textBottom, "metadata is on the next line")
+            } else {
+                XCTAssertLessThan(pinTop, textBottom, "short messages keep the inline metadata")
+            }
+        }
+    }
+
     /// Where an incoming bubble whose body is a red probe `bodyWidth` wide puts its parts, in points: the body, the
     /// bubble's inner edges on the row just under the body, and the meta row's ink.
     @MainActor
@@ -393,7 +465,7 @@ final class MediaDownloadRevealHostedTests: XCTestCase {
 
     @MainActor
     func testAnIncomingPictureEndsItsMetaRowAtThePicturesRightEdge() throws {
-        // No address: the picture's placeholder surface, 240 x 180.
+        // No address: the picture's placeholder surface, 290 x 217.5.
         let incoming = FlareMessageData(id: "i", senderId: "ivy", senderName: "ivy",
                                         content: FlareImageContent(url: ""), timeLabel: "00:08")
         let px = try render(MessageBubbleView(message: incoming, currentUserId: "me"), size: NSSize(width: 420, height: 260))
@@ -407,7 +479,7 @@ final class MediaDownloadRevealHostedTests: XCTestCase {
         let column = left + Int(20 * px.scale)
         var bottom = middle
         while bottom < px.height - 1, px.differs(px.rgb(column, bottom + 1), canvas) { bottom += 1 }
-        XCTAssertEqual(px.points(right - left), 240, accuracy: 2, "the picture's width")
+        XCTAssertEqual(px.points(right - left), 290, accuracy: 2, "the picture's width")
 
         var ink = (minX: Int.max, maxX: Int.min)
         for y in (bottom + 2)..<min(px.height, bottom + Int(24 * px.scale)) {

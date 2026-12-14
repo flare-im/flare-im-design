@@ -66,8 +66,8 @@ final class ContactSurfaceTests: XCTestCase {
         var added = 0
         let copy = FlareContactDetailLabels().resolve(s)
         let detail = FlareContactDetail(contact: stranger, onMessage: {},
-                                        extraActions: [FlareDetailExtraAction(id: "report", label: "举报")],
-                                        primaryActionLabel: "添加到通讯录", onPrimaryAction: { added += 1 })
+                                        primaryActionLabel: "添加到通讯录", onPrimaryAction: { added += 1 },
+                                        after: AnyView(ButtonView(label: "举报") {}))
         let view = try detail.inspect()
         let buttons = try view.findAll(ButtonView.self).map { try $0.find(ViewType.Text.self).string() }
         XCTAssertEqual(buttons, ["添加到通讯录", copy.message, "举报"],
@@ -98,7 +98,8 @@ final class ContactSurfaceTests: XCTestCase {
         XCTAssertThrowsError(try primary.find(ViewType.Image.self), "no person-add icon while it runs")
         XCTAssertThrowsError(try primary.tap())
         try busy.find(button: copy.message).tap()
-        try busy.find(button: "举报").tap()
+        let menu = try busy.find(ActionMenuView<FlareHeaderIconLabel>.self).actualView()
+        try menu.panel(.openActions).rows.inspect().find(button: "举报").tap()
         XCTAssertEqual(events, ["message", "report"])
 
         let idle = try page(false).inspect()

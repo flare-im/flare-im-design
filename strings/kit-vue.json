@@ -794,7 +794,7 @@
       "en-US": "{count} people typing…"
     },
     "timeline.newMessages": {
-      "zh-CN": "以下为新消息",
+      "zh-CN": "以下是新消息",
       "en-US": "New messages"
     },
     "timeline.unreadCount": {
@@ -893,8 +893,8 @@
       "en-US": "Mute notifications"
     },
     "group.pinGroup": {
-      "zh-CN": "置顶该群",
-      "en-US": "Pin group"
+      "zh-CN": "置顶聊天",
+      "en-US": "Pin chat"
     },
     "group.manage": {
       "zh-CN": "群管理",
@@ -1204,10 +1204,6 @@
       "zh-CN": "下载视频",
       "en-US": "Download video"
     },
-    "media.downloadAudio": {
-      "zh-CN": "下载语音",
-      "en-US": "Download audio"
-    },
     "reaction.add": {
       "zh-CN": "添加表情回应",
       "en-US": "Add reaction"
@@ -1326,14 +1322,6 @@
     "search.emptyHint": {
       "zh-CN": "换个关键词试试",
       "en-US": "Try a different keyword"
-    },
-    "recentSearches.title": {
-      "zh-CN": "最近搜索",
-      "en-US": "Recent searches"
-    },
-    "recentSearches.clearLabel": {
-      "zh-CN": "清除最近搜索",
-      "en-US": "Clear recent searches"
     },
     "inheritField.useDefault": {
       "zh-CN": "使用默认",
@@ -3256,7 +3244,7 @@
       "en-US": "Recently used"
     },
     "emoji.all": {
-      "zh-CN": "所有表情",
+      "zh-CN": "全部表情",
       "en-US": "All emoji"
     },
     "emoji.skinTone": {
@@ -3466,8 +3454,8 @@
       "en-US": "Mentions"
     },
     "conversationDetails.title": {
-      "zh-CN": "会话详情",
-      "en-US": "Conversation details"
+      "zh-CN": "聊天详情",
+      "en-US": "Chat details"
     },
     "conversationDetails.selectHint": {
       "zh-CN": "请选择一个会话",
@@ -3724,10 +3712,6 @@
       "zh-CN": "@我",
       "en-US": "Mentions"
     },
-    "conversation.mentionBadge": {
-      "zh-CN": "@我",
-      "en-US": "@Me"
-    },
     "conversation.filterPinned": {
       "zh-CN": "置顶",
       "en-US": "Pinned"
@@ -3749,7 +3733,7 @@
       "en-US": "Draft"
     },
     "conversation.mentionPrefix": {
-      "zh-CN": "[@你]",
+      "zh-CN": "[有人@我]",
       "en-US": "[@you]"
     },
     "conversation.pinTag": {
@@ -3877,8 +3861,8 @@
       "en-US": "Call"
     },
     "chat.details": {
-      "zh-CN": "会话详情",
-      "en-US": "Details"
+      "zh-CN": "聊天详情",
+      "en-US": "Chat details"
     },
     "chat.away": {
       "zh-CN": "离开",
@@ -4048,8 +4032,8 @@
       "en-US": "Video signal"
     },
     "chat.searchMessages": {
-      "zh-CN": "搜索消息",
-      "en-US": "Search messages"
+      "zh-CN": "查找聊天记录",
+      "en-US": "Search chat history"
     },
     "chat.rawMessageType": {
       "zh-CN": "原始消息类型",
@@ -4242,6 +4226,10 @@
     "composer.closePanel": {
       "zh-CN": "关闭面板",
       "en-US": "Close panel"
+    },
+    "composer.tools": {
+      "zh-CN": "聊天工具",
+      "en-US": "Chat tools"
     },
     "composer.searchMembers": {
       "zh-CN": "搜索成员",
@@ -4959,8 +4947,8 @@
       "en-US": "Connection lost. Reconnecting…"
     },
     "connection.waitingForNetwork": {
-      "zh-CN": "网络不可用，恢复后会自动重连",
-      "en-US": "No network. Reconnects when it is back."
+      "zh-CN": "离线中 · 显示本机消息",
+      "en-US": "Offline · showing messages on this device"
     },
     "connection.serviceUnavailable": {
       "zh-CN": "服务暂时不可用，正在自动恢复…",
@@ -4987,8 +4975,8 @@
       "en-US": "Retrying in {seconds}s"
     },
     "connection.retry": {
-      "zh-CN": "立即重试",
-      "en-US": "Retry now"
+      "zh-CN": "重连",
+      "en-US": "Reconnect"
     },
     "connection.signIn": {
       "zh-CN": "重新登录",
@@ -5177,6 +5165,22 @@
     "accessDiagnostics.refresh": {
       "zh-CN": "立即刷新",
       "en-US": "Refresh now"
+    },
+    "accessDiagnostics.unavailable": {
+      "zh-CN": "此版本不支持托管线路",
+      "en-US": "Managed access is unavailable in this build."
+    },
+    "accessDiagnostics.readFailed": {
+      "zh-CN": "无法读取线路列表",
+      "en-US": "Couldn't load the access points."
+    },
+    "accessDiagnostics.unpinFailed": {
+      "zh-CN": "未能取消固定，请重试",
+      "en-US": "Couldn't unpin the line. Try again."
+    },
+    "accessDiagnostics.exportHint": {
+      "zh-CN": "诊断信息包含主机名、线路和连接状态。请仅分享给可信的技术支持人员。",
+      "en-US": "Diagnostics include hostnames, access points and connection status. Share them only with trusted support staff."
     },
     "accessDiagnostics.export": {
       "zh-CN": "复制诊断",
@@ -6110,8 +6114,8 @@
       "en-US": "Could not load details"
     },
     "conversationWorkspace.listLoading": {
-      "zh-CN": "正在加载会话列表",
-      "en-US": "Loading conversations"
+      "zh-CN": "正在读取消息",
+      "en-US": "Reading messages"
     },
     "conversationWorkspace.chatLoading": {
       "zh-CN": "正在加载消息",
@@ -6505,7 +6509,7 @@
       "en-US": "Invite code"
     },
     "inviteCode.placeholder": {
-      "zh-CN": "请输入邀请码",
+      "zh-CN": "输入邀请码",
       "en-US": "Enter an invite code"
     },
     "inviteCode.optional": {
@@ -6513,7 +6517,7 @@
       "en-US": "Optional"
     },
     "inviteCode.checking": {
-      "zh-CN": "正在校验邀请码…",
+      "zh-CN": "正在检查邀请码…",
       "en-US": "Checking invite code…"
     },
     "inviteCode.valid": {
@@ -6521,15 +6525,19 @@
       "en-US": "Invite code accepted"
     },
     "inviteCode.inviter": {
-      "zh-CN": "邀请人：{name}",
-      "en-US": "Inviter: {name}"
+      "zh-CN": "{name} 邀请你加入",
+      "en-US": "{name} invited you to join"
+    },
+    "inviteCode.format": {
+      "zh-CN": "请输入 4–12 位邀请码。",
+      "en-US": "Enter a 4–12 character invite code."
     },
     "inviteCode.invalid": {
-      "zh-CN": "邀请码无效",
-      "en-US": "Invalid invite code"
+      "zh-CN": "未能确认邀请码，请核对后提交。",
+      "en-US": "Check the invite code before submitting."
     },
     "inviteCode.scan": {
-      "zh-CN": "扫码填入邀请码",
+      "zh-CN": "扫描邀请码",
       "en-US": "Scan an invite code"
     },
     "myInvite.title": {
@@ -6931,8 +6939,8 @@
       "en-US": "Choose emoji"
     },
     "messageEmojiPickerPanel.collapse": {
-      "zh-CN": "收起",
-      "en-US": "Collapse"
+      "zh-CN": "收起面板",
+      "en-US": "Collapse panel"
     },
     "messageEmojiPickerPanel.emojiOption": {
       "zh-CN": "表情 {emoji}",

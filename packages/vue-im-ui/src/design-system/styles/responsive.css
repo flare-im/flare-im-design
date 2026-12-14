@@ -58,15 +58,17 @@
   }
 }
 
+/* A compact timeline's bubble is the ratio (0.80) of the pane less its two gutters, as on iOS and Android (≈294 at
+   390). 100cqi is the timeline box (.message-list-root), not the column beside the avatar. */
 @container flare-timeline (max-width: 899px) {
   .message-list {
-    --flare-component-bubble-max-width: 82%;
+    --flare-component-bubble-max-width: calc(var(--flare-size-component-bubble-max-width-ratio-compact) * (100cqi - 2 * var(--flare-component-message-gutter-inline)));
   }
 }
 
 @container flare-timeline (max-width: 599px) {
   .message-list {
-    --flare-component-message-gutter-inline: 8px;
+    --flare-component-message-gutter-inline: 11px;
   }
 }
 
@@ -109,8 +111,6 @@
    in a 380px pane of a wide desktop reads like a chat on a phone, which is the whole point. */
 @container flare-timeline (max-width: 899px) {
   .message-list.message-list-virtual {
-    --flare-component-bubble-max-width: 88%;
-    --flare-component-message-tail-space: 10px;
     overflow-x: hidden !important;
   }
 
@@ -121,7 +121,6 @@
   .message-bubble--image:not(.message-bubble--chromeless-media),
   .message-bubble--video:not(.message-bubble--chromeless-media),
   .message-bubble--location:not(.message-bubble--chromeless-card),
-  .message-bubble--file,
   .message-bubble--card:not(.message-bubble--chromeless-card),
   .message-bubble--link_card:not(.message-bubble--chromeless-card),
   .message-bubble--linkCard:not(.message-bubble--chromeless-card),
@@ -147,7 +146,6 @@
   .message-content-view .message-info-card,
   .message-content-view .message-link-card,
   .message-content-view .message-rich-text,
-  .message-content-view .message-file-card,
   .message-content-view .message-quote-card,
   .message-content-view .message-placeholder-card {
     width: min(100%, var(--flare-component-rich-card-width));
@@ -186,30 +184,3 @@
 .composer-toolbar .n-button .n-icon {
   font-size: var(--flare-component-composer-toolbar-icon);
 }
-
-.composer-emoji-sticker-panel .panel-scroll {
-  max-height: min(42dvh, 360px);
-}
-
-@media (max-width: 599px) {
-  .composer-emoji-sticker-panel .panel-scroll {
-    max-height: min(38dvh, 300px);
-  }
-
-  .composer-emoji-sticker-panel .asset-grid--emoji {
-    grid-template-columns: repeat(auto-fill, minmax(50px, 50px));
-  }
-}
-
-@media (min-width: 900px) {
-  .composer-emoji-sticker-panel .panel-scroll {
-    max-height: min(36dvh, 320px);
-  }
-}
-
-@media (min-width: 900px) {
-  .composer-more-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-

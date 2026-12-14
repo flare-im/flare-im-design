@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 
@@ -28,8 +29,8 @@ internal data class MessageMetaPalette(
 
 internal fun messageMetaPalette(colors: FlareColors, tone: FlareMessageMetaTone): MessageMetaPalette = when (tone) {
     FlareMessageMetaTone.OnOutgoing -> MessageMetaPalette(
-        text = colors.messageStatusOnOutgoing, read = colors.messageStatusReadOnOutgoing,
-        glyph = colors.messageStatusOnOutgoing, ring = colors.messageOutgoingForeground,
+        text = colors.messageOutgoingForeground, read = colors.messageOutgoingForeground,
+        glyph = colors.messageOutgoingForeground, ring = colors.messageOutgoingForeground,
         ringCheck = colors.messageOutgoingBackground,
     )
     FlareMessageMetaTone.Default -> MessageMetaPalette(
@@ -110,11 +111,15 @@ internal fun MessageMetaContent(
         modifier = modifier.heightIn(min = FlareSizes.iconSizeSm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(
-            if (density == FlareMessageMetaDensity.Compact) FlareSizes.spacingXs else FlareSizes.spacing2xs,
+            if (density == FlareMessageMetaDensity.Compact) 5.dp else FlareSizes.spacing2xs,
         ),
     ) {
         if (labels.isNotEmpty()) {
-            Text(labels.joinToString(" · "), color = palette.text, fontSize = FlareSizes.fontSizeXs, maxLines = 1)
+            val caption = FlareTextRoles.Caption
+            Text(
+                labels.joinToString(" · "), color = palette.text, fontSize = caption.fontSize,
+                fontWeight = caption.fontWeight, lineHeight = caption.fontSize * caption.lineHeight, maxLines = 1,
+            )
         }
         val mark = if (inRow) receipt?.metaMark else receipt?.mark
         when {
@@ -122,7 +127,7 @@ internal fun MessageMetaContent(
             mark == FlareMessageReceiptMark.Failed -> MessageFailureBadge(onResend, resendDisabledReason)
             receipt.ring != null -> MessageReadRing(receipt.ring, palette, onReadReceiptOpen, reserveTouchTarget, inRow)
             else -> MessageDeliveryIcon(
-                receipt, FlareMessageStatusVariant.Compact,
+                receipt, FlareMessageStatusVariant.Tick,
                 tint = if (receipt.mark == FlareMessageReceiptMark.DoubleCheck) palette.read else palette.glyph,
                 inRow = inRow,
             )
@@ -161,7 +166,7 @@ private fun MessageReadRing(
             }
         } else {
             Canvas(size) {
-                val stroke = FlareSizes.spacing3xs.toPx()
+                val stroke = 1.dp.toPx()
                 drawCircle(palette.ring, radius = (this.size.minDimension - stroke) / 2, style = Stroke(stroke))
                 if (ring.state == FlareMessageReadRing.State.Partial) {
                     drawArc(palette.ring, startAngle = TwelveOClock, sweepAngle = ring.fraction * FullCircle, useCenter = true)

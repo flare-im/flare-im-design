@@ -71,8 +71,8 @@ class ConversationRowData {
   /// Small inline tags shown after the title (e.g. "Group", "Official").
   final List<ConversationRowTag> tags;
 
-  /// [FlareConversationKind.group] puts the group mark on the row's avatar
-  /// (Vue `FlareConversationRowModel.kind`).
+  /// [FlareConversationKind.group] draws the row's avatar as the group's
+  /// rounded square (Vue `FlareConversationRowModel.kind`).
   final FlareConversationKind? kind;
 
   /// The facts a host feeds a row after the core built it: the draft this device is holding for the
@@ -117,9 +117,6 @@ class ConversationRowData {
       ? 'mention'
       : 'normal';
 
-  /// Title weight tier: strong only when unread and not quiet (muted without a mention).
-  String get titleEmphasis =>
-      hasUnread && !(muted && !mentioned) ? 'strong' : 'quiet';
   String get unreadLabel =>
       unreadCount > 999 ? '999+' : '${unreadCount.clamp(0, 999)}';
 }

@@ -10,11 +10,20 @@ import 'flare_icon.dart';
 /// Global search results — kind-grouped rows with query highlighting and
 /// per-group "View all". Spec: Search/SearchResults (`FlareSearchResults`).
 ///
-/// With [onLookup] the last row is 查找用户或群号 ([lookupLabel]), also under
-/// the empty text: the host searches the remote directory only when it is
-/// tapped (spec/global-search-layout-vectors.json, `lookup`). A service row
-/// draws its [FlareSearchResultItem.icon] instead of an avatar.
-class FlareSearchResults extends StatelessWidget {
+/// Every row is the prototype's `.row`: a 35 avatar (a group's is the rounded
+/// square) or a bare icon, the name, an optional [FlareSearchResultItem.meta]
+/// hint and a chevron. A message row draws the conversation icon and its
+/// snippet line, a service row its [FlareSearchResultItem.icon].
+///
+/// With [onLookup] the last row is 查找用户或群号 ([lookupLabel]) with its
+/// hint line, also under the empty text: the host searches the remote
+/// directory only when it is tapped (spec/global-search-layout-vectors.json,
+/// `lookup`).
+///
+/// [dense] is the desktop palette (54-high rounded rows, 12px headings); with
+/// [highlightFirst] the first row is drawn selected while no row has focus,
+/// the row Enter in the field opens.
+class FlareSearchResults extends StatefulWidget {
   const FlareSearchResults({
     super.key,
     required this.groups,
@@ -25,6 +34,8 @@ class FlareSearchResults extends StatelessWidget {
     this.viewAllText,
     this.onLookup,
     this.lookupLabel,
+    this.dense = false,
+    this.highlightFirst = false,
   });
 
   final List<FlareSearchResultGroup> groups;
@@ -44,6 +55,8 @@ class FlareSearchResults extends StatelessWidget {
 
   /// The lookup row's text; defaults to the app strings' `search.lookupRemote`.
   final String? lookupLabel;
+  final bool dense;
+  final bool highlightFirst;
 
   /// Split [text] into highlighted / plain spans around case-insensitive
   /// occurrences of [query].
@@ -82,10 +95,18 @@ class FlareSearchResults extends StatelessWidget {
   }
 
   @override
+  State<FlareSearchResults> createState() => _FlareSearchResultsState();
+}
+
+class _FlareSearchResultsState extends State<FlareSearchResults> {
+  /// A row has keyboard focus: it, not the first row, is the selected one.
+  bool _focusInside = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final nonEmpty = groups.where((g) => g.items.isNotEmpty).toList();
-    final lookup = onLookup == null ? null : _lookup(context, colors);
+    final nonEmpty = widget.groups.where((g) => g.items.isNotEmpty).toList();
+    final lookup = widget.onLookup == null ? null : _lookup(context, colors);
     if (nonEmpty.isEmpty) {
       final empty = Padding(
         padding: const EdgeInsets.symmetric(
@@ -94,9 +115,9 @@ class FlareSearchResults extends StatelessWidget {
         ),
         child: Center(
           child: Text(
-            emptyText ?? FlareStrings.of(context).noResults,
+            widget.emptyText ?? FlareStrings.of(context).noResults,
             style: TextStyle(
-              color: colors.textTertiary,
+              color: colors.textSecondary,
               fontSize: FlareSizes.fontSizeMd,
             ),
           ),
@@ -109,154 +130,219 @@ class FlareSearchResults extends StatelessWidget {
         children: [empty, lookup],
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final g in nonEmpty) ..._section(context, colors, g),
-        ?lookup,
-      ],
+    final first = widget.highlightFirst && !_focusInside
+        ? nonEmpty.first.items.first
+        : null;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: (inside) => setState(() => _focusInside = inside),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final g in nonEmpty) ..._section(context, colors, g, first),
+          ?lookup,
+        ],
+      ),
     );
   }
 
   Widget _lookup(BuildContext context, FlareColors colors) {
-    return _SearchResultAction(
+    final strings = FlareAppStrings.of(context);
+    return _row(
+      colors,
       key: const ValueKey('flare-search-lookup'),
-      colors: colors,
-      onTap: onLookup,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FlareSizes.spacingLg,
-          vertical: FlareSizes.spacingSm,
-        ),
-        child: Row(
-          children: [
-            _iconTile(colors, 'search'),
-            const SizedBox(width: FlareSizes.spacingMd),
-            Expanded(
-              child: Text(
-                lookupLabel ?? FlareAppStrings.of(context).searchLookupRemote,
-                style: TextStyle(
-                  color: colors.primaryText,
-                  fontSize: FlareSizes.fontSizeLg,
-                ),
-              ),
-            ),
-          ],
-        ),
+      onTap: widget.onLookup,
+      leading: _iconTile(colors, 'globe'),
+      title: Text(
+        widget.lookupLabel ?? strings.searchLookupRemote,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: colors.textPrimary, fontSize: _titleSize),
       ),
+      subtitle: strings.searchLookupRemoteHint,
     );
   }
 
-  /// An icon in the avatar's place (a service, the lookup row).
-  static Widget _iconTile(FlareColors colors, String icon) => SizedBox.square(
-    dimension: _avatarSize,
-    child: Center(
-      child: FlareIcon(
-        icon,
-        size: FlareSizes.iconSizeLg,
-        color: colors.primaryText,
-      ),
-    ),
-  );
+  double get _titleSize => widget.dense
+      ? FlareTextRoles.listRow.fontSize
+      : FlareTextRoles.listRowMobile.fontSize;
 
-  static const double _avatarSize = 38;
+  /// A bare 20 glyph in the avatar's place (a message, a service, the lookup
+  /// row): ink on a phone, secondary in the palette.
+  Widget _iconTile(FlareColors colors, String icon, {Color? color}) =>
+      FlareIcon(
+        icon,
+        size: FlareSizes.iconSizeMd,
+        color:
+            color ?? (widget.dense ? colors.textSecondary : colors.textPrimary),
+      );
 
   List<Widget> _section(
     BuildContext context,
     FlareColors colors,
     FlareSearchResultGroup g,
+    FlareSearchResultItem? selected,
   ) {
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(
-          FlareSizes.spacingLg,
-          FlareSizes.spacingMd,
-          FlareSizes.spacingLg,
-          FlareSizes.spacingXs,
-        ),
+        padding: widget.dense
+            ? const EdgeInsets.fromLTRB(10, 12, 10, 5)
+            : const EdgeInsets.fromLTRB(18, FlareSizes.spacingSm, 18, 5),
         child: Text(
           g.label,
           style: TextStyle(
-            color: colors.textTertiary,
-            fontSize: FlareSizes.fontSizeSm,
-            fontWeight: FontWeight.w600,
+            color: colors.textSecondary,
+            fontSize: widget.dense
+                ? FlareSizes.fontSizeSm
+                : FlareTextRoles.section.fontSize,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
-      for (final item in g.items) _row(colors, item),
+      for (final item in g.items)
+        _item(colors, item, identical(item, selected)),
       if (g.counted || g.hasMore) _viewAll(context, colors, g),
     ];
   }
 
-  Widget _row(FlareColors colors, FlareSearchResultItem item) {
-    return _SearchResultAction(
-      colors: colors,
-      onTap: onOpen == null ? null : () => onOpen!(item),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FlareSizes.spacingLg,
-          vertical: FlareSizes.spacingSm,
+  Widget _item(FlareColors colors, FlareSearchResultItem item, bool selected) {
+    final accent = selected ? colors.primaryText : null;
+    final leading = switch (item.kind) {
+      FlareSearchResultKind.service => _iconTile(
+        colors,
+        item.icon ?? 'plugin',
+        color: accent,
+      ),
+      FlareSearchResultKind.message => _iconTile(
+        colors,
+        'chats',
+        color: accent,
+      ),
+      _ => FlareAvatar(
+        userId: item.id,
+        displayName: item.title,
+        avatarUrl: item.avatarUrl,
+        // The palette's rows carry a 36 avatar (prototype `.searchPalette`).
+        size: widget.dense ? 36 : FlareSizes.componentListAvatarSize,
+        group: item.kind == FlareSearchResultKind.group,
+      ),
+    };
+    return _row(
+      colors,
+      selected: selected,
+      onTap: widget.onOpen == null ? null : () => widget.onOpen!(item),
+      leading: leading,
+      title: Text.rich(
+        TextSpan(
+          children: FlareSearchResults.highlightSpans(
+            item.title,
+            widget.query,
+            baseColor: accent ?? colors.textPrimary,
+            matchColor: colors.primaryText,
+          ),
         ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: _titleSize,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        ),
+      ),
+      subtitle: item.subtitle,
+      hint: item.meta,
+    );
+  }
+
+  /// The prototype's `.row`: leading, the name over an optional line, a hint
+  /// and a chevron.
+  Widget _row(
+    FlareColors colors, {
+    Key? key,
+    required Widget leading,
+    required Widget title,
+    String? subtitle,
+    String? hint,
+    bool selected = false,
+    VoidCallback? onTap,
+  }) {
+    final dense = widget.dense;
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: dense ? 54 : FlareSizes.componentListRowMinHeight,
+      ),
+      child: Padding(
+        padding: dense
+            ? const EdgeInsets.symmetric(
+                horizontal: FlareSizes.spacingMd,
+                vertical: 7,
+              )
+            : const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: FlareSizes.spacingMd,
+              ),
         child: Row(
           children: [
-            if (item.kind == FlareSearchResultKind.service)
-              _iconTile(colors, item.icon ?? 'plugin')
-            else
-              FlareAvatar(
-                userId: item.id,
-                displayName: item.title,
-                avatarUrl: item.avatarUrl,
-                size: _avatarSize,
-              ),
-            const SizedBox(width: FlareSizes.spacingMd),
+            leading,
+            SizedBox(width: dense ? 11 : 9),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text.rich(
-                    TextSpan(
-                      children: highlightSpans(
-                        item.title,
-                        query,
-                        baseColor: colors.textPrimary,
-                        matchColor: colors.primary,
-                      ),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: FlareSizes.fontSizeLg),
-                  ),
-                  if (item.subtitle != null && item.subtitle!.isNotEmpty)
+                  title,
+                  if (subtitle != null && subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 3),
                     Text.rich(
                       TextSpan(
-                        children: highlightSpans(
-                          item.subtitle!,
-                          query,
-                          baseColor: colors.textTertiary,
-                          matchColor: colors.primary,
+                        children: FlareSearchResults.highlightSpans(
+                          subtitle,
+                          widget.query,
+                          baseColor: colors.textSecondary,
+                          matchColor: colors.primaryText,
                         ),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: FlareSizes.fontSizeSm),
+                      style: const TextStyle(fontSize: FlareSizes.fontSizeLg),
                     ),
+                  ],
                 ],
               ),
             ),
-            if (item.meta != null && item.meta!.isNotEmpty) ...[
+            if (hint != null && hint.isNotEmpty) ...[
               const SizedBox(width: FlareSizes.spacingSm),
               Text(
-                item.meta!,
+                hint,
                 style: TextStyle(
-                  color: colors.textTertiary,
-                  fontSize: FlareSizes.fontSizeSm,
+                  color: colors.textSecondary,
+                  fontSize: FlareSizes.fontSizeMd,
                 ),
               ),
             ],
+            const SizedBox(width: FlareSizes.spacingXs),
+            FlareIcon(
+              'chevron-right',
+              size: FlareSizes.iconSizeSm,
+              color: selected ? colors.primaryText : colors.textSecondary,
+            ),
           ],
         ),
+      ),
+    );
+    return Padding(
+      key: key,
+      padding: dense
+          ? const EdgeInsets.symmetric(horizontal: 9)
+          : EdgeInsets.zero,
+      child: _SearchResultAction(
+        colors: colors,
+        onTap: onTap,
+        selected: selected,
+        radius: dense ? 9 : 0,
+        child: row,
       ),
     );
   }
@@ -268,17 +354,17 @@ class FlareSearchResults extends StatelessWidget {
   ) {
     return _SearchResultAction(
       colors: colors,
-      onTap: onViewAll == null ? null : () => onViewAll!(g.kind),
+      onTap: widget.onViewAll == null ? null : () => widget.onViewAll!(g.kind),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FlareSizes.spacingLg,
+        padding: EdgeInsets.symmetric(
+          horizontal: widget.dense ? 21 : 18,
           vertical: FlareSizes.spacingSm,
         ),
         child: Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(
             g.counted
-                ? (viewAllText?.call(g.total!) ??
+                ? (widget.viewAllText?.call(g.total!) ??
                       FlareStrings.of(context).viewAll(g.total!))
                 : FlareStrings.of(context).searchViewMore,
             style: TextStyle(
@@ -295,25 +381,32 @@ class FlareSearchResults extends StatelessWidget {
 
 class _SearchResultAction extends StatelessWidget {
   const _SearchResultAction({
-    super.key,
     required this.colors,
     required this.onTap,
     required this.child,
+    this.selected = false,
+    this.radius = 0,
   });
 
   final FlareColors colors;
   final VoidCallback? onTap;
   final Widget child;
+  final bool selected;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(radius);
     return Semantics(
       button: onTap != null,
+      selected: selected,
       child: Material(
-        type: MaterialType.transparency,
+        color: selected ? colors.bgSelected : Colors.transparent,
+        borderRadius: shape,
         child: InkWell(
           onTap: onTap,
           canRequestFocus: onTap != null,
+          borderRadius: shape,
           hoverColor: colors.bgHover,
           focusColor: colors.bgSelected,
           child: child,

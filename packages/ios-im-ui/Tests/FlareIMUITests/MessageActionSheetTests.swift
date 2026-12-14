@@ -95,6 +95,14 @@ final class MessageActionSheetTests: XCTestCase {
         XCTAssertEqual(view.findAll(ViewType.Divider.self).count, 2)
         let row = try view.find(button: report.label)
         XCTAssertEqual(try row.labelView().flexFrame().minHeight, FlareSizes.componentMessageListRowMinHeight)
+        let icon = try row.labelView().find(FlareIconImage.self).fixedFrame()
+        XCTAssertEqual(icon.width, 24)
+        XCTAssertEqual(icon.height, 24)
+        let line = try view.find(button: delete.label).overlay().find(ViewType.Shape.self)
+        XCTAssertEqual(try line.fixedHeight(), 1)
+        XCTAssertEqual(try line.padding(.leading), 50)
+        XCTAssertEqual(try line.padding(.trailing), 8)
+        XCTAssertThrowsError(try row.overlay().find(ViewType.Shape.self))
         try view.find(button: reply.label).tap()
         try row.tap()
         try view.find(button: strings.messageActionRecall).tap()
@@ -114,14 +122,34 @@ final class MessageActionSheetTests: XCTestCase {
         XCTAssertEqual(view.reactions, flareQuickReactions)
         XCTAssertEqual(view.reactions.count, 6)
         XCTAssertEqual(view.selectedReactions, [selected])
-        XCTAssertEqual(view.slotWidth(available: 180), FlareSizes.touchTargetMin)
-        XCTAssertEqual(view.slotWidth(available: 480), 80)
+        XCTAssertEqual(view.slot(available: 180).buttonWidth, FlareSizes.touchTargetMin)
+        let slot = view.slot(available: 390 - 28)
+        XCTAssertEqual(slot.buttonWidth, 58)
+        XCTAssertEqual(slot.width * 6 + 2 * 5, 362, accuracy: 0.01)
+        XCTAssertEqual(view.slot(available: 480).buttonWidth, 58)
+        XCTAssertEqual(view.slot(available: 300).buttonWidth, 290.0 / 6, accuracy: 0.01)
+        XCTAssertEqual(try strip.find(button: selected).labelView().fixedHeight(), 44)
         try strip.find(button: selected).tap()
         XCTAssertEqual(toggled, [selected])
         let denied = MessageActionSheetView(reactions: [selected], onReact: { _ in XCTFail() })
         XCTAssertThrowsError(try denied.inspect().find(MessageReactionStrip.self))
         let unhandled = MessageActionSheetView(availability: .init(canReact: true))
         XCTAssertNoThrow(try unhandled.inspect().find(text: FlareStrings().messageActionSheetEmpty))
+    }
+
+    @MainActor
+    func testOnlyMessageActionsUseTheMessageScrimAndTheNewMenuStartsAfterItsHandle() throws {
+        typealias Sheet = MessageSheetOverlay<EmptyView>
+        let colors = FlareColors.light
+        XCTAssertNotEqual(colors.scrim, colors.messageSheetScrim)
+        for appearance in [Sheet.Appearance.standard, .actions, .message] {
+            let overlay = Sheet(appearance: appearance, onDismiss: {}) { EmptyView() }
+            let scrim = try overlay.inspect().find(FlareOverlayScrim.self).actualView()
+            XCTAssertEqual(scrim.color, appearance == .message ? colors.messageSheetScrim : colors.scrim)
+        }
+        XCTAssertEqual(Sheet.panelHeight(fill: false, measured: 100, cap: 500, appearance: .actions), 114)
+        XCTAssertEqual(Sheet.panelHeight(fill: false, measured: 100, cap: 500, appearance: .message), 124)
+        XCTAssertEqual(Sheet.panelHeight(fill: false, measured: 100, cap: 500), 144)
     }
 
     @MainActor

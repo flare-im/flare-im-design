@@ -12,17 +12,18 @@ final class ContactRowTests: XCTestCase {
     // MARK: Selection and trailing
 
     @MainActor
-    func testDirectoryRowsAndGroupInvitesUseTheStandardAvatar() throws {
+    func testDirectoryAvatarsUseTheListSizeAndPickersKeepTheirSize() throws {
         let groups = GroupListView(items: [.init(id: "g", name: "Room", memberCount: 2)])
         let start = StartConversationView(contacts: [.init(id: ada.id, name: ada.name)])
-        let invite = InviteMemberPicker(contacts: [ada], emptyText: "", inviteLabel: "", cancelLabel: "",
-                                        onCancel: {}, onConfirm: { _ in })
-        let rows = [AnyView(ContactItemView(item: ada)), AnyView(groups), AnyView(start), AnyView(invite)]
-        for row in rows {
+        let invite = InviteMemberPicker(contacts: [ada], emptyText: "", onConfirm: { _ in })
+        let rows = [(AnyView(ContactItemView(item: ada)), FlareSizes.componentListAvatarSize),
+                    (AnyView(groups), FlareSizes.avatarSize),
+                    (AnyView(start), FlareSizes.avatarSize), (AnyView(invite), FlareSizes.avatarSize)]
+        for (row, size) in rows {
             let avatar = try row.inspect().find(AvatarView.self).actualView()
             let frame = try avatar.inspect().zStack().fixedFrame()
-            XCTAssertEqual(frame.width, FlareSizes.avatarSize)
-            XCTAssertEqual(frame.height, FlareSizes.avatarSize)
+            XCTAssertEqual(frame.width, size)
+            XCTAssertEqual(frame.height, size)
         }
     }
 
@@ -38,6 +39,22 @@ final class ContactRowTests: XCTestCase {
     }
 
     @MainActor
+    func testMemberCheckboxAndLetterHeaderShareTheInsetInsideTheForm() throws {
+        let list = ContactListView(items: [.init(id: "u", name: "112")], indexed: false,
+                                   selectable: true, onToggleSelect: { _ in })
+            .padding(.horizontal, FlareSizes.spacingLg)
+        let tree = try list.inspect()
+        let formInset = try tree.find(ContactListView.self).padding(.horizontal)
+        let headerInset = try tree.find(text: "#").padding(.horizontal)
+        let label = try tree.find(button: "112").labelView().find(ViewType.HStack.self)
+        XCTAssertEqual(formInset, 16)
+        XCTAssertEqual(headerInset, 18)
+        XCTAssertEqual(try label.padding(.leading), headerInset)
+        XCTAssertEqual(try label.padding(.trailing), headerInset)
+        XCTAssertEqual(try formInset + label.padding(.leading), 34)
+    }
+
+    @MainActor
     func testSelectableRowTogglesInsteadOfSelecting() throws {
         var toggles = 0
         var selects = 0
@@ -48,7 +65,8 @@ final class ContactRowTests: XCTestCase {
         XCTAssertEqual(selects, 0)
         // The kit checkbox inside only shows the state: it takes no taps of its own.
         let checkbox = try row.inspect().find(CheckboxView.self)
-        XCTAssertFalse(try checkbox.allowsHitTesting())
+        XCTAssertEqual(try checkbox.fixedFrame().width, FlareSizes.iconSizeMd)
+        XCTAssertFalse(checkbox.allowsHitTesting())
     }
 
     @MainActor

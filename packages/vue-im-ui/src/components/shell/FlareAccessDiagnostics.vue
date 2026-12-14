@@ -35,6 +35,8 @@ const props = withDefaults(
     status?: FlareAccessStatus | null;
     /** What `access.listAccessPoints` returned. */
     accessPoints?: readonly FlareAccessPoint[];
+    /** A pin or unpin is in flight. */
+    switching?: boolean;
     /** `access.refresh` is in flight. */
     refreshing?: boolean;
     /** The `outcome` of the last `access.refresh`. */
@@ -224,7 +226,8 @@ const spoken = computed(() => {
 });
 
 const link = ref("");
-const importable = computed(() => link.value.trim() !== "" && !props.importing);
+const busy = computed(() => props.switching || props.refreshing || props.exporting || props.importing);
+const importable = computed(() => link.value.trim() !== "" && !busy.value);
 function importLink() {
   if (importable.value) emit("importRecovery", link.value.trim());
 }
@@ -313,6 +316,7 @@ watch(
                 v-if="pinOffered(row)"
                 size="sm"
                 variant="secondary"
+                :disabled="busy"
                 :label="pinLabel(row)"
                 :aria-label="`${pinLabel(row)} ${row.accessPointId}`"
                 @click="togglePin(row)"
@@ -326,6 +330,7 @@ watch(
         <h3 :id="`${uid}-recovery`" class="flare-access-diagnostics__title">{{ t("accessDiagnostics.recovery") }}</h3>
         <p v-if="listens('onRefresh') && !status?.developmentMode" class="flare-access-diagnostics__hint">{{ t("accessDiagnostics.mirrorHint") }}</p>
         <FlareDescriptionList v-if="mirrorFacts.length" :aria-label="t('accessDiagnostics.mirror')" :items="mirrorFacts" />
+        <p v-if="listens('onExportDiagnostics')" class="flare-access-diagnostics__hint">{{ t("accessDiagnostics.exportHint") }}</p>
         <div v-if="listens('onRefresh') || listens('onExportDiagnostics')" class="flare-access-diagnostics__actions">
           <FlareButton
             v-if="listens('onRefresh')"
@@ -333,6 +338,7 @@ watch(
             variant="secondary"
             :label="t('accessDiagnostics.refresh')"
             :loading="refreshing"
+            :disabled="busy"
             @click="emit('refresh')"
           />
           <FlareButton
@@ -341,6 +347,7 @@ watch(
             variant="secondary"
             :label="t('accessDiagnostics.export')"
             :loading="exporting"
+            :disabled="busy"
             @click="emit('exportDiagnostics')"
           />
         </div>
@@ -394,137 +401,4 @@ watch(
   </section>
 </template>
 
-<style scoped>
-summary.flare-access-diagnostics__title {
-  box-sizing: border-box;
-  align-content: center;
-  min-height: var(--flare-size-layout-touch-target-min);
-  cursor: pointer;
-}
-
-.flare-access-diagnostics {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-xl);
-  min-width: 0;
-  color: var(--flare-color-text-primary);
-}
-.flare-access-diagnostics.is-detail { gap: var(--flare-size-spacing-lg); }
-.is-compact .flare-access-diagnostics__section {
-  padding: var(--flare-size-spacing-md);
-  border: 1px solid var(--flare-color-border-secondary);
-  border-radius: var(--flare-size-radius-lg);
-  background: var(--flare-color-bg-elevated);
-}
-.is-compact details.flare-access-diagnostics__section { padding-block: 0; }
-.is-compact details[open].flare-access-diagnostics__section { padding-block-end: var(--flare-size-spacing-md); }
-.flare-access-diagnostics__spoken {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.flare-access-diagnostics__notices,
-.flare-access-diagnostics__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-sm);
-  min-width: 0;
-}
-.flare-access-diagnostics__section {
-  gap: var(--flare-size-spacing-md);
-}
-.flare-access-diagnostics__title {
-  margin: 0;
-  font-size: var(--flare-text-body-font-size);
-  font-weight: var(--flare-size-font-weight-semibold);
-  line-height: var(--flare-text-body-line-height);
-}
-.flare-access-diagnostics__none,
-.flare-access-diagnostics__empty {
-  margin: 0;
-  color: var(--flare-color-text-tertiary);
-  font-size: var(--flare-text-body-font-size);
-}
-.flare-access-diagnostics__region {
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-xs);
-  min-width: 0;
-}
-.flare-access-diagnostics__region-title,
-.flare-access-diagnostics__label {
-  margin: 0;
-  color: var(--flare-color-text-secondary);
-  font-size: var(--flare-text-caption-font-size);
-  font-weight: var(--flare-size-font-weight-regular);
-  line-height: var(--flare-text-body-line-height);
-}
-.flare-access-diagnostics__points {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.flare-access-diagnostics__point {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--flare-size-spacing-md);
-  min-width: 0;
-  padding-block: var(--flare-size-spacing-sm);
-}
-.flare-access-diagnostics__point + .flare-access-diagnostics__point {
-  border-top: 1px solid var(--flare-color-border-secondary);
-}
-.flare-access-diagnostics__point-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-xs);
-  min-width: 0;
-}
-.flare-access-diagnostics__point-title,
-.flare-access-diagnostics__point-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--flare-size-spacing-xs);
-  min-width: 0;
-}
-.flare-access-diagnostics__point-id {
-  min-width: 0;
-  font-family: var(--flare-component-font-family-mono);
-  font-size: var(--flare-text-body-font-size);
-  overflow-wrap: anywhere;
-}
-.flare-access-diagnostics__point-host,
-.flare-access-diagnostics__hint {
-  margin: 0;
-  color: var(--flare-color-text-secondary);
-  font-size: var(--flare-text-caption-font-size);
-  line-height: var(--flare-text-body-line-height);
-  overflow-wrap: anywhere;
-}
-.flare-access-diagnostics__actions,
-.flare-access-diagnostics__import-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--flare-size-spacing-sm);
-  min-width: 0;
-}
-.flare-access-diagnostics__import {
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-xs);
-  min-width: 0;
-}
-.flare-access-diagnostics__import-field {
-  flex: 1;
-  min-width: 0;
-}
-</style>
+<style scoped src="./access-diagnostics.css"></style>

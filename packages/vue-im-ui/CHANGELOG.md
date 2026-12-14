@@ -1,5 +1,17 @@
 ## 未发布
 
+- 五端 UI 对齐（公开面）：`FlareContactDetail` 删除事件 `edit`、`editDescription`、`toggleStar` 与属性 `description`，新增事件 `remarkAndTags`、`moments`、`permissions`（每一行只在宿主监听时出现）；`FlareGroupDetail` 新增 `searchHistory`（宿主监听时画「查找聊天记录」行）；`FlareGroupMemberGrid` 删除 `ownerId`、`adminIds`、`columns`；`FlareMomentCard` 的 ⋯ 菜单不再放赞与评论；`FlareAdaptiveNavigation` 删除 `appearance`；`FlareModal` 新增 `placement="start"`（贴着导航栏、不压暗内容的面板）；`FlareComposerSendButton` 删除 `glyphSize`；`EnhancedComposer` 删除 `moreTitleVisible`，`ComposerMoreSurface` 删除 `titleVisible`；`EmojiStickerPicker` 删除 `canSend`、`showSendButton` 与事件 `sendText`；`FlareFileMessage` 删除 `embedded`；`FlareConversationIdentity` 删除 `avatarUrl`、`presence`；`MessageActionSheet` 删除事件 `emoji-expanded`；连接提示的 `FlareConnectionNoticeTone` 改为 `neutral` | `danger`（能自行恢复的状态都是灰色条，只有 actionRequired 是 danger）。
+
+- 图标按 Flutter 对齐：`mark` 改为 Lucide `BookmarkPlus`（原为旗子），`report` 改为 `Flag`（原为 `OctagonAlert`），`reaction` 改为不带加号的笑脸 `FaceSlightlySmiling`；shim 删除 `AddReactionOutline`、`AlertOctagonOutline`，新增 `BookmarkAddOutline`。
+
+- 消息不再成组（`spec/message-grouping-vectors.json`）：删除 `FlareMessageGroupPosition`、`messageGroupPosition`、`messagesShareGroup`、`FLARE_MESSAGE_GROUP_GAP_MS` 与 `FlareMessageBubble` 的 `groupPosition`；每条消息自己画头像、名字与气泡尾。
+
+- 搜索：删除 `FlareRecentSearches`、`flareRememberSearch` 与文案 `recentSearches.*`。查询为空时，宿主在 `FlareSearchPanel` 的 `idle` 插槽里放最近会话与快捷访问，由 `flareLayoutGlobalSearch` 排布（`docs/recipes/build-search.md`）。
+
+- 新组件与导出（已登记进 `spec/components.json`）：`FlareIconTile`（`icon`、`size`: `row` | `quick`）与伴随导出 `flareTileTone`、类型 `FlareTileTone`；`FlareQuickTiles`（`items`，事件 `select`）；`FlareProfileOverview`（`user`，事件 `edit`）；`FlareSettingsNotice`（`text`）；`./contracts` 新增 `flareCapabilityIcon`。
+
+- 会话行不再区分标题强调：删除内部规则 `conversationTitleEmphasis`、向量 `spec/conversation-state-vectors.json` 的 `titleEmphasis` 与 `expectedEmphasis`，以及文案 `conversation.mentionBadge`。
+
 - 输入栏（P6-1 至 P6-5）：一行还是两行改为实测——文字宽度（镜像节点）超过编辑区减去同排按钮的宽度、或有换行才换两行（新 `composerNeedsTwoRows`，`useComposerEditor` 的 56 字阈值 `isMultiline` 删除）；展开、富文本、回复、编辑不再强制两行，展开后按钮贴底。焦点线：指针获焦只把上边线换成 `border.hover`，键盘获焦在上沿画 `focusRingWidth` 的强调色线。桌面的表情和「+」面板改为锚在各自按钮上的浮层（末端对齐按钮末端、留 spacingSm 边距、上方 spacingXs 间隔，表情 `emojiPanelWidth`×`emojiPanelHeight`，「+」`composerPanelWidth`，高度不超过按钮上方的空间），打开时焦点进面板，Esc 或在外面点击收起并把焦点还给按钮；手机仍在输入栏下方原位展开，@ 照旧在行内。`FlareComposerActionPanel` 支持方向键（左右按阅读顺序、RTL 镜像，上下按列，跳过禁用格）。
 - 表情（P6-3，`spec/emoji-recent-vectors.json`）：`./contracts` 新增 `FLARE_EMOJI_RECENT_MAX`（8）、`flareRecordEmojiUse`、`flareVisibleRecentEmoji`（原 prep 文件）。`EmojiStickerPicker` 新增 `recentEmoji`（宿主按应用与账号存的最近列表，面板打开时读一次，本次打开内不跳动）和表情搜索框（按键名、中文名、英文名，无结果时「没有匹配的表情」）；kit 自己存最近表情的 localStorage 删除，最近贴纸照旧。贴纸页底部固定「点按即发送」。
 - 语音（P6-6、P6-7）：`formatVoiceDuration` 改为 `m:ss`（0:08）。`ComposerVoicePanel` 待录时写「最长 65 秒」，丢弃就地确认（「放弃这段录音？」取消 / 删除录音），不足 250 毫秒提示过短并禁用发送；录到 65 秒自动走发送。`FlareVoicePlayer` 新增 `framed`（默认 true）、`disabled`，进度条改为可拖动的 slider（拖动时预览、松手定位，方向键 ±5%、Home / End，RTL 镜像），倍速键名称带当前倍速。时间线语音（`AudioView`）改用 `FlareVoicePlayer`（`framed: false`），1 / 1.5 / 2 倍速循环，静止写总长、播放后写剩余。

@@ -2,7 +2,7 @@
 // toned, the group read summary, and the row's reading unit for assistive technology.
 import { computed, type ComputedRef } from "vue";
 import type { FlareConversationKind } from "../../shared/contracts/conversation";
-import type { MessageStatusState } from "../../shared/contracts/message-lifecycle";
+import type { MessageEphemeralState, MessageStatusState } from "../../shared/contracts/message-lifecycle";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import {
   flareMessageMetaPlacement,
@@ -47,13 +47,15 @@ export function useMessageBubbleMeta(
     if (!props.self || isSystemLike.value || isRecalled.value) return false;
     return true;
   });
-  const messageEphemeral = computed(() => {
+  const messageEphemeral = computed<MessageEphemeralState>(() => {
     const value = props.message.attributes?.ephemeralState;
     return value === "readOnce" || value === "burnAfterRead" || value === "expired" ? value : "none";
   });
   const showMessageMeta = computed(() => Boolean(messageTimeText.value || isEdited.value || messagePinned.value || messageEphemeral.value !== "none" || showMessageStatus.value));
   const metaPlacement = computed(() => flareMessageMetaPlacement(surface.value, contentType.value));
   const metaTone = computed(() => flareMessageMetaTone(metaPlacement.value, Boolean(props.self), deliveryStatus.value));
+  // A painted bubble whose meta goes below (a voice note) draws the row after the surface, not inside it.
+  const metaUnderSurface = computed(() => metaPlacement.value === "below" && surface.value === "bubble");
   // A failed delivery's recovery key is the red badge outside the surface (P5-5), not part of the meta.
   const showFailedBadge = computed(() =>
     showMessageStatus.value && isFailed.value && flareMessageShowsFailedBadge(metaPlacement.value, Boolean(props.self), deliveryStatus.value),
@@ -71,6 +73,16 @@ export function useMessageBubbleMeta(
   }));
   // The status the meta draws: a group message without a valid summary shows one check, never a double check.
   const metaStatus = computed<MessageStatusState>(() => (receipt.value.mark === "check" ? "sent" : deliveryStatus.value));
+  const metaProps = computed(() => ({
+    timestamp: messageTimeText.value,
+    edited: isEdited.value,
+    pinned: messagePinned.value,
+    ephemeral: messageEphemeral.value,
+    status: showMessageStatus.value ? metaStatus.value : undefined,
+    tone: metaTone.value,
+    placement: metaPlacement.value,
+    readSummary: readSummary.value,
+  }));
 
   function timeText(timestamp: number): string {
     return timestamp ? formatMessageTime(timestamp, locale.value) : "";
@@ -87,7 +99,7 @@ export function useMessageBubbleMeta(
   }
 
   return {
-    messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, metaTone, readSummary,
-    metaStatus, showFailedBadge, bubbleA11yLabel,
+    messageTimeText, showMessageStatus, messageEphemeral, showMessageMeta, metaPlacement, readSummary,
+    metaStatus, metaProps, metaUnderSurface, showFailedBadge, bubbleA11yLabel,
   };
 }

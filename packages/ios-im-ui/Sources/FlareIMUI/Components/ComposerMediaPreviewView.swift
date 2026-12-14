@@ -1,0 +1,97 @@
+import SwiftUI
+
+/// Content of a confirmation sheet. The host owns local files, their order and the draft across retries.
+/// Only images can open a local preview. Files have no caption field.
+public struct ComposerMediaPreviewView: View {
+    public enum Kind: Sendable { case images, video, file }
+
+    private let items: [FlareMediaUploadItem]
+    private let kind: Kind
+    @Binding private var caption: String
+    private let notice: String?
+    private let error: String?
+    private let sendBlocked: Bool
+    private let onRemove: (String) -> Void
+    private let onPreview: ((String) -> Void)?
+    private let onCancel: () -> Void
+    private let onSend: () -> Void
+    @Environment(\.flareSheetViewportHeight) private var viewportHeight
+    @Environment(\.flareStrings) private var strings
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    public init(items: [FlareMediaUploadItem], kind: Kind, caption: Binding<String>, notice: String? = nil,
+                error: String? = nil, sendBlocked: Bool = false, onRemove: @escaping (String) -> Void,
+                onPreview: ((String) -> Void)? = nil, onCancel: @escaping () -> Void, onSend: @escaping () -> Void) {
+        self.items = items
+        self.kind = kind
+        _caption = caption
+        self.notice = notice
+        self.error = error
+        self.sendBlocked = sendBlocked
+        self.onRemove = onRemove
+        self.onPreview = onPreview
+        self.onCancel = onCancel
+        self.onSend = onSend
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
+            if let notice { StatusBannerView(text: notice) }
+            if items.count == 1, let item = items.first {
+                singleAttachment(item)
+            } else if !items.isEmpty {
+                MediaUploadView(title: kind == .images ? strings.composerImagePreview : nil, items: items,
+                                layout: kind == .images ? .images : .files, onRemove: onRemove, onPreview: onPreview)
+            }
+            if kind != .file, !items.isEmpty {
+                let prompt = kind == .images ? strings.composerImageCaption : strings.composerVideoCaption
+                InputView(text: $caption, placeholder: prompt, multiline: true)
+                    .multilineLines(2...4)
+                    .accessibilityLabel(prompt)
+            }
+            if let error { StatusBannerView(text: error, tone: .danger) }
+            Divider()
+            HStack(spacing: FlareSizes.spacingSm) {
+                Spacer(minLength: 0)
+                ButtonView(label: strings.cancel, variant: .secondary, action: onCancel)
+                ButtonView(label: strings.send, disabled: items.isEmpty || sendBlocked, action: onSend)
+            }
+        }
+        .padding(.horizontal, FlareSizes.spacingLg)
+        .padding(.bottom, FlareSizes.spacingLg)
+    }
+
+    private func singleAttachment(_ item: FlareMediaUploadItem) -> some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
+        return VStack(spacing: 0) {
+            ZStack(alignment: .topTrailing) {
+                if let picture = item.thumbnail {
+                    Button { onPreview?(item.id) } label: {
+                        picture.resizable().scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: viewportHeight.map { $0 * 0.37 }
+                                    ?? FlareSizes.componentMediaImageMaxWidth)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(onPreview == nil)
+                    .accessibilityLabel("\(strings.pluginFilePreview): \(item.name)")
+                    .padding(.horizontal, FlareSizes.touchTargetMin)
+                } else {
+                    Color.clear.frame(height: FlareSizes.touchTargetMin)
+                }
+                IconButtonView(icon: "close", accessibilityLabel: "\(strings.pluginFileRemove): \(item.name)") {
+                    onRemove(item.id)
+                }
+            }
+            HStack(spacing: FlareSizes.spacingSm) {
+                Text(verbatim: item.name).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                if let status = item.statusText { Text(verbatim: status).fixedSize() }
+            }
+            .foregroundColor(colors.textSecondary)
+            .padding(FlareSizes.spacingMd)
+        }
+        .background(colors.bgSecondary, in: shape)
+        .overlay(shape.strokeBorder(colors.borderPrimary))
+    }
+}

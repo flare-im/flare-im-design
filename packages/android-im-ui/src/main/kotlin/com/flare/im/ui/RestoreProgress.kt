@@ -23,13 +23,16 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** A waiting page with no action. The host supplies the current phase, never a ticking countdown. */
 @Composable
 fun RestoreProgress(product: String, status: String) {
     val colors = flareColors()
     val logoSize = FlareSizes.componentRestoreLogoSize
-    val logoPx = with(LocalDensity.current) { logoSize.roundToPx() }
+    val orb = 74.dp
+    val logoPx = with(LocalDensity.current) { orb.roundToPx() }
     FlareScreen(surface = FlareScreenSurface.Surface, scroll = false) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // Keep the system icon's centre when there is room. Lift the group in short windows.
@@ -40,19 +43,18 @@ fun RestoreProgress(product: String, status: String) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
                     .wrapContentHeight(anchor).padding(horizontal = FlareSizes.spacingLg),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
             ) {
-                Box(Modifier.clearAndSetSemantics { }) { FlareBrandLogo(size = logoSize) }
-                Text(product, fontSize = FlareSizes.fontSize4xl, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                Box(Modifier.size(orb).clearAndSetSemantics { }, contentAlignment = Alignment.Center) { FlareBrandLogo(size = logoSize) }
+                Text(product, Modifier.padding(top = 14.dp, bottom = 24.dp), fontSize = 21.sp, letterSpacing = (-0.45).sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
                 ) {
-                    BusySpinner(FlareSizes.iconSizeSm, colors.primary)
+                    BusySpinner(FlareSizes.iconSizeMd, colors.primary, track = colors.bgSelected)
                     Text(
                         status,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg,
+                        color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }

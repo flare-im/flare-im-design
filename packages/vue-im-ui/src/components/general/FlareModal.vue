@@ -43,8 +43,13 @@ const props = withDefaults(
     scrollable?: boolean;
     /** The surface takes the whole window, with no gutter, corners or shadow: `width`, `maxHeight` and `fill` no longer apply. */
     fullscreen?: boolean;
+    /**
+     * `start`: the box hangs near the top just past the navigation rail, over undimmed content, edge to edge with a
+     * hairline frame (the desktop search panel). A click outside still closes it.
+     */
+    placement?: "center" | "start";
   }>(),
-  { titleHidden: false, maxHeight: "72vh", fill: false, dismissible: true, showClose: true, busy: false, scrollable: true, fullscreen: false },
+  { titleHidden: false, maxHeight: "72vh", fill: false, dismissible: true, showClose: true, busy: false, scrollable: true, fullscreen: false, placement: "center" },
 );
 const emit = defineEmits<{ (e: "close"): void }>();
 const slots = useSlots();
@@ -87,11 +92,11 @@ const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open
 <template>
   <Teleport :to="overlayContainer">
     <transition name="flare-modal-fade">
-      <div v-if="open" class="flare-overlay-scrim flare-modal-scrim" :class="{ 'flare-modal-scrim--fullscreen': fullscreen }" :style="[{ zIndex: `calc(var(--flare-z-index-modal) + ${stackIndex})` }, visibleViewportStyle]" @click="requestClose">
+      <div v-if="open" class="flare-overlay-scrim flare-modal-scrim" :class="{ 'flare-modal-scrim--fullscreen': fullscreen, 'flare-modal-scrim--start': placement === 'start' }" :style="[{ zIndex: `calc(var(--flare-z-index-modal) + ${stackIndex})` }, visibleViewportStyle]" @click="requestClose">
         <div
           ref="surfaceEl"
           class="flare-modal"
-          :class="{ 'flare-modal--fill': fill, 'flare-modal--compact': compact, 'flare-modal--edge': edgeToEdge, 'flare-modal--fullscreen': fullscreen }"
+          :class="{ 'flare-modal--fill': fill, 'flare-modal--compact': compact, 'flare-modal--edge': edgeToEdge, 'flare-modal--fullscreen': fullscreen, 'flare-modal--start': placement === 'start' }"
           :style="surfaceStyle"
           role="dialog"
           aria-modal="true"
@@ -154,6 +159,19 @@ const { style: visibleViewportStyle } = useFlareVisibleViewport(() => props.open
   outline: none;
 }
 .flare-modal--edge { padding: 0; overflow: hidden; background: transparent; }
+.flare-modal-scrim.flare-modal-scrim--start {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: min(62px, 8vh) var(--flare-size-spacing-xl) var(--flare-size-spacing-xl) calc(var(--flare-size-layout-navigation-rail-width) + var(--flare-size-spacing-sm));
+  background: transparent;
+}
+.flare-modal--start {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--flare-color-border-primary);
+  box-shadow: 0 12px 42px -10px rgba(28, 26, 50, 0.2), 0 2px 8px rgba(24, 20, 39, 0.04);
+  transform-origin: top left;
+}
 .flare-modal-scrim--fullscreen { padding: 0; }
 .flare-modal--fullscreen {
   width: 100%;

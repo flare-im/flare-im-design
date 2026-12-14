@@ -25,10 +25,12 @@ struct ComposerPanelKeyboard: Equatable {
     private let slots: [String?]
     private let columns: Int
     private let pageSize: Int
+    private let paged: Bool
 
     init(actions: [FlareComposerAction], columns: Int, rowsPerPage: Int?) {
         slots = actions.map { $0.enabled && $0.visible ? $0.id : nil }
         self.columns = max(1, columns)
+        paged = rowsPerPage != nil
         pageSize = rowsPerPage.map { max(1, $0) * max(1, columns) } ?? max(1, actions.count)
     }
 
@@ -48,6 +50,9 @@ struct ComposerPanelKeyboard: Equatable {
     /// Vertical movement stays in the same column, including on a short row.
     func command(_ key: Key, active: String?, page: Int) -> Command? {
         let current = current(on: page, keeping: active)
+        if paged, active == nil, let current {
+            return key == .enter ? nil : .focus(current, page: clampedPage(page))
+        }
         let delta: Int
         switch key {
         case .up: delta = -columns

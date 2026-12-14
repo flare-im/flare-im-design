@@ -65,10 +65,14 @@ public enum FlarePresence: Sendable {
 
 /// Round user avatar — image, or deterministic initials fallback, plus an
 /// optional presence dot. Spec: General/Avatar (`AvatarView`).
+/// Rows using the same web URL share a download and a decoded in-memory thumbnail.
+/// Initials remain visible until the photo loads or if the address fails.
 public struct AvatarView: View {
     private let userId: String
     private let displayName: String
-    private let avatarURL: String?
+    let photoURL: URL?
+    var imageLoader = AvatarImageLoader.shared
+    @State private var photo: AvatarImageLoader.Photo?
     private let size: CGFloat
     private let presence: FlarePresence?
     private let group: Bool
@@ -87,7 +91,7 @@ public struct AvatarView: View {
     ) {
         self.userId = userId
         self.displayName = displayName
-        self.avatarURL = avatarURL
+        photoURL = Self.webURL(avatarURL)
         self.size = size
         self.presence = presence
         self.group = group
@@ -98,26 +102,9 @@ public struct AvatarView: View {
         ZStack(alignment: .bottomTrailing) {
             avatarBody
                 .frame(width: size, height: size)
-                .clipShape(Circle())
-
-            if group {
-                // A group's people mark (Vue `FlareAvatar` `group`), in place of the presence dot a group never has:
-                // the avatar's palette inverted, ringed in the surface colour so it stands off any tint or photo.
-                let mark = (size * 0.45).rounded()
-                let tint = Self.seedTint(displayName.isEmpty ? userId : displayName, colors)
-                ZStack {
-                    Circle().fill(colors.bgPrimary)
-                    Circle().fill(tint.fg).padding(2)
-                    // `person.2.fill`, not the `group` symbol (`person.3`): three people are too wide for the disc.
-                    Image(systemName: "person.2.fill")
-                        .font(.system(size: (mark * 0.4).rounded(), weight: .semibold))
-                        .foregroundColor(tint.bg)
-                }
-                .frame(width: mark, height: mark)
-                .offset(x: 3, y: 3)
-                .accessibilityElement()
-                .accessibilityLabel(strings.displayNameGroup)
-            } else if let presence {
+                .clipShape(group ? AnyShape(RoundedRectangle(cornerRadius: FlareSizes.radiusXl)) : AnyShape(Circle()))
+                .accessibilityLabel(group ? strings.displayNameGroup : displayName)
+            if !group, let presence {
                 Circle()
                     .fill(Self.presenceColor(colors, presence))
                     .frame(width: size * 0.28, height: size * 0.28)
@@ -127,13 +114,26 @@ public struct AvatarView: View {
         .frame(width: size, height: size)
     }
 
-    @ViewBuilder
-    private var avatarBody: some View {
-        if let avatarURL, let url = URL(string: avatarURL), !avatarURL.isEmpty {
-            AsyncImage(url: url) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                initials
+    /// Avatar addresses can come from messages. Never infer a host or open a local file.
+    private static func webURL(_ raw: String?) -> URL? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let url = URLComponents(string: raw), let host = url.host, !host.isEmpty,
+              let scheme = url.scheme?.lowercased(), flareSafeURLSchemes.contains(scheme) else { return nil }
+        return url.url
+    }
+
+    @ViewBuilder private var avatarBody: some View {
+        if let url = photoURL {
+            Group {
+                if let current = photo?.url == url ? photo : imageLoader.cached(url) {
+                    Image(flarePlatformImage: current.image).resizable().scaledToFill()
+                } else {
+                    initials
+                }
+            }
+            .task(id: url) {
+                guard photo?.url != url, let loaded = await imageLoader.photo(for: url), !Task.isCancelled else { return }
+                photo = loaded
             }
         } else {
             initials

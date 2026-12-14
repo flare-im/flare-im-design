@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { defineComponent, h, ref, type Component } from "vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
+import { useFlareAdaptiveProvider } from "../../composables/useAdaptiveMode";
 import FlareGroupDetail from "./FlareGroupDetail.vue";
 import FlareFormSheet from "../general/FlareFormSheet.vue";
 import FlareInput from "../general/FlareInput.vue";
@@ -38,8 +39,8 @@ it("keeps failed group edits, blocks empty names, and awaits a successful retry"
         ownerId: "me", adminIds: [], mutedIds: [], capabilities: OWNER, memberActions: {}, discoverable: false },
     });
   } }), { attachTo: document.body });
-  // 改名从 hero 的标题进去:「群名称」那一行已经去掉了(名字在同一屏上不写两遍)。
-  await host.find(".flare-group-detail__title-text").trigger("click");
+  // 改名是管理者自己的一行「修改群名称」(和 iOS 一样);成员栅格的头部只写群名。
+  await host.findAll(".flare-settings__row").find((row) => row.text().includes("修改群名称"))!.trigger("click");
   await flushPromises();
   const form = host.findComponent(FlareFormSheet);
   const input = host.findComponent(FlareInput);
@@ -143,7 +144,11 @@ it("offers the message button only to a host that opens the chat, and places hos
   // The read bar sits between the group information and the viewer's own settings.
   const lists = pageSettings(host);
   expect(lists).toHaveLength(2);
-  expect((lists[0]!.props("sections") as Array<{ title?: string }>).map((section) => section.title)).toEqual(["群信息"]);
+  // The rows are flat (R7): untitled groups, the first one the group's information.
+  const first = lists[0]!.props("sections") as Array<{ title?: string; items: Array<{ key: string }> }>;
+  expect(first.map((section) => section.title)).toEqual([undefined]);
+  expect(first[0]!.items.map((item) => item.key)).toContain("announcement");
+  expect(host.find(".flare-settings .flare-section-title").exists()).toBe(false);
   // 比的是**顺序**，不是完整 class 串：FlareSettingsList 现在还带一个形态类
   // （flare-settings--card / --flush），把整串拿来相等比，加个变体就会红。
   const order = [...host.element.querySelectorAll(".flare-settings, .read-bar, .flare-group-detail__foot, .report")]
@@ -199,14 +204,16 @@ it("previews the first members and opens everyone, searchable, from the grid hea
     useFlareI18nProvider("zh-CN");
     return () => h(FlareGroupDetail as Component, { model: bigGroup });
   } }), { attachTo: document.body });
-  // Nine people and the add tile fill the preview grid.
-  expect(host.findComponent(FlareGroupMemberGrid).props("members")).toHaveLength(9);
+  // Nineteen people and the add key are the preview; the line draws the ones that fit.
+  expect(host.findComponent(FlareGroupMemberGrid).props("members")).toHaveLength(19);
   // 完整名单从成员栅格的头部进去:「群成员 / N 名成员」那一行已经去掉了
   // (人数在同一屏上不写两遍),头部自己带上了陈述入口的 chevron。
   expect(host.findAll(".flare-settings__row").some((row) => row.text().includes("群成员"))).toBe(false);
+  // The heading is the group's name alone (R16): no 群成员 title, no count, no chevron; it opens the roster.
   const head = host.get(".flare-member-grid__head");
+  expect(head.text()).toBe("Big team");
   expect(head.classes()).toContain("is-interactive");
-  expect(head.find(".flare-member-grid__chev").exists()).toBe(true);
+  expect(head.attributes("aria-label")).toBe("Big team，群成员（30）");
   await head.trigger("click");
   await flushPromises();
   expect(document.body.textContent).toContain("群成员（30）");
@@ -238,15 +245,18 @@ it("emits host-backed member searches without filtering the loaded rows locally"
   const names = [...document.body.querySelectorAll(".flare-group-detail__members .flare-contact-item__name")].map((node) => node.textContent);
   expect(names).toEqual(["Alice"]);
 });
-it("counts the whole group in the preview grid header and keeps long names inside their cells", async () => {
+it("counts the whole group in the member line heading and keeps long names inside their keys", async () => {
   const members = Array.from({ length: 30 }, (_, index) => ({ id: `u${index}`, name: index === 1 ? "产品体验与用户研究中心华东区负责人" : `成员${index}` }));
   host = mount(defineComponent({ setup() {
     useFlareI18nProvider("zh-CN");
     return () => h(FlareGroupDetail as Component, { model: { groupId: "g", name: "Big team", members, memberCount: 30, ownerId: "u0", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false } });
   } }), { attachTo: document.body });
   const grid = host.findComponent(FlareGroupMemberGrid);
-  expect(grid.get(".flare-member-grid__count").text()).toBe("30 名成员");
-  expect(grid.get(".flare-member-grid__grid").attributes("style")).toContain("minmax(0, 1fr)");
+  expect(grid.find(".flare-member-grid__count").exists()).toBe(false);
+  expect(grid.props("total")).toBe(30);
+  // One line of keys, without role badges (I4).
+  expect(grid.findAll(".flare-member-grid__line")).toHaveLength(1);
+  expect(grid.find(".flare-member-grid__role").exists()).toBe(false);
   expect(grid.findAll(".flare-member-grid__cell")[1].attributes("title")).toBe("产品体验与用户研究中心华东区负责人");
 });
 it("shows a loading state until the model arrives, and the unavailable state only without one", async () => {
@@ -259,6 +269,42 @@ it("shows a loading state until the model arrives, and the unavailable state onl
   expect(host.text()).not.toContain("加载中");
   expect(host.find(".flare-group-detail__empty").exists()).toBe(true);
 });
+it("draws a host action as a row with its icon, then leaving as a centred red key after a band", async () => {
+  const model = { groupId: "g", name: "Team", members: [], memberCount: 1,
+    ownerId: "a", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false };
+  const chosen: string[] = [];
+  host = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(FlareGroupDetail as Component, { model, extraActions: [{ id: "report", label: "举报群聊", icon: "report" }], onExtraAction: (id: string) => chosen.push(id) });
+  } }), { attachTo: document.body });
+  await flushPromises();
+  expect(footLabels(host)).toEqual(["举报群聊", "退出群聊"]);
+  const [report, leave] = host.findAll(".flare-group-detail__foot .flare-settings__row");
+  expect(report!.classes()).toContain("has-icon");
+  expect(leave!.classes()).toEqual(expect.arrayContaining(["is-centered", "is-danger"]));
+  expect(leave!.element.closest(".flare-settings__section")!.classList).toContain("is-separated");
+  await report!.trigger("click");
+  expect(chosen).toEqual(["report"]);
+});
+it.each([
+  { announcement: "", expected: "未设置" },
+  { announcement: "周五评审", expected: "周五评审" },
+])("opens a read-only announcement for members, showing $expected", async ({ announcement, expected }) => {
+  const model = { groupId: "g", name: "Team", announcement, members: [], memberCount: 3,
+    ownerId: "a", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false };
+  host = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(FlareGroupDetail as Component, { model });
+  } }), { attachTo: document.body });
+  const row = host.findAll("button.flare-settings__row").find((item) => item.text().includes("群公告"))!;
+  expect(row.get(".flare-settings__detail").text()).toBe(expected);
+  await row.trigger("click");
+  await flushPromises();
+  const viewer = document.querySelector('[role="dialog"][aria-label="群公告"]');
+  expect(viewer?.querySelector(".flare-group-detail__announcement")?.textContent).toBe(expected);
+  expect(viewer?.textContent).not.toContain("编辑群公告");
+  expect(host.getComponent(FlareFormSheet).props("open")).toBe(false);
+});
 it("gives the rows the viewer can change a chevron and leaves the rest as values", async () => {
   const model = { groupId: "g", name: "Team", announcement: "", members: [], memberCount: 3,
     ownerId: "a", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false, myNickname: "" };
@@ -268,12 +314,13 @@ it("gives the rows the viewer can change a chevron and leaves the rest as values
     useFlareI18nProvider("zh-CN");
     return () => h(FlareGroupDetail as Component, { model });
   } }), { attachTo: document.body });
-  // 群名称与群成员已不在设置列表里:它们由 hero 的标题和成员栅格的头部承担。
-  expect(chevrons()).toMatchObject({ 群公告: false, 我的群昵称: false });
+  // 群成员不在设置列表里:成员栅格的头部(群名)就是名单入口。群公告总能打开公告页,所以总带箭头(D12)。
+  expect(chevrons()).toMatchObject({ 群公告: true, 我的群昵称: false });
   expect(Object.keys(chevrons())).not.toContain("群名称");
   expect(Object.keys(chevrons())).not.toContain("群成员");
-  // 不能管理的人,标题只是标题:没有改名入口。
-  expect(host.find(".flare-group-detail__title").classes()).not.toContain("is-interactive");
+  // 不能管理的人没有改名入口。群名是成员栅格头部的标签(R16)。
+  expect(host.get(".flare-member-grid__title").text()).toBe("Team");
+  expect(Object.keys(chevrons())).not.toContain("修改群名称");
   pageSettings(host).at(-1)!.vm.$emit("select", { key: "myNickname" });
   await flushPromises();
   expect(host.findComponent(FlareFormSheet).props("open")).toBe(false);
@@ -284,19 +331,21 @@ it("gives the rows the viewer can change a chevron and leaves the rest as values
     return () => h(FlareGroupDetail as Component, { model: { ...model, capabilities: OWNER }, onUpdateMyNickname: () => {} });
   } }), { attachTo: document.body });
   expect(chevrons()).toMatchObject({ 群公告: true, 我的群昵称: true, 进群方式: true });
-  // 能管理的人,标题就是改名入口 —— 那一行删掉了,功能没有跟着删掉。
-  const editableTitle = host.find(".flare-group-detail__title");
-  expect(editableTitle.classes()).toContain("is-interactive");
-  // 群名现在只有这一处,所以这个按钮的可及名称必须**还是群名**:外层挂 aria-label
-  // 会顶掉里面的文字,读屏就再也读不到这个群叫什么。用途挂在铅笔上。
-  expect(editableTitle.attributes("aria-label")).toBeUndefined();
-  const nameButton = editableTitle.get(".flare-group-detail__title-text");
-  expect(nameButton.element.tagName).toBe("BUTTON");
-  expect(nameButton.text()).toBe("Team");
-  // 铅笔是并排的第二颗按钮,不是名字按钮里的一张图。
-  const pencil = editableTitle.get(".flare-group-detail__title-edit");
-  expect(pencil.element.tagName).toBe("BUTTON");
-  expect(pencil.attributes("aria-label")).toBe("修改群名称");
+  // 能管理的人有自己的一行「修改群名称」。
+  expect(chevrons()).toMatchObject({ 修改群名称: true });
+  await host.findAll("button.flare-settings__row").find((item) => item.text().includes("群公告"))!.trigger("click");
+  expect(host.getComponent(FlareFormSheet).props()).toMatchObject({ open: true, title: "编辑群公告" });
+  host.unmount();
+
+  // 手机页同样平铺(R7):没有头像和大号群名,群名是成员栅格头部的标签,改名走「修改群名称」一行。
+  host = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    useFlareAdaptiveProvider("h5");
+    return () => h(FlareGroupDetail as Component, { model: { ...model, capabilities: OWNER }, onUpdateMyNickname: () => {} });
+  } }), { attachTo: document.body });
+  expect(host.find(".im-avatar--group").exists()).toBe(false);
+  expect(host.get(".flare-member-grid__head").text()).toBe("Team");
+  expect(chevrons()).toMatchObject({ 修改群名称: true });
   host.unmount();
 
   // A host that persists through submitEdit instead of the event can edit its nickname too.
@@ -323,39 +372,26 @@ it("claims no state for my notification and pin settings when they could not be 
   expect(items.find((item) => item.key === "pin")).toMatchObject({ kind: "value", detail: "暂时无法读取" });
   expect(host.findAll('[role="switch"]')).toHaveLength(0);
 });
-it("opens the rename editor, never the member roster, from the pencil next to the name", async () => {
-  // 窄屏上的现场:点铅笔弹出来的是「群成员」名单而不是改名框。铅笔现在是自己的按钮,
-  // 它的点击到它为止 —— 包着标题的任何入口(这里用宿主的监听代替)都收不到。
-  const hostClick = vi.fn();
+it("opens the rename editor, never the member roster, from the rename row", async () => {
+  // 窄屏上的旧现场:点改名弹出来的是「群成员」名单。改名现在是自己的一行,和名单入口(头部)分开。
   host = mount(defineComponent({ setup() {
     useFlareI18nProvider("zh-CN");
-    return () => h("div", { onClick: hostClick }, [h(FlareGroupDetail as Component, {
+    return () => h("div", [h(FlareGroupDetail as Component, {
       model: { groupId: "g", name: "Team", memberCount: 30, ownerId: "me", adminIds: [], mutedIds: [],
         capabilities: OWNER, memberActions: {}, discoverable: false,
         members: Array.from({ length: 30 }, (_, index) => ({ id: `u${index}`, name: `成员${index}` })) },
     })]);
   } }), { attachTo: document.body });
   await flushPromises();
-  const pencil = host.get(".flare-group-detail__title-edit");
-  // 成员栅格的头部确实是成员名单的入口 —— 铅笔不是它的一部分。
-  expect(host.get(".flare-member-grid__head").classes()).toContain("is-interactive");
-  expect(pencil.element.closest(".flare-member-grid__head")).toBeNull();
-  await pencil.trigger("click");
+  const rename = host.findAll(".flare-settings__row").find((row) => row.text().includes("修改群名称"))!;
+  expect(rename.element.closest(".flare-member-grid")).toBeNull();
+  await rename.trigger("click");
   await flushPromises();
   const form = host.findComponent(FlareFormSheet);
   expect(form.props("open")).toBe(true);
   expect(form.props("title")).toBe("修改群名称");
   expect(host.findComponent(FlareInput).props("modelValue")).toBe("Team");
   expect(document.body.textContent).not.toContain("群成员（30）");
-  expect(document.body.querySelector(".flare-group-detail__members")).toBeNull();
-  expect(hostClick).not.toHaveBeenCalled();
-  // 名字本身仍是桌面上的改名入口。
-  form.vm.$emit("close");
-  await flushPromises();
-  expect(form.props("open")).toBe(false);
-  await host.get(".flare-group-detail__title-text").trigger("click");
-  await flushPromises();
-  expect(form.props("open")).toBe(true);
   expect(document.body.querySelector(".flare-group-detail__members")).toBeNull();
 });
 it("offers each member only the actions the host allows for that member", async () => {
@@ -434,4 +470,22 @@ it("retries a failed member search with its query intact and clears an unmatched
   searchError.value = undefined; roster.value = []; await flushPromises();
   host.getComponent(FlareEmptyState).vm.$emit("action"); await flushPromises();
   expect(detail.emitted("searchMembers")?.at(-1)).toEqual([""]);
+});
+it("draws 查找聊天记录 under the announcement only for a host that opens the history search (I6)", async () => {
+  const model = { groupId: "g", name: "Team", members: [], memberCount: 1, ownerId: "a", adminIds: [], mutedIds: [], capabilities: {}, memberActions: {}, discoverable: false };
+  const labels = () => (pageSettings(host)[0]!.props("sections") as Array<{ items: Array<{ label: string }> }>)[0]!.items.map((item) => item.label);
+  host = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(FlareGroupDetail as Component, { model });
+  } }), { attachTo: document.body });
+  expect(labels()).toEqual(["群公告"]);
+  host.unmount();
+  const onSearchHistory = vi.fn();
+  host = mount(defineComponent({ setup() {
+    useFlareI18nProvider("zh-CN");
+    return () => h(FlareGroupDetail as Component, { model, onSearchHistory });
+  } }), { attachTo: document.body });
+  expect(labels()).toEqual(["群公告", "查找聊天记录"]);
+  pageSettings(host)[0]!.vm.$emit("select", { key: "searchHistory" });
+  expect(onSearchHistory).toHaveBeenCalledTimes(1);
 });

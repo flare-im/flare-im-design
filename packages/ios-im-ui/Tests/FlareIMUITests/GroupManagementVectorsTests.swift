@@ -132,14 +132,14 @@ final class GroupManagementVectorsTests: XCTestCase {
         var muted: [String] = []
         let detail = FlareGroupDetail(model: model, onMuteMember: { id, on in muted.append("\(id) \(on)") })
         let sheet = try AnyView(detail.memberActionButtons(for: kim)).inspect()
-        let labels = sheet.findAll(ViewType.Button.self).compactMap { try? $0.labelView().text().string() }
-        XCTAssertEqual(labels, [copy.mute, copy.cancel])
+        let labels = sheet.findAll(ViewType.Text.self).compactMap { try? $0.string() }
+        XCTAssertEqual(labels, [copy.mute])
         try sheet.find(button: copy.mute).tap()
         XCTAssertEqual(muted, ["kim true"])
         for member in [peer, Contact(id: "own", name: "Owner")] {
             let other = try AnyView(detail.memberActionButtons(for: member)).inspect()
-            let otherLabels = other.findAll(ViewType.Button.self).compactMap { try? $0.labelView().text().string() }
-            XCTAssertEqual(otherLabels, [copy.cancel], member.id)
+            let otherLabels = other.findAll(ViewType.Text.self).compactMap { try? $0.string() }
+            XCTAssertEqual(otherLabels, [], member.id)
         }
         XCTAssertTrue(groupDetailMemberActions(model: model, memberId: "peer").isEmpty)
         XCTAssertTrue(groupDetailMemberActions(model: model, memberId: "own").isEmpty)
@@ -168,8 +168,14 @@ final class GroupManagementVectorsTests: XCTestCase {
         let member = try texts(.none)
         XCTAssertTrue(member.contains(copy.leave))
         XCTAssertFalse(member.contains(copy.dissolve))
-        XCTAssertFalse(member.contains(copy.sectionManage), "an empty section is not drawn")
-        XCTAssertFalse(member.contains(copy.sectionPerms), "an empty section is not drawn")
+        XCTAssertFalse(member.contains(copy.editName))
+        let manager = try texts(FlareGroupCapabilities(canManageInfo: true))
+        XCTAssertTrue(manager.contains(copy.editName))
+        for title in [FlareStrings().groupDetailSectionInfo, FlareStrings().groupDetailSectionMyInGroup,
+                      FlareStrings().groupDetailSectionManage, FlareStrings().groupDetailSectionPerms] {
+            XCTAssertFalse(member.contains(title))
+            XCTAssertFalse(manager.contains(title))
+        }
         let owner = try texts(FlareGroupCapabilities(canDissolve: true))
         XCTAssertTrue(owner.contains(copy.dissolve))
         XCTAssertFalse(owner.contains(copy.leave))

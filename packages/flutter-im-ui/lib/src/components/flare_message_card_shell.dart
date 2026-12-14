@@ -24,8 +24,8 @@ class FlareCardQuote extends InheritedWidget {
 /// The kit's message card shell — the card surface of a contact card, link
 /// card, poll, task, schedule, mini program, announcement or any built-in
 /// card body that has no shell of its own (spec message-surface-vectors
-/// rules.cardShell). Primary background, `radius.lg`, a hairline border and
-/// `spacing.md` padding, at most [maxWidth] wide (`richCardWidth`; a
+/// rules.cardShell). Primary background, `radius.card`, a `border.primary`
+/// hairline and `spacing.md` padding, at most [maxWidth] wide (`richCardWidth`; a
 /// personal or group card's is `personalCardWidth`), constrained by the
 /// parent. The timeline draws nothing around it: this is the one container.
 ///
@@ -60,8 +60,8 @@ class FlareMessageCardShell extends StatelessWidget {
         key: surfaceKey,
         decoration: BoxDecoration(
           color: colors.bgPrimary,
-          borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-          border: Border.all(color: colors.borderSecondary),
+          borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
+          border: Border.all(color: colors.borderPrimary),
         ),
         child: Padding(
           padding: padding,

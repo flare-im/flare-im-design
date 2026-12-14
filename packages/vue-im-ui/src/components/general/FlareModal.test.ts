@@ -45,6 +45,16 @@ const escape = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: 
 const pressEscape = (from: Element) => from.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
 
 describe("FlareModal DOM contract", () => {
+  it("placed at the start, hangs past the rail over an undimmed ground that still closes it on a click", async () => {
+    const { events } = mountModal({ label: "Search", placement: "start" });
+    await nextTick();
+    const scrim = surface().parentElement!;
+    expect(scrim.classList).toContain("flare-modal-scrim--start");
+    expect(surface().classList).toContain("flare-modal--start");
+    scrim.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(events).toEqual(["close"]);
+  });
+
   it("puts a later-opened pre-mounted modal above the call regardless of teleport order", async () => {
     const state = reactive({ call: false, picker: false });
     host = mount(defineComponent({setup() {

@@ -1,60 +1,57 @@
 package com.flare.im.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+
+/** One member key's width and height (prototype 55 x 61). */
+internal val GROUP_MEMBER_KEY_WIDTH = 55.dp
+private val GROUP_MEMBER_KEY_HEIGHT = 61.dp
+
+/** The members a line [lineWidth] wide shows: the keys that fit, less one for the add key. */
+internal fun groupMemberKeysShown(lineWidth: Dp, members: Int, showAdd: Boolean): Int {
+    val fit = (lineWidth / GROUP_MEMBER_KEY_WIDTH).toInt().coerceAtLeast(1)
+    return minOf(members, (if (showAdd) fit - 1 else fit).coerceAtLeast(0))
+}
 
 /**
- * [total] is the display count when [members] holds a preview or a permission-filtered roster.
- * [onViewAll] makes the header a navigation button, including when the preview is empty.
+ * Group members: a section heading (the title, the count and, with [onViewAll], a chevron that opens the roster)
+ * over one line of member keys, the add-member key last. [members] may be longer than one line holds; the keys
+ * that fit are drawn. [total] is the count when [members] is a preview. Spec: Group/GroupMemberGrid.
  */
 @Suppress("NAME_SHADOWING")
 @Composable
 fun GroupMemberGrid(
     members: List<Contact>,
-    ownerId: String? = null,
-    adminIds: List<String> = emptyList(),
     showAdd: Boolean = true,
-    columns: Int = 5,
     onSelect: ((String) -> Unit)? = null,
     onAddMember: (() -> Unit)? = null,
     title: String? = null,
-    ownerLabel: String? = null,
-    adminLabel: String? = null,
     addLabel: String? = null,
     memberCountText: ((Int) -> String)? = null,
     total: Int? = null,
@@ -62,79 +59,63 @@ fun GroupMemberGrid(
 ) {
     val strings = flareStrings()
     val title = title ?: strings.groupMembers
-    val ownerLabel = ownerLabel ?: strings.groupOwner
-    val adminLabel = adminLabel ?: strings.groupAdmin
     val addLabel = addLabel ?: strings.addMember
     val memberCountText = memberCountText ?: strings.memberCount
     val colors = flareColors()
-    fun role(m: Contact): String? = when {
-        m.id == ownerId -> ownerLabel
-        adminIds.contains(m.id) -> adminLabel
-        else -> null
-    }
-    Column(Modifier.padding(FlareSizes.spacingLg)) {
-        val header = if (onViewAll != null) {
-            Modifier.heightIn(min = FlareSizes.touchTarget).clickable(role = Role.Button, onClick = onViewAll)
+    val memberCount = memberCountText(total ?: members.size)
+    Column(Modifier.fillMaxWidth()) {
+        val action = if (onViewAll != null) {
+            Modifier.clickable(role = Role.Button, onClickLabel = strings.groupMembers, onClick = onViewAll)
+                .semantics { if (memberCount.isEmpty()) stateDescription = strings.memberCount(total ?: members.size) }
         } else Modifier
-        Row(Modifier.fillMaxWidth().then(header), verticalAlignment = Alignment.CenterVertically) {
-            // Same voice as the page's section titles: a label, not a heading.
-            Text(title, color = colors.textSecondary, fontWeight = FontWeight.Medium,
-                fontSize = FlareSizes.fontSizeSm.value.sp, modifier = Modifier.weight(1f))
-            Text(memberCountText(total ?: members.size), color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp)
-            if (onViewAll != null) {
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
-                    tint = colors.textTertiary, modifier = Modifier.size(20.dp))
-            }
-        }
-        Spacer(Modifier.height(FlareSizes.spacing2md))
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm),
-            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2md),
-            contentPadding = PaddingValues(0.dp),
-            modifier = Modifier.height(((members.size + (if (showAdd) 1 else 0) + columns - 1) / columns * 84).dp),
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 34.dp).then(action)
+                .padding(start = pageInset, end = pageInset, top = FlareSizes.spacingSm, bottom = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(members, key = { it.id }) { m ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = if (onSelect != null) Modifier.clickable { onSelect(m.id) } else Modifier) {
-                    Box(contentAlignment = Alignment.BottomCenter) {
-                        Avatar(userId = m.id, displayName = m.name, size = 48.dp)
-                        role(m)?.let { r ->
-                            Text(r, color = Color.White, fontSize = FlareSizes.fontSize2xs,
-                                modifier = Modifier.offset(y = 6.dp).clip(RoundedCornerShape(999.dp))
-                                    .background(if (m.id == ownerId) colors.warning else colors.textTertiary)
-                                    .padding(horizontal = FlareSizes.spacing2xs, vertical = 1.dp))
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(m.name, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+            Text(title, color = colors.textSecondary, fontWeight = FlareTextRoles.Section.fontWeight,
+                fontSize = FlareTextRoles.Section.fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).semantics { heading() })
+            if (memberCount.isNotEmpty()) {
+                Text(memberCount, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
+                if (onViewAll != null) FlareIcon("chevron-right", tint = colors.textSecondary, size = FlareSizes.iconSizeSm)
             }
-            if (showAdd) {
-                item {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = if (onAddMember != null) Modifier.clickable { onAddMember() } else Modifier) {
-                        // Dashed ring = "add" affordance (parity with iOS/Flutter).
-                        val dashColor = colors.borderHover
-                        Box(Modifier.size(48.dp).clip(CircleShape)
-                            .drawBehind {
-                                val stroke = 1.dp.toPx()
-                                drawCircle(
-                                    color = dashColor,
-                                    radius = size.minDimension / 2f - stroke / 2f,
-                                    style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
-                                )
-                            },
-                            contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Add, contentDescription = addLabel, tint = colors.textTertiary,
-                                modifier = Modifier.size(22.dp))
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Text(addLabel, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp)
+        }
+        if (members.isNotEmpty() || showAdd) {
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(start = pageInset, end = pageInset, bottom = FlareSizes.spacingSm)) {
+                val shown = groupMemberKeysShown(maxWidth, members.size, showAdd)
+                Row {
+                    for (member in members.take(shown)) {
+                        MemberCell(member.name, onSelect?.let { { it(member.id) } }, member)
                     }
+                    if (showAdd) MemberCell(addLabel, onAddMember, null)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MemberCell(label: String, onClick: (() -> Unit)?, member: Contact?) {
+    val colors = flareColors()
+    Column(
+        Modifier.width(GROUP_MEMBER_KEY_WIDTH).height(GROUP_MEMBER_KEY_HEIGHT)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs, Alignment.CenterVertically),
+    ) {
+        if (member != null) {
+            Avatar(member.id, member.name, size = FlareSizes.componentListAvatarSize, avatarUrl = member.avatarUrl)
+        } else {
+            Box(
+                Modifier.size(FlareSizes.componentListAvatarSize).clip(CircleShape).drawBehind {
+                    val stroke = 1.dp.toPx()
+                    drawCircle(colors.borderHover, radius = size.minDimension / 2f - stroke / 2f,
+                        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))))
+                },
+                contentAlignment = Alignment.Center,
+            ) { FlareIcon("add", tint = colors.textTertiary, size = FlareSizes.iconSizeMd) }
+        }
+        Text(label, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

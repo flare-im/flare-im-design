@@ -11,8 +11,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -48,43 +50,48 @@ class ProfileAndMomentsInteractionTest {
     @Test fun aStrangersProfileOffersOnlyTheIntentsTheHostHandles() {
         compose.setContent { MaterialTheme { ContactDetail(contact = Contact("u_lin", "林夏"), onMessage = {}) } }
         compose.onNodeWithText(labels.message).assertHasClickAction()
-        listOf(labels.voice, labels.video, labels.block, labels.remove, labels.remark, labels.description, labels.star)
+        compose.onAllNodesWithText(strings.conversationHeaderSearch).assertCountEquals(0)
+        listOf(labels.voice, labels.video, labels.block, labels.remove, FlareAppStrings.zhCN.contactDetailRemarkAndTags,
+            strings.contactDetailRemark, strings.contactDetailDescription, strings.contactDetailStar)
             .forEach { compose.onAllNodesWithText(it).assertCountEquals(0) }
         compose.onAllNodes(isSwitch).assertCountEquals(0)
         // No public handle: no Flare ID row, and the account id is never shown.
-        compose.onAllNodesWithText(labels.flareId).assertCountEquals(0)
+        compose.onAllNodesWithText(FlareAppStrings.zhCN.authAccountLabel).assertCountEquals(0)
         compose.onAllNodesWithText("u_lin", substring = true).assertCountEquals(0)
         // Nothing to show or edit: no empty 资料 card either.
-        compose.onAllNodesWithText(labels.infoSection).assertCountEquals(0)
+        compose.onAllNodesWithText(strings.contactDetailInfoSection).assertCountEquals(0)
     }
 
-    @Test fun theFlareIdRowShowsThePublicHandle() {
+    @Test fun theIdentityShowsThePublicHandle() {
         compose.setContent { MaterialTheme { ContactDetail(contact = Contact("u_lin", "林夏", flareId = "linxia"), onMessage = {}) } }
-        compose.onNode(hasText(labels.flareId) and hasText("linxia")).assertIsDisplayed()
+        compose.onNodeWithText("账号　linxia").assertIsDisplayed()
         compose.onAllNodesWithText("u_lin", substring = true).assertCountEquals(0)
     }
 
-    @Test fun aFriendsProfileEditsTheRowsTogglesTheStarAndOffersTheDangerZone() {
+    @Test fun aFriendsProfileOpensTheHostsRemarkPageAndOffersTheDangerZone() {
         val events = mutableListOf<String>()
         compose.setContent { MaterialTheme {
             ContactDetail(
                 contact = Contact("u_lin", "林夏", remark = "设计评审"),
-                description = "响应快",
                 onMessage = { events += "message" },
-                onEditRemark = { events += "remark" },
-                onEditDescription = { events += "description" },
-                onToggleStar = { events += "star:$it" },
+                onRemarkAndTags = { events += "remarkAndTags" },
                 onBlock = { events += "block" },
                 onRemove = { events += "remove" },
             )
         } }
         // No call handlers: no call buttons.
         compose.onAllNodesWithText(labels.voice).assertCountEquals(0)
-        compose.onNode(hasText(labels.remark) and hasText("设计评审")).performScrollTo().performClick()
-        compose.onNode(isSwitch).performScrollTo().performClick()
-        compose.onNodeWithText(labels.block).performScrollTo().performClick()
-        compose.onNodeWithText(labels.remove).performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(listOf("remark", "star:true", "block", "remove"), events) }
+        compose.onAllNodesWithText(strings.conversationHeaderSearch).assertCountEquals(0)
+        compose.onNodeWithText("设计评审").assertDoesNotExist()
+        compose.onNodeWithText(FlareAppStrings.zhCN.contactDetailRemarkAndTags).performScrollTo().performClick()
+        compose.onAllNodes(isSwitch).assertCountEquals(0)
+        compose.onNodeWithText(strings.contactDetailDescription).assertDoesNotExist()
+        compose.onNodeWithText(strings.contactDetailRemark).assertDoesNotExist()
+        compose.onNodeWithContentDescription(strings.more).performClick()
+        compose.onNodeWithText(labels.block).performClick()
+        compose.onNodeWithContentDescription(strings.more).performClick()
+        compose.onNodeWithText(labels.remove).performClick()
+        compose.runOnIdle { assertEquals(listOf("remarkAndTags", "block", "remove"), events) }
     }
 
     // MARK: P2 ProfilePanel
@@ -104,10 +111,23 @@ class ProfileAndMomentsInteractionTest {
         // The QR control is a sibling of the identity control, never nested in it.
         compose.onNode(hasContentDescription(strings.myQrCode) and hasAnyAncestor(hasContentDescription(strings.profilePanelEditProfile("林夏")))).assertDoesNotExist()
         compose.onNodeWithContentDescription(strings.myQrCode)
-            .assertHasClickAction().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+            .assertHasClickAction().assertWidthIsEqualTo(44.dp).assertHeightIsEqualTo(44.dp)
             .performClick()
         identity.performClick()
         compose.runOnIdle { assertEquals(listOf("qr", "edit"), events) }
+    }
+
+    @Test fun theWideQrButtonUsesThePageKeyBounds() {
+        var taps = 0
+        compose.setContent { MaterialTheme {
+            ProfilePanel(
+                user = UserProfile(id = "u_lin", name = "林夏", flareId = "lin"),
+                entries = emptyList(), sidebar = true, onQr = { taps++ },
+            )
+        } }
+        compose.onNodeWithContentDescription(strings.myQrCode)
+            .assertWidthIsEqualTo(38.dp).assertHeightIsEqualTo(36.dp).performClick()
+        compose.runOnIdle { assertEquals(1, taps) }
     }
 
     // MARK: ProfileCard
@@ -144,6 +164,21 @@ class ProfileAndMomentsInteractionTest {
         likes = listOf(MomentLike("u_zhou", "周屿"), MomentLike("u_su", "苏晚晴")),
         comments = listOf(MomentComment(id = "c1", author = MomentAuthor("u_he", "何川"), text = "带上我")),
     )
+
+    @Test fun reactionsRemainDirectWhileMoreOffersOnlyThePostAction() {
+        val events = mutableListOf<String>()
+        compose.setContent { MaterialTheme {
+            MomentCard(
+                moment = moment, canReport = true,
+                onLike = { events += "like" }, onComment = { events += "comment" }, onReport = { events += "report" },
+            )
+        } }
+        compose.onNodeWithText(strings.like).assertHeightIsAtLeast(44.dp).performClick()
+        compose.onNodeWithText(strings.comment).assertHeightIsAtLeast(44.dp).performClick()
+        compose.onNodeWithContentDescription(strings.momentActions).performClick()
+        compose.onNodeWithText(strings.report).performClick()
+        compose.runOnIdle { assertEquals(listOf("like", "comment", "report"), events) }
+    }
 
     @Test fun peopleAndCommentsAreTextWhenTheHostDoesNothingWithThem() {
         compose.setContent { MaterialTheme { MomentCard(moment = moment, onLike = {}) } }

@@ -265,7 +265,7 @@ public struct MemberRoleSheetView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: FlareSizes.radius2xl).fill(colors.bgPrimary))
         .overlay(alignment: .top) {
-            if danger { Rectangle().fill(colors.borderSecondary).frame(height: 1) }
+            if danger { FlareHairline() }
         }
     }
 

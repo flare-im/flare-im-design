@@ -3,6 +3,17 @@ import XCTest
 @testable import FlareIMUI
 
 final class ComposerInputLayoutTests: XCTestCase {
+    func testPhoneGivesTheEditorAllWidthBeforeExpandEvenWhenEmpty() {
+        let frames = ComposerInputLayout.phoneFrames(width: 390, fieldHeight: 44, expanded: false)
+        XCTAssertEqual(frames, [CGRect(x: 0, y: 0, width: 346, height: 44),
+                                CGRect(x: 346, y: 0, width: 44, height: 44),
+                                CGRect(x: 0, y: 44, width: 390, height: 44)])
+        let expanded = ComposerInputLayout.phoneFrames(width: 308, fieldHeight: 164, expanded: true)
+        XCTAssertEqual(expanded[1].maxX, 308)
+        XCTAssertEqual(expanded[1].maxY, expanded[0].maxY)
+        XCTAssertEqual(expanded[2].minY, expanded[0].maxY)
+    }
+
     func testExactFitOverrunNewlineAndReturnToSingleRow() {
         func stacked(_ width: CGFloat, in container: CGFloat = 906,
                      buttons: CGFloat = 272, newline: Bool = false) -> Bool {
@@ -41,21 +52,37 @@ final class ComposerInputLayoutTests: XCTestCase {
         }
     }
 
-    func testPopupTouchesTheTriggerAndShrinksInsideThePane() {
+    func testPopupClearsSingleAndMultiRowComposersAndShrinksInsideThePane() {
         let size = CGSize(width: 960, height: 600)
         for panel in [ComposerPanel.emoji, .actions] {
-            let width = panel == .emoji ? FlareSizes.componentEmojiPanelWidth : FlareSizes.componentComposerPanelWidth
-            for x: CGFloat in [0, 480, 916] {
-                let trigger = CGRect(x: x, y: 540, width: 44, height: 44)
-                let frame = ComposerPanelPlacement.frame(for: panel, trigger: trigger, in: size)
-                XCTAssertEqual(frame.width, width)
-                XCTAssertEqual(frame.maxY, trigger.minY)
+            for height: CGFloat in [61, 150] {
+                let composer = CGRect(x: 0, y: 600 - height, width: 960, height: height)
+                let frame = ComposerPanelPlacement.frame(for: panel, composer: composer, in: size,
+                                                         direction: .leftToRight)
+                XCTAssertEqual(frame.width, 400)
+                XCTAssertEqual(frame.height, panel == .emoji ? 372 : 311)
+                XCTAssertEqual(frame.maxX, panel == .emoji ? 912 : 950)
+                XCTAssertEqual(frame.maxY, composer.minY - 6)
                 XCTAssertTrue(CGRect(origin: .zero, size: size).contains(frame))
-                XCTAssertTrue(frame.minX <= trigger.midX && frame.maxX >= trigger.midX)
             }
-            let compact = ComposerPanelPlacement.frame(for: panel, trigger: CGRect(x: 280, y: 174, width: 44, height: 44),
-                                                       in: CGSize(width: 360, height: 228))
-            XCTAssertEqual(compact, CGRect(x: 0, y: 0, width: 360, height: 174))
+            let compact = ComposerPanelPlacement.frame(for: panel,
+                composer: CGRect(x: 0, y: 174, width: 360, height: 54), in: CGSize(width: 360, height: 228),
+                direction: .leftToRight)
+            XCTAssertEqual(compact, CGRect(x: 10, y: 0, width: 340, height: 168))
+        }
+    }
+
+    func testActionsFollowTheComposerEndInsideAWiderPaneInEitherDirection() {
+        let size = CGSize(width: 960, height: 600)
+        for width: CGFloat in [780, 360] {
+            let composer = CGRect(x: 42, y: 475, width: width, height: 125)
+            for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+                let frame = ComposerPanelPlacement.frame(for: .actions, composer: composer, in: size,
+                                                         direction: direction)
+                XCTAssertEqual(direction == .rightToLeft ? frame.minX - composer.minX : composer.maxX - frame.maxX, 10)
+                XCTAssertEqual(composer.minY - frame.maxY, 6)
+                XCTAssertEqual(frame.width, width == 780 ? 400 : 340)
+            }
         }
     }
 }

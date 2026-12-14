@@ -22,7 +22,8 @@
   flex-direction: column;
   min-width: 0;
   width: 100%;
-  padding: 0 var(--flare-size-spacing-2xs) calc(var(--flare-size-spacing-2xs) + env(safe-area-inset-bottom));
+  /* Prototype phone composer: 4 6 0 around a 44 input row and a 44 key row (93 high with the line). */
+  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-2xs) env(safe-area-inset-bottom);
   gap: 0;
   /* 和消息区之间只有这一条线。输入框自己不再画框,所以这条是整个输入区唯一的边。 */
   border-block-start: 1px solid var(--flare-component-composer-border);
@@ -66,7 +67,7 @@
   display: block;
   min-width: 0;
   width: 100%;
-  min-height: var(--flare-size-layout-control-height-lg);
+  min-height: var(--flare-size-layout-touch-target-min);
   height: auto;
   max-height: none;
   padding: 0;
@@ -125,14 +126,12 @@
   align-items: center;
   min-width: 0;
   width: 100%;
-  /* 窄屏输入行是 46 的一条带(一行 24 的字上下各留 11),与 Flutter / SwiftUI / Compose 窄屏的
-     46 带同一个数(原来是 44)。这 2px 也是触达区要的:行角的展开键在粗指针下 44 见方(top 1px),
-     下面工具条的键画 40、上下各补 2px 到 44;行只有 44 时两块命中区上下叠了 3px,
-     点发送键的上沿会落到展开键上。 */
-  min-height: 46px;
+  /* 窄屏输入行是 44 的一条带(一行 24 的字上下各留 10),文字起点距输入区左沿 9,右边让出行角 44 的
+     展开键 —— 原型 #phone-chat 的量法。下面工具条的键也画 44,两块命中区上下相接、不重叠。 */
+  min-height: var(--flare-size-layout-touch-target-min);
   height: auto;
   max-height: none;
-  padding: var(--flare-size-spacing-2sm) 48px var(--flare-size-spacing-2sm) var(--flare-size-spacing-2md);
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-layout-touch-target-min) var(--flare-size-spacing-2sm) 9px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -151,18 +150,20 @@
   inset-block-start: 0;
   inset-inline-start: 0;
   width: max-content;
-  max-width: none;
+  /* The invisible draft must never extend the page's scrolling area. */
+  max-width: 100%;
+  overflow: hidden;
   padding-block: 0;
   padding-inline: inherit;
   visibility: hidden;
   pointer-events: none;
   white-space: pre;
   font-family: var(--flare-component-font-family);
-  font-size: var(--flare-size-font-size-xl);
+  font-size: var(--flare-size-font-size-2xl);
 }
 
 .composer-studio.composer--wide .composer-row-measure {
-  padding-inline: calc(var(--flare-size-spacing-md) + var(--flare-size-spacing-2xs));
+  padding-inline: var(--flare-size-spacing-lg);
 }
 
 .composer-studio.composer .composer-editor-area > .composer-format-strip,
@@ -219,7 +220,8 @@
   background: transparent;
   caret-color: var(--studio-accent);
   font-family: var(--flare-component-font-family);
-  font-size: var(--flare-size-font-size-xl);
+  /* 16 on every width (prototype), which also keeps iOS Safari from zooming on focus. */
+  font-size: var(--flare-size-font-size-2xl);
   line-height: 24px !important;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
@@ -227,7 +229,7 @@
 
 .composer-studio :deep(.n-input__placeholder),
 .composer-studio :deep(.composer-rich-markdown-input__editable:empty::before) {
-  color: var(--flare-color-text-tertiary);
+  color: var(--flare-color-text-secondary);
 }
 
 /* Neutralize the legacy desktop rail geometry with component-level specificity.
@@ -248,14 +250,14 @@
 
 .composer-studio.composer .composer-field-expand {
   position: absolute;
-  top: 1px;
-  right: 1px;
+  top: 0;
+  right: 0;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: var(--flare-size-layout-touch-target-min);
+  height: var(--flare-size-layout-touch-target-min);
   margin: 0;
   padding: 0;
   border: 0;
@@ -300,15 +302,15 @@
   background: transparent;
   box-shadow: none;
 }
+/* Phone: seven 44 keys spread edge to edge across the composer, 20 glyphs (prototype). */
 .composer-studio.composer--phone .composer-toolbar {
   --studio-action-height: var(--flare-size-layout-touch-target-min);
-  --studio-action-glyph: var(--flare-size-icon-size-lg);
+  padding: 0;
 }
 /* Pointer layouts group the tools at the start with a fixed gap and keep send at the end: spreading
    seven keys across a wide row is the phone layout stretched, and it puts each tool far from the next. */
 .composer-studio.composer:not(.composer--phone) .composer-toolbar {
   justify-content: flex-start;
-  gap: var(--flare-size-spacing-xs);
 }
 .composer-studio.composer:not(.composer--phone) .composer-toolbar > .composer-toolbar__send {
   margin-inline-start: auto;
@@ -398,6 +400,20 @@
   color: var(--studio-accent);
 }
 
+/* An open ＋ panel turns the key into a mute ×: the close glyph already says it is open (also under the pointer, so the
+   selector outweighs the hover rule below). */
+.composer-studio.composer .composer-toolbar > .composer-toolbar__more.is-selected:not(:disabled) {
+  color: var(--flare-color-text-secondary);
+}
+
+/* On a pointer layout the key whose panel is open (emoji, ＋, format) sits on the soft fill and keeps its mute glyph
+   (prototype kitTool, C8). Also under the pointer, so the selector outweighs the hover rule below. */
+.composer-studio.composer.composer--panels-above .composer-toolbar > :is(.composer-toolbar__emoji, .composer-toolbar__more, .composer-toolbar__rich).is-selected:not(:disabled) {
+  color: var(--flare-color-text-secondary);
+  /* Outweighs the transparent key base above, which needs !important against naive-ui's own fill. */
+  background: var(--flare-color-bg-hover) !important;
+}
+
 /* 工具行的键只用颜色说话:不垫底色。触屏上 :hover 会在点过之后留在键上,像一块洗不掉
    的方底;按下那一瞬也只换颜色,与一行里其它键保持同一个"重量"。 */
 @media (hover: hover) {
@@ -410,7 +426,8 @@
   color: var(--flare-color-primary-active);
 }
 
-.composer-studio.composer .composer-toolbar button:disabled {
+/* The send key keeps its own idle opacity (.38, FlareComposerSendButton). */
+.composer-studio.composer .composer-toolbar button:disabled:not(.composer-toolbar__send) {
   opacity: var(--flare-opacity-disabled, 0.5);
   cursor: not-allowed;
 }
@@ -474,6 +491,11 @@
 .composer-studio.composer .composer-surface:not(.composer-media-surface) {
   padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm) var(--flare-size-spacing-sm);
 }
+/* 聊天工具 in the phone flow spans the composer's full width under a hairline (prototype kitPop). */
+.composer-studio.composer:not(.composer--panels-above) .composer-more-surface {
+  margin-inline: calc(-1 * var(--flare-size-spacing-2xs));
+  border-block-start: 1px solid var(--flare-component-composer-border);
+}
 
 .composer-studio.composer .composer-mention-menu {
   position: static;
@@ -513,13 +535,15 @@
   display: none;
 }
 
+/* In the phone flow the picker is the lab's dock: full width under a hairline, padding 5 12 8, 44 keys. */
+.composer-studio.composer:not(.composer--panels-above) .composer-media-surface {
+  margin-inline: calc(-1 * var(--flare-size-spacing-2xs));
+  border-block-start: 1px solid var(--flare-component-composer-border);
+}
+
 .composer-studio :deep(.composer-emoji-sticker-panel) {
-  max-height: 260px;
-  /* 原来这里有 28px，是给面板右上角那个关闭「x」让的位；x 去掉之后它就只是一条空白。 */
-  padding-top: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  --emoji-picker-key: var(--flare-size-layout-touch-target-min);
+  padding: 5px var(--flare-size-spacing-md) var(--flare-size-spacing-sm);
 }
 
 /* 表情面板的高度上限。手机上输入区加面板一共吃掉 812 的 44%,消息只剩半屏 ——
@@ -571,16 +595,18 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+/* Desktop (prototype #desktop): a 44 row inside 8 12, text 16 in from the edge, eight 34×36 keys edge to edge. */
 .composer-studio.composer--wide .composer-input-row {
-  min-height: 46px;
-  padding: 11px var(--flare-size-spacing-md);
+  min-height: var(--flare-size-layout-touch-target-min);
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-lg);
 }
 
 .composer-studio.composer--wide .composer-toolbar {
+  --studio-action-height: 36px;
   grid-column: 2;
   width: auto;
-  min-height: 46px;
-  padding: 0 var(--flare-size-spacing-2xs);
+  min-height: var(--flare-size-layout-touch-target-min);
+  padding: 0;
 }
 
 .composer-studio.composer--wide .composer-toolbar > .n-button,
@@ -590,7 +616,6 @@
   width: 34px !important;
   min-width: 34px !important;
   max-width: 34px;
-  height: 36px !important;
 }
 
 .composer-studio.composer--wide .composer-toolbar > .composer-expand {
@@ -640,31 +665,20 @@
 .composer-studio.composer--panels-above .composer-surface:not(.composer-media-surface) {
   padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm) var(--flare-size-spacing-sm);
 }
+/* 聊天工具 (prototype kitPop): 10 around the heading and the grid, in the flow and as a popover. */
+.composer-studio.composer .composer-surface.composer-more-surface {
+  padding: var(--flare-size-spacing-2sm);
+}
 
 .composer-studio.composer--panels-above .composer-media-surface {
   padding: 0;
   overflow: hidden;
 }
 
+/* Under a pointer the picker keeps its own 34 keys and the lab's 10 14 14 padding. */
 .composer-studio.composer--panels-above .composer-media-surface :deep(.composer-emoji-sticker-panel) {
-  /* 与下面 .panel-scroll 的 height 是一对:改一个必须改另一个,否则外壳兜不住内容。 */
-  max-height: min(258px, 40dvh - 2px);
-  padding-top: 0;
-}
-
-.composer-studio.composer--panels-above .composer-media-surface :deep(.panel-scroll) {
-  flex: 1 1 auto;
-  min-height: 0;
-  /* 212 = 3*52 + 2*8 + 上下各 8 的内距:桌面正好三整排,不留半排。 */
-  height: 212px;
-  max-height: none;
-  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-2sm);
-  overflow: auto;
-}
-
-.composer-studio.composer--panels-above .composer-media-surface :deep(.panel-tabbar) {
-  flex: 0 0 auto;
-  padding: 2px var(--flare-size-spacing-2sm);
+  --emoji-picker-key: 34px;
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-2md) var(--flare-size-spacing-2md);
 }
 
 /* An enlarged input on one row keeps its buttons at the bottom, next to where the text ends. */
@@ -672,35 +686,43 @@
   align-self: end;
 }
 
-/* P6-4: on a pointer layout the emoji and "+" panels are popovers over the messages, opened upward from
-   their own key (useComposerPopover measures it): end edges aligned, then clamped into the composer's
-   width. They shrink with a narrow window and with the room above the key. @ stays the strip above. */
+/* P6-4: on a pointer layout the emoji and "+" panels are popovers over the messages, standing 6 clear of the
+   composer's top line (prototype kitPop; 100% stops inside that 1px line). The emoji panel's end edge follows its
+   key (useComposerPopover measures it), clamped into the composer's width. They shrink with a narrow window and
+   with the room above the key. @ stays the strip above. */
 .composer-studio.composer--panels-above .composer-popover {
   --composer-panel-width: var(--flare-size-component-composer-panel-width);
-  inset-block-end: calc(var(--composer-panel-bottom, 100%) + var(--flare-size-spacing-xs));
+  inset-block-end: calc(100% + 1px + var(--flare-size-spacing-2xs));
   inset-inline-start: auto;
   inset-inline-end: clamp(var(--flare-size-spacing-sm), var(--composer-panel-end, 0px), calc(100% - var(--composer-panel-width) - var(--flare-size-spacing-sm)));
   width: min(var(--composer-panel-width), calc(100% - 2 * var(--flare-size-spacing-sm)));
   max-height: calc(var(--composer-panel-room, 40dvh) - 2 * var(--flare-size-spacing-sm));
   border-block-end: 1px solid var(--flare-component-composer-border);
-  border-radius: var(--studio-radius);
-  box-shadow: var(--flare-shadow-lg);
+  /* Prototype kitPop: radius 14, a soft wide shadow, 6 above the composer. */
+  border-radius: var(--flare-size-radius-xl);
+  box-shadow: 0 6px 30px rgba(16, 19, 39, 0.09);
 }
 
+/* The ＋ panel's end edge is 10 in from the composer's (prototype .kitPop{right:10px}), not its key's. */
+.composer-studio.composer--panels-above .composer-more-surface.composer-popover {
+  inset-inline-end: var(--flare-size-spacing-2sm);
+}
+
+/* The lab's emoji popover: 400×372, radius 15 and a deeper shadow than the ＋ panel. */
 .composer-studio.composer--panels-above .composer-media-surface.composer-popover {
   --composer-panel-width: var(--flare-size-component-emoji-panel-width);
   height: min(var(--flare-size-component-emoji-panel-height), calc(var(--composer-panel-room, 40dvh) - 2 * var(--flare-size-spacing-sm)));
   max-height: none;
+  border-radius: 15px;
+  box-shadow: 0 8px 32px rgba(23, 16, 59, 0.12), 0 1px 4px rgba(37, 32, 69, 0.035);
 }
 
 .composer-studio.composer--panels-above .composer-media-surface.composer-popover :deep(.composer-emoji-sticker-panel) {
   height: 100%;
-  max-height: none;
-  border-top: 0;
 }
 
 .composer-studio.composer--panels-above .composer-media-surface.composer-popover :deep(.panel-scroll) {
-  height: auto;
+  max-height: none;
 }
 
 .composer.composer-studio.composer--wide.composer--input-expanded .composer-editor-area {

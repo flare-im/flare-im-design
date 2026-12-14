@@ -1,0 +1,69 @@
+import Foundation
+
+/// One bounded, decoded photo per URL across conversation rows, headers and messages.
+/// The kit's ImageIO decoder makes an oriented first-frame thumbnail off the UI actor.
+@MainActor
+final class AvatarImageLoader {
+    @MainActor
+    final class Photo {
+        let url: URL
+        let image: FlarePlatformImage
+
+        init(url: URL, image: FlarePlatformImage) {
+            self.url = url
+            self.image = image
+        }
+    }
+
+    static let shared = AvatarImageLoader()
+    private let photos = NSCache<NSURL, Photo>()
+    private var pending: [URL: Task<Photo?, Error>] = [:]
+    private let download: @MainActor (URL) async throws -> Data
+
+    init(download: @escaping @MainActor (URL) async throws -> Data = flareLoadAnimatedData) {
+        self.download = download
+        photos.countLimit = 256
+        photos.totalCostLimit = 24 * 1024 * 1024
+    }
+
+    func cached(_ url: URL) -> Photo? {
+        photos.object(forKey: url as NSURL)
+    }
+
+    func photo(for url: URL) async -> Photo? {
+        for attempt in 0...2 {
+            guard !Task.isCancelled else { return nil }
+            if let photo = cached(url) { return photo }
+            do {
+                let photo = try await request(url).value
+                return Task.isCancelled ? nil : photo
+            } catch {
+                // A transport cancellation can leave a visible row mounted. A
+                // disappeared row, an HTTP error or a bad image never retries.
+                guard attempt < 2, !Task.isCancelled,
+                      error is CancellationError || (error as? URLError)?.code == .cancelled else { return nil }
+                do { try await Task.sleep(for: .milliseconds(50 << attempt)) }
+                catch { return nil }
+            }
+        }
+        return nil
+    }
+
+    /// The request belongs to the URL. Recycling one row must not cancel a
+    /// download that other rows are still awaiting.
+    private func request(_ url: URL) -> Task<Photo?, Error> {
+        if let task = pending[url] { return task }
+        let task = Task<Photo?, Error> {
+            defer { pending[url] = nil }
+            let data = try await download(url)
+            guard let image = await flareDecodeAnimatedDataAsync(data, firstFrameOnly: true)?.frames.first else {
+                return nil
+            }
+            let photo = Photo(url: url, image: image)
+            photos.setObject(photo, forKey: url as NSURL, cost: Int(image.size.width * image.size.height) * 4)
+            return photo
+        }
+        pending[url] = task
+        return task
+    }
+}

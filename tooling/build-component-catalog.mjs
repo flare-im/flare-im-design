@@ -50,7 +50,7 @@ const customActionComponents = new Set([
   "ConversationHeader",
 ]);
 const customContentComponents = new Set([
-  "AppLayout", "MobileAppShell", "DesktopAppShell", "AppShell", "ResponsiveLayout",
+  "AppLayout", "MobileAppShell", "DesktopAppShell", "AppShell", "ResponsiveLayout", "AuthShell",
   "ConversationWorkspace", "ConversationListContainer", "MessageContentView", "MessageBubble",
   "MessageList", "Composer", "ContactsWorkspace", "GroupWorkspace", "SearchWorkspace",
   "MediaWorkspace", "CallWorkspace", "SettingsWorkspace", "SavedMessagesWorkspace", "IMAppKit",
@@ -58,7 +58,7 @@ const customContentComponents = new Set([
 ]);
 const slotComponents = new Set([
   ...customContentComponents,
-  "EmptyState", "StatusBanner", "SearchResults", "SearchPanel", "ConversationList",
+  "EmptyState", "StatusBanner", "SearchResults", "SearchPanel", "ConversationList", "Input",
   "ContactList", "GroupList", "CommandPalette",
   "ConversationHeader", "DataTable", "PermissionTree", "FilterBar", "DescriptionList",
 ]);
@@ -69,7 +69,7 @@ const capabilityComponents = new Set([
   "MemberRoleSheet", "CallControls", "ScreenShare",
 ]);
 const responsiveComponents = new Set([
-  "AppLayout", "MobileAppShell", "DesktopAppShell", "AppShell", "ResponsiveLayout",
+  "AppLayout", "MobileAppShell", "DesktopAppShell", "AppShell", "ResponsiveLayout", "AuthShell",
   "ScreenHeader", "ConversationWorkspace", "AdaptiveNavigation", "CommandPalette",
   "SearchPanel", "ConversationList", "ConversationRow", "ConversationDetails",
   "StartConversationDialog", "ForwardPicker", "ConversationActionSheet", "MessageBubble",

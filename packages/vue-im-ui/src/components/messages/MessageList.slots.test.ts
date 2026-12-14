@@ -26,33 +26,34 @@ function mountList(props: Record<string, unknown>, slots: Record<string, (scope?
 const timeline = [message("1", "ivy", 0), message("2", "me", 1), message("3", "ivy", 2), message("4", "me", 3), message("5", "ivy", 4)];
 
 describe("MessageList timeline slots", () => {
-  it("draws the unread divider above the first unread message and counts messages from others", () => {
+  it("draws the unread divider above the first unread message, with no count", () => {
     const host = mountList({ messages: timeline, unreadFromId: "server-3" });
     const divider = host.get(".flare-unread-divider");
     expect(divider.attributes("role")).toBe("separator");
-    expect(divider.text()).toContain("2");
+    expect(divider.text()).toBe("New messages");
     const texts = host.get(".message-list-content").text();
     expect(texts.indexOf("message 2")).toBeLessThan(texts.indexOf(divider.text()));
     expect(texts.indexOf(divider.text())).toBeLessThan(texts.indexOf("message 3"));
     host.unmount();
   });
 
-  it("starts a new sender run below the divider", () => {
-    const run = [message("1", "ivy", 0), message("2", "ivy", 1), message("3", "ivy", 2)];
-    const host = mountList({ messages: run, unreadFromId: "server-2" });
-    const positions = host.findAllComponents({ name: "MessageBubble" }).map((bubble) => bubble.props("groupPosition"));
-    expect(positions).toEqual(["single", "first", "last"]);
+  it("gives every message its own avatar, the viewer's on the trailing side", () => {
+    const run = [message("1", "ivy", 0), message("2", "ivy", 1), message("3", "me", 2), message("4", "me", 3)];
+    const host = mountList({ messages: run });
+    const rows = host.findAllComponents({ name: "MessageBubble" }).map((bubble) => bubble.props("rowPresentation"));
+    expect(rows.map((row) => [row.showAvatar, row.avatarPlacement, row.tail])).toEqual([
+      [true, "leading", true], [true, "leading", true], [true, "trailing", true], [true, "trailing", true],
+    ]);
+    expect(host.findAll(".message-avatar")).toHaveLength(4);
     host.unmount();
   });
 
-  it("starts a new sender run after a date separator", () => {
+  it("draws a date label where the local day changes", () => {
     // Two messages from the same sender one minute apart, on either side of local midnight.
     const lateNight = new Date(2025, 0, 14, 23, 59, 30).getTime();
     const at = (id: string, ts: number): MessageLike => ({ ...message(id, "ivy", 0), createdAt: ts, clientCreatedAt: ts, timelineSortTs: ts });
     const host = mountList({ messages: [at("1", lateNight), at("2", lateNight + 60_000)] });
-    expect(host.findAll(".flare-date-pill, .im-date-pill, [data-date-pill]").length + host.findAllComponents({ name: "FlareDatePill" }).length).toBeGreaterThan(0);
-    const positions = host.findAllComponents({ name: "MessageBubble" }).map((bubble) => bubble.props("groupPosition"));
-    expect(positions).toEqual(["single", "single"]);
+    expect(host.findAllComponents({ name: "FlareDatePill" })).toHaveLength(2);
     host.unmount();
   });
 
@@ -62,9 +63,9 @@ describe("MessageList timeline slots", () => {
     none.unmount();
     const custom = mountList(
       { messages: timeline, unreadFromId: "server-5" },
-      { "unread-divider": (scope) => h("p", { class: "host-divider" }, `new ${scope?.count}`) },
+      { "unread-divider": () => h("p", { class: "host-divider" }, "new") },
     );
-    expect(custom.get(".host-divider").text()).toBe("new 1");
+    expect(custom.get(".host-divider").text()).toBe("new");
     expect(custom.find(".flare-unread-divider").exists()).toBe(false);
     custom.unmount();
   });

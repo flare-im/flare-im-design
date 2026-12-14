@@ -18,6 +18,7 @@ public struct QRCardView: View {
     private let subtitle: String?
     private let avatarURL: String?
     private let qrPayload: String?
+    private let hint: String?
     private let phase: String
     private let refreshInMs: Double?
     private let onRefresh: (() -> Void)?
@@ -28,8 +29,11 @@ public struct QRCardView: View {
     @Environment(\.flareStrings) private var strings
     @State private var cache = FlareQRCodeCache()
 
-    public init(name: String, subtitle: String? = nil, avatarURL: String? = nil, qrPayload: String? = nil, phase: String = "ready", refreshInMs: Double? = nil, onRefresh: (() -> Void)? = nil, onSave: (() -> Void)? = nil, onShare: (() -> Void)? = nil) {
+    public init(name: String, subtitle: String? = nil, avatarURL: String? = nil, qrPayload: String? = nil,
+                hint: String? = nil, phase: String = "ready", refreshInMs: Double? = nil,
+                onRefresh: (() -> Void)? = nil, onSave: (() -> Void)? = nil, onShare: (() -> Void)? = nil) {
         self.name = name; self.subtitle = subtitle; self.avatarURL = avatarURL; self.qrPayload = qrPayload
+        self.hint = hint
         self.phase = phase; self.refreshInMs = refreshInMs; self.onRefresh = onRefresh; self.onSave = onSave; self.onShare = onShare
     }
 
@@ -54,7 +58,7 @@ public struct QRCardView: View {
                 .padding(.top, 4)
 
             if code != nil {
-                Text(strings.scanToAddMe).font(.system(size: 12)).foregroundColor(colors.textTertiary)
+                Text(hint ?? strings.qrCardHint).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
                     .frame(maxWidth: .infinity)
             }
             HStack(spacing: 0) {
@@ -69,7 +73,7 @@ public struct QRCardView: View {
         // The shadow belongs to the card shape only: on the whole stack it would also blur
         // behind the code's modules and grey its light ground.
         .background(RoundedRectangle(cornerRadius: 16).fill(colors.bgPrimary)
-            .shadow(color: Color.black.opacity(0.14), radius: 24, y: 10)
+            .shadow(color: Color.black.opacity(0.16), radius: 14, y: 12)
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(colors.borderPrimary, lineWidth: 1)))
     }
 

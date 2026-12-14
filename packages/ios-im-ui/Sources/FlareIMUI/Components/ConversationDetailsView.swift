@@ -137,79 +137,60 @@ public struct ConversationDetailsView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        List {
-            Section {
-                VStack(spacing: FlareSizes.spacingSm) {
-                    AvatarView(userId: conversation.id, displayName: conversation.title,
-                               avatarURL: conversation.avatarURL, size: 64)
-                    Text(conversation.title)
-                        .font(.system(size: FlareSizes.fontSize4xl, weight: .semibold))
-                        .foregroundColor(colors.textPrimary)
-                    if conversation.kind == .group, let n = conversation.memberCount {
-                        Text(strings.memberCount(n))
-                            .font(.system(size: FlareSizes.fontSizeSm))
-                            .foregroundColor(colors.textTertiary)
-                    }
-                    if let text = connectionText, !text.isEmpty {
-                        HStack(spacing: FlareSizes.spacingSm) {
-                            Circle().fill(toneColor(colors)).frame(width: 8, height: 8)
-                            Text(text).font(.system(size: FlareSizes.fontSizeMd))
-                                .foregroundColor(colors.textSecondary)
-                        }
-                    }
+        ScrollView {
+            VStack(spacing: 0) {
+                FlareSectionTitle(title: conversation.title)
+                if conversation.kind == .group, let count = conversation.memberCount {
+                    FlareSectionTitle(title: strings.memberCount(count))
                 }
-                .frame(maxWidth: .infinity)
-                .listRowSeparator(.hidden)
-            }
-
-            if let count = messageCount {
-                Section {
-                    HStack {
-                        Text(copy.messages).foregroundColor(colors.textSecondary)
-                        Spacer()
-                        Text("\(count)").foregroundColor(colors.textPrimary)
+                if let text = connectionText, !text.isEmpty {
+                    HStack(spacing: FlareSizes.spacingSm) {
+                        Circle().fill(toneColor(colors)).frame(width: 8, height: 8)
+                        Text(text).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
                     }
+                    .padding(.horizontal, FlareSizes.controlPadXMd)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-            }
-
-            Section {
-                if onMute != nil {
-                    Toggle(isOn: Binding(get: { muted }, set: { muted = $0; onMute?($0) })) {
-                        Label(copy.mute, systemImage: "bell.slash")
+                SettingsListView(sections: [.init(items: rows)], onToggle: { row, value in
+                    switch row.key {
+                    case "mute": muted = value; onMute?(value)
+                    case "pin": pinned = value; onPin?(value)
+                    default: break
                     }
-                    .toggleStyle(FlareSwitchStyle(size: .sm, fillsRow: true))
-                }
-                if onPin != nil {
-                    Toggle(isOn: Binding(get: { pinned }, set: { pinned = $0; onPin?($0) })) {
-                        Label(copy.pin, systemImage: "pin")
+                }, onSelect: { row in
+                    switch row.key {
+                    case "read": onMarkRead?()
+                    case "mark-unread": onMarkUnread?()
+                    case "refresh": onSync?()
+                    case "archive", "unarchive": onArchive?()
+                    case "clear-history": onClearHistory?()
+                    case "delete": onDelete?()
+                    default: break
                     }
-                    .toggleStyle(FlareSwitchStyle(size: .sm, fillsRow: true))
-                }
+                }, scrollable: false)
             }
-
-            Section {
-                if let onMarkRead { row(copy.markRead, flareIconSymbol("read"), onMarkRead, colors) }
-                if let onMarkUnread { row(copy.markUnread, flareIconSymbol("mark-unread"), onMarkUnread, colors) }
-                if let onSync { row(copy.sync, "arrow.triangle.2.circlepath", onSync, colors) }
-            }
-
-            Section {
-                if let onArchive {
-                    row(conversation.archived ? copy.unarchive : copy.archive,
-                        flareIconSymbol(conversation.archived ? "unarchive" : "archive"), onArchive, colors)
-                }
-                if let onClearHistory { row(copy.clearHistory, flareIconSymbol("clear-history"), onClearHistory, colors) }
-                if let onDelete { row(copy.delete, flareIconSymbol("delete"), onDelete, colors, danger: true) }
-            }
+            .frame(maxWidth: FlareSizes.readableWidth)
         }
+        .background(colors.bgPrimary)
     }
 
-    private func row(_ title: String, _ icon: String, _ action: @escaping () -> Void,
-                     _ colors: FlareColors, danger: Bool = false) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: icon)
-                .foregroundColor(danger ? colors.errorText : colors.textPrimary)
+    private var rows: [FlareSettingsItem] {
+        var rows = [FlareSettingsItem]()
+        if let count = messageCount {
+            rows.append(.init(key: "messages", label: copy.messages, icon: "chats", kind: .value, detail: String(count)))
         }
+        if onMute != nil { rows.append(.init(key: "mute", label: copy.mute, icon: "mute", kind: .toggle, value: muted)) }
+        if onPin != nil { rows.append(.init(key: "pin", label: copy.pin, icon: "pin", kind: .toggle, value: pinned)) }
+        if onMarkRead != nil { rows.append(.init(key: "read", label: copy.markRead, icon: "read", kind: .action)) }
+        if onMarkUnread != nil { rows.append(.init(key: "mark-unread", label: copy.markUnread, icon: "mark-unread", kind: .action)) }
+        if onSync != nil { rows.append(.init(key: "refresh", label: copy.sync, icon: "refresh", kind: .action)) }
+        if onArchive != nil {
+            let key = conversation.archived ? "unarchive" : "archive"
+            rows.append(.init(key: key, label: conversation.archived ? copy.unarchive : copy.archive, icon: key, kind: .action))
+        }
+        if onClearHistory != nil { rows.append(.init(key: "clear-history", label: copy.clearHistory, icon: "clear-history", kind: .action)) }
+        if onDelete != nil { rows.append(.init(key: "delete", label: copy.delete, icon: "delete", kind: .action, danger: true)) }
+        return rows
     }
 
     private func toneColor(_ colors: FlareColors) -> Color {

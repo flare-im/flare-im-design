@@ -72,7 +72,7 @@ struct MessagePointerMenu: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         ActionMenuSurface.sheet(actions.sections, label: strings.messageActionSheetLabel,
-                                                colors: colors, width: width) { item in
+                                                colors: colors, layout: .message, width: width) { item in
                             command(item, colors)
                         }
                     }
@@ -102,7 +102,8 @@ struct MessagePointerMenu: View {
     }
 
     private func command(_ item: FlareActionItem, _ colors: FlareColors) -> some View {
-        ActionMenuSurface.row(item, colors, submenu: item.id == MessagePointerActions.reactionsID) {
+        ActionMenuSurface.row(item, colors, layout: .message, submenu: item.id == MessagePointerActions.reactionsID,
+                              highlighted: highlighted == item.id) {
             select(item.id)
         }
         .preference(key: MessageMenuItemsKey.self, value: [item])

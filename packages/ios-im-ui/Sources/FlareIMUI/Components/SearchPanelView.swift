@@ -37,13 +37,11 @@ public struct FlareSearchSnapshot {
 
 /// Composes input, filters and recovery. Hosts own queries and latest-request arbitration.
 ///
-/// The Vue kit's `FlareSearchPanel`: the field, then ONE row — the types as ``FilterTabsView`` tabs (scrolling, never
-/// wrapping) and the time range as a trailing capsule that opens an ``ActionMenuView`` — then the results. Typing
-/// searches after a 300 ms pause; Return, clearing, a type or a time range at once. Nothing typed, the first type and
-/// no time range is idle: the idle line and no search. `layout: .page` is the panel as a whole screen: the field and
-/// the row stay put over a hairline and only the results scroll.
+/// Global search uses a phone page or a rail palette. Both keep the field and scopes above
+/// the results, with recent conversations and shortcuts while the query is blank.
+/// Conversation search also allows a type or time range without a keyword.
 public struct SearchPanelView: View {
-    public enum Layout: Sendable { case inline, page }
+    public enum Layout: Sendable { case inline, page, palette }
     private let snapshot: FlareSearchSnapshot
     private let filters: [String: String]
     private let onSearch: (FlareSearchCriteria) -> Void
@@ -58,7 +56,6 @@ public struct SearchPanelView: View {
     private let layout: Layout
     /// Puts the caret in the field when the panel opens.
     private let autofocus: Bool
-    private let requireQuery: Bool
     private let showsCancel: Bool
     private let onCancel: (() -> Void)?
     private let global: FlareGlobalSearchPage?
@@ -84,14 +81,14 @@ public struct SearchPanelView: View {
                 searchText: String? = nil, idleText: String? = nil,
                 timeRanges: [FlareSearchRangeOption] = [], timeRangeText: String? = nil,
                 filterOrder: [String]? = nil, layout: Layout = .inline, autofocus: Bool = false,
-                requireQuery: Bool = false, global: FlareGlobalSearchPage? = nil,
+                global: FlareGlobalSearchPage? = nil,
                 showsCancel: Bool = true, onCancel: (() -> Void)? = nil) {
         self.showsCancel = showsCancel
         self.global = global
         _selection = State(initialValue: global?.position.selection)
         self.timeRanges = timeRanges; self.timeRangeTextValue = timeRangeText; self.filterOrder = filterOrder
         self.layout = layout; self.autofocus = autofocus
-        self.requireQuery = requireQuery; self.onCancel = onCancel
+        self.onCancel = onCancel
         _fromTime = State(initialValue: snapshot.criteria.fromTime); _toTime = State(initialValue: snapshot.criteria.toTime)
         self.snapshot = snapshot; self.filters = filters; self.onSearch = onSearch
         self.onOpen = onOpen; self.onViewAll = onViewAll
@@ -111,21 +108,32 @@ public struct SearchPanelView: View {
                             fromTime: fromTime, toTime: toTime)
     }
     private func isIdle(_ criteria: FlareSearchCriteria) -> Bool {
-        criteria.query.isEmpty && (global != nil || requireQuery
+        criteria.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (global != nil
             || ((criteria.filterId.isEmpty || criteria.filterId == filterIds.first)
                 && criteria.fromTime == nil && criteria.toTime == nil))
     }
     private var waiting: Bool { !isIdle(submitted) && (snapshot.criteria != submitted || snapshot.state == .loading) }
 
-    private var recent: [String] {
-        guard isIdle(submitted), let layout = global?.layout else { return [] }
-        return layout.sections.first(where: { $0.kind == .recent })?.ids ?? []
+    private var resultGroups: [SearchResultGroup] {
+        snapshot.groups + (global?.directory?.groups ?? [])
     }
 
     private var rows: [SearchRow] {
-        guard global != nil, !composing, !editing, draft == submitted, !waiting else { return [] }
-        if isIdle(submitted) { return SearchRow.rows(recent: recent, groups: [], lookup: false) }
-        return SearchRow.rows(recent: [], groups: snapshot.groups, lookup: global?.layout.lookup == true)
+        guard let global, !composing, !editing, draft == submitted, !waiting else { return [] }
+        return SearchRow.rows(recent: global.conversations.map(\.id), quickAccess: global.layout.quickAccess,
+                              services: global.onServices != nil, groups: resultGroups,
+                              lookup: global.layout.lookup && global.directory == nil)
+    }
+
+    private var activeRow: SearchRow? {
+        SearchRow.selected(selection, in: rows, palette: layout == .palette)
+    }
+
+    private var presentation: SearchResultPresentation {
+        let hover: (SearchRow) -> Void = { row in selection = row }
+        return SearchResultPresentation(palette: layout == .palette, conversationSearch: global == nil,
+                                        selection: activeRow,
+                                        hover: layout == .palette ? hover : nil)
     }
 
     private var input: Binding<String> {
@@ -142,7 +150,7 @@ public struct SearchPanelView: View {
 
     private var keyboard: FlareSearchKeyboard {
         let move: (Int) -> Void = { direction in
-            selection = SearchRow.move(direction, from: selection, in: rows)
+            selection = SearchRow.move(direction, from: activeRow, in: rows)
         }
         return FlareSearchKeyboard(autofocus: autofocus, onMove: global == nil ? nil : move,
                                    onEscape: onCancel, onCompositionChange: { active in
@@ -155,23 +163,27 @@ public struct SearchPanelView: View {
         })
     }
 
-    private func pickRecent(_ term: String) {
-        query = term
-        submit()
+    private func pick(_ row: SearchRow) {
+        guard let global else { return }
+        selection = row
+        global.position.selection = row
+        switch row {
+        case .recent(let id): global.onRecent(id)
+        case .addFriend: global.onAddFriend()
+        case .services: global.onServices?()
+        case .lookup: global.onLookup(submitted.query)
+        case .hit(let kind, let id):
+            if let item = resultGroups.lazy.flatMap(\.items).first(where: { $0.kind == kind && $0.id == id }) {
+                onOpen?(item)
+            }
+        }
     }
 
     private func enter() {
         guard !composing else { return }
-        guard global != nil, draft == submitted, !editing else { submit(); return }
-        switch SearchRow.target(selection, in: rows) {
-        case .recent(let term): pickRecent(term)
-        case .hit(let kind, let id):
-            if let item = snapshot.groups.first(where: { $0.kind == kind })?.items.first(where: { $0.id == id }) {
-                onOpen?(item)
-            }
-        case .lookup: global?.onLookup(submitted.query)
-        case nil: submit()
-        }
+        guard layout == .palette, global != nil, draft == submitted, !editing,
+              let target = SearchRow.target(activeRow, in: rows) else { submit(); return }
+        pick(target)
     }
 
     private func submit() {
@@ -194,15 +206,16 @@ public struct SearchPanelView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         Group {
-            if layout == .page {
+            if layout != .inline {
                 VStack(spacing: 0) {
-                    head(colors)
-                        .padding(.horizontal, FlareSizes.spacingLg)
-                        .padding(.vertical, FlareSizes.spacingSm)
-                    Rectangle().fill(colors.borderSecondary).frame(height: 1)
                     if let global {
+                        globalHead(colors)
                         globalResults(global.position, colors: colors)
                     } else {
+                        head(colors)
+                            .padding(.horizontal, FlareSizes.spacingLg)
+                            .padding(.vertical, FlareSizes.spacingSm)
+                        Rectangle().fill(colors.borderPrimary).frame(height: 1)
                         ScrollView { content(colors, gutter: FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm) }
                     }
                 }
@@ -214,7 +227,7 @@ public struct SearchPanelView: View {
                 }
             }
         }
-        .environment(\.searchSelection, selection)
+        .environment(\.searchPresentation, presentation)
         .onChange(of: waiting) { loading in
             if !loading, !isIdle(submitted), snapshot.state == .success { retainsResults = true }
         }
@@ -233,7 +246,9 @@ public struct SearchPanelView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     content(colors, gutter: FlareSizes.spacingLg)
-                        .padding(.vertical, FlareSizes.spacingSm)
+                        .padding(.horizontal, layout == .palette ? 9 : 0)
+                        .padding(.top, layout == .palette ? 4 : 0)
+                        .padding(.bottom, FlareSizes.spacingMd)
                         .background {
                             GeometryReader { stack in
                                 let y = stack.frame(in: .named(position.space)).minY
@@ -256,6 +271,28 @@ public struct SearchPanelView: View {
                     if let target { proxy.scrollTo(target) }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func globalHead(_ colors: FlareColors) -> some View {
+        if layout == .page {
+            FlarePageHeader(title: appStrings.searchTitle, back: onCancel, backDisabled: false, actions: EmptyView())
+        }
+        let palette = layout == .palette
+        SearchBarView(text: input, placeholder: searchText, loading: waiting,
+                      appearance: palette ? .palette : .filled, committedOnly: true, keyboard: keyboard,
+                      onSubmit: enter)
+            .padding(.horizontal, palette ? 0 : FlareSizes.spacingLg)
+            .padding(.top, palette ? 8 : FlareSizes.spacing2md)
+            .padding(.bottom, palette ? 4 : FlareSizes.spacingMd)
+            .overlay(alignment: .bottom) {
+                if palette { Rectangle().fill(colors.primaryText.opacity(0.18)).frame(height: 1) }
+            }
+        if filterIds.count > 1 {
+            FilterTabsView(options: filterIds.map { FlareFilterTabOption(value: $0, label: filters[$0] ?? $0) },
+                           selection: $filter, enabled: !composing, appearance: palette ? .palette : .search,
+                           onChange: { _ in submit() })
         }
     }
 
@@ -313,14 +350,10 @@ public struct SearchPanelView: View {
     @ViewBuilder
     private func content(_ colors: FlareColors, gutter: CGFloat) -> some View {
         if editing {
-            status(strings.searchSearching, colors, gutter: gutter)
+            loading(colors, gutter: gutter)
         } else if isIdle(submitted) {
-            if let global, !recent.isEmpty {
-                RecentSearchesView(items: recent, gutter: gutter, onPick: pickRecent, onClear: {
-                    selection = nil
-                    global.onClearRecent()
-                })
-                .disabled(composing)
+            if let global, global.layout.quickAccess {
+                quickAccess(global).disabled(composing)
             } else {
                 status(idleText, colors, gutter: gutter)
             }
@@ -330,42 +363,81 @@ public struct SearchPanelView: View {
                 .opacity(FlareOpacity.muted)
                 .disabled(composing)
         } else if snapshot.criteria != submitted || snapshot.state == .loading {
-            status(strings.searchSearching, colors, gutter: gutter)
+            loading(colors, gutter: gutter)
         } else if snapshot.state == .failure {
             StatusBannerView(text: snapshot.error ?? idleText, tone: .danger, actionText: strings.retry,
                              onAction: { onSearch(submitted) })
                 .padding(.horizontal, gutter)
         } else if snapshot.state == .success {
-            VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
+            VStack(alignment: .leading, spacing: 0) {
                 if let warning = snapshot.warning {
                     StatusBannerView(text: warning, tone: .warning, actionText: strings.retry,
                                      onAction: { onSearch(submitted) })
                         .padding(.horizontal, gutter)
                 }
-                if global?.layout.localEmpty == true {
+                if global?.layout.localEmpty == true && (global?.directory == nil || global?.directory?.state == .loading) {
                     status(appStrings.searchLocalOnly, colors, gutter: gutter)
-                } else {
+                } else if global?.layout.localEmpty != true {
                     SearchResultsView(groups: snapshot.groups, query: submitted.query, onOpen: { item in
-                        if global != nil { selection = .hit(item.kind, item.id) }
-                        onOpen?(item)
-                    }, onViewAll: onViewAll)
+                        if global != nil { pick(.hit(item.kind, item.id)) }
+                        else { onOpen?(item) }
+                    }, onViewAll: viewAll)
                     .disabled(composing)
                 }
-                if let global, global.layout.lookup {
-                    ButtonView(label: appStrings.searchLookupRemote, variant: .quiet, block: true, icon: "search",
-                               maintainTouchTarget: true) {
-                        selection = .lookup
-                        global.position.selection = .lookup
-                        global.onLookup(submitted.query)
+                if let global, let directory = global.directory {
+                    if directory.state == .loading {
+                        loading(colors, gutter: gutter)
+                    } else if let error = directory.error {
+                        StatusBannerView(text: error, tone: .danger, actionText: strings.retry,
+                                         onAction: { global.onLookup(submitted.query) })
+                            .padding(.horizontal, gutter)
+                    } else if !global.layout.localEmpty && directory.groups.allSatisfy({ $0.items.isEmpty }) {
+                        status(strings.noResults, colors, gutter: gutter)
+                    } else {
+                        SearchResultsView(groups: directory.groups, query: submitted.query,
+                                          onOpen: { pick(.hit($0.kind, $0.id)) })
+                            .disabled(composing)
                     }
-                    .searchRow(.lookup, selection: selection, colors: colors)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, gutter)
-                    .disabled(composing)
+                } else if let global, global.layout.lookup {
+                    SearchResultRowView(row: .lookup, title: appStrings.searchLookupRemote,
+                                        subtitle: appStrings.searchLookupRemoteHint, open: { pick(.lookup) })
+                        .disabled(composing)
                 }
             }
         } else {
             status(idleText, colors, gutter: gutter)
+        }
+    }
+
+    private func viewAll(_ kind: SearchResultKind) {
+        guard global != nil else { onViewAll?(kind); return }
+        filter = kind.rawValue
+        submit()
+    }
+
+    @ViewBuilder private func loading(_ colors: FlareColors, gutter: CGFloat) -> some View {
+        if global != nil {
+            EmptyStateView(title: appStrings.addFriendSearching, loading: true)
+                .frame(maxWidth: .infinity)
+        } else {
+            status(strings.searchSearching, colors, gutter: gutter)
+        }
+    }
+
+    private func quickAccess(_ global: FlareGlobalSearchPage) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !global.conversations.isEmpty {
+                SearchGroupHeading(label: appStrings.searchRecentConversations)
+                ForEach(global.conversations) { row in
+                    SearchResultRowView(row: .recent(row.id), title: row.title, avatarURL: row.avatarURL,
+                                        group: row.kind == .group, open: { pick(.recent(row.id)) })
+                }
+            }
+            SearchGroupHeading(label: appStrings.searchQuickAccess)
+            SearchResultRowView(row: .addFriend, title: appStrings.shellAddFriend, open: { pick(.addFriend) })
+            if global.onServices != nil {
+                SearchResultRowView(row: .services, title: appStrings.meServiceCenter, open: { pick(.services) })
+            }
         }
     }
 

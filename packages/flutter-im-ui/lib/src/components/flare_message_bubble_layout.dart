@@ -17,12 +17,12 @@ class _HoverToolbar extends StatelessWidget {
   final VoidCallback? onReply;
   final ValueChanged<Offset>? onMore;
 
-  static Size sizeFor(int actionCount) => Size(
-    actionCount * FlareSizes.controlHeightSm +
-        math.max(0, actionCount - 1) * 2 +
-        FlareSizes.spacingXs,
-    FlareSizes.controlHeightSm + FlareSizes.spacingXs,
-  );
+  /// The prototype's 34 square keys in a box 1 wider on each side (three
+  /// keys: 104 × 36).
+  static const double _key = 34;
+
+  static Size sizeFor(int actionCount) =>
+      Size(actionCount * _key + 2, _key + 2);
 
   static Offset _anchorOf(BuildContext context) {
     final box = context.findRenderObject();
@@ -48,17 +48,16 @@ class _HoverToolbar extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.bgElevated,
           borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-          border: Border.all(color: colors.borderSecondary),
+          border: Border.all(color: colors.borderPrimary),
           boxShadow: FlareShadows.of(Theme.of(context).brightness).card,
         ),
         child: Padding(
-          padding: const EdgeInsets.all(FlareSizes.spacingXs / 2),
+          padding: const EdgeInsets.all(1),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 2,
             children: [
               if (onReact != null)
-                key('emoji', strings.addReaction, (context) async {
+                key('smile', strings.addReaction, (context) async {
                   final box = context.findRenderObject() as RenderBox?;
                   final picked = await FlareMessageReactionPicker.show(
                     context,
@@ -131,7 +130,7 @@ class _ToolbarButtonState extends State<_ToolbarButton> {
             : null,
       ),
       child: SizedBox.square(
-        dimension: FlareSizes.controlHeightSm,
+        dimension: _HoverToolbar._key,
         child: FlareIconButton(
           icon: widget.icon,
           semanticLabel: widget.label,
@@ -143,8 +142,8 @@ class _ToolbarButtonState extends State<_ToolbarButton> {
   );
 }
 
-/// Centred notice line for system lines, recall and delete notices: no
-/// avatar, name, status, menu or selection.
+/// Centred notice line for system lines, recall and delete notices: plain
+/// caption text with no pill, and no avatar, name, status, menu or selection.
 class _NoticeLine extends StatelessWidget {
   const _NoticeLine(this.text);
 
@@ -152,26 +151,18 @@ class _NoticeLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: FlareSizes.spacingSm),
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FlareSizes.spacingMd,
-            vertical: FlareSizes.spacingXs,
-          ),
-          decoration: BoxDecoration(
-            color: colors.bgTertiary,
-            borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-          ),
-          child: Text(
-            text,
-            style: TextStyle(
-              color: colors.textTertiary,
-              fontSize: FlareSizes.fontSizeSm,
-            ),
-          ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: FlareSizes.spacingLg,
+        vertical: FlareSizes.spacingSm,
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: FlareColors.of(context).messageMetaForeground,
+          fontSize: FlareSizes.fontSizeSm,
+          height: FlareSizes.lineHeightNormal,
         ),
       ),
     );

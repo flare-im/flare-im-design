@@ -5,7 +5,7 @@ import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Grouping, row presentation and date pills against the shared
+/// Row presentation, date labels and the unread divider against the shared
 /// spec/message-grouping-vectors.json (the Vue, SwiftUI and Compose kits read
 /// the same file).
 void main() {
@@ -16,19 +16,13 @@ void main() {
           as Map<String, dynamic>;
   final nowMs = table['nowMs'] as int;
   final offset = table['utcOffsetMinutes'] as int;
-  final gap = table['timeGapMs'] as int;
-
-  test('the gap is the kit\'s', () {
-    expect(flareMessageGroupGapMs, gap);
-  });
 
   Map<String, Object?> rowFact(FlareTimelineRow row) => switch (row) {
     FlareTimelineDateRow r => {'kind': 'date', 'label': r.label.name},
-    FlareTimelineUnreadRow r => {'kind': 'unread', 'count': r.count},
+    FlareTimelineUnreadRow() => {'kind': 'unread'},
     FlareTimelineMessageRow r => {
       'kind': 'message',
       'id': r.id,
-      'position': r.position.name,
       'showAvatar': r.presentation.showAvatar,
       'showSenderName': r.presentation.showSenderName,
       'reserveAvatarSpace': r.presentation.reserveAvatarSpace,
@@ -55,7 +49,7 @@ void main() {
         groupConversation: v['conversationKind'] == 'group',
         unreadFromId: v['unreadFromId'] as String?,
         showIncomingAvatar: options['showIncomingAvatar'] as bool? ?? true,
-        showSelfAvatar: options['showSelfAvatar'] as bool? ?? false,
+        showSelfAvatar: options['showSelfAvatar'] as bool? ?? true,
         showGroupSenderName: options['showGroupSenderName'] as bool? ?? true,
         nowMs: nowMs,
         utcOffsetMinutes: offset,
@@ -64,9 +58,11 @@ void main() {
     });
   }
 
-  // The list draws what the rules say: the tail only on a bubble ending its
-  // run, and a date pill whose ground differs from the timeline canvas.
-  testWidgets('the date pill stands off the timeline canvas', (tester) async {
+  // The list draws what the rules say: plain date text and a tail on every
+  // bubble, with the avatar and the name on each row.
+  testWidgets('the date label is plain caption text with no fill', (
+    tester,
+  ) async {
     for (final colors in [FlareColors.light, FlareColors.dark]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -76,20 +72,20 @@ void main() {
           ),
         ),
       );
-      final pill = tester.widget<Container>(
+      expect(
         find.descendant(
           of: find.byType(FlareDatePill),
-          matching: find.byType(Container),
+          matching: find.byType(DecoratedBox),
         ),
+        findsNothing,
       );
-      final ground = (pill.decoration! as BoxDecoration).color;
-      // FlareMessageList paints the canvas with bgSecondary.
-      expect(ground, isNot(colors.bgSecondary));
-      expect(ground, colors.bgTertiary);
+      final text = tester.widget<Text>(find.text('今天'));
+      expect(text.style!.color, colors.textSecondary);
+      expect(text.style!.fontSize, FlareSizes.fontSizeSm);
     }
   });
 
-  testWidgets('a list breaks the run at a card and draws tails on bubbles', (
+  testWidgets('a list gives every row its avatar, name and tail', (
     tester,
   ) async {
     FlareMessageData m(String id, int at, FlareMessageContent content) =>
@@ -124,16 +120,13 @@ void main() {
     final bubbles = tester
         .widgetList<FlareMessageBubble>(find.byType(FlareMessageBubble))
         .toList();
-    expect(bubbles.map((b) => b.groupPosition), [
-      FlareMessageGroupPosition.single,
-      FlareMessageGroupPosition.single,
-      FlareMessageGroupPosition.single,
-    ]);
     expect(bubbles.map((b) => b.surface), [
       FlareMessageSurface.bubble,
       FlareMessageSurface.card,
       FlareMessageSurface.bubble,
     ]);
     expect(bubbles.map((b) => b.rowPresentation.tail), [true, false, true]);
+    expect(bubbles.every((b) => b.rowPresentation.showAvatar), isTrue);
+    expect(find.text('U1'), findsNWidgets(3));
   });
 }

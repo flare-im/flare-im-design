@@ -91,9 +91,13 @@ class ConnectionNoticeTest {
         // What a screen reader is told leaves the countdown out.
         assertEquals("连接已断开，正在重连…", FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Reconnecting, countdown = 5).message(zh))
         assertEquals("", FlareConnectionNoticeModel.Hidden.bannerText(zh))
-        assertEquals("立即重试", FlareConnectionNoticeAction.Retry.label(zh))
+        val offline = FlareConnectionNoticeModel(true, FlareConnectionNoticeText.WaitingForNetwork)
+        assertEquals("离线中 · 显示本机消息", offline.bannerText(zh))
+        assertEquals("重连", FlareConnectionNoticeAction.Retry.label(zh))
         assertEquals("立即更新", FlareConnectionNoticeAction.Update.label(zh))
         val en = flareStringsEnglish()
+        assertEquals("Offline · showing messages on this device", offline.bannerText(en))
+        assertEquals("Reconnect", FlareConnectionNoticeAction.Retry.label(en))
         assertEquals(
             "Connection lost. Reconnecting… Retrying in 1s",
             FlareConnectionNoticeModel(true, FlareConnectionNoticeText.Reconnecting, countdown = 1).bannerText(en),

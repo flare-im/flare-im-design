@@ -17,7 +17,18 @@ for (const width of [320, 1360]) for (const mode of ["light", "dark"] as const) 
       if (rows.kind !== "rows") throw new Error("Wallet fixture has no rows");
       return {key: rows.rows[0].key, input: rows.rows[0].actions.find(action => action.id === view.presentation.props.rowEntryAction)!.input};
     }, mode);
-    await expect(page.locator("[data-wallet-card]")).toContainText("查看明细");
+    const card = page.locator("[data-wallet-card]");
+    await expect(card.locator("[data-account-balance]")).toHaveText("1000.00");
+    if (width === 320) {
+      await expect(card.locator("dt")).toHaveText(["资金类型与币种", "状态"]);
+      await expect(card.locator("dd")).toHaveText(["CNY · cash", "正常"]);
+      await expect(card.locator("[data-wallet-card-foot]")).toHaveCount(0);
+      await expect(page.locator("[data-wallet-entry]")).toHaveText("查看明细");
+      await expect(page.locator("[data-wallet-entry]")).toBeVisible();
+    } else {
+      await expect(card.locator("[data-wallet-card-foot]")).toContainText("查看明细");
+      await expect(page.locator("[data-wallet-entry]")).toHaveCount(0);
+    }
     await expect(page.locator(".flare-account-view__shortcuts [data-action-id]")).toHaveCount(3);
     const duplicated = await page.locator(".flare-account-view").evaluate(node => {
       const ids = [...node.querySelectorAll("[data-action-id]")].map(item => item.getAttribute("data-action-id"));
@@ -25,7 +36,6 @@ for (const width of [320, 1360]) for (const mode of ["light", "dark"] as const) 
     });
     expect(duplicated).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const card = page.locator("[data-wallet-card]").first();
     await card.focus();
     await card.press("Enter");
     expect(await page.evaluate(async () => (await import("/tests/fixtures/wallet-flow.ts")).emittedWalletActions)).toMatchObject([{id: "wallet", payload: {row: {key: entry.key, input: entry.input}}}]);

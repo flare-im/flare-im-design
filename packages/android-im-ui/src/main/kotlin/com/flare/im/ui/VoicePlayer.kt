@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -52,6 +54,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.sin
+
+/** Five dp of the 44 dp play target on each side remains outside the visible disc. */
+internal val voicePlayDiscSize = FlareSizes.touchTargetMin - FlareSizes.spacing2sm
+
+/** The small play disc uses a solid triangle. Pause and retry use the registry glyphs. */
+internal fun voiceControlGlyph(control: FlareIconControlSpec) =
+    if (control.icon == "play") Icons.Filled.PlayArrow else flareIconVector(control.icon)
+
+internal fun FlareColors.voiceAccent(outbound: Boolean): Color =
+    if (outbound) messageOutgoingForeground else primaryText
 
 /**
  * Rich voice playback bubble. Spec: Message/VoicePlayer.
@@ -80,59 +92,55 @@ fun VoicePlayer(
     val strings = flareStrings()
     val control = voiceMessageControl(strings, playing, failed)
     val surface = if (LocalFlareMessageSurface.current == FlareMessageSurface.Bubble) Modifier else {
-        val shape = RoundedCornerShape(
-            FlareSizes.radiusBubble, FlareSizes.radiusBubble,
-            if (outbound) FlareSizes.radiusBubbleTail else FlareSizes.radiusBubble,
-            if (outbound) FlareSizes.radiusBubble else FlareSizes.radiusBubbleTail,
-        )
-        Modifier.clip(shape)
-            .background(if (outbound) colors.bgSelected else colors.bgPrimary)
-            .border(1.dp, if (outbound) colors.primary.copy(alpha = FlareOpacity.tintStrong) else colors.borderPrimary, shape)
-            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacing2xs)
+        val shape = requireNotNull(messageBubbleShape(FlareMessageSurface.Bubble, outbound))
+        Modifier.clip(shape).background(if (outbound) colors.messageOutgoingBackground else colors.messageIncomingBackground)
+            .padding(horizontal = 7.dp, vertical = FlareSizes.spacingXs)
     }
+    val foreground = if (outbound) colors.messageOutgoingForeground else colors.textPrimary
+    val accent = colors.voiceAccent(outbound)
     Column(surface, verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-            FlareIconControl(label = control.label, onClick = onToggle) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs / 2)) {
+            FlareIconControl(label = control.label, onClick = onToggle, minSize = FlareSizes.touchTargetMin) {
                 Box(
-                    Modifier.size(FlareSizes.controlHeightSm).clip(CircleShape)
-                        .background(colors.primary.copy(alpha = FlareOpacity.tintWeak)),
+                    Modifier.size(voicePlayDiscSize).clip(CircleShape).background(accent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(flareIconVector(control.icon), null, tint = colors.primaryText, modifier = Modifier.size(FlareSizes.iconSizeSm))
+                    Icon(
+                        voiceControlGlyph(control), null,
+                        tint = if (outbound) colors.messageOutgoingBackground else colors.bgPrimary,
+                        modifier = Modifier.size(FlareSizes.iconSizeMd),
+                    )
                     if (unplayed && !playing) Box(
                         Modifier.align(Alignment.TopEnd).size(FlareSizes.iconSizeXs).padding(FlareSizes.spacing3xs)
                             .clip(CircleShape).background(colors.error),
                     )
                 }
             }
-            if (!failed) VoiceWaveform(Modifier.weight(1f), progress, amplitudes, onSeek)
+            if (!failed) VoiceWaveform(Modifier.weight(1f), progress, amplitudes, onSeek, accent)
             Text(
                 when {
                     failed -> strings.voicePlaybackFailed
                     playing && elapsedLabel != null -> elapsedLabel
                     else -> durationLabel
                 },
-                color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm,
+                color = foreground, fontSize = FlareSizes.fontSizeMd,
             )
-            if (!failed && onCycleSpeed != null) VoiceSpeed(speed, onCycleSpeed)
+            if (!failed && onCycleSpeed != null) VoiceSpeed(speed, accent, onCycleSpeed)
         }
         if (transcript != null) VoiceTranscript(transcript, transcriptOpen, onToggleTranscript)
     }
 }
 
 @Composable
-private fun VoiceSpeed(speed: Double, cycle: () -> Unit) {
-    val colors = flareColors()
+private fun VoiceSpeed(speed: Double, accent: Color, cycle: () -> Unit) {
     Box(
-        Modifier.defaultMinSize(FlareSizes.touchTarget, FlareSizes.touchTarget)
-            .clip(CircleShape).clickable(role = Role.Button, onClick = cycle),
+        Modifier.defaultMinSize(FlareSizes.touchTargetMin, FlareSizes.touchTargetMin)
+            .clip(RoundedCornerShape(FlareSizes.radiusLg)).clickable(role = Role.Button, onClick = cycle),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            speed.toString().removeSuffix(".0") + "×", color = colors.textSecondary, fontWeight = FontWeight.SemiBold,
-            fontSize = FlareSizes.fontSizeSm, maxLines = 1,
-            modifier = Modifier.clip(CircleShape).background(colors.textSecondary.copy(alpha = FlareOpacity.tintWeak))
-                .padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacing3xs),
+            speed.toString().removeSuffix(".0") + "×", color = accent, fontWeight = FontWeight.Medium,
+            fontSize = FlareSizes.fontSizeMd, maxLines = 1,
         )
     }
 }
@@ -160,6 +168,13 @@ private val defaultSamples = List(WAVE_SAMPLES) { 0.25 + 0.6 * abs(sin(it * 0.6)
 internal fun voiceSeekFraction(x: Float, width: Int): Double =
     if (width <= 0) 0.0 else (x.toDouble() / width).coerceIn(0.0, 1.0)
 
+/** An idle waveform dims as a whole. Once playback advances, only the remaining bars dim. */
+internal fun voiceWaveBarColor(accent: Color, fraction: Double, index: Int): Color = when {
+    fraction <= 0.0 -> accent.copy(alpha = 0.76f)
+    index < fraction * WAVE_SAMPLES -> accent
+    else -> accent.copy(alpha = 0.34f)
+}
+
 /** A drag previews the target locally. Only the release asks the media engine to seek. */
 @Composable
 internal fun VoiceWaveform(
@@ -167,6 +182,7 @@ internal fun VoiceWaveform(
     progress: Double,
     amplitudes: List<Double> = emptyList(),
     onSeek: ((Double) -> Unit)? = null,
+    accent: Color = flareColors().primaryText,
 ) {
     val colors = flareColors()
     val samples = amplitudes.ifEmpty { defaultSamples }
@@ -203,12 +219,12 @@ internal fun VoiceWaveform(
             }
         }
     val ring = if (focused) Modifier.border(FlareSizes.componentFocusRingWidth, colors.borderSelected, RoundedCornerShape(FlareSizes.radiusSm)) else Modifier
-    Canvas(modifier.height(FlareSizes.touchTarget).then(ring).then(input).padding(vertical = FlareSizes.spacingSm)) {
+    Canvas(modifier.height(FlareSizes.touchTargetMin).then(ring).then(input).padding(vertical = FlareSizes.spacingSm)) {
         val step = size.width / WAVE_SAMPLES
         repeat(WAVE_SAMPLES) { i ->
             val x = (i + 0.5f) * step
             val halfHeight = center.y * samples[i % samples.size].toFloat().coerceIn(0f, 1f)
-            val color = if (i < fraction * WAVE_SAMPLES) colors.primary else colors.textSecondary.copy(alpha = FlareOpacity.tintStrong)
+            val color = voiceWaveBarColor(accent, fraction, i)
             drawLine(color, Offset(x, center.y - halfHeight), Offset(x, center.y + halfHeight), step / 2, cap = StrokeCap.Round)
         }
     }

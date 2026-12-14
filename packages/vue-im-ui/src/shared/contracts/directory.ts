@@ -80,6 +80,12 @@ export interface FlareSettingsItem {
   key: string;
   label: string;
   icon?: string;
+  /** Draw `icon` on its tinted tile (`flareTileTone`) instead of as a bare glyph: directory entries, services, remembered permissions. */
+  tile?: boolean;
+  /** A second line under the label in the secondary text colour (what a remembered permission allows). */
+  sub?: string;
+  /** One action standing alone after a band (sign out): the label centred, no icon, detail or chevron. */
+  centered?: boolean;
   kind?: FlareSettingKind;
   value?: boolean;
   detail?: string;
@@ -108,8 +114,13 @@ export interface FlareSettingsItem {
 export interface FlareSettingsSection {
   title?: string;
   items: FlareSettingsItem[];
-  /** A note under the section's card: what the rows do, or where else to change them. */
+  /** A note under the section's rows: what the rows do, or where else to change them. */
   footer?: string;
+  /**
+   * An 8 high `bg.secondary` band before this section when another precedes it (default true). Titled groups of one
+   * page (settings: 账户, 偏好, 支持) set false and are set off by their titles alone.
+   */
+  separated?: boolean;
 }
 
 /** A candidate person (or "@all") in the mention picker. */
@@ -190,11 +201,13 @@ export interface FlareMatchedContact extends FlareContactBrief {
 
 /**
  * A host action the kit cannot know about (report, share a profile, an admin tool), shown in the
- * detail surfaces beside the ones the kit owns (FR-046). `danger` draws it as destructive; the kit
+ * detail surfaces beside the ones the kit owns (FR-046). `danger` draws it as destructive; `icon` (a registry name)
+ * leads it where it is drawn as a settings row (group detail), so its label lines up with the rows above. The kit
  * reports the id back and nothing else.
  */
 export interface FlareDetailExtraAction {
   id: string;
   label: string;
   danger?: boolean;
+  icon?: string;
 }

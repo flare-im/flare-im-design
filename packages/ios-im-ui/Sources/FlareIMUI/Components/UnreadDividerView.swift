@@ -1,23 +1,22 @@
 import SwiftUI
 
-// MARK: - UnreadDivider
-
-/// Unread divider — the "N new messages" line. Spec: Message/UnreadDivider.
+/// The fixed label immediately before the first unread message.
 public struct UnreadDividerView: View {
-    private let count: Int
+    @ScaledMetric(relativeTo: .footnote) private var labelSize: CGFloat = 13
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
-    public init(count: Int = 0) { self.count = count }
+    public init() {}
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let text = strings.newMessages(count)
-        HStack(spacing: FlareSizes.spacingMd) {
-            Rectangle().fill(colors.primary.opacity(0.24)).frame(height: 1)
-            Text(text).font(.system(size: FlareSizes.fontSizeSm, weight: .medium)).foregroundColor(colors.primaryText)
-            Rectangle().fill(colors.primary.opacity(0.24)).frame(height: 1)
+        let rule = Rectangle().fill(colors.primary.opacity(0.4)).frame(width: 44, height: 1)
+        HStack(spacing: 10) {
+            rule
+            Text(strings.unreadDivider).font(.system(size: labelSize)).foregroundColor(colors.primaryText)
+            rule
         }
-        .padding(.horizontal, FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
     }
 }

@@ -5,13 +5,19 @@ import '../models/directory_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
-import 'flare_screen.dart';
+import 'flare_icon_button.dart';
+import 'flare_icon_tile.dart';
+import 'flare_section_title.dart';
 import 'flare_status_banner.dart';
 import 'flare_switch.dart';
 import 'flare_tag.dart';
 
 /// Settings list — grouped toggle / navigation / value rows. A generic settings
 /// container. Spec: Profile/SettingsList (`FlareSettingsList`).
+///
+/// Rows run full-bleed on `bg.primary` with no divider between them; a group
+/// after another is set off by an 8 high `bg.secondary` band
+/// ([FlareSettingsSection.separated]) and its title ([FlareSectionTitle]).
 class FlareSettingsList extends StatelessWidget {
   const FlareSettingsList({
     super.key,
@@ -19,14 +25,9 @@ class FlareSettingsList extends StatelessWidget {
     this.onToggle,
     this.onSelect,
     this.shrinkWrap = false,
-    this.flush = false,
   });
 
   final List<FlareSettingsSection> sections;
-
-  /// Rows run edge to edge on the page's ground, with no card around them and
-  /// no inset (Vue `surface="flush"`): entry rows at the top of a list.
-  final bool flush;
   final void Function(FlareSettingsItem item, bool value)? onToggle;
   final ValueChanged<FlareSettingsItem>? onSelect;
 
@@ -37,76 +38,31 @@ class FlareSettingsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    // Vue `.flare-settings.is-detail`: the detail pane owns the gutter.
-    final inset = FlareScreen.detailOf(context) ? 0.0 : FlareSizes.spacingMd;
-    return ListView(
-      shrinkWrap: shrinkWrap,
-      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
-      padding: flush
-          ? EdgeInsets.zero
-          : const EdgeInsets.symmetric(vertical: FlareSizes.spacingSm),
-      children: [
-        for (final section in sections) ...[
-          if (section.title != null)
-            Padding(
-              // Vue `.flare-settings__title`: inset past the card's edge.
-              padding: EdgeInsets.fromLTRB(
-                inset + FlareSizes.spacingSm,
-                FlareSizes.spacingXs,
-                inset + FlareSizes.spacingSm,
-                FlareSizes.spacingSm,
+    return ColoredBox(
+      color: colors.bgPrimary,
+      child: ListView(
+        shrinkWrap: shrinkWrap,
+        physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+        padding: EdgeInsets.zero,
+        children: [
+          for (var i = 0; i < sections.length; i++) ...[
+            if (i > 0 && sections[i].separated) ...[
+              const FlareSectionBand(),
+              const SizedBox(height: FlareSizes.spacingXs),
+            ],
+            if (sections[i].title != null)
+              FlareSectionTitle(sections[i].title!),
+            for (final item in sections[i].items)
+              FlareSettingsRow(
+                item: item,
+                onToggle: onToggle,
+                onSelect: onSelect,
               ),
-              child: Text(
-                section.title!,
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: FlareSizes.fontSizeSm,
-                  fontWeight: FontWeight.w500,
-                  height: FlareSizes.lineHeightNormal,
-                ),
-              ),
-            ),
-          // Vue `.flare-settings__group`: quiet groups with one shared edge, no stacked shadows.
-          Container(
-            margin: flush
-                ? EdgeInsets.zero
-                : EdgeInsets.fromLTRB(
-                    inset,
-                    0,
-                    inset,
-                    _hasFooter(section)
-                        ? FlareSizes.spacingXs
-                        : FlareSizes.spacingLg,
-                  ),
-            decoration: flush
-                ? BoxDecoration(color: colors.bgPrimary)
-                : BoxDecoration(
-                    color: colors.bgElevated,
-                    borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-                    border: Border.all(color: colors.borderSecondary),
-                  ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < section.items.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      indent: FlareSizes.spacingMd,
-                      color: colors.borderSecondary,
-                    ),
-                  FlareSettingsRow(
-                    item: section.items[i],
-                    onToggle: onToggle,
-                    onSelect: onSelect,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (_hasFooter(section)) _SectionFooter(text: section.footer!),
+            if (_hasFooter(sections[i]))
+              _SectionFooter(text: sections[i].footer!),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -114,8 +70,7 @@ class FlareSettingsList extends StatelessWidget {
       section.footer?.isNotEmpty ?? false;
 }
 
-/// The note under a settings section's card, in the section title's quiet
-/// colour.
+/// The note under a settings section, in the section title's quiet colour.
 class _SectionFooter extends StatelessWidget {
   const _SectionFooter({required this.text});
 
@@ -123,16 +78,16 @@ class _SectionFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      FlareSizes.spacingLg,
-      0,
-      FlareSizes.spacingLg,
-      FlareSizes.spacingLg,
+    padding: const EdgeInsetsDirectional.fromSTEB(
+      flarePageInset,
+      FlareSizes.spacingXs,
+      flarePageInset,
+      FlareSizes.spacingMd,
     ),
     child: Text(
       text,
       style: TextStyle(
-        color: FlareColors.of(context).textTertiary,
+        color: FlareColors.of(context).textSecondary,
         fontSize: FlareSizes.fontSizeSm,
         height: FlareSizes.lineHeightNormal,
       ),
@@ -143,6 +98,12 @@ class _SectionFooter extends StatelessWidget {
 /// One settings row — the single source of truth for how a [FlareSettingsItem]
 /// renders (toggle / value / navigation). Shared by [FlareSettingsList] and
 /// [FlareProfilePanel] so the two can't drift apart.
+///
+/// A full-bleed row at least [FlareSizes.componentListRowMinHeight] high, 18
+/// inset: a 20 ink glyph (or its tinted tile, [FlareSettingsItem.tile]), the
+/// label at `textRole.listRowMobile` on a phone and `textRole.listRow` wider,
+/// an optional second line ([FlareSettingsItem.sub]), then the end: a value,
+/// a count, a switch or the chevron.
 ///
 /// A value longer than [stackAfterCharacters] characters (a group
 /// announcement, a signature) goes on up to three lines under the label in the
@@ -155,17 +116,11 @@ class FlareSettingsRow extends StatelessWidget {
     required this.item,
     this.onToggle,
     this.onSelect,
-    this.compact = false,
   });
 
   final FlareSettingsItem item;
   final void Function(FlareSettingsItem item, bool value)? onToggle;
   final ValueChanged<FlareSettingsItem>? onSelect;
-
-  /// A row of a sidebar menu (Vue `.flare-profile--sidebar` rows): 40 high,
-  /// 8 inset, 13px label, rounded.
-  // shortcut: Vue also draws a 2px start bar on the current sidebar row; Flutter cannot round a one-sided border, so only the tint shows.
-  final bool compact;
 
   /// Values longer than this many characters go under the label.
   static const stackAfterCharacters = 16;
@@ -195,6 +150,12 @@ class FlareSettingsRow extends StatelessWidget {
     return tag.isEmpty || item.kind == FlareSettingKind.toggle ? null : tag;
   }
 
+  /// The label size of a list row: 16 on a phone, 15 wider.
+  static double labelSize(BuildContext context) =>
+      FlareHeaderIconScope.phoneWidth(context)
+      ? FlareTextRoles.listRowMobile.fontSize
+      : FlareTextRoles.listRow.fontSize;
+
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
@@ -215,16 +176,49 @@ class FlareSettingsRow extends StatelessWidget {
       item.label,
       style: TextStyle(
         color: item.danger ? colors.error : colors.textPrimary,
-        fontSize: compact ? FlareSizes.fontSizeMd : FlareSizes.fontSizeLg,
-        fontWeight: item.kind == FlareSettingKind.select && item.value
+        fontSize: labelSize(context),
+        height: 1.48,
+        fontWeight: item.centered
+            ? FontWeight.w500
+            : item.kind == FlareSettingKind.select && item.value
             ? FontWeight.w700
             : FontWeight.w400,
       ),
     );
+    final sub = item.sub?.trim() ?? '';
+    final labelBlock = sub.isEmpty
+        ? label
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              label,
+              Text(
+                sub,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.textSecondary,
+                  fontSize: FlareSizes.fontSizeLg,
+                  height: FlareSizes.lineHeightNormal,
+                ),
+              ),
+            ],
+          );
+    final leading = icon == null
+        ? null
+        : item.tile
+        ? FlareIconTile(icon: icon)
+        : FlareIcon(
+            icon,
+            color: colors.textPrimary,
+            size: FlareSizes.iconSizeMd,
+          );
+    const gap = SizedBox(width: FlareSizes.spacing2sm);
     // §12.3: every list row ends in the kit's chevron-right 16.
     final chevron = FlareIcon(
       'chevron-right',
-      color: colors.textTertiary,
+      color: colors.textSecondary,
       size: FlareSizes.iconSizeSm,
     );
     final detail = item.detail;
@@ -292,10 +286,16 @@ class FlareSettingsRow extends StatelessWidget {
           )
         : null;
     if (item.centered) {
+      // Sign out: a centred text key after its band, no icon.
       return wrap(
         Container(
-          constraints: const BoxConstraints(minHeight: FlareSizes.touchTarget),
-          padding: const EdgeInsets.all(FlareSizes.spacingMd),
+          constraints: const BoxConstraints(
+            minHeight: FlareSizes.touchTargetMin,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: flarePageInset,
+            vertical: FlareSizes.spacingXs,
+          ),
           alignment: Alignment.center,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -312,35 +312,23 @@ class FlareSettingsRow extends StatelessWidget {
     }
     return wrap(
       Container(
-        constraints: BoxConstraints(
-          minHeight: compact
-              ? FlareSizes.controlHeightMd
-              : FlareSizes.touchTarget,
+        constraints: const BoxConstraints(
+          minHeight: FlareSizes.componentListRowMinHeight,
         ),
-        padding: EdgeInsets.all(
-          compact ? FlareSizes.spacingSm : FlareSizes.spacingMd,
+        padding: const EdgeInsets.symmetric(
+          horizontal: flarePageInset,
+          vertical: FlareSizes.spacingMd,
         ),
         // The current row of an entry rail: its pane is the one beside the
         // list.
-        decoration: BoxDecoration(
-          color: item.current ? colors.bgSelected : null,
-          borderRadius: compact
-              ? BorderRadius.circular(FlareSizes.radiusMd)
-              : null,
-        ),
+        decoration: item.current
+            ? BoxDecoration(color: colors.bgSelected)
+            : null,
         child: stacked
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (icon != null) ...[
-                    Icon(
-                      flareIconMap[icon],
-                      color: colors.textSecondary,
-                      // Vue `.flare-settings__ico`: icon-size-md.
-                      size: FlareSizes.iconSizeMd,
-                    ),
-                    const SizedBox(width: FlareSizes.spacingMd),
-                  ],
+                  if (leading != null) ...[leading, gap],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,7 +336,7 @@ class FlareSettingsRow extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Expanded(child: label),
+                            Expanded(child: labelBlock),
                             ?tag,
                             ?badge,
                             if (item.kind == FlareSettingKind.navigation)
@@ -379,16 +367,9 @@ class FlareSettingsRow extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (icon != null) ...[
-                      Align(
-                        alignment: Alignment.topCenter,
-                        child: Icon(
-                          flareIconMap[icon],
-                          color: colors.textSecondary,
-                          size: FlareSizes.iconSizeMd,
-                        ),
-                      ),
-                      const SizedBox(width: FlareSizes.spacingMd),
+                    if (leading != null) ...[
+                      Align(alignment: Alignment.topCenter, child: leading),
+                      gap,
                     ],
                     Expanded(
                       child: Column(
@@ -428,16 +409,8 @@ class FlareSettingsRow extends StatelessWidget {
             : LayoutBuilder(
                 builder: (context, constraints) => Row(
                   children: [
-                    if (icon != null) ...[
-                      Icon(
-                        flareIconMap[icon],
-                        color: colors.textSecondary,
-                        // Vue `.flare-settings__ico`: icon-size-md.
-                        size: FlareSizes.iconSizeMd,
-                      ),
-                      const SizedBox(width: FlareSizes.spacingMd),
-                    ],
-                    Expanded(child: label),
+                    if (leading != null) ...[leading, gap],
+                    Expanded(child: labelBlock),
                     switch (item.kind) {
                       FlareSettingKind.toggle => ExcludeSemantics(
                         child: IgnorePointer(
@@ -526,11 +499,9 @@ class _CountBadge extends StatelessWidget {
       key: const ValueKey('flare-settings-row-count'),
       padding: const EdgeInsetsDirectional.only(start: FlareSizes.spacingSm),
       child: Container(
-        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-        padding: const EdgeInsets.symmetric(
-          horizontal: FlareSizes.spacing2xs,
-          vertical: FlareSizes.spacingXs,
-        ),
+        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingXs),
         decoration: BoxDecoration(
           color: colors.error,
           borderRadius: BorderRadius.circular(999),
@@ -540,7 +511,7 @@ class _CountBadge extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: colors.messageOutgoingForeground,
-            fontSize: FlareSizes.fontSizeXs,
+            fontSize: FlareSizes.fontSizeSm,
             fontWeight: FontWeight.w600,
             height: 1,
             fontFeatures: const [FontFeature.tabularFigures()],
@@ -571,7 +542,7 @@ class _EndValue extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.end,
         style: TextStyle(
-          color: colors.textTertiary,
+          color: colors.textSecondary,
           fontSize: FlareSizes.fontSizeMd,
         ),
       ),

@@ -1,73 +1,39 @@
-# Flare IM authentication experience
+# 登录与注册
 
-Authentication uses `FlareAuthShell` in Vue, Flutter, Compose and SwiftUI. Core,
-IM and Console provide their form, copy and existing SDK callbacks; the kit
-owns brand presentation, sizing, scrolling and responsive composition.
+`FlareAuthShell` 让用户一次只处理一个任务。应用提供文案和表单，Kit 负责布局、插画、滚动与输入控件。四端都在外壳内应用认证样式，同一控件在普通页面继续使用页面的主题与尺寸。各端支持的参数与插槽见 [组件契约](../spec/components.json)。
 
-## Product hierarchy
+## 布局
 
-The primary task is signing in. Registration, recovery, captcha and MFA remain
-available only when supported by the host. Brand copy must describe the product,
-without invented customer figures, unsupported security promises or demo data.
-The brand name is **Flare IM**; Console identifies its administrative audience.
+按容器可用宽度和文字缩放排版。改变窗口大小时保留表单实例和输入焦点。
 
-On desktop (900 logical pixels and above), a 44% brand region balances a 56%
-form region. The brand area uses the semantic selected/soft-primary background, its wordmark,
-a short headline and the linked-message motif. The task surface is capped at 420 logical
-pixels and centers vertically when it fits. Short windows scroll without clipping.
+| 窗口 | 品牌 | 任务 |
+| --- | --- | --- |
+| 手机 | 安全区顶部显示 40 的标识和产品名，左右留 20–24。登录的品牌间距上限 58，注册为 30 | 标题 28，说明约 16。注册通过 `registering` 收紧字段间距。操作随表单滚动 |
+| 平板或分屏 | 标识位于标题上方 | 可用高度足够时垂直居中 |
+| 常规字号下宽度至少 900 且能容纳两栏 | 左侧 44%，左上角标识 44，品牌标题 36。换行后的短句用主题强调色 | 右侧 56%，单表单宽度上限 420。高度不足时从顶端滚动 |
+| 短窗、大字、键盘弹起 | 高度不足先隐藏插画，再隐藏品牌说明。字号使两栏放不下时回到单列 | 活动字段和反馈保持可见。极窄时验证码动作换到框内下一行 |
 
-On phones the story and artwork are omitted. A compact wordmark precedes the
-task heading; form content starts near the safe-area top. The mobile wordmark sits
-above a single task surface that groups the heading, form and footer. A soft
-primary-tinted canvas, white/themed surface, 18-pixel corners, a quiet border and
-small elevation separate the task without introducing nested cards. Surface padding
-is 20 on phones and 24 on desktop. Registration and large
-text can scroll. The keyboard must leave the active field and primary action
-reachable. No fixed footer may cover fields.
+认证表单直接使用主题内容表面。产品名、品牌标题和说明来自 `auth.brand.product`、`auth.brand.headline` 和 `auth.brand.description`。IM 应用将可取消的扫码待办或创建成功提示放在说明下的 `notice`，把切换任务的文字和操作放在表单下方居中。Vue 使用 `footer` 插槽，Flutter 通过表单子树组合操作。SwiftUI 通过环境中的 `flareAuthLayout` 读取字段和按钮间距，用 `footer` 组合提示与切换操作。Compose 使用 `submit` 和 `switchAction` 插槽。
 
-Vue hosts can set `appearance="split"` for the responsive Web and Tauri layout.
-The desktop brand pane pairs the product story with a decorative linked-message
-motif. At compact widths a wordmark precedes the single-column form. The form
-keeps its 420-pixel width cap and scrolls when the available height is too short.
-When the host changes the task title, the shell focuses the heading so keyboard
-and screen-reader users can reorient. The heading stays outside the regular Tab
-order.
+## 视觉与语义
 
-## Shared measurements
+尺寸由 [tokens.json](../tokens/tokens.json) 的 `fontSize.authTitle`、`fontSize.authHeadline`、`layout.authFormMaxWidth`、`layout.authBrandLogoSize`、`layout.authMobileLogoSize` 和 `layout.authArtworkWidth` 定义。认证色来自 `colors.auth`，主题主色和文字色随应用主题切换。
 
-`tokens/tokens.json` generates all platform values:
+| 组件 | 认证页表现 |
+| --- | --- |
+| `FlareAuthShell` | `hero` 品牌底色和 `orbit` 椭圆轨道。320 × 200 的静态插画包含两条来信线、三点回复和两枚星光。插画不进入读屏顺序 |
+| `FlareFormField` | 标签始终可见。必填通过读屏语义表达，选填标识紧邻标签。错误关联对应控件 |
+| `FlareInput` | 起始高度 50，圆角 12，`outline` 一单位边界，聚焦时按[焦点规范](accessibility-contract.md#focus-indicator)使用两单位 `borderSelected` 描边。手机输入字号 17。显隐、扫码、发码动作位于输入框内，点击区至少 48。自定义操作在 Vue 走 `action` 插槽，在 SwiftUI 和 Flutter 走 `suffix`，在 Compose 走 `trailing` |
+| `FlareInviteCodeField` | 只给归一化后 4–12 位的有效形状安排预检，停输 400 毫秒触发。输入改变后宿主作废旧结果。有效码配图标与 `success` 文字。预检不可用仍可提交 |
+| `FlareButton` | 主操作通栏，最小高度 50。禁用时使用 `disabled` 与 `onDisabled`。等待时保留具体动作和进度环，减少动态时停止旋转 |
+| `FlareStatusBanner` | 成功提示与可恢复错误用图标、短句和温和播报表达。验证码倒计时不逐秒播报 |
 
-- `fontSize.authTitle`: 28; `fontSize.authHeadline`: 36.
-- `layout.authFormMaxWidth`: 420.
-- `layout.authBrandLogoSize`: 44; `layout.authMobileLogoSize`: 40.
-- `layout.authArtworkWidth`: 320.
-- Existing `appShellCompactMinWidth`: 900; existing body, caption, spacing and
-  touch-target tokens apply. Native text scales with accessibility settings.
+## 应用职责
 
-The shell accepts optional `eyebrow` and `footer` text. They describe the current
-task and account entry, never unsupported links. Hosts may supply a utility slot
-for an existing language control. A single task heading identifies the form;
-the decorative brand artwork stays out of accessibility navigation.
+- 读取应用的公开策略，分别决定开放注册、邀请模式和注册验证码。密码管理器使用 `username`、`current-password` 和 `new-password`。组词期间忽略 Enter，其余时候进入下一项或提交末项。
+- 按账号和请求代次隔离发码、预检和验证结果。验证码有效期、重发时间取自发码结果。人机验证由宿主处理，取消或失败后返回当前任务。
+- 切换任务保留账号，清除两个密码及显隐状态。创建成功只返回登录并聚焦密码。凭据错误清密码，连接失败保留输入并允许重试。表单不记录账号、口令、验证码、邀请链接或令牌。
 
-## Linked-message motif
+## 验证
 
-All platforms draw the same static vector in a 320 by 200 canvas:
-
-- Rear rounded bubble: `(28,24)` to `(220,140)`, radius 20; tail
-  `(58,140) → (58,158) → (80,140)`.
-- Front rounded bubble: `(120,82)` to `(292,178)`, radius 18; tail
-  `(258,178) → (258,194) → (238,178)`.
-- Three dots centered at `(166,130)`, `(198,130)`, `(230,130)`.
-- Rear fill uses the soft primary/secondary surface; front uses the primary
-  surface. Primary-colored strokes use 24% and 55% opacity. No simulated
-  messages, movement, unrelated illustration library or network request.
-
-## Interaction and verification
-
-Retain password reveal, password-manager autocomplete, IME-safe Enter submission,
-loading and duplicate-submit guards, recoverable errors, invitation rules,
-account recovery and MFA. Form controls use shared kit components and sizes;
-the page must not redraw their internals. Both themes and both languages use
-the same structure. Validate narrow/short phone, tablet and desktop sizes,
-keyboard navigation, registration, failure and loading states. Report native
-build, widget and actual device verification separately.
+在 320 窄窗、短窗、宽窗及 200% 字号下检查两种主题、滚动、键盘顺序、反馈和焦点。分别验证表单与宿主的交互、真实人机验证、系统自动填充、读屏及会话保存。

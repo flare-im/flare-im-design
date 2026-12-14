@@ -48,6 +48,7 @@ public struct PinnedMessageBarView: View {
                 .overlay(Rectangle().fill(colors.pinned).frame(width: 3), alignment: .leading)
             }
             .buttonStyle(.plain)
+            .overlay(alignment: .bottom) { FlareHairline() }
         }
     }
 }

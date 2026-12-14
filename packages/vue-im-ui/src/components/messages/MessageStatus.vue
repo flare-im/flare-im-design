@@ -191,9 +191,6 @@ button.status-failed:focus-visible {
   color: var(--flare-color-message-status-on-outgoing);
 }
 
-.message-status--on-outgoing.message-status--read .status-icon {
-  color: var(--flare-color-message-status-read-on-outgoing);
-}
 
 .message-status--on-outgoing .status-failed {
   color: var(--flare-color-message-status-failed);

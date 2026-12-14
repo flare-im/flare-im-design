@@ -1,5 +1,6 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.unit.dp
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,6 +12,12 @@ import kotlin.test.assertNull
  * reading is a failure, not silence.
  */
 class InviteVectorsTest {
+    @Test fun referralStatsUseTwoColumnsBelowTheWideCardThreshold() {
+        assertEquals(2, inviteStatsColumns(399.dp, 4))
+        assertEquals(4, inviteStatsColumns(400.dp, 4))
+        assertEquals(3, inviteStatsColumns(560.dp, 3))
+    }
+
     private fun vectorsFile(): File {
         var dir: File? = File(".").absoluteFile
         while (dir != null) {

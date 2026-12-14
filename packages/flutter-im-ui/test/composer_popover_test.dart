@@ -53,8 +53,9 @@ void main() {
   );
 
   testWidgets(
-    'the emoji popover opens upwards at its key, 400 wide, over the timeline; '
-    'a tap outside closes it and focus goes back to the key',
+    'the emoji popover opens upwards above the composer at its key, 400 '
+    'wide, over the timeline; a tap outside closes it and focus goes back to '
+    'the key',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1024, 800);
@@ -82,11 +83,8 @@ void main() {
         tester.getSize(panel).height,
         FlareSizes.componentEmojiPanelHeight,
       );
-      expect(popover.bottom, lessThanOrEqualTo(keyRect.top));
-      expect(
-        keyRect.top - popover.bottom,
-        lessThanOrEqualTo(FlareSizes.spacingSm),
-      );
+      // 6 above the bar, not over it (P1).
+      expect(composerRect.top - popover.bottom, closeTo(6, 0.01));
       expect(popover.right, closeTo(keyRect.right, 0.01));
       // Nothing is inserted above the composer: it and the list stay put.
       expect(tester.getRect(find.byType(FlareComposer)), composerRect);
@@ -132,7 +130,7 @@ void main() {
   }, variant: desktop);
 
   testWidgets(
-    'the "+" popover is 420 wide; arrows move between tiles, Enter runs one, '
+    'the "+" popover is 400 wide; arrows move between tiles, Enter runs one, '
     'Escape goes back to the key',
     (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -160,6 +158,19 @@ void main() {
         FlareSizes.componentComposerPanelWidth,
       );
       expect(tester.getBottomLeft(panel).dy, lessThanOrEqualTo(plusTop));
+      // It ends 10 in from the composer's end, 6 above it (P1).
+      final composerRect = tester.getRect(find.byType(FlareComposer));
+      final surface = find
+          .ancestor(of: panel, matching: find.byType(SizedBox))
+          .last;
+      expect(
+        tester.getRect(surface).right,
+        closeTo(composerRect.right - 10, 0.01),
+      );
+      expect(
+        composerRect.top - tester.getRect(surface).bottom,
+        closeTo(6, 0.01),
+      );
 
       // image camera video file / voice location card: right, down, left.
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -168,10 +179,14 @@ void main() {
       await tester.pump();
       // The focused tile is ringed once a key was pressed.
       final rings = tester
-          .widgetList<Container>(
-            find.descendant(of: panel, matching: find.byType(Container)),
+          .widgetList<DecoratedBox>(
+            find.descendant(of: panel, matching: find.byType(DecoratedBox)),
           )
-          .where((c) => c.foregroundDecoration != null);
+          .where(
+            (d) =>
+                d.position == DecorationPosition.foreground &&
+                (d.decoration as BoxDecoration).border != null,
+          );
       expect(rings, hasLength(1));
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await settle(tester);
@@ -263,4 +278,57 @@ void main() {
     expect(find.byType(FlareEmojiStickerPicker), findsNothing);
     expect(tester.takeException(), isNull);
   }, variant: desktop);
+
+  testWidgets(
+    "the open panel's key fills soft behind a mute glyph, r6 (D3)",
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1024, 800);
+      addTearDown(tester.view.reset);
+      final controller = TextEditingController();
+      final scroll = ScrollController();
+      addTearDown(controller.dispose);
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(chat(controller: controller, scroll: scroll));
+      final colors = FlareColors.light;
+      ButtonStyle styleOf(String icon) => tester
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byIcon(flareIconMap[icon]!),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .style!;
+      Color? fill(String icon) =>
+          styleOf(icon).backgroundColor!.resolve(const {});
+      Color? glyph(String icon) =>
+          tester.widget<Icon>(find.byIcon(flareIconMap[icon]!)).color;
+
+      expect(fill('emoji'), Colors.transparent);
+      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await settle(tester);
+      expect(fill('emoji'), colors.bgHover);
+      expect(glyph('emoji'), colors.textSecondary);
+      expect(
+        styleOf('emoji').shape!.resolve(const {}),
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FlareSizes.radiusSm),
+        ),
+      );
+      expect(fill('add'), Colors.transparent);
+
+      // A tap outside the open popover only closes it.
+      await tester.tap(
+        find.byIcon(flareIconMap['emoji']!),
+        warnIfMissed: false,
+      );
+      await settle(tester);
+      expect(fill('emoji'), Colors.transparent);
+      await tester.tap(find.byIcon(flareIconMap['add']!));
+      await settle(tester);
+      expect(fill('close'), colors.bgHover, reason: '× of the open + panel');
+      expect(fill('emoji'), Colors.transparent);
+    },
+    variant: desktop,
+  );
 }

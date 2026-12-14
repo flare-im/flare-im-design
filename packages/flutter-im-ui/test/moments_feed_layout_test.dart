@@ -88,23 +88,73 @@ void main() {
         expect(engagementSurface.color, colors.bgPrimary);
         expect(engagementSurface.borderRadius, isNull);
         expect(tester.takeException(), isNull);
+        // Like and Comment are keys under the post; ··· holds Delete only.
         for (final label in [
           const FlareStrings().like,
           const FlareStrings().comment,
         ]) {
-          await tester.tap(find.byTooltip(const FlareStrings().momentActions));
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-          final action = find.widgetWithText(FlareButton, label);
+          final action = find.text(label);
           await tester.ensureVisible(action);
           await tester.tap(action);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         }
         expect((likes, comments), (1, 1));
+        await tester.tap(find.byTooltip(const FlareStrings().momentActions));
+        await tester.pumpAndSettle();
+        expect(
+          find.widgetWithText(FlareButton, const FlareStrings().delete),
+          findsOneWidget,
+        );
+        expect(
+          find.widgetWithText(FlareButton, const FlareStrings().like),
+          findsNothing,
+        );
       });
     }
   }
+
+  testWidgets('a feed post keeps the prototype rhythm: text 14 under the '
+      'author, 13 over the keys, 赞 padded 10, bottom line #E8E9ED (R6)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        FlareMomentCard(
+          moment: const FlareMoment(
+            id: 'm2',
+            author: FlareMomentAuthor(id: 'tang', name: '唐果'),
+            text: '六点出门的人，收到了湖面上第一束光。',
+            time: '今天 08:30',
+          ),
+          presentation: FlareMomentPresentation.feed,
+          onLike: () {},
+          onComment: () {},
+        ),
+      ),
+    );
+    final head = tester.getRect(
+      find
+          .ancestor(of: find.byType(FlareAvatar), matching: find.byType(Row))
+          .first,
+    );
+    final text = tester.getRect(find.text('六点出门的人，收到了湖面上第一束光。'));
+    expect(text.top - head.bottom, closeTo(14, 1));
+    const s = FlareStrings();
+    final like = find.ancestor(
+      of: find.text(s.like),
+      matching: find.byType(InkWell),
+    );
+    // 13 under the text, then the keys' 8.
+    expect(tester.getRect(like).top - text.bottom, closeTo(13 + 8, 1));
+    expect(tester.getSize(like).height, FlareSizes.touchTargetMin);
+    final glyph = find.descendant(of: like, matching: find.byType(Icon));
+    expect(tester.getTopLeft(glyph).dx - tester.getTopLeft(like).dx, 10);
+    expect(
+      (_surface(tester).border! as Border).bottom.color,
+      FlareColors.light.borderPrimary,
+    );
+  });
 
   testWidgets('isolated detail keeps the elevated card by default', (
     tester,
@@ -123,8 +173,9 @@ void main() {
         ),
       ),
     );
-    // Nothing behind the ··· key: it is not drawn (the Vue kit's rule).
+    // No option behind the ··· key: it is not drawn (the Vue kit's rule).
     expect(find.byTooltip(const FlareStrings().momentActions), findsNothing);
+    expect(find.text(const FlareStrings().like), findsNothing);
     await tester.pumpWidget(
       _host(
         FlareMomentCard(
@@ -134,15 +185,8 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip(const FlareStrings().momentActions));
-    await tester.pumpAndSettle();
-    expect(
-      find.widgetWithText(FlareButton, const FlareStrings().like),
-      findsNothing,
-    );
-    expect(
-      find.widgetWithText(FlareButton, const FlareStrings().comment),
-      findsOneWidget,
-    );
+    expect(find.byTooltip(const FlareStrings().momentActions), findsNothing);
+    expect(find.text(const FlareStrings().like), findsNothing);
+    expect(find.text(const FlareStrings().comment), findsOneWidget);
   });
 }

@@ -7,7 +7,7 @@ import XCTest
 final class ConversationPresentationTests: XCTestCase {
     private struct Fixture: Decodable { let cases: [Vector] }
     private struct Vector: Decodable {
-        let id: String, draft: String, expectedKind: String, expectedUnread: String, expectedEmphasis: String
+        let id: String, draft: String, expectedKind: String, expectedUnread: String
         let failed: Bool, typing: Bool, mentioned: Bool, pinned: Bool, muted: Bool
         let unreadCount: Int
     }
@@ -19,7 +19,6 @@ final class ConversationPresentationTests: XCTestCase {
             let item = ConversationRowData(id: vector.id, title: "Chat", unreadCount: vector.unreadCount, pinned: vector.pinned, muted: vector.muted, mentioned: vector.mentioned, draftPreview: vector.draft, typing: vector.typing, failed: vector.failed)
             XCTAssertEqual(item.previewKind, vector.expectedKind, vector.id)
             XCTAssertEqual(item.unreadLabel, vector.expectedUnread, vector.id)
-            XCTAssertEqual(item.titleEmphasis, vector.expectedEmphasis, vector.id)
         }
     }
     @MainActor

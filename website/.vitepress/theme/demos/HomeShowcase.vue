@@ -8,7 +8,8 @@ import {
 } from "../../../../tokens/theme.js";
 import DemoIcon from "./DemoIcon.vue";
 import { tint } from "./tint.js";
-import { FlareMessageBubble } from "@flareim/design-vue/components";
+import { FlareDatePill, FlareMessageBubble } from "@flareim/design-vue/components";
+import { messageRowPresentation } from "@flareim/design-vue/contracts";
 import DemoStage from "./DemoStage.vue";
 
 // The homepage signature: a whole IM surface, composed from the kit and
@@ -66,10 +67,6 @@ const T = computed(() =>
 // soft pastel identity, keyed stably so a person keeps their tint across locales
 const ivy = tint("Ivy Chen");
 const rooms = computed(() => T.value.rooms.map((r) => ({ ...r, av: tint(r.n) })));
-const thread = computed(() =>
-  T.value.thread.map((m) => (m.self || m.kind ? m : { ...m, av: ivy })),
-);
-
 // Real message objects for the kit MessageBubble (the hero renders the shipped
 // component, re-themed live by the same tokens the four platforms consume).
 const bubbleThread = computed(() =>
@@ -83,7 +80,7 @@ const bubbleThread = computed(() =>
         serverId: String(m.id),
         clientMsgId: String(m.id),
         senderId: m.self ? "me" : "ivy",
-        senderDisplayName: m.self ? "" : "Ivy Chen",
+        senderDisplayName: m.self ? (en.value ? "Me" : "我") : "Ivy Chen",
         conversationSeq: m.id,
         createdAt: timestamp,
         clientCreatedAt: timestamp,
@@ -142,16 +139,16 @@ const bubbleThread = computed(() =>
           </header>
 
           <div class="canvas">
-            <div class="date">{{ T.today }}</div>
             <DemoStage>
+              <FlareDatePill :label="T.today" />
               <FlareMessageBubble
                 v-for="(b, i) in bubbleThread"
                 :key="i"
                 :message="b.row"
+                :row-presentation="messageRowPresentation(b.row, 'me', 'single')"
                 current-user-id="me"
                 :self="b.self"
                 conversation-kind="single"
-                group-position="single"
               />
             </DemoStage>
           </div>
@@ -184,7 +181,7 @@ const bubbleThread = computed(() =>
 .window { border: 1px solid var(--flare-color-border-primary); border-radius: 6px; overflow: hidden; background: var(--flare-color-bg-primary); }
 .chrome { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--flare-color-border-secondary); background: var(--flare-color-bg-secondary); }
 .chrome i { width: 9px; height: 9px; border-radius: 50%; background: var(--flare-color-border-primary); }
-.panes { display: flex; height: 372px; }
+.panes { display: flex; min-height: 372px; }
 
 .rail { flex: 0 0 232px; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-right: 1px solid var(--flare-color-border-secondary); background: var(--flare-color-bg-secondary); }
 .search { display: flex; align-items: center; gap: 7px; padding: 7px 10px; margin-bottom: 6px; border-radius: 6px; background: var(--flare-color-bg-tertiary); color: var(--flare-color-text-tertiary); font-size: 13px; }
@@ -209,16 +206,8 @@ const bubbleThread = computed(() =>
 .ht em { font-style: normal; font-size: 11px; color: var(--flare-color-success-text); }
 .hacts { display: flex; gap: 14px; color: var(--flare-color-text-secondary); }
 
-/* Pinned to the bottom like a real thread: when the viewport is too short the
-   oldest message is clipped, never the newest. */
-.canvas { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 16px; background: var(--flare-component-chat-window-bg); overflow: hidden; }
-.date { align-self: center; font-size: 11px; color: var(--flare-color-text-tertiary); background: var(--flare-color-bg-tertiary); padding: 3px 11px; border-radius: 999px; }
-.line { display: flex; gap: 8px; align-items: flex-end; }
-.line.self { justify-content: flex-end; }
-.bubble { max-width: 74%; padding: 9px 14px; border-radius: 16px 16px 16px 4px; background: var(--flare-color-bg-primary); border: 1px solid var(--flare-color-border-secondary); box-shadow: 0 2px 10px rgba(0, 0, 0, .05); color: var(--flare-color-text-primary); font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; align-items: flex-start; }
-.bubble.self { background: var(--flare-color-message-outgoing-background); border-color: var(--flare-color-message-outgoing-border); color: var(--flare-color-message-outgoing-foreground); border-radius: 16px 16px 4px 16px; align-items: flex-end; }
-.meta { display: flex; align-items: center; gap: 3px; font-size: 11px; margin-top: 3px; color: var(--flare-color-text-tertiary); }
-.bubble.self .meta { color: var(--flare-color-message-status-on-outgoing); }
+/* Let the showcase grow with its four messages so the first one stays readable. */
+.canvas { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 16px; background: var(--flare-component-chat-window-bg); }
 
 .chat footer { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--flare-color-border-secondary); color: var(--flare-color-text-secondary); }
 .field { flex: 1; padding: 8px 12px; border: 1px solid var(--flare-color-focus-ring); border-radius: 6px; background: var(--flare-color-bg-secondary); color: var(--flare-color-text-tertiary); font-size: 13.5px; }
@@ -228,7 +217,6 @@ const bubbleThread = computed(() =>
 
 @media (max-width: 720px) {
   .rail { display: none; }
-  .panes { height: 420px; }
-  .bubble { max-width: 82%; }
+  .panes { min-height: 420px; }
 }
 </style>

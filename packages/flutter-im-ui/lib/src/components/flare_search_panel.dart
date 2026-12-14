@@ -407,7 +407,7 @@ class _FlareSearchPanelState extends State<FlareSearchPanel> {
             ],
           ),
         ),
-        Divider(height: 1, thickness: 1, color: colors.borderSecondary),
+        Divider(height: 1, thickness: 1, color: colors.borderPrimary),
         Expanded(
           child: SingleChildScrollView(
             // A new query's results start at the top.

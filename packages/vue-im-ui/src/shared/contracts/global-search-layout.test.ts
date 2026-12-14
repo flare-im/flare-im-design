@@ -9,15 +9,15 @@ import { flareLayoutGlobalSearch, type FlareGlobalSearchKind, type FlareGlobalSe
  */
 const table = JSON.parse(readFileSync(resolve(__dirname, "../../../../../spec/global-search-layout-vectors.json"), "utf8")) as {
   sectionOrder: FlareGlobalSearchKind[];
-  cases: { id: string; query: string; results: Partial<Record<FlareGlobalSearchKind, string[]>>; recent: string[]; expected: FlareGlobalSearchLayout }[];
+  cases: { id: string; query: string; results: Partial<Record<FlareGlobalSearchKind, string[]>>; recentConversations: string[]; expected: FlareGlobalSearchLayout }[];
 };
 
 describe("flareLayoutGlobalSearch", () => {
   it("reads every case of the table", () => {
     expect(table.cases.length).toBe(5);
   });
-  it.each(table.cases)("$id", ({ query, results, recent, expected }) => {
-    expect(flareLayoutGlobalSearch(query, results, recent)).toEqual(expected);
+  it.each(table.cases)("$id", ({ query, results, recentConversations, expected }) => {
+    expect(flareLayoutGlobalSearch(query, results, recentConversations)).toEqual(expected);
   });
   it("keeps the table's section order", () => {
     const all = Object.fromEntries(table.sectionOrder.map((kind) => [kind, [kind]]));

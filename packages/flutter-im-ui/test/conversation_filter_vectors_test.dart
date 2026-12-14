@@ -38,4 +38,27 @@ void main() {
       );
     }
   });
+
+  test('the scope keeps direct chats, groups or muted ones', () {
+    const direct = ConversationRowData(id: 'd', title: 'd');
+    const single = ConversationRowData(
+      id: 's',
+      title: 's',
+      kind: FlareConversationKind.single,
+    );
+    const group = ConversationRowData(
+      id: 'g',
+      title: 'g',
+      kind: FlareConversationKind.group,
+      muted: true,
+    );
+    List<String> kept(FlareConversationScope scope) => [
+      for (final row in [direct, single, group])
+        if (scope.matches(row)) row.id,
+    ];
+    expect(kept(FlareConversationScope.all), ['d', 's', 'g']);
+    expect(kept(FlareConversationScope.direct), ['d', 's']);
+    expect(kept(FlareConversationScope.groups), ['g']);
+    expect(kept(FlareConversationScope.muted), ['g']);
+  });
 }

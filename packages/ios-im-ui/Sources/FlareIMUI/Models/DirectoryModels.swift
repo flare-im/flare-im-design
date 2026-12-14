@@ -103,11 +103,12 @@ public struct UserProfile: Sendable {
 /// (FR-084, the Vue contract `FlareSettingKind`):
 /// - `navigation`: opens a page or a picker — a button with a chevron;
 /// - `toggle`: a switch;
+/// - `select`: a one-of-many choice with a check when selected;
 /// - `action`: runs in place (clear history, mark unread, sign out) — a button, no chevron, `danger`
 ///   for a destructive one;
 /// - `value`: read-only information — not a control at all: no button, no chevron, taps do nothing,
 ///   and assistive technology reads "label, detail" as one element.
-public enum FlareSettingKind: Sendable { case navigation, toggle, action, value }
+public enum FlareSettingKind: Sendable { case navigation, toggle, action, select, value }
 
 public struct FlareSettingsItem: Identifiable, Sendable {
     public var id: String { key }
@@ -116,6 +117,9 @@ public struct FlareSettingsItem: Identifiable, Sendable {
     /// Semantic kit icon name (``flareIconNames``), drawn through ``flareIconNameOrFallback(_:)``: an unknown
     /// name draws the `plugin` glyph, an empty one no icon.
     public let icon: String?
+    /// Optional second line below the label. The trailing detail remains separate.
+    public let sub: String?
+    public let tile: FlareTileTone?
     public let kind: FlareSettingKind
     public var value: Bool
     public let detail: String?
@@ -136,7 +140,9 @@ public struct FlareSettingsItem: Identifiable, Sendable {
     public init(key: String, label: String, icon: String? = nil,
                 kind: FlareSettingKind = .navigation, value: Bool = false, detail: String? = nil,
                 disabled: Bool = false, danger: Bool = false, badge: Bool = false, badgeCount: Int? = nil,
-                badgeMore: Bool = false, tag: String? = nil, current: Bool = false) {
+                badgeMore: Bool = false, tag: String? = nil, current: Bool = false,
+                sub: String? = nil, tile: FlareTileTone? = nil) {
+        self.sub = sub; self.tile = tile
         self.key = key; self.label = label; self.icon = icon
         self.kind = kind; self.value = value; self.detail = detail
         self.disabled = disabled; self.danger = danger; self.badge = badge
@@ -149,9 +155,12 @@ public struct FlareSettingsSection: Identifiable {
     public let id = UUID()
     public let title: String?
     public let items: [FlareSettingsItem]
-    /// A note under the section's card: what the rows do, or where else to change them.
+    /// Draw an eight-point band before this group when it follows another section.
+    public let separated: Bool
+    /// A note under the group.
     public let footer: String?
-    public init(title: String? = nil, items: [FlareSettingsItem], footer: String? = nil) {
+    public init(title: String? = nil, items: [FlareSettingsItem], footer: String? = nil, separated: Bool = true) {
+        self.separated = separated
         self.title = title; self.items = items; self.footer = footer
     }
 }

@@ -10,6 +10,17 @@ import UIKit
 
 final class ConversationRowLayoutTests: XCTestCase {
     @MainActor
+    func testSelectedAndMutedRowsKeepTheirDesktopHeight() {
+        let item = ConversationRowData(id: "group", title: "周末徒步小队", preview: "明天几点出发？",
+                                       timestampLabel: "09:43", unreadCount: 123, muted: true, kind: .group)
+        for active in [false, true] {
+            let row = ConversationRowView(item: item, active: active, compact: true)
+            XCTAssertEqual(size(of: row.dynamicTypeSize(.large)).height,
+                           FlareSizes.conversationRowDesktopHeight, accuracy: 0.5)
+        }
+    }
+
+    @MainActor
     func testLongPressActionsKeepTheSameRowSize() {
         let item = ConversationRowData(id: "chat", title: "项目交付协调与进度评审", preview: "明天再看最新的稿件")
         let standard = ConversationRowView(item: item, onSelect: { _ in }, compact: false)

@@ -189,7 +189,7 @@ title: Data Types
 
 > The signed-in user's profile.
 
-**Used by: **[ProfilePanel](/en/components/profile-panel) · [ProfileEditor](/en/components/profile-editor)
+**Used by: **[ProfilePanel](/en/components/profile-panel) · [ProfileOverview](/en/components/profile-overview) · [ProfileEditor](/en/components/profile-editor)
 
 | Name | Type | Req. | Description |
 |---|---|:---:|---|
@@ -205,7 +205,7 @@ title: Data Types
 
 > One row in a settings section.
 
-**Used by: **[ProfilePanel](/en/components/profile-panel) · [SettingsRow](/en/components/settings-row)
+**Used by: **[ProfilePanel](/en/components/profile-panel) · [QuickTiles](/en/components/quick-tiles) · [SettingsRow](/en/components/settings-row)
 
 | Name | Type | Req. | Description |
 |---|---|:---:|---|
@@ -242,7 +242,7 @@ title: Data Types
 
 > Package-owned conversation row view state (no runtime coupling).
 
-**Used by: **[ConversationList](/en/components/conversation-list) · [ConversationRow](/en/components/conversation-row)
+**Used by: **[ConversationList](/en/components/conversation-list) · [ConversationRow](/en/components/conversation-row) · [GlobalSearchPanel](/en/components/global-search-panel)
 
 | Name | Type | Req. | Description |
 |---|---|:---:|---|
@@ -950,13 +950,13 @@ title: Data Types
 | `icon` | `string` |  | A kit icon name; another name falls back to plugin. |
 | `title` | `string` |  | A plugin item's title. |
 | `order` | `number` |  | The SDK's sort key; the kit keeps the given order and does not re-sort. |
-| `upgrade` | `{ minBuild?: number } \| null` |  | The SDK's upgrade placeholder: this build cannot open the plugin's page yet (`minBuild`, when known, is the first build that can). flareMeMenuSections keeps the row and gives it the pluginUpgradeBadge tag; the host opens its upgrade notice. |
+| `upgrade` | `{ minBuild?: number } \| null` |  | The SDK's upgrade placeholder: this build cannot open the plugin's page yet (`minBuild`, when known, is the first build that can). flareMePage keeps the row and gives it the pluginUpgradeBadge tag; the host opens its upgrade notice. |
 
 ### MeMenu {#me-menu}
 
 `FlareMeMenu`
 
-> The IM SDK's features.meMenu result; flareMeMenuSections(menu, labels, summaries) turns it into SettingsList sections (spec/me-menu-vectors.json).
+> The IM SDK's features.meMenu result; flareMePage(menu, labels, summaries, locale) turns it into the Me page's services, records and settings (spec/me-page-vectors.json).
 
 **Native symbols: **
 
@@ -1193,15 +1193,13 @@ title: Data Types
 
 ## Enums / unions
 
-### MessageGroupPosition {#message-group-position}
+### ActionMenuStyle {#action-menu-style}
 
-`FlareMessageGroupPosition`
+`FlareActionMenuStyle`
 
-> A timeline-computed position in a same-sender message run.
+> How an anchored ActionMenu draws its rows: standard (trigger menu), context (secondary click, 33-high rows) or launcher (the ＋ menu, 42-high rows in a 14-rounded box).
 
-**Used by: **[MessageBubble](/en/components/message-bubble)
-
-`single` · `first` · `middle` · `last`
+`standard` · `context` · `launcher`
 
 ### SettingKind {#setting-kind}
 
@@ -1274,6 +1272,21 @@ title: Data Types
 > Conversation-list filter tabs.
 
 `all` · `unread` · `mention` · `pinned` · `muted` · `archived` · `draft`
+
+### ConversationScope {#conversation-scope}
+
+`FlareConversationScope`
+
+> Which conversations the list shows, under the filter tabs (筛选会话); the tabs and their counts work inside it.
+
+**Used by: **[ConversationScopeMenu](/en/components/conversation-scope-menu)
+
+**Native symbols: **
+
+- SwiftUI: `FlareConversationScope` — The groups case is `group`.
+- Compose: `ConversationScope`
+
+`all` · `direct` · `groups` · `muted`
 
 ### ComposerState {#composer-state}
 
@@ -1481,6 +1494,16 @@ title: Data Types
 
 `read` · `unread`
 
+### TileTone {#tile-tone}
+
+`FlareTileTone`
+
+> The colour pair of an IconTile (`tile.<tone>.*` tokens); `flareTileTone(icon)` picks it from the icon.
+
+**Used by: **[IconTile](/en/components/icon-tile)
+
+`green` · `blue` · `amber` · `orange` · `red` · `violet`
+
 ### CallRecordScope {#call-record-scope}
 
 `FlareCallRecordScope`
@@ -1526,3 +1549,11 @@ title: Data Types
 > Why the core stopped and waits for the user (actionRequired).
 
 `kicked` · `expired` · `upgradeRequired` · `appUnavailable`
+
+### ConnectionNoticeTone {#connection-notice-tone}
+
+`FlareConnectionNoticeTone`
+
+> How a visible connection notice reads: every state that recovers on its own is the calm grey strip; only actionRequired is danger.
+
+`neutral` · `danger`

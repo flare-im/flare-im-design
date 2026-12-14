@@ -37,18 +37,23 @@ describe("a contact row and the viewer's relationship", () => {
     expect(setup().find(".flare-contact-item__relation").exists()).toBe(false);
   });
 
-  it("keeps the signature line for what it is", () => {
+  // The prototype's directory row is one line: the name, a quiet tag hint and a chevron; the signature stays on the detail.
+  it("draws one line with a tag hint and a chevron, without the signature", () => {
     const host = mount(defineComponent({
       setup() {
         useFlareI18nProvider("zh-CN");
         return () => h(FlareContactItem as Component, {
-          item: { id: "u1", name: "Ada Chen", signature: "在路上", relation: "pendingOut" },
+          item: { id: "u1", name: "Ada Chen", signature: "在路上", tags: ["同事", "设计"], relation: "pendingOut" },
+          onSelect: () => undefined,
         });
       },
     }), { attachTo: document.body });
     wrappers.push(host);
     const row = host.findComponent(FlareContactItem);
-    expect(row.get(".flare-contact-item__sig").text()).toBe("在路上");
+    expect(row.text()).not.toContain("在路上");
+    expect(row.get(".flare-contact-item__hint").text()).toBe("同事、设计");
+    expect(row.find(".flare-contact-item__chev").exists()).toBe(true);
+    expect(row.getComponent({ name: "FlareAvatar" }).props("size")).toBe(35);
     expect(row.get(".flare-contact-item__relation").text()).toBe("已申请");
   });
 });

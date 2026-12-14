@@ -5,19 +5,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -25,8 +21,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,17 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 
 enum class ConversationHeaderKind { Direct, Group, Channel, Bot, System }
 
@@ -59,13 +49,11 @@ data class ConversationIdentity(
     val title: String,
     val kind: ConversationHeaderKind = ConversationHeaderKind.Direct,
     val subtitle: String? = null,
-    val avatarUrl: String? = null,
-    val presence: FlarePresence? = null,
     val memberCount: Int? = null,
     val typingText: String? = null,
     val accessibilityLabel: String? = null,
     /**
-     * Makes the whole identity block (avatar, title, subtitle) one button — typically
+     * Makes the whole identity block (title, subtitle) one button — typically
      * "details". Filtered like the header actions; a hidden or disabled action leaves the
      * block plain. Its accessible label is the action's own, else "{title}, {label}".
      */
@@ -175,22 +163,12 @@ internal fun conversationHeaderActionLabel(action: ConversationHeaderAction, kin
     }
 }
 
-/**
- * The line under the title: the typing text, else the host subtitle, else a group's or channel's member count, else
- * the presence in words; empty when there is none. A direct conversation shows no member count (Vue).
- */
+/** Typing, a host label or the group member count, in that order. */
 internal fun conversationHeaderSubtitle(identity: ConversationIdentity, strings: FlareStrings): String {
     identity.typingText?.takeIf { it.isNotBlank() }?.let { return it }
     identity.subtitle?.takeIf { it.isNotBlank() }?.let { return it }
     val grouped = identity.kind == ConversationHeaderKind.Group || identity.kind == ConversationHeaderKind.Channel
-    identity.memberCount?.takeIf { grouped }?.let { return strings.conversationHeaderMemberCount(it) }
-    return when (identity.presence) {
-        FlarePresence.Online -> strings.presenceOnline
-        FlarePresence.Offline -> strings.presenceOffline
-        FlarePresence.Busy -> strings.presenceBusy
-        FlarePresence.Away -> strings.presenceAway
-        null -> ""
-    }
+    return identity.memberCount?.takeIf { grouped }?.let(strings.conversationHeaderMemberCount).orEmpty()
 }
 
 /** Where the resolved actions sit: buttons, the Add menu, and the More menu (primary actions past the limit, then overflow ones). */
@@ -218,7 +196,7 @@ internal fun conversationHeaderLayout(resolved: List<ConversationHeaderAction>, 
 /**
  * Opinionated conversation identity plus capability-aware host actions. Actions past the primary limit go to
  * the More menu; when only one action overflows, the More button (still drawn with the `more` glyph) performs it
- * and is named by it. Default actions, the member count and the presence speak the strings table
+ * and is named by it. Default actions, the member count speak the strings table
  * ([conversationHeaderActionLabel], [conversationHeaderSubtitle]); host labels show as given.
  */
 @Composable
@@ -239,20 +217,28 @@ fun ConversationHeader(
     FlareNativeBackEffect(enabled = showBack && onBack != null) { onBack?.invoke() }
     val resolved = resolveConversationHeaderActions(identity, capabilities, configuration, actions)
     val identityAction = resolveConversationIdentityAction(identity, capabilities, configuration, hasOnAction = onAction != null)
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val compact = maxWidth < 560.dp
+    Box(Modifier.fillMaxWidth()) {
+        val compact = flareCompactOverlays()
         val maxPrimary = if (compact) configuration.compactMaxPrimaryActions else configuration.maxPrimaryActions
         val layout = conversationHeaderLayout(resolved, maxPrimary)
 
         Row(
-            Modifier.fillMaxWidth().height(FlareSizes.headerHeight).background(colors.bgPrimary)
-                .padding(horizontal = if (compact) FlareSizes.spacingSm else FlareSizes.spacingLg)
+            Modifier.fillMaxWidth().height(if (compact) FlareSizes.headerHeightMobile else FlareSizes.headerHeight)
+                .background(colors.bgPrimary)
+                .padding(
+                    start = if (compact) 5.dp else 18.dp,
+                    end = if (compact) FlareSizes.spacingMd else FlareSizes.spacing2sm,
+                )
                 .semantics { contentDescription = identity.accessibilityLabel ?: identity.title },
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showBack) {
-                IconButton(onClick = { onBack?.invoke() }, enabled = onBack != null) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = flareStrings().back, modifier = Modifier.size(headerGlyphSize()))
+                FlareIconControl(
+                    label = flareStrings().back, onClick = onBack,
+                    minSize = 0.dp, shape = RoundedCornerShape(FlareSizes.radiusMd), modifier = Modifier.size(pageIconSize(compact)),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.textPrimary)
                 }
             }
             val strings = flareStrings()
@@ -313,24 +299,17 @@ private fun HeaderIdentity(
     colors: FlareColors,
 ) {
     val subtitle = conversationHeaderSubtitle(identity, flareStrings())
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Avatar(
-            userId = identity.id,
-            displayName = identity.title,
-            presence = identity.presence,
-            size = if (compact) 36.dp else 40.dp,
-            image = identity.avatarUrl?.let { url ->
-                { AsyncImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-            },
+    val role = if (compact) FlareTextRoles.SubPageTitleMobile else FlareTextRoles.ScreenTitle
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+        Text(
+            identity.title, modifier = Modifier.weight(1f, fill = false), color = colors.textPrimary,
+            fontSize = role.fontSize, lineHeight = role.fontSize * role.lineHeight, fontWeight = role.fontWeight,
+            letterSpacing = 0.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.width(FlareSizes.spacingSm))
-        Column {
-            Text(identity.title, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl.value.sp,
-                fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotEmpty()) Text(subtitle,
-                color = if (identity.presence == FlarePresence.Online) colors.successText else colors.textTertiary,
-                fontSize = FlareSizes.fontSizeSm.value.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        if (subtitle.isNotEmpty()) Text(
+            subtitle, modifier = Modifier.weight(1f, fill = false), color = colors.messageMetaForeground, fontSize = FlareSizes.fontSizeMd,
+            fontWeight = FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -347,19 +326,24 @@ private fun HeaderActionButton(
     colors: FlareColors,
     glyph: ImageVector? = null,
 ) {
-    val pressed = action.pressed
-    IconButton(
+    val active = action.pressed == true
+    val tint = when {
+        !action.enabled -> colors.textDisabled
+        active -> colors.primaryText
+        else -> colors.textPrimary
+    }
+    FlareIconControl(
+        label = action.accessibilityLabel ?: label,
         onClick = { onAction?.invoke(action) },
         enabled = action.enabled && onAction != null,
-        colors = if (pressed == true) IconButtonDefaults.iconButtonColors(containerColor = colors.bgSelected) else IconButtonDefaults.iconButtonColors(),
-        modifier = Modifier.semantics {
-            contentDescription = action.accessibilityLabel ?: label
-            if (pressed != null) toggleableState = ToggleableState(pressed)
-        },
+        checked = action.pressed,
+        minSize = 0.dp,
+        shape = RoundedCornerShape(FlareSizes.radiusMd),
+        modifier = Modifier.size(pageIconSize(flareCompactOverlays()))
+            .background(if (active) colors.bgSelected else Color.Transparent, RoundedCornerShape(FlareSizes.radiusMd)),
     ) {
-        if (glyph != null) Icon(glyph, contentDescription = null, Modifier.size(headerGlyphSize()), tint = if (pressed == true) colors.primaryText else colors.textSecondary)
-        else if (actionIcon != null) actionIcon(action)
-        else Icon(headerActionIcon(action), contentDescription = null, Modifier.size(headerGlyphSize()), tint = if (pressed == true) colors.primaryText else colors.textSecondary)
+        if (glyph == null && actionIcon != null) actionIcon(action)
+        else Icon(glyph ?: headerActionIcon(action), null, Modifier.size(FlareSizes.iconSizeMd), tint = tint)
     }
 }
 
@@ -375,11 +359,11 @@ private fun HeaderActionMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(
-            onClick = { expanded = true },
-            enabled = onAction != null,
-            modifier = Modifier.semantics { contentDescription = label },
-        ) { Icon(trigger, contentDescription = null, Modifier.size(headerGlyphSize()), tint = colors.textSecondary) }
+        FlareIconControl(
+            label = label, onClick = { expanded = true }, enabled = onAction != null,
+            minSize = 0.dp, shape = RoundedCornerShape(FlareSizes.radiusMd),
+            modifier = Modifier.size(pageIconSize(flareCompactOverlays())),
+        ) { Icon(trigger, null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.textPrimary) }
         ActionMenu(
             expanded = expanded,
             items = actions.map { it.toActionItem(labelOf(it)) },
@@ -409,7 +393,3 @@ internal fun ConversationHeaderAction.toActionItem(shownLabel: String = label): 
 )
 
 private fun headerActionIcon(action: ConversationHeaderAction): ImageVector = flareActionIcon(action.icon ?: action.id)
-
-@Composable
-private fun headerGlyphSize() =
-    if (flareCompactOverlays()) FlareSizes.iconSizeLg else FlareSizes.iconSizeMd

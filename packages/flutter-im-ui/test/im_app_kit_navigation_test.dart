@@ -230,6 +230,67 @@ void main() {
   });
 
   testWidgets(
+    'resizing to a phone dismisses the rail menu without navigating',
+    (tester) async {
+      _size(tester, 1280);
+      final navigated = <String>[];
+      await tester.pumpWidget(_shell(active: 'chats', navigated: navigated));
+      await tester.tap(find.bySemanticsLabel('New'));
+      await tester.pumpAndSettle();
+      expect(find.text('Start chat'), findsOneWidget);
+
+      tester.view.physicalSize = const Size(390, 900);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('New'), findsNothing);
+      expect(find.text('Start chat'), findsNothing);
+      expect(navigated, isEmpty);
+      await tester.tap(_railPart(find.text('Contacts')));
+      await tester.pumpAndSettle();
+      expect(navigated, ['contacts']);
+    },
+  );
+
+  testWidgets('a resize removes only the rail menu under a newer dialog', (
+    tester,
+  ) async {
+    _size(tester, 1280);
+    final navigated = <String>[];
+    await tester.pumpWidget(_shell(active: 'chats', navigated: navigated));
+    await tester.tap(find.bySemanticsLabel('New'));
+    await tester.pumpAndSettle();
+    final menu = tester.element(find.text('Start chat'));
+    final page = ModalRoute.of(tester.element(find.byType(FlareIMAppKit)))!;
+    expect(ModalRoute.of(menu), same(page));
+    expect(page.willHandlePopInternally, isTrue);
+    final dialog = showDialog<void>(
+      context: tester.element(find.byType(FlareIMAppKit)),
+      builder: (context) => SimpleDialog(
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close dialog'),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(390, 900);
+    await tester.pumpAndSettle();
+    expect(menu.mounted, isFalse);
+    expect(page.isActive, isTrue);
+    expect(page.willHandlePopInternally, isFalse);
+    await tester.tap(find.text('Close dialog'));
+    await tester.pumpAndSettle();
+    await dialog;
+    expect(navigated, isEmpty);
+    expect(
+      Navigator.canPop(tester.element(find.byType(FlareIMAppKit))),
+      isFalse,
+    );
+  });
+
+  testWidgets(
     'a removed active root falls back to the latest visit and tells the host',
     (tester) async {
       _size(tester, 1280);

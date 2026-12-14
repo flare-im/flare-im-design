@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { h } from "vue";
+import { h, nextTick, reactive } from "vue";
 import { afterEach, describe, expect, it } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
@@ -19,7 +19,6 @@ function setup(content: MessageLike["content"], self: boolean, layoutMode: "pc" 
   const host = mount(FlareUiProvider, {
     props: { layoutMode, themeMode: "light", locale: "zh-CN" },
     slots: { default: () => h(MessageBubble, { message, self, currentUserId: "me" }) },
-    global: { stubs: { MessageContentView: { template: '<div class="test-body">Body</div>' } } },
   });
   hosts.push(host);
   return host.findComponent(MessageBubble);
@@ -54,5 +53,19 @@ describe("文本气泡把时间戳排在正文末行右侧", () => {
 
   it("h5 与 pc 同一条规则：这不是某一端的排版特例", () => {
     expect(setup(text, false, "h5").find(".message-bubble--inline-meta").exists()).toBe(true);
+  });
+
+  it.each([
+    ["list", "- item"],
+    ["quote", "> quote"],
+    ["code block", "```\ncode\n```"],
+  ])("keeps meta beside a final %s until an edit adds a paragraph", async (_, body) => {
+    const content = reactive({ contentType: "text", text: { text: body } });
+    const bubble = setup(content, false).get(".message-bubble--inline-meta");
+    expect(bubble.element.hasAttribute("data-block-ending")).toBe(true);
+    content.text.text = body + "\n\n**Last paragraph**";
+    await nextTick();
+    expect(bubble.get(".fm-text > div > p:last-child").text()).toBe("Last paragraph");
+    expect(bubble.element.hasAttribute("data-block-ending")).toBe(false);
   });
 });

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../components/flare_conversation_workspace.dart';
 import '../components/flare_action_menu.dart';
 import '../components/flare_avatar.dart';
+import '../components/flare_button.dart';
+import '../models/directory_data.dart' show FlareControlSize;
 import '../components/flare_skeleton.dart';
 import '../components/flare_empty_state.dart';
 import '../components/flare_status_banner.dart';

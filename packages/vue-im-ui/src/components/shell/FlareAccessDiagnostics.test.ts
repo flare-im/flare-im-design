@@ -13,6 +13,7 @@ afterEach(() => {
 });
 
 const healthy: FlareAccessStatus = {
+  connectionPhase: "online",
   loaded: true,
   accessPointId: "ap-sg-1",
   regionId: "sg",
@@ -51,6 +52,18 @@ const fact = (label: string) => {
 };
 
 describe("FlareAccessDiagnostics", () => {
+  it("discloses the exported data and prevents overlapping routing actions", async () => {
+    const onPin = vi.fn();
+    mountPage({ status: healthy, accessPoints: lines, switching: true, onPin, onRefresh: vi.fn(), onExportDiagnostics: vi.fn() });
+    expect(host!.text()).toContain("主机名");
+    expect(button("立即刷新")!.attributes("disabled")).toBeDefined();
+    expect(button("复制诊断")!.attributes("disabled")).toBeDefined();
+    const pin = row("ap-sg-1").get("button");
+    expect(pin.attributes("disabled")).toBeDefined();
+    await pin.trigger("click");
+    expect(onPin).not.toHaveBeenCalled();
+  });
+
   it("leads with recovery and keeps both line disclosures closed in compact mode", () => {
     mountPage({ status: healthy, accessPoints: lines, compact: true });
     expect(titles()).toEqual(["恢复工具", "当前线路", "全部线路"]);

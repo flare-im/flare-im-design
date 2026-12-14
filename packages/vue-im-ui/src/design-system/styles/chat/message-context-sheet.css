@@ -8,16 +8,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--flare-size-spacing-sm);
-  padding: 0 var(--flare-size-spacing-md) var(--flare-size-spacing-sm);
+  padding: 0 var(--flare-size-spacing-2md) var(--flare-size-spacing-2sm);
 }
 
 .msg-ctx-sheet__grabber {
   align-self: center;
   width: var(--flare-size-component-message-sheet-handle-width);
   height: var(--flare-size-component-message-sheet-handle-height);
-  margin-block: var(--flare-size-spacing-xs);
-  border-radius: var(--flare-size-radius-full);
-  background: var(--flare-color-border-primary);
+  margin-block: var(--flare-size-spacing-2sm);
+  border-radius: var(--flare-size-radius-sm);
+  background: var(--flare-color-text-disabled);
 }
 
 /* —— 回应:默认无底色,选中带描边;触点至少 touchTargetMin × messageReactionHitHeight —— */
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--flare-size-spacing-2xs);
+  gap: var(--flare-size-spacing-3xs);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -34,15 +34,16 @@
   display: none;
 }
 
+/* Six wide cells (prototype 58×44, radius 14, 2 apart). */
 .msg-ctx-sheet__reaction-btn {
   display: grid;
-  flex: 0 0 auto;
+  flex: 0 1 58px;
   place-items: center;
   min-width: var(--flare-size-layout-touch-target-min);
-  height: var(--flare-size-component-message-reaction-hit-height);
+  height: var(--flare-size-layout-touch-target-min);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--flare-size-radius-full);
+  border-radius: var(--flare-size-radius-xl);
   background: transparent;
   cursor: pointer;
   font-size: var(--flare-size-component-message-reaction-size);
@@ -60,14 +61,7 @@
   outline-offset: -2px;
 }
 
-.msg-ctx-sheet__reaction-btn--more {
-  color: var(--flare-color-text-secondary);
-}
-
-/* —— 表情面板（account-sheet 卡片风） —— */
-.msg-ctx-sheet--emoji-only .msg-ctx-sheet__reactions {
-  margin-bottom: 0;
-}
+/* —— 表情面板（account-sheet 卡片风）:悬停工具条与桌面菜单的「表情回应」展开用它 —— */
 
 .msg-ctx-emoji-panel {
   padding: 12px var(--flare-size-spacing-2md) var(--flare-size-spacing-2md);
@@ -179,7 +173,7 @@
   place-items: center;
   width: var(--flare-size-component-message-quick-block-size);
   height: var(--flare-size-component-message-quick-block-size);
-  border-radius: var(--flare-size-radius-lg);
+  border-radius: 15px;
   color: var(--flare-color-primary-text);
   background: var(--flare-color-bg-selected);
 }
@@ -192,6 +186,7 @@
 .msg-ctx-sheet__quick-label {
   max-width: 100%;
   font-size: var(--flare-size-font-size-md);
+  font-weight: 500;
   line-height: var(--flare-size-line-height-tight);
   text-align: center;
   overflow-wrap: anywhere;
@@ -204,23 +199,25 @@
   text-align: center;
 }
 
-/* —— 列表:中性线性图标,fontSize.2xl 常规字重,行高至少 messageListRowMinHeight;危险区独立成段 —— */
+/* —— 列表(原型):白底平铺的行,52 高、圆角 11、16/500,中性线性图标;每段上面一条发丝线加 4 的留白,
+       危险区独立成段 —— */
 .msg-ctx-sheet__list {
   display: flex;
   flex-direction: column;
-  border-radius: var(--flare-size-radius-lg);
-  background: var(--flare-color-bg-secondary);
-  overflow: hidden;
+  padding-top: var(--flare-size-spacing-xs);
+  border-top: 1px solid var(--flare-color-border-primary);
 }
 
 .msg-ctx-sheet__list-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--flare-size-spacing-md);
+  gap: var(--flare-size-spacing-2md);
   width: 100%;
   min-height: var(--flare-size-component-message-list-row-min-height);
-  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md);
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-md);
   border: 0;
+  border-radius: 11px;
   color: var(--flare-color-text-primary);
   background: transparent;
   cursor: pointer;
@@ -228,8 +225,13 @@
   text-align: start;
 }
 
-.msg-ctx-sheet__list-row + .msg-ctx-sheet__list-row {
-  border-top: 1px solid var(--flare-color-border-secondary);
+/* Rows of one group are parted by an inset line (prototype: from the label's side, 50 in and 8 short, at 64%). */
+.msg-ctx-sheet__list-row + .msg-ctx-sheet__list-row::before {
+  position: absolute;
+  inset: 0 var(--flare-size-spacing-sm) auto 50px;
+  height: 1px;
+  background: color-mix(in srgb, var(--flare-color-border-primary) 64%, transparent);
+  content: "";
 }
 
 .msg-ctx-sheet__list-row:active:not(:disabled) {
@@ -241,10 +243,12 @@
   cursor: not-allowed;
 }
 
+/* A 24 box for the 20 glyph, so the label starts at the prototype's 64. */
 .msg-ctx-sheet__list-icon {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
+  width: var(--flare-size-icon-size-lg);
   color: var(--flare-color-text-secondary);
 }
 
@@ -262,7 +266,7 @@
 
 .msg-ctx-sheet__list-label {
   font-size: var(--flare-size-font-size-2xl);
-  font-weight: var(--flare-size-font-weight-regular);
+  font-weight: 500;
   line-height: var(--flare-size-line-height-tight);
   overflow-wrap: anywhere;
 }

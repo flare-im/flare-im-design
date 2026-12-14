@@ -1,23 +1,47 @@
 <script setup>
-import { ref } from "vue";
-import { FlareAuthShell, FlareButton, FlareFormField, FlareInput } from "@flareim/design-vue/components";
+import { computed, nextTick, ref } from "vue";
+import { useRoute } from "vitepress";
+import { FlareAuthShell, FlareButton, FlareFormField, FlareInput, FlareStatusBanner } from "@flareim/design-vue/components";
+import { flareAppMessagesEnUS, flareAppMessagesZhCN } from "@flareim/design-vue/i18n";
 import DemoStage from "./DemoStage.vue";
 
-// 登录页骨架：品牌与标题层级归组件库，表单、校验与提交归宿主（这个 demo）。
-// 宽窗口品牌面板在表单旁，窄窗口品牌移到标题上方；返回键发出 back。
+const route = useRoute();
+const en = computed(() => route.path.startsWith("/en"));
+const auth = computed(() => (en.value ? flareAppMessagesEnUS : flareAppMessagesZhCN).app.auth);
+const form = ref();
+const registering = ref(false);
+const mode = computed(() => registering.value ? "register" : "login");
 const account = ref("");
+const nickname = ref("");
 const password = ref("");
-const busy = ref(false);
-const log = ref("还没有提交");
+const confirmation = ref("");
+const created = ref(false);
+const preview = ref(false);
+const range = computed(() => auth.value.password.range.replace("{min}", "6").replace("{max}", "128"));
+const ready = computed(() => account.value.trim() && password.value && (!registering.value ||
+  (Array.from(password.value).length >= 6 && Array.from(password.value).length <= 128 && password.value === confirmation.value)));
 
-function submit() {
-  if (!account.value || !password.value) {
-    log.value = "请填写账号和密码";
+function changeTask() {
+  registering.value = !registering.value;
+  password.value = confirmation.value = nickname.value = "";
+  preview.value = created.value = false;
+}
+function advance() {
+  const fields = Array.from(form.value.querySelectorAll("input"));
+  fields[fields.indexOf(document.activeElement) + 1]?.focus();
+}
+async function submit() {
+  if (!ready.value) return;
+  if (registering.value) {
+    changeTask();
+    created.value = true;
+    await nextTick();
+    form.value.elements.namedItem("password").focus();
     return;
   }
-  busy.value = true;
-  log.value = `登录：${account.value}（本地模拟）`;
-  setTimeout(() => { busy.value = false; }, 600);
+  created.value = false;
+  password.value = "";
+  preview.value = true;
 }
 </script>
 
@@ -25,50 +49,38 @@ function submit() {
   <DemoStage>
     <div class="auth-shell-demo">
       <FlareAuthShell
-        product="Flare"
-        tagline="即时通讯 · 协作"
-        headline="消息、群组与工作台，在一处完成"
-        description="品牌面板只在宽窗口显示；窄窗口时品牌移到标题上方。"
-        title="登录"
-        subtitle="使用你的账号继续"
-        back-label="返回"
-        @back="log = 'back'"
+        :product="auth.brand.product" :headline="auth.brand.headline" :description="auth.brand.description"
+        :title="auth.title[mode]" :subtitle="auth.subtitle[mode]" :registering="registering"
       >
-        <form class="auth-shell-demo__form" @submit.prevent="submit">
-          <FlareFormField label="账号" required>
-            <FlareInput v-model="account" name="username" autocomplete="username" :spellcheck="false" :disabled="busy" @submit="submit" />
+        <template #notice>
+          <FlareStatusBanner v-if="created" tone="success" icon="success" :text="auth.registerSuccess" />
+          <FlareStatusBanner v-if="preview" :text="en ? 'Local preview only. No sign-in request was sent.' : '本地预览，未发起登录请求。'" />
+        </template>
+        <form ref="form" autocomplete="off" @submit.prevent="submit">
+          <FlareFormField :label="auth.account.label" required>
+            <FlareInput v-model="account" :placeholder="auth.account.placeholder" enterkeyhint="next" @submit="advance" />
           </FlareFormField>
-          <FlareFormField label="密码" required>
-            <FlareInput v-model="password" name="password" autocomplete="current-password" secure revealable :disabled="busy" @submit="submit" />
+          <FlareFormField v-if="registering" :label="auth.nickname.label" :optional-label="auth.optional">
+            <FlareInput v-model="nickname" :placeholder="auth.nickname.placeholder" enterkeyhint="next" @submit="advance" />
           </FlareFormField>
-          <FlareButton block label="登录" :loading="busy" @click="submit" />
+          <FlareFormField :label="registering ? auth.password.newLabel : auth.password.label" required>
+            <FlareInput :key="mode" v-model="password" name="password" autocomplete="off" secure revealable
+              :placeholder="registering ? range : auth.passwordPlaceholder" @submit="registering ? advance() : submit()" />
+          </FlareFormField>
+          <FlareFormField v-if="registering" :label="auth.password.confirmLabel" required>
+            <FlareInput v-model="confirmation" secure revealable autocomplete="off" :placeholder="auth.password.confirmPlaceholder" @submit="submit" />
+          </FlareFormField>
+          <FlareButton type="submit" block :label="auth.submit[mode]" :disabled="!ready" />
         </form>
+        <template #footer>
+          <span>{{ registering ? auth.haveAccountPrompt : auth.createAccountPrompt }}</span>
+          <FlareButton variant="text" :label="registering ? auth.signInNow : auth.createAccount" @click="changeTask" />
+        </template>
       </FlareAuthShell>
-      <p class="auth-shell-demo__status" role="status">{{ log }}</p>
     </div>
   </DemoStage>
 </template>
 
 <style scoped>
-.auth-shell-demo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-sm);
-  width: 100%;
-  height: 560px;
-}
-.auth-shell-demo > :first-child {
-  flex: 1;
-  min-height: 0;
-}
-.auth-shell-demo__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--flare-size-spacing-md);
-}
-.auth-shell-demo__status {
-  margin: 0;
-  color: var(--flare-color-text-secondary);
-  font-size: var(--flare-text-caption-font-size);
-}
+.auth-shell-demo { width: 100%; height: 680px; min-width: 0; }
 </style>

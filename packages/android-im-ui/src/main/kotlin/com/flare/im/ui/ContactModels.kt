@@ -81,12 +81,13 @@ data class UserProfile(
  * What a settings row is (Vue `FlareSettingsRow`):
  * - [Navigation] opens a page or a picker — a button with a chevron and an optional current value.
  * - [Toggle] is a switch.
+ * - [Select] chooses one option from a list, with a check circle on the selected row.
  * - [Action] runs in place (clear history, mark unread, sign out) — a button with no chevron; pair it
  *   with `danger` when the step destroys something.
  * - [Value] is read-only information — not a control at all: no pressed state, no chevron, taps do
  *   nothing, and assistive technology reads "label, detail" as one element.
  */
-enum class FlareSettingKind { Navigation, Toggle, Action, Value }
+enum class FlareSettingKind { Navigation, Toggle, Action, Value, Select }
 
 data class SettingsItem(
     val key: String,
@@ -114,6 +115,11 @@ data class SettingsItem(
     val count: Int? = null,
     /** The row's action is running: a small spinner in place of its end, and no second tap. */
     val loading: Boolean = false,
+    /** An optional paired background and foreground for [icon]. */
+    val tile: FlareTileTone? = null,
+    val countMore: Boolean = false,
+    /** Center an isolated destructive action such as logout. */
+    val centered: Boolean = false,
 )
 
 data class SettingsSection(
@@ -121,6 +127,8 @@ data class SettingsSection(
     val items: List<SettingsItem>,
     /** A note under the section's card: what the rows do, or where else to change them. */
     val footer: String? = null,
+    /** Insert a band before this section when another section precedes it. */
+    val separated: Boolean = true,
 )
 
 /** A grouped emoji reaction on a message. */
@@ -243,6 +251,9 @@ data class SearchResultItem(
     val subtitle: String? = null,
     val avatarUrl: String? = null,
     val meta: String? = null,
+    /** Keep the source count for group directories without parsing localized subtitles. */
+    val memberCount: Int? = null,
+    val icon: String? = null,
 )
 
 /**

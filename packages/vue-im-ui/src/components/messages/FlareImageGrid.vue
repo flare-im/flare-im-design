@@ -68,7 +68,7 @@ const { t } = useFlareI18nOptional();
   border: none;
   cursor: pointer;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--flare-size-radius-card);
   background: var(--flare-color-bg-secondary);
   min-width: 0;
   width: 100%;

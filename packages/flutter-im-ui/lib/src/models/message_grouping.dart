@@ -3,11 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'message_data.dart';
 import 'message_surface.dart';
 
-/// Grouping, row presentation and date pills of a timeline
+/// Row presentation, date labels and the unread divider of a timeline
 /// (`spec/message-grouping-vectors.json`, docs/message-surface-and-meta.md
-/// C4). Pure: the list and the shared vectors run the same functions.
-
-enum FlareMessageGroupPosition { single, first, middle, last }
+/// C4). There are no runs: every message row stands alone. Pure: the list and
+/// the shared vectors run the same functions.
 
 enum FlareAvatarPlacement { leading, trailing }
 
@@ -25,11 +24,11 @@ class FlareMessageRowPresentation {
   final bool showSenderName;
   final FlareAvatarPlacement avatarPlacement;
 
-  /// Draw the bubble tail: a bubble surface that ends its run.
+  /// Draw the bubble tail: every bubble surface has one.
   final bool tail;
 }
 
-/// The facts grouping reads about one message.
+/// The facts a row reads about one message.
 @immutable
 class FlareTimelineItem {
   const FlareTimelineItem({
@@ -51,79 +50,21 @@ class FlareTimelineItem {
   final String id;
   final String senderId;
 
-  /// The send time (epoch ms); 0 when unknown (starts no day, breaks no run).
+  /// The send time (epoch ms); 0 when unknown (starts no day).
   final int atMs;
   final FlareMessageSurface surface;
 }
 
-/// The default gap that still continues a sender's run.
-const int flareMessageGroupGapMs = 300000;
-
-/// Whether two neighbouring messages share a run (rules.shareGroup): the same
-/// non-empty sender within [timeGapMs], neither centered, and both cards or
-/// neither (bubble and bare media mix; a switch to or from a card breaks the
-/// run). Separators are the caller's ([flareMessageGroupPosition]).
-bool flareMessagesShareGroup(
-  FlareTimelineItem? previous,
-  FlareTimelineItem? current, {
-  int timeGapMs = flareMessageGroupGapMs,
-}) {
-  if (previous == null || current == null) return false;
-  if (previous.surface == FlareMessageSurface.centered ||
-      current.surface == FlareMessageSurface.centered) {
-    return false;
-  }
-  if (previous.senderId.isEmpty || previous.senderId != current.senderId) {
-    return false;
-  }
-  if ((previous.surface == FlareMessageSurface.card) !=
-      (current.surface == FlareMessageSurface.card)) {
-    return false;
-  }
-  if (previous.atMs <= 0 || current.atMs <= 0) return true;
-  return (current.atMs - previous.atMs).abs() <= timeGapMs;
-}
-
-/// The position of [items][index] in its run (rules.position). A separator
-/// (a date pill or the unread divider) drawn right above a row is listed in
-/// [breaksBefore] by row index: the row above it closes its run and the row
-/// below it opens a new one. Centered rows are always single.
-FlareMessageGroupPosition flareMessageGroupPosition(
-  List<FlareTimelineItem> items,
-  int index, {
-  Set<int> breaksBefore = const {},
-  int timeGapMs = flareMessageGroupGapMs,
-}) {
-  final current = items[index];
-  if (current.surface == FlareMessageSurface.centered) {
-    return FlareMessageGroupPosition.single;
-  }
-  final joinsPrevious =
-      index > 0 &&
-      !breaksBefore.contains(index) &&
-      flareMessagesShareGroup(items[index - 1], current, timeGapMs: timeGapMs);
-  final joinsNext =
-      index + 1 < items.length &&
-      !breaksBefore.contains(index + 1) &&
-      flareMessagesShareGroup(current, items[index + 1], timeGapMs: timeGapMs);
-  if (!joinsPrevious && !joinsNext) return FlareMessageGroupPosition.single;
-  if (!joinsPrevious) return FlareMessageGroupPosition.first;
-  if (!joinsNext) return FlareMessageGroupPosition.last;
-  return FlareMessageGroupPosition.middle;
-}
-
 /// What a row draws (rules.presentation and rules.tail): incoming rows show
-/// the avatar and, in groups, the name on the first of a run; the viewer's
-/// own rows show neither unless [showSelfAvatar]; centered rows draw no
-/// avatar, name, gutter or tail; only a bubble draws a tail, on the last of
-/// its run.
+/// the avatar and, in groups, the sender name; the viewer's own rows show
+/// their avatar on the trailing side unless [showSelfAvatar] is off; centered
+/// rows draw no avatar, name, gutter or tail; every bubble draws a tail.
 FlareMessageRowPresentation flareMessageRowPresentation({
   required FlareTimelineItem item,
-  required FlareMessageGroupPosition position,
   required String currentUserId,
   required bool groupConversation,
   bool showIncomingAvatar = true,
-  bool showSelfAvatar = false,
+  bool showSelfAvatar = true,
   bool showGroupSenderName = true,
 }) {
   final self = item.senderId == currentUserId;
@@ -133,18 +74,13 @@ FlareMessageRowPresentation flareMessageRowPresentation({
   if (item.surface == FlareMessageSurface.centered) {
     return FlareMessageRowPresentation(avatarPlacement: placement);
   }
-  final edge =
-      position == FlareMessageGroupPosition.single ||
-      position == FlareMessageGroupPosition.first;
-  final end =
-      position == FlareMessageGroupPosition.single ||
-      position == FlareMessageGroupPosition.last;
+  final avatar = self ? showSelfAvatar : showIncomingAvatar;
   return FlareMessageRowPresentation(
-    showAvatar: (self ? showSelfAvatar : showIncomingAvatar) && edge,
-    reserveAvatarSpace: self ? showSelfAvatar : showIncomingAvatar,
-    showSenderName: !self && groupConversation && showGroupSenderName && edge,
+    showAvatar: avatar,
+    reserveAvatarSpace: avatar,
+    showSenderName: !self && groupConversation && showGroupSenderName,
     avatarPlacement: placement,
-    tail: item.surface == FlareMessageSurface.bubble && end,
+    tail: item.surface == FlareMessageSurface.bubble,
   );
 }
 
@@ -165,23 +101,19 @@ final class FlareTimelineDateRow extends FlareTimelineRow {
   final int atMs;
 }
 
+/// The unread divider: the kit's unreadDivider words, no count.
 final class FlareTimelineUnreadRow extends FlareTimelineRow {
-  const FlareTimelineUnreadRow({required this.count});
-
-  /// Messages from the divider to the end not sent by the viewer.
-  final int count;
+  const FlareTimelineUnreadRow();
 }
 
 final class FlareTimelineMessageRow extends FlareTimelineRow {
   const FlareTimelineMessageRow({
     required this.index,
     required this.id,
-    required this.position,
     required this.presentation,
   });
   final int index;
   final String id;
-  final FlareMessageGroupPosition position;
   final FlareMessageRowPresentation presentation;
 }
 
@@ -223,25 +155,23 @@ FlareTimelineDateLabel flareTimelineDateLabel(
       : FlareTimelineDateLabel.yearMonthDay;
 }
 
-/// The rows of a timeline (rules of the grouping vectors): a date pill before
-/// the first message and wherever the local day changes, the unread divider
-/// right before [unreadFromId] (after that day's pill), and every message
-/// with its run position and presentation. Both separators end a run.
+/// The rows of a timeline (rules of the grouping vectors): a date label
+/// before the first message and wherever the local day changes, the unread
+/// divider right before [unreadFromId] (after that day's label), and every
+/// message with its presentation.
 List<FlareTimelineRow> flareTimelineRows(
   List<FlareTimelineItem> items, {
   required String currentUserId,
   required bool groupConversation,
   String? unreadFromId,
   bool showIncomingAvatar = true,
-  bool showSelfAvatar = false,
+  bool showSelfAvatar = true,
   bool showGroupSenderName = true,
   int? nowMs,
   int? utcOffsetMinutes,
-  int timeGapMs = flareMessageGroupGapMs,
 }) {
   final layout = flareTimelineLayout(
     items,
-    currentUserId: currentUserId,
     unreadFromId: unreadFromId,
     utcOffsetMinutes: utcOffsetMinutes,
   );
@@ -261,23 +191,13 @@ List<FlareTimelineRow> flareTimelineRows(
         ),
       );
     }
-    if (i == layout.unreadIndex) {
-      rows.add(FlareTimelineUnreadRow(count: layout.unreadCount));
-    }
-    final position = flareMessageGroupPosition(
-      items,
-      i,
-      breaksBefore: layout.breaksBefore,
-      timeGapMs: timeGapMs,
-    );
+    if (i == layout.unreadIndex) rows.add(const FlareTimelineUnreadRow());
     rows.add(
       FlareTimelineMessageRow(
         index: i,
         id: item.id,
-        position: position,
         presentation: flareMessageRowPresentation(
           item: item,
-          position: position,
           currentUserId: currentUserId,
           groupConversation: groupConversation,
           showIncomingAvatar: showIncomingAvatar,
@@ -290,13 +210,10 @@ List<FlareTimelineRow> flareTimelineRows(
   return rows;
 }
 
-/// Where the separators of a timeline fall: the rows that open a local day,
-/// the unread row and its count, and the rows a separator is drawn above
-/// (the first row's pill has no run above it).
-({Set<int> dayStarts, int unreadIndex, int unreadCount, Set<int> breaksBefore})
-flareTimelineLayout(
+/// Where the separators of a timeline fall: the rows that open a local day
+/// and the row the unread divider is drawn above (-1 for none).
+({Set<int> dayStarts, int unreadIndex}) flareTimelineLayout(
   List<FlareTimelineItem> items, {
-  required String currentUserId,
   String? unreadFromId,
   int? utcOffsetMinutes,
 }) {
@@ -309,29 +226,8 @@ flareTimelineLayout(
     if (day != previousDay) starts.add(i);
     previousDay = day;
   }
-  var unreadIndex = -1;
-  if (unreadFromId != null) {
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].id == unreadFromId) {
-        unreadIndex = i;
-        break;
-      }
-    }
-  }
-  var count = 0;
-  if (unreadIndex >= 0) {
-    for (var i = unreadIndex; i < items.length; i++) {
-      if (items[i].senderId != currentUserId) count++;
-    }
-  }
-  return (
-    dayStarts: starts,
-    unreadIndex: unreadIndex,
-    unreadCount: count,
-    breaksBefore: {
-      for (final start in starts)
-        if (start > 0) start,
-      if (unreadIndex > 0) unreadIndex,
-    },
-  );
+  final unreadIndex = unreadFromId == null
+      ? -1
+      : items.indexWhere((item) => item.id == unreadFromId);
+  return (dayStarts: starts, unreadIndex: unreadIndex);
 }

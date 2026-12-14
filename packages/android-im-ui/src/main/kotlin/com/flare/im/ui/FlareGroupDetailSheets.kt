@@ -1,6 +1,22 @@
 package com.flare.im.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,8 +39,8 @@ internal enum class GroupJoinDecision(
     val variant: FlareButtonVariant,
     val approved: Boolean,
 ) {
-    Approve(FlareGroupDetailLabels::approve, FlareButtonVariant.Primary, true),
     Reject(FlareGroupDetailLabels::reject, FlareButtonVariant.Secondary, false),
+    Approve(FlareGroupDetailLabels::approve, FlareButtonVariant.Primary, true),
 }
 
 @Composable
@@ -36,37 +52,31 @@ internal fun GroupJoinRequestsSheet(
     onClose: () -> Unit,
 ) {
     val colors = flareColors()
-    BottomSheet(onClose = onClose, title = labels.joinRequests) {
-        Column(
-            Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())
-                .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
-            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
-        ) {
-            if (loading && joinRequests.isEmpty()) {
-                Row(Modifier.fillMaxWidth().padding(FlareSizes.spacingLg), horizontalArrangement = Arrangement.Center) {
-                    BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
-                }
-            } else if (joinRequests.isEmpty()) {
-                Text(labels.noRequests, color = colors.textTertiary, fontSize = FlareSizes.fontSizeLg)
-            } else {
-                joinRequests.forEach { req ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(userId = req.applicantId, displayName = req.applicantName, size = FlareSizes.avatarSize)
-                        Spacer(Modifier.width(FlareSizes.spacingMd))
-                        Column(Modifier.weight(1f)) {
-                            Text(req.applicantName, color = colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeXl)
-                            req.message?.takeIf { it.isNotEmpty() }?.let { Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd) }
+    BottomSheet(onClose = onClose, title = labels.joinRequests, fill = true) {
+        if (loading || joinRequests.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(if (loading) labels.loading else labels.noRequests, color = colors.textPrimary)
+            }
+        } else LazyColumn(Modifier.fillMaxSize()) {
+            items(joinRequests, key = { it.requestId }) { req ->
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg),
+                ) {
+                    Avatar(req.applicantId, req.applicantName, avatarUrl = req.avatarUrl, size = FlareSizes.avatarSize)
+                    Column(Modifier.weight(1f)) {
+                        Text(req.applicantName, color = colors.textPrimary, fontSize = FlareSizes.fontSize2xl)
+                        req.message?.takeIf { it.isNotEmpty() }?.let {
+                            Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg)
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                            GroupJoinDecision.entries.forEach { decision ->
-                                Button(
-                                    label = decision.label(labels),
-                                    variant = decision.variant,
-                                    size = FlareControlSize.Sm,
-                                    maintainTouchTarget = true,
-                                    onClick = { onRespondRequest(req.requestId, decision.approved) },
-                                )
-                            }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                        GroupJoinDecision.entries.forEach { decision ->
+                            Button(
+                                label = decision.label(labels), variant = decision.variant,
+                                size = FlareControlSize.Sm, disabled = req.answering,
+                                onClick = { onRespondRequest(req.requestId, decision.approved) },
+                            )
                         }
                     }
                 }
@@ -76,38 +86,123 @@ internal fun GroupJoinRequestsSheet(
 }
 
 @Composable
-internal fun GroupInviteLinkDialog(
+internal fun GroupInviteLinkSheet(
     labels: FlareGroupDetailLabels,
-    inviteCode: String?,
+    model: FlareGroupDetailModel?,
+    invite: FlareGroupInvite?,
     loading: Boolean,
     onClose: () -> Unit,
 ) {
     val colors = flareColors()
+    val code = invite?.code?.takeIf { it.isNotBlank() }
     val clipboard = LocalClipboardManager.current
-    FormDialog(
-        title = labels.inviteLink,
-        confirmLabel = labels.copyCode,
-        cancelLabel = labels.close,
-        onClose = onClose,
-        onConfirm = {
-            inviteCode?.let { clipboard.setText(AnnotatedString(it)) }
-            onClose()
-        },
-        confirmEnabled = !inviteCode.isNullOrEmpty(),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-            Text(labels.inviteLinkHint, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd)
-            if (loading && inviteCode.isNullOrEmpty()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
+    BottomSheet(title = labels.inviteLink, onClose = onClose) {
+        Column(
+            Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(FlareSizes.spacingXl),
+            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingLg),
+        ) {
+            Text(labels.inviteLinkHint, color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg)
+            when {
+                loading -> Box(Modifier.fillMaxWidth().padding(FlareSizes.spacingLg), contentAlignment = Alignment.Center) {
+                    BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, flareStrings().loading)
                 }
-            } else if (inviteCode.isNullOrEmpty()) {
-                Text(labels.cannotGenerate, color = colors.textTertiary)
-            } else {
-                FlareQrMatrix(payload = inviteCode, label = labels.inviteLink)
-                Text(labels.inviteCodeLabel, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd)
-                Text(inviteCode, color = colors.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSize3xl)
+                code == null -> Text(labels.cannotGenerate, color = colors.textTertiary)
+                else -> {
+                    invite?.qrPayload?.takeIf(String::isNotBlank)?.let { payload ->
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            QRCard(
+                                name = model?.name ?: labels.fallbackTitle, avatarUrl = model?.avatarUrl,
+                                qrPayload = payload, hint = labels.inviteLinkHint,
+                            )
+                        }
+                    }
+                    SelectionContainer {
+                        Text(
+                            code, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = FlareSizes.fontSize3xl,
+                            textAlign = TextAlign.Center, letterSpacing = 1.2.sp,
+                            modifier = Modifier.fillMaxWidth().background(colors.bgSecondary, RoundedCornerShape(FlareSizes.radiusLg))
+                                .padding(FlareSizes.spacingLg),
+                        )
+                    }
+                    Button(label = labels.copyCode, icon = "copy", block = true, onClick = {
+                        clipboard.setText(AnnotatedString(code))
+                        onClose()
+                    })
+                }
             }
+        }
+    }
+}
+
+@Composable
+internal fun GroupAnnouncementSheet(
+    model: FlareGroupDetailModel,
+    labels: FlareGroupDetailLabels,
+    canEdit: Boolean,
+    onClose: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val colors = flareColors()
+    BottomSheet(title = labels.announcement, onClose = onClose) {
+        Column(
+            Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(FlareSizes.spacingXl),
+            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXl),
+        ) {
+            SelectionContainer {
+                Text(
+                    model.announcementText(labels), fontSize = FlareSizes.fontSizeLg, lineHeight = FlareSizes.fontSizeLg * 1.6f,
+                    color = if (model.announcement.isNullOrBlank()) colors.textTertiary else colors.textPrimary,
+                )
+            }
+            if (canEdit) Button(
+                label = labels.editAnnouncement, icon = "edit", block = true, onClick = { onClose(); onEdit() },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun GroupInviteMembersSheet(
+    labels: FlareGroupDetailLabels,
+    members: List<Contact>,
+    contacts: List<Contact>,
+    onClose: () -> Unit,
+    onInvite: (List<String>) -> Unit,
+) {
+    val options = remember(members, contacts) {
+        val ids = members.mapTo(hashSetOf()) { it.id }
+        contacts.filterNot { it.id in ids }
+    }
+    var picked by remember { mutableStateOf(emptySet<String>()) }
+    val valid = picked.intersect(options.mapTo(hashSetOf()) { it.id })
+    val strings = flareStrings()
+    val colors = flareColors()
+    BottomSheet(title = labels.invite, onClose = onClose, fill = true) {
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            if (options.isEmpty()) Text(strings.groupDetailInviteEmpty, color = colors.textPrimary)
+            else LazyColumn(Modifier.fillMaxSize()) {
+                items(options, key = { it.id }) { contact ->
+                    val checked = contact.id in picked
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox) {
+                            picked = if (it) picked + contact.id else picked - contact.id
+                        }.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Avatar(contact.id, contact.name, avatarUrl = contact.avatarUrl, size = FlareSizes.avatarSize)
+                        Spacer(Modifier.width(FlareSizes.spacingMd))
+                        Text(contact.name, color = colors.textPrimary, modifier = Modifier.weight(1f),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        FlareCheckboxMark(checked)
+                    }
+                }
+            }
+        }
+        Box(Modifier.padding(FlareSizes.spacingLg)) {
+            Button(
+                label = strings.groupDetailInviteConfirm(valid.size), block = true, disabled = valid.isEmpty(),
+                onClick = { onClose(); onInvite(valid.toList()) },
+            )
         }
     }
 }

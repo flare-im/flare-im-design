@@ -4,39 +4,37 @@ import '../models/directory_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
+import 'flare_section_title.dart';
 
-/// Group member grid — avatars + owner / admin badges + an add-member tile.
+/// Group members — a section heading (群成员, the count and a chevron that
+/// opens the roster) over one line of member keys, the add-member key last.
+/// An empty [memberCountText] leaves the heading as [title] alone, no count
+/// and no chevron (chat details, R16); it still opens the roster.
 /// Spec: Contacts/GroupMemberGrid (`FlareGroupMemberGrid`).
+///
+/// A key is [cellWidth] wide: the [FlareSizes.componentListAvatarSize] avatar
+/// over the name in 13 secondary text. [members] may be longer than one line
+/// holds; the keys that fit are drawn.
 class FlareGroupMemberGrid extends StatelessWidget {
   const FlareGroupMemberGrid({
     super.key,
     required this.members,
-    this.ownerId,
-    this.adminIds = const [],
     this.showAdd = true,
-    this.columns = 5,
     this.onSelect,
     this.onAddMember,
     this.onOpenMembers,
     this.title = '群成员',
-    this.ownerLabel = '群主',
-    this.adminLabel = '管理员',
     this.addLabel = '加成员',
     this.memberCountText,
     this.total,
   });
 
   final List<FlareContact> members;
-  final String? ownerId;
-  final List<String> adminIds;
   final bool showAdd;
-  final int columns;
   final void Function(String id)? onSelect;
   final VoidCallback? onAddMember;
   final VoidCallback? onOpenMembers;
   final String title;
-  final String ownerLabel;
-  final String adminLabel;
   final String addLabel;
 
   /// Formats the right-side member count (defaults to "N 名成员").
@@ -46,173 +44,135 @@ class FlareGroupMemberGrid extends StatelessWidget {
   /// count shows this instead of the preview's length.
   final int? total;
 
-  String? _role(FlareContact m) {
-    if (m.id == ownerId) return ownerLabel;
-    if (adminIds.contains(m.id)) return adminLabel;
-    return null;
-  }
+  /// One member key's width (prototype 55).
+  static const double cellWidth = 55;
 
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final count = total ?? members.length;
     final openMembers = onOpenMembers;
-    final header = Row(
-      children: [
-        // Reads as a section title like 群信息 / 我在本群 (the settings list's
-        // titles); the count and chevron make it the roster's entry.
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: FlareSizes.fontSizeSm,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-        Flexible(
-          child: Text(
-            memberCountText?.call(count) ??
-                FlareStrings.of(context).memberCount(count),
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              color: colors.textTertiary,
-              fontSize: FlareSizes.fontSizeSm,
-            ),
-          ),
-        ),
-        if (openMembers != null)
-          Icon(Icons.chevron_right, color: colors.textTertiary),
-      ],
-    );
-    return Padding(
-      padding: const EdgeInsets.all(FlareSizes.spacingLg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (openMembers == null)
-            header
-          else
-            MergeSemantics(
-              child: Semantics(
-                button: true,
-                child: InkWell(
-                  onTap: openMembers,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: FlareSizes.touchTarget,
-                    ),
-                    child: header,
+    final countText =
+        memberCountText?.call(count) ??
+        FlareStrings.of(context).memberCount(count);
+    final header = FlareSectionTitle(
+      title,
+      trailing: countText.isEmpty
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  countText,
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontSize: FlareSizes.fontSizeMd,
                   ),
                 ),
-              ),
-            ),
-          if (members.isNotEmpty || showAdd) ...[
-            const SizedBox(height: 14),
-            GridView.count(
-              crossAxisCount: columns,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.82,
-              children: [
-                ...members.map((m) => _cell(colors, m)),
-                if (showAdd) _addCell(colors),
+                if (openMembers != null)
+                  Icon(
+                    Icons.chevron_right,
+                    color: colors.textSecondary,
+                    size: FlareSizes.iconSizeSm,
+                  ),
               ],
             ),
-          ],
-        ],
-      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (openMembers == null)
+          header
+        else
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(onTap: openMembers, child: header),
+            ),
+          ),
+        if (members.isNotEmpty || showAdd)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final fit =
+                  ((constraints.maxWidth - flarePageInset * 2) / cellWidth)
+                      .floor()
+                      .clamp(1, 1 << 20);
+              final shown = members
+                  .take(showAdd ? fit - 1 : fit)
+                  .map((m) => _cell(colors, m));
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  flarePageInset,
+                  0,
+                  flarePageInset,
+                  FlareSizes.spacingSm,
+                ),
+                child: Row(children: [...shown, if (showAdd) _addCell(colors)]),
+              );
+            },
+          ),
+      ],
     );
   }
 
-  Widget _cell(FlareColors colors, FlareContact m) {
-    final role = _role(m);
-    return GestureDetector(
-      onTap: () => onSelect?.call(m.id),
+  Widget _cell(FlareColors colors, FlareContact m) => _key(
+    onTap: () => onSelect?.call(m.id),
+    label: m.name,
+    colors: colors,
+    child: FlareAvatar(
+      userId: m.id,
+      displayName: m.name,
+      avatarUrl: m.avatarUrl,
+      size: FlareSizes.componentListAvatarSize,
+    ),
+  );
+
+  Widget _addCell(FlareColors colors) => _key(
+    onTap: onAddMember,
+    label: addLabel,
+    colors: colors,
+    // Dashed ring (1px, 4/4 dash) — same as iOS/Android.
+    child: CustomPaint(
+      painter: _DashedCirclePainter(colors.borderHover),
+      child: SizedBox.square(
+        dimension: FlareSizes.componentListAvatarSize,
+        child: Icon(
+          Icons.add,
+          color: colors.textTertiary,
+          size: FlareSizes.iconSizeMd,
+        ),
+      ),
+    ),
+  );
+
+  Widget _key({
+    required VoidCallback? onTap,
+    required String label,
+    required FlareColors colors,
+    required Widget child,
+  }) => GestureDetector(
+    onTap: onTap,
+    child: SizedBox(
+      width: cellWidth,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              FlareAvatar(
-                userId: m.id,
-                displayName: m.name,
-                avatarUrl: m.avatarUrl,
-                size: 48,
-              ),
-              if (role != null)
-                Positioned(
-                  bottom: -6,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: m.id == ownerId
-                          ? colors.warning
-                          : colors.textTertiary,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      role,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: FlareSizes.fontSize2xs,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
+          child,
+          const SizedBox(height: FlareSizes.spacingXs),
           Text(
-            m.name,
+            label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.textSecondary,
-              fontSize: FlareSizes.fontSizeSm,
+              fontSize: FlareSizes.fontSizeMd,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _addCell(FlareColors colors) {
-    return GestureDetector(
-      onTap: onAddMember,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Dashed ring (1px, 4/4 dash) — same as iOS/Android.
-          CustomPaint(
-            painter: _DashedCirclePainter(colors.borderHover),
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: Icon(Icons.add, color: colors.textTertiary, size: 22),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            addLabel,
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: FlareSizes.fontSizeSm,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
 
 /// Paints a 1px dashed circle (4px dash / 4px gap) inside the child's bounds.

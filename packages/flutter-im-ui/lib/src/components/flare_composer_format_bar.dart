@@ -129,7 +129,7 @@ extension _FlareComposerFormatBar on FlareComposerState {
       width: 1,
       height: 20,
       margin: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingXs),
-      color: colors.borderSecondary,
+      color: colors.borderPrimary,
     );
 
     Widget headingFace({VoidCallback? onTap}) => _formatControl(

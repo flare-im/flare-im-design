@@ -34,9 +34,9 @@
       "colors": {
         "message": {
           "incoming": {
-            "background": "#ECEEF2",
+            "background": "#FFFFFF",
             "foreground": "#20232D",
-            "border": "#E3E5EB"
+            "border": "#E8E9ED"
           },
           "failed": {
             "background": "#FEF2F2",
@@ -45,11 +45,11 @@
           },
           "meta": { "foreground": "#5C6371" },
           "status": {
-            "pending": "#5F6776",
-            "sent": "#5F6776",
+            "pending": "#5C6371",
+            "sent": "#5C6371",
             "delivered": "#5C6371",
             "failed": "#DC2626",
-            "onOutgoing": "rgba(255, 255, 255, 0.8)"
+            "onOutgoing": "#FFFFFF"
           },
           "reply": { "background": "#F7F8FA" },
           "reaction": { "background": "#F1F2F5" }
@@ -60,7 +60,7 @@
       "colors": {
         "message": {
           "incoming": {
-            "background": "#2E323C",
+            "background": "#20232B",
             "foreground": "rgba(255, 255, 255, 0.94)",
             "border": "rgba(255, 255, 255, 0.10)"
           },
@@ -75,7 +75,7 @@
             "sent": "#9AA3B3",
             "delivered": "rgba(255, 255, 255, 0.62)",
             "failed": "#F87171",
-            "onOutgoing": "rgba(255, 255, 255, 0.8)"
+            "onOutgoing": "#FFFFFF"
           },
           "reply": { "background": "rgba(255, 255, 255, 0.07)" },
           "reaction": { "background": "rgba(255, 255, 255, 0.08)" }

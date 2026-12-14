@@ -1,0 +1,99 @@
+/* What sits under a message's surface: the reaction footer (it carries the meta when the message has reactions)
+   and a voice note's meta; system and recall rows centre theirs. Split from message-bubble.css; loaded right after it. */
+
+.message-menu-anchor.has-reactions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+}
+
+.message-row--self .message-menu-anchor.has-reactions {
+  align-items: flex-end;
+}
+
+.message-reactions {
+  /* Let the surface determine the width, with a little room on very small bubbles.
+     The entire list of reactions cannot stretch a content-sized card. */
+  --reaction-footer-chip-width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-spacing-xs));
+  --reaction-footer-meta-width: var(--flare-size-layout-touch-target-min);
+  contain: inline-size;
+  contain-intrinsic-inline-size: calc(var(--reaction-footer-chip-width) + var(--reaction-footer-meta-width));
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-block-start: var(--flare-size-spacing-xs);
+}
+
+.message-reactions--two-chips {
+  contain-intrinsic-inline-size: calc(2 * var(--reaction-footer-chip-width) + var(--reaction-footer-meta-width));
+}
+
+.message-row--self .message-reactions {
+  /* Reserve the extra space a delivery indicator uses next to the time. */
+  --reaction-footer-meta-width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-icon-size-md));
+  justify-content: flex-end;
+}
+
+.message-reactions > footer.message-meta-row {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  min-height: var(--flare-reaction-pill-height);
+  white-space: normal;
+  color: var(--flare-color-message-meta-foreground);
+}
+
+.message-row--self .message-reactions > .message-meta-row {
+  margin-inline-start: 0;
+}
+
+.message-reactions .message-meta-row > *,
+.message-reactions .message-meta-row .status-failed {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--flare-reaction-pill-height);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* The other placements may use hit slop. Here every touch target reserves
+   its own box so the retry and receipt buttons cannot cover a pill. */
+.message-reactions button.message-meta-row__summary::after,
+.message-reactions button.message-meta-row__retry::after,
+.message-reactions button.status-failed::before {
+  content: none;
+}
+
+@media (pointer: coarse) {
+  .message-reactions .message-meta-row button {
+    box-sizing: border-box;
+    min-width: var(--flare-size-layout-touch-target-min);
+    min-height: var(--flare-size-layout-touch-target-min);
+    padding-block-end: calc(var(--flare-size-layout-touch-target-min) - var(--flare-reaction-pill-height));
+  }
+}
+
+.message-row--system,
+.message-row--recalled {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  align-items: center;
+  width: 100%;
+}
+
+.message-row--system .message-bubble-host,
+.message-row--system .message-reactions,
+.message-row--recalled .message-reactions {
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  margin-inline: auto;
+}
+
+/* A voice note's time sits under its bubble, at the trailing edge (spec/message-meta-placement-vectors.json: audio → below). */
+.message-meta-row--under-surface {
+  margin-block-start: var(--flare-size-spacing-xs);
+  font-variant-numeric: tabular-nums;
+}

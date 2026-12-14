@@ -42,13 +42,14 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
   const error = ref("");
   const requestKey = computed(() => mediaRequestKey(request.value));
   const failedPreviewRequest = ref("");
+  const attempt = ref(0);
   let version = 0;
 
   // Keyed by what the request says, not by the object: a timeline refresh maps every message into new request
   // objects, and resolving on identity blanked every picture to its loading state and fetched a fresh address for it
   // on each refresh — while an upload reports progress, several times a second.
   watch(
-    [requestKey, failedPreviewRequest],
+    [requestKey, failedPreviewRequest, attempt],
     async ([key, failedKey]) => {
       const next = request.value;
       version += 1;
@@ -89,5 +90,5 @@ export function useResolvedMediaUrl(request: Ref<FlareMediaResolveRequest | null
     }
   }
 
-  return { url, loading, error, fallbackFromLocal };
+  return { url, loading, error, fallbackFromLocal, retry: () => { attempt.value++; } };
 }

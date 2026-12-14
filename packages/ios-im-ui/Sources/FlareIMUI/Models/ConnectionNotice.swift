@@ -59,11 +59,16 @@ public enum FlareConnectionNoticeAction: String, Sendable {
     case retry, signIn, update, diagnose
 }
 
+/// Only a connection that requires the user's intervention is a danger notice.
+public enum FlareConnectionNoticeTone: String, Sendable {
+    case neutral, danger
+}
+
 /// What the connection notice shows at one moment.
 public struct FlareConnectionNoticeModel: Equatable, Sendable {
     public var visible: Bool
     public var text: FlareConnectionNoticeText?
-    public var tone: FlareStatusTone?
+    public var tone: FlareConnectionNoticeTone?
     /// An attempt or a recovery is under way.
     public var pulse: Bool
     /// reconnecting: whole seconds to the next attempt, rounded up.
@@ -72,7 +77,7 @@ public struct FlareConnectionNoticeModel: Equatable, Sendable {
     /// Draw the development mode badge.
     public var badge: Bool
 
-    public init(visible: Bool, text: FlareConnectionNoticeText? = nil, tone: FlareStatusTone? = nil, pulse: Bool = false,
+    public init(visible: Bool, text: FlareConnectionNoticeText? = nil, tone: FlareConnectionNoticeTone? = nil, pulse: Bool = false,
                 countdown: Int? = nil, action: FlareConnectionNoticeAction? = nil,
                 badge: Bool = false) {
         self.visible = visible; self.text = text; self.tone = tone; self.pulse = pulse
@@ -96,7 +101,7 @@ public final class FlareConnectionNoticeTracker {
 
     private struct Shown: Equatable {
         let text: FlareConnectionNoticeText?
-        let tone: FlareStatusTone?
+        let tone: FlareConnectionNoticeTone?
         let pulse: Bool
     }
 
@@ -166,19 +171,19 @@ public final class FlareConnectionNoticeTracker {
         case .idle, .online, .syncing:
             return .hidden
         case .connecting:
-            return FlareConnectionNoticeModel(visible: true, text: .connecting, tone: .info, pulse: true)
+            return FlareConnectionNoticeModel(visible: true, text: .connecting, tone: .neutral, pulse: true)
         case .switching:
             if nowMs < phaseSince + Self.switchingDelayMs { return .hidden }
-            return FlareConnectionNoticeModel(visible: true, text: .switching, tone: .info, pulse: true)
+            return FlareConnectionNoticeModel(visible: true, text: .switching, tone: .neutral, pulse: true)
         case .reconnecting:
             return FlareConnectionNoticeModel(
-                visible: true, text: .reconnecting, tone: .warning, pulse: true,
+                visible: true, text: .reconnecting, tone: .neutral, pulse: true,
                 countdown: status.nextRetryAt.flatMap { flareConnectionCountdown(nextRetryAt: $0, nowMs: nowMs) },
                 action: .retry)
         case .waitingForNetwork:
-            return FlareConnectionNoticeModel(visible: true, text: .waitingForNetwork, tone: .warning, pulse: false)
+            return FlareConnectionNoticeModel(visible: true, text: .waitingForNetwork, tone: .neutral)
         case .serviceUnavailable:
-            return FlareConnectionNoticeModel(visible: true, text: .serviceUnavailable, tone: .warning, pulse: true,
+            return FlareConnectionNoticeModel(visible: true, text: .serviceUnavailable, tone: .neutral, pulse: true,
                                               action: .diagnose)
         case .actionRequired:
             let reason = status.actionReason ?? .expired

@@ -71,6 +71,16 @@ final class ContactPickerTests: XCTestCase {
     }
 
     @MainActor
+    func testMultiplePickerShowsItsLimitAndKeepsAFullListFromSelectingMore() throws {
+        XCTAssertEqual(ContactPickerView.confirmLabel("Confirm", count: 0, limit: 11), "Confirm")
+        XCTAssertEqual(ContactPickerView.confirmLabel("Confirm", count: 2, limit: 11), "Confirm (2/11)")
+        XCTAssertEqual(ContactPickerView.confirmLabel("Confirm", count: 2, limit: nil), "Confirm (2)")
+        let sheet = ContactPickerView(groups: groups, multiple: true, maxSelected: 0)
+        let bob = try sheet.inspect().find(ViewType.Button.self, where: { (try? $0.labelView().find(text: "Bob")) != nil })
+        XCTAssertTrue(bob.isDisabled())
+    }
+
+    @MainActor
     func testMultipleRowsAreCheckboxesWithAConfirmKey() throws {
         var cancelled = 0
         let view = try ContactPickerView(groups: groups, multiple: true, onCancel: { cancelled += 1 }).inspect()

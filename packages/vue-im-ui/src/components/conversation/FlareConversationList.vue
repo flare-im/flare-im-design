@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="im-conv-list" :class="{ 'im-conv-list--mobile': isH5 }" role="list" @scroll.passive="onScroll" @keydown="onKeydown">
+  <div ref="root" class="im-conv-list" role="list" @scroll.passive="onScroll" @keydown="onKeydown">
     <FlareEmptyState v-if="loading" class="im-conv-list__state" loading :title="t('conversation.loading')" />
     <div v-else-if="!itemCount" class="im-conv-list__state">
       <slot name="empty"><FlareEmptyState icon="chats" :title="t('conversation.emptyTitle')" /></slot>
@@ -289,12 +289,10 @@ onBeforeUnmount(() => {
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
-  padding-inline: 4px;
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--flare-color-bg-primary);
 }
-.im-conv-list--mobile { padding: 0; }
 
 /* Spacers stand in for the rows outside the window; a shrinkable flex item would
    collapse to 0 px in this fixed-height column and cut the list off. */
@@ -302,8 +300,9 @@ onBeforeUnmount(() => {
   flex: none;
 }
 
+/* The empty list's state sits 12vh below the top (prototype .startList > .empty). */
 .im-conv-list__state {
-  padding: 18px 0;
+  padding: 12vh 0 0;
   color: var(--flare-color-text-secondary);
   font-size: 13px;
   text-align: center;

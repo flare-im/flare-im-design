@@ -3,7 +3,7 @@ import ViewInspector
 import XCTest
 @testable import FlareIMUI
 
-/// K5 (FR-089): the member grid previews at most 20 cells and its heading opens the searchable roster.
+/// The preview stays bounded and the group heading opens the searchable roster.
 final class GroupDetailMembersTests: XCTestCase {
     private let strings = FlareStrings()
     private let members = (1...30).map { Contact(id: "u\($0)", name: $0 == 7 ? "Ann Lee" : "成员\($0)") }
@@ -32,8 +32,8 @@ final class GroupDetailMembersTests: XCTestCase {
         )
         XCTAssertEqual(
             FlareGroupDetail.visibleMembers(members, query: "ann", searched: nil, remoteEnabled: true).map(\.id),
-            ["u7"],
-            "while a host-backed query is pending the sheet keeps the local fallback visible"
+            [],
+            "while a host-backed query is pending no local fallback rows are displayed"
         )
         XCTAssertEqual(
             FlareGroupDetail.visibleMembers(members, query: "ann", searched: remote, remoteEnabled: false).map(\.id),
@@ -48,30 +48,35 @@ final class GroupDetailMembersTests: XCTestCase {
     }
 
     @MainActor
-    func testTheGridDrawsThePreviewAndTheHeaderCountsTheWholeGroup() throws {
+    func testTheGridDrawsOneGroupLabelAndOneLineOfKeys() throws {
         let model = FlareGroupDetailModel(groupId: "g1", name: "Design", memberCount: 30, members: members,
                                           ownerId: "u1", capabilities: FlareGroupCapabilities(canInvite: true))
         let grid = try FlareGroupDetail(model: model).inspect().find(GroupMemberGridView.self)
         let names = grid.findAll(ViewType.Text.self).compactMap { try? $0.string() }
-        XCTAssertTrue(names.contains("成员19"), "\(names)")
-        XCTAssertFalse(names.contains("成员20"), "the 20th cell is the add tile")
-        XCTAssertTrue(names.contains(strings.memberCount(30)), "the header counts the group, not the preview: \(names)")
+        XCTAssertEqual(names.filter { $0 == model.name }.count, 1)
+        XCTAssertFalse(names.contains(strings.memberCount(30)))
+        XCTAssertFalse(names.contains(strings.groupMembers))
         XCTAssertTrue(names.contains(strings.addMember))
+        // A 375 phone line (339 inside the insets) holds six 55-wide keys: five members and the add key.
+        XCTAssertEqual(GroupMemberGridView.shownCount(width: 339, members: 19, showAdd: true), 5)
+        XCTAssertEqual(GroupMemberGridView.shownCount(width: 339, members: 19, showAdd: false), 6)
+        XCTAssertEqual(GroupMemberGridView.shownCount(width: 339, members: 3, showAdd: true), 3)
+        XCTAssertEqual(GroupMemberGridView.shownCount(width: 0, members: 3, showAdd: true), 0)
     }
 
     @MainActor
-    func testTheMemberGridHeaderOpensTheRosterWithTheDisplayCount() throws {
+    func testRosterOpensFromGroupNameWithoutAnExtraMembersRow() throws {
         let model = FlareGroupDetailModel(groupId: "g1", name: "Design", memberCount: 103,
                                           members: Array(members.prefix(3)), ownerId: "u1")
         let detail = try FlareGroupDetail(model: model).inspect()
-        let header = try detail.find(GroupMemberGridView.self).find(ViewType.Button.self, where: {
-            (try? $0.labelView().find(text: self.strings.memberCount(103))) != nil
-        })
-        XCTAssertNoThrow(try header.labelView().find(ViewType.Image.self, where: {
-            try $0.actualImage().name() == "chevron.forward"
+        let grid = try detail.find(GroupMemberGridView.self)
+        XCTAssertThrowsError(try grid.find(text: strings.memberCount(103)))
+        XCTAssertThrowsError(try grid.find(ViewType.Image.self, where: {
+            try $0.actualImage().name() == flareIconSymbol("chevron-right")
         }))
-        XCTAssertThrowsError(try detail.find(FlareSettingsRow.self, where: {
-            (try? $0.find(text: FlareGroupDetailLabels().resolve(self.strings).members)) != nil
-        }))
+        XCTAssertThrowsError(try detail.find(button: strings.groupMembers))
+        let row = try grid.find(button: model.name)
+        XCTAssertFalse(row.isDisabled())
+        try row.tap()
     }
 }

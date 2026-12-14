@@ -39,8 +39,10 @@ import kotlin.math.ceil
 enum class SkeletonVariant { Conversation, Message, Profile, Text, Card, List, Form, Tile }
 
 /** Include the partially visible row at the bottom. An unbounded host keeps the usual default. */
-internal fun conversationSkeletonRows(height: Dp): Int? =
-    if (height.value.isFinite()) ceil(height / FlareSizes.conversationRowMobileHeight).toInt().coerceAtLeast(0) else null
+internal fun conversationSkeletonRows(height: Dp, phone: Boolean): Int? {
+    val row = if (phone) FlareSizes.conversationRowMobileHeight else FlareSizes.conversationRowDesktopHeight
+    return if (height.value.isFinite()) ceil(height / row).toInt().coerceAtLeast(0) else null
+}
 
 @Composable
 fun Skeleton(
@@ -49,7 +51,7 @@ fun Skeleton(
     still: Boolean = false,
 ) {
     val colors = flareColors()
-    val brush = if (still) SolidColor(colors.bgSecondary) else shimmerBrush(colors)
+    val brush = if (still) SolidColor(if (variant == SkeletonVariant.Conversation) colors.bgTertiary else colors.bgSecondary) else shimmerBrush(colors)
     SkeletonBlocks(variant, rows, brush)
 }
 
@@ -74,19 +76,22 @@ private fun shimmerBrush(colors: FlareColors): Brush {
 private fun SkeletonBlocks(variant: SkeletonVariant, rows: Int, brush: Brush) {
     when (variant) {
         SkeletonVariant.Conversation -> Column(Modifier.fillMaxWidth()) {
-            repeat(rows) {
+            val phone = flareCompactOverlays()
+            val row = if (phone) FlareSizes.conversationRowMobileHeight else FlareSizes.conversationRowDesktopHeight
+            val titleWidths = listOf(0.44f, 0.27f, 0.32f, 0.40f)
+            val previewWidths = listOf(0.64f, 0.72f, 0.47f)
+            repeat(rows) { index ->
                 Row(
-                    Modifier.fillMaxWidth().height(FlareSizes.conversationRowMobileHeight).padding(horizontal = FlareSizes.spacingLg),
+                    Modifier.fillMaxWidth().height(row).padding(horizontal = if (phone) 16.dp else 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    skBlock(Modifier.size(FlareSizes.avatarSize), brush, CircleShape)
-                    Spacer(Modifier.width(FlareSizes.spacingMd))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
-                        skBlock(Modifier.fillMaxWidth(0.42f).height(11.dp), brush)
-                        skBlock(Modifier.fillMaxWidth(0.68f).height(11.dp), brush)
+                    skBlock(Modifier.size(if (phone) FlareSizes.componentConversationAvatarMobileSize else FlareSizes.avatarSize), brush, CircleShape)
+                    Spacer(Modifier.width(if (phone) 14.dp else 11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        val radius = RoundedCornerShape(5.dp)
+                        skBlock(Modifier.fillMaxWidth(titleWidths[index % titleWidths.size]).height(12.dp), brush, radius)
+                        skBlock(Modifier.fillMaxWidth(previewWidths[index % previewWidths.size]).height(10.dp), brush, radius)
                     }
-                    Spacer(Modifier.width(FlareSizes.spacingSm))
-                    skBlock(Modifier.width(34.dp).height(11.dp), brush)
                 }
             }
         }

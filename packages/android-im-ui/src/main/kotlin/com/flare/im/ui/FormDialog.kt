@@ -39,11 +39,11 @@ fun FormDialog(
     BottomSheet(onClose = { if (!busy) onClose() }, title = title, dismissible = !busy, presentation = presentation, maxHeight = maxHeight) {
         Column(
             Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())
-                .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
+                .padding(horizontal = FlareSizes.spacingLg),
         ) { content() }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingMd),
-            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm),
+            Modifier.fillMaxWidth().padding(FlareSizes.spacingLg),
+            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
         ) {
             Box(Modifier.weight(1f)) {
                 Button(label = cancelLabel, variant = FlareButtonVariant.Secondary, disabled = busy, block = true, onClick = onClose)

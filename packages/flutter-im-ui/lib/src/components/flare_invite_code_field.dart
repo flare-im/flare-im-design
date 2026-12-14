@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/invite_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'auth_scope.dart';
 import 'flare_form_field.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
@@ -23,6 +24,10 @@ class FlareInviteCodeField extends StatefulWidget {
   const FlareInviteCodeField({
     super.key,
     this.controller,
+    this.focusNode,
+    this.textInputAction,
+    this.onSubmitted,
+    this.hint,
     this.mode = FlareInviteCodeMode.optional,
     this.prefill,
     this.checking = false,
@@ -38,6 +43,12 @@ class FlareInviteCodeField extends StatefulWidget {
 
   /// Holds the code; its text is kept normalized. Owned by the field when null.
   final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+
+  /// Non-blocking host guidance (e.g. pre-check unavailable).
+  final String? hint;
 
   /// App invite mode: `off` renders nothing.
   final FlareInviteCodeMode mode;
@@ -74,33 +85,68 @@ class FlareInviteCodeField extends StatefulWidget {
 }
 
 class _FlareInviteCodeFieldState extends State<FlareInviteCodeField> {
-  late final TextEditingController _controller =
-      widget.controller ?? TextEditingController();
+  late TextEditingController _controller;
   bool _own = false;
   Timer? _timer;
-  String? _lastRequested;
+  String? _lastValue;
   bool _prefillApplied = false;
 
   @override
   void initState() {
     super.initState();
+    _bindController();
+  }
+
+  void _bindController() {
     _own = widget.controller == null;
+    _controller = widget.controller ?? TextEditingController();
     _controller.addListener(_onText);
-    _applyPrefill();
+    _lastValue = null;
+    _readInitialCode();
+  }
+
+  void _readInitialCode() {
+    // Applying a deep link may notify the host. Wait until the parent has
+    // finished building, and never replace a value typed in the meantime.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.mode == FlareInviteCodeMode.off) return;
+      _applyPrefill();
+      if (_controller.text.isEmpty) return;
+      if (_controller.text != normalizeInviteCode(_controller.text)) {
+        _onText();
+      } else if (_lastValue != _controller.text) {
+        _lastValue = _controller.text;
+        _scheduleCheck(_controller.text);
+      }
+    });
+  }
+
+  void _unbindController() {
+    _timer?.cancel();
+    _controller.removeListener(_onText);
+    if (_own) _controller.dispose();
   }
 
   @override
   void didUpdateWidget(covariant FlareInviteCodeField old) {
     super.didUpdateWidget(old);
-    if (old.prefill != widget.prefill || old.mode != widget.mode)
-      _applyPrefill();
+    if (old.controller != widget.controller) {
+      _unbindController();
+      _bindController();
+    } else if (old.prefill != widget.prefill || old.mode != widget.mode) {
+      _readInitialCode();
+    }
+    if (widget.disabled || widget.mode == FlareInviteCodeMode.off) {
+      if (_timer?.isActive ?? false) _lastValue = null;
+      _timer?.cancel();
+    } else if (old.disabled && _lastValue == null) {
+      _readInitialCode();
+    }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
-    _controller.removeListener(_onText);
-    if (_own) _controller.dispose();
+    _unbindController();
     super.dispose();
   }
 
@@ -109,15 +155,17 @@ class _FlareInviteCodeFieldState extends State<FlareInviteCodeField> {
   void _applyPrefill() {
     final prefill = widget.prefill;
     if (_prefillApplied || widget.mode == FlareInviteCodeMode.off) return;
-    if (prefill == null || prefill.isEmpty || _controller.text.isNotEmpty)
+    if (prefill == null || prefill.isEmpty || _controller.text.isNotEmpty) {
       return;
+    }
     final next = normalizeInviteCode(prefill);
-    if (next.isEmpty) return;
+    if (!isInviteCodeShape(next)) return;
     _prefillApplied = true;
     _controller.text = next;
   }
 
   void _onText() {
+    if (!_controller.value.composing.isCollapsed) return;
     final next = normalizeInviteCode(_controller.text);
     if (next != _controller.text) {
       // Normalize in place, cursor at the end: the person sees what the server reads.
@@ -127,6 +175,8 @@ class _FlareInviteCodeFieldState extends State<FlareInviteCodeField> {
       );
       return; // the listener runs again with the normalized text
     }
+    if (next == _lastValue) return;
+    _lastValue = next;
     widget.onChanged?.call(next);
     _scheduleCheck(next);
     if (mounted) setState(() {});
@@ -142,16 +192,39 @@ class _FlareInviteCodeFieldState extends State<FlareInviteCodeField> {
       mode: widget.mode,
       disabled: widget.disabled,
     );
-    if (code == null) {
-      _lastRequested = null;
-      return;
-    }
-    if (code == _lastRequested) return;
+    if (code == null || widget.onCheck == null) return;
     _timer = Timer(flareInviteCheckDebounce, () {
       _timer = null;
-      _lastRequested = code;
-      widget.onCheck?.call(code);
+      if (code == _controller.text && _controller.value.composing.isCollapsed) {
+        widget.onCheck?.call(code);
+      }
     });
+  }
+
+  Widget? _scanButton(FlareStrings strings, bool auth) {
+    final onScan = widget.onScan;
+    if (onScan == null) return null;
+    return FocusableActionDetector(
+      enabled: !widget.disabled,
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            onScan();
+            return null;
+          },
+        ),
+      },
+      child: FlareIconButton(
+        icon: 'scan',
+        semanticLabel: strings.inviteCodeScan,
+        variant: auth
+            ? FlareIconButtonVariant.plain
+            : FlareIconButtonVariant.tinted,
+        customSize: auth ? FlareSizes.touchTarget : null,
+        disabled: widget.disabled,
+        onPressed: onScan,
+      ),
+    );
   }
 
   @override
@@ -167,6 +240,8 @@ class _FlareInviteCodeFieldState extends State<FlareInviteCodeField> {
     if (state == FlareInviteCodeFieldState.off) return const SizedBox.shrink();
     final strings = FlareStrings.of(context);
     final colors = FlareColors.of(context);
+    final auth = FlareAuthScope.maybeOf(context) != null;
+    final success = auth ? colors.authSuccess : colors.successText;
     // A stale result for another code must not be shown as this code's verdict.
     final value = _controller.text;
     final resultMatches = isInviteCodeShape(value);
@@ -186,6 +261,7 @@ class _FlareInviteCodeFieldState extends State<FlareInviteCodeField> {
           width: FlareSizes.iconSizeSm,
           height: FlareSizes.iconSizeSm,
           child: CircularProgressIndicator(
+            value: MediaQuery.disableAnimationsOf(context) ? .75 : null,
             strokeWidth: 2,
             color: colors.textSecondary,
           ),
@@ -198,47 +274,36 @@ class _FlareInviteCodeFieldState extends State<FlareInviteCodeField> {
         leading: FlareIcon(
           'success',
           size: FlareSizes.iconSizeSm,
-          color: colors.successText,
+          color: success,
         ),
         text: inviter != null && inviter.isNotEmpty
             ? strings.inviteCodeInviter.replaceAll('{name}', inviter)
             : strings.inviteCodeValid,
-        color: colors.successText,
+        color: success,
       );
     }
+    final scan = _scanButton(strings, auth);
+    final input = FlareInput(
+      controller: _controller,
+      focusNode: widget.focusNode,
+      textInputAction: widget.textInputAction,
+      onSubmitted: widget.onSubmitted,
+      placeholder: widget.placeholder ?? strings.inviteCodePlaceholder,
+      disabled: widget.disabled,
+      monospace: !auth,
+      error: errorLine,
+      suffix: scan,
+    );
     return FlareFormField(
       label: widget.label ?? strings.inviteCodeLabel,
       required: widget.mode == FlareInviteCodeMode.required,
       error: errorLine,
+      hint: status == null ? widget.hint : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: FlareInput(
-                  controller: _controller,
-                  placeholder:
-                      widget.placeholder ?? strings.inviteCodePlaceholder,
-                  disabled: widget.disabled,
-                  monospace: true,
-                ),
-              ),
-              // The host opens its scanner and writes the code it reads back
-              // through the controller.
-              if (widget.onScan != null) ...[
-                const SizedBox(width: FlareSizes.spacingSm),
-                FlareIconButton(
-                  icon: 'scan',
-                  semanticLabel: strings.inviteCodeScan,
-                  variant: FlareIconButtonVariant.tinted,
-                  disabled: widget.disabled,
-                  onPressed: widget.onScan,
-                ),
-              ],
-            ],
-          ),
+          input,
           if (status != null) ...[
             const SizedBox(height: FlareSizes.spacing2xs),
             Semantics(liveRegion: true, child: status),
@@ -260,17 +325,24 @@ class _StatusLine extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      leading,
-      const SizedBox(width: FlareSizes.spacing2xs),
-      Flexible(
-        child: Text(
-          text,
-          style: TextStyle(fontSize: FlareSizes.fontSizeSm, color: color),
+  Widget build(BuildContext context) {
+    final auth = FlareAuthScope.maybeOf(context) != null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        leading,
+        SizedBox(width: auth ? 7 : FlareSizes.spacing2xs),
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: auth ? FlareSizes.fontSizeLg : FlareSizes.fontSizeSm,
+              height: auth ? 1.5 : null,
+              color: color,
+            ),
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

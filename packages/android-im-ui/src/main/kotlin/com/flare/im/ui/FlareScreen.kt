@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,7 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,7 +50,7 @@ internal fun flareContentMaxWidth(value: Dp?): Dp? = value?.takeIf { it.value.is
 fun FlareScreen(
     title: String? = null,
     onBack: (() -> Unit)? = null,
-    surface: FlareScreenSurface = FlareScreenSurface.Canvas,
+    surface: FlareScreenSurface = FlareScreenSurface.Surface,
     padded: Boolean = false,
     scroll: Boolean = true,
     actions: (@Composable () -> Unit)? = null,
@@ -58,10 +59,11 @@ fun FlareScreen(
     leading: (@Composable () -> Unit)? = null,
     /** Secondary content immediately after [title], separate from the right-aligned [actions]. */
     titleAccessory: (@Composable () -> Unit)? = null,
+    subPage: Boolean = onBack != null,
     content: @Composable () -> Unit,
 ) {
     val colors = flareColors()
-    val width = flareContentMaxWidth(contentMaxWidth)
+    val width = flareContentMaxWidth(contentMaxWidth ?: FlareSizes.readableWidth.takeIf { subPage })
     val columnWidth = if (width == null) Modifier else Modifier.widthIn(max = width)
     val base = if (surface == FlareScreenSurface.Surface) colors.bgPrimary else colors.bgSecondary
     val hasHeader = title != null || onBack != null || actions != null || leading != null
@@ -77,64 +79,81 @@ fun FlareScreen(
     }
 
     Column(Modifier.fillMaxSize().then(bg).windowInsetsPadding(windowInsets)) {
-        if (hasHeader) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            Row(
-                Modifier.then(columnWidth).fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm).heightIn(min = FlareSizes.touchTarget),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-            ) {
-                if (onBack != null) {
-                    IconButton(
-                        icon = "back", contentDescription = flareStrings().back, tint = colors.textPrimary,
-                        size = if (flareCompactOverlays()) FlareControlSize.Lg else FlareControlSize.Md,
-                        onClick = onBack,
-                    )
-                }
-                leading?.invoke()
-                if (title != null) {
-                    Row(
-                        Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            title, color = colors.textPrimary, fontSize = FlareSizes.fontSize5xl, fontWeight = FontWeight.Bold,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-                        )
-                        titleAccessory?.invoke()
-                    }
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-                CompositionLocalProvider(LocalFlareHeaderIcons provides true) {
-                    actions?.invoke()
-                }
-            }
-            }
-        }
+        if (hasHeader) FlarePageHeader(title, onBack, { actions?.invoke() }, subPage, { leading?.invoke() }, titleAccessory)
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
-        Column(
-            Modifier.then(columnWidth).fillMaxSize()
-                .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .then(if (padded) Modifier.padding(FlareSizes.spacingLg) else Modifier),
-        ) {
-            CompositionLocalProvider(LocalFlareScreenTitle provides title) { content() }
-        }
+            Column(
+                columnWidth.fillMaxSize()
+                    .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .then(if (padded) Modifier.padding(FlareSizes.spacingLg) else Modifier),
+            ) {
+                CompositionLocalProvider(LocalFlareScreenTitle provides title) { content() }
+            }
         }
     }
 }
 
-/** The title of the [FlareScreen] around a component, so a section heading that would repeat it can leave itself out (Vue `screen.title`). */
+internal fun screenTitleRole(phone: Boolean, subPage: Boolean): FlareTextRole = when {
+    !phone -> FlareTextRoles.ScreenTitle
+    subPage -> FlareTextRoles.SubPageTitleMobile
+    else -> FlareTextRoles.ScreenTitleMobile
+}
+
+/** A full-width page edge that does not consume any of the header's height. */
+internal fun Modifier.pageBottomLine(colors: FlareColors) = drawBehind {
+    val width = 1.dp.toPx()
+    drawRect(colors.borderPrimary, topLeft = Offset(0f, size.height - width), size = Size(size.width, width))
+}
+
+/** The title spans the pane. Only the body is capped to the readable width. */
+@Composable
+internal fun FlarePageHeader(
+    title: String?,
+    onBack: (() -> Unit)?,
+    actions: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)?,
+    subPage: Boolean,
+    leading: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
+    titleAccessory: (@Composable () -> Unit)? = null,
+    backLabel: String = flareStrings().back,
+    modifier: Modifier = Modifier,
+) {
+    val colors = flareColors()
+    val phone = flareCompactOverlays()
+    val role = screenTitleRole(phone, subPage)
+    val edge = when {
+        onBack != null -> if (phone) 5.dp else FlareSizes.spacingXs
+        phone && !subPage -> 19.dp
+        else -> pageInset
+    }
+    val divider = if (subPage) Modifier.pageBottomLine(colors) else Modifier
+    CompositionLocalProvider(LocalFlareHeaderIcons provides true) {
+        Row(
+            modifier.fillMaxWidth().heightIn(min = FlareSizes.screenHeaderHeight).then(divider)
+                .padding(start = edge, end = if (phone) FlareSizes.spacingMd else FlareSizes.spacing2sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) IconButton(icon = "back", contentDescription = backLabel, tint = colors.textPrimary, onClick = onBack)
+            leading?.invoke(this)
+            Row(
+                Modifier.weight(1f).padding(start = if (onBack != null) 3.dp else 0.dp),
+                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (title != null) Text(
+                    title, color = colors.textPrimary, fontSize = role.fontSize, fontWeight = role.fontWeight,
+                    letterSpacing = if (phone && !subPage) FlareTextRoles.ScreenTitleMobile.fontSize * 0.01f else 0.sp,
+                    lineHeight = role.fontSize * role.lineHeight, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+                )
+                titleAccessory?.invoke()
+            }
+            actions?.invoke(this)
+        }
+    }
+}
+
+/** The title of the surrounding page, for components that suppress a duplicate section heading. */
 internal val LocalFlareScreenTitle = staticCompositionLocalOf<String?> { null }
 
-/**
- * The height a page header occupies: [FlareScreen]'s header row is a touch-target-tall row with
- * [FlareSizes.spacingSm] above and below.
- *
- * Exposed because anything that floats *over* a page — a connection banner, a toast — has to clear
- * the header without reserving layout space, and guessing that height in the host is how it ends up
- * sitting on top of the title.
- */
-val FlareSizes.screenHeaderHeight: Dp get() = touchTarget + spacingSm * 2
+/** Keeps floating notices and toasts below the header at the current breakpoint. */
+val FlareSizes.screenHeaderHeight: Dp
+    @Composable get() = if (flareCompactOverlays()) headerHeightMobile else headerHeight

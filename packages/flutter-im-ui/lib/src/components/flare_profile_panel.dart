@@ -8,6 +8,8 @@ import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
 import 'flare_button.dart';
 import 'flare_icon.dart';
+import 'flare_quick_tiles.dart';
+import 'flare_section_title.dart';
 import 'flare_settings_list.dart';
 import 'icon_control.dart';
 
@@ -27,8 +29,9 @@ enum FlareProfilePanelLayout {
   /// Sized to its content, inside a scrolling page.
   page,
 
-  /// A desktop sidebar: the identity card stays at the top and the groups
-  /// scroll in the height left under it. Needs a bounded height.
+  /// A desktop sidebar: the identity (name, Flare ID, QR; no avatar) stays at
+  /// the top and the groups scroll in the height left under it. Needs a
+  /// bounded height.
   sidebar,
 }
 
@@ -58,7 +61,7 @@ class FlareProfilePanel extends StatelessWidget {
   /// default entries ([entriesFor]) labelled from the ambient [FlareStrings].
   final List<FlareSettingsItem>? entries;
 
-  /// Grouped rows (iOS-style cards). Overrides [entries] when provided.
+  /// Grouped rows, each group after a band. Overrides [entries] when provided.
   final List<FlareSettingsSection>? sections;
 
   /// Placeholder shown in the header when the user has no signature yet.
@@ -110,180 +113,142 @@ class FlareProfilePanel extends StatelessWidget {
     final groups =
         sections ??
         [FlareSettingsSection(items: entries ?? entriesFor(strings))];
-    final card = _cardDecoration(colors);
-    final inset = sidebar ? FlareSizes.spacingSm : FlareSizes.spacingMd;
     // The QR control follows the identity control: each is reached and named
-    // on its own, and neither sits on a card.
+    // on its own.
     final identity =
         this.identity ??
-        Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(inset, inset, inset, 0),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Row(
-              children: [
-                Expanded(child: _identity(colors, strings, sidebar)),
-                if (onQr != null)
-                  FlareIconControl(
-                    label: strings.myQrCode,
-                    onTap: onQr,
-                    child: FlareIcon(
-                      'qr',
-                      color: colors.textSecondary,
-                      size: FlareSizes.iconSizeMd,
-                    ),
+        Material(
+          type: MaterialType.transparency,
+          child: Row(
+            children: [
+              Expanded(child: _identity(colors, strings, sidebar)),
+              if (onQr != null)
+                FlareIconControl(
+                  label: strings.myQrCode,
+                  onTap: onQr,
+                  // A header-style key: 44 on a phone, 38 × 36 in the sidebar.
+                  minWidth: sidebar
+                      ? FlareSizes.componentIconButtonSideMd
+                      : FlareSizes.touchTargetMin,
+                  minHeight: sidebar
+                      ? FlareSizes.controlHeightMd
+                      : FlareSizes.touchTargetMin,
+                  child: FlareIcon(
+                    'qr',
+                    color: colors.textPrimary,
+                    size: FlareSizes.iconSizeMd,
                   ),
-              ],
-            ),
+                ),
+              const SizedBox(width: FlareSizes.spacingXs),
+            ],
           ),
         );
-    Widget group(List<FlareSettingsItem> items) => Container(
-      margin: EdgeInsets.symmetric(horizontal: inset),
-      // The sidebar's lists are rows on the rail, with no card.
-      decoration: sidebar ? null : card,
-      clipBehavior: sidebar ? Clip.none : Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0 && sidebar)
-              const SizedBox(height: 2)
-            else if (i > 0)
-              Divider(
-                height: 1,
-                indent: FlareSizes.spacingMd,
-                color: colors.borderSecondary,
-              ),
-            // Shared with FlareSettingsList: renders kind + detail.
-            FlareSettingsRow(
-              item: items[i],
-              onSelect: onEntry,
-              onToggle: onToggle,
-              compact: sidebar,
-            ),
-          ],
-        ],
-      ),
+    Widget group(List<FlareSettingsItem> items) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Shared with FlareSettingsList: renders kind + detail.
+        for (final item in items)
+          FlareSettingsRow(item: item, onSelect: onEntry, onToggle: onToggle),
+      ],
     );
-    Widget title(String text, {Widget? trailing}) => Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        inset + FlareSizes.spacingSm,
-        0,
-        FlareSizes.spacingMd + FlareSizes.spacingSm,
-        sidebar ? FlareSizes.spacingXs : FlareSizes.spacingSm,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: FlareSizes.fontSizeSm,
-                fontWeight: FontWeight.w500,
-                height: FlareSizes.lineHeightNormal,
-              ),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-    // Vue `.flare-profile__section`: 16 between blocks (12 in the sidebar); a
-    // title sits 8 inside the cards' inset.
-    final gap = SizedBox(
-      height: sidebar ? FlareSizes.spacingMd : FlareSizes.spacingLg,
-    );
+    // Every block after the identity is set off by a band (M6).
+    const band = [FlareSectionBand(), SizedBox(height: FlareSizes.spacingXs)];
     final services = this.services;
-    final cards = [
+    final blocks = [
       if (services != null) ...[
-        gap,
+        ...band,
         if (services.heading)
-          title(
+          FlareSectionTitle(
             FlareAppStrings.of(context).meServicesHeading,
             trailing: services.all && onAllServices != null
-                ? FlareButton(
-                    appearance: FlareButtonAppearance.text,
-                    variant: FlareButtonVariant.text,
-                    size: FlareControlSize.sm,
-                    maintainTouchTarget: true,
-                    onPressed: onAllServices,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(FlareAppStrings.of(context).meAllServices),
-                        FlareIcon(
-                          'chevron-right',
-                          size: FlareSizes.iconSizeSm,
-                          color: colors.textTertiary,
-                        ),
-                      ],
-                    ),
-                  )
+                ? _allServicesLink(context, colors)
                 : null,
           ),
         if (services.heading && !_largeText(context))
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: inset),
-            decoration: sidebar ? null : card,
-            clipBehavior: sidebar ? Clip.none : Clip.antiAlias,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final item in services.items)
-                  Expanded(child: _serviceTile(colors, item)),
-                // Fewer than three keep the tiles' width.
-                for (var i = services.items.length; i < 3; i++)
-                  const Expanded(child: SizedBox.shrink()),
-              ],
-            ),
-          )
+          FlareQuickTiles(items: services.items, onSelect: onEntry)
         else
           group(services.items),
       ],
       for (final section in groups) ...[
-        gap,
-        if (section.title != null) title(section.title!),
+        ...band,
+        if (section.title != null) FlareSectionTitle(section.title!),
         group(section.items),
       ],
     ];
-    if (layout == FlareProfilePanelLayout.sidebar) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          identity,
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: FlareSizes.spacingMd),
-              children: cards,
+    final panel = ColoredBox(
+      color: colors.bgPrimary,
+      child: sidebar
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                identity,
+                Expanded(
+                  child: ListView(padding: EdgeInsets.zero, children: blocks),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [identity, ...blocks],
             ),
-          ),
-        ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [identity, ...cards],
     );
+    return panel;
   }
 
-  /// The identity row: avatar, name, signature and Flare ID in the text
-  /// colours of the content around it. With [onEdit] it is one control named
-  /// for what it does, with a trailing chevron.
+  /// 全部服务 ›: a primary-colour link at the end of the services heading.
+  Widget _allServicesLink(BuildContext context, FlareColors colors) =>
+      FlareButton(
+        appearance: FlareButtonAppearance.text,
+        variant: FlareButtonVariant.text,
+        size: FlareControlSize.sm,
+        maintainTouchTarget: true,
+        onPressed: onAllServices,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              FlareAppStrings.of(context).meAllServices,
+              style: TextStyle(
+                color: colors.primaryText,
+                fontSize: FlareSizes.fontSizeLg,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            FlareIcon(
+              'chevron-right',
+              size: FlareSizes.iconSizeXs,
+              color: colors.primaryText,
+            ),
+          ],
+        ),
+      );
+
+  /// The identity row: avatar, name, Flare ID and signature in the text
+  /// colours of the content around it; the sidebar (M14) leaves out the
+  /// avatar and the signature. With [onEdit] it is one control named for what
+  /// it does.
   Widget _identity(FlareColors colors, FlareStrings strings, bool sidebar) {
     final hasSignature = user.signature != null && user.signature!.isNotEmpty;
     final placeholder = signaturePlaceholder ?? '';
     final flareId = user.flareId ?? '';
     final row = Padding(
-      padding: const EdgeInsets.all(FlareSizes.spacingMd),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        flarePageInset,
+        sidebar ? FlareSizes.spacingSm : FlareSizes.spacingLg,
+        FlareSizes.spacingSm,
+        sidebar ? FlareSizes.spacingMd : FlareSizes.spacingXl,
+      ),
       child: Row(
         children: [
-          FlareAvatar(
-            userId: user.id,
-            displayName: user.name,
-            avatarUrl: user.avatarUrl,
-            size: FlareSizes.componentMeIdentityAvatarSize,
-          ),
-          const SizedBox(width: FlareSizes.spacingMd),
+          if (!sidebar) ...[
+            FlareAvatar(
+              userId: user.id,
+              displayName: user.name,
+              avatarUrl: user.avatarUrl,
+              size: FlareSizes.componentMeIdentityAvatarSize,
+            ),
+            const SizedBox(width: FlareSizes.spacing2md),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,9 +261,9 @@ class FlareProfilePanel extends StatelessWidget {
                   style: TextStyle(
                     color: colors.textPrimary,
                     fontSize: sidebar
-                        ? FlareSizes.fontSizeLg
-                        : FlareSizes.fontSize3xl,
-                    fontWeight: FontWeight.w600,
+                        ? FlareTextRoles.subPageTitleMobile.fontSize
+                        : FlareSizes.fontSize5xl,
+                    fontWeight: FontWeight.w700,
                     height: FlareSizes.lineHeightSnug,
                   ),
                 ),
@@ -306,29 +271,29 @@ class FlareProfilePanel extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: FlareSizes.spacing3xs),
                     child: Text(
-                      'Flare ID: $flareId',
+                      'Flare ID · $flareId',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors.textSecondary,
-                        fontSize: FlareSizes.fontSizeSm,
+                        fontSize: sidebar
+                            ? FlareSizes.fontSizeMd
+                            : FlareSizes.fontSizeLg,
                       ),
                     ),
                   ),
-                if (hasSignature || placeholder.isNotEmpty)
+                if (!sidebar && (hasSignature || placeholder.isNotEmpty))
                   Padding(
                     padding: const EdgeInsets.only(top: FlareSizes.spacing2xs),
                     child: Text(
                       hasSignature ? user.signature! : placeholder,
-                      maxLines: sidebar ? 1 : 2,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: hasSignature
                             ? colors.textSecondary
                             : colors.textTertiary,
-                        fontSize: sidebar
-                            ? FlareSizes.fontSizeSm
-                            : FlareSizes.fontSizeMd,
+                        fontSize: FlareSizes.fontSizeMd,
                         height: FlareSizes.lineHeightNormal,
                       ),
                     ),
@@ -336,14 +301,6 @@ class FlareProfilePanel extends StatelessWidget {
               ],
             ),
           ),
-          if (onEdit != null) ...[
-            const SizedBox(width: FlareSizes.spacingXs),
-            Icon(
-              Icons.chevron_right,
-              color: colors.textTertiary,
-              size: FlareSizes.iconSizeSm,
-            ),
-          ],
         ],
       ),
     );
@@ -363,71 +320,7 @@ class FlareProfilePanel extends StatelessWidget {
       MediaQuery.textScalerOf(context).scale(FlareSizes.fontSizeMd) >=
       2 * FlareSizes.fontSizeMd;
 
-  /// One of the services side by side: the service's own icon over its name,
-  /// one control named by it (and its tag, when it needs an update).
-  Widget _serviceTile(FlareColors colors, FlareSettingsItem item) {
-    final tag = item.tag;
-    return Semantics(
-      container: true,
-      button: true,
-      label: tag == null ? item.label : '${item.label}, $tag',
-      onTap: onEntry == null ? null : () => onEntry!(item),
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onEntry == null ? null : () => onEntry!(item),
-        excludeFromSemantics: true,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: FlareSizes.touchTarget),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FlareSizes.spacingXs,
-              vertical: FlareSizes.spacingMd,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FlareIcon(
-                  item.icon ?? 'plugin',
-                  color: colors.textPrimary,
-                  size: FlareSizes.iconSizeLg,
-                ),
-                const SizedBox(height: FlareSizes.spacingXs),
-                Text(
-                  item.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: colors.textPrimary,
-                    fontSize: FlareSizes.fontSizeSm,
-                    height: FlareSizes.lineHeightNormal,
-                  ),
-                ),
-                if (tag != null)
-                  Text(
-                    tag,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.textTertiary,
-                      fontSize: FlareSizes.fontSizeXs,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// The quiet surface shared by the entry groups (Vue
-  /// `.flare-profile__hdr` / `__list`): one hairline edge, no shadow.
-  static BoxDecoration _cardDecoration(FlareColors colors) {
-    return BoxDecoration(
-      color: colors.bgElevated,
-      borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-      border: Border.all(color: colors.borderSecondary),
-    );
-  }
+  /// One of the services side by side: the service's icon on its tinted 46
+  /// tile over its name, one control named by it (and its tag, when it needs
+  /// an update).
 }

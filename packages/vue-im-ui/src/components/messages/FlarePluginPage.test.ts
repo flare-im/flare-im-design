@@ -410,7 +410,8 @@ describe("FlarePluginPage (spec/plugin-view-vectors.json pageViews)", () => {
     const filters = wrapper.findAll("[data-page-filter]");
     expect(filters.map((f) => ({
       input: f.attributes("data-page-filter"),
-      label: f.attributes("aria-label"),
+      // The tablist (inside the bar, beside any trailing keys) carries the role and its name together.
+      label: f.get("[role=tablist]").attributes("aria-label"),
       tabs: f.findAll("[role=tab]").map((t) => t.text()),
       selected: f.findAll("[role=tab]").find((t) => t.attributes("aria-selected") === "true")?.text(),
     }))).toEqual(facts.filters);

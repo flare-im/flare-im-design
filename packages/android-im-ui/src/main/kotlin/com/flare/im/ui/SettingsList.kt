@@ -1,9 +1,12 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -25,10 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,42 +36,65 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.style.TextAlign
 
-/**
- * The grouped settings card: a section's rows sit together on one [FlareColors.bgElevated] surface with
- * [FlareSizes.radiusLg] corners and one hairline edge — no shadow, as Vue's `.flare-settings__group`.
- *
- * Extracted from [SettingsList] so every settings-shaped surface in the kit (settings list,
- * profile panel, group detail) draws the *same* card instead of each re-deriving one — this
- * mirrors the iOS `flareGroupedCard()` modifier.
- */
+/** All directory and settings surfaces share a readable body with the same 18dp inset. */
+internal val pageInset = FlareSizes.spacingLg + FlareSizes.spacing3xs
+
+@Composable
+internal fun listRowRole() = if (flareCompactOverlays()) FlareTextRoles.ListRowMobile else FlareTextRoles.ListRow
+
+@Composable
+internal fun SettingsBand() {
+    Spacer(Modifier.fillMaxWidth().height(FlareSizes.spacingSm).background(flareColors().bgSecondary))
+}
+
+/** Between settings sections the colored band is followed by a short gap on the list surface. */
+@Composable
+internal fun SettingsSectionGap() {
+    SettingsBand()
+    Spacer(Modifier.height(FlareSizes.spacingXs))
+}
+
+@Composable
+internal fun SettingsHeading(title: String, modifier: Modifier = Modifier) {
+    val role = FlareTextRoles.Section
+    Text(
+        title, color = flareColors().textSecondary, fontSize = role.fontSize, fontWeight = role.fontWeight,
+        lineHeight = role.fontSize * 1.48f,
+        modifier = modifier.fillMaxWidth().heightIn(min = 34.dp).semantics { heading() }
+            .padding(start = pageInset, end = pageInset, top = FlareSizes.spacingSm, bottom = 5.dp),
+    )
+}
+
+/** A full-width explanation above a list, including on its empty and loading screens. */
+@Composable
+fun SettingsNotice(text: String) {
+    Text(
+        text, color = flareColors().textPrimary, fontSize = FlareSizes.fontSizeLg, lineHeight = FlareSizes.fontSizeLg * 1.55f,
+        modifier = Modifier.fillMaxWidth().background(flareColors().bgSecondary)
+            .padding(horizontal = FlareSizes.spacingLg, vertical = 9.dp),
+    )
+}
+
 @Composable
 fun FlareGroupedCard(
     modifier: Modifier = Modifier,
-    /** Vue's `surface="flush"`: full-bleed rows on the page surface — no inset, edge or corners. */
-    flush: Boolean = false,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    val colors = flareColors()
-    Column(
-        if (flush) modifier.fillMaxWidth().background(colors.bgPrimary)
-        else modifier.fillMaxWidth()
-            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs)
-            .clip(RoundedCornerShape(FlareSizes.radiusLg))
-            .background(colors.bgElevated)
-            .border(1.dp, colors.borderSecondary, RoundedCornerShape(FlareSizes.radiusLg)),
-        content = content,
-    )
+    Column(modifier.fillMaxWidth().background(flareColors().bgPrimary), content = content)
 }
 
 /** A full-width hairline between two parts of a page (the Vue panels' `border-bottom`, e.g. under a search's type row). */
 @Composable
 fun FlareHairline() {
-    HorizontalDivider(thickness = 1.dp, color = flareColors().borderSecondary)
+    HorizontalDivider(thickness = 1.dp, color = flareColors().borderPrimary)
 }
 
-/** The indented hairline between two rows of a [FlareGroupedCard]. */
+/** The indented hairline used within plugin cards. */
 @Composable
 fun FlareGroupedCardDivider() {
     HorizontalDivider(color = flareColors().borderSecondary, modifier = Modifier.padding(start = FlareSizes.spacingMd))
@@ -88,18 +111,16 @@ fun SettingsList(
     onSelect: ((SettingsItem) -> Unit)? = null,
     /** Set false when the host already owns vertical scrolling. */
     scrollable: Boolean = true,
-    /** Rows flush with the page instead of in cards ([FlareGroupedCard] `flush`). */
-    flush: Boolean = false,
 ) {
     if (scrollable) {
         LazyColumn(Modifier.fillMaxWidth()) {
             sections.forEachIndexed { index, section ->
-                item(key = "section-$index") { SettingsSectionContent(section, onToggle, onSelect, flush) }
+                item(key = "section-$index") { SettingsSectionContent(section, onToggle, onSelect, index) }
             }
         }
     } else {
         Column(Modifier.fillMaxWidth()) {
-            sections.forEach { section -> SettingsSectionContent(section, onToggle, onSelect, flush) }
+            sections.forEachIndexed { index, section -> SettingsSectionContent(section, onToggle, onSelect, index) }
         }
     }
 }
@@ -109,20 +130,12 @@ private fun SettingsSectionContent(
     section: SettingsSection,
     onToggle: ((SettingsItem, Boolean) -> Unit)?,
     onSelect: ((SettingsItem) -> Unit)?,
-    flush: Boolean = false,
+    index: Int,
 ) {
-    val colors = flareColors()
-    if (!section.title.isNullOrEmpty()) {
-        // Vue `.flare-settings__title`: sm, secondary, medium.
-        Text(section.title, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-            modifier = Modifier.padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg,
-                top = FlareSizes.spacingMd, bottom = FlareSizes.spacingSm))
-    }
-    FlareGroupedCard(flush = flush) {
-        section.items.forEachIndexed { index, item ->
-            if (index > 0) FlareGroupedCardDivider()
-            SettingsRow(item = item, onToggle = onToggle, onSelect = onSelect)
-        }
+    if (index > 0 && section.separated) SettingsSectionGap()
+    section.title?.takeIf { it.isNotEmpty() }?.let { SettingsHeading(it) }
+    FlareGroupedCard {
+        section.items.forEach { item -> SettingsRow(item, onToggle, onSelect) }
     }
     SettingsSectionFooter(section.footer)
 }
@@ -133,11 +146,11 @@ internal fun SettingsSectionFooter(text: String?) {
     if (text.isNullOrEmpty()) return
     Text(
         text,
-        color = flareColors().textTertiary,
+        color = flareColors().textSecondary,
         fontSize = FlareSizes.fontSizeSm,
         lineHeight = FlareSizes.fontSizeSm * FlareSizes.lineHeightNormal,
-        modifier = Modifier.padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, top = FlareSizes.spacingXs,
-            bottom = FlareSizes.spacingSm),
+        modifier = Modifier.padding(start = pageInset, end = pageInset, top = FlareSizes.spacingXs,
+            bottom = FlareSizes.spacingMd),
     )
 }
 
@@ -150,7 +163,7 @@ internal const val SETTINGS_ROW_STACK_AFTER_CHARACTERS = 16
  */
 internal fun settingsRowStacked(item: SettingsItem): Boolean {
     val detail = item.detail ?: return false
-    return item.kind != FlareSettingKind.Toggle && detail.codePointCount(0, detail.length) > SETTINGS_ROW_STACK_AFTER_CHARACTERS
+    return item.kind != FlareSettingKind.Toggle && item.kind != FlareSettingKind.Select && detail.codePointCount(0, detail.length) > SETTINGS_ROW_STACK_AFTER_CHARACTERS
 }
 
 /** Whether [kind] draws the trailing chevron: only a row that opens a page or a picker does. */
@@ -161,32 +174,36 @@ internal fun settingsRowDrawsBadge(item: SettingsItem): Boolean = item.badge && 
 
 /** Whether [item] draws its count badge ([SettingsItem.count] above 0): every kind but a toggle. */
 internal fun settingsRowDrawsCount(item: SettingsItem): Boolean =
-    item.kind != FlareSettingKind.Toggle && flareCountBadgeDrawn(item.count)
+    item.kind != FlareSettingKind.Toggle && flareCountBadgeDrawn(item.count, item.countMore)
 
-/** The count badge of [SettingsItem.count], read with the row. */
+/** The count belongs to the row for accessibility. */
 @Composable
-private fun SettingsRowCount(count: Int?) {
+private fun SettingsRowCount(item: SettingsItem) {
     Spacer(Modifier.width(FlareSizes.spacing2xs))
-    UnreadBadge(count)
+    UnreadBadge(item.count, item.countMore)
 }
 
-/**
- * The kit's count capsule. Above 99 or with [more] it shows 99+, otherwise zero draws nothing.
- * Decorative: the control it sits on says the count.
- */
+/** Cap directory badges at 99+, including counts whose server page is incomplete. */
 @Composable
-fun UnreadBadge(count: Int?, more: Boolean = false) {
-    if (!flareCountBadgeDrawn(count, more)) return
+fun UnreadBadge(count: Int?, more: Boolean = false, muted: Boolean = false) {
+    if (flareCountBadgeDrawn(count, more)) CountCapsule(flareCountBadgeText(count, more), muted, FlareSizes.fontSizeSm)
+}
+
+@Composable
+internal fun CountCapsule(text: String, muted: Boolean = false, fontSize: TextUnit = FlareSizes.fontSizeXs) {
+    val colors = flareColors()
     Box(
-        Modifier.defaultMinSize(minWidth = 18.dp)
-            .height(18.dp)
+        Modifier.defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
             .clip(RoundedCornerShape(FlareSizes.radiusFull))
-            .background(flareColors().error)
-            .padding(horizontal = 5.dp),
+            .background(if (muted) colors.borderSecondary else colors.error)
+            .padding(horizontal = FlareSizes.spacingXs),
         contentAlignment = Alignment.Center,
     ) {
-        Text(flareCountBadgeText(count, more), color = flareColors().messageOutgoingForeground, fontSize = FlareSizes.fontSizeXs,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        Text(
+            text, maxLines = 1, fontSize = fontSize, fontWeight = FontWeight.SemiBold,
+            lineHeight = fontSize * FlareSizes.lineHeightTight,
+            color = if (muted) colors.textSecondary else colors.messageOutgoingForeground,
+        )
     }
 }
 
@@ -242,6 +259,7 @@ fun SettingsRow(
     onToggle: ((SettingsItem, Boolean) -> Unit)? = null,
     onSelect: ((SettingsItem) -> Unit)? = null,
     current: Boolean = false,
+    iconGap: Dp = if (item.tile == null) FlareSizes.spacing2sm else 9.dp,
 ) {
     val colors = flareColors()
     val stacked = settingsRowStacked(item)
@@ -252,96 +270,92 @@ fun SettingsRow(
         )
         // Information, not an action: nothing to press, and one element to read out.
         FlareSettingKind.Value -> Modifier.semantics(mergeDescendants = true) {}
+        FlareSettingKind.Select -> Modifier.selectable(
+            selected = item.value, enabled = !item.disabled && !item.loading && onSelect != null, role = Role.RadioButton,
+            onClick = { onSelect?.invoke(item) },
+        )
         FlareSettingKind.Navigation, FlareSettingKind.Action ->
             Modifier.clickable(enabled = !item.disabled && !item.loading && onSelect != null, role = Role.Button) { onSelect?.invoke(item) }
     }
+    val role = listRowRole()
+    if (item.centered && item.kind == FlareSettingKind.Action) {
+        val tint = if (item.danger) colors.errorText else colors.primaryText
+        Row(
+            modifier = Modifier.fillMaxWidth().then(behaviour)
+                .heightIn(min = FlareSizes.touchTargetMin)
+                .padding(horizontal = pageInset, vertical = FlareSizes.spacingXs)
+                .flareDimmed(if (item.disabled || item.loading) FlareOpacity.disabled else 1f),
+            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(item.label, Modifier.weight(1f, fill = false), fontSize = role.fontSize,
+                fontWeight = FontWeight.Medium, color = tint, textAlign = TextAlign.Center)
+            if (item.loading) BusySpinner(FlareSizes.iconSizeSm, tint, flareStrings().loading)
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth()
-            .heightIn(min = FlareSizes.touchTarget)
-            .flareDimmed(if (item.disabled) 0.45f else 1f)
+            .heightIn(min = FlareSizes.componentListRowMinHeight)
+            .flareDimmed(if (item.disabled) FlareOpacity.disabled else 1f)
             .then(if (current) Modifier.background(colors.bgSelected).semantics { selected = true } else Modifier)
             .then(behaviour)
-            .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingMd),
+            .padding(horizontal = pageInset, vertical = FlareSizes.spacingMd),
         verticalAlignment = if (stacked) Alignment.Top else Alignment.CenterVertically,
     ) {
         item.icon?.let { name ->
-            // Beside a label with an explanation under it, the icon sits on the label's line, as Vue's described rows.
-            Box(if (item.description != null && !stacked) Modifier.align(Alignment.Top).padding(top = 2.dp) else Modifier) {
-                FlareIcon(name = name, tint = colors.textSecondary)
-            }
-            Spacer(Modifier.width(FlareSizes.spacingMd))
+            if (item.tile != null) FlareIconTile(name, item.tile)
+            else FlareIcon(name = name, size = FlareSizes.iconSizeMd, tint = colors.textPrimary)
+            Spacer(Modifier.width(iconGap))
         }
-        val labelColor = if (item.danger) colors.errorText else if (current) colors.primaryText else colors.textPrimary
-        val labelWeight = if (current) FontWeight.SemiBold else null
-        if (stacked) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.label, color = labelColor, fontSize = FlareSizes.fontSizeLg.value.sp, fontWeight = labelWeight, modifier = Modifier.weight(1f))
-                    settingsRowTag(item)?.let { SettingsRowTag(it) }
-                    if (settingsRowDrawsCount(item)) SettingsRowCount(item.count)
-                    if (settingsRowDrawsBadge(item)) SettingsRowDot()
-                    if (item.loading) SettingsRowSpinner()
-                    else if (settingsRowHasChevron(item.kind)) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.textTertiary, modifier = Modifier.size(FlareSizes.iconSizeSm))
-                }
-                item.description?.let { SettingsRowDescription(it) }
-                Text(item.detail.orEmpty(), color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd.value.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Column(
+            Modifier.weight(1f).padding(end = FlareSizes.spacingSm),
+            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing3xs),
+        ) {
+            Text(
+                item.label, color = if (item.danger) colors.errorText else if (current) colors.primaryText else colors.textPrimary,
+                fontSize = role.fontSize, lineHeight = role.fontSize * role.lineHeight,
+                fontWeight = when {
+                    current -> FontWeight.SemiBold
+                    item.kind == FlareSettingKind.Select && item.value -> FontWeight.Bold
+                    else -> role.fontWeight
+                },
+            )
+            item.description?.let {
+                Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg,
+                    lineHeight = FlareSizes.fontSizeLg * 1.48f, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
-        } else if (item.description != null) {
-            // The explanation goes under the label; the switch or value stays centred at the end.
-            Column(Modifier.weight(1f).padding(end = FlareSizes.spacingSm), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-                Text(item.label, color = labelColor, fontSize = FlareSizes.fontSizeLg.value.sp, fontWeight = labelWeight)
-                SettingsRowDescription(item.description)
-            }
-            SettingsRowTrailing(item)
-        } else {
-            Text(item.label, color = labelColor, fontSize = FlareSizes.fontSizeLg.value.sp, fontWeight = labelWeight, modifier = Modifier.weight(1f))
-            SettingsRowTrailing(item)
+            if (stacked) Text(item.detail.orEmpty(), color = colors.textSecondary,
+                fontSize = FlareSizes.fontSizeMd, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
+        SettingsRowTrailing(item, stacked)
     }
 }
 
-/** The line under a row's label ([SettingsItem.description]), in the secondary colour on up to three lines. */
 @Composable
-private fun SettingsRowDescription(text: String) {
-    Text(
-        text,
-        color = flareColors().textSecondary,
-        fontSize = FlareSizes.fontSizeSm,
-        lineHeight = FlareSizes.fontSizeSm * FlareSizes.lineHeightNormal,
-        maxLines = 3,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-/** The end of an unstacked row, drawn into the row: the switch, the value, or the value and the chevron. */
-@Composable
-private fun SettingsRowTrailing(item: SettingsItem) {
+private fun SettingsRowTrailing(item: SettingsItem, stacked: Boolean) {
     val colors = flareColors()
-    if (item.loading && item.kind != FlareSettingKind.Toggle) { SettingsRowSpinner(); return }
-    when (item.kind) {
-        FlareSettingKind.Toggle -> FlareSwitchTrack(item.value, size = FlareControlSize.Sm)
-        // A short value stays end-aligned on one line (at most 16 characters; a longer one stacks).
-        // An action's optional detail reads the same way; neither draws a chevron.
-        FlareSettingKind.Value, FlareSettingKind.Action -> {
-            item.detail?.let { d ->
-                Text(d, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd.value.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            settingsRowTag(item)?.let { SettingsRowTag(it) }
-            if (settingsRowDrawsCount(item)) SettingsRowCount(item.count)
-            if (settingsRowDrawsBadge(item)) SettingsRowDot()
-        }
-        FlareSettingKind.Navigation -> {
-            item.detail?.let { d ->
-                Text(d, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd.value.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.width(FlareSizes.spacing2xs))
-            }
-            settingsRowTag(item)?.let { SettingsRowTag(it) }
-            if (settingsRowDrawsCount(item)) SettingsRowCount(item.count)
-            if (settingsRowDrawsBadge(item)) SettingsRowDot()
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.textTertiary, modifier = Modifier.size(FlareSizes.iconSizeSm))
-        }
+    if (item.kind == FlareSettingKind.Toggle) {
+        FlareSwitchTrack(item.value, size = FlareControlSize.Sm)
+        return
+    }
+    if (item.loading) {
+        SettingsRowSpinner()
+        return
+    }
+    if (item.kind == FlareSettingKind.Select) {
+        if (item.value) Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = colors.primaryText)
+        return
+    }
+    if (!stacked) item.detail?.let {
+        Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    settingsRowTag(item)?.let { SettingsRowTag(it) }
+    if (settingsRowDrawsCount(item)) SettingsRowCount(item)
+    if (settingsRowDrawsBadge(item)) SettingsRowDot()
+    if (settingsRowHasChevron(item.kind)) {
+        Spacer(Modifier.width(FlareSizes.spacing2sm))
+        FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = colors.textSecondary)
     }
 }
 
@@ -350,4 +364,21 @@ private fun SettingsRowTrailing(item: SettingsItem) {
 internal fun SettingsRowSpinner() {
     val label = flareStrings().loading
     BusySpinner(FlareSizes.iconSizeSm, flareColors().textTertiary, label)
+}
+
+/** The host determines which consents are persisted and performs revocation after confirmation. */
+fun serviceConsentItem(
+    key: String, label: String, capability: String, params: Map<String, Any?>?, revoke: String, strings: FlareStrings,
+): SettingsItem {
+    val icon = when (capability) {
+        "locationOnce" -> "location"
+        "documentCapture", "camera" -> "camera"
+        "microphone" -> "mic"
+        "rtcSession" -> "video"
+        else -> "admin"
+    }
+    return SettingsItem(
+        key, label, icon, tile = flareTileTone(icon), detail = revoke,
+        description = FlareCapabilityRules.label(strings, capability, params),
+    )
 }

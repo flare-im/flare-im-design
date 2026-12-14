@@ -3,9 +3,9 @@
   "version": 1,
   "surfaces": ["bubble", "bareMedia", "card", "centered"],
   "defaults": {
-    "bubble": ["text", "richText", "audio", "file", "imageGroup", "quote", "placeholder"],
+    "bubble": ["text", "richText", "audio", "imageGroup", "quote", "placeholder"],
     "bareMedia": ["image", "sticker", "emoji"],
-    "card": ["location", "card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom"],
+    "card": ["file", "location", "card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom"],
     "centered": ["system", "notification"]
   },
   "rules": {
@@ -25,7 +25,7 @@
       "outgoing": { "background": "message.outgoing.background", "foreground": "message.outgoing.foreground", "edge": null },
       "failed": { "background": "message.failed.background", "foreground": "message.failed.foreground", "edge": "message.failed.border" }
     },
-    "canvas": { "rule": "The surface every kit lays the timeline on, and how far the incoming bubble stands off it. The timeline is drawn on bg.primary (Vue --flare-component-chat-window-bg) on all four kits, and the incoming bubble is drawn by its fill on it under the small shadow token (shadows.sm): message.incoming.background against bg.primary reaches minIncomingContrast (WCAG ratio) in every brand and both modes, or a run of messages from one sender reads as one block. The tertiary tone the bubble used before gave 1.12:1 on bg.primary and 1.05:1 on the bg.secondary the native kits used to lay down.", "background": "bg.primary", "minIncomingContrast": 1.15 },
+    "canvas": { "rule": "The surface every kit lays the timeline on, and how far the incoming bubble stands off it. The timeline is drawn on message.canvas (Vue --flare-component-chat-window-bg) on all four kits, and the incoming bubble is drawn by its fill alone, with no shadow and no edge: message.incoming.background against message.canvas reaches minIncomingContrast (WCAG ratio) in every brand and both modes. The pair is a white bubble on a light grey canvas (dark: bg.primary on bg.secondary), the prototype's daily chat.", "background": "message.canvas", "minIncomingContrast": 1.06 },
     "cases": [
       { "id": "incoming-sent", "self": false, "status": "sent", "tone": "incoming" },
       { "id": "incoming-read", "self": false, "status": "read", "tone": "incoming" },
@@ -44,7 +44,7 @@
     { "id": "text-quoted", "input": { "contentType": "text", "hasQuote": true }, "surface": "bubble" },
     { "id": "rich-text", "input": { "contentType": "richText" }, "surface": "bubble" },
     { "id": "audio", "input": { "contentType": "audio" }, "surface": "bubble" },
-    { "id": "file", "input": { "contentType": "file" }, "surface": "bubble" },
+    { "id": "file", "input": { "contentType": "file" }, "surface": "card" },
     { "id": "image", "input": { "contentType": "image" }, "surface": "bareMedia" },
     { "id": "image-quoted", "input": { "contentType": "image", "hasQuote": true }, "surface": "bubble" },
     { "id": "image-group", "input": { "contentType": "imageGroup" }, "surface": "bubble" },

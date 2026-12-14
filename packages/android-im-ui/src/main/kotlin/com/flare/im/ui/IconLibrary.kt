@@ -2,6 +2,16 @@ package com.flare.im.ui
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.AddComment
+import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Forward
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -16,7 +26,6 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AddReaction
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Apps
@@ -25,6 +34,7 @@ import androidx.compose.material.icons.outlined.MoveToInbox
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.ContactPage
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.ArrowDownward
@@ -85,14 +95,13 @@ import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PersonAddAlt
+import androidx.compose.material.icons.outlined.PersonAddAlt1
 import androidx.compose.material.icons.outlined.PersonRemove
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.QrCode
-import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.outlined.FlashlightOn
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CardGiftcard
@@ -100,7 +109,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Report
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
@@ -121,6 +130,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -188,16 +198,70 @@ internal val FlareRichTextGlyph: ImageVector =
         }
         .build()
 
+/** Rounded 1.85-unit outlines for the quick menu, keeping the registry's semantic names. */
+private fun menuOutline(name: String, path: String) =
+    ImageVector.Builder(name, FlareSizes.iconSizeMd, FlareSizes.iconSizeMd, 24f, 24f)
+        .addPath(
+            pathData = PathParser().parsePathString(path).toNodes(),
+            stroke = SolidColor(Color.Black), strokeLineWidth = 1.85f,
+            strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+        ).build()
+
+private const val personOutline = "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
+private val menuOutlines by lazy {
+    mapOf(
+        "comment" to menuOutline("FlareMenuComment",
+            "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092a10 10 0 1 0-4.777-4.719"),
+        "person-add" to menuOutline("FlareMenuPersonAdd", personOutline + "M19 8v6M16 11h6"),
+        "people" to menuOutline("FlareMenuPeople", personOutline + "M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"),
+        "scan" to menuOutline("FlareMenuScan",
+            "M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"),
+    )
+}
+
+internal fun quickMenuIcon(name: String): ImageVector = menuOutlines[name] ?: flareActionIcon(name)
+
+/** The rail uses a heavier version of the add glyph inside its small solid disc. */
+private val railAddGlyph = ImageVector.Builder("FlareRailAdd", 24.dp, 24.dp, 24f, 24f)
+    .path(stroke = SolidColor(Color.Black), strokeLineWidth = 2.25f, strokeLineCap = StrokeCap.Round) {
+        moveTo(5f, 12f)
+        horizontalLineTo(19f)
+        moveTo(12f, 5f)
+        verticalLineTo(19f)
+    }.build()
+
+@Composable
+internal fun RailAddIcon() {
+    Icon(railAddGlyph, null, Modifier.size(FlareSizes.iconSizeMd), Color.White)
+}
+
+/** The pin leans towards the trailing edge, with a separate needle below its shoulder. */
+internal val FlarePinGlyph: ImageVector =
+    ImageVector.Builder("FlarePin", 24.dp, 24.dp, 24f, 24f)
+        .path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(14f, 3f)
+            lineTo(21f, 10f)
+            lineTo(18f, 11f)
+            lineTo(14f, 15f)
+            lineTo(13f, 20f)
+            lineTo(4f, 11f)
+            lineTo(9f, 10f)
+            lineTo(13f, 6f)
+            close()
+            moveTo(8.5f, 15.5f)
+            lineTo(3f, 21f)
+        }.build()
+
 /**
- * Cross-platform icon-library composable. Maps a fixed set of 113 semantic
+ * Cross-platform icon-library composable. Maps a fixed set of 128 semantic
  * names to the closest Material [ImageVector]s so every Flare platform can
  * share one naming contract. Outlined where Material has an outlined glyph;
  * the auto-mirrored variant wherever Material ships one, so the glyph follows
  * the layout direction and no deprecated vector is referenced.
  */
 private val flareIconMap: Map<String, ImageVector> = mapOf(
-    "search" to Icons.Outlined.Search,
-    "scan" to Icons.Outlined.QrCodeScanner,
+    "search" to Icons.Rounded.Search,
+    "scan" to Icons.Filled.QrCodeScanner,
     "flashlight" to Icons.Outlined.FlashlightOn,
     "send" to Icons.AutoMirrored.Outlined.Send,
     "more" to Icons.Outlined.MoreHoriz,
@@ -222,7 +286,7 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "settings" to Icons.Outlined.Settings,
     "person" to Icons.Outlined.Person,
     "people" to Icons.Outlined.People,
-    "person-add" to Icons.Outlined.PersonAddAlt,
+    "person-add" to Icons.Outlined.PersonAddAlt1,
     "star" to Icons.Outlined.StarBorder,
     "download" to Icons.Outlined.Download,
     "link" to Icons.Outlined.Link,
@@ -255,7 +319,7 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "language" to Icons.Outlined.Language,
     "devices" to Icons.Outlined.Devices,
     "logout" to Icons.AutoMirrored.Outlined.Logout,
-    "pin" to Icons.Outlined.PushPin,
+    "pin" to FlarePinGlyph,
     "poll" to Icons.Outlined.Poll,
     "recall" to Icons.AutoMirrored.Outlined.Undo,
     // Material has no slashed pin; the filled pin reads as "pinned — tap to release".
@@ -263,11 +327,11 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "merge-forward" to Icons.Outlined.Merge,
     "multi-select" to Icons.Outlined.Checklist,
     "quote" to Icons.Outlined.FormatQuote,
-    "reaction" to Icons.Outlined.AddReaction,
+    "reaction" to Icons.Outlined.SentimentSatisfiedAlt,
     "translate" to Icons.Outlined.Translate,
     "mention" to Icons.Outlined.AlternateEmail,
     "read" to Icons.Outlined.DoneAll,
-    "mark" to Icons.Outlined.Flag,
+    "mark" to Icons.Outlined.BookmarkAdd,
     // The kit's own "T", the same letter as the other kits; Material's TextFormat is an underlined A.
     "rich-text" to FlareRichTextGlyph,
     "attachment" to Icons.Outlined.AttachFile,
@@ -294,7 +358,8 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "remove-member" to Icons.Outlined.PersonRemove,
     "transfer-owner" to Icons.Outlined.Key,
     "silence" to Icons.Outlined.CommentsDisabled,
-    "report" to Icons.Outlined.Report,
+    "report" to Icons.Outlined.Flag,
+    "reports" to Icons.Outlined.Report,
     "chevron-up" to Icons.Outlined.ExpandLess,
     "chevron-left" to Icons.Outlined.ChevronLeft,
     "keyboard" to Icons.Outlined.Keyboard,
@@ -316,9 +381,23 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "wallet" to Icons.Outlined.AccountBalanceWallet,
     "chart" to Icons.Outlined.BarChart,
     "gift" to Icons.Outlined.CardGiftcard,
+    "images" to Icons.Outlined.Collections,
+    "key" to Icons.Outlined.Key,
+    "sliders" to Icons.Outlined.Tune,
+    "help" to Icons.AutoMirrored.Outlined.HelpOutline,
+    "tags" to Icons.Outlined.Sell,
+    "compose" to Icons.Outlined.EditNote,
+    "cloud-off" to Icons.Outlined.CloudOff,
+    "message-circle-plus" to Icons.Outlined.AddComment,
+    "globe" to Icons.Outlined.Language,
+    "flag" to Icons.Outlined.Flag,
+    "user-round" to Icons.Outlined.Person,
+    "smile" to Icons.Outlined.SentimentSatisfiedAlt,
+    "list-filter" to Icons.Outlined.FilterList,
+    "pencil-line" to Icons.Outlined.BorderColor,
 )
 
-/** The 113 semantic icon names, in canonical order (the order of the Vue registry). */
+/** The 128 semantic icon names, in canonical order (the order of the Vue registry). */
 val flareIconNames: List<String> = listOf(
     "search", "send", "more", "back", "close", "check", "add", "remove",
     "edit", "delete", "heart", "comment", "chats", "moments", "share", "camera",
@@ -336,10 +415,12 @@ val flareIconNames: List<String> = listOf(
     "mic-off", "camera-off", "speaker", "speaker-off", "end-call",
     "switch-camera", "screen-share", "play", "pause", "expand", "collapse",
     "zoom-in", "zoom-out", "rotate",
-    "group", "admin", "remove-member", "transfer-owner", "silence", "report",
+    "group", "admin", "remove-member", "transfer-owner", "silence", "report", "reports",
     "chevron-up", "chevron-left", "keyboard", "mini-app",
     "pin-self", "diagnostics", "card", "id", "join-request", "storage",
     "red-packet", "plugin", "locate", "wallet", "scan", "flashlight", "chart", "gift",
+    "images", "key", "sliders", "help", "tags", "compose", "cloud-off", "message-circle-plus",
+    "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
 )
 
 /** The glyph a name outside the registry draws: the neutral extension glyph, never a question mark or a blank. */
@@ -373,11 +454,9 @@ private fun warnUnknownIconName(name: String) {
     // On a JVM without the Android framework (unit tests) there is nothing to log to, and a missing
     // logger must not fail a render.
     runCatching {
-        android.util.Log.w("FlareIcon", "unknown icon name \"$name\": drawing the fallback glyph (see docs/ICON-LIBRARY.md for the $ICON_NAME_COUNT names)")
+        android.util.Log.w("FlareIcon", "unknown icon name \"$name\": drawing the fallback glyph (see docs/ICON-LIBRARY.md for the ${flareIconNames.size} names)")
     }
 }
-
-private const val ICON_NAME_COUNT = 111
 
 /** The glyph for a semantic icon [name], or null when the library does not know the name. */
 internal fun flareIconVectorOrNull(name: String): ImageVector? = flareIconMap[name]

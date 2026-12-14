@@ -554,7 +554,9 @@ class FlarePermissionPrompt extends StatelessWidget {
         OutlinedButton(
           onPressed: actions.enabled ? onDismiss : null,
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size(48, 48),
+            // Same height as the lg primary beside it.
+            minimumSize: const Size(48, FlareSizes.controlHeightLg),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             foregroundColor: colors.textPrimary,
             side: BorderSide(color: colors.borderPrimary),
             shape: RoundedRectangleBorder(

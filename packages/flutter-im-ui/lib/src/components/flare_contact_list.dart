@@ -9,6 +9,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_contact_item.dart';
 import 'flare_empty_state.dart';
+import 'flare_section_title.dart';
 
 /// Directory — contacts grouped A-Z with group headers and a side index bar for
 /// quick jump. Spec: Contacts/ContactList (`FlareContactList`).
@@ -45,6 +46,8 @@ class FlareContactList extends StatefulWidget {
     this.trailingBuilder,
     this.empty,
     this.activeId,
+    this.groupMatches = const [],
+    this.onSelectGroup,
   });
 
   final List<FlareContact> items;
@@ -58,6 +61,11 @@ class FlareContactList extends StatefulWidget {
   trailingBuilder;
   final Widget? empty;
   final String? activeId;
+
+  /// Joined groups matching the host's search, listed after the contacts
+  /// under 群聊 (C1). The list is empty only when both are.
+  final List<FlareGroupSummary> groupMatches;
+  final ValueChanged<FlareGroupSummary>? onSelectGroup;
 
   @override
   State<FlareContactList> createState() => _FlareContactListState();
@@ -106,7 +114,7 @@ class _FlareContactListState extends State<FlareContactList> {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    if (widget.items.isEmpty) {
+    if (widget.items.isEmpty && widget.groupMatches.isEmpty) {
       if (widget.loading)
         return const Center(child: CircularProgressIndicator());
       // Scrollable even with nothing in it, so a pull to refresh above still reaches the host:
@@ -143,22 +151,10 @@ class _FlareContactListState extends State<FlareContactList> {
                   SliverPersistentHeader(
                     pinned: true,
                     delegate: _LetterHeaderDelegate(
-                      child: Container(
+                      child: ColoredBox(
                         key: _keys.putIfAbsent(g.key, () => GlobalKey()),
-                        color: colors.bgSecondary,
-                        alignment: Alignment.centerLeft,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: FlareSizes.spacingMd,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          g.key,
-                          style: TextStyle(
-                            color: colors.textTertiary,
-                            fontSize: FlareSizes.fontSizeSm,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        color: colors.bgPrimary,
+                        child: FlareSectionTitle(g.key),
                       ),
                     ),
                   ),
@@ -180,6 +176,24 @@ class _FlareContactListState extends State<FlareContactList> {
                         ),
                     ],
                   ),
+                ],
+              ),
+            if (widget.groupMatches.isNotEmpty)
+              SliverList.list(
+                children: [
+                  FlareSectionTitle(FlareAppStrings.of(context).searchGroups),
+                  for (final g in widget.groupMatches)
+                    FlareContactItem(
+                      item: FlareContact(
+                        id: g.id,
+                        name: g.name,
+                        avatarUrl: g.avatarUrl,
+                      ),
+                      group: true,
+                      onSelect: widget.onSelectGroup == null
+                          ? null
+                          : () => widget.onSelectGroup!(g),
+                    ),
                 ],
               ),
           ],
@@ -299,9 +313,9 @@ class _ContactIndexBarState extends State<_ContactIndexBar> {
                         child: Text(
                           slot.label,
                           style: TextStyle(
-                            color: colors.primaryText,
+                            color: colors.textSecondary,
                             fontSize: FlareSizes.fontSize2xs,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             height: FlareSizes.lineHeightNormal,
                           ),
                         ),
@@ -317,13 +331,13 @@ class _ContactIndexBarState extends State<_ContactIndexBar> {
   }
 }
 
-/// Fixed-height pinned letter header (12px text + 4px vertical inset).
+/// Fixed-height pinned letter header ([FlareSectionTitle.minHeight]).
 class _LetterHeaderDelegate extends SliverPersistentHeaderDelegate {
   const _LetterHeaderDelegate({required this.child});
 
   final Widget child;
 
-  static const double _height = 24;
+  static const double _height = FlareSectionTitle.minHeight;
 
   @override
   double get minExtent => _height;

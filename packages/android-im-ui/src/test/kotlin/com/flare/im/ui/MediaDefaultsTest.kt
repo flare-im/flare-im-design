@@ -1,5 +1,8 @@
 package com.flare.im.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.unit.dp
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -313,11 +316,29 @@ class MediaDefaultsTest {
     // MARK: named controls
 
     @Test fun theVoiceControlSaysWhatATapDoesNext() {
+        assertEquals(34.dp, voicePlayDiscSize)
+        assertEquals(5.dp, (FlareSizes.touchTargetMin - voicePlayDiscSize) / 2)
         assertEquals("play" to "播放", voiceMessageControl(zh, playing = false, failed = false).let { it.icon to it.label })
         assertEquals("pause" to "暂停", voiceMessageControl(zh, playing = true, failed = false).let { it.icon to it.label })
         assertEquals("refresh" to "重试", voiceMessageControl(zh, playing = false, failed = true).let { it.icon to it.label })
         assertTrue(voiceMessageControl(zh, playing = true, failed = false).icon in flareIconNames)
         assertTrue(voiceMessageControl(zh, playing = false, failed = true).icon in flareIconNames)
+        assertEquals(Icons.Filled.PlayArrow, voiceControlGlyph(voiceMessageControl(zh, playing = false, failed = false)))
+        assertEquals(flareIconVector("pause"), voiceControlGlyph(voiceMessageControl(zh, playing = true, failed = false)))
+        assertEquals(flareIconVector("refresh"), voiceControlGlyph(voiceMessageControl(zh, playing = true, failed = true)))
+    }
+
+    @Test fun voiceWaveformUsesTheBubbleAccentAndDimsOnlyTheRemainingBarsAfterSeeking() {
+        for (colors in listOf(FlareColors.Light, FlareColors.Dark, FlareColors.OceanLight, FlareColors.OceanDark)) {
+            assertEquals(colors.primaryText, colors.voiceAccent(outbound = false))
+            assertEquals(colors.messageOutgoingForeground, colors.voiceAccent(outbound = true))
+            for (accent in listOf(colors.primaryText, colors.messageOutgoingForeground)) {
+                assertEquals(accent.copy(alpha = 0.76f), voiceWaveBarColor(accent, 0.0, 0))
+                assertEquals(accent, voiceWaveBarColor(accent, 0.5, WAVE_SAMPLES / 2 - 1))
+                assertEquals(accent.copy(alpha = 0.34f), voiceWaveBarColor(accent, 0.5, WAVE_SAMPLES / 2))
+                assertEquals(accent, voiceWaveBarColor(accent, 1.0, WAVE_SAMPLES - 1))
+            }
+        }
     }
 
     @Test fun theVoiceTimeShowsDurationProgressOrTheFailure() {

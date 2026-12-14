@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useId, useSlots } from "vue";
+import { useAuthShell } from "../../shared/auth-shell";
 import { NFormItem } from "naive-ui";
 import FlareIcon from "../general/FlareIcon.vue";
 import { injectFlareFormLayout, provideFlareFormField } from "../../shared/useFlareFormField";
@@ -15,6 +16,7 @@ const props = defineProps<{
   /** Fill the remaining height of a bounded form with a scrollable picker or long control. */
   fill?: boolean;
   required?: boolean;
+  optionalLabel?: string;
   /** Plain-text hint; the `hint` slot takes links or buttons instead. */
   hint?: string;
   /** Validation tone of the hint: `warning` or `success`. An error is `error`, which replaces the hint. */
@@ -33,6 +35,7 @@ const props = defineProps<{
 }>();
 // Slots: default (the control, with controlId / labelId / describedBy / invalid) and `hint`
 // (links or buttons; the `hint` prop stays for plain text; an error still replaces it).
+const auth = useAuthShell();
 const slots = useSlots();
 const layout = injectFlareFormLayout();
 const placement = computed(() => props.labelPlacement ?? layout?.labelPlacement.value ?? "top");
@@ -100,7 +103,8 @@ const labelFor = computed(
         class="flare-form-field__label"
         :for="labelFor"
       >
-        {{ label }}<span v-if="required" class="flare-form-field__req" aria-hidden="true">*</span>
+        {{ label }}<span v-if="required && !auth" class="flare-form-field__req" aria-hidden="true">*</span>
+        <span v-if="!required && optionalLabel" class="flare-form-field__optional">{{ optionalLabel }}</span>
       </label>
     </div>
     <div class="flare-form-field__control">
@@ -113,7 +117,7 @@ const labelFor = computed(
     </div>
     <!-- R6: under the control — the error (icon 16 + caption) or the help, and the counter at the end. -->
     <div v-if="error || hasHint || counter" class="flare-form-field__footer">
-      <p v-if="error" :id="errorId" class="flare-form-field__error">
+      <p v-if="error" :id="errorId" class="flare-form-field__error" :role="auth ? 'status' : undefined">
         <FlareIcon name="error" size="sm" aria-hidden="true" /><span><slot name="error">{{ error }}</slot></span>
       </p>
       <p v-else-if="hasHint" :id="hintId" class="flare-form-field__hint" :class="{ 'is-warning': hintTone === 'warning', 'is-success': hintTone === 'success' }" :role="hintTone ? 'status' : undefined">
@@ -190,4 +194,16 @@ const labelFor = computed(
 .flare-form-field--inline > .flare-form-field__footer {
   grid-column: 2;
 }
+.flare-form-field__optional {
+  margin-inline-start: 9px;
+  color: var(--flare-color-text-secondary);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.flare-auth-shell .flare-form-field { gap: 0; min-width: 0; }
+.flare-auth-shell .flare-form-field__header { margin-bottom: var(--auth-label-gap); }
+.flare-auth-shell .flare-form-field__label { font-size: .94rem; line-height: 1.45; font-weight: 560; color: var(--flare-color-text-primary); }
+.flare-auth-shell .flare-form-field__footer { margin-top: var(--flare-size-spacing-2xs); }
+.flare-auth-shell .flare-form-field__hint, .flare-auth-shell .flare-form-field__error { font-size: .875rem; line-height: 1.5; }
+.flare-auth-shell .flare-form-field__hint.is-success { color: var(--flare-color-auth-success); }
 </style>

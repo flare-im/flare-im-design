@@ -87,13 +87,16 @@ describe("media message metadata", () => {
     }
   }
 
-  it("keeps outgoing text, voice, and quoted media on their bubble palette", () => {
+  it("keeps outgoing text and quoted media on their bubble palette, and puts a voice's time under the bubble", () => {
     const text = setup({ contentType: "text", text: { text: "Hello" } }).findComponent(MessageMeta);
     expect(text.props("tone")).toBe("onOutgoing");
     expect(text.props("placement")).toBe("inline");
-    const voice = setup({ contentType: "audio", audio: { url: "/voice.webm" } }).findComponent(MessageMeta);
-    expect(voice.props("tone")).toBe("onOutgoing");
-    expect(voice.props("placement")).toBe("bubbleFooter");
+    const voiceRow = setup({ contentType: "audio", audio: { url: "/voice.webm" } });
+    const voice = voiceRow.findComponent(MessageMeta);
+    expect(voice.props("tone")).toBe("default");
+    expect(voice.props("placement")).toBe("below");
+    expect(voiceRow.find(".message-bubble .message-meta-row").exists(), "the time is outside the painted bubble").toBe(false);
+    expect(voice.classes()).toContain("message-meta-row--under-surface");
     const quoted = setup(contents[0], true, "pc", { quotePreview: "A reference" });
     expect(quoted.find(".message-bubble--chromeless-media").exists()).toBe(false);
     expect(quoted.findComponent(MessageMeta).props("tone")).toBe("onOutgoing");

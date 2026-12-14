@@ -12,7 +12,6 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.FormatBold
 import androidx.compose.material.icons.rounded.FormatItalic
 import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -73,7 +72,7 @@ fun RichMarkdownInput(
             placeholder = placeholder, multiline = true, maxLength = maxLength,
         )
         if (formattingPreview && value.isNotBlank()) {
-            HorizontalDivider(color = colors.borderSecondary)
+            FlareHairline()
             MarkdownPreview(content = value)
         }
     }

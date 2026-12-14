@@ -28,6 +28,8 @@ public struct AccessDiagnosticsView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @State private var link = ""
+    private let bodyHeight = FlareTextRoles.body.fontSize * FlareTextRoles.body.lineHeight
+    private let captionHeight = FlareTextRoles.caption.fontSize * FlareTextRoles.caption.lineHeight
 
     /// - Parameters:
     ///   - status: what `access.getStatus` returned; nil until the host has read it.
@@ -68,9 +70,15 @@ public struct AccessDiagnosticsView: View {
         if importable { onImportRecovery?(trimmedLink) }
     }
 
+    private func importAnswer(_ text: FlareAccessImportText) -> String {
+        let message = text.label(strings)
+        guard importOutcome == "rejected", let code = importCode, !code.isEmpty else { return message }
+        return "\(message) (\(code))"
+    }
+
     /// The newest answer, else the page's lead notice, is what is announced.
     private func spoken(_ model: FlareAccessDiagnosticsModel) -> String? {
-        flareAccessImportFeedback(importOutcome, code: importCode)?.text.label(strings)
+        flareAccessImportFeedback(importOutcome, code: importCode).map { importAnswer($0.text) }
             ?? flareAccessRefreshFeedback(refreshOutcome)?.text.label(strings)
             ?? flareAccessExportFeedback(exportOutcome)?.text.label(strings)
             ?? model.notices.first?.text.label(strings)
@@ -123,6 +131,7 @@ public struct AccessDiagnosticsView: View {
                                         @ViewBuilder content: () -> Content) -> some View {
         let heading = Text(title)
             .font(.system(size: FlareTextRoles.body.fontSize, weight: .semibold))
+            .frame(minHeight: bodyHeight)
             .foregroundColor(colors.textPrimary)
             .accessibilityAddTraits(.isHeader)
         if collapsible {
@@ -194,6 +203,7 @@ public struct AccessDiagnosticsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
+        .frame(minHeight: bodyHeight)
         .accessibilityElement(children: .combine)
     }
 
@@ -209,6 +219,7 @@ public struct AccessDiagnosticsView: View {
                     if let regionId = region.regionId {
                         Text(regionId)
                             .font(FlareTextRoles.caption.font)
+                            .frame(minHeight: captionHeight)
                             .foregroundColor(colors.textSecondary)
                             .accessibilityAddTraits(.isHeader)
                     }
@@ -244,6 +255,7 @@ public struct AccessDiagnosticsView: View {
                 if let host = row.host {
                     Text(host)
                         .font(FlareTextRoles.caption.font)
+                        .frame(minHeight: captionHeight)
                         .foregroundColor(colors.textSecondary)
                 }
                 FlareFlowLayout(spacing: FlareSizes.spacingXs, lineSpacing: FlareSizes.spacingXs) {
@@ -314,7 +326,7 @@ public struct AccessDiagnosticsView: View {
                         .foregroundColor(colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let feedback = flareAccessImportFeedback(importOutcome, code: importCode) {
-                        StatusBannerView(text: feedback.text.label(strings), tone: feedback.tone, dot: false)
+                        StatusBannerView(text: importAnswer(feedback.text), tone: feedback.tone, dot: false)
                             .id(Self.importAnswerID)
                     }
                 }
@@ -336,6 +348,7 @@ public struct AccessDiagnosticsView: View {
         }
         return Text(text)
             .font(.system(size: FlareTextRoles.caption.fontSize, weight: .medium))
+            .frame(minHeight: captionHeight)
             .foregroundColor(ink)
             .padding(.horizontal, FlareSizes.spacing2xs)
             .background(RoundedRectangle(cornerRadius: FlareSizes.radiusSm).fill(tint.opacity(FlareOpacity.tintWeak)))

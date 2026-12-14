@@ -32,6 +32,7 @@ final class WalletVisualSnapshotTests: XCTestCase {
             let page = PluginPageRef(pluginId: "plugin.wallet", page: try XCTUnwrap(fixture["page"]?.stringValue))
             let content = FlarePluginPage(page: page, view: .init(view: model), onBack: {}, onRefresh: { _ in }, onAction: { _, _ in }, appearance: .account)
                 .environment(\.colorScheme, scheme).environment(\.locale, Locale(identifier: "zh-CN"))
+                .environment(\.flareOverlayHostSize, CGSize(width: width, height: 950))
             let size = NSSize(width: width, height: 950)
             _ = NSApplication.shared
             let host = NSHostingView(rootView: content)

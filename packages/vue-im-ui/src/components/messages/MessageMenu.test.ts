@@ -157,7 +157,7 @@ describe("MessageActionSheet sections (P5-2)", () => {
       list: [item("copy")],
       danger: [item("deleteSelf", { danger: true })],
     }, { selectedReaction: "👍" });
-    expect(host.findAll(".msg-ctx-sheet__reaction-btn:not(.msg-ctx-sheet__reaction-btn--more)")).toHaveLength(6);
+    expect(host.findAll(".msg-ctx-sheet__reaction-btn")).toHaveLength(6);
     expect(host.findAll(".msg-ctx-sheet__reaction-btn.is-selected")).toHaveLength(1);
     const quick = host.get(".msg-ctx-sheet__quick");
     expect(quick.attributes("style")).toContain("--msg-ctx-quick-columns: 2");

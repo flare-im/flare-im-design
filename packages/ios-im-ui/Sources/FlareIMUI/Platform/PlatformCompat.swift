@@ -1,104 +1,8 @@
 import SwiftUI
 
-extension View {
-    @ViewBuilder
-    func flareStackChromeHidden() -> some View {
-        #if os(iOS)
-        toolbar(.hidden, for: .navigationBar)
-        #else
-        self
-        #endif
-    }
-}
-
-public extension View {
-    /// Keep stack navigation and its edge gesture for pages with their own kit header.
-    /// Only supply a handler when the page must handle back before the stack pops.
-    @ViewBuilder
-    func flareStackPage(interceptBack: (() -> Void)? = nil, backDisabled: Bool = false) -> some View {
-        #if os(iOS)
-        flareStackChromeHidden()
-            .background(FlareEdgePop(intercept: interceptBack, disabled: backDisabled)
-                .frame(width: .zero, height: .zero))
-        #else
-        self
-        #endif
-    }
-}
-
 #if os(iOS)
 import AVFoundation
 import UIKit
-
-/// Keep UIKit's interactive pop and transition cancellation. The page borrows the
-/// recognizer only while it is visible and gives it back to the next destination.
-private struct FlareEdgePop: UIViewControllerRepresentable {
-    let intercept: (() -> Void)?
-    let disabled: Bool
-
-    func makeUIViewController(context: Context) -> Controller { Controller() }
-
-    func updateUIViewController(_ controller: Controller, context: Context) {
-        controller.intercept = intercept
-        controller.disabled = disabled || !context.environment.isEnabled || !context.environment.flareDestinationActive
-        controller.feedback = context.environment.flareFeedback
-        controller.inLayer = context.environment.flareLayerDismiss != nil
-        controller.focusWindow = context.environment.flareLayerWindow
-    }
-
-    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) {
-        controller.releaseGesture()
-    }
-
-    final class Controller: UIViewController, UIGestureRecognizerDelegate {
-        var intercept: (() -> Void)?
-        var disabled = false
-        var inLayer = false
-        weak var feedback: FlareFeedback?
-        weak var focusWindow: FlareLayerWindow?
-        private var focus = FlarePageFocus()
-        private weak var previous: UIGestureRecognizerDelegate?
-        private weak var gesture: UIGestureRecognizer?
-        private var wasEnabled = false
-
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            guard let stack = navigationController else { return }
-            focus.appeared(depth: stack.viewControllers.count)
-            guard let pop = stack.interactivePopGestureRecognizer, pop.delegate !== self else { return }
-            previous = pop.delegate
-            gesture = pop
-            wasEnabled = pop.isEnabled
-            pop.delegate = self
-            pop.isEnabled = true
-        }
-
-        override func viewWillDisappear(_ animated: Bool) {
-            super.viewWillDisappear(animated)
-            guard let stack = navigationController else { return }
-            focus.disappearing(nextDepth: stack.viewControllers.count) { [focusWindow] in
-                focusWindow?.captureFocus()
-            }
-        }
-
-        override func viewDidDisappear(_ animated: Bool) {
-            super.viewDidDisappear(animated)
-            releaseGesture()
-        }
-
-        func releaseGesture() {
-            guard let gesture, gesture.delegate === self else { return }
-            gesture.delegate = previous
-            gesture.isEnabled = wasEnabled
-        }
-
-        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
-            guard let stack = navigationController, stack.transitionCoordinator == nil else { return false }
-            return FlareEdgeBack.begin(depth: stack.viewControllers.count, disabled: disabled,
-                                       feedback: feedback, inLayer: inLayer, intercept: intercept)
-        }
-    }
-}
 
 /// The swipe-to-reply drag as a UIKit pan: it begins only when the drag starts mostly sideways
 /// (``FlareSwipeReply/claims(dx:dy:)``) and is recognised together with the scroll view's own pan, so a vertical
@@ -134,6 +38,13 @@ struct SwipeReplyPan: UIGestureRecognizerRepresentable {
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard let window = touch.window else { return false }
+            return FlareSwipeReply.acceptsStart(
+                x: touch.location(in: window).x, width: window.bounds.width,
+                rtl: window.effectiveUserInterfaceLayoutDirection == .rightToLeft)
+        }
+
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
             let velocity = pan.velocity(in: pan.view)
@@ -182,6 +93,7 @@ struct SearchBarEditor: UIViewRepresentable {
     let placeholder: String
     let fontSize: CGFloat
     let textColor: Color
+    let placeholderColor: Color
     let committedOnly: Bool
     let keyboard: FlareSearchKeyboard?
     let submit: () -> Void
@@ -195,13 +107,15 @@ struct SearchBarEditor: UIViewRepresentable {
         field.returnKeyType = .search
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        // A UITextField hugs vertically at low priority, so SwiftUI would stretch the bar to the whole page.
+        field.setContentHuggingPriority(.required, for: .vertical)
         return field
     }
 
     func updateUIView(_ field: Field, context: Context) {
         field.editor = self
         field.isEnabled = context.environment.isEnabled
-        field.placeholder = placeholder
+        field.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [.foregroundColor: UIColor(placeholderColor)])
         field.textColor = UIColor(textColor)
         if field.font?.pointSize != fontSize { field.font = .systemFont(ofSize: fontSize) }
         if field.acceptsCommands, field.text != text { field.text = text }
@@ -413,43 +327,6 @@ struct FlareOutsideTapRegion: UIViewRepresentable {
 #endif
 
 #if canImport(UIKit)
-/// A pointer reaches the text view through a touch hit test before UIKit
-/// starts editing. Hardware Tab traversal enters without that touch.
-private final class ComposerTextView: UITextView {
-    private var pointerEntry = false
-    var focusChanged: ((ComposerFocus) -> Void)?
-
-    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        let target = super.hitTest(point, with: event)
-        if target != nil, event?.type == .touches {
-            pointerEntry = true
-            if isFirstResponder { focusChanged?(.pointer) }
-        }
-        return target
-    }
-
-    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
-        super.didUpdateFocus(in: context, with: coordinator)
-        if context.nextFocusedView === self,
-           !context.focusHeading.isDisjoint(with: [.next, .previous]) {
-            pointerEntry = false
-            focusChanged?(.keyboard)
-        } else if context.previouslyFocusedView === self, !isFirstResponder {
-            focusChanged?(.idle)
-        }
-    }
-
-    func beganEditing() {
-        focusChanged?(pointerEntry ? .pointer : .keyboard)
-        pointerEntry = false
-    }
-
-    func endedEditing() {
-        pointerEntry = false
-        focusChanged?(.idle)
-    }
-}
-
 private final class FlareComposerEmojiAttachment: NSTextAttachment {
     let token: String
 
@@ -483,6 +360,7 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
     let underline: Bool
     let textColor: Color
     let insertion: ComposerInsertion
+    let onSubmit: () -> Void
     let onFocus: (ComposerFocus) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -490,6 +368,7 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         let view = ComposerTextView()
         view.focusChanged = onFocus
+        view.onSubmit = onSubmit
         insertion.insert = { [weak view, weak coordinator = context.coordinator] token in
             guard let view, let coordinator else { return false }
             return coordinator.insert(token, in: view)
@@ -509,6 +388,7 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
         (view as? ComposerTextView)?.focusChanged = onFocus
+        (view as? ComposerTextView)?.onSubmit = onSubmit
         let editable = !disabled
         if view.isEditable != editable { view.isEditable = editable }
         // The IME owns the string and selection until it commits. Resizing
@@ -528,8 +408,9 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
         }
         guard width > 0 else { return .zero }
         let measured = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-        let maximum = expanded ? FlareSizes.detailPaneDefaultWidth : FlareSizes.componentDocumentSlotHeight
-        return CGSize(width: width, height: min(max(FlareSizes.spacing2xl, measured.height), maximum))
+        let line = fontSize * FlareSizes.lineHeightNormal
+        let height = min(max(expanded ? 6 * line : line, measured.height), (expanded ? 14 : 6) * line)
+        return CGSize(width: width, height: height)
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {

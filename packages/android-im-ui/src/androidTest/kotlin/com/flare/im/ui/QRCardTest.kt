@@ -27,7 +27,7 @@ class QRCardTest {
     private val english = FlareStrings {
         qrCode = "QR code"
         qrCardUnavailable = "QR code unavailable"
-        scanToAddMe = "Scan to add me"
+        qrCardHint = "Scan to add me"
     }
 
     @Test fun withoutAPayloadTheFrameSaysUnavailableAndDrawsNoCode() {

@@ -113,11 +113,12 @@ class MePageVectorsTest {
     }
 
     @Test fun accountLabelUsesOnlyThePublicHandle() {
-        val app = FlareAppStrings.enUS
         val user = UserProfile("internal", "A")
-        assertNull(app.profileAccountLabel(user))
-        assertNull(app.profileAccountLabel(user.copy(flareId = " ")))
-        assertEquals(app.addFriendAccountLabel("public"), app.profileAccountLabel(user.copy(flareId = " public ")))
+        for (kit in listOf(FlareStrings(), flareStringsEnglish())) {
+            assertNull(kit.profileAccountLabel(user.flareId))
+            assertNull(kit.profileAccountLabel(" "))
+            assertEquals("Flare ID · public", kit.profileAccountLabel(" public "))
+        }
     }
 
     @Test fun largeServiceLabelsSwitchToFullWidthRows() {

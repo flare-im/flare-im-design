@@ -94,19 +94,26 @@ void main() {
     );
   });
 
-  testWidgets('phone search keeps its term when the keyboard dismisses', (tester) async {
+  testWidgets('phone search keeps its term when the keyboard dismisses', (
+    tester,
+  ) async {
     _size(tester, 390);
     addTearDown(tester.view.resetViewInsets);
     var tapped = false;
-    await tester.pumpWidget(_shell(
-      active: 'contacts',
-      destination: (_, _) => Column(
-        children: [
-          const FlareSearchBar(dismissesKeyboardOnOutsideTap: true),
-          TextButton(onPressed: () => tapped = true, child: const Text('Outside')),
-        ],
+    await tester.pumpWidget(
+      _shell(
+        active: 'contacts',
+        destination: (_, _) => Column(
+          children: [
+            const FlareSearchBar(dismissesKeyboardOnOutsideTap: true),
+            TextButton(
+              onPressed: () => tapped = true,
+              child: const Text('Outside'),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
     final search = find.byType(TextField);
     await tester.enterText(search, '1357');
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
@@ -116,7 +123,10 @@ void main() {
     await tester.tap(find.text('Outside'));
     await tester.pump();
     expect(tapped, isTrue);
-    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isFalse);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isFalse,
+    );
     expect(find.text('1357'), findsOneWidget);
 
     tester.view.resetViewInsets();
@@ -305,6 +315,114 @@ void main() {
       expect(find.byType(FlareAdaptiveNavigation), findsOneWidget);
     },
   );
+
+  for (final sidebar in [false, true]) {
+    testWidgets(
+      'default workspace content is a phone root (sidebar=$sidebar)',
+      (tester) async {
+        _size(tester, 390);
+        String? target;
+        await tester.pumpWidget(
+          _shell(
+            active: 'contacts',
+            onNavigate: (id) => target = id,
+            destination: (_, _) => FlareWorkspaceFrame(
+              primary: sidebar ? const Text('Wide menu') : null,
+              content: const FlareScreen(title: 'Feed', child: SizedBox()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Wide menu'), findsNothing);
+        expect(find.text('Feed'), findsOneWidget);
+        expect(Navigator.canPop(tester.element(find.text('Feed'))), isFalse);
+        expect(find.byType(FlareAdaptiveNavigation), findsOneWidget);
+        await tester.tap(find.text('Chats').hitTestable());
+        await tester.pumpAndSettle();
+        expect(target, 'chats');
+      },
+    );
+  }
+
+  testWidgets('only a real list or detail makes a pane selection a page', (
+    tester,
+  ) async {
+    _size(tester, 390);
+    Future<void> show(
+      FlareWorkspacePane? selection, {
+      Widget? list,
+      Widget? detail,
+    }) async {
+      await tester.pumpWidget(
+        _shell(
+          active: 'contacts',
+          destination: (_, _) => FlareWorkspaceFrame(
+            state: FlareWorkspaceState(activePane: selection),
+            primary: list,
+            content: const Text('Content'),
+            detail: detail,
+            hasDetail: detail != null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final bar = find.byType(FlareAdaptiveNavigation);
+    const list = Text('List');
+    await show(FlareWorkspacePane.primary, list: list);
+    expect(find.text('List'), findsOneWidget);
+    expect(bar, findsOneWidget);
+    await show(FlareWorkspacePane.content, list: list);
+    expect(find.text('Content'), findsOneWidget);
+    expect(bar, findsNothing);
+    await show(null, list: list);
+    expect(find.text('Content'), findsOneWidget);
+    expect(bar, findsOneWidget);
+    await show(FlareWorkspacePane.content);
+    expect(bar, findsOneWidget);
+    await show(FlareWorkspacePane.detail, detail: const Text('Detail'));
+    expect(find.text('Detail'), findsOneWidget);
+    expect(bar, findsNothing);
+    await show(FlareWorkspacePane.detail);
+    expect(find.text('Content'), findsOneWidget);
+    expect(bar, findsOneWidget);
+  });
+
+  testWidgets('workspace back actions only hide the bar in the active tab', (
+    tester,
+  ) async {
+    _size(tester, 390);
+    Widget shell(String active, {required bool detail}) => _shell(
+      active: active,
+      destination: (_, id) => id == 'contacts'
+          ? FlareWorkspaceFrame(
+              primary: const Text('Wide menu'),
+              content: FlareScreen(
+                title: detail ? 'Profile' : 'Feed',
+                onBack: detail ? () {} : null,
+                child: const SizedBox(),
+              ),
+            )
+          : const Text('Inbox'),
+    );
+
+    await tester.pumpWidget(shell('contacts', detail: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.byType(FlareAdaptiveNavigation), findsNothing);
+    await tester.pumpWidget(shell('chats', detail: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Inbox'), findsOneWidget);
+    expect(_navigation(tester).activeId, 'chats');
+    await tester.pumpWidget(shell('contacts', detail: true));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlareAdaptiveNavigation), findsNothing);
+    await tester.pumpWidget(shell('contacts', detail: false));
+    await tester.pumpAndSettle();
+    expect(find.text('Feed'), findsOneWidget);
+    expect(find.byType(FlareAdaptiveNavigation), findsOneWidget);
+  });
 
   testWidgets('keeps the rail beside a page with a way back on wide layouts', (
     tester,

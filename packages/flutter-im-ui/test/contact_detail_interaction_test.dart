@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // A contact profile offers an intent only when the host handles it: a host
-// without calls draws no call buttons, and a stranger's profile (no remark,
-// star or remove handlers) shows no friend-only controls. The Flare ID shown is
-// the public handle the host passes; the account id is never shown.
+// without calls draws no call buttons, and a stranger's profile (no 备注与标签,
+// 朋友的动态, 朋友权限 or remove handlers) shows no friend-only controls. The
+// 账号 line shows the public handle the host passes; the account id is never
+// shown.
 
 const _labels = FlareContactDetailLabels();
 
@@ -182,82 +183,92 @@ void main() {
     );
   });
 
-  testWidgets('without edit callbacks set values stay as read-only rows', (
-    tester,
-  ) async {
+  testWidgets('the identity is centred: an 86 avatar, the name and the 账号 '
+      'line with no star mark; the account id never shows', (tester) async {
     await _pump(
       tester,
       const FlareContactDetail(
-        contact: FlareContact(
-          id: 'u_lin',
-          name: '林夏',
-          flareId: 'linxia',
-          remark: '老林',
-        ),
-        description: '大学同学',
+        contact: FlareContact(id: 'u_lin', name: '林夏', flareId: 'linxia'),
       ),
     );
 
     expect(find.byType(FlareButton), findsNothing, reason: 'no action row');
-    expect(_rowLabels(tester), [
-      _labels.flareId,
-      _labels.remark,
-      _labels.description,
-    ]);
-    expect(find.text('linxia'), findsOneWidget);
-    expect(find.text('老林'), findsOneWidget);
-    expect(find.text('大学同学'), findsOneWidget);
-    expect(find.text(_labels.notSet), findsNothing);
-    expect(find.byIcon(Icons.chevron_right), findsNothing);
-    // The read-only rows take no taps.
-    for (final ink in tester.widgetList<InkWell>(
-      find.descendant(
-        of: find.byType(FlareSettingsRow),
-        matching: find.byType(InkWell),
-      ),
-    )) {
-      expect(ink.onTap, isNull);
-    }
+    expect(find.byType(FlareSettingsList), findsNothing, reason: 'no rows');
+    expect(
+      tester.widget<FlareAvatar>(find.byType(FlareAvatar)).size,
+      FlareContactDetail.avatarSize,
+    );
+    expect(find.text('${_labels.account}\u3000linxia'), findsOneWidget);
+    expect(find.text('u_lin'), findsNothing);
+    expect(
+      find.byWidgetPredicate((w) => w is FlareIcon && w.name == 'star'),
+      findsNothing,
+    );
+    expect(
+      tester.getCenter(find.text('林夏')).dx,
+      closeTo(tester.getCenter(find.byType(FlareAvatar)).dx, 1),
+    );
   });
 
-  testWidgets('a friend profile edits, stars and holds the danger zone', (
-    tester,
-  ) async {
+  testWidgets('the identity keeps the prototype rhythm: rows start 178 under '
+      'the avatar top (F3)', (tester) async {
+    await _pump(
+      tester,
+      FlareContactDetail(
+        contact: const FlareContact(id: 'u_lin', name: '林夏', flareId: 'linxia'),
+        onRemarkAndTags: () {},
+      ),
+    );
+
+    final avatarTop = tester.getTopLeft(find.byType(FlareAvatar)).dy;
+    final rowsTop = tester.getTopLeft(find.byType(FlareSettingsList)).dy;
+    expect(rowsTop - avatarTop, closeTo(178, 1.5));
+  });
+
+  testWidgets('a friend profile has its three rows, Message after them at '
+      'the full width, and the danger zone', (tester) async {
     final events = <String>[];
     await _pump(
       tester,
       FlareContactDetail(
         contact: const FlareContact(id: 'u_lin', name: '林夏', flareId: 'linxia'),
         onMessage: () => events.add('message'),
-        onEditRemark: () => events.add('remark'),
-        onEditDescription: () => events.add('description'),
-        onToggleStar: (value) => events.add('star $value'),
+        onRemarkAndTags: () => events.add('remarkAndTags'),
+        onMoments: () => events.add('moments'),
+        onPermissions: () => events.add('permissions'),
         onBlock: () => events.add('block'),
         onRemove: () => events.add('remove'),
       ),
     );
 
     expect(_rowLabels(tester), [
-      _labels.flareId,
-      _labels.remark,
-      _labels.description,
-      _labels.star,
+      _labels.remarkAndTags,
+      _labels.moments,
+      _labels.permissions,
     ]);
     expect(find.text('u_lin'), findsNothing);
-    // Only the two editable rows navigate; unset values say so.
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
-    expect(find.text(_labels.notSet), findsNWidgets(2));
-    expect(find.byType(FlareSwitch), findsOneWidget);
-    expect(find.text(_labels.voice), findsNothing);
-    expect(find.text(_labels.video), findsNothing);
+    expect(find.byType(FlareSwitch), findsNothing);
+    final message = _button(_labels.message);
+    expect(tester.widget<FlareButton>(message).block, isTrue);
+    expect(
+      tester.getTopLeft(message).dy,
+      greaterThan(tester.getBottomLeft(find.text(_labels.permissions)).dy),
+    );
 
-    await _tap(tester, find.text(_labels.flareId));
-    await _tap(tester, find.text(_labels.remark));
-    await _tap(tester, find.text(_labels.description));
-    await _tap(tester, find.text(_labels.star));
+    await _tap(tester, find.text(_labels.remarkAndTags));
+    await _tap(tester, find.text(_labels.moments));
+    await _tap(tester, find.text(_labels.permissions));
+    await _tap(tester, message);
     await _tap(tester, _button(_labels.block));
     await _tap(tester, _button(_labels.remove));
-    expect(events, ['remark', 'description', 'star true', 'block', 'remove']);
+    expect(events, [
+      'remarkAndTags',
+      'moments',
+      'permissions',
+      'message',
+      'block',
+      'remove',
+    ]);
   });
 
   testWidgets('each action and danger button needs its own callback', (
@@ -303,7 +314,7 @@ void main() {
     );
     expect(find.text('上海'), findsOneWidget);
     expect(find.textContaining('u_lin'), findsNothing);
-    expect(find.textContaining(_labels.flareId), findsNothing);
+    expect(find.textContaining('Flare ID'), findsNothing);
     expect(find.bySemanticsLabel(strings.sendMessage), findsNothing);
     expect(find.bySemanticsLabel(strings.contactDetailVoice), findsNothing);
 

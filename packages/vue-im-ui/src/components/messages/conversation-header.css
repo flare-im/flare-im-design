@@ -1,0 +1,194 @@
+/* The chat header (prototype #phone-chat / #desktop): no avatar, the title with an inline note ("5 人"), and
+   ink keys with 20 glyphs. Desktop: 60 high, padding 6 10 6 18, 38×36 keys. Phone width: 56 high, padding
+   5 12 5 5, 44 keys. Fixed height, primary surface and a solid hairline, as on the three native kits. */
+.flare-conversation-header {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--flare-size-layout-header-height);
+  padding: 6px var(--flare-size-spacing-2sm) 6px 18px;
+  color: var(--flare-color-text-primary);
+  background: var(--flare-color-bg-primary);
+  border-bottom: 1px solid var(--flare-color-border-primary);
+}
+
+.flare-conversation-header__identity {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.flare-conversation-header__copy {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+
+.flare-conversation-header__identity-action {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--flare-size-layout-touch-target-min);
+  margin-inline-start: -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--flare-size-radius-md);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--flare-transition-fast);
+}
+
+.flare-conversation-header__identity-action:hover:not(:disabled) {
+  background: var(--flare-color-bg-hover);
+}
+
+.flare-conversation-header__identity-action:active:not(:disabled) {
+  background: var(--flare-color-bg-selected);
+}
+
+.flare-conversation-header__identity-action:focus-visible {
+  outline: 2px solid var(--flare-color-border-selected);
+  outline-offset: 2px;
+}
+
+.flare-conversation-header__identity-action:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.flare-conversation-header__title,
+.flare-conversation-header__subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flare-conversation-header__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--flare-component-chat-hdr-title);
+  font-size: var(--flare-text-screen-title-font-size);
+  font-weight: var(--flare-text-screen-title-weight);
+  line-height: var(--flare-text-screen-title-line-height);
+  letter-spacing: 0;
+}
+
+.flare-conversation-header__subtitle {
+  flex: 0 0 auto;
+  max-width: 50%;
+  margin-inline-start: var(--flare-size-spacing-sm);
+  color: var(--flare-component-chat-hdr-meta);
+  font-size: var(--flare-size-font-size-md);
+  font-weight: 400;
+  line-height: 1.48;
+}
+
+.flare-conversation-header__subtitle.is-typing {
+  color: var(--flare-component-chat-hdr-typing);
+}
+
+.flare-conversation-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.flare-conversation-header__icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--flare-size-radius-md);
+  color: var(--flare-color-text-primary);
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--flare-transition-fast), background-color var(--flare-transition-fast);
+}
+
+@media (hover: hover) {
+  .flare-conversation-header__icon-button:hover:not(:disabled) {
+    color: var(--flare-color-primary-text);
+    background: var(--flare-color-bg-hover);
+  }
+}
+
+.flare-conversation-header__icon-button.is-pressed {
+  color: var(--flare-color-primary-text);
+  background: var(--flare-color-bg-selected);
+}
+
+.flare-conversation-header__icon-button:focus-visible {
+  outline: 2px solid var(--flare-color-border-selected);
+  outline-offset: 2px;
+}
+
+.flare-conversation-header__icon-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.flare-conversation-header__badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border: 2px solid var(--flare-color-bg-secondary);
+  border-radius: var(--flare-size-radius-full);
+  color: #ffffff;
+  background: var(--flare-color-error);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 11px;
+}
+
+/* 和 FlareSettingsRow 的红点同一画法，贴在图标右上角。 */
+.flare-conversation-header__dot {
+  position: absolute;
+  top: var(--flare-size-spacing-sm);
+  inset-inline-end: var(--flare-size-spacing-sm);
+  width: var(--flare-size-spacing-sm);
+  height: var(--flare-size-spacing-sm);
+  border-radius: var(--flare-size-radius-full);
+  background: var(--flare-color-error);
+}
+
+.flare-conversation-header--compact {
+  height: var(--flare-size-layout-header-height-mobile);
+  padding: 5px var(--flare-size-spacing-md) 5px 5px;
+}
+
+.flare-conversation-header--compact .flare-conversation-header__title {
+  font-size: var(--flare-text-sub-page-title-mobile-font-size);
+  font-weight: var(--flare-text-sub-page-title-mobile-weight);
+  line-height: var(--flare-text-sub-page-title-mobile-line-height);
+}
+
+/* A touch screen keeps 44 keys. */
+.flare-conversation-header--phone .flare-conversation-header__icon-button {
+  width: var(--flare-size-layout-touch-target-min);
+  height: var(--flare-size-layout-touch-target-min);
+}
+/* Keep the full 44 × 44 hit area through the rounded corners, as on FlareIconButton. */
+.flare-conversation-header--phone .flare-conversation-header__icon-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}

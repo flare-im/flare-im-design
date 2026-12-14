@@ -46,6 +46,8 @@ const emit = defineEmits<{
 }>();
 
 const menuRef = ref<InstanceType<typeof MessageMenu> | null>(null);
+/** The desktop bar beside a bubble carries 16 glyphs in 34 keys (prototype); the floating pill keeps 20. */
+const barIconSize = computed(() => (props.beside ? "var(--flare-size-icon-size-sm)" : "var(--flare-size-icon-size-md)"));
 const { t } = useFlareI18n();
 
 // Each control is shown only when its intent is enabled for this message — the same
@@ -100,7 +102,7 @@ function openMoreMenu(): void {
     >
       <template #trigger>
         <n-button text class="im-bar-btn" :focusable="focusable" :aria-label="t('message.reactAria')">
-          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.reaction" />
+          <n-icon aria-hidden="true" :size="barIconSize" :component="flareIcons.reaction" />
         </n-button>
       </template>
       <MessageEmojiPickerPanel
@@ -130,7 +132,7 @@ function openMoreMenu(): void {
       </div>
     </n-popover>
     <n-button v-if="canReply" text class="im-bar-btn" :focusable="focusable" :aria-label="t('message.replyAria')" @click="emit('quickReply')">
-      <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.reply" />
+      <n-icon aria-hidden="true" :size="barIconSize" :component="flareIcons.reply" />
     </n-button>
     <MessageMenu
       v-if="hasMoreActions"
@@ -158,7 +160,7 @@ function openMoreMenu(): void {
       @react="pickReaction"
     >
       <n-button text class="im-bar-btn" :focusable="focusable" :aria-label="t('common.more')" @click.stop="openMoreMenu">
-        <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons.more" />
+        <n-icon aria-hidden="true" :size="barIconSize" :component="flareIcons.more" />
       </n-button>
     </MessageMenu>
   </div>
@@ -176,15 +178,20 @@ function openMoreMenu(): void {
   box-shadow: var(--flare-component-shadow-panel);
 }
 
+/* The prototype's desktop hover bar: 34 keys edge to edge in a 9-radius white box with a hairline and a faint shadow. */
 .im-floating-bar--beside-bubble {
-  border-radius: var(--flare-component-radius-md);
-  padding: 2px;
-  box-shadow: var(--flare-component-shadow-panel);
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--flare-color-border-primary);
+  border-radius: 9px;
+  box-shadow: 0 2px 7px rgba(24, 22, 45, 0.04);
 }
 
 .im-floating-bar--beside-bubble .im-bar-btn {
-  border-radius: 6px;
-  min-height: 30px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--flare-size-radius-md);
+  color: var(--flare-color-text-secondary);
 }
 
 .im-bar-btn {

@@ -68,6 +68,18 @@ class MediaDownloadKeyTest {
         assertNull(flareFileExtension("trailing."))
     }
 
+    @Test fun theFileBadgeUsesTheThemeTilesAndKeepsLongExtensionsInTheSubtitle() {
+        for (colors in listOf(FlareColors.Light, FlareColors.Dark, FlareColors.OceanLight, FlareColors.OceanDark)) {
+            assertEquals(colors.tileRedBackground to colors.tileRedForeground, colors.fileBadgeColors("PDF"))
+            assertEquals(colors.tileRedBackground to colors.tileRedForeground, colors.fileBadgeColors("pdf"))
+            assertEquals(colors.tileAmberBackground to colors.tileAmberForeground, colors.fileBadgeColors("TXT"))
+        }
+        assertEquals("PDF", fileBadgeLabel("pdf"))
+        val ext = assertNotNull(flareFileExtension("clip.mpeg4"))
+        assertEquals("MPEG", fileBadgeLabel(ext))
+        assertEquals("2 MB · MPEG4", fileMessageSubtitle("2 MB", ext))
+    }
+
     @Test fun aVideoOfUnknownLengthHasNoBadge() {
         assertEquals("", videoDurationLabel(0))
         assertEquals("", videoDurationLabel(-3))

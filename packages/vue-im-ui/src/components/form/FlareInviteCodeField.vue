@@ -60,6 +60,8 @@ const emit = defineEmits<{
   (e: "check", code: string): void;
   /** The scan button was pressed (`scannable` only). */
   (e: "scan"): void;
+  (e: "submit"): void;
+  (e: "blur"): void;
 }>();
 
 const { t } = useFlareI18nOptional();
@@ -97,7 +99,7 @@ const inviterLine = computed(() => {
 const errorLine = computed(() => {
   if (props.error) return props.error;
   if (props.modelValue.length >= 4 && inviteCodeToCheck({ value: props.modelValue }) === null) {
-    return strings.value.invalid;
+    return t("inviteCode.format");
   }
   if (state.value === "invalid" && resultMatchesValue.value) return strings.value.invalid;
   return "";
@@ -152,7 +154,13 @@ function onInput(raw: string): void {
 
 // A value the host writes (a scanned code) is checked like a typed one, as the native kits do. A value the
 // field just emitted reschedules the same check, which changes nothing.
-watch(() => props.modelValue, value => scheduleCheck(value));
+watch([() => props.modelValue, () => props.mode, () => props.disabled], ([value]) => {
+  if (props.disabled || props.mode === "off" || props.checkResult || props.error || props.notice || props.checking) {
+    cancelPending();
+    return;
+  }
+  scheduleCheck(value);
+}, { immediate: true });
 
 // Deep-link prefill: applied once, while the field is empty, and checked like a
 // paste. A person who clears the field afterwards is not re-filled.
@@ -162,7 +170,7 @@ watch(
   ([prefill]) => {
     if (prefillApplied || props.mode === "off" || !prefill || props.modelValue) return;
     const next = normalizeInviteCode(prefill);
-    if (!next) return;
+    if (!inviteCodeToCheck({ value: next })) return;
     prefillApplied = true;
     emit("update:modelValue", next);
     scheduleCheck(next);
@@ -178,9 +186,10 @@ watch(
     :class="`flare-invite-code--${state}`"
     :label="strings.label"
     :required="required"
+    :optional-label="t('inviteCode.optional')"
     :error="errorLine || undefined"
-    :hint="notice"
-    :hint-tone="notice ? 'warning' : undefined"
+    :hint="notice || statusLine?.text"
+    :hint-tone="notice ? 'warning' : statusLine?.kind === 'valid' ? 'success' : undefined"
   >
     <div ref="control" class="flare-invite-code__control">
       <FlareInput
@@ -191,32 +200,31 @@ watch(
         monospace
         autocomplete="off"
         inputmode="text"
-        name="invite-code"
+        autocapitalize="characters"
+        name="invite"
+        enterkeyhint="next"
+        @submit="emit('submit')"
+        @blur="emit('blur')"
         :spellcheck="false"
         @update:model-value="onInput"
-      />
-      <FlareIconButton v-if="scannable" :icon="flareIcons.scan" :ariaLabel="t('inviteCode.scan')" variant="tinted" :disabled="disabled" @click="emit('scan')" />
+      >
+        <template v-if="scannable" #action>
+          <FlareIconButton :icon="flareIcons.scan" :ariaLabel="t('inviteCode.scan')" :custom-size="48" :disabled="disabled" @click="emit('scan')" />
+        </template>
+      </FlareInput>
     </div>
-    <p v-if="statusLine" class="flare-invite-code__status" :class="`flare-invite-code__status--${statusLine.kind}`" role="status">
-      <span v-if="statusLine.kind === 'checking'" class="flare-invite-code__spinner" aria-hidden="true" />
-      <FlareIcon v-else name="success" :size="16" />
-      <span>{{ statusLine.text }}</span>
-    </p>
+    <template v-if="statusLine" #hint>
+      <span class="flare-invite-code__status" :role="statusLine.kind === 'checking' ? 'status' : undefined">
+        <span v-if="statusLine.kind === 'checking'" class="flare-invite-code__spinner" aria-hidden="true" />
+        <FlareIcon v-else name="success" :size="16" aria-hidden="true" />
+        <span>{{ statusLine.text }}</span>
+      </span>
+    </template>
   </FlareFormField>
 </template>
 
 <style scoped>
-.flare-invite-code__control { display: flex; align-items: center; gap: var(--flare-size-spacing-sm); }
-.flare-invite-code__control > :first-child { flex: 1; min-width: 0; }
-.flare-invite-code__status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-2xs);
-  margin: var(--flare-size-spacing-2xs) 0 0;
-  font-size: var(--flare-size-font-size-sm);
-  color: var(--flare-color-text-secondary);
-}
-.flare-invite-code__status--valid { color: var(--flare-color-success-text); }
+.flare-invite-code__status { display: flex; align-items: center; gap: 7px; }
 .flare-invite-code__spinner {
   width: var(--flare-size-icon-size-sm);
   height: var(--flare-size-icon-size-sm);
@@ -227,5 +235,5 @@ watch(
   flex: none;
 }
 @keyframes flare-invite-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .flare-invite-code__spinner { animation-duration: 2s; } }
+@media (prefers-reduced-motion: reduce) { .flare-invite-code__spinner { animation: none; } }
 </style>

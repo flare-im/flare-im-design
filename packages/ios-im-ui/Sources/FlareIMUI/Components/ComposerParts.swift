@@ -212,7 +212,7 @@ public struct FlareComposerActionPanel: View {
     @GestureState private var drag: CGFloat = 0
 
     /// Height of one row of tiles.
-    public static let rowHeight: CGFloat = 76
+    public static let rowHeight: CGFloat = 81
 
     /// `rows`: rows per page on a phone (default 2), most rows shown on a desktop (default 3).
     /// `loading`: plugin items are still on their way — skeleton tiles stand in after the others, so the panel opens
@@ -258,16 +258,16 @@ public struct FlareComposerActionPanel: View {
 
     private var paged: Bool { formFactor == .mobile }
     private static let desktopRows = 3
-    private var rowCount: Int { max(1, rows ?? (paged ? 2 : Self.desktopRows)) }
+    var rowCount: Int { max(1, rows ?? (paged ? 2 : Self.desktopRows)) }
     private var gridHeight: CGFloat { Self.gridHeight(rows: rowCount) }
 
     private static func gridHeight(rows: Int) -> CGFloat {
-        CGFloat(rows) * rowHeight + CGFloat(rows - 1) * FlareSizes.spacingLg
+        CGFloat(rows) * rowHeight + CGFloat(rows - 1) * FlareSizes.spacing2sm
     }
 
     /// Preferred height of the anchored desktop panel, including both insets.
     static var defaultDesktopHeight: CGFloat {
-        gridHeight(rows: desktopRows) + 2 * FlareSizes.spacingLg
+        gridHeight(rows: desktopRows) + 2 * FlareSizes.spacing2sm + FlareSizes.spacingXl + FlareSizes.spacingSm
     }
 
     public var body: some View {
@@ -281,7 +281,12 @@ public struct FlareComposerActionPanel: View {
             FlareComposerAction(id: Self.loadingIDPrefix + String($0), icon: "", enabled: false)
         } : [])
         let keyboard = ComposerPanelKeyboard(actions: actions, columns: columns, rowsPerPage: paged ? rowCount : nil)
-        Group {
+        VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
+            Text(strings.composerToolsTitle)
+                .font(.system(size: FlareTextRoles.section.fontSize, weight: .medium))
+                .foregroundColor(colors.textSecondary)
+                .frame(height: FlareSizes.spacingXl)
+                .padding(.horizontal, FlareSizes.spacing2xs)
             if paged {
                 mobileGrid(actions, colors)
             } else {
@@ -298,7 +303,7 @@ public struct FlareComposerActionPanel: View {
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: FlareMotion.fast), value: actions.map(\.id))
-        .padding(FlareSizes.spacingLg)
+        .padding(FlareSizes.spacing2sm)
         .frame(maxWidth: .infinity)
         .background(colors.bgPrimary)
         .background { if onAction != nil { shortcuts(keyboard, actions) } }
@@ -306,6 +311,7 @@ public struct FlareComposerActionPanel: View {
         .onChange(of: keyboard) { restoreFocus($0) }
         .onChange(of: page) { _ in restoreFocus(keyboard) }
         .onChange(of: focused) { id in
+            if paged, id == nil { highlighted = nil }
             if let id, keyboard.current(on: page, keeping: id) == id { highlighted = id }
         }
     }
@@ -365,7 +371,8 @@ public struct FlareComposerActionPanel: View {
 
     private func restoreFocus(_ keyboard: ComposerPanelKeyboard) {
         page = keyboard.clampedPage(page)
-        guard onAction != nil else { return }
+        // Opening and swiping on a phone are not keyboard navigation.
+        guard onAction != nil, !paged || highlighted != nil else { return }
         highlighted = keyboard.current(on: page, keeping: highlighted)
         focused = highlighted
     }
@@ -392,8 +399,8 @@ public struct FlareComposerActionPanel: View {
     }
 
     private func grid(_ items: [FlareComposerAction], _ colors: FlareColors) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .top), count: columns),
-                  spacing: FlareSizes.spacingLg) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: FlareSizes.spacingXs), count: columns),
+                  spacing: FlareSizes.spacing2sm) {
             ForEach(items) { action in
                 if action.id.hasPrefix(Self.loadingIDPrefix) {
                     loadingTile
@@ -407,7 +414,7 @@ public struct FlareComposerActionPanel: View {
     /// A plugin item still loading: the kit skeleton of a tile (still under Reduce Motion).
     private var loadingTile: some View {
         SkeletonView(variant: .tile, still: reduceMotion)
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .top)
+            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight)
             .accessibilityHidden(true)
             .transition(.opacity)
     }
@@ -415,17 +422,14 @@ public struct FlareComposerActionPanel: View {
     private func tile(_ action: FlareComposerAction, _ colors: FlareColors) -> some View {
         let label = action.resolvedLabel(strings)
         return Button { onAction?(action) } label: {
-            VStack(spacing: FlareSizes.spacingXs) {
-                ZStack {
-                    Color.clear.frame(width: FlareSizes.componentComposerActionWidth, height: FlareSizes.componentComposerActionWidth)
-                    FlareIconImage(name: action.resolvedIcon, size: FlareSizes.iconSizeMd)
-                        .foregroundColor(colors.textPrimary)
-                }
-                Text(label).font(.system(size: FlareSizes.fontSizeXs))
-                    .foregroundColor(colors.textSecondary)
+            VStack(spacing: 5) {
+                FlareIconTile(action.resolvedIcon, size: .action)
+                Text(label).font(.system(size: FlareTextRoles.section.fontSize, weight: .medium))
+                    .foregroundColor(colors.textPrimary)
                     .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .top)
+            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(action.accessibilityLabel ?? label)
@@ -435,7 +439,7 @@ public struct FlareComposerActionPanel: View {
         }
         .disabled(!action.enabled)
         .background {
-            if highlighted == action.id && action.enabled {
+            if (paged ? focused : highlighted) == action.id && action.enabled {
                 RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(colors.bgSelected)
             }
         }
@@ -448,21 +452,11 @@ public struct FlareComposerActionPanel: View {
 /// Send button (发送) — a composable composer part. Theme primary when active,
 /// disabled otherwise; fires onSend only when active.
 ///
-/// Same footprint as the send key inside ``ComposerView`` (36pt circle, 18pt
-/// glyph) so a host composing its own bar gets an identical key.
-/// Send — a paper plane, and nothing else.
-///
-/// It used to be a filled brand disc with a white arrow inside. Sending is the
-/// same kind of act as every other key in the tool row — one tap, one outcome —
-/// so it is drawn the same way, and only colour says which one sends: the brand
-/// at rest against the row, faded while there is nothing to send. That is also
-/// what `ComposerView`'s own send key does, and the two must not drift.
+/// The paper plane keeps its touch target while the disabled state fades the glyph.
 public struct FlareComposerSendButton: View {
     /// Shared with `ComposerView` so the two send keys can't drift.
-    static let side: CGFloat = 44
-    static let glyph: CGFloat = 20
-    /// The plane at rest: present, but plainly not ready to be pressed.
-    static let idleOpacity: Double = 0.38
+    static let side = FlareSizes.componentComposerActionWidth
+    static let glyph = FlareSizes.iconSizeMd
 
     private let active: Bool
     private let label: String?
@@ -470,7 +464,6 @@ public struct FlareComposerSendButton: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
-    @Environment(\.flareCompactOverlays) private var compactOverlays
 
     /// `label` names the key for assistive technology (default ``FlareStrings/send``; 保存编辑 while editing).
     public init(active: Bool, label: String? = nil, onSend: (() -> Void)? = nil) {
@@ -482,13 +475,12 @@ public struct FlareComposerSendButton: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         Button { if active { onSend?() } } label: {
-            Image(systemName: "paperplane")
-                .font(.system(size: compactOverlays ? FlareSizes.iconSizeLg : Self.glyph))
+            FlareIconImage(name: "send", size: Self.glyph)
                 .frame(width: Self.side, height: Self.side)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundColor(colors.primaryText.opacity(active ? 1 : Self.idleOpacity))
+        .foregroundColor(colors.primaryText.opacity(active ? 1 : FlareOpacity.sendDisabled))
         .disabled(!active)
         .accessibilityLabel(Text(label ?? strings.send))
     }

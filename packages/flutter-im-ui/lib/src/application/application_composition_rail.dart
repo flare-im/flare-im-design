@@ -24,61 +24,60 @@ class _NavigationRail extends StatelessWidget {
   final FlareNavigationItem? newAction, searchAction;
   final FocusNode? newActionFocusNode;
 
-  static Widget _badged(
+  /// [item]'s glyph with its badge: a count or mention is a 20-high pill in
+  /// 11/600 type ringed 2px in [ring] (the surface under it), hung off the
+  /// prototype's 49x29 tab icon; a dot is a plain 8px mark. The rail and the
+  /// bottom bar share it.
+  static Widget flareBadged(
     BuildContext context,
     FlareNavigationItem item,
-    double size,
-  ) {
+    double size, {
+    required Color ring,
+  }) {
     final colors = FlareColors.of(context);
+    final icon = Icon(flareIconGlyph(item.icon), size: size);
     final badge = item.badge;
-    final badgeText = switch (badge?.kind) {
+    if (badge == null) return icon;
+    final fill = badge.kind == FlareNavigationBadgeKind.mention
+        ? colors.important
+        : colors.errorText;
+    final text = switch (badge.kind) {
       FlareNavigationBadgeKind.count => flareCountBadgeText(
-        badge?.count,
-        more: badge?.more ?? false,
+        badge.count,
+        more: badge.more,
       ),
-      FlareNavigationBadgeKind.mention => badge?.label ?? '@',
-      _ => null,
+      FlareNavigationBadgeKind.mention => badge.label ?? '@',
+      FlareNavigationBadgeKind.dot => null,
     };
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Center(child: Icon(flareIconGlyph(item.icon), size: size)),
-          if (badge != null)
-            PositionedDirectional(
-              top: badge.kind == FlareNavigationBadgeKind.dot ? -2 : -7,
-              end: badge.kind == FlareNavigationBadgeKind.dot ? -4 : -11,
-              child: Container(
-                constraints: BoxConstraints(
-                  minWidth: badge.kind == FlareNavigationBadgeKind.dot ? 8 : 16,
-                ),
-                height: badge.kind == FlareNavigationBadgeKind.dot ? 8 : 16,
-                padding: badge.kind == FlareNavigationBadgeKind.dot
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.symmetric(horizontal: 4),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: badge.kind == FlareNavigationBadgeKind.mention
-                      ? colors.important
-                      : colors.errorText,
-                  borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-                ),
-                child: badgeText == null
-                    ? null
-                    : Text(
-                        badgeText,
-                        style: TextStyle(
-                          color: colors.messageOutgoingForeground,
-                          fontSize: FlareSizes.fontSize2xs,
-                          height: 1,
-                        ),
-                      ),
-              ),
-            ),
-        ],
+    if (text == null) {
+      return Badge(smallSize: 8, backgroundColor: fill, child: icon);
+    }
+    // The ring is the badge's own fill; the red pill sits inside it.
+    return Badge(
+      backgroundColor: ring,
+      largeSize: 20,
+      padding: const EdgeInsets.all(2),
+      offset: const Offset(-6.5, -7.5),
+      label: Container(
+        constraints: const BoxConstraints(minWidth: 16),
+        height: 16,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: colors.messageOutgoingForeground,
+            fontSize: FlareSizes.fontSizeXs,
+            fontWeight: FontWeight.w600,
+            height: 1,
+          ),
+        ),
       ),
+      child: icon,
     );
   }
 
@@ -96,9 +95,9 @@ class _NavigationRail extends StatelessWidget {
           message: item.label,
           child: Material(
             color: active ? colors.bgSelected : Colors.transparent,
-            borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+            borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
             child: InkWell(
-              borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+              borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
               onTap: item.disabled ? null : () => onNavigate?.call(item.id),
               child: SizedBox(
                 width: FlareSizes.navigationRailWidth - FlareSizes.spacingSm,
@@ -108,9 +107,14 @@ class _NavigationRail extends StatelessWidget {
                   children: [
                     IconTheme(
                       data: IconThemeData(color: foreground),
-                      child: _badged(context, item, FlareSizes.iconSizeLg),
+                      child: flareBadged(
+                        context,
+                        item,
+                        FlareSizes.iconSizeLg,
+                        ring: active ? colors.bgSelected : colors.bgSecondary,
+                      ),
                     ),
-                    const SizedBox(height: FlareSizes.spacingXs),
+                    const SizedBox(height: 3),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: Text(
@@ -122,7 +126,7 @@ class _NavigationRail extends StatelessWidget {
                           fontSize: FlareSizes.fontSizeSm,
                           fontWeight: active
                               ? FontWeight.w600
-                              : FontWeight.w400,
+                              : FontWeight.w500,
                           height: 1.2,
                         ),
                       ),
@@ -137,25 +141,32 @@ class _NavigationRail extends StatelessWidget {
     );
   }
 
-  /// A 48 key: the ＋ (a brand circle) or the search glyph.
+  /// A 48 key, radius 12: the ＋ (a brand circle) or the search glyph. While
+  /// what it opened is open it sits on the tertiary surface.
   Widget _key(
     BuildContext context,
     FlareNavigationItem item, {
     required Widget glyph,
     required VoidCallback onPressed,
     FocusNode? focusNode,
+    bool open = false,
   }) => Semantics(
     button: true,
     label: item.accessibilityLabel ?? item.label,
     child: _RailTip(
       message: item.label,
-      child: InkWell(
-        focusNode: focusNode,
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-        onTap: item.disabled ? null : onPressed,
-        child: SizedBox.square(
-          dimension: FlareSizes.touchTarget,
-          child: Center(child: glyph),
+      child: Material(
+        color: open ? FlareColors.of(context).bgTertiary : Colors.transparent,
+        borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
+        child: InkWell(
+          focusNode: focusNode,
+          borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
+          hoverColor: FlareColors.of(context).bgTertiary,
+          onTap: item.disabled ? null : onPressed,
+          child: SizedBox.square(
+            dimension: FlareSizes.touchTarget,
+            child: Center(child: glyph),
+          ),
         ),
       ),
     ),
@@ -167,52 +178,36 @@ class _NavigationRail extends StatelessWidget {
       for (final entry in item.menu ?? const <FlareActionItem>[])
         if (entry.visible) entry,
     ];
-    return Builder(
-      builder: (keyContext) => _key(
-        keyContext,
-        item,
-        focusNode: newActionFocusNode,
-        glyph: Container(
-          width: FlareSizes.navigationRailNewSize,
-          height: FlareSizes.navigationRailNewSize,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            flareIconGlyph(item.icon),
-            size: FlareSizes.iconSizeSm,
-            color: Colors.white,
-          ),
+    Widget key(BuildContext context, VoidCallback open) => _key(
+      context,
+      item,
+      focusNode: menu.isEmpty ? newActionFocusNode : null,
+      glyph: Container(
+        width: FlareSizes.navigationRailNewSize,
+        height: FlareSizes.navigationRailNewSize,
+        decoration: BoxDecoration(
+          color: colors.primary,
+          shape: BoxShape.circle,
         ),
-        onPressed: menu.isEmpty
-            ? () => onNavigate?.call(item.id)
-            : () => _openMenu(keyContext, item, menu),
+        child: Icon(
+          flareIconGlyph(item.icon),
+          size: FlareSizes.iconSizeMd,
+          color: Colors.white,
+        ),
       ),
+      open: FlareActionMenu.isOpenOf(context),
+      onPressed: open,
     );
-  }
-
-  /// The ＋ menu opens beside the key, from its top end corner.
-  Future<void> _openMenu(
-    BuildContext keyContext,
-    FlareNavigationItem item,
-    List<FlareActionItem> menu,
-  ) async {
-    final box = keyContext.findRenderObject();
-    Rect? anchor;
-    if (box is RenderBox && box.attached && box.hasSize) {
-      final rect = box.localToGlobal(Offset.zero) & box.size;
-      final rtl = Directionality.of(keyContext) == TextDirection.rtl;
-      anchor = Rect.fromLTWH(rtl ? rect.left : rect.right, rect.top, 0, 0);
+    if (menu.isEmpty || item.disabled) {
+      return key(context, () => onNavigate?.call(item.id));
     }
-    final id = await FlareActionMenu.show(
-      keyContext,
+    return FlareActionMenu.rail(
+      label: item.accessibilityLabel ?? item.label,
       items: menu,
-      label: item.label,
-      anchor: anchor,
-      presentation: FlareActionMenuPresentation.anchored,
+      triggerFocus: newActionFocusNode,
+      onSelected: (id) => onNavigate?.call(id),
+      builder: key,
     );
-    if (id != null) onNavigate?.call(id);
   }
 
   @override
@@ -238,7 +233,7 @@ class _NavigationRail extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsetsDirectional.fromSTEB(
               FlareSizes.spacingXs,
-              FlareSizes.spacingLg,
+              FlareSizes.spacing2md,
               FlareSizes.spacingXs,
               FlareSizes.spacingMd,
             ),
@@ -250,30 +245,38 @@ class _NavigationRail extends StatelessWidget {
                       identity: identity,
                       onTap: () => onNavigate?.call('profile'),
                     ),
+                  // Keys 6 apart; the avatar keeps 5 more under it.
+                  if (identity != null) const SizedBox(height: 5),
                   if (newAction != null) ...[
-                    const SizedBox(height: FlareSizes.spacingSm),
+                    const SizedBox(height: FlareSizes.spacing2xs),
                     _new(context, newAction),
                   ],
                   if (searchAction != null) ...[
-                    const SizedBox(height: FlareSizes.spacingSm),
+                    const SizedBox(height: FlareSizes.spacing2xs),
                     _key(
                       context,
                       searchAction,
                       glyph: Icon(
                         flareIconGlyph(searchAction.icon),
-                        size: FlareSizes.iconSizeMd,
+                        size: FlareSizes.iconSizeLg,
                         color: colors.textSecondary,
                       ),
                       onPressed: () => onNavigate?.call(searchAction.id),
                     ),
                   ],
-                  const SizedBox(height: FlareSizes.spacingMd),
+                  const SizedBox(height: FlareSizes.spacing2sm),
                   SizedBox(
                     width: FlareSizes.navigationRailDividerWidth,
                     height: 1,
-                    child: ColoredBox(color: colors.borderPrimary),
+                    // The prototype mixes 12% of the secondary ink into the line.
+                    child: ColoredBox(
+                      color: Color.alphaBlend(
+                        colors.textSecondary.withValues(alpha: .12),
+                        colors.borderPrimary,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: FlareSizes.spacingMd),
+                  const SizedBox(height: 13),
                 ],
                 for (final group in groups)
                   for (final item in group.items)
@@ -305,12 +308,29 @@ class _RailIdentity extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: ExcludeSemantics(
-          child: FlareAvatar(
-            userId: identity.userId,
-            displayName: identity.displayName,
-            avatarUrl: identity.avatarUrl,
-            size: FlareSizes.avatarSize,
+        // A 48 key around the 44 picture and its hairline ring.
+        child: SizedBox.square(
+          dimension: FlareSizes.touchTarget,
+          child: Center(
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: FlareColors.of(
+                    context,
+                  ).textPrimary.withValues(alpha: .05),
+                ),
+              ),
+              child: ExcludeSemantics(
+                child: FlareAvatar(
+                  userId: identity.userId,
+                  displayName: identity.displayName,
+                  avatarUrl: identity.avatarUrl,
+                  size: FlareSizes.avatarSize,
+                ),
+              ),
+            ),
           ),
         ),
       ),

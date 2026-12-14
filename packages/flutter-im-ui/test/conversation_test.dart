@@ -52,9 +52,10 @@ void main() {
           _host(FlareConversationRow(item: _row('c1', 'A', unread: 1))),
         );
 
+        // Prototype `.count`: 18 high, at least 18 wide.
         final size = tester.getSize(find.byType(FlareUnreadBadge));
-        expect(size.width, inInclusiveRange(20, 28));
-        expect(size.height, 20);
+        expect(size.width, inInclusiveRange(18, 28));
+        expect(size.height, 18);
       },
     );
 

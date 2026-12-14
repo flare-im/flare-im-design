@@ -11,6 +11,8 @@ const props = withDefaults(defineProps<{
   loadingMore?: boolean;
   label?: string;
   retryLabel?: string;
+  /** The failed list's second line ("请稍后再试，你可以继续使用其他页面。") under `state.error`. */
+  errorDescription?: string;
   loadMoreLabel?: string;
   /** Share the inset for a workbench search entry and its filters. */
   appearance?: "default" | "workspace";
@@ -23,7 +25,7 @@ const props = withDefaults(defineProps<{
    * ask again until it clears.
    */
   refreshing?: boolean;
-}>(), { state: () => ({ status: "ready" }), surface: "surface", loadingMore: false, label: "", retryLabel: "", loadMoreLabel: "", emptyTitle: "", refreshing: false });
+}>(), { state: () => ({ status: "ready" }), surface: "surface", loadingMore: false, label: "", retryLabel: "", errorDescription: "", loadMoreLabel: "", emptyTitle: "", refreshing: false });
 const emit = defineEmits<{
   (event: "retry"): void;
   (event: "loadMore"): void;
@@ -113,15 +115,17 @@ function onTouchEnd(event: TouchEvent): void {
       >{{ indicatorText }}</div>
       <template v-if="presentation === 'state'">
         <FlareSkeleton v-if="state.status === 'loading'" variant="conversation" :rows="8" role="status" />
-        <FlareEmptyState v-else-if="state.status === 'empty'" :title="state.emptyTitle || emptyTitle" />
+        <FlareEmptyState v-else-if="state.status === 'empty'" class="flare-list-container__state" :title="state.emptyTitle || emptyTitle" />
         <!-- 一条都没有、而且是失败：这一屏上没有别的东西了，所以失败本身就是这一屏的内容。
              改前这里只画一条横幅，下面留一整片空白 —— 空列表有完整空态，彻底加载不出来
-             反而只有一条细带，更严重的状态给了更弱的表达，而且恢复入口是带子右端的一个小链接。 -->
+             反而只有一条细带，更严重的状态给了更弱的表达，而且恢复入口是带子右端的一个小链接。
+             读不出不是警报：中性的 cloud-off 主色图标，一颗主按钮（原型 #start-error-error）。 -->
         <FlareEmptyState
           v-else-if="state.status === 'error'"
-          tone="error"
-          icon="warning"
+          class="flare-list-container__state"
+          icon="cloud-off"
           :title="state.error || ''"
+          :description="errorDescription || undefined"
           :action-text="canRetry ? retryLabel : undefined"
           @action="emit('retry')"
         />
@@ -159,18 +163,17 @@ function onTouchEnd(event: TouchEvent): void {
 .flare-list-container__footer { flex: none; }
 .flare-list-container__filters { padding-inline: var(--flare-size-spacing-sm); }
 .flare-list-container__filters:first-child { padding-inline-start: 0; }
-/* Entry rows placed above the list (a flush settings list) carry the rows' own inset, not the tabs': the list is pulled
-   out over the padding, since :has() is past the Firefox 113 floor. */
-.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters > :deep(.flare-settings--flush) { margin-inline: calc(-1 * var(--flare-size-spacing-sm)); }
-.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters:first-child > :deep(.flare-settings--flush) { margin-inline-start: 0; }
+/* Entry rows placed above the list (a settings list, full-bleed) carry the rows' own inset, not the tabs': the list is
+   pulled out over the padding, since :has() is past the Firefox 113 floor. */
+.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters > :deep(.flare-settings) { margin-inline: calc(-1 * var(--flare-size-spacing-sm)); }
+.flare-list-container:not([data-appearance="workspace"]) > .flare-list-container__filters:first-child > :deep(.flare-settings) { margin-inline-start: 0; }
+/* Workspace: the search entry sits 16 in under the header; the filter bar spans the column and draws its own rule. */
 .flare-list-container[data-appearance="workspace"] .flare-list-container__search {
-  margin: 0 var(--flare-size-spacing-lg) var(--flare-size-spacing-sm);
+  margin: var(--flare-size-spacing-3xs) var(--flare-size-spacing-lg) 0;
 }
-.flare-list-container[data-appearance="workspace"] .flare-list-container__filters {
-  padding-inline: var(--flare-size-spacing-lg);
-  padding-block-end: var(--flare-size-spacing-xs);
-  border-block-end: 1px solid var(--flare-color-border-secondary);
-}
+.flare-list-container[data-appearance="workspace"] .flare-list-container__filters { padding-inline: 0; }
+/* A list's empty or failed state sits a little below the top, not glued to the filters. */
+.flare-list-container__state { margin-block-start: 12vh; }
 .flare-list-container__body { flex: 1; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
 /* Pull to refresh: the band grows with the finger and says what letting go will do. */
 .flare-list-container__pull {

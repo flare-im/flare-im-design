@@ -6,14 +6,8 @@ public struct FlareGroupDetailLabels: Sendable {
     public var title: String?
     public var unavailable: String?
     public var unavailableHint: String?
-    public var memberCountSuffix: String?     // "位成员"
     public var notSet: String?
     public var settingUnavailable: String?
-    // Sections
-    public var sectionInfo: String?
-    public var sectionMyInGroup: String?
-    public var sectionManage: String?
-    public var sectionPerms: String?
     // 群信息
     public var groupName: String?
     public var announcement: String?
@@ -73,13 +67,12 @@ public struct FlareGroupDetailLabels: Sendable {
     public var cancel: String?
     public var save: String?
     public var done: String?
-    // Set after init (Vue kit copy the kit table does not carry yet); nil falls back as noted.
-    /// 群备注 row label and its editor's placeholder; without `myRemarkName` the row falls back to the nickname label.
+    /// Optional overrides for the private remark row and its editor's placeholder.
     public var myRemarkName: String?
     public var remarkNamePlaceholder: String?
     /// The invite link sheet while the link is being made; nil shows a spinner only.
     public var generating: String?
-    /// Copies the invite link (shown with `inviteUrl`); nil falls back to `inviteLink`.
+    /// Supply to offer a separate copy-link action below the code.
     public var copyInviteLink: String?
     /// The transfer confirmation's confirm key; nil falls back to `transferOwner`.
     public var confirmTransfer: String?
@@ -90,12 +83,7 @@ public struct FlareGroupDetailLabels: Sendable {
         title: String? = nil,
         unavailable: String? = nil,
         unavailableHint: String? = nil,
-        memberCountSuffix: String? = nil,
         notSet: String? = nil,
-        sectionInfo: String? = nil,
-        sectionMyInGroup: String? = nil,
-        sectionManage: String? = nil,
-        sectionPerms: String? = nil,
         groupName: String? = nil,
         announcement: String? = nil,
         announcementEmpty: String? = nil,
@@ -145,9 +133,7 @@ public struct FlareGroupDetailLabels: Sendable {
         done: String? = nil
     ) {
         self.title = title; self.unavailable = unavailable; self.unavailableHint = unavailableHint
-        self.memberCountSuffix = memberCountSuffix; self.notSet = notSet
-        self.sectionInfo = sectionInfo; self.sectionMyInGroup = sectionMyInGroup
-        self.sectionManage = sectionManage; self.sectionPerms = sectionPerms
+        self.notSet = notSet
         self.groupName = groupName; self.announcement = announcement
         self.announcementEmpty = announcementEmpty; self.members = members
         self.myNickname = myNickname; self.muteNotif = muteNotif; self.pinGroup = pinGroup
@@ -178,13 +164,8 @@ public extension FlareGroupDetailLabels {
         public let title: String
         public let unavailable: String
         public let unavailableHint: String
-        public let memberCountSuffix: String
         public let notSet: String
         public let settingUnavailable: String
-        public let sectionInfo: String
-        public let sectionMyInGroup: String
-        public let sectionManage: String
-        public let sectionPerms: String
         public let groupName: String
         public let announcement: String
         public let announcementEmpty: String
@@ -242,13 +223,8 @@ public extension FlareGroupDetailLabels {
             title: title ?? strings.groupDetailTitle,
             unavailable: unavailable ?? strings.groupDetailUnavailable,
             unavailableHint: unavailableHint ?? strings.groupDetailUnavailableHint,
-            memberCountSuffix: memberCountSuffix ?? strings.groupDetailMemberCountSuffix,
             notSet: notSet ?? strings.groupDetailNotSet,
             settingUnavailable: settingUnavailable ?? strings.groupDetailSettingUnavailable,
-            sectionInfo: sectionInfo ?? strings.groupDetailSectionInfo,
-            sectionMyInGroup: sectionMyInGroup ?? strings.groupDetailSectionMyInGroup,
-            sectionManage: sectionManage ?? strings.groupDetailSectionManage,
-            sectionPerms: sectionPerms ?? strings.groupDetailSectionPerms,
             groupName: groupName ?? strings.groupDetailName,
             announcement: announcement ?? strings.groupAnnouncement,
             announcementEmpty: announcementEmpty ?? strings.groupDetailAnnouncementEmpty,

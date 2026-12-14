@@ -70,6 +70,12 @@ public enum PluginRefreshReason: String, Sendable { case pull, key, timer, actio
 enum PluginPageFace: Equatable, Sendable { case blank, skeleton(rows: Int), error, loaded }
 
 enum PluginExperienceRules {
+    /// A narrow window stacks choice cards, including on a pointer device.
+    static func stacksChoices(width: CGFloat?) -> Bool {
+        guard let width else { return true }
+        return width < FlareSizes.appShellCompactMinWidth
+    }
+
     // MARK: Blocks
 
     /// Every block, a section's children after it.

@@ -1,6 +1,10 @@
-// Global-search result contracts (Contacts / Groups / Messages / Services).
+// Global-search result contracts (Contacts / Groups / Messages / Services, and the rows of an empty query).
 
-export type FlareSearchResultKind = "contact" | "group" | "message" | "service";
+/**
+ * What a row stands for. `conversation` is a recent conversation of an empty query (its `target` names it);
+ * `action` is a quick access row (添加好友, 服务中心) that the host acts on, drawn with its `icon`.
+ */
+export type FlareSearchResultKind = "contact" | "group" | "message" | "service" | "conversation" | "action";
 
 /** Where opening a result leads. A message result names its conversation and the message. */
 export interface FlareSearchResultTarget {
@@ -18,7 +22,11 @@ export interface FlareSearchResultItem {
   /** Secondary line — signature, member count, or the matched snippet. */
   subtitle?: string;
   avatarUrl?: string;
-  /** Right-aligned meta (e.g. a message timestamp). */
+  /** Draw the avatar as a group's rounded square (a `group` row always is). */
+  group?: boolean;
+  /** A semantic icon name drawn in place of the avatar (an `action` row); a `message` row draws `chats`. */
+  icon?: string;
+  /** Right-aligned meta (a message timestamp, or a hint such as 发消息). */
   meta?: string;
   target?: FlareSearchResultTarget;
 }

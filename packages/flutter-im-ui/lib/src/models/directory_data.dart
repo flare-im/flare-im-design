@@ -266,13 +266,23 @@ class FlareSettingsItem {
     this.tag,
     this.centered = false,
     this.busy = false,
+    this.tile = false,
+    this.sub,
   });
   final String key;
   final String label;
 
-  /// One action standing alone (a list card's danger row, R2.1): the label
+  /// One action standing alone after a band (sign out, R2.1): the label
   /// centred, no icon, detail or chevron.
   final bool centered;
+
+  /// Draw [icon] on its tinted tile (`flareTileTone`) instead of as a bare
+  /// glyph: directory entries, services, remembered permissions.
+  final bool tile;
+
+  /// A second line under the label in the secondary text colour (what a
+  /// remembered permission allows).
+  final String? sub;
 
   /// A semantic icon name from `flareIconNames`; null or empty draws no icon,
   /// any other name the `plugin` glyph (`flareIconNameOrFallback`).
@@ -309,9 +319,18 @@ class FlareSettingsItem {
 }
 
 class FlareSettingsSection {
-  const FlareSettingsSection({this.title, required this.items, this.footer});
+  const FlareSettingsSection({
+    this.title,
+    required this.items,
+    this.footer,
+    this.separated = true,
+  });
   final String? title;
   final List<FlareSettingsItem> items;
+
+  /// A `bg.secondary` band before this section when another precedes it.
+  /// Titled groups of one page (settings: 账户, 偏好, 支持) set false.
+  final bool separated;
 
   /// A note under the section's card: what the rows do, or where else to
   /// change them.
@@ -616,14 +635,17 @@ bool flareMomentAudienceApplies(FlareMomentVisibility visibility) =>
     visibility != FlareMomentVisibility.private;
 
 /// 宿主自己的操作（举报、分享名片、后台工具），画在详情页里套件自带的按钮旁边（FR-046）。
-/// [danger] 用危险色；套件只把 [id] 报回去，别的什么都不知道。
+/// [danger] 用危险色；[icon] 是群详情行首的图标名（与上面的行对齐）；套件只把 [id] 报回去，
+/// 别的什么都不知道。
 class FlareDetailExtraAction {
   const FlareDetailExtraAction({
     required this.id,
     required this.label,
+    this.icon,
     this.danger = false,
   });
   final String id;
   final String label;
+  final String? icon;
   final bool danger;
 }

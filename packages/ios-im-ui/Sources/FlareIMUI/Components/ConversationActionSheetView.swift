@@ -96,6 +96,10 @@ public struct ConversationActionSheetView: View {
     }
 
     public func label(for action: FlareConversationAction) -> String {
+        Self.label(for: action, copy: copy)
+    }
+
+    private static func label(for action: FlareConversationAction, copy: Copy) -> String {
         switch action {
         case .pin: return copy.pinText
         case .unpin: return copy.unpinText
@@ -112,19 +116,32 @@ public struct ConversationActionSheetView: View {
     }
 
     static func symbol(for action: FlareConversationAction) -> String {
+        flareIconSymbol(icon(for: action))
+    }
+
+    private static func icon(for action: FlareConversationAction) -> String {
         switch action {
-        case .pin: return flareIconSymbol("pin")
-        case .unpin: return flareIconSymbol("unpin")
-        case .mute: return "bell.slash"
-        case .unmute: return "bell"
-        case .markRead: return flareIconSymbol("read")
-        case .markUnread: return flareIconSymbol("mark-unread")
-        case .archive: return flareIconSymbol("archive")
-        case .unarchive: return flareIconSymbol("unarchive")
-        case .hide: return "eye.slash"
-        // Clearing local history is not deleting the conversation: two glyphs.
-        case .clearHistory: return flareIconSymbol("clear-history")
-        case .delete: return flareIconSymbol("delete")
+        case .pin: return "pin"
+        case .unpin: return "unpin"
+        case .mute: return "mute"
+        case .unmute: return "notification"
+        case .markRead: return "read"
+        case .markUnread: return "mark-unread"
+        case .archive: return "archive"
+        case .unarchive: return "unarchive"
+        case .hide: return "eye-off"
+        case .clearHistory: return "clear-history"
+        case .delete: return "delete"
+        }
+    }
+
+    /// The same snapshot, labels, icons and danger boundary feed both pointer and touch presentations.
+    func menuItems(strings: FlareStrings) -> [FlareActionItem] {
+        let labels = resolveCopy(strings)
+        return conversationActions(conversation, capabilities: capabilities).map { entry in
+            FlareActionItem(id: entry.action.rawValue, label: Self.label(for: entry.action, copy: labels),
+                            icon: Self.icon(for: entry.action), group: entry.danger ? "danger" : "manage",
+                            enabled: !busy, danger: entry.danger)
         }
     }
 
@@ -159,7 +176,7 @@ public struct ConversationActionSheetView: View {
         let primary = entries.filter { !$0.danger }
         let danger = entries.filter { $0.danger }
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-            Text(conversation.title)
+            Text.flareTitle(conversation.title)
                 .font(.system(size: FlareSizes.fontSizeSm, weight: .medium))
                 .foregroundColor(colors.textTertiary)
                 .lineLimit(1)
@@ -189,7 +206,7 @@ public struct ConversationActionSheetView: View {
         .padding(.vertical, FlareSizes.spacingXs)
         .background(RoundedRectangle(cornerRadius: FlareSizes.radius2xl).fill(colors.bgPrimary))
         .overlay(alignment: .top) {
-            if danger { Rectangle().fill(colors.borderSecondary).frame(height: 1) }
+            if danger { FlareHairline() }
         }
     }
 

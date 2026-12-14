@@ -200,6 +200,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["typingMany"] as? ((Int) -> String)) ?: { count -> "$count 人正在输入…" }
     val newMessages: (Int) -> String
         get() = (overrides["newMessages"] as? ((Int) -> String)) ?: { if (it > 0) "$it 条新消息" else "新消息" }
+    val unreadDivider: String
+        get() = (overrides["unreadDivider"] as? String) ?: "以下是新消息"
 
     // 名片 / 群通话
     val sendMessage: String
@@ -334,6 +336,10 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["showOriginal"] as? String) ?: "显示原文"
     val scanToAddMe: String
         get() = (overrides["scanToAddMe"] as? String) ?: "扫一扫加我"
+    val chatPickCallInvitees: String
+        get() = (overrides["chatPickCallInvitees"] as? String) ?: "选择通话成员"
+    val qrCardHint: String
+        get() = (overrides["qrCardHint"] as? String) ?: "扫一扫，加我为好友"
     /** [QRCard] frame without a code (en: "QR code unavailable"). */
     val qrCardUnavailable: String
         get() = (overrides["qrCardUnavailable"] as? String) ?: "二维码暂不可用"
@@ -352,7 +358,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val conversationRowDraft: String
         get() = (overrides["conversationRowDraft"] as? String) ?: "[草稿] "
     val conversationRowMention: String
-        get() = (overrides["conversationRowMention"] as? String) ?: "[@我] "
+        get() = (overrides["conversationRowMention"] as? String) ?: "[有人@我] "
     val createPoll: String
         get() = (overrides["createPoll"] as? String) ?: "发起投票"
     val pollQuestionHint: String
@@ -437,6 +443,12 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["searchEmoji"] as? String) ?: "搜索表情"
     val emojiRecent: String
         get() = (overrides["emojiRecent"] as? String) ?: "最近使用"
+    val emojiAll: String
+        get() = (overrides["emojiAll"] as? String) ?: "全部表情"
+    val emojiPanelCollapse: String
+        get() = (overrides["emojiPanelCollapse"] as? String) ?: "收起面板"
+    val emojiSearchResults: String
+        get() = (overrides["emojiSearchResults"] as? String) ?: "搜索结果"
     val stickerTapToSend: String
         get() = (overrides["stickerTapToSend"] as? String) ?: "点按即发送"
     val noMatchingEmoji: String
@@ -846,6 +858,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["composerRichText"] as? String) ?: "富文本"
     val composerMore: String
         get() = (overrides["composerMore"] as? String) ?: "更多功能"
+    val composerToolsTitle: String
+        get() = (overrides["composerToolsTitle"] as? String) ?: "聊天工具"
     val composerExpandInput: String
         get() = (overrides["composerExpandInput"] as? String) ?: "展开输入"
     val composerCollapseInput: String
@@ -932,9 +946,6 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["inlineVoiceComposerSendFailed"] as? String) ?: "发送失败，请重试"
     val emojiStickerPickerEmoji: String
         get() = (overrides["emojiStickerPickerEmoji"] as? String) ?: "表情"
-    // 表情网格的小标题（Vue `emoji.all`）；en: "All emoji"
-    val emojiStickerPickerAll: String
-        get() = (overrides["emojiStickerPickerAll"] as? String) ?: "所有表情"
     // 表情目录尚未载入时的进度名；en: "Loading emoji"
     val emojiStickerPickerLoading: String
         get() = (overrides["emojiStickerPickerLoading"] as? String) ?: "正在加载表情"
@@ -1038,19 +1049,19 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val inviteCodeLabel: String
         get() = (overrides["inviteCodeLabel"] as? String) ?: "邀请码"
     val inviteCodePlaceholder: String
-        get() = (overrides["inviteCodePlaceholder"] as? String) ?: "请输入邀请码"
+        get() = (overrides["inviteCodePlaceholder"] as? String) ?: "输入邀请码"
     val inviteCodeOptional: String
         get() = (overrides["inviteCodeOptional"] as? String) ?: "选填"
     val inviteCodeChecking: String
-        get() = (overrides["inviteCodeChecking"] as? String) ?: "正在校验邀请码…"
+        get() = (overrides["inviteCodeChecking"] as? String) ?: "正在检查邀请码…"
     val inviteCodeValid: String
         get() = (overrides["inviteCodeValid"] as? String) ?: "邀请码可用"
     val inviteCodeInviter: String
-        get() = (overrides["inviteCodeInviter"] as? String) ?: "邀请人：{name}"
+        get() = (overrides["inviteCodeInviter"] as? String) ?: "{name} 邀请你加入"
     val inviteCodeInvalid: String
-        get() = (overrides["inviteCodeInvalid"] as? String) ?: "邀请码无效"
+        get() = (overrides["inviteCodeInvalid"] as? String) ?: "未能确认邀请码，请核对后提交。"
     val inviteCodeScan: String
-        get() = (overrides["inviteCodeScan"] as? String) ?: "扫码填入邀请码"
+        get() = (overrides["inviteCodeScan"] as? String) ?: "扫描邀请码"
     val myInviteTitle: String
         get() = (overrides["myInviteTitle"] as? String) ?: "我的邀请"
     val myInviteCodeLabel: String
@@ -1289,7 +1300,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val conversationWorkspaceDetailFailure: String
         get() = (overrides["conversationWorkspaceDetailFailure"] as? String) ?: "详情加载失败"
     val conversationWorkspaceListLoading: String
-        get() = (overrides["conversationWorkspaceListLoading"] as? String) ?: "正在加载会话列表"
+        get() = (overrides["conversationWorkspaceListLoading"] as? String) ?: "正在读取消息"
     val conversationWorkspaceChatLoading: String
         get() = (overrides["conversationWorkspaceChatLoading"] as? String) ?: "正在加载消息"
     val conversationWorkspaceDetailLoading: String
@@ -1589,6 +1600,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["groupDetailConfirmTransfer"] as? String) ?: "确认转让"
     val groupDetailInvite: String
         get() = (overrides["groupDetailInvite"] as? String) ?: "邀请成员"
+    val groupDetailInviteConfirm: (Int) -> String
+        get() = (overrides["groupDetailInviteConfirm"] as? ((Int) -> String)) ?: { count -> "邀请 ($count)" }
     val groupDetailInviteSearchPlaceholder: String
         get() = (overrides["groupDetailInviteSearchPlaceholder"] as? String) ?: "选择要邀请的联系人"
     val groupDetailLoading: String
@@ -1739,13 +1752,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["groupDetailMyRemarkName"] as? String) ?: "群备注"
     val groupDetailRemarkPlaceholder: String
         get() = (overrides["groupDetailRemarkPlaceholder"] as? String) ?: "仅自己可见，留空清除"
-    // 全局搜索页（Web `searchPanel` / `recentSearches` / `search.*`）
-    val recentSearchesTitle: String
-        get() = (overrides["recentSearchesTitle"] as? String) ?: "最近搜索"
-    val recentSearchesClear: String
-        get() = (overrides["recentSearchesClear"] as? String) ?: "清除"
-    val recentSearchesClearLabel: String
-        get() = (overrides["recentSearchesClearLabel"] as? String) ?: "清除最近搜索"
+    // 全局搜索页（Web `searchPanel` / `search.*`）
     val searchEmpty: String
         get() = (overrides["searchEmpty"] as? String) ?: "没有找到相关结果"
     val searchEmptyHint: String
@@ -1765,7 +1772,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val connectionReconnecting: String
         get() = (overrides["connectionReconnecting"] as? String) ?: "连接已断开，正在重连…"
     val connectionWaitingForNetwork: String
-        get() = (overrides["connectionWaitingForNetwork"] as? String) ?: "网络不可用，恢复后会自动重连"
+        get() = (overrides["connectionWaitingForNetwork"] as? String) ?: "离线中 · 显示本机消息"
     val connectionServiceUnavailable: String
         get() = (overrides["connectionServiceUnavailable"] as? String) ?: "服务暂时不可用，正在自动恢复…"
     val connectionKicked: String
@@ -1779,7 +1786,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val connectionRetryIn: (Int) -> String
         get() = (overrides["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
     val connectionRetry: String
-        get() = (overrides["connectionRetry"] as? String) ?: "立即重试"
+        get() = (overrides["connectionRetry"] as? String) ?: "重连"
     val connectionSignIn: String
         get() = (overrides["connectionSignIn"] as? String) ?: "重新登录"
     val connectionUpdate: String
@@ -1868,6 +1875,12 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["accessDiagnosticsRefresh"] as? String) ?: "立即刷新"
     val accessDiagnosticsExport: String
         get() = (overrides["accessDiagnosticsExport"] as? String) ?: "复制诊断"
+    val accessDiagnosticsExportHint: String
+        get() = (overrides["accessDiagnosticsExportHint"] as? String) ?: "复制的 JSON 包含线路主机、连接状态和故障原因，请仅与可信人员分享。"
+    val accessDiagnosticsReadFailed: String
+        get() = (overrides["accessDiagnosticsReadFailed"] as? String) ?: "无法读取线路"
+    val accessDiagnosticsUnpinFailed: String
+        get() = (overrides["accessDiagnosticsUnpinFailed"] as? String) ?: "取消固定失败"
     val accessDiagnosticsImport: String
         get() = (overrides["accessDiagnosticsImport"] as? String) ?: "导入"
     val accessDiagnosticsImportLabel: String
@@ -1950,6 +1963,12 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["composerSaveEdit"] as? String) ?: "保存编辑"
     val composerAttachmentPreview: String
         get() = (overrides["composerAttachmentPreview"] as? String) ?: "发送附件"
+    val composerImageCaption: String
+        get() = (overrides["composerImageCaption"] as? String) ?: "添加图片说明"
+    val composerImagePreview: String
+        get() = (overrides["composerImagePreview"] as? String) ?: "发送图片"
+    val composerVideoCaption: String
+        get() = (overrides["composerVideoCaption"] as? String) ?: "添加视频说明"
     val updatePromptMessageMetered: String
         get() = (overrides["updatePromptMessageMetered"] as? String) ?: "当前是计费网络，这次下载约"
     val updatePromptMessageMeteredUnknown: String
@@ -2039,7 +2058,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
 
     // 会话头栏默认操作、成员数与在线状态（仍是该会话类型的英文默认标签时才替换）; en: "Search messages" / "Start audio call" / "Start video call" / "Add member" / "Share conversation" / "Conversation details" / "{count} members" / "Online" / "Offline" / "Busy" / "Away"
     val conversationHeaderSearch: String
-        get() = (overrides["conversationHeaderSearch"] as? String) ?: "搜索消息"
+        get() = (overrides["conversationHeaderSearch"] as? String) ?: "查找聊天记录"
     val conversationHeaderAudioCall: String
         get() = (overrides["conversationHeaderAudioCall"] as? String) ?: "发起语音通话"
     val conversationHeaderVideoCall: String
@@ -2049,7 +2068,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     val conversationHeaderShare: String
         get() = (overrides["conversationHeaderShare"] as? String) ?: "分享会话"
     val conversationHeaderDetails: String
-        get() = (overrides["conversationHeaderDetails"] as? String) ?: "会话详情"
+        get() = (overrides["conversationHeaderDetails"] as? String) ?: "聊天详情"
     val conversationHeaderMemberCount: (Int) -> String
         get() = (overrides["conversationHeaderMemberCount"] as? ((Int) -> String)) ?: { count -> "$count 位成员" }
     val presenceOnline: String
@@ -2066,6 +2085,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["profilePanelEditProfile"] as? ((String) -> String)) ?: { name -> "$name，编辑资料" }
     val myQrCode: String
         get() = (overrides["myQrCode"] as? String) ?: "我的二维码"
+    val momentActions: String
+        get() = (overrides["momentActions"] as? String) ?: "动态操作"
     val momentReplyTo: String
         get() = (overrides["momentReplyTo"] as? String) ?: "回复"
     val momentReplyToComment: (String, String) -> String
@@ -2080,6 +2101,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["settings"] as? String) ?: "设置"
 
     // 主题模式的三个选项，宿主的设置页画（`spec/theme-mode-vectors.json`）; en: "System" / "Light" / "Dark"
+    val meTheme: String
+        get() = (overrides["meTheme"] as? String) ?: "主题"
     val themeSystem: String
         get() = (overrides["themeSystem"] as? String) ?: "跟随系统"
     val themeLight: String
@@ -2731,7 +2754,7 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["scanCodeExpired"] as? String) ?: "二维码已过期，请刷新"
 
     val scanLoginRequired: String
-        get() = (overrides["scanLoginRequired"] as? String) ?: "登录后继续处理扫码结果"
+        get() = (overrides["scanLoginRequired"] as? String) ?: "登录后继续处理扫码请求"
 
     val scanForeignCode: String
         get() = (overrides["scanForeignCode"] as? String) ?: "这是其他应用或环境的二维码"
@@ -3002,6 +3025,9 @@ class FlareStringsBuilder internal constructor() {
     var newMessages: (Int) -> String
         get() = (values["newMessages"] as? ((Int) -> String)) ?: { if (it > 0) "$it 条新消息" else "新消息" }
         set(value) { values["newMessages"] = value }
+    var unreadDivider: String
+        get() = (values["unreadDivider"] as? String) ?: "以下是新消息"
+        set(value) { values["unreadDivider"] = value }
 
     // 名片 / 群通话
     var sendMessage: String
@@ -3198,6 +3224,12 @@ class FlareStringsBuilder internal constructor() {
     var scanToAddMe: String
         get() = (values["scanToAddMe"] as? String) ?: "扫一扫加我"
         set(value) { values["scanToAddMe"] = value }
+    var chatPickCallInvitees: String
+        get() = (values["chatPickCallInvitees"] as? String) ?: "选择通话成员"
+        set(value) { values["chatPickCallInvitees"] = value }
+    var qrCardHint: String
+        get() = (values["qrCardHint"] as? String) ?: "扫一扫，加我为好友"
+        set(value) { values["qrCardHint"] = value }
     /** [QRCard] frame without a code (en: "QR code unavailable"). */
     var qrCardUnavailable: String
         get() = (values["qrCardUnavailable"] as? String) ?: "二维码暂不可用"
@@ -3222,7 +3254,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["conversationRowDraft"] as? String) ?: "[草稿] "
         set(value) { values["conversationRowDraft"] = value }
     var conversationRowMention: String
-        get() = (values["conversationRowMention"] as? String) ?: "[@我] "
+        get() = (values["conversationRowMention"] as? String) ?: "[有人@我] "
         set(value) { values["conversationRowMention"] = value }
     var createPoll: String
         get() = (values["createPoll"] as? String) ?: "发起投票"
@@ -3343,6 +3375,15 @@ class FlareStringsBuilder internal constructor() {
     var emojiRecent: String
         get() = (values["emojiRecent"] as? String) ?: "最近使用"
         set(value) { values["emojiRecent"] = value }
+    var emojiAll: String
+        get() = (values["emojiAll"] as? String) ?: "全部表情"
+        set(value) { values["emojiAll"] = value }
+    var emojiPanelCollapse: String
+        get() = (values["emojiPanelCollapse"] as? String) ?: "收起面板"
+        set(value) { values["emojiPanelCollapse"] = value }
+    var emojiSearchResults: String
+        get() = (values["emojiSearchResults"] as? String) ?: "搜索结果"
+        set(value) { values["emojiSearchResults"] = value }
     var stickerTapToSend: String
         get() = (values["stickerTapToSend"] as? String) ?: "点按即发送"
         set(value) { values["stickerTapToSend"] = value }
@@ -3928,6 +3969,9 @@ class FlareStringsBuilder internal constructor() {
     var composerMore: String
         get() = (values["composerMore"] as? String) ?: "更多功能"
         set(value) { values["composerMore"] = value }
+    var composerToolsTitle: String
+        get() = (values["composerToolsTitle"] as? String) ?: "聊天工具"
+        set(value) { values["composerToolsTitle"] = value }
     var composerExpandInput: String
         get() = (values["composerExpandInput"] as? String) ?: "展开输入"
         set(value) { values["composerExpandInput"] = value }
@@ -4057,10 +4101,6 @@ class FlareStringsBuilder internal constructor() {
     var emojiStickerPickerEmoji: String
         get() = (values["emojiStickerPickerEmoji"] as? String) ?: "表情"
         set(value) { values["emojiStickerPickerEmoji"] = value }
-    // 表情网格的小标题（Vue `emoji.all`）；en: "All emoji"
-    var emojiStickerPickerAll: String
-        get() = (values["emojiStickerPickerAll"] as? String) ?: "所有表情"
-        set(value) { values["emojiStickerPickerAll"] = value }
     // 表情目录尚未载入时的进度名；en: "Loading emoji"
     var emojiStickerPickerLoading: String
         get() = (values["emojiStickerPickerLoading"] as? String) ?: "正在加载表情"
@@ -4210,25 +4250,25 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["inviteCodeLabel"] as? String) ?: "邀请码"
         set(value) { values["inviteCodeLabel"] = value }
     var inviteCodePlaceholder: String
-        get() = (values["inviteCodePlaceholder"] as? String) ?: "请输入邀请码"
+        get() = (values["inviteCodePlaceholder"] as? String) ?: "输入邀请码"
         set(value) { values["inviteCodePlaceholder"] = value }
     var inviteCodeOptional: String
         get() = (values["inviteCodeOptional"] as? String) ?: "选填"
         set(value) { values["inviteCodeOptional"] = value }
     var inviteCodeChecking: String
-        get() = (values["inviteCodeChecking"] as? String) ?: "正在校验邀请码…"
+        get() = (values["inviteCodeChecking"] as? String) ?: "正在检查邀请码…"
         set(value) { values["inviteCodeChecking"] = value }
     var inviteCodeValid: String
         get() = (values["inviteCodeValid"] as? String) ?: "邀请码可用"
         set(value) { values["inviteCodeValid"] = value }
     var inviteCodeInviter: String
-        get() = (values["inviteCodeInviter"] as? String) ?: "邀请人：{name}"
+        get() = (values["inviteCodeInviter"] as? String) ?: "{name} 邀请你加入"
         set(value) { values["inviteCodeInviter"] = value }
     var inviteCodeInvalid: String
-        get() = (values["inviteCodeInvalid"] as? String) ?: "邀请码无效"
+        get() = (values["inviteCodeInvalid"] as? String) ?: "未能确认邀请码，请核对后提交。"
         set(value) { values["inviteCodeInvalid"] = value }
     var inviteCodeScan: String
-        get() = (values["inviteCodeScan"] as? String) ?: "扫码填入邀请码"
+        get() = (values["inviteCodeScan"] as? String) ?: "扫描邀请码"
         set(value) { values["inviteCodeScan"] = value }
     var myInviteTitle: String
         get() = (values["myInviteTitle"] as? String) ?: "我的邀请"
@@ -4578,7 +4618,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["conversationWorkspaceDetailFailure"] as? String) ?: "详情加载失败"
         set(value) { values["conversationWorkspaceDetailFailure"] = value }
     var conversationWorkspaceListLoading: String
-        get() = (values["conversationWorkspaceListLoading"] as? String) ?: "正在加载会话列表"
+        get() = (values["conversationWorkspaceListLoading"] as? String) ?: "正在读取消息"
         set(value) { values["conversationWorkspaceListLoading"] = value }
     var conversationWorkspaceChatLoading: String
         get() = (values["conversationWorkspaceChatLoading"] as? String) ?: "正在加载消息"
@@ -5015,6 +5055,9 @@ class FlareStringsBuilder internal constructor() {
     var groupDetailInvite: String
         get() = (values["groupDetailInvite"] as? String) ?: "邀请成员"
         set(value) { values["groupDetailInvite"] = value }
+    var groupDetailInviteConfirm: (Int) -> String
+        get() = (values["groupDetailInviteConfirm"] as? ((Int) -> String)) ?: { count -> "邀请 ($count)" }
+        set(value) { values["groupDetailInviteConfirm"] = value }
     var groupDetailInviteSearchPlaceholder: String
         get() = (values["groupDetailInviteSearchPlaceholder"] as? String) ?: "选择要邀请的联系人"
         set(value) { values["groupDetailInviteSearchPlaceholder"] = value }
@@ -5235,16 +5278,7 @@ class FlareStringsBuilder internal constructor() {
     var groupDetailRemarkPlaceholder: String
         get() = (values["groupDetailRemarkPlaceholder"] as? String) ?: "仅自己可见，留空清除"
         set(value) { values["groupDetailRemarkPlaceholder"] = value }
-    // 全局搜索页（Web `searchPanel` / `recentSearches` / `search.*`）
-    var recentSearchesTitle: String
-        get() = (values["recentSearchesTitle"] as? String) ?: "最近搜索"
-        set(value) { values["recentSearchesTitle"] = value }
-    var recentSearchesClear: String
-        get() = (values["recentSearchesClear"] as? String) ?: "清除"
-        set(value) { values["recentSearchesClear"] = value }
-    var recentSearchesClearLabel: String
-        get() = (values["recentSearchesClearLabel"] as? String) ?: "清除最近搜索"
-        set(value) { values["recentSearchesClearLabel"] = value }
+    // 全局搜索页（Web `searchPanel` / `search.*`）
     var searchEmpty: String
         get() = (values["searchEmpty"] as? String) ?: "没有找到相关结果"
         set(value) { values["searchEmpty"] = value }
@@ -5272,7 +5306,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["connectionReconnecting"] as? String) ?: "连接已断开，正在重连…"
         set(value) { values["connectionReconnecting"] = value }
     var connectionWaitingForNetwork: String
-        get() = (values["connectionWaitingForNetwork"] as? String) ?: "网络不可用，恢复后会自动重连"
+        get() = (values["connectionWaitingForNetwork"] as? String) ?: "离线中 · 显示本机消息"
         set(value) { values["connectionWaitingForNetwork"] = value }
     var connectionServiceUnavailable: String
         get() = (values["connectionServiceUnavailable"] as? String) ?: "服务暂时不可用，正在自动恢复…"
@@ -5293,7 +5327,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["connectionRetryIn"] as? ((Int) -> String)) ?: { seconds -> "$seconds 秒后重试" }
         set(value) { values["connectionRetryIn"] = value }
     var connectionRetry: String
-        get() = (values["connectionRetry"] as? String) ?: "立即重试"
+        get() = (values["connectionRetry"] as? String) ?: "重连"
         set(value) { values["connectionRetry"] = value }
     var connectionSignIn: String
         get() = (values["connectionSignIn"] as? String) ?: "重新登录"
@@ -5426,6 +5460,15 @@ class FlareStringsBuilder internal constructor() {
     var accessDiagnosticsExport: String
         get() = (values["accessDiagnosticsExport"] as? String) ?: "复制诊断"
         set(value) { values["accessDiagnosticsExport"] = value }
+    var accessDiagnosticsExportHint: String
+        get() = (values["accessDiagnosticsExportHint"] as? String) ?: "复制的 JSON 包含线路主机、连接状态和故障原因，请仅与可信人员分享。"
+        set(value) { values["accessDiagnosticsExportHint"] = value }
+    var accessDiagnosticsReadFailed: String
+        get() = (values["accessDiagnosticsReadFailed"] as? String) ?: "无法读取线路"
+        set(value) { values["accessDiagnosticsReadFailed"] = value }
+    var accessDiagnosticsUnpinFailed: String
+        get() = (values["accessDiagnosticsUnpinFailed"] as? String) ?: "取消固定失败"
+        set(value) { values["accessDiagnosticsUnpinFailed"] = value }
     var accessDiagnosticsImport: String
         get() = (values["accessDiagnosticsImport"] as? String) ?: "导入"
         set(value) { values["accessDiagnosticsImport"] = value }
@@ -5549,6 +5592,15 @@ class FlareStringsBuilder internal constructor() {
     var composerAttachmentPreview: String
         get() = (values["composerAttachmentPreview"] as? String) ?: "发送附件"
         set(value) { values["composerAttachmentPreview"] = value }
+    var composerImageCaption: String
+        get() = (values["composerImageCaption"] as? String) ?: "添加图片说明"
+        set(value) { values["composerImageCaption"] = value }
+    var composerImagePreview: String
+        get() = (values["composerImagePreview"] as? String) ?: "发送图片"
+        set(value) { values["composerImagePreview"] = value }
+    var composerVideoCaption: String
+        get() = (values["composerVideoCaption"] as? String) ?: "添加视频说明"
+        set(value) { values["composerVideoCaption"] = value }
     var updatePromptMessageMetered: String
         get() = (values["updatePromptMessageMetered"] as? String) ?: "当前是计费网络，这次下载约"
         set(value) { values["updatePromptMessageMetered"] = value }
@@ -5679,7 +5731,7 @@ class FlareStringsBuilder internal constructor() {
 
     // 会话头栏默认操作、成员数与在线状态（仍是该会话类型的英文默认标签时才替换）; en: "Search messages" / "Start audio call" / "Start video call" / "Add member" / "Share conversation" / "Conversation details" / "{count} members" / "Online" / "Offline" / "Busy" / "Away"
     var conversationHeaderSearch: String
-        get() = (values["conversationHeaderSearch"] as? String) ?: "搜索消息"
+        get() = (values["conversationHeaderSearch"] as? String) ?: "查找聊天记录"
         set(value) { values["conversationHeaderSearch"] = value }
     var conversationHeaderAudioCall: String
         get() = (values["conversationHeaderAudioCall"] as? String) ?: "发起语音通话"
@@ -5694,7 +5746,7 @@ class FlareStringsBuilder internal constructor() {
         get() = (values["conversationHeaderShare"] as? String) ?: "分享会话"
         set(value) { values["conversationHeaderShare"] = value }
     var conversationHeaderDetails: String
-        get() = (values["conversationHeaderDetails"] as? String) ?: "会话详情"
+        get() = (values["conversationHeaderDetails"] as? String) ?: "聊天详情"
         set(value) { values["conversationHeaderDetails"] = value }
     var conversationHeaderMemberCount: (Int) -> String
         get() = (values["conversationHeaderMemberCount"] as? ((Int) -> String)) ?: { count -> "$count 位成员" }
@@ -5719,6 +5771,9 @@ class FlareStringsBuilder internal constructor() {
     var myQrCode: String
         get() = (values["myQrCode"] as? String) ?: "我的二维码"
         set(value) { values["myQrCode"] = value }
+    var momentActions: String
+        get() = (values["momentActions"] as? String) ?: "动态操作"
+        set(value) { values["momentActions"] = value }
     var momentReplyTo: String
         get() = (values["momentReplyTo"] as? String) ?: "回复"
         set(value) { values["momentReplyTo"] = value }
@@ -5738,6 +5793,9 @@ class FlareStringsBuilder internal constructor() {
         set(value) { values["settings"] = value }
 
     // 主题模式的三个选项，宿主的设置页画（`spec/theme-mode-vectors.json`）; en: "System" / "Light" / "Dark"
+    var meTheme: String
+        get() = (values["meTheme"] as? String) ?: "主题"
+        set(value) { values["meTheme"] = value }
     var themeSystem: String
         get() = (values["themeSystem"] as? String) ?: "跟随系统"
         set(value) { values["themeSystem"] = value }
@@ -6683,7 +6741,7 @@ class FlareStringsBuilder internal constructor() {
         set(value) { values["scanCodeExpired"] = value }
 
     var scanLoginRequired: String
-        get() = (values["scanLoginRequired"] as? String) ?: "登录后继续处理扫码结果"
+        get() = (values["scanLoginRequired"] as? String) ?: "登录后继续处理扫码请求"
         set(value) { values["scanLoginRequired"] = value }
 
     var scanForeignCode: String

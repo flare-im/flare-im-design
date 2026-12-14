@@ -93,7 +93,7 @@ public struct VoiceRecordingBarView: View {
                     Circle().fill(
                         LinearGradient(colors: [colors.primary, colors.primary.opacity(0.82)],
                                        startPoint: .topLeading, endPoint: .bottomTrailing))
-                    Image(systemName: flareIconSymbol("send")).font(.system(size: 18)).foregroundColor(.white)
+                    FlareIconImage(name: "send", size: 18).foregroundColor(.white)
                 }
                 .frame(width: 36, height: 36)
                 .flareTouchTarget()

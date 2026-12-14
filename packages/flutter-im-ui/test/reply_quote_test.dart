@@ -435,22 +435,22 @@ void main() {
       // the handle is that path's entrance, not a second implementation.
       final messages = thread(quoted: 'm0');
       final animated = await pumpAtBottom(tester, messages: messages);
-      expect(onScreen(tester, find.text('message m64')), isFalse);
-      expect(animated.scrollToMessage('m64'), isTrue);
+      expect(onScreen(tester, find.text('message m68')), isFalse);
+      expect(animated.scrollToMessage('m68'), isTrue);
       await tester.pump();
       expect(animated.scroll.position.isScrollingNotifier.value, isTrue);
       await tester.pumpAndSettle();
-      expect(onScreen(tester, find.text('message m64')), isTrue);
+      expect(onScreen(tester, find.text('message m68')), isTrue);
 
       final still = await pumpAtBottom(
         tester,
         messages: [...messages],
         reduceMotion: true,
       );
-      expect(still.scrollToMessage('m64'), isTrue);
+      expect(still.scrollToMessage('m68'), isTrue);
       await tester.pump();
       expect(still.scroll.position.isScrollingNotifier.value, isFalse);
-      expect(onScreen(tester, find.text('message m64')), isTrue);
+      expect(onScreen(tester, find.text('message m68')), isTrue);
     });
 
     testWidgets('scrollToMessage says no for a message that is not loaded, and '
@@ -555,14 +555,14 @@ void main() {
       tester,
     ) async {
       // Just above the rows in view at the newest message: built, not shown.
-      final messages = thread(quoted: 'm64');
+      final messages = thread(quoted: 'm68');
       final animated = await pumpAtBottom(tester, messages: messages);
-      expect(onScreen(tester, find.text('message m64')), isFalse);
+      expect(onScreen(tester, find.text('message m68')), isFalse);
       await tester.tap(find.text('the quote'));
       await tester.pump();
       expect(animated.scroll.position.isScrollingNotifier.value, isTrue);
       await tester.pumpAndSettle();
-      expect(onScreen(tester, find.text('message m64')), isTrue);
+      expect(onScreen(tester, find.text('message m68')), isTrue);
 
       final still = await pumpAtBottom(
         tester,
@@ -572,7 +572,7 @@ void main() {
       await tester.tap(find.text('the quote'));
       await tester.pump();
       expect(still.scroll.position.isScrollingNotifier.value, isFalse);
-      expect(onScreen(tester, find.text('message m64')), isTrue);
+      expect(onScreen(tester, find.text('message m68')), isTrue);
     });
   });
 }

@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const catalog = JSON.parse(readFileSync(new URL("../../spec/component-catalog.json", import.meta.url), "utf8"));
+const tokens = JSON.parse(readFileSync(new URL("../../tokens/tokens.json", import.meta.url), "utf8"));
+const desktopRowHeight = Number.parseFloat(tokens.sizes.layout.conversationRowDesktopHeight);
 
 for (const entry of catalog.components.filter(item => item.previewViewports.length > 1)) {
   test(`preview isolates each platform: ${entry.name}`, async ({ page }) => {
@@ -89,18 +91,34 @@ for (const brand of ["violet", "ocean", "forest", "sunset", "rose", "graphite"])
     for (const width of [240, 280, 320, 360]) {
       await page.goto(`/resources/conversation-regression?brand=${brand}&theme=${theme}&width=${width}`);
       const list = page.locator(".im-conv-list");
+      await list.waitFor();
       await expect(list.locator(".im-conv-item")).toHaveCount(8);
+      await expect(list).toHaveCSS("height", `${8 * desktopRowHeight}px`);
       await expect(list.getByText("999+", { exact: true })).toBeVisible();
       await expect(list.getByText("正在输入…", { exact: true })).toBeVisible();
       await expect(list.getByText("[发送失败]", { exact: true })).toBeVisible();
       await expect(list).not.toContainText("conversation.");
       const bounds = await list.locator(".im-conv-item").evaluateAll(rows => rows.map(row => {
-        const content = row.querySelector(".im-conv-item__body")!.getBoundingClientRect();
-        const meta = row.querySelector(".im-conv-item__meta")!.getBoundingClientRect();
+        const heading = row.querySelector(".im-conv-item__heading")!.getBoundingClientRect();
+        const time = row.querySelector(".im-conv-item__time")!.getBoundingClientRect();
         const title = row.querySelector(".im-conv-item__title")!.getBoundingClientRect();
-        return { overflow: row.scrollWidth - row.clientWidth, gap: meta.left - content.right, title: title.width };
+        const preview = row.querySelector(".im-conv-item__preview")!.getBoundingClientRect();
+        const unread = row.querySelector(".im-conv-item__unread-pill")?.getBoundingClientRect();
+        return {
+          height: row.getBoundingClientRect().height,
+          overflow: row.scrollWidth - row.clientWidth,
+          timeGap: time.left - heading.right,
+          unreadGap: unread && unread.left - preview.right,
+          title: title.width,
+        };
       }));
-      for (const bound of bounds) { expect(bound.overflow).toBeLessThanOrEqual(1); expect(bound.gap).toBeGreaterThanOrEqual(7); expect(bound.title).toBeGreaterThan(20); }
+      for (const bound of bounds) {
+        expect(bound.height).toBe(desktopRowHeight);
+        expect(bound.overflow).toBeLessThanOrEqual(1);
+        expect(bound.timeGap).toBeGreaterThanOrEqual(7);
+        if (bound.unreadGap !== undefined) expect(bound.unreadGap).toBeGreaterThanOrEqual(7);
+        expect(bound.title).toBeGreaterThan(20);
+      }
       const contrastRatios = await list.locator(".im-conv-item__title, .im-conv-item__preview, .im-conv-item__time, .im-conv-item__prefix, .im-conv-item__unread-pill").evaluateAll(nodes => {
         const rgba = (value: string) => value.match(/[\d.]+/g)!.map(Number);
         const luminance = (rgb: number[]) => rgb.slice(0, 3).map(v => {

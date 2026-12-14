@@ -17,7 +17,6 @@ import {
 } from "../../shared/contracts/conversation-header";
 import { flareIcons, type FlareIconName } from "../../shared/icons";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
-import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareActionMenu from "../general/FlareActionMenu.vue";
 import type { FlareActionItem } from "../../shared/contracts/action-menu";
@@ -43,7 +42,8 @@ const emit = defineEmits<{
 
 const { t } = useFlareI18n();
 const { isH5 } = useFlareAdaptiveSafe();
-const glyphSize = computed(() => isH5.value ? "lg" : "md");
+// The prototype's header keys carry 20 glyphs on every width: 44 keys on a phone, 38×36 keys under a pointer.
+const glyphSize = "md";
 const instance = getCurrentInstance();
 const rootRef = ref<HTMLElement | null>(null);
 // 返回先退这一页里最上面的上下文层(多选),第二下才离开会话 —— 主流 IM 选择态下头部的前导
@@ -108,13 +108,13 @@ const overflowActions = computed(() => [
   ...resolvedActions.value.filter((action) => action.placement === "overflow"),
 ]);
 
+// The note after the title (prototype: "5 人" inline): typing, the host's subtitle or a group's member count.
 const subtitle = computed(() => {
   if (props.identity.typingText?.trim()) return props.identity.typingText.trim();
   if (props.identity.subtitle?.trim()) return props.identity.subtitle.trim();
   if ((props.identity.kind === "group" || props.identity.kind === "channel") && props.identity.memberCount != null) {
     return t("conversationHeader.members", { count: props.identity.memberCount });
   }
-  if (props.identity.presence) return t(`chat.${props.identity.presence}`);
   return "";
 });
 
@@ -237,47 +237,24 @@ onBeforeUnmount(() => observer?.disconnect());
           data-header-action="identity"
           @click="selectAction(identityAction.id, [identityAction])"
         >
-          <FlareAvatar
-            :user-id="identity.id"
-            :display-name="identity.title"
-            :avatar-url="identity.avatarUrl"
-            :presence="identity.presence"
-            :size="compact ? 36 : 40"
-          />
           <span class="flare-conversation-header__copy">
             <span class="flare-conversation-header__title">{{ identity.title }}</span>
             <span
               v-if="subtitle"
               class="flare-conversation-header__subtitle"
-              :class="{
-                'is-online': identity.presence === 'online' && !identity.typingText,
-                'is-typing': Boolean(identity.typingText),
-              }"
-            >
-              {{ subtitle }}
-            </span>
+              :class="{ 'is-typing': Boolean(identity.typingText) }"
+            >{{ subtitle }}</span>
           </span>
         </button>
         <template v-else>
-          <FlareAvatar
-            :user-id="identity.id"
-            :display-name="identity.title"
-            :avatar-url="identity.avatarUrl"
-            :presence="identity.presence"
-            :size="compact ? 36 : 40"
-          />
           <div class="flare-conversation-header__copy">
+            <!-- The heading names the conversation; the member count or typing line sits beside it, not in it. -->
             <h2 class="flare-conversation-header__title">{{ identity.title }}</h2>
-            <p
+            <span
               v-if="subtitle"
               class="flare-conversation-header__subtitle"
-              :class="{
-                'is-online': identity.presence === 'online' && !identity.typingText,
-                'is-typing': Boolean(identity.typingText),
-              }"
-            >
-              {{ subtitle }}
-            </p>
+              :class="{ 'is-typing': Boolean(identity.typingText) }"
+            >{{ subtitle }}</span>
           </div>
         </template>
       </slot>
@@ -362,182 +339,4 @@ onBeforeUnmount(() => observer?.disconnect());
   </header>
 </template>
 
-<style scoped>
-.flare-conversation-header {
-  display: flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-sm);
-  box-sizing: border-box;
-  min-width: 0;
-  /* 三端(iOS/Android/Flutter)都是固定 headerHeight + bgPrimary + 实色 borderPrimary;
-     这里原来是 min-height + bgSecondary + 72% 稀释的分隔线,是四端唯一不同的那一份。 */
-  height: var(--flare-size-layout-header-height);
-  padding-inline: var(--flare-size-spacing-lg);
-  color: var(--flare-color-text-primary);
-  background: var(--flare-color-bg-primary);
-  border-bottom: 1px solid var(--flare-color-border-primary);
-}
-
-.flare-conversation-header__identity {
-  display: flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-2sm);
-  flex: 1;
-  min-width: 0;
-}
-
-.flare-conversation-header__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.flare-conversation-header__identity-action {
-  display: flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-2sm);
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  margin-inline-start: -6px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--flare-size-radius-md);
-  color: inherit;
-  background: transparent;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--flare-transition-fast);
-}
-
-.flare-conversation-header__identity-action:hover:not(:disabled) {
-  background: var(--flare-color-bg-hover);
-}
-
-.flare-conversation-header__identity-action:active:not(:disabled) {
-  background: var(--flare-color-bg-selected);
-}
-
-.flare-conversation-header__identity-action:focus-visible {
-  outline: 2px solid var(--flare-color-border-selected);
-  outline-offset: 2px;
-}
-
-.flare-conversation-header__identity-action:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.flare-conversation-header__title,
-.flare-conversation-header__subtitle {
-  display: block;
-  overflow: hidden;
-  margin: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.flare-conversation-header__title {
-  color: var(--flare-component-chat-hdr-title);
-  font-size: var(--flare-size-font-size-2xl);
-  font-weight: var(--flare-size-font-weight-semibold);
-  line-height: 1.3;
-  letter-spacing: 0;
-}
-
-.flare-conversation-header__subtitle {
-  color: var(--flare-color-text-tertiary);
-  font-size: var(--flare-size-font-size-sm);
-  line-height: 1.35;
-}
-
-.flare-conversation-header__subtitle.is-online,
-.flare-conversation-header__subtitle.is-typing {
-  color: var(--flare-color-success-text);
-}
-
-.flare-conversation-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-}
-
-.flare-conversation-header__icon-button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: var(--flare-size-layout-touch-target);
-  height: var(--flare-size-layout-touch-target);
-  padding: 0;
-  border: 0;
-  border-radius: var(--flare-size-radius-md);
-  color: var(--flare-color-text-secondary);
-  background: transparent;
-  cursor: pointer;
-  transition: color var(--flare-transition-fast), background-color var(--flare-transition-fast);
-}
-
-@media (hover: hover) {
-  .flare-conversation-header__icon-button:hover:not(:disabled) {
-    color: var(--flare-color-primary-text);
-    background: var(--flare-color-bg-hover);
-  }
-}
-
-.flare-conversation-header__icon-button.is-pressed {
-  color: var(--flare-color-primary-text);
-  background: var(--flare-color-bg-selected);
-}
-
-.flare-conversation-header__icon-button:focus-visible {
-  outline: 2px solid var(--flare-color-border-selected);
-  outline-offset: 2px;
-}
-
-.flare-conversation-header__icon-button:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.flare-conversation-header__badge {
-  position: absolute;
-  top: 2px;
-  right: 1px;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 3px;
-  border: 2px solid var(--flare-color-bg-secondary);
-  border-radius: var(--flare-size-radius-full);
-  color: #ffffff;
-  background: var(--flare-color-error);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 11px;
-}
-
-/* 和 FlareSettingsRow 的红点同一画法，贴在图标右上角。 */
-.flare-conversation-header__dot {
-  position: absolute;
-  top: var(--flare-size-spacing-sm);
-  inset-inline-end: var(--flare-size-spacing-sm);
-  width: var(--flare-size-spacing-sm);
-  height: var(--flare-size-spacing-sm);
-  border-radius: var(--flare-size-radius-full);
-  background: var(--flare-color-error);
-}
-
-.flare-conversation-header--compact {
-  gap: 4px;
-  padding-inline: var(--flare-size-spacing-sm);
-}
-
-.flare-conversation-header--compact:not(.flare-conversation-header--phone) .flare-conversation-header__icon-button {
-  width: var(--flare-size-layout-touch-target-min);
-  height: var(--flare-size-layout-touch-target-min);
-}
-</style>
+<style scoped src="./conversation-header.css"></style>

@@ -160,6 +160,7 @@ class FlareStrings {
     this.typingOne = _typingOne,
     this.typingMany = _typingMany,
     this.newMessages = _newMessages,
+    this.unreadDivider = '以下是新消息',
     // en: Back to latest
     this.scrollToLatest = '回到最新',
     // 名片 / 群通话
@@ -500,7 +501,7 @@ class FlareStrings {
     // en: Send voice message
     this.voiceRecordingSend = '发送语音',
     this.conversationRowDraft = '[草稿] ',
-    this.conversationRowMention = '[@我] ',
+    this.conversationRowMention = '[有人@我] ',
     this.createPoll = '发起投票',
     this.pollQuestionHint = '请输入问题',
     this.pollOptionHint = _pollOptionHint,
@@ -542,6 +543,9 @@ class FlareStrings {
     this.recent = '最近',
     this.searchEmoji = '搜索表情',
     this.emojiRecent = '最近使用',
+    this.emojiAll = '全部表情',
+    this.emojiPanelCollapse = '收起面板',
+    this.emojiSearchResults = '搜索结果',
     this.stickerTapToSend = '点按即发送',
     this.noMatchingEmoji = '没有匹配的表情',
     this.emptyStickerPack = '该表情包暂无贴纸',
@@ -708,13 +712,6 @@ class FlareStrings {
     this.searchIdleHint = '输入关键词或选择类型',
     // en: Searching…
     this.searchPanelSearching = '正在搜索…',
-    // 最近搜索（FlareRecentSearches）
-    // en: Recent searches
-    this.recentSearchesTitle = '最近搜索',
-    // en: Clear
-    this.recentSearchesClear = '清除',
-    // en: Clear recent searches
-    this.recentSearchesClearLabel = '清除最近搜索',
     this.permissionDismiss = '知道了',
     // 权限提示的轻询问（FlarePermissionPrompt(softAsk: true)）
     this.permissionNotNow = '以后再说',
@@ -756,6 +753,7 @@ class FlareStrings {
     this.composerVoiceInput = '语音',
     this.composerRichText = '富文本',
     this.composerMore = '更多功能',
+    this.composerToolsTitle = '聊天工具',
     this.composerExpandInput = '展开输入',
     this.composerCollapseInput = '缩小输入框',
     // InlineVoice（录音条）
@@ -1119,7 +1117,7 @@ class FlareStrings {
     this.conversationWorkspaceListFailure = '会话列表加载失败',
     this.conversationWorkspaceChatFailure = '消息加载失败',
     this.conversationWorkspaceDetailFailure = '详情加载失败',
-    this.conversationWorkspaceListLoading = '正在加载会话列表',
+    this.conversationWorkspaceListLoading = '正在读取消息',
     this.conversationWorkspaceChatLoading = '正在加载消息',
     this.conversationWorkspaceDetailLoading = '正在加载详情',
     // General: SearchDateRangeFilter / StorageUsage / ScreenShare
@@ -1129,13 +1127,13 @@ class FlareStrings {
     this.searchDateRangeFilterUnlimited = '不限时间',
     this.searchDateRangeFilterInvalid = '起始日期不能晚于结束日期',
     this.inviteCodeLabel = '邀请码',
-    this.inviteCodePlaceholder = '请输入邀请码',
+    this.inviteCodePlaceholder = '输入邀请码',
     this.inviteCodeOptional = '选填',
-    this.inviteCodeChecking = '正在校验邀请码…',
+    this.inviteCodeChecking = '正在检查邀请码…',
     this.inviteCodeValid = '邀请码可用',
-    this.inviteCodeInviter = '邀请人：{name}',
-    this.inviteCodeInvalid = '邀请码无效',
-    this.inviteCodeScan = '扫码填入邀请码',
+    this.inviteCodeInviter = '{name} 邀请你加入',
+    this.inviteCodeInvalid = '未能确认邀请码，请核对后提交。',
+    this.inviteCodeScan = '扫描邀请码',
     this.myInviteTitle = '我的邀请',
     this.myInviteCodeLabel = '我的邀请码',
     this.myInviteCodeUnavailable = '邀请码暂不可用',
@@ -1214,7 +1212,7 @@ class FlareStrings {
     // en: Add to list
     this.momentsVisibilityRuleListAdd = '添加到名单',
     // en: Search messages
-    this.conversationHeaderSearch = '搜索消息',
+    this.conversationHeaderSearch = '查找聊天记录',
     // en: Start audio call
     this.conversationHeaderAudioCall = '发起语音通话',
     // en: Start video call
@@ -1224,7 +1222,7 @@ class FlareStrings {
     // en: Share conversation
     this.conversationHeaderShare = '分享会话',
     // en: Details
-    this.conversationHeaderDetails = '会话详情',
+    this.conversationHeaderDetails = '聊天详情',
     // en: {count} members
     this.conversationHeaderMemberCount = _conversationHeaderMemberCount,
     // en: Online
@@ -1246,7 +1244,7 @@ class FlareStrings {
     // en: Connection lost. Reconnecting…
     this.connectionReconnecting = '连接已断开，正在重连…',
     // en: No network. Reconnects when it is back.
-    this.connectionWaitingForNetwork = '网络不可用，恢复后会自动重连',
+    this.connectionWaitingForNetwork = '离线中 · 显示本机消息',
     // en: Service temporarily unavailable. Recovering…
     this.connectionServiceUnavailable = '服务暂时不可用，正在自动恢复…',
     // en: Signed in on another device
@@ -1260,7 +1258,7 @@ class FlareStrings {
     // en: Retrying in {seconds}s
     this.connectionRetryIn = _connectionRetryIn,
     // en: Retry now
-    this.connectionRetry = '立即重试',
+    this.connectionRetry = '重连',
     // en: Sign in again
     this.connectionSignIn = '重新登录',
     // en: Update now
@@ -1585,7 +1583,7 @@ class FlareStrings {
     this.scanSaveCode = '保存二维码',
     this.scanShareCode = '分享二维码',
     this.scanCodeExpired = '二维码已过期，请刷新',
-    this.scanLoginRequired = '登录后继续处理扫码结果',
+    this.scanLoginRequired = '登录后继续处理扫码请求',
     this.scanForeignCode = '这是其他应用或环境的二维码',
     this.scanText = '二维码内容',
     this.scanExternalLink = '外部链接',
@@ -1764,6 +1762,7 @@ class FlareStrings {
   final String Function(String name) typingOne;
   final String Function(int count) typingMany;
   final String Function(int count) newMessages;
+  final String unreadDivider;
 
   // en: Back to latest
   /// The timeline's go-to-newest control (`FlareScrollToLatest`).
@@ -2184,6 +2183,9 @@ class FlareStrings {
   final String recent;
   final String searchEmoji;
   final String emojiRecent;
+  final String emojiAll;
+  final String emojiPanelCollapse;
+  final String emojiSearchResults;
   final String stickerTapToSend;
   final String noMatchingEmoji;
   final String emptyStickerPack;
@@ -2362,13 +2364,6 @@ class FlareStrings {
   // en: Searching…
   /// A search panel's first search is running and has nothing to show yet.
   final String searchPanelSearching;
-  // 最近搜索（FlareRecentSearches）
-  // en: Recent searches
-  final String recentSearchesTitle;
-  // en: Clear
-  final String recentSearchesClear;
-  // en: Clear recent searches
-  final String recentSearchesClearLabel;
   final String permissionDismiss;
   // 权限提示的轻询问（FlarePermissionPrompt(softAsk: true)）
   final String permissionNotNow;
@@ -2415,6 +2410,7 @@ class FlareStrings {
   final String composerVoiceInput;
   final String composerRichText;
   final String composerMore;
+  final String composerToolsTitle;
   final String composerExpandInput;
   final String composerCollapseInput;
   // InlineVoice（录音条）
@@ -3431,6 +3427,7 @@ class FlareStrings {
     String Function(String name)? typingOne,
     String Function(int count)? typingMany,
     String Function(int count)? newMessages,
+    String? unreadDivider,
     String? scrollToLatest,
     String? sendMessage,
     String? groupCall,
@@ -3787,6 +3784,9 @@ class FlareStrings {
     String? recent,
     String? searchEmoji,
     String? emojiRecent,
+    String? emojiAll,
+    String? emojiPanelCollapse,
+    String? emojiSearchResults,
     String? stickerTapToSend,
     String? noMatchingEmoji,
     String? emptyStickerPack,
@@ -3932,9 +3932,6 @@ class FlareStrings {
     String? timeRange,
     String? searchIdleHint,
     String? searchPanelSearching,
-    String? recentSearchesTitle,
-    String? recentSearchesClear,
-    String? recentSearchesClearLabel,
     String? permissionDismiss,
     String? permissionNotNow,
     String? permissionSoftAskNotificationsTitle,
@@ -3973,6 +3970,7 @@ class FlareStrings {
     String? composerVoiceInput,
     String? composerRichText,
     String? composerMore,
+    String? composerToolsTitle,
     String? composerExpandInput,
     String? composerCollapseInput,
     String? inlineVoiceMicrophoneUnavailable,
@@ -4656,6 +4654,7 @@ class FlareStrings {
       typingOne: typingOne ?? this.typingOne,
       typingMany: typingMany ?? this.typingMany,
       newMessages: newMessages ?? this.newMessages,
+      unreadDivider: unreadDivider ?? this.unreadDivider,
       scrollToLatest: scrollToLatest ?? this.scrollToLatest,
       sendMessage: sendMessage ?? this.sendMessage,
       groupCall: groupCall ?? this.groupCall,
@@ -5012,6 +5011,9 @@ class FlareStrings {
       recent: recent ?? this.recent,
       searchEmoji: searchEmoji ?? this.searchEmoji,
       emojiRecent: emojiRecent ?? this.emojiRecent,
+      emojiAll: emojiAll ?? this.emojiAll,
+      emojiPanelCollapse: emojiPanelCollapse ?? this.emojiPanelCollapse,
+      emojiSearchResults: emojiSearchResults ?? this.emojiSearchResults,
       stickerTapToSend: stickerTapToSend ?? this.stickerTapToSend,
       noMatchingEmoji: noMatchingEmoji ?? this.noMatchingEmoji,
       emptyStickerPack: emptyStickerPack ?? this.emptyStickerPack,
@@ -5157,9 +5159,6 @@ class FlareStrings {
       timeRange: timeRange ?? this.timeRange,
       searchIdleHint: searchIdleHint ?? this.searchIdleHint,
       searchPanelSearching: searchPanelSearching ?? this.searchPanelSearching,
-      recentSearchesTitle: recentSearchesTitle ?? this.recentSearchesTitle,
-      recentSearchesClear: recentSearchesClear ?? this.recentSearchesClear,
-      recentSearchesClearLabel: recentSearchesClearLabel ?? this.recentSearchesClearLabel,
       permissionDismiss: permissionDismiss ?? this.permissionDismiss,
       permissionNotNow: permissionNotNow ?? this.permissionNotNow,
       permissionSoftAskNotificationsTitle: permissionSoftAskNotificationsTitle ?? this.permissionSoftAskNotificationsTitle,
@@ -5198,6 +5197,7 @@ class FlareStrings {
       composerVoiceInput: composerVoiceInput ?? this.composerVoiceInput,
       composerRichText: composerRichText ?? this.composerRichText,
       composerMore: composerMore ?? this.composerMore,
+      composerToolsTitle: composerToolsTitle ?? this.composerToolsTitle,
       composerExpandInput: composerExpandInput ?? this.composerExpandInput,
       composerCollapseInput: composerCollapseInput ?? this.composerCollapseInput,
       inlineVoiceMicrophoneUnavailable: inlineVoiceMicrophoneUnavailable ?? this.inlineVoiceMicrophoneUnavailable,

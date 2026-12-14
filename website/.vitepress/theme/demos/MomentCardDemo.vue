@@ -39,7 +39,7 @@ function toggleLike(m) {
   <DemoStage>
     <div class="feed">
       <FlareButton size="sm" variant="secondary" :label="detail ? '切换卡片' : '切换详情'" @click="detail = !detail" />
-      <!-- The second card is your own, so it offers 删除 — the widest the popover ever gets. -->
+      <!-- Like and comment stay in the post. Only the second card offers Delete in More. -->
       <FlareMomentCard
         v-for="m in state.feed" :key="m.id" :moment="m" :appearance="detail ? 'detail' : 'card'" :can-delete="m.id === '2'"
         @like="toggleLike(m)" @comment="() => {}" @open-image="() => {}" @delete="() => {}"

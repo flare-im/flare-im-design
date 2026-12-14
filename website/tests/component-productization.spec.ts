@@ -89,8 +89,18 @@ test("ConversationHeader exposes identity, capability filtering, Plus and respon
   const preview = await openComponent(page, "conversation-header");
   const live = previewFrame(preview);
   const header = live.locator(".flare-conversation-header");
-  await expect(header.getByRole("heading", { name: "Product room" })).toBeVisible();
-  await expect(header.locator(".im-avatar")).toBeVisible();
+  await header.waitFor();
+  const title = header.getByRole("heading", { name: "Product room", exact: true });
+  await expect(title).toBeVisible();
+  await expect(header.locator(".im-avatar")).toHaveCount(0);
+  const members = header.locator(".flare-conversation-header__subtitle");
+  await expect(members).toHaveText("18 members");
+  await expect(members).toHaveCSS("font-size", "13px");
+  await expect(members).toHaveCSS("margin-inline-start", "8px");
+  const titleBox = (await title.boundingBox())!;
+  const membersBox = (await members.boundingBox())!;
+  expect(membersBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
+  expect(membersBox.y).toBeLessThan(titleBox.y + titleBox.height);
   await expect(header.locator('[data-header-action="search"]')).toBeVisible();
   await expect(header.locator('[data-header-action="audioCall"]')).toHaveCount(0);
 
@@ -106,13 +116,15 @@ test("ConversationHeader exposes identity, capability filtering, Plus and respon
   // Details is the only overflow action here, so the More button performs it instead of opening a one-item menu.
   await expect(header.locator('[data-header-menu="more"]')).toHaveCount(0);
   const details = header.locator('[data-header-action="details"]');
-  await expect(details).toHaveAttribute("aria-label", "Details");
+  await expect(details).toHaveAttribute("aria-label", "Chat details");
   await details.click();
   await expect(live.getByRole("status")).toContainText("Conversation details");
 
   await preview.getByRole("button", { name: "Mobile" }).click();
   await expect(live.locator(".component-preview__viewport")).toHaveClass(/is-mobile/);
-  await expect(header.getByRole("heading", { name: "Product room" })).toBeVisible();
+  await expect(title).toBeVisible();
+  await expect(header.locator(".im-avatar")).toHaveCount(0);
+  await expect(members).toHaveText("18 members");
   expect(await header.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 

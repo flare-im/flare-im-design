@@ -282,7 +282,7 @@ public struct GroupPermissionMatrixView: View {
             head(colors)
             ForEach(Array(rows.enumerated()), id: \.element.key) { index, row in
                 if index > 0 {
-                    Rectangle().fill(colors.borderSecondary).frame(height: 1)
+                    FlareHairline()
                 }
                 rowView(row, colors: colors)
             }

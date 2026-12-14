@@ -4,13 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,7 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
-import kotlin.math.roundToInt
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** Presence state shown as a corner dot on [Avatar]. */
 enum class FlarePresence { Online, Offline, Busy, Away }
@@ -58,7 +53,7 @@ fun Avatar(
     presence: FlarePresence? = null,
     image: (@Composable () -> Unit)? = null,
     avatarUrl: String? = null,
-    /** A group's avatar: a people mark in the corner, in place of the presence dot a group never has (Vue `group`). */
+    /** A group's avatar: a rounded square without a presence indicator. */
     group: Boolean = false,
 ) {
     val colors = flareColors()
@@ -68,7 +63,7 @@ fun Avatar(
     val tint = seedTint(displayName.ifEmpty { userId })
     Box(contentAlignment = Alignment.BottomEnd, modifier = Modifier.size(size)) {
         Box(
-            modifier = Modifier.size(size).clip(CircleShape).background(tint.first),
+            modifier = Modifier.size(size).clip(if (group) RoundedCornerShape(FlareSizes.radiusXl) else CircleShape).background(tint.first),
             contentAlignment = Alignment.Center,
         ) {
             val initialsText: @Composable () -> Unit = {
@@ -92,29 +87,7 @@ fun Avatar(
                 AvatarSource.Initials -> initialsText()
             }
         }
-        if (group) {
-            // The avatar's palette inverted, ringed in the surface colour so it stands off any tint or photo; the filled
-            // two-person glyph, since an outlined one at this size is a smudge.
-            val mark = (size.value * 0.45f).roundToInt().dp
-            Box(
-                Modifier
-                    .offset(3.dp, 3.dp)
-                    .size(mark)
-                    .clip(CircleShape)
-                    .background(colors.bgPrimary)
-                    .padding(2.dp)
-                    .clip(CircleShape)
-                    .background(tint.second),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Filled.People,
-                    contentDescription = flareStrings().displayNameGroup,
-                    tint = tint.first,
-                    modifier = Modifier.size((mark.value * 0.5f).roundToInt().dp),
-                )
-            }
-        } else if (presence != null) {
+        if (!group && presence != null) {
             Box(
                 Modifier
                     .size(size * 0.28f)

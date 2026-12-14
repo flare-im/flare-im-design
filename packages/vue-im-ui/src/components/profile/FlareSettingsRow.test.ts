@@ -94,6 +94,17 @@ describe('shared settings row', () => {
     expect(row.find('.flare-settings__badge').exists()).toBe(false);
     row.unmount();
   });
+  it('draws a tinted tile, a second line and a centred danger key on request', () => {
+    const tiled = mount(Row, { props: { item: { key: 'groups', label: '群聊', icon: 'people', tile: true, sub: '位置 · 使用时' } } });
+    expect(tiled.get('.flare-icon-tile').attributes('data-tile-tone')).toBe('green');
+    expect(tiled.find('.flare-settings__ico').exists()).toBe(false);
+    expect(tiled.get('.flare-settings__sub').text()).toBe('位置 · 使用时');
+    const centered = mount(Row, { props: { item: { key: 'logout', label: '退出登录', icon: 'logout', kind: 'action' as const, danger: true, centered: true, detail: 'x' } } });
+    expect(centered.classes()).toContain('is-centered');
+    expect(centered.find('.flare-settings__ico').exists()).toBe(false);
+    expect(centered.find('.flare-settings__detail').exists()).toBe(false);
+    tiled.unmount(); centered.unmount();
+  });
   it('keeps a number the count badge, and draws no dot without a badge or on a toggle', () => {
     const counted = mount(Row, { props: { item: { key: 'requests', label: '新朋友', kind: 'navigation' as const, badge: 3 } } });
     expect(counted.get('.flare-settings__badge').text()).toBe('3');

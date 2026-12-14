@@ -10,7 +10,7 @@ import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 // — so it is drawn the same way, and only colour says which one sends: the
 // brand at rest against the row, faded while there is nothing to send. That is
 // also what EnhancedComposer's own send key does, and the two must not drift.
-const props = defineProps<{ active: boolean; label?: string; glyphSize?: "md" | "lg" }>();
+const props = defineProps<{ active: boolean; label?: string }>();
 const { t } = useFlareI18n();
 const strings = computed(() => ({
   label: props.label ?? t("common.send"),
@@ -23,7 +23,7 @@ function click() {
 
 <template>
   <button class="flare-send" :class="{ active }" :disabled="!active" @click="click" :aria-label="strings.label">
-    <FlareIcon name="send" :size="glyphSize ?? 'md'" />
+    <FlareIcon name="send" size="md" />
   </button>
 </template>
 
@@ -39,7 +39,7 @@ function click() {
   place-items: center;
   background: transparent;
   color: var(--flare-color-primary-text);
-  opacity: 0.38;
+  opacity: var(--flare-opacity-send-disabled);
   cursor: not-allowed;
   transition: opacity 0.15s;
 }

@@ -1,6 +1,7 @@
 export { default as FlareUiProvider } from "../design-system/provider/FlareUiProvider.vue";
 export { default as FlarePluginScreen } from "./layout/FlarePluginScreen.vue";
 export { default as FlareSectionTitle } from "./layout/FlareSectionTitle.vue";
+export { default as FlareSettingsNotice } from "./layout/FlareSettingsNotice.vue";
 export { default as FlareAmount } from "./data/FlareAmount.vue";
 export { default as FlareAmountInput } from "./form/FlareAmountInput.vue";
 export { default as FlareListRow } from "./data/FlareListRow.vue";
@@ -73,6 +74,8 @@ export { default as FlareContactDetail } from "./contacts/FlareContactDetail.vue
 export { default as FlareNewFriendRequests } from "./contacts/FlareNewFriendRequests.vue";
 export { default as FlareGroupList } from "./contacts/FlareGroupList.vue";
 export { default as FlareProfilePanel } from "./profile/FlareProfilePanel.vue";
+export { default as FlareProfileOverview } from "./profile/FlareProfileOverview.vue";
+export { default as FlareQuickTiles } from "./profile/FlareQuickTiles.vue";
 export { default as FlareProfileEditor } from "./profile/FlareProfileEditor.vue";
 export { default as FlareSettingsList } from "./profile/FlareSettingsList.vue";
 export { default as FlareVersionPanel } from "./profile/FlareVersionPanel.vue";
@@ -223,6 +226,7 @@ export { default as FlareButton } from "./general/FlareButton.vue";
 export { default as FlareAdminBackButton } from "./data/FlareAdminBackButton.vue";
 export { default as FlareIconButton } from "./general/FlareIconButton.vue";
 export { default as FlareIcon } from "./general/FlareIcon.vue";
+export { default as FlareIconTile } from "./general/FlareIconTile.vue";
 export { default as FlareImageUploadSlot } from "./media/FlareImageUploadSlot.vue";
 export { default as FlareFileUpload } from "./media/FlareFileUpload.vue";
 export { default as FlareMediaUpload } from "./media/FlareMediaUpload.vue";
@@ -239,7 +243,9 @@ export {
   flareIconNames,
   flareIconNameOrFallback,
   FLARE_ICON_FALLBACK,
+  flareTileTone,
   type FlareIconName,
+  type FlareTileTone,
 } from "../shared/icons";
 export { default as FlareFormField } from "./form/FlareFormField.vue";
 export { default as FlareInviteCodeField } from "./form/FlareInviteCodeField.vue";
@@ -302,7 +308,6 @@ export { default as FlareMentionPicker } from "./composer/FlareMentionPicker.vue
 export { default as FlareTransferProgress } from "./media/FlareTransferProgress.vue";
 
 export { default as FlareSearchPanel } from "./general/FlareSearchPanel.vue";
-export { default as FlareRecentSearches } from "./general/FlareRecentSearches.vue";
 export { default as FlareCommandPalette } from "./general/FlareCommandPalette.vue";
 export type {
   FlareCommandPaletteCommand,

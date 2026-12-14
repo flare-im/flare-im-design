@@ -66,7 +66,7 @@ class ForwardPickerLayoutInteractionTest {
         assertTrue(heightDp(strings.send) > 0.dp)
         // Header + search + a 300 dp list + footer is well under 640: the list wraps, it does not fill the host.
         assertTrue("the list stretched to the host", bottomDp(strings.send) < 520.dp)
-        // Ten rows of 52 dp do not fit the 300 dp list, so the last one is scrolled out of view.
+        // Ten rows of 54 dp do not fit the 300 dp list, so the last one is scrolled out of view.
         compose.onNodeWithText("会话 1").assertIsDisplayed()
         compose.onNodeWithText("会话 10").assertIsNotDisplayed()
     }
@@ -81,13 +81,13 @@ class ForwardPickerLayoutInteractionTest {
         compose.onNodeWithText(strings.send).assertIsDisplayed()
     }
 
-    @Test fun onAnOverlayThePickerDropsItsCardAndCloseControl() {
+    @Test fun onAnOverlayThePickerFillsTheWidthAndOwnsTheCloseControl() {
         host(300.dp) {
             CompositionLocalProvider(LocalFlareOverlaySurface provides FlareOverlaySurfaceKind.Sheet) {
                 ForwardPicker(targets = targets, onClose = {})
             }
         }
-        compose.onNodeWithContentDescription(strings.close).assertDoesNotExist()
+        compose.onNodeWithContentDescription(strings.close).assertIsDisplayed()
         compose.onNodeWithText(strings.send).assertIsDisplayed()
         // The overlay supplies the surface, so the picker spans the 400 dp host instead of sitting in a 340 dp
         // card: the end-aligned Send reaches past where the card would have ended.

@@ -50,6 +50,27 @@ describe("AudioView", () => {
     expect(wrapper.findComponent(FlareVoicePlayer).props("durationLabel")).toBe("0:03");
   });
 
+  it("keeps the waveform progress while paused and restores the resting bars at the end", async () => {
+    const wrapper = mountAudio({ contentType: "audio", audio: { url: "https://example.com/voice.webm", durationMs: 8000 } });
+    await flushPromises();
+    const audio = wrapper.get<HTMLAudioElement>("audio");
+    const wave = wrapper.get(".flare-voice-player__wave");
+    expect(wave.classes()).not.toContain("has-progress");
+    await audio.trigger("play");
+    audio.element.currentTime = 0.08;
+    await audio.trigger("timeupdate");
+    expect(wave.findAll(".is-filled")).toHaveLength(1);
+    audio.element.currentTime = 4;
+    await audio.trigger("timeupdate");
+    expect(wave.classes()).toContain("has-progress");
+    expect(wave.findAll(".is-filled")).toHaveLength(wave.findAll("i").length / 2);
+    await audio.trigger("pause");
+    expect(wave.classes()).toContain("has-progress");
+    await audio.trigger("ended");
+    expect(wave.classes()).not.toContain("has-progress");
+    expect(wave.find(".is-filled").exists()).toBe(false);
+  });
+
   // P6-6: speed cycles 1× → 1.5× → 2× → 1× on the audio element; dragging the wave seeks on release.
   it("cycles the playback speed and seeks where a drag along the wave ends", async () => {
     const wrapper = mountAudio({ contentType: "audio", audio: { url: "https://example.com/voice.webm", durationMs: 20000 } });

@@ -221,12 +221,14 @@ watch(
     <VideoPlayerModal
       v-model:show="previewOpen"
       :video-src="videoUrl"
+      :loading="resolvedVideo.loading.value"
       :poster="displayPosterUrl"
       :title="title"
       :downloading="mediaState === 'downloading'"
       :saved="saved"
       v-on="playerListeners"
       @load-error="resolvedVideo.fallbackFromLocal"
+      @retry="resolvedVideo.retry"
     />
   </div>
 </template>

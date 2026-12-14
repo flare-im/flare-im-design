@@ -1,3 +1,5 @@
+import type { FlareConnectionPhase } from "./connectionNotice";
+
 /**
  * The network and line diagnostics page: what a person, or the support desk reading over their shoulder, sees
  * about the access directory. The host hands in what `access.getStatus` and `access.listAccessPoints` return; these
@@ -30,10 +32,12 @@ export interface FlareAccessRecovering {
 
 /** What `access.getStatus` returns, as far as the page reads it. The SDK's result fits as it arrives. */
 export interface FlareAccessStatus {
+  /** Live Core phase, independent of the last selected line in the directory. */
+  connectionPhase?: FlareConnectionPhase;
   /** The directory holds a usable manifest. */
   loaded: boolean;
   serial?: number | null;
-  /** seed, https:<mirror base>, wellKnown:<apId>, recovery, development or none. */
+  /** A source label such as seed, https:<host>, wellKnown, recovery or development. */
   source?: string | null;
   /** Past its expiry: still connectable. */
   stale?: boolean;
@@ -174,10 +178,15 @@ export function flareAccessProtocolLabel(protocol: string | null | undefined): s
 export function flareAccessSource(source: string | null | undefined): FlareAccessSource {
   if (source === null || source === undefined || source === "none") return { kind: "none", detail: null };
   if (source === "seed" || source === "recovery" || source === "development") return { kind: source, detail: null };
+  if (source === "https") return { kind: "mirror", detail: null };
+  if (source === "wellKnown") return { kind: "wellKnown", detail: null };
   if (source.startsWith("https:")) {
-    const base = source.slice("https:".length);
-    const authority = base.slice(base.indexOf("://") + 3);
-    return { kind: "mirror", detail: authority.split("/")[0] };
+    const host = source.slice("https:".length).replace(/^https:\/\//, "");
+    try {
+      return { kind: "mirror", detail: new URL(`https://${host}`).host };
+    } catch {
+      return { kind: "mirror", detail: null };
+    }
   }
   if (source.startsWith("wellKnown:")) return { kind: "wellKnown", detail: source.slice("wellKnown:".length) };
   return { kind: "unknown", detail: source };
@@ -224,14 +233,16 @@ function regionsOf(accessPoints: readonly FlareAccessPoint[]): FlareAccessRegion
 
 function noticesOf(status: FlareAccessStatus, state: FlareAccessDiagnosticsState, warnings: FlareAccessNotice[]): FlareAccessNotice[] {
   if (state === "recovering") {
-    const offline = status.recovering && (status.recovering.nextRoundAtMs === null || status.recovering.nextRoundAtMs === undefined);
+    const offline = status.connectionPhase === "waitingForNetwork"
+      || (status.recovering && status.recovering.nextRoundAtMs == null);
     const lead: FlareAccessNotice = offline
       ? { text: "waitingForNetwork", tone: "warning", pulse: false }
       : { text: "serviceUnavailable", tone: "warning", pulse: true };
     return [lead, ...warnings];
   }
   if (state === "warning") return warnings;
-  return [status.accessPointId ? { text: "healthy", tone: "success", pulse: false } : { text: "notConnected", tone: "neutral", pulse: false }];
+  const connected = status.accessPointId && status.connectionPhase === "online";
+  return [connected ? { text: "healthy", tone: "success", pulse: false } : { text: "notConnected", tone: "neutral", pulse: false }];
 }
 
 /** What the page shows. `status` is null until the host has read one. */
@@ -250,7 +261,9 @@ export function flareAccessDiagnostics(
   if (mismatch) warnings.push({ text: "accessPointMismatch", tone: "warning", pulse: false });
   if (status.stale) warnings.push({ text: "manifestStale", tone: "warning", pulse: false });
 
-  const recovering = Boolean(status.recovering) || !status.loaded;
+  const phase = status.connectionPhase;
+  const recovering = Boolean(status.recovering) || !status.loaded || phase === "waitingForNetwork"
+    || phase === "serviceUnavailable" || phase === "reconnecting";
   const state: FlareAccessDiagnosticsState = recovering ? "recovering" : warnings.length ? "warning" : "normal";
   return {
     ...base,

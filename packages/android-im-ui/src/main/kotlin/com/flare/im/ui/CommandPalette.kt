@@ -134,7 +134,7 @@ fun CommandPalette(
             true
         }
         SearchBar(
-            value = value, placeholder = placeholder, inputModifier = keys, quiet = true,
+            value = value, placeholder = placeholder, inputModifier = keys, onEscape = LocalFlareOverlayFinish.current,
             loading = busy, readOnly = busy, onSubmit = { results.command(active)?.let(onInvoke) },
             onValueChange = {
                 draft = it

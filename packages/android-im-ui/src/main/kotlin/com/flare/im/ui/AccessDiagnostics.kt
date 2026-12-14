@@ -78,6 +78,8 @@ fun AccessDiagnostics(
     onImportRecovery: ((String) -> Unit)? = null,
     /** Copy the diagnostics (`access.exportDiagnostics`, then the clipboard). */
     onExportDiagnostics: (() -> Unit)? = null,
+    /** A line change is pending. Keep actions in place but prevent overlapping requests. */
+    switching: Boolean = false,
     compact: Boolean = false,
     preferences: (@Composable () -> Unit)? = null,
 ) {
@@ -87,7 +89,7 @@ fun AccessDiagnostics(
     val refresh = flareAccessRefreshFeedback(refreshOutcome)
     val import = flareAccessImportFeedback(importOutcome, importCode)
     val export = flareAccessExportFeedback(exportOutcome)
-    var link by rememberSaveable { mutableStateOf("") }
+    var link by remember { mutableStateOf("") }
     // An adopted link is done with: left in the field it would only invite a second import.
     LaunchedEffect(importOutcome) { if (importOutcome == "adopted") link = "" }
     // The newest answer, else the page's lead notice, is what is announced.
@@ -95,6 +97,7 @@ fun AccessDiagnostics(
         ?: model.notices.firstOrNull()?.text?.label(strings)
     LaunchedEffect(spoken) { if (spoken != null) view.announceForAccessibility(spoken) }
 
+    val busy = switching || refreshing || importing || exporting
     val recovery: @Composable () -> Unit = {
         val colors = flareColors()
         val shape = RoundedCornerShape(FlareSizes.radiusLg)
@@ -104,11 +107,13 @@ fun AccessDiagnostics(
         Box(Modifier.fillMaxWidth().then(frame)) {
             AccessRecovery(
                 link = link,
+                busy = busy,
                 onLinkChange = { link = it },
                 refreshing = refreshing,
                 refresh = refresh,
                 importing = importing,
                 import = import,
+                rejectionCode = importCode.takeIf { importOutcome == "rejected" },
                 exporting = exporting,
                 export = export,
                 content = (status != null) to accessPoints.size,
@@ -133,7 +138,7 @@ fun AccessDiagnostics(
         val showRecoveryFirst = compact || model.state == FlareAccessDiagnosticsState.Recovering
         if (showRecoveryFirst) recovery()
         AccessCurrentLine(status, model, compact)
-        AccessLines(model, onPin, onUnpin, compact)
+        AccessLines(model, onPin, onUnpin, compact, busy)
         if (!showRecoveryFirst) recovery()
     }
 }
@@ -235,6 +240,7 @@ private fun AccessLines(
     onPin: ((String) -> Unit)?,
     onUnpin: (() -> Unit)?,
     compact: Boolean,
+    busy: Boolean,
 ) {
     val strings = flareStrings()
     val colors = flareColors()
@@ -254,7 +260,7 @@ private fun AccessLines(
                 }
                 region.accessPoints.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider(thickness = 1.dp, color = colors.borderSecondary)
-                    AccessLineRow(row, onPin, onUnpin)
+                    AccessLineRow(row, onPin, onUnpin, busy)
                 }
             }
         }
@@ -263,7 +269,7 @@ private fun AccessLines(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccessLineRow(row: FlareAccessPointRow, onPin: ((String) -> Unit)?, onUnpin: (() -> Unit)?) {
+private fun AccessLineRow(row: FlareAccessPointRow, onPin: ((String) -> Unit)?, onUnpin: (() -> Unit)?, busy: Boolean) {
     val strings = flareStrings()
     val colors = flareColors()
     val toggle: (() -> Unit)? = when (row.pin) {
@@ -322,6 +328,7 @@ private fun AccessLineRow(row: FlareAccessPointRow, onPin: ((String) -> Unit)?, 
                 variant = FlareButtonVariant.Secondary,
                 size = FlareControlSize.Sm,
                 maintainTouchTarget = true,
+                disabled = busy,
                 onClick = toggle,
             )
         }
@@ -332,11 +339,13 @@ private fun AccessLineRow(row: FlareAccessPointRow, onPin: ((String) -> Unit)?, 
 @Composable
 private fun AccessRecovery(
     link: String,
+    busy: Boolean,
     onLinkChange: (String) -> Unit,
     refreshing: Boolean,
     refresh: FlareAccessFeedback<FlareAccessRefreshText>?,
     importing: Boolean,
     import: FlareAccessFeedback<FlareAccessImportText>?,
+    rejectionCode: String?,
     exporting: Boolean,
     export: FlareAccessFeedback<FlareAccessExportText>?,
     content: Any,
@@ -356,6 +365,7 @@ private fun AccessRecovery(
                     Button(
                         label = strings.accessDiagnosticsRefresh,
                         variant = FlareButtonVariant.Secondary,
+                        disabled = busy,
                         loading = refreshing,
                         maintainTouchTarget = true,
                         onClick = onRefresh,
@@ -365,6 +375,7 @@ private fun AccessRecovery(
                     Button(
                         label = strings.accessDiagnosticsExport,
                         variant = FlareButtonVariant.Secondary,
+                        disabled = busy,
                         loading = exporting,
                         maintainTouchTarget = true,
                         onClick = onExportDiagnostics,
@@ -372,11 +383,14 @@ private fun AccessRecovery(
                 }
             }
         }
+        if (onExportDiagnostics != null) {
+            Text(strings.accessDiagnosticsExportHint, color = colors.textSecondary, fontSize = FlareTextRoles.Caption.fontSize)
+        }
         refresh?.let { StatusBanner(text = it.text.label(strings), tone = it.tone, dot = false) }
         export?.let { StatusBanner(text = it.text.label(strings), tone = it.tone, dot = false) }
         if (onImportRecovery != null) {
             val trimmed = link.trim()
-            val importable = trimmed.isNotEmpty() && !importing
+            val importable = trimmed.isNotEmpty() && !busy
             val submit = { if (importable) onImportRecovery(trimmed) }
             Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
                 Text(strings.accessDiagnosticsImportLabel, color = colors.textSecondary, fontSize = FlareTextRoles.Caption.fontSize)
@@ -389,7 +403,7 @@ private fun AccessRecovery(
                             value = link,
                             onValueChange = onLinkChange,
                             placeholder = strings.accessDiagnosticsImportPlaceholder,
-                            disabled = importing,
+                            disabled = busy,
                             monospace = true,
                             onSubmit = submit,
                         )
@@ -403,7 +417,10 @@ private fun AccessRecovery(
                     )
                 }
                 Text(strings.accessDiagnosticsImportHint, color = colors.textSecondary, fontSize = FlareTextRoles.Caption.fontSize)
-                import?.let { ImportAnswer(it.text.label(strings), it.tone, importing, content) }
+                import?.let {
+                    val text = listOfNotNull(it.text.label(strings), rejectionCode?.takeIf(String::isNotBlank)).joinToString(" · ")
+                    ImportAnswer(text, it.tone, importing, content)
+                }
             }
         }
     }

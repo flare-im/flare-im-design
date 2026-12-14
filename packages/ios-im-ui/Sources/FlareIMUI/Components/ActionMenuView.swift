@@ -68,18 +68,30 @@ public struct FlareActionItem: Identifiable, Hashable, Sendable {
 /// - `accessibilityLabel` names the menu. Invisible items are left out, and a menu with no visible
 ///   item never opens: only `label` is drawn.
 public struct ActionMenuView<Label: View>: View {
+    /// Quick actions open below the trigger, with direct slide selection.
+    public enum Presentation { case anchored, quick, actions, options }
+    private let presentation: Presentation
+    @State private var showingSheet = false
+    @State private var pending: String?
+    @State private var layer = UUID()
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    @Environment(\.flareStrings) private var strings
     private let items: [FlareActionItem]
     private let accessibilityLabel: String
     private let onSelect: (String) -> Void
     private let label: Label
 
-    public init(items: [FlareActionItem], accessibilityLabel: String, onSelect: @escaping (String) -> Void,
+    public init(items: [FlareActionItem], accessibilityLabel: String, presentation: Presentation = .anchored,
+                onSelect: @escaping (String) -> Void,
                 @ViewBuilder label: () -> Label) {
+        self.presentation = presentation
         self.items = items; self.accessibilityLabel = accessibilityLabel
         self.onSelect = onSelect; self.label = label()
     }
 
     @State private var selected: AnchoredMenuTarget?
+    @State private var slide = QuickMenuSlide()
     @FocusState private var focused: Bool
     @AccessibilityFocusState private var accessibilityFocus: Bool
 
@@ -92,15 +104,68 @@ public struct ActionMenuView<Label: View>: View {
             }
         }
         if items.contains(where: \.visible) {
-            trigger(control)
+            if presentation == .quick {
+                trigger(control)
+                    .modifier(QuickMenuGesture(panel: panel(control)) { control.open(.actions) })
+            } else if presentation == .anchored {
+                trigger(control)
+            } else {
+                sheetButton
+            }
         } else {
             label.accessibilityLabel(accessibilityLabel)
                 .onAppear { selected = nil }
         }
     }
 
+    private var sheetButton: some View {
+        Button { showingSheet = true } label: { label }
+            .buttonStyle(.plain)
+            .accessibilityLabel(accessibilityLabel)
+            .modifier(FlareLayerPresenter(
+                isPresented: $showingSheet, presence: layer, coverKind: .modalFromBottomSheet,
+                registers: true, compact: nil, allowsPush: false,
+                resolve: { FlareOverlayRules.sheetForm(.auto, compact: $0) },
+                onDismiss: {
+                    guard let id = pending else { return }
+                    pending = nil
+                    onSelect(id)
+                },
+                sheetLayer: {
+                    MessageSheetOverlay(appearance: .actions, onDismiss: { showingSheet = false }) { sheetRows }
+                },
+                coverLayer: {
+                    ModalView(title: accessibilityLabel, titleHidden: true, showClose: false,
+                              onClose: { showingSheet = false }) { sheetRows }
+                },
+                pushLayer: { EmptyView() }
+            ))
+    }
+
+    private var sheetRows: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        return VStack(spacing: 0) {
+            ScreenHeaderView(title: accessibilityLabel, actions: {
+                IconButtonView(icon: "close", accessibilityLabel: strings.close) { showingSheet = false }
+            })
+            ForEach(items.filter(\.visible)) { item in
+                ActionMenuSurface.row(item, colors, layout: .sheet, submenu: presentation == .actions) {
+                    pending = item.id
+                    showingSheet = false
+                }
+            }
+        }
+        .padding(.bottom, 16)
+    }
+
     func trigger(_ control: AnchoredMenuControl) -> some View {
-        Button { control.open(.actions) } label: { label }
+        Button {
+            if control.selected == .actions { control.dismiss(.actions) }
+            else { control.open(.actions) }
+        } label: {
+            if presentation == .quick { label.quickMenuTrigger() }
+            else { label }
+        }
             .buttonStyle(.plain)
             .accessibilityLabel(accessibilityLabel)
             .accessibilityAddTraits(.isButton)
@@ -110,8 +175,13 @@ public struct ActionMenuView<Label: View>: View {
     }
 
     func panel(_ control: AnchoredMenuControl) -> NavigationRailMenu {
-        NavigationRailMenu(items: items, label: accessibilityLabel, onDismiss: { control.dismiss(.actions) }) { id in
+        NavigationRailMenu(layout: presentation == .quick ? .quickPhone : .rail, slide: slide,
+                           items: items, label: accessibilityLabel, onDismiss: {
+            slide.cancel()
+            control.dismiss(.actions)
+        }) { id in
             guard control.selected == .actions else { return }
+            slide.cancel()
             control.dismiss(.actions)
             onSelect(id)
         }
@@ -120,75 +190,115 @@ public struct ActionMenuView<Label: View>: View {
 
 /// The same sections and targets serve anchored actions, rail menus and message menus.
 enum ActionMenuSurface {
+    enum Layout {
+        case rail, message, sheet, quickPhone, quickRail
+        var quick: Bool { self == .quickPhone || self == .quickRail }
+        var inset: CGFloat { self == .message ? 5 : FlareSizes.spacing2xs }
+        // Popover padding starts inside the one-point border.
+        var contentInset: CGFloat { inset + (self == .sheet ? 0 : 1) }
+        var radius: CGFloat { self == .message ? FlareSizes.radiusCard : FlareSizes.radiusXl }
+        var separatorHeight: CGFloat { quick ? 7 : self == .message ? 9 : 1 }
+        var rowHeight: CGFloat {
+            switch self {
+            case .rail: return 42
+            case .quickPhone: return FlareSizes.touchTarget
+            case .quickRail:
+                #if os(iOS)
+                return FlareSizes.touchTargetMin
+                #else
+                return 42
+                #endif
+            case .message: return 33
+            case .sheet: return FlareSizes.componentListRowMinHeight
+            }
+        }
+        func height(rows: Int, sections: Int) -> CGFloat {
+            2 * contentInset + rowHeight * CGFloat(rows) + CGFloat(max(0, sections - 1)) * separatorHeight
+        }
+    }
+
     static func sheet<Row: View>(_ sections: [[FlareActionItem]], label: String, colors: FlareColors,
-                                 width: CGFloat? = nil, maxWidth: CGFloat = ActionMenuRules.maxWidth,
+                                 layout: Layout = .rail, width: CGFloat? = nil, maxWidth: CGFloat = ActionMenuRules.maxWidth,
                                  @ViewBuilder row: @escaping (FlareActionItem) -> Row) -> some View {
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
                 if index > 0 {
-                    Rectangle().fill(colors.borderSecondary).frame(height: 1)
+                    Rectangle().fill(colors.borderPrimary).frame(height: 1)
+                        .padding(.horizontal, layout.quick ? FlareSizes.spacing2sm : 0)
+                        .padding(.vertical, (layout.separatorHeight - 1) / 2)
                 }
                 ForEach(section) { item in row(item) }
             }
         }
+        .padding(layout.contentInset)
         // Content width, clamped — the host's labels decide, within the kit's bounds.
         .frame(minWidth: width ?? min(ActionMenuRules.minWidth, maxWidth), maxWidth: width ?? maxWidth, alignment: .leading)
         .fixedSize(horizontal: width == nil, vertical: false)
-        .background(
-            RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
-                .fill(colors.bgElevated)
-                .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).stroke(colors.borderSecondary, lineWidth: 1))
-        )
+        .background {
+            // Quick menus frame the scroll viewport so the border stays put.
+            if !layout.quick { surface(layout, colors) }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
 
+    static func surface(_ layout: Layout, _ colors: FlareColors) -> some View {
+        RoundedRectangle(cornerRadius: layout.radius)
+            .fill(colors.bgPrimary)
+            .overlay(RoundedRectangle(cornerRadius: layout.radius).strokeBorder(colors.borderPrimary, lineWidth: 1))
+    }
+
     @ViewBuilder
-    static func row(_ item: FlareActionItem, _ colors: FlareColors, submenu: Bool = false,
-                    labelSize: CGFloat = FlareSizes.fontSize2xl,
+    static func row(_ item: FlareActionItem, _ colors: FlareColors, layout: Layout = .rail,
+                    submenu: Bool = false, highlighted: Bool = false,
+                    fontSize: CGFloat? = nil,
                     onSelect: @escaping () -> Void) -> some View {
-        let tint = item.danger ? colors.error : (item.enabled ? colors.textPrimary : colors.textDisabled)
+        let sheet = layout == .sheet
+        let glyphSize = layout == .message ? FlareSizes.iconSizeSm : FlareSizes.iconSizeMd
+        let tint = item.danger ? colors.errorText : !item.enabled ? colors.textDisabled
+            : highlighted ? colors.primaryText : layout.quick ? colors.menuText : colors.textPrimary
+        let iconTint = layout.quick ? colors.menuIcon : colors.textSecondary
+        let size = fontSize ?? (sheet ? FlareTextRoles.listRowMobile.fontSize : FlareSizes.fontSizeLg)
         let button = Button(action: onSelect) {
-            HStack(spacing: FlareSizes.spacingSm) {
-                if let glyph = ActionMenuRules.kitGlyph(item) {
-                    FlareIconImage(name: glyph, size: FlareSizes.iconSizeMd).foregroundColor(tint)
-                        .accessibilityHidden(true)
-                } else if let symbol = ActionMenuRules.symbol(item) {
-                    // 装饰性:紧挨着的就是同义文字,读屏再念一遍图标名是噪音。
-                    Image(systemName: symbol).font(.system(size: FlareSizes.iconSizeMd)).foregroundColor(tint)
+            HStack(spacing: sheet ? 9 : layout == .message ? 10 : 12) {
+                if let icon = ActionMenuRules.icon(item, sheet: sheet) {
+                    Group {
+                        if layout.quick, let outline = QuickMenuOutline(rawValue: icon) {
+                            outline.fill().frame(width: glyphSize, height: glyphSize)
+                        } else {
+                            FlareIconImage(name: icon, size: glyphSize)
+                        }
+                    }
+                        .foregroundColor(sheet || highlighted || item.danger || !item.enabled || item.pressed == true
+                                         ? tint : iconTint)
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
                     Text(ActionMenuRules.title(item))
-                        .font(.system(size: labelSize))
+                        .font(.system(size: size))
                         .foregroundColor(tint)
-                        .lineLimit(1)
+                        .lineLimit(layout.quick ? nil : 1)
+                        .fixedSize(horizontal: false, vertical: layout.quick)
                     if let secondLine = ActionMenuRules.secondLine(item) {
-                        Text(secondLine)
-                            .font(.system(size: FlareSizes.fontSizeSm))
-                            .foregroundColor(colors.textTertiary)
+                        Text(secondLine).font(FlareTextRoles.caption.font).foregroundColor(colors.textSecondary)
                             .lineLimit(2)
                     }
                 }
                 Spacer(minLength: 0)
-                if submenu {
-                    FlareIconImage(name: "chevron-right", size: FlareSizes.iconSizeSm)
-                        .foregroundColor(colors.textSecondary)
-                        .accessibilityHidden(true)
+                if submenu || (sheet && item.pressed == true) {
+                    IconView(submenu ? "chevron-right" : "check", size: FlareSizes.iconSizeSm,
+                             color: colors.textSecondary)
                 }
             }
-            .padding(.horizontal, FlareSizes.spacingMd)
-            .frame(minHeight: FlareSizes.touchTarget)
+            .padding(.horizontal, sheet ? 18 : layout == .rail || layout.quick ? 13 : FlareSizes.spacing2sm)
+            .padding(.vertical, layout.quick ? 7 : 0)
+            .frame(maxWidth: .infinity, minHeight: layout.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!item.enabled)
         .accessibilityAddTraits(ActionMenuRules.traits(item))
-        if let name = item.accessibilityLabel {
-            button.accessibilityLabel(name)
-        } else {
-            button
-        }
+        if let name = item.accessibilityLabel { button.accessibilityLabel(name) } else { button }
     }
 }
 
@@ -222,17 +332,11 @@ enum ActionMenuRules {
         return reason
     }
 
-    /// The symbol beside the title: the check while pressed, otherwise the item's icon (an action
-    /// alias such as `videoCall` resolves as the header's buttons resolve it).
-    static func symbol(_ item: FlareActionItem) -> String? {
-        if item.pressed == true { return flareIconSymbol("check") }
-        return item.icon.map(flareActionSymbol)
-    }
-
-    /// The kit-drawn glyph an item names (``flareKitGlyphNames``), unless it is pressed and shows the check.
-    static func kitGlyph(_ item: FlareActionItem) -> String? {
-        guard item.pressed != true, let icon = item.icon, flareKitGlyphNames.contains(icon) else { return nil }
-        return icon
+    /// On a sheet the check is trailing, so a selected option keeps its leading icon.
+    static func icon(_ item: FlareActionItem, sheet: Bool = false) -> String? {
+        if !sheet && item.pressed == true { return "check" }
+        guard let icon = item.icon else { return nil }
+        return flareIconNameOrFallback(flareActionIconAliases[icon] ?? icon)
     }
 
     /// A pressed item is selected for assistive technology; any other item adds nothing.
@@ -242,6 +346,64 @@ enum ActionMenuRules {
 
     /// The menu's width bounds. The same numbers on all four kits: the content decides the width,
     /// these only stop it being a sliver or a page.
-    static let minWidth: CGFloat = 112
+    static let minWidth: CGFloat = 206
     static let maxWidth: CGFloat = 280
+}
+
+extension View {
+    func quickMenuTrigger() -> some View {
+        frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
+            .contentShape(Rectangle())
+    }
+}
+
+/// The launcher's four outline variants follow the shared 24-unit icon grid.
+/// All other menu items keep the registry's normal FlareIconImage.
+enum QuickMenuOutline: String, Shape {
+    case comment, personAdd = "person-add", people, scan
+
+    func path(in rect: CGRect) -> Path {
+        let scale = min(rect.width, rect.height) / 24
+        var path = Path()
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+        switch self {
+        case .comment:
+            path.addArc(center: p(12, 12), radius: 10, startAngle: .degrees(154),
+                        endAngle: .degrees(475), clockwise: false)
+            path.addLine(to: p(3.2, 22))
+            path.addQuadCurve(to: p(2, 20.8), control: p(1.7, 22.3))
+            path.closeSubpath()
+        case .personAdd, .people:
+            path.addEllipse(in: CGRect(x: 5, y: 3, width: 8, height: 8))
+            path.move(to: p(2, 21))
+            path.addArc(tangent1End: p(2, 15), tangent2End: p(6, 15), radius: 4)
+            path.addArc(tangent1End: p(16, 15), tangent2End: p(16, 21), radius: 4)
+            path.addLine(to: p(16, 21))
+            if self == .personAdd {
+                path.move(to: p(16, 11))
+                path.addLine(to: p(22, 11))
+                path.move(to: p(19, 8))
+                path.addLine(to: p(19, 14))
+            } else {
+                path.move(to: p(16, 3.13))
+                path.addCurve(to: p(16, 10.87), control1: p(20, 4.15), control2: p(20, 9.85))
+                path.move(to: p(19, 15.13))
+                path.addQuadCurve(to: p(22, 19), control: p(22, 16))
+                path.addLine(to: p(22, 21))
+            }
+        case .scan:
+            for x: CGFloat in [3, 21] {
+                for y: CGFloat in [3, 21] {
+                    let end = p(x == 3 ? 7 : 17, y)
+                    path.move(to: p(x, y == 3 ? 7 : 17))
+                    path.addArc(tangent1End: p(x, y), tangent2End: end, radius: 2)
+                    path.addLine(to: end)
+                }
+            }
+            path.move(to: p(7, 12))
+            path.addLine(to: p(17, 12))
+        }
+        let grid = CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: scale, y: scale)
+        return path.applying(grid).strokedPath(StrokeStyle(lineWidth: 1.85 * scale, lineCap: .round, lineJoin: .round))
+    }
 }

@@ -8,16 +8,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,13 +33,23 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Semantic tone of a [StatusBanner]. */
 enum class FlareStatusTone { Info, Success, Warning, Danger, Neutral }
+
+/** Reserve the action's whole hit area in the strip, including in the desktop inbox pane. */
+internal class StatusStripLayout(phone: Boolean) {
+    val horizontalInset = FlareSizes.spacingLg
+    val verticalInset = 9.dp
+    val actionMinWidth = FlareSizes.touchTarget
+    val actionMinHeight = if (phone) FlareSizes.touchTargetMin else FlareSizes.controlHeightMd
+}
 
 /**
  * A compact status strip (connection / sync / runtime state) with an optional
@@ -61,7 +74,12 @@ fun StatusBanner(
     actionDisabled: Boolean = false,
 ) {
     val colors = flareColors()
+    if (LocalAuthLayout.current != null) {
+        AuthStatusBanner(text, tone, dot, actionText, onAction, actionDisabled, onDismiss.takeIf { dismissible })
+        return
+    }
     val toneColor = statusToneColor(colors, tone)
+    val layout = if (strip && tone == FlareStatusTone.Neutral) StatusStripLayout(flareCompactOverlays()) else null
     val shape = if (strip) RectangleShape else RoundedCornerShape(FlareSizes.radiusLg)
     val hairline = toneColor.copy(alpha = 0.24f)
     Row(
@@ -71,9 +89,9 @@ fun StatusBanner(
             .then(if (floating) Modifier.shadow(6.dp, shape, clip = false) else Modifier)
             .clip(shape)
             .then(if (floating) Modifier.background(colors.bgElevated) else Modifier)
-            .background(toneColor.copy(alpha = 0.10f))
+            .background(if (layout != null) colors.bgSecondary else toneColor.copy(alpha = 0.10f))
             .then(
-                if (strip) {
+                if (layout != null) Modifier else if (strip) {
                     Modifier.drawBehind {
                         val y = size.height - 0.5.dp.toPx()
                         drawLine(hairline, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
@@ -82,10 +100,11 @@ fun StatusBanner(
                     Modifier.border(1.dp, hairline, shape)
                 },
             )
-            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+            .padding(horizontal = layout?.horizontalInset ?: FlareSizes.spacingMd,
+                vertical = layout?.verticalInset ?: FlareSizes.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (dot) {
+        if (dot && layout == null) {
             val dotAlpha = if (pulse) {
                 val transition = rememberInfiniteTransition(label = "status-pulse")
                 val a by transition.animateFloat(
@@ -113,18 +132,66 @@ fun StatusBanner(
         Text(
             text,
             color = colors.textPrimary,
-            fontSize = FlareSizes.fontSizeMd.value.sp,
+            fontSize = if (layout != null) FlareSizes.fontSizeLg else FlareSizes.fontSizeMd,
+            lineHeight = if (layout != null) FlareSizes.fontSizeLg * 1.55f else FlareSizes.fontSizeMd * 1.48f,
             modifier = Modifier.weight(1f),
         )
         if (!actionText.isNullOrBlank() && onAction != null) {
-            Spacer(Modifier.width(FlareSizes.spacingSm))
-            TextButton(onClick = onAction, enabled = !actionDisabled, modifier = Modifier.widthIn(max = 160.dp).defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
+            Spacer(Modifier.width(if (layout != null) FlareSizes.spacing2sm else FlareSizes.spacingSm))
+            if (layout != null) Box(
+                Modifier.sizeIn(minWidth = layout.actionMinWidth, maxWidth = 160.dp, minHeight = layout.actionMinHeight)
+                    .clickable(enabled = !actionDisabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onAction),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    actionText, color = if (actionDisabled) colors.textTertiary else colors.primaryText,
+                    fontSize = FlareSizes.fontSizeLg, lineHeight = FlareSizes.fontSizeLg * 1.55f,
+                    fontWeight = FontWeight.Medium,
+                )
+            } else TextButton(onClick = onAction, enabled = !actionDisabled, modifier = Modifier.widthIn(max = 160.dp).defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
                 Text(actionText, color = if (actionDisabled) colors.textTertiary else colors.textPrimary, fontSize = FlareSizes.fontSizeMd.value.sp)
             }
         }
         if (dismissible && onDismiss != null) {
             IconButton(icon = "close", contentDescription = flareStrings().close, size = FlareControlSize.Sm, onClick = onDismiss)
         }
+    }
+}
+
+@Composable
+private fun AuthStatusBanner(
+    text: String, tone: FlareStatusTone, dot: Boolean, actionText: String?, onAction: (() -> Unit)?,
+    actionDisabled: Boolean, onDismiss: (() -> Unit)?,
+) {
+    val colors = flareColors()
+    val action = !actionText.isNullOrBlank() && onAction != null
+    val pending = action && tone == FlareStatusTone.Info
+    val (icon, ink) = when (tone) {
+        FlareStatusTone.Success -> "success" to colors.authSuccess
+        FlareStatusTone.Danger -> "error" to colors.errorText
+        FlareStatusTone.Warning -> "warning" to colors.warningText
+        else -> "info" to if (pending) colors.textPrimary else colors.textSecondary
+    }
+    val base = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+    val font = if (pending) FlareSizes.fontSizeLg else FlareSizes.fontSizeXl
+    Row(
+        modifier = if (!pending) base else base.background(colors.bgSecondary, RoundedCornerShape(FlareSizes.radiusLg))
+            .padding(start = FlareSizes.spacingMd, top = 3.dp, bottom = 3.dp),
+        verticalAlignment = if (action) Alignment.CenterVertically else Alignment.Top,
+    ) {
+        if (dot && !pending) {
+            Box(Modifier.padding(top = 2.dp)) { FlareIcon(icon, FlareSizes.iconSizeSm, ink) }
+            Spacer(Modifier.width(7.dp))
+        }
+        Text(text, color = ink, fontSize = font, lineHeight = font * 1.5f,
+            letterSpacing = 0.sp, modifier = Modifier.weight(1f))
+        if (action) {
+            Box(Modifier.widthIn(max = 140.dp)) {
+                Button(actionText, variant = FlareButtonVariant.Text, appearance = FlareButtonAppearance.Text,
+                    disabled = actionDisabled, onClick = onAction)
+            }
+        }
+        if (onDismiss != null) IconButton(icon = "close", contentDescription = flareStrings().close, onClick = onDismiss)
     }
 }
 

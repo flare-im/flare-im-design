@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -163,7 +164,7 @@ fun MessageList(
     onToggleSelect: ((String) -> Unit)? = null,
     onSwipeReply: ((FlareMessageData) -> Unit)? = null,
     showIncomingAvatar: Boolean = true,
-    showSelfAvatar: Boolean = false,
+    showSelfAvatar: Boolean = true,
     showGroupSenderName: Boolean = true,
     /** Reaction pill tap (toggle the current user's reaction). */
     onReact: ((FlareMessageData, String) -> Unit)? = null,
@@ -203,6 +204,8 @@ fun MessageList(
     messageMenu: (@Composable FlareMessageMenuScope.(FlareMessageData) -> FlareMessageMenu?)? = null,
     /** A reason blocks the failed badge and row retry action even if a callback is present. */
     resendDisabledReason: String? = null,
+    /** Fresh profile photos by sender id. Actions and media always receive the original message. */
+    senderAvatars: Map<String, String> = emptyMap(),
 ) {
     val listState = state.listState
     // The `footer` slot is an item of its own, so every count that means "how many items does the list
@@ -221,7 +224,7 @@ fun MessageList(
     val scope = rememberCoroutineScope()
     // Date pills speak the kit's language, not the device's.
     val locale = flareLocale()
-    // Every row's surface, once: grouping breaks where it switches between a card and the others.
+    // Resolve every row's surface once, including the host's registered content.
     val registered = flareContentSurfaces()
     val mayHoldEmoji = remember(messages) { messages.any { (it.content as? FlareTextContent)?.text?.let(::flareMayHoldEmojiTokens) == true } }
     val catalogLoaded = if (mayHoldEmoji) rememberCatalogLoaded() else false
@@ -229,10 +232,10 @@ fun MessageList(
         val known: (String) -> Boolean = if (catalogLoaded) FlareEmojiStickerCatalog::hasEmojiKey else { _ -> false }
         messages.map { flareMessageSurface(it, registered, known) }
     }
-    val rows = remember(messages, surfaces, currentUserId, unreadFromId, strings.today, strings.yesterday, locale) {
+    val rows = remember(messages, surfaces, unreadFromId, strings.today, strings.yesterday, locale) {
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
-        messageTimelineRows(messages, currentUserId, unreadFromId, zone, surfaces) { epochMs ->
+        messageTimelineRows(messages, unreadFromId, zone, surfaces) { epochMs ->
             FlareTimeFormat.timelineDateLabel(epochMs, strings.today, strings.yesterday, locale, now, zone)
         }
     }
@@ -474,10 +477,11 @@ fun MessageList(
     CompositionLocalProvider(
         LocalFlareMediaHost provides media, LocalLocateHighlight provides locateHost, LocalFlareImageGallery provides gallery,
         LocalFlareConversationId provides conversationId, LocalMediaDownloadStates provides mediaDownloadStates,
+        LocalFlareSenderAvatars provides senderAvatars,
     ) {
         // The chat canvas the four kits share (Vue `--flare-component-chat-window-bg`): the incoming bubble is drawn by its
         // fill against this surface, so it has to be the one the bubble's colour was chosen for.
-        Column(Modifier.fillMaxSize().background(colors.bgPrimary).pointerInput(keyboard, view) {
+        Column(Modifier.fillMaxSize().background(colors.messageCanvas).pointerInput(keyboard, view) {
             detectTapGestures {
                 val editor = view.findFocus() as? android.widget.EditText ?: return@detectTapGestures
                 keyboard?.hide()
@@ -491,27 +495,30 @@ fun MessageList(
                     else if (empty != null) empty()
                     else EmptyState(title = emptyText)
                 }
-            } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            } else BoxWithConstraints(
+                // Desktop rows carry 16 dp in the 912 dp column. Leave another 5 dp at narrow pane edges.
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = if (flareCompactOverlays()) 0.dp else 5.dp),
+                contentAlignment = Alignment.TopCenter,
+            ) {
                 // Bubbles size against this pane (the timeline column), not the screen.
                 val pane = minOf(maxWidth, FlareSizes.messageTimelineContentMaxWidth)
                 // Top arrangement: a conversation shorter than the screen starts under the header, as on Vue.
                 CompositionLocalProvider(LocalFlareTimelinePaneWidth provides pane) { LazyColumn(
                     Modifier.fillMaxHeight().widthIn(max = FlareSizes.messageTimelineContentMaxWidth),
                     state = listState,
+                    contentPadding = PaddingValues(vertical = if (flareCompactOverlays()) 11.dp else FlareSizes.spacingMd),
                     verticalArrangement = Arrangement.Top,
                 ) {
                     val longPress = messageListLongPressEnabled(multiSelectMode, onMessageLongPress != null)
                     items(rows, key = { row -> row.key }, contentType = { row -> row.contentType }) { row ->
                         when (row) {
                             is MessageTimelineRow.Day -> DatePill(row.label)
-                            is MessageTimelineRow.Unread -> UnreadDivider(row.count)
+                            is MessageTimelineRow.Unread -> UnreadDivider()
                             is MessageTimelineRow.Message -> {
                                 val msg = messages[row.index]
-                                val groupPosition = row.groupPosition
                                 val presentation = messageRowPresentation(
-                                    senderId = msg.senderId,
+                                    message = msg,
                                     surface = row.surface,
-                                    position = groupPosition,
                                     currentUserId = currentUserId,
                                     groupConversation = conversationKind == FlareConversationKind.Group,
                                     showIncomingAvatar = showIncomingAvatar,
@@ -583,7 +590,7 @@ fun MessageList(
                                     ) { FlareIcon("reply", tint = colors.textTertiary) }
                                     Box(Modifier.offset { IntOffset(with(density) { (if (rtl) -travel else travel).dp.roundToPx() }, 0) }) {
                                         MessageBubbleRow(message = msg, currentUserId = currentUserId, conversationKind = conversationKind,
-                                            groupPosition = groupPosition, rowPresentation = presentation, surface = row.surface,
+                                            rowPresentation = presentation, surface = row.surface,
                                             mediaState = mediaDownloadStates[msg.id], onMediaAction = onMediaAction, onResend = onResend,
                                             messageMenu = messageMenu, resendDisabledReason = resendDisabledReason,
                                             multiSelectMode = multiSelectMode, selected = msg.id in selectedIds, onToggleSelect = onToggleSelect,

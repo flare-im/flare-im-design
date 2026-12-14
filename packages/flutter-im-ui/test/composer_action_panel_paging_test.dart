@@ -95,7 +95,7 @@ void main() {
     final scroller = tester.getSize(find.byType(SingleChildScrollView));
     expect(
       scroller.height,
-      3 * FlareComposerActionPanel.rowExtent + 2 * FlareSizes.spacingLg,
+      3 * FlareComposerActionPanel.rowExtent + 2 * FlareSizes.spacing2sm,
     );
     await tester.scrollUntilVisible(
       find.text('a16'),

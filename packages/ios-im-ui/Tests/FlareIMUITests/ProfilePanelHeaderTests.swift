@@ -30,15 +30,36 @@ final class ProfilePanelHeaderTests: XCTestCase {
         XCTAssertTrue(try identity.labelView().findAll(ViewType.Button.self).isEmpty, "the QR key is not nested inside the identity row")
         let identityText = try identity.labelView().find(ViewType.VStack.self, where: { (try? $0.find(text: "林夏")) != nil })
         XCTAssertNoThrow(try identityText.find(text: "产品设计"), "the name and signature share one text column")
-        XCTAssertNoThrow(try identity.labelView().find(ViewType.Image.self, where: { try $0.actualImage().name() == "chevron.right" }))
+        XCTAssertThrowsError(try identity.labelView().find(ViewType.Image.self, where: { try $0.actualImage().name() == "chevron.right" }))
         XCTAssertGreaterThanOrEqual(try identity.labelView().flexFrame().minHeight, FlareSizes.touchTargetMin)
 
         let qr = try button(panel, FlareAppStrings.zhCN.meMyQrCode)
-        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minWidth, FlareSizes.touchTarget)
-        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minHeight, FlareSizes.touchTarget)
+        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minWidth, FlareSizes.touchTargetMin)
+        XCTAssertGreaterThanOrEqual(try qr.labelView().flexFrame().minHeight, FlareSizes.touchTargetMin)
+        let wide = ProfilePanelView(user: user, onQr: {}, layout: .sidebar)
+        let desktopQr = try button(wide, FlareAppStrings.zhCN.meMyQrCode).labelView().flexFrame()
+        XCTAssertEqual(desktopQr.minWidth, 38)
+        XCTAssertEqual(desktopQr.minHeight, 36)
         try qr.tap()
         try identity.tap()
         XCTAssertEqual(events, ["qr", "edit"])
+    }
+
+    @MainActor
+    func testSignaturePlaceholderIsOnlyUsedForAnEmptyPhoneBio() throws {
+        for copy in [FlareAppStrings.zhCN, .enUS] {
+            let placeholder = copy.meSignaturePlaceholder
+            for empty in [nil, "", "   "] as [String?] {
+                let person = UserProfile(id: "1", name: "Lin", signature: empty)
+                let panel = ProfilePanelView(user: person, signaturePlaceholder: placeholder)
+                XCTAssertEqual(try panel.inspect().find(text: placeholder).attributes().foregroundColor(), colors.textTertiary)
+                let sidebar = ProfilePanelView(user: person, signaturePlaceholder: placeholder, layout: .sidebar)
+                XCTAssertThrowsError(try sidebar.inspect().find(text: placeholder))
+            }
+            let actual = try ProfilePanelView(user: user, signaturePlaceholder: placeholder).inspect()
+            XCTAssertNoThrow(try actual.find(text: "产品设计"))
+            XCTAssertThrowsError(try actual.find(text: placeholder))
+        }
     }
 
     @MainActor
@@ -48,12 +69,12 @@ final class ProfilePanelHeaderTests: XCTestCase {
         XCTAssertEqual(try view.find(text: "林夏").attributes().foregroundColor(), colors.textPrimary)
         XCTAssertEqual(try view.find(text: "产品设计").attributes().foregroundColor(), colors.textSecondary)
         // Vue `.flare-profile__id`: the secondary text colour.
-        XCTAssertEqual(try view.find(text: "Flare ID: lin").attributes().foregroundColor(), colors.textSecondary)
-        XCTAssertEqual(try view.find(ViewType.Image.self, where: { try $0.actualImage().name() == "chevron.right" }).foregroundColor(),
-                       colors.textTertiary)
-        XCTAssertNotEqual(colors.textPrimary, colors.messageOutgoingForeground, "the check tells the two apart")
-        let placeholder = ProfilePanelView(user: UserProfile(id: "u", name: "Ann"), signaturePlaceholder: "轻触编辑个人资料")
-        XCTAssertEqual(try placeholder.inspect().find(text: "轻触编辑个人资料").attributes().foregroundColor(), colors.textTertiary)
+        XCTAssertEqual(try view.find(text: "Flare ID · lin").attributes().foregroundColor(), colors.textSecondary)
+        XCTAssertNotEqual(colors.textPrimary, colors.messageOutgoingForeground)
+        let sidebar = try ProfilePanelView(user: user, layout: .sidebar).inspect()
+        XCTAssertThrowsError(try sidebar.find(AvatarView.self))
+        XCTAssertThrowsError(try sidebar.find(text: "产品设计"))
+        XCTAssertNoThrow(try sidebar.find(text: "Flare ID · lin"))
     }
 
     @MainActor
@@ -64,11 +85,8 @@ final class ProfilePanelHeaderTests: XCTestCase {
         func chevrons(_ view: ProfilePanelView) throws -> Int {
             try view.inspect().findAll(ViewType.Image.self, where: { try $0.actualImage().name() == "chevron.right" }).count
         }
-        // The default entries are navigation rows with their own chevrons; only the editable header adds one.
-        XCTAssertEqual(try chevrons(panel), ProfilePanelView.entries(for: s).count, "no chevron on a header that opens nothing")
-        XCTAssertEqual(try chevrons(ProfilePanelView(user: user, onEdit: {})), ProfilePanelView.entries(for: s).count + 1)
+        XCTAssertEqual(try chevrons(panel), ProfilePanelView.entries(for: s).count)
+        XCTAssertEqual(try chevrons(ProfilePanelView(user: user, onEdit: {})), try chevrons(panel))
         XCTAssertNoThrow(try panel.inspect().find(text: "林夏"))
-        XCTAssertEqual(ProfilePanelView.qrTrailingInset(opensEditor: true),
-                       FlareSizes.spacingMd + FlareSizes.iconSizeSm + FlareSizes.spacingMd, "the key sits on the room left before the chevron")
     }
 }

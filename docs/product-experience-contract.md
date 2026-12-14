@@ -128,7 +128,7 @@ IM Web 的本轮任务与证据入口：`flare-im-examples/apps/flare-im-web-app
 ## 红包与音视频（Web 第十四批，2026-11-18）
 
 - `FlareRedPacketComposer.errorField` 可选值为 `FlareRedPacketField`（amount/count/greeting/recipient）或 form。字段错误只关联该字段；服务错误属于整个表单，不把金额错误标红。省略时保留原来的金额错误行为。`focusField(field)` 只聚焦可操作字段；busy/locked/不可用时不移动焦点。金额精度、IME、原命令结果未知时的锁定规则不变。
-- 红包发送表单的弧形装饰使用 compact，当前 Web token 下72→20px；总额标签和数值同排。390px受控群聊同一表单415.8→347.8px，字段区仍211px；减少的是装饰与重复纵向间距，不减少信息或触控目标。详情页的弧形保持原规格。
+- 红包发送表单和详情页使用完整红包弧，高度取 `component.redPacketDetailHeaderHeight`（72 px）。仅核对页使用 `compact`，高度取 `component.redPacketArchCompactHeight`（32 px）。总额标签和数值同排。
 - 宿主按照生产者声明校验金额、份数上下限与成员选择；空份数0不进入准备命令。错误后聚焦字段，网络/服务错误保留可编辑值。
 - 自定义编辑器可以使用宿主页面栈提供的 `contentState` 保留未提交值。它只在当前导航帧的内存中存在；返回/刷新可恢复，关闭、重新打开、隐藏或更换会话身份时清除。不能存支付密码、授权凭证或命令结果。恢复成员必须重新匹配当前授权候选，恢复草稿不能发命令。
 - 单聊视频五个控件在320px保持一排，目标至少44px；群聊六个控件在窄屏分为三列两排。保留语音/视频切换、设备选择、加人和挂断全部语义。来电身份和动作使用正常弹性流，适配768×375横屏；接听/拒接不被裁切。

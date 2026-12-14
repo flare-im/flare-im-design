@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import '../components/flare_status_banner.dart' show FlareStatusTone;
 import '../tokens/flare_strings.dart';
 
 /// Where the IM connection stands: the core SDK's `connection://status` phase
@@ -119,6 +118,11 @@ enum FlareConnectionNoticeText {
   appUnavailable,
 }
 
+/// How a visible connection notice reads (Vue `FlareConnectionNoticeTone`):
+/// every state that recovers on its own is the calm grey strip; only a state
+/// that needs the person (actionRequired) is danger.
+enum FlareConnectionNoticeTone { neutral, danger }
+
 /// The action a visible connection notice offers; the host performs it.
 enum FlareConnectionNoticeAction { retry, signIn, update, diagnose }
 
@@ -139,7 +143,7 @@ class FlareConnectionNoticeModel {
 
   final bool visible;
   final FlareConnectionNoticeText? text;
-  final FlareStatusTone? tone;
+  final FlareConnectionNoticeTone? tone;
 
   /// An attempt or a recovery is under way.
   final bool pulse;
@@ -243,7 +247,11 @@ class FlareConnectionNoticeTracker {
 
   FlareConnectionStatus? _status;
   int _phaseSince = 0;
-  ({FlareConnectionNoticeText? text, FlareStatusTone? tone, bool pulse})?
+  ({
+    FlareConnectionNoticeText? text,
+    FlareConnectionNoticeTone? tone,
+    bool pulse,
+  })?
   _lastShown;
   int? _holdUntil;
 
@@ -334,7 +342,7 @@ class FlareConnectionNoticeTracker {
         return const FlareConnectionNoticeModel(
           visible: true,
           text: FlareConnectionNoticeText.connecting,
-          tone: FlareStatusTone.info,
+          tone: FlareConnectionNoticeTone.neutral,
           pulse: true,
         );
       case FlareConnectionPhase.switching:
@@ -344,7 +352,7 @@ class FlareConnectionNoticeTracker {
         return const FlareConnectionNoticeModel(
           visible: true,
           text: FlareConnectionNoticeText.switching,
-          tone: FlareStatusTone.info,
+          tone: FlareConnectionNoticeTone.neutral,
           pulse: true,
         );
       case FlareConnectionPhase.reconnecting:
@@ -352,7 +360,7 @@ class FlareConnectionNoticeTracker {
         return FlareConnectionNoticeModel(
           visible: true,
           text: FlareConnectionNoticeText.reconnecting,
-          tone: FlareStatusTone.warning,
+          tone: FlareConnectionNoticeTone.neutral,
           pulse: true,
           countdown: at == null ? null : flareConnectionCountdown(at, nowMs),
           action: FlareConnectionNoticeAction.retry,
@@ -361,13 +369,13 @@ class FlareConnectionNoticeTracker {
         return const FlareConnectionNoticeModel(
           visible: true,
           text: FlareConnectionNoticeText.waitingForNetwork,
-          tone: FlareStatusTone.warning,
+          tone: FlareConnectionNoticeTone.neutral,
         );
       case FlareConnectionPhase.serviceUnavailable:
         return const FlareConnectionNoticeModel(
           visible: true,
           text: FlareConnectionNoticeText.serviceUnavailable,
-          tone: FlareStatusTone.warning,
+          tone: FlareConnectionNoticeTone.neutral,
           pulse: true,
           action: FlareConnectionNoticeAction.diagnose,
         );
@@ -386,7 +394,7 @@ class FlareConnectionNoticeTracker {
             FlareConnectionActionReason.appUnavailable =>
               FlareConnectionNoticeText.appUnavailable,
           },
-          tone: FlareStatusTone.danger,
+          tone: FlareConnectionNoticeTone.danger,
           action: switch (reason) {
             FlareConnectionActionReason.kicked ||
             FlareConnectionActionReason.expired =>

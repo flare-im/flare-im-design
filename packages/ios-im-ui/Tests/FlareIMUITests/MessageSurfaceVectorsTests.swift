@@ -153,11 +153,11 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         }
     }
 
-    /// The chat canvas (`palette.canvas`): the incoming bubble stands off bg.primary, the surface the timeline lays
-    /// down, in every brand and both modes — or a run from one sender reads as one block.
+    /// The chat canvas (`palette.canvas`): the incoming bubble stands off message.canvas, the surface the timeline lays
+    /// down, in every brand and both modes.
     func testTheIncomingBubbleStandsOffTheChatCanvas() throws {
         let canvas = try XCTUnwrap(try table("message-surface-vectors.json")["palette"]?["canvas"])
-        XCTAssertEqual(string(canvas["background"]), "bg.primary")
+        XCTAssertEqual(string(canvas["background"]), "message.canvas")
         let minimum = try XCTUnwrap(canvas["minIncomingContrast"]?.numberValue)
         func luminance(_ color: Color) throws -> Double {
             let srgb = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
@@ -172,7 +172,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         for brand in FlareBrandTheme.allCases {
             for scheme in [ColorScheme.light, .dark] {
                 let colors = FlareColors.of(scheme, brand: brand)
-                let (a, b) = (try luminance(colors.messageIncomingBackground), try luminance(colors.bgPrimary))
+                let (a, b) = (try luminance(colors.messageIncomingBackground), try luminance(colors.messageCanvas))
                 let ratio = (max(a, b) + 0.05) / (min(a, b) + 0.05)
                 XCTAssertGreaterThanOrEqual(ratio, minimum, "\(brand) \(scheme)")
             }
@@ -282,7 +282,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         let now = Int64(table["nowMs"]?.numberValue ?? 0)
         let offset = int(table["utcOffsetMinutes"])
         let cases = table["cases"]?.arrayValue ?? []
-        XCTAssertGreaterThanOrEqual(cases.count, 15)
+        XCTAssertEqual(cases.count, 13)
         for vector in cases {
             let name = string(vector["name"]) ?? "?"
             let items = try (vector["messages"]?.arrayValue ?? []).map { message in
@@ -297,7 +297,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
                 conversationKind: FlareConversationKind(rawValue: string(vector["conversationKind"]) ?? "") ?? .single,
                 unreadFromId: string(vector["unreadFromId"]),
                 options: FlareMessageGroupingOptions(showIncomingAvatar: options?["showIncomingAvatar"]?.boolValue ?? true,
-                                                     showSelfAvatar: options?["showSelfAvatar"]?.boolValue ?? false),
+                                                     showSelfAvatar: options?["showSelfAvatar"]?.boolValue ?? true),
                 nowMs: now, utcOffsetMinutes: offset)
             let expected = vector["rows"]?.arrayValue ?? []
             XCTAssertEqual(rows.count, expected.count, "\(name) row count")
@@ -306,14 +306,13 @@ final class MessageSurfaceVectorsTests: XCTestCase {
                 case .date(_, let label):
                     XCTAssertEqual("date", string(want["kind"]), name)
                     XCTAssertEqual(label.rawValue, string(want["label"]), "\(name) date label")
-                case .unread(let count):
+                case .unread:
                     XCTAssertEqual("unread", string(want["kind"]), name)
-                    XCTAssertEqual(count, int(want["count"]), "\(name) unread count")
-                case .message(let index, let position, let presentation):
+                    XCTAssertNil(want["count"], name)
+                case .message(let index, let presentation):
                     let id = items[index].id
                     XCTAssertEqual("message", string(want["kind"]), name)
                     XCTAssertEqual(id, string(want["id"]), name)
-                    XCTAssertEqual(position.rawValue, string(want["position"]), "\(name) \(id) position")
                     XCTAssertEqual(presentation.showAvatar, bool(want["showAvatar"]), "\(name) \(id) avatar")
                     XCTAssertEqual(presentation.showSenderName, bool(want["showSenderName"]), "\(name) \(id) name")
                     XCTAssertEqual(presentation.reserveAvatarSpace, bool(want["reserveAvatarSpace"]), "\(name) \(id) gutter")
@@ -324,7 +323,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         }
     }
 
-    func testTheListGroupsByTheSurfacesItDraws() {
+    func testTheListRepeatsNamesAndAvatarsAcrossSurfaces() {
         let messages = [
             FlareMessageData(id: "a", senderId: "u1", senderName: "U", content: FlareTextContent("hi"), sentAtMs: 1_000),
             FlareMessageData(id: "b", senderId: "u1", senderName: "U", content: FlareGenericContent(contentType: "custom", label: "c"),
@@ -336,7 +335,7 @@ final class MessageSurfaceVectorsTests: XCTestCase {
                                                  options: FlareMessageGroupingOptions(), surfaces: [:],
                                                  timeZone: TimeZone(secondsFromGMT: 0)!)
         XCTAssertEqual(layouts.map(\.surface), [.bubble, .card, .card])
-        XCTAssertEqual(layouts.map(\.position), [.single, .first, .last], "a card breaks the bubble's run")
+        XCTAssertTrue(layouts.allSatisfy { $0.presentation.showAvatar && $0.presentation.showSenderName })
         XCTAssertEqual(layouts.map(\.presentation.tail), [true, false, false], "cards never draw a tail")
         XCTAssertEqual(layouts.map { $0.date != nil }, [true, false, false])
     }
@@ -368,7 +367,8 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         XCTAssertEqual(try text.inspect().find(MessageMetaView.self).actualView().placement, .inline)
         XCTAssertNoThrow(try text.inspect().find(text: "hello"), "the reservation is a run of its own, the text stays")
         let file = MessageBubbleView(message: message(FlareFileContent(name: "a.pdf", url: "u")), currentUserId: "me")
-        XCTAssertEqual(file.metaPlacement, .bubbleFooter)
+        XCTAssertEqual(file.surface, .card)
+        XCTAssertEqual(file.metaPlacement, .below)
     }
 
     @MainActor
@@ -591,6 +591,14 @@ final class MessageSurfaceVectorsTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testStandaloneBubblesIncludeTheAvatarOnBothSides() throws {
+        for own in [false, true] {
+            let row = MessageBubbleView(message: message(FlareTextContent("hello"), self: own), currentUserId: "me")
+            XCTAssertEqual(try row.inspect().findAll(AvatarView.self).count, 1)
+        }
+    }
+
     /// A card is one surface: no bubble fill is drawn around an outgoing card, while an outgoing text sits on it.
     @MainActor
     func testAnOutgoingCardHasNoBubbleAroundIt() throws {
@@ -616,9 +624,16 @@ final class MessageSurfaceVectorsTests: XCTestCase {
             AnyView(PluginView(view: PluginViewModel(available: true, title: "周五团建去哪儿？",
                                                      blocks: [.note(PluginNoteBlock(text: "n"))])))
         }
-        let card = MessageBubbleView(message: message(FlareGenericContent(contentType: "custom", label: "P")),
-                                     currentUserId: "me").flareContentRenderers(["custom": plugin])
-        let text = MessageBubbleView(message: message(FlareTextContent("hello there")), currentUserId: "me")
+        // Isolate the surface: the outgoing avatar's initials may use the same violet as the bubble.
+        func isolated(_ content: FlareMessageContent) -> MessageBubbleView {
+            let row = message(content)
+            let presentation = messageRowPresentation(message: row, currentUserId: "me", groupConversation: false,
+                                                       showSelfAvatar: false)
+            return MessageBubbleView(message: row, currentUserId: "me", rowPresentation: presentation)
+        }
+        let card = isolated(FlareGenericContent(contentType: "custom", label: "P"))
+            .flareContentRenderers(["custom": plugin])
+        let text = isolated(FlareTextContent("hello there"))
         XCTAssertEqual(try countsOutgoingFill(card), 0, "no coloured bubble around the plugin card")
         XCTAssertGreaterThan(try countsOutgoingFill(text), 100, "control: a text bubble is filled")
     }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ChevronDownOutline, ChevronForwardOutline, PinOutline } from "../../shared/icon-glyphs";
+import { ChevronDownOutline, ChevronForwardOutline } from "../../shared/icon-glyphs";
+import { flareIcons } from "../../shared/icons";
 import { NIcon } from "naive-ui";
 import { computed, ref, watch } from 'vue';
 import FlareBottomSheet from '../general/FlareBottomSheet.vue';
@@ -80,7 +81,7 @@ function senderInitial(item: PinnedMessageItem): string {
     <div class="pinned-panel__bar">
     <button type="button" class="pinned-panel__summary" :aria-label="t('message.pinnedLocate', { preview: currentPreview })" @click="focusCurrent">
       <span class="pinned-panel__icon">
-        <n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="PinOutline" />
+        <n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="flareIcons.pin" />
       </span>
       <strong>{{ t("message.pinnedTitle") }}</strong>
       <span class="pinned-panel__preview">{{ currentPreview }}</span>

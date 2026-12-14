@@ -5,6 +5,23 @@ import XCTest
 
 /// ActionMenu (FR-024): one item model, one grouping rule, one selection rule.
 final class ActionMenuTests: XCTestCase {
+    @MainActor
+    func testNewMenuAndNavigationKeepFixedGlyphColumns() {
+        for name in ["comment", "person-add", "people", "scan", "close", "chevron-right", "chats", "user-round"] {
+            for size in [FlareSizes.iconSizeSm, FlareSizes.iconSizeMd, FlareSizes.iconSizeLg] {
+                let glyph = FlareIconImage(name: name, size: size)
+                #if os(iOS)
+                let host = UIHostingController(rootView: glyph)
+                #else
+                let host = NSHostingController(rootView: glyph)
+                #endif
+                XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 100, height: 100)),
+                               CGSize(width: size, height: size), name)
+            }
+        }
+        XCTAssertEqual(flareIconSymbol("scan"), "qrcode.viewfinder")
+    }
+
     private func ids(_ sections: [[FlareActionItem]]) -> [[String]] { sections.map { $0.map(\.id) } }
 
     func testItemDefaults() {
@@ -37,11 +54,13 @@ final class ActionMenuTests: XCTestCase {
         XCTAssertThrowsError(try menu.inspect().find(ViewType.Menu.self))
     }
 
-    /// The width bounds are a cross-platform contract: Android's `ActionMenuMinWidth`/`MaxWidth`
-    /// and the 8em/20em in the Vue and Flutter menus are these same numbers at a 14px base.
-    func testTheWidthBoundsAreTheSameOnEveryPlatform() {
-        XCTAssertEqual(ActionMenuRules.minWidth, 112)
+    func testMenuGeometryIncludesPaddingAndSectionGaps() {
+        XCTAssertEqual(ActionMenuRules.minWidth, 206)
         XCTAssertEqual(ActionMenuRules.maxWidth, 280)
+        XCTAssertEqual(ActionMenuSurface.Layout.rail.height(rows: 4, sections: 1), 182)
+        XCTAssertEqual(ActionMenuSurface.Layout.message.height(rows: 3, sections: 2), 120)
+        XCTAssertEqual(ActionMenuSurface.Layout.message.height(rows: 8, sections: 3), 294)
+        XCTAssertEqual(ActionMenuSurface.Layout.sheet.rowHeight, 57)
     }
 
     // Rule 2: a separator before an item whose group is set and differs from the last group seen.
@@ -85,11 +104,11 @@ final class ActionMenuTests: XCTestCase {
         let plain = FlareActionItem(id: "search", label: "Search", icon: "search")
         XCTAssertEqual(ActionMenuRules.title(plain), "Search")
         XCTAssertNil(ActionMenuRules.secondLine(plain))
-        XCTAssertEqual(ActionMenuRules.symbol(plain), "magnifyingglass", "icons are semantic kit names")
+        XCTAssertEqual(ActionMenuRules.icon(plain), "search", "icons are semantic kit names")
         XCTAssertEqual(ActionMenuRules.traits(plain), [])
-        XCTAssertNil(ActionMenuRules.symbol(FlareActionItem(id: "t", label: "Text only")))
-        XCTAssertEqual(ActionMenuRules.symbol(FlareActionItem(id: "u", label: "Unknown", icon: "no-such-icon")),
-                       flareIconMap["plugin"], "an unknown name draws the plugin glyph")
+        XCTAssertNil(ActionMenuRules.icon(FlareActionItem(id: "t", label: "Text only")))
+        XCTAssertEqual(ActionMenuRules.icon(FlareActionItem(id: "u", label: "Unknown", icon: "no-such-icon")),
+                       "plugin", "an unknown name draws the plugin glyph")
 
         // The badge is compact trailing text on the title line.
         XCTAssertEqual(ActionMenuRules.title(FlareActionItem(id: "r", label: "Requests", badge: "3")), "Requests  3")
@@ -106,11 +125,22 @@ final class ActionMenuTests: XCTestCase {
     func testPressedMakesACheckableItem() {
         let on = FlareActionItem(id: "mute", label: "Mute", icon: "mute", pressed: true)
         let off = FlareActionItem(id: "mute", label: "Mute", icon: "mute", pressed: false)
-        XCTAssertEqual(ActionMenuRules.symbol(on), "checkmark")
+        XCTAssertEqual(ActionMenuRules.icon(on), "check")
+        XCTAssertEqual(ActionMenuRules.icon(on, sheet: true), "mute")
         XCTAssertEqual(ActionMenuRules.traits(on), .isSelected)
-        XCTAssertEqual(ActionMenuRules.symbol(off), "bell.slash")
+        XCTAssertEqual(ActionMenuRules.icon(off), "mute")
         XCTAssertEqual(ActionMenuRules.traits(off), [])
-        XCTAssertEqual(ActionMenuRules.symbol(FlareActionItem(id: "p", label: "Plain", pressed: true)), "checkmark")
+        XCTAssertEqual(ActionMenuRules.icon(FlareActionItem(id: "p", label: "Plain", pressed: true)), "check")
+    }
+
+    @MainActor
+    func testSelectedSheetOptionKeepsItsLeadingIconAndUsesASecondaryCheck() throws {
+        let colors = FlareColors.of(.light)
+        let item = FlareActionItem(id: "all", label: "All", icon: "chats", pressed: true)
+        let row = try ActionMenuSurface.row(item, colors, layout: .sheet, onSelect: {}).inspect()
+        let images = row.findAll(ViewType.Image.self)
+        XCTAssertEqual(try images.map { try $0.actualImage().name() }, [flareIconSymbol("chats"), flareIconSymbol("check")])
+        XCTAssertEqual(try images.last?.foregroundColor(), colors.textSecondary)
     }
 
     // Rule 3 + 5: an enabled item reports its id; a disabled one never does; danger is destructive.

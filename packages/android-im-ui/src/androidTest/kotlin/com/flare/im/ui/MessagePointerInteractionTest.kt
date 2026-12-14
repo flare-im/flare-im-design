@@ -48,12 +48,15 @@ class MessagePointerInteractionTest {
             compose.onNodeWithContentDescription(strings.more).assertExists()
             assertEquals(initial, body.getUnclippedBoundsInRoot())
             message.performKeyInput { pressKey(Key.Enter) }
+            compose.onNodeWithContentDescription(strings.more).assertDoesNotExist()
             compose.onNodeWithText(strings.messageActionReply).assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
             val reactions = compose.onNodeWithText(strings.messageActionReactions)
             reactions.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+            compose.onNodeWithContentDescription(strings.more).assertDoesNotExist()
             compose.onNodeWithContentDescription(flareQuickReactions.first()).assertIsFocused().performKeyInput { pressKey(Key.Escape) }
             reactions.assertIsFocused().performKeyInput { pressKey(Key.Escape) }
             message.assertIsFocused()
+            compose.onNodeWithContentDescription(strings.more).assertExists()
             assertEquals(initial, body.getUnclippedBoundsInRoot())
         } finally {
             mode.setInTouchMode(true)

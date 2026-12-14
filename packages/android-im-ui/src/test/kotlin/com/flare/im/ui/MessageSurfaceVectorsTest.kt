@@ -1,6 +1,9 @@
 package com.flare.im.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -105,15 +108,21 @@ class MessageSurfaceVectorsTest {
         val bare = message(FlareGenericContent("custom", "Card"))
         for (m in listOf(plugin, packet, bare)) {
             assertEquals(FlareMessageSurface.Card, flareMessageSurface(m), m.content.type)
-            val chrome = messageSurfaceChrome(flareMessageSurface(m), tail = true)
-            assertFalse(chrome.background || chrome.padding || chrome.tail || chrome.shadow, "a card draws no bubble chrome")
+            assertNull(messageBubbleShape(flareMessageSurface(m), self = true))
         }
         val quoted = plugin.copy(replyTo = FlareReplyTarget(messageId = "m0", senderName = "Bo", summary = "hi"))
         assertEquals(FlareMessageSurface.Card, flareMessageSurface(quoted), "a quote goes inside the card's shell")
         assertEquals(FlareMessageSurface.Card, flareMessageSurface(message(FlareLocationContent("Here"))))
         assertEquals(FlareMessageSurface.Card, flareMessageSurface(message(FlareCardContent("Ann"))))
-        val bubble = messageSurfaceChrome(FlareMessageSurface.Bubble, tail = true)
-        assertTrue(bubble.background && bubble.padding && bubble.tail && bubble.shadow)
+    }
+
+    @Test fun everyBubbleUsesTheSmallTopCornerByTheSender() {
+        assertEquals(RoundedCornerShape(4.dp, 14.dp, 14.dp, 14.dp), messageBubbleShape(FlareMessageSurface.Bubble, false))
+        assertEquals(RoundedCornerShape(14.dp, 4.dp, 14.dp, 14.dp), messageBubbleShape(FlareMessageSurface.Bubble, true))
+        assertNull(messageBubbleShape(FlareMessageSurface.BareMedia, false))
+        val file = message(FlareFileContent("f.pdf", "u"))
+        assertEquals(FlareMessageSurface.Card, flareMessageSurface(file))
+        assertNull(messageBubbleShape(flareMessageSurface(file), false))
     }
 
     @Test fun registrationsAreLookedUpByKeySubtypeAndType() {
@@ -223,15 +232,15 @@ class MessageSurfaceVectorsTest {
         }
     }
 
-    /** The chat canvas (`palette.canvas`): the incoming bubble stands off bg.primary in every brand and both modes. */
+    /** The chat canvas (`palette.canvas`): the incoming bubble stands off message.canvas in every brand and both modes. */
     @Test fun theIncomingBubbleStandsOffTheChatCanvas() {
         val canvas = SpecTables.table("message-surface-vectors.json").obj("palette")!!.obj("canvas")!!
-        assertEquals("bg.primary", canvas.str("background"))
+        assertEquals("message.canvas", canvas.str("background"))
         val minimum = (canvas["minIncomingContrast"] as Number).toDouble()
         for (brand in FlareBrandTheme.entries) {
             for (dark in listOf(false, true)) {
                 val colors = FlareColors.resolve(brand, dark)
-                val (a, b) = colors.messageIncomingBackground.luminance().toDouble() to colors.bgPrimary.luminance().toDouble()
+                val (a, b) = colors.messageIncomingBackground.luminance().toDouble() to colors.messageCanvas.luminance().toDouble()
                 val ratio = (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
                 assertTrue(ratio >= minimum, "$brand dark=$dark: $ratio")
             }
@@ -321,6 +330,10 @@ class MessageSurfaceVectorsTest {
                 val colors = FlareColors.resolve(brand, dark)
                 val outgoing = messageMetaPalette(colors, FlareMessageMetaTone.OnOutgoing)
                 val surface = messageMetaPalette(colors, FlareMessageMetaTone.Default)
+                assertEquals(colors.messageOutgoingForeground, outgoing.text)
+                assertEquals(colors.messageOutgoingForeground, outgoing.read)
+                assertEquals(colors.messageOutgoingForeground, outgoing.glyph)
+                assertEquals(colors.messageMetaForeground, surface.text)
                 assertEquals(colors.messageOutgoingForeground, outgoing.ring)
                 assertEquals(colors.messageOutgoingBackground, outgoing.ringCheck)
                 assertEquals(colors.messageStatusRead, surface.ring)
@@ -339,10 +352,34 @@ class MessageSurfaceVectorsTest {
     }
 
     @Test fun theBubbleCapsAgainstThePaneNotTheScreen() {
+        assertEquals(294.4f, flareBubbleMaxWidth(390.dp, compact = true).value, 0.01f)
+        assertEquals(382.4f, flareBubbleMaxWidth(500.dp, compact = true).value, 0.01f)
+        assertEquals(0.dp, flareBubbleMaxWidth(20.dp, compact = true))
         // A two-pane tablet: the timeline pane is narrower than the rail breakpoint, so it takes the compact share.
-        assertEquals(FlareSizes.componentBubbleMaxWidthRatioCompact * 500, flareBubbleMaxWidth(androidx.compose.ui.unit.Dp(500f)).value, 0.01f)
-        assertEquals(FlareSizes.componentBubbleMaxWidthRatioRegular * 800, flareBubbleMaxWidth(androidx.compose.ui.unit.Dp(800f)).value, 0.01f)
-        assertEquals(FlareSizes.bubbleMaxWidth, flareBubbleMaxWidth(androidx.compose.ui.unit.Dp(2000f)))
+        assertEquals(FlareSizes.componentBubbleMaxWidthRatioCompact * 500, flareBubbleMaxWidth(500.dp, compact = false).value, 0.01f)
+        assertEquals(FlareSizes.componentBubbleMaxWidthRatioRegular * 800, flareBubbleMaxWidth(800.dp, compact = false).value, 0.01f)
+        assertEquals(FlareSizes.bubbleMaxWidth, flareBubbleMaxWidth(2000.dp, compact = false))
+        assertEquals(880.dp, FlareSizes.messageTimelineContentMaxWidth - messageRowInset(compact = false) * 2)
+    }
+
+    @Test fun wideEditedMetaWrapsUnderTheFullPhoneTextWidth() = with(Density(1f)) {
+        val bubble = flareBubbleMaxWidth(390.dp, compact = true).roundToPx()
+        val body = bubble - 2 * FlareSizes.componentBubblePaddingX.roundToPx()
+        val gap = FlareSizes.spacingSm.roundToPx()
+        // Reserve a meta slot as wide as the pin, timestamp and edited label together.
+        val meta = 103.dp.roundToPx()
+        assertEquals(294, bubble)
+        assertEquals(266, body)
+        assertNull(inlineMetaEnd(body, gap, meta, body))
+        assertNull(inlineMetaEnd(156, gap, meta, body))
+        assertEquals(body, inlineMetaEnd(155, gap, meta, body))
+        assertNull(inlineMetaEnd(-1, gap, meta, body))
+    }
+
+    @Test fun imagesUseAtMostThreeQuartersOfThePaneAndCapAt290() {
+        assertEquals(240.dp, timelineImageWidth(320.dp))
+        assertEquals(290.dp, timelineImageWidth(390.dp))
+        assertEquals(290.dp, timelineImageWidth(912.dp))
     }
 
     @Test fun fileSizesSpeakTheKitLocale() {

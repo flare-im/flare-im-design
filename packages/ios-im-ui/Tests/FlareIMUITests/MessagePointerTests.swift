@@ -50,7 +50,9 @@ final class MessagePointerTests: XCTestCase {
                 let layout = MessageToolsLayout(bubble: rect, size: CGSize(width: width, height: 60),
                                                 placeLeft: left, canReact: true, canReply: true)
                 XCTAssertEqual(layout.expanded, width != 360)
-                let half = layout.side * (layout.expanded ? 3 : 1) / 2
+                XCTAssertEqual(layout.side, 34)
+                let half = layout.side * (layout.expanded ? 3 : 1) / 2 + 1
+                XCTAssertEqual(left ? rect.minX - layout.center.x - half : layout.center.x - half - rect.maxX, 8)
                 if left { XCTAssertLessThanOrEqual(layout.center.x + half, rect.minX) }
                 else { XCTAssertGreaterThanOrEqual(layout.center.x - half, rect.maxX) }
                 XCTAssertGreaterThanOrEqual(layout.center.x - half, 0)

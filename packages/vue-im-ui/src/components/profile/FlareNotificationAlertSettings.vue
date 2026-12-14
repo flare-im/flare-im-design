@@ -227,7 +227,7 @@ function pickChoice(choice: string): void {
       />
     </FlareBottomSheet>
     <FlareBottomSheet :open="picker === 'repeat'" :title="t('notificationAlertSettings.repeat')" @close="picker = null">
-      <FlareSettingsList surface="flush" :sections="[weekdaySection()]" @toggle="toggleDay" />
+      <FlareSettingsList :sections="[weekdaySection()]" @toggle="toggleDay" />
     </FlareBottomSheet>
     <FlareBottomSheet :open="choiceOpen" :title="choiceTitle" @close="picker = null">
       <div class="flare-notification-alert__choices">

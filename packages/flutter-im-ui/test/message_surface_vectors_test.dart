@@ -74,17 +74,17 @@ void main() {
     }
 
     test('the incoming bubble stands off the chat canvas', () {
-      // `palette.canvas`: bg.primary is the surface every kit lays the
-      // timeline on; the incoming bubble stands off it in every brand and
-      // both modes, or a run from one sender reads as one block.
+      // `palette.canvas`: message.canvas is the surface every kit lays the
+      // timeline on; the incoming bubble stands off it by its fill alone in
+      // every brand and both modes.
       final canvas = palette['canvas'] as Map<String, dynamic>;
-      expect(canvas['background'], 'bg.primary');
+      expect(canvas['background'], 'message.canvas');
       final minimum = (canvas['minIncomingContrast'] as num).toDouble();
       for (final brand in FlareBrandTheme.values) {
         for (final brightness in Brightness.values) {
           final colors = FlareColors.resolve(brightness, brand: brand);
           final a = colors.messageIncomingBackground.computeLuminance();
-          final b = colors.bgPrimary.computeLuminance();
+          final b = colors.messageCanvas.computeLuminance();
           final ratio = (max(a, b) + 0.05) / (min(a, b) + 0.05);
           expect(
             ratio,

@@ -38,35 +38,23 @@ class ConversationHeaderGroupingTest {
     }
 
     @Test
-    fun groupingCoversSenderTimeAndSystemBoundaries() {
+    fun eachRowKeepsItsOwnSenderAndSystemLinesHaveNone() {
         val messages = listOf(
             message("1", "ivy", 1_000), message("2", "ivy", 2_000),
             message("3", "ivy", 400_000), message("4", "system", 401_000, system = true),
             message("5", "ivy", 402_000), message("6", "me", 403_000),
         )
-        assertEquals(MessageGroupPosition.First, messageGroupPosition(messages, 0))
-        assertEquals(MessageGroupPosition.Last, messageGroupPosition(messages, 1))
-        assertEquals(MessageGroupPosition.Single, messageGroupPosition(messages, 2))
-        assertEquals(MessageGroupPosition.Single, messageGroupPosition(messages, 3))
-        assertEquals(MessageGroupPosition.Single, messageGroupPosition(messages, 4))
-
-        // A recalled message is a notice: it stands alone and ends the sender's run.
-        val recalledRun = listOf(
-            message("r1", "ivy", 1_000), message("r2", "ivy", 2_000),
-            message("r3", "ivy", 3_000).copy(lifecycle = FlareMessageLifecycle(mutation = FlareMessageMutationState.Recalled)),
-            message("r4", "ivy", 4_000),
-        )
-        assertEquals(
-            listOf(MessageGroupPosition.First, MessageGroupPosition.Last, MessageGroupPosition.Single, MessageGroupPosition.Single),
-            recalledRun.indices.map { messageGroupPosition(recalledRun, it) },
-        )
-
-        val incoming = messageRowPresentation(messages.first(), MessageGroupPosition.First, "me", true)
-        val outgoing = messageRowPresentation(messages.last(), MessageGroupPosition.Single, "me", true)
+        val presentations = messages.map { messageRowPresentation(it, "me", groupConversation = true) }
+        assertEquals(listOf(true, true, true, false, true, true), presentations.map { it.showAvatar })
+        assertEquals(listOf(true, true, true, false, true, false), presentations.map { it.showSenderName })
+        val recalled = messages.first().copy(lifecycle = FlareMessageLifecycle(mutation = FlareMessageMutationState.Recalled))
+        assertEquals(MessageRowPresentation(), messageRowPresentation(recalled, "me", groupConversation = true))
+        val incoming = presentations.first()
+        val outgoing = presentations.last()
         assertTrue(incoming.showAvatar)
         assertTrue(incoming.showSenderName)
         assertTrue(incoming.reserveAvatarSpace)
-        assertFalse(outgoing.showAvatar)
+        assertTrue(outgoing.showAvatar)
         assertFalse(outgoing.showSenderName)
     }
 

@@ -34,6 +34,31 @@ afterEach(() => {
 });
 
 describe("FlareActionMenu", () => {
+  it("a titled phone sheet heads itself with its label and a close key, and its rows lead on", async () => {
+    const host = mountMenu({ titled: true, items: [{ id: "start", label: "New chat", icon: "comment" }] }, "h5");
+    await host.get(".trigger").trigger("click");
+    await flushPromises();
+    const sheet = document.body.querySelector<HTMLElement>(".flare-sheet--menu");
+    expect(sheet?.querySelector(".flare-sheet__title")?.textContent).toBe("New");
+    expect(sheet?.querySelector(".flare-sheet__close")).not.toBeNull();
+    expect(menuItems()[0]?.querySelector(".flare-action-menu__chevron")).not.toBeNull();
+    host.unmount();
+  });
+
+  it("an untitled sheet only names itself, and a menu opened at a point is the denser context menu", async () => {
+    const sheetHost = mountMenu({}, "h5");
+    await sheetHost.get(".trigger").trigger("click");
+    await flushPromises();
+    expect(document.body.querySelector(".flare-sheet--menu .flare-sheet__title")).toBeNull();
+    expect(document.body.querySelector(".flare-action-menu__chevron")).toBeNull();
+    sheetHost.unmount();
+    document.body.innerHTML = "";
+    const contextHost = mountMenu({ open: true, x: 40, y: 40, trigger: "manual" });
+    await flushPromises();
+    expect(menu()?.classList.contains("flare-action-menu--context")).toBe(true);
+    contextHost.unmount();
+  });
+
   it("opens from its trigger as a named menu with a separator where the group changes", async () => {
     const host = mountMenu({});
     const trigger = host.get(".trigger");

@@ -12,11 +12,10 @@ func flareContentMaxWidth(_ value: CGFloat?) -> CGFloat? {
 ///
 /// It owns the themed page surface (auto light/dark via `@Environment(\.colorScheme)`,
 /// which follows the OS unless the app forces `.preferredColorScheme`), an optional
-/// header (back / large title / actions), and a scrollable body. Business code
+/// header (back / title / actions), and a scrollable body. Business code
 /// writes `FlareScreen(title: "设置", onBack: pop) { … }` and gets a consistent,
 /// fully themeable page — no page-level colours are hard-coded.
 public struct FlareScreen<Content: View>: View {
-    @ScaledMetric(relativeTo: .title2) private var titleSize: CGFloat = FlareSizes.fontSize5xl
     private let backLabel: String?
     private let title: String?
     private let onBack: (() -> Void)?
@@ -30,13 +29,11 @@ public struct FlareScreen<Content: View>: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.flareStrings) private var strings
-    @Environment(\.flareCompactOverlays) private var compactOverlays
 
     public init(
         title: String? = nil,
         onBack: (() -> Void)? = nil,
-        surface: FlareScreenSurface = .canvas,
+        surface: FlareScreenSurface = .surface,
         padded: Bool = false,
         scroll: Bool = true,
         actions: AnyView? = nil,
@@ -76,34 +73,8 @@ public struct FlareScreen<Content: View>: View {
         let base: Color = surface == .surface ? colors.bgPrimary : colors.bgSecondary
         VStack(spacing: 0) {
             if hasHeader {
-                HStack(spacing: FlareSizes.spacingSm) {
-                    if let onBack {
-                        Button(action: onBack) {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: compactOverlays ? FlareSizes.iconSizeLg : FlareSizes.iconSizeMd, weight: .semibold))
-                                .foregroundColor(colors.textPrimary)
-                                .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(backLabel ?? strings.back)
-                    }
-                    if let title {
-                        Text(title)
-                            .font(.system(size: titleSize, weight: .bold))
-                            .foregroundColor(colors.textPrimary)
-                            .lineLimit(1)
-                            // R11: the page title is the page's heading.
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    Spacer(minLength: 0)
-                    if let actions { actions }
-                }
-                .environment(\.flareHeaderIcons, true)
-                .frame(minHeight: FlareSizes.touchTarget)
-                .padding(.horizontal, FlareSizes.spacingMd)
-                .padding(.vertical, FlareSizes.spacingSm)
-                .frame(maxWidth: contentMaxWidth ?? .infinity)
-                .frame(maxWidth: .infinity)
+                FlarePageHeader(title: title ?? "", back: onBack, backDisabled: false,
+                                actions: actions, backLabel: backLabel)
             }
             if scroll {
                 Group {
@@ -136,13 +107,8 @@ public struct FlareScreen<Content: View>: View {
 }
 
 public extension FlareSizes {
-    /// The height a page header occupies: the kit's two header rows (`FlareScreen`'s own and
-    /// `ScreenHeaderView`) are both a touch-target-tall row with `spacingSm` above and below.
-    ///
-    /// Exposed because anything that floats *over* a page — a connection banner, a sync notice —
-    /// has to clear the header without reserving layout space, and guessing that height in the
-    /// host is how it ends up sitting on top of the title.
-    static var screenHeaderHeight: CGFloat { touchTarget + spacingSm * 2 }
+    /// Offset for notices floating above a phone page.
+    static var screenHeaderHeight: CGFloat { headerHeightMobile }
 }
 
 /// The visible page's own way back, consumed by a drawer before its outer close action.

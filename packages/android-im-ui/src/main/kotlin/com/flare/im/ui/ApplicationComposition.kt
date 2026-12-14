@@ -1,6 +1,9 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -339,21 +342,27 @@ fun AdaptiveNavigation(
 ) {
     val colors = flareColors()
     val items = groups.flatMap { it.items }.filter { it.visible }
+    val bottom = presentation == FlareApplicationNavigationPresentation.Bottom
     @Composable
     fun tab(item: FlareApplicationNavigationItem, bounds: Modifier) {
-        val tint = if (item.id == activeId) colors.primaryText else colors.textSecondary
+        val active = item.id == activeId
+        val tint = if (active) colors.primaryText else colors.textSecondary
+        val surface = when { bottom -> colors.bgPrimary; active -> colors.bgSelected; else -> colors.bgSecondary }
+        val font = if (bottom) FlareSizes.fontSizeXs else FlareSizes.fontSizeSm
         Column(
-            bounds.heightIn(min = FlareSizes.touchTarget)
+            bounds.heightIn(min = if (bottom) 52.8.dp else 60.dp)
+                .clip(RoundedCornerShape(if (bottom) FlareSizes.radiusMd else 11.dp)).background(surface)
                 .navigationFocusRing()
                 .selectable(selected = item.id == activeId, enabled = item.enabled, role = Role.Tab) { onNavigate(item.id) }
                 .flareDimmed(if (item.enabled) 1f else FlareOpacity.disabled)
                 .padding(vertical = FlareSizes.spacingXs, horizontal = FlareSizes.spacing3xs),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing3xs, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(if (bottom) 2.dp else 3.dp, Alignment.CenterVertically),
         ) {
-            CompositionLocalProvider(LocalContentColor provides tint) { ApplicationNavigationIcon(item) }
-            Text(item.label, color = tint, fontSize = FlareSizes.fontSizeSm,
-                lineHeight = FlareSizes.fontSizeSm * FlareSizes.lineHeightNormal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CompositionLocalProvider(LocalContentColor provides tint) { ApplicationNavigationIcon(item, surface) }
+            Text(item.label, color = tint, fontSize = font,
+                fontWeight = if (!bottom && active) FontWeight.SemiBold else FontWeight.Medium,
+                lineHeight = font * 1.25f, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
     if (presentation == FlareApplicationNavigationPresentation.Bottom) {
@@ -361,7 +370,8 @@ fun AdaptiveNavigation(
             HorizontalDivider(color = colors.borderPrimary)
             Row(
                 Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(FlareSizes.spacingXs).selectableGroup(),
+                    .padding(start = FlareSizes.spacingSm, end = FlareSizes.spacingSm, top = FlareSizes.spacing2xs).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs),
             ) {
                 items.forEach { tab(it, Modifier.weight(1f)) }
             }
@@ -593,6 +603,7 @@ fun ConversationListContainer(
     loadMoreLabel: String = "",
     /** The container's own words for an empty list; `state.emptyTitle` overrides it per state. */
     emptyTitle: String = "",
+    errorDescription: String? = null,
     header: (@Composable () -> Unit)? = null,
     search: (@Composable () -> Unit)? = null,
     filters: (@Composable () -> Unit)? = null,
@@ -636,7 +647,8 @@ fun ConversationListContainer(
                 FlareViewPresentation.Content, FlareViewPresentation.ContentWithNotice -> Column(Modifier.fillMaxSize()) {
                     if (presentation == FlareViewPresentation.ContentWithNotice) StatusBanner(
                         text = state.error.orEmpty(),
-                        tone = if (state.status == FlareApplicationViewStatus.Error) FlareStatusTone.Danger else FlareStatusTone.Info,
+                        strip = state.status == FlareApplicationViewStatus.Offline,
+                        tone = if (state.status == FlareApplicationViewStatus.Error) FlareStatusTone.Danger else FlareStatusTone.Neutral,
                         actionText = retryLabel.takeIf { onRetry != null && it.isNotBlank() },
                         onAction = onRetry,
                     )
@@ -654,21 +666,22 @@ fun ConversationListContainer(
                             if (empty != null) empty() else EmptyState(state.emptyTitle ?: emptyTitle, icon = "chats")
                         } else EmptyState(
                             title = state.error.orEmpty(),
+                            description = errorDescription,
                             actionText = retryLabel.takeIf { onRetry != null && it.isNotBlank() },
-                            icon = "warning",
+                            icon = if (errorDescription != null) "cloud-off" else "warning",
                             onAction = { retrying = focusErrorTitle; onRetry?.invoke() },
-                            tone = FlareEmptyStateTone.Error,
+                            tone = if (errorDescription != null) FlareEmptyStateTone.Normal else FlareEmptyStateTone.Error,
                             focusTitle = focusErrorTitle,
                         )
                     }
                     FlareApplicationViewStatus.Offline -> StatusBanner(
-                        text = state.error.orEmpty(),
-                        tone = if (state.status == FlareApplicationViewStatus.Error) FlareStatusTone.Danger else FlareStatusTone.Info,
+                        text = state.error.orEmpty(), strip = true,
+                        tone = FlareStatusTone.Neutral,
                         actionText = retryLabel.takeIf { onRetry != null && it.isNotBlank() },
                         onAction = onRetry,
                     )
                     else -> BoxWithConstraints(Modifier.fillMaxSize().clearAndSetSemantics {}) {
-                        val count = conversationSkeletonRows(maxHeight)
+                        val count = conversationSkeletonRows(maxHeight, flareCompactOverlays())
                         if (count == null) Skeleton(SkeletonVariant.Conversation, still = true)
                         else Skeleton(SkeletonVariant.Conversation, rows = count, still = true)
                     }

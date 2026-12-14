@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +48,7 @@ import org.junit.Test
 /**
  * The message surface and meta on a device (docs/message-surface-and-meta.md): a plugin card is one container
  * (no bubble around PluginView's shell), the meta of a card sits below it, the retry and read-summary keys reach the
- * touch target, the card's ⋯ menu runs its actions, grouping breaks at a card, a read-only copy acts on nothing, and
+ * touch target, the card's ⋯ menu runs its actions, all messages have avatars, a read-only copy acts on nothing, and
  * the bubble's avatar loads its URL.
  */
 class MessageSurfaceInteractionTest {
@@ -81,13 +82,16 @@ class MessageSurfaceInteractionTest {
     @Test fun aPluginCardIsOneContainer() {
         content {
             FlareContentScope(builders = mapOf("custom" to pluginCard)) {
-                Column(Modifier.fillMaxWidth()) {
-                    MessageBubble(message = pluginMessage(), currentUserId = "me")
+                CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile) {
+                    Column(Modifier.fillMaxWidth().testTag("thread")) {
+                        MessageBubble(message = pluginMessage(), currentUserId = "me")
+                    }
                 }
             }
         }
         val card = compose.onNodeWithTag("card", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        assertEquals("no bubble padding before the card's shell", FlareSizes.spacingMd.value, card.left.value, 0.5f)
+        val thread = compose.onNodeWithTag("thread").getUnclippedBoundsInRoot()
+        assertEquals("11 dp inset, 35 dp avatar, 6 dp gap", 52f, (card.left - thread.left).value, 1f)
         assertTrue("the shell is at most the rich card width", (card.right - card.left).value <= FlareSizes.componentRichCardWidth.value + 0.5f)
     }
 
@@ -102,6 +106,22 @@ class MessageSurfaceInteractionTest {
         val time = compose.onNodeWithText("09:30", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("the time is under the card (${time.top} vs ${card.bottom})", time.top >= card.bottom)
         assertEquals("at the card's trailing edge", card.right.value, time.right.value, 1f)
+    }
+
+    @Test fun aVoiceTimestampSitsOutsideTheBubble() {
+        content {
+            MessageBubble(
+                message = FlareMessageData(
+                    id = "voice", senderId = "u1", senderName = "Ann", timeLabel = "09:32",
+                    content = FlareAudioContent("https://example.invalid/voice.m4a", 12),
+                ),
+                currentUserId = "me",
+            )
+        }
+        val play = compose.onNodeWithContentDescription(zh.play, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val time = compose.onNodeWithText("09:32", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertEquals(44f, (play.bottom - play.top).value, 0.5f)
+        assertEquals("bubble padding and gap precede the time", 8f, (time.top - play.bottom).value, 1f)
     }
 
     /** Failed cards and text messages both have an external badge with its own touch target. */
@@ -230,19 +250,19 @@ class MessageSurfaceInteractionTest {
         compose.runOnIdle { assertEquals(listOf("close", "close"), actions) }
     }
 
-    /** C4: a switch between a bubble and a card ends the run, so each run opens with its own avatar. */
-    @Test fun groupingBreaksAtACard() {
+    @Test fun adjacentCardsAndBubblesRepeatTheAvatar() {
         val base = System.currentTimeMillis() - 600_000
         fun text(id: String, at: Long) = FlareMessageData(id = id, senderId = "u1", senderName = "Ann", content = FlareTextContent(id), sentAtMs = at)
+        val compactCard: FlareContentBuilder = { _, _ -> Box(Modifier.size(44.dp)) }
         content {
-            FlareContentScope(builders = mapOf("custom" to pluginCard)) {
+            FlareContentScope(builders = mapOf("custom" to compactCard)) {
                 MessageList(
                     messages = listOf(text("a1", base), pluginMessage("h2", at = base + 60_000), pluginMessage("h3", at = base + 120_000), text("h4", base + 180_000)),
                     currentUserId = "me", conversationKind = FlareConversationKind.Group, onAvatarTap = {},
                 )
             }
         }
-        compose.onAllNodesWithContentDescription("Ann", useUnmergedTree = true).assertCountEquals(3)
+        compose.onAllNodesWithContentDescription("Ann", useUnmergedTree = true).assertCountEquals(4)
     }
 
     /** unbound_copy: the copy keeps its content, acts on nothing and says why. */
@@ -279,7 +299,7 @@ class MessageSurfaceInteractionTest {
             MessageBubble(
                 message = FlareMessageData(id = "m1", senderId = "u1", senderName = "Ann", content = FlareTextContent("hi"),
                     senderAvatarUrl = "https://example.com/ann.png"),
-                currentUserId = "me", rowPresentation = MessageRowPresentation(showAvatar = true, reserveAvatarSpace = true),
+                currentUserId = "me",
                 onAvatarTap = { taps += it.senderId },
             )
         }

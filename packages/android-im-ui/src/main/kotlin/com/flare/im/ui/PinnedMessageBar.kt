@@ -47,7 +47,7 @@ fun PinnedMessageBar(
     val item = items[safeIndex]
 
     Row(
-        Modifier.fillMaxWidth().background(colors.bgSecondary).clickable {
+        Modifier.fillMaxWidth().background(colors.bgSecondary).pageBottomLine(colors).clickable {
             onFocus?.invoke(item)
             if (items.size > 1) index = (safeIndex + 1) % items.size
         }.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm)

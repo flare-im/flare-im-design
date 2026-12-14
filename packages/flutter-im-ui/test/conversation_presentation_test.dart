@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +48,50 @@ void main() {
     await tester.tap(find.text('Pin'));
     await tester.pumpAndSettle();
     expect(actions, [FlareConversationAction.pin]);
+  });
+  testWidgets('a hovered pane row shows the 38x36 menu key over the time', (
+    tester,
+  ) async {
+    final opened = <Offset>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 320,
+              child: FlareConversationRow(
+                item: const ConversationRowData(
+                  id: 'hover',
+                  title: 'Hover conversation',
+                  timestampLabel: '09:12',
+                ),
+                compact: true,
+                onContextMenu: opened.add,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final key = find.byIcon(Icons.more_horiz);
+    expect(key, findsNothing);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.text('Hover conversation')));
+    await tester.pump();
+    expect(key, findsOneWidget);
+    final box = tester.getRect(
+      find.ancestor(of: key, matching: find.byType(Container)).first,
+    );
+    expect(box.size, const Size(38, 36));
+    expect(box.right, 320 - 6);
+    expect(box.top, 2);
+    final time = tester.widget<Text>(find.text('09:12'));
+    expect(time.style!.color, Colors.transparent);
+    await tester.tap(key);
+    expect(opened, [Offset(box.left, box.bottom)]);
   });
   testWidgets('swipe draws clear history in the danger colour like delete', (
     tester,
@@ -123,7 +168,6 @@ void main() {
       );
       expect(item.previewKind, vector['expectedKind']);
       expect(item.unreadLabel, vector['expectedUnread']);
-      expect(item.titleEmphasis, vector['expectedEmphasis']);
     });
   }
   for (final width in [240.0, 280.0, 320.0, 360.0]) {
@@ -163,8 +207,9 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+      // The mention is the preview's red prefix now, in the same line.
       final preview = tester.getRect(
-        find.text(previewText, findRichText: true),
+        find.textContaining(previewText, findRichText: true),
       );
       final count = tester.getSize(find.text('999+'));
       final badge = tester.getRect(find.byType(FlareUnreadBadge));
@@ -173,7 +218,8 @@ void main() {
       expect(preview.width, greaterThanOrEqualTo(2 * FlareSizes.fontSizeMd));
       expect(count.height, greaterThanOrEqualTo(2 * FlareSizes.fontSizeXs));
       expect(badge.top, greaterThanOrEqualTo(preview.bottom));
-      expect(badge.right, row.right - FlareSizes.spacingSm);
+      // The row's 17 end inset (prototype `.session .entry`).
+      expect(badge.right, row.right - 17);
     });
   }
 }

@@ -41,7 +41,7 @@ final class InviteViewsTests: XCTestCase {
 
         view = InviteCodeFieldView(text: .constant("AB12CD"), checkResult: FlareInviteCodeCheckResult(valid: true, inviterDisplayName: "A**n"))
         XCTAssertEqual(view.state, .valid)
-        XCTAssertNoThrow(try view.inspect().find(text: "邀请人：A**n"))
+        XCTAssertNoThrow(try view.inspect().find(text: "A**n 邀请你加入"))
 
         view = InviteCodeFieldView(text: .constant("AB12CD"), checkResult: FlareInviteCodeCheckResult(valid: false))
         XCTAssertEqual(view.state, .invalid)
@@ -51,11 +51,11 @@ final class InviteViewsTests: XCTestCase {
                                    error: "请填写邀请码后再提交")
         XCTAssertEqual(view.state, .invalid)
         XCTAssertNoThrow(try view.inspect().find(text: "请填写邀请码后再提交"))
-        XCTAssertThrowsError(try view.inspect().find(text: "邀请人：Ann"))
+        XCTAssertThrowsError(try view.inspect().find(text: "Ann 邀请你加入"))
 
         // A verdict for another code is not shown.
         view = InviteCodeFieldView(text: .constant("AB1"), checkResult: FlareInviteCodeCheckResult(valid: true, inviterDisplayName: "Ann"))
-        XCTAssertThrowsError(try view.inspect().find(text: "邀请人：Ann"))
+        XCTAssertThrowsError(try view.inspect().find(text: "Ann 邀请你加入"))
     }
 
     @MainActor

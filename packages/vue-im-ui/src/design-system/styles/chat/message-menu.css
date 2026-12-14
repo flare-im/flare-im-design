@@ -18,13 +18,6 @@
   max-width: min(var(--flare-component-bubble-max-width), 100%);
 }
 
-@media (max-width: 899px) {
-  .message-bubble-host,
-  .message-bubble-host--toolbar-beside {
-    max-width: min(var(--flare-component-bubble-max-width), calc(100% - var(--flare-component-message-tail-space)));
-  }
-}
-
 /* DOM：气泡 → 工具条；对方消息工具条在右，己方 row-reverse 工具条在左 */
 .message-bubble-toolbar-row {
   position: relative;
@@ -82,6 +75,12 @@
   opacity: 1;
   transform: translate(0, -50%);
   pointer-events: auto;
+}
+
+/* While this message's own menu is open its hover toolbar (the anchor's next sibling) steps aside (prototype, D14). */
+.message-bubble-host--toolbar-beside .message-menu-anchor.is-menu-open ~ .im-floating-bar.im-floating-bar--beside-bubble {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .message-bubble-more {

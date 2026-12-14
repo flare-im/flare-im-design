@@ -31,13 +31,57 @@ final class MomentsControlTests: XCTestCase {
                        "Reply to He: me too")
     }
 
+    @MainActor
+    func testDetailShowsLocatedCommentOrEmptyCountWithoutTheFeedFold() throws {
+        let located = try MomentCardView(moment: moment, focusCommentId: "c1", appearance: .detail).inspect()
+        XCTAssertNoThrow(try located.find(text: s.momentCommentsTitle))
+        XCTAssertNoThrow(try located.find(text: s.momentLocatedComment))
+        XCTAssertNoThrow(try located.find(text: "1"))
+        let empty = Moment(id: "m2", author: moment.author, text: String(repeating: "字", count: 281))
+        let detail = try MomentCardView(moment: empty, appearance: .detail).inspect()
+        XCTAssertNoThrow(try detail.find(text: s.momentNoComments))
+        XCTAssertNoThrow(try detail.find(text: "0"))
+        XCTAssertThrowsError(try detail.find(text: s.expand))
+        let feed = try MomentCardView(moment: empty, appearance: .feed).inspect()
+        XCTAssertNoThrow(try feed.find(text: s.expand))
+        XCTAssertThrowsError(try feed.find(text: s.momentNoComments))
+    }
+
+    @MainActor
+    func testLikeAndCommentStayVisibleBesideTheOwnerMenu() throws {
+        var events: [String] = []
+        let card = MomentCardView(moment: moment, canDelete: true,
+                                  onLike: { events.append("like") },
+                                  onComment: { events.append("comment") },
+                                  onDelete: { events.append("delete") })
+        try button(card, named: s.like).tap()
+        try button(card, named: s.comment).tap()
+        XCTAssertEqual(events, ["like", "comment"])
+        XCTAssertNoThrow(try card.inspect().find(MomentActionPopoverView.self))
+    }
+
+    @MainActor
+    func testFeedBodyAndEngagementKeysKeepTheirInsets() throws {
+        let card = MomentCardView(moment: moment, onLike: {}, onComment: {}, appearance: .feed)
+        let post = try card.inspect().vStack().vStack(1)
+        let body = try post.find(text: "周末去爬山")
+        XCTAssertEqual(try body.attributes().font().size(), 16)
+        XCTAssertEqual(try body.flexFrame().minHeight, 27.2, accuracy: 0.01)
+        let insets = try post.padding()
+        XCTAssertEqual(insets.top, 14)
+        XCTAssertEqual(insets.bottom, 13)
+        for label in [s.like, s.comment] {
+            let key = try button(card, named: label).labelView()
+            XCTAssertEqual(try key.flexFrame().minHeight, 44)
+            XCTAssertEqual(try key.padding(), EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
+            XCTAssertEqual(try key.find(text: label).attributes().foregroundColor(), colors.textSecondary)
+        }
+    }
+
     func testThePopoverDrawsOnlyTheActionsTheHostHandles() {
-        XCTAssertEqual(MomentActionPopoverView.items(liked: false, canDelete: true, canReport: false, like: true,
-                                                     comment: true, delete: true, report: true), ["like", "comment", "delete"])
-        XCTAssertEqual(MomentActionPopoverView.items(liked: true, canDelete: false, canReport: true, like: true,
-                                                     comment: false, delete: false, report: true), ["unlike", "report"])
-        XCTAssertTrue(MomentActionPopoverView.items(liked: false, canDelete: false, canReport: false, like: false,
-                                                    comment: false, delete: false, report: false).isEmpty)
+        XCTAssertEqual(MomentActionPopoverView(onDelete: {}, onReport: {}).items.map(\.id), ["delete"])
+        XCTAssertEqual(MomentActionPopoverView(onReport: {}).items.map(\.id), ["report"])
+        XCTAssertTrue(MomentActionPopoverView().items.isEmpty)
         XCTAssertTrue(MomentCardView.folds(String(repeating: "字", count: 281)))
         XCTAssertTrue(MomentCardView.folds("1\n2\n3\n4\n5\n6\n7"))
         XCTAssertFalse(MomentCardView.folds("周末去爬山"))
@@ -47,8 +91,9 @@ final class MomentsControlTests: XCTestCase {
     func testPeopleAndCommentsAreTextWhenTheHostDoesNothingWithThem() throws {
         let card = MomentCardView(moment: moment, onLike: {})
         let names = try buttons(card).compactMap { try? $0.labelView().find(ViewType.Text.self).string() }
-        XCTAssertEqual(try buttons(card).count, 1, "only the actions key is a control: \(names)")
-        XCTAssertNoThrow(try button(card, named: s.momentActions))
+        XCTAssertEqual(try buttons(card).count, 1, "only Like is a control: \(names)")
+        XCTAssertThrowsError(try button(card, named: s.momentActions))
+        XCTAssertNoThrow(try button(card, named: s.like))
         XCTAssertNoThrow(try card.inspect().find(text: "林夏"))
         XCTAssertNoThrow(try card.inspect().find(text: "周屿, "))
         XCTAssertTrue(try CommentThreadView(comments: moment.comments).inspect().findAll(ViewType.Button.self).isEmpty)
@@ -94,9 +139,9 @@ final class MomentsControlTests: XCTestCase {
         XCTAssertNotEqual(dark.primaryText, dark.primary, "the dark theme tells the two tokens apart")
         XCTAssertEqual(try MomentCardView.personName("林夏", colors: dark, size: FlareSizes.fontSizeXl, weight: .semibold)
                         .inspect().text().attributes().foregroundColor(), dark.primaryText)
-        // The card draws its author and likers with that name style.
+        // The author is the row title, while likers use the accessible link colour.
         let card = MomentCardView(moment: moment)
-        XCTAssertEqual(try card.inspect().find(text: "林夏").attributes().foregroundColor(), colors.primaryText)
+        XCTAssertEqual(try card.inspect().find(text: "林夏").attributes().foregroundColor(), colors.textPrimary)
         XCTAssertEqual(try card.inspect().find(text: "周屿, ").attributes().foregroundColor(), colors.primaryText)
         let reply = MomentComment(id: "c2", author: MomentAuthor(id: "u_he", name: "何川"), text: "好", replyToName: "林夏")
         let line = try CommentThreadView.line(colors, reply, strings: s).inspect().text()

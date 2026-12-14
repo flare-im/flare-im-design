@@ -57,11 +57,13 @@ void main() {
         final header = find
             .ancestor(of: find.text(view.title), matching: find.byType(Row))
             .first;
-        expect(
-          tester.getSize(header).width,
-          (viewport['outerWidth'] as num) - 24,
-        );
-        expect(tester.getCenter(header).dx, width / 2);
+        // The sub-page header spans the pane above the centred column: the prototype's `.head`, inset 5 before
+        // the 44 back key (its glyph lands at x≈17) and 12 after on a phone, 4 and 10 wider.
+        final phone = width < FlareSizes.navigationRailMinWidth;
+        final start = phone ? 5.0 : FlareSizes.spacingXs;
+        final end = phone ? FlareSizes.spacingMd : FlareSizes.spacing2sm;
+        expect(tester.getSize(header).width, width - start - end);
+        expect(tester.getCenter(header).dx, width / 2 + (start - end) / 2);
         expect(calls, isEmpty);
         for (final text in expected['urgentTexts'] as List)
           expect(find.text(text as String), findsOneWidget);

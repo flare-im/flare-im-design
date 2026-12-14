@@ -2,6 +2,173 @@
   "$comment": "同一个槽位在四端必须解析到同一个 token。现有门禁比的是 props/events 签名,比不到像素 —— 这份比的是像素。每条 slot 给出四端各自的文件与必须出现的 token 引用;裸字面量即失败。",
   "slots": [
     {
+      "id": "AuthShell.layout",
+      "why": "认证页表单最大宽度与装饰插画宽度在四端统一。",
+      "token": "sizes.layout.authFormMaxWidth / authArtworkWidth",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareAuthShell.swift",
+          "require": [
+            "FlareSizes.authFormMaxWidth",
+            "FlareSizes.authArtworkWidth"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareAuthShell.kt",
+          "require": [
+            "FlareSizes.authFormMaxWidth",
+            "FlareSizes.authArtworkWidth"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_auth_shell.dart",
+          "require": [
+            "FlareSizes.authFormMaxWidth",
+            "FlareSizes.authArtworkWidth"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/layout/FlareAuthShell.vue",
+          "require": [
+            "--flare-size-layout-auth-form-max-width",
+            "--flare-size-layout-auth-artwork-width"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AuthShell.authColors",
+      "why": "品牌区用主题浅色背景。",
+      "token": "colors.auth.hero",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareAuthShell.swift",
+          "require": [
+            "authHero"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareAuthShell.kt",
+          "require": [
+            "authHero"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_auth_shell.dart",
+          "require": [
+            "authHero"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/layout/FlareAuthShell.vue",
+          "require": [
+            "--flare-color-auth-hero"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Input.authColors",
+      "why": "认证输入框边界独立于普通输入框。",
+      "token": "colors.auth.outline / colors.borderSelected",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/GeneralViews.swift",
+          "require": [
+            "authOutline",
+            "borderSelected"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/Input.kt",
+          "require": [
+            "authOutline",
+            "borderSelected"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_input.dart",
+          "require": [
+            "authOutline",
+            "borderSelected"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/general/FlareInput.vue",
+          "require": [
+            "--flare-color-auth-outline",
+            "--flare-color-border-selected"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Button.authColors",
+      "why": "禁用主按钮用认证主题前景与背景。",
+      "token": "colors.auth.disabled / colors.auth.onDisabled",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/FormViews.swift",
+          "require": [
+            "authDisabled",
+            "authOnDisabled"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FormComponents.kt",
+          "require": [
+            "authDisabled",
+            "authOnDisabled"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_button.dart",
+          "require": [
+            "authDisabled",
+            "authOnDisabled"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/general/FlareButton.vue",
+          "require": [
+            "--flare-color-auth-disabled",
+            "--flare-color-auth-on-disabled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "StatusBanner.authColors",
+      "why": "成功提示使用可读的成功文字颜色。",
+      "token": "colors.auth.success",
+      "platforms": {
+        "ios": {
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/StatusBannerView.swift",
+          "require": [
+            "authSuccess"
+          ]
+        },
+        "android": {
+          "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/StatusBanner.kt",
+          "require": [
+            "authSuccess"
+          ]
+        },
+        "flutter": {
+          "file": "packages/flutter-im-ui/lib/src/components/flare_status_banner.dart",
+          "require": [
+            "authSuccess"
+          ]
+        },
+        "vue": {
+          "file": "packages/vue-im-ui/src/components/general/FlareStatusBanner.vue",
+          "require": [
+            "--flare-color-auth-success"
+          ]
+        }
+      }
+    },
+    {
       "id": "Button.visualHeight",
       "why": "按钮视觉高度使用统一三档，移动端可单独扩展触达区。",
       "token": "sizes.layout.controlHeightSm / Md / Lg",
@@ -12,7 +179,8 @@
             "FlareSizes.controlHeightSm",
             "FlareSizes.controlHeightMd",
             "FlareSizes.controlHeightLg",
-            "minHeight: size\\.height"
+            "return size\\.height\\b",
+            "\\.frame\\(minHeight: height\\)"
           ]
         },
         "android": {
@@ -21,7 +189,8 @@
             "FlareSizes.controlHeightSm",
             "FlareSizes.controlHeightMd",
             "FlareSizes.controlHeightLg",
-            "else size\\.visualHeight\\(\\)"
+            "FlareButtonAppearance\\.Standard -> ButtonLayout\\(\\s*minHeight = size\\.visualHeight\\(\\)",
+            "\\.defaultMinSize\\(minHeight = spec\\.minHeight"
           ]
         },
         "flutter": {
@@ -145,21 +314,22 @@
     },
     {
       "id": "SettingsRow.toggle",
-      "why": "设置行至少 48，整行拥有唯一的切换语义。",
-      "token": "sizes.layout.touchTarget / Switch.sm",
+      "why": "带开关的设置行使用统一的列表行最小高度 57，整行拥有唯一的切换语义。",
+      "token": "sizes.component.listRowMinHeight / Switch.sm",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/ProfileViews.swift",
           "require": [
             "FlareSwitchStyle\\(size: \\.sm",
-            "minHeight: FlareSizes\\.touchTarget"
+            ": FlareSizes\\.componentListRowMinHeight",
+            "\\.frame\\(minHeight: minimumHeight\\)"
           ]
         },
         "android": {
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/SettingsList.kt",
           "require": [
             "FlareSwitchTrack\\(item\\.value, size = FlareControlSize\\.Sm\\)",
-            "heightIn\\(min = FlareSizes\\.touchTarget\\)"
+            "heightIn\\(min = FlareSizes\\.componentListRowMinHeight\\)"
           ],
           "forbid": [
             "import androidx\\.compose\\.material3\\.Switch"
@@ -169,14 +339,14 @@
           "file": "packages/flutter-im-ui/lib/src/components/flare_settings_list.dart",
           "require": [
             "FlareControlSize\\.sm",
-            "minHeight: FlareSizes\\.touchTarget"
+            "minHeight: FlareSizes\\.componentListRowMinHeight"
           ]
         },
         "vue": {
           "file": "packages/vue-im-ui/src/components/profile/FlareSettingsRow.vue",
           "require": [
             "<FlareSwitch\\s+v-if=\"item.kind === \\'toggle\\'\"\\s+size=\"sm\"",
-            "--flare-size-layout-touch-target",
+            "min-height: var\\(--flare-size-component-list-row-min-height\\)",
             "\\bdecorative\\b"
           ],
           "forbid": [
@@ -226,8 +396,8 @@
     },
     {
       "id": "MessageBubble.padding",
-      "why": "横向使用共同 token；Web 聊天采用已确认的紧凑密度（8px 垂直），原生标准密度保留 bubblePaddingY（9px），均由 canonical tokens 管理。",
-      "token": "sizes.component.bubblePaddingX / bubblePaddingY / messageBubblePaddingBlockCompact",
+      "why": "普通消息气泡四端使用相同的横向和纵向内边距。",
+      "token": "sizes.component.bubblePaddingX / bubblePaddingY",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBubbleView.swift",
@@ -266,7 +436,7 @@
           "file": "packages/vue-im-ui/src/design-system/styles/chat/message-bubble.css",
           "require": [
             "--flare-size-component-bubble-padding-x",
-            "--flare-size-component-message-bubble-padding-block-compact"
+            "padding: var\\(--flare-size-component-bubble-padding-y\\) var\\(--flare-size-component-bubble-padding-x\\)"
           ],
           "forbid": [
             "padding: var\\(--flare-size-spacing-sm\\) 11px"
@@ -276,14 +446,16 @@
     },
     {
       "id": "MessageBubble.radius",
-      "why": "唯一真源早就有 radius.bubble=16 / bubbleTail=4,三端在用;Vue 曾另立 13/6 与 radius-xl/lg 两套竞争定义。 Android 已改为引用 token(原本钉的是 16\\.dp / 4\\.dp 两个字面量,与本门禁「比 token 引用而非数值」的原则相反);iOS 与 Flutter 仍钉字面量,待同样改造。",
+      "why": "气泡靠近头像的顶角使用 bubbleTail（4），其余三角使用 bubble（14）。",
       "token": "sizes.radius.bubble / bubbleTail",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBubbleView.swift",
           "require": [
-            "radius: CGFloat = 16",
-            "tailRadius: CGFloat = 4"
+            "let radius = FlareSizes\\.radiusBubble\\b",
+            "let small = FlareSizes\\.radiusBubbleTail\\b",
+            "topLeadingRadius: tail == \\.topLeading \\? small : radius",
+            "topTrailingRadius: tail == \\.topTrailing \\? small : radius"
           ]
         },
         "android": {
@@ -296,8 +468,10 @@
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
-            "Radius.circular\\(16\\)",
-            "Radius.circular\\(4\\)"
+            "Radius\\.circular\\(FlareSizes\\.radiusBubble\\)",
+            "Radius\\.circular\\(FlareSizes\\.radiusBubbleTail\\)",
+            "topStart: self \\? radius : tail",
+            "topEnd: self \\? tail : radius"
           ]
         },
         "vue": {
@@ -314,32 +488,35 @@
     },
     {
       "id": "ConversationRow.paddingX",
-      "why": "原生名单保留 spacingSm；Web 使用已确认的桌面 spacingMd 与手机 spacingLg 横距，避免将响应式信息密度误报为裸值漂移。",
-      "token": "sizes.spacing.sm / md / lg (platform density)",
+      "why": "会话行桌面横向 14、纵向 10，手机横向 17、纵向 11，四端按同一组 token 切换。",
+      "token": "sizes.spacing.2md / 2sm / sizes.component.conversationRowMobilePaddingX / conversationRowMobilePaddingY",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationRowView.swift",
           "require": [
-            "FlareSizes.spacingSm"
+            "\\.padding\\(\\.horizontal, compact \\? FlareSizes\\.spacing2md : FlareSizes\\.componentConversationRowMobilePaddingX\\)",
+            "\\.padding\\(\\.vertical, compact \\? FlareSizes\\.spacing2sm : FlareSizes\\.componentConversationRowMobilePaddingY\\)"
           ]
         },
         "android": {
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConversationRow.kt",
           "require": [
-            "FlareSizes.spacingSm"
+            "horizontal = if \\(phone\\) FlareSizes\\.componentConversationRowMobilePaddingX else FlareSizes\\.spacing2md",
+            "vertical = if \\(phone\\) FlareSizes\\.componentConversationRowMobilePaddingY else FlareSizes\\.spacing2sm"
           ]
         },
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/components/flare_conversation_row.dart",
           "require": [
-            "FlareSizes.spacingSm"
+            "horizontal: dense\\s*\\? FlareSizes\\.spacing2md\\s*: FlareSizes\\.componentConversationRowMobilePaddingX",
+            "vertical: dense\\s*\\? FlareSizes\\.spacing2sm\\s*: FlareSizes\\.componentConversationRowMobilePaddingY"
           ]
         },
         "vue": {
           "file": "packages/vue-im-ui/src/components/conversation/FlareConversationRow.vue",
           "require": [
-            "padding: var\\(--flare-size-spacing-2sm\\) var\\(--flare-size-spacing-md\\)",
-            "padding: var\\(--flare-size-spacing-md\\) var\\(--flare-size-spacing-lg\\)"
+            "padding: var\\(--flare-size-spacing-2sm\\) var\\(--flare-size-spacing-2md\\)",
+            "padding: var\\(--flare-size-component-conversation-row-mobile-padding-y\\) var\\(--flare-size-component-conversation-row-mobile-padding-x\\)"
           ],
           "forbid": [
             "padding: 10px;"
@@ -349,35 +526,43 @@
     },
     {
       "id": "ChatHeader.surface",
-      "why": "三端页头是 bgPrimary + 实色 borderPrimary + 固定 headerHeight;Vue 曾是 bgSecondary + 72% 稀释分隔线 + min-height。",
-      "token": "colors.bg.primary / colors.border.primary / sizes.layout.headerHeight",
+      "why": "四端聊天页头使用统一底色和实色分隔线，高度为手机 56、桌面 60。",
+      "token": "colors.bg.primary / colors.border.primary / sizes.layout.headerHeight / headerHeightMobile",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationHeaderView.swift",
           "require": [
-            "FlareSizes.headerHeight",
-            "colors.borderPrimary"
+            "FlareSizes\\.headerHeight\\b",
+            "FlareSizes\\.headerHeightMobile\\b",
+            "colors\\.bgPrimary",
+            "colors\\.borderPrimary"
           ]
         },
         "android": {
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConversationHeader.kt",
           "require": [
-            "FlareSizes.headerHeight",
-            "colors.bgPrimary"
+            "FlareSizes\\.headerHeight\\b",
+            "FlareSizes\\.headerHeightMobile\\b",
+            "colors\\.bgPrimary",
+            "colors\\.borderPrimary"
           ]
         },
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/components/flare_conversation_header.dart",
           "require": [
-            "FlareSizes.headerHeight"
+            "FlareSizes\\.headerHeight\\b",
+            "FlareSizes\\.headerHeightMobile\\b",
+            "colors\\.bgPrimary",
+            "colors\\.borderPrimary"
           ]
         },
         "vue": {
-          "file": "packages/vue-im-ui/src/components/messages/ConversationHeader.vue",
+          "file": "packages/vue-im-ui/src/components/messages/conversation-header.css",
           "require": [
             "height: var\\(--flare-size-layout-header-height\\)",
             "var\\(--flare-color-bg-primary\\)",
-            "border-bottom: 1px solid var\\(--flare-color-border-primary\\)"
+            "border-bottom: 1px solid var\\(--flare-color-border-primary\\)",
+            "height: var\\(--flare-size-layout-header-height-mobile\\)"
           ],
           "forbid": [
             "color-mix\\(in srgb, var\\(--flare-color-border-primary\\) 72%"
@@ -434,14 +619,16 @@
     },
     {
       "id": "Composer.actionSize",
-      "why": "Composer 是第二个 P0。三端动作按钮原本各写 40/44 裸值。",
+      "why": "手机发送键边长取 composerActionWidth，桌面工具键按工具栏尺寸排列。",
       "token": "sizes.component.composerActionHeight / composerActionWidth",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/ComposerParts.swift",
           "require": [
             "FlareSizes.componentComposerActionHeight",
-            "FlareSizes.componentComposerActionWidth"
+            "FlareSizes.componentComposerActionWidth",
+            "static let side = FlareSizes\\.componentComposerActionWidth",
+            "\\.frame\\(width: Self\\.side, height: Self\\.side\\)"
           ],
           "forbid": [
             "minHeight: 40\\)",
@@ -452,7 +639,9 @@
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ComposerParts.kt",
           "require": [
             "FlareSizes.componentComposerActionHeight",
-            "FlareSizes.componentComposerActionWidth"
+            "FlareSizes.componentComposerActionWidth",
+            "if \\(compact\\) size\\(FlareSizes\\.componentComposerActionWidth\\)",
+            "Modifier\\.composerKeySize\\(flareCompactOverlays\\(\\)\\)"
           ],
           "forbid": [
             "height\\(40\\.dp\\)",
@@ -489,19 +678,22 @@
           "file": "packages/vue-im-ui/src/design-system/styles/component-tokens.css",
           "forbid": [
             "--flare-component-(composer|bubble-rich|bubble-system|media|message-gutter|message-tail|rich-card|sheet)[a-z-]*: \\d+px"
+          ],
+          "require": [
+            "--flare-component-chat-window-bg: var\\(--flare-color-message-canvas\\)"
           ]
         }
       }
     },
     {
       "id": "ConversationRow.metaWidth",
-      "why": "尾部时间占用不超过共同的 conversationRowMetaWidth；原生固定尾列，Web 同行排列并额外按窄屏可用宽度收缩，保持现有紧凑消息布局。",
+      "why": "单行时间受 conversationRowMetaWidth 限制，窄屏 Web 还按可用宽度收缩。原生大字模式可把时间移到下方。",
       "token": "sizes.component.conversationRowMetaWidth",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationRowView.swift",
           "require": [
-            "FlareSizes.componentConversationRowMetaWidth"
+            "\\.frame\\(maxWidth: FlareSizes\\.componentConversationRowMetaWidth, alignment: \\.trailing\\)"
           ],
           "forbid": [
             "frame\\(width: 60\\)"
@@ -528,7 +720,7 @@
         "vue": {
           "file": "packages/vue-im-ui/src/components/conversation/FlareConversationRow.vue",
           "require": [
-            "--flare-size-component-conversation-row-meta-width"
+            "max-width: min\\(42%, var\\(--flare-size-component-conversation-row-meta-width\\)\\)"
           ],
           "forbid": [
             "minmax\\([67]ch"
@@ -538,19 +730,21 @@
     },
     {
       "id": "Navigation.activeMarker",
-      "why": "底部导航活跃态只由图标和文字的颜色表达。Material 的 NavigationBar/NavigationBarItem 默认会在活跃项外面画胶囊指示器,Vue 也画了 bg-selected —— 一行四项里只有一项带色块,比它要标示的图标还显眼。iOS 一直是只用颜色,取它为准。",
-      "token": "colors.primaryText / colors.textSecondary (无外围形状)",
+      "why": "底部导航只用前景色表达选中状态，保持底色一致。侧栏的选中项单独使用选中底色。",
+      "token": "colors.bg.primary / colors.bg.selected",
       "platforms": {
         "ios": {
-          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift",
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/AdaptiveNavigationView.swift",
           "require": [
-            "activeID \\? colors.primaryText : colors.textSecondary"
+            "let background = bottom \\? colors\\.bgPrimary : selected \\? colors\\.bgSelected : colors\\.bgSecondary",
+            "\\.fill\\(background\\)"
           ]
         },
         "android": {
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ApplicationComposition.kt",
           "require": [
-            "activeId\\) colors\\.primaryText else colors\\.textSecondary"
+            "val surface = when \\{ bottom -> colors\\.bgPrimary; active -> colors\\.bgSelected; else -> colors\\.bgSecondary \\}",
+            "\\.background\\(surface\\)"
           ],
           "forbid": [
             "NavigationBarItem\\("
@@ -559,7 +753,13 @@
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/application/application_composition_shells.dart",
           "require": [
-            "indicatorColor: Colors.transparent"
+            "return _BottomBar\\(",
+            "child: Material\\(\\s*color: colors\\.bgPrimary,",
+            "Expanded\\(child: _tab\\(colors, items\\[i\\], i == selectedIndex\\)\\)"
+          ],
+          "forbid": [
+            "\\bNavigationBar\\s*\\(",
+            "colors\\.bgSelected"
           ]
         },
         "vue": {
@@ -606,19 +806,21 @@
     },
     {
       "id": "BottomNavigation.activeContentColor",
-      "why": "活跃态只靠颜色以后,这两个色就是唯一的标记。Flutter 的 NavigationBar 不暴露 selectedIconColor/selectedTextColor,光关掉 indicatorColor 图标和文字仍会落回 Material 默认色。",
+      "why": "底部导航的图标和标签共用前景色，选中时用 primaryText，未选中时用 textSecondary。",
       "token": "colors.primaryText (active) / colors.textSecondary (inactive)",
       "platforms": {
         "ios": {
-          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift",
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/AdaptiveNavigationView.swift",
           "require": [
-            "colors.primaryText : colors.textSecondary"
+            "let selected = item\\.id == activeID",
+            "\\.foregroundColor\\(selected \\? colors\\.primaryText : colors\\.textSecondary\\)"
           ]
         },
         "android": {
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ApplicationComposition.kt",
           "require": [
-            "val tint = if \\(item\\.id == activeId\\) colors\\.primaryText else colors\\.textSecondary",
+            "val active = item\\.id == activeId",
+            "val tint = if \\(active\\) colors\\.primaryText else colors\\.textSecondary",
             "LocalContentColor provides tint",
             "Text\\(item\\.label, color = tint"
           ]
@@ -626,15 +828,16 @@
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/application/application_composition_shells.dart",
           "require": [
-            "NavigationBarTheme",
-            "colors.primaryText",
-            "colors.textSecondary"
+            "final foreground = active \\? colors\\.primaryText : colors\\.textSecondary",
+            "IconThemeData\\(color: foreground\\)",
+            "style: TextStyle\\(\\s*color: foreground,"
           ]
         },
         "vue": {
           "file": "packages/vue-im-ui/src/components/layout/FlareAdaptiveNavigation.vue",
           "require": [
-            "--flare-color-primary-text"
+            "\\.flare-adaptive-navigation__item\\.is-active \\{ color: var\\(--flare-color-primary-text\\)",
+            "color: var\\(--flare-color-text-secondary\\)"
           ]
         }
       }
@@ -817,34 +1020,37 @@
     },
     {
       "id": "MessageList.canvas",
-      "why": "时间线底色曾是两种:Vue 铺 --flare-component-chat-window-bg(bg.primary),三个原生端铺 bg.secondary。对方气泡靠和画布的色差立住,原生端上只剩 1.05:1,同一个人连发的几条连成一片看不出分隔。四端现在都铺 bg.primary(spec/message-surface-vectors.json palette.canvas)。",
-      "token": "colors.bg.primary",
+      "why": "时间线底色取 message.canvas，与对方气泡的填充色形成对比，见 spec/message-surface-vectors.json 的 palette.canvas。",
+      "token": "colors.message.canvas",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageListView.swift",
           "require": [
-            "\\.background\\(colors\\.bgPrimary\\)"
+            "\\.background\\(colors\\.messageCanvas\\)"
           ],
           "forbid": [
-            "\\.background\\(colors\\.bgSecondary\\)"
+            "\\.background\\(colors\\.bgSecondary\\)",
+            "\\.background\\(colors\\.bgPrimary\\)"
           ]
         },
         "android": {
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageList.kt",
           "require": [
-            "fillMaxSize\\(\\)\\.background\\(colors\\.bgPrimary\\)"
+            "fillMaxSize\\(\\)\\.background\\(colors\\.messageCanvas\\)"
           ],
           "forbid": [
-            "fillMaxSize\\(\\)\\.background\\(colors\\.bgSecondary\\)"
+            "fillMaxSize\\(\\)\\.background\\(colors\\.bgSecondary\\)",
+            "fillMaxSize\\(\\)\\.background\\(colors\\.bgPrimary\\)"
           ]
         },
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/components/flare_message_list.dart",
           "require": [
-            "ColoredBox\\(\\s*color: colors\\.bgPrimary"
+            "ColoredBox\\(\\s*color: colors\\.messageCanvas"
           ],
           "forbid": [
-            "ColoredBox\\(\\s*color: colors\\.bgSecondary"
+            "ColoredBox\\(\\s*color: colors\\.bgSecondary",
+            "ColoredBox\\(\\s*color: colors\\.bgPrimary"
           ]
         },
         "vue": {
@@ -857,36 +1063,49 @@
     },
     {
       "id": "MessageBubble.incomingShadow",
-      "why": "对方气泡的阴影曾是四种:Vue shadow-sm、iOS 手写 0.05/半径 5/下移 2 的晕影、Compose 2dp 投影、Flutter 没有。四端现在都引用 shadows.sm,发出的气泡不带阴影。",
-      "token": "shadows.sm",
+      "why": "普通气泡只用填充色。对方气泡没有阴影或描边，发送失败时才按 palette.edge 描边。定位高亮由独立图层绘制。",
+      "token": "colors.message.incoming.background / colors.message.canvas",
       "platforms": {
         "ios": {
           "file": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBubbleView.swift",
           "require": [
-            "flareShadow\\(FlareShadows\\.of\\(scheme\\)\\.sm\\)"
+            "flareMessageBubblePalette\\(tone, colors: colors\\)",
+            "\\.background\\(shape\\.fill\\(palette\\.background\\)\\)",
+            "if let edge = palette\\.edge"
           ],
           "forbid": [
-            "\\.shadow\\(color: Color\\.black\\.opacity\\(0\\.05\\), radius: 5"
+            "\\.shadow\\(color: Color\\.black\\.opacity\\(0\\.05\\), radius: 5",
+            "\\.(flareShadow|shadow)\\("
           ]
         },
         "android": {
           "file": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageBubble.kt",
           "require": [
-            "Modifier\\.shadow\\(flareShadowElevation\\(flareShadows\\(\\)\\.sm\\)"
+            "flareMessageBubblePalette\\(tone, colors\\)",
+            "\\.background\\(palette\\.background\\)",
+            "palette\\.edge\\?\\.let \\{ Modifier\\.border"
           ],
           "forbid": [
-            "Modifier\\.shadow\\(2\\.dp, shape"
+            "Modifier\\.shadow\\(2\\.dp, shape",
+            "\\.shadow\\("
           ]
         },
         "flutter": {
           "file": "packages/flutter-im-ui/lib/src/components/flare_message_bubble_surface.dart",
           "require": [
-            "boxShadow: self \\? null : FlareShadows\\.of\\(Theme\\.of\\(context\\)\\.brightness\\)\\.sm"
+            "final palette = flareMessageBubblePalette\\(",
+            "final decoration = BoxDecoration\\(\\s*color: palette\\.background,\\s*borderRadius: shape,\\s*border: edge == null \\? null : Border\\.all\\(color: edge\\),\\s*\\);"
+          ],
+          "forbid": [
+            "boxShadow: self \\? null : FlareShadows"
           ]
         },
         "vue": {
           "file": "packages/vue-im-ui/src/design-system/styles/chat/message-bubble.css",
           "require": [
+            "border: 0;[^}]*background: var\\(--flare-color-message-incoming-background\\);\\s*box-shadow: none;"
+          ],
+          "forbid": [
             "box-shadow: var\\(--flare-shadow-sm\\)"
           ]
         }
@@ -894,7 +1113,7 @@
     },
     {
       "id": "Composer.topEdge",
-      "why": "输入区和时间线之间的那条线曾只有 Vue 有(border-block-start: --flare-component-composer-border)。三个原生端的手机形态靠「灰色时间线 + 白色输入条」的色差隔开;时间线统一铺 bg.primary 后两边同色,输入框看起来像时间线的一部分。四端现在都画这一条 border.primary。",
+      "why": "输入区和时间线之间使用统一的 border.primary 分隔线。",
       "token": "colors.border.primary",
       "platforms": {
         "ios": {
@@ -932,7 +1151,7 @@
       "token": "sizes.layout.navigationRailWidth",
       "platforms": {
         "ios": {
-          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift",
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/AdaptiveNavigationView.swift",
           "require": [
             "FlareSizes\\.navigationRailWidth"
           ]
@@ -1056,7 +1275,7 @@
       "token": "sizes.layout.navigationRailDividerWidth",
       "platforms": {
         "ios": {
-          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift",
+          "file": "packages/ios-im-ui/Sources/FlareIMUI/Application/AdaptiveNavigationView.swift",
           "require": [
             "FlareSizes\\.navigationRailDividerWidth"
           ]

@@ -171,12 +171,9 @@ void main() {
               wide ? const Size(34, 36) : const Size(44, 44),
             );
             final iconButton = tester.widget<IconButton>(control);
-            // Phone rows draw the 24px glyph in 44px targets on every kit
-            // (Vue --studio-action-glyph, SwiftUI/Compose compactOverlays).
-            expect(
-              iconButton.iconSize,
-              wide ? FlareSizes.iconSizeMd : FlareSizes.iconSizeLg,
-            );
+            // The prototype's 20px glyph on every width, in 44px phone
+            // targets (C5).
+            expect(iconButton.iconSize, FlareSizes.iconSizeMd);
           }
           await tester.tap(find.byIcon(flareIconMap['add']!));
           await tester.pump();
@@ -474,7 +471,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(FlareEmojiStickerPicker), findsOneWidget);
+      // 表情 / 贴纸 at the top; the packs show in the sticker mode (E2).
       expect(find.text('表情'), findsOneWidget);
+      await tester.tap(find.text('贴纸'));
+      await tester.pump();
       expect(find.text('Classic'), findsOneWidget);
       expect(find.text('Default'), findsOneWidget);
     }

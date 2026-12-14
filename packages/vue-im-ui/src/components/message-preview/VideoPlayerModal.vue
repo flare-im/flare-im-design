@@ -8,11 +8,13 @@ import { flareIcons } from "../../shared/icons";
 import { NIcon } from "naive-ui";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import { useFlareModalSurface } from "../../shared/useModalSurface";
+import FlareButton from "../general/FlareButton.vue";
 
 const props = withDefaults(
   defineProps<{
     show: boolean;
     videoSrc: string;
+    loading?: boolean;
     poster?: string;
     title?: string;
     /** A save is in progress: the download key shows `progressPct` instead. */
@@ -25,7 +27,7 @@ const props = withDefaults(
 );
 const { t } = useFlareI18n();
 
-const emit = defineEmits<{ "update:show": [value: boolean]; download: []; reveal: []; "load-error": [url: string] }>();
+const emit = defineEmits<{ "update:show": [value: boolean]; download: []; reveal: []; "load-error": [url: string]; retry: [] }>();
 
 // 下载键（右上角，与图片预览一致）只在宿主处理 download 时出现：没人接的键点了什么也不会发生。
 // 已保存（saved）且宿主处理 reveal 时换成文件夹键：在文件夹中显示，而不是再下一份。
@@ -40,6 +42,22 @@ const progressLabel = computed(() => `${Math.round(Math.min(100, Math.max(0, pro
 
 const videoRef = ref<HTMLVideoElement | null>(null);
 const surfaceEl = ref<HTMLElement | null>(null);
+const failed = ref(false);
+const retryPlayback = ref(false);
+const canRetry = computed(() => failed.value || (!props.videoSrc.trim() && instance?.vnode.props?.onRetry));
+watch([() => props.show, () => props.videoSrc], () => { failed.value = false; });
+
+function loadFailed(event: Event): void {
+  if (event.target !== videoRef.value) return;
+  failed.value = true;
+  emit("load-error", props.videoSrc);
+}
+
+function retry(): void {
+  failed.value = false;
+  retryPlayback.value = true;
+  emit("retry");
+}
 
 const displayTitle = computed(() => props.title?.trim() || t("videoPlayerModal.title"));
 
@@ -54,7 +72,12 @@ const { overlayContainer } = useFlareModalSurface({
 });
 
 // 关掉就停下来:留着继续播,声音会从一个看不见的元素里出来。
-watch(() => props.show, (open) => { if (!open) videoRef.value?.pause(); });
+watch(() => props.show, (open) => {
+  if (!open) {
+    retryPlayback.value = false;
+    videoRef.value?.pause();
+  }
+});
 </script>
 
 <template>
@@ -92,18 +115,26 @@ watch(() => props.show, (open) => { if (!open) videoRef.value?.pause(); });
         </div>
       </header>
       <div class="video-player-modal__body" @click.stop>
+        <div v-if="loading" class="video-player-modal__empty" role="status">{{ t("common.loading") }}</div>
         <video
-          v-if="videoSrc.trim()"
+          v-else-if="videoSrc.trim() && !failed"
           ref="videoRef"
           class="video-player-modal__video"
           :src="videoSrc"
           :poster="poster || undefined"
+          :autoplay="retryPlayback"
           controls
           playsinline
           preload="metadata"
-          @error="emit('load-error', videoSrc)"
+          @error="loadFailed"
         />
-        <div v-else class="video-player-modal__empty">{{ t('mediaMessage.unavailableVideo') }}</div>
+        <div v-else class="video-player-modal__empty" role="alert">
+          <span>{{ t('mediaMessage.unavailableVideo') }}</span>
+          <div v-if="canRetry" class="video-player-modal__actions">
+            <FlareButton :label="t('common.retry')" size="lg" @click="retry" />
+            <FlareButton :label="t('common.close')" size="lg" variant="secondary" @click="requestClose" />
+          </div>
+        </div>
       </div>
     </div>
   </Teleport>
@@ -177,6 +208,9 @@ watch(() => props.show, (open) => { if (!open) videoRef.value?.pause(); });
 }
 
 .video-player-modal__empty {
+  display: grid;
+  gap: var(--flare-size-spacing-lg);
+  justify-items: center;
   color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
 }

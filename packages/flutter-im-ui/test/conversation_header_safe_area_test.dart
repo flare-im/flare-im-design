@@ -9,6 +9,10 @@ void main() {
     tester,
   ) async {
     const topInset = 47.0;
+    // A phone window: the bar is 56 high (H1), read from the view.
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         home: MediaQuery(
@@ -35,7 +39,7 @@ void main() {
     // The bar's surface still reaches the top edge (no gap above it).
     final bar = tester.getRect(find.byType(FlareConversationHeader));
     expect(bar.top, 0);
-    expect(bar.height, topInset + FlareSizes.headerHeight);
+    expect(bar.height, topInset + FlareSizes.headerHeightMobile);
   });
 
   testWidgets(

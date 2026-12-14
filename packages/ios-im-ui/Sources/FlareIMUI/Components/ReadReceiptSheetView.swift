@@ -88,7 +88,6 @@ public struct ReadReceiptSheetView: View {
                 HStack(spacing: 0) {
                     ForEach(tabs, id: \.column) { tab in self.tab(colors, tab) }
                 }
-                .padding(.horizontal, FlareSizes.spacingLg)
                 Divider().overlay(colors.borderPrimary)
             }
             bodyView(colors, layout)
@@ -110,36 +109,36 @@ public struct ReadReceiptSheetView: View {
 
     private func header(_ colors: FlareColors) -> some View {
         HStack(spacing: FlareSizes.spacingSm) {
-            IconView("read", size: FlareSizes.iconSizeSm, color: colors.primaryText)
+            IconView("read", size: 18, color: colors.primaryText)
             Text(strings.readReceipt).font(.system(size: FlareSizes.fontSizeXl, weight: .semibold))
                 .foregroundColor(colors.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if dismissible {
                 Button { onClose?() } label: {
-                    IconView("close", size: 14, color: colors.textTertiary)
+                    IconView("close", size: 18, color: colors.textTertiary)
                         .flareTouchTarget()
                 }
                 .buttonStyle(.plain)
-                .flareCompactLayout(width: 14, height: 14)
                 .accessibilityLabel(strings.close)
             }
         }
-        .padding(.horizontal, FlareSizes.spacingLg).padding(.top, FlareSizes.spacingLg).padding(.bottom, FlareSizes.spacingMd)
+        .padding(.leading, FlareSizes.spacingLg).padding(.trailing, FlareSizes.spacingSm)
+        .padding(.vertical, dismissible ? 0 : FlareSizes.spacingMd)
     }
 
     private func tab(_ colors: FlareColors, _ tab: FlareReadReceiptLayout.Tab) -> some View {
         let selected = active == tab.column
         return Button { active = tab.column } label: {
-            VStack(spacing: 6) {
-                Text(Self.tabLabel(tab, strings))
-                    .font(.system(size: FlareSizes.fontSizeLg, weight: selected ? .semibold : .regular))
-                    .foregroundColor(selected ? colors.primaryText : colors.textSecondary)
-                Rectangle().fill(selected ? colors.primary : Color.clear).frame(height: 2)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, FlareSizes.spacingSm)
-            .contentShape(Rectangle())
+            Text(Self.tabLabel(tab, strings))
+                .font(.system(size: FlareSizes.fontSizeMd, weight: selected ? .semibold : .regular))
+                .foregroundColor(selected ? colors.primaryText : colors.textSecondary)
+                .padding(.vertical, FlareSizes.spacingSm)
+                .frame(maxWidth: .infinity, minHeight: FlareSizes.touchTarget)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(selected ? colors.primary : Color.clear).frame(height: 2)
+                }
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -169,6 +168,7 @@ public struct ReadReceiptSheetView: View {
                     ForEach(members) { c in row(colors, c) }
                     tail(colors, layout)
                 }
+                .padding(.vertical, FlareSizes.spacingSm)
             }
             .frame(maxHeight: inOverlay ? .infinity : Self.shellMaxListHeight)
         }
@@ -178,7 +178,7 @@ public struct ReadReceiptSheetView: View {
                                       @ViewBuilder action: () -> Action) -> some View {
         VStack(spacing: FlareSizes.spacingMd) {
             Text(text)
-                .font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textTertiary)
+                .font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textTertiary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             action()
@@ -199,7 +199,7 @@ public struct ReadReceiptSheetView: View {
         case .loadMore, .retry:
             let column = active
             ButtonView(label: layout.tail == .retry ? strings.readReceiptLoadMoreFailed : strings.readReceiptLoadMore,
-                       variant: .text, size: .sm, block: true) {
+                       variant: .quiet, size: .sm, block: true) {
                 // The same column never asks twice while it is loading more.
                 guard loadingMore != column, let request = self.layout(column).tailRequest(column) else { return }
                 onLoadMore?(request)

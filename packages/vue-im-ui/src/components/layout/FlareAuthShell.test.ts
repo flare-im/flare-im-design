@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
+import { h } from "vue";
+import FlareInput from "../general/FlareInput.vue";
+import FlareFormField from "../form/FlareFormField.vue";
 import FlareAuthShell from "./FlareAuthShell.vue";
 
 let host: ReturnType<typeof mount> | undefined;
@@ -53,23 +56,42 @@ describe("FlareAuthShell", () => {
     expect(host.find(".flare-auth-shell__subtitle").exists()).toBe(false);
   });
 
-  it("adds the decorative motif and moves focus to the new task heading in split mode", async () => {
+  it("adds the decorative motif and moves focus to the new task heading when the task changes", async () => {
     host = mount(FlareAuthShell, {
       attachTo: document.body,
-      props: { product: "Flare IM", title: "登录" },
+      props: { product: "Flare IM", title: "登录", headline: "换台设备，\n接着聊。" },
     });
 
-    expect(host.find(".flare-auth-shell__motif").exists()).toBe(false);
-    expect(host.get("h1").attributes("tabindex")).toBeUndefined();
-
-    await host.setProps({ appearance: "split" });
-    expect(host.classes()).toContain("flare-auth-shell--split");
+    expect(host.get(".flare-auth-shell__headline span + span").text()).toBe("接着聊。");
     expect(host.get(".flare-auth-shell__motif").attributes("aria-hidden")).toBe("true");
     expect(host.get("h1").attributes("tabindex")).toBe("-1");
 
-    await host.setProps({ title: "创建账号" });
+    await host.setProps({ title: "创建账号", registering: true });
+    expect(host.find(".is-registering").exists()).toBe(true);
     const heading = host.get("h1");
     expect(heading.text()).toBe("创建账号");
     expect(document.activeElement).toBe(heading.element);
+  });
+  it("keeps semantic required and ignores composing Enter without a second native submit", async () => {
+    const submissions: string[] = [];
+    host = mount(FlareAuthShell, {
+      props: { product: "Flare IM", title: "登录" },
+      slots: {
+        notice: '<div role="status">Success</div>',
+        default: () => h(FlareFormField, { required: true, label: "Password", error: "Check password" },
+          () => h(FlareInput, { secure: true, revealable: true, enterkeyhint: "go", onSubmit: () => submissions.push("submit") })),
+      },
+    });
+    expect(host.get("label").text()).toBe("Password");
+    const input = host.get("input");
+    expect(input.attributes("aria-required")).toBe("true");
+    expect(input.attributes("aria-describedby")).toBe(host.get(".flare-form-field__error").attributes("id"));
+    expect(input.attributes("enterkeyhint")).toBe("go");
+    expect(host.find(".flare-form-field__req").exists()).toBe(false);
+    const enter = (isComposing: boolean) => input.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing, cancelable: true }));
+    expect(enter(true)).toBe(true);
+    expect(submissions).toHaveLength(0);
+    expect(enter(false)).toBe(false);
+    expect(submissions).toHaveLength(1);
   });
 });

@@ -7,11 +7,13 @@ import kotlin.test.assertNull
 
 class ConversationSkeletonTest {
     @Test fun onlyTheVisibleRowsIncludingAPartialLastRowAreBuilt() {
-        val row = FlareSizes.conversationRowMobileHeight
-        assertEquals(0, conversationSkeletonRows(row - row))
-        assertEquals(1, conversationSkeletonRows(row))
-        assertEquals(2, conversationSkeletonRows(row + row / 2))
-        assertEquals(2, conversationSkeletonRows(row + row))
-        assertNull(conversationSkeletonRows(Dp.Infinity))
+        for (phone in listOf(true, false)) {
+            val row = if (phone) FlareSizes.conversationRowMobileHeight else FlareSizes.conversationRowDesktopHeight
+            assertEquals(0, conversationSkeletonRows(row - row, phone))
+            assertEquals(1, conversationSkeletonRows(row, phone))
+            assertEquals(2, conversationSkeletonRows(row + row / 2, phone))
+            assertEquals(2, conversationSkeletonRows(row + row, phone))
+            assertNull(conversationSkeletonRows(Dp.Infinity, phone))
+        }
     }
 }

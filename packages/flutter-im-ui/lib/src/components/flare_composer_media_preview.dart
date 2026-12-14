@@ -78,7 +78,7 @@ class FlareComposerMediaPreview extends StatelessWidget {
           error!,
         ],
         const SizedBox(height: FlareSizes.spacingMd),
-        Divider(height: 1, color: FlareColors.of(context).borderSecondary),
+        Divider(height: 1, color: FlareColors.of(context).borderPrimary),
         const SizedBox(height: FlareSizes.spacingMd),
         Wrap(
           alignment: WrapAlignment.end,
@@ -109,7 +109,7 @@ class FlareComposerMediaPreview extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.bgSecondary,
-        border: Border.all(color: colors.borderSecondary),
+        border: Border.all(color: colors.borderPrimary),
         borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
       ),
       child: Column(

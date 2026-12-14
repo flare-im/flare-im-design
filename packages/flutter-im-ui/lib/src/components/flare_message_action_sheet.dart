@@ -335,7 +335,9 @@ class FlareMessageActionSheet extends StatelessWidget {
     final strip = availability.canReact
         ? (reactions ?? flareQuickReactions)
         : const <String>[];
-    final parts = <Widget>[
+    // The reactions and the quick blocks read as one head; a line splits
+    // the head, the list and the red section (S5).
+    final head = [
       if (strip.isNotEmpty)
         FlareMessageReactionStrip(
           reactions: strip,
@@ -343,15 +345,26 @@ class FlareMessageActionSheet extends StatelessWidget {
           onReact: onReact,
         ),
       if (sections.quick.isNotEmpty) _quickRow(sections.quick, colors),
+    ];
+    final parts = <Widget>[
+      if (head.isNotEmpty)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FlareSizes.spacingSm,
+          children: head,
+        ),
       if (sections.list.isNotEmpty)
         Column(
-          children: [for (final entry in sections.list) _row(entry, colors)],
+          children: [
+            for (final (i, entry) in sections.list.indexed)
+              _row(entry, colors, divided: i > 0),
+          ],
         ),
       if (sections.danger.isNotEmpty)
         Column(
           children: [
-            for (final entry in sections.danger)
-              _row(entry, colors, danger: true),
+            for (final (i, entry) in sections.danger.indexed)
+              _row(entry, colors, danger: true, divided: i > 0),
           ],
         ),
     ];
@@ -361,10 +374,10 @@ class FlareMessageActionSheet extends StatelessWidget {
     final onSurface = FlareOverlaySurface.maybeOf(context) != null;
     final body = SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
-        FlareSizes.spacingMd,
+        FlareSizes.spacing2md,
         onSurface ? 0 : FlareSizes.spacingLg,
-        FlareSizes.spacingMd,
-        FlareSizes.spacingMd,
+        FlareSizes.spacing2md,
+        FlareSizes.spacing2sm,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -386,7 +399,7 @@ class FlareMessageActionSheet extends StatelessWidget {
                   if (i > 0)
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                        vertical: FlareSizes.spacingSm,
+                        vertical: FlareSizes.spacingXs,
                       ),
                       child: Divider(height: 1, color: colors.borderPrimary),
                     ),
@@ -448,7 +461,7 @@ class FlareMessageActionSheet extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: enabled && onAction != null ? () => onAction!(entry.id) : null,
-        borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+        borderRadius: BorderRadius.circular(FlareSizes.radiusXl),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: FlareSizes.spacingXs,
@@ -457,12 +470,13 @@ class FlareMessageActionSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // The prototype's quick block: r15 on the selected tint (S4).
               Container(
                 width: FlareSizes.componentMessageQuickBlockSize,
                 height: FlareSizes.componentMessageQuickBlockSize,
                 decoration: BoxDecoration(
                   color: colors.bgSelected,
-                  borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+                  borderRadius: BorderRadius.circular(FlareSizes.radiusXl),
                 ),
                 child: Icon(
                   flareIconGlyph(entry.icon),
@@ -477,6 +491,7 @@ class FlareMessageActionSheet extends StatelessWidget {
                 style: TextStyle(
                   color: enabled ? colors.textPrimary : colors.textDisabled,
                   fontSize: FlareSizes.fontSizeMd,
+                  fontWeight: FontWeight.w500,
                   height: FlareSizes.lineHeightTight,
                 ),
               ),
@@ -487,13 +502,15 @@ class FlareMessageActionSheet extends StatelessWidget {
     );
   }
 
-  /// A list row: a neutral line icon and the name at body size, the whole row
-  /// a target at least `messageListRowMinHeight` tall; red in the danger
-  /// section.
+  /// A list row: a flat white row at least `messageListRowMinHeight` (52)
+  /// tall, a mute 20 icon in a 24 box 14 before the name at 16/500; red in
+  /// the danger section. A row after another opens with a hairline inset 50
+  /// and 8 at the line's 64% (S5).
   Widget _row(
     FlareMessageMenuEntry entry,
     FlareColors colors, {
     bool danger = false,
+    bool divided = false,
   }) {
     final enabled = entry.enabled;
     final foreground = !enabled
@@ -508,37 +525,57 @@ class FlareMessageActionSheet extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: enabled && onAction != null ? () => onAction!(entry.id) : null,
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: FlareSizes.componentMessageListRowMinHeight,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FlareSizes.spacingSm,
-              vertical: FlareSizes.spacingSm,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  flareIconGlyph(entry.icon),
-                  color: !enabled || danger ? foreground : colors.textSecondary,
-                  size: FlareSizes.iconSizeMd,
+        borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+        child: Stack(
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: FlareSizes.componentMessageListRowMinHeight,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FlareSizes.spacingMd,
+                  vertical: FlareSizes.spacing2sm,
                 ),
-                const SizedBox(width: FlareSizes.spacingMd),
-                Expanded(
-                  child: Text(
-                    entry.label,
-                    style: TextStyle(
-                      color: foreground,
-                      fontSize: FlareSizes.fontSize2xl,
-                      height: FlareSizes.lineHeightTight,
+                child: Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: FlareSizes.iconSizeLg,
+                      child: Icon(
+                        flareIconGlyph(entry.icon),
+                        color: !enabled || danger
+                            ? foreground
+                            : colors.textSecondary,
+                        size: FlareSizes.iconSizeMd,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: FlareSizes.spacing2md),
+                    Expanded(
+                      child: Text(
+                        entry.label,
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: FlareSizes.fontSize2xl,
+                          fontWeight: FontWeight.w500,
+                          height: FlareSizes.lineHeightTight,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+            if (divided)
+              PositionedDirectional(
+                top: 0,
+                start: 50,
+                end: FlareSizes.spacingSm,
+                height: 1,
+                child: ColoredBox(
+                  color: colors.borderPrimary.withValues(alpha: 0.64),
+                ),
+              ),
+          ],
         ),
       ),
     );

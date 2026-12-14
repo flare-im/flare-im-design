@@ -7,29 +7,62 @@ import androidx.compose.ui.Modifier
 
 private fun Any?.props(): Map<*, *> = this as? Map<*, *> ?: emptyMap<Any, Any>()
 private fun Any?.words(): String = this as? String ?: ""
-/**
- * The compiled-in renderer this kit still draws (its vocabulary's `renderers`): the red packet card.
- */
+/** A review without a safe submit binding keeps its plain recovery document. */
 internal fun hasResolvedPresentation(view: PluginViewModel): Boolean =
- view.available && view.presentation?.get("renderer") in setOf("redPacket.card", "redPacket.review")
+    view.available && (view.presentation?.get("renderer") == "redPacket.card" || redPacketReviewPlan(view) != null)
+
+/** A copy and an offline view cannot start an action. Neither is an action in progress. */
+internal data class ResolvedPacketAction(val busy: Boolean, val id: String?)
+
+internal fun resolvedPacketAction(view: PluginViewModel, pending: Boolean, offline: Boolean): ResolvedPacketAction {
+    val binding = view.presentation?.get("actions").props()["open"]
+    val unknown = view.presentation?.get("props").props()["journal"].props()["known"] == false
+    val action = view.actions.firstOrNull { it.id == binding && it.disabledReason == null }
+    if (!view.available || PluginViewFormat.readOnly(view) || action == null || unknown) {
+        return ResolvedPacketAction(busy = false, id = null)
+    }
+    return ResolvedPacketAction(busy = pending, id = action.id.takeUnless { offline })
+}
+
 /** Visual composition over resolved values. Requests are opaque IDs of visible actions. */
 @Composable
-internal fun ResolvedPresentation(view: PluginViewModel, busy: Boolean, onRequest: (String)->Unit, busyActionId: String? = null, error: String? = null) {
- val p=view.presentation?.get("props").props()
- val bound=view.presentation?.get("actions").props()
- fun action(name:String)=view.actions.firstOrNull { it.id==bound[name] }
- // 4.3: the send step of a red packet. Props: amount (formatted), kindLabel, blessing; actions.submit (else the first primary).
- if (view.presentation?.get("renderer") == "redPacket.review") {
-  val submit = action("submit") ?: view.actions.firstOrNull { it.style == PluginActionStyle.Primary }
-  RedPacketReview(amount = p["amount"].words(), kindLabel = (p["kindLabel"] as? String), blessing = (p["blessing"] as? String),
-   submitLabel = submit?.label, busy = submit != null && busyActionId == submit.id, error = error,
-   onSubmit = submit?.takeIf { !busy }?.let { { onRequest(it.id) } })
-  return
- }
- val unknown=p["journal"].props()["known"]==false
- fun request(name:String){action(name)?.let { if(!busy&&!unknown)onRequest(it.id) }}
- RedPacketCard(blessing=p["blessing"].words(),kind=FlareRedPacketKind.entries.firstOrNull { it.name.equals(p["kind"].words(),true) }?:FlareRedPacketKind.Normal,
-  state=flareRedPacketCardState(FlareRedPacketStatus.entries.firstOrNull { it.wire==p["status"] }?:FlareRedPacketStatus.Open,p["claimedByMe"]==true,if(p["canClaim"]==false)FlareRedPacketTapAction.Details else FlareRedPacketTapAction.Open),busy=busy,disabled=action("open")==null,brandName=p["brandName"].words(),onOpen={request("open")})
+internal fun ResolvedPresentation(
+    view: PluginViewModel,
+    busy: Boolean,
+    offline: Boolean,
+    onRequest: ((String) -> Unit)?,
+    error: String? = null,
+) {
+    val props = view.presentation?.get("props").props()
+    val review = redPacketReviewPlan(view)
+    if (review != null) {
+        val enabled = !busy && !offline && review.action.disabledReason == null &&
+            props["journal"].props()["known"] != false && onRequest != null
+        RedPacketReview(
+            amount = FlareCurrencyFormat.amountText(review.amount, review.currency.orEmpty()) ?: review.amount,
+            kindLabel = review.kindLabel,
+            blessing = review.blessing,
+            submitLabel = props["submitLabel"].words().ifEmpty { null },
+            busy = busy,
+            error = error ?: props["error"].words(),
+            onSubmit = if (enabled) ({ onRequest?.invoke(review.action.id) }) else null,
+        )
+        return
+    }
+    val open = resolvedPacketAction(view, busy, offline)
+    RedPacketCard(
+        blessing = props["blessing"].words(),
+        kind = redPacketKindOf(props["kind"]) ?: FlareRedPacketKind.Normal,
+        state = flareRedPacketCardState(
+            FlareRedPacketStatus.fromWire(props["status"] as? String) ?: FlareRedPacketStatus.Open,
+            claimedByMe = props["claimedByMe"] == true,
+            tapAction = if (props["canClaim"] == false) FlareRedPacketTapAction.Details else FlareRedPacketTapAction.Open,
+        ),
+        busy = open.busy,
+        disabled = open.id == null,
+        brandName = props["brandName"].words(),
+        onOpen = if (open.id != null && onRequest != null) ({ onRequest(open.id) }) else null,
+    )
 }
 
 /**

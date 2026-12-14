@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,9 +28,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 
-private val indexLineHeight = FlareSizes.fontSize2xs * FlareSizes.lineHeightNormal
+internal val indexLineHeight = FlareSizes.fontSize2xs * FlareSizes.lineHeightNormal
 
-internal fun contactIndexSide(lineHeight: Dp): Dp = maxOf(FlareSizes.touchTargetMin, lineHeight)
+/** Keep a full touch target while drawing the letter in the gutter beyond the row chevron. */
+internal class ContactIndexLayout(lineHeight: Dp) {
+    val side = maxOf(FlareSizes.touchTargetMin, lineHeight)
+    val labelInset = side - pageInset
+}
 
 /** Each full-size button represents a contiguous run. Keep both ends of the index visible when possible. */
 internal data class ContactIndexSlot(val letters: List<String>, val label: String) {
@@ -66,11 +71,10 @@ internal fun contactIndexDragLetter(slots: List<ContactIndexSlot>, y: Float, sid
 }
 
 @Composable
-internal fun ContactIndexBar(letters: List<String>, onJump: (String) -> Unit) {
-    val side = contactIndexSide(with(LocalDensity.current) { indexLineHeight.toDp() })
+internal fun ContactIndexBar(letters: List<String>, layout: ContactIndexLayout, onJump: (String) -> Unit) {
     val latestJump by rememberUpdatedState(onJump)
     BoxWithConstraints {
-        val sidePx = with(LocalDensity.current) { side.roundToPx() }
+        val sidePx = with(LocalDensity.current) { layout.side.roundToPx() }
         val slots = remember(letters, constraints.maxHeight, sidePx) {
             contactIndexSlots(letters, constraints.maxHeight, sidePx)
         }
@@ -93,29 +97,30 @@ internal fun ContactIndexBar(letters: List<String>, onJump: (String) -> Unit) {
             },
         ) {
             for (slot in slots) {
-                ContactIndexButton(slot, active, side, jump)
+                ContactIndexButton(slot, active, layout, jump)
             }
         }
     }
 }
 
 @Composable
-private fun ContactIndexButton(slot: ContactIndexSlot, active: String?, side: Dp, jump: (String) -> Unit) {
+private fun ContactIndexButton(slot: ContactIndexSlot, active: String?, layout: ContactIndexLayout, jump: (String) -> Unit) {
     val strings = LocalFlareAppStrings.current
     val colors = flareColors()
     val letter = slot.displayed(active)
     val highlight = if (active == letter) Modifier.background(colors.bgSelected) else Modifier
     Box(
-        Modifier.size(side).then(highlight).navigationFocusRing()
+        Modifier.size(layout.side).navigationFocusRing()
             .clickable(role = Role.Button) { jump(letter) }
             .semantics {
                 contentDescription = strings.contactsIndexLetter(letter)
                 customActions = slot.otherActions(letter, strings, jump)
-            },
+            }
+            .padding(start = layout.labelInset).then(highlight),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            letter, color = colors.primaryText, fontSize = FlareSizes.fontSize2xs,
+            letter, color = colors.textSecondary, fontSize = FlareSizes.fontSize2xs,
             lineHeight = indexLineHeight, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clearAndSetSemantics {},
         )

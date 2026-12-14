@@ -51,9 +51,8 @@ describe("FlareScreen", () => {
       ]);
     } }));
     const panels = host.findAllComponents(FlareVersionPanel);
-    expect(panels[0].find('.flare-settings__title').exists()).toBe(false);
-    expect(panels[1].find('.flare-settings__title').exists()).toBe(true);
-    expect(panels[1].get('.flare-settings').classes()).not.toContain('is-detail');
+    expect(panels[0].find('.flare-section-title').exists()).toBe(false);
+    expect(panels[1].find('.flare-section-title').exists()).toBe(true);
     expect(panels[0].text()).toContain('1.0');
     expect(panels[1].text()).toContain('2.0');
   });
@@ -73,6 +72,14 @@ describe("FlareScreen", () => {
     const screen = mountScreen({ title: "通讯录" });
     expect(screen.find(".flare-screen__back").exists()).toBe(false);
     expect(screen.get(".flare-screen__title").text()).toBe("通讯录");
+  });
+
+  it("rules a sub-page header off from its body and defaults to the flat surface", () => {
+    const sub = mountScreen({ title: "设置", back: true, onBack: () => {} });
+    expect(sub.get(".flare-screen__header").classes()).toContain("has-back");
+    expect(sub.get(".flare-screen").classes()).toContain("flare-screen--surface");
+    host?.unmount();
+    expect(mountScreen({ title: "通讯录" }).get(".flare-screen__header").classes()).not.toContain("has-back");
   });
 
   it("puts a readable page in the reading column only when asked", () => {

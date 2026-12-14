@@ -157,7 +157,8 @@ class FlareMePage {
 ///   meMenuReports / Invite / Settings); a built-in id the kit does not know
 ///   is dropped;
 /// - a plugin label is its title trimmed, else meMenuPluginFallback; an item
-///   with the SDK's `upgrade` carries the pluginUpgradeBadge tag;
+///   with the SDK's `upgrade` carries the pluginUpgradeBadge tag; a service
+///   draws its icon on a tinted tile;
 /// - the icon is [flareIconNameOrFallback] of the item's icon, `plugin` when
 ///   it has none; of two items with one id the first is kept.
 ///
@@ -207,6 +208,7 @@ FlareMePage flareMePage(
             label: title.isEmpty ? strings.meMenuPluginFallback : title,
             icon: icon,
             tag: item.upgrade == null ? null : strings.pluginUpgradeBadge,
+            tile: true,
           ),
         );
     }

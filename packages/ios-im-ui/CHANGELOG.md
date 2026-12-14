@@ -1,5 +1,11 @@
 ## 未发布
 
+- `ProfilePanelView.identity` 可以单独替换身份行，加载或重试时保留菜单。`QRCardView.hint` 可定制扫码说明。群邀请在一张面板中展示二维码和邀请码，复制邀请码后关闭面板，单独的复制链接按钮需传入 `copyInviteLink` 文案。群备注使用独立的本地化标题和清空提示。
+
+- 五端 UI 对齐（公开面）：删除 `RecentSearchesView` 与 `flareRememberSearch`，以及 `FlareStrings.recentSearches*`；查询为空时的最近会话与快捷访问由 `flareLayoutGlobalSearch` 排布。消息不再成组：删除 `MessageGroupPosition`、`messageGroupPosition`、`messagesShareGroup`、`flareMessageGroupGapMs` 与 `FlareMessageGroupingOptions.timeGapMs`，`showSelfAvatar` 默认改为 true。连接提示的语气改用新的 `FlareConnectionNoticeTone`（`neutral` | `danger`，原为 `FlareStatusTone`）。会话范围：新增 `FlareConversationScope`（all、direct、group、muted）与 `ConversationScopeButton`。新增 `FlareIconTile`、`FlareTileTone`、`FlareTileSize`，`ProfileOverviewView`，`FlareSettingsNotice`，`ConversationSyncStatus`（spec 的 `IconTile`、`ProfileOverview`、`SettingsNotice`、`SyncIndicator`）。`ConversationRowData.titleEmphasis` 删除。
+
+- 五端 UI 对齐第二轮（公开面）：`GroupMemberGridView` 删除 `ownerId`、`adminIds`、`columns`、`ownerLabel`、`adminLabel` 与群主/管理员角标，改为与 Flutter 相同的分组标题加一行 55×61 成员键（放得下几个画几个，加成员键在最后），不再区分紧凑与宽屏。图标：`mark` 改由 kit 自绘带加号的书签（`FlareBookmarkAddIcon`），与 Flutter `bookmark_add` 一致。
+
 - 对齐 Flutter：会话里的贴纸（`FlareStickerPackMessage`）改用 `FlareAnimatedBundleImage` 播放动画（选择器与预览仍为首帧）；`QRCardView` 在 `phase` 为 `loading` / `refreshing` 时框内转圈（读屏「加载中」），不再写「二维码暂不可用」。
 
 - 示例 app 副本收进 Kit：`PluginViewModel.upgradeFloor`（升级提示要问的下限：不需要更新时为 nil，没声明 `minBuild` 时为 0）。

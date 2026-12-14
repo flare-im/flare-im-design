@@ -198,9 +198,10 @@ void main() {
       tester.getTopLeft(find.text('Shared by Bo')).dy,
       greaterThan(tester.getTopLeft(find.text('This is you')).dy),
     );
+    // The 账号 line's 14 secondary text (F3).
     expect(
       tester.widget<Text>(find.text('Shared by Bo')).style!.fontSize,
-      FlareSizes.fontSizeSm,
+      FlareSizes.fontSizeLg,
     );
   });
 }

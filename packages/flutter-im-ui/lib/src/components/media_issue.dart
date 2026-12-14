@@ -88,7 +88,7 @@ class FlareMediaIssueLine extends StatelessWidget {
                   ),
                   TextSpan(
                     text: issue.action,
-                    style: TextStyle(color: colors.primary),
+                    style: TextStyle(color: colors.primaryText),
                   ),
                 ],
               ),

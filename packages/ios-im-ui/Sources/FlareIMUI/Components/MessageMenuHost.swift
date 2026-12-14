@@ -100,7 +100,7 @@ private struct MessageMenuLayer: View {
 
     @ViewBuilder private func surface(_ actions: MessagePointerActions) -> some View {
         if popup.surface == .sheet {
-            MessageSheetOverlay(onDismiss: popup.dismiss) {
+            MessageSheetOverlay(appearance: .message, onDismiss: popup.dismiss) {
                 if actions.loading {
                     Text(strings.messageMenuLoading).padding(FlareSizes.spacingLg)
                 } else {
@@ -125,7 +125,7 @@ private struct MessageMenuLayer: View {
             Group {
                 if strip {
                     MessageReactionStrip(reactions: flareQuickReactions, selectedReactions: popup.message.selectedReactions,
-                                         onReact: react)
+                                         onReact: react, presentation: .pointer)
                         .background {
                             Button(action: popup.dismiss) { EmptyView() }
                                 .keyboardShortcut(.cancelAction)
@@ -140,8 +140,12 @@ private struct MessageMenuLayer: View {
                 }
             }
             .frame(width: layout.width, height: layout.height)
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgElevated))
-            .flareShadow(FlareShadows.of(scheme).md)
+            .background {
+                RoundedRectangle(cornerRadius: FlareSizes.radiusCard)
+                    .fill(colors.bgPrimary)
+                    .shadow(color: colors.textPrimary.opacity(0.09), radius: 12, y: 6)
+                    .shadow(color: colors.textPrimary.opacity(0.04), radius: 2, y: 1)
+            }
             .position(layout.center)
         }
     }
@@ -171,7 +175,7 @@ struct MessagePopupLayout {
     init(size: CGSize, point: CGPoint, actions: MessagePointerActions, strip: Bool, picker: Bool, scale: CGFloat) {
         let reactionWidth = FlareSizes.touchTargetMin * CGFloat(flareQuickReactions.count)
         let menuWidth = FlareSizes.componentMessageContextMenuWidth * max(1, scale)
-        let menuHeight = FlareSizes.touchTarget * CGFloat(actions.items.count) + CGFloat(max(0, actions.sections.count - 1))
+        let menuHeight = ActionMenuSurface.Layout.message.height(rows: actions.items.count, sections: actions.sections.count)
         let hit = FlareSizes.componentMessageReactionHitHeight
         width = min(size.width, strip ? reactionWidth : (picker ? FlareSizes.componentMessageReactionPickerWidth : menuWidth))
         height = min(size.height, strip ? hit : (picker ? hit * 2 : menuHeight))

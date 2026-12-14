@@ -7,13 +7,21 @@ part of 'application_composition.dart';
 /// banner, above panes that may still read fine from cache.
 class FlareWorkspaceState {
   const FlareWorkspaceState({
-    this.activePane = FlareWorkspacePane.content,
+    FlareWorkspacePane? activePane,
     this.primary = const FlareWorkspacePaneState(),
     this.content = const FlareWorkspacePaneState(),
     this.detail = const FlareWorkspacePaneState(),
     this.banner,
-  });
-  final FlareWorkspacePane activePane;
+  }) : _selectedPane = activePane;
+
+  // Preserve the absence of a selection through to FlareAppLayout. A sidebar
+  // beside the default content on wide screens need not be a phone menu.
+  final FlareWorkspacePane? _selectedPane;
+
+  /// The visible pane. Omit the selection for a content root, or select
+  /// primary → content when navigating from a list to a page.
+  FlareWorkspacePane get activePane =>
+      _selectedPane ?? FlareWorkspacePane.content;
   final FlareWorkspacePaneState primary, content, detail;
   final FlareWorkspaceBanner? banner;
 }
@@ -73,7 +81,7 @@ class FlareWorkspaceFrame extends StatelessWidget {
 
   Widget _pane(
     BuildContext context,
-    Widget? child,
+    Widget child,
     FlareWorkspacePaneState paneState,
     FlareWorkspacePane pane,
   ) {
@@ -90,12 +98,26 @@ class FlareWorkspaceFrame extends StatelessWidget {
       onEmptyAction: onEmptyAction == null
           ? null
           : () => onEmptyAction!.call(pane),
-      child: child ?? const SizedBox.shrink(),
+      child: child,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    // A wrapper around a missing list would make the layout count content
+    // as a page reached from that list. Keep state-only panes while loading,
+    // empty or failed.
+    Widget? optionalPane(
+      Widget? child,
+      FlareWorkspacePaneState paneState,
+      FlareWorkspacePane pane,
+    ) {
+      if (child == null && paneState.status == FlareWorkspacePaneStatus.ready) {
+        return null;
+      }
+      return _pane(context, child ?? const SizedBox.shrink(), paneState, pane);
+    }
+
     final banner = state.banner;
     final bannerAction = workspaceBannerActionVisible(
       banner,
@@ -115,10 +137,9 @@ class FlareWorkspaceFrame extends StatelessWidget {
           ),
         Expanded(
           child: FlareAppLayout(
-            activePane: state.activePane,
+            activePane: state._selectedPane,
             hasDetail: hasDetail,
-            primary: _pane(
-              context,
+            primary: optionalPane(
               primary,
               state.primary,
               FlareWorkspacePane.primary,
@@ -129,8 +150,7 @@ class FlareWorkspaceFrame extends StatelessWidget {
               state.content,
               FlareWorkspacePane.content,
             ),
-            detail: _pane(
-              context,
+            detail: optionalPane(
               detail,
               state.detail,
               FlareWorkspacePane.detail,
@@ -179,14 +199,23 @@ class FlareConversationListContainer extends StatelessWidget {
     this.onRefresh,
     this.status,
     this.emptyTitle,
+    this.errorDescription,
+    this.retryText,
     this.label,
   });
   final Widget child;
   final FlareViewState<List<Object?>> state;
   final Widget? header, search, filters, pinned, archived, footer;
 
-  /// Between the header and the filters (a permission prompt, say), as in Vue.
+  /// Under the filters (a connection notice, a sync row), as in Vue and the
+  /// prototype: header, search, filters, status.
   final Widget? status;
+
+  /// The failure state's line under its title ([FlareViewState.error]).
+  final String? errorDescription;
+
+  /// The failure state's primary button; the kit's retry word when null.
+  final String? retryText;
   final bool loadingMore;
   final VoidCallback? onRetry, onLoadMore;
 
@@ -227,13 +256,23 @@ class FlareConversationListContainer extends StatelessWidget {
             style: TextStyle(color: colors.textSecondary),
           ),
         ),
+        // A list that did not load is not an alarm: a neutral cloud, the
+        // reason and one primary way back (prototype `#start-error-error`).
         FlareViewStatus.error || FlareViewStatus.offline => Center(
-          child: FlareEmptyState(
-            icon: 'warning',
-            tone: FlareEmptyStateTone.error,
-            title: state.error ?? '',
-            actionText: onRetry == null ? null : FlareStrings.of(context).retry,
-            onAction: onRetry,
+          child: SingleChildScrollView(
+            child: FlareEmptyState(
+              icon: 'cloud-off',
+              title: state.error ?? '',
+              description: errorDescription,
+              actions: [
+                if (onRetry != null)
+                  FlareButton(
+                    label: retryText ?? FlareStrings.of(context).retry,
+                    size: FlareControlSize.lg,
+                    onPressed: onRetry,
+                  ),
+              ],
+            ),
           ),
         ),
         // Eight rows may be taller than the box: clipped, never an overflow.
@@ -253,8 +292,8 @@ class FlareConversationListContainer extends StatelessWidget {
         children: [
           if (header != null) header!,
           if (search != null) search!,
-          if (status != null) status!,
           if (filters != null) filters!,
+          if (status != null) status!,
           if (pinned != null && state.status == FlareViewStatus.ready) pinned!,
           Expanded(child: _ScrollTopOnReselect(child: body)),
           if (archived != null && state.status == FlareViewStatus.ready)
@@ -289,6 +328,8 @@ class FlareFriendListContainer extends FlareConversationListContainer {
     super.onRefresh,
     super.status,
     super.emptyTitle,
+    super.errorDescription,
+    super.retryText,
     super.label,
   });
 }

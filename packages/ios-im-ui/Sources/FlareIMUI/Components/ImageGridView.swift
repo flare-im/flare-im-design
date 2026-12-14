@@ -29,7 +29,6 @@ public struct ImageGridView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         if visible.count <= 1, let image = visible.first {
-            // Single image: fit (no crop) within 220×260, like Android / Flutter.
             singleCell(colors, image)
                 .onTapGesture { onOpen?(0) }
         } else {
@@ -46,20 +45,16 @@ public struct ImageGridView: View {
     }
 
     private func singleCell(_ colors: FlareColors, _ image: GridImage) -> some View {
-        Group {
-            if let urlStr = image.url, let url = URL(string: urlStr) {
-                AsyncImage(url: url) { img in
-                    img.resizable().scaledToFit()
-                } placeholder: {
-                    colors.bgSecondary.frame(width: 220, height: 160)
+        colors.bgSecondary
+            .aspectRatio(354.0 / 179.0, contentMode: .fit)
+            .overlay {
+                if let urlStr = image.url, let url = URL(string: urlStr) {
+                    AsyncImage(url: url) { img in img.resizable().scaledToFill() }
+                        placeholder: { colors.bgSecondary }
                 }
-            } else {
-                colors.bgSecondary.frame(width: 220, height: 160)
             }
-        }
-        .frame(maxWidth: 220, maxHeight: 260)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .contentShape(Rectangle())
+            .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard))
+            .contentShape(Rectangle())
     }
 
     private func cell(_ colors: FlareColors, _ image: GridImage, side: CGFloat, showOverflow: Bool) -> some View {
@@ -80,7 +75,7 @@ public struct ImageGridView: View {
             }
         }
         .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard))
         .contentShape(Rectangle())
     }
 }

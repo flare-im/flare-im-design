@@ -58,8 +58,21 @@ async function readyThemeShowcase(page: import("@playwright/test").Page, mode: "
   await page.goto("/");
   const stage = page.locator(".showcase .window");
   await stage.waitFor();
+  await expect(stage.locator(".message-avatar")).toHaveCount(4);
   await page.evaluate(async () => { await document.fonts.ready; });
   await settleTimelines(page);
+  const canvas = stage.locator(".canvas");
+  const layout = await canvas.evaluate(node => {
+    const gaps = Array.from(node.querySelectorAll(".message-bubble--inline-meta"), bubble => {
+      const text = bubble.querySelector(".fm-text p")!.getBoundingClientRect();
+      const time = bubble.querySelector(".message-meta-row")!.getBoundingClientRect();
+      return time.left - text.right;
+    });
+    const top = node.querySelector(".flare-date-pill")!.getBoundingClientRect().top;
+    return { gaps, inset: top - node.getBoundingClientRect().top };
+  });
+  expect(layout.inset).toBeGreaterThanOrEqual(0);
+  expect(layout.gaps).toEqual([12, 12, 12]);
   return stage;
 }
 
@@ -151,7 +164,8 @@ for (const mode of ["light", "dark"] as const) {
       })).toBeLessThan(1);
       // And finally the reading itself: under load the box can be the right size a frame before the
       // container query that keys off it has been re-evaluated, so this waits on what it asserts.
-      const expectedGutter = width >= 900 ? 16 : width >= 600 ? 10 : 8;
+      const paneWidth = width - 32;
+      const expectedGutter = paneWidth >= 900 ? 16 : paneWidth >= 600 ? 10 : 11;
       await expect.poll(() => workspace.locator(".message-list").evaluate(list =>
         parseFloat(getComputedStyle(list.querySelector(".message-list-content")!).paddingLeft),
       )).toBe(expectedGutter);
@@ -160,14 +174,12 @@ for (const mode of ["light", "dark"] as const) {
         const start = rect.left + list.clientLeft;
         const end = start + list.clientWidth;
         const content = list.querySelector(".message-list-content")!;
-        const incoming = list.querySelector(".message-row:not(.message-row--self):not(.message-row--system)")!;
-        const markers = [...incoming.querySelectorAll(".message-avatar, .message-bubble")]
-          .map(node => node.getBoundingClientRect()).filter(box => box.width > 0);
-        const outgoing = list.querySelector(".message-row--self .message-bubble")!.getBoundingClientRect();
+        const incoming = list.querySelector(".message-row:not(.message-row--self) .message-avatar")!.getBoundingClientRect();
+        const outgoing = list.querySelector(".message-row--self .message-avatar--trailing")!.getBoundingClientRect();
         return {
           gutter: parseFloat(getComputedStyle(content).paddingLeft),
-          tailSpace: parseFloat(getComputedStyle(list).getPropertyValue("--flare-component-message-tail-space")),
-          incomingGap: Math.min(...markers.map(box => box.left)) - start,
+          avatarWidths: [incoming.width, outgoing.width],
+          incomingGap: incoming.left - start,
           outgoingGap: end - outgoing.right,
           scrollPadding: getComputedStyle(list).paddingLeft,
           overflow: list.scrollWidth - list.clientWidth,
@@ -175,9 +187,11 @@ for (const mode of ["light", "dark"] as const) {
       });
       expect(geometry.gutter).toBe(expectedGutter);
       expect(geometry.scrollPadding).toBe("0px");
+      expect(geometry.avatarWidths).toEqual([35, 35]);
+      // Both outer edges now belong to avatars. Narrow panes centre each in a 44px target.
+      const inset = paneWidth < 900 ? (44 - 35) / 2 : 0;
       for (const gap of [geometry.incomingGap, geometry.outgoingGap]) {
-        expect(gap).toBeGreaterThanOrEqual(geometry.gutter - 1);
-        expect(gap).toBeLessThanOrEqual(geometry.gutter + geometry.tailSpace);
+        expect(gap).toBeCloseTo(expectedGutter + inset, 1);
       }
       expect(geometry.overflow).toBeLessThanOrEqual(1);
       await testInfo.attach(`timeline-${width}-${mode}`, { body: JSON.stringify(geometry), contentType: "application/json" });
@@ -221,22 +235,21 @@ for (const mode of ["light", "dark"] as const) {
   }
 }
 
-// The input area is one flat surface (composer-studio.css, "四周不要有外面包裹"): the bar owns the only edge — one
-// hairline between it and the timeline — and the field inside it draws no border, radius, fill or shadow. Focus
-// changes nothing on the surface: the caret is the text field's focus indicator, the keys keep their own rings.
-test("composer is one flat surface with a single top hairline, and focus leaves it unchanged", async ({ page }) => {
+// Only the bar's top edge indicates focus. The editor stays flat and the layout stays still.
+test("composer focus strengthens the top hairline without moving the field", async ({ page }) => {
   const fixture = await readyComposerSurface(page);
   const focused = fixture.locator('[data-composer-state="focused"]');
   const surface = focused.locator('[data-flare-surface-owner="composer"]');
   const read = () => surface.evaluate((field) => {
     const style = getComputedStyle(field);
-    const bar = getComputedStyle(field.closest(".composer")!);
+    const root = field.closest(".composer")!;
+    const bar = getComputedStyle(root);
     const input = getComputedStyle(field.querySelector(".composer-input-row")!);
     const toolbar = getComputedStyle(field.querySelector(".composer-toolbar")!);
     const pseudo = getComputedStyle(field.querySelector(".composer-input-row")!, "::before");
     return {
       barBorders: [bar.borderTopWidth, bar.borderRightWidth, bar.borderBottomWidth, bar.borderLeftWidth],
-      barBorderColor: bar.borderTopColor,
+      bounds: root.getBoundingClientRect().toJSON(),
       barRadius: bar.borderTopLeftRadius,
       barBackground: bar.backgroundColor,
       fieldBorders: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
@@ -253,8 +266,11 @@ test("composer is one flat surface with a single top hairline, and focus leaves 
   await fixture.locator('[data-composer-state="default"] textarea').focus();
   await surface.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
   const unfocused = await read();
-  await focused.locator("textarea").focus();
+  const bar = focused.locator(".composer");
+  await expect(bar).toHaveCSS("border-top-color", "rgb(232, 233, 237)");
+  await focused.locator("textarea").click();
   await expect(focused.locator("textarea")).toBeFocused();
+  await expect(bar).toHaveCSS("border-top-color", "rgb(201, 205, 215)");
   await surface.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
   const geometry = await read();
 
@@ -271,6 +287,16 @@ test("composer is one flat surface with a single top hairline, and focus leaves 
   expect(geometry.toolbarBorder).toBe("none");
   expect(["none", "normal"]).toContain(geometry.partialFocusContent);
   expect(geometry).toEqual(unfocused);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(focused.locator("textarea")).toBeFocused();
+  await expect(bar).toHaveClass(/composer--focus-keyboard/);
+  const line = await bar.evaluate(node => {
+    const style = getComputedStyle(node, "::before");
+    return [style.height, style.backgroundColor, style.left, style.right];
+  });
+  expect(line).toEqual(["2px", "rgb(109, 40, 217)", "0px", "0px"]);
+  expect(await read()).toEqual(unfocused);
 });
 
 for (const mode of ["light", "dark"] as const) {
@@ -329,12 +355,14 @@ test("conversation header never oscillates around its compact breakpoint", async
 
 test("message hover and toolbar focus never move existing bubbles", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/resources/visual-regression");
+  await ready(page);
   const workspace = page.locator(".fixture-workspace");
   await workspace.scrollIntoViewIfNeeded();
-  await page.evaluate(async () => { await document.fonts.ready; });
+  await expect(workspace.locator(".message-bubble")).toHaveCount(3);
   for (const bubble of await workspace.locator(".message-bubble").all()) {
     await page.mouse.move(0, 0);
+    // Hover scrolls a partially clipped bubble into view. Measure after that scroll.
+    await bubble.scrollIntoViewIfNeeded();
     const bounds = (await bubble.boundingBox())!;
     await bubble.hover();
     const samples = await bubble.evaluate(async node => {
@@ -364,10 +392,15 @@ test("composed workspace stays still while resizing and reading a long timeline"
   const workspace = page.locator(".fixture-workspace");
   await workspace.scrollIntoViewIfNeeded();
   const list = workspace.locator(".message-list");
+  const composer = workspace.locator(".composer-studio");
   for (let index = 0; index < 5; index += 1) {
     await workspace.locator("textarea").fill(`Layout ${index}: ${"Long conversations should stay still while composing. ".repeat(12)}`);
+    // No explicit newline here. The measured width alone must move the keys below the editor.
+    await expect(composer).toHaveClass(/composer--multiline/);
+    expect(await composer.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
     await workspace.getByRole("button", { name: /^(发送|Send)$/ }).click();
     await expect(workspace.locator("textarea")).toHaveValue("");
+    await expect(composer).not.toHaveClass(/composer--multiline/);
   }
   const longDraft = Array.from({ length: 14 }, (_, index) => `Draft line ${index + 1}`).join("\n");
   for (const [name, draft] of [["multiline", longDraft], ["compact", ""]]) {

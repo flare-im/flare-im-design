@@ -124,7 +124,7 @@ describe("composer popovers (P6-4, P6-5)", () => {
     const surface = wrapper.get(".composer-media-surface");
     expect(surface.classes()).toContain("composer-popover");
     const style = surface.attributes("style") ?? "";
-    expect(style).toContain("--composer-panel-bottom: 50px");
+    expect(style).not.toContain("--composer-panel-bottom");
     expect(style).toContain("--composer-panel-end: 166px");
     expect(style).toContain("--composer-panel-room: 870px");
     expect(document.activeElement).toBe(wrapper.get(".picker-search").element);

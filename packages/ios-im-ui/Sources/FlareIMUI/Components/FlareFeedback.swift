@@ -49,6 +49,8 @@ public struct FlarePromptOptions {
     public let hint: String?
     /// Confirm's label once a submit failed (Vue forms switch to "Retry"); nil keeps `confirmText`.
     public let retryText: String?
+    /// Shows a clear control for an editable single-line draft.
+    public let clearable: Bool
     /// Runs with the value (trimmed) after the user confirms, with the dialog busy. A thrown error keeps
     /// the dialog open with the draft and the error's `localizedDescription`; confirming again retries.
     public let submit: (@MainActor (String) async throws -> Void)?
@@ -56,12 +58,12 @@ public struct FlarePromptOptions {
     public init(title: String, message: String? = nil, initialValue: String = "", placeholder: String? = nil,
                 maxLength: Int? = nil, multiline: Bool = false, allowsEmpty: Bool = false,
                 confirmText: String? = nil, cancelText: String? = nil,
-                label: String? = nil, hint: String? = nil, retryText: String? = nil,
+                label: String? = nil, hint: String? = nil, retryText: String? = nil, clearable: Bool = false,
                 submit: (@MainActor (String) async throws -> Void)? = nil) {
         self.title = title; self.message = message; self.initialValue = initialValue
         self.placeholder = placeholder; self.maxLength = maxLength; self.multiline = multiline
         self.allowsEmpty = allowsEmpty; self.confirmText = confirmText; self.cancelText = cancelText
-        self.label = label; self.hint = hint; self.retryText = retryText
+        self.label = label; self.hint = hint; self.retryText = retryText; self.clearable = clearable
         self.submit = submit
     }
 }
@@ -677,7 +679,8 @@ struct FlarePromptForm: View {
             FormFieldView(label: options.label, hint: options.hint, error: request.error) {
                 InputView(text: Binding(get: { request.value }, set: onChange),
                           placeholder: options.placeholder ?? "", multiline: options.multiline,
-                          maxLength: options.maxLength, onSubmit: options.multiline ? nil : onConfirm)
+                          maxLength: options.maxLength, clearable: options.clearable,
+                          onSubmit: options.multiline ? nil : onConfirm)
             }
         }
     }

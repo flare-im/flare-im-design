@@ -171,7 +171,7 @@ function navigate(event: KeyboardEvent): void {
   box-sizing: border-box;
   justify-content: space-between;
   width: 100%;
-  min-height: var(--flare-size-layout-control-height-lg);
+  min-height: var(--flare-size-layout-touch-target);
   padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md);
   border: 1px solid var(--flare-color-border-primary);
   border-radius: var(--flare-size-radius-lg);

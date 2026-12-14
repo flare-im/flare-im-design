@@ -71,7 +71,7 @@ final class QRCardViewTests: XCTestCase {
             XCTAssertEqual(try card.find(text: strings.qrCardUnavailable).string(), strings.qrCardUnavailable)
             XCTAssertThrowsError(try card.find(viewWithAccessibilityLabel: "\(strings.qrCode), Alice"))
             XCTAssertThrowsError(try card.find(ViewType.GeometryReader.self))
-            XCTAssertThrowsError(try card.find(text: strings.scanToAddMe))
+            XCTAssertThrowsError(try card.find(text: strings.qrCardHint))
         }
     }
 
@@ -93,7 +93,8 @@ final class QRCardViewTests: XCTestCase {
         let strings = FlareStrings()
         let card = try QRCardView(name: "Alice", qrPayload: "flare://add/u_1").inspect()
         XCTAssertNoThrow(try card.find(viewWithAccessibilityLabel: "\(strings.qrCode), Alice"))
-        XCTAssertNoThrow(try card.find(text: strings.scanToAddMe))
+        XCTAssertNoThrow(try card.find(text: strings.qrCardHint))
+        XCTAssertThrowsError(try card.find(text: strings.scanToAddMe))
         XCTAssertThrowsError(try card.find(text: strings.qrCardUnavailable))
     }
 

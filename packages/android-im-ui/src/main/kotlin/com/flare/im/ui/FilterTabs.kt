@@ -13,13 +13,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -29,21 +32,49 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * One option in a [FilterTabs] row. [badge] is drawn when it is above 0 or [badgeMore] says there are more than it (the
  * server had more than it counted), and reads 99+ above 99 or with [badgeMore] (`spec/count-badge-vectors.json`).
  */
 data class FlareFilterTabOption(val value: String, val label: String, val badge: Int? = null, val badgeMore: Boolean = false)
+
+/** A search scope has a bottom border spanning the measured label, including its 1 dp side insets. */
+internal class FilterTabLayout(phone: Boolean, quiet: Boolean, search: Boolean) {
+    val underline = quiet || search
+    val wideList = !phone && quiet && !search
+    val gap = when {
+        search -> if (phone) FlareSizes.spacing2md else 23.dp
+        quiet -> if (phone) FlareSizes.spacingXl else 21.dp
+        else -> FlareSizes.spacing2xs
+    }
+    val minHeight = when {
+        wideList -> FlareSizes.headerHeight - 1.dp
+        search && !phone -> FlareSizes.touchTargetMin - 1.dp
+        underline -> FlareSizes.touchTargetMin
+        else -> FlareSizes.touchTarget
+    }
+    val top = if (phone && !search) FlareSizes.spacingXs else 0.dp
+    val bottom = 1.dp + if (search && phone) 5.dp else 0.dp
+    val searchBorder = if (search) 2.dp else 0.dp
+}
+
+private fun Modifier.searchScope(active: Boolean, layout: FilterTabLayout, color: Color): Modifier {
+    if (layout.searchBorder == 0.dp) return this
+    return drawBehind {
+        if (active) {
+            val stroke = layout.searchBorder.toPx()
+            val y = size.height - stroke / 2
+            drawLine(color, Offset(0f, y), Offset(size.width, y), stroke)
+        }
+    }.padding(start = 1.dp, end = 1.dp, bottom = layout.searchBorder)
+}
 
 /**
  * A horizontal, scrollable tablist for filtering (conversations, search kinds…).
@@ -63,92 +94,93 @@ fun FilterTabs(
     enabled: Boolean = true,
     label: String? = null,
     quiet: Boolean = false,
+    search: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = flareColors()
+    val phone = flareCompactOverlays()
+    val layout = FilterTabLayout(phone, quiet, search)
+    val line = if (layout.underline) Modifier.fillMaxWidth().drawBehind {
+        val y = size.height - 0.5.dp.toPx()
+        drawLine(colors.borderPrimary, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+    }.padding(top = layout.top, bottom = layout.bottom) else Modifier
     Row(
-        modifier = Modifier
-            // Quiet: a full-width hairline under the row, the selected tab's underline sitting on it (Vue `--quiet`).
-            .then(if (quiet) Modifier.fillMaxWidth().drawBehind {
-                val y = size.height - 0.5.dp.toPx()
-                drawLine(colors.borderSecondary, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-            } else Modifier)
-            .horizontalScroll(rememberScrollState())
-            .flareDimmed(if (enabled) 1f else FlareOpacity.disabled)
-            .selectableGroup()
-            .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
-            .padding(if (quiet) 0.dp else 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(if (quiet) 0.dp else FlareSizes.spacing2xs),
+        line.flareDimmed(if (enabled) 1f else FlareOpacity.disabled),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        for (option in options) key(option.value) {
-            val active = option.value == selected
-            val interaction = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
-                    .sizeIn(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget)
-                    .selectable(
-                        selected = active,
-                        interactionSource = interaction,
-                        indication = null,
-                        enabled = enabled,
-                        role = Role.Tab,
-                    ) { onSelect(option.value) },
-                contentAlignment = if (quiet) Alignment.BottomCenter else Alignment.Center,
-            ) {
-                Row(
-                    modifier = (if (quiet) Modifier.drawBehind {
-                        val inset = FlareSizes.spacingSm.toPx()
-                        if (active) drawRect(colors.primary, topLeft = Offset(inset, size.height - 2.dp.toPx()), size = Size(size.width - 2 * inset, 2.dp.toPx()))
-                    } else Modifier
-                        .clip(RoundedCornerShape(FlareSizes.radiusFull))
-                        .background(
-                            if (active) colors.primary.copy(alpha = 0.12f) else colors.bgSecondary,
-                        )
-                        .border(
-                            1.dp,
-                            if (active) colors.primary.copy(alpha = 0.26f) else Color.Transparent,
-                            RoundedCornerShape(FlareSizes.radiusFull),
-                        ))
-                        .indication(interaction, LocalIndication.current)
-                        .padding(horizontal = if (quiet) FlareSizes.spacingSm else FlareSizes.spacing2md, vertical = if (quiet) FlareSizes.spacingSm else FlareSizes.spacing2xs),
-                    verticalAlignment = Alignment.CenterVertically,
+        Row(
+            modifier = Modifier.weight(1f, fill = layout.underline)
+                .horizontalScroll(rememberScrollState())
+                .selectableGroup()
+                .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
+                .then(if (layout.underline) Modifier.padding(
+                    start = if (search && !phone) 20.dp else 18.dp,
+                    end = if (search && !phone) 20.dp else 14.dp,
+                ) else Modifier.padding(2.dp)),
+            horizontalArrangement = Arrangement.spacedBy(layout.gap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (option in options) key(option.value) {
+                val active = option.value == selected
+                val interaction = remember { MutableInteractionSource() }
+                Box(
+                    Modifier.heightIn(min = layout.minHeight)
+                        .then(if (layout.underline) Modifier else Modifier.sizeIn(minWidth = FlareSizes.touchTarget))
+                        .selectable(
+                            selected = active, interactionSource = interaction, indication = null,
+                            enabled = enabled, role = Role.Tab,
+                        ) { onSelect(option.value) }
+                        .searchScope(active, layout, colors.primary),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        option.label,
-                        color = if (active) colors.primaryText else colors.textSecondary,
-                        fontSize = FlareSizes.fontSizeMd.value.sp,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                    )
-                    // Quiet: the count is a side note in the tab's own colour, not a badge (Vue `--quiet .__badge`).
-                    if (quiet && flareCountBadgeDrawn(option.badge, option.badgeMore)) {
-                        Spacer(Modifier.width(FlareSizes.spacingXs))
-                        Text(
-                            flareCountBadgeText(option.badge, option.badgeMore),
-                            color = if (active) colors.primaryText else colors.textSecondary,
-                            fontSize = FlareSizes.fontSizeXs.value.sp,
-                            modifier = Modifier.flareDimmed(0.7f),
-                        )
-                    } else if (flareCountBadgeDrawn(option.badge, option.badgeMore)) {
-                        Spacer(Modifier.width(FlareSizes.spacingXs))
+                    FilterLabel(option, active, layout.underline, layout.wideList, interaction)
+                    if (active && quiet && !search) {
                         Box(
-                            modifier = Modifier
-                                .defaultMinSize(minWidth = 16.dp)
-                                .height(16.dp)
-                                .clip(RoundedCornerShape(FlareSizes.radiusFull))
-                                .background(colors.primary)
-                                .padding(horizontal = 5.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                flareCountBadgeText(option.badge, option.badgeMore),
-                                color = Color.White,
-                                fontSize = FlareSizes.fontSizeXs.value.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
+                            Modifier.align(Alignment.BottomCenter)
+                                .size(if (layout.wideList) 24.dp else 22.dp, 3.dp)
+                                .background(colors.primary, RoundedCornerShape(2.dp)),
+                        )
                     }
                 }
+            }
+        }
+        if (trailing != null) Box(Modifier.padding(end = FlareSizes.spacingMd)) { trailing() }
+    }
+}
+
+@Composable
+private fun FilterLabel(
+    option: FlareFilterTabOption,
+    active: Boolean,
+    underline: Boolean,
+    wide: Boolean,
+    interaction: MutableInteractionSource,
+) {
+    val colors = flareColors()
+    val pill = RoundedCornerShape(FlareSizes.radiusFull)
+    val container = if (underline) Modifier else Modifier.clip(pill)
+        .background(if (active) colors.primary.copy(alpha = 0.12f) else colors.bgSecondary)
+        .border(1.dp, if (active) colors.primary.copy(alpha = 0.26f) else Color.Transparent, pill)
+        .padding(horizontal = FlareSizes.spacing2md, vertical = FlareSizes.spacing2xs)
+    Row(container.indication(interaction, LocalIndication.current), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            option.label,
+            color = if (active) colors.primaryText else colors.textSecondary,
+            fontSize = when { wide -> FlareSizes.fontSizeXl; underline -> FlareSizes.fontSizeLg; else -> FlareSizes.fontSizeMd },
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+        )
+        if (flareCountBadgeDrawn(option.badge, option.badgeMore)) {
+            Spacer(Modifier.width(FlareSizes.spacingXs))
+            val count = flareCountBadgeText(option.badge, option.badgeMore)
+            if (underline) Text(
+                count, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.Medium,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+            ) else Box(
+                Modifier.defaultMinSize(minWidth = 16.dp).height(16.dp).clip(pill)
+                    .background(colors.primary).padding(horizontal = 5.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(count, color = Color.White, fontSize = FlareSizes.fontSizeXs, fontWeight = FontWeight.SemiBold)
             }
         }
     }

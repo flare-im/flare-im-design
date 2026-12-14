@@ -4,7 +4,10 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { FlareEmptyState, FlareSettingsList, FlareUiProvider } from "@flareim/design-vue";
 import ConsentList, { type CorePluginConsentPort } from "../src/CorePluginConsentList.vue";
 
-const texts = { empty: "No saved permissions", revokeTitle: "Revoke permission", revokeDescription: "Ask again next time", revoke: "Revoke", failed: "Could not update permissions" };
+const texts = {
+  notice: "Only what this device remembers.", allowed: "Allowed", empty: "No saved permissions", emptyHint: "One-time permissions are not kept.",
+  revokeTitle: "Revoke permission", revokeDescription: "Ask again next time", revoke: "Revoke", revokeShort: "Undo", failed: "Could not update permissions",
+};
 const consent = { pluginId: "test.demo", capability: "documentCapture", level: 0 };
 const mounted: ReturnType<typeof mount>[] = [];
 afterEach(() => { mounted.splice(0).forEach(w => w.unmount()); });
@@ -78,5 +81,26 @@ describe("CorePluginConsentList recovery", () => {
     await flushPromises(); old.resolve({ consents: [consent] }); await flushPromises();
     expect(wrapper.text()).toContain(texts.empty);
     expect(wrapper.findComponent(FlareSettingsList).exists()).toBe(false);
+  });
+});
+
+describe("CorePluginConsentList layout", () => {
+  it("heads the rows with the notice and 已允许, each row a capability tile, the plugin, what it may use and 收回", async () => {
+    const location = { pluginId: "test.map", capability: "locationOnce", level: 1 };
+    const { wrapper } = render({ capabilityConsents: vi.fn(async () => ({ consents: [location] })), revokeCapabilityConsent: vi.fn() });
+    await flushPromises();
+    expect(wrapper.get(".flare-settings-notice").text()).toBe(texts.notice);
+    expect(wrapper.get(".flare-section-title").text()).toBe(texts.allowed);
+    const row = wrapper.getComponent(FlareSettingsList).props("sections")[0].items[0];
+    expect(row).toMatchObject({ label: "Demo", icon: "location", tile: true, detail: texts.revokeShort });
+    expect(wrapper.get(".flare-icon-tile").attributes("data-tile-tone")).toBe("red");
+    expect(wrapper.get(".flare-settings__sub").text()).toBe(row.sub);
+  });
+
+  it("keeps the notice over the empty state and says why it is empty", async () => {
+    const { wrapper } = render({ capabilityConsents: vi.fn(async () => ({ consents: [] })), revokeCapabilityConsent: vi.fn() });
+    await flushPromises();
+    expect(wrapper.get(".flare-settings-notice").text()).toBe(texts.notice);
+    expect(wrapper.getComponent(FlareEmptyState).props()).toMatchObject({ icon: "admin", title: texts.empty, description: texts.emptyHint });
   });
 });

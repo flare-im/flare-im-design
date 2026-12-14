@@ -1,10 +1,41 @@
 package com.flare.im.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+
+/** A single album outside a conversation, e.g. a draft or a post. Keep equal sources as distinct pages. */
+internal fun imageAlbum(images: List<String>) = FlareTimelineGallery(
+    items = images.mapIndexed { index, src -> FlareImageGalleryItem("", index, FlareImageContent(src)) },
+    stateKey = { null },
+    download = null,
+)
+
+/**
+ * Open local paths, picker URIs or web images in a full-screen gallery starting at [initialIndex].
+ * Supply a snapshot of the ordered images and clear the selection in [onClose].
+ */
+@Composable
+fun ImageGallery(images: List<String>, initialIndex: Int, onClose: () -> Unit) {
+    val gallery = remember(images) { imageAlbum(images) }
+    val initial = gallery.items.getOrNull(initialIndex)
+    if (initial == null) {
+        LaunchedEffect(Unit) { onClose() }
+        return
+    }
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        FlareEdgeToEdgeDialogWindow()
+        ImageGalleryPreview(gallery, initial.selection, onClose)
+    }
+}
 
 /** Prefer the actual tile when pictures look alike. A detached ambiguous selection cannot be saved. */
 fun FlareImageGroupContent.indexOfPicture(picked: FlareImageContent): Int? {

@@ -1,22 +1,19 @@
 {
-  "$comment": "Message grouping, row presentation and date pills (docs/message-surface-and-meta.md C4). Read by the four kit tests through each kit's messageGroupPosition / messageRowPresentation (and Vue's flareTimelineRows) pure functions. Messages carry their surface (spec/message-surface-vectors.json): recall, delete and system notices are centered. Times are UTC instants; tests pin utcOffsetMinutes and nowMs. Change the rules and the cases together.",
+  "$comment": "Message row presentation, date labels and the unread divider (docs/message-surface-and-meta.md C4). Read by the four kit tests through each kit's messageRowPresentation (and Vue's flareTimelineRows) pure functions. There are no runs: every message row stands alone, with its own avatar, its sender name in groups, and a tail on its bubble. Messages carry their surface (spec/message-surface-vectors.json): recall, delete and system notices are centered. Times are UTC instants; tests pin utcOffsetMinutes and nowMs. Change the rules and the cases together.",
   "version": 1,
-  "timeGapMs": 300000,
   "nowMs": 1792634400000,
   "utcOffsetMinutes": 480,
   "rules": {
-    "shareGroup": "Two neighbouring messages share a run when both have the same non-empty senderId, |atMs difference| <= timeGapMs, neither is centered, and both are cards or neither is (bubble and bareMedia mix; a switch between card and the others breaks the run).",
-    "breaks": "A date pill or the unread divider between two messages also ends the run: the message before it closes its run, the one after it opens a new run.",
-    "position": "single (no neighbour in its run), first, middle, last. Centered rows are always single.",
-    "presentation": "edge = position single or first. Incoming: showAvatar = showIncomingAvatar (default true) and edge; reserveAvatarSpace = showIncomingAvatar; showSenderName = group conversation and showGroupSenderName (default true) and edge; avatarPlacement leading. Own messages: showAvatar = showSelfAvatar (default false) and edge; reserveAvatarSpace = showSelfAvatar; showSenderName false; avatarPlacement trailing. Single chats keep showing the peer's avatar. Centered rows: no avatar, no name, no gutter, no tail.",
-    "tail": "Only a bubble surface draws a tail, on the last message of its run (single or last). bareMedia and card never do; a card uses radius.lg corners.",
-    "datePill": "Before the first message and wherever the local calendar day changes. Labels: today and yesterday (the kit's own today / yesterday strings), monthDay (month and day in the locale's form, same year as now), yearMonthDay (with the year). No time-of-day separators: every message carries its own clock. The pill's background must differ from the timeline canvas.",
-    "unread": "The unread divider sits right before unreadFromId (after that day's date pill when both fall there). Its count is the number of messages from it to the end not sent by the viewer.",
+    "rows": "Every message is its own row. Neighbouring messages from the same sender are not merged: each repeats its avatar and, in a group, its sender name.",
+    "presentation": "Incoming: showAvatar = showIncomingAvatar (default true); reserveAvatarSpace = showIncomingAvatar; showSenderName = group conversation and showGroupSenderName (default true); avatarPlacement leading. Own messages: showAvatar = showSelfAvatar (default true); reserveAvatarSpace = showSelfAvatar; showSenderName false; avatarPlacement trailing. Single chats show the peer's avatar but never a name. Centered rows: no avatar, no name, no gutter, no tail.",
+    "tail": "Every bubble draws a tail: the corner next to the avatar (top-leading for incoming, top-trailing for own) uses radius.bubbleTail, the others radius.bubble. bareMedia and card never draw one; a card uses radius.card corners.",
+    "datePill": "Before the first message and wherever the local calendar day changes. Labels: today and yesterday (the kit's own today / yesterday strings), monthDay (month and day in the locale's form, same year as now), yearMonthDay (with the year). Drawn as plain centered caption text in text.secondary with no fill. No time-of-day separators: every message carries its own clock.",
+    "unread": "The unread divider sits right before unreadFromId (after that day's date label when both fall there). It reads the kit's unreadDivider string (以下是新消息) and carries no count.",
     "clock": "The time on a message is the clock only (no date prefix), in the kit / app locale (never the device's): HH:mm in 24-hour locales, h:mm a in 12-hour ones."
   },
   "cases": [
     {
-      "name": "a group run of three bubbles: avatar and name on the first, tail on the last",
+      "name": "three bubbles from one sender in a group: each has its avatar, name and tail",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -47,117 +44,24 @@
         {
           "kind": "message",
           "id": "a1",
-          "position": "first",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
           "avatarPlacement": "leading",
-          "tail": false
+          "tail": true
         },
         {
           "kind": "message",
           "id": "a2",
-          "position": "middle",
-          "showAvatar": false,
-          "showSenderName": false,
+          "showAvatar": true,
+          "showSenderName": true,
           "reserveAvatarSpace": true,
           "avatarPlacement": "leading",
-          "tail": false
+          "tail": true
         },
         {
           "kind": "message",
           "id": "a3",
-          "position": "last",
-          "showAvatar": false,
-          "showSenderName": false,
-          "reserveAvatarSpace": true,
-          "avatarPlacement": "leading",
-          "tail": true
-        }
-      ]
-    },
-    {
-      "name": "exactly five minutes apart still groups",
-      "conversationKind": "group",
-      "currentUserId": "me",
-      "messages": [
-        {
-          "id": "b1",
-          "senderId": "u1",
-          "atMs": 1792632600000,
-          "surface": "bubble"
-        },
-        {
-          "id": "b2",
-          "senderId": "u1",
-          "atMs": 1792632900000,
-          "surface": "bubble"
-        }
-      ],
-      "rows": [
-        {
-          "kind": "date",
-          "label": "today"
-        },
-        {
-          "kind": "message",
-          "id": "b1",
-          "position": "first",
-          "showAvatar": true,
-          "showSenderName": true,
-          "reserveAvatarSpace": true,
-          "avatarPlacement": "leading",
-          "tail": false
-        },
-        {
-          "kind": "message",
-          "id": "b2",
-          "position": "last",
-          "showAvatar": false,
-          "showSenderName": false,
-          "reserveAvatarSpace": true,
-          "avatarPlacement": "leading",
-          "tail": true
-        }
-      ]
-    },
-    {
-      "name": "more than five minutes apart splits",
-      "conversationKind": "group",
-      "currentUserId": "me",
-      "messages": [
-        {
-          "id": "c1",
-          "senderId": "u1",
-          "atMs": 1792632600000,
-          "surface": "bubble"
-        },
-        {
-          "id": "c2",
-          "senderId": "u1",
-          "atMs": 1792632900001,
-          "surface": "bubble"
-        }
-      ],
-      "rows": [
-        {
-          "kind": "date",
-          "label": "today"
-        },
-        {
-          "kind": "message",
-          "id": "c1",
-          "position": "single",
-          "showAvatar": true,
-          "showSenderName": true,
-          "reserveAvatarSpace": true,
-          "avatarPlacement": "leading",
-          "tail": true
-        },
-        {
-          "kind": "message",
-          "id": "c2",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -167,7 +71,7 @@
       ]
     },
     {
-      "name": "the viewer's own run: no avatar, no name, trailing side",
+      "name": "the viewer's own messages: avatar on the trailing side, no name",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -192,27 +96,25 @@
         {
           "kind": "message",
           "id": "d1",
-          "position": "first",
-          "showAvatar": false,
+          "showAvatar": true,
           "showSenderName": false,
-          "reserveAvatarSpace": false,
+          "reserveAvatarSpace": true,
           "avatarPlacement": "trailing",
-          "tail": false
+          "tail": true
         },
         {
           "kind": "message",
           "id": "d2",
-          "position": "last",
-          "showAvatar": false,
+          "showAvatar": true,
           "showSenderName": false,
-          "reserveAvatarSpace": false,
+          "reserveAvatarSpace": true,
           "avatarPlacement": "trailing",
           "tail": true
         }
       ]
     },
     {
-      "name": "another sender starts a new run",
+      "name": "messages from two senders alternate with their own avatars",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -237,7 +139,6 @@
         {
           "kind": "message",
           "id": "e1",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -247,7 +148,6 @@
         {
           "kind": "message",
           "id": "e2",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -257,7 +157,7 @@
       ]
     },
     {
-      "name": "a system notice breaks the run",
+      "name": "a system notice is centered with no avatar",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -288,7 +188,6 @@
         {
           "kind": "message",
           "id": "f1",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -298,7 +197,6 @@
         {
           "kind": "message",
           "id": "f2",
-          "position": "single",
           "showAvatar": false,
           "showSenderName": false,
           "reserveAvatarSpace": false,
@@ -308,7 +206,6 @@
         {
           "kind": "message",
           "id": "f3",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -318,7 +215,7 @@
       ]
     },
     {
-      "name": "a recall notice breaks the run",
+      "name": "a recall notice is centered with no avatar",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -349,7 +246,6 @@
         {
           "kind": "message",
           "id": "g1",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -359,7 +255,6 @@
         {
           "kind": "message",
           "id": "g2",
-          "position": "single",
           "showAvatar": false,
           "showSenderName": false,
           "reserveAvatarSpace": false,
@@ -369,7 +264,6 @@
         {
           "kind": "message",
           "id": "g3",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -379,7 +273,7 @@
       ]
     },
     {
-      "name": "bubble to card and back breaks the run; cards never have a tail",
+      "name": "cards never draw a tail; bubbles around them do",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -416,7 +310,6 @@
         {
           "kind": "message",
           "id": "h1",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -426,7 +319,6 @@
         {
           "kind": "message",
           "id": "h2",
-          "position": "first",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -436,9 +328,8 @@
         {
           "kind": "message",
           "id": "h3",
-          "position": "last",
-          "showAvatar": false,
-          "showSenderName": false,
+          "showAvatar": true,
+          "showSenderName": true,
           "reserveAvatarSpace": true,
           "avatarPlacement": "leading",
           "tail": false
@@ -446,7 +337,6 @@
         {
           "kind": "message",
           "id": "h4",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -456,7 +346,7 @@
       ]
     },
     {
-      "name": "bare media groups with bubbles but draws no tail",
+      "name": "bare media draws no tail",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -487,7 +377,15 @@
         {
           "kind": "message",
           "id": "i1",
-          "position": "first",
+          "showAvatar": true,
+          "showSenderName": true,
+          "reserveAvatarSpace": true,
+          "avatarPlacement": "leading",
+          "tail": true
+        },
+        {
+          "kind": "message",
+          "id": "i2",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -496,20 +394,9 @@
         },
         {
           "kind": "message",
-          "id": "i2",
-          "position": "middle",
-          "showAvatar": false,
-          "showSenderName": false,
-          "reserveAvatarSpace": true,
-          "avatarPlacement": "leading",
-          "tail": false
-        },
-        {
-          "kind": "message",
           "id": "i3",
-          "position": "last",
-          "showAvatar": false,
-          "showSenderName": false,
+          "showAvatar": true,
+          "showSenderName": true,
           "reserveAvatarSpace": true,
           "avatarPlacement": "leading",
           "tail": false
@@ -517,7 +404,7 @@
       ]
     },
     {
-      "name": "a new local day inserts a date pill and breaks the run",
+      "name": "a new local day inserts a date label",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -542,7 +429,6 @@
         {
           "kind": "message",
           "id": "j1",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -556,7 +442,6 @@
         {
           "kind": "message",
           "id": "j2",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -566,7 +451,7 @@
       ]
     },
     {
-      "name": "the unread divider breaks the run and counts the others' messages from it on",
+      "name": "the unread divider sits before the first unread message, with no count",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -603,7 +488,6 @@
         {
           "kind": "message",
           "id": "k1",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -611,13 +495,11 @@
           "tail": true
         },
         {
-          "kind": "unread",
-          "count": 2
+          "kind": "unread"
         },
         {
           "kind": "message",
           "id": "k2",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -627,17 +509,15 @@
         {
           "kind": "message",
           "id": "k3",
-          "position": "single",
-          "showAvatar": false,
+          "showAvatar": true,
           "showSenderName": false,
-          "reserveAvatarSpace": false,
+          "reserveAvatarSpace": true,
           "avatarPlacement": "trailing",
           "tail": true
         },
         {
           "kind": "message",
           "id": "k4",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -673,18 +553,16 @@
         {
           "kind": "message",
           "id": "l1",
-          "position": "first",
           "showAvatar": true,
           "showSenderName": false,
           "reserveAvatarSpace": true,
           "avatarPlacement": "leading",
-          "tail": false
+          "tail": true
         },
         {
           "kind": "message",
           "id": "l2",
-          "position": "last",
-          "showAvatar": false,
+          "showAvatar": true,
           "showSenderName": false,
           "reserveAvatarSpace": true,
           "avatarPlacement": "leading",
@@ -718,19 +596,17 @@
         {
           "kind": "message",
           "id": "n1",
-          "position": "first",
           "showAvatar": false,
           "showSenderName": true,
           "reserveAvatarSpace": false,
           "avatarPlacement": "leading",
-          "tail": false
+          "tail": true
         },
         {
           "kind": "message",
           "id": "n2",
-          "position": "last",
           "showAvatar": false,
-          "showSenderName": false,
+          "showSenderName": true,
           "reserveAvatarSpace": false,
           "avatarPlacement": "leading",
           "tail": true
@@ -741,7 +617,7 @@
       }
     },
     {
-      "name": "showSelfAvatar true: the viewer's avatar on the first of a run, trailing",
+      "name": "showSelfAvatar false: no own avatar and no gutter",
       "conversationKind": "group",
       "currentUserId": "me",
       "messages": [
@@ -766,26 +642,24 @@
         {
           "kind": "message",
           "id": "o1",
-          "position": "first",
-          "showAvatar": true,
+          "showAvatar": false,
           "showSenderName": false,
-          "reserveAvatarSpace": true,
+          "reserveAvatarSpace": false,
           "avatarPlacement": "trailing",
-          "tail": false
+          "tail": true
         },
         {
           "kind": "message",
           "id": "o2",
-          "position": "last",
           "showAvatar": false,
           "showSenderName": false,
-          "reserveAvatarSpace": true,
+          "reserveAvatarSpace": false,
           "avatarPlacement": "trailing",
           "tail": true
         }
       ],
       "options": {
-        "showSelfAvatar": true
+        "showSelfAvatar": false
       }
     },
     {
@@ -826,7 +700,6 @@
         {
           "kind": "message",
           "id": "p1",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -840,7 +713,6 @@
         {
           "kind": "message",
           "id": "p2",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -854,7 +726,6 @@
         {
           "kind": "message",
           "id": "p3",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,
@@ -868,7 +739,6 @@
         {
           "kind": "message",
           "id": "p4",
-          "position": "single",
           "showAvatar": true,
           "showSenderName": true,
           "reserveAvatarSpace": true,

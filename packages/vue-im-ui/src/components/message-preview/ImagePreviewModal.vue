@@ -4,6 +4,7 @@
       v-if="show"
       ref="surfaceEl"
       class="image-preview-modal"
+      :style="backdrop"
       role="dialog"
       :aria-label="alt || t('mediaMessage.image')"
       aria-modal="true"
@@ -123,14 +124,15 @@
           <div
             ref="viewportRef"
             class="image-preview-modal__viewport"
-            :class="{ 'is-paging': pages && scale <= 1 }"
+            :class="{ 'is-swiping': scale <= 1 }"
             tabindex="0"
             @wheel.prevent="onWheel"
             @pointerdown="onPointerDown"
+            @pointermove="onPointerMove"
             @pointerup="onPointerUp"
-            @pointercancel="swipeStart = null"
+            @pointercancel="cancelSwipe"
           >
-            <div class="image-preview-modal__transform" :style="transformStyle">
+            <div class="image-preview-modal__transform" :style="[transformStyle, { translate: drag ? `0 ${drag}px` : undefined }]">
               <img
                 ref="imageRef"
                 :src="imageSrc"
@@ -292,8 +294,9 @@ const canTransform = computed(
 const { scale, rotateDeg, zoomPercentLabel, transformStyle, zoomIn, zoomOut, actualSize, resetView, rotateCw, onWheel } =
   useImagePreviewZoom(props, viewportRef, canTransform);
 
-const { pages, hasPrevious, hasNext, positionText, positionLabel, swipeStart, onPointerDown, onPointerUp } =
-  useImagePreviewPaging(props, { t, scale, onPrevious: () => emit('previous'), onNext: () => emit('next') });
+const { pages, hasPrevious, hasNext, positionText, positionLabel, drag, backdrop, onPointerDown, onPointerMove, onPointerUp, cancelSwipe } =
+  useImagePreviewPaging(props, { t, scale, onPrevious: () => emit('previous'), onNext: () => emit('next'), onClose: requestClose });
+watch([() => props.show, () => props.imageSrc, scale], cancelSwipe);
 
 function requestClose() {
   emit('update:show', false);

@@ -1,4 +1,5 @@
-import Foundation
+import SwiftUI
+import ViewInspector
 import XCTest
 @testable import FlareIMUI
 
@@ -97,6 +98,28 @@ final class ConnectionNoticeTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testNeutralStripOmitsTheDotAndKeepsTheRetryLink() throws {
+        let copy = FlareStrings()
+        var retries = 0
+        let row = try StatusBannerView(
+            text: copy.connectionWaitingForNetwork, tone: .neutral, pulse: true,
+            actionText: copy.connectionRetry, onAction: { retries += 1 }, strip: true
+        ).inspect().hStack()
+        XCTAssertEqual(try row.padding(), EdgeInsets(top: 9, leading: 16, bottom: 9, trailing: 16))
+        XCTAssertThrowsError(try row.shape(0))
+        XCTAssertEqual(try row.find(text: copy.connectionWaitingForNetwork).attributes().font().size(), 14)
+        let link = try row.find(text: copy.connectionRetry)
+        XCTAssertEqual(try link.flexFrame().minWidth, 48)
+        XCTAssertEqual(try link.flexFrame().minHeight, 44)
+        XCTAssertEqual(try link.attributes().font().size(), 14)
+        XCTAssertEqual(try link.attributes().foregroundColor(), FlareColors.of(.light).primaryText)
+        try row.find(button: copy.connectionRetry).tap()
+        XCTAssertEqual(retries, 1)
+        let danger = try StatusBannerView(text: copy.connectionExpired, tone: .danger, strip: true).inspect().hStack()
+        XCTAssertNoThrow(try danger.shape(0))
+    }
+
     func testSyncingHasNoBannerOrAnnouncementEvenWhenProgressChanges() {
         let tracker = FlareConnectionNoticeTracker()
         tracker.observe(.init(phase: .connecting), nowMs: 0)
@@ -120,12 +143,16 @@ final class ConnectionNoticeTests: XCTestCase {
         XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .reconnecting, countdown: 5).message(zh),
                        "连接已断开，正在重连…", "the countdown is not part of what is announced")
         XCTAssertEqual(FlareConnectionNoticeModel.hidden.bannerText(zh), "")
-        XCTAssertEqual(FlareConnectionNoticeAction.retry.label(zh), "立即重试")
+        XCTAssertEqual(FlareConnectionNoticeAction.retry.label(zh), "重连")
         XCTAssertEqual(FlareConnectionNoticeAction.update.label(zh), "立即更新")
         let en = FlareStrings.english
         XCTAssertEqual(FlareConnectionNoticeModel(visible: true, text: .reconnecting, countdown: 1).bannerText(en),
                        "Connection lost. Reconnecting… Retrying in 1s")
         XCTAssertEqual(FlareConnectionNoticeAction.signIn.label(en), "Sign in again")
+        XCTAssertEqual(FlareConnectionNoticeAction.retry.label(en), "Reconnect")
+        let offline = FlareConnectionNoticeModel(visible: true, text: .waitingForNetwork)
+        XCTAssertEqual(offline.bannerText(zh), "离线中 · 显示本机消息")
+        XCTAssertEqual(offline.bannerText(en), "Offline · showing messages on this device")
     }
 
     func testEveryMessageAndActionHasChineseAndEnglishCopy() {
@@ -133,12 +160,13 @@ final class ConnectionNoticeTests: XCTestCase {
                                                   .serviceUnavailable, .kicked, .expired, .upgradeRequired,
                                                   .appUnavailable]
         let actions: [FlareConnectionNoticeAction] = [.retry, .signIn, .update, .diagnose]
+        // The middle dot has the Common script and is also used in Han text.
         for text in texts {
             let model = FlareConnectionNoticeModel(visible: true, text: text)
             let zh = model.bannerText(FlareStrings())
             let en = model.bannerText(.english)
-            XCTAssertNotNil(zh.range(of: "\\p{Han}", options: .regularExpression), "\(text): \(zh)")
-            XCTAssertNil(en.range(of: "\\p{Han}", options: .regularExpression), "\(text): \(en)")
+            XCTAssertNotNil(zh.range(of: "\\p{sc=Han}", options: .regularExpression), "\(text): \(zh)")
+            XCTAssertNil(en.range(of: "\\p{sc=Han}", options: .regularExpression), "\(text): \(en)")
         }
         for action in actions {
             XCTAssertNotEqual(action.label(FlareStrings()), action.label(.english), "\(action)")

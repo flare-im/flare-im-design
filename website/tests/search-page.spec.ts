@@ -1,101 +1,130 @@
-import { expect, test } from "@playwright/test";
-
-/**
- * 搜索页(`FlareSearchPanel layout="page"` + 空闲态的 `FlareRecentSearches`)只有真引擎答得出来的几件事:
- *
- * 一、页头(搜索框 + 类型行)不滚:只有它那条 1px 线下面的结果滚,而且滚的是面板自己的正文 —— 不是 sticky
- *    (sticky 要自己刷一块底色、在有内距的宿主里一滚就上移、新结果到达时也没法回顶)。
- * 二、一条页边:搜索框、最近搜索的标题与各行的图标、结果行的头像落在同一条左边缘上,「取消」「清除」落在同一条
- *    右边缘上。改前 app 是 FlareScreen padded(16) 套着结果行自己的 12,行缩进 28、像卡片不像列表。
- * 三、「取消」是搜索框自带的那颗键(宿主监听 cancel 才有),不是 app 另放的按钮。
- * 四、最近搜索是通栏的行:画多大就点多大(48),行上没有会裁掉命中区的 overflow;点一条 = 立即搜这个词。
- * 五、「查看更多 联系人」= 切到「联系人」类型:类型是面板自己的状态,宿主改不了,所以面板自己切;新结果从顶部开始。
- */
-const FRAME = "/embed/component-frame?name=RecentSearches&viewport=mobile";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
 
-test("the search page keeps its head still, one gutter, and a recent term searches at once", async ({ page }) => {
-  await page.goto(FRAME);
-  const stage = page.locator("[data-recent-searches-demo]");
-  await stage.waitFor();
-  const panel = stage.locator(".flare-search-panel");
-  await expect(panel).toHaveClass(/flare-search-panel--page/);
+async function openSearchPage(page: Page) {
+  await page.goto("/embed/component-frame?name=GlobalSearchPanel");
+  const panel = page.locator(".flare-search-panel--page");
+  await panel.waitFor();
+  return panel;
+}
 
-  // 空闲态:最近搜索代替了那一行提示;出口是搜索框自带的取消键,恰好一颗。
-  const recent = stage.getByRole("region", { name: "最近搜索" });
-  await expect(recent).toBeVisible();
-  await expect(stage.locator(".flare-search-panel__status")).toHaveCount(0);
-  await expect(stage.getByRole("button", { name: "取消" })).toHaveCount(1);
-  await expect(stage.locator(".flare-search__cancel")).toHaveText("取消");
+async function expectHittableCorners(target: Locator) {
+  const hits = await target.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    return [box.top + 2, box.bottom - 2].flatMap(y =>
+      [box.left + 2, box.right - 2].map(x => node.contains(document.elementFromPoint(x, y))),
+    );
+  });
+  expect(hits).toEqual([true, true, true, true]);
+}
 
-  const idle = await stage.evaluate((node) => {
-    const box = (selector: string) => node.querySelector(selector)!.getBoundingClientRect();
-    const frame = node.getBoundingClientRect();
-    const head = node.querySelector<HTMLElement>(".flare-search-panel__head")!;
-    const term = node.querySelector<HTMLElement>(".flare-recent-searches__term")!;
-    const row = term.getBoundingClientRect();
-    const hit = (x: number, y: number) => { const at = document.elementFromPoint(x, y); return at === term || term.contains(at); };
+test("recent chats open from a full-width row and each search scope is tappable", async ({ page }) => {
+  const panel = await openSearchPage(page);
+  const head = panel.locator(".flare-search-panel__head");
+  await expect(head).toHaveCSS("position", "static");
+  await expect(head).toHaveCSS("border-bottom-width", "1px");
+  const fieldInset = await head.evaluate(node => {
+    const field = node.querySelector(".flare-search")!.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    return [field.left - box.left, box.right - field.right];
+  });
+  expect(fieldInset).toEqual([16, 16]);
+  await expect(panel.locator(".flare-search-panel__status")).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "取消" })).toHaveCount(0);
+  await expect(panel.getByText("最近会话")).toHaveCSS("padding-left", "18px");
+  await expect(panel.getByText("快捷入口")).toBeVisible();
+  const recent = panel.getByRole("button", { name: "Ivy Chen" });
+  const layout = await recent.evaluate(row => {
+    const body = row.closest(".flare-search-panel__body")!;
+    const box = row.getBoundingClientRect();
     return {
-      head: { position: getComputedStyle(head).position, line: getComputedStyle(head).borderBottomWidth },
-      left: [box(".flare-search-panel__head .flare-search").left, box(".flare-recent-searches__title").left, box(".flare-recent-searches__icon").left].map((x) => Math.round(x - frame.left)),
-      right: [box(".flare-search__cancel").right, box(".flare-recent-searches__head button").right].map((x) => Math.round(frame.right - x)),
-      term: { height: Math.round(row.height), fullWidth: Math.round(row.width) === Math.round(frame.width - 2), overflow: getComputedStyle(term).overflow },
-      // 画多大点多大:行的四个角都真落在这一行上。
-      corners: [hit(row.left + 2, row.top + 2), hit(row.right - 2, row.top + 2), hit(row.left + 2, row.bottom - 2), hit(row.right - 2, row.bottom - 2)],
+      height: box.height,
+      fullWidth: box.width === body.clientWidth,
+      avatarInset: row.firstElementChild!.getBoundingClientRect().left - box.left,
     };
   });
-  expect(idle.head).toEqual({ position: "static", line: "1px" });
-  // 容器自己的 1px 边框算在里面,所以是 16 + 1。
-  expect(idle.left, "field, recent title and the rows' icon share the left gutter").toEqual([17, 17, 17]);
-  expect(idle.right, "cancel and clear share the right gutter").toEqual([17, 17]);
-  expect(idle.term).toEqual({ height: 48, fullWidth: true, overflow: "visible" });
-  expect(idle.corners).toEqual([true, true, true, true]);
+  expect(layout).toEqual({ height: 59, fullWidth: true, avatarInset: 18 });
+  await expectHittableCorners(recent);
 
-  // 类型行的胶囊画 30、命中 48 —— 而这一排自己是滚动容器,::after 撑出去的部分曾被它自己裁掉(实际只有
-  // 36,还漏出 6px 的纵向滚动)。四个角都要真落在标签上,这一排不能上下拖。
-  const types = await stage.evaluate((node) => {
-    const row = node.querySelector<HTMLElement>(".flare-filter-tabs")!;
-    const corners = Array.from(row.querySelectorAll<HTMLElement>('[role="tab"]')).map((tab) => {
-      const box = tab.getBoundingClientRect();
-      const cx = box.left + box.width / 2;
-      const cy = box.top + box.height / 2;
-      const hit = (x: number, y: number) => { const at = document.elementFromPoint(x, y); return at === tab || tab.contains(at); };
-      return [hit(cx - 21, cy - 21), hit(cx + 21, cy - 21), hit(cx - 21, cy + 21), hit(cx + 21, cy + 21)].every(Boolean);
+  const scopes = panel.getByRole("tablist");
+  await expect(scopes.getByRole("tab")).toHaveText(["全部", "好友", "群聊"]);
+  expect(await scopes.evaluate(node => node.scrollHeight - node.clientHeight)).toBe(0);
+  for (const tab of await scopes.getByRole("tab").all()) {
+    expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expectHittableCorners(tab);
+    await tab.tap();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const underline = await tab.evaluate(node => {
+      const line = getComputedStyle(node, "::after");
+      return { height: line.height, spansLabel: line.width === getComputedStyle(node).width };
     });
-    return { drawn: Math.round(row.querySelector('[role="tab"]')!.getBoundingClientRect().height), verticalScroll: row.scrollHeight - row.clientHeight, corners };
-  });
-  expect(types.drawn).toBeLessThanOrEqual(32);
-  expect(types.verticalScroll, "the type row must not scroll vertically").toBe(0);
-  expect(types.corners, "every type's 48px hit area is real at its four corners").toEqual([true, true, true, true]);
+    expect(underline).toEqual({ height: "2px", spansLabel: true });
+  }
+  await scopes.getByRole("tab", { name: "全部" }).tap();
+  await recent.tap({ position: { x: 2, y: 2 } });
+  await expect(page.getByRole("status")).toHaveText("Ivy Chen");
+  await expect(panel.getByRole("searchbox")).toHaveValue("");
+  await panel.getByRole("button", { name: "添加好友" }).tap();
+  await expect(page.getByRole("status")).toHaveText("添加好友");
+});
 
-  // 点一条最近搜索:立即搜(不等 300ms 的停顿),输入框同步成这个词,光标也回到输入框。
-  await recent.getByRole("button", { name: "发版协调" }).click();
-  await expect(stage.locator("input[type=search]")).toHaveValue("发版协调");
-  await expect(stage.locator("input[type=search]")).toBeFocused();
-  const people = stage.locator(".flare-search-group").filter({ hasText: "联系人" });
-  await expect(people.locator(".flare-search-row")).toHaveCount(2);
-  const avatarLeft = await stage.evaluate((node) => Math.round(node.querySelector(".flare-search-results .flare-search-row")!.firstElementChild!.getBoundingClientRect().left - node.getBoundingClientRect().left));
-  expect(avatarLeft, "result rows share the head's gutter").toBe(17);
+test("show more selects the full scope, only results scroll and changing scope resets them", async ({ page }) => {
+  const panel = await openSearchPage(page);
+  const field = panel.getByRole("searchbox");
+  await field.fill("Chen");
+  await field.press("Enter");
+  const rows = panel.locator(".flare-search-panel__results .flare-search-row");
+  await expect(rows).toHaveCount(8);
+  await expect(rows.first()).toHaveCSS("height", "59px");
+  await expect(rows.first()).toHaveCSS("padding-left", "18px");
+  await expect(rows.locator(".flare-search-row__sub")).toHaveCount(0);
+  const more = panel.getByRole("button", { name: "查看更多" });
+  await more.tap();
+  await expect(panel.getByRole("tab", { name: "好友" })).toHaveAttribute("aria-selected", "true");
+  await expect(rows).toHaveCount(9);
+  await expect(more).toHaveCount(0);
+  await expect(field).toHaveValue("Chen");
 
-  // 「查看更多」:切到联系人这一类,宿主按这一类给满,这一行随之消失。
-  await people.getByRole("button", { name: "查看更多" }).click();
-  await expect(stage.getByRole("tab", { name: "联系人" })).toHaveAttribute("aria-selected", "true");
-  await expect(stage.locator(".flare-search-results .flare-search-row")).toHaveCount(9);
-  await expect(stage.locator(".flare-search-more")).toHaveCount(0);
-
-  // 只有正文滚:滚下去之后搜索框还在原地,容器本身没有滚,也没有横向溢出。
-  const scroll = await stage.evaluate((node) => {
-    const body = node.querySelector<HTMLElement>(".flare-search-panel__body")!;
-    const field = node.querySelector<HTMLElement>("input[type=search]")!;
+  const body = panel.locator(".flare-search-panel__body");
+  const scroll = await panel.evaluate(node => {
+    const body = node.querySelector(".flare-search-panel__body")!;
+    const field = node.querySelector("input[type=search]")!;
     const before = field.getBoundingClientRect().top;
     body.scrollTop = 200;
-    return { scrolled: body.scrollTop, fieldMoved: Math.round(field.getBoundingClientRect().top - before), outer: node.scrollTop, overflowX: body.scrollWidth > body.clientWidth };
+    return {
+      scrolled: body.scrollTop,
+      fieldMoved: field.getBoundingClientRect().top - before,
+      outer: node.scrollTop,
+      overflowX: body.scrollWidth > body.clientWidth,
+    };
   });
-  expect(scroll.scrolled, "the fixture's results must overflow, or nothing here proves anything").toBeGreaterThan(0);
-  expect(scroll).toMatchObject({ fieldMoved: 0, outer: 0, overflowX: false });
+  expect(scroll).toEqual({ scrolled: 200, fieldMoved: 0, outer: 0, overflowX: false });
+  await panel.getByRole("tab", { name: "全部" }).tap();
+  await expect(rows).toHaveCount(8);
+  await expect(more).toBeVisible();
+  // Both result sets overflow, so a reset cannot be caused by shrinking to fit.
+  expect(await body.evaluate(node => node.scrollHeight - node.clientHeight)).toBeGreaterThan(0);
+  await expect.poll(() => body.evaluate(node => node.scrollTop)).toBe(0);
+  await panel.getByRole("button", { name: "清除搜索" }).tap();
+  await expect(field).toHaveValue("");
+  await expect(panel.getByText("最近会话")).toBeVisible();
+});
 
-  // 另一次查询的结果从顶部开始。
-  await stage.getByRole("tab", { name: "全部" }).click();
-  await expect.poll(() => stage.locator(".flare-search-panel__body").evaluate((node) => node.scrollTop)).toBe(0);
+test.describe("desktop global search", () => {
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
+
+  test("the search bar owns the palette's only cancel button", async ({ page }) => {
+    await page.goto("/embed/component-frame?name=GlobalSearchOverlay");
+    const open = page.getByRole("button", { name: "打开全局搜索" });
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "全局搜索" });
+    await expect(dialog.getByRole("searchbox")).toBeFocused();
+    const cancel = dialog.getByRole("button", { name: "取消" });
+    await expect(cancel).toHaveCount(1);
+    await expect(cancel).toHaveText("Esc");
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+  });
 });

@@ -51,6 +51,19 @@ const table = JSON.parse(readFileSync(resolve(__dirname, "../../../../spec/acces
 const said = (feedback: { text: string; tone: string } | null): Feedback => ({ text: feedback?.text ?? null, tone: feedback?.tone ?? null });
 
 describe("what the diagnostics page shows", () => {
+  it("follows the live phase even when the directory keeps the same selected line", () => {
+    const notice = (connectionPhase: FlareAccessStatus["connectionPhase"]) =>
+      flareAccessDiagnostics({ loaded: true, accessPointId: "selected", connectionPhase }, []).notices[0];
+    expect(notice(undefined).text).toBe("notConnected");
+    expect(notice("online").text).toBe("healthy");
+    expect(notice("waitingForNetwork")).toEqual({ text: "waitingForNetwork", tone: "warning", pulse: false });
+    expect(notice("reconnecting")).toEqual({ text: "serviceUnavailable", tone: "warning", pulse: true });
+    expect(notice("online").text).toBe("healthy");
+    for (const phase of ["idle", "connecting", "switching", "syncing", "actionRequired", "serviceUnavailable"] as const) {
+      expect(notice(phase).text).not.toBe("healthy");
+    }
+  });
+
   it("uses the shared thresholds", () => {
     expect(FLARE_ACCESS_RTT_GOOD_BELOW_MS).toBe(table.thresholds.rttGoodBelowMs);
     expect(FLARE_ACCESS_RTT_POOR_ABOVE_MS).toBe(table.thresholds.rttPoorAboveMs);
@@ -59,7 +72,10 @@ describe("what the diagnostics page shows", () => {
 
   for (const vector of table.cases) {
     it(vector.name, () => {
-      const model = flareAccessDiagnostics(vector.status, vector.accessPoints);
+      // The shared directory vectors describe connected lines without a live phase.
+      const status = vector.status && !vector.status.recovering
+        ? { connectionPhase: "online" as const, ...vector.status } : vector.status;
+      const model = flareAccessDiagnostics(status, vector.accessPoints);
       expect({
         state: model.state,
         notices: model.notices,
@@ -101,6 +117,9 @@ describe("what the diagnostics page shows", () => {
   });
 
   it("reads the manifest's source", () => {
+    expect(flareAccessSource("https")).toEqual({ kind: "mirror", detail: null });
+    expect(flareAccessSource("wellKnown")).toEqual({ kind: "wellKnown", detail: null });
+    expect(flareAccessSource("https:mirror.example")).toEqual({ kind: "mirror", detail: "mirror.example" });
     for (const { source, kind, detail } of table.sources) expect(flareAccessSource(source), String(source)).toEqual({ kind, detail });
   });
 

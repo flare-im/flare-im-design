@@ -14,10 +14,22 @@ final class IconRegistryTests: XCTestCase {
         "mini-app",
     ]
 
-    func testTheRegistryHas113NamesAndEveryNameResolves() {
-        XCTAssertEqual(flareIconNames.count, 113)
-        XCTAssertEqual(flareIconNames.suffix(6), ["locate", "wallet", "scan", "flashlight", "chart", "gift"])
-        XCTAssertEqual(flareIconNames.suffix(2), ["chart", "gift"])
+    func testTheRegistryHas128NamesAndEveryNameResolves() {
+        XCTAssertEqual(flareIconNames.count, 128)
+        XCTAssertEqual(flareIconNames.dropLast(14).suffix(6), ["locate", "wallet", "scan", "flashlight", "chart", "gift"])
+        let additions = [
+            "images", "key", "sliders", "help", "tags", "compose", "cloud-off",
+            "message-circle-plus", "globe", "flag", "user-round", "smile", "list-filter", "pencil-line",
+        ]
+        XCTAssertEqual(Array(flareIconNames.suffix(additions.count)), additions)
+        XCTAssertEqual(additions.compactMap { flareIconMap[$0] }, [
+            "photo.on.rectangle", "key", "slider.horizontal.3", "questionmark.circle", "tag",
+            "square.and.pencil", "icloud.slash", "plus.bubble", "globe", "flag", "person",
+            "face.smiling", "line.3.horizontal.decrease", "pencil.line",
+        ])
+        XCTAssertEqual(flareIconMap["flag"], flareIconMap["report"])
+        XCTAssertNotEqual(flareIconMap["mark"], flareIconMap["report"])
+        XCTAssertNotEqual(flareIconMap["mark"], flareIconMap["pin-self"])
         XCTAssertEqual(flareIconMap["chart"], "chart.bar")
         XCTAssertEqual(flareIconMap["gift"], "gift")
         XCTAssertEqual(Set(flareIconNames).count, flareIconNames.count, "names are unique")
@@ -36,6 +48,41 @@ final class IconRegistryTests: XCTestCase {
         XCTAssertEqual(flareIconMap["devices"], "laptopcomputer.and.iphone", "more than one device")
         XCTAssertEqual(flareIconMap["poll"], "chart.bar")
         XCTAssertEqual(flareIconMap["language"], "globe")
+    }
+
+    func testReportHistoryFollowsTheFlagActionAndDrawsAnOctagon() throws {
+        let index = try XCTUnwrap(flareIconNames.firstIndex(of: "report"))
+        XCTAssertEqual(flareIconNames.dropFirst(index).prefix(2), ["report", "reports"])
+        XCTAssertEqual(try IconView("report").inspect().image().actualImage().name(), "flag")
+        XCTAssertEqual(try IconView("reports").inspect().image().actualImage().name(), "exclamationmark.octagon")
+    }
+
+    @MainActor
+    func testSendPlanePointsHorizontallyAlongTheReadingDirection() throws {
+        let composer = try FlareComposerSendButton(active: true).inspect().find(FlareIconImage.self).actualView()
+        let recording = try VoiceRecordingBarView(durationLabel: "1").inspect().find(FlareIconImage.self).actualView()
+        XCTAssertEqual([composer.name, recording.name], ["send", "send"])
+        for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+            let plane = IconView("send", size: 60).frame(width: 120, height: 120)
+                .environment(\.layoutDirection, direction)
+            let image = try XCTUnwrap(ImageRenderer(content: plane).cgImage)
+            let mask = try XCTUnwrap(CGContext(data: nil, width: image.width, height: image.height,
+                                               bitsPerComponent: 8, bytesPerRow: image.width, space: CGColorSpaceCreateDeviceGray(),
+                                               bitmapInfo: CGImageAlphaInfo.none.rawValue))
+            mask.setFillColor(gray: 1, alpha: 1)
+            mask.fill(CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            mask.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            let bytes = try XCTUnwrap(mask.data).assumingMemoryBound(to: UInt8.self)
+            let ink = (0..<image.width).map { x in
+                (0..<image.height).filter { bytes[$0 * image.width + x] < 200 }
+            }.filter { !$0.isEmpty }
+            let tip = try XCTUnwrap(direction == .leftToRight ? ink.last : ink.first)
+            let tail = direction == .leftToRight ? ink.prefix(6) : ink.suffix(6)
+            let tailRows = tail.flatMap { $0 }
+            let center = try XCTUnwrap(tip.first) + XCTUnwrap(tip.last)
+            XCTAssertEqual(center / 2, image.height / 2, accuracy: 4)
+            XCTAssertGreaterThan(try XCTUnwrap(tailRows.max()) - XCTUnwrap(tailRows.min()), 40)
+        }
     }
 
     /// The glyphs chosen for concepts SF Symbols has no symbol for at the iOS 16 floor.
@@ -126,11 +173,11 @@ final class IconRegistryTests: XCTestCase {
                                             kind: .direct, strings: FlareStrings())
         }
         XCTAssertEqual(item("details").icon, "details")
-        XCTAssertEqual(ActionMenuRules.symbol(item("details")), flareIconMap["info"])
-        XCTAssertEqual(ActionMenuRules.symbol(item("videoCall")), flareIconMap["video"])
+        XCTAssertEqual(ActionMenuRules.icon(item("details")), "info")
+        XCTAssertEqual(ActionMenuRules.icon(item("videoCall")), "video")
         XCTAssertNil(item("export").icon, "an id that names no icon leaves the row text-only")
-        XCTAssertNil(ActionMenuRules.symbol(item("export")))
-        XCTAssertEqual(ActionMenuRules.symbol(item("export", icon: "download")), flareIconMap["download"])
+        XCTAssertNil(ActionMenuRules.icon(item("export")))
+        XCTAssertEqual(ActionMenuRules.icon(item("export", icon: "download")), "download")
     }
 
     @MainActor
@@ -187,6 +234,14 @@ final class IconRegistryTests: XCTestCase {
         XCTAssertNoThrow(try ButtonView(label: "Packet", icon: "red-packet", action: {}).inspect().find(FlareRedPacketIcon.self))
         XCTAssertNoThrow(try IconButtonView(icon: "red-packet", accessibilityLabel: "Packet", action: {}).inspect()
             .find(FlareRedPacketIcon.self))
+    }
+
+    /// `mark` draws the bookmark with a plus, as Flutter's `bookmark_add` does; SF Symbols has no such symbol.
+    @MainActor
+    func testMarkIsTheKitsBookmarkWithAPlus() throws {
+        XCTAssertTrue(flareKitGlyphNames.contains("mark"))
+        XCTAssertNoThrow(try IconView("mark").inspect().find(FlareBookmarkAddIcon.self))
+        XCTAssertThrowsError(try IconView("pin-self").inspect().find(FlareBookmarkAddIcon.self))
     }
 
     /// `plugin` is the generic plugin glyph, a single-colour puzzle piece, which a plugin's "+" tile draws when its

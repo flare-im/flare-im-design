@@ -1,5 +1,9 @@
 ## 未发布
 
+- 五端 UI 对齐（公开面）：删除 `RecentSearches`、`flareRememberSearch` 与 `FlareStrings.recentSearches*`，`FlareSearchSectionKind.Recent` 改为 `RecentConversations`（最近会话，由 `flareLayoutGlobalSearch` 排布）；`GlobalSearchModal` 删除，宽屏改用 `GlobalSearchOverlay`。消息不再成组：删除 `MessageGroupPosition`、`FlareMessageGroupingItem`、`groupingItem`、`messagesShareGroup`、`messageGroupPosition`，`MessageRowPresentation.reserveAvatarSpace` 跟随 `showAvatar`。连接提示能自行恢复的状态都用 `FlareStatusTone.Neutral`，只有 actionRequired 是 danger。会话范围：新增 `ConversationScope`（All、Direct、Groups、Muted）与 `ConversationScopeMenu`。新增 `FlareIconTile` 与 `FlareTileTone`、`ProfileOverview`、`SettingsNotice`、`ConversationSyncStatus`（spec 的 `IconTile`、`ProfileOverview`、`SettingsNotice`、`SyncIndicator`）。`DatePill` 删除 `floating`；`MomentActionPopover` 只留删除与举报。表情面板的 `FlareStrings.emojiStickerPickerAll` 删除，改用 `emojiAll`。
+
+- 五端 UI 对齐第二轮（公开面）：`GroupMemberGrid` 删除 `ownerId`、`adminIds`、`columns`、`ownerLabel`、`adminLabel` 与群主/管理员角标，改为与 Flutter 相同的分组标题加一行 55×61 成员键（放得下几个画几个，加成员键在最后），不再区分紧凑与宽屏。图标按 Flutter：`mark` 改为 `Outlined.BookmarkAdd`，`report` 改为 `Outlined.Flag`，`reaction` 改为不带加号的 `Outlined.SentimentSatisfiedAlt`。
+
 - 对齐 Flutter：聊天里的贴纸（`StickerMessage` / `FlareStickerPackMessage`）改用 Kit 的动画加载器（`flareEmojiStickerImageLoader`）按原尺寸解码，会动了（多帧 GIF 缩小解码会在后面的帧失败）；来源依次为注册或内置的贴纸、消息里的 http(s) 地址（新内部规则 `flareStickerSources`，非安全文件名的 id 不拼资源路径），都失败画占位。`QRCard` 在 `phase` 为 `loading` / `refreshing` 时框内转圈（读屏「加载中」），不再写「二维码暂不可用」。
 
 - 示例 app 副本收进 Kit：`PluginViewModel.upgradeFloor`（升级提示要问的下限）；`FLARE_PLUGIN_BUNDLE_SHEET_HEIGHT`（480）与 `FLARE_PLUGIN_BUNDLE_SHEET_MAX`（720），`flarePluginBundleSheetHeight` 的上限默认取后者。

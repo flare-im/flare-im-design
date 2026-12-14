@@ -1,44 +1,43 @@
-import 'flare_button.dart';
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
+import '../tokens/flare_app_strings.dart';
+import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
-import 'flare_icon.dart';
+import 'flare_button.dart';
+import 'flare_section_title.dart';
 import 'flare_settings_list.dart';
-import 'flare_screen.dart';
-import '../tokens/flare_strings.dart';
 
-/// Contact profile — hero (avatar / name / star chip), an action row
-/// (message / voice / video), a 资料 settings card (Flare ID / 备注 / 描述 /
-/// star toggle) and a danger zone (block / remove). Purely presentational: it
-/// renders state from props and raises intents; the host owns the edit dialogs
-/// and persistence. Spec: Contacts/ContactDetail (`FlareContactDetail`).
+/// Contact profile — a centred identity (avatar, name, 账号 line), the friend's full-bleed rows (备注与标签, 朋友的动态, 朋友权限),
+/// then the page's main key (发消息) after the rows, full width. Purely
+/// presentational: it renders state from props and raises intents; the host
+/// owns the edit pages and persistence. Spec: Contacts/ContactDetail
+/// (`FlareContactDetail`).
 ///
-/// The Flare ID row shows the public [FlareContact.flareId] and is left out
-/// without one; the account id is never shown.
+/// The 账号 line shows the public [FlareContact.flareId] and is left out
+/// without one; the account id is never shown. The person's own
+/// [FlareContact.signature] follows it.
 ///
 /// An intent appears only when the host handles it: an action shows only with
-/// its callback (no action row without any), 备注 and 描述 are editable rows
-/// with a chevron only with their edit callbacks and otherwise read-only values
-/// shown only when set, the star toggle needs [onToggleStar], and the danger
-/// zone holds only the handled [onBlock] / [onRemove] (none without either). A
-/// stranger's profile therefore gets no friend-only controls.
+/// its callback, each row only with its callback ([onRemarkAndTags],
+/// [onMoments], [onPermissions]), and the footer holds only the handled
+/// [extraActions], [onBlock] / [onRemove]. A stranger's profile therefore gets
+/// no friend-only rows.
 ///
 /// Someone who is not a contact yet gets the page's main step from the host:
 /// [primaryActionLabel] with [onPrimaryAction] leads the action row as the
 /// primary key ("添加到通讯录"), and Message, when handled, follows as a
-/// secondary key. It is not one of the footer's [extraActions]. While the
-/// host runs it, [primaryActionBusy] puts a spinner in place of its icon and
-/// takes that key's taps away; the rest of the page stays usable.
+/// secondary key. While the host runs it, [primaryActionBusy] puts a spinner
+/// in place of its icon and takes that key's taps away.
 ///
 /// [contextLines] are short lines the host already knows about this person
 /// in the place the page was opened from (「这是我」, 「已申请添加」,
-/// 「由 X 推荐」), drawn under the signature; blank ones are left out.
+/// 「由 X 推荐」), drawn under the 账号 line; blank ones are left out.
 ///
-/// [after] sits below the 资料 card, inside the page's scroll (the host's
-/// relation bar for someone who is not a friend). [busy] disables the
-/// editable rows and the star toggle while the host writes.
+/// [after] sits below the actions, inside the page's scroll (the host's
+/// relation bar for someone who is not a friend). [busy] disables the rows
+/// while the host writes.
 class FlareContactDetail extends StatelessWidget {
   const FlareContactDetail({
     super.key,
@@ -46,15 +45,13 @@ class FlareContactDetail extends StatelessWidget {
     this.primaryActionLabel,
     this.onPrimaryAction,
     this.primaryActionBusy = false,
-    this.starred = false,
-    this.description,
-    this.labels = const FlareContactDetailLabels(),
+    this.labels,
     this.onMessage,
     this.onCall,
     this.onVideo,
-    this.onEditRemark,
-    this.onEditDescription,
-    this.onToggleStar,
+    this.onRemarkAndTags,
+    this.onMoments,
+    this.onPermissions,
     this.onBlock,
     this.onRemove,
     this.extraActions = const [],
@@ -76,24 +73,21 @@ class FlareContactDetail extends StatelessWidget {
   /// and reads as an unavailable button; the other actions stay usable.
   final bool primaryActionBusy;
 
-  /// Whether the viewer has starred (favorited) this contact.
-  final bool starred;
-
-  /// Free-text description the viewer set for this contact.
-  final String? description;
-
-  final FlareContactDetailLabels labels;
+  /// Copy; null takes [FlareContactDetailLabels.of] the environment.
+  final FlareContactDetailLabels? labels;
 
   final VoidCallback? onMessage;
   final VoidCallback? onCall;
   final VoidCallback? onVideo;
 
-  /// Edit the remark (备注).
-  final VoidCallback? onEditRemark;
+  /// Opens the friend's 备注与标签 page (remark, description, star).
+  final VoidCallback? onRemarkAndTags;
 
-  /// Edit the description (描述).
-  final VoidCallback? onEditDescription;
-  final ValueChanged<bool>? onToggleStar;
+  /// Opens the friend's 朋友的动态.
+  final VoidCallback? onMoments;
+
+  /// Opens the friend's 朋友权限.
+  final VoidCallback? onPermissions;
 
   /// Host actions the kit cannot know about (report, share, an admin tool), drawn with the
   /// kit's own footer buttons; the kit reports the id back and nothing else (FR-046).
@@ -104,68 +98,49 @@ class FlareContactDetail extends StatelessWidget {
   final Widget? after;
   final bool busy;
 
-  /// Already localized lines under the signature; null-free, blanks dropped.
+  /// Already localized lines under the 账号 line; null-free, blanks dropped.
   final List<String> contextLines;
+
+  /// The identity's avatar (prototype 86).
+  static const double avatarSize = 86;
 
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    // The const default means "the environment's language"; labels a host
-    // passes still win.
-    final labels = identical(this.labels, const FlareContactDetailLabels())
-        ? FlareContactDetailLabels.of(FlareStrings.of(context))
-        : this.labels;
+    final labels =
+        this.labels ??
+        FlareContactDetailLabels.of(
+          FlareStrings.of(context),
+          FlareAppStrings.of(context),
+        );
     final flareId = contact.flareId ?? '';
-    final remark = contact.remark ?? '';
-    final note = description ?? '';
-    final items = [
-      // The public handle only: the account id is internal and never shown.
-      if (flareId.isNotEmpty)
+    final rows = [
+      if (onRemarkAndTags != null)
         FlareSettingsItem(
-          key: 'flareId',
-          label: labels.flareId,
-          icon: 'id',
-          kind: FlareSettingKind.value,
-          detail: flareId,
-        ),
-      if (onEditRemark != null || remark.isNotEmpty)
-        FlareSettingsItem(
-          key: 'remark',
-          label: labels.remark,
+          key: 'remarkAndTags',
+          label: labels.remarkAndTags,
           icon: 'edit',
-          kind: onEditRemark != null
-              ? FlareSettingKind.navigation
-              : FlareSettingKind.value,
           disabled: busy,
-          detail: remark.isNotEmpty ? remark : labels.notSet,
         ),
-      if (onEditDescription != null || note.isNotEmpty)
+      if (onMoments != null)
         FlareSettingsItem(
-          key: 'description',
-          label: labels.description,
-          icon: 'comment',
-          kind: onEditDescription != null
-              ? FlareSettingKind.navigation
-              : FlareSettingKind.value,
+          key: 'moments',
+          label: labels.moments,
+          icon: 'images',
           disabled: busy,
-          detail: note.isNotEmpty ? note : labels.notSet,
         ),
-      if (onToggleStar != null)
+      if (onPermissions != null)
         FlareSettingsItem(
-          key: 'star',
-          label: labels.star,
-          icon: 'star',
-          kind: FlareSettingKind.toggle,
+          key: 'permissions',
+          label: labels.permissions,
+          icon: 'admin',
           disabled: busy,
-          value: starred,
         ),
     ];
     final primaryLabel = primaryActionLabel ?? '';
     // The host's primary action leads the row; Message is then a secondary
     // key, so the row has one primary.
     final lead = primaryLabel.isNotEmpty && onPrimaryAction != null;
-    // Vue: the primary key fills the row on a page, keeps its size in a detail pane.
-    final block = !FlareScreen.detailOf(context);
     final actions = [
       if (lead)
         _action(
@@ -173,25 +148,15 @@ class FlareContactDetail extends StatelessWidget {
           'person-add',
           onPrimaryAction!,
           primary: true,
-          block: block,
           busy: primaryActionBusy,
           key: const ValueKey('flare-contact-primary-action'),
         ),
       // Message is a label-only key, as in the Vue kit.
       if (onMessage != null)
-        _action(
-          labels.message,
-          null,
-          onMessage!,
-          primary: !lead,
-          block: block && !lead,
-        ),
+        _action(labels.message, null, onMessage!, primary: !lead),
       if (onCall != null) _action(labels.voice, 'phone', onCall!),
       if (onVideo != null) _action(labels.video, 'video', onVideo!),
     ];
-    // Rows are tappable only when one of them edits something, so a read-only
-    // profile exposes no tap actions at all.
-    final editable = onEditRemark != null || onEditDescription != null;
     final dangers = [
       for (final action in extraActions)
         _footButton(
@@ -202,147 +167,91 @@ class FlareContactDetail extends StatelessWidget {
       if (onBlock != null) _footButton(labels.block, onBlock!, danger: false),
       if (onRemove != null) _footButton(labels.remove, onRemove!, danger: true),
     ];
-
-    final actionRow = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: block ? FlareSizes.spacingMd : 0,
-        vertical: FlareSizes.spacingSm,
-      ),
-      child: Wrap(spacing: FlareSizes.spacing2sm, children: actions),
+    // Prototype `.desc`: 14/23.1, 8 apart, 26 over the rows (F3).
+    final secondary = TextStyle(
+      color: colors.textSecondary,
+      fontSize: FlareSizes.fontSizeLg,
+      height: 1.65,
     );
-    final content = ListView(
+    Widget line(String text) => Padding(
+      padding: const EdgeInsets.only(top: FlareSizes.spacingSm),
+      child: Text(text, textAlign: TextAlign.center, style: secondary),
+    );
+    return ListView(
+      padding: const EdgeInsets.only(bottom: FlareSizes.spacingLg),
       children: [
-        // Hero: avatar beside the identity (name with the star mark, then the
-        // signature), as the Vue kit's compact identity.
+        // The centred identity (F3/F4).
         Padding(
-          // In a detail pane the screen owns the gutter (Vue `.is-detail`).
-          padding: block
-              ? const EdgeInsets.fromLTRB(
-                  FlareSizes.spacingMd,
-                  FlareSizes.spacingLg,
-                  FlareSizes.spacingMd,
-                  FlareSizes.spacingMd,
-                )
-              : const EdgeInsets.only(bottom: FlareSizes.spacingMd),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(
+            flarePageInset,
+            FlareSizes.spacingXl,
+            flarePageInset,
+            FlareSizes.spacingLg + FlareSizes.spacing2sm,
+          ),
+          child: Column(
             children: [
               FlareAvatar(
                 userId: contact.id,
                 displayName: contact.name,
                 avatarUrl: contact.avatarUrl,
-                size: 64,
+                size: avatarSize,
                 presence: contact.presence,
               ),
-              const SizedBox(width: FlareSizes.spacing2md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              contact.name,
-                              style: TextStyle(
-                                color: colors.textPrimary,
-                                fontSize: FlareSizes.fontSizeXl,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (starred) ...[
-                          const SizedBox(width: FlareSizes.spacingSm),
-                          Semantics(
-                            label: labels.star,
-                            child: FlareIcon(
-                              'star',
-                              size: 16,
-                              color: colors.primaryText,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (contact.signature != null &&
-                        contact.signature!.isNotEmpty) ...[
-                      const SizedBox(height: FlareSizes.spacingXs),
-                      Text(
-                        contact.signature!,
-                        style: TextStyle(
-                          color: colors.textSecondary,
-                          fontSize: FlareSizes.fontSizeMd,
-                        ),
-                      ),
-                    ],
-                    for (final line in contextLines)
-                      if (line.trim().isNotEmpty) ...[
-                        const SizedBox(height: FlareSizes.spacingXs),
-                        Text(
-                          line,
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: FlareSizes.fontSizeSm,
-                          ),
-                        ),
-                      ],
-                  ],
+              const SizedBox(height: FlareSizes.spacing2xs),
+              Semantics(
+                header: true,
+                child: Text(
+                  contact.name,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontSize: FlareTextRoles.stateTitle.fontSize,
+                    fontWeight: FontWeight.w700,
+                    height: FlareTextRoles.stateTitle.lineHeight,
+                  ),
                 ),
               ),
+              // 账号　<id>: an ideographic space between the label and the id.
+              if (flareId.isNotEmpty) line('${labels.account}\u3000$flareId'),
+              // The person's own signature, then the host's context lines.
+              for (final text in [?contact.signature, ...contextLines])
+                if (text.trim().isNotEmpty) line(text),
             ],
           ),
         ),
-
-        // Actions the host handles, sharing the row.
-        if (!block && actions.isNotEmpty) actionRow,
-
-        // 资料 settings card, left out when it has no rows.
-        if (items.isNotEmpty)
+        if (rows.isNotEmpty)
           FlareSettingsList(
-            sections: [FlareSettingsSection(title: labels.info, items: items)],
-            onSelect: editable
-                ? (item) {
-                    if (item.key == 'remark') {
-                      onEditRemark?.call();
-                    } else if (item.key == 'description') {
-                      onEditDescription?.call();
-                    }
-                  }
-                : null,
-            onToggle: onToggleStar == null
-                ? null
-                : (item, value) {
-                    if (item.key == 'star') onToggleStar!(value);
-                  },
             shrinkWrap: true,
+            sections: [FlareSettingsSection(items: rows)],
+            onSelect: (item) => switch (item.key) {
+              'remarkAndTags' => onRemarkAndTags?.call(),
+              'moments' => onMoments?.call(),
+              'permissions' => onPermissions?.call(),
+              _ => null,
+            },
           ),
-
+        // The main keys follow the rows, full width (F7/F9).
+        for (final action in actions)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              flarePageInset,
+              FlareSizes.spacingLg,
+              flarePageInset,
+              0,
+            ),
+            child: action,
+          ),
         ?after,
-
-        // Danger zone.
         if (dangers.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(
+              flarePageInset,
               FlareSizes.spacingLg,
-              FlareSizes.spacingSm,
-              FlareSizes.spacingLg,
-              FlareSizes.spacingLg,
+              flarePageInset,
+              0,
             ),
             child: Column(children: dangers),
           ),
-      ],
-    );
-    if (!block || actions.isEmpty) return content;
-    return Column(
-      children: [
-        Expanded(child: content),
-        ColoredBox(
-          color: colors.bgPrimary,
-          child: SafeArea(top: false, child: actionRow),
-        ),
       ],
     );
   }
@@ -352,7 +261,6 @@ class FlareContactDetail extends StatelessWidget {
     String? icon,
     VoidCallback onTap, {
     bool primary = false,
-    bool block = false,
     bool busy = false,
     Key? key,
   }) {
@@ -360,7 +268,7 @@ class FlareContactDetail extends StatelessWidget {
       key: key,
       label: label,
       icon: icon,
-      block: block,
+      block: true,
       variant: primary
           ? FlareButtonVariant.primary
           : FlareButtonVariant.secondary,
@@ -388,12 +296,10 @@ class FlareContactDetail extends StatelessWidget {
 /// Localizable copy for [FlareContactDetail] (Chinese defaults).
 class FlareContactDetailLabels {
   const FlareContactDetailLabels({
-    this.info = '资料',
-    this.flareId = 'Flare ID',
-    this.remark = '备注',
-    this.description = '描述',
-    this.star = '星标好友',
-    this.notSet = '未设置',
+    this.account = '账号',
+    this.remarkAndTags = '备注与标签',
+    this.moments = '朋友的动态',
+    this.permissions = '朋友权限',
     this.message = '发消息',
     this.voice = '语音通话',
     this.video = '视频通话',
@@ -401,12 +307,10 @@ class FlareContactDetailLabels {
     this.remove = '删除好友',
   });
 
-  final String info;
-  final String flareId;
-  final String remark;
-  final String description;
-  final String star;
-  final String notSet;
+  final String account;
+  final String remarkAndTags;
+  final String moments;
+  final String permissions;
   final String message;
   final String voice;
   final String video;
@@ -414,17 +318,18 @@ class FlareContactDetailLabels {
   final String remove;
 
   /// The labels in the environment's language.
-  factory FlareContactDetailLabels.of(FlareStrings strings) =>
-      FlareContactDetailLabels(
-        info: strings.contactDetailInfo,
-        remark: strings.contactDetailRemark,
-        description: strings.contactDetailDescription,
-        star: strings.contactDetailStar,
-        notSet: strings.contactDetailNotSet,
-        message: strings.sendMessage,
-        voice: strings.contactDetailVoice,
-        video: strings.contactDetailVideo,
-        block: strings.contactDetailBlock,
-        remove: strings.contactDetailRemove,
-      );
+  factory FlareContactDetailLabels.of(
+    FlareStrings strings,
+    FlareAppStrings app,
+  ) => FlareContactDetailLabels(
+    account: app.authAccountLabel,
+    remarkAndTags: app.contactDetailRemarkAndTags,
+    moments: app.contactsFriendMoments,
+    permissions: app.contactDetailFriendPermissions,
+    message: strings.sendMessage,
+    voice: strings.contactDetailVoice,
+    video: strings.contactDetailVideo,
+    block: strings.contactDetailBlock,
+    remove: strings.contactDetailRemove,
+  );
 }

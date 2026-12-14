@@ -5,7 +5,6 @@ import DemoStage from "./DemoStage.vue";
 <template>
   <DemoStage>
     <div class="stage">
-      <FlareUnreadDivider :count="6" />
       <FlareUnreadDivider />
     </div>
   </DemoStage>

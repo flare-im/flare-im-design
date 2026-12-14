@@ -65,6 +65,17 @@ describe("FlareFilterTabs", () => {
     filled.unmount();
     quiet.unmount();
   });
+  it("puts trailing keys on the same bar, outside the tablist", () => {
+    const tabs = mount(FlareFilterTabs, {
+      props: { options, modelValue: "all", appearance: "quiet", size: "lg" },
+      slots: { trailing: '<button type="button" class="scope">Scope</button>' },
+    });
+    expect(tabs.classes()).toContain("flare-filter-tabs--size-lg");
+    expect(tabs.get('[role="tablist"]').findAll("button")).toHaveLength(2);
+    expect(tabs.find(".flare-filter-tabs__trailing .scope").exists()).toBe(true);
+    expect(tabs.get('[role="tablist"]').find(".scope").exists()).toBe(false);
+    tabs.unmount();
+  });
   it("carries a compact size for the assistive filter row, without shrinking the hit area", () => {
     // 搜索页那一排是「辅助条件」,不是一排大按钮:默认尺寸在那里一颗 48 高、两排就吃掉
     // 近百像素。sm 把**视觉**盒子收到 30,命中区靠 ::after 撑回触达区(与 FlareButton 同一套)。

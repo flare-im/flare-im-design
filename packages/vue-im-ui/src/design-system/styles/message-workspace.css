@@ -28,7 +28,7 @@
   flex: none;
   min-height: 0;
   padding: 0 var(--flare-size-spacing-sm);
-  border-bottom: 1px solid var(--flare-color-border-secondary);
+  border-bottom: 1px solid var(--flare-color-border-primary);
   color: var(--flare-color-text-primary);
   background: var(--flare-color-bg-primary);
 }
@@ -166,8 +166,10 @@
 }
 
 .message-list-root--readable .message-list-content {
-  max-inline-size: var(--flare-size-layout-message-timeline-content-max-width);
-  margin-inline: auto;
+  --column-max: var(--flare-size-layout-message-timeline-content-max-width);
+  max-inline-size: var(--column-max);
+  /* Center in the full pane (100cqi), using only the space left inside the scrollbar (100%). */
+  margin-inline: clamp(0px, (100cqi - var(--column-max)) / 2, 100% - var(--column-max)) auto;
 }
 
 /* 时间线顶部只有一个位置，三种状态（正在加载更早 / 可加载更早 / 已到开头）共用它。

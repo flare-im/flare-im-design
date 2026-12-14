@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 function contrast(foreground: string, background: string) {
   const luminance = (color: string) => {
@@ -10,6 +10,60 @@ function contrast(foreground: string, background: string) {
   };
   const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+async function expectFileCards(fixture: Locator) {
+  // A file is its own card. Both directions put the time below the trailing edge of the card.
+  const files = fixture.locator('[data-media-case="file"] .message-row');
+  await expect(files).toHaveCount(2);
+  for (const row of await files.all()) {
+    const inside = await row.locator(".message-bubble").evaluate(node => {
+      const card = node.querySelector(".fm-file")!.getBoundingClientRect();
+      const meta = node.querySelector(".message-meta-row")!.getBoundingClientRect();
+      const key = node.querySelector(".fm-file .dl")!.getBoundingClientRect();
+      const name = node.querySelector(".fm-file .meta b")!.getBoundingClientRect();
+      return {
+        gap: meta.top - card.bottom, rightGap: meta.right - card.right,
+        keyLeft: key.left, nameRight: name.right, keySize: [key.width, key.height],
+        background: getComputedStyle(node).backgroundColor,
+      };
+    });
+    expect(inside.background).toBe("rgba(0, 0, 0, 0)");
+    expect(inside.gap).toBeCloseTo(4, 1);
+    expect(Math.abs(inside.rightGap)).toBeLessThan(1);
+    expect(inside.keySize).toEqual([44, 44]);
+    expect(inside.keyLeft).toBeGreaterThanOrEqual(inside.nameRight);
+  }
+  await files.first().getByRole("button", { name: "下载", exact: true }).click();
+  await expect(fixture).toHaveAttribute("data-file-action", "file-in:download");
+  await files.last().getByRole("button", { name: "在文件夹中显示", exact: true }).click();
+  await expect(fixture).toHaveAttribute("data-file-action", "file-out:openFolder");
+}
+
+async function expectDeliveryStates(fixture: Locator) {
+  const target = fixture.locator('[data-media-case="sticker"] .message-row--self');
+  const initialHeight = (await target.boundingBox())!.height;
+  const picker = fixture.getByLabel("Delivery state");
+  for (const state of ["pending", "sending", "sent", "read"]) {
+    await picker.selectOption(state);
+    await expect(target.locator(`.message-status--${state}`)).toBeVisible();
+    expect((await target.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
+  }
+  // The failed badge is a retry key beside the surface, outside its footer
+  // (spec/message-meta-placement-vectors.json rules.failed).
+  await picker.selectOption("failed");
+  const retry = target.getByRole("button", { name: "发送失败，重试", exact: true });
+  await expect(retry).toBeVisible();
+  await expect(target.locator(".message-meta-row .message-status")).toHaveCount(0);
+  await expect(target.locator(".message-failed-badge .status-badge")).toBeVisible();
+  const badge = (await retry.boundingBox())!;
+  const sticker = (await target.locator(".message-bubble").boundingBox())!;
+  expect(badge.x + badge.width).toBeLessThanOrEqual(sticker.x);
+  expect((await target.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
+  await retry.focus();
+  await retry.press("Enter");
+  await expect(fixture).toHaveAttribute("data-retries", "1");
+  await picker.selectOption("read");
 }
 
 for (const mode of ["light", "dark"] as const) {
@@ -41,7 +95,7 @@ for (const mode of ["light", "dark"] as const) {
             gap: rect.top - body.bottom, right: rect.right, left: rect.left,
             position: style.position, background: style.backgroundColor, color: style.color,
             surface: getComputedStyle(node.closest("main")!).backgroundColor,
-            bodyRight: body.right,
+            bodyRight: body.right, imageRight: node.querySelector(".fm-img")?.getBoundingClientRect().right,
             onOutgoing: meta.classList.contains("message-meta-row--on-outgoing"),
           };
         });
@@ -56,6 +110,7 @@ for (const mode of ["light", "dark"] as const) {
         expect(contrast(geometry.color, geometry.surface)).toBeGreaterThanOrEqual(4.5);
         // Received or sent, the time sits under the media's trailing edge.
         expect(Math.abs(geometry.right - geometry.bodyRight)).toBeLessThan(1);
+        if (geometry.imageRight !== undefined) expect(Math.abs(geometry.imageRight - geometry.bodyRight)).toBeLessThan(1);
         expect(geometry.left).toBeGreaterThanOrEqual(0);
         expect(geometry.right).toBeLessThanOrEqual(width);
       }
@@ -65,43 +120,10 @@ for (const mode of ["light", "dark"] as const) {
       const progressBox = (await upload.locator(".message-upload-progress--media").boundingBox())!;
       expect(progressBox.y).toBeGreaterThanOrEqual(mediaBox.y);
       expect(progressBox.y + progressBox.height).toBeLessThanOrEqual(mediaBox.y + mediaBox.height);
-      // A framed bubble (a file card) keeps its time at the bottom-right inside the bubble, received or sent, and
-      // the card's key sits on its right: a download until the file is saved, then its folder.
-      for (const row of await fixture.locator('[data-media-case="file"] .message-row').all()) {
-        const inside = await row.locator(".message-bubble").evaluate(node => {
-          const bubble = node.getBoundingClientRect();
-          const style = getComputedStyle(node);
-          const meta = node.querySelector(".message-meta-row")!.getBoundingClientRect();
-          const key = node.querySelector(".fm-file .dl")!.getBoundingClientRect();
-          const name = node.querySelector(".fm-file .meta b")!.getBoundingClientRect();
-          return { metaRight: meta.right, inner: bubble.right - parseFloat(style.paddingRight), keyLeft: key.left, nameRight: name.right };
-        });
-        expect(Math.abs(inside.metaRight - inside.inner)).toBeLessThan(1);
-        expect(inside.keyLeft).toBeGreaterThanOrEqual(inside.nameRight);
-      }
-      await expect(fixture.locator('[data-media-case="file"] .message-row:not(.message-row--self) .fm-file .dl')).toHaveAttribute("aria-label", "下载");
-      await expect(fixture.locator('[data-media-case="file"] .message-row--self .fm-file .dl')).toHaveAttribute("aria-label", "在文件夹中显示");
+      await expectFileCards(fixture);
       const text = fixture.locator('[data-media-case="text"] .message-row--self .message-meta-row');
       await expect(text).toHaveClass(/message-meta-row--on-outgoing/);
-      const target = fixture.locator('[data-media-case="sticker"] .message-row--self');
-      const initialHeight = (await target.boundingBox())!.height;
-      const picker = fixture.getByLabel("Delivery state");
-      for (const state of ["pending", "sending", "sent", "read"]) {
-        await picker.selectOption(state);
-        await expect(target.locator(`.message-status--${state}`)).toBeVisible();
-        expect((await target.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
-      }
-      // Below a picture or a card a failure is the text key "发送失败，重试" in place of the receipt glyph, before
-      // the time (spec/message-meta-placement-vectors.json rules.failed): there is no glyph to read it from.
-      await picker.selectOption("failed");
-      const retry = target.getByRole("button", { name: "发送失败，重试", exact: true });
-      await expect(retry).toBeVisible();
-      await expect(target.locator(".message-status")).toHaveCount(0);
-      expect((await target.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
-      await retry.focus();
-      await retry.press("Enter");
-      await expect(fixture).toHaveAttribute("data-retries", "1");
-      await picker.selectOption("read");
+      await expectDeliveryStates(fixture);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath(`media-footer-${mode}-${width}.png`), fullPage: true });
     });

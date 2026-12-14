@@ -1,9 +1,15 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,8 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * My groups — group avatar, name, member count.
@@ -35,27 +40,46 @@ fun GroupList(
 ) {
     val strings = flareStrings()
     val emptyText = emptyText ?: strings.noGroups
-    val colors = flareColors()
     if (items.isEmpty()) {
-        if (empty != null) empty() else EmptyState(title = emptyText)
+        LazyColumn(Modifier.fillMaxSize()) {
+            item {
+                androidx.compose.foundation.layout.Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                    if (empty != null) empty() else EmptyState(title = emptyText)
+                }
+            }
+        }
         return
     }
     LazyColumn(Modifier.fillMaxWidth()) {
         items(items, key = { it.id }) { g ->
-            Row(
-                Modifier.fillMaxWidth()
-                    .then(if (g.id == activeId) Modifier.background(colors.bgSelected) else Modifier)
-                    .then(if (onSelect != null) Modifier.clickable { onSelect(g) } else Modifier)
-                    .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Avatar(userId = g.id, displayName = g.name, size = FlareSizes.avatarSize)
-                Spacer(Modifier.width(FlareSizes.spacingMd))
-                Column {
-                    Text(g.name, color = colors.textPrimary, fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeLg.value.sp)
-                    Text(flareStrings().memberCount(g.memberCount), color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp)
-                }
-            }
+            GroupItem(g, onSelect, active = g.id == activeId)
+        }
+    }
+}
+
+@Composable
+internal fun GroupItem(group: GroupSummary, onSelect: ((GroupSummary) -> Unit)?, active: Boolean = false) {
+    val colors = flareColors()
+    val current = if (active) Modifier.background(colors.bgSelected).drawBehind {
+        val line = 3.dp.toPx()
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - line else 0f
+        drawRect(colors.primary, topLeft = Offset(x, 0f), size = Size(line, size.height))
+    } else Modifier
+    Row(
+        Modifier.fillMaxWidth().then(current)
+            .then(if (onSelect != null) Modifier.clickable { onSelect(group) } else Modifier)
+            .padding(horizontal = FlareSizes.spacing2md, vertical = FlareSizes.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(group.id, group.name, size = FlareSizes.avatarSize, avatarUrl = group.avatarUrl)
+        Spacer(Modifier.width(FlareSizes.spacingMd))
+        Column(Modifier.weight(1f)) {
+            Text(
+                group.name, color = if (active) colors.primaryText else colors.textPrimary,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium, fontSize = FlareSizes.fontSizeLg,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(flareStrings().memberCount(group.memberCount), color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
         }
     }
 }

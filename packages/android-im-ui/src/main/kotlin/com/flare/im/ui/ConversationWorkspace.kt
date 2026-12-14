@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -273,7 +272,7 @@ fun ConversationWorkspace(
                     onAction = if (bannerAction) onBannerAction else null,
                 )
             }
-            HorizontalDivider()
+            FlareHairline()
         }
         Box(Modifier.weight(1f)) {
             ResponsiveLayout(

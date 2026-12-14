@@ -71,9 +71,13 @@ private struct AnchoredMenuHost: ViewModifier {
     @State private var current: AnchoredMenuPresentation?
 
     func body(content: Content) -> some View {
+        let quick = current?.menu.quickLayout != nil
         content
             .environment(\.anchoredMenuHost, $current)
-            .disabled(current != nil)
+            // Disabling the page also dims every button. Quick menus block hits
+            // under the clear dismiss layer, keeping the initiating drag alive.
+            .disabled(current != nil && !quick)
+            .allowsHitTesting(!quick || current?.menu.tracking == true)
             .accessibilityHidden(current != nil)
             .overlay {
                 if let current {
@@ -81,7 +85,7 @@ private struct AnchoredMenuHost: ViewModifier {
                         let origin = proxy.frame(in: .global).origin
                         AnchoredMenuLayer(menu: current.menu,
                                           trigger: current.trigger.offsetBy(dx: -origin.x, dy: -origin.y),
-                                          size: proxy.size)
+                                          size: proxy.size, safeArea: proxy.safeAreaInsets)
                             .id(current.owner)
                     }
                 }
@@ -147,9 +151,19 @@ struct AnchoredMenuTrigger: ViewModifier {
 }
 
 private extension AnchoredMenuContent {
+    var quickLayout: ActionMenuSurface.Layout? {
+        if case .actions(let panel) = self, panel.layout.quick { return panel.layout }
+        return nil
+    }
+
+    var tracking: Bool {
+        if case .actions(let panel) = self { return panel.slide.tracking }
+        return false
+    }
+
     var preferredWidth: CGFloat {
         switch self {
-        case .actions: return ActionMenuRules.maxWidth
+        case .actions(let panel): return panel.preferredWidth
         case .devices: return FlareSizes.componentCallDevicePanelWidth
         }
     }
@@ -168,10 +182,27 @@ struct AnchoredMenuPlacement {
     let frame: CGRect
 
     init(target: AnchoredMenuTarget, trigger: CGRect, size: CGSize, ideal: CGSize,
-         direction: LayoutDirection) {
+         direction: LayoutDirection, quick: ActionMenuSurface.Layout? = nil, safeArea: EdgeInsets = .init()) {
         let device = target != .actions
         let margin = device ? FlareSizes.spacingMd : FlareSizes.spacingSm
         let gap = device ? FlareSizes.spacingSm : FlareSizes.spacingXs
+        if let quick {
+            let rail = quick == .quickRail
+            let rtl = direction == .rightToLeft
+            let left = margin + (rtl ? safeArea.trailing : safeArea.leading)
+            let right = size.width - margin - (rtl ? safeArea.leading : safeArea.trailing)
+            let railWidth = rail ? FlareSizes.navigationRailWidth : 0
+            let width = min(ideal.width, max(0, right - left - railWidth))
+            let top = max(margin + safeArea.top, rail ? 0 : trigger.maxY + gap)
+            let bottom = size.height - margin - safeArea.bottom
+            let height = min(ideal.height, max(0, bottom - top))
+            let edge = rtl ? right - railWidth - width : left + railWidth
+            let end = rtl ? trigger.minX : trigger.maxX - width
+            let x = rail ? edge : max(left, min(end, right - width))
+            let y = rail ? max(top, min(trigger.minY + gap, bottom - height)) : top
+            frame = CGRect(x: x, y: y, width: width, height: height)
+            return
+        }
         let width = min(ideal.width, max(.zero, size.width - margin * 2))
         let heightLimit = max(.zero, size.height - margin * 2)
         let above = trigger.minY - gap - margin
@@ -191,7 +222,12 @@ struct AnchoredMenuPlacement {
 
 struct AnchoredMenuSizeKey: PreferenceKey {
     static let defaultValue: CGSize = .zero
-    static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
+    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
+        // An unmeasured sibling (the viewport background or shortcuts) must
+        // not erase the scroll content's intrinsic size.
+        let size = nextValue()
+        if size != .zero { value = size }
+    }
 }
 
 extension View {
@@ -206,18 +242,27 @@ struct AnchoredMenuLayer: View {
     let menu: AnchoredMenuContent
     let trigger: CGRect
     let size: CGSize
+    var safeArea: EdgeInsets = .init()
     @Environment(\.layoutDirection) private var direction
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.flareFeedback) private var feedback
     @State private var presence = UUID()
     @State private var measured: CGSize?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var expanded = false
 
     var body: some View {
-        let width = menu.target == .actions ? measured?.width ?? menu.preferredWidth : menu.preferredWidth
+        let quick = menu.quickLayout
+        let fitsLabels = menu.target == .actions && quick == nil
+        let width = fitsLabels ? measured?.width ?? menu.preferredWidth : menu.preferredWidth
         let ideal = CGSize(width: width, height: measured?.height ?? menu.idealHeight)
         let frame = AnchoredMenuPlacement(target: menu.target, trigger: trigger, size: size,
-                                          ideal: ideal, direction: direction).frame
+                                          ideal: ideal, direction: direction, quick: quick, safeArea: safeArea).frame
+        let animate = quick != nil && !menu.tracking && !reduceMotion
+        // Global trigger and pointer coordinates are physical. SwiftUI positions
+        // views relative to the leading edge, including in right-to-left layouts.
+        let centerX = quick != nil && direction == .rightToLeft ? size.width - frame.midX : frame.midX
         ZStack {
             Button(action: menu.dismiss) { Color.clear.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
@@ -227,7 +272,13 @@ struct AnchoredMenuLayer: View {
                 .clipped()
                 .onPreferenceChange(AnchoredMenuSizeKey.self) { if $0 != .zero { measured = $0 } }
                 .flareShadow(FlareShadows.of(scheme).lg)
-                .position(x: frame.midX, y: frame.midY)
+                .scaleEffect(animate && !expanded ? 0.965 : 1,
+                             anchor: quick == .quickRail ? .topLeading : .topTrailing)
+                .opacity(animate && !expanded ? 0 : 1)
+                .onAppear {
+                    if animate { withAnimation(.timingCurve(0.2, 0.7, 0.2, 1, duration: 0.14)) { expanded = true } }
+                }
+                .position(x: centerX, y: frame.midY)
         }
         .onAppear { feedback?.layerPresented(presence, kind: .modal) }
         .onDisappear { feedback?.layerDismissed(presence) }
@@ -242,9 +293,14 @@ struct AnchoredMenuLayer: View {
     @ViewBuilder private func panel(_ frame: CGRect) -> some View {
         switch menu {
         case .actions(let panel):
-            panel.fitting(size.width - FlareSizes.spacingSm * 2)
-                .fixedSize(horizontal: true, vertical: false)
-                .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusLg))
+            if panel.layout.quick {
+                panel.fitting(frame.width)
+                    .clipShape(RoundedRectangle(cornerRadius: panel.layout.radius))
+            } else {
+                panel.fitting(size.width - FlareSizes.spacingSm * 2)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .clipShape(RoundedRectangle(cornerRadius: FlareSizes.radiusLg))
+            }
         case .devices(_, let picker, let close):
             let colors = FlareColors.of(.dark, brand: brand)
             ScrollView {

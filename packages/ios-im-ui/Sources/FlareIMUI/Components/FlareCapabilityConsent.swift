@@ -36,19 +36,23 @@ public struct FlareCapabilityConsent: View {
         "capabilityRtcSession": "video",
     ]
 
+    /// The request prompt and the remembered permission share one glyph.
+    public static func icon(for capability: String) -> String {
+        icons[FlareCapabilityRules.labelKey(capability: capability)] ?? "info"
+    }
+
     private func decide(_ decision: FlareCapabilityConsentDecision) { if !busy { onDecide?(decision) } }
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let always = FlareCapabilityRules.allowsAlways(capability)
-        let key = FlareCapabilityRules.labelKey(capability: capability, params: params)
         VStack(alignment: .leading, spacing: FlareSizes.spacingMd) {
             Text(Self.title(strings, pluginName: pluginName))
                 .font(.system(size: FlareSizes.fontSize2xl, weight: .semibold))
                 .foregroundColor(colors.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: FlareSizes.spacingMd) {
-                IconView(Self.icons[key] ?? "info", color: colors.primaryText)
+                IconView(Self.icon(for: capability), color: colors.primaryText)
                     .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
                     .background(Circle().fill(colors.bgSecondary))
                 Text(FlareCapabilityRules.label(strings, capability: capability, params: params))
@@ -85,5 +89,28 @@ public struct FlareCapabilityConsent: View {
         .padding(.horizontal, FlareSizes.spacingLg)
         .padding(.vertical, FlareSizes.spacingXl)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A persistent explanatory band at the top of a settings page.
+public struct FlareSettingsNotice: View {
+    private let text: String
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    @ScaledMetric(relativeTo: .body) private var size = FlareTextRoles.body.fontSize
+
+    public init(_ text: String) { self.text = text }
+
+    public var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        Text(text)
+            .font(.system(size: size))
+            .lineSpacing(size * 0.35)
+            .foregroundColor(colors.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, FlareSizes.spacingLg)
+            .padding(.vertical, 9)
+            .background(colors.bgSecondary)
     }
 }

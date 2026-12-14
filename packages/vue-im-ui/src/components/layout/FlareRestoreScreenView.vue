@@ -73,11 +73,15 @@ watch(() => props.screen.screen, focusTitle, { flush: "post" });
   padding: var(--flare-size-spacing-lg);
   text-align: center;
 }
-.flare-restore-screen__logo { display: inline-flex; }
+/* The logo sits in a 74 orb: the waiting screen's mark has room around it. */
+.flare-restore-screen__logo { display: inline-grid; place-items: center; width: 74px; height: 74px; }
+.flare-restore-screen__product { font-size: 21px; letter-spacing: -0.45px; }
+.flare-restore-screen__title {
+  font-size: var(--flare-size-font-size-4xl);
+}
 .flare-restore-screen__product,
 .flare-restore-screen__title {
   margin: 0;
-  font-size: var(--flare-size-font-size-4xl);
   font-weight: var(--flare-size-font-weight-semibold);
   line-height: var(--flare-size-line-height-tight);
   color: var(--flare-color-text-primary);
@@ -93,7 +97,7 @@ watch(() => props.screen.screen, focusTitle, { flush: "post" });
   align-items: center;
   gap: var(--flare-size-spacing-sm);
   margin: 0;
-  font-size: var(--flare-size-font-size-lg);
+  font-size: var(--flare-size-font-size-md);
   line-height: var(--flare-size-line-height-snug);
   color: var(--flare-color-text-secondary);
 }
@@ -106,8 +110,9 @@ watch(() => props.screen.screen, focusTitle, { flush: "post" });
 /* The small indeterminate ring. Its 2px stroke has no token (the kit's other spinners draw the same stroke). */
 .flare-restore-screen__ring {
   flex: none;
-  width: var(--flare-size-icon-size-sm);
-  height: var(--flare-size-icon-size-sm);
+  box-sizing: border-box;
+  width: var(--flare-size-icon-size-md);
+  height: var(--flare-size-icon-size-md);
   border-radius: 50%;
   border: 2px solid var(--flare-color-bg-selected);
   border-top-color: var(--flare-color-primary);

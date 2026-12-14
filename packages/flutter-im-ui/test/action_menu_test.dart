@@ -655,7 +655,53 @@ void main() {
     );
     await _open(tester);
     expect(find.byType(FlareBottomSheet), findsOneWidget);
-    expect(rowHeight(), FlareSizes.touchTarget);
+    // A sheet row is a list row (prototype `.row`, 57).
+    expect(rowHeight(), FlareSizes.componentListRowMinHeight);
+    semantics.dispose();
+  });
+
+  testWidgets('a menu at a point is the compact context menu; the launcher '
+      'has 42-high rows', (tester) async {
+    final semantics = tester.ensureSemantics();
+    const items = [FlareActionItem(id: 'pin', label: 'Pin')];
+    double rowHeight() =>
+        tester.getSemantics(find.bySemanticsLabel('Pin')).rect.height;
+    late BuildContext anchor;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FlarePlatformScope(
+          adapter: FlareUnsupportedPlatformAdapter(capabilities: _fine),
+          child: Scaffold(
+            body: Builder(
+              builder: (context) {
+                anchor = context;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> openWith(FlareActionMenuStyle? style) async {
+      unawaited(
+        FlareActionMenu.show(
+          anchor,
+          items: items,
+          label: 'Menu',
+          anchor: const Rect.fromLTWH(40, 40, 0, 0),
+          presentation: FlareActionMenuPresentation.anchored,
+          style: style,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await openWith(null);
+    expect(rowHeight(), 33);
+    await tester.tapAt(const Offset(4, 596));
+    await tester.pumpAndSettle();
+    await openWith(FlareActionMenuStyle.launcher);
+    expect(rowHeight(), 42);
     semantics.dispose();
   });
 
@@ -706,6 +752,34 @@ void main() {
       expect(find.byType(FlareBottomSheet), findsNothing);
       expect(_menu, findsOneWidget);
     });
+
+    // D9: a sheet's scrim covers its key, so the key is not marked open, and
+    // its check is quiet; an anchored menu marks its key and keeps the brand.
+    for (final sheet in [true, false]) {
+      testWidgets('${sheet ? 'a sheet' : 'an anchored menu'} '
+          '${sheet ? 'leaves its key unmarked' : 'marks its key'}', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _host(
+            items: const [
+              FlareActionItem(id: 'all', label: 'All', pressed: true),
+              FlareActionItem(id: 'unread', label: 'Unread', pressed: false),
+            ],
+            presentation: FlareActionMenuPresentation.auto,
+            capabilities: sheet ? _phone : _coarse,
+          ),
+        );
+        await _open(tester);
+        // The key's own context, under the menu's open state.
+        final key = tester.element(find.byType(TextButton).first);
+        expect(FlareActionMenu.isOpenOf(key), !sheet);
+        expect(
+          tester.widget<Icon>(find.byIcon(Icons.check_rounded)).color,
+          sheet ? colors.textSecondary : colors.primaryText,
+        );
+      });
+    }
 
     testWidgets('without an adapter follows the window width', (tester) async {
       addTearDown(tester.view.reset);

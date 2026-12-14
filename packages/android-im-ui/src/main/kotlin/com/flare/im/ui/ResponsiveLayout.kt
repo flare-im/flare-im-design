@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -63,14 +62,14 @@ fun ResponsiveLayout(
         when {
             paneMode == FlareWorkspacePaneMode.TriplePane && detail != null -> Row(Modifier.fillMaxSize()) {
                 Box(Modifier.width(listWidth).fillMaxHeight()) { list() }
-                VerticalDivider()
+                FlarePaneDivider()
                 Box(Modifier.weight(1f).fillMaxHeight()) { chat() }
-                VerticalDivider()
+                FlarePaneDivider()
                 Box(Modifier.width(detailWidth).fillMaxHeight()) { detail() }
             }
             paneMode == FlareWorkspacePaneMode.DualPane -> Row(Modifier.fillMaxSize()) {
                 Box(Modifier.width(listWidth).fillMaxHeight()) { list() }
-                VerticalDivider()
+                FlarePaneDivider()
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     if (activePane == FlarePane.Detail && detail != null) detail() else chat()
                 }

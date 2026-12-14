@@ -1,5 +1,40 @@
 import SwiftUI
 
+/// An idle track is legible end to end. Once playback starts the unplayed bars recede.
+struct FlareVoiceWaveform {
+    let accent: Color
+    let played: Int
+
+    init(colors: FlareColors, outbound: Bool, played: Int) {
+        accent = outbound ? colors.messageOutgoingForeground : colors.primaryText
+        self.played = played
+    }
+
+    func color(at index: Int) -> Color {
+        index < played ? accent : accent.opacity(played == 0 ? 0.76 : 0.34)
+    }
+}
+
+/// A five-point inset keeps the transport symbol separate from the edge of its 44pt key.
+struct FlareVoicePlayDisc: View {
+    let icon: String
+    let colors: FlareColors
+    var outbound = false
+    var failed = false
+
+    var body: some View {
+        let side = FlareSizes.touchTargetMin - 2 * 5
+        let inverted = outbound && !failed
+        Image(systemName: flareIconSymbol(icon))
+            .symbolVariant(.fill)
+            .font(.system(size: FlareSizes.iconSizeMd))
+            .foregroundColor(inverted ? colors.messageOutgoingBackground : colors.messageOutgoingForeground)
+            .frame(width: side, height: side)
+            .background(Circle().fill(failed ? colors.error :
+                inverted ? colors.messageOutgoingForeground : colors.messageOutgoingBackground))
+    }
+}
+
 // MARK: - VoicePlayer
 
 /// Voice player — playable voice message bubble with waveform, speed and transcript.
@@ -82,15 +117,14 @@ public struct VoicePlayerView: View {
                 }
             }
         } else {
-            let shape = flareBubbleShape(outbound ? .bottomTrailing : .bottomLeading)
+            let shape = flareBubbleShape(outbound ? .topTrailing : .topLeading)
             VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
                 bar(colors)
                 if transcript != nil { transcriptSection(colors) }
             }
-            .padding(FlareSizes.spacingMd)
-            .background(shape.fill(outbound ? colors.bgSelected : colors.bgPrimary)
-                .overlay(shape.stroke(outbound ? colors.primary.opacity(FlareOpacity.tintStrong) : colors.borderPrimary,
-                                      lineWidth: 1)))
+            .padding(.vertical, FlareSizes.spacingXs)
+            .padding(.horizontal, 7)
+            .background(shape.fill(outbound ? colors.messageOutgoingBackground : colors.messageIncomingBackground))
         }
     }
 
@@ -107,23 +141,15 @@ public struct VoicePlayerView: View {
 
     private func time(_ colors: FlareColors) -> some View {
         Text(timeLabel)
-            .font(.system(size: FlareSizes.fontSizeSm * textScale).monospacedDigit())
-            .foregroundColor(bodyForeground ?? colors.textTertiary)
+            .font(.system(size: FlareSizes.fontSizeMd * textScale).monospacedDigit())
+            .foregroundColor(bodyForeground ?? (outbound ? colors.messageOutgoingForeground : colors.textPrimary))
             .fixedSize()
     }
 
     private func playButton(_ colors: FlareColors) -> some View {
-        let side = FlareSizes.componentIconButtonSideMd
-        return Button { onToggle?() } label: {
+        Button { onToggle?() } label: {
             ZStack(alignment: .topTrailing) {
-                ZStack {
-                    Circle().fill(LinearGradient(colors: [colors.primary, colors.primaryHover],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                    Image(systemName: flareIconSymbol(playing ? "pause" : "play"))
-                        .font(.system(size: FlareSizes.componentIconButtonGlyphSm, weight: .semibold))
-                        .foregroundColor(.white)
-                }
-                .frame(width: side, height: side)
+                FlareVoicePlayDisc(icon: playing ? "pause" : "play", colors: colors, outbound: outbound)
                 if unplayed && !playing {
                     Circle().fill(colors.error).frame(width: FlareSizes.spacingSm, height: FlareSizes.spacingSm)
                         .overlay(Circle().stroke(colors.bgPrimary, lineWidth: 1))
@@ -137,17 +163,18 @@ public struct VoicePlayerView: View {
         .accessibilityValue(remainingSeconds.map(strings.voiceSeconds) ?? timeLabel)
     }
 
-    /// A waveform fits a single hairline and a gap per sample. Narrow panes compress the gaps.
+    /// Keep space between samples as the track shrinks.
     private func waveform(_ colors: FlareColors) -> some View {
         let samples = CGFloat(Self.barCount)
-        let filled = Int(((scrubbing ?? progress) * Double(Self.barCount)).rounded())
-        let ink = bodyForeground ?? colors.primary
+        let filled = Int(((scrubbing ?? progress) * Double(Self.barCount)).rounded(.up))
+        let wave = FlareVoiceWaveform(colors: colors, outbound: outbound, played: filled)
         return GeometryReader { geo in
             let width = geo.size.width
-            HStack(spacing: max(0, (width - samples) / (samples - 1))) {
+            let barWidth = min(2.5, width * 0.021)
+            HStack(spacing: max(0, (width - samples * barWidth) / (samples - 1))) {
                 ForEach(Array(bars.enumerated()), id: \.offset) { i, amp in
-                    Capsule().fill(i < filled ? ink : ink.opacity(FlareOpacity.dim))
-                        .frame(width: 1, height: max(1, min(1, CGFloat(amp)) * FlareSizes.controlHeightSm))
+                    Capsule().fill(wave.color(at: i))
+                        .frame(width: barWidth, height: max(1, min(1, CGFloat(amp)) * FlareSizes.controlHeightSm))
                 }
             }
             .frame(width: width, height: geo.size.height)
@@ -191,13 +218,12 @@ public struct VoicePlayerView: View {
     private func speedButton(_ colors: FlareColors) -> some View {
         Button { onCycleSpeed?() } label: {
             Text(speedLabel)
-                .font(.system(size: FlareSizes.fontSizeXs * textScale, weight: .semibold).monospacedDigit())
-                .foregroundColor(colors.textSecondary)
-                .padding(.horizontal, FlareSizes.spacing2xs).padding(.vertical, FlareSizes.spacingXs)
-                .background(Capsule().fill(colors.bgSecondary)
-                    .overlay(Capsule().stroke(colors.borderPrimary, lineWidth: 1)))
-                .fixedSize()
-                .flareTouchTarget()
+                .font(.system(size: FlareSizes.fontSizeMd * textScale, weight: .medium).monospacedDigit())
+                .foregroundColor(colors.primaryText)
+                .lineLimit(1).minimumScaleFactor(0.75)
+                .frame(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
+                .background(RoundedRectangle(cornerRadius: FlareSizes.radiusLg).fill(colors.bgSelected))
+                .contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
 

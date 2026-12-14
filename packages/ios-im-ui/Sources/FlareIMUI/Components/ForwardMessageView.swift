@@ -90,7 +90,7 @@ public struct FlareForwardMessageView: View {
                     }
                 }
                 .padding(.top, FlareSizes.spacingXs)
-                Divider().overlay(colors.borderSecondary).padding(.top, FlareSizes.spacingXs)
+                FlareHairline().padding(.top, FlareSizes.spacingXs)
                 Text(record.hint).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

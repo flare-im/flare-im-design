@@ -148,7 +148,21 @@ describe("web adapter: share", () => {
   const withShare = (impl: (data: ShareData) => Promise<void>) => {
     Object.defineProperty(navigator, "share", { value: impl, configurable: true });
   };
-  afterEach(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
+  afterEach(() => {
+    for (const key of ["share", "canShare"]) Reflect.deleteProperty(navigator, key);
+  });
+  it("shares the actual PNG or reports a typed unsupported result when only text sharing works", async () => {
+    const share = vi.fn(async (_data: ShareData) => {});
+    withShare(share);
+    const file = new File(["pixels"], "code.png", { type: "image/png" });
+    const payload = { text: "code", files: [{ name: file.name, file }] };
+    Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true });
+    expect(await web.share!(payload)).toMatchObject({ ok: false, error: { code: "UNSUPPORTED" } });
+    expect(share).not.toHaveBeenCalled();
+    Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
+    expect(await web.share!(payload)).toEqual({ ok: true, value: undefined });
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: "code", files: [file] }));
+  });
   it("share.success — hands title/text/url to navigator.share", async () => {
     expect(ids.has("share.success")).toBe(true);
     const calls: ShareData[] = [];

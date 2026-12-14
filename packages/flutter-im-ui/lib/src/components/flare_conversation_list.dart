@@ -51,7 +51,13 @@ class FlareConversationList extends StatelessWidget {
       if (loading) {
         return const Center(child: CircularProgressIndicator());
       }
-      return Center(child: emptyPlaceholder ?? const _DefaultEmpty());
+      final empty = emptyPlaceholder ?? const _DefaultEmpty();
+      // A list pane centres it; a phone list hangs it 12% of the screen down.
+      if (FlareConversationRow.denseIn(context)) return Center(child: empty);
+      return SingleChildScrollView(
+        padding: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * .12),
+        child: Center(child: empty),
+      );
     }
 
     // Host order is the order: the core already lists pinned conversations first.
@@ -66,12 +72,8 @@ class FlareConversationList extends StatelessWidget {
         return false;
       },
       child: ListView.builder(
-        // Vue `.im-conv-list`: rows inset 4 in a list pane, edge to edge on a phone.
-        padding: EdgeInsets.symmetric(
-          horizontal: FlareConversationRow.denseIn(context)
-              ? FlareSizes.spacingXs
-              : 0,
-        ),
+        // Rows run edge to edge at every width (prototype `.session`).
+        padding: EdgeInsets.zero,
         findChildIndexCallback: (key) {
           final index = ordered.indexWhere((item) => ValueKey(item.id) == key);
           return index < 0 ? null : index;

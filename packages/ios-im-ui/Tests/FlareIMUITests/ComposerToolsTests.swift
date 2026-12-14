@@ -34,6 +34,29 @@ final class ComposerToolsTests: XCTestCase {
 
     // MARK: Toolbar keys
 
+    @MainActor
+    func testDesktopPanelKeysUseMutedGlyphsOnSoftFillWithoutChangingPhoneOrMention() {
+        for scheme in [ColorScheme.light, .dark] {
+            let colors = FlareColors.of(scheme)
+            for icon in ["emoji", "close", "rich-text"] {
+                let open = ComposerView.toolColors(icon: icon, active: true, compact: false, colors: colors)
+                XCTAssertEqual(open.glyph, colors.textSecondary, icon)
+                XCTAssertEqual(open.fill, colors.bgHover, icon)
+                let phone = ComposerView.toolColors(icon: icon, active: true, compact: true, colors: colors)
+                XCTAssertEqual(phone.glyph, icon == "close" ? colors.textSecondary : colors.primaryText, icon)
+                XCTAssertEqual(phone.fill, .clear, icon)
+            }
+            for icon in ["emoji", "add", "rich-text"] {
+                let closed = ComposerView.toolColors(icon: icon, active: false, compact: false, colors: colors)
+                XCTAssertEqual(closed.glyph, colors.textSecondary, icon)
+                XCTAssertEqual(closed.fill, .clear, icon)
+            }
+            let mention = ComposerView.toolColors(icon: "mention", active: true, compact: false, colors: colors)
+            XCTAssertEqual(mention.glyph, colors.primaryText)
+            XCTAssertEqual(mention.fill, .clear)
+        }
+    }
+
     func testCapabilitiesOfferEveryToolUntilTheHostNamesTheirOwn() {
         let all = FlareComposerCapabilities()
         XCTAssertNil(all.availableToolIDs)

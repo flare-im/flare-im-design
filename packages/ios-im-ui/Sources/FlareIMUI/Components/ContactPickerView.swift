@@ -40,8 +40,8 @@ public struct FlareContactPickerGroup: Identifiable, Sendable, Equatable {
 
 /// Contact picker — choose the person a contact card shares. Spec: Contacts/ContactPicker (`ContactPickerView`).
 ///
-/// A title with a cancel key, tabs for the groups when there is more than one (friends, group members), a search
-/// field (`searchable`) over the open tab's names and subtitles, and a lazily built list; a tab with no one, or a
+/// A title with a cancel key, search over names and subtitles, tabs for the groups when there is more than one
+/// (friends, group members), and a lazily built list; a tab with no one, or a
 /// search that matches no one, shows `contactPickerEmpty`. The user's own row reads "name（我）".
 ///
 /// One person (`multiple` off): a tap on a row calls `onSelect` with that entry. Several: rows are checkboxes and
@@ -57,6 +57,8 @@ public struct ContactPickerView: View {
     private let groups: [FlareContactPickerGroup]
     private let searchable: Bool
     private let multiple: Bool
+    /// When set, only selected rows remain tappable once the limit is reached.
+    private let maxSelected: Int?
     private let title: String?
     /// The host is sending the card for the chosen person.
     private let sending: Bool
@@ -77,11 +79,12 @@ public struct ContactPickerView: View {
     @Environment(\.flareStrings) private var strings
 
     public init(groups: [FlareContactPickerGroup], searchable: Bool = true, multiple: Bool = false,
-                title: String? = nil, sending: Bool = false,
+                maxSelected: Int? = nil, title: String? = nil, sending: Bool = false,
                 loading: Bool = false, error: String? = nil,
                 onSearch: ((String) -> Void)? = nil, onRetry: (() -> Void)? = nil,
                 onSelect: (([FlareContactPickerEntry]) -> Void)? = nil, onCancel: (() -> Void)? = nil) {
         self.groups = groups; self.searchable = searchable; self.multiple = multiple; self.title = title
+        self.maxSelected = maxSelected.map { max(0, $0) }
         self.sending = sending; self.loading = loading; self.error = error
         self.onSearch = onSearch; self.onRetry = onRetry
         self.onSelect = onSelect; self.onCancel = onCancel
@@ -125,32 +128,67 @@ public struct ContactPickerView: View {
         groups.first { $0.id == activeGroup } ?? groups.first
     }
 
+    static func confirmLabel(_ base: String, count: Int, limit: Int?) -> String {
+        guard count > 0 else { return base }
+        let total = limit.map { "/\($0)" } ?? ""
+        return "\(base) (\(count)\(total))"
+    }
+
+    private func reconcileSelection() {
+        if let group = openGroup { activeGroup = group.id }
+        if onSearch == nil {
+            let available = Set(groups.flatMap(\.entries).map(\.userId))
+            picked.removeAll { !available.contains($0) }
+        }
+        if let maxSelected { picked = Array(picked.prefix(maxSelected)) }
+        selectedEntries = selectedEntries.filter { picked.contains($0.key) }
+    }
+
+    private func confirm() {
+        guard !sending, !loading, error?.isEmpty != false else { return }
+        let current = Dictionary(groups.flatMap(\.entries).map { ($0.userId, $0) }, uniquingKeysWith: { first, _ in first })
+        let chosen = picked.prefix(maxSelected ?? picked.count).compactMap {
+            current[$0] ?? (onSearch == nil ? nil : selectedEntries[$0])
+        }
+        if !chosen.isEmpty { onSelect?(chosen) }
+    }
+
     // MARK: View
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let entries = onSearch == nil ? Self.filter(openGroup?.entries ?? [], query: searchable ? query : "") : (openGroup?.entries ?? [])
         VStack(spacing: 0) {
-            ZStack {
+            HStack(spacing: 0) {
+                ButtonView(label: strings.cancel, variant: .text, disabled: onCancel == nil, action: onCancel)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(title ?? strings.contactPickerTitle)
                     .font(.system(size: FlareSizes.fontSize2xl, weight: .semibold)).foregroundColor(colors.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                HStack {
-                    ButtonView(label: strings.cancel, variant: .text, size: .sm) { onCancel?() }
-                    Spacer()
+                    .lineLimit(1)
+                Group {
+                    if multiple {
+                        ButtonView(label: Self.confirmLabel(strings.confirm, count: picked.count, limit: maxSelected),
+                                   size: .sm, loading: sending,
+                                   disabled: picked.isEmpty || loading || error?.isEmpty == false, action: confirm)
+                    } else {
+                        Color.clear
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .padding(.horizontal, FlareSizes.spacingSm).padding(.vertical, FlareSizes.spacingSm)
+            .frame(height: FlareSizes.controlHeightLg)
+            .padding(.horizontal, FlareSizes.spacingMd)
 
-            if groups.count > 1 {
-                FilterTabsView(options: groups.map { FlareFilterTabOption(value: $0.id, label: $0.resolvedLabel(strings)) },
-                               selection: $activeGroup)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, FlareSizes.spacingLg).padding(.bottom, FlareSizes.spacingSm)
-            }
             if searchable {
                 SearchBarView(text: $query, placeholder: strings.contactPickerSearch)
-                    .padding(.horizontal, FlareSizes.spacingLg).padding(.bottom, FlareSizes.spacingSm)
+                    .padding(.horizontal, FlareSizes.spacingMd).padding(.vertical, FlareSizes.spacingXs)
+            }
+            if groups.count > 1 {
+                FilterTabsView(options: groups.map { FlareFilterTabOption(value: $0.id, label: $0.resolvedLabel(strings)) },
+                               selection: $activeGroup, appearance: .quiet)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, FlareSizes.spacingMd)
             }
 
             ScrollView {
@@ -161,60 +199,51 @@ public struct ContactPickerView: View {
                         EmptyStateView(title: error, actionText: onRetry == nil ? nil : strings.retry,
                                        tone: .error, onAction: onRetry)
                     } else if entries.isEmpty {
-                        EmptyStateView(title: strings.contactPickerEmpty, icon: "people")
+                        EmptyStateView(title: strings.contactPickerEmpty,
+                                       icon: query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "people" : "search")
                     } else {
                         ForEach(entries) { entry in row(entry) }
                     }
                 }
             }
             .frame(maxHeight: .infinity)
-
-            if multiple {
-                Divider().overlay(colors.borderPrimary)
-                HStack(spacing: FlareSizes.spacingMd) {
-                    Text(strings.selectedCount(picked.count))
-                        .font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
-                    Spacer()
-                    ButtonView(label: strings.confirm, loading: sending, disabled: picked.isEmpty || loading || error?.isEmpty == false) {
-                        guard !sending, !loading, error?.isEmpty != false else { return }
-                        let current = Dictionary(groups.flatMap(\.entries).map { ($0.userId, $0) }, uniquingKeysWith: { first, _ in first })
-                        onSelect?(picked.compactMap { current[$0] ?? (onSearch == nil ? nil : selectedEntries[$0]) })
-                    }
-                }
-                .padding(.horizontal, FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingMd)
-            }
+            .id([activeGroup, query])
         }
         .frame(maxWidth: .infinity)
         .background(colors.bgPrimary)
         .flareSheetOwnHeader()
         .onChange(of: sending) { if !$0 { pending = nil } }
+        .onChange(of: groups) { _ in reconcileSelection() }
+        .onChange(of: maxSelected) { _ in reconcileSelection() }
         .onChange(of: query) { onSearch?($0) }
     }
 
     private func row(_ entry: FlareContactPickerEntry) -> some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let contact = Contact(id: entry.userId, name: Self.displayName(entry, strings), avatarURL: entry.avatarUrl,
+        let contact = Contact(id: entry.userId, name: entry.name, avatarURL: entry.avatarUrl,
                               signature: entry.subtitle)
+        let atLimit = multiple && !picked.contains(entry.userId) && maxSelected.map { picked.count >= $0 } == true
         let spins = Self.isPending(entry.userId, pending: pending, sending: sending, multiple: multiple)
         return ContactItemView(
             item: contact, showPresence: false,
             selectable: multiple, selected: picked.contains(entry.userId),
-            trailing: spins ? AnyView(ProgressView().controlSize(.small).tint(colors.primaryText)) : nil,
+            trailing: spins ? AnyView(ProgressView().controlSize(.small).tint(colors.primaryText)
+                .padding(.trailing, FlareSizes.spacingLg)) : nil,
             onSelect: multiple ? nil : {
                 guard !sending, !loading, error?.isEmpty != false else { return }
                 pending = entry.userId
                 onSelect?([entry])
             },
             onToggleSelect: multiple ? {
-                guard !sending, !loading, error?.isEmpty != false else { return }
+                guard !sending, !loading, !atLimit, error?.isEmpty != false else { return }
                 picked = Self.toggled(picked, entry.userId)
                 if picked.contains(entry.userId) { selectedEntries[entry.userId] = entry }
                 else { selectedEntries.removeValue(forKey: entry.userId) }
             } : nil
         )
-        .disabled(sending || loading || error?.isEmpty == false)
+        .pickerRow(suffix: entry.isSelf ? strings.contactPickerSelfSuffix : "")
+        .disabled(atLimit || sending || loading || error?.isEmpty == false)
         .accessibilityAddTraits(spins ? .isSelected : [])
-        .padding(.horizontal, FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm)
-        .background(spins ? colors.bgSelected : Color.clear)
+        .background(spins || (multiple && picked.contains(entry.userId)) ? colors.bgSelected : Color.clear)
     }
 }

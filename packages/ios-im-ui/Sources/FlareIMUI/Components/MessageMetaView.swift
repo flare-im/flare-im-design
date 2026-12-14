@@ -13,9 +13,10 @@ public enum FlareMessageMetaDensity: Sendable { case compact, normal }
 /// - A valid group summary replaces the check with a ring that can open the member list.
 ///   The enclosing message row owns the exterior failure badge and retry control.
 public struct MessageMetaView: View {
-    @ScaledMetric(relativeTo: .caption) private var metaTextSize: CGFloat = FlareSizes.fontSizeXs
+    @ScaledMetric(relativeTo: .caption) private var metaTextSize: CGFloat = FlareSizes.fontSizeSm
     private let timestamp: String
     private let edited: Bool
+    private let pinned: Bool
     private let status: FlareMessageDeliveryStatus?
     private let lifecycle: FlareMessageLifecycle?
     private let ephemeral: FlareMessageEphemeralState
@@ -41,6 +42,7 @@ public struct MessageMetaView: View {
     public init(
         timestamp: String = "",
         edited: Bool = false,
+        pinned: Bool = false,
         status: FlareMessageDeliveryStatus? = nil,
         lifecycle: FlareMessageLifecycle? = nil,
         ephemeral: FlareMessageEphemeralState = .none,
@@ -54,6 +56,7 @@ public struct MessageMetaView: View {
     ) {
         self.timestamp = timestamp
         self.edited = edited
+        self.pinned = pinned
         self.status = status
         self.lifecycle = lifecycle
         self.ephemeral = ephemeral
@@ -99,10 +102,15 @@ public struct MessageMetaView: View {
 
     /// Keep the counts out of the width calculation. A progress update, including
     /// the final check, must not move text or change the bubble height.
-    static func reservation(labels: String, receipt: FlareMessageReceiptPresentation) -> String {
-        let text = "\u{00A0}\u{00A0}\u{00A0}" + labels
-        guard let mark = receipt.mark, mark != .failed else { return text }
-        return text + (mark == .ring ? "\u{00A0}\u{2003}\u{2003}" : "\u{00A0}\u{2003}\u{2002}")
+    static func reservation(labels: String, receipt: FlareMessageReceiptPresentation, pinned: Bool = false) -> String {
+        var text = "\u{00A0}\u{00A0}\u{00A0}" + labels
+        if pinned { text += "\u{2003}\u{2003}" }
+        if let mark = receipt.mark, mark != .failed {
+            text += mark == .ring ? "\u{00A0}\u{2003}\u{2003}" : "\u{00A0}\u{2003}\u{2002}"
+        }
+        // Allow a break before the entire reservation. Splitting it at a space or a CJK
+        // character would leave the overlay on top of the last words of the message.
+        return "\u{200B}" + text.map(String.init).joined(separator: "\u{2060}")
     }
 
     public var body: some View {
@@ -118,13 +126,19 @@ public struct MessageMetaView: View {
         let receipt = self.receipt
         return HStack(
             alignment: reservesActionSpace ? .top : .center,
-            spacing: density == .compact ? FlareSizes.spacingXs : FlareSizes.spacing2xs
+            spacing: density == .compact ? 5 : FlareSizes.spacing2xs
         ) {
             // A standalone metadata row may carry its own badge. A message bubble
             // already draws it at the outside edge and passes no failure here.
             if receipt.mark == .failed {
                 MessageStatusView(status: .failed, onResend: onResend)
                     .frame(width: FlareSizes.touchTarget)
+            }
+            if pinned {
+                FlareIconImage(name: "pin", size: FlareSizes.fontSizeMd)
+                    .frame(width: FlareSizes.iconSizeSm, height: FlareSizes.iconSizeSm)
+                    .foregroundColor(onBubble ? textColor : colors.pinned)
+                    .accessibilityLabel(strings.messagePinned)
             }
             if !labels.isEmpty {
                 Text(labels)
@@ -136,12 +150,12 @@ public struct MessageMetaView: View {
             if let ring = receipt.ring {
                 readRing(ring, color: onBubble ? colors.messageOutgoingForeground : colors.messageStatusRead)
             } else if let status = receipt.status, status != .failed {
-                MessageStatusView(status: status, variant: .compact,
+                MessageStatusView(status: status,
                                   tint: onBubble ? colors.messageStatusOnOutgoing : nil)
                     .frame(minHeight: visualLineHeight)
             }
         }
-        .frame(minHeight: FlareSizes.iconSizeSm)
+        .frame(minHeight: lineHeight)
     }
 
     private var visualLineHeight: CGFloat? {
@@ -160,7 +174,7 @@ public struct MessageMetaView: View {
             let button = Button(action: onReadReceiptOpen) {
                 mark
                     .accessibilityHidden(true)
-                    .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget,
+                    .frame(minWidth: FlareSizes.touchTargetMin, minHeight: FlareSizes.touchTargetMin,
                            alignment: reservesActionSpace ? .topTrailing : .center)
                     .contentShape(Rectangle())
             }

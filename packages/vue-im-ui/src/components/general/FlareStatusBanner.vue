@@ -12,10 +12,15 @@
 // `title` and `dismissible` (Vue only) make the same strip carry a notice a person reads once and
 // puts away — a console's platform announcement: a bold first line over the text, and a close key
 // that reports `dismiss` (the host remembers what was dismissed). Without them nothing changes.
+//
+// `strip` runs the banner edge to edge across a pane (the connection notice over a list): no frame or
+// corners, no dot, the neutral tone on the secondary ground and its action as a link. `busy` draws a
+// turning ring in place of the dot (同步中); a busy strip is the quieter, smaller line.
 import type { FlareTone } from "../../shared/contracts/tone";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 import FlareIcon from "./FlareIcon.vue";
 import type { FlareIconName } from "../../shared/icons";
+import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
 
 withDefaults(
   defineProps<{
@@ -31,23 +36,27 @@ withDefaults(
     dismissible?: boolean;
     icon?: FlareIconName;
     announce?: boolean;
+    strip?: boolean;
+    busy?: boolean;
   }>(),
-  { tone: "info", dot: true, pulse: false, floating: false, title: undefined, dismissible: false, announce: true },
+  { tone: "info", dot: true, pulse: false, floating: false, title: undefined, dismissible: false, announce: true, strip: false, busy: false },
 );
 const emit = defineEmits<{ (e: "action"): void; (e: "dismiss"): void }>();
 const { t } = useFlareI18nOptional();
+const { isH5 } = useFlareAdaptiveSafe();
 </script>
 
 <template>
   <div
     class="flare-status-banner"
-    :class="[`flare-status-banner--${tone}`, { 'is-floating': floating }]"
+    :class="[`flare-status-banner--${tone}`, { 'is-floating': floating, 'is-strip': strip, 'is-busy': busy, 'is-phone': isH5 }]"
     :role="announce ? 'status' : undefined"
     :aria-live="announce ? 'polite' : undefined"
   >
     <FlareIcon v-if="icon" :name="icon" />
+    <span v-else-if="busy" aria-hidden="true" class="flare-status-banner__ring" />
     <span
-      v-else-if="dot"
+      v-else-if="dot && !strip"
       aria-hidden="true"
       class="flare-status-banner__dot"
       :class="{ 'flare-status-banner__dot--pulse': pulse }"
@@ -98,6 +107,41 @@ const { t } = useFlareI18nOptional();
     var(--flare-color-bg-elevated);
   box-shadow: var(--flare-shadow-md);
 }
+
+/* A strip across a pane: edge to edge, no frame; the calm tone sits on the secondary ground. */
+.flare-status-banner.is-strip {
+  gap: var(--flare-size-spacing-2sm);
+  padding: 9px var(--flare-size-spacing-lg);
+  border: 0;
+  border-radius: 0;
+  font-size: var(--flare-size-font-size-lg);
+  line-height: 1.55;
+}
+.flare-status-banner.is-strip.flare-status-banner--neutral { background: var(--flare-color-bg-secondary); }
+/* The strip's action is a link-styled key: 48 wide, 36 high (44 on a phone), so the strip is 54 (62) high. */
+.flare-status-banner.is-strip .flare-status-banner__action {
+  min-width: 48px;
+  min-height: var(--flare-size-layout-control-height-md);
+  padding: 0 var(--flare-size-spacing-2sm);
+  border-radius: var(--flare-size-radius-md);
+  color: var(--flare-color-primary-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.flare-status-banner.is-strip.is-phone .flare-status-banner__action { min-height: var(--flare-size-layout-touch-target-min); }
+.flare-status-banner.is-strip.is-busy { gap: var(--flare-size-spacing-2xs); padding-block: 6px; font-size: var(--flare-size-font-size-md); }
+.flare-status-banner.is-strip.is-busy .flare-status-banner__text { color: var(--flare-color-text-secondary); }
+.flare-status-banner__ring {
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--flare-color-bg-selected);
+  border-top-color: var(--flare-color-primary);
+  border-radius: 50%;
+  animation: flare-status-turn 1.1s linear infinite;
+}
+@keyframes flare-status-turn { to { transform: rotate(360deg); } }
 
 .flare-status-banner--info {
   --flare-tone: var(--flare-color-info);
@@ -202,8 +246,24 @@ const { t } = useFlareI18nOptional();
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flare-status-banner__dot--pulse {
+  .flare-status-banner__dot--pulse,
+  .flare-status-banner__ring {
     animation: none;
   }
 }
+.flare-auth-shell .flare-status-banner:not(.is-floating) {
+  margin-top: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: .95rem;
+  line-height: 1.5;
+  gap: 7px;
+  align-items: flex-start;
+}
+.flare-auth-shell .flare-status-banner--success { color: var(--flare-color-auth-success); }
+.flare-auth-shell .flare-status-banner--danger { color: var(--flare-color-error-text); }
+.flare-auth-shell .flare-status-banner > .flare-icon { margin-top: .13em; flex: none; }
+.flare-auth-shell .flare-status-banner__text { color: inherit; white-space: normal; overflow-wrap: anywhere; }
+.flare-auth-shell .flare-status-banner__action { min-height: var(--flare-size-layout-touch-target); }
 </style>

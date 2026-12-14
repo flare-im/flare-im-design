@@ -22,6 +22,8 @@ public struct NavigationRailHeaderView: View {
     private let newLabel: String
     private let searchLabel: String
     private let searchFocusRequest: Int
+    private let searchPresented: Bool
+    private let searchAccessibilityLabel: String?
     private let items: [FlareActionItem]
     @Binding private var menuPresented: Bool
     private let onProfile: () -> Void
@@ -31,12 +33,14 @@ public struct NavigationRailHeaderView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
     @State private var hovered: NavigationRailControl?
+    @State private var slide = QuickMenuSlide()
     @FocusState private var focused: NavigationRailControl?
     @AccessibilityFocusState private var accessibilityFocus: NavigationRailControl?
 
     public init(userId: String, displayName: String, avatarURL: String? = nil,
                 newLabel: String, searchLabel: String, items: [FlareActionItem],
                 menuPresented: Binding<Bool>, searchFocusRequest: Int = 0,
+                searchPresented: Bool = false, searchAccessibilityLabel: String? = nil,
                 onProfile: @escaping () -> Void,
                 onSearch: @escaping () -> Void, onSelect: @escaping (String) -> Void) {
         self.userId = userId
@@ -45,6 +49,8 @@ public struct NavigationRailHeaderView: View {
         self.newLabel = newLabel
         self.searchLabel = searchLabel
         self.searchFocusRequest = searchFocusRequest
+        self.searchPresented = searchPresented
+        self.searchAccessibilityLabel = searchAccessibilityLabel
         self.items = items
         self._menuPresented = menuPresented
         self.onProfile = onProfile
@@ -55,23 +61,26 @@ public struct NavigationRailHeaderView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: brand)
         let plain = FlarePressStyle(fill: .clear, pressed: colors.bgHover)
-        let create = FlarePressStyle(fill: colors.primary, pressed: colors.primaryActive,
-                                     size: FlareSizes.navigationRailNewSize, hover: colors.primaryHover)
+        let shape = AnyShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard))
+        let create = FlarePressStyle(fill: .clear, pressed: colors.bgTertiary, hover: colors.bgHover, shape: shape)
+        let search = FlarePressStyle(fill: searchPresented ? colors.bgTertiary : .clear, pressed: colors.bgTertiary, shape: shape)
         let hasItems = items.contains(where: \.visible)
-        VStack(spacing: FlareSizes.spacingXs) {
+        VStack(spacing: FlareSizes.spacing2xs) {
             control(.profile, label: displayName, style: plain, action: onProfile) {
                 AvatarView(userId: userId, displayName: displayName, avatarURL: avatarURL,
                            size: FlareSizes.avatarSize)
+                    .overlay(Circle().strokeBorder(colors.textPrimary.opacity(0.05), lineWidth: 1))
             }
-            control(.new, label: newLabel, style: create, action: { menuPresented = true }) {
-                FlareIconImage(name: "add", size: FlareSizes.iconSizeMd, weight: .semibold)
-                    .foregroundColor(colors.messageOutgoingForeground)
+            .padding(.bottom, FlareSizes.spacing2xs)
+            control(.new, label: newLabel, style: create, action: { menuPresented.toggle() }) {
+                FlareNewActionIcon(diameter: FlareSizes.navigationRailNewSize)
             }
+            .modifier(QuickMenuGesture(panel: quickMenu) { menuPresented = true })
             .disabled(!hasItems)
             .id(NavigationRailControl.new)
-            control(.search, label: searchLabel, style: plain, action: onSearch) {
-                FlareIconImage(name: "search", size: FlareSizes.iconSizeMd)
-                    .foregroundColor(colors.textSecondary)
+            control(.search, label: searchLabel, style: search, action: onSearch) {
+                FlareIconImage(name: "search", size: FlareSizes.iconSizeLg, weight: .medium)
+                    .foregroundColor(searchPresented ? colors.textPrimary : colors.textSecondary)
             }
         }
         .preference(key: NavigationRailMenuPresentedKey.self, value: menuPresented && hasItems)
@@ -97,7 +106,7 @@ public struct NavigationRailHeaderView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(style)
-        .accessibilityLabel(label)
+        .accessibilityLabel(key == .search ? searchAccessibilityLabel ?? label : label)
         .accessibilityFocused($accessibilityFocus, equals: key)
         .focused($focused, equals: key)
         .flareFocusRing(focused == key, cornerRadius: FlareSizes.radiusFull, color: colors.borderSelected)
@@ -111,17 +120,26 @@ public struct NavigationRailHeaderView: View {
     }
 
     private func popup(for key: NavigationRailControl, label: String) -> NavigationRailPopup? {
+        if searchPresented { return nil }
         if menuPresented {
             guard key == .new, items.contains(where: \.visible) else { return nil }
-            return .menu(NavigationRailMenu(items: items, label: label, onDismiss: dismissMenu) { id in
-                menuPresented = false
-                onSelect(id)
-            })
+            return .menu(quickMenu)
         }
         return key != .new && (hovered ?? focused) == key ? .tip(label) : nil
     }
 
+    private var quickMenu: NavigationRailMenu {
+        NavigationRailMenu(layout: .quickRail, slide: slide, items: items, label: newLabel,
+                           onDismiss: dismissMenu) { id in
+            guard menuPresented else { return }
+            slide.cancel()
+            menuPresented = false
+            onSelect(id)
+        }
+    }
+
     private func dismissMenu() {
+        slide.cancel()
         menuPresented = false
         hovered = nil
         focused = .new
@@ -153,7 +171,8 @@ extension View {
         overlayPreferenceValue(NavigationRailPopupKey.self) { popup in
             if let (anchor, content) = popup {
                 GeometryReader { geometry in
-                    NavigationRailOverlay(trigger: geometry[anchor], size: geometry.size, popup: content)
+                    NavigationRailOverlay(trigger: geometry[anchor], size: geometry.size,
+                                          safeArea: geometry.safeAreaInsets, popup: content)
                 }
                 .allowsHitTesting(content.interactive)
             }
@@ -164,13 +183,14 @@ extension View {
 private struct NavigationRailOverlay: View {
     let trigger: CGRect
     let size: CGSize
+    let safeArea: EdgeInsets
     let popup: NavigationRailPopup
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
 
     var body: some View {
         let colors = FlareColors.of(scheme, brand: brand)
-        let x = trigger.maxX + FlareSizes.spacingMd
+        let x = FlareSizes.navigationRailWidth + FlareSizes.spacingSm
         switch popup {
         case .tip(let label):
             Text(label)
@@ -187,17 +207,24 @@ private struct NavigationRailOverlay: View {
                 .offset(x: x, y: trigger.minY)
                 .accessibilityHidden(true)
         case .menu(let menu):
-            let height = min(menu.idealHeight, size.height)
-            ZStack(alignment: .topLeading) {
-                Color.clear.contentShape(Rectangle())
-                    .onTapGesture(perform: menu.onDismiss)
-                    .accessibilityHidden(true)
-                menu
-                    .frame(height: height)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .flareShadow(FlareShadows.of(scheme).md)
-                    .offset(x: x, y: min(max(.zero, trigger.minY), size.height - height))
-            }
+            AnchoredMenuLayer(menu: .actions(menu), trigger: trigger, size: size, safeArea: safeArea)
         }
+    }
+}
+
+/// Solid plus glyph shared by the New trigger in both navigation layouts.
+public struct FlareNewActionIcon: View {
+    private let diameter: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    public init(diameter: CGFloat = FlareSizes.componentHeaderNewSize) { self.diameter = diameter }
+
+    public var body: some View {
+        FlareIconImage(name: "add", size: FlareSizes.iconSizeMd, weight: .semibold)
+            .foregroundColor(.white)
+            .frame(width: diameter, height: diameter)
+            .background(Circle().fill(FlareColors.of(scheme, brand: brand).primary))
+            .flareTouchTarget()
     }
 }

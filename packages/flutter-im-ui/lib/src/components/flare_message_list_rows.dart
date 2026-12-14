@@ -571,14 +571,8 @@ extension _FlareMessageListRows on _FlareMessageListState {
     final msg = widget.messages[i];
     final quotedId = msg.replyTo?.messageId;
     final surface = _surfaces[i];
-    final groupPosition = flareMessageGroupPosition(
-      _items,
-      i,
-      breaksBefore: _breaksBefore,
-    );
     final presentation = flareMessageRowPresentation(
       item: _items[i],
-      position: groupPosition,
       currentUserId: widget.currentUserId,
       groupConversation: widget.conversationKind == FlareConversationKind.group,
       showIncomingAvatar: widget.showIncomingAvatar,
@@ -590,7 +584,6 @@ extension _FlareMessageListRows on _FlareMessageListState {
       currentUserId: widget.currentUserId,
       conversationKind: widget.conversationKind,
       conversationId: widget.conversationId,
-      groupPosition: groupPosition,
       rowPresentation: presentation,
       surface: surface,
       locale: widget.locale,
@@ -659,14 +652,8 @@ extension _FlareMessageListRows on _FlareMessageListState {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_dayStarts.contains(i))
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: FlareSizes.spacingXs,
-                ),
-                child: FlareDatePill(label: _dayLabel(msg)),
-              ),
-            if (i == _unreadIndex) FlareUnreadDivider(count: _unreadCount),
+            if (_dayStarts.contains(i)) FlareDatePill(label: _dayLabel(msg)),
+            if (i == _unreadIndex) const FlareUnreadDivider(),
             KeyedSubtree(key: const ValueKey('bubble'), child: bubble),
           ],
         ),

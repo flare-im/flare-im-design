@@ -39,7 +39,7 @@ class FlareImageGrid extends StatelessWidget {
       return ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 220, maxHeight: 260),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+          borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
           child: _cell(colors, visible[0], 0, overflow: 0, single: true),
         ),
       );
@@ -116,7 +116,7 @@ class FlareImageGrid extends StatelessWidget {
       width: 84,
       height: 84,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+        borderRadius: BorderRadius.circular(FlareSizes.radiusCard),
         child: cell,
       ),
     );

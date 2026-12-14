@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -231,7 +230,7 @@ fun RelationActionBar(
     fun labelFor(action: FlareRelationAction) = copy.labelFor(action)
 
     Column(Modifier.fillMaxWidth().background(colors.bgPrimary)) {
-        HorizontalDivider(color = colors.borderSecondary)
+        FlareHairline()
         if (reason.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth()
@@ -262,7 +261,7 @@ fun RelationActionBar(
                     }
                 }
             }
-            HorizontalDivider(color = colors.borderSecondary)
+            FlareHairline()
         }
 
         FlowRow(
@@ -315,7 +314,7 @@ fun RelationActionBar(
                     horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(Modifier.size(width = 1.dp, height = 24.dp).background(colors.borderSecondary)) {}
+                    Row(Modifier.size(width = 1.dp, height = 24.dp).background(colors.borderPrimary)) {}
                     for (entry in danger) {
                         RelationButton(
                             colors = colors,

@@ -18,6 +18,23 @@ afterEach(() => {
 });
 
 describe("FlareAppLayout", () => {
+  it("retains a chat and its scroll under a routed detail until returning to the list", async () => {
+    stubWidths(390);
+    const wrapper = mount(FlareAppLayout, {
+      props: { activePane: "content", retainContentUnderDetail: true }, slots, attachTo: document.body,
+    });
+    await nextTick();
+    const chat = wrapper.get("main").element;
+    chat.scrollTop = 144;
+    await wrapper.setProps({ activePane: "detail", hasDetail: true });
+    expect(wrapper.get("main").isVisible()).toBe(false);
+    await wrapper.setProps({ activePane: "content", hasDetail: false });
+    expect(wrapper.get("main").element).toBe(chat);
+    expect(wrapper.get("main").element.scrollTop).toBe(144);
+    await wrapper.setProps({ activePane: "primary" });
+    expect(wrapper.find("main").exists()).toBe(false);
+    wrapper.unmount();
+  });
   it("preserves the primary search and list node under a phone detail", async () => {
     stubWidths(390);
     const List = defineComponent({ setup() { const query = ref(""); return () => h("input", { value: query.value, onInput: (e: Event) => { query.value = (e.target as HTMLInputElement).value; } }); } });

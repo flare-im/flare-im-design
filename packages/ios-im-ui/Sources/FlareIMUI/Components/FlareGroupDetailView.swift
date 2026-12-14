@@ -2,8 +2,8 @@ import SwiftUI
 
 // MARK: - FlareGroupDetail
 
-/// Group detail / management — hero, member grid, and Feishu-style settings sections
-/// (群信息 / 我在本群 / 群管理 / 群权限), plus member actions, join-request approval, invite picker
+/// Group detail / management — group label, member line and flat settings rows,
+/// plus member actions, join-request approval, invite picker
 /// and invite link. The message action stays at the bottom of the viewport.
 ///
 /// Every management entry follows the host's answer: `model.capabilities` through
@@ -35,6 +35,7 @@ public struct FlareGroupDetail: View {
     private let afterInfo: AnyView?
     private let footer: AnyView?
 
+    private let onSearch: (() -> Void)?
     private let onBack: (() -> Void)?
     private let onOpenChat: (([String], String) -> Void)?
     private let onUpdateName: ((String) -> Void)?
@@ -66,11 +67,12 @@ public struct FlareGroupDetail: View {
     /// it runs the sheet is busy, a thrown error stays in the sheet with the draft. Without it the sheet emits the
     /// matching `onUpdate…` and closes. The 群备注 row is editable only through it.
     private let submitEdit: ((FlareGroupEditField, String) async throws -> Void)?
-    /// The scannable invite link: the invite sheet draws its QR card and a copy-link key from it.
+    /// The scannable link for the QR card. Copying the code always uses `inviteCode`.
     private let inviteUrl: String?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
+    @Environment(\.flareAppStrings) private var app
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareFeedback) private var feedback
     @ScaledMetric(relativeTo: .body) private var applicantSize = FlareSizes.fontSizeXl
@@ -81,6 +83,8 @@ public struct FlareGroupDetail: View {
     @State private var editDraft = ""
     @State private var editBusy = false
     @State private var editError: String?
+    @State private var showAnnouncement = false
+    @State private var editAfterReading = false
     // Join policy / requests / invite link / invite members
     @State private var joinPolicyPicker: JoinPolicyPicking?
     @State private var showJoinRequests = false
@@ -91,7 +95,7 @@ public struct FlareGroupDetail: View {
     @State private var transferTarget: Contact?
     /// A transfer chosen in the member sheet without a feedback host: confirmed once that sheet is gone.
     @State private var pendingTransfer: Contact?
-    // All members (the 群成员 row)
+    // The group title opens the full roster.
     @State private var showMembers = false
     @State private var memberQuery = ""
     private struct MemberSearchKey: Equatable {
@@ -118,7 +122,7 @@ public struct FlareGroupDetail: View {
                 inviteCode: String? = nil, loadingInviteLink: Bool = false,
                 invitableContacts: [Contact] = [], labels: FlareGroupDetailLabels = FlareGroupDetailLabels(),
                 afterInfo: AnyView? = nil, footer: AnyView? = nil,
-                onBack: (() -> Void)? = nil, onOpenChat: (([String], String) -> Void)? = nil,
+                onSearch: (() -> Void)? = nil, onBack: (() -> Void)? = nil, onOpenChat: (([String], String) -> Void)? = nil,
                 onUpdateName: ((String) -> Void)? = nil, onUpdateAnnouncement: ((String) -> Void)? = nil,
                 onUpdateMyNickname: ((String) -> Void)? = nil,
                 onToggleDiscoverable: ((Bool) -> Void)? = nil,
@@ -143,6 +147,7 @@ public struct FlareGroupDetail: View {
         self.loadingJoinRequests = loadingJoinRequests; self.inviteCode = inviteCode
         self.loadingInviteLink = loadingInviteLink; self.invitableContacts = invitableContacts
         self.labels = labels; self.afterInfo = afterInfo; self.footer = footer
+        self.onSearch = onSearch
         self.onBack = onBack; self.onOpenChat = onOpenChat; self.onUpdateName = onUpdateName
         self.onUpdateAnnouncement = onUpdateAnnouncement; self.onUpdateMyNickname = onUpdateMyNickname
         self.onToggleDiscoverable = onToggleDiscoverable
@@ -188,7 +193,27 @@ public struct FlareGroupDetail: View {
                     .frame(maxWidth: .infinity, minHeight: 240)
             }
         }
-        .background(colors.bgSecondary.ignoresSafeArea())
+        .background(colors.bgPrimary.ignoresSafeArea())
+        .flareBottomSheet(isPresented: $showAnnouncement, title: copy.announcement, onDismiss: {
+            guard editAfterReading else { return }
+            editAfterReading = false
+            if can(.editAnnouncement) { editAnnouncement() }
+        }) {
+            VStack(alignment: .leading, spacing: FlareSizes.spacingXl) {
+                Text(announcementText)
+                    .font(.system(size: FlareSizes.fontSizeLg))
+                    .foregroundColor(model?.announcement.isEmpty == false ? colors.textPrimary : colors.textTertiary)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if can(.editAnnouncement) {
+                    ButtonView(label: copy.editAnnouncement, block: true, icon: "edit") {
+                        editAfterReading = true
+                        showAnnouncement = false
+                    }
+                }
+            }
+            .padding(FlareSizes.spacingXl)
+        }
         // ── Edit name / announcement / nickname: the form draws its own title ──
         .flareBottomSheet(item: $editKind, title: editAlertTitle, titleHidden: true, dismissible: !editBusy) { kind in
             FormSheetView(title: editAlertTitle, confirmLabel: copy.save, cancelLabel: copy.cancel, busy: editBusy,
@@ -212,40 +237,29 @@ public struct FlareGroupDetail: View {
             }
         }
         // ── Member management: the member's actions; a transfer asks once this sheet is gone ──
-        .flareBottomSheet(item: $memberAction, onDismiss: {
+        .flareBottomSheet(item: $memberAction, title: copy.memberManage, onDismiss: {
             if let member = pendingTransfer { pendingTransfer = nil; transferTarget = member }
         }) { member in
-            // The member's name heads the sheet from its content, so it stays while the sheet leaves.
-            VStack(spacing: 0) {
-                Text(copy.memberManage)
-                    .font(.system(size: FlareSizes.fontSizeMd, weight: .medium))
-                    .foregroundColor(FlareColors.of(scheme, brand: flareBrandTheme).textTertiary)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, FlareSizes.spacingXl)
-                    .padding(.bottom, FlareSizes.spacingSm)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(spacing: FlareSizes.spacingSm) {
                 memberActionButtons(for: member)
             }
-                .buttonStyle(FlareGroupSheetRowStyle())
-                .padding(.horizontal, FlareSizes.spacingSm)
-                .padding(.bottom, FlareSizes.spacingLg)
+            .padding(FlareSizes.spacingLg)
         }
         // ── Transfer owner confirm (without a feedback host) ──
         .flareBottomSheet(item: $transferTarget, title: copy.transferOwner, titleHidden: true) { target in
             DangerConfirmView(title: copy.transferOwner, description: copy.transferDescription(for: target.name),
-                              target: "", confirmText: labels.confirmTransfer ?? copy.transferOwner, cancelText: copy.cancel,
+                              target: "", confirmText: labels.confirmTransfer ?? strings.groupDetailConfirmTransfer, cancelText: copy.cancel,
                               onConfirm: { transferTarget = nil; onTransferOwner?(target.id) },
                               onCancel: { transferTarget = nil })
         }
         // ── Sub-steps: short overlays (a sheet on the phone form factor, a Modal otherwise) ──
-        .flareBottomSheet(isPresented: $showJoinRequests, title: copy.joinRequests, titleHidden: true,
+        .flareBottomSheet(isPresented: $showJoinRequests, title: copy.joinRequests,
                           size: .large) { joinRequestsSheet }
-        .flareBottomSheet(isPresented: $showInviteLink, title: copy.inviteLink, titleHidden: true) { inviteLinkSheet }
-        .flareBottomSheet(isPresented: $showInvite, title: copy.invite, titleHidden: true,
+        .flareBottomSheet(isPresented: $showInviteLink, title: copy.inviteLink) { inviteLinkSheet }
+        .flareBottomSheet(isPresented: $showInvite, title: copy.invite,
                           size: .large) { inviteMembersSheet }
         .flareBottomSheet(isPresented: $showMembers, title: strings.groupDetailMembersTitle(model?.memberCount ?? 0),
-                          titleHidden: true, size: .large, onDismiss: {
+                          size: .large, onDismiss: {
             // The member sheet belongs to the page: open it once the members sheet is gone.
             if let member = pendingMemberAction { pendingMemberAction = nil; memberAction = member }
         }) { membersSheet }
@@ -255,7 +269,7 @@ public struct FlareGroupDetail: View {
         switch editKind {
         case .announcement: return copy.editAnnouncement
         case .nickname: return copy.myNickname
-        case .remark: return labels.myRemarkName ?? copy.myNickname
+        case .remark: return labels.myRemarkName ?? strings.groupDetailMyRemarkName
         default: return copy.editName
         }
     }
@@ -265,7 +279,7 @@ public struct FlareGroupDetail: View {
         case .name: return copy.groupName
         case .announcement: return copy.announcement
         case .nickname: return copy.nicknamePlaceholder
-        case .remark: return labels.remarkNamePlaceholder ?? ""
+        case .remark: return labels.remarkNamePlaceholder ?? strings.groupDetailRemarkPlaceholder
         }
     }
 
@@ -306,43 +320,35 @@ public struct FlareGroupDetail: View {
 
     private func content(_ colors: FlareColors, _ m: FlareGroupDetailModel) -> some View {
         ScrollView {
-            VStack(spacing: FlareSizes.spacingLg) {
-                hero(colors, m)
+            VStack(spacing: 0) {
                 GroupMemberGridView(
-                    members: Self.previewMembers(m.members, addTile: can(.inviteMembers)), ownerId: m.ownerId,
-                    adminIds: m.adminIds, showAdd: can(.inviteMembers),
+                    members: Self.previewMembers(m.members, addTile: can(.inviteMembers)), showAdd: can(.inviteMembers),
                     onSelect: { uid in
                         guard !actions(for: uid).isEmpty || canRequestFriend(uid) else { return }
                         memberAction = m.members.first { $0.id == uid }
                     },
                     onAddMember: { onLoadContacts?(); showInvite = true },
-                    title: copy.members,
-                    memberCountText: { count in
-                        guard let suffix = labels.memberCountSuffix else { return strings.memberCount(count) }
-                        return "\(count) \(suffix.trimmingCharacters(in: .whitespaces))"
-                    },
-                    total: m.memberCount,
+                    title: displayName(m), memberCountText: { _ in "" }, total: m.memberCount,
                     onViewAll: { memberQuery = ""; showMembers = true }
                 )
-                infoCard(colors, m)
-                if let afterInfo { afterInfo.padding(.horizontal, FlareSizes.spacingMd) }
-                myInGroupCard(colors, m)
-                // Each row shows only when the host's capabilities name it; an empty section is not drawn.
-                let manage = manageItems(m)
-                if !manage.isEmpty { card(copy.sectionManage, manage, colors) }
-                let perms = permsItems(m)
-                if !perms.isEmpty { card(copy.sectionPerms, perms, colors) }
-                bottomActions(colors, m)
-                if let footer { footer.padding(.horizontal, FlareSizes.spacingMd) }
+                SettingsListView(sections: [infoSection(m)], onSelect: onRowSelect, scrollable: false)
+                if let afterInfo {
+                    afterInfo.padding(.horizontal, FlareSizes.controlPadXMd).padding(.bottom, FlareSizes.spacingSm)
+                }
+                SettingsListView(sections: settingsSections(m), onToggle: onRowToggle,
+                                 onSelect: onRowSelect, scrollable: false)
+                bottomActions()
+                if let footer { footer.padding(.horizontal, FlareSizes.controlPadXMd) }
             }
-            .padding(.vertical, FlareSizes.spacingLg)
+            .frame(maxWidth: FlareSizes.readableWidth)
+            .padding(.bottom, FlareSizes.spacingLg)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let onOpenChat {
                 ButtonView(label: copy.message, variant: .primary, size: .lg, block: true, maintainTouchTarget: true) {
                     onOpenChat(m.members.map(\.id), displayName(m))
                 }
-                .padding(.horizontal, FlareSizes.spacingLg)
+                .padding(.horizontal, FlareSizes.controlPadXMd)
                 .padding(.vertical, FlareSizes.spacingSm)
                 .background(colors.bgPrimary)
             }
@@ -355,91 +361,56 @@ public struct FlareGroupDetail: View {
         return m.name.isEmpty ? copy.title : m.name
     }
 
-    /// Avatar 52 beside the name. The name is the rename entry for a viewer who may rename (it is written once on
-    /// the page), with its own pencil key beside it.
-    private func hero(_ colors: FlareColors, _ m: FlareGroupDetailModel) -> some View {
-        HStack(spacing: FlareSizes.spacingMd) {
-            AvatarView(userId: m.groupId, displayName: displayName(m), avatarURL: m.avatarURL, size: 52)
-            let title = Text(displayName(m)).font(.system(size: 18, weight: .semibold))
-                .foregroundColor(colors.textPrimary).lineLimit(2)
-            if can(.editName) {
-                Button(action: openRename) { title }.buttonStyle(.plain)
-                Button(action: openRename) {
-                    Image(systemName: flareIconSymbol("edit")).font(.system(size: 16)).foregroundColor(colors.textTertiary)
-                        .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(copy.editName)
-            } else {
-                title
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, FlareSizes.spacingLg)
-    }
-
     private func openRename() {
         guard can(.editName) else { return }
         editDraft = model?.name ?? ""
         editKind = .name
     }
 
-    // MARK: - Settings cards
+    // MARK: - Settings
 
-    /// A titled grouped card of ``FlareSettingsRow`` — rendered inline (not a nested List) so it
-    /// composes inside the outer ScrollView, mirroring ``ProfilePanelView``'s card style.
-    private func card(_ title: String?, _ items: [FlareSettingsItem], _ colors: FlareColors,
-                      onSelect: ((FlareSettingsItem) -> Void)? = nil) -> some View {
-        VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
-            if let title {
-                Text(title).font(.system(size: FlareSizes.fontSizeSm, weight: .medium))
-                    .foregroundColor(colors.textSecondary).padding(.horizontal, FlareSizes.spacingLg)
-            }
-            VStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-                    if i > 0 { Divider().padding(.leading, FlareSizes.spacingMd) }
-                    FlareSettingsRow(item: item, onToggle: onRowToggle, onSelect: onSelect ?? onRowSelect)
-                        .padding(.horizontal, FlareSizes.spacingMd)
-                        .frame(minHeight: 48)
-                }
-            }
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusXl).fill(colors.bgElevated))
-            .padding(.horizontal, FlareSizes.spacingMd)
+    private func editAnnouncement() {
+        editDraft = model?.announcement ?? ""
+        editKind = .announcement
+    }
+
+    var announcementText: String {
+        guard let text = model?.announcement, !text.isEmpty else { return copy.notSet }
+        return text
+    }
+
+    func infoSection(_ m: FlareGroupDetailModel) -> FlareSettingsSection {
+        var items = [FlareSettingsItem(
+            key: "announcement", label: copy.announcement, icon: "announcement",
+            detail: m.announcement.isEmpty ? copy.notSet : m.announcement
+        )]
+        if onSearch != nil {
+            items.append(.init(key: "search", label: app.chatSearchHistory, icon: "search"))
         }
+        return .init(items: items)
     }
 
-    private func infoCard(_ colors: FlareColors, _ m: FlareGroupDetailModel) -> some View {
-        // The name is the hero's own entry: not written twice on one page.
-        card(copy.sectionInfo, [
-            FlareSettingsItem(key: "announcement", label: copy.announcement, icon: "announcement",
-                              kind: can(.editAnnouncement) ? .navigation : .value,
-                              detail: m.announcement.isEmpty ? copy.notSet : m.announcement),
-        ], colors)
-    }
-
-    private func myInGroupCard(_ colors: FlareColors, _ m: FlareGroupDetailModel) -> some View {
+    func settingsSections(_ m: FlareGroupDetailModel) -> [FlareSettingsSection] {
         var items: [FlareSettingsItem] = []
-        // 群备注 only once the host read my settings for this group (Vue `myRemarkName !== undefined`).
         if let remark = m.myRemarkName {
-            items.append(FlareSettingsItem(key: "myRemarkName", label: labels.myRemarkName ?? copy.myNickname, icon: "edit",
-                                           kind: submitEdit != nil ? .navigation : .value,
-                                           detail: remark.isEmpty ? copy.notSet : remark))
+            items.append(.init(key: "myRemarkName", label: labels.myRemarkName ?? strings.groupDetailMyRemarkName, icon: "edit",
+                               kind: submitEdit != nil ? .navigation : .value,
+                               detail: remark.isEmpty ? copy.notSet : remark))
         }
-        items += [
-            FlareSettingsItem(key: "myNickname", label: copy.myNickname, icon: "edit",
-                              kind: .navigation, detail: m.myNickname.isEmpty ? copy.notSet : m.myNickname),
-            // A setting that could not be read claims neither state: an information row, not a switch.
-            m.myMuted.map { FlareSettingsItem(key: "myMuted", label: copy.muteNotif, icon: "mute",
-                                              kind: .toggle, value: $0) }
-                ?? FlareSettingsItem(key: "myMuted", label: copy.muteNotif, icon: "mute",
-                                     kind: .value, detail: copy.settingUnavailable),
-            m.myPinned.map { FlareSettingsItem(key: "myPinned", label: copy.pinGroup, icon: "pin",
-                                               kind: .toggle, value: $0) }
-                ?? FlareSettingsItem(key: "myPinned", label: copy.pinGroup, icon: "pin",
-                                     kind: .value, detail: copy.settingUnavailable),
-        ]
-        return card(copy.sectionMyInGroup, items, colors)
+        items.append(.init(key: "myNickname", label: copy.myNickname, icon: "edit",
+                           kind: submitEdit != nil || onUpdateMyNickname != nil ? .navigation : .value,
+                           detail: m.myNickname.isEmpty ? copy.notSet : m.myNickname))
+        if can(.editName) {
+            items.append(.init(key: "editName", label: copy.editName, icon: "edit"))
+        }
+        // Unavailable settings retain their own positions without suggesting the switch is off.
+        items.append(.init(key: "myMuted", label: copy.muteNotif, icon: "mute",
+                           kind: m.myMuted == nil ? .value : .toggle, value: m.myMuted ?? false,
+                           detail: m.myMuted == nil ? copy.settingUnavailable : nil))
+        items.append(.init(key: "myPinned", label: copy.pinGroup, icon: "pin",
+                           kind: m.myPinned == nil ? .value : .toggle, value: m.myPinned ?? false,
+                           detail: m.myPinned == nil ? copy.settingUnavailable : nil))
+        return [.init(items: items + manageItems(m) + permsItems(m))]
     }
 
     /// The 群管理 rows the viewer's capabilities name, in display order.
@@ -491,12 +462,18 @@ public struct FlareGroupDetail: View {
 
     private func onRowSelect(_ item: FlareSettingsItem) {
         switch item.key {
+        case "editName": openRename()
+        case "search": onSearch?()
         case "myRemarkName" where submitEdit != nil:
             editDraft = model?.myRemarkName ?? ""; editKind = .remark
         case "myNickname":
             editDraft = model?.myNickname ?? ""; editKind = .nickname
-        case "announcement" where can(.editAnnouncement):
-            editDraft = model?.announcement ?? ""; editKind = .announcement
+        case "announcement":
+            if can(.editAnnouncement), model?.announcement.isEmpty == true {
+                editAnnouncement()
+            } else {
+                showAnnouncement = true
+            }
         case "joinPolicy" where can(.joinPolicy):
             joinPolicyPicker = .shown
         case "joinRequests" where can(.joinRequests):
@@ -526,32 +503,31 @@ public struct FlareGroupDetail: View {
     // MARK: - Message / leave
 
     private static let leaveKey = "flare.groupDetail.leave"
-    private static let extraPrefix = "flare.groupDetail.extra:"
 
-    /// The page's closing actions as one untitled group of action rows (Vue / Flutter `footSections`):
-    /// the host's extra actions, then leaving (or dissolving) last, in red.
-    private func bottomActions(_ colors: FlareColors, _ m: FlareGroupDetailModel) -> some View {
-        let items = extraActions.map {
-            FlareSettingsItem(key: Self.extraPrefix + $0.id, label: $0.label, kind: .action, danger: $0.danger)
-        } + [FlareSettingsItem(key: Self.leaveKey, label: can(.dissolve) ? copy.dissolve : copy.leave,
-                               kind: .action, danger: true)]
-        return card(nil, items, colors) { item in
-            // Leaving is the host's to confirm: the tap is the intent.
-            if item.key == Self.leaveKey { onLeave?() }
-            else if item.key.hasPrefix(Self.extraPrefix) { onExtraAction?(String(item.key.dropFirst(Self.extraPrefix.count))) }
+    /// Host actions align with the settings. Leaving has its own band and centered danger row.
+    @ViewBuilder private func bottomActions() -> some View {
+        if !extraActions.isEmpty {
+            let items = extraActions.map {
+                FlareSettingsItem(key: $0.id, label: $0.label, icon: $0.icon, kind: .action, danger: $0.danger)
+            }
+            SettingsListView(sections: [.init(items: items)], onSelect: { onExtraAction?($0.key) }, scrollable: false)
         }
+        FlareSectionBand()
+        let leave = FlareSettingsItem(key: Self.leaveKey, label: can(.dissolve) ? copy.dissolve : copy.leave,
+                                      kind: .action, danger: true)
+        SettingsListView(sections: [.init(items: [leave])], onSelect: { _ in onLeave?() }, scrollable: false)
     }
 
     // MARK: - Member action buttons
 
     /// The member sheet's buttons for `member` (the one whose sheet is open): exactly the actions the host
-    /// allows for that member (``groupDetailMemberActions(model:memberId:)``), then cancel.
+    /// allows for that member (``groupDetailMemberActions(model:memberId:)``).
     @ViewBuilder func memberActionButtons(for member: Contact?) -> some View {
         if let mem = member, let m = model {
             // Each intent carries the state its label offers.
             let target = Self.memberIntentTargets(mem.id, in: m)
             if canRequestFriend(mem.id) {
-                Button(strings.groupDetailRequestFriend) {
+                ButtonView(label: strings.groupDetailRequestFriend, variant: .secondary, block: true) {
                     guard canRequestFriend(mem.id) else { return }
                     memberAction = nil
                     onRequestFriend?(mem.id)
@@ -560,23 +536,25 @@ public struct FlareGroupDetail: View {
             ForEach(actions(for: mem.id), id: \.action) { entry in
                 switch entry.action {
                 case .promote, .demote:
-                    Button(entry.action == .promote ? copy.setAdmin : copy.unsetAdmin) {
+                    ButtonView(label: entry.action == .promote ? copy.setAdmin : copy.unsetAdmin,
+                               variant: .secondary, block: true) {
                         onPromoteMember?(mem.id, target.admin); memberAction = nil
                     }
                 case .mute, .unmute:
-                    Button(entry.action == .mute ? copy.mute : copy.unmute) {
+                    ButtonView(label: entry.action == .mute ? copy.mute : copy.unmute, variant: .secondary, block: true) {
                         onMuteMember?(mem.id, target.muted); memberAction = nil
                     }
                 case .transferOwner:
-                    Button(copy.transferOwner) { memberAction = nil; confirmTransfer(mem) }
+                    ButtonView(label: copy.transferOwner, variant: .secondary, block: true) {
+                        memberAction = nil; confirmTransfer(mem)
+                    }
                 case .remove:
                     // Removing is the host's to confirm: the tap is the intent.
-                    Button(copy.removeMember, role: .destructive) { memberAction = nil; onRemoveMember?(mem.id) }
+                    ButtonView(label: copy.removeMember, variant: .danger, block: true) {
+                        memberAction = nil; onRemoveMember?(mem.id)
+                    }
                 }
             }
-            Button(copy.cancel, role: .cancel) { memberAction = nil }
-        } else {
-            Button(copy.cancel, role: .cancel) { memberAction = nil }
         }
     }
 
@@ -586,7 +564,7 @@ public struct FlareGroupDetail: View {
     // host the view's own confirmation opens from the sheet's onDismiss.
 
     private func confirmTransfer(_ member: Contact) {
-        if !Self.confirm(Self.transferOptions(member, copy: copy, confirmTransferText: labels.confirmTransfer,
+        if !Self.confirm(Self.transferOptions(member, copy: copy, confirmTransferText: labels.confirmTransfer ?? strings.groupDetailConfirmTransfer,
                                               onTransferOwner: onTransferOwner), through: feedback) {
             pendingTransfer = member
         }
@@ -597,10 +575,9 @@ public struct FlareGroupDetail: View {
     private var joinRequestsSheet: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         return VStack(spacing: 0) {
-            sheetHeader(copy.joinRequests) { showJoinRequests = false }
             Group {
                 if loadingJoinRequests {
-                    EmptyStateView(title: labels.loading ?? "", icon: "join-request", loading: true)
+                    EmptyStateView(title: labels.loading ?? strings.loading, icon: "join-request", loading: true)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if joinRequests.isEmpty {
                     Text(copy.noRequests).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textTertiary)
@@ -641,17 +618,17 @@ public struct FlareGroupDetail: View {
         let searched = memberSearchResult?.key == key ? memberSearchResult?.members : nil
         let matching = Self.visibleMembers(members, query: memberQuery, searched: searched, remoteEnabled: onSearchMembers != nil)
         return VStack(spacing: 0) {
-            sheetHeader(strings.groupDetailMembersTitle(model?.memberCount ?? members.count)) { showMembers = false }
-            SearchBarView(text: $memberQuery, placeholder: strings.groupDetailSearchMembers, loading: memberSearchLoading)
+            SearchBarView(text: $memberQuery, placeholder: strings.groupDetailSearchMembers, loading: memberSearchLoading,
+                          committedOnly: true)
                 .padding(.horizontal, FlareSizes.spacingLg)
-                .padding(.bottom, FlareSizes.spacingSm)
+                .padding(.vertical, FlareSizes.spacingSm)
             if let memberSearchError {
                 EmptyStateView(title: memberSearchError, actionText: onSearchMembers != nil ? strings.retry : nil,
                                icon: "warning", tone: .error,
                                onAction: { memberSearchRetry &+= 1 })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if memberSearchLoading && matching.isEmpty {
-                EmptyStateView(title: labels.loading ?? "", icon: "people", loading: true)
+                EmptyStateView(title: labels.loading ?? strings.loading, icon: "people", loading: true)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if matching.isEmpty {
                 EmptyStateView(title: strings.groupDetailNoMatchingMembers,
@@ -659,16 +636,9 @@ public struct FlareGroupDetail: View {
                                icon: "search", onAction: { memberQuery = "" })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(matching) { member in
-                            ContactItemView(item: member, showPresence: false,
-                                            onSelect: memberSelectable(member) ? { chooseListedMember(member) } : nil)
-                                .padding(.horizontal, FlareSizes.spacingMd)
-                                .padding(.vertical, FlareSizes.spacingSm)
-                        }
-                    }
-                }
+                ContactListView(items: matching, indexed: false, onSelect: { member in
+                    if memberSelectable(member) { chooseListedMember(member) }
+                })
             }
         }
         .background(colors.bgPrimary.ignoresSafeArea())
@@ -681,8 +651,8 @@ public struct FlareGroupDetail: View {
         memberSearchLoading = false
         guard let onSearchMembers, key.groupId != nil, !key.query.isEmpty else { return }
         do {
-            try await Task.sleep(nanoseconds: 250_000_000)
             memberSearchLoading = true
+            try await Task.sleep(nanoseconds: 250_000_000)
             let found = try await onSearchMembers(key.query)
             guard !Task.isCancelled else { return }
             memberSearchResult = (key, found)
@@ -704,33 +674,32 @@ public struct FlareGroupDetail: View {
         showMembers = false
     }
 
-    private var inviteLinkSheet: some View {
+    var inviteLinkSheet: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        return VStack(spacing: 0) {
-            sheetHeader(copy.inviteLink) { showInviteLink = false }
+        return ScrollView {
             VStack(spacing: FlareSizes.spacingLg) {
-                Text(copy.inviteLinkHint)
-                    .font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
-                    .multilineTextAlignment(.center)
                 if loadingInviteLink {
-                    EmptyStateView(title: labels.generating ?? "", icon: "link", loading: true).frame(maxWidth: .infinity)
+                    EmptyStateView(title: labels.generating ?? strings.myInviteRegenerating, icon: "link", loading: true).frame(maxWidth: .infinity)
                 } else if let code = inviteCode, !code.isEmpty {
+                    Text(copy.inviteLinkHint)
+                        .font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textSecondary)
+                        .multilineTextAlignment(.center)
                     if let inviteUrl, !inviteUrl.isEmpty, let m = model {
-                        QRCardView(name: m.name.isEmpty ? displayName(m) : m.name, subtitle: copy.inviteLinkHint,
-                                   avatarURL: m.avatarURL, qrPayload: inviteUrl)
+                        QRCardView(name: m.name.isEmpty ? displayName(m) : m.name,
+                                   avatarURL: m.avatarURL, qrPayload: inviteUrl, hint: copy.inviteLinkHint)
                     }
-                    InviteCodeCopyView(code: code, copyLabel: copy.copyCode, copiedLabel: copy.copied)
-                    if let inviteUrl, !inviteUrl.isEmpty {
-                        InviteCodeCopyView(code: inviteUrl, copyLabel: labels.copyInviteLink ?? copy.inviteLink,
+                    InviteCodeCopyView(code: code, copyLabel: copy.copyCode, copiedLabel: copy.copied,
+                                       onCopied: { showInviteLink = false })
+                    if let label = labels.copyInviteLink, let inviteUrl, !inviteUrl.isEmpty {
+                        InviteCodeCopyView(code: inviteUrl, copyLabel: label,
                                            copiedLabel: copy.copied, showsCode: false)
                     }
                 } else {
                     Text(copy.cannotGenerate).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textTertiary)
                         .frame(maxWidth: .infinity)
                 }
-                Spacer()
             }
-            .padding(FlareSizes.spacingLg)
+            .padding(FlareSizes.spacingXl)
             .frame(maxWidth: .infinity)
         }
         .background(colors.bgPrimary.ignoresSafeArea())
@@ -741,27 +710,9 @@ public struct FlareGroupDetail: View {
         let memberIds = Set(model?.members.map { $0.id } ?? [])
         let invitable = invitableContacts.filter { !memberIds.contains($0.id) }
         return VStack(spacing: 0) {
-            sheetHeader(copy.invite) { showInvite = false }
             InviteMemberPicker(contacts: invitable, emptyText: copy.inviteEmpty,
-                               inviteLabel: copy.invite, cancelLabel: copy.cancel,
-                               onCancel: { showInvite = false },
                                onConfirm: { ids in showInvite = false; onInviteMembers?(ids) })
         }
         .background(colors.bgPrimary.ignoresSafeArea())
-    }
-
-    /// Cross-platform sheet header (the kit also builds on macOS, where iOS navigation-bar
-    /// toolbars are unavailable): a centered title with a trailing Done button. The kit sheet is presented with
-    /// its title hidden, so this is the one visible title and Done closes it in either form (sheet or Modal).
-    private func sheetHeader(_ title: String, _ onDone: @escaping () -> Void) -> some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        return ZStack {
-            Text(title).font(.system(size: FlareSizes.fontSizeXl, weight: .semibold)).foregroundColor(colors.textPrimary)
-            HStack {
-                Spacer()
-                Button(copy.done) { onDone() }.foregroundColor(colors.primaryText)
-            }
-        }
-        .padding(FlareSizes.spacingLg)
     }
 }

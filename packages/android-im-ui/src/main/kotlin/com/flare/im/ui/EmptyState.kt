@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,7 +27,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
 
 /** Empty-state tone — `normal` (default look) or `error` (danger-colored icon; the title keeps the body color, as in Vue). */
 enum class FlareEmptyStateTone { Normal, Error }
@@ -64,11 +64,11 @@ fun EmptyState(
     val iconSize = if (compact) FlareSizes.iconSizeXl else FlareSizes.componentEmptyStateIconSize
     val isError = tone == FlareEmptyStateTone.Error
     val accentColor = if (isError) colors.error else colors.primary
-    val defaultIconTint = if (isError) colors.error else colors.textTertiary
     Column(
-        Modifier.fillMaxWidth()
+        Modifier.widthIn(max = FlareSizes.componentSheetWidth).fillMaxWidth()
             .then(if (onTap != null) Modifier.clickable { onTap() } else Modifier)
-            .padding(if (compact) FlareSizes.spacingLg else FlareSizes.spacing2xl),
+            .padding(horizontal = if (compact) FlareSizes.spacingLg else FlareSizes.spacingXl,
+                vertical = if (compact) FlareSizes.spacingLg else FlareSizes.spacing2xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -76,10 +76,10 @@ fun EmptyState(
             when {
                 loading -> BusySpinner(iconSize, accentColor, flareStrings().loading)
                 iconContent != null -> iconContent()
-                else -> FlareIcon(name = icon, size = iconSize, tint = defaultIconTint)
+                else -> FlareIcon(name = icon, size = iconSize, tint = accentColor)
             }
         }
-        Spacer(Modifier.height(FlareSizes.spacingSm))
+        Spacer(Modifier.height(if (compact) FlareSizes.spacingSm else FlareSizes.spacingMd))
         val heading = if (focusTitle) {
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { focus.requestFocus() }
@@ -89,16 +89,20 @@ fun EmptyState(
             }
         } else Modifier
         Text(title, modifier = heading, color = colors.textPrimary,
-            fontSize = if (compact) FlareSizes.fontSizeLg else FlareSizes.fontSize2xl,
-            fontWeight = if (compact) androidx.compose.ui.text.font.FontWeight.SemiBold else null, textAlign = TextAlign.Center)
+            fontSize = if (compact) FlareSizes.fontSizeLg else FlareTextRoles.StateTitle.fontSize,
+            lineHeight = if (compact) FlareSizes.fontSizeLg * 1.48f else FlareTextRoles.StateTitle.fontSize * FlareTextRoles.StateTitle.lineHeight,
+            fontWeight = if (compact) androidx.compose.ui.text.font.FontWeight.SemiBold else FlareTextRoles.StateTitle.fontWeight, textAlign = TextAlign.Center)
         if (description != null) {
             Spacer(Modifier.height(FlareSizes.spacingSm))
-            Text(description, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd.value.sp, textAlign = TextAlign.Center)
+            val font = if (compact) FlareSizes.fontSizeMd else FlareSizes.fontSizeLg
+            Text(description, color = colors.textSecondary, fontSize = font, lineHeight = font * 1.65f, textAlign = TextAlign.Center)
         }
         if (actionText != null) {
             Spacer(Modifier.height(if (compact) FlareSizes.spacingMd else FlareSizes.spacingLg))
-            // Vue: a small ghost button.
-            Button(label = actionText, variant = FlareButtonVariant.Ghost, size = FlareControlSize.Sm, maintainTouchTarget = true, onClick = { onAction?.invoke() })
+            if (compact) Button(
+                label = actionText, variant = FlareButtonVariant.Ghost, size = FlareControlSize.Sm,
+                maintainTouchTarget = true, onClick = onAction,
+            ) else EmptyStateAction(actionText, onAction)
         }
         if (actions != null) {
             Spacer(Modifier.height(if (compact) FlareSizes.spacingMd else FlareSizes.spacingLg))

@@ -195,9 +195,11 @@ final class MediaDefaultsTests: XCTestCase {
         XCTAssertEqual(try button(body, s.pause).accessibilityValue().string(), s.voiceSeconds(7))
         XCTAssertNoThrow(try body.inspect().find(text: "0:07"), "the player shows remaining minutes and seconds")
         XCTAssertEqual(VoiceMessageView.playedBars(12, elapsed: 6), 5)
-        XCTAssertEqual(VoiceMessageView.playedBars(12, elapsed: nil), 9, "all bars full before playback")
+        XCTAssertEqual(VoiceMessageView.playedBars(12, elapsed: nil), 0, "no played bars on the idle track")
+        XCTAssertEqual(VoiceMessageView.playedBars(12, elapsed: 1), 1)
+        XCTAssertEqual(VoiceMessageView.playedBars(12, elapsed: .max), 9)
         XCTAssertEqual(VoiceMessageView.shownSeconds(0, elapsed: 4), 4, "an unknown length counts the seconds played")
-        XCTAssertEqual(VoiceMessageView.playedBars(0, elapsed: 4), 9)
+        XCTAssertEqual(VoiceMessageView.playedBars(0, elapsed: 4), 0, "unknown duration stays at idle opacity")
 
         engine.onFinish?()
         XCTAssertNil(playback.activeId)

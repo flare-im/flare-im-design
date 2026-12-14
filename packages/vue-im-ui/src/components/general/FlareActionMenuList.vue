@@ -5,7 +5,7 @@
  * separators where the action group changes. An unavailable action stays in place,
  * announced as disabled with its reason. Internal — hosts use FlareActionMenu.
  */
-import { computed, nextTick, onMounted, ref, type Component } from "vue";
+import { computed, nextTick, onMounted, ref, watch, type Component } from "vue";
 import { NIcon } from "naive-ui";
 import FlareIcon from "./FlareIcon.vue";
 import { flareIcons } from "../../shared/icons";
@@ -20,6 +20,13 @@ const props = defineProps<{
   menuId?: string;
   presentation: "anchored" | "sheet";
   orientation?: 'vertical' | 'horizontal';
+  /** A context menu opened at a point: denser rows (33) with small icons. */
+  context?: boolean;
+  /** Every row leads to a page: a trailing chevron on each. */
+  navigates?: boolean;
+  quick?: "below" | "side";
+  sliding?: boolean;
+  highlighted?: string;
 }>();
 const emit = defineEmits<{
   (e: "select", id: string): void;
@@ -77,6 +84,12 @@ function onKeydown(event: KeyboardEvent): void {
       event.preventDefault();
       focusAt(elements.length - 1);
       break;
+    case "Enter":
+      if (props.quick && current >= 0 && !event.isComposing) {
+        event.preventDefault();
+        elements[current].click();
+      }
+      break;
     case "Escape":
       event.preventDefault();
       event.stopPropagation();
@@ -92,11 +105,23 @@ function choose(item: MenuAction): void {
   if (item.enabled !== false) emit("select", item.id);
 }
 
+// Keep keyboard control if a capability change removes the focused command.
+watch(entries, () => {
+  if (!props.quick || !root.value?.contains(document.activeElement)) return;
+  void nextTick(() => {
+    if (document.activeElement === document.body) focusAt(0);
+  });
+});
+
 onMounted(() => {
   void nextTick(() => {
+    if (props.sliding) {
+      root.value?.focus({ preventScroll: true });
+      return;
+    }
     const elements = itemElements();
     const first = elements.find((element) => element.getAttribute("aria-disabled") !== "true") ?? elements[0];
-    first?.focus({ preventScroll: true });
+    if (!root.value?.contains(document.activeElement)) first?.focus({ preventScroll: true });
   });
 });
 </script>
@@ -106,10 +131,14 @@ onMounted(() => {
     :id="menuId"
     ref="root"
     role="menu"
+    :tabindex="sliding ? -1 : undefined"
     :aria-orientation="orientation ?? 'vertical'"
     :aria-label="label"
     class="flare-action-menu"
-    :class="[`flare-action-menu--${presentation}`, { 'flare-action-menu--horizontal': orientation === 'horizontal' }]"
+    :class="[`flare-action-menu--${presentation}`, {
+      'flare-action-menu--horizontal': orientation === 'horizontal', 'flare-action-menu--context': context,
+      'flare-action-menu--quick': quick, 'is-below': quick === 'below', 'is-sliding': sliding,
+    }]"
     @keydown="onKeydown"
   >
     <template v-for="entry in entries" :key="entry.kind === 'item' ? entry.item.id : entry.key">
@@ -120,7 +149,8 @@ onMounted(() => {
         tabindex="-1"
         data-action-menu-item
         class="flare-action-menu__item"
-        :class="{ 'is-danger': entry.item.danger, 'is-disabled': entry.item.enabled === false }"
+        :class="{ 'is-danger': entry.item.danger, 'is-disabled': entry.item.enabled === false,
+          'is-highlighted': entry.item.id === highlighted }"
         :role="entry.item.pressed === undefined ? 'menuitem' : 'menuitemcheckbox'"
         :aria-checked="entry.item.pressed === undefined ? undefined : entry.item.pressed"
         :aria-disabled="entry.item.enabled === false ? true : undefined"
@@ -142,8 +172,8 @@ onMounted(() => {
         <span v-if="entry.item.pressed" class="flare-action-menu__check">
           <FlareIcon name="check" />
         </span>
-        <span v-if="entry.item.submenu" class="flare-action-menu__chevron" aria-hidden="true">
-          <FlareIcon name="chevron-right" />
+        <span v-if="entry.item.submenu || (navigates && entry.item.pressed === undefined)" class="flare-action-menu__chevron" aria-hidden="true">
+          <FlareIcon name="chevron-right" size="sm" />
         </span>
       </button>
     </template>
@@ -165,14 +195,17 @@ onMounted(() => {
   max-width: min(20em, calc(100vw - 2 * var(--flare-size-spacing-lg)));
   max-height: min(32em, calc(100vh - 2 * var(--flare-size-spacing-lg)));
   overflow-y: auto;
-  padding: var(--flare-size-spacing-xs);
+  padding: var(--flare-size-spacing-2xs);
   border: 1px solid var(--flare-color-border-primary);
-  border-radius: var(--flare-size-radius-lg);
+  border-radius: var(--flare-size-radius-xl);
   background: var(--flare-color-bg-elevated);
-  box-shadow: var(--flare-shadow-lg);
+  box-shadow: 0 12px 42px -10px rgba(28, 26, 50, 0.2), 0 2px 8px rgba(24, 20, 39, 0.04);
 }
-.flare-action-menu--sheet {
-  padding-bottom: var(--flare-size-spacing-sm);
+/* A context menu (a message's, a row's right click): a tighter box with a softer shadow. */
+.flare-action-menu--anchored.flare-action-menu--context {
+  padding: 5px;
+  border-radius: var(--flare-size-radius-card);
+  box-shadow: 0 6px 24px rgba(17, 19, 38, 0.09);
 }
 .flare-action-menu--horizontal {
   flex-direction: row;
@@ -214,11 +247,11 @@ onMounted(() => {
 .flare-action-menu__item {
   display: flex;
   align-items: center;
-  gap: var(--flare-size-spacing-sm);
+  gap: var(--flare-size-spacing-md);
   width: 100%;
-  min-height: var(--flare-size-layout-control-height-md);
+  min-height: 42px;
   box-sizing: border-box;
-  padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md);
+  padding: 0 13px;
   border: 0;
   border-radius: var(--flare-size-radius-md);
   background: transparent;
@@ -230,25 +263,44 @@ onMounted(() => {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.flare-action-menu--sheet .flare-action-menu__item {
-  min-height: var(--flare-size-layout-touch-target);
-  padding-inline: var(--flare-size-spacing-lg);
-  border-radius: 0;
+.flare-action-menu--context .flare-action-menu__item {
+  gap: var(--flare-size-spacing-2sm);
+  min-height: 33px;
+  padding: 5px var(--flare-size-spacing-2sm);
 }
+.flare-action-menu--context .flare-action-menu__icon {
+  width: var(--flare-size-icon-size-sm);
+  height: var(--flare-size-icon-size-sm);
+  font-size: var(--flare-size-icon-size-sm);
+}
+.flare-action-menu--sheet .flare-action-menu__item {
+  min-height: 57px;
+  gap: 10px;
+  padding: var(--flare-size-spacing-md) 18px;
+  border-radius: 0;
+  font-size: var(--flare-size-font-size-2xl);
+}
+.flare-action-menu--sheet .flare-action-menu__icon { color: var(--flare-color-text-primary); }
 @media (pointer: coarse) {
   .flare-action-menu__item {
     min-height: var(--flare-size-layout-touch-target);
   }
 }
+/* Pointer hover and keyboard focus wear the selection tint. */
 @media (hover: hover) {
-  .flare-action-menu__item:not(.is-disabled):hover {
-    background: var(--flare-color-bg-hover);
+  .flare-action-menu--anchored:not(.is-sliding) .flare-action-menu__item:not(.is-disabled):not(.is-danger):hover {
+    color: var(--flare-color-primary-text);
+    background: var(--flare-color-bg-selected);
   }
+  .flare-action-menu--anchored:not(.is-sliding) .flare-action-menu__item:not(.is-disabled):not(.is-danger):hover .flare-action-menu__icon { color: inherit; }
+  .flare-action-menu__item.is-danger:hover,
+  .flare-action-menu--sheet .flare-action-menu__item:not(.is-disabled):hover { background: var(--flare-color-bg-hover); }
 }
-.flare-action-menu__item:focus-visible {
-  outline: 2px solid var(--flare-color-border-selected);
-  outline-offset: -2px;
+.flare-action-menu:not(.is-sliding) .flare-action-menu__item:focus-visible {
+  outline: none;
+  background: var(--flare-color-bg-selected);
 }
+.flare-action-menu:not(.is-sliding) .flare-action-menu__item:not(.is-danger):focus-visible { color: var(--flare-color-primary-text); }
 .flare-action-menu__item.is-danger {
   color: var(--flare-color-error-text);
 }
@@ -292,17 +344,18 @@ onMounted(() => {
   border-radius: var(--flare-size-radius-full);
   background: var(--flare-color-error);
 }
+/* The chosen row's check is mute, like the chevron (prototype filter sheet, D9): the row itself already says it. */
 .flare-action-menu__check {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--flare-color-primary-text);
+  color: var(--flare-color-text-secondary);
 }
 .flare-action-menu__chevron {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--flare-color-text-tertiary);
+  color: var(--flare-color-text-secondary);
 }
 .flare-action-menu__separator {
   flex: 0 0 auto;
@@ -310,7 +363,10 @@ onMounted(() => {
   margin: var(--flare-size-spacing-xs) var(--flare-size-spacing-sm);
   background: var(--flare-color-border-primary);
 }
+.flare-action-menu--context .flare-action-menu__separator { margin-inline: 0; }
 .flare-action-menu--sheet .flare-action-menu__separator {
   margin-inline: var(--flare-size-spacing-lg);
 }
 </style>
+
+<style scoped src="./action-menu-quick.css"></style>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, watch } from "vue";
+import { useAuthShell } from "../../shared/auth-shell";
 import { useFlareConfig } from "../../shared/useFlareConfig";
 import type { FlareControlSize } from "../../shared/contracts";
 import { resolveFlareMessage } from "../../shared/i18n/messages";
@@ -40,6 +41,7 @@ const props = withDefaults(
     autocapitalize?: "none" | "off" | "on" | "sentences" | "words" | "characters";
     tabular?: boolean;
     /** On-screen-keyboard hint. */
+    enterkeyhint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
     inputmode?: "text" | "none" | "search" | "url" | "numeric" | "tel" | "email" | "decimal";
     /** Form control name. */
     name?: string;
@@ -73,6 +75,7 @@ const emit = defineEmits<{
   (e: "focus"): void;
   (e: "blur"): void;
 }>();
+const auth = useAuthShell();
 const config = useFlareConfig();
 const control = useFlareFormControl({
   get id() { return props.id; },
@@ -129,7 +132,10 @@ function resize(): void {
 }
 watch(() => props.modelValue, () => { void nextTick(resize); });
 function submit(event: KeyboardEvent) {
-  if (!props.disabled && !event.isComposing && event.keyCode !== 229) emit("submit");
+  if (props.disabled || event.isComposing || event.keyCode === 229) return;
+  // Auth owns Enter traversal. Do not also trigger the browser's implicit form submission.
+  if (auth) event.preventDefault();
+  emit("submit");
 }
 function onInput(e: Event) {
   if (props.privateEntry && props.secure && !props.multiline) return;
@@ -143,7 +149,7 @@ function onInput(e: Event) {
 
 <template>
   <div class="flare-input" :class="`flare-input--${rsize}`">
-    <div class="flare-input__field" :class="{ 'is-single-line': !multiline, 'is-disabled': disabled, 'has-prefix': Boolean($slots.prefix), 'has-action': Boolean($slots.action), 'is-monospace': monospace, 'is-tabular': tabular, 'is-invalid': Boolean(control.invalid), 'is-readonly': readonly, [`is-${status}`]: Boolean(status) && status !== 'error', 'is-autosize': multiline && Boolean(autosize) }">
+    <div class="flare-input__field" :class="{ 'is-single-line': !multiline, 'is-disabled': disabled, 'has-prefix': Boolean($slots.prefix), 'has-action': Boolean($slots.action), 'has-code-action': auth && autocomplete === 'one-time-code' && Boolean($slots.action), 'is-monospace': monospace, 'is-tabular': tabular, 'is-invalid': Boolean(control.invalid), 'is-readonly': readonly, [`is-${status}`]: Boolean(status) && status !== 'error', 'is-autosize': multiline && Boolean(autosize) }">
       <span v-if="$slots.prefix" class="flare-input__prefix" aria-hidden="true"><slot name="prefix" /></span>
       <textarea
         v-if="multiline"
@@ -163,6 +169,7 @@ function onInput(e: Event) {
         :autocomplete="autocomplete"
         :autocapitalize="autocapitalize"
         :inputmode="inputmode"
+        :enterkeyhint="enterkeyhint"
         :spellcheck="spellcheck"
         :disabled="disabled"
         :maxlength="countBy === 'utf16' ? maxLength : undefined"
@@ -188,6 +195,7 @@ function onInput(e: Event) {
         :autocomplete="autocomplete"
         :autocapitalize="autocapitalize"
         :inputmode="inputmode"
+        :enterkeyhint="enterkeyhint"
         :spellcheck="spellcheck"
         :disabled="disabled"
         :maxlength="countBy === 'utf16' ? maxLength : undefined"
@@ -213,7 +221,7 @@ function onInput(e: Event) {
         :aria-label="revealed ? t('input.hide') : t('input.reveal')"
         :aria-pressed="revealed"
         @click="revealed = !revealed"
-      ><FlareIcon :name="revealed ? 'eye-off' : 'eye'" :size="16" /></button>
+      ><FlareIcon :name="revealed ? 'eye-off' : 'eye'" :size="auth ? 20 : 16" /></button>
     </div>
     <div v-if="maxLength != null && showCount" class="flare-input__count">
       {{ length }}/{{ maxLength }}
@@ -315,5 +323,56 @@ function onInput(e: Event) {
   font-size: var(--flare-size-font-size-sm);
   color: var(--flare-color-text-tertiary);
   margin-top: var(--flare-size-spacing-xs);
+}
+
+/* The auth shell supplies the responsive metrics. Other surfaces retain their normal controls. */
+.flare-auth-shell .flare-input .flare-input__field.is-single-line {
+  --auth-edge: var(--flare-color-auth-outline);
+  min-height: calc(var(--flare-size-layout-touch-target) + 2px);
+  padding: 0;
+  gap: 0;
+  background: var(--flare-color-bg-primary);
+  border: 1px solid var(--auth-edge);
+  border-radius: var(--flare-size-radius-card);
+  transition: none;
+}
+.flare-auth-shell .flare-input .flare-input__field.is-single-line:hover { --auth-edge: var(--flare-color-text-primary); }
+.flare-auth-shell .flare-input .flare-input__field.is-single-line:focus-within {
+  --auth-edge: var(--flare-color-border-selected);
+  box-shadow: 0 0 0 1px var(--auth-edge);
+}
+.flare-auth-shell .flare-input .flare-input__field.is-single-line.is-invalid { --auth-edge: var(--flare-color-error-text); }
+.flare-auth-shell .flare-input .flare-input__field.is-single-line > .flare-input__el {
+  box-sizing: border-box;
+  min-height: var(--flare-size-layout-touch-target);
+  font: inherit;
+  font-size: var(--auth-input-size);
+  line-height: 1.4;
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-2md);
+  border-radius: inherit;
+  letter-spacing: normal;
+  caret-color: var(--flare-color-primary-text);
+  scroll-margin-block: 2em;
+}
+.flare-auth-shell .flare-input .flare-input__field.is-single-line > .flare-input__el:not(:last-child) { padding-inline-end: var(--flare-size-spacing-3xs); }
+.flare-auth-shell .flare-input__el::placeholder { font-size: 1rem; opacity: 1; color: var(--flare-color-text-secondary); }
+.flare-auth-shell .flare-input__el::-ms-reveal { display: none; }
+.flare-auth-shell .flare-input__field.is-single-line .flare-input__reveal {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  min-width: var(--flare-size-layout-touch-target);
+  min-height: var(--flare-size-layout-touch-target);
+  color: var(--flare-color-text-secondary);
+  border-radius: inherit;
+}
+.flare-auth-shell .flare-input__field .flare-input__reveal:hover { background: var(--flare-color-bg-hover); color: var(--flare-color-primary-text); }
+.flare-auth-shell .flare-input__action { display: flex; min-width: 0; }
+@container auth (max-width: 20rem) {
+  .flare-input__field.has-code-action { flex-direction: column; }
+  .has-code-action .flare-input__action { width: 100%; justify-content: center; border-top: 1px solid var(--flare-color-auth-outline); }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .flare-auth-shell .flare-input .flare-input__field.is-single-line:focus-within { outline: 2px solid currentColor; }
 }
 </style>

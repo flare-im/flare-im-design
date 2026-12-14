@@ -26,13 +26,19 @@ final class ComposerActionPanelPagingTests: XCTestCase {
 
     @MainActor
     func testAPhonePagesAndADesktopScrolls() throws {
-        let phone = FlareComposerActionPanel(actions: actions(11))
+        let phone = FlareComposerActionPanel(actions: actions(13))
+        XCTAssertEqual(phone.rowCount, 2)
+        XCTAssertEqual(composerPanelPages(actions(17), rows: phone.rowCount, columns: 4).map(\.count), [8, 8, 1])
+        XCTAssertNoThrow(try phone.inspect().find(text: FlareStrings().composerToolsTitle))
         XCTAssertNoThrow(try phone.inspect().find(ViewType.GeometryReader.self))
         XCTAssertThrowsError(try phone.inspect().find(ViewType.ScrollView.self))
         let desktop = FlareComposerActionPanel(actions: actions(17), formFactor: .desktop)
+        XCTAssertEqual(desktop.rowCount, 3)
         XCTAssertNoThrow(try desktop.inspect().find(ViewType.ScrollView.self))
         XCTAssertThrowsError(try desktop.inspect().find(ViewType.GeometryReader.self))
         XCTAssertEqual(try desktop.inspect().findAll(ViewType.Button.self).count, 17)
+        XCTAssertEqual(try desktop.inspect().findAll(FlareIconTile.self).count, 17)
+        XCTAssertEqual(FlareComposerActionPanel.rowHeight, 81)
     }
 
     @MainActor

@@ -63,12 +63,8 @@ void main() {
         onUpdateName: reported.add,
       ),
     );
-    // The pencil beside the title renames (Vue: the name is written once).
-    await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is FlareIconButton && w.semanticLabel == _labels.editName,
-      ),
-    );
+    // The head only names the group: a manager renames from its row (R16).
+    await tester.tap(find.text(_labels.editName));
     await tester.pumpAndSettle();
     await tester.enterText(_field, 'New team');
     await tester.pump();
@@ -107,7 +103,16 @@ void main() {
         submitEdit: (kind, value) async => writes.add((kind, value)),
       ),
     );
+    // The announcement opens to read; a manager edits from its key (D12).
     await tester.tap(find.text(_labels.announcement));
+    await tester.pumpAndSettle();
+    expect(find.text('Ship on Friday'), findsNWidgets(2), reason: 'row + page');
+    await tester.tap(
+      find.widgetWithText(
+        FlareButton,
+        const FlareStrings().groupDetailEditAnnouncement,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(_field, 'Ship on Monday');
     await tester.pump();
@@ -124,6 +129,42 @@ void main() {
       (FlareGroupEditKind.announcement, 'Ship on Monday'),
       (FlareGroupEditKind.nickname, ''),
     ]);
+  });
+
+  testWidgets('a member reads the announcement, with no edit key (D12)', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const FlareGroupDetail(
+        model: FlareGroupDetailModel(
+          groupId: 'g1',
+          name: 'Team',
+          announcement: 'Ship on Friday',
+          memberCount: 1,
+          members: [FlareContact(id: 'me', name: 'Me')],
+          ownerId: 'owner',
+        ),
+      ),
+    );
+    final row = tester.widget<FlareSettingsRow>(
+      find.ancestor(
+        of: find.text(_labels.announcement),
+        matching: find.byType(FlareSettingsRow),
+      ),
+    );
+    expect(row.item.kind, FlareSettingKind.navigation, reason: 'its chevron');
+    await tester.tap(find.text(_labels.announcement));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlareBottomSheet), findsOneWidget);
+    expect(_field, findsNothing);
+    expect(
+      find.widgetWithText(
+        FlareButton,
+        const FlareStrings().groupDetailEditAnnouncement,
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('without submitEdit the prompt closes and the callback reports', (

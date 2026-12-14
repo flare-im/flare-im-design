@@ -13,9 +13,8 @@ import 'flare_icon.dart';
 IconData flareIconGlyph(String name) =>
     flareIconMap[flareIconNameOrFallback(name) ?? 'plugin']!;
 
-/// The glyph for an action's semantic icon name — the one map behind the
-/// conversation header's buttons and every `FlareActionMenu` row, so a name
-/// draws the same glyph wherever an action appears. The header's own names
+/// Default action glyphs used by the conversation header and menu rows.
+/// Anchored launchers use [flareLauncherIcon]. The header's own names
 /// (including the call and details ids it resolves when an action has no
 /// icon: `audioCall` → phone, `videoCall` → video, `addMember` → person-add,
 /// `details` → info) come first, then the kit vocabulary in [flareIconMap].
@@ -30,4 +29,32 @@ IconData? flareActionIcon(String? name) => switch (name) {
   'info' || 'details' => Icons.info_outline_rounded,
   'devices' => Icons.devices_outlined,
   _ => flareIconMap[name],
+};
+
+/// Outline variants from the kit's icon font for anchored launcher rows.
+/// All other action surfaces retain their registry glyphs.
+IconData? flareLauncherIcon(String? name) =>
+    _launcherGlyphs[name] ?? flareActionIcon(name);
+
+const _launcherGlyphs = {
+  'comment': IconData(
+    0xe002,
+    fontFamily: 'FlareKitIcons',
+    fontPackage: 'flare_im_design',
+  ),
+  'person-add': IconData(
+    0xe003,
+    fontFamily: 'FlareKitIcons',
+    fontPackage: 'flare_im_design',
+  ),
+  'people': IconData(
+    0xe004,
+    fontFamily: 'FlareKitIcons',
+    fontPackage: 'flare_im_design',
+  ),
+  'scan': IconData(
+    0xe005,
+    fontFamily: 'FlareKitIcons',
+    fontPackage: 'flare_im_design',
+  ),
 };

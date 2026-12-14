@@ -8,6 +8,14 @@ import XCTest
 final class PluginExperienceVectorsTests: XCTestCase {
     private let s = FlareStrings()
 
+    func testChoiceCardsStackAtPhoneAndNarrowWindowWidths() {
+        XCTAssertTrue(PluginExperienceRules.stacksChoices(width: nil))
+        XCTAssertTrue(PluginExperienceRules.stacksChoices(width: 390))
+        XCTAssertTrue(PluginExperienceRules.stacksChoices(width: 899))
+        XCTAssertFalse(PluginExperienceRules.stacksChoices(width: 900))
+        XCTAssertFalse(PluginExperienceRules.stacksChoices(width: 1360))
+    }
+
     private func spec(_ name: String) throws -> PluginJSONValue {
         var root = URL(fileURLWithPath: #filePath)
         for _ in 0..<5 { root.deleteLastPathComponent() }

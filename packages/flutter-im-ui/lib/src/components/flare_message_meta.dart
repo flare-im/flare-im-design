@@ -109,8 +109,8 @@ class FlareMessageMeta extends StatelessWidget {
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 2;
     final textStyle = TextStyle(
       color: color,
-      fontSize: FlareSizes.fontSizeXs,
-      height: FlareSizes.lineHeightTight,
+      fontSize: FlareSizes.fontSizeSm,
+      height: FlareSizes.lineHeightNormal,
     );
     // The lifecycle's projection outranks a bare status (FlareMessageStatus).
     final state = status == null && lifecycle == null

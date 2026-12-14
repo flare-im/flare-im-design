@@ -34,12 +34,12 @@ void main() {
     };
 
     expect(labels(group), {
-      'search': '搜索消息',
+      'search': '查找聊天记录',
       'audioCall': '发起语音通话',
       'videoCall': '发起视频通话',
       'addMember': '添加成员',
       'share': '分享会话',
-      'details': '会话详情',
+      'details': '聊天详情',
     });
     expect(labels(direct).keys, [
       'search',
@@ -87,15 +87,15 @@ void main() {
           identity: FlareConversationIdentity(
             id: 'd',
             title: 'Ann',
-            presence: FlarePresence.busy,
-            // A member count belongs to groups; a direct chat shows presence.
+            // A member count belongs to groups; a direct chat shows its
+            // title alone, no presence (H6).
             memberCount: 2,
           ),
         ),
       ),
     );
-    expect(find.text(_strings.presenceBusy), findsOneWidget);
-    expect(find.text('busy'), findsNothing);
+    expect(find.text(_strings.conversationHeaderMemberCount(2)), findsNothing);
+    expect(find.text(_strings.presenceOnline), findsNothing);
   });
 
   group('overflow', () {

@@ -11,22 +11,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * The identity row opens the editor. The QR control is its sibling and has its own TalkBack label.
@@ -50,20 +50,26 @@ fun ProfilePanel(
     sidebar: Boolean = false,
     current: String? = null,
     page: FlareMePage? = null,
+    /** Replaces only the identity area while loading or retrying a failed profile. */
+    identity: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val groups = if (page == null) profilePanelGroups(sections, entries, flareStrings()) else buildList {
         if (page.records.isNotEmpty()) add(SettingsSection(items = page.records))
         page.settings?.let { add(SettingsSection(items = listOf(it))) }
     }
-    Column(if (sidebar) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
-        ProfileIdentity(
+    Column(if (sidebar) modifier.fillMaxSize() else modifier.fillMaxWidth()) {
+        if (identity != null) identity() else ProfileIdentity(
             user, onEdit, onQr, identityActionLabel, sidebar,
-            isMePage = page != null, signaturePlaceholder = signaturePlaceholder,
+            signaturePlaceholder,
         )
         Column(if (sidebar) Modifier.weight(1f).verticalScroll(rememberScrollState()) else Modifier) {
-            page?.services?.let { MeServicesPanel(it, current, onEntry) }
+            page?.services?.let {
+                ProfileBand()
+                MeServicesPanel(it, current, onEntry)
+            }
             groups.forEach { group ->
-                if (group.items.isNotEmpty()) ProfileGroup(group, sidebar, current, onEntry, onToggle)
+                if (group.items.isNotEmpty()) ProfileGroup(group, current, onEntry, onToggle)
             }
         }
     }
@@ -80,11 +86,10 @@ private fun ProfileIdentity(
     onQr: (() -> Unit)?,
     identityActionLabel: String?,
     sidebar: Boolean,
-    isMePage: Boolean,
     signaturePlaceholder: String?,
 ) {
     val colors = flareColors()
-    val app = LocalFlareAppStrings.current
+    val wide = sidebar || !meIdentityShowsAvatar(LocalFlareShellResponsiveMode.current)
     val editLabel = identityActionLabel?.takeIf { it.isNotBlank() } ?: flareStrings().profilePanelEditProfile(user.name)
     val edit = if (onEdit == null) Modifier else Modifier
         .navigationFocusRing()
@@ -92,11 +97,17 @@ private fun ProfileIdentity(
         .semantics { contentDescription = editLabel }
     Row(Modifier.fillMaxWidth().background(colors.bgPrimary), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).then(edit).padding(FlareSizes.spacingMd).heightIn(min = FlareSizes.touchTarget),
+            Modifier.weight(1f).then(edit)
+                .padding(
+                    start = pageInset, end = FlareSizes.spacingSm,
+                    top = if (wide) FlareSizes.spacingSm else FlareSizes.spacingLg,
+                    bottom = if (wide) FlareSizes.spacingMd else FlareSizes.spacingXl,
+                )
+                .heightIn(min = FlareSizes.touchTargetMin),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+            horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2md),
         ) {
-            if (!isMePage || meIdentityShowsAvatar(LocalFlareShellResponsiveMode.current)) {
+            if (!wide) {
                 Box(Modifier.clearAndSetSemantics {}) {
                     Avatar(
                         userId = user.id, displayName = user.name, avatarUrl = user.avatarUrl,
@@ -104,82 +115,95 @@ private fun ProfileIdentity(
                     )
                 }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing3xs)) {
+            Column(Modifier.weight(1f)) {
                 Text(
-                    user.name, color = colors.textPrimary, fontWeight = FontWeight.SemiBold,
-                    fontSize = if (sidebar) FlareSizes.fontSizeLg else FlareSizes.fontSize3xl,
+                    user.name, color = colors.textPrimary, fontWeight = FontWeight.Bold,
+                    fontSize = if (wide) FlareTextRoles.SubPageTitleMobile.fontSize else FlareSizes.fontSize5xl,
+                    lineHeight = (if (wide) FlareTextRoles.SubPageTitleMobile.fontSize else FlareSizes.fontSize5xl) * FlareSizes.lineHeightSnug,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = if (onEdit != null) Modifier.clearAndSetSemantics {} else Modifier,
                 )
-                app.profileAccountLabel(user)?.let {
-                    Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
+                flareStrings().profileAccountLabel(user.flareId)?.let {
+                    val size = if (wide) FlareSizes.fontSizeMd else FlareSizes.fontSizeLg
+                    Text(it, color = colors.textSecondary, fontSize = size, lineHeight = size * FlareSizes.lineHeightNormal,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = FlareSizes.spacing3xs))
                 }
-                if (!isMePage) ProfileSignature(user.signature, signaturePlaceholder)
+                profileSignatureLine(wide, user.signature, signaturePlaceholder)?.let { line ->
+                    Text(
+                        line, color = if (user.signature.isNullOrBlank()) colors.textTertiary else colors.textSecondary,
+                        fontSize = FlareSizes.fontSizeMd, lineHeight = FlareSizes.fontSizeMd * FlareSizes.lineHeightNormal,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = FlareSizes.spacing2xs),
+                    )
+                }
             }
-            if (onEdit != null) FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = colors.textTertiary)
         }
         if (onQr != null) {
+            val hit = pageIconSize(phone = !wide)
             FlareIconControl(
-                label = app.meMyQrCode, onClick = onQr, minSize = FlareSizes.touchTarget,
-                modifier = Modifier.padding(end = FlareSizes.spacingSm).navigationFocusRing(),
-            ) { FlareIcon("qr", size = FlareSizes.iconSizeLg) }
+                label = flareStrings().myQrCode, onClick = onQr, minSize = hit.height,
+                shape = RoundedCornerShape(FlareSizes.radiusMd),
+                modifier = Modifier.width(hit.width).navigationFocusRing(),
+            ) { FlareIcon("qr", size = FlareSizes.iconSizeMd, tint = colors.textPrimary) }
         }
+        Spacer(Modifier.width(FlareSizes.spacingXs))
     }
 }
 
 /** Missing public handles leave the line empty. The internal [UserProfile.id] is never a label. */
-internal fun FlareAppStrings.profileAccountLabel(user: UserProfile): String? =
-    user.flareId?.trim()?.takeIf { it.isNotEmpty() }?.let { addFriendAccountLabel(it) }
+fun FlareStrings.profileAccountLabel(flareId: String?): String? =
+    flareId?.trim()?.takeIf { it.isNotEmpty() }?.let { "$contactDetailFlareId · $it" }
+
+/** A read-only overview in the wide detail column. Both editing routes use the host's draft editor. */
+@Composable
+fun ProfileOverview(user: UserProfile, onEdit: () -> Unit) {
+    val app = LocalFlareAppStrings.current
+    val colors = flareColors()
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacing2xl, horizontal = pageInset),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXl),
+    ) {
+        Avatar(user.id, user.name, size = 112.dp, avatarUrl = user.avatarUrl)
+        Column(Modifier.weight(1f)) {
+            Text(user.name, fontSize = FlareSizes.fontSize5xl, color = colors.textPrimary, fontWeight = FontWeight.Bold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = FlareSizes.fontSize5xl * FlareSizes.lineHeightSnug)
+            flareStrings().profileAccountLabel(user.flareId)?.let {
+                Text(it, fontSize = FlareSizes.fontSizeLg, color = colors.textSecondary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, lineHeight = FlareSizes.fontSizeLg * FlareSizes.lineHeightNormal)
+            }
+            Spacer(Modifier.height(FlareSizes.spacingMd))
+            Button(label = app.meEditProfile, icon = "pencil-line", onClick = onEdit)
+        }
+    }
+    Box(Modifier.padding(horizontal = pageInset)) { FlareHairline() }
+    Spacer(Modifier.height(FlareSizes.spacingXl))
+    SettingsHeading(app.mePersonalInfo)
+    SettingsRow(
+        SettingsItem("signature", app.profileBio, icon = "quote", detail = user.signature?.trim()?.takeIf { it.isNotEmpty() }),
+        onSelect = { onEdit() },
+    )
+}
+
+/** Phone profiles have a signature even when the page model supplies their menu. Sidebars omit it. */
+internal fun profileSignatureLine(sidebar: Boolean, signature: String?, placeholder: String?): String? =
+    if (sidebar) null else signature?.takeIf { it.isNotBlank() } ?: placeholder?.takeIf { it.isNotBlank() }
 
 @Composable
-private fun ProfileSignature(signature: String?, placeholder: String?) {
-    val bio = signature?.takeIf { it.isNotBlank() }
-    val line = bio ?: placeholder
-    if (!line.isNullOrBlank()) {
-        val colors = flareColors()
-        Text(line, color = if (bio == null) colors.textTertiary else colors.textSecondary, fontSize = FlareSizes.fontSizeMd)
-    }
+private fun ProfileBand() {
+    SettingsBand()
+    Spacer(Modifier.height(FlareSizes.spacingXs))
 }
 
 @Composable
 private fun ProfileGroup(
     group: SettingsSection,
-    sidebar: Boolean,
     current: String?,
     onEntry: ((SettingsItem) -> Unit)?,
     onToggle: ((SettingsItem, Boolean) -> Unit)?,
 ) {
-    val colors = flareColors()
-    if (!group.title.isNullOrEmpty()) {
-        Text(
-            group.title, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(
-                start = FlareSizes.spacingLg, end = FlareSizes.spacingLg,
-                top = FlareSizes.spacingMd, bottom = FlareSizes.spacingSm,
-            ),
-        )
-    }
-    Spacer(Modifier.size(FlareSizes.spacingSm))
-    if (sidebar) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingSm),
-            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing3xs),
-        ) {
-            group.items.forEach { item ->
-                val marked = item.key == current
-                Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(FlareSizes.radiusMd)).drawBehind {
-                        if (marked) drawRect(colors.borderSelected, size = Size(FlareSizes.spacing3xs.toPx(), size.height))
-                    },
-                ) { SettingsRow(item, onToggle, onEntry, current = marked) }
-            }
-        }
-    } else {
-        FlareGroupedCard {
-            group.items.forEachIndexed { index, item ->
-                if (index > 0) FlareGroupedCardDivider()
-                SettingsRow(item, onToggle, onEntry, current = item.key == current)
-            }
-        }
+    if (group.separated) ProfileBand()
+    group.title?.let { SettingsHeading(it) }
+    FlareGroupedCard {
+        group.items.forEach { item -> SettingsRow(item, onToggle, onEntry, current = item.key == current) }
     }
 }
 

@@ -65,11 +65,11 @@ final class ContactCardTests: XCTestCase {
     func testAvatarRejectsLocalFilesAndUsesTheCardSize() throws {
         for path in ["file:///private/a.jpg", "cache/pic", "http:80", "data:image/png;base64,AAAA"] {
             let card = ContactMessageView(name: "Ann", avatarUrl: path)
-            XCTAssertThrowsError(try card.inspect().find(ViewType.AsyncImage.self))
+            XCTAssertNil(try card.inspect().find(AvatarView.self).actualView().photoURL)
         }
         let card = ContactMessageView(name: "Ann", avatarUrl: "https://cdn.example.com/a.jpg")
         let avatar = try card.inspect().find(AvatarView.self)
-        XCTAssertNoThrow(try avatar.find(ViewType.AsyncImage.self))
+        XCTAssertEqual(try avatar.actualView().photoURL, URL(string: "https://cdn.example.com/a.jpg"))
         XCTAssertEqual(try avatar.zStack().fixedFrame().width, FlareSizes.componentPersonalCardAvatarSize)
         XCTAssertEqual(try avatar.zStack().fixedFrame().height, FlareSizes.componentPersonalCardAvatarSize)
     }

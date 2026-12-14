@@ -8,7 +8,6 @@
     "normal"
   ],
   "mutedUnread": "neutral-count-unless-mentioned",
-  "titleEmphasis": "strong-when-unread-unless-muted-without-mention",
   "cases": [
     {
       "id": "state-0",
@@ -20,8 +19,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "normal",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-1",
@@ -33,8 +31,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-2",
@@ -46,8 +43,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-3",
@@ -59,8 +55,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-4",
@@ -72,8 +67,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-5",
@@ -85,8 +79,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-6",
@@ -98,8 +91,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-7",
@@ -111,8 +103,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-8",
@@ -124,8 +115,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "mention",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-9",
@@ -137,8 +127,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-10",
@@ -150,8 +139,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-11",
@@ -163,8 +151,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-12",
@@ -176,8 +163,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-13",
@@ -189,8 +175,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-14",
@@ -202,8 +187,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-15",
@@ -215,8 +199,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-16",
@@ -228,8 +211,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "normal",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-17",
@@ -241,8 +223,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-18",
@@ -254,8 +235,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-19",
@@ -267,8 +247,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-20",
@@ -280,8 +259,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-21",
@@ -293,8 +271,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-22",
@@ -306,8 +283,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-23",
@@ -319,8 +295,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-24",
@@ -332,8 +307,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "mention",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-25",
@@ -345,8 +319,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-26",
@@ -358,8 +331,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-27",
@@ -371,8 +343,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-28",
@@ -384,8 +355,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-29",
@@ -397,8 +367,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-30",
@@ -410,8 +379,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-31",
@@ -423,8 +391,7 @@
       "muted": false,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-32",
@@ -436,8 +403,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "normal",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-33",
@@ -449,8 +415,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-34",
@@ -462,8 +427,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-35",
@@ -475,8 +439,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-36",
@@ -488,8 +451,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-37",
@@ -501,8 +463,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-38",
@@ -514,8 +475,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-39",
@@ -527,8 +487,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-40",
@@ -540,8 +499,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "mention",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-41",
@@ -553,8 +511,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-42",
@@ -566,8 +523,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-43",
@@ -579,8 +535,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-44",
@@ -592,8 +547,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-45",
@@ -605,8 +559,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-46",
@@ -618,8 +571,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-47",
@@ -631,8 +583,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-48",
@@ -644,8 +595,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "normal",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-49",
@@ -657,8 +607,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-50",
@@ -670,8 +619,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-51",
@@ -683,8 +631,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-52",
@@ -696,8 +643,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-53",
@@ -709,8 +655,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-54",
@@ -722,8 +667,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-55",
@@ -735,8 +679,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "state-56",
@@ -748,8 +691,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "mention",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-57",
@@ -761,8 +703,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-58",
@@ -774,8 +715,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-59",
@@ -787,8 +727,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-60",
@@ -800,8 +739,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "typing",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-61",
@@ -813,8 +751,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-62",
@@ -826,8 +763,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "draft",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "state-63",
@@ -839,8 +775,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "failed",
-      "expectedUnread": "12",
-      "expectedEmphasis": "strong"
+      "expectedUnread": "12"
     },
     {
       "id": "unread--1",
@@ -852,8 +787,7 @@
       "muted": true,
       "unreadCount": -1,
       "expectedKind": "normal",
-      "expectedUnread": "0",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "0"
     },
     {
       "id": "unread-0",
@@ -865,8 +799,7 @@
       "muted": true,
       "unreadCount": 0,
       "expectedKind": "normal",
-      "expectedUnread": "0",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "0"
     },
     {
       "id": "unread-1",
@@ -878,8 +811,7 @@
       "muted": true,
       "unreadCount": 1,
       "expectedKind": "normal",
-      "expectedUnread": "1",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "1"
     },
     {
       "id": "unread-12",
@@ -891,8 +823,7 @@
       "muted": true,
       "unreadCount": 12,
       "expectedKind": "normal",
-      "expectedUnread": "12",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "12"
     },
     {
       "id": "unread-99",
@@ -904,8 +835,7 @@
       "muted": true,
       "unreadCount": 99,
       "expectedKind": "normal",
-      "expectedUnread": "99",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "99"
     },
     {
       "id": "unread-100",
@@ -917,8 +847,7 @@
       "muted": true,
       "unreadCount": 100,
       "expectedKind": "normal",
-      "expectedUnread": "100",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "100"
     },
     {
       "id": "unread-999",
@@ -930,8 +859,7 @@
       "muted": true,
       "unreadCount": 999,
       "expectedKind": "normal",
-      "expectedUnread": "999",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "999"
     },
     {
       "id": "unread-1000",
@@ -943,8 +871,7 @@
       "muted": true,
       "unreadCount": 1000,
       "expectedKind": "normal",
-      "expectedUnread": "999+",
-      "expectedEmphasis": "quiet"
+      "expectedUnread": "999+"
     }
   ]
 }

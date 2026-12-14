@@ -6,7 +6,10 @@ public struct NavigationBadgeView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
 
-    public init(badge: FlareApplicationNavigationBadge) {
+    private let surround: Color?
+
+    public init(badge: FlareApplicationNavigationBadge, surround: Color? = nil) {
+        self.surround = surround
         self.badge = badge
     }
 
@@ -17,11 +20,13 @@ public struct NavigationBadgeView: View {
                 .frame(width: FlareSizes.spacingSm, height: FlareSizes.spacingSm)
         } else {
             Text(badge.kind == .mention ? (badge.label ?? "@") : flareCountBadgeText(count: badge.count, more: badge.more))
-                .font(.system(size: FlareSizes.fontSizeXs))
+                .font(.system(size: surround == nil ? FlareSizes.fontSizeSm : FlareSizes.fontSizeXs, weight: .semibold))
+                .monospacedDigit()
                 .foregroundColor(.white)
-                .padding(.horizontal, FlareSizes.spacingXs)
-                .frame(minWidth: FlareSizes.spacingSm, minHeight: FlareSizes.spacingSm)
+                .padding(.horizontal, surround == nil ? 5 : 6)
+                .frame(minWidth: surround == nil ? 18 : 20, minHeight: surround == nil ? 18 : 20)
                 .background(Capsule().fill(colors.error))
+                .overlay(Capsule().strokeBorder(surround ?? .clear, lineWidth: 2))
                 .fixedSize()
         }
     }

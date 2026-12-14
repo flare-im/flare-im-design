@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../models/directory_data.dart';
 import '../models/group_management.dart';
+import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
@@ -14,20 +15,20 @@ import 'flare_checkbox.dart';
 import 'flare_contact_list.dart';
 import 'flare_empty_state.dart';
 import 'flare_group_member_grid.dart';
-import 'flare_icon_button.dart';
 import 'flare_qr_card.dart';
 import 'flare_radio_group.dart';
 import 'flare_scene_panels.dart';
 import 'flare_search_bar.dart';
+import 'flare_section_title.dart';
 import 'flare_settings_list.dart';
-import 'flare_screen.dart';
 
 part 'flare_group_detail_settings.dart';
 part 'flare_group_detail_sheets.dart';
 
-/// Group detail / management — hero, member grid and Feishu-style settings:
-/// 群信息 / 我在本群 / 群管理 / 群权限, plus member actions, join-request
-/// approval, invite picker, join policy and invite link. Purely presentational —
+/// Group detail / management — name label, member grid and flat settings
+/// rows with no group headings (info, my settings, management, permissions),
+/// plus member actions, join-request approval, invite picker, join policy and
+/// invite link. Purely presentational —
 /// it renders [model] and raises intents; the host performs the im.group.*
 /// writes and refreshes the model. It owns its editing sheets and dialogs, and
 /// reuses [FlareGroupMemberGrid].
@@ -94,6 +95,7 @@ class FlareGroupDetail extends StatefulWidget {
     this.onInviteMembers,
     this.onSearchMembers,
     this.onLeave,
+    this.onSearchHistory,
     this.extraActions = const [],
     this.onExtraAction,
     this.afterInfo,
@@ -160,6 +162,10 @@ class FlareGroupDetail extends StatefulWidget {
   /// its local filter over [FlareGroupDetailModel.members].
   final Future<List<FlareContact>> Function(String keyword)? onSearchMembers;
   final VoidCallback? onLeave;
+
+  /// Opens a search of this chat's history: the 查找聊天记录 row after 群公告
+  /// (I6), drawn only when the host handles it.
+  final VoidCallback? onSearchHistory;
 
   /// Host actions the kit cannot know about (report, an admin tool), drawn above leaving the
   /// group; the kit reports the id back and nothing else (FR-046).
@@ -291,40 +297,9 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
         );
     final content = ListView(
       children: [
-        // Hero: the avatar beside the name; a manager renames from the name
-        // or the pencil beside it (Vue `__hero`).
-        Padding(
-          // In a detail pane the screen owns the gutter (Vue `.is-detail`).
-          padding: FlareScreen.detailOf(context)
-              ? const EdgeInsets.only(bottom: FlareSizes.spacingMd)
-              : const EdgeInsets.all(FlareSizes.spacingMd),
-          child: Row(
-            children: [
-              FlareAvatar(
-                userId: m.groupId,
-                displayName: name,
-                avatarUrl: m.avatarUrl,
-                size: 52,
-              ),
-              const SizedBox(width: FlareSizes.spacingMd),
-              Flexible(
-                child: _titleText(
-                  name,
-                  colors,
-                  _can(FlareGroupManagementEntry.editName) ? _editName : null,
-                ),
-              ),
-              if (_can(FlareGroupManagementEntry.editName))
-                FlareIconButton(
-                  icon: 'edit',
-                  semanticLabel: _l._editName ?? _strings.groupDetailEditName,
-                  tintColor: colors.textTertiary,
-                  onPressed: _editName,
-                ),
-            ],
-          ),
-        ),
-
+        // Flat on both widths: the member head is the group's name at 13/500
+        // alone, no count, chevron or 群成员 title (R7, R16); it opens the
+        // roster. A manager renames from the 修改群名称 row.
         FlareGroupMemberGrid(
           // A preview: a 500-member group does not draw 500 avatars here.
           members: m.members
@@ -335,15 +310,8 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
               )
               .toList(),
           total: m.memberCount,
-          title: _l.members == const FlareGroupDetailLabels().members
-              ? FlareStrings.of(context).groupMembers
-              : _l.members,
-          memberCountText:
-              _l.memberCount == FlareGroupDetailLabels._defaultMemberCount
-              ? null
-              : _l.memberCount,
-          ownerId: m.ownerId,
-          adminIds: m.adminIds,
+          title: name,
+          memberCountText: (_) => '',
           showAdd: _can(FlareGroupManagementEntry.inviteMembers),
           onSelect: _onMemberSelect,
           onAddMember: _openInvite,
@@ -351,16 +319,16 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
         ),
 
         // The host's slot follows the group information section (the first),
-        // inset like the section cards; without it the list stays one piece.
+        // at the rows' inset; without it the list stays one piece.
         if (afterInfo == null)
           settings(sections)
         else ...[
           settings(sections.take(1).toList()),
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              FlareSizes.spacingMd,
+              flarePageInset,
               0,
-              FlareSizes.spacingMd,
+              flarePageInset,
               FlareSizes.spacingSm,
             ),
             child: afterInfo,
@@ -369,8 +337,8 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
         ],
 
         // The page's own actions close it as rows, like signing out in Me:
-        // leaving (or dissolving) last and in red, not large filled buttons
-        // (HIG menus: destructive items last; Vue `__foot`).
+        // the host's rows with their glyphs, then a band and leaving (or
+        // dissolving) as centred red text (D12; HIG: destructive items last).
         FlareSettingsList(
           sections: [
             FlareSettingsSection(
@@ -379,9 +347,14 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
                   FlareSettingsItem(
                     key: '$_extraPrefix${action.id}',
                     label: action.label,
+                    icon: action.icon,
                     kind: FlareSettingKind.action,
                     danger: action.danger,
                   ),
+              ],
+            ),
+            FlareSettingsSection(
+              items: [
                 FlareSettingsItem(
                   key: _leaveKey,
                   label: _can(FlareGroupManagementEntry.dissolve)
@@ -389,6 +362,7 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
                       : _l.leave,
                   kind: FlareSettingKind.action,
                   danger: true,
+                  centered: true,
                 ),
               ],
             ),
@@ -408,11 +382,11 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
 
         if (footer != null)
           Padding(
-            // Lined up with the section cards above it.
-            padding: EdgeInsets.fromLTRB(
-              FlareScreen.detailOf(context) ? 0 : FlareSizes.spacingMd,
+            // Lined up with the rows above it.
+            padding: const EdgeInsets.fromLTRB(
+              flarePageInset,
               0,
-              FlareScreen.detailOf(context) ? 0 : FlareSizes.spacingMd,
+              flarePageInset,
               FlareSizes.spacingLg,
             ),
             child: footer,
@@ -429,7 +403,7 @@ class _FlareGroupDetailState extends State<FlareGroupDetail> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: FlareSizes.spacingMd,
+                horizontal: flarePageInset,
                 vertical: FlareSizes.spacingSm,
               ),
               child: FlareButton(
@@ -457,19 +431,15 @@ enum FlareGroupEditKind { name, announcement, nickname }
 class FlareGroupDetailLabels {
   const FlareGroupDetailLabels({
     this.groupFallback = '群聊',
-    this.info = '群信息',
     String? name,
     this.announcement = '群公告',
-    this.members = '群成员',
     this.notSet = '未设置',
-    this.myInGroup = '我在本群',
     this.myNickname = '我的群昵称',
     this.myRemarkName = '群备注',
     this.remarkNamePlaceholder = '仅自己可见，留空清除',
     String? nicknamePlaceholder,
     this.muteNotif = '消息免打扰',
     this.pinGroup = '置顶该群',
-    this.manage = '群管理',
     // The component recognizes this legacy const default and resolves the
     // environment string, so a FlareStringsScope still localizes the row.
     this.discoverable = FlareStrings.groupDetailDiscoverableDefault,
@@ -483,7 +453,6 @@ class FlareGroupDetailLabels {
     String? inviteLinkHint,
     String? copyCode,
     String? cannotGenerate,
-    this.perms = '群权限',
     this.onlyAdminAtAll = '仅管理员可@全体成员',
     this.onlyAdminPin = '仅管理员可置顶消息',
     this.shareCard = '允许分享群名片',
@@ -510,7 +479,6 @@ class FlareGroupDetailLabels {
     String? noRequests,
     String? unavailable,
     String? unavailableHint,
-    this.memberCount = _defaultMemberCount,
     this.inviteConfirm = _defaultInviteConfirm,
     String Function(String name)? transferConfirm,
   }) : _name = name,
@@ -530,13 +498,10 @@ class FlareGroupDetailLabels {
        _transferConfirm = transferConfirm;
 
   final String groupFallback;
-  final String info;
   final String? _name;
   String get name => _name ?? const FlareStrings().groupDetailName;
   final String announcement;
-  final String members;
   final String notSet;
-  final String myInGroup;
   final String myNickname;
   final String myRemarkName;
   final String remarkNamePlaceholder;
@@ -546,7 +511,6 @@ class FlareGroupDetailLabels {
       const FlareStrings().groupDetailNicknamePlaceholder;
   final String muteNotif;
   final String pinGroup;
-  final String manage;
   final String discoverable;
   final String joinMode;
   final String joinOpen;
@@ -563,7 +527,6 @@ class FlareGroupDetailLabels {
   final String? _cannotGenerate;
   String get cannotGenerate =>
       _cannotGenerate ?? const FlareStrings().groupDetailCannotGenerate;
-  final String perms;
   final String onlyAdminAtAll;
   final String onlyAdminPin;
   final String shareCard;
@@ -605,9 +568,6 @@ class FlareGroupDetailLabels {
   String get unavailableHint =>
       _unavailableHint ?? const FlareStrings().groupDetailUnavailableHint;
 
-  /// e.g. `(3) => '3 位成员'`.
-  final String Function(int count) memberCount;
-
   /// e.g. `(2) => '邀请 (2)'`.
   final String Function(int count) inviteConfirm;
 
@@ -616,6 +576,5 @@ class FlareGroupDetailLabels {
   String Function(String name) get transferConfirm =>
       _transferConfirm ?? const FlareStrings().groupDetailTransferConfirm;
 
-  static String _defaultMemberCount(int count) => '$count 位成员';
   static String _defaultInviteConfirm(int count) => '邀请 ($count)';
 }

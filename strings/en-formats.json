@@ -969,7 +969,9 @@
       "en": "Invite (3)",
       "zh": "邀请 (3)",
       "kits": [
-        "flutter"
+        "android",
+        "flutter",
+        "ios"
       ]
     },
     {

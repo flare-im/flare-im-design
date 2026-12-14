@@ -7,7 +7,7 @@ import { actionMenuEntries, type FlareActionItem } from "../../shared/contracts/
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
 import { afterEach, describe, expect, it } from "vitest";
 import fixture from "../../../../../spec/conversation-state-vectors.json";
-import { conversationPreviewKind, conversationTitleEmphasis, conversationUnreadLabel } from "../../shared/contracts/conversation-presentation";
+import { conversationPreviewKind, conversationUnreadLabel } from "../../shared/contracts/conversation-presentation";
 import FlareConversationRow from "./FlareConversationRow.vue";
 import FlareConversationList from "./FlareConversationList.vue";
 
@@ -24,18 +24,25 @@ describe("canonical conversation state combinations", () => {
   for (const vector of vectors) it(vector.id, () => {
     expect(conversationPreviewKind(vector)).toBe(vector.expectedKind);
     expect(conversationUnreadLabel(vector.unreadCount)).toBe(vector.expectedUnread);
-    expect(conversationTitleEmphasis(vector)).toBe(vector.expectedEmphasis);
   });
-  it("bolds the title only when the row needs attention", () => {
-    const quiet = mountKit(FlareConversationRow, { item: { id: "quiet", muted: true, unreadCount: 3 } });
-    expect(quiet.get(".im-conv-item").classes()).not.toContain("im-conv-item--strong");
-    expect(quiet.find(".im-conv-item__mention").exists()).toBe(false);
+  it("says a mention as a preview prefix and draws one mark, do-not-disturb over pinned", () => {
+    const quiet = mountKit(FlareConversationRow, { item: { id: "quiet", muted: true, pinned: true, unreadCount: 3 } });
+    expect(quiet.find(".im-conv-item__prefix").exists()).toBe(false);
+    expect(quiet.findAll(".im-conv-item__marks .n-icon")).toHaveLength(1);
     const mention = mountKit(FlareConversationRow, { item: { id: "mention", muted: true, mentioned: true, unreadCount: 3 } });
-    expect(mention.get(".im-conv-item").classes()).toContain("im-conv-item--strong");
-    expect(mention.get(".im-conv-item__mention").text()).toBe("@Me");
+    expect(mention.get(".im-conv-item__prefix").text()).toBe("[@you]");
     expect(mention.get(".im-conv-item__unread-pill").text()).toBe("3");
-    const read = mountKit(FlareConversationRow, { item: { id: "read", mentioned: true } });
-    expect(read.get(".im-conv-item").classes()).not.toContain("im-conv-item--strong");
+    const draft = mountKit(FlareConversationRow, { item: { id: "draft", mentioned: true, draft: "WIP" } });
+    expect(draft.get(".im-conv-item__prefix").classes()).toContain("is-draft");
+  });
+
+  it("offers the row menu from a hover key on wide layouts", async () => {
+    const bare = mountKit(FlareConversationRow, { item: { id: "bare" } });
+    expect(bare.find(".im-conv-item__more").exists()).toBe(false);
+    const row = mountKit(FlareConversationRow, { item: { id: "ivy", displayName: "Ivy" }, capabilities: { pin: true } });
+    await row.get(".im-conv-item__more").trigger("click");
+    await nextTick(); await nextTick();
+    expect(row.findComponent(FlareActionMenu).exists()).toBe(true);
   });
   it("normalizes invalid counts and respects formatted time", () => {
     expect(conversationUnreadLabel(NaN)).toBe("0");
@@ -46,6 +53,13 @@ describe("canonical conversation state combinations", () => {
     expect(row.get(".im-conv-item").attributes("data-preview-kind")).toBe("draft");
     expect(row.findAll(".im-conv-item__tag")).toHaveLength(0);
     expect(row.get("button").attributes("aria-label")).toContain("1200");
+  });
+  it("fits a cross-year date in the time slot and keeps the full year for speech and hover", () => {
+    const row = mountKit(FlareConversationRow, { item: { id: "dated", updatedAt: new Date(2020, 11, 31).getTime() } });
+    const time = row.get(".im-conv-item__time");
+    expect(time.text()).toBe("12/31/20");
+    expect(time.attributes("title")).toBe("12/31/2020");
+    expect(row.get("button").attributes("aria-label")).toContain("12/31/2020");
   });
   it("provides canonical rows by default in host order", async () => {
     const list = mountKit(FlareConversationList, {

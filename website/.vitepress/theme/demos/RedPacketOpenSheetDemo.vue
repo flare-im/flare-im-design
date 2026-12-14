@@ -47,5 +47,5 @@ function claim() {
   </DemoStage>
 </template>
 <style scoped>
-.row { display: flex; flex-wrap: wrap; gap: var(--flare-size-spacing-sm); }
+.row { display: flex; flex-wrap: wrap; gap: var(--flare-size-spacing-md) var(--flare-size-spacing-sm); }
 </style>

@@ -95,7 +95,7 @@ describe("MessageList image gallery", () => {
     };
     await swipe(-30, 0);
     expect(position()).toBe("1 / 3");
-    await swipe(-90, 120);
+    await swipe(-70, -120);
     expect(position()).toBe("1 / 3");
     await swipe(-90, 10);
     expect(position()).toBe("2 / 3");
@@ -114,6 +114,13 @@ describe("MessageList image gallery", () => {
     expect(shownSrc()).toBe("https://cdn.example/1.jpg");
     expect(modal()?.querySelector(".image-preview-modal__position")).toBeNull();
     expect(modal()?.querySelector(".image-preview-modal__page")).toBeNull();
+    const viewport = modal()!.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
+    viewport.dispatchEvent(new PointerEvent("pointerdown", { clientY: 100, bubbles: true }));
+    viewport.dispatchEvent(new PointerEvent("pointermove", { clientY: 300, bubbles: true }));
+    viewport.dispatchEvent(new PointerEvent("pointerup", { clientY: 300, bubbles: true }));
+    await flushPromises();
+    expect(modal()).toBeNull();
+    expect(host.find("button.fm-img").exists()).toBe(true);
     host.unmount();
   });
 

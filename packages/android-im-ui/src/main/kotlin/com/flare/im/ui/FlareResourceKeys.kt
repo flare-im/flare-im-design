@@ -65,6 +65,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "noMatchingMembers",
     "quickPhrases",
     "typing",
+    "unreadDivider",
     "sendMessage",
     "groupCall",
     "forwardTo",
@@ -122,6 +123,8 @@ internal val flareStringKeys: Set<String> = setOf(
     "hideOriginal",
     "showOriginal",
     "scanToAddMe",
+    "chatPickCallInvitees",
+    "qrCardHint",
     "qrCardUnavailable",
     "cancel",
     "releaseToCancel",
@@ -162,6 +165,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "recent",
     "searchEmoji",
     "emojiRecent",
+    "emojiAll",
+    "emojiPanelCollapse",
+    "emojiSearchResults",
     "stickerTapToSend",
     "noMatchingEmoji",
     "emptyStickerPack",
@@ -323,6 +329,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "composerImage",
     "composerRichText",
     "composerMore",
+    "composerToolsTitle",
     "composerExpandInput",
     "composerCollapseInput",
     "composerFormatBold",
@@ -366,7 +373,6 @@ internal val flareStringKeys: Set<String> = setOf(
     "inlineVoiceComposerDiscard",
     "inlineVoiceComposerSendFailed",
     "emojiStickerPickerEmoji",
-    "emojiStickerPickerAll",
     "emojiStickerPickerLoading",
     "groupPermissionMatrixTitle",
     "groupPermissionMatrixReadOnlyHint",
@@ -719,9 +725,6 @@ internal val flareStringKeys: Set<String> = setOf(
     "listRefreshRefreshing",
     "groupDetailMyRemarkName",
     "groupDetailRemarkPlaceholder",
-    "recentSearchesTitle",
-    "recentSearchesClear",
-    "recentSearchesClearLabel",
     "searchEmpty",
     "searchEmptyHint",
     "searchSearching",
@@ -780,6 +783,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "accessDiagnosticsNoLines",
     "accessDiagnosticsRefresh",
     "accessDiagnosticsExport",
+    "accessDiagnosticsExportHint",
+    "accessDiagnosticsReadFailed",
+    "accessDiagnosticsUnpinFailed",
     "accessDiagnosticsImport",
     "accessDiagnosticsImportLabel",
     "accessDiagnosticsImportPlaceholder",
@@ -821,6 +827,9 @@ internal val flareStringKeys: Set<String> = setOf(
     "composerCancelEdit",
     "composerSaveEdit",
     "composerAttachmentPreview",
+    "composerImageCaption",
+    "composerImagePreview",
+    "composerVideoCaption",
     "updatePromptMessageMetered",
     "updatePromptMessageMeteredUnknown",
     "updatePromptMessageReady",
@@ -872,10 +881,12 @@ internal val flareStringKeys: Set<String> = setOf(
     "presenceBusy",
     "presenceAway",
     "myQrCode",
+    "momentActions",
     "momentReplyTo",
     "favorites",
     "moments",
     "settings",
+    "meTheme",
     "themeSystem",
     "themeLight",
     "themeDark",
@@ -1251,6 +1262,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "noMatchingMembers" -> this.noMatchingMembers
     "quickPhrases" -> this.quickPhrases
     "typing" -> this.typing
+    "unreadDivider" -> this.unreadDivider
     "sendMessage" -> this.sendMessage
     "groupCall" -> this.groupCall
     "forwardTo" -> this.forwardTo
@@ -1308,6 +1320,8 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "hideOriginal" -> this.hideOriginal
     "showOriginal" -> this.showOriginal
     "scanToAddMe" -> this.scanToAddMe
+    "chatPickCallInvitees" -> this.chatPickCallInvitees
+    "qrCardHint" -> this.qrCardHint
     "qrCardUnavailable" -> this.qrCardUnavailable
     "cancel" -> this.cancel
     "releaseToCancel" -> this.releaseToCancel
@@ -1348,6 +1362,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "recent" -> this.recent
     "searchEmoji" -> this.searchEmoji
     "emojiRecent" -> this.emojiRecent
+    "emojiAll" -> this.emojiAll
+    "emojiPanelCollapse" -> this.emojiPanelCollapse
+    "emojiSearchResults" -> this.emojiSearchResults
     "stickerTapToSend" -> this.stickerTapToSend
     "noMatchingEmoji" -> this.noMatchingEmoji
     "emptyStickerPack" -> this.emptyStickerPack
@@ -1509,6 +1526,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "composerImage" -> this.composerImage
     "composerRichText" -> this.composerRichText
     "composerMore" -> this.composerMore
+    "composerToolsTitle" -> this.composerToolsTitle
     "composerExpandInput" -> this.composerExpandInput
     "composerCollapseInput" -> this.composerCollapseInput
     "composerFormatBold" -> this.composerFormatBold
@@ -1552,7 +1570,6 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "inlineVoiceComposerDiscard" -> this.inlineVoiceComposerDiscard
     "inlineVoiceComposerSendFailed" -> this.inlineVoiceComposerSendFailed
     "emojiStickerPickerEmoji" -> this.emojiStickerPickerEmoji
-    "emojiStickerPickerAll" -> this.emojiStickerPickerAll
     "emojiStickerPickerLoading" -> this.emojiStickerPickerLoading
     "groupPermissionMatrixTitle" -> this.groupPermissionMatrixTitle
     "groupPermissionMatrixReadOnlyHint" -> this.groupPermissionMatrixReadOnlyHint
@@ -1905,9 +1922,6 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "listRefreshRefreshing" -> this.listRefreshRefreshing
     "groupDetailMyRemarkName" -> this.groupDetailMyRemarkName
     "groupDetailRemarkPlaceholder" -> this.groupDetailRemarkPlaceholder
-    "recentSearchesTitle" -> this.recentSearchesTitle
-    "recentSearchesClear" -> this.recentSearchesClear
-    "recentSearchesClearLabel" -> this.recentSearchesClearLabel
     "searchEmpty" -> this.searchEmpty
     "searchEmptyHint" -> this.searchEmptyHint
     "searchSearching" -> this.searchSearching
@@ -1966,6 +1980,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "accessDiagnosticsNoLines" -> this.accessDiagnosticsNoLines
     "accessDiagnosticsRefresh" -> this.accessDiagnosticsRefresh
     "accessDiagnosticsExport" -> this.accessDiagnosticsExport
+    "accessDiagnosticsExportHint" -> this.accessDiagnosticsExportHint
+    "accessDiagnosticsReadFailed" -> this.accessDiagnosticsReadFailed
+    "accessDiagnosticsUnpinFailed" -> this.accessDiagnosticsUnpinFailed
     "accessDiagnosticsImport" -> this.accessDiagnosticsImport
     "accessDiagnosticsImportLabel" -> this.accessDiagnosticsImportLabel
     "accessDiagnosticsImportPlaceholder" -> this.accessDiagnosticsImportPlaceholder
@@ -2007,6 +2024,9 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "composerCancelEdit" -> this.composerCancelEdit
     "composerSaveEdit" -> this.composerSaveEdit
     "composerAttachmentPreview" -> this.composerAttachmentPreview
+    "composerImageCaption" -> this.composerImageCaption
+    "composerImagePreview" -> this.composerImagePreview
+    "composerVideoCaption" -> this.composerVideoCaption
     "updatePromptMessageMetered" -> this.updatePromptMessageMetered
     "updatePromptMessageMeteredUnknown" -> this.updatePromptMessageMeteredUnknown
     "updatePromptMessageReady" -> this.updatePromptMessageReady
@@ -2058,10 +2078,12 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "presenceBusy" -> this.presenceBusy
     "presenceAway" -> this.presenceAway
     "myQrCode" -> this.myQrCode
+    "momentActions" -> this.momentActions
     "momentReplyTo" -> this.momentReplyTo
     "favorites" -> this.favorites
     "moments" -> this.moments
     "settings" -> this.settings
+    "meTheme" -> this.meTheme
     "themeSystem" -> this.themeSystem
     "themeLight" -> this.themeLight
     "themeDark" -> this.themeDark
@@ -2379,6 +2401,12 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
 
 /** The colours a resource pack may name. */
 internal val flareColorKeys: Set<String> = setOf(
+    "authOutline",
+    "authSuccess",
+    "authHero",
+    "authOrbit",
+    "authDisabled",
+    "authOnDisabled",
     "bgDisabled",
     "bgElevated",
     "bgHover",
@@ -2390,9 +2418,12 @@ internal val flareColorKeys: Set<String> = setOf(
     "borderPrimary",
     "borderSecondary",
     "borderSelected",
+    "menuText",
+    "menuIcon",
     "messageIncomingBackground",
     "messageIncomingForeground",
     "messageIncomingBorder",
+    "messageCanvas",
     "messageOutgoingBackground",
     "messageOutgoingForeground",
     "messageOutgoingBorder",
@@ -2413,6 +2444,7 @@ internal val flareColorKeys: Set<String> = setOf(
     "messageReplyBorder",
     "messageReactionBackground",
     "messageReactionSelected",
+    "messageSheetScrim",
     "error",
     "errorHover",
     "errorActive",
@@ -2487,10 +2519,30 @@ internal val flareColorKeys: Set<String> = setOf(
     "callChip",
     "callPopover",
     "callErrorText",
+    "tileGreenBackground",
+    "tileGreenForeground",
+    "tileBlueBackground",
+    "tileBlueForeground",
+    "tileAmberBackground",
+    "tileAmberForeground",
+    "tileOrangeBackground",
+    "tileOrangeForeground",
+    "tileRedBackground",
+    "tileRedForeground",
+    "tileVioletBackground",
+    "tileVioletForeground",
 )
 
 /** These colours with the fields [values] names replaced. */
 internal fun FlareColors.applying(values: Map<String, Color>): FlareColors = copy(
+    auth = auth.copy(
+        outline = values["authOutline"] ?: this.authOutline,
+        success = values["authSuccess"] ?: this.authSuccess,
+        hero = values["authHero"] ?: this.authHero,
+        orbit = values["authOrbit"] ?: this.authOrbit,
+        disabled = values["authDisabled"] ?: this.authDisabled,
+        onDisabled = values["authOnDisabled"] ?: this.authOnDisabled,
+    ),
     bgDisabled = values["bgDisabled"] ?: this.bgDisabled,
     bgElevated = values["bgElevated"] ?: this.bgElevated,
     bgHover = values["bgHover"] ?: this.bgHover,
@@ -2502,9 +2554,12 @@ internal fun FlareColors.applying(values: Map<String, Color>): FlareColors = cop
     borderPrimary = values["borderPrimary"] ?: this.borderPrimary,
     borderSecondary = values["borderSecondary"] ?: this.borderSecondary,
     borderSelected = values["borderSelected"] ?: this.borderSelected,
+    menuText = values["menuText"] ?: this.menuText,
+    menuIcon = values["menuIcon"] ?: this.menuIcon,
     messageIncomingBackground = values["messageIncomingBackground"] ?: this.messageIncomingBackground,
     messageIncomingForeground = values["messageIncomingForeground"] ?: this.messageIncomingForeground,
     messageIncomingBorder = values["messageIncomingBorder"] ?: this.messageIncomingBorder,
+    messageCanvas = values["messageCanvas"] ?: this.messageCanvas,
     messageOutgoingBackground = values["messageOutgoingBackground"] ?: this.messageOutgoingBackground,
     messageOutgoingForeground = values["messageOutgoingForeground"] ?: this.messageOutgoingForeground,
     messageOutgoingBorder = values["messageOutgoingBorder"] ?: this.messageOutgoingBorder,
@@ -2525,6 +2580,7 @@ internal fun FlareColors.applying(values: Map<String, Color>): FlareColors = cop
     messageReplyBorder = values["messageReplyBorder"] ?: this.messageReplyBorder,
     messageReactionBackground = values["messageReactionBackground"] ?: this.messageReactionBackground,
     messageReactionSelected = values["messageReactionSelected"] ?: this.messageReactionSelected,
+    messageSheetScrim = values["messageSheetScrim"] ?: this.messageSheetScrim,
     error = values["error"] ?: this.error,
     errorHover = values["errorHover"] ?: this.errorHover,
     errorActive = values["errorActive"] ?: this.errorActive,
@@ -2599,4 +2655,16 @@ internal fun FlareColors.applying(values: Map<String, Color>): FlareColors = cop
     callChip = values["callChip"] ?: this.callChip,
     callPopover = values["callPopover"] ?: this.callPopover,
     callErrorText = values["callErrorText"] ?: this.callErrorText,
+    tileGreenBackground = values["tileGreenBackground"] ?: this.tileGreenBackground,
+    tileGreenForeground = values["tileGreenForeground"] ?: this.tileGreenForeground,
+    tileBlueBackground = values["tileBlueBackground"] ?: this.tileBlueBackground,
+    tileBlueForeground = values["tileBlueForeground"] ?: this.tileBlueForeground,
+    tileAmberBackground = values["tileAmberBackground"] ?: this.tileAmberBackground,
+    tileAmberForeground = values["tileAmberForeground"] ?: this.tileAmberForeground,
+    tileOrangeBackground = values["tileOrangeBackground"] ?: this.tileOrangeBackground,
+    tileOrangeForeground = values["tileOrangeForeground"] ?: this.tileOrangeForeground,
+    tileRedBackground = values["tileRedBackground"] ?: this.tileRedBackground,
+    tileRedForeground = values["tileRedForeground"] ?: this.tileRedForeground,
+    tileVioletBackground = values["tileVioletBackground"] ?: this.tileVioletBackground,
+    tileVioletForeground = values["tileVioletForeground"] ?: this.tileVioletForeground,
 )

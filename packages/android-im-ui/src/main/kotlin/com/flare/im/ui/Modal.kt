@@ -1,7 +1,5 @@
 package com.flare.im.ui
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -38,7 +36,7 @@ import androidx.compose.ui.unit.Dp
 private const val FLARE_MODAL_ENTER_SCALE = 0.96f
 
 /**
- * Modal — a centered box over the token scrim for focused tasks (global search, wider editing flows).
+ * Modal — a centered box over the token scrim for focused tasks (wider editing flows).
  * Spec: Overlay/Modal (`Modal`).
  *
  * Composing it shows it; the host removes it in [onClose], which runs after the exit animation (at once
@@ -118,7 +116,7 @@ internal fun FlareModalLayer(
     actions: (@Composable RowScope.() -> Unit)?,
     footer: (@Composable () -> Unit)?,
     bodyPadding: PaddingValues,
-    onClosing: (() -> Unit)? = null,
+    secure: Boolean = false,
     maxHeightRatio: Float? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -130,7 +128,7 @@ internal fun FlareModalLayer(
     val depth = flareShadowElevation(flareShadows().xl)
     FlareOverlayScaffold(
         kind = FlareOverlaySurfaceKind.Modal,
-        onClosing = onClosing,
+        secure = secure,
         onClose = onClose,
         dismissible = open,
         scrim = colors.scrim,
@@ -188,25 +186,4 @@ internal fun FlareModalLayer(
             }
         }
     }
-}
-
-/**
- * Wide global search uses the shared 720 dp window width. Cancel in-flight navigation in
- * [onClosing] before the exit animation, and release the page in [onClose].
- */
-@Composable
-fun GlobalSearchModal(
-    title: String,
-    onClosing: () -> Unit,
-    onClose: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    FlareModalLayer(
-        title = title, titleHidden = true, fallbackLabel = title, label = null,
-        modifier = Modifier, width = FlareSizes.componentGlobalSearchModalWidth, maxHeight = null,
-        fill = true, dismissible = true, showClose = false, busy = false, scrollable = false,
-        actions = null, footer = null,
-        bodyPadding = PaddingValues(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
-        onClosing = onClosing, onClose = onClose, content = content,
-    )
 }

@@ -36,8 +36,8 @@ const props = withDefaults(
     back?: boolean;
     /**
      * Page surface:
-     *  - `canvas`  grouped-list background (elevated cards float on it) — default
-     *  - `surface` a single flat panel (bg-primary)
+     *  - `surface` a single flat panel (bg-primary): full-bleed lists and their bands sit on it — default
+     *  - `canvas`  the grouped background (bg-secondary) for content that floats its own cards
      *  - `brand`   canvas with a subtle current-theme accent wash at the top
      */
     surface?: "canvas" | "surface" | "brand";
@@ -48,18 +48,18 @@ const props = withDefaults(
     /** Scrollable body. Default true. */
     scroll?: boolean;
     /**
-     * Keep the header and content in a centred reading column on wide screens (profile, settings,
-     * feeds); the page background still fills the pane. Narrow panes are unchanged.
+     * Keep the content in a centred reading column (`layout.readableWidth`, 740) on wide screens (profile, settings,
+     * feeds); the header and the page background still fill the pane. Narrow panes are unchanged.
      */
     readable?: boolean;
     /** Centre header, body and footer in one frame. Null/invalid widths leave the pane unconstrained. */
     contentMaxWidth?: number | null;
-    /** Detail pane: compact heading, leading reading column and one shared content inset. */
+    /** Detail pane: the centred reading column, and kit children read `detail` from the screen layout. */
     layout?: "page" | "detail";
     /** Stack independent sections inside one scrollable inset. */
     sectioned?: boolean;
   }>(),
-  { title: undefined, back: false, surface: "canvas", padded: false, scroll: true, readable: false, layout: "page" },
+  { title: undefined, back: false, surface: "surface", padded: false, scroll: true, readable: false, layout: "page" },
 );
 provide(screenLayoutKey, {
   detail: computed(() => props.layout === "detail"),
@@ -100,7 +100,7 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
 
 <template>
   <section ref="root" class="flare-screen" :class="[`flare-screen--${surface}`, { 'flare-screen--detail': layout === 'detail', 'flare-screen--readable': readable && contentWidth === undefined, 'flare-screen--constrained': contentWidth !== undefined }]" :style="{ '--flare-screen-content-max-width': contentWidth === undefined ? undefined : `${contentWidth}px` }">
-    <header v-if="hasHeader" class="flare-screen__header" :class="{ 'is-destination': destinationHeader }" data-flare-overlay-chrome>
+    <header v-if="hasHeader" class="flare-screen__header" :class="{ 'is-destination': destinationHeader, 'is-phone': isH5, 'has-back': back }" data-flare-overlay-chrome>
       <slot name="header">
         <FlareScreenHeader v-if="destinationHeader" as="div" appearance="destination" :title="title ?? ''">
           <template v-if="$slots.leading" #leading><slot name="leading" /></template>
@@ -114,10 +114,10 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
           :aria-label="t('common.back')"
           @click="goBack"
         >
-          <n-icon aria-hidden="true" :size="isH5 ? 'var(--flare-size-icon-size-lg)' : 'var(--flare-size-icon-size-md)'" :component="ArrowBackOutline" />
+          <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="ArrowBackOutline" />
         </button>
         <h1 v-if="title" class="flare-screen__title">{{ title }}</h1>
-        <div class="flare-screen__actions" :class="{ 'flare-phone-header-actions': isH5 }"><slot name="actions" /></div>
+        <div class="flare-screen__actions flare-header-actions" :class="{ 'is-phone': isH5 }"><slot name="actions" /></div>
         </template>
       </slot>
     </header>
@@ -163,46 +163,78 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
       color-mix(in srgb, var(--flare-color-primary) 22%, transparent), transparent 60%);
 }
 
+/* A page header (the prototype's `.head`): 60 high on wide panes, 56 on a phone; a sub-page (with a back key) is
+   ruled off from its body by a hairline. */
 .flare-screen__header {
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--flare-size-spacing-sm);
-  min-height: calc(var(--flare-size-layout-touch-target) + var(--flare-size-spacing-sm) * 2 + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
+  gap: 3px;
+  min-height: calc(var(--flare-size-layout-header-height) + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
   box-sizing: border-box;
-  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-md);
-  padding-top: calc(var(--flare-size-spacing-sm) + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
-  padding-left: max(var(--flare-size-spacing-md), var(--flare-screen-safe-left, env(safe-area-inset-left)));
-  padding-right: max(var(--flare-size-spacing-md), var(--flare-screen-safe-right, env(safe-area-inset-right)));
+  padding: var(--flare-size-spacing-2xs) var(--flare-size-spacing-2sm) var(--flare-size-spacing-2xs) var(--flare-size-layout-control-pad-xmd);
+  padding-top: calc(var(--flare-size-spacing-2xs) + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
+  padding-left: max(var(--flare-size-layout-control-pad-xmd), var(--flare-screen-safe-left, env(safe-area-inset-left)));
+  padding-right: max(var(--flare-size-spacing-2sm), var(--flare-screen-safe-right, env(safe-area-inset-right)));
   position: relative;
   z-index: 1;
 }
+.flare-screen__header.is-phone {
+  min-height: calc(var(--flare-size-layout-header-height-mobile) + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
+  padding-top: calc(5px + var(--flare-screen-safe-top, env(safe-area-inset-top, 0px)));
+  padding-bottom: var(--flare-size-spacing-2xs);
+  padding-left: max(19px, var(--flare-screen-safe-left, env(safe-area-inset-left)));
+  padding-right: max(var(--flare-size-spacing-md), var(--flare-screen-safe-right, env(safe-area-inset-right)));
+}
+.flare-screen__header.has-back {
+  border-bottom: 1px solid var(--flare-color-border-primary);
+  padding-left: max(var(--flare-size-spacing-xs), var(--flare-screen-safe-left, env(safe-area-inset-left)));
+}
+.flare-screen__header.has-back.is-phone { padding-bottom: 5px; padding-left: max(5px, var(--flare-screen-safe-left, env(safe-area-inset-left))); }
 .flare-screen__back {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--flare-size-layout-touch-target);
-  height: var(--flare-size-layout-touch-target);
+  width: 38px;
+  height: 36px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--flare-size-radius-md);
   background: none;
   color: var(--flare-color-text-primary);
   cursor: pointer;
   transition: background var(--flare-transition-fast);
 }
+.is-phone .flare-screen__back {
+  position: relative;
+  width: var(--flare-size-layout-touch-target-min);
+  height: var(--flare-size-layout-touch-target-min);
+}
+/* Keep the full 44 × 44 hit area through the rounded corners, as on FlareIconButton. */
+.is-phone .flare-screen__back::after { content: ""; position: absolute; inset: 0; }
 .flare-screen__back:hover { background: var(--flare-color-bg-hover); }
+.flare-screen__back:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 .flare-screen__title {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: var(--flare-size-font-size-5xl);
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--flare-text-screen-title-font-size);
+  font-weight: var(--flare-text-screen-title-weight);
+  line-height: var(--flare-text-screen-title-line-height);
   color: var(--flare-color-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.is-phone .flare-screen__title {
+  font-size: var(--flare-text-screen-title-mobile-font-size);
+  font-weight: var(--flare-text-screen-title-mobile-weight);
+  line-height: var(--flare-text-screen-title-mobile-line-height);
+}
+.is-phone.has-back .flare-screen__title {
+  font-size: var(--flare-text-sub-page-title-mobile-font-size);
+  font-weight: var(--flare-text-sub-page-title-mobile-weight);
+  line-height: var(--flare-text-sub-page-title-mobile-line-height);
 }
 .flare-screen__toolbar {
   display: flex;
@@ -218,12 +250,12 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
   align-items: center;
   gap: 6px;
 }
-.flare-screen__header.is-destination {
-  min-height: var(--flare-size-layout-header-height);
+/* A phone keeps the phone header's 5 / 12 / 6 / 19 (the title on x19). */
+.flare-screen__header.is-destination:not(.is-phone) {
   padding-block: var(--flare-size-spacing-2xs);
   padding-block-start: calc(var(--flare-size-spacing-2xs) + env(safe-area-inset-top));
-  /* Same inset as FlareScreenHeader's destination row, so every destination's title starts at one x. */
-  padding-left: max(var(--flare-size-spacing-lg), var(--flare-screen-safe-left, env(safe-area-inset-left)));
+  /* Same inset as FlareScreenHeader's destination row (18), so every destination's title starts at one x. */
+  padding-left: max(var(--flare-size-layout-control-pad-xmd), var(--flare-screen-safe-left, env(safe-area-inset-left)));
 }
 
 .flare-screen__body {
@@ -248,16 +280,15 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
 }
 .flare-screen__body.is-sectioned > :slotted(*) { flex-shrink: 0; }
 
-/* Reading column: padding centres the content (percentages resolve against the screen's width),
-   so slotted layouts keep their own structure. */
-.flare-screen--readable .flare-screen__header {
-  padding-inline: max(16px, calc((100% - var(--flare-component-screen-reading-width)) / 2));
-}
-.flare-screen--readable .flare-screen__body {
+/* Reading column: padding centres the 740 column (percentages resolve against the screen's width), so slotted
+   layouts keep their own structure and the scrollbar stays at the pane's edge. Kit children bring their own 18 inset. */
+.flare-screen--readable > .flare-screen__body,
+.flare-screen--detail > .flare-screen__body {
   padding-inline: max(0px, calc((100% - var(--flare-component-screen-reading-width)) / 2));
 }
-.flare-screen--readable .flare-screen__body.is-padded {
-  padding-inline: max(16px, calc((100% - var(--flare-component-screen-reading-width)) / 2));
+.flare-screen--readable > .flare-screen__body.is-padded,
+.flare-screen--detail > .flare-screen__body.is-padded {
+  padding-inline: max(var(--flare-size-layout-control-pad-xmd), calc((100% - var(--flare-component-screen-reading-width)) / 2 + var(--flare-size-layout-control-pad-xmd)));
 }
 
 .flare-screen__footer {
@@ -276,18 +307,5 @@ const contentWidth = computed(() => typeof props.contentMaxWidth === "number" &&
   margin-inline: auto;
   box-sizing: border-box;
 }
-/* The detail pane owns the gutter once; participating kit children share its column. */
-.flare-screen--detail > .flare-screen__header,
-.flare-screen--detail > .flare-screen__body,
-.flare-screen--detail > .flare-screen__body.is-padded,
-.flare-screen--detail > .flare-screen__footer {
-  width: 100%;
-  max-width: calc(var(--flare-screen-content-max-width, var(--flare-component-screen-reading-width)) + var(--flare-size-spacing-xl) * 2);
-  margin-inline: 0;
-  box-sizing: border-box;
-  padding-inline: var(--flare-size-spacing-xl);
-}
-.flare-screen--detail > .flare-screen__header { min-height: var(--flare-size-layout-header-height); }
-.flare-screen--detail > .flare-screen__header .flare-screen__title { font-size: var(--flare-size-font-size-4xl); font-weight: var(--flare-size-font-weight-semibold); }
-.flare-screen--detail > .flare-screen__body { padding-top: var(--flare-size-spacing-sm); padding-bottom: max(var(--flare-size-spacing-xl), env(safe-area-inset-bottom)); }
+.flare-screen--detail > .flare-screen__body { padding-bottom: max(var(--flare-size-spacing-xl), env(safe-area-inset-bottom)); }
 </style>

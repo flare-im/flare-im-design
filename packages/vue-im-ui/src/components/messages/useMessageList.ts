@@ -6,6 +6,7 @@ import { useMessageListRows } from "./useMessageListRows";
 import { useMessageListLocate } from "./useMessageListLocate";
 import { useMessageListScroll } from "./useMessageListScroll";
 import { useMessageListSwipeReply } from "./useMessageListSwipeReply";
+import { provideVoicePlayback } from "./voice-playback";
 
 export type { MessageListProps };
 /** MessageList's emit: the events its setup raises. */
@@ -29,6 +30,7 @@ export interface MessageListEmit {
 }
 
 export function useMessageList(props: MessageListProps, emit: MessageListEmit) {
+  provideVoicePlayback();
   const intents = useMessageListIntents(props, emit);
   const rows = useMessageListRows(props, intents);
   const locate = useMessageListLocate({ ...intents, ...rows });

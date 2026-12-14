@@ -16,15 +16,13 @@ describe("FlareAvatar", () => {
     expect(dot.attributes("aria-label")).toBe("离开");
   });
 
-  it("marks a group with a named people mark in place of the presence dot", async () => {
+  it("draws a group as a rounded square with no badge and no presence dot", async () => {
     wrapper = mount(FlareAvatar, { props: { userId: "g1", displayName: "产品设计组", group: true, presence: "online" } });
-    const mark = wrapper.find(".im-avatar__group");
-    expect(mark.attributes("role")).toBe("img");
-    expect(mark.attributes("aria-label")).toBe("群聊");
-    expect(mark.find(".flare-icon").exists()).toBe(true);
+    expect(wrapper.classes()).toContain("im-avatar--group");
     expect(wrapper.find(".im-avatar__status").exists()).toBe(false);
+    expect(wrapper.find(".flare-icon").exists()).toBe(false);
     await wrapper.setProps({ group: false });
-    expect(wrapper.find(".im-avatar__group").exists()).toBe(false);
+    expect(wrapper.classes()).not.toContain("im-avatar--group");
     expect(wrapper.find(".im-avatar__status").exists()).toBe(true);
   });
 

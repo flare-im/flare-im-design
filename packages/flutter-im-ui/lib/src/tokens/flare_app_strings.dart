@@ -91,26 +91,23 @@ class FlareAppStrings {
   /// 账号 · Account
   String get authAccountLabel => _text('auth.account.label');
 
-  /// 请输入账号 · Enter your account
+  /// 输入账号 · Enter account
   String get authAccountPlaceholder => _text('auth.account.placeholder');
+
+  /// 请输入账号。 · Enter your account.
+  String get authAccountRequired => _text('auth.account.required');
 
   /// 账号已不存在，请重新登录 · This account no longer exists. Sign in again.
   String get authAccountGone => _text('auth.accountGone');
 
-  /// 用同一个账号，在不同设备上查看消息、文件和群聊。 · Use the same account to access your messages, files, and group chats across devices.
+  /// 用同一个账号，查看消息、文件和群聊。 · Use one account for your messages, files and group chats.
   String get authBrandDescription => _text('auth.brand.description');
 
-  /// 你的沟通空间 · YOUR CONVERSATION SPACE
-  String get authBrandEyebrow => _text('auth.brand.eyebrow');
-
-  /// 换台设备， 接着聊 · Pick up where you left off
+  /// 换台设备， 接着聊。 · Switch devices. Keep chatting.
   String get authBrandHeadline => _text('auth.brand.headline');
 
   /// Flare IM · Flare IM
   String get authBrandProduct => _text('auth.brand.product');
-
-  /// 即时沟通 · 多端连接 · MESSAGING, CONNECTED.
-  String get authBrandTagline => _text('auth.brand.tagline');
 
   /// 同一体验 · 全端一致 · ONE EXPERIENCE · EVERY DEVICE
   String get authBrandTechnicalTagline => _text('auth.brand.technicalTagline');
@@ -118,34 +115,70 @@ class FlareAppStrings {
   /// 人机验证未能完成，请检查网络后重试。 · Human verification could not complete. Check your connection and try again.
   String get authCaptchaFailed => _text('auth.captchaFailed');
 
-  /// 验证码已过期，请重新获取 · The code expired. Get a new one.
+  /// 已取消验证，可以重新提交。 · Verification cancelled. You can try again.
+  String get authChallengeCancelled => _text('auth.challenge.cancelled');
+
+  /// 验证超时，请重试。 · Verification timed out. Try again.
+  String get authChallengeTimeout => _text('auth.challenge.timeout');
+
+  /// 完成人机验证 · Verify you’re human
+  String get authChallengeTitle => _text('auth.challenge.title');
+
+  /// 当前无法完成人机验证，请稍后重试。 · Verification is unavailable. Try again later.
+  String get authChallengeUnavailable => _text('auth.challenge.unavailable');
+
+  /// 获取验证码 · Get code
+  String get authCodeGet => _text('auth.code.get');
+
+  /// 验证码 · Verification code
+  String get authCodeLabel => _text('auth.code.label');
+
+  /// 输入验证码 · Enter code
+  String get authCodePlaceholder => _text('auth.code.placeholder');
+
+  /// 已请求验证码，{seconds} 秒内有效。 · Code requested. Valid for {seconds} seconds.
+  String authCodeRequested({required Object seconds}) => _format('auth.code.requested', {'seconds': seconds});
+
+  /// 请填写验证码。 · Enter your verification code.
+  String get authCodeRequired => _text('auth.code.required');
+
+  /// 重新获取 · Resend
+  String get authCodeResend => _text('auth.code.resend');
+
+  /// {seconds} 秒后重发 · Resend in {seconds}s
+  String authCodeResendIn({required Object seconds}) => _format('auth.code.resendIn', {'seconds': seconds});
+
+  /// 暂时无法获取验证码，请稍后重试。 · Could not request a code. Try again shortly.
+  String get authCodeSendFailed => _text('auth.code.sendFailed');
+
+  /// 验证码已过期，请重新获取。 · The code expired. Get a new one.
   String get authCodeExpiredDetail => _text('auth.codeExpiredDetail');
 
   /// 验证码错误次数过多，本条已失效，请重新获取 · Too many incorrect attempts invalidated this code. Get a new one.
   String get authCodeLockedDetail => _text('auth.codeLockedDetail');
 
-  /// 验证码错误，请检查后重试 · The code is incorrect. Check it and try again.
+  /// 验证码不正确，请重新输入。 · The code is incorrect. Check it and try again.
   String get authCodeMismatchDetail => _text('auth.codeMismatchDetail');
 
   /// 发送太频繁，请稍后再试 · Too many requests. Try again later.
   String get authCodeRateLimited => _text('auth.codeRateLimited');
 
-  /// 需要验证码，请先点击「获取验证码」 · A code is required. Select Get code first.
+  /// 请先获取验证码。 · A code is required. Select Get code first.
   String get authCodeRequiredDetail => _text('auth.codeRequiredDetail');
 
   /// 创建账号 · Create account
   String get authCreateAccount => _text('auth.createAccount');
 
-  /// 第一次使用 Flare IM？ · New to Flare IM?
+  /// 还没有账号？ · Don't have an account?
   String get authCreateAccountPrompt => _text('auth.createAccountPrompt');
 
-  /// 这个账号已被注册，请直接登录或换一个账号。 · This account is already registered. Sign in, or use a different account.
+  /// 账号已被使用，请更换账号或直接登录。 · This account is already registered. Sign in, or use a different account.
   String get authFailureAccountTaken => _text('auth.failure.accountTaken');
 
   /// 暂时无法登录，请稍后重试。 · We couldn't sign you in. Try again shortly.
   String get authFailureLogin => _text('auth.failure.login');
 
-  /// 连不上服务器，请检查网络后重试。 · Can't reach the server. Check your connection, then try again.
+  /// 暂时无法连接，请检查网络后重试。 · Can't reach the server. Check your connection, then try again.
   String get authFailureNetwork => _text('auth.failure.network');
 
   /// 暂时无法创建账号，请稍后重试。 · We couldn't create your account. Try again shortly.
@@ -160,19 +193,22 @@ class FlareAppStrings {
   /// 已登录，消息连接暂未就绪。请在「网络与线路」查看状态或重试。 · Signed in. Messaging is not connected yet. Check Network & connections to retry.
   String get authImConnectionPending => _text('auth.imConnectionPending');
 
-  /// 账号或密码错误，请检查后重试。 · The account or password is incorrect. Check it and try again.
+  /// 账号或密码错误，请重新输入。 · Incorrect account or password
   String get authInvalidCredentials => _text('auth.invalidCredentials');
 
   /// 账号或密码错误，请检查后重试 · The account or password is incorrect. Check it and try again.
   String get authInvalidCredentialsDetail => _text('auth.invalidCredentialsDetail');
 
-  /// 邀请码暂时无法校验，可以继续注册。 · The invite code can't be checked right now. You can still register.
+  /// 暂时无法检查，仍可提交注册。 · The invite code can't be checked right now. You can still register.
   String get authInviteCheckFailed => _text('auth.inviteCheckFailed');
 
-  /// 这个邀请码的名额已用完，请换一个。 · This invite code has no uses left. Try another one.
+  /// 此邀请码已用完，请换一个。 · This invite code has no uses left. Try another one.
   String get authInviteExhaustedDetail => _text('auth.inviteExhaustedDetail');
 
-  /// 邀请码无效或已失效，请检查后重试。 · The invite code is invalid or no longer active. Check it and try again.
+  /// 请输入 4–12 位邀请码。 · Enter a 4–12 character invite code.
+  String get authInviteFormat => _text('auth.inviteFormat');
+
+  /// 邀请码无效，请核对或重新扫码。 · The invite code is invalid or no longer active. Check it and try again.
   String get authInviteInvalidDetail => _text('auth.inviteInvalidDetail');
 
   /// 注册需要邀请码，请填写后再试。 · Registration needs an invite code. Enter one and try again.
@@ -184,28 +220,46 @@ class FlareAppStrings {
   /// 当前原生库未链接 IM 扩展，请使用 flare-im-sdk FFI 产物运行 Base 客户端。 · The native library does not include the IM extension. Run the Base client with the flare-im-sdk FFI artifact.
   String get authNativeExtensionMissing => _text('auth.nativeExtensionMissing');
 
+  /// 昵称 · Nickname
+  String get authNicknameLabel => _text('auth.nickname.label');
+
   /// 别人看到的名字 · The name others see
   String get authNicknamePlaceholder => _text('auth.nickname.placeholder');
+
+  /// 选填 · Optional
+  String get authOptional => _text('auth.optional');
 
   /// 确认密码 · Confirm password
   String get authPasswordConfirmLabel => _text('auth.password.confirmLabel');
 
-  /// 再输入一次密码 · Enter the password again
+  /// 再次输入密码 · Enter it again
   String get authPasswordConfirmPlaceholder => _text('auth.password.confirmPlaceholder');
 
-  /// 至少 {count} 位。 · At least {count} characters.
-  String authPasswordHint({required Object count}) => _format('auth.password.hint', {'count': count});
+  /// 密码需为 {min}–{max} 个字符。 · Use {min}–{max} characters for your password.
+  String authPasswordInvalidRange({required Object min, required Object max}) => _format('auth.password.invalidRange', {'min': min, 'max': max});
 
   /// 密码 · Password
   String get authPasswordLabel => _text('auth.password.label');
 
-  /// 两次输入的密码不一致。 · The two passwords do not match.
+  /// 两次输入的密码不同，请重新确认。 · The two passwords do not match.
   String get authPasswordMismatch => _text('auth.password.mismatch');
 
-  /// 密码 · Password
+  /// 设置密码 · Set password
+  String get authPasswordNewLabel => _text('auth.password.newLabel');
+
+  /// {min}–{max} 个字符 · {min}–{max} characters
+  String authPasswordRange({required Object min, required Object max}) => _format('auth.password.range', {'min': min, 'max': max});
+
+  /// 请输入密码。 · Enter your password.
+  String get authPasswordRequired => _text('auth.password.required');
+
+  /// 输入密码 · Enter password
   String get authPasswordPlaceholder => _text('auth.passwordPlaceholder');
 
-  /// 注册成功，请登录。 · Registration successful. Please sign in.
+  /// 当前暂停注册，已有账号仍可登录。 · Registration is paused. You can still sign in with an existing account.
+  String get authRegisterClosed => _text('auth.registerClosed');
+
+  /// 账号已创建，请输入密码登录。 · Account created. Enter your password to sign in.
   String get authRegisterSuccess => _text('auth.registerSuccess');
 
   /// 密码已更新，所有设备都已退出登录，请用新密码登录。 · Password updated. All devices were signed out — sign in with the new password.
@@ -213,9 +267,6 @@ class FlareAppStrings {
 
   /// 已恢复登录状态 · Session restored
   String get authRestored => _text('auth.restored');
-
-  /// Flare IM · 让每一次沟通都有回应 · Flare IM · Make room for real conversation
-  String get authSecurityNote => _text('auth.securityNote');
 
   /// 登录会话未能保存，请重试 · Could not save the session. Try again.
   String get authSessionSaveFailed => _text('auth.sessionSaveFailed');
@@ -229,16 +280,22 @@ class FlareAppStrings {
   /// 正在连接… · Connecting…
   String get authSubmitBusy => _text('auth.submit.busy');
 
+  /// 正在创建… · Creating account…
+  String get authSubmitCreating => _text('auth.submit.creating');
+
+  /// 正在登录… · Signing in…
+  String get authSubmitLoggingIn => _text('auth.submit.loggingIn');
+
   /// 登录 · Sign in
   String get authSubmitLogin => _text('auth.submit.login');
 
   /// 创建账号 · Create account
   String get authSubmitRegister => _text('auth.submit.register');
 
-  /// 登录 Flare IM，继续与你在意的人保持连接。 · Sign in to Flare IM and pick up the conversation.
+  /// 登录后即可查看消息和群聊。 · Sign in to see your messages and group chats.
   String get authSubtitleLogin => _text('auth.subtitle.login');
 
-  /// 创建你的 Flare IM 账号，开启新的连接。 · Create your Flare IM account and start connecting.
+  /// 注册成功后，用新账号和密码登录。 · After you sign up, sign in with your new account and password.
   String get authSubtitleRegister => _text('auth.subtitle.register');
 
   /// 欢迎回来 · Welcome back
@@ -397,7 +454,7 @@ class FlareAppStrings {
   /// 没有相册权限，请在系统设置里允许访问照片后重试 · Photos access is denied. Allow access in system settings and try again.
   String get chatGalleryPermissionDenied => _text('chat.galleryPermissionDenied');
 
-  /// 群聊详情 · Group details
+  /// 聊天详情 · Chat details
   String get chatGroupDetails => _text('chat.groupDetails');
 
   /// 群成员 · A member
@@ -439,7 +496,7 @@ class FlareAppStrings {
   /// 有图片上传失败，这组图片没有发送 · A picture failed to upload, so none of them were sent
   String get chatImageUploadFailedAlbum => _text('chat.imageUploadFailedAlbum');
 
-  /// 用「发起聊天」找到好友，发出第一条消息。 · Use “New chat” to find a friend and send the first message.
+  /// 添加第一位好友，开始一段对话。 · Add your first friend to start a conversation.
   String get chatInboxEmptyDescription => _text('chat.inboxEmptyDescription');
 
   /// 还没有会话 · No conversations yet
@@ -451,11 +508,14 @@ class FlareAppStrings {
   /// 暂无可用链接 · No link is available
   String get chatLinkUnavailable => _text('chat.linkUnavailable');
 
-  /// 重试后再选择会话。 · Retry, then pick a conversation.
+  /// 请稍后再试，你可以继续使用其他页面。 · Try again later. Other pages still work.
   String get chatListFailedDescription => _text('chat.listFailedDescription');
 
-  /// 会话列表没有加载出来 · Conversations did not load
+  /// 消息未能载入 · Messages did not load
   String get chatListFailedTitle => _text('chat.listFailedTitle');
+
+  /// 重新载入 · Reload
+  String get chatListReload => _text('chat.listReload');
 
   /// 未能定位消息，请稍后重试。 · Could not locate the message. Try again later.
   String get chatLocateFailed => _text('chat.locateFailed');
@@ -580,6 +640,9 @@ class FlareAppStrings {
   /// 视频 · Videos
   String get chatSearchFilterVideo => _text('chat.searchFilter.video');
 
+  /// 查找聊天记录 · Search chat history
+  String get chatSearchHistory => _text('chat.searchHistory');
+
   /// 最近三十天 · Last 30 days
   String get chatSearchRangeMonth => _text('chat.searchRangeMonth');
 
@@ -676,6 +739,9 @@ class FlareAppStrings {
   /// 没有@我的会话 · No mentions
   String get chatsEmptyMentionedTitle => _text('chats.emptyMentionedTitle');
 
+  /// 没有符合条件的会话 · No matching chats
+  String get chatsEmptyScopeTitle => _text('chats.emptyScopeTitle');
+
   /// 没有未读会话 · No unread conversations
   String get chatsEmptyUnreadTitle => _text('chats.emptyUnreadTitle');
 
@@ -685,11 +751,38 @@ class FlareAppStrings {
   /// 消息未能载入 · Couldn't load messages
   String get chatsLoadFailed => _text('chats.loadFailed');
 
+  /// 离线中 · 显示本机消息 · Offline · showing messages on this device
+  String get chatsOfflineNotice => _text('chats.offlineNotice');
+
   /// {name}：{text} · {name}: {text}
   String chatsPreviewFromSender({required Object name, required Object text}) => _format('chats.previewFromSender', {'name': name, 'text': text});
 
+  /// 重连 · Reconnect
+  String get chatsReconnect => _text('chats.reconnect');
+
   /// 刷新 · Refresh
   String get chatsRefresh => _text('chats.refresh');
+
+  /// 全部会话 · All chats
+  String get chatsScopeAll => _text('chats.scopeAll');
+
+  /// 单聊 · Direct chats
+  String get chatsScopeDirect => _text('chats.scopeDirect');
+
+  /// 仅单聊 · Direct only
+  String get chatsScopeDirectOnly => _text('chats.scopeDirectOnly');
+
+  /// 群聊 · Groups
+  String get chatsScopeGroups => _text('chats.scopeGroups');
+
+  /// 仅群聊 · Groups only
+  String get chatsScopeGroupsOnly => _text('chats.scopeGroupsOnly');
+
+  /// 免打扰 · Muted
+  String get chatsScopeMuted => _text('chats.scopeMuted');
+
+  /// 筛选会话 · Filter chats
+  String get chatsScopeTitle => _text('chats.scopeTitle');
 
   /// 发起聊天 · New chat
   String get chatsStartChat => _text('chats.startChat');
@@ -781,6 +874,12 @@ class FlareAppStrings {
   /// 好友描述 · Friend description
   String get contactDetailDescriptionTitle => _text('contactDetail.descriptionTitle');
 
+  /// 朋友权限 · Friend permissions
+  String get contactDetailFriendPermissions => _text('contactDetail.friendPermissions');
+
+  /// 好友资料 · Friend profile
+  String get contactDetailFriendTitle => _text('contactDetail.friendTitle');
+
   /// 资料加载失败 · Couldn't load the profile
   String get contactDetailLoadFailed => _text('contactDetail.loadFailed');
 
@@ -792,6 +891,9 @@ class FlareAppStrings {
 
   /// 拒绝好友申请失败，请重试。 · Couldn't decline the friend request. Try again.
   String get contactDetailRejectFailed => _text('contactDetail.rejectFailed');
+
+  /// 备注与标签 · Remark and tags
+  String get contactDetailRemarkAndTags => _text('contactDetail.remarkAndTags');
 
   /// 输入备注名 · Enter a remark
   String get contactDetailRemarkPlaceholder => _text('contactDetail.remarkPlaceholder');
@@ -883,7 +985,7 @@ class FlareAppStrings {
   /// 选择一位联系人 · Pick a contact
   String get contactsDetailResting => _text('contacts.detailResting');
 
-  /// 从列表中选择联系人，查看资料或发消息。 · Choose someone from the list; their profile shows here.
+  /// 所选内容会在这里打开。 · What you select opens here.
   String get contactsDetailRestingHint => _text('contacts.detailRestingHint');
 
   /// 朋友的动态 · Friend’s moments
@@ -961,7 +1063,7 @@ class FlareAppStrings {
   /// 好友申请没有刷新 · Friend requests didn't refresh
   String get contactsRequestsStale => _text('contacts.requestsStale');
 
-  /// 搜索好友昵称或备注 · Search friends by name or remark
+  /// 搜索好友和群聊 · Search friends and groups
   String get contactsSearchFriends => _text('contacts.searchFriends');
 
   /// 搜索申请人或验证消息 · Search names or request messages
@@ -1294,7 +1396,7 @@ class FlareAppStrings {
   /// 群资料没有刷新 · Group info did not refresh
   String get groupDetailStaleBanner => _text('groupDetail.staleBanner');
 
-  /// 群聊详情 · Group details
+  /// 聊天详情 · Chat details
   String get groupDetailTitle => _text('groupDetail.title');
 
   /// 转让群主失败，请重试 · Could not transfer ownership. Try again.
@@ -1441,8 +1543,14 @@ class FlareAppStrings {
   /// 头像没有更新，请重试。 · Avatar not updated. Try again.
   String get meAvatarUpdateFailed => _text('me.avatarUpdateFailed');
 
+  /// 签名 · Bio
+  String get meBio => _text('me.bio');
+
   /// 编辑资料 · Edit profile
   String get meEditProfile => _text('me.editProfile');
+
+  /// 我的常用 · Frequently used
+  String get meFrequentServices => _text('me.frequentServices');
 
   /// 我的动态 · My moments
   String get meMyMoments => _text('me.myMoments');
@@ -1452,6 +1560,9 @@ class FlareAppStrings {
 
   /// 你的账号在新设备登录：{where} · Your account signed in on a new device: {where}
   String meNewDeviceLogin({required Object where}) => _format('me.newDeviceLogin', {'where': where});
+
+  /// 个人信息 · Personal info
+  String get mePersonalInfo => _text('me.personalInfo');
 
   /// 隐私设置加载失败 · Couldn't load privacy settings
   String get mePrivacyLoadFailed => _text('me.privacyLoadFailed');
@@ -1482,6 +1593,9 @@ class FlareAppStrings {
 
   /// 搜索服务 · Search services
   String get meSearchServices => _text('me.searchServices');
+
+  /// 服务中心 · Service center
+  String get meServiceCenter => _text('me.serviceCenter');
 
   /// 常用服务 · Frequent services
   String get meServicesHeading => _text('me.servicesHeading');
@@ -1600,6 +1714,9 @@ class FlareAppStrings {
   /// 圈子还很安静 · Nothing here yet
   String get momentsEmptyTitle => _text('moments.emptyTitle');
 
+  /// 朋友动态 · Friends’ moments
+  String get momentsFriendsFeed => _text('moments.friendsFeed');
+
   /// 图片加载失败，请重试 · Couldn't load the image. Try again.
   String get momentsImageLoadFailed => _text('moments.imageLoadFailed');
 
@@ -1708,14 +1825,26 @@ class FlareAppStrings {
   /// 权限未能收回，请重试或取消 · Permission could not be revoked. Try again or cancel.
   String get pluginPageConsentRevokeFailed => _text('pluginPage.consentRevokeFailed');
 
+  /// 撤销 · Revoke
+  String get pluginPageConsentRevokeShort => _text('pluginPage.consentRevokeShort');
+
   /// 收回这项权限？ · Take back this permission?
   String get pluginPageConsentRevokeTitle => _text('pluginPage.consentRevokeTitle');
 
-  /// 还没有始终允许的插件权限 · No plugin permission is allowed always yet
+  /// 已允许 · Allowed
+  String get pluginPageConsentsAllowed => _text('pluginPage.consentsAllowed');
+
+  /// 没有记住的权限 · No remembered permissions
   String get pluginPageConsentsEmpty => _text('pluginPage.consentsEmpty');
+
+  /// 临时允许不会保存在这里。 · One-time permissions are not kept here.
+  String get pluginPageConsentsEmptyHint => _text('pluginPage.consentsEmptyHint');
 
   /// 插件权限没有读到，请稍后再试 · Plugin permissions couldn't be read. Try again later.
   String get pluginPageConsentsFailed => _text('pluginPage.consentsFailed');
+
+  /// 这里只管理此账号在本机记住的允许。撤销后，再次使用时会重新询问。 · Only the permissions this account remembered on this device are listed here. After you revoke one, you are asked again next time.
+  String get pluginPageConsentsNotice => _text('pluginPage.consentsNotice');
 
   /// 页面没有加载出来 · The page didn't load
   String get pluginPageLoadFailed => _text('pluginPage.loadFailed');
@@ -1924,7 +2053,7 @@ class FlareAppStrings {
   /// Flutter · 本机 · Flutter · This device
   String get profileThisDevice => _text('profile.thisDevice');
 
-  /// 个人中心 · Profile
+  /// 个人资料 · Profile
   String get profileTitle => _text('profile.title');
 
   /// 可见时间范围 · Visible time range
@@ -2050,7 +2179,7 @@ class FlareAppStrings {
   /// SDK 尚未初始化 · The SDK is not initialized
   String get sdkNotInitialized => _text('sdk.notInitialized');
 
-  /// 全部 · All
+  /// 综合 · Top
   String get searchAll => _text('search.all');
 
   /// 全局搜索 · Global search
@@ -2068,23 +2197,32 @@ class FlareAppStrings {
   /// 输入关键词，搜索消息、联系人和群聊 · Search messages, contacts and group chats
   String get searchIdlePrompt => _text('search.idlePrompt');
 
-  /// 本机消息 · Local messages
+  /// 消息 · Messages
   String get searchLocalMessages => _text('search.localMessages');
 
   /// 只搜索了本机内容 · Only content on this device was searched
   String get searchLocalOnly => _text('search.localOnly');
 
-  /// 搜索好友、群聊、本机消息和服务 · Search friends, groups, local messages and services
+  /// 搜索好友、群聊、消息和服务 · Search friends, groups, messages and services
   String get searchLocalPlaceholder => _text('search.localPlaceholder');
 
   /// 查找用户或群号 · Find a user or group ID
   String get searchLookupRemote => _text('search.lookupRemote');
 
+  /// 用当前关键词在线查找 · Look up this keyword online
+  String get searchLookupRemoteHint => _text('search.lookupRemoteHint');
+
   /// {count} 名成员 · {count} members
   String searchMemberCount({required Object count}) => _format('search.memberCount', {'count': count});
 
+  /// 发消息 · Message
+  String get searchMessageFriend => _text('search.messageFriend');
+
   /// 聊天记录 · Messages
   String get searchMessages => _text('search.messages');
+
+  /// 本机消息 · Messages on this device
+  String get searchMessagesOnDevice => _text('search.messagesOnDevice');
 
   /// 部分结果没有加载出来 · Some results did not load
   String get searchPartial => _text('search.partial');
@@ -2092,8 +2230,17 @@ class FlareAppStrings {
   /// 搜索联系人、群聊、聊天记录 · Search contacts, groups and messages
   String get searchPlaceholder => _text('search.placeholder');
 
+  /// 快捷访问 · Quick access
+  String get searchQuickAccess => _text('search.quickAccess');
+
+  /// 最近会话 · Recent chats
+  String get searchRecentConversations => _text('search.recentConversations');
+
   /// 服务 · Services
   String get searchServices => _text('search.services');
+
+  /// 搜索 · Search
+  String get searchTitle => _text('search.title');
 
   /// 本地会话已恢复，IM 连接失败：{error} · Your local session was restored, but IM could not connect: {error}
   String sessionRestoredImFailed({required Object error}) => _format('session.restoredImFailed', {'error': error});
@@ -2260,6 +2407,9 @@ class FlareAppStrings {
   /// 服务权限 · Service permissions
   String get settingsServicePermissions => _text('settings.servicePermissions');
 
+  /// 本机 · This device
+  String get settingsServicePermissionsScope => _text('settings.servicePermissionsScope');
+
   /// 最近活跃：{time} · Last active: {time}
   String settingsSessionLastActive({required Object time}) => _format('settings.sessionLastActive', {'time': time});
 
@@ -2377,6 +2527,9 @@ class FlareAppStrings {
   /// 打开聊天记录失败，请重试 · Couldn't open that message. Try again.
   String get shellOpenMessageFailed => _text('shell.openMessageFailed');
 
+  /// 快捷操作 · Quick actions
+  String get shellQuickActions => _text('shell.quickActions');
+
   /// 重新连接失败，请检查网络后重试 · Could not reconnect. Check your network and try again.
   String get shellReconnectFailed => _text('shell.reconnectFailed');
 
@@ -2425,7 +2578,7 @@ class FlareAppStrings {
   /// 同步失败 · Sync failed
   String get syncFailed => _text('sync.failed');
 
-  /// 正在加载会话列表… · Loading conversations…
+  /// 正在读取消息 · Reading messages
   String get syncLoadingConversations => _text('sync.loadingConversations');
 
   /// {count}天前 · {count}d ago
@@ -2490,56 +2643,75 @@ const Map<String, String> _zhCN = {
   'addFriend.sendFailed': '发送失败，请重试',
   'addFriend.sheetTitleNamed': '添加 {name}',
   'auth.account.label': '账号',
-  'auth.account.placeholder': '请输入账号',
+  'auth.account.placeholder': '输入账号',
+  'auth.account.required': '请输入账号。',
   'auth.accountGone': '账号已不存在，请重新登录',
-  'auth.brand.description': '用同一个账号，在不同设备上查看消息、文件和群聊。',
-  'auth.brand.eyebrow': '你的沟通空间',
-  'auth.brand.headline': '换台设备，\n接着聊',
+  'auth.brand.description': '用同一个账号，查看消息、文件和群聊。',
+  'auth.brand.headline': '换台设备，\n接着聊。',
   'auth.brand.product': 'Flare IM',
-  'auth.brand.tagline': '即时沟通 · 多端连接',
   'auth.brand.technicalTagline': '同一体验 · 全端一致',
   'auth.captchaFailed': '人机验证未能完成，请检查网络后重试。',
-  'auth.codeExpiredDetail': '验证码已过期，请重新获取',
+  'auth.challenge.cancelled': '已取消验证，可以重新提交。',
+  'auth.challenge.timeout': '验证超时，请重试。',
+  'auth.challenge.title': '完成人机验证',
+  'auth.challenge.unavailable': '当前无法完成人机验证，请稍后重试。',
+  'auth.code.get': '获取验证码',
+  'auth.code.label': '验证码',
+  'auth.code.placeholder': '输入验证码',
+  'auth.code.requested': '已请求验证码，{seconds} 秒内有效。',
+  'auth.code.required': '请填写验证码。',
+  'auth.code.resend': '重新获取',
+  'auth.code.resendIn': '{seconds} 秒后重发',
+  'auth.code.sendFailed': '暂时无法获取验证码，请稍后重试。',
+  'auth.codeExpiredDetail': '验证码已过期，请重新获取。',
   'auth.codeLockedDetail': '验证码错误次数过多，本条已失效，请重新获取',
-  'auth.codeMismatchDetail': '验证码错误，请检查后重试',
+  'auth.codeMismatchDetail': '验证码不正确，请重新输入。',
   'auth.codeRateLimited': '发送太频繁，请稍后再试',
-  'auth.codeRequiredDetail': '需要验证码，请先点击「获取验证码」',
+  'auth.codeRequiredDetail': '请先获取验证码。',
   'auth.createAccount': '创建账号',
-  'auth.createAccountPrompt': '第一次使用 Flare IM？',
-  'auth.failure.accountTaken': '这个账号已被注册，请直接登录或换一个账号。',
+  'auth.createAccountPrompt': '还没有账号？',
+  'auth.failure.accountTaken': '账号已被使用，请更换账号或直接登录。',
   'auth.failure.login': '暂时无法登录，请稍后重试。',
-  'auth.failure.network': '连不上服务器，请检查网络后重试。',
+  'auth.failure.network': '暂时无法连接，请检查网络后重试。',
   'auth.failure.register': '暂时无法创建账号，请稍后重试。',
   'auth.gatewayBusy': '正在连接网关…',
   'auth.haveAccountPrompt': '已有账号？',
   'auth.imConnectionPending': '已登录，消息连接暂未就绪。请在「网络与线路」查看状态或重试。',
-  'auth.invalidCredentials': '账号或密码错误，请检查后重试。',
+  'auth.invalidCredentials': '账号或密码错误，请重新输入。',
   'auth.invalidCredentialsDetail': '账号或密码错误，请检查后重试',
-  'auth.inviteCheckFailed': '邀请码暂时无法校验，可以继续注册。',
-  'auth.inviteExhaustedDetail': '这个邀请码的名额已用完，请换一个。',
-  'auth.inviteInvalidDetail': '邀请码无效或已失效，请检查后重试。',
+  'auth.inviteCheckFailed': '暂时无法检查，仍可提交注册。',
+  'auth.inviteExhaustedDetail': '此邀请码已用完，请换一个。',
+  'auth.inviteFormat': '请输入 4–12 位邀请码。',
+  'auth.inviteInvalidDetail': '邀请码无效，请核对或重新扫码。',
   'auth.inviteRequiredDetail': '注册需要邀请码，请填写后再试。',
   'auth.kickedOff': '账号在其他设备登录',
   'auth.nativeExtensionMissing': '当前原生库未链接 IM 扩展，请使用 flare-im-sdk FFI 产物运行 Base 客户端。',
+  'auth.nickname.label': '昵称',
   'auth.nickname.placeholder': '别人看到的名字',
+  'auth.optional': '选填',
   'auth.password.confirmLabel': '确认密码',
-  'auth.password.confirmPlaceholder': '再输入一次密码',
-  'auth.password.hint': '至少 {count} 位。',
+  'auth.password.confirmPlaceholder': '再次输入密码',
+  'auth.password.invalidRange': '密码需为 {min}–{max} 个字符。',
   'auth.password.label': '密码',
-  'auth.password.mismatch': '两次输入的密码不一致。',
-  'auth.passwordPlaceholder': '密码',
-  'auth.registerSuccess': '注册成功，请登录。',
+  'auth.password.mismatch': '两次输入的密码不同，请重新确认。',
+  'auth.password.newLabel': '设置密码',
+  'auth.password.range': '{min}–{max} 个字符',
+  'auth.password.required': '请输入密码。',
+  'auth.passwordPlaceholder': '输入密码',
+  'auth.registerClosed': '当前暂停注册，已有账号仍可登录。',
+  'auth.registerSuccess': '账号已创建，请输入密码登录。',
   'auth.resetDone': '密码已更新，所有设备都已退出登录，请用新密码登录。',
   'auth.restored': '已恢复登录状态',
-  'auth.securityNote': 'Flare IM · 让每一次沟通都有回应',
   'auth.sessionSaveFailed': '登录会话未能保存，请重试',
   'auth.signInNow': '立即登录',
   'auth.signInRequired': '请先登录',
   'auth.submit.busy': '正在连接…',
+  'auth.submit.creating': '正在创建…',
+  'auth.submit.loggingIn': '正在登录…',
   'auth.submit.login': '登录',
   'auth.submit.register': '创建账号',
-  'auth.subtitle.login': '登录 Flare IM，继续与你在意的人保持连接。',
-  'auth.subtitle.register': '创建你的 Flare IM 账号，开启新的连接。',
+  'auth.subtitle.login': '登录后即可查看消息和群聊。',
+  'auth.subtitle.register': '注册成功后，用新账号和密码登录。',
   'auth.title.login': '欢迎回来',
   'auth.title.register': '创建账号',
   'auth.userIdLabel': '账号',
@@ -2592,7 +2764,7 @@ const Map<String, String> _zhCN = {
   'chat.forwarded': '已转发',
   'chat.galleryOpenFailed': '打不开相册，请重试',
   'chat.galleryPermissionDenied': '没有相册权限，请在系统设置里允许访问照片后重试',
-  'chat.groupDetails': '群聊详情',
+  'chat.groupDetails': '聊天详情',
   'chat.groupMemberFallback': '群成员',
   'chat.groupProfileForbidden': '此群禁止通过消息头像打开成员资料。',
   'chat.groupReadOnly': '你已无权访问此群，聊天记录仅供查看。',
@@ -2606,12 +2778,13 @@ const Map<String, String> _zhCN = {
   'chat.imageSendFailed': '图片未能发送，请重试',
   'chat.imageUploadFailed': '图片上传失败，没有发送',
   'chat.imageUploadFailedAlbum': '有图片上传失败，这组图片没有发送',
-  'chat.inboxEmptyDescription': '用「发起聊天」找到好友，发出第一条消息。',
+  'chat.inboxEmptyDescription': '添加第一位好友，开始一段对话。',
   'chat.inboxEmptyTitle': '还没有会话',
   'chat.linkCopied': '链接已复制',
   'chat.linkUnavailable': '暂无可用链接',
-  'chat.listFailedDescription': '重试后再选择会话。',
-  'chat.listFailedTitle': '会话列表没有加载出来',
+  'chat.listFailedDescription': '请稍后再试，你可以继续使用其他页面。',
+  'chat.listFailedTitle': '消息未能载入',
+  'chat.listReload': '重新载入',
   'chat.locateFailed': '未能定位消息，请稍后重试。',
   'chat.locateNotFound': '未能定位消息，请检查历史加载或消息是否已删除。',
   'chat.locating': '正在定位消息…',
@@ -2653,6 +2826,7 @@ const Map<String, String> _zhCN = {
   'chat.searchFilter.media': '媒体',
   'chat.searchFilter.text': '文本',
   'chat.searchFilter.video': '视频',
+  'chat.searchHistory': '查找聊天记录',
   'chat.searchRangeMonth': '最近三十天',
   'chat.searchRangeWeek': '最近七天',
   'chat.searchResultsGroup': '聊天记录',
@@ -2685,11 +2859,21 @@ const Map<String, String> _zhCN = {
   'chats.emptyFilterAction': '看全部',
   'chats.emptyFilterDescription': '都处理完了。换个筛选看看其他会话。',
   'chats.emptyMentionedTitle': '没有@我的会话',
+  'chats.emptyScopeTitle': '没有符合条件的会话',
   'chats.emptyUnreadTitle': '没有未读会话',
   'chats.listLabel': '会话',
   'chats.loadFailed': '消息未能载入',
+  'chats.offlineNotice': '离线中 · 显示本机消息',
   'chats.previewFromSender': '{name}：{text}',
+  'chats.reconnect': '重连',
   'chats.refresh': '刷新',
+  'chats.scopeAll': '全部会话',
+  'chats.scopeDirect': '单聊',
+  'chats.scopeDirectOnly': '仅单聊',
+  'chats.scopeGroups': '群聊',
+  'chats.scopeGroupsOnly': '仅群聊',
+  'chats.scopeMuted': '免打扰',
+  'chats.scopeTitle': '筛选会话',
   'chats.startChat': '发起聊天',
   'chats.startChatEmpty': '还没有好友',
   'chats.startChatEmptyHint': '先在通讯录添加好友，再发起聊天。',
@@ -2720,10 +2904,13 @@ const Map<String, String> _zhCN = {
   'contactDetail.blockTitle': '拉黑联系人',
   'contactDetail.descriptionPlaceholder': '给这位好友加点描述',
   'contactDetail.descriptionTitle': '好友描述',
+  'contactDetail.friendPermissions': '朋友权限',
+  'contactDetail.friendTitle': '好友资料',
   'contactDetail.loadFailed': '资料加载失败',
   'contactDetail.loadFailedHint': '请检查网络后重试。',
   'contactDetail.loading': '正在加载资料',
   'contactDetail.rejectFailed': '拒绝好友申请失败，请重试。',
+  'contactDetail.remarkAndTags': '备注与标签',
   'contactDetail.remarkPlaceholder': '输入备注名',
   'contactDetail.remarkTitle': '设置备注',
   'contactDetail.removeAction': '删除',
@@ -2754,7 +2941,7 @@ const Map<String, String> _zhCN = {
   'contacts.contactsStale': '好友列表没有刷新',
   'contacts.createGroup': '发起群聊',
   'contacts.detailResting': '选择一位联系人',
-  'contacts.detailRestingHint': '从列表中选择联系人，查看资料或发消息。',
+  'contacts.detailRestingHint': '所选内容会在这里打开。',
   'contacts.friendMoments': '朋友的动态',
   'contacts.friendMore': '更多',
   'contacts.groupDetailResting': '选择一个群聊',
@@ -2780,7 +2967,7 @@ const Map<String, String> _zhCN = {
   'contacts.requestSent': '好友申请已发送',
   'contacts.requestsLoadFailed': '好友申请加载失败',
   'contacts.requestsStale': '好友申请没有刷新',
-  'contacts.searchFriends': '搜索好友昵称或备注',
+  'contacts.searchFriends': '搜索好友和群聊',
   'contacts.searchRequests': '搜索申请人或验证消息',
   'contacts.searchUsers': '搜索用户',
   'contacts.selectContactDescription': '查看资料、发消息、编辑备注，或管理好友关系',
@@ -2891,7 +3078,7 @@ const Map<String, String> _zhCN = {
   'groupDetail.reportGroup': '举报群聊',
   'groupDetail.reportTarget': '群聊：{name}',
   'groupDetail.staleBanner': '群资料没有刷新',
-  'groupDetail.title': '群聊详情',
+  'groupDetail.title': '聊天详情',
   'groupDetail.transferOwnerFailed': '转让群主失败，请重试',
   'groupDetail.unmuteMemberFailed': '解除禁言失败，请重试',
   'groupDetail.unpinFailed': '取消置顶没有成功，请重试',
@@ -2940,10 +3127,13 @@ const Map<String, String> _zhCN = {
   'joinGroup.sheetTitleFallback': '加入群聊',
   'me.allServices': '全部服务',
   'me.avatarUpdateFailed': '头像没有更新，请重试。',
+  'me.bio': '签名',
   'me.editProfile': '编辑资料',
+  'me.frequentServices': '我的常用',
   'me.myMoments': '我的动态',
   'me.myQrCode': '我的二维码',
   'me.newDeviceLogin': '你的账号在新设备登录：{where}',
+  'me.personalInfo': '个人信息',
   'me.privacyLoadFailed': '隐私设置加载失败',
   'me.profileLoadFailed': '个人资料加载失败',
   'me.profileSaveFailed': '资料没有保存，请重试。',
@@ -2954,6 +3144,7 @@ const Map<String, String> _zhCN = {
   'me.reportsRetryHint': '请检查网络后重试。',
   'me.reportsStale': '举报记录没有刷新',
   'me.searchServices': '搜索服务',
+  'me.serviceCenter': '服务中心',
   'me.servicesHeading': '常用服务',
   'me.servicesLoadFailed': '服务列表未载入',
   'me.sessionsLoadFailed': '无法加载登录设备，请重试。',
@@ -2993,6 +3184,7 @@ const Map<String, String> _zhCN = {
   'moments.detailRefreshFailed': '评论已发送，列表暂未更新，请刷新查看',
   'moments.emptyDescription': '发布第一条动态，或添加好友看看他们的分享。',
   'moments.emptyTitle': '圈子还很安静',
+  'moments.friendsFeed': '朋友动态',
   'moments.imageLoadFailed': '图片加载失败，请重试',
   'moments.imageUploadFailed': '图片没有上传，请重试',
   'moments.likeFailed': '点赞没有成功，请重试',
@@ -3029,9 +3221,13 @@ const Map<String, String> _zhCN = {
   'pluginPage.consentRevoke': '收回',
   'pluginPage.consentRevokeDescription': '收回后，插件下次使用时会重新询问你。',
   'pluginPage.consentRevokeFailed': '权限未能收回，请重试或取消',
+  'pluginPage.consentRevokeShort': '撤销',
   'pluginPage.consentRevokeTitle': '收回这项权限？',
-  'pluginPage.consentsEmpty': '还没有始终允许的插件权限',
+  'pluginPage.consentsAllowed': '已允许',
+  'pluginPage.consentsEmpty': '没有记住的权限',
+  'pluginPage.consentsEmptyHint': '临时允许不会保存在这里。',
   'pluginPage.consentsFailed': '插件权限没有读到，请稍后再试',
+  'pluginPage.consentsNotice': '这里只管理此账号在本机记住的允许。撤销后，再次使用时会重新询问。',
   'pluginPage.loadFailed': '页面没有加载出来',
   'pluginPage.photographCode': '拍摄二维码',
   'pluginPage.scanCode': '扫一扫',
@@ -3101,7 +3297,7 @@ const Map<String, String> _zhCN = {
   'profile.removeFromListFailed': '没有移出名单，请重试',
   'profile.thisBrowser': 'Web · 本机',
   'profile.thisDevice': 'Flutter · 本机',
-  'profile.title': '个人中心',
+  'profile.title': '个人资料',
   'profile.visibleRange': '可见时间范围',
   'profile.warning': '告警',
   'redPacket.membersLoadFailed': '无法读取群成员，请稍后重试',
@@ -3143,21 +3339,27 @@ const Map<String, String> _zhCN = {
   'sdk.blockedStatus': '已拉黑',
   'sdk.friendStatus': '好友',
   'sdk.notInitialized': 'SDK 尚未初始化',
-  'search.all': '全部',
+  'search.all': '综合',
   'search.ariaLabel': '全局搜索',
   'search.contacts': '联系人',
   'search.failed': '搜索失败',
   'search.groups': '群聊',
   'search.idlePrompt': '输入关键词，搜索消息、联系人和群聊',
-  'search.localMessages': '本机消息',
+  'search.localMessages': '消息',
   'search.localOnly': '只搜索了本机内容',
-  'search.localPlaceholder': '搜索好友、群聊、本机消息和服务',
+  'search.localPlaceholder': '搜索好友、群聊、消息和服务',
   'search.lookupRemote': '查找用户或群号',
+  'search.lookupRemoteHint': '用当前关键词在线查找',
   'search.memberCount': '{count} 名成员',
+  'search.messageFriend': '发消息',
   'search.messages': '聊天记录',
+  'search.messagesOnDevice': '本机消息',
   'search.partial': '部分结果没有加载出来',
   'search.placeholder': '搜索联系人、群聊、聊天记录',
+  'search.quickAccess': '快捷访问',
+  'search.recentConversations': '最近会话',
   'search.services': '服务',
+  'search.title': '搜索',
   'session.restoredImFailed': '本地会话已恢复，IM 连接失败：{error}',
   'session.restoredImPending': '本地会话已恢复，等待重新建立 IM 连接',
   'settings.accessPinFailed': '这条线路已不可用，列表已刷新',
@@ -3213,6 +3415,7 @@ const Map<String, String> _zhCN = {
   'settings.sectionPrivacy': '隐私',
   'settings.selectedPreference': '当前使用',
   'settings.servicePermissions': '服务权限',
+  'settings.servicePermissionsScope': '本机',
   'settings.sessionLastActive': '最近活跃：{time}',
   'settings.sessionPlatforms.android': 'Android',
   'settings.sessionPlatforms.flutter': '客户端',
@@ -3252,6 +3455,7 @@ const Map<String, String> _zhCN = {
   'shell.openChatFailed': '打开聊天失败，请重试',
   'shell.openGroupChatFailed': '打开群聊失败，请重试',
   'shell.openMessageFailed': '打开聊天记录失败，请重试',
+  'shell.quickActions': '快捷操作',
   'shell.reconnectFailed': '重新连接失败，请检查网络后重试',
   'shell.refresh': '刷新',
   'shell.scan': '扫一扫',
@@ -3268,7 +3472,7 @@ const Map<String, String> _zhCN = {
   'storage.clearFailed': '有文件没有清理掉，请重试。',
   'storage.clearTitle': '清理{name}',
   'sync.failed': '同步失败',
-  'sync.loadingConversations': '正在加载会话列表…',
+  'sync.loadingConversations': '正在读取消息',
   'time.daysAgo': '{count}天前',
   'time.hoursAgo': '{count}小时前',
   'time.justNow': '刚刚',
@@ -3298,22 +3502,33 @@ const Map<String, String> _enUS = {
   'addFriend.sendFailed': 'Couldn\'t send the request. Try again.',
   'addFriend.sheetTitleNamed': 'Add {name}',
   'auth.account.label': 'Account',
-  'auth.account.placeholder': 'Enter your account',
+  'auth.account.placeholder': 'Enter account',
+  'auth.account.required': 'Enter your account.',
   'auth.accountGone': 'This account no longer exists. Sign in again.',
-  'auth.brand.description': 'Use the same account to access your messages, files, and group chats across devices.',
-  'auth.brand.eyebrow': 'YOUR CONVERSATION SPACE',
-  'auth.brand.headline': 'Pick up where\nyou left off',
+  'auth.brand.description': 'Use one account for your messages, files and group chats.',
+  'auth.brand.headline': 'Switch devices.\nKeep chatting.',
   'auth.brand.product': 'Flare IM',
-  'auth.brand.tagline': 'MESSAGING, CONNECTED.',
   'auth.brand.technicalTagline': 'ONE EXPERIENCE · EVERY DEVICE',
   'auth.captchaFailed': 'Human verification could not complete. Check your connection and try again.',
+  'auth.challenge.cancelled': 'Verification cancelled. You can try again.',
+  'auth.challenge.timeout': 'Verification timed out. Try again.',
+  'auth.challenge.title': 'Verify you’re human',
+  'auth.challenge.unavailable': 'Verification is unavailable. Try again later.',
+  'auth.code.get': 'Get code',
+  'auth.code.label': 'Verification code',
+  'auth.code.placeholder': 'Enter code',
+  'auth.code.requested': 'Code requested. Valid for {seconds} seconds.',
+  'auth.code.required': 'Enter your verification code.',
+  'auth.code.resend': 'Resend',
+  'auth.code.resendIn': 'Resend in {seconds}s',
+  'auth.code.sendFailed': 'Could not request a code. Try again shortly.',
   'auth.codeExpiredDetail': 'The code expired. Get a new one.',
   'auth.codeLockedDetail': 'Too many incorrect attempts invalidated this code. Get a new one.',
   'auth.codeMismatchDetail': 'The code is incorrect. Check it and try again.',
   'auth.codeRateLimited': 'Too many requests. Try again later.',
   'auth.codeRequiredDetail': 'A code is required. Select Get code first.',
   'auth.createAccount': 'Create account',
-  'auth.createAccountPrompt': 'New to Flare IM?',
+  'auth.createAccountPrompt': 'Don\'t have an account?',
   'auth.failure.accountTaken': 'This account is already registered. Sign in, or use a different account.',
   'auth.failure.login': 'We couldn\'t sign you in. Try again shortly.',
   'auth.failure.network': 'Can\'t reach the server. Check your connection, then try again.',
@@ -3321,33 +3536,41 @@ const Map<String, String> _enUS = {
   'auth.gatewayBusy': 'Connecting to the gateway…',
   'auth.haveAccountPrompt': 'Already have an account?',
   'auth.imConnectionPending': 'Signed in. Messaging is not connected yet. Check Network & connections to retry.',
-  'auth.invalidCredentials': 'The account or password is incorrect. Check it and try again.',
+  'auth.invalidCredentials': 'Incorrect account or password',
   'auth.invalidCredentialsDetail': 'The account or password is incorrect. Check it and try again.',
   'auth.inviteCheckFailed': 'The invite code can\'t be checked right now. You can still register.',
   'auth.inviteExhaustedDetail': 'This invite code has no uses left. Try another one.',
+  'auth.inviteFormat': 'Enter a 4–12 character invite code.',
   'auth.inviteInvalidDetail': 'The invite code is invalid or no longer active. Check it and try again.',
   'auth.inviteRequiredDetail': 'Registration needs an invite code. Enter one and try again.',
   'auth.kickedOff': 'Your account signed in on another device',
   'auth.nativeExtensionMissing': 'The native library does not include the IM extension. Run the Base client with the flare-im-sdk FFI artifact.',
+  'auth.nickname.label': 'Nickname',
   'auth.nickname.placeholder': 'The name others see',
+  'auth.optional': 'Optional',
   'auth.password.confirmLabel': 'Confirm password',
-  'auth.password.confirmPlaceholder': 'Enter the password again',
-  'auth.password.hint': 'At least {count} characters.',
+  'auth.password.confirmPlaceholder': 'Enter it again',
+  'auth.password.invalidRange': 'Use {min}–{max} characters for your password.',
   'auth.password.label': 'Password',
   'auth.password.mismatch': 'The two passwords do not match.',
-  'auth.passwordPlaceholder': 'Password',
-  'auth.registerSuccess': 'Registration successful. Please sign in.',
+  'auth.password.newLabel': 'Set password',
+  'auth.password.range': '{min}–{max} characters',
+  'auth.password.required': 'Enter your password.',
+  'auth.passwordPlaceholder': 'Enter password',
+  'auth.registerClosed': 'Registration is paused. You can still sign in with an existing account.',
+  'auth.registerSuccess': 'Account created. Enter your password to sign in.',
   'auth.resetDone': 'Password updated. All devices were signed out — sign in with the new password.',
   'auth.restored': 'Session restored',
-  'auth.securityNote': 'Flare IM · Make room for real conversation',
   'auth.sessionSaveFailed': 'Could not save the session. Try again.',
   'auth.signInNow': 'Sign in',
   'auth.signInRequired': 'Sign in first',
   'auth.submit.busy': 'Connecting…',
+  'auth.submit.creating': 'Creating account…',
+  'auth.submit.loggingIn': 'Signing in…',
   'auth.submit.login': 'Sign in',
   'auth.submit.register': 'Create account',
-  'auth.subtitle.login': 'Sign in to Flare IM and pick up the conversation.',
-  'auth.subtitle.register': 'Create your Flare IM account and start connecting.',
+  'auth.subtitle.login': 'Sign in to see your messages and group chats.',
+  'auth.subtitle.register': 'After you sign up, sign in with your new account and password.',
   'auth.title.login': 'Welcome back',
   'auth.title.register': 'Create an account',
   'auth.userIdLabel': 'Account',
@@ -3400,7 +3623,7 @@ const Map<String, String> _enUS = {
   'chat.forwarded': 'Forwarded',
   'chat.galleryOpenFailed': 'Could not open photos. Try again.',
   'chat.galleryPermissionDenied': 'Photos access is denied. Allow access in system settings and try again.',
-  'chat.groupDetails': 'Group details',
+  'chat.groupDetails': 'Chat details',
   'chat.groupMemberFallback': 'A member',
   'chat.groupProfileForbidden': 'This group restricts opening member profiles from message avatars.',
   'chat.groupReadOnly': 'You no longer have access to this group. Chat history is read-only.',
@@ -3414,12 +3637,13 @@ const Map<String, String> _enUS = {
   'chat.imageSendFailed': 'Could not send the image. Try again.',
   'chat.imageUploadFailed': 'The picture failed to upload and was not sent',
   'chat.imageUploadFailedAlbum': 'A picture failed to upload, so none of them were sent',
-  'chat.inboxEmptyDescription': 'Use “New chat” to find a friend and send the first message.',
+  'chat.inboxEmptyDescription': 'Add your first friend to start a conversation.',
   'chat.inboxEmptyTitle': 'No conversations yet',
   'chat.linkCopied': 'Link copied',
   'chat.linkUnavailable': 'No link is available',
-  'chat.listFailedDescription': 'Retry, then pick a conversation.',
-  'chat.listFailedTitle': 'Conversations did not load',
+  'chat.listFailedDescription': 'Try again later. Other pages still work.',
+  'chat.listFailedTitle': 'Messages did not load',
+  'chat.listReload': 'Reload',
   'chat.locateFailed': 'Could not locate the message. Try again later.',
   'chat.locateNotFound': 'Could not locate the message. Check that history loaded, or it may have been deleted.',
   'chat.locating': 'Locating message…',
@@ -3461,6 +3685,7 @@ const Map<String, String> _enUS = {
   'chat.searchFilter.media': 'Media',
   'chat.searchFilter.text': 'Text',
   'chat.searchFilter.video': 'Videos',
+  'chat.searchHistory': 'Search chat history',
   'chat.searchRangeMonth': 'Last 30 days',
   'chat.searchRangeWeek': 'Last 7 days',
   'chat.searchResultsGroup': 'Messages',
@@ -3493,11 +3718,21 @@ const Map<String, String> _enUS = {
   'chats.emptyFilterAction': 'View all',
   'chats.emptyFilterDescription': 'All caught up. Switch filters to see other conversations.',
   'chats.emptyMentionedTitle': 'No mentions',
+  'chats.emptyScopeTitle': 'No matching chats',
   'chats.emptyUnreadTitle': 'No unread conversations',
   'chats.listLabel': 'Conversations',
   'chats.loadFailed': 'Couldn\'t load messages',
+  'chats.offlineNotice': 'Offline · showing messages on this device',
   'chats.previewFromSender': '{name}: {text}',
+  'chats.reconnect': 'Reconnect',
   'chats.refresh': 'Refresh',
+  'chats.scopeAll': 'All chats',
+  'chats.scopeDirect': 'Direct chats',
+  'chats.scopeDirectOnly': 'Direct only',
+  'chats.scopeGroups': 'Groups',
+  'chats.scopeGroupsOnly': 'Groups only',
+  'chats.scopeMuted': 'Muted',
+  'chats.scopeTitle': 'Filter chats',
   'chats.startChat': 'New chat',
   'chats.startChatEmpty': 'No contacts yet',
   'chats.startChatEmptyHint': 'Add a contact first, then start a chat.',
@@ -3528,10 +3763,13 @@ const Map<String, String> _enUS = {
   'contactDetail.blockTitle': 'Block contact',
   'contactDetail.descriptionPlaceholder': 'Add a note about this friend',
   'contactDetail.descriptionTitle': 'Friend description',
+  'contactDetail.friendPermissions': 'Friend permissions',
+  'contactDetail.friendTitle': 'Friend profile',
   'contactDetail.loadFailed': 'Couldn\'t load the profile',
   'contactDetail.loadFailedHint': 'Check your connection and try again.',
   'contactDetail.loading': 'Loading profile',
   'contactDetail.rejectFailed': 'Couldn\'t decline the friend request. Try again.',
+  'contactDetail.remarkAndTags': 'Remark and tags',
   'contactDetail.remarkPlaceholder': 'Enter a remark',
   'contactDetail.remarkTitle': 'Set remark',
   'contactDetail.removeAction': 'Remove',
@@ -3562,7 +3800,7 @@ const Map<String, String> _enUS = {
   'contacts.contactsStale': 'Friend list didn\'t refresh',
   'contacts.createGroup': 'Start group chat',
   'contacts.detailResting': 'Pick a contact',
-  'contacts.detailRestingHint': 'Choose someone from the list; their profile shows here.',
+  'contacts.detailRestingHint': 'What you select opens here.',
   'contacts.friendMoments': 'Friend’s moments',
   'contacts.friendMore': 'More',
   'contacts.groupDetailResting': 'Pick a group',
@@ -3588,7 +3826,7 @@ const Map<String, String> _enUS = {
   'contacts.requestSent': 'Friend request sent',
   'contacts.requestsLoadFailed': 'Couldn\'t load friend requests',
   'contacts.requestsStale': 'Friend requests didn\'t refresh',
-  'contacts.searchFriends': 'Search friends by name or remark',
+  'contacts.searchFriends': 'Search friends and groups',
   'contacts.searchRequests': 'Search names or request messages',
   'contacts.searchUsers': 'Search users',
   'contacts.selectContactDescription': 'View a profile, send a message, edit notes or manage the relationship',
@@ -3699,7 +3937,7 @@ const Map<String, String> _enUS = {
   'groupDetail.reportGroup': 'Report group',
   'groupDetail.reportTarget': 'Group: {name}',
   'groupDetail.staleBanner': 'Group info did not refresh',
-  'groupDetail.title': 'Group details',
+  'groupDetail.title': 'Chat details',
   'groupDetail.transferOwnerFailed': 'Could not transfer ownership. Try again.',
   'groupDetail.unmuteMemberFailed': 'Could not unmute this member. Try again.',
   'groupDetail.unpinFailed': 'Could not unpin the group. Try again.',
@@ -3748,10 +3986,13 @@ const Map<String, String> _enUS = {
   'joinGroup.sheetTitleFallback': 'Join a group',
   'me.allServices': 'All services',
   'me.avatarUpdateFailed': 'Avatar not updated. Try again.',
+  'me.bio': 'Bio',
   'me.editProfile': 'Edit profile',
+  'me.frequentServices': 'Frequently used',
   'me.myMoments': 'My moments',
   'me.myQrCode': 'My QR code',
   'me.newDeviceLogin': 'Your account signed in on a new device: {where}',
+  'me.personalInfo': 'Personal info',
   'me.privacyLoadFailed': 'Couldn\'t load privacy settings',
   'me.profileLoadFailed': 'Couldn\'t load your profile',
   'me.profileSaveFailed': 'Profile not saved. Try again.',
@@ -3762,6 +4003,7 @@ const Map<String, String> _enUS = {
   'me.reportsRetryHint': 'Check your network and try again.',
   'me.reportsStale': 'Reports didn\'t refresh',
   'me.searchServices': 'Search services',
+  'me.serviceCenter': 'Service center',
   'me.servicesHeading': 'Frequent services',
   'me.servicesLoadFailed': 'Services couldn’t be loaded',
   'me.sessionsLoadFailed': 'Couldn\'t load your devices. Try again.',
@@ -3801,6 +4043,7 @@ const Map<String, String> _enUS = {
   'moments.detailRefreshFailed': 'Comment sent. Refresh to update the list.',
   'moments.emptyDescription': 'Post your first moment, or add friends to see what they share.',
   'moments.emptyTitle': 'Nothing here yet',
+  'moments.friendsFeed': 'Friends’ moments',
   'moments.imageLoadFailed': 'Couldn\'t load the image. Try again.',
   'moments.imageUploadFailed': 'Couldn\'t upload the image. Try again.',
   'moments.likeFailed': 'Couldn\'t like it. Try again.',
@@ -3837,9 +4080,13 @@ const Map<String, String> _enUS = {
   'pluginPage.consentRevoke': 'Take back',
   'pluginPage.consentRevokeDescription': 'The plugin asks you again the next time it needs it.',
   'pluginPage.consentRevokeFailed': 'Permission could not be revoked. Try again or cancel.',
+  'pluginPage.consentRevokeShort': 'Revoke',
   'pluginPage.consentRevokeTitle': 'Take back this permission?',
-  'pluginPage.consentsEmpty': 'No plugin permission is allowed always yet',
+  'pluginPage.consentsAllowed': 'Allowed',
+  'pluginPage.consentsEmpty': 'No remembered permissions',
+  'pluginPage.consentsEmptyHint': 'One-time permissions are not kept here.',
   'pluginPage.consentsFailed': 'Plugin permissions couldn\'t be read. Try again later.',
+  'pluginPage.consentsNotice': 'Only the permissions this account remembered on this device are listed here. After you revoke one, you are asked again next time.',
   'pluginPage.loadFailed': 'The page didn\'t load',
   'pluginPage.photographCode': 'Photograph QR code',
   'pluginPage.scanCode': 'Scan QR code',
@@ -3951,21 +4198,27 @@ const Map<String, String> _enUS = {
   'sdk.blockedStatus': 'Blocked',
   'sdk.friendStatus': 'Friend',
   'sdk.notInitialized': 'The SDK is not initialized',
-  'search.all': 'All',
+  'search.all': 'Top',
   'search.ariaLabel': 'Global search',
   'search.contacts': 'Contacts',
   'search.failed': 'Search failed',
   'search.groups': 'Groups',
   'search.idlePrompt': 'Search messages, contacts and group chats',
-  'search.localMessages': 'Local messages',
+  'search.localMessages': 'Messages',
   'search.localOnly': 'Only content on this device was searched',
-  'search.localPlaceholder': 'Search friends, groups, local messages and services',
+  'search.localPlaceholder': 'Search friends, groups, messages and services',
   'search.lookupRemote': 'Find a user or group ID',
+  'search.lookupRemoteHint': 'Look up this keyword online',
   'search.memberCount': '{count} members',
+  'search.messageFriend': 'Message',
   'search.messages': 'Messages',
+  'search.messagesOnDevice': 'Messages on this device',
   'search.partial': 'Some results did not load',
   'search.placeholder': 'Search contacts, groups and messages',
+  'search.quickAccess': 'Quick access',
+  'search.recentConversations': 'Recent chats',
   'search.services': 'Services',
+  'search.title': 'Search',
   'session.restoredImFailed': 'Your local session was restored, but IM could not connect: {error}',
   'session.restoredImPending': 'Your local session was restored. Waiting to reconnect to IM.',
   'settings.accessPinFailed': 'This line is no longer available. The list has been refreshed.',
@@ -4021,6 +4274,7 @@ const Map<String, String> _enUS = {
   'settings.sectionPrivacy': 'Privacy',
   'settings.selectedPreference': 'Current',
   'settings.servicePermissions': 'Service permissions',
+  'settings.servicePermissionsScope': 'This device',
   'settings.sessionLastActive': 'Last active: {time}',
   'settings.sessionPlatforms.android': 'Android',
   'settings.sessionPlatforms.flutter': 'App',
@@ -4060,6 +4314,7 @@ const Map<String, String> _enUS = {
   'shell.openChatFailed': 'Couldn\'t open the chat. Try again.',
   'shell.openGroupChatFailed': 'Couldn\'t open the group chat. Try again.',
   'shell.openMessageFailed': 'Couldn\'t open that message. Try again.',
+  'shell.quickActions': 'Quick actions',
   'shell.reconnectFailed': 'Could not reconnect. Check your network and try again.',
   'shell.refresh': 'Refresh',
   'shell.scan': 'Scan',
@@ -4076,7 +4331,7 @@ const Map<String, String> _enUS = {
   'storage.clearFailed': 'Some files couldn\'t be cleared. Try again.',
   'storage.clearTitle': 'Clear {name}',
   'sync.failed': 'Sync failed',
-  'sync.loadingConversations': 'Loading conversations…',
+  'sync.loadingConversations': 'Reading messages',
   'time.daysAgo': '{count}d ago',
   'time.hoursAgo': '{count}h ago',
   'time.justNow': 'Just now',

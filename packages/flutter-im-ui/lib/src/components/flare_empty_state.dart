@@ -7,13 +7,16 @@ import 'flare_button.dart';
 
 /// Visual tone for [FlareEmptyState].
 ///
-/// [normal] is the default look; [error] tints the default icon/spinner with
-/// the danger color for surfacing failures. The title stays in the body color:
+/// [normal] is the default look, its icon in the brand colour (prototype
+/// `.empty>svg`); [error] tints the default icon/spinner with the danger color
+/// for surfacing failures. The title stays in the body color:
 /// red title text reads as alarm and loses contrast (Vue `FlareEmptyState`).
 enum FlareEmptyStateTone { normal, error }
 
 /// Empty-state placeholder — icon + title + description + optional action.
-/// Spec: General/EmptyState (`FlareEmptyState`).
+/// Spec: General/EmptyState (`FlareEmptyState`). The prototype's `.empty`: a
+/// 34 brand icon, the 19/700 state title, a 14px description and at most 420
+/// wide, with 56/20 insets.
 class FlareEmptyState extends StatelessWidget {
   const FlareEmptyState({
     super.key,
@@ -89,19 +92,25 @@ class FlareEmptyState extends StatelessWidget {
       leading = Icon(
         flareIconGlyph(icon),
         size: compact ? 32 : FlareSizes.componentEmptyStateIconSize,
-        color: isError ? colors.error : colors.textTertiary,
+        color: isError ? colors.error : colors.primary,
       );
     }
 
-    final content = Padding(
-      padding: EdgeInsets.all(
-        compact ? FlareSizes.spacingLg : FlareSizes.spacing2xl,
-      ),
+    final content = Container(
+      constraints: compact ? null : const BoxConstraints(maxWidth: 420),
+      padding: compact
+          ? const EdgeInsets.all(FlareSizes.spacingLg)
+          : const EdgeInsets.symmetric(
+              vertical: 56,
+              horizontal: FlareSizes.spacingXl,
+            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           leading,
-          const SizedBox(height: FlareSizes.spacingSm),
+          SizedBox(
+            height: compact ? FlareSizes.spacingSm : FlareSizes.spacingMd,
+          ),
           Text(
             title,
             textAlign: TextAlign.center,
@@ -109,8 +118,9 @@ class FlareEmptyState extends StatelessWidget {
               color: colors.textPrimary,
               fontSize: compact
                   ? FlareSizes.fontSizeLg
-                  : FlareSizes.fontSize2xl,
-              fontWeight: compact ? FontWeight.w600 : null,
+                  : FlareTextRoles.stateTitle.fontSize,
+              height: compact ? null : FlareTextRoles.stateTitle.lineHeight,
+              fontWeight: compact ? FontWeight.w600 : FontWeight.w700,
             ),
           ),
           if (description != null) ...[
@@ -120,8 +130,11 @@ class FlareEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               softWrap: true,
               style: TextStyle(
-                color: colors.textTertiary,
-                fontSize: FlareSizes.fontSizeMd,
+                color: colors.textSecondary,
+                fontSize: compact
+                    ? FlareSizes.fontSizeMd
+                    : FlareSizes.fontSizeLg,
+                height: compact ? null : 1.65,
               ),
             ),
           ],
@@ -137,11 +150,13 @@ class FlareEmptyState extends StatelessWidget {
           ],
           if (actions.isNotEmpty) ...[
             const SizedBox(height: FlareSizes.spacingLg),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: FlareSizes.spacingSm,
-              runSpacing: FlareSizes.spacingSm,
-              children: actions,
+            FlareStateActionScope(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: FlareSizes.spacingSm,
+                runSpacing: FlareSizes.spacingSm,
+                children: actions,
+              ),
             ),
           ],
         ],

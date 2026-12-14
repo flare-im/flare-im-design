@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useVoicePlayback } from "../../voice-playback";
 import FlareVoicePlayer from "../../FlareVoicePlayer.vue";
 import { formatVoiceDuration } from "../../../../composables/composer/useVoiceRecorder";
 import MediaUnavailableView from "./MediaUnavailableView.vue";
@@ -78,7 +79,11 @@ const progressRatio = computed(() => {
 });
 // P6-6: the kit player with 1× / 1.5× / 2×. At rest it shows the length; once started, what is left (0:08).
 const SPEEDS = [1, 1.5, 2] as const;
-const speed = ref<number>(1);
+const playback = useVoicePlayback();
+const speed = playback.speed;
+watch(speed, (rate) => {
+  if (audioRef.value && playback.owns(stop)) audioRef.value.playbackRate = rate;
+});
 const started = computed(() => isPlaying.value || currentSeconds.value > 0);
 const durationLabel = computed(() => {
   const shown = started.value ? Math.max(0, durationSeconds.value - currentSeconds.value) : durationSeconds.value;
@@ -88,7 +93,16 @@ function cycleSpeed(): void {
   speed.value = SPEEDS[(SPEEDS.indexOf(speed.value as (typeof SPEEDS)[number]) + 1) % SPEEDS.length];
   if (audioRef.value) audioRef.value.playbackRate = speed.value;
 }
+
+function stop(): void {
+  audioRef.value?.pause();
+  if (audioRef.value) audioRef.value.currentTime = 0;
+  onEnded();
+}
+
 function onPlay(): void {
+  // A play event queued before another row took over must not reclaim the timeline.
+  if (!playback.owns(stop)) return;
   isPlaying.value = true;
   if (audioRef.value) audioRef.value.playbackRate = speed.value;
 }
@@ -101,9 +115,11 @@ async function togglePlay(): Promise<void> {
     node.pause();
     return;
   }
+  playback.select(stop);
   try {
     await node.play();
   } catch {
+    if (!playback.owns(stop) || node !== audioRef.value) return;
     playbackError.value = true;
     isPlaying.value = false;
   }
@@ -122,18 +138,19 @@ function onTimeUpdate(): void {
 function onSeek(ratio: number): void {
   const node = audioRef.value;
   if (!node || !durationSeconds.value) return;
+  playback.select(stop);
   node.currentTime = Math.min(1, Math.max(0, ratio)) * durationSeconds.value;
   currentSeconds.value = node.currentTime;
 }
 
 function onEnded(): void {
+  playback.release(stop);
   isPlaying.value = false;
   currentSeconds.value = 0;
 }
 
-onBeforeUnmount(() => {
-  audioRef.value?.pause();
-});
+watch(audioUrl, stop);
+onBeforeUnmount(stop);
 </script>
 
 <template>

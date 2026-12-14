@@ -3,14 +3,22 @@ package com.flare.im.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.font.FontWeight
 
 enum class FlareSealedKind(val wireName: String) {
     Pin("pin"), Password("password");
@@ -43,27 +51,28 @@ fun FlareSealedInputPanel(
     DisposableEffect(Unit) {
         onDispose { secret = "" }
     }
-    Modal(
-        title = prompt,
-        onClose = { finish(false) },
-        actions = {
-            Button(label = strings.cancel, variant = FlareButtonVariant.Secondary, onClick = { finish(false) })
-            Button(label = strings.confirm, disabled = secret.isEmpty() || answered, onClick = { finish(true) })
-        },
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
+    BottomSheet(title = prompt, titleHidden = true, secure = true, onClose = { finish(false) }) {
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(focus) { focus.requestFocus() }
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(FlareSizes.spacingLg),
+            verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
                 FlareIcon(name = flareIconNameOrFallback(sourceIcon) ?: "plugin")
-                Text(sourceName, color = flareColors().textSecondary)
+                Text(sourceName, color = flareColors().textPrimary)
             }
+            Text(prompt, color = flareColors().textPrimary, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.SemiBold)
             Input(
                 value = secret,
                 onValueChange = { if (kind.allows(it) && !answered) secret = it },
-                placeholder = prompt,
+                focusRequester = focus, semanticLabel = prompt,
                 secure = true,
                 inputMode = if (kind == FlareSealedKind.Pin) FlareInputMode.Numeric else FlareInputMode.Text,
                 onSubmit = { finish(true) },
             )
+            Button(label = strings.confirm, block = true, disabled = secret.isEmpty() || answered, onClick = { finish(true) })
+            Button(label = strings.cancel, block = true, variant = FlareButtonVariant.Quiet, onClick = { finish(false) })
         }
     }
 }

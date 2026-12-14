@@ -94,8 +94,9 @@ final class IconOnlyControlAccessibilityTests: XCTestCase {
     @MainActor
     func testComposerFormatKeysAndReplyCancelAreNamedFromTheStringsTable() throws {
         XCTAssertEqual(ComposerView.formatKeys(s).map(\.label),
-                       [s.composerFormatBold, s.composerFormatItalic, s.composerFormatStrike, s.composerFormatCode,
-                        s.composerFormatLink, s.composerFormatHeading, s.composerFormatQuote, s.composerFormatBullet,
+                       [s.composerFormatHeading, s.composerFormatBold, s.composerFormatStrike, s.composerFormatItalic,
+                        s.composerFormatUnderline, s.composerFormatCode, s.composerFormatLink, s.composerFormatQuote,
+                        s.composerFormatBullet,
                         s.composerFormatOrdered])
         XCTAssertFalse(ComposerView.formatKeys(s).map(\.label).contains("bold"), "never a raw format id")
         XCTAssertEqual(ComposerView.formatKeys(s).first { $0.id == "quote" }?.symbol, flareIconMap["quote"])
@@ -293,7 +294,7 @@ final class IconOnlyControlAccessibilityTests: XCTestCase {
         try control(composer, s.removeImage).tap()
         XCTAssertEqual(removed, [0])
         let card = MomentCardView(moment: Moment(id: "m1", author: MomentAuthor(id: "u1", name: "Ada"), text: "Hi"),
-                                  onLike: {})
+                                  canReport: true, onLike: {}, onReport: {})
         try assertNamedTarget(card, [s.momentActions])
         try assertNamedTarget(MomentsVisibilityRuleListView(kind: .hideFrom, members: [], onAdd: {}),
                               [s.momentsVisibilityRuleListAdd])
@@ -309,11 +310,12 @@ final class IconOnlyControlAccessibilityTests: XCTestCase {
     }
 
     @MainActor
-    func testStarredContactIsTheStarIconNamedByItsLabel() throws {
-        let detail = FlareContactDetail(contact: Contact(id: "u1", name: "Ada"), starred: true)
+    func testTheContactMoreKeyHasANameAndTheProfileDoesNotDisplayAStar() throws {
+        let detail = FlareContactDetail(contact: Contact(id: "u1", name: "Ada"),
+                                        onRemarkAndTags: {}, onRemove: {})
         let inspected = try detail.inspect()
-        XCTAssertThrowsError(try inspected.find(text: "★ \(s.contactDetailStar)"), "no text glyph")
-        let star = try inspected.find(ViewType.Image.self, where: { try $0.actualImage().name() == flareIconMap["star"] })
-        XCTAssertEqual(try star.accessibilityLabel().string(), s.contactDetailStar)
+        XCTAssertThrowsError(try inspected.find(ViewType.Image.self, where: { try $0.actualImage().name() == flareIconMap["star"] }))
+        XCTAssertNoThrow(try control(detail, s.more))
+        XCTAssertThrowsError(try inspected.find(ViewType.Toggle.self))
     }
 }

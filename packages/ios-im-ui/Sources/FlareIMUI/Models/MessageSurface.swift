@@ -76,10 +76,10 @@ public func flareSpecContentType(_ contentType: String) -> String {
     }
 }
 
-private let bubbleTypes: Set<String> = ["text", "richText", "audio", "file", "imageGroup", "quote", "placeholder"]
+private let bubbleTypes: Set<String> = ["text", "richText", "audio", "imageGroup", "quote", "placeholder"]
 private let bareMediaTypes: Set<String> = ["image", "sticker", "emoji"]
 private let cardTypes: Set<String> = [
-    "location", "card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom",
+    "file", "location", "card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom",
 ]
 private let centeredTypes: Set<String> = ["system", "notification"]
 
@@ -102,13 +102,17 @@ public func flareMessageSurface(_ input: FlareMessageSurfaceInput) -> FlareMessa
     return .bubble
 }
 
-/// Where the meta sits for a surface (spec rules.placement): a text bubble inline, any other bubble in its
-/// footer, bare media and cards below, centred rows nowhere.
+/// Text uses inline metadata. Voice, bare media and cards place it below their content.
 public func flareMessageMetaPlacement(surface: FlareMessageSurface, contentType: String) -> FlareMessageMetaPlacement {
     switch surface {
     case .centered: return .none
     case .bareMedia, .card: return .below
-    case .bubble: return flareSpecContentType(contentType) == "text" ? .inline : .bubbleFooter
+    case .bubble:
+        switch flareSpecContentType(contentType) {
+        case "text": return .inline
+        case "audio": return .below
+        default: return .bubbleFooter
+        }
     }
 }
 

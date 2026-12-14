@@ -14,8 +14,7 @@ public enum FlareStatusTone: String, Sendable {
 /// two sets of words collide. The floating form puts the tint on an opaque surface and adds the
 /// elevation that says it is above the page.
 ///
-/// `strip` draws it as a strip across the window above the page (the shell's connection notice): no
-/// corner radius and only a bottom hairline, not a card floating in the page (Vue `FlareConnectionNotice`).
+/// A neutral strip uses the secondary surface, a brand link and no status dot or hairline.
 public struct StatusBannerView: View {
     private let text: String
     private let tone: FlareStatusTone
@@ -29,11 +28,14 @@ public struct StatusBannerView: View {
     private let onDismiss: (() -> Void)?
     /// The inline action shows but waits (R8: offline or busy disables, never hides).
     private let actionDisabled: Bool
+    @Environment(\.flareAuthLayout) private var layout
     @Environment(\.flareStrings) private var strings
+    @ScaledMetric private var noticeSize: CGFloat = FlareSizes.fontSizeLg
     @ScaledMetric private var textSize: CGFloat = FlareSizes.fontSizeMd
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.flareCompactOverlays) private var compact
     @State private var pulsing = false
 
     public init(text: String, tone: FlareStatusTone = .info, dot: Bool = true, pulse: Bool = false,
@@ -58,9 +60,52 @@ public struct StatusBannerView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
+        if layout.active {
+            authNotice(colors)
+                .onAppear { flareAnnounce(text) }
+                .onChange(of: text) { flareAnnounce($0) }
+        } else {
+            stripNotice(colors)
+        }
+    }
+
+    private func authNotice(_ colors: FlareColors) -> some View {
+        let pending = tone == .info && actionText?.isEmpty == false && onAction != nil
+        let (icon, ink): (String, Color) = switch tone {
+        case .success: ("success", colors.authSuccess)
+        case .danger: ("error", colors.errorText)
+        case .warning: ("warning", colors.warningText)
+        default: ("info", pending ? colors.textPrimary : colors.textSecondary)
+        }
+        let fontSize = (pending ? FlareSizes.fontSizeLg : FlareSizes.fontSizeXl) * layout.scale
+        return HStack(spacing: 7) {
+            if dot && !pending {
+                IconView(icon, size: FlareSizes.iconSizeSm, color: ink)
+                    .accessibilityHidden(true)
+            }
+            Text(text)
+                .font(.system(size: fontSize))
+                .foregroundStyle(ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: fontSize * 1.5, alignment: .leading)
+            if let actionText, !actionText.isEmpty, let onAction {
+                ButtonView(label: actionText, variant: .text, disabled: actionDisabled,
+                           appearance: .text, action: onAction)
+            }
+            if dismissible, let onDismiss {
+                IconButtonView(icon: "close", accessibilityLabel: strings.close, size: .sm, action: onDismiss)
+            }
+        }
+        .padding(.leading, pending ? FlareSizes.spacingMd : 0)
+        .padding(.vertical, pending ? 3 : 0)
+        .background(pending ? colors.bgSecondary : .clear, in: RoundedRectangle(cornerRadius: FlareSizes.radiusLg))
+    }
+
+    private func stripNotice(_ colors: FlareColors) -> some View {
         let tint = toneColor(colors)
-        HStack(spacing: FlareSizes.spacingSm) {
-            if dot {
+        let neutralStrip = strip && tone == .neutral
+        return HStack(spacing: neutralStrip ? FlareSizes.spacing2sm : FlareSizes.spacingSm) {
+            if dot && !neutralStrip {
                 Circle()
                     .fill(tint)
                     .frame(width: 8, height: 8)
@@ -71,18 +116,20 @@ public struct StatusBannerView: View {
                     .onAppear { if pulse && !reduceMotion { pulsing = true } }
             }
             Text(text)
-                .font(.system(size: textSize))
+                .font(.system(size: neutralStrip ? noticeSize : textSize))
                 .foregroundColor(colors.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let actionText, !actionText.isEmpty, onAction != nil {
                 Button { onAction?() } label: {
                     Text(actionText)
-                        .font(.system(size: textSize, weight: .semibold))
-                        .underline()
-                        .foregroundColor(colors.textPrimary)
-                        // A pointer needs a 28 pt key, not a 48 pt touch target that doubles a one-line banner.
-                        .padding(.horizontal, Self.pointer ? FlareSizes.spacingSm : 0)
-                        .frame(minWidth: Self.pointer ? nil : 48, minHeight: Self.pointer ? 28 : 48)
+                        .font(.system(size: neutralStrip ? noticeSize : textSize, weight: neutralStrip ? .medium : .semibold))
+                        .underline(!neutralStrip)
+                        .foregroundColor(neutralStrip ? colors.primaryText : colors.textPrimary)
+                        .padding(.horizontal, !neutralStrip && Self.pointer ? FlareSizes.spacingSm : 0)
+                        .frame(minWidth: neutralStrip || !Self.pointer ? FlareSizes.touchTarget : nil,
+                               minHeight: neutralStrip ? (compact ? FlareSizes.controlHeightLg : FlareSizes.controlHeightMd)
+                                   : Self.pointer ? 28 : FlareSizes.touchTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(actionDisabled)
@@ -92,17 +139,19 @@ public struct StatusBannerView: View {
                 IconButtonView(icon: "close", accessibilityLabel: strings.close, size: .sm, action: onDismiss)
             }
         }
-        .padding(.horizontal, FlareSizes.spacing2md)
-        .padding(.vertical, FlareSizes.spacingSm)
+        .padding(.horizontal, neutralStrip ? FlareSizes.spacingLg : FlareSizes.spacing2md)
+        .padding(.vertical, neutralStrip ? 9 : FlareSizes.spacingSm)
         .background(
             RoundedRectangle(cornerRadius: radius)
                 // Over content the tint alone is see-through; it needs a surface under it.
                 .fill(floating ? AnyShapeStyle(colors.bgElevated) : AnyShapeStyle(Color.clear))
-                .overlay(RoundedRectangle(cornerRadius: radius).fill(tint.opacity(0.10)))
+                .overlay(RoundedRectangle(cornerRadius: radius).fill(neutralStrip ? colors.bgSecondary : tint.opacity(0.10)))
                 .shadow(color: .black.opacity(floating ? 0.12 : 0), radius: floating ? 10 : 0, y: floating ? 4 : 0)
         )
         .overlay(alignment: .bottom) {
-            if strip {
+            if neutralStrip {
+                EmptyView()
+            } else if strip {
                 Rectangle().fill(tint.opacity(0.24)).frame(height: 1)
             } else {
                 RoundedRectangle(cornerRadius: radius).stroke(tint.opacity(0.24), lineWidth: 1)

@@ -27,3 +27,26 @@ public func filterConversations(_ rows: [ConversationRowData], filter: FlareConv
     guard filter != .all else { return rows }
     return rows.filter { $0.id == retainedId || filter.matches($0) }
 }
+
+/// Scope narrows the inbox before unread and mention counts are computed.
+public enum FlareConversationScope: String, CaseIterable, Sendable {
+    case all, direct, group, muted
+
+    func label(_ copy: FlareAppStrings, active: Bool) -> String {
+        switch self {
+        case .all: return copy.chatsScopeAll
+        case .direct: return active ? copy.chatsScopeDirectOnly : copy.chatsScopeDirect
+        case .group: return active ? copy.chatsScopeGroupsOnly : copy.chatsScopeGroups
+        case .muted: return copy.chatsScopeMuted
+        }
+    }
+
+    public func matches(_ row: ConversationRowData) -> Bool {
+        switch self {
+        case .all: return true
+        case .group: return row.kind == .group
+        case .direct: return row.kind == .single
+        case .muted: return row.muted
+        }
+    }
+}

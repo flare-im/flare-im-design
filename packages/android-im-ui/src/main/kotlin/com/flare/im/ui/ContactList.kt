@@ -22,9 +22,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ContactList(
     items: List<Contact>,
+    /** Hide only the side index for searches and pickers. Letter headings remain visible. */
     indexed: Boolean = true,
     loading: Boolean = false,
     onSelect: ((Contact) -> Unit)? = null,
@@ -64,6 +65,11 @@ fun ContactList(
     activeId: String? = null,
     /** The same anchor is used by the index, root navigation and the list itself. */
     listState: LazyListState = rememberLazyListState(),
+    /** Joined group hits follow the local friend matches and share their scroll position. */
+    groupMatches: List<GroupSummary> = emptyList(),
+    onOpenGroup: ((GroupSummary) -> Unit)? = null,
+    /** Optional fields scroll with the list, so a keyboard never strands a picker above the actions. */
+    header: (@Composable () -> Unit)? = null,
 ) {
     val colors = flareColors()
     if (selectable && selectedItems.isNotEmpty()) {
@@ -71,33 +77,29 @@ fun ContactList(
             ContactSelectionStrip(selectedItems, onToggleSelect)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 ContactList(items, indexed, loading, onSelect, selectable, selectedIds, onToggleSelect, trailing, empty,
-                    activeId = activeId, listState = listState)
+                    activeId = activeId, listState = listState, header = header)
             }
         }
         return
     }
-    if (items.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (loading) BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
-            else if (empty != null) empty()
-            else EmptyState(title = flareStrings().noContacts)
-        }
-        return
-    }
-
     val grouped = remember(items) { contactIndexGroups(items) }
-    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxSize()) {
+    val index = if (indexed && grouped.size > 1) {
+        ContactIndexLayout(with(LocalDensity.current) { indexLineHeight.toDp() })
+    } else null
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+            if (header != null) item { header() }
+            if (items.isEmpty() && groupMatches.isEmpty()) item {
+                val bounds = if (header == null) Modifier.fillParentMaxSize() else Modifier.fillMaxWidth()
+                Box(bounds, contentAlignment = Alignment.Center) {
+                    if (loading) BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, flareStrings().loading)
+                    else if (empty != null) empty()
+                    else EmptyState(title = flareStrings().noContacts)
+                }
+            }
             for ((letter, people) in grouped) {
                 stickyHeader(key = "h-$letter") {
-                    Text(
-                        letter,
-                        color = colors.textTertiary,
-                        fontSize = FlareSizes.fontSizeSm,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.fillMaxWidth().background(colors.bgSecondary)
-                            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
-                    )
+                    SettingsHeading(letter, Modifier.background(colors.bgPrimary))
                 }
                 items(people, key = { it.id }) { contact ->
                     ContactItem(
@@ -106,16 +108,28 @@ fun ContactList(
                         selectable = selectable,
                         selected = contact.id in selectedIds,
                         onToggleSelect = onToggleSelect?.let { cb -> { cb(contact) } },
-                        trailing = trailing?.let { slot -> { slot(contact) } },
+                        trailing = trailing?.let { slot -> {
+                            // Custom controls own their taps. Keep those clear of the floating index.
+                            Box(Modifier.padding(end = index?.labelInset ?: 0.dp)) { slot(contact) }
+                        } },
                         active = contact.id == activeId,
                     )
                 }
             }
+            if (groupMatches.isNotEmpty()) {
+                item(key = "matches/groups") { SettingsHeading(LocalFlareAppStrings.current.searchGroups) }
+                items(groupMatches, key = { "matches/group/${it.id}" }) { group ->
+                    ContactItem(Contact(group.id, group.name, avatarUrl = group.avatarUrl), group = true,
+                        onSelect = onOpenGroup?.let { { it(group) } })
+                }
+            }
         }
-        if (indexed && grouped.size > 1) {
-            val headers = remember(grouped) { contactHeaderIndices(grouped) }
+        if (index != null) {
+            val headers = remember(grouped, header != null) {
+                contactHeaderIndices(grouped).mapValues { (_, index) -> index + if (header != null) 1 else 0 }
+            }
             val scope = rememberCoroutineScope()
-            ContactIndexBar(headers.keys.toList()) { letter ->
+            ContactIndexBar(headers.keys.toList(), index) { letter ->
                 scope.launch { listState.scrollToItem(headers.getValue(letter)) }
             }
         }

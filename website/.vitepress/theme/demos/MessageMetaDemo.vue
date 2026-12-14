@@ -27,7 +27,7 @@ const summary = computed(() => (props.previewState === "readSummary" ? { readCou
     </div>
     <div class="message-meta-demo__card">
       <div class="message-meta-demo__shell">卡片</div>
-      <FlareMessageMeta timestamp="23:59" :status="status" placement="below" @resend="() => {}" />
+      <FlareMessageMeta timestamp="23:59" :status="status" placement="below" />
     </div>
   </DemoStage>
 </template>

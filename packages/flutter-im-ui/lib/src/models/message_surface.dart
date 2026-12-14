@@ -58,13 +58,13 @@ const Map<FlareMessageSurface, Set<String>> flareMessageSurfaceDefaults = {
     'text',
     'richText',
     'audio',
-    'file',
     'imageGroup',
     'quote',
     'placeholder',
   },
   FlareMessageSurface.bareMedia: {'image', 'sticker', 'emoji'},
   FlareMessageSurface.card: {
+    'file',
     'location',
     'card',
     'linkCard',
@@ -186,7 +186,8 @@ FlareMessageSurfaceInput flareMessageSurfaceInputOf(
 
 /// Where a message's time and receipt sit (C2): [inline] after a text's last
 /// line, [bubbleFooter] in its own row inside other bubbles, [below] under bare
-/// media and cards at the trailing edge, [none] on centered rows.
+/// media, cards and the compact voice bubble at the trailing edge, [none] on
+/// centered rows.
 enum FlareMessageMetaPlacement { inline, bubbleFooter, below, none }
 
 /// The palette of the meta: [onOutgoing] inside an outgoing bubble that has
@@ -210,10 +211,11 @@ FlareMessageMetaLayout flareMessageMetaPlacement({
   required FlareMessageDeliveryStatus status,
 }) {
   final placement = switch (surface) {
-    FlareMessageSurface.bubble =>
-      contentType == 'text'
-          ? FlareMessageMetaPlacement.inline
-          : FlareMessageMetaPlacement.bubbleFooter,
+    FlareMessageSurface.bubble => switch (contentType) {
+      'text' => FlareMessageMetaPlacement.inline,
+      'audio' => FlareMessageMetaPlacement.below,
+      _ => FlareMessageMetaPlacement.bubbleFooter,
+    },
     FlareMessageSurface.bareMedia ||
     FlareMessageSurface.card => FlareMessageMetaPlacement.below,
     FlareMessageSurface.centered => FlareMessageMetaPlacement.none,

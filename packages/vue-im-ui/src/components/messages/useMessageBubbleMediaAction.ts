@@ -1,9 +1,9 @@
-// A message bubble's media key: download, downloading or show in folder, on the bubble (pictures, videos, voice) or
-// inline on a file card, as the menu policy and the host's download state allow.
+// A message bubble's media key: download, downloading or show in folder, on the bubble (pictures, videos) or inline on a
+// file card, as the menu policy and the host's download state allow. Voice has none on the bubble (R17): it saves from
+// the message menu, as on every other platform.
 import { computed, type Component, type ComputedRef } from "vue";
 import type { MessageMediaDownloadUiState } from "../../shared/contracts/media";
 import { DownloadOutline, FolderOpenOutline, RefreshOutline } from "../../shared/icon-glyphs";
-import { useFlarePlatformSafe } from "../../shared/platform/useFlarePlatform";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import {
   isMessageMenuActionEnabled,
@@ -53,9 +53,7 @@ export function useMessageBubbleMediaAction(
     return {
       id,
       action: "download",
-      label: contentType.value === "audio"
-        ? t("media.downloadAudio")
-        : translateOrFallback("messageMenu.downloadMedia", "Download"),
+      label: translateOrFallback("messageMenu.downloadMedia", "Download"),
       icon: DownloadOutline,
       state: "idle",
     };
@@ -97,11 +95,8 @@ export function useMessageBubbleMediaAction(
     return id === "locate" ? "openFolder" : id === "save" ? "download" : null;
   }
 
-  const messagePlatform = useFlarePlatformSafe();
   const mediaHoverAction = computed<MediaHoverActionModel | null>(() => {
-    // On phones, voice saving remains in the long-press menu.
-    if (contentType.value === "audio" && messagePlatform.capabilities.value.bottomSheet) return null;
-    if (!["image", "video", "audio"].includes(contentType.value)) {
+    if (!["image", "video"].includes(contentType.value)) {
       return null;
     }
     const stateModel = mediaStateModel(props.mediaDownloadState ?? "idle");
@@ -111,7 +106,7 @@ export function useMessageBubbleMediaAction(
   const mediaActionClassNames = computed(() => {
     const action = mediaHoverAction.value;
     if (!action) return [];
-    const surface = contentType.value === "audio" ? "message-voice-action" : "message-media-hover-action";
+    const surface = "message-media-hover-action";
     return [surface, `${surface}--${action.state}`, { [`${surface}--folder`]: action.action === "openFolder" }];
   });
 

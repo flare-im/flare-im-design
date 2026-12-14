@@ -187,96 +187,37 @@ public struct CommentThreadView: View {
 
 // MARK: - MomentActionPopover
 
-/// Dark like / comment popover shown next to a moment's "…" button. When `canDelete`
-/// is set (the moment is the current user's) a destructive Delete action is appended;
-/// when `canReport` is set (someone else's moment) a Report action is appended instead.
-///
-/// The two are the same shape on purpose: 删除 and 举报 are both "act on this one post",
-/// they are mutually exclusive (you cannot report your own post, and you do not delete
-/// someone else's), and they are both low-frequency. Hosts used to have nowhere to put
-/// 举报 and hung a text button in a strip *below* the card — a per-post action rendered
-/// outside the post, which also broke the feed's vertical rhythm because only some cards
-/// had one. It belongs in the same popover as the rest of the post's actions.
-/// Spec: Moments/MomentActionPopover (`MomentActionPopoverView`).
+/// The post owner's delete action or another author's report action. Reactions
+/// and comments stay directly accessible below the content.
 public struct MomentActionPopoverView: View {
-    private let liked: Bool
-    private let canDelete: Bool
-    private let canReport: Bool
-    private let onLike: (() -> Void)?
-    private let onComment: (() -> Void)?
     private let onDelete: (() -> Void)?
     private let onReport: (() -> Void)?
     @Environment(\.flareStrings) private var strings
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    private var colors: FlareColors { FlareColors.of(scheme, brand: flareBrandTheme) }
+    @Environment(\.flareBrandTheme) private var brand
 
-    public init(liked: Bool = false, canDelete: Bool = false, canReport: Bool = false,
-                onLike: (() -> Void)? = nil, onComment: (() -> Void)? = nil,
-                onDelete: (() -> Void)? = nil, onReport: (() -> Void)? = nil) {
-        self.liked = liked; self.canDelete = canDelete; self.canReport = canReport
-        self.onLike = onLike; self.onComment = onComment; self.onDelete = onDelete
+    public init(onDelete: (() -> Void)? = nil, onReport: (() -> Void)? = nil) {
+        self.onDelete = onDelete
         self.onReport = onReport
     }
 
-    /// The items the popover draws, in order (DM-00.1: an action is drawn only when the host handles it): like or
-    /// unlike, comment, then delete (my moment) or report (someone else's).
-    static func items(liked: Bool, canDelete: Bool, canReport: Bool, like: Bool, comment: Bool, delete: Bool,
-                      report: Bool) -> [String] {
-        var items: [String] = []
-        if like { items.append(liked ? "unlike" : "like") }
-        if comment { items.append("comment") }
-        if canDelete, delete { items.append("delete") } else if canReport, report { items.append("report") }
-        return items
+    var items: [FlareActionItem] {
+        if onDelete != nil { return [.init(id: "delete", label: strings.delete, icon: "delete", danger: true)] }
+        if onReport != nil { return [.init(id: "report", label: strings.report, icon: "flag")] }
+        return []
     }
 
     public var body: some View {
-        let shown = Self.items(liked: liked, canDelete: canDelete, canReport: canReport, like: onLike != nil,
-                               comment: onComment != nil, delete: onDelete != nil, report: onReport != nil)
-        HStack(spacing: 0) {
-            ForEach(Array(shown.enumerated()), id: \.element) { index, id in
-                if index > 0 { divider }
-                switch id {
-                case "like", "unlike":
-                    Button { onLike?() } label: {
-                        item(icon: liked ? "heart.slash" : "heart", label: liked ? strings.unlike : strings.like)
-                    }.buttonStyle(.plain)
-                case "comment":
-                    Button { onComment?() } label: { item(icon: "bubble.left", label: strings.comment) }.buttonStyle(.plain)
-                case "delete":
-                    Button { onDelete?() } label: {
-                        item(icon: "trash", label: strings.delete, tint: colors.error)
-                    }.buttonStyle(.plain)
-                default:
-                    // 举报 is not destructive to my own data, so it keeps the normal tint —
-                    // the danger colour is reserved for "this deletes something of yours".
-                    Button { onReport?() } label: {
-                        item(icon: flareIconSymbol("report"), label: strings.report)
-                    }.buttonStyle(.plain)
-                }
+        if !items.isEmpty {
+            ActionMenuView(items: items, accessibilityLabel: strings.momentActions, onSelect: { id in
+                if id == "delete" { onDelete?() }
+                if id == "report" { onReport?() }
+            }) {
+                IconView("more", size: FlareSizes.iconSizeMd, color: FlareColors.of(scheme, brand: brand).textPrimary)
+                    .frame(minWidth: FlareSizes.touchTargetMin, minHeight: FlareSizes.touchTargetMin)
+                    .contentShape(Rectangle())
             }
         }
-        .frame(height: 34)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(colors.bgPrimary)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(colors.borderSecondary, lineWidth: 1))
-        )
-        .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
-    }
-
-    private var divider: some View {
-        Rectangle().fill(colors.borderSecondary).frame(width: 1, height: 18)
-    }
-
-    private func item(icon: String, label: String, tint: Color? = nil) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: icon).font(.system(size: 16))
-            Text(label).font(.system(size: 13))
-        }
-        .foregroundColor(tint ?? colors.textPrimary)
-        .padding(.horizontal, FlareSizes.spacing2md)
-        .frame(maxHeight: .infinity)
     }
 }
 
@@ -462,8 +403,8 @@ public struct MomentComposerView: View {
 /// Names read in the accessible primary text colour. Comments fold past `commentMaxLines` (3; a detail view passes
 /// 5), and `focusCommentId` / `focusCommentLabel` mark the located comment (``CommentThreadView``).
 /// How a ``MomentCardView`` sits (Vue `appearance`): `card` floats on its own rounded, shadowed surface; `feed` is a
-/// flat full-width item with a hairline under it, for a feed of moments.
-public enum MomentCardAppearance: Sendable { case card, feed }
+/// flat full-width item with a hairline under it. A detail modal owns its own surface and shows all post text.
+public enum MomentCardAppearance: Sendable { case card, feed, detail }
 
 public struct MomentCardView: View {
     private let moment: Moment
@@ -484,7 +425,8 @@ public struct MomentCardView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
-    @State private var menuOpen = false
+    @Environment(\.flareCompactOverlays) private var compact
+    @ScaledMetric(relativeTo: .body) private var bodySize = FlareTextRoles.listRowMobile.fontSize
     @State private var expanded = false
 
     /// A body longer than this, or than ``foldLines`` lines, folds behind 展开 / 收起 (the Vue card's rule).
@@ -516,61 +458,73 @@ public struct MomentCardView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        HStack(alignment: .top, spacing: FlareSizes.spacingMd) {
-            authorAvatar
-
-            VStack(alignment: .leading, spacing: 0) {
-                authorName(colors)
-
-                if let text = moment.text, !text.isEmpty {
-                    let folds = Self.folds(text)
-                    Text(text)
-                        .font(.system(size: 15))
-                        .foregroundColor(colors.textPrimary)
-                        .lineLimit(folds && !expanded ? Self.foldLines : nil)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 4)
-                    if folds {
-                        Button { expanded.toggle() } label: {
-                            Text(expanded ? strings.collapse : strings.expand)
-                                .font(.system(size: FlareSizes.fontSizeMd))
-                                .foregroundColor(colors.primaryText)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, 4)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: FlareSizes.spacing2sm) {
+                authorAvatar
+                VStack(alignment: .leading, spacing: FlareSizes.spacing3xs) {
+                    authorName(colors)
+                    if let time = moment.time, !time.isEmpty {
+                        Text(time).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
                     }
                 }
-
-                if !moment.images.isEmpty {
-                    ImageGridView(images: moment.images, onOpen: onOpenImage)
-                        .padding(.top, FlareSizes.spacing2sm)
+                Spacer(minLength: .zero)
+                MomentActionPopoverView(onDelete: canDelete ? onDelete : nil, onReport: canReport ? onReport : nil)
+            }
+            if let text = moment.text, !text.isEmpty {
+                postText(text, colors)
+                    .padding(.top, FlareSizes.spacing2md)
+                    .padding(.bottom, 13)
+            } else if !moment.images.isEmpty {
+                Color.clear.frame(height: 13)
+            }
+            if !moment.images.isEmpty {
+                ImageGridView(images: moment.images, onOpen: onOpenImage)
+            }
+            if let location = moment.location, !location.isEmpty {
+                HStack(spacing: 3) {
+                    IconView("location", size: FlareSizes.fontSizeMd, color: colors.primaryText)
+                    Text(location).font(.system(size: FlareSizes.fontSizeSm))
                 }
-
-                if let location = moment.location {
-                    HStack(spacing: 3) {
-                        Image(systemName: "location").font(.system(size: 13))
-                        Text(location).font(.system(size: 12))
-                    }
-                    .foregroundColor(colors.primaryText.opacity(0.8))
-                    .padding(.top, 8)
-                }
-
-                meta(colors).padding(.top, FlareSizes.spacingXs)
-
-                if hasEngagement {
-                    engagement(colors).padding(.top, FlareSizes.spacing2xs)
-                }
+                .foregroundColor(colors.primaryText)
+                .opacity(0.8)
+                .padding(.top, FlareSizes.spacingSm)
+            }
+            if onLike != nil || onComment != nil { actions(colors).padding(.top, FlareSizes.spacingSm) }
+            if hasEngagement || appearance == .detail {
+                engagement(colors).padding(.top, appearance == .card ? FlareSizes.spacing2sm : FlareSizes.spacingXs)
             }
         }
-        .padding(16)
+        .padding(.horizontal, FlareSizes.controlPadXMd)
+        .padding(.vertical, FlareSizes.spacingXl)
         .modifier(MomentCardSurface(appearance: appearance, colors: colors, dark: scheme == .dark))
+    }
+
+    private func postText(_ text: String, _ colors: FlareColors) -> some View {
+        let folds = appearance != .detail && Self.folds(text)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(text)
+                .font(.system(size: bodySize))
+                .lineSpacing(bodySize * 0.5)
+                .foregroundColor(colors.textPrimary)
+                .lineLimit(folds && !expanded ? Self.foldLines : nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: bodySize * 1.7, alignment: .leading)
+            if folds {
+                Button { expanded.toggle() } label: {
+                    Text(expanded ? strings.collapse : strings.expand)
+                        .font(.system(size: FlareSizes.fontSizeMd))
+                        .foregroundColor(colors.primaryText)
+                        .flareTouchTarget()
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     @ViewBuilder
     private var authorAvatar: some View {
         let avatar = AvatarView(userId: moment.author.id, displayName: moment.author.name,
-                                avatarURL: moment.author.avatarURL, size: 42)
+                                avatarURL: moment.author.avatarURL, size: FlareSizes.componentListAvatarSize)
         if let onSelectAuthor {
             // The avatar repeats the name control: a pointer shortcut kept out of VoiceOver.
             Button { onSelectAuthor(moment.author.id) } label: { avatar }
@@ -589,7 +543,8 @@ public struct MomentCardView: View {
 
     @ViewBuilder
     private func authorName(_ colors: FlareColors) -> some View {
-        let name = Self.personName(moment.author.name, colors: colors, size: FlareSizes.fontSizeXl, weight: .semibold)
+        let role = compact ? FlareTextRoles.listRowMobile : FlareTextRoles.listRow
+        let name = Text(moment.author.name).font(role.font.weight(.semibold)).foregroundColor(colors.textPrimary)
         if let onSelectAuthor {
             Button { onSelectAuthor(moment.author.id) } label: { name }.buttonStyle(.plain)
         } else {
@@ -597,55 +552,30 @@ public struct MomentCardView: View {
         }
     }
 
-    /// Whether the popover has anything to offer: without a single action there is no 「···」 key.
-    private var hasActions: Bool {
-        !MomentActionPopoverView.items(liked: moment.likedBySelf, canDelete: canDelete, canReport: canReport,
-                                       like: onLike != nil, comment: onComment != nil, delete: onDelete != nil,
-                                       report: onReport != nil).isEmpty
-    }
-
-    private func closing(_ action: (() -> Void)?) -> (() -> Void)? {
-        action.map { run in { menuOpen = false; run() } }
-    }
-
-    private func meta(_ colors: FlareColors) -> some View {
-        HStack {
-            Text(moment.time ?? "")
-                .font(.system(size: 12)).foregroundColor(colors.textTertiary)
-            Spacer(minLength: 0)
-            if hasActions { actionsKey(colors) }
-        }
-    }
-
-    private func actionsKey(_ colors: FlareColors) -> some View {
-        Group {
-            Button { menuOpen.toggle() } label: {
-                Image(systemName: flareIconSymbol("more")).font(.system(size: 16))
-                    .foregroundColor(menuOpen ? colors.primaryText : colors.textSecondary)
-                    .frame(width: 30, height: 24)
-                    .background(RoundedRectangle(cornerRadius: 6)
-                        .fill(menuOpen ? colors.bgSelected : colors.bgSecondary))
-                    .flareTouchTarget()
+    private func actions(_ colors: FlareColors) -> some View {
+        HStack(spacing: FlareSizes.spacing2xs) {
+            if let onLike {
+                engagementAction(moment.likedBySelf ? strings.unlike : strings.like, icon: "heart",
+                                 color: moment.likedBySelf ? colors.primaryText : colors.textSecondary, onTap: onLike)
             }
-            .buttonStyle(.plain)
-            .flareCompactLayout(width: 30, height: 24)
-            .accessibilityLabel(strings.momentActions)
-            .accessibilityAddTraits(menuOpen ? .isSelected : [])
-            .overlay(alignment: .trailing) {
-                if menuOpen {
-                    MomentActionPopoverView(
-                        liked: moment.likedBySelf,
-                        canDelete: canDelete,
-                        canReport: canReport,
-                        onLike: closing(onLike),
-                        onComment: closing(onComment),
-                        onDelete: closing(onDelete),
-                        onReport: closing(onReport))
-                    .fixedSize()
-                    .offset(x: -36)
-                }
+            if let onComment {
+                engagementAction(strings.comment, icon: "comment", color: colors.textSecondary, onTap: onComment)
             }
         }
+    }
+
+    private func engagementAction(_ title: String, icon: String, color: Color, onTap: @escaping () -> Void) -> some View {
+        Button(action: onTap) {
+            HStack(spacing: 7) {
+                IconView(icon, size: FlareSizes.iconSizeMd, color: color)
+                Text(title).font(.system(size: bodySize, weight: .medium)).foregroundColor(color)
+            }
+            .padding(.horizontal, FlareSizes.spacing2sm)
+            .frame(minWidth: FlareSizes.touchTargetMin, minHeight: FlareSizes.touchTargetMin)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
     }
 
     /// Likes and comments under one hairline, inside the card (Vue `__engagement`): no second surface.
@@ -654,17 +584,36 @@ public struct MomentCardView: View {
             if !moment.likes.isEmpty {
                 likesRow(colors)
             }
+            if appearance == .detail {
+                HStack(spacing: FlareSizes.spacingXs) {
+                    Text(strings.momentCommentsTitle)
+                        .font(.system(size: FlareSizes.fontSizeMd, weight: .semibold))
+                        .foregroundColor(colors.textPrimary)
+                    Text(String(moment.comments.count))
+                        .font(.system(size: FlareSizes.fontSizeSm))
+                        .foregroundColor(colors.textTertiary)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, FlareSizes.spacingSm)
+                if moment.comments.isEmpty {
+                    Text(strings.momentNoComments)
+                        .font(.system(size: FlareSizes.fontSizeSm))
+                        .foregroundColor(colors.textTertiary)
+                        .padding(.vertical, FlareSizes.spacingSm)
+                }
+            }
             if !moment.comments.isEmpty {
                 CommentThreadView(comments: moment.comments,
                                   onSelect: onSelectComment,
                                   onSelectAuthor: onSelectAuthor,
                                   maxLines: commentMaxLines, focusCommentId: focusCommentId,
-                                  focusLabel: focusCommentLabel)
+                                  focusLabel: focusCommentLabel ?? (appearance == .detail ? strings.momentLocatedComment : nil))
             }
         }
-        .padding(.top, FlareSizes.spacingXs)
+        .padding(.top, FlareSizes.spacingSm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(colors.borderSecondary).frame(height: 1) }
+        .overlay(alignment: .top) { Rectangle().fill(colors.borderPrimary).frame(height: 1) }
     }
 
     private func likesRow(_ colors: FlareColors) -> some View {
@@ -705,8 +654,10 @@ private struct MomentCardSurface: ViewModifier {
         case .feed:
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(colors.bgElevated)
-                .overlay(alignment: .bottom) { Rectangle().fill(colors.borderSecondary).frame(height: 1) }
+                .background(colors.bgPrimary)
+                .overlay(alignment: .bottom) { Rectangle().fill(colors.borderPrimary).frame(height: 1) }
+        case .detail:
+            content.frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

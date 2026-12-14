@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -178,8 +177,9 @@ fun RedPacketCard(
     Column(
         Modifier.widthIn(max = FlareSizes.componentRedPacketCardWidth).fillMaxWidth()
             .heightIn(min = FlareSizes.touchTarget)
-            .shadow(if (faded) 0.dp else FlareSizes.spacingSm, shape, clip = false,
-                ambientColor = colors.redPacketEnd, spotColor = colors.redPacketEnd)
+            .then(if (faded) Modifier else Modifier.roundedSurfaceShadow(
+                flareShadows().md, FlareSizes.radiusXl, FlareSizes.spacing2xl,
+            ))
             .clip(shape)
             .background(redPacketCoverBrush(colors, faded)),
     ) {
@@ -238,13 +238,17 @@ fun RedPacketCard(
                         }
                     }
                 }
-                Text(brandName?.trim()?.takeIf { it.isNotEmpty() } ?: strings.packetBrand, color = footer, fontSize = FlareSizes.fontSize2xs,
+                Text(redPacketBrandLabel(brandName, strings), color = footer, fontSize = FlareSizes.fontSize2xs,
                     fontWeight = FontWeight.Medium, lineHeight = footerHeight, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f), textAlign = TextAlign.End)
             }
         }
     }
 }
+
+/** The stock name follows the display language. Preserve custom brands on historical cards. */
+internal fun redPacketBrandLabel(brandName: String?, strings: FlareStrings): String =
+    brandName?.trim()?.takeIf { it.isNotEmpty() && it != FlareStrings().packetBrand } ?: strings.packetBrand
 
 // MARK: - Shared red packet drawing
 

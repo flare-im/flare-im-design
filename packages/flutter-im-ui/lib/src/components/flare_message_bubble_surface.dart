@@ -69,7 +69,7 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
         wrap: wrap,
         group: _group,
         readSummary: receipt && _group ? message.readSummary : null,
-        tint: onBubble ? colors.messageStatusOnOutgoing : null,
+        tint: onBubble ? colors.messageOutgoingForeground : null,
         onReadReceiptOpen: b.onReadReceiptOpen == null || b.multiSelectMode
             ? null
             : () => b.onReadReceiptOpen!(message),
@@ -78,9 +78,9 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
   }
 
   /// Room under a below-the-surface meta that holds the read ring button, so
-  /// its `layout.touchTarget` square stays inside this row — under the last
-  /// row of a run there is only the row's own padding, and a square must not
-  /// reach into the next message.
+  /// its `layout.touchTarget` square stays inside this row — there is only the
+  /// row's own padding below it, and a square must not reach into the next
+  /// message.
   double _belowKeyRoom(FlareMessageMetaLayout layout) {
     final ring =
         layout.placement == FlareMessageMetaPlacement.below &&
@@ -93,26 +93,30 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
             ).ring !=
             null;
     if (b.multiSelectMode || !ring) return 0;
-    final groupEnd =
-        b.groupPosition == FlareMessageGroupPosition.single ||
-        b.groupPosition == FlareMessageGroupPosition.last;
-    final rowPadding = groupEnd ? FlareSizes.spacingSm : 2.0;
     return math.max(
       0,
       (FlareSizes.touchTarget - FlareSizes.componentReadReceiptRingSize) / 2 -
-          rowPadding,
+          _FlareMessageRowState.rowPadding,
     );
   }
 
   double _bubbleWidth(double pane) {
-    final ratio = pane < FlareSizes.navigationRailMinWidth
-        ? FlareSizes.componentBubbleMaxWidthRatioCompact
-        : FlareSizes.componentBubbleMaxWidthRatioRegular;
-    // Vue takes the ratio of the room beside the avatar column, not of the row.
+    // A phone-width pane: the ratio of the whole row inside its gutters, avatar
+    // included (iOS and Android alike, T6).
+    if (pane < FlareSizes.navigationRailMinWidth) {
+      return (pane * FlareSizes.componentBubbleMaxWidthRatioCompact).clamp(
+        0.0,
+        FlareSizes.bubbleMaxWidth,
+      );
+    }
+    // Wider, the ratio of the room beside the avatar column.
     final content = b.rowPresentation.reserveAvatarSpace
-        ? pane - FlareSizes.componentMessageAvatarSize - FlareSizes.spacingSm
+        ? pane - FlareSizes.componentMessageAvatarSize - _avatarGap(pane)
         : pane;
-    return (content * ratio).clamp(0.0, FlareSizes.bubbleMaxWidth);
+    return (content * FlareSizes.componentBubbleMaxWidthRatioRegular).clamp(
+      0.0,
+      FlareSizes.bubbleMaxWidth,
+    );
   }
 
   double _surfaceWidth(double pane) =>
@@ -140,125 +144,125 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       self: self,
       status: _status,
     );
+    // SPEC M2: the voice bubble's meta sits under it, like media.
+    final metaBelow = layout.placement == FlareMessageMetaPlacement.below;
+    final voice =
+        surface == FlareMessageSurface.bubble && key.contentType == 'audio';
     final hasMeta = _hasMeta && !_hasReactions;
     final body = _content(surface);
 
-    if (surface == FlareMessageSurface.card) {
-      // The content's shell is the surface: nothing is drawn around it. A
-      // quote goes into the shell's quote slot.
-      final card = quote == null
-          ? body
-          : FlareCardQuote(
-              quote: _quote(context, colors, quote, onCard: true),
-              child: body,
-            );
-      return ConstrainedBox(
-        constraints: BoxConstraints(
-          // The content cap excludes its side controls. The surrounding
-          // timeline Flex still constrains both to the actual pane width.
-          maxWidth: maxWidth + _toolbarSpace(toolbar),
-        ),
-        child: _BubbleColumn(
-          end: self,
-          trailingLast: hasMeta,
-          textDirection: Directionality.of(context),
-          children: [
-            _withActions(
-              _locateMark(
-                context,
-                colors,
-                BorderRadius.circular(FlareSizes.radiusLg),
-                card,
+    /// [frame] with the meta row under it at the trailing edge, the side
+    /// controls beside the frame.
+    Widget below(Widget frame) => ConstrainedBox(
+      // The content cap excludes its side controls. The surrounding timeline
+      // Flex still constrains both to the actual pane width.
+      constraints: BoxConstraints(maxWidth: maxWidth + _toolbarSpace(toolbar)),
+      child: _BubbleColumn(
+        end: self,
+        trailingLast: hasMeta,
+        textDirection: Directionality.of(context),
+        children: [
+          _withActions(frame, toolbar),
+          if (hasMeta)
+            _footerWithActions(
+              Padding(
+                padding: EdgeInsets.only(
+                  top: FlareSizes.spacingXs,
+                  bottom: _belowKeyRoom(layout),
+                ),
+                child: _meta(colors, layout),
               ),
               toolbar,
             ),
-            if (hasMeta)
-              _footerWithActions(
+        ],
+      ),
+    );
+
+    if (surface == FlareMessageSurface.card) {
+      // The content's shell is the surface: nothing is drawn around it. A
+      // quote goes into the shell's quote slot; an upload (a file card) shows
+      // its progress under the card.
+      final card = message.uploadProgress == null
+          ? body
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: self
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              children: [
+                body,
                 Padding(
-                  padding: EdgeInsets.only(
-                    top: FlareSizes.spacingXs,
-                    bottom: _belowKeyRoom(layout),
-                  ),
-                  child: _meta(colors, layout),
+                  padding: const EdgeInsets.only(top: 7),
+                  child: FlareUploadProgress(percent: message.uploadProgress!),
                 ),
-                toolbar,
-              ),
-          ],
+              ],
+            );
+      return below(
+        _locateMark(
+          context,
+          colors,
+          BorderRadius.circular(FlareSizes.radiusCard),
+          quote == null
+              ? card
+              : FlareCardQuote(
+                  quote: _quote(context, colors, quote, onCard: true),
+                  child: card,
+                ),
         ),
       );
     }
 
     if (surface == FlareMessageSurface.bareMedia) {
-      // Bare media carries its own frame; the meta row under it lines up with
-      // its trailing edge.
-      return ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: maxWidth + _toolbarSpace(toolbar),
-        ),
-        child: _BubbleColumn(
-          end: self,
-          trailingLast: hasMeta,
-          textDirection: Directionality.of(context),
-          children: [
-            _withActions(
-              _locateMark(
-                context,
-                colors,
-                BorderRadius.circular(FlareSizes.radiusCard),
-                message.uploadProgress == null
-                    ? body
-                    : Stack(
-                        children: [
-                          body,
-                          Positioned(
-                            left: FlareSizes.spacingSm,
-                            right: FlareSizes.spacingSm,
-                            bottom: FlareSizes.spacingSm,
-                            child: IgnorePointer(
-                              child: FlareUploadProgress(
-                                percent: message.uploadProgress!,
-                                overlay: true,
-                              ),
-                            ),
-                          ),
-                        ],
+      // Bare media carries its own frame.
+      return below(
+        _locateMark(
+          context,
+          colors,
+          BorderRadius.circular(FlareSizes.radiusCard),
+          message.uploadProgress == null
+              ? body
+              : Stack(
+                  children: [
+                    body,
+                    Positioned(
+                      left: FlareSizes.spacingSm,
+                      right: FlareSizes.spacingSm,
+                      bottom: FlareSizes.spacingSm,
+                      child: IgnorePointer(
+                        child: FlareUploadProgress(
+                          percent: message.uploadProgress!,
+                          overlay: true,
+                        ),
                       ),
-              ),
-              toolbar,
-            ),
-            if (hasMeta)
-              _footerWithActions(
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: FlareSizes.spacingXs,
-                    bottom: _belowKeyRoom(layout),
-                  ),
-                  child: _meta(colors, layout),
+                    ),
+                  ],
                 ),
-                toolbar,
-              ),
-          ],
         ),
       );
     }
 
-    // Flare thread bubble grammar (from the reference app): radius 16 with a
-    // 4px tail toward the sender on the last of a run, snug 14/9 padding.
-    const radius = Radius.circular(16);
-    const tail = Radius.circular(4);
-    final groupEnd =
-        b.groupPosition == FlareMessageGroupPosition.single ||
-        b.groupPosition == FlareMessageGroupPosition.last;
-    final shape = BorderRadius.only(
-      topLeft: radius,
-      topRight: radius,
-      bottomLeft: self || !groupEnd ? radius : tail,
-      bottomRight: !self || !groupEnd ? radius : tail,
-    );
-    const padding = EdgeInsets.symmetric(
-      horizontal: FlareSizes.componentBubblePaddingX,
-      vertical: FlareSizes.componentBubblePaddingY,
-    );
+    // The prototype's bubble: radius.bubble with the corner next to the
+    // avatar (top-leading for others, top-trailing for the viewer) at
+    // radius.bubbleTail on every message, snug 14/9 padding.
+    const radius = Radius.circular(FlareSizes.radiusBubble);
+    const tail = Radius.circular(FlareSizes.radiusBubbleTail);
+    final shape = BorderRadiusDirectional.only(
+      topStart: self ? radius : tail,
+      topEnd: self ? tail : radius,
+      bottomStart: radius,
+      bottomEnd: radius,
+    ).resolve(Directionality.of(context));
+    // A voice bubble hugs its 44 keys (the prototype's 4 7).
+    final padding = voice
+        ? const EdgeInsets.symmetric(
+            horizontal: 7,
+            vertical: FlareSizes.spacingXs,
+          )
+        : const EdgeInsets.symmetric(
+            horizontal: FlareSizes.componentBubblePaddingX,
+            vertical: FlareSizes.componentBubblePaddingY,
+          );
+    final metaInside = hasMeta && !metaBelow;
     final failed = self && _status == FlareMessageDeliveryStatus.failed;
     final rows = <Widget>[
       body,
@@ -270,27 +274,25 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
             color: self && !failed ? colors.messageStatusOnOutgoing : null,
           ),
         ),
-      if (hasMeta) _meta(colors, layout),
+      if (metaInside) _meta(colors, layout),
     ];
     final inline =
         layout.placement == FlareMessageMetaPlacement.inline &&
-        hasMeta &&
+        metaInside &&
         message.uploadProgress == null;
     final content = _BubbleColumn(
       end: self,
       quote: quote != null,
-      trailingLast: hasMeta,
+      trailingLast: metaInside,
       inlineMeta: inline,
-      metaGap: hasMeta ? 3 : 0,
+      metaGap: metaInside ? 3 : 0,
       textDirection: Directionality.of(context),
       children: [if (quote != null) _quote(context, colors, quote), ...rows],
     );
     // A failed bubble is the failure surface with its red edge (status has
-    // meaning); the others are drawn by their fill
-    // (spec/message-surface-vectors.json palette). The incoming one, as every
-    // kit draws it, is a step darker than the chat canvas (bg.primary) under
-    // the small shadow token, so the bubble and the gap between two of them
-    // read without a hairline.
+    // meaning); the others are drawn by their fill alone, the incoming one a
+    // white bubble on the message.canvas grey (spec/message-surface-vectors.json
+    // palette).
     final palette = flareMessageBubblePalette(
       flareMessageBubbleTone(self: self, status: _status),
       colors,
@@ -300,24 +302,21 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
       color: palette.background,
       borderRadius: shape,
       border: edge == null ? null : Border.all(color: edge),
-      boxShadow: self ? null : FlareShadows.of(Theme.of(context).brightness).sm,
     );
-    return _withActions(
-      ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: _locateMark(
-          context,
-          colors,
-          shape,
-          DecoratedBox(
-            key: FlareMessageBubble.bubbleSurfaceKey,
-            decoration: decoration,
-            child: Padding(padding: padding, child: content),
-          ),
+    final bubble = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: _locateMark(
+        context,
+        colors,
+        shape,
+        DecoratedBox(
+          key: FlareMessageBubble.bubbleSurfaceKey,
+          decoration: decoration,
+          child: Padding(padding: padding, child: content),
         ),
       ),
-      toolbar,
     );
+    return metaBelow ? below(bubble) : _withActions(bubble, toolbar);
   }
 
   /// The ring a row wears after a jump landed on it

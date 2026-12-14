@@ -261,6 +261,17 @@ private fun KitVideoPlayback(src: String, onPlay: (() -> Unit)?, onClose: (() ->
                     Box(Modifier.size(FlareSizes.touchTarget).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)))
                     Icon(flareIconVector(toggle.icon), null, tint = Color.White)
                 }
+                Box(Modifier.weight(1f)) {
+                    Slider(
+                        value = positionMs.coerceIn(0, durationMs).toFloat(),
+                        max = durationMs.coerceAtLeast(1).toFloat(), step = 0f,
+                        disabled = durationMs == 0,
+                        onChange = { requested ->
+                            positionMs = videoSeekPosition(requested, durationMs)
+                            view?.seekTo(positionMs)
+                        },
+                    )
+                }
                 Text(
                     "${videoClock(positionMs)} / ${videoClock(durationMs)}",
                     color = Color.White, fontSize = FlareSizes.fontSizeSm.value.sp, maxLines = 1,
@@ -270,7 +281,10 @@ private fun KitVideoPlayback(src: String, onPlay: (() -> Unit)?, onClose: (() ->
     }
 }
 
-private fun videoClock(ms: Int): String {
-    val seconds = (ms.coerceAtLeast(0) + 500) / 1000
+internal fun videoSeekPosition(requested: Float, durationMs: Int): Int =
+    requested.toInt().coerceIn(0, durationMs.coerceAtLeast(0))
+
+internal fun videoClock(ms: Int): String {
+    val seconds = ms.coerceAtLeast(0) / 1000
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }

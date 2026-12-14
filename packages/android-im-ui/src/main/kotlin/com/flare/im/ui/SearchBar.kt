@@ -1,61 +1,63 @@
 package com.flare.im.ui
 
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 
 internal class SearchTapRegion {
     var coordinates: LayoutCoordinates? = null
@@ -108,6 +110,8 @@ fun SearchBar(
     /** Vue's `appearance="quiet"`: no fill and no rounded corners — a search that heads a list. */
     quiet: Boolean = false,
     dismissesKeyboardOnOutsideTap: Boolean = false,
+    /** The 34 dp field inside a constrained picker. */
+    compact: Boolean = false,
 ) {
     var draft by remember { mutableStateOf(TextFieldValue(value)) }
     SearchBar(
@@ -123,6 +127,7 @@ fun SearchBar(
         onActivate = onActivate,
         quiet = quiet,
         dismissesKeyboardOnOutsideTap = dismissesKeyboardOnOutsideTap,
+        compact = compact,
     )
 }
 
@@ -143,14 +148,17 @@ fun SearchBar(
     /** Vue's `appearance="quiet"`: no fill and no rounded corners — a search that heads a list. */
     quiet: Boolean = false,
     dismissesKeyboardOnOutsideTap: Boolean = false,
+    /** The 34 dp field inside a constrained picker. */
+    compact: Boolean = false,
     /** Applied only to the editor. The clear button owns its keyboard actions. */
     inputModifier: Modifier = Modifier,
+    /** A command palette has a quiet search field and a dedicated Escape key. */
+    onEscape: (() -> Unit)? = null,
 ) {
-    val strings = flareStrings()
-    val placeholder = placeholder ?: strings.search
+    val placeholder = placeholder ?: flareStrings().search
     val colors = flareColors()
     val activate = onActivate?.takeIf { readOnly }
-    // A focused field draws its own edge in the selected border colour, as Vue's `:focus-within`.
+    val style = searchFieldStyle(readOnly, quiet, compact, palette = onEscape != null)
     var focused by remember { mutableStateOf(false) }
     val tapScope = LocalSearchTapScope.current.takeIf { dismissesKeyboardOnOutsideTap && !readOnly }
     val tapRegion = remember { SearchTapRegion() }
@@ -158,72 +166,138 @@ fun SearchBar(
     DisposableEffect(tapScope) {
         onDispose { if (tapScope != null && tapScope.active === tapRegion) tapScope.active = null }
     }
-    val shape = if (quiet) RectangleShape else RoundedCornerShape(FlareSizes.radiusLg)
+    val shape = if (style.filled) RoundedCornerShape(style.radius) else RectangleShape
+    val clearable = value.text.isNotEmpty() && !readOnly && !loading
     Row(
-        Modifier.fillMaxWidth().heightIn(min = FlareSizes.touchTarget)
+        Modifier.fillMaxWidth()
+            .then(if (activate != null) searchEntry(placeholder, activate) else Modifier)
+            .padding(vertical = if (activate != null) style.hitInset else 0.dp)
+            .heightIn(min = style.height)
             .then(if (tapScope == null) Modifier else Modifier.onGloballyPositioned { tapRegion.coordinates = it })
-            .clip(shape).background(if (quiet) Color.Transparent else colors.bgSecondary)
-            .border(androidx.compose.ui.unit.Dp.Hairline, if (focused) colors.borderSelected else Color.Transparent, shape)
-            .then(
-                if (activate == null) Modifier
-                else Modifier
-                    .onKeyEvent { event ->
-                        // Clickable answers Enter; a button answers Space as well.
-                        if (event.key != Key.Spacebar) return@onKeyEvent false
-                        if (event.type == KeyEventType.KeyUp) activate()
-                        true
-                    }
-                    .clickable(role = Role.Button) { activate() }
-                    .semantics { contentDescription = placeholder },
-            )
-            // Touch-target tall, the clear key inside that height (the web's 48), not padded below it.
-            .padding(horizontal = if (quiet) FlareSizes.spacingSm else FlareSizes.spacingMd),
+            .clip(shape).background(if (style.filled) colors.bgTertiary else Color.Transparent)
+            .then(if (focused && style != SearchFieldStyle.Palette) Modifier.border(
+                if (style.filled) FlareSizes.componentFocusRingWidth else 1.dp, colors.borderSelected, shape,
+            ) else Modifier)
+            .padding(start = style.inset, end = when {
+                onEscape != null -> FlareSizes.spacingSm
+                clearable -> 0.dp
+                else -> style.inset
+            }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Search, null, Modifier.size(FlareSizes.iconSizeMd), tint = colors.textTertiary)
-        Spacer(Modifier.width(FlareSizes.spacingSm))
+        FlareIcon("search", size = style.icon, tint = if (onEscape != null) colors.primaryText else colors.textSecondary)
+        Spacer(Modifier.width(when (style) {
+            SearchFieldStyle.Editor -> 9.dp
+            SearchFieldStyle.Palette -> FlareSizes.spacing2sm
+            SearchFieldStyle.Entry -> 7.dp
+            else -> FlareSizes.spacingSm
+        }))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (readOnly) {
+            if (readOnly || value.text.isEmpty()) {
                 Text(
                     value.text.ifEmpty { placeholder },
-                    color = if (value.text.isEmpty()) colors.textTertiary else colors.textPrimary,
-                    fontSize = FlareSizes.fontSizeLg.value.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    color = if (value.text.isEmpty()) colors.textSecondary else colors.textPrimary,
+                    fontSize = style.fontSize, lineHeight = style.fontSize * FlareTextRoles.ListRow.lineHeight,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-            } else {
-                if (value.text.isEmpty()) {
-                    Text(placeholder, color = colors.textTertiary, fontSize = FlareSizes.fontSizeLg.value.sp)
-                }
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    singleLine = true,
-                    textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp),
-                    cursorBrush = SolidColor(colors.primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = {
-                        if (value.composition == null) {
-                            if (dismissesKeyboardOnOutsideTap) focus.clearFocus()
-                            onSubmit?.invoke()
-                        }
-                    }),
-                    modifier = inputModifier.fillMaxWidth().onFocusChanged {
-                        focused = it.isFocused
-                        if (tapScope != null) {
-                            if (focused) tapScope.active = tapRegion
-                            else if (tapScope.active === tapRegion) tapScope.active = null
-                        }
-                    }.semantics { contentDescription = placeholder },
-                )
+            }
+            if (!readOnly) SearchEditor(
+                value, onValueChange, placeholder, style.fontSize,
+                inputModifier.onFocusChanged {
+                    focused = it.isFocused
+                    if (tapScope != null) {
+                        if (focused) tapScope.active = tapRegion
+                        else if (tapScope.active === tapRegion) tapScope.active = null
+                    }
+                },
+            ) {
+                if (dismissesKeyboardOnOutsideTap) focus.clearFocus()
+                onSubmit?.invoke()
             }
         }
-        if (loading) {
-            BusySpinner(FlareSizes.iconSizeSm, colors.textTertiary, flareStrings().loading)
-        } else if (value.text.isNotEmpty() && !readOnly) {
-            IconButton(onClick = { onValueChange(TextFieldValue()) }, modifier = Modifier.size(FlareSizes.touchTarget)) {
-                FlareIcon("close", size = FlareSizes.iconSizeMd, tint = colors.textTertiary, contentDescription = strings.clear)
-            }
+        SearchKeys(loading, clearable, style.height, onEscape) { onValueChange(TextFieldValue()) }
+    }
+}
+
+internal enum class SearchFieldStyle(
+    val height: Dp, val fontSize: TextUnit, val icon: Dp, val inset: Dp, val filled: Boolean = true,
+) {
+    Entry(40.dp, FlareTextRoles.ListRow.fontSize, FlareSizes.iconSizeSm, 13.dp),
+    Editor(FlareSizes.touchTargetMin, FlareTextRoles.ListRow.fontSize, 18.dp, 13.dp),
+    Quiet(FlareSizes.touchTarget, FlareSizes.fontSizeLg, FlareSizes.iconSizeMd, FlareSizes.spacingSm, false),
+    Compact(34.dp, FlareSizes.fontSizeMd, FlareSizes.iconSizeSm, FlareSizes.spacingMd),
+    Palette(FlareSizes.touchTargetMin, FlareTextRoles.SubPageTitleMobile.fontSize, FlareSizes.iconSizeMd, FlareSizes.spacingXl, false);
+
+    val radius: Dp get() = if (this == Compact) 9.dp else FlareSizes.radiusLg
+    val hitInset: Dp get() = if (this == Entry) (FlareSizes.touchTargetMin - height) / 2 else 0.dp
+}
+
+internal fun searchFieldStyle(readOnly: Boolean, quiet: Boolean, compact: Boolean, palette: Boolean): SearchFieldStyle =
+    when {
+        palette -> SearchFieldStyle.Palette
+        compact -> SearchFieldStyle.Compact
+        quiet -> SearchFieldStyle.Quiet
+        readOnly -> SearchFieldStyle.Entry
+        else -> SearchFieldStyle.Editor
+    }
+
+private fun searchEntry(placeholder: String, activate: () -> Unit): Modifier =
+    Modifier.onKeyEvent { event ->
+        // Clickable answers Enter. A button answers Space as well.
+        if (event.key != Key.Spacebar) return@onKeyEvent false
+        if (event.type == KeyEventType.KeyUp) activate()
+        true
+    }.clickable(role = Role.Button, onClick = activate)
+        .semantics { contentDescription = placeholder }
+
+@Composable
+private fun SearchEditor(
+    value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit,
+    placeholder: String, fontSize: TextUnit, modifier: Modifier, submit: () -> Unit,
+) {
+    val colors = flareColors()
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = LocalTextStyle.current.copy(
+            color = colors.textPrimary, fontSize = fontSize, lineHeight = fontSize * FlareTextRoles.ListRow.lineHeight,
+        ),
+        cursorBrush = SolidColor(colors.primary),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { if (value.composition == null) submit() }),
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = placeholder },
+    )
+}
+
+@Composable
+private fun SearchKeys(
+    loading: Boolean, clearable: Boolean, height: Dp, onEscape: (() -> Unit)?, clear: () -> Unit,
+) {
+    val strings = flareStrings()
+    val tint = flareColors().textSecondary
+    if (loading) {
+        BusySpinner(FlareSizes.iconSizeXs, flareColors().textTertiary, strings.loading, track = flareColors().borderPrimary)
+    } else if (clearable) {
+        IconButton(onClick = clear, modifier = Modifier.width(FlareSizes.touchTargetMin).height(minOf(height, FlareSizes.touchTargetMin))) {
+            if (onEscape != null) {
+                Box(
+                    Modifier.size(FlareSizes.iconSizeSm).border(1.dp, tint, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FlareIcon("close", size = 12.dp, tint = tint, contentDescription = strings.clear)
+                }
+            } else FlareIcon("close", size = FlareSizes.iconSizeSm, tint = tint, contentDescription = strings.clear)
+        }
+    }
+    if (onEscape != null) {
+        Box(
+            Modifier.size(FlareSizes.touchTargetMin)
+                .clickable(role = Role.Button, onClick = onEscape)
+                .semantics { contentDescription = strings.close },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("Esc", color = tint, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.Medium)
         }
     }
 }

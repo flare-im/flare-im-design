@@ -1,6 +1,8 @@
 import {expect, test} from "@playwright/test";
 import {readFileSync} from "node:fs";
 const vectors = JSON.parse(readFileSync(new URL("../../spec/wallet-record-vectors.json", import.meta.url), "utf8"));
+// Plugin experience R10 uses a mathematical minus sign in the rendered amount.
+const displayedAmount = (amount: string) => amount.replace(/^-/, "−");
 
 for (const width of [320, 390, 1360]) for (const theme of ["light", "dark"] as const) {
   test(`wallet records stay readable at ${width}px ${theme}`, async ({page}, info) => {
@@ -26,7 +28,15 @@ for (const width of [320, 390, 1360]) for (const theme of ["light", "dark"] as c
         for (const row of rows) {
           const entry = page.locator(`[data-account-entry="${row.key}"]`);
           await expect(entry.locator("strong")).toHaveText(row.cells[1].text);
-          if (row.badge) await expect(entry.locator('[data-account-badge]')).toHaveText(row.badge.text);
+          // The ledger shows only non-success statuses. Incoming funds still have a signed amount and arrow.
+          const badge = entry.locator('[data-account-badge]');
+          if (row.badge && row.badge.tone !== "success") await expect(badge).toHaveText(row.badge.text);
+          else await expect(badge).toHaveCount(0);
+          await expect(entry.locator("b")).toHaveText(displayedAmount(row.cells[0].text));
+          if (row.cells[0].text.startsWith("+")) {
+            await expect(entry.locator(".flare-account-view__entry-icon")).toHaveClass(/is-in/);
+            await expect(entry.locator("b")).toHaveClass(/is-positive/);
+          }
           expect(await entry.locator("b").evaluate(node => getComputedStyle(node).textOverflow)).not.toBe("ellipsis");
         }
         if (rows.length && item.view.presentation.props.rowEntryAction) {
@@ -50,7 +60,7 @@ for (const width of [320, 390, 1360]) for (const theme of ["light", "dark"] as c
         for (const block of blocks) for (const row of block.rows) {
           const entry = page.locator(`[data-row-key="${row.key}"]`);
           await expect(entry.locator('[data-row-primary-label]')).toHaveText(block.columns[0].label);
-          await expect(entry.locator('[data-row-primary]')).toHaveText(row.cells[0].text);
+          await expect(entry.locator('[data-row-primary]')).toHaveText(displayedAmount(row.cells[0].text));
         }
       }
       if (item.locale === "zh-CN") await page.screenshot({path: info.outputPath(`${item.id}-${item.variant}.png`), fullPage: true});

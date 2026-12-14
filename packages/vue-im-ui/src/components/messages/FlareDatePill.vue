@@ -17,7 +17,6 @@ defineProps<{
 .flare-date-pill {
   display: flex;
   justify-content: center;
-  padding: var(--flare-size-spacing-3xs) 0;
   pointer-events: none;
 }
 .flare-date-pill.is-floating {
@@ -25,17 +24,17 @@ defineProps<{
   top: 6px;
   z-index: 2;
 }
-/* A quiet day marker: the timeline's content outranks it. Only the floating (sticky) chip,
-   which sits over scrolled messages, needs a surface of its own. */
+/* A quiet day marker in plain caption text with no fill (spec/message-grouping-vectors.json datePill). Only the
+   floating (sticky) chip, which sits over scrolled messages, needs a surface of its own. */
 .flare-date-pill__chip {
-  padding: var(--flare-size-spacing-3xs) var(--flare-size-spacing-2sm);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--flare-text-caption-font-size);
+  font-weight: var(--flare-text-caption-weight);
+  line-height: 1.48;
   color: var(--flare-color-text-secondary);
-  background: var(--flare-color-bg-secondary);
 }
 .flare-date-pill.is-floating .flare-date-pill__chip {
+  padding: var(--flare-size-spacing-3xs) var(--flare-size-spacing-2sm);
+  border-radius: 999px;
   background: color-mix(in srgb, var(--flare-color-bg-primary) 78%, transparent);
   backdrop-filter: blur(6px);
   border: 1px solid var(--flare-color-border-primary);

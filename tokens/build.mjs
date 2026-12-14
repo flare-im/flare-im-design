@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync as writeOutput, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { composePalette } from "./compose-palette.mjs";
 
 // CI checks generated output without overwriting drift.
 function writeFileSync(path, content) {
@@ -532,8 +533,13 @@ writeFileSync(swiftTokens, swift + swiftExtras);
 // ---------------------------------------------------------------------------
 const composeColor = dartColor; // Kotlin androidx Color literal is also 0xAARRGGBB
 
-const kotlinColorSet = (colors, indent = "            ") =>
-  colorFields.map((f) => `${indent}${f} = ${composeColor(colors[f])}`).join(",\n");
+const palette = composePalette(colorFields);
+const kotlinColorSet = (colors) => [
+  "            auth = FlareAuthColors(",
+  ...palette.auth.map(({ field, key }) => `                ${key} = ${composeColor(colors[field])},`),
+  "            ),",
+  palette.base.map((f) => `            ${f} = ${composeColor(colors[f])}`).join(",\n"),
+].join("\n");
 const kotlinThemeConstants = themeNames.flatMap((name) => ["light", "dark"].map((mode) =>
   `        val ${cap(name)}${cap(mode)} = FlareColors(\n${kotlinColorSet(nativeThemes[name][mode])},\n        )`,
 )).join("\n\n");
@@ -555,10 +561,15 @@ const kotlin =
   `import androidx.compose.animation.core.CubicBezierEasing\n` +
   `import androidx.compose.animation.core.Easing\n\n` +
   `enum class FlareBrandTheme { ${themeNames.map(cap).join(", ")} }\n\n` +
+  `data class FlareAuthColors(\n` +
+  palette.auth.map(({ key }) => `    val ${key}: Color,\n`).join("") +
+  `)\n\n` +
   `/** Flare IM semantic colors resolved by brand and dark mode. */\n` +
-  `data class FlareColors(\n` +
-  colorFields.map((f) => `    val ${f}: Color`).join(",\n") +
-  `,\n) {\n    companion object {\n${kotlinThemeConstants}\n\n` +
+  `data class FlareColors(\n    val auth: FlareAuthColors,\n` +
+  palette.base.map((f) => `    val ${f}: Color,\n`).join("") +
+  `) {\n` +
+  palette.auth.map(({ field, key }) => `    val ${field}: Color get() = auth.${key}\n`).join("") +
+  `\n    companion object {\n${kotlinThemeConstants}\n\n` +
   `        val Light = VioletLight\n        val Dark = VioletDark\n\n` +
   `        fun resolve(brand: FlareBrandTheme, dark: Boolean): FlareColors = when (brand) {\n${kotlinThemeSwitch}\n        }\n    }\n}\n\n` +
   `@Composable\nfun flareColors(): FlareColors =\n` +

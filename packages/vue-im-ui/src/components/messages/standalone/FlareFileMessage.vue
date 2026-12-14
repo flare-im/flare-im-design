@@ -5,14 +5,12 @@ import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 
 // Presentational — the host owns the file URL and does the actual fetch on
 // `download` (and `open` for the card); the component never touches the URL.
-// Override the leading icon via the `icon` slot. `state` mirrors the host's
-// download lifecycle so the trailing key reflects it, and
-// `embedded` drops the card chrome when the body sits inside a message bubble
-// (how the timeline dispatcher renders it). The trailing key is a download
-// until the file is saved (`openFolder`, or `downloaded` right after the save),
-// then a folder that emits `reveal` — the host shows the file in its folder, or
-// passes `idle` again when the file is gone. Without an `open` / `download`
-// listener the matching affordance is not rendered.
+// The file is a card of its own in the timeline (spec/message-surface-vectors.json): a type badge naming the
+// extension (override it with the `icon` slot), the name and size, and a round trailing key. `state` mirrors the
+// host's download lifecycle so the trailing key reflects it. The key is a download until the file is saved
+// (`openFolder`, or `downloaded` right after the save), then a folder that emits `reveal` — the host shows the file
+// in its folder, or passes `idle` again when the file is gone. Without an `open` / `download` listener the matching
+// affordance is not rendered.
 type FileState = "idle" | "downloading" | "downloaded" | "openFolder" | "unavailable";
 
 const props = withDefaults(
@@ -23,9 +21,8 @@ const props = withDefaults(
     description?: string;
     state?: FileState;
     downloadLabel?: string;
-    embedded?: boolean;
   }>(),
-  { name: "file", size: "", ext: "", description: "", state: "idle", downloadLabel: "", embedded: false },
+  { name: "file", size: "", ext: "", description: "", state: "idle", downloadLabel: "" },
 );
 const emit = defineEmits<{ (e: "open"): void; (e: "download"): void; (e: "reveal"): void }>();
 const { t } = useFlareI18nOptional();
@@ -35,7 +32,13 @@ const instance = getCurrentInstance();
 const hasListener = (name: "onOpen" | "onDownload") => Boolean(instance?.vnode.props?.[name]);
 const saved = computed(() => props.state === "openFolder" || props.state === "downloaded");
 
-const subline = computed(() => [props.size, props.ext].filter(Boolean).join(" · "));
+// The badge tone by type, from the tile tones: documents red, sheets green, every other file amber.
+const SHEETS = new Set(["XLS", "XLSX", "CSV", "NUMBERS"]);
+const badgeTone = computed(() => {
+  const ext = props.ext.toUpperCase();
+  if (ext === "PDF") return "red";
+  return SHEETS.has(ext) ? "green" : "amber";
+});
 const actionLabel = computed(() => {
   if (saved.value) return t("common.showInFolder");
   switch (props.state) {
@@ -57,7 +60,7 @@ function onAction(): void {
 }
 </script>
 <template>
-  <div class="fm-file" :class="{ 'fm-file--embedded': embedded, 'fm-file--saved': saved, [`fm-file--${state}`]: true }">
+  <div class="fm-file" :class="{ 'fm-file--saved': saved, [`fm-file--${state}`]: true }">
     <component
       :is="hasListener('onOpen') ? 'button' : 'div'"
       :type="hasListener('onOpen') ? 'button' : undefined"
@@ -65,11 +68,16 @@ function onAction(): void {
       class="main"
       @click="hasListener('onOpen') && emit('open')"
     >
-      <span class="ic"><slot name="icon"><MsgIcon name="file" size="lg" /></slot></span>
+      <slot name="icon">
+        <span class="ic" :class="[`ic--${badgeTone}`, { 'ic--page': ext }]" aria-hidden="true">
+          <span v-if="ext" class="extension">{{ ext }}</span>
+          <MsgIcon v-else name="file" size="md" />
+        </span>
+      </slot>
       <span class="meta">
         <b>{{ name }}</b>
         <small v-if="description" class="desc">{{ description }}</small>
-        <small v-if="subline" class="sub">{{ subline }}</small>
+        <small v-if="size" class="sub">{{ size }}</small>
       </span>
     </component>
     <span v-if="state === 'unavailable'" class="dl" role="img" :aria-label="actionLabel" :title="actionLabel">
@@ -91,93 +99,123 @@ function onAction(): void {
   </div>
 </template>
 <style scoped>
+/* The prototype's file card: white, a hairline, r12, padding 6 8 6 5. */
 .fm-file {
   position: relative;
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--flare-size-spacing-2sm);
-  max-width: 300px;
-  padding: 9px var(--flare-size-spacing-2md);
-  border-radius: 16px 16px 16px 4px;
+  gap: 3px;
+  box-sizing: border-box;
+  width: min(var(--flare-component-rich-card-width), 100%);
+  padding: 6px var(--flare-size-spacing-sm) 6px 5px;
+  border: 1px solid var(--flare-color-border-primary);
+  border-radius: var(--flare-size-radius-card);
   color: var(--flare-color-text-primary);
   background: var(--flare-color-bg-primary);
-  border: 1px solid var(--flare-color-border-secondary);
-  box-shadow: var(--flare-component-bubble-shadow);
-}
-.fm-file--embedded {
-  max-width: min(300px, 100%);
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  color: inherit;
-  background: transparent;
-  box-shadow: none;
 }
 .main {
-  display: inline-flex;
+  display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--flare-size-spacing-2sm);
+  gap: 11px;
   min-width: 0;
-  padding: 0;
+  padding: var(--flare-size-spacing-sm);
   border: 0;
+  border-radius: var(--flare-size-radius-md);
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   background: none;
   cursor: default;
 }
 button.main { cursor: pointer; }
-button.main:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; border-radius: var(--flare-size-radius-sm); }
-.ic { display: flex; flex: none; color: var(--flare-color-primary-text); }
-.fm-file--embedded .ic { color: inherit; }
-.meta { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; }
-.meta b,
-.meta small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.35; }
-.meta b { font-size: var(--flare-size-font-size-lg); font-weight: 500; }
-.meta small { font-size: var(--flare-size-font-size-xs); color: var(--flare-color-text-tertiary); }
-.fm-file--embedded .meta small { color: color-mix(in srgb, currentColor 84%, transparent); }
+button.main:hover { background: var(--flare-color-bg-tertiary); }
+button.main:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
+/* A 35x44 page (prototype .vf-file): a folded corner, two short text lines, the extension at its foot. */
+.ic {
+  position: relative;
+  display: grid;
+  flex: 0 0 35px;
+  place-items: end center;
+  height: var(--flare-size-layout-avatar-size);
+  padding-bottom: var(--flare-size-spacing-sm);
+  box-sizing: border-box;
+  border-radius: var(--flare-size-radius-sm);
+  font-size: var(--flare-size-font-size-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.ic--page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: var(--flare-size-spacing-2sm);
+  height: var(--flare-size-spacing-2sm);
+  border-end-start-radius: var(--flare-size-radius-xs);
+  background: currentColor;
+  opacity: 0.22;
+}
+/* The two lines: one bar and its shadow 4 below. */
+.ic--page::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  inset-inline: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 4px 0 currentColor;
+  opacity: 0.38;
+}
+.ic--red { color: var(--flare-color-tile-red-foreground); background: var(--flare-color-tile-red-background); }
+/* Tile red on its tint is 4.46:1. Keep the badge artwork in tile red and
+   give only the small extension lettering the contrast it needs. */
+.ic--red .extension { color: color-mix(in srgb, currentColor 97%, var(--flare-color-text-primary)); }
+.ic--green { color: var(--flare-color-tile-green-foreground); background: var(--flare-color-tile-green-background); }
+.ic--amber { color: var(--flare-color-tile-amber-foreground); background: var(--flare-color-tile-amber-background); }
+.meta { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.meta b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--flare-text-message-font-size);
+  font-weight: var(--flare-size-font-weight-semibold);
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+.meta small {
+  margin-top: var(--flare-size-spacing-xs);
+  overflow: hidden;
+  color: var(--flare-color-message-meta-foreground);
+  font-size: var(--flare-text-caption-font-size);
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dl {
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--flare-size-layout-touch-target-min);
+  height: var(--flare-size-layout-touch-target-min);
   padding: 0;
   border: 0;
-  border-radius: var(--flare-size-radius-md);
-  color: var(--flare-color-text-tertiary);
-  background: none;
+  border-radius: var(--flare-size-radius-full);
+  color: var(--flare-color-primary-text);
+  background: var(--flare-color-bg-tertiary);
   cursor: pointer;
   transition: background-color var(--flare-component-motion-fast), color var(--flare-component-motion-fast);
 }
-.fm-file--embedded .dl { color: inherit; }
-.fm-file--embedded .dl:focus-visible,
-.fm-file--embedded button.main:focus-visible { outline-color: currentColor; }
-.dl:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.dl:hover:not(:disabled) { background: var(--flare-color-message-selected-background); }
 .dl:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .dl:disabled { cursor: default; }
-.fm-file--unavailable .dl { color: var(--flare-color-message-status-failed); cursor: default; }
+.fm-file--unavailable .dl { color: var(--flare-color-message-status-failed); background: none; cursor: default; }
 .fm-file--unavailable .meta { opacity: 0.72; }
-@container flare-timeline (max-width: 479px) {
-  .fm-file--embedded .meta b {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .fm-file--embedded button.main { min-height: 44px; }
-  .fm-file--embedded .dl { width: 44px; height: 44px; }
-}
-/* A saved file's key is the folder, in the accent: the one thing on the card that goes somewhere else. */
-.fm-file--saved .dl { color: var(--flare-color-primary-text); }
-.fm-file--embedded.fm-file--saved .dl {
-  color: inherit;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
+/* A saved file's key is the folder, in the quiet tone: it goes somewhere else rather than fetching. */
+.fm-file--saved .dl { color: var(--flare-color-message-meta-foreground); }
 .spin {
   width: var(--flare-size-icon-size-sm);
   height: var(--flare-size-icon-size-sm);

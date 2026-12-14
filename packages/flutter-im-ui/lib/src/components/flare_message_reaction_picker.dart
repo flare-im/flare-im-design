@@ -42,7 +42,8 @@ class FlareMessageReactionStrip extends StatelessWidget {
     Widget key(int index) {
       final emoji = reactions[index];
       final chosen = selected.contains(emoji);
-      final shape = BorderRadius.circular(FlareSizes.radiusMd);
+      // The prototype's sheet cells: r14, 58 × 44 (S3).
+      final shape = BorderRadius.circular(FlareSizes.radiusXl);
       return Semantics(
         key: keyOf(emoji),
         button: true,
@@ -59,8 +60,10 @@ class FlareMessageReactionStrip extends StatelessWidget {
               // Filling a picker the keys share its width; on a sheet each is
               // a touch target.
               constraints: BoxConstraints(
-                minWidth: fill ? 0 : FlareSizes.touchTargetMin,
-                minHeight: FlareSizes.componentMessageReactionHitHeight,
+                minWidth: fill ? 0 : 58,
+                minHeight: fill
+                    ? FlareSizes.componentMessageReactionHitHeight
+                    : FlareSizes.touchTargetMin,
               ),
               alignment: Alignment.center,
               decoration: BoxDecoration(

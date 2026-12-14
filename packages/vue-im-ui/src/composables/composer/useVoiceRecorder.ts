@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref, type ComputedRef, type Ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, type ComputedRef, type Ref } from "vue";
 import type { FlareVoiceCaptureSession, FlareVoiceRecorderAdapter } from "./voiceRecorder";
 
 export interface VoiceRecordingPayload {
@@ -224,7 +224,26 @@ export function useVoiceRecorder(options: UseVoiceRecorderOptions): VoiceRecorde
     return had;
   }
 
-  onBeforeUnmount(() => { cancel(); });
+  function leavePage(): void {
+    if (requestPending.value) cancel();
+    else pause();
+  }
+  function visibilityChanged(): void {
+    if (document.hidden) leavePage();
+  }
+  onMounted(() => {
+    document.addEventListener("visibilitychange", visibilityChanged);
+    window.addEventListener("pagehide", leavePage);
+    // A desktop window can lose the foreground while it is still visible.
+    // The permission dialog can also blur the window before capture starts.
+    window.addEventListener("blur", pause);
+  });
+  onBeforeUnmount(() => {
+    document.removeEventListener("visibilitychange", visibilityChanged);
+    window.removeEventListener("pagehide", leavePage);
+    window.removeEventListener("blur", pause);
+    cancel();
+  });
 
   return { recording, paused, requestPending, elapsedMs, preview, previewUrl, hasSession, atLimit, maxMs, start, pause, resume, finalize, cancel, clearPreview };
 }

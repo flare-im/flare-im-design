@@ -11,6 +11,12 @@ enum FlareBrandTheme { violet, ocean, forest, sunset, rose, graphite }
 /// Flare IM semantic colors resolved by brand and brightness.
 class FlareColors {
   const FlareColors({
+    required this.authOutline,
+    required this.authSuccess,
+    required this.authHero,
+    required this.authOrbit,
+    required this.authDisabled,
+    required this.authOnDisabled,
     required this.bgDisabled,
     required this.bgElevated,
     required this.bgHover,
@@ -22,9 +28,12 @@ class FlareColors {
     required this.borderPrimary,
     required this.borderSecondary,
     required this.borderSelected,
+    required this.menuText,
+    required this.menuIcon,
     required this.messageIncomingBackground,
     required this.messageIncomingForeground,
     required this.messageIncomingBorder,
+    required this.messageCanvas,
     required this.messageOutgoingBackground,
     required this.messageOutgoingForeground,
     required this.messageOutgoingBorder,
@@ -45,6 +54,7 @@ class FlareColors {
     required this.messageReplyBorder,
     required this.messageReactionBackground,
     required this.messageReactionSelected,
+    required this.messageSheetScrim,
     required this.error,
     required this.errorHover,
     required this.errorActive,
@@ -119,8 +129,26 @@ class FlareColors {
     required this.callChip,
     required this.callPopover,
     required this.callErrorText,
+    required this.tileGreenBackground,
+    required this.tileGreenForeground,
+    required this.tileBlueBackground,
+    required this.tileBlueForeground,
+    required this.tileAmberBackground,
+    required this.tileAmberForeground,
+    required this.tileOrangeBackground,
+    required this.tileOrangeForeground,
+    required this.tileRedBackground,
+    required this.tileRedForeground,
+    required this.tileVioletBackground,
+    required this.tileVioletForeground,
   });
 
+  final Color authOutline;
+  final Color authSuccess;
+  final Color authHero;
+  final Color authOrbit;
+  final Color authDisabled;
+  final Color authOnDisabled;
   final Color bgDisabled;
   final Color bgElevated;
   final Color bgHover;
@@ -132,9 +160,12 @@ class FlareColors {
   final Color borderPrimary;
   final Color borderSecondary;
   final Color borderSelected;
+  final Color menuText;
+  final Color menuIcon;
   final Color messageIncomingBackground;
   final Color messageIncomingForeground;
   final Color messageIncomingBorder;
+  final Color messageCanvas;
   final Color messageOutgoingBackground;
   final Color messageOutgoingForeground;
   final Color messageOutgoingBorder;
@@ -155,6 +186,7 @@ class FlareColors {
   final Color messageReplyBorder;
   final Color messageReactionBackground;
   final Color messageReactionSelected;
+  final Color messageSheetScrim;
   final Color error;
   final Color errorHover;
   final Color errorActive;
@@ -229,8 +261,26 @@ class FlareColors {
   final Color callChip;
   final Color callPopover;
   final Color callErrorText;
+  final Color tileGreenBackground;
+  final Color tileGreenForeground;
+  final Color tileBlueBackground;
+  final Color tileBlueForeground;
+  final Color tileAmberBackground;
+  final Color tileAmberForeground;
+  final Color tileOrangeBackground;
+  final Color tileOrangeForeground;
+  final Color tileRedBackground;
+  final Color tileRedForeground;
+  final Color tileVioletBackground;
+  final Color tileVioletForeground;
 
   FlareColors copyWith({
+    Color? authOutline,
+    Color? authSuccess,
+    Color? authHero,
+    Color? authOrbit,
+    Color? authDisabled,
+    Color? authOnDisabled,
     Color? bgDisabled,
     Color? bgElevated,
     Color? bgHover,
@@ -242,9 +292,12 @@ class FlareColors {
     Color? borderPrimary,
     Color? borderSecondary,
     Color? borderSelected,
+    Color? menuText,
+    Color? menuIcon,
     Color? messageIncomingBackground,
     Color? messageIncomingForeground,
     Color? messageIncomingBorder,
+    Color? messageCanvas,
     Color? messageOutgoingBackground,
     Color? messageOutgoingForeground,
     Color? messageOutgoingBorder,
@@ -265,6 +318,7 @@ class FlareColors {
     Color? messageReplyBorder,
     Color? messageReactionBackground,
     Color? messageReactionSelected,
+    Color? messageSheetScrim,
     Color? error,
     Color? errorHover,
     Color? errorActive,
@@ -339,7 +393,25 @@ class FlareColors {
     Color? callChip,
     Color? callPopover,
     Color? callErrorText,
+    Color? tileGreenBackground,
+    Color? tileGreenForeground,
+    Color? tileBlueBackground,
+    Color? tileBlueForeground,
+    Color? tileAmberBackground,
+    Color? tileAmberForeground,
+    Color? tileOrangeBackground,
+    Color? tileOrangeForeground,
+    Color? tileRedBackground,
+    Color? tileRedForeground,
+    Color? tileVioletBackground,
+    Color? tileVioletForeground,
   }) => FlareColors(
+    authOutline: authOutline ?? this.authOutline,
+    authSuccess: authSuccess ?? this.authSuccess,
+    authHero: authHero ?? this.authHero,
+    authOrbit: authOrbit ?? this.authOrbit,
+    authDisabled: authDisabled ?? this.authDisabled,
+    authOnDisabled: authOnDisabled ?? this.authOnDisabled,
     bgDisabled: bgDisabled ?? this.bgDisabled,
     bgElevated: bgElevated ?? this.bgElevated,
     bgHover: bgHover ?? this.bgHover,
@@ -351,9 +423,12 @@ class FlareColors {
     borderPrimary: borderPrimary ?? this.borderPrimary,
     borderSecondary: borderSecondary ?? this.borderSecondary,
     borderSelected: borderSelected ?? this.borderSelected,
+    menuText: menuText ?? this.menuText,
+    menuIcon: menuIcon ?? this.menuIcon,
     messageIncomingBackground: messageIncomingBackground ?? this.messageIncomingBackground,
     messageIncomingForeground: messageIncomingForeground ?? this.messageIncomingForeground,
     messageIncomingBorder: messageIncomingBorder ?? this.messageIncomingBorder,
+    messageCanvas: messageCanvas ?? this.messageCanvas,
     messageOutgoingBackground: messageOutgoingBackground ?? this.messageOutgoingBackground,
     messageOutgoingForeground: messageOutgoingForeground ?? this.messageOutgoingForeground,
     messageOutgoingBorder: messageOutgoingBorder ?? this.messageOutgoingBorder,
@@ -374,6 +449,7 @@ class FlareColors {
     messageReplyBorder: messageReplyBorder ?? this.messageReplyBorder,
     messageReactionBackground: messageReactionBackground ?? this.messageReactionBackground,
     messageReactionSelected: messageReactionSelected ?? this.messageReactionSelected,
+    messageSheetScrim: messageSheetScrim ?? this.messageSheetScrim,
     error: error ?? this.error,
     errorHover: errorHover ?? this.errorHover,
     errorActive: errorActive ?? this.errorActive,
@@ -448,9 +524,27 @@ class FlareColors {
     callChip: callChip ?? this.callChip,
     callPopover: callPopover ?? this.callPopover,
     callErrorText: callErrorText ?? this.callErrorText,
+    tileGreenBackground: tileGreenBackground ?? this.tileGreenBackground,
+    tileGreenForeground: tileGreenForeground ?? this.tileGreenForeground,
+    tileBlueBackground: tileBlueBackground ?? this.tileBlueBackground,
+    tileBlueForeground: tileBlueForeground ?? this.tileBlueForeground,
+    tileAmberBackground: tileAmberBackground ?? this.tileAmberBackground,
+    tileAmberForeground: tileAmberForeground ?? this.tileAmberForeground,
+    tileOrangeBackground: tileOrangeBackground ?? this.tileOrangeBackground,
+    tileOrangeForeground: tileOrangeForeground ?? this.tileOrangeForeground,
+    tileRedBackground: tileRedBackground ?? this.tileRedBackground,
+    tileRedForeground: tileRedForeground ?? this.tileRedForeground,
+    tileVioletBackground: tileVioletBackground ?? this.tileVioletBackground,
+    tileVioletForeground: tileVioletForeground ?? this.tileVioletForeground,
   );
 
   static const FlareColors violetLight = FlareColors(
+    authOutline: Color(0xFF828897),
+    authSuccess: Color(0xFF147658),
+    authHero: Color(0xFFF1EDFF),
+    authOrbit: Color(0xFFDED6FB),
+    authDisabled: Color(0xFFEDE7FA),
+    authOnDisabled: Color(0xFF69588B),
     bgDisabled: Color(0xFFF1F2F5),
     bgElevated: Color(0xFFFFFFFF),
     bgHover: Color(0xFFF1F2F5),
@@ -459,12 +553,15 @@ class FlareColors {
     bgSelected: Color(0xFFF0ECFC),
     bgTertiary: Color(0xFFF1F2F5),
     borderHover: Color(0xFFC9CDD7),
-    borderPrimary: Color(0xFFE3E5EB),
+    borderPrimary: Color(0xFFE8E9ED),
     borderSecondary: Color(0xFFECEEF2),
     borderSelected: Color(0xFF7C3AED),
-    messageIncomingBackground: Color(0xFFECEEF2),
+    menuText: Color(0xFF20232D),
+    menuIcon: Color(0xFF5C6371),
+    messageIncomingBackground: Color(0xFFFFFFFF),
     messageIncomingForeground: Color(0xFF20232D),
-    messageIncomingBorder: Color(0xFFE3E5EB),
+    messageIncomingBorder: Color(0xFFE8E9ED),
+    messageCanvas: Color(0xFFF7F8FA),
     messageOutgoingBackground: Color(0xFF6D28D9),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF5B21B6),
@@ -474,17 +571,18 @@ class FlareColors {
     messageFailedForeground: Color(0xFFB91C1C),
     messageFailedBorder: Color(0xFFFCA5A5),
     messageMetaForeground: Color(0xFF5C6371),
-    messageStatusPending: Color(0xFF5F6776),
-    messageStatusSent: Color(0xFF5F6776),
+    messageStatusPending: Color(0xFF5C6371),
+    messageStatusSent: Color(0xFF5C6371),
     messageStatusDelivered: Color(0xFF5C6371),
     messageStatusRead: Color(0xFF6D28D9),
     messageStatusFailed: Color(0xFFDC2626),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFEDE9FE),
     messageReplyBackground: Color(0xFFF7F8FA),
     messageReplyBorder: Color(0xFF8B5CF6),
     messageReactionBackground: Color(0xFFF1F2F5),
     messageReactionSelected: Color(0xFFEDE9FE),
+    messageSheetScrim: Color(0x520C0E16),
     error: Color(0xFFC62828),
     errorHover: Color(0xFFBC2626),
     errorActive: Color(0xFFB22424),
@@ -509,7 +607,7 @@ class FlareColors {
     textTertiary: Color(0xFF5F6776),
     warning: Color(0xFFB45309),
     warningText: Color(0xFFB45309),
-    scrim: Color(0x70151220),
+    scrim: Color(0x66151220),
     mediaStage: Color(0xF00B0912),
     mediaOnStage: Color(0xEBFFFFFF),
     mediaStageShade: Color(0x8C0B0912),
@@ -559,9 +657,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFFDCF5ED),
+    tileGreenForeground: Color(0xFF137A65),
+    tileBlueBackground: Color(0xFFE7EFFF),
+    tileBlueForeground: Color(0xFF2359BF),
+    tileAmberBackground: Color(0xFFFFEFD8),
+    tileAmberForeground: Color(0xFFA3510C),
+    tileOrangeBackground: Color(0xFFFFF0DE),
+    tileOrangeForeground: Color(0xFFB7521C),
+    tileRedBackground: Color(0xFFFFE8EA),
+    tileRedForeground: Color(0xFFC63550),
+    tileVioletBackground: Color(0xFFF1EDFF),
+    tileVioletForeground: Color(0xFF6750C5),
   );
 
   static const FlareColors violetDark = FlareColors(
+    authOutline: Color(0xFF858B9A),
+    authSuccess: Color(0xFF83DFC0),
+    authHero: Color(0xFF251E39),
+    authOrbit: Color(0xFF393052),
+    authDisabled: Color(0xFF403456),
+    authOnDisabled: Color(0xFFCDC1E4),
     bgDisabled: Color(0xFF292D37),
     bgElevated: Color(0xFF292D37),
     bgHover: Color(0x0FFFFFFF),
@@ -573,9 +689,12 @@ class FlareColors {
     borderPrimary: Color(0x1AFFFFFF),
     borderSecondary: Color(0x14FFFFFF),
     borderSelected: Color(0xFFA78BFA),
-    messageIncomingBackground: Color(0xFF2E323C),
+    menuText: Color(0xFFF2F2F2),
+    menuIcon: Color(0xFFAAABB0),
+    messageIncomingBackground: Color(0xFF20232B),
     messageIncomingForeground: Color(0xF0FFFFFF),
     messageIncomingBorder: Color(0x1AFFFFFF),
+    messageCanvas: Color(0xFF17191F),
     messageOutgoingBackground: Color(0xFF5B21B6),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF8B5CF6),
@@ -590,12 +709,13 @@ class FlareColors {
     messageStatusDelivered: Color(0x9EFFFFFF),
     messageStatusRead: Color(0xFFC4B5FD),
     messageStatusFailed: Color(0xFFF87171),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFEDE9FE),
     messageReplyBackground: Color(0x12FFFFFF),
     messageReplyBorder: Color(0xFFA78BFA),
     messageReactionBackground: Color(0x14FFFFFF),
     messageReactionSelected: Color(0x4D8B5CF6),
+    messageSheetScrim: Color(0x99080610),
     error: Color(0xFFDC2626),
     errorHover: Color(0xFFD12424),
     errorActive: Color(0xFFC62222),
@@ -670,9 +790,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFF173D3A),
+    tileGreenForeground: Color(0xFF86DEC6),
+    tileBlueBackground: Color(0xFF25385A),
+    tileBlueForeground: Color(0xFFA6C6FF),
+    tileAmberBackground: Color(0xFF412C2A),
+    tileAmberForeground: Color(0xFFFFBCA0),
+    tileOrangeBackground: Color(0xFF412C2A),
+    tileOrangeForeground: Color(0xFFFFBCA0),
+    tileRedBackground: Color(0xFF412C2A),
+    tileRedForeground: Color(0xFFFFBCA0),
+    tileVioletBackground: Color(0xFF3E335C),
+    tileVioletForeground: Color(0xFFC2B6FD),
   );
 
   static const FlareColors oceanLight = FlareColors(
+    authOutline: Color(0xFF828897),
+    authSuccess: Color(0xFF147658),
+    authHero: Color(0xFFF1EDFF),
+    authOrbit: Color(0xFFDED6FB),
+    authDisabled: Color(0xFFEDE7FA),
+    authOnDisabled: Color(0xFF69588B),
     bgDisabled: Color(0xFFF1F2F5),
     bgElevated: Color(0xFFFFFFFF),
     bgHover: Color(0xFFF1F2F5),
@@ -681,12 +819,15 @@ class FlareColors {
     bgSelected: Color(0xFFEFF6FF),
     bgTertiary: Color(0xFFF1F2F5),
     borderHover: Color(0xFFC9CDD7),
-    borderPrimary: Color(0xFFE3E5EB),
+    borderPrimary: Color(0xFFE8E9ED),
     borderSecondary: Color(0xFFECEEF2),
     borderSelected: Color(0xFF2563EB),
-    messageIncomingBackground: Color(0xFFECEEF2),
+    menuText: Color(0xFF20232D),
+    menuIcon: Color(0xFF5C6371),
+    messageIncomingBackground: Color(0xFFFFFFFF),
     messageIncomingForeground: Color(0xFF20232D),
-    messageIncomingBorder: Color(0xFFE3E5EB),
+    messageIncomingBorder: Color(0xFFE8E9ED),
+    messageCanvas: Color(0xFFF7F8FA),
     messageOutgoingBackground: Color(0xFF1D4ED8),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF1E40AF),
@@ -696,17 +837,18 @@ class FlareColors {
     messageFailedForeground: Color(0xFFB91C1C),
     messageFailedBorder: Color(0xFFFCA5A5),
     messageMetaForeground: Color(0xFF5C6371),
-    messageStatusPending: Color(0xFF5F6776),
-    messageStatusSent: Color(0xFF5F6776),
+    messageStatusPending: Color(0xFF5C6371),
+    messageStatusSent: Color(0xFF5C6371),
     messageStatusDelivered: Color(0xFF5C6371),
     messageStatusRead: Color(0xFF1D4ED8),
     messageStatusFailed: Color(0xFFDC2626),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFDBEAFE),
     messageReplyBackground: Color(0xFFF7F8FA),
     messageReplyBorder: Color(0xFF3B82F6),
     messageReactionBackground: Color(0xFFF1F2F5),
     messageReactionSelected: Color(0xFFDBEAFE),
+    messageSheetScrim: Color(0x520C0E16),
     error: Color(0xFFC62828),
     errorHover: Color(0xFFBC2626),
     errorActive: Color(0xFFB22424),
@@ -731,7 +873,7 @@ class FlareColors {
     textTertiary: Color(0xFF5F6776),
     warning: Color(0xFFB45309),
     warningText: Color(0xFFB45309),
-    scrim: Color(0x70151220),
+    scrim: Color(0x66151220),
     mediaStage: Color(0xF00B0912),
     mediaOnStage: Color(0xEBFFFFFF),
     mediaStageShade: Color(0x8C0B0912),
@@ -781,9 +923,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFFDCF5ED),
+    tileGreenForeground: Color(0xFF137A65),
+    tileBlueBackground: Color(0xFFE7EFFF),
+    tileBlueForeground: Color(0xFF2359BF),
+    tileAmberBackground: Color(0xFFFFEFD8),
+    tileAmberForeground: Color(0xFFA3510C),
+    tileOrangeBackground: Color(0xFFFFF0DE),
+    tileOrangeForeground: Color(0xFFB7521C),
+    tileRedBackground: Color(0xFFFFE8EA),
+    tileRedForeground: Color(0xFFC63550),
+    tileVioletBackground: Color(0xFFF1EDFF),
+    tileVioletForeground: Color(0xFF6750C5),
   );
 
   static const FlareColors oceanDark = FlareColors(
+    authOutline: Color(0xFF858B9A),
+    authSuccess: Color(0xFF83DFC0),
+    authHero: Color(0xFF251E39),
+    authOrbit: Color(0xFF393052),
+    authDisabled: Color(0xFF403456),
+    authOnDisabled: Color(0xFFCDC1E4),
     bgDisabled: Color(0xFF292D37),
     bgElevated: Color(0xFF292D37),
     bgHover: Color(0x0FFFFFFF),
@@ -795,9 +955,12 @@ class FlareColors {
     borderPrimary: Color(0x1AFFFFFF),
     borderSecondary: Color(0x14FFFFFF),
     borderSelected: Color(0xFF60A5FA),
-    messageIncomingBackground: Color(0xFF2E323C),
+    menuText: Color(0xFFF2F2F2),
+    menuIcon: Color(0xFFAAABB0),
+    messageIncomingBackground: Color(0xFF20232B),
     messageIncomingForeground: Color(0xF0FFFFFF),
     messageIncomingBorder: Color(0x1AFFFFFF),
+    messageCanvas: Color(0xFF17191F),
     messageOutgoingBackground: Color(0xFF1E40AF),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF3B82F6),
@@ -812,12 +975,13 @@ class FlareColors {
     messageStatusDelivered: Color(0x9EFFFFFF),
     messageStatusRead: Color(0xFF93C5FD),
     messageStatusFailed: Color(0xFFF87171),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFDBEAFE),
     messageReplyBackground: Color(0x12FFFFFF),
     messageReplyBorder: Color(0xFF60A5FA),
     messageReactionBackground: Color(0x14FFFFFF),
     messageReactionSelected: Color(0x4D3B82F6),
+    messageSheetScrim: Color(0x99080610),
     error: Color(0xFFDC2626),
     errorHover: Color(0xFFD12424),
     errorActive: Color(0xFFC62222),
@@ -892,9 +1056,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFF173D3A),
+    tileGreenForeground: Color(0xFF86DEC6),
+    tileBlueBackground: Color(0xFF25385A),
+    tileBlueForeground: Color(0xFFA6C6FF),
+    tileAmberBackground: Color(0xFF412C2A),
+    tileAmberForeground: Color(0xFFFFBCA0),
+    tileOrangeBackground: Color(0xFF412C2A),
+    tileOrangeForeground: Color(0xFFFFBCA0),
+    tileRedBackground: Color(0xFF412C2A),
+    tileRedForeground: Color(0xFFFFBCA0),
+    tileVioletBackground: Color(0xFF3E335C),
+    tileVioletForeground: Color(0xFFC2B6FD),
   );
 
   static const FlareColors forestLight = FlareColors(
+    authOutline: Color(0xFF828897),
+    authSuccess: Color(0xFF147658),
+    authHero: Color(0xFFF1EDFF),
+    authOrbit: Color(0xFFDED6FB),
+    authDisabled: Color(0xFFEDE7FA),
+    authOnDisabled: Color(0xFF69588B),
     bgDisabled: Color(0xFFF1F2F5),
     bgElevated: Color(0xFFFFFFFF),
     bgHover: Color(0xFFF1F2F5),
@@ -903,12 +1085,15 @@ class FlareColors {
     bgSelected: Color(0xFFF0FDF4),
     bgTertiary: Color(0xFFF1F2F5),
     borderHover: Color(0xFFC9CDD7),
-    borderPrimary: Color(0xFFE3E5EB),
+    borderPrimary: Color(0xFFE8E9ED),
     borderSecondary: Color(0xFFECEEF2),
     borderSelected: Color(0xFF16A34A),
-    messageIncomingBackground: Color(0xFFECEEF2),
+    menuText: Color(0xFF20232D),
+    menuIcon: Color(0xFF5C6371),
+    messageIncomingBackground: Color(0xFFFFFFFF),
     messageIncomingForeground: Color(0xFF20232D),
-    messageIncomingBorder: Color(0xFFE3E5EB),
+    messageIncomingBorder: Color(0xFFE8E9ED),
+    messageCanvas: Color(0xFFF7F8FA),
     messageOutgoingBackground: Color(0xFF15803D),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF166534),
@@ -918,17 +1103,18 @@ class FlareColors {
     messageFailedForeground: Color(0xFFB91C1C),
     messageFailedBorder: Color(0xFFFCA5A5),
     messageMetaForeground: Color(0xFF5C6371),
-    messageStatusPending: Color(0xFF5F6776),
-    messageStatusSent: Color(0xFF5F6776),
+    messageStatusPending: Color(0xFF5C6371),
+    messageStatusSent: Color(0xFF5C6371),
     messageStatusDelivered: Color(0xFF5C6371),
     messageStatusRead: Color(0xFF15803D),
     messageStatusFailed: Color(0xFFDC2626),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFDCFCE7),
     messageReplyBackground: Color(0xFFF7F8FA),
     messageReplyBorder: Color(0xFF22C55E),
     messageReactionBackground: Color(0xFFF1F2F5),
     messageReactionSelected: Color(0xFFDCFCE7),
+    messageSheetScrim: Color(0x520C0E16),
     error: Color(0xFFC62828),
     errorHover: Color(0xFFBC2626),
     errorActive: Color(0xFFB22424),
@@ -953,7 +1139,7 @@ class FlareColors {
     textTertiary: Color(0xFF5F6776),
     warning: Color(0xFFB45309),
     warningText: Color(0xFFB45309),
-    scrim: Color(0x70151220),
+    scrim: Color(0x66151220),
     mediaStage: Color(0xF00B0912),
     mediaOnStage: Color(0xEBFFFFFF),
     mediaStageShade: Color(0x8C0B0912),
@@ -1003,9 +1189,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFFDCF5ED),
+    tileGreenForeground: Color(0xFF137A65),
+    tileBlueBackground: Color(0xFFE7EFFF),
+    tileBlueForeground: Color(0xFF2359BF),
+    tileAmberBackground: Color(0xFFFFEFD8),
+    tileAmberForeground: Color(0xFFA3510C),
+    tileOrangeBackground: Color(0xFFFFF0DE),
+    tileOrangeForeground: Color(0xFFB7521C),
+    tileRedBackground: Color(0xFFFFE8EA),
+    tileRedForeground: Color(0xFFC63550),
+    tileVioletBackground: Color(0xFFF1EDFF),
+    tileVioletForeground: Color(0xFF6750C5),
   );
 
   static const FlareColors forestDark = FlareColors(
+    authOutline: Color(0xFF858B9A),
+    authSuccess: Color(0xFF83DFC0),
+    authHero: Color(0xFF251E39),
+    authOrbit: Color(0xFF393052),
+    authDisabled: Color(0xFF403456),
+    authOnDisabled: Color(0xFFCDC1E4),
     bgDisabled: Color(0xFF292D37),
     bgElevated: Color(0xFF292D37),
     bgHover: Color(0x0FFFFFFF),
@@ -1017,9 +1221,12 @@ class FlareColors {
     borderPrimary: Color(0x1AFFFFFF),
     borderSecondary: Color(0x14FFFFFF),
     borderSelected: Color(0xFF4ADE80),
-    messageIncomingBackground: Color(0xFF2E323C),
+    menuText: Color(0xFFF2F2F2),
+    menuIcon: Color(0xFFAAABB0),
+    messageIncomingBackground: Color(0xFF20232B),
     messageIncomingForeground: Color(0xF0FFFFFF),
     messageIncomingBorder: Color(0x1AFFFFFF),
+    messageCanvas: Color(0xFF17191F),
     messageOutgoingBackground: Color(0xFF166534),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF22C55E),
@@ -1034,12 +1241,13 @@ class FlareColors {
     messageStatusDelivered: Color(0x9EFFFFFF),
     messageStatusRead: Color(0xFF86EFAC),
     messageStatusFailed: Color(0xFFF87171),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFDCFCE7),
     messageReplyBackground: Color(0x12FFFFFF),
     messageReplyBorder: Color(0xFF4ADE80),
     messageReactionBackground: Color(0x14FFFFFF),
     messageReactionSelected: Color(0x4722C55E),
+    messageSheetScrim: Color(0x99080610),
     error: Color(0xFFDC2626),
     errorHover: Color(0xFFD12424),
     errorActive: Color(0xFFC62222),
@@ -1114,9 +1322,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFF173D3A),
+    tileGreenForeground: Color(0xFF86DEC6),
+    tileBlueBackground: Color(0xFF25385A),
+    tileBlueForeground: Color(0xFFA6C6FF),
+    tileAmberBackground: Color(0xFF412C2A),
+    tileAmberForeground: Color(0xFFFFBCA0),
+    tileOrangeBackground: Color(0xFF412C2A),
+    tileOrangeForeground: Color(0xFFFFBCA0),
+    tileRedBackground: Color(0xFF412C2A),
+    tileRedForeground: Color(0xFFFFBCA0),
+    tileVioletBackground: Color(0xFF3E335C),
+    tileVioletForeground: Color(0xFFC2B6FD),
   );
 
   static const FlareColors sunsetLight = FlareColors(
+    authOutline: Color(0xFF828897),
+    authSuccess: Color(0xFF147658),
+    authHero: Color(0xFFF1EDFF),
+    authOrbit: Color(0xFFDED6FB),
+    authDisabled: Color(0xFFEDE7FA),
+    authOnDisabled: Color(0xFF69588B),
     bgDisabled: Color(0xFFF1F2F5),
     bgElevated: Color(0xFFFFFFFF),
     bgHover: Color(0xFFF1F2F5),
@@ -1125,12 +1351,15 @@ class FlareColors {
     bgSelected: Color(0xFFFFF7ED),
     bgTertiary: Color(0xFFF1F2F5),
     borderHover: Color(0xFFC9CDD7),
-    borderPrimary: Color(0xFFE3E5EB),
+    borderPrimary: Color(0xFFE8E9ED),
     borderSecondary: Color(0xFFECEEF2),
     borderSelected: Color(0xFFEA580C),
-    messageIncomingBackground: Color(0xFFECEEF2),
+    menuText: Color(0xFF20232D),
+    menuIcon: Color(0xFF5C6371),
+    messageIncomingBackground: Color(0xFFFFFFFF),
     messageIncomingForeground: Color(0xFF20232D),
-    messageIncomingBorder: Color(0xFFE3E5EB),
+    messageIncomingBorder: Color(0xFFE8E9ED),
+    messageCanvas: Color(0xFFF7F8FA),
     messageOutgoingBackground: Color(0xFFC2410C),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF9A3412),
@@ -1140,17 +1369,18 @@ class FlareColors {
     messageFailedForeground: Color(0xFFB91C1C),
     messageFailedBorder: Color(0xFFFCA5A5),
     messageMetaForeground: Color(0xFF5C6371),
-    messageStatusPending: Color(0xFF5F6776),
-    messageStatusSent: Color(0xFF5F6776),
+    messageStatusPending: Color(0xFF5C6371),
+    messageStatusSent: Color(0xFF5C6371),
     messageStatusDelivered: Color(0xFF5C6371),
     messageStatusRead: Color(0xFFC2410C),
     messageStatusFailed: Color(0xFFDC2626),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFFFEDD5),
     messageReplyBackground: Color(0xFFF7F8FA),
     messageReplyBorder: Color(0xFFF97316),
     messageReactionBackground: Color(0xFFF1F2F5),
     messageReactionSelected: Color(0xFFFFEDD5),
+    messageSheetScrim: Color(0x520C0E16),
     error: Color(0xFFC62828),
     errorHover: Color(0xFFBC2626),
     errorActive: Color(0xFFB22424),
@@ -1175,7 +1405,7 @@ class FlareColors {
     textTertiary: Color(0xFF5F6776),
     warning: Color(0xFFB45309),
     warningText: Color(0xFFB45309),
-    scrim: Color(0x70151220),
+    scrim: Color(0x66151220),
     mediaStage: Color(0xF00B0912),
     mediaOnStage: Color(0xEBFFFFFF),
     mediaStageShade: Color(0x8C0B0912),
@@ -1225,9 +1455,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFFDCF5ED),
+    tileGreenForeground: Color(0xFF137A65),
+    tileBlueBackground: Color(0xFFE7EFFF),
+    tileBlueForeground: Color(0xFF2359BF),
+    tileAmberBackground: Color(0xFFFFEFD8),
+    tileAmberForeground: Color(0xFFA3510C),
+    tileOrangeBackground: Color(0xFFFFF0DE),
+    tileOrangeForeground: Color(0xFFB7521C),
+    tileRedBackground: Color(0xFFFFE8EA),
+    tileRedForeground: Color(0xFFC63550),
+    tileVioletBackground: Color(0xFFF1EDFF),
+    tileVioletForeground: Color(0xFF6750C5),
   );
 
   static const FlareColors sunsetDark = FlareColors(
+    authOutline: Color(0xFF858B9A),
+    authSuccess: Color(0xFF83DFC0),
+    authHero: Color(0xFF251E39),
+    authOrbit: Color(0xFF393052),
+    authDisabled: Color(0xFF403456),
+    authOnDisabled: Color(0xFFCDC1E4),
     bgDisabled: Color(0xFF292D37),
     bgElevated: Color(0xFF292D37),
     bgHover: Color(0x0FFFFFFF),
@@ -1239,9 +1487,12 @@ class FlareColors {
     borderPrimary: Color(0x1AFFFFFF),
     borderSecondary: Color(0x14FFFFFF),
     borderSelected: Color(0xFFFB923C),
-    messageIncomingBackground: Color(0xFF2E323C),
+    menuText: Color(0xFFF2F2F2),
+    menuIcon: Color(0xFFAAABB0),
+    messageIncomingBackground: Color(0xFF20232B),
     messageIncomingForeground: Color(0xF0FFFFFF),
     messageIncomingBorder: Color(0x1AFFFFFF),
+    messageCanvas: Color(0xFF17191F),
     messageOutgoingBackground: Color(0xFF9A3412),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFFEA580C),
@@ -1256,12 +1507,13 @@ class FlareColors {
     messageStatusDelivered: Color(0x9EFFFFFF),
     messageStatusRead: Color(0xFFFDBA74),
     messageStatusFailed: Color(0xFFF87171),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFFFEDD5),
     messageReplyBackground: Color(0x12FFFFFF),
     messageReplyBorder: Color(0xFFFB923C),
     messageReactionBackground: Color(0x14FFFFFF),
     messageReactionSelected: Color(0x47F97316),
+    messageSheetScrim: Color(0x99080610),
     error: Color(0xFFDC2626),
     errorHover: Color(0xFFD12424),
     errorActive: Color(0xFFC62222),
@@ -1336,9 +1588,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFF173D3A),
+    tileGreenForeground: Color(0xFF86DEC6),
+    tileBlueBackground: Color(0xFF25385A),
+    tileBlueForeground: Color(0xFFA6C6FF),
+    tileAmberBackground: Color(0xFF412C2A),
+    tileAmberForeground: Color(0xFFFFBCA0),
+    tileOrangeBackground: Color(0xFF412C2A),
+    tileOrangeForeground: Color(0xFFFFBCA0),
+    tileRedBackground: Color(0xFF412C2A),
+    tileRedForeground: Color(0xFFFFBCA0),
+    tileVioletBackground: Color(0xFF3E335C),
+    tileVioletForeground: Color(0xFFC2B6FD),
   );
 
   static const FlareColors roseLight = FlareColors(
+    authOutline: Color(0xFF828897),
+    authSuccess: Color(0xFF147658),
+    authHero: Color(0xFFF1EDFF),
+    authOrbit: Color(0xFFDED6FB),
+    authDisabled: Color(0xFFEDE7FA),
+    authOnDisabled: Color(0xFF69588B),
     bgDisabled: Color(0xFFF1F2F5),
     bgElevated: Color(0xFFFFFFFF),
     bgHover: Color(0xFFF1F2F5),
@@ -1347,12 +1617,15 @@ class FlareColors {
     bgSelected: Color(0xFFFFF1F2),
     bgTertiary: Color(0xFFF1F2F5),
     borderHover: Color(0xFFC9CDD7),
-    borderPrimary: Color(0xFFE3E5EB),
+    borderPrimary: Color(0xFFE8E9ED),
     borderSecondary: Color(0xFFECEEF2),
     borderSelected: Color(0xFFE11D48),
-    messageIncomingBackground: Color(0xFFECEEF2),
+    menuText: Color(0xFF20232D),
+    menuIcon: Color(0xFF5C6371),
+    messageIncomingBackground: Color(0xFFFFFFFF),
     messageIncomingForeground: Color(0xFF20232D),
-    messageIncomingBorder: Color(0xFFE3E5EB),
+    messageIncomingBorder: Color(0xFFE8E9ED),
+    messageCanvas: Color(0xFFF7F8FA),
     messageOutgoingBackground: Color(0xFFBE123C),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF9F1239),
@@ -1362,17 +1635,18 @@ class FlareColors {
     messageFailedForeground: Color(0xFFB91C1C),
     messageFailedBorder: Color(0xFFFCA5A5),
     messageMetaForeground: Color(0xFF5C6371),
-    messageStatusPending: Color(0xFF5F6776),
-    messageStatusSent: Color(0xFF5F6776),
+    messageStatusPending: Color(0xFF5C6371),
+    messageStatusSent: Color(0xFF5C6371),
     messageStatusDelivered: Color(0xFF5C6371),
     messageStatusRead: Color(0xFFBE123C),
     messageStatusFailed: Color(0xFFDC2626),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFFFE4E6),
     messageReplyBackground: Color(0xFFF7F8FA),
     messageReplyBorder: Color(0xFFF43F5E),
     messageReactionBackground: Color(0xFFF1F2F5),
     messageReactionSelected: Color(0xFFFFE4E6),
+    messageSheetScrim: Color(0x520C0E16),
     error: Color(0xFFC62828),
     errorHover: Color(0xFFBC2626),
     errorActive: Color(0xFFB22424),
@@ -1397,7 +1671,7 @@ class FlareColors {
     textTertiary: Color(0xFF5F6776),
     warning: Color(0xFFB45309),
     warningText: Color(0xFFB45309),
-    scrim: Color(0x70151220),
+    scrim: Color(0x66151220),
     mediaStage: Color(0xF00B0912),
     mediaOnStage: Color(0xEBFFFFFF),
     mediaStageShade: Color(0x8C0B0912),
@@ -1447,9 +1721,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFFDCF5ED),
+    tileGreenForeground: Color(0xFF137A65),
+    tileBlueBackground: Color(0xFFE7EFFF),
+    tileBlueForeground: Color(0xFF2359BF),
+    tileAmberBackground: Color(0xFFFFEFD8),
+    tileAmberForeground: Color(0xFFA3510C),
+    tileOrangeBackground: Color(0xFFFFF0DE),
+    tileOrangeForeground: Color(0xFFB7521C),
+    tileRedBackground: Color(0xFFFFE8EA),
+    tileRedForeground: Color(0xFFC63550),
+    tileVioletBackground: Color(0xFFF1EDFF),
+    tileVioletForeground: Color(0xFF6750C5),
   );
 
   static const FlareColors roseDark = FlareColors(
+    authOutline: Color(0xFF858B9A),
+    authSuccess: Color(0xFF83DFC0),
+    authHero: Color(0xFF251E39),
+    authOrbit: Color(0xFF393052),
+    authDisabled: Color(0xFF403456),
+    authOnDisabled: Color(0xFFCDC1E4),
     bgDisabled: Color(0xFF292D37),
     bgElevated: Color(0xFF292D37),
     bgHover: Color(0x0FFFFFFF),
@@ -1461,9 +1753,12 @@ class FlareColors {
     borderPrimary: Color(0x1AFFFFFF),
     borderSecondary: Color(0x14FFFFFF),
     borderSelected: Color(0xFFFB7185),
-    messageIncomingBackground: Color(0xFF2E323C),
+    menuText: Color(0xFFF2F2F2),
+    menuIcon: Color(0xFFAAABB0),
+    messageIncomingBackground: Color(0xFF20232B),
     messageIncomingForeground: Color(0xF0FFFFFF),
     messageIncomingBorder: Color(0x1AFFFFFF),
+    messageCanvas: Color(0xFF17191F),
     messageOutgoingBackground: Color(0xFF9F1239),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFFE11D48),
@@ -1478,12 +1773,13 @@ class FlareColors {
     messageStatusDelivered: Color(0x9EFFFFFF),
     messageStatusRead: Color(0xFFFDA4AF),
     messageStatusFailed: Color(0xFFF87171),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFFFE4E6),
     messageReplyBackground: Color(0x12FFFFFF),
     messageReplyBorder: Color(0xFFFB7185),
     messageReactionBackground: Color(0x14FFFFFF),
     messageReactionSelected: Color(0x47F43F5E),
+    messageSheetScrim: Color(0x99080610),
     error: Color(0xFFDC2626),
     errorHover: Color(0xFFD12424),
     errorActive: Color(0xFFC62222),
@@ -1558,9 +1854,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFF173D3A),
+    tileGreenForeground: Color(0xFF86DEC6),
+    tileBlueBackground: Color(0xFF25385A),
+    tileBlueForeground: Color(0xFFA6C6FF),
+    tileAmberBackground: Color(0xFF412C2A),
+    tileAmberForeground: Color(0xFFFFBCA0),
+    tileOrangeBackground: Color(0xFF412C2A),
+    tileOrangeForeground: Color(0xFFFFBCA0),
+    tileRedBackground: Color(0xFF412C2A),
+    tileRedForeground: Color(0xFFFFBCA0),
+    tileVioletBackground: Color(0xFF3E335C),
+    tileVioletForeground: Color(0xFFC2B6FD),
   );
 
   static const FlareColors graphiteLight = FlareColors(
+    authOutline: Color(0xFF828897),
+    authSuccess: Color(0xFF147658),
+    authHero: Color(0xFFF1EDFF),
+    authOrbit: Color(0xFFDED6FB),
+    authDisabled: Color(0xFFEDE7FA),
+    authOnDisabled: Color(0xFF69588B),
     bgDisabled: Color(0xFFF1F2F5),
     bgElevated: Color(0xFFFFFFFF),
     bgHover: Color(0xFFF1F2F5),
@@ -1569,12 +1883,15 @@ class FlareColors {
     bgSelected: Color(0xFFF1F5F9),
     bgTertiary: Color(0xFFF1F2F5),
     borderHover: Color(0xFFC9CDD7),
-    borderPrimary: Color(0xFFE3E5EB),
+    borderPrimary: Color(0xFFE8E9ED),
     borderSecondary: Color(0xFFECEEF2),
     borderSelected: Color(0xFF64748B),
-    messageIncomingBackground: Color(0xFFECEEF2),
+    menuText: Color(0xFF20232D),
+    menuIcon: Color(0xFF5C6371),
+    messageIncomingBackground: Color(0xFFFFFFFF),
     messageIncomingForeground: Color(0xFF20232D),
-    messageIncomingBorder: Color(0xFFE3E5EB),
+    messageIncomingBorder: Color(0xFFE8E9ED),
+    messageCanvas: Color(0xFFF7F8FA),
     messageOutgoingBackground: Color(0xFF475569),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF334155),
@@ -1584,17 +1901,18 @@ class FlareColors {
     messageFailedForeground: Color(0xFFB91C1C),
     messageFailedBorder: Color(0xFFFCA5A5),
     messageMetaForeground: Color(0xFF5C6371),
-    messageStatusPending: Color(0xFF5F6776),
-    messageStatusSent: Color(0xFF5F6776),
+    messageStatusPending: Color(0xFF5C6371),
+    messageStatusSent: Color(0xFF5C6371),
     messageStatusDelivered: Color(0xFF5C6371),
     messageStatusRead: Color(0xFF475569),
     messageStatusFailed: Color(0xFFDC2626),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFE2E8F0),
     messageReplyBackground: Color(0xFFF7F8FA),
     messageReplyBorder: Color(0xFF64748B),
     messageReactionBackground: Color(0xFFF1F2F5),
     messageReactionSelected: Color(0xFFE2E8F0),
+    messageSheetScrim: Color(0x520C0E16),
     error: Color(0xFFC62828),
     errorHover: Color(0xFFBC2626),
     errorActive: Color(0xFFB22424),
@@ -1619,7 +1937,7 @@ class FlareColors {
     textTertiary: Color(0xFF5F6776),
     warning: Color(0xFFB45309),
     warningText: Color(0xFFB45309),
-    scrim: Color(0x70151220),
+    scrim: Color(0x66151220),
     mediaStage: Color(0xF00B0912),
     mediaOnStage: Color(0xEBFFFFFF),
     mediaStageShade: Color(0x8C0B0912),
@@ -1669,9 +1987,27 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFFDCF5ED),
+    tileGreenForeground: Color(0xFF137A65),
+    tileBlueBackground: Color(0xFFE7EFFF),
+    tileBlueForeground: Color(0xFF2359BF),
+    tileAmberBackground: Color(0xFFFFEFD8),
+    tileAmberForeground: Color(0xFFA3510C),
+    tileOrangeBackground: Color(0xFFFFF0DE),
+    tileOrangeForeground: Color(0xFFB7521C),
+    tileRedBackground: Color(0xFFFFE8EA),
+    tileRedForeground: Color(0xFFC63550),
+    tileVioletBackground: Color(0xFFF1EDFF),
+    tileVioletForeground: Color(0xFF6750C5),
   );
 
   static const FlareColors graphiteDark = FlareColors(
+    authOutline: Color(0xFF858B9A),
+    authSuccess: Color(0xFF83DFC0),
+    authHero: Color(0xFF251E39),
+    authOrbit: Color(0xFF393052),
+    authDisabled: Color(0xFF403456),
+    authOnDisabled: Color(0xFFCDC1E4),
     bgDisabled: Color(0xFF292D37),
     bgElevated: Color(0xFF292D37),
     bgHover: Color(0x0FFFFFFF),
@@ -1683,9 +2019,12 @@ class FlareColors {
     borderPrimary: Color(0x1AFFFFFF),
     borderSecondary: Color(0x14FFFFFF),
     borderSelected: Color(0xFF94A3B8),
-    messageIncomingBackground: Color(0xFF2E323C),
+    menuText: Color(0xFFF2F2F2),
+    menuIcon: Color(0xFFAAABB0),
+    messageIncomingBackground: Color(0xFF20232B),
     messageIncomingForeground: Color(0xF0FFFFFF),
     messageIncomingBorder: Color(0x1AFFFFFF),
+    messageCanvas: Color(0xFF17191F),
     messageOutgoingBackground: Color(0xFF475569),
     messageOutgoingForeground: Color(0xFFFFFFFF),
     messageOutgoingBorder: Color(0xFF64748B),
@@ -1700,12 +2039,13 @@ class FlareColors {
     messageStatusDelivered: Color(0x9EFFFFFF),
     messageStatusRead: Color(0xFFCBD5E1),
     messageStatusFailed: Color(0xFFF87171),
-    messageStatusOnOutgoing: Color(0xCCFFFFFF),
+    messageStatusOnOutgoing: Color(0xFFFFFFFF),
     messageStatusReadOnOutgoing: Color(0xFFE2E8F0),
     messageReplyBackground: Color(0x12FFFFFF),
     messageReplyBorder: Color(0xFF94A3B8),
     messageReactionBackground: Color(0x14FFFFFF),
     messageReactionSelected: Color(0x4794A3B8),
+    messageSheetScrim: Color(0x99080610),
     error: Color(0xFFDC2626),
     errorHover: Color(0xFFD12424),
     errorActive: Color(0xFFC62222),
@@ -1780,6 +2120,18 @@ class FlareColors {
     callChip: Color(0x6B000000),
     callPopover: Color(0xFF22232B),
     callErrorText: Color(0xFFF87171),
+    tileGreenBackground: Color(0xFF173D3A),
+    tileGreenForeground: Color(0xFF86DEC6),
+    tileBlueBackground: Color(0xFF25385A),
+    tileBlueForeground: Color(0xFFA6C6FF),
+    tileAmberBackground: Color(0xFF412C2A),
+    tileAmberForeground: Color(0xFFFFBCA0),
+    tileOrangeBackground: Color(0xFF412C2A),
+    tileOrangeForeground: Color(0xFFFFBCA0),
+    tileRedBackground: Color(0xFF412C2A),
+    tileRedForeground: Color(0xFFFFBCA0),
+    tileVioletBackground: Color(0xFF3E335C),
+    tileVioletForeground: Color(0xFFC2B6FD),
   );
 
   static const FlareColors light = violetLight;
@@ -1859,7 +2211,14 @@ abstract final class FlareTextRoles {
   static const FlareTextRole section = FlareTextRole(fontSize: 13.0, lineHeight: 1.2, weight: 500);
   static const FlareTextRole body = FlareTextRole(fontSize: 14.0, lineHeight: 1.5, weight: 400);
   static const FlareTextRole caption = FlareTextRole(fontSize: 12.0, lineHeight: 1.5, weight: 400);
-  static const FlareTextRole message = FlareTextRole(fontSize: 15.0, lineHeight: 1.45, weight: 400);
+  static const FlareTextRole message = FlareTextRole(fontSize: 15.0, lineHeight: 1.55, weight: 400);
+  static const FlareTextRole screenTitleMobile = FlareTextRole(fontSize: 24.0, lineHeight: 1.48, weight: 600);
+  static const FlareTextRole screenTitle = FlareTextRole(fontSize: 19.0, lineHeight: 1.48, weight: 600);
+  static const FlareTextRole subPageTitleMobile = FlareTextRole(fontSize: 17.0, lineHeight: 1.48, weight: 600);
+  static const FlareTextRole stateTitle = FlareTextRole(fontSize: 19.0, lineHeight: 1.48, weight: 700);
+  static const FlareTextRole listRowMobile = FlareTextRole(fontSize: 16.0, lineHeight: 1.48, weight: 400);
+  static const FlareTextRole listRow = FlareTextRole(fontSize: 15.0, lineHeight: 1.48, weight: 400);
+  static const FlareTextRole messageMobile = FlareTextRole(fontSize: 16.0, lineHeight: 1.55, weight: 400);
 }
 
 /// Flare IM spacing / radius / font-size / line-height / layout tokens (logical px).
@@ -1887,7 +2246,7 @@ abstract final class FlareSizes {
   static const double authArtworkWidth = 320.0;
   static const double avatarSize = 44.0;
   static const double bubbleMaxWidth = 640.0;
-  static const double messageTimelineContentMaxWidth = 920.0;
+  static const double messageTimelineContentMaxWidth = 912.0;
   static const double directoryContentMaxWidth = 880.0;
   static const double chatMinWidth = 360.0;
   static const double navigationRailWidth = 72.0;
@@ -1902,21 +2261,22 @@ abstract final class FlareSizes {
   static const double detailPaneMaxWidth = 420.0;
   static const double appShellCompactMinWidth = 900.0;
   static const double appShellExpandedMinWidth = 1500.0;
-  static const double controlHeightLg = 48.0;
-  static const double controlHeightMd = 40.0;
+  static const double controlHeightLg = 44.0;
+  static const double controlHeightMd = 36.0;
   static const double controlHeightSm = 32.0;
   static const double controlPadXLg = 24.0;
   static const double controlPadXMd = 18.0;
   static const double controlPadXSm = 12.0;
   static const double headerHeight = 60.0;
+  static const double headerHeightMobile = 56.0;
   static const double sessionItemHeight = 72.0;
   static const double touchTarget = 48.0;
   static const double touchTargetMin = 44.0;
-  static const double conversationRowDesktopHeight = 64.0;
-  static const double conversationRowMobileHeight = 68.0;
+  static const double conversationRowDesktopHeight = 69.0;
+  static const double conversationRowMobileHeight = 74.0;
   static const double messageTimelinePaddingTop = 12.0;
   static const double messageTimelinePaddingBottom = 12.0;
-  static const double readableWidth = 680.0;
+  static const double readableWidth = 740.0;
   static const double lineHeightNone = 1.0;
   static const double lineHeightTight = 1.2;
   static const double lineHeightSnug = 1.4;
@@ -1929,8 +2289,9 @@ abstract final class FlareSizes {
   static const double radiusLg = 10.0;
   static const double radiusCard = 12.0;
   static const double radiusXl = 14.0;
-  static const double radiusBubble = 16.0;
+  static const double radiusBubble = 14.0;
   static const double radius2xl = 18.0;
+  static const double radiusSheet = 22.0;
   static const double radiusFull = 999.0;
   static const double spacing3xs = 2.0;
   static const double spacingXs = 4.0;
@@ -1961,7 +2322,7 @@ abstract final class FlareSizes {
   static const double componentRadioDot = 9.0;
   static const double componentBubblePaddingX = 14.0;
   static const double componentBubblePaddingY = 9.0;
-  static const double componentMessageAvatarSize = 40.0;
+  static const double componentMessageAvatarSize = 35.0;
   static const double componentMeIdentityAvatarSize = 64.0;
   static const double componentMessageSheetHandleWidth = 34.0;
   static const double componentMessageSheetHandleHeight = 4.0;
@@ -1977,8 +2338,8 @@ abstract final class FlareSizes {
   static const double componentMessageReactionPickerWidth = 224.0;
   static const double componentReadReceiptRingSize = 17.0;
   static const double componentEmojiPanelWidth = 400.0;
-  static const double componentEmojiPanelHeight = 300.0;
-  static const double componentComposerPanelWidth = 420.0;
+  static const double componentEmojiPanelHeight = 372.0;
+  static const double componentComposerPanelWidth = 400.0;
   static const double componentPersonalCardWidth = 300.0;
   static const double componentPersonalCardAvatarSize = 48.0;
   static const double componentRestoreLogoSize = 60.0;
@@ -2007,9 +2368,11 @@ abstract final class FlareSizes {
   static const double componentRichCardMediaHeight = 148.0;
   static const double componentSheetWidth = 420.0;
   static const double componentSheetDialogWidth = 480.0;
-  static const double componentGlobalSearchModalWidth = 720.0;
+  static const double componentGlobalSearchPanelWidth = 568.0;
   static const double componentConversationRowMetaWidth = 60.0;
-  static const double componentBubbleMaxWidthRatioCompact = 0.88;
+  static const double componentConversationRowMobilePaddingX = 17.0;
+  static const double componentConversationRowMobilePaddingY = 11.0;
+  static const double componentBubbleMaxWidthRatioCompact = 0.8;
   static const double componentBubbleMaxWidthRatioRegular = 0.62;
   static const double componentRedPacketCardWidth = 248.0;
   static const double componentRedPacketEnvelopeWidth = 300.0;
@@ -2074,11 +2437,30 @@ abstract final class FlareSizes {
   static const double componentCapturePreviewRatio = 1.6;
   static const double componentPressScale = 0.98;
   static const double componentResultActionWidth = 240.0;
-  static const double componentEmptyStateIconSize = 44.0;
+  static const double componentEmptyStateIconSize = 34.0;
+  static const double componentConversationAvatarMobileSize = 48.0;
+  static const double componentListAvatarSize = 35.0;
+  static const double componentListRowMinHeight = 57.0;
+  static const double componentIconTileSize = 35.0;
+  static const double componentQuickTileSize = 46.0;
+  static const double componentActionTileSize = 44.0;
+  static const double componentHeaderNewSize = 32.0;
 }
 
 /// Const palette for const widget and ThemeData declarations.
 abstract final class FlarePalette {
+  static const Color lightAuthOutline = Color(0xFF828897);
+  static const Color darkAuthOutline = Color(0xFF858B9A);
+  static const Color lightAuthSuccess = Color(0xFF147658);
+  static const Color darkAuthSuccess = Color(0xFF83DFC0);
+  static const Color lightAuthHero = Color(0xFFF1EDFF);
+  static const Color darkAuthHero = Color(0xFF251E39);
+  static const Color lightAuthOrbit = Color(0xFFDED6FB);
+  static const Color darkAuthOrbit = Color(0xFF393052);
+  static const Color lightAuthDisabled = Color(0xFFEDE7FA);
+  static const Color darkAuthDisabled = Color(0xFF403456);
+  static const Color lightAuthOnDisabled = Color(0xFF69588B);
+  static const Color darkAuthOnDisabled = Color(0xFFCDC1E4);
   static const Color lightBgDisabled = Color(0xFFF1F2F5);
   static const Color darkBgDisabled = Color(0xFF292D37);
   static const Color lightBgElevated = Color(0xFFFFFFFF);
@@ -2095,20 +2477,26 @@ abstract final class FlarePalette {
   static const Color darkBgTertiary = Color(0xFF292D37);
   static const Color lightBorderHover = Color(0xFFC9CDD7);
   static const Color darkBorderHover = Color(0x29FFFFFF);
-  static const Color lightBorderPrimary = Color(0xFFE3E5EB);
+  static const Color lightBorderPrimary = Color(0xFFE8E9ED);
   static const Color darkBorderPrimary = Color(0x1AFFFFFF);
   static const Color lightBorderSecondary = Color(0xFFECEEF2);
   static const Color darkBorderSecondary = Color(0x14FFFFFF);
   static const Color lightBorderSelected = Color(0xFF7C3AED);
   static const Color darkBorderSelected = Color(0xFFA78BFA);
-  static const Color lightMessageIncomingBackground = Color(0xFFECEEF2);
-  static const Color darkMessageIncomingBackground = Color(0xFF2E323C);
+  static const Color lightMenuText = Color(0xFF20232D);
+  static const Color darkMenuText = Color(0xFFF2F2F2);
+  static const Color lightMenuIcon = Color(0xFF5C6371);
+  static const Color darkMenuIcon = Color(0xFFAAABB0);
+  static const Color lightMessageIncomingBackground = Color(0xFFFFFFFF);
+  static const Color darkMessageIncomingBackground = Color(0xFF20232B);
   static const Color lightMessageIncomingForeground = Color(0xFF20232D);
   static const Color darkMessageIncomingForeground = Color(0xF0FFFFFF);
-  static const Color lightMessageIncomingBorder = Color(0xFFE3E5EB);
+  static const Color lightMessageIncomingBorder = Color(0xFFE8E9ED);
   static const Color darkMessageIncomingBorder = Color(0x1AFFFFFF);
+  static const Color lightMessageCanvas = Color(0xFFF7F8FA);
+  static const Color darkMessageCanvas = Color(0xFF17191F);
   static const Color lightMessageOutgoingBackground = Color(0xFF6D28D9);
-  static const Color darkMessageOutgoingBackground = Color(0xFF6D28D9);
+  static const Color darkMessageOutgoingBackground = Color(0xFF5B21B6);
   static const Color lightMessageOutgoingForeground = Color(0xFFFFFFFF);
   static const Color darkMessageOutgoingForeground = Color(0xFFFFFFFF);
   static const Color lightMessageOutgoingBorder = Color(0xFF5B21B6);
@@ -2125,9 +2513,9 @@ abstract final class FlarePalette {
   static const Color darkMessageFailedBorder = Color(0xFF991B1B);
   static const Color lightMessageMetaForeground = Color(0xFF5C6371);
   static const Color darkMessageMetaForeground = Color(0xFF9AA3B3);
-  static const Color lightMessageStatusPending = Color(0xFF5F6776);
+  static const Color lightMessageStatusPending = Color(0xFF5C6371);
   static const Color darkMessageStatusPending = Color(0xFF9AA3B3);
-  static const Color lightMessageStatusSent = Color(0xFF5F6776);
+  static const Color lightMessageStatusSent = Color(0xFF5C6371);
   static const Color darkMessageStatusSent = Color(0xFF9AA3B3);
   static const Color lightMessageStatusDelivered = Color(0xFF5C6371);
   static const Color darkMessageStatusDelivered = Color(0x9EFFFFFF);
@@ -2135,8 +2523,8 @@ abstract final class FlarePalette {
   static const Color darkMessageStatusRead = Color(0xFFC4B5FD);
   static const Color lightMessageStatusFailed = Color(0xFFDC2626);
   static const Color darkMessageStatusFailed = Color(0xFFF87171);
-  static const Color lightMessageStatusOnOutgoing = Color(0xCCFFFFFF);
-  static const Color darkMessageStatusOnOutgoing = Color(0xCCFFFFFF);
+  static const Color lightMessageStatusOnOutgoing = Color(0xFFFFFFFF);
+  static const Color darkMessageStatusOnOutgoing = Color(0xFFFFFFFF);
   static const Color lightMessageStatusReadOnOutgoing = Color(0xFFEDE9FE);
   static const Color darkMessageStatusReadOnOutgoing = Color(0xFFEDE9FE);
   static const Color lightMessageReplyBackground = Color(0xFFF7F5FF);
@@ -2147,6 +2535,8 @@ abstract final class FlarePalette {
   static const Color darkMessageReactionBackground = Color(0x14FFFFFF);
   static const Color lightMessageReactionSelected = Color(0xFFEDE9FE);
   static const Color darkMessageReactionSelected = Color(0x478B5CF6);
+  static const Color lightMessageSheetScrim = Color(0x520C0E16);
+  static const Color darkMessageSheetScrim = Color(0x99080610);
   static const Color lightError = Color(0xFFC62828);
   static const Color darkError = Color(0xFFDC2626);
   static const Color lightErrorHover = Color(0xFFBC2626);
@@ -2195,7 +2585,7 @@ abstract final class FlarePalette {
   static const Color darkWarning = Color(0xFFA16207);
   static const Color lightWarningText = Color(0xFFB45309);
   static const Color darkWarningText = Color(0xFFFBBF24);
-  static const Color lightScrim = Color(0x70151220);
+  static const Color lightScrim = Color(0x66151220);
   static const Color darkScrim = Color(0x99080610);
   static const Color lightMediaStage = Color(0xF00B0912);
   static const Color darkMediaStage = Color(0xF00B0912);
@@ -2295,6 +2685,30 @@ abstract final class FlarePalette {
   static const Color darkCallPopover = Color(0xFF22232B);
   static const Color lightCallErrorText = Color(0xFFF87171);
   static const Color darkCallErrorText = Color(0xFFF87171);
+  static const Color lightTileGreenBackground = Color(0xFFDCF5ED);
+  static const Color darkTileGreenBackground = Color(0xFF173D3A);
+  static const Color lightTileGreenForeground = Color(0xFF137A65);
+  static const Color darkTileGreenForeground = Color(0xFF86DEC6);
+  static const Color lightTileBlueBackground = Color(0xFFE7EFFF);
+  static const Color darkTileBlueBackground = Color(0xFF25385A);
+  static const Color lightTileBlueForeground = Color(0xFF2359BF);
+  static const Color darkTileBlueForeground = Color(0xFFA6C6FF);
+  static const Color lightTileAmberBackground = Color(0xFFFFEFD8);
+  static const Color darkTileAmberBackground = Color(0xFF412C2A);
+  static const Color lightTileAmberForeground = Color(0xFFA3510C);
+  static const Color darkTileAmberForeground = Color(0xFFFFBCA0);
+  static const Color lightTileOrangeBackground = Color(0xFFFFF0DE);
+  static const Color darkTileOrangeBackground = Color(0xFF412C2A);
+  static const Color lightTileOrangeForeground = Color(0xFFB7521C);
+  static const Color darkTileOrangeForeground = Color(0xFFFFBCA0);
+  static const Color lightTileRedBackground = Color(0xFFFFE8EA);
+  static const Color darkTileRedBackground = Color(0xFF412C2A);
+  static const Color lightTileRedForeground = Color(0xFFC63550);
+  static const Color darkTileRedForeground = Color(0xFFFFBCA0);
+  static const Color lightTileVioletBackground = Color(0xFFF1EDFF);
+  static const Color darkTileVioletBackground = Color(0xFF3E335C);
+  static const Color lightTileVioletForeground = Color(0xFF6750C5);
+  static const Color darkTileVioletForeground = Color(0xFFC2B6FD);
 }
 
 /// Opacity tokens (disabled / muted / tint overlays).
@@ -2304,6 +2718,7 @@ abstract final class FlareOpacity {
   static const double tintWeak = 0.1;
   static const double tintStrong = 0.24;
   static const double dim = 0.4;
+  static const double sendDisabled = 0.38;
 }
 
 /// Elevation tokens as [BoxShadow] lists; pick by [Brightness] with [FlareShadows.of].

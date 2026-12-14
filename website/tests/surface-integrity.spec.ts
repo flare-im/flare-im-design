@@ -1,4 +1,43 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+async function expectVisibleFocusRing(sheet: Locator) {
+  await expect(sheet.getByRole("textbox")).toBeFocused();
+  const field = sheet.locator(".flare-textarea");
+  await expect(field).not.toHaveCSS("box-shadow", "none");
+  const clearance = await field.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const fields = node.closest(".flare-form-sheet__fields")!.getBoundingClientRect();
+    return Math.min(box.left - fields.left, fields.right - box.right, box.top - fields.top, fields.bottom - box.bottom);
+  });
+  expect(clearance, "the 3px focus ring fits in the scroller").toBeGreaterThanOrEqual(3);
+}
+
+async function chooseMutedConversations(page: Page, width: number) {
+  // On a phone the sheet moves focus to the option. The desktop combobox keeps
+  // focus on its trigger and paints a highlight behind the pending option.
+  const phone = width === 390;
+  const filter = page.getByRole(phone ? "button" : "combobox", { name: "Message filter" });
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-expanded", "true");
+  const option = page.getByText("Muted conversations", { exact: true });
+  await expect(option).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  if (phone) {
+    const focused = page.getByRole("option", { name: "Muted conversations" });
+    await expect(focused).toBeFocused();
+    await expect(focused).toHaveCSS("outline-style", "solid");
+  } else {
+    await expect(filter).toBeFocused();
+    const highlighted = page.locator(".n-base-select-option--pending");
+    await expect(highlighted).toHaveText("Muted conversations");
+    await expect.poll(() => highlighted.evaluate(node => getComputedStyle(node, "::before").backgroundColor))
+      .not.toBe("rgba(0, 0, 0, 0)");
+  }
+  await page.keyboard.press("Enter");
+  await expect(filter).toHaveAttribute("aria-expanded", "false");
+  await expect(filter).toContainText("Muted conversations");
+}
 
 for (const width of [1280, 390]) {
   for (const mode of ["light", "dark"] as const) {
@@ -13,11 +52,10 @@ for (const width of [1280, 390]) {
       }, mode);
       const fixture = page.locator("#surface-integrity-fixture");
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      // A focused search field draws its own edge in border-selected and no outer glow (FlareSearchBar: the
-      // 2px focus-ring halo around a full-width field made the frame the heaviest thing on screen).
+      // The selected border keeps the inset focus ring visible in both themes.
       const search = page.locator(".flare-search");
-      const idleEdge = await search.evaluate(node => getComputedStyle(node).borderTopColor);
-      const selected = await search.evaluate(node => {
+      await expect(search).toHaveCSS("outline-style", "none");
+      const selectedBorder = await search.evaluate(node => {
         const probe = document.createElement("span");
         probe.style.color = "var(--flare-color-border-selected)";
         node.append(probe);
@@ -25,16 +63,10 @@ for (const width of [1280, 390]) {
         probe.remove();
         return color;
       });
-      expect(selected).not.toBe(idleEdge);
       await page.getByRole("searchbox", { name: "Search messages" }).focus();
-      // Reduced motion still runs a near-zero transition, so the edge is read once it has settled.
-      await expect.poll(() => search.evaluate(node => getComputedStyle(node).borderTopColor)).toBe(selected);
-      const focusEdge = await search.evaluate(node => {
-        const style = getComputedStyle(node);
-        return { width: style.borderTopWidth, shadow: style.boxShadow };
-      });
-      expect(Number.parseFloat(focusEdge.width)).toBeGreaterThan(0);
-      expect(focusEdge.shadow).toBe("none");
+      await expect(search).toHaveCSS("outline", `${selectedBorder} solid 2px`);
+      await expect(search).toHaveCSS("outline-offset", "-2px");
+      await expect(search).toHaveCSS("box-shadow", "none");
       const textarea = page.locator(".flare-textarea").first();
       const bounds = await textarea.evaluate(node => {
         const field = node.querySelector("textarea")!.getBoundingClientRect();
@@ -45,13 +77,7 @@ for (const width of [1280, 390]) {
       expect(bounds.fits).toBe(true);
       await expect(fixture).toHaveScreenshot(`core-surfaces-${width}-${mode}.png`);
 
-      await page.getByRole("button", { name: "Message filter" }).click();
-      const option = page.getByRole("option", { name: "Muted conversations" });
-      await expect(option).toBeVisible();
-      await page.keyboard.press("Tab");
-      await option.focus();
-      expect(await option.evaluate(node => getComputedStyle(node).outlineStyle)).toBe("solid");
-      await option.click();
+      await chooseMutedConversations(page, width);
       await page.getByRole("button", { name: "Attachment preview" }).click();
       // FlareComposerMediaPreview is a kit sheet now (FlareBottomSheet; a FlareModal at desktop width), so it is
       // found the way a person finds it: the dialog named after its title.
@@ -69,6 +95,7 @@ for (const width of [1280, 390]) {
       const sheetBounds = await sheet.boundingBox();
       expect(sheetBounds!.x).toBeGreaterThanOrEqual(0);
       expect(sheetBounds!.x + sheetBounds!.width).toBeLessThanOrEqual(width);
+      await expectVisibleFocusRing(sheet);
       await expect(sheet).toHaveScreenshot(`sheet-surface-${width}-${mode}.png`);
       await page.keyboard.press("Escape");
       await expect(sheet).toBeHidden();

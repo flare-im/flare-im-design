@@ -1,26 +1,19 @@
 import SwiftUI
 
-/// Window mode chooses phone or wide. The narrower chat pane still determines
-/// the space available for the editor, its keys and the anchored panel.
+/// The shell chooses the control sizes independently of the draft's available width.
 private struct ComposerMetrics {
     let band: Bool
-    let text: EdgeInsets
-    let stripKey: CGSize
-    let stripInset: CGFloat
-    let toolInset: CGFloat
-
-    static func of(width: CGFloat, keys: Int, compact: Bool) -> ComposerMetrics {
-        guard compact && width < FlareSizes.navigationRailMinWidth else {
-            return .init(band: false, text: .init(),
-                         stripKey: CGSize(width: FlareSizes.componentComposerToolbarIcon, height: FlareSizes.controlHeightSm),
-                         stripInset: 0, toolInset: 0)
-        }
-        let hit = FlareSizes.touchTargetMin
-        let padding = (FlareSizes.componentComposerDesktopHeight - FlareSizes.spacing2xl) / 2
-        return .init(band: true, text: .init(top: padding, leading: FlareSizes.spacingLg, bottom: padding, trailing: 0),
-                     stripKey: CGSize(width: hit, height: hit), stripInset: FlareSizes.spacing2xs,
-                     toolInset: min(FlareSizes.spacing2sm, max(0, (width - CGFloat(keys) * hit) / 2)))
+    var text: EdgeInsets {
+        guard band else { return EdgeInsets(top: 0, leading: FlareSizes.spacingLg, bottom: 0, trailing: 0) }
+        return EdgeInsets(top: FlareSizes.spacing2sm, leading: 9, bottom: FlareSizes.spacing2sm, trailing: 0)
     }
+    var stripKey: CGSize {
+        band ? CGSize(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin)
+            : CGSize(width: FlareSizes.componentComposerToolbarIcon, height: FlareSizes.controlHeightSm)
+    }
+    var stripInset: CGFloat { band ? FlareSizes.spacing2xs : 0 }
+    var toolWidth: CGFloat? { band ? nil : FlareSizes.componentComposerToolbarIcon }
+    var toolHeight: CGFloat? { band ? nil : 36 }
 }
 
 enum ComposerPanel: Hashable {
@@ -133,7 +126,8 @@ public struct ComposerView: View {
     @State private var expanded = false
     @State private var formatMode = false
     @State private var formats: Set<String> = []
-    @State private var width: CGFloat = 0
+    @State private var headingLevel = 2
+    @State private var pickingHeading = false
     private var text: String {
         get { draft?.wrappedValue ?? localText }
         nonmutating set { if let draft { draft.wrappedValue = newValue } else { localText = newValue } }
@@ -153,7 +147,7 @@ public struct ComposerView: View {
     @State private var searchingMarkedText = false
     @FocusState private var triggerFocus: ComposerPanel?
     @AccessibilityFocusState private var accessibleTrigger: ComposerPanel?
-    @ScaledMetric(relativeTo: .body) private var bodySize = FlareSizes.fontSizeXl
+    @ScaledMetric(relativeTo: .body) private var bodySize = FlareSizes.fontSize2xl
     @ScaledMetric(relativeTo: .headline) private var headingSize = FlareSizes.fontSize3xl
     @State private var voiceMode = false
     @State private var panelFlow = ComposerPanelFlow()
@@ -270,11 +264,6 @@ public struct ComposerView: View {
     private var offersVoice: Bool { enableVoice && onVoiceSend != nil && allows("voice") }
     /// Rich mode is on only while the host offers the rich-text key.
     private var richOn: Bool { allows("richText") && (rich || formatMode) }
-    /// The keys in the row, the send key included: the band's tool inset is what they leave of the width.
-    private var toolKeyCount: Int {
-        1 + ["emoji", "mention", "image", "richText"].filter(allows).count + (plusShown ? 1 : 0) + (offersVoice ? 1 : 0)
-    }
-
     /// Copy in effect: an explicit parameter wins, otherwise the `flareStrings` provider.
     struct Copy {
         let placeholder, replyLabel, voiceLabel, voiceRecordingLabel: String
@@ -292,7 +281,7 @@ public struct ComposerView: View {
     private var copy: Copy { resolveCopy(strings) }
 
     private var metrics: ComposerMetrics {
-        ComposerMetrics.of(width: width, keys: toolKeyCount, compact: compactOverlays)
+        ComposerMetrics(band: compactOverlays)
     }
 
     public var body: some View {
@@ -309,16 +298,15 @@ public struct ComposerView: View {
             } else {
                 if !flareUsesMobileComposerPanels && panelFlow.active == .mention { activePanel(m) }
                 if richOn { formatStrip(colors, m) }
-                ComposerInputLayout(phone: m.band, hasNewline: text.contains(where: \.isNewline)) {
-                    HStack(alignment: .top, spacing: 0) {
-                        input(colors)
-                            .padding(m.text)
-                        if m.band { expandKey(colors) }
-                    }
-                    .background(colors.bgPrimary)
+                ComposerInputLayout(phone: m.band, hasNewline: text.contains(where: \.isNewline), expanded: expanded) {
+                    input(colors)
+                        .frame(minHeight: FlareSizes.spacing2xl)
+                        .padding(m.text)
+                        .frame(minHeight: FlareSizes.touchTargetMin)
+                    if m.band { expandKey(colors) }
                     toolbar(colors, distributed: m.band)
-                        .padding(.horizontal, m.toolInset)
                 }
+                .padding(.horizontal, m.band ? FlareSizes.spacing2xs : 0)
                 if panelFlow.active == .mention {
                     if flareUsesMobileComposerPanels { activePanel(m) }
                 } else if m.band {
@@ -326,11 +314,10 @@ public struct ComposerView: View {
                 }
             }
         }
-        .padding(.leading, m.band ? 0 : FlareSizes.spacingMd + FlareSizes.spacingLg)
-        .padding(.trailing, m.band ? 0 : FlareSizes.spacingMd)
-        .padding(.top, m.band ? 0 : FlareSizes.spacingSm)
-        .padding(.bottom, m.band ? FlareSizes.spacingXs : FlareSizes.spacingSm)
-        .background(m.band ? colors.bgSecondary : colors.bgPrimary)
+        .padding(.horizontal, m.band ? 0 : FlareSizes.spacingMd)
+        .padding(.top, ComposerFocus.idle.thickness + (m.band ? FlareSizes.spacingXs : FlareSizes.spacingSm))
+        .padding(.bottom, m.band ? 0 : FlareSizes.spacingSm)
+        .background(colors.bgPrimary)
         .overlay(alignment: .top) { Rectangle().fill(colors.borderPrimary)
             .frame(height: ComposerFocus.idle.thickness)
             .opacity(focus == .idle ? 1 : 0)
@@ -339,9 +326,7 @@ public struct ComposerView: View {
             }
             .allowsHitTesting(false).accessibilityHidden(true)
         }
-        .background(GeometryReader { proxy in
-            Color.clear.onAppear { width = proxy.size.width }.onChange(of: proxy.size.width) { width = $0 }
-        })
+        .anchorPreference(key: ComposerPopupKey.self, value: .bounds) { popup(anchor: $0) }
         .modifier(ComposerPanelHost())
         .onChange(of: capabilities) { _ in closeRevokedTools() }
         .onChange(of: disabled) { if $0 { panelFlow.close() } }
@@ -354,9 +339,9 @@ public struct ComposerView: View {
             text: textBinding, placeholder: copy.placeholder, disabled: disabled, expanded: expanded,
             fontSize: formats.contains("heading") ? headingSize : bodySize,
             bold: formats.contains("bold"), italic: formats.contains("italic"),
-            strike: formats.contains("strike"), underline: formats.contains("link"),
+            strike: formats.contains("strike"), underline: formats.contains("link") || formats.contains("underline"),
             textColor: formats.contains("link") ? colors.primaryText : colors.textPrimary,
-            hintColor: colors.textTertiary, insertion: insertion,
+            hintColor: colors.textSecondary, insertion: insertion, onSubmit: send,
             onFocus: { entry in
                 focus = entry
                 if entry != .idle { panelFlow.close() }
@@ -366,7 +351,7 @@ public struct ComposerView: View {
     private func expandKey(_ colors: FlareColors) -> some View {
         iconButton(expanded ? "collapse" : "expand",
                    label: expanded ? strings.composerCollapseInput : strings.composerExpandInput,
-                   { expanded.toggle() }, colors)
+                   { expanded.toggle() }, colors, active: expanded)
     }
 
     @ViewBuilder
@@ -379,6 +364,7 @@ public struct ComposerView: View {
                 recentEmojiKeys: recentEmojiKeys?.wrappedValue ?? [],
                 keyboard: FlareSearchKeyboard(
                     onEscape: { dismissPanel(.emoji) }, onCompositionChange: { searchingMarkedText = $0 }),
+                onClose: { dismissPanel(.emoji) },
                 onInsertEmoji: insertEmoji,
                 onSendSticker: sendBlocked || disabled ? nil : onSendSticker
             )
@@ -428,9 +414,9 @@ public struct ComposerView: View {
         }
     }
 
-    private func popup(_ panel: ComposerPanel, anchor: Anchor<CGRect>) -> ComposerPopup? {
+    private func popup(anchor: Anchor<CGRect>) -> ComposerPopup? {
         let m = metrics
-        guard !m.band, panelFlow.active == panel else { return nil }
+        guard !m.band, let panel = panelFlow.active, panel != .mention else { return nil }
         return ComposerPopup(anchor: anchor, panel: panel, content: AnyView(activePanel(m)),
                              dismiss: { dismissPanel(panel) })
     }
@@ -460,7 +446,7 @@ public struct ComposerView: View {
         if !allows("emoji") { panelFlow.close(.emoji) }
         if !allows("attachments") { panelFlow.close(.actions) }
         if !offersVoice { voiceMode = false }
-        if !allows("richText") { formatMode = false; formats = [] }
+        if !allows("richText") { formatMode = false; formats = []; pickingHeading = false }
     }
 
     private func panelButton(_ panel: ComposerPanel, icon: String, label: String, colors: FlareColors,
@@ -468,7 +454,6 @@ public struct ComposerView: View {
         iconButton(icon, label: label, activate, colors, active: panelFlow.active == panel)
             .flareComposerFocus($triggerFocus, equals: panel) { if !disabled { activate() } }
             .accessibilityFocused($accessibleTrigger, equals: panel)
-            .anchorPreference(key: ComposerPopupKey.self, value: .bounds) { popup(panel, anchor: $0) }
     }
 
     private func toolbar(_ colors: FlareColors, distributed: Bool) -> some View {
@@ -498,7 +483,7 @@ public struct ComposerView: View {
             }
             if allows("image") {
                 if let openImage = onImage ?? onAttach {
-                    iconButton("image", label: strings.composerImage, {
+                    iconButton("image", label: strings.actionImage, {
                         FlareLayerPlatform.endEditing()
                         panelFlow.close()
                         openImage()
@@ -508,7 +493,7 @@ public struct ComposerView: View {
             }
             if allows("richText") {
                 iconButton("rich-text", label: strings.composerRichText,
-                           { formatMode.toggle(); if !formatMode { formats = [] }; panelFlow.close() }, colors,
+                           { formatMode.toggle(); if !formatMode { formats = []; pickingHeading = false }; panelFlow.close() }, colors,
                            active: richOn)
                 if distributed { Spacer(minLength: 0) }
             }
@@ -522,7 +507,7 @@ public struct ComposerView: View {
                 if distributed { Spacer(minLength: 0) }
             }
             FlareComposerSendButton(active: canSend, label: editing ? strings.composerSaveEdit : nil, onSend: send)
-                .flareCompactLayout(width: distributed ? nil : FlareSizes.componentComposerToolbarIcon)
+                .flareCompactLayout(width: metrics.toolWidth, height: metrics.toolHeight)
         }
         .frame(maxWidth: distributed ? .infinity : nil, alignment: .trailing)
     }
@@ -530,12 +515,13 @@ public struct ComposerView: View {
     /// The format keys in strip order: format id, SF Symbol (a kit icon where the registry has the
     /// concept) and the key's name.
     static func formatKeys(_ strings: FlareStrings) -> [(id: String, symbol: String, label: String)] {
-        [("bold", "bold", strings.composerFormatBold),
-         ("italic", "italic", strings.composerFormatItalic),
+        [("heading", "textformat.size", strings.composerFormatHeading),
+         ("bold", "bold", strings.composerFormatBold),
          ("strike", "strikethrough", strings.composerFormatStrike),
+         ("italic", "italic", strings.composerFormatItalic),
+         ("underline", "underline", strings.composerFormatUnderline),
          ("code", "chevron.left.forwardslash.chevron.right", strings.composerFormatCode),
          ("link", flareIconSymbol("link"), strings.composerFormatLink),
-         ("heading", "textformat.size", strings.composerFormatHeading),
          ("quote", flareIconSymbol("quote"), strings.composerFormatQuote),
          ("bullet", "list.bullet", strings.composerFormatBullet),
          ("ordered", "list.number", strings.composerFormatOrdered)]
@@ -544,16 +530,41 @@ public struct ComposerView: View {
     private func formatStrip(_ colors: FlareColors, _ m: ComposerMetrics) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
-                ForEach(Self.formatKeys(strings), id: \.id) { key in
-                    let on = formats.contains(key.id)
-                    Button { toggleFormat(key.id) } label: {
-                        Image(systemName: key.symbol).font(.system(size: 14))
-                            .frame(width: m.stripKey.width, height: m.stripKey.height).contentShape(Rectangle())
+                if pickingHeading {
+                    ForEach(0...6, id: \.self) { level in
+                        let active = formats.contains("heading") ? level == headingLevel : level == 0
+                        Button {
+                            formats.subtract(["heading", "quote", "bullet", "ordered"])
+                            if level > 0 { formats.insert("heading"); headingLevel = level }
+                            pickingHeading = false
+                        } label: {
+                            Text(level == 0 ? "P" : "H\(level)")
+                                .frame(width: m.stripKey.width, height: m.stripKey.height).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).foregroundColor(active ? colors.primaryText : colors.textSecondary)
+                        .accessibilityLabel(level == 0 ? strings.composerFormatParagraph : "\(strings.composerFormatHeading) \(level)")
+                        .accessibilityAddTraits(active ? .isSelected : [])
+                        .disabled(disabled)
                     }
-                    .buttonStyle(.plain).foregroundColor(on ? colors.primaryText : colors.textSecondary)
-                    .accessibilityLabel(key.label)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                    .disabled(disabled)
+                } else {
+                    ForEach(Self.formatKeys(strings), id: \.id) { key in
+                        let on = formats.contains(key.id)
+                        Button { toggleFormat(key.id) } label: {
+                            Group {
+                                if key.id == "heading" {
+                                    Text(on ? "H\(headingLevel)" : "P")
+                                } else {
+                                    Image(systemName: key.symbol)
+                                }
+                            }
+                            .font(.system(size: FlareSizes.fontSizeLg))
+                            .frame(width: m.stripKey.width, height: m.stripKey.height).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).foregroundColor(on ? colors.primaryText : colors.textSecondary)
+                        .accessibilityLabel(key.label)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                        .disabled(disabled)
+                    }
                 }
             }.padding(.horizontal, m.stripInset)
         }
@@ -564,15 +575,18 @@ public struct ComposerView: View {
         .overlay(alignment: .bottom) { Rectangle().fill(colors.borderPrimary).frame(height: 1) }
     }
     private func toggleFormat(_ id: String) {
+        if id == "heading" { pickingHeading = true; return }
         if formats.contains(id) { formats.remove(id); return }
         let blocks: Set<String> = ["heading", "quote", "bullet", "ordered"]
         if blocks.contains(id) { formats.subtract(blocks) }
         formats.insert(id)
     }
 
-    private func formatted(_ source: String) -> String {
+    /// Flutter's toolbar toggles draft-wide modes, serialized on each nonempty line.
+    static func formatted(_ source: String, formats: Set<String>, headingLevel: Int) -> String {
         var orderedIndex = 0
-        return source.components(separatedBy: "\n").enumerated().map { _, line in
+        return source.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: "\n").map { raw in
+            let line = String(raw.reversed().drop(while: \.isWhitespace).reversed())
             guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { return "" }
             orderedIndex += 1
             var value = line
@@ -581,7 +595,8 @@ public struct ComposerView: View {
             if formats.contains("bold") { value = "**\(value)**" }
             if formats.contains("italic") { value = "*\(value)*" }
             if formats.contains("strike") { value = "~~\(value)~~" }
-            if formats.contains("heading") { return "## " + value }
+            if formats.contains("underline") { value = "<u>\(value)</u>" }
+            if formats.contains("heading") { return String(repeating: "#", count: min(6, max(1, headingLevel))) + " " + value }
             if formats.contains("quote") { return "> " + value }
             if formats.contains("bullet") { return "- " + value }
             if formats.contains("ordered") { return "\(orderedIndex). " + value }
@@ -655,18 +670,25 @@ public struct ComposerView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A composer tool key: the kit icon `icon`, named `label`; `active` is its on state (the rich-text
-    /// mode, the open action panel), shown in the brand colour and exposed as selected. Drawn through
-    /// ``FlareIconImage``, so a kit-drawn name (the rich-text "T") is the kit's glyph, never a system symbol.
+    /// The desktop panel key carries the highlight behind its muted glyph.
+    static func toolColors(icon: String, active: Bool, compact: Bool,
+                           colors: FlareColors) -> (glyph: Color, fill: Color) {
+        let open = !compact && active && (icon == "emoji" || icon == "close" || icon == "rich-text")
+        let accent = active && !open && icon != "close"
+        return (accent ? colors.primaryText : colors.textSecondary, open ? colors.bgHover : .clear)
+    }
+
     private func iconButton(_ icon: String, label: String, _ action: (() -> Void)?, _ colors: FlareColors,
                             active: Bool = false) -> some View {
-        Button { action?() } label: {
-            FlareIconImage(name: icon, size: compactOverlays ? FlareSizes.iconSizeLg : FlareSizes.iconSizeMd)
+        let style = Self.toolColors(icon: icon, active: active, compact: metrics.band, colors: colors)
+        return Button { action?() } label: {
+            FlareIconImage(name: icon, size: FlareSizes.iconSizeMd)
                 .frame(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin).contentShape(Rectangle())
-                .foregroundColor(active ? colors.primaryText : colors.textSecondary)
+                .foregroundColor(style.glyph)
         }
         .buttonStyle(.plain).disabled(disabled || action == nil)
-        .flareCompactLayout(width: metrics.band ? nil : FlareSizes.componentComposerToolbarIcon)
+        .flareCompactLayout(width: metrics.toolWidth, height: metrics.toolHeight)
+        .background(RoundedRectangle(cornerRadius: 7).fill(style.fill))
         .accessibilityLabel(label)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
@@ -674,7 +696,7 @@ public struct ComposerView: View {
     private func send() {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !disabled, !sendBlocked, !t.isEmpty, onSend != nil || onSendRich != nil else { return }
-        if richOn, let onSendRich { onSendRich(formatted(t)) } else { onSend?(t) }
+        if richOn, let onSendRich { onSendRich(Self.formatted(t, formats: formats, headingLevel: headingLevel)) } else { onSend?(t) }
         if !editing { text = "" }
         panelFlow.close(.mention)
     }

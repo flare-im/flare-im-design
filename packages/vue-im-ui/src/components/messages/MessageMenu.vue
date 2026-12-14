@@ -243,7 +243,7 @@ defineExpose({ openMenu });
     <slot />
   </template>
   <template v-else>
-    <div ref="anchorRef" class="message-menu-anchor" :class="{ 'has-reactions': hasReactions }" @contextmenu="onContextMenu">
+    <div ref="anchorRef" class="message-menu-anchor" :class="{ 'has-reactions': hasReactions, 'is-menu-open': menuOpen }" @contextmenu="onContextMenu">
       <slot />
     </div>
     <FlareBottomSheet

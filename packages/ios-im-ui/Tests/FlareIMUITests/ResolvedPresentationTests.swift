@@ -33,6 +33,18 @@ final class ResolvedPresentationTests: XCTestCase {
   let card=try body.inspect().find(RedPacketCardView.self)
   try card.find(ViewType.Button.self).tap();XCTAssertEqual(ids,["open"])
  }
+ @MainActor func testReadOnlyPacketShowsUnavailableRatherThanProcessingEvenWithAnOpenBinding() throws {
+  let source = try fixture("card")
+  let open = PluginPresentation(renderer: "redPacket.card", props: ["status": .string("open")], actions: ["open": "open"])
+  let copy = PluginViewModel(available: true, title: source.title, actions: source.actions,
+                             unavailableReason: .unboundCopy, presentation: open)
+  let rendered = try PluginView(view: copy).inspect().find(RedPacketCardView.self).actualView()
+  XCTAssertEqual(rendered.statusText, FlareStrings().packetUnavailable)
+  XCTAssertFalse(rendered.canOpen)
+  let running = try PluginView(view: source, busy: true).inspect().find(RedPacketCardView.self).actualView()
+  XCTAssertEqual(running.statusText, FlareStrings().packetBusy)
+  XCTAssertFalse(running.canOpen)
+ }
  func testDynamicWalletPrecisionAndMalformedDisplayBounds() {
   XCTAssertEqual(flareRedPacketAmountMinor("0.123456789012",exponent:12),"123456789012")
   XCTAssertEqual(FlareRedPacketMoney.text(minor:"1",exponent:8),"0.00000001")

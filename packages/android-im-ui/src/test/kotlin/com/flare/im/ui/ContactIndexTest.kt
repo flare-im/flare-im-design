@@ -9,6 +9,14 @@ import kotlin.test.assertNull
  * the device's ICU transliterator — so the rules hold on every API level, and these run on the JVM.
  */
 class ContactIndexTest {
+    @Test fun searchesAndPickersKeepLetterSectionsEvenWithoutTheSideIndex() {
+        val hits = listOf(Contact("exact", "Zed"), Contact("nickname", "Alice"), Contact("other", "113"))
+        val groups = contactIndexGroups(hits)
+        assertEquals(listOf("A", "Z", "#"), groups.map { it.first })
+        assertEquals(listOf("nickname", "exact", "other"), groups.flatMap { group -> group.second.map { it.id } })
+        assertEquals(emptyList(), contactIndexGroups(emptyList()))
+    }
+
     @Test fun chineseNamesIndexByPinyinInitialAndLatinNamesByLetter() {
         assertEquals("C", contactIndexLetter("陈默", null))
         assertEquals("L", contactIndexLetter(" 林澈", null))

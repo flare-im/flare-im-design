@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { NIcon } from "naive-ui";
-import { PlayOutline, PauseOutline, DocumentTextOutline } from "../../shared/icon-glyphs";
+import { Play, Pause, DocumentTextOutline } from "../../shared/icon-glyphs";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 
 const props = withDefaults(
@@ -50,7 +50,7 @@ const clamp = (ratio: number) => Math.min(1, Math.max(0, ratio));
 // While a finger or pointer drags along the wave it previews the position; letting go seeks there (P6-6).
 const dragRatio = ref<number | null>(null);
 const shownRatio = computed(() => dragRatio.value ?? clamp(props.progress));
-const filled = computed(() => Math.round(shownRatio.value * bars.value.length));
+const filled = computed(() => Math.ceil(shownRatio.value * bars.value.length));
 const percent = computed(() => Math.round(shownRatio.value * 100));
 const speedLabel = computed(() => `${props.speed % 1 === 0 ? props.speed : props.speed.toFixed(1)}×`);
 
@@ -96,12 +96,13 @@ function onWaveKey(event: KeyboardEvent): void {
         :aria-label="disabled ? t('voicePlayer.unavailable') : playing ? t('voicePlayer.pause') : t('voicePlayer.play')"
         @click="emit('toggle')"
       >
-        <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="playing ? PauseOutline : PlayOutline" />
+        <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="playing ? Pause : Play" />
         <span v-if="unplayed && !playing" class="flare-voice-player__dot" />
       </button>
 
       <div
         class="flare-voice-player__wave"
+        :class="{ 'has-progress': filled > 0 }"
         role="slider"
         :tabindex="disabled ? -1 : 0"
         :aria-label="t('voicePlayer.progress')"
@@ -176,27 +177,30 @@ function onWaveKey(event: KeyboardEvent): void {
 .flare-voice-player.is-disabled { opacity: var(--flare-opacity-disabled, 0.5); }
 .flare-voice-player.is-disabled button,
 .flare-voice-player.is-disabled .flare-voice-player__wave { cursor: not-allowed; }
-.flare-voice-player__bar { display: flex; align-items: center; gap: var(--flare-size-spacing-2sm); }
+/* The prototype's voice row: a 34 play disc in a 44 hit area, the wave, the time and a 44 speed key, 3 apart. */
+.flare-voice-player__bar { display: flex; align-items: center; gap: 3px; }
 .flare-voice-player__play {
   position: relative;
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: var(--flare-size-layout-touch-target-min);
+  height: var(--flare-size-layout-touch-target-min);
+  padding: 5px;
+  background-clip: content-box;
   border-radius: 50%;
   border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  background: var(--flare-component-brand-primary);
+  background-color: var(--flare-component-brand-primary);
   cursor: pointer;
   transition: transform var(--flare-transition-fast);
 }
 .flare-voice-player__play:active { transform: scale(0.94); }
 .flare-voice-player__dot {
   position: absolute;
-  top: -1px;
-  right: -1px;
+  top: 4px;
+  right: 4px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -222,34 +226,49 @@ function onWaveKey(event: KeyboardEvent): void {
   outline: var(--flare-size-component-focus-ring-width) solid var(--flare-color-border-selected);
   outline-offset: 2px;
 }
+/* A paused or scrubbed wave keeps its progress until playback ends or returns to zero. */
 .flare-voice-player__wave i {
   flex: 1;
   min-width: 2px;
   border-radius: 2px;
-  background: var(--flare-color-border-hover);
-  transition: background var(--flare-transition-fast);
+  background: var(--flare-color-primary);
+  opacity: .76;
+  transition: opacity var(--flare-transition-fast);
 }
-.flare-voice-player__wave i.is-filled { background: var(--flare-color-primary); }
+.flare-voice-player__wave.has-progress i { opacity: .34; }
+.flare-voice-player__wave.has-progress i.is-filled { opacity: 1; }
 .flare-voice-player__time {
   flex: 0 0 auto;
-  font-size: 12px;
+  margin-inline-start: 3px;
+  font-size: var(--flare-size-font-size-md);
   font-variant-numeric: tabular-nums;
-  color: var(--flare-color-text-tertiary);
+  color: inherit;
   min-width: 30px;
   text-align: right;
 }
 .flare-voice-player__speed {
   flex: 0 0 auto;
-  border: 1px solid var(--flare-color-border-primary);
-  background: var(--flare-color-bg-secondary);
-  color: var(--flare-color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  border-radius: 999px;
-  padding: 2px 8px;
+  min-width: var(--flare-size-layout-touch-target-min);
+  height: var(--flare-size-layout-touch-target-min);
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--flare-size-radius-lg);
+  background: transparent;
+  color: var(--flare-color-primary-text);
+  font-family: inherit;
+  font-size: var(--flare-size-font-size-md);
+  font-weight: 500;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
+.flare-voice-player__speed:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+/* Inside an outgoing bubble the controls turn to the bubble's foreground: a white play key with a brand glyph. */
+.flare-voice-player.is-outbound.is-unframed .flare-voice-player__play {
+  color: var(--flare-color-message-outgoing-background);
+  background-color: var(--flare-color-message-outgoing-foreground);
+}
+.flare-voice-player.is-outbound.is-unframed .flare-voice-player__speed { color: inherit; }
+.flare-voice-player.is-outbound.is-unframed .flare-voice-player__wave i { background: currentColor; }
 .flare-voice-player__tr-toggle {
   align-self: flex-start;
   display: inline-flex;

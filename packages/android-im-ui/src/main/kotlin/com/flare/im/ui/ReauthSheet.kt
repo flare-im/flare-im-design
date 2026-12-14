@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 
 /** Opaque SDK id and masked display copy, without a credential or proof. */
 data class FlareReauthDestination(val id: String, val label: String, val detail: String? = null)
@@ -26,19 +27,25 @@ fun ReauthSheet(
     val selected = destinations.firstOrNull { it.id == selectedId }
     val maySend = canSend && selected != null && !busy && resendInSeconds <= 0
     val maySubmit = canSubmit && selected != null && !busy
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(FlareSizes.spacingLg), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd)) {
-        Text(title ?: strings.reauthTitle, color = colors.textPrimary)
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(FlareSizes.spacingLg)) {
+        Text(title ?: strings.reauthTitle, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.SemiBold)
         if (subtitle != null) Text(subtitle, color = colors.textSecondary)
         if (notice != null) StatusBanner(text = notice, tone = FlareStatusTone.Info)
         if (error != null) StatusBanner(text = error, tone = FlareStatusTone.Danger)
         if (destinations.isEmpty()) StatusBanner(text = strings.reauthUnavailable, tone = FlareStatusTone.Warning)
+        Spacer(Modifier.height(FlareSizes.spacingMd))
         FormField(label = strings.reauthDestination, hint = selected?.detail) {
             Select(options = destinations.map { FlareSelectOption(value = it.id, label = it.label) }, value = selectedId, disabled = busy || destinations.isEmpty(), onChange = onSelectDestination)
         }
+        Spacer(Modifier.height(FlareSizes.spacingMd))
         FormField(label = strings.reauthCode) {
-            Input(value = code, onValueChange = onCodeChange, placeholder = strings.reauthCode, maxLength = codeLength, disabled = busy, monospace = true, onSubmit = { if (maySubmit) onSubmit() })
+            Input(value = code, onValueChange = onCodeChange, maxLength = codeLength, disabled = busy, semanticLabel = strings.reauthCode,
+                inputMode = FlareInputMode.Numeric, autofill = FlareInputAutofill.OneTimeCode,
+                monospace = true, onSubmit = { if (maySubmit) onSubmit() })
         }
+        Spacer(Modifier.height(FlareSizes.spacingMd))
         Button(label = if (resendInSeconds > 0) strings.reauthResendIn.replace("{seconds}", resendInSeconds.toString()) else strings.reauthSendCode, variant = FlareButtonVariant.Secondary, loading = sending, disabled = !maySend, block = true, onClick = { if (maySend) onSend() })
+        Spacer(Modifier.height(FlareSizes.spacingSm))
         Button(label = strings.confirm, loading = submitting, disabled = !maySubmit, block = true, onClick = { if (maySubmit) onSubmit() })
         Button(label = strings.cancel, variant = FlareButtonVariant.Quiet, block = true, onClick = onCancel)
     }

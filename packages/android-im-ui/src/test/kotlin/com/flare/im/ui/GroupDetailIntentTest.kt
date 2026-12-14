@@ -1,5 +1,6 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -35,9 +36,62 @@ class GroupDetailIntentTest {
         assertEquals("A%{name} takes ownership", custom.transferDescription("A%{name}"))
     }
 
+    @Test fun personalRowsPutEditsAboveSwitchesAndNeverImplyUnreadSettingsAreOff() {
+        val labels = FlareGroupDetailLabels()
+        val rows = groupPersonalRows(model.copy(myRemarkName = "", myNickname = "主持人"), labels, canRename = true)
+        assertEquals(listOf("myRemarkName", "myNickname", "name", "myMuted", "myPinned"), rows.map { it.key })
+        assertEquals(listOf("edit", "edit", "edit", "mute", "pin"), rows.map { it.icon })
+        assertEquals(listOf("群备注", "我的群昵称", "修改群名称", "消息免打扰", "置顶该群"), rows.map { it.label })
+        assertEquals(labels.notSet, rows.first().detail)
+        assertEquals("主持人", rows[1].detail)
+        val missing = groupPersonalRows(model.copy(myMuted = null, myPinned = null), labels, canRename = false)
+        assertEquals(listOf("myNickname", "myMuted", "myPinned"), missing.map { it.key })
+        assertTrue(missing.takeLast(2).all { it.kind == FlareSettingKind.Value && it.detail == labels.settingUnavailable })
+    }
+
+    @Test fun announcementActionsAndCountsFollowTheSelectedLanguage() {
+        val labels = announcementReadLabels(FlareStrings())
+        assertEquals("标为已读", labels.confirmRead)
+        assertEquals("0/2 人已读", labels.readCount(0, 2))
+        val english = flareStringsEnglish()
+        assertEquals("Mark as read", announcementReadLabels(english).confirmRead)
+        assertEquals(english.announcementReadBarReadCount(76, 200), announcementReadLabels(english).readCount(76, 200))
+    }
+
     @Test fun theRoleActionAsksForTheOppositeOfTheCurrentRole() {
         assertFalse(groupMemberAdminTarget(model, "ann"))
         assertTrue(groupMemberAdminTarget(model, "bob"))
+    }
+
+    @Test fun announcementNavigationIsIndependentOfTheEditPermission() {
+        val labels = FlareGroupDetailLabels()
+        val member = model.copy(capabilities = FlareGroupCapabilities.none)
+        val full = "周五评审".repeat(10)
+        for (viewer in listOf(member, model)) {
+            val empty = groupAnnouncementRow(viewer, labels)
+            assertTrue(settingsRowHasChevron(empty.kind))
+            assertEquals(labels.notSet, empty.detail)
+            val item = groupAnnouncementRow(viewer.copy(announcement = full), labels)
+            assertTrue(settingsRowHasChevron(item.kind))
+            assertEquals("announcement", item.icon)
+            assertTrue(settingsRowStacked(item))
+            assertEquals(full, item.detail)
+        }
+        assertFalse(FlareGroupManagementEntry.EditAnnouncement in groupManagementEntries(member.capabilities))
+        assertTrue(FlareGroupManagementEntry.EditAnnouncement in groupManagementEntries(model.capabilities))
+    }
+
+    @Test fun leavingAndDissolvingAreCenteredDestructiveActions() {
+        val labels = flareGroupDetailLabels(flareStringsEnglish())
+        for (dissolve in listOf(true, false)) {
+            val item = groupExitRow(labels, dissolve)
+            assertEquals(if (dissolve) labels.dissolve else labels.leave, item.label)
+            assertEquals(FlareSettingKind.Action, item.kind)
+            assertTrue(item.danger && item.centered)
+            assertNull(item.icon)
+            assertFalse(settingsRowHasChevron(item.kind))
+        }
+        assertEquals(8.dp, FlareSizes.spacingSm)
     }
 
     @Test fun theMuteActionAsksForTheOppositeOfTheCurrentMute() {
@@ -77,6 +131,14 @@ class GroupDetailIntentTest {
         assertEquals(19, groupPreviewMembers(members, showAdd = true).size)
         assertEquals(20, groupPreviewMembers(members, showAdd = false).size)
         assertEquals(listOf("u1", "u2"), groupPreviewMembers(members.take(2), showAdd = true).map { it.id })
+    }
+
+    @Test fun theGridDrawsTheKeysThatFitOneLine() {
+        // A 375 phone line (339 inside the insets) holds six 55-wide keys: five members and the add key.
+        assertEquals(5, groupMemberKeysShown(339.dp, members = 19, showAdd = true))
+        assertEquals(6, groupMemberKeysShown(339.dp, members = 19, showAdd = false))
+        assertEquals(3, groupMemberKeysShown(339.dp, members = 3, showAdd = true))
+        assertEquals(0, groupMemberKeysShown(0.dp, members = 3, showAdd = true))
     }
 
     @Test fun theModelSaysNothingUntilTheHostAnswers() {

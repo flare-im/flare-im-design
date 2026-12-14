@@ -321,18 +321,23 @@ class _FlareTextMessageState extends State<FlareTextMessage> {
       return FlareEmojiPackMessage(emoji: loneEmoji, isSelf: widget.self);
     }
     final c = FlareColors.of(context);
+    // 消息正文取 message 角色 —— 四端同一个出处：手机 16、宽屏 15，行高 1.55。
+    final role =
+        (MediaQuery.maybeSizeOf(context)?.width ?? double.infinity) <
+            FlareSizes.navigationRailMinWidth
+        ? FlareTextRoles.messageMobile
+        : FlareTextRoles.message;
     final base = TextStyle(
       color: widget.self
           ? c.messageOutgoingForeground
           : c.messageIncomingForeground,
-      // 消息正文取 message 角色 —— 四端同一个出处(15/1.45)。
-      fontSize: FlareTextRoles.message.fontSize,
-      height: FlareTextRoles.message.lineHeight,
+      fontSize: role.fontSize,
+      height: role.lineHeight,
     );
     final linkColor = widget.self ? c.messageOutgoingForeground : c.primary;
     final span = TextSpan(
       style: base,
-      children: _spans(base, linkColor, c, FlareTextRoles.message.fontSize),
+      children: _spans(base, linkColor, c, role.fontSize),
     );
     return widget.selectable ? SelectableText.rich(span) : Text.rich(span);
   }

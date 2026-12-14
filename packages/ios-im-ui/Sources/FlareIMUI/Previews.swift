@@ -613,7 +613,7 @@ struct FlareForwardMessage_Previews: PreviewProvider {
 struct FlareMeMenu_Previews: PreviewProvider {
     static let menu = FlareMeMenu(items: [
         FlareMeMenuItem(kind: .builtin, id: "moments", icon: "moments", order: 10),
-        FlareMeMenuItem(kind: .builtin, id: "reports", icon: "report", order: 20),
+        FlareMeMenuItem(kind: .builtin, id: "reports", icon: "reports", order: 20),
         FlareMeMenuItem(kind: .builtin, id: "invite", icon: "person-add", order: 30),
         FlareMeMenuItem(kind: .plugin, id: "plugin:plugin.redpacket.wallet-entry", icon: "wallet", title: "钱包", order: 100),
         FlareMeMenuItem(kind: .plugin, id: "plugin:acme.points", icon: "coins-stack", title: " ", order: 110),

@@ -60,7 +60,41 @@ data class FlareGroupJoinRequestView(
     val applicantName: String,
     val avatarUrl: String? = null,
     val message: String? = null,
+    /** An answer is pending. Neither action may be sent twice. */
+    val answering: Boolean = false,
 )
+
+internal fun FlareGroupDetailModel.announcementText(labels: FlareGroupDetailLabels) =
+    announcement?.takeIf { it.isNotBlank() } ?: labels.notSet
+
+/** Everyone can read the full announcement. Only the page's edit action requires management rights. */
+internal fun groupAnnouncementRow(model: FlareGroupDetailModel, labels: FlareGroupDetailLabels) = SettingsItem(
+    "announcement", labels.announcement, icon = "announcement",
+    detail = model.announcementText(labels),
+)
+
+internal fun groupExitRow(labels: FlareGroupDetailLabels, dissolve: Boolean) = SettingsItem(
+    "leave", if (dissolve) labels.dissolve else labels.leave,
+    kind = FlareSettingKind.Action, danger = true, centered = true,
+)
+
+/** Personal information and the capability-gated rename entry precede notification settings. */
+internal fun groupPersonalRows(
+    model: FlareGroupDetailModel,
+    labels: FlareGroupDetailLabels,
+    canRename: Boolean,
+): List<SettingsItem> = buildList {
+    model.myRemarkName?.let {
+        add(SettingsItem("myRemarkName", labels.myRemarkName, icon = "edit", detail = it.ifEmpty { labels.notSet }))
+    }
+    add(SettingsItem("myNickname", labels.myNickname, icon = "edit", detail = model.myNickname.orEmpty().ifEmpty { labels.notSet }))
+    if (canRename) add(SettingsItem("name", labels.editName, icon = "edit"))
+    fun preference(key: String, label: String, icon: String, state: Boolean?) = if (state == null)
+        SettingsItem(key, label, icon, kind = FlareSettingKind.Value, detail = labels.settingUnavailable)
+    else SettingsItem(key, label, icon, kind = FlareSettingKind.Toggle, value = state)
+    add(preference("myMuted", labels.muteNotif, "mute", model.myMuted))
+    add(preference("myPinned", labels.pinGroup, "pin", model.myPinned))
+}
 
 /** 进群方式 label: the policy's choice label, or the not-set copy when the host does not know it. */
 internal fun groupJoinPolicyLabel(policy: FlareGroupJoinPolicy?, labels: FlareGroupDetailLabels): String = when (policy) {
@@ -70,7 +104,7 @@ internal fun groupJoinPolicyLabel(policy: FlareGroupJoinPolicy?, labels: FlareGr
     null -> labels.notSet
 }
 
-/** Cells in the member preview grid, the add tile included: four rows of five (Vue `MEMBER_PREVIEW_CELLS`). */
+/** Cells in the member preview, the add tile included (Vue `MEMBER_PREVIEW_CELLS`); the grid draws the keys that fit. */
 internal const val GROUP_MEMBER_PREVIEW_CELLS = 20
 
 /** The members the grid previews: the first 19 and the add tile when the viewer may invite, otherwise the first 20. */
@@ -118,7 +152,8 @@ internal fun groupDetailEditPrompt(
         placeholder = when (kind) {
             FlareGroupDetailEditKind.Nickname -> labels.nicknamePlaceholder
             FlareGroupDetailEditKind.Remark -> labels.remarkPlaceholder
-            else -> title
+            FlareGroupDetailEditKind.Name -> labels.name
+            FlareGroupDetailEditKind.Announcement -> labels.announcement
         },
         maxLength = when (kind) {
             FlareGroupDetailEditKind.Name -> 30

@@ -61,6 +61,7 @@ describe("FlareProfilePanel", () => {
       ] });
     } }));
     expect(host.findAll('h2').map(heading => heading.text())).toEqual(['常用功能']);
+    expect(host.findAll('.flare-profile__section')).toHaveLength(1);
     expect(host.findAll('.flare-profile__list')).toHaveLength(1);
   });
   it("shows the identity as content and no QR button when the host handles neither", () => {
@@ -117,6 +118,7 @@ describe("FlareProfilePanel", () => {
     }));
     const titles = host.findAll(".flare-profile__section-title");
     expect(titles.map((title) => title.text())).toEqual(["服务"]);
+    expect(host.findAll(".flare-profile__section")).toHaveLength(2);
     const cards = host.findAll(".flare-profile__list");
     expect(cards).toHaveLength(2);
     expect(cards[0].attributes("role")).toBe("group");
@@ -160,8 +162,10 @@ describe("the 我 page's identity and services", () => {
     return host;
   }
 
-  it("draws the identity avatar at the meIdentityAvatarSize token (64)", () => {
-    expect(panel(null).getComponent({ name: "FlareAvatar" }).props("size")).toBe(64);
+  it("draws the identity avatar at the meIdentityAvatarSize token (64) and the account as Flare ID · id", () => {
+    const wrapper = panel(null);
+    expect(wrapper.getComponent({ name: "FlareAvatar" }).props("size")).toBe(64);
+    expect(wrapper.get(".flare-profile__id").text()).toBe("Flare ID · lin");
   });
 
   it("leaves the services out when there are none", () => {
@@ -184,8 +188,9 @@ describe("the 我 page's identity and services", () => {
     const wrapper = panel({ items: [wallet, { ...schedule, tag: "需更新" }], catalog: [wallet, schedule], heading: true, all: true }, events);
     const section = wrapper.get(".flare-profile__services");
     expect(section.get("h2").text()).toBe("常用服务");
-    expect(section.attributes("aria-labelledby")).toBe(section.get("h2").attributes("id"));
-    const shortcuts = section.findAll(".flare-profile__shortcut");
+    expect(section.attributes("aria-labelledby")).toBe(section.get(".flare-section-title").attributes("id"));
+    expect(section.findAll(".flare-icon-tile--quick").map((tile) => tile.attributes("data-tile-tone"))).toEqual(["green", "orange"]);
+    const shortcuts = section.findAll(".flare-quick-tiles__item");
     expect(shortcuts.map((button) => button.text())).toEqual(["钱包", "日程需更新"]);
     await shortcuts[1]!.trigger("click");
     await section.get(".flare-profile__services-all").trigger("click");

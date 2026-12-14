@@ -66,6 +66,11 @@ class FlareCapabilityConsent extends StatelessWidget {
     return decision ?? FlareCapabilityConsentDecision.deny;
   }
 
+  /// The icon naming what [capability] uses (a consent prompt, a kept
+  /// consent's row); an unknown capability is `info`.
+  static String iconOf(String capability, [Map<String, Object?>? params]) =>
+      _icons[flareCapabilityLabelKey(capability, params)] ?? 'info';
+
   static const _icons = {
     'capabilityDocumentCapture': 'camera',
     'capabilityCamera': 'camera',
@@ -80,7 +85,6 @@ class FlareCapabilityConsent extends StatelessWidget {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final always = flareCapabilityConsentAllowsAlways(capability);
-    final key = flareCapabilityLabelKey(capability, params);
     void decide(FlareCapabilityConsentDecision d) {
       if (!busy) onDecide?.call(d);
     }
@@ -108,7 +112,7 @@ class FlareCapabilityConsent extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   child: FlareIcon(
-                    _icons[key] ?? 'info',
+                    iconOf(capability, params),
                     color: colors.primaryText,
                   ),
                 ),

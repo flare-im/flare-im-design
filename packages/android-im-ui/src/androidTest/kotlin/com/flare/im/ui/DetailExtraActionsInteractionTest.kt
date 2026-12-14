@@ -3,6 +3,7 @@ package com.flare.im.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,6 +32,7 @@ class DetailExtraActionsInteractionTest {
         }
 
         compose.onNodeWithText("分享名片").assertExists()
+        compose.onNodeWithContentDescription(FlareStrings().more).performClick()
         compose.onNodeWithText("举报").performClick()
         compose.waitForIdle()
         assertEquals(listOf("report"), reported)

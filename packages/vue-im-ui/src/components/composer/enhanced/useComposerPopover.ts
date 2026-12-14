@@ -8,10 +8,10 @@ export function composerPanelTrigger(root: HTMLElement | null, panel: ComposerPa
 }
 
 /**
- * P6-4: on a pointer layout the emoji and "+" panels open upward from their own key instead of as a strip as
- * wide as the composer. This measures the key and hands the panel its anchor as CSS custom properties; the
- * width (the emoji and composer panel tokens), the end-edge alignment and the clamp into narrow windows are
- * in composer-studio.css. The panel floats over the messages, so their scroll position never moves.
+ * P6-4: on a pointer layout the emoji and "+" panels open as popovers above the composer instead of as a strip
+ * as wide as it. This measures the open panel's key and hands the panel its end offset and the room above as CSS
+ * custom properties; the width (the emoji and composer panel tokens), the 6 gap, the end-edge alignment and the
+ * clamp into narrow windows are in composer-studio.css. The panel floats over the messages, so their scroll position never moves.
  */
 export function useComposerPopover(context: {
   root: Ref<HTMLElement | null>;
@@ -30,7 +30,6 @@ export function useComposerPopover(context: {
     const key = trigger.getBoundingClientRect();
     const rtl = getComputedStyle(element).direction === "rtl";
     anchor.value = {
-      "--composer-panel-bottom": `${box.bottom - key.top}px`,
       "--composer-panel-end": `${rtl ? key.left - box.left : box.right - key.right}px`,
       "--composer-panel-room": `${key.top}px`,
     };

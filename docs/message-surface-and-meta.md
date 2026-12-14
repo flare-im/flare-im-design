@@ -8,9 +8,9 @@
 
 | 表面 | 内容 | 外观 |
 | --- | --- | --- |
-| `bubble` | 文本、富文本、语音、文件、相册、带说明的视频、带引用的气泡内容 | 有色气泡（收发面色差），尾角规则不变 |
+| `bubble` | 文本、富文本、语音、相册、带说明的视频、带引用的气泡内容 | 收到的是浅灰画布（`message.canvas`）上的白色气泡、不加阴影，自己的是品牌紫；每条都在靠头像一侧的上角画 4 的尾角，其余圆角 14 |
 | `bareMedia` | 图片、不带说明的视频、贴纸、emoji、单独一个表情的文本 | 无底，媒体本身就是表面 |
-| `card` | 插件卡片（含红包、投票等全部插件）、位置、名片、链接卡、任务、日程、公告、小程序、合并转发、话题 | 卡片组件自己的外壳就是表面；`MessageBubble` 对 card 不画底、边框、内边距 |
+| `card` | 文件、插件卡片（含红包、投票等全部插件）、位置、名片、链接卡、任务、日程、公告、小程序、合并转发、话题 | 卡片组件自己的外壳就是表面；`MessageBubble` 对 card 不画底、边框、内边距 |
 | `centered` | 系统消息、通知、撤回提示、删除提示 | 居中提示行 |
 
 为什么卡片不套气泡：己方气泡是饱和紫，插件卡片的按钮、进度条、危险操作、状态徽标都按中性面配色，放到紫色面上每种块都要再做一套配色。插件卡片是会话全员共享状态的文档，不是「我说的话」，用发送者颜色区分它意义很小。所以卡片是独立表面，和飞书、企业微信、iMessage 一样单层。
@@ -25,6 +25,7 @@
 | 表面 | 位置 |
 | --- | --- |
 | `bubble` 文本 | `inline`：跟在最后一行行尾；放不下时降为气泡内右下单独一行 |
+| `bubble` 语音 | `below`：语音气泡保持紧凑，时间放在气泡下方 |
 | `bubble` 其他 | `bubbleFooter`：气泡内右下 |
 | `bareMedia`、`card` | `below`：表面下方 `spacing.xs`，靠尾侧，默认色板（`message.metaForeground`，已读用品牌色） |
 | `centered` | `none` |
@@ -48,12 +49,12 @@ readSummary?: { readCount, unreadCount, total }   // 仅群聊、己方消息
 
 ## C4 分组与日期
 
-- 同一发送者、间隔不超过 5 分钟为一组。断开分组：系统消息、撤回、删除提示；日期胶囊、未读分隔线；表面从 `bubble` 切到 `card`（卡片没有尾角，按 single 处理）。
-- 只在跨本地自然日时插日期胶囊（今天 / 昨天 / 日期），不加日内时间分隔。胶囊底色与画布有色差。
+- 不分组：每条消息都单独一行，带自己的头像；群里每条收到的消息都带发送者名字；自己的消息在右侧显示自己的头像。这是设计原型的日常聊天画法。
+- 只在跨本地自然日时插日期（今天 / 昨天 / 日期），画成居中的次要色说明文字，不加底色，也不加日内时间分隔。未读分隔线写「以下是新消息」，两侧短线，不带条数。
 - 气泡时间只显示时钟，语言跟 Kit 与 app 的 locale，不跟设备，不带日期前缀。
 - 单聊也显示对方头像。
 - 气泡最大宽按窗格宽算，不按屏宽。
-- 四端实现 `messageGroupPosition` 与 `messageRowPresentation` 两个纯函数，读 `spec/message-grouping-vectors.json`。
+- 四端实现 `messageRowPresentation` 纯函数，读 `spec/message-grouping-vectors.json`。
 
 ## C5 交互与状态
 
@@ -75,7 +76,7 @@ readSummary?: { readCount, unreadCount, total }   // 仅群聊、己方消息
 | `spec/message-surface-vectors.json` | 内容类型、子类型、引用、说明、撤回 / 删除、宿主登记的表面 → 表面（C1） |
 | `spec/message-meta-placement-vectors.json` | 表面与内容 → 元信息位置、失败叹号（C2、C3） |
 | `spec/message-receipt-vectors.json` | `statuses`、`marks`、`labels`、`markRules`：状态图形、阅读环与行的读屏名称（C3、C6） |
-| `spec/message-grouping-vectors.json` | 分组、头像、昵称、尾角、日期胶囊（C4） |
+| `spec/message-grouping-vectors.json` | 头像、昵称、尾角、日期、未读分隔（C4） |
 | `spec/components.json` | `MessageBubble` 的 `surface`、`readReceiptOpen` 事件；卡片组件的 `quote` 插槽；内容上下文的 `selectionMode` |
 
 四端单测读同一份向量。失败叹号命中区和阅读环尺寸分别取 `layout.touchTarget` 与 `sizes.component.readReceiptRingSize`，不写裸数字。

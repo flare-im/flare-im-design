@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -77,7 +78,7 @@ internal class ComposerPanelKeyboard(
         val focus = remember { FocusRequester() }
         // A paged tile can be requested only once its page has entered composition.
         if (id == target) LaunchedEffect(focus) { focus.requestFocus() }
-        return Modifier.focusRequester(focus).navigationFocusRing { if (it) onFocused(id) }
+        return Modifier.focusRequester(focus).onFocusChanged { if (it.isFocused) onFocused(id) }
     }
 }
 

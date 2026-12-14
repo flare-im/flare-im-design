@@ -17,6 +17,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+@Composable
+internal fun FlarePaneDivider() {
+    VerticalDivider(Modifier.fillMaxHeight(), color = flareColors().borderPrimary)
+}
+
 /**
  * The application frame: navigation beside (or under) the panes the host supplies.
  *
@@ -97,11 +102,11 @@ fun AppLayout(
                     } else {
                         if (primary != null) {
                             Box(Modifier.width(primaryWidth).fillMaxHeight()) { list() }
-                            VerticalDivider(Modifier.fillMaxHeight())
+                            FlarePaneDivider()
                         }
                         Box(Modifier.weight(1f).fillMaxHeight()) { body() }
                         if (detail != null && presentation.detail == FlareWorkspaceDetailPresentation.Inline) {
-                            VerticalDivider(Modifier.fillMaxHeight())
+                            FlarePaneDivider()
                             Box(Modifier.width(FlareSizes.detailPaneDefaultWidth).fillMaxHeight()) { detail() }
                         }
                     }
@@ -158,7 +163,7 @@ private fun ContentAndDetail(
                 if (!single || !showDetail) {
                     Box((if (single) Modifier.weight(1f) else Modifier.width(width)).fillMaxHeight()) { content() }
                 }
-                if (!single) VerticalDivider(Modifier.fillMaxHeight())
+                if (!single) FlarePaneDivider()
                 if (!single || showDetail) Box(Modifier.weight(1f).fillMaxHeight()) { detail() }
             }
         }

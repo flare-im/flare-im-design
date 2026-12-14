@@ -96,7 +96,7 @@ class FlareComposerIconButton extends StatelessWidget {
     this.onTap,
     this.disabled = false,
     this.active = false,
-    this.size = 24,
+    this.size = FlareSizes.iconSizeMd,
   });
 
   /// A semantic icon name from `flareIconNames`.
@@ -163,7 +163,7 @@ class FlareComposerSendButton extends StatelessWidget {
     // Web uses a 34px desktop column inside a 36px-high control. Keeping the
     // non-square footprint matters when seven actions sit at the right edge.
     final size = compact ? const Size(34, 36) : const Size(44, 44);
-    final glyph = compact ? FlareSizes.iconSizeMd : FlareSizes.iconSizeLg;
+    const glyph = FlareSizes.iconSizeMd;
     return IconButton(
       tooltip: busy ? strings.messageSending : label ?? strings.send,
       onPressed: active && !busy ? onTap : null,
@@ -180,7 +180,9 @@ class FlareComposerSendButton extends StatelessWidget {
       icon: !busy
           ? Icon(
               flareIconGlyph('send'),
-              color: colors.primaryText.withValues(alpha: active ? 1 : 0.38),
+              color: colors.primaryText.withValues(
+                alpha: active ? 1 : FlareOpacity.sendDisabled,
+              ),
             )
           : reduceMotion
           ? Icon(Icons.schedule_outlined, color: colors.primaryText)

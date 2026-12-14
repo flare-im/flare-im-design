@@ -338,7 +338,7 @@ class FlareConversationActionSheet extends StatelessWidget {
         color: colors.bgPrimary,
         borderRadius: BorderRadius.circular(FlareSizes.radius2xl),
         border: danger
-            ? Border(top: BorderSide(color: colors.borderSecondary))
+            ? Border(top: BorderSide(color: colors.borderPrimary))
             : null,
       ),
       padding: const EdgeInsets.symmetric(vertical: FlareSizes.spacingXs),

@@ -1,24 +1,30 @@
 import 'package:flutter/material.dart';
 
+import '../components/flare_icon.dart';
 import '../components/flare_search_bar.dart';
+import '../components/icon_control.dart';
+import '../models/directory_data.dart' show FlareControlSize;
 import '../models/emoji_recent.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_emoji_sticker_catalog.dart';
 import 'flare_static_asset_image.dart';
 
-/// Composer emoji-pack + sticker picker. One tab for the emoji pack plus one
-/// per sticker pack; taps emit [onInsertEmoji] (a `key` to insert as `[key]`)
-/// or [onSendSticker] (`packageId`, `stickerId`).
+/// Composer emoji-pack + sticker picker, the prototype's lab panel: a 表情 /
+/// 贴纸 switch and a close key at the top; the emoji mode searches (a filled
+/// 34-high field) above 最近使用 and 全部表情 in 8 columns of 46 × 44, the
+/// sticker mode names its packs and says a tap sends (P6-3). Taps emit
+/// [onInsertEmoji] (a `key` to insert as `[key]`) or [onSendSticker]
+/// (`packageId`, `stickerId`).
 ///
-/// The emoji tab searches by Chinese name or English key and starts with the
-/// [recentEmoji] the resource set still has; a sticker tab always says a tap
-/// sends (P6-3).
+/// The search matches the Chinese name or the English key; the grid starts
+/// with the [recentEmoji] the resource set still has.
 class FlareEmojiStickerPicker extends StatefulWidget {
   const FlareEmojiStickerPicker({
     super.key,
     this.onInsertEmoji,
     this.onSendSticker,
+    this.onClose,
     this.emojiLabel,
     this.height = FlareSizes.componentEmojiPanelHeight,
     this.recentEmoji = const [],
@@ -29,10 +35,13 @@ class FlareEmojiStickerPicker extends StatefulWidget {
   /// Null leaves the sticker keys disabled.
   final void Function(String packageId, String stickerId)? onSendSticker;
 
-  /// The emoji tab's name; null takes it from [FlareStrings].
+  /// The close key (收起); none without it.
+  final VoidCallback? onClose;
+
+  /// The emoji mode's name; null takes it from [FlareStrings].
   final String? emojiLabel;
 
-  /// The content height; less room shrinks it.
+  /// The panel height; less room shrinks it.
   final double height;
 
   /// The recently used emoji keys, most recent first (the host stores them
@@ -49,12 +58,13 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
   final FlareEmojiStickerCatalog _catalog = FlareEmojiStickerCatalog.instance;
   late final List<String> _recent = widget.recentEmoji;
   final TextEditingController _query = TextEditingController();
-  int _tab = 0;
+  bool _stickers = false;
+  int _pack = 0;
 
-  static const _emojiCells = SliverGridDelegateWithMaxCrossAxisExtent(
-    maxCrossAxisExtent: 48,
-    mainAxisSpacing: 6,
-    crossAxisSpacing: 6,
+  /// The lab's cells: 8 columns, 44 high (46 wide in a 400 panel).
+  static const _emojiCells = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 8,
+    mainAxisExtent: 44,
   );
 
   @override
@@ -94,71 +104,145 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
     }
 
     final packs = _catalog.stickerPacks;
-    final tabCount = 1 + packs.length;
-    final tab = _tab.clamp(0, tabCount - 1);
-
+    final stickers = _stickers && packs.isNotEmpty;
+    final pack = _pack.clamp(0, packs.isEmpty ? 0 : packs.length - 1);
     return SizedBox(
       height: widget.height,
-      child: Column(
-        children: [
-          Expanded(
-            child: tab == 0
-                ? _emojiTab(colors)
-                : _stickerTab(colors, packs[tab - 1]),
-          ),
-          _tabBar(colors, packs, tab),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          FlareSizes.spacingLg - 2,
+          FlareSizes.spacing2sm,
+          FlareSizes.spacingLg - 2,
+          FlareSizes.spacingLg - 2,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FlareSizes.spacingSm,
+          children: [
+            _head(colors, hasStickers: packs.isNotEmpty, stickers: stickers),
+            if (stickers) _packNames(colors, packs, pack) else _search(),
+            Expanded(
+              child: stickers ? _stickerGrid(packs[pack]) : _emojiBody(colors),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _tabBar(
+  /// 表情 / 贴纸 and the close key.
+  Widget _head(
+    FlareColors colors, {
+    required bool hasStickers,
+    required bool stickers,
+  }) {
+    final strings = FlareStrings.of(context);
+    return Row(
+      spacing: FlareSizes.spacingXs,
+      children: [
+        _tab(
+          colors,
+          widget.emojiLabel ?? strings.emojiPickerEmoji,
+          selected: !stickers,
+          onTap: () => setState(() => _stickers = false),
+        ),
+        if (hasStickers)
+          _tab(
+            colors,
+            strings.sticker,
+            selected: stickers,
+            onTap: () => setState(() => _stickers = true),
+          ),
+        const Spacer(),
+        if (widget.onClose != null)
+          FlareIconControl(
+            label: strings.collapse,
+            onTap: widget.onClose,
+            minWidth: 34,
+            minHeight: 34,
+            child: FlareIcon(
+              'close',
+              size: FlareSizes.iconSizeMd,
+              color: colors.textSecondary,
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// A lab `.tab`: 34 high, 13/500 mute; chosen, the brand on the selected
+  /// tint.
+  Widget _tab(
+    FlareColors colors,
+    String label, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) => Semantics(
+    button: true,
+    selected: selected,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+      child: Container(
+        height: 34,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingMd),
+        decoration: BoxDecoration(
+          color: selected ? colors.bgSelected : null,
+          borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: FlareSizes.fontSizeMd,
+            fontWeight: FontWeight.w500,
+            color: selected ? colors.primaryText : colors.textSecondary,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// The lab's filled search: the kit's 34-high field.
+  Widget _search() => FlareSearchBar(
+    controller: _query,
+    size: FlareControlSize.sm,
+    placeholder: FlareStrings.of(context).searchEmoji,
+    onChanged: (_) => setState(() {}),
+  );
+
+  /// The sticker packs as tabs, and the hint that a tap sends.
+  Widget _packNames(
     FlareColors colors,
     List<FlareStickerManifestPack> packs,
-    int tab,
-  ) {
-    final labels = <String>[
-      widget.emojiLabel ?? FlareStrings.of(context).emojiPickerEmoji,
-      ...packs.map((p) => p.title),
-    ];
-    return Container(
-      height: 44,
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: colors.borderPrimary)),
-      ),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        itemCount: labels.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 6),
-        itemBuilder: (context, i) {
-          final selected = i == tab;
-          return InkWell(
-            onTap: () => setState(() => _tab = i),
-            borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: selected ? colors.bgHover : Colors.transparent,
-                borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-              ),
-              child: Text(
-                labels[i],
-                style: TextStyle(
-                  fontSize: FlareSizes.fontSizeSm,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? colors.textPrimary : colors.textSecondary,
+    int pack,
+  ) => Row(
+    spacing: FlareSizes.spacingXs,
+    children: [
+      Expanded(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            spacing: FlareSizes.spacingXs,
+            children: [
+              for (var i = 0; i < packs.length; i++)
+                _tab(
+                  colors,
+                  packs[i].title,
+                  selected: i == pack,
+                  onTap: () => setState(() => _pack = i),
                 ),
-              ),
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
-    );
-  }
+      ExcludeSemantics(
+        child: _caption(colors, FlareStrings.of(context).stickerTapToSend),
+      ),
+    ],
+  );
 
-  Widget _emojiTab(FlareColors colors) {
+  Widget _emojiBody(FlareColors colors) {
     final strings = FlareStrings.of(context);
     final query = _query.text.trim();
     final keys = _catalog.emojiKeys;
@@ -166,55 +250,44 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
         ? flareVisibleRecentEmoji(_recent, keys)
         : const <String>[];
     final shown = query.isEmpty ? keys : _matching(keys, query);
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            FlareSizes.spacing2sm,
-            FlareSizes.spacing2sm,
-            FlareSizes.spacing2sm,
-            0,
-          ),
-          child: FlareSearchBar(
-            controller: _query,
-            placeholder: strings.searchEmoji,
-            onChanged: (_) => setState(() {}),
+    if (shown.isEmpty) {
+      return Center(
+        child: Text(
+          strings.noMatchingEmoji,
+          style: TextStyle(
+            color: colors.textTertiary,
+            fontSize: FlareSizes.fontSizeSm,
           ),
         ),
-        Expanded(
-          child: shown.isEmpty
-              ? Center(
-                  child: Text(
-                    strings.noMatchingEmoji,
-                    style: TextStyle(
-                      color: colors.textTertiary,
-                      fontSize: FlareSizes.fontSizeSm,
-                    ),
-                  ),
-                )
-              : CustomScrollView(
-                  slivers: [
-                    if (recent.isNotEmpty) ...[
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          FlareSizes.spacing2sm,
-                          FlareSizes.spacing2sm,
-                          FlareSizes.spacing2sm,
-                          0,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: _caption(colors, strings.emojiRecent),
-                        ),
-                      ),
-                      _emojiGrid(recent, section: 'recent'),
-                    ],
-                    _emojiGrid(shown, section: 'all'),
-                  ],
-                ),
+      );
+    }
+    return CustomScrollView(
+      slivers: [
+        if (recent.isNotEmpty) ...[
+          _heading(colors, strings.emojiRecent),
+          _emojiGrid(recent, section: 'recent'),
+        ],
+        _heading(
+          colors,
+          query.isEmpty ? strings.emojiAll : strings.emojiSearchResults,
+          top: recent.isNotEmpty,
         ),
+        _emojiGrid(shown, section: 'all'),
       ],
     );
   }
+
+  /// A lab `h4`: 12/500 mute, 5 above the cells, 10 below the cells before it.
+  Widget _heading(FlareColors colors, String text, {bool top = false}) =>
+      SliverPadding(
+        padding: EdgeInsets.only(
+          top: top ? FlareSizes.spacing2sm : 0,
+          bottom: 5,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: Semantics(header: true, child: _caption(colors, text)),
+        ),
+      );
 
   /// Keys whose Chinese name or English key holds [query] (the key without
   /// regard to case).
@@ -229,66 +302,47 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
   }
 
   Widget _emojiGrid(List<String> keys, {required String section}) {
-    return SliverPadding(
-      padding: const EdgeInsets.all(FlareSizes.spacing2sm),
-      sliver: SliverGrid.builder(
-        gridDelegate: _emojiCells,
-        itemCount: keys.length,
-        itemBuilder: (context, i) {
-          final key = keys[i];
-          return KeyedSubtree(
-            key: ValueKey('flare-emoji-$section:$key'),
-            child: _cell(
-              _catalog.emojiImageProvider(key, staticPreview: true),
-              widget.onInsertEmoji == null
-                  ? null
-                  : () => widget.onInsertEmoji!(key),
-              label: _catalog.emojiLabel(
-                key,
-                locale: Localizations.maybeLocaleOf(context)?.toLanguageTag(),
-              ),
+    return SliverGrid.builder(
+      gridDelegate: _emojiCells,
+      itemCount: keys.length,
+      itemBuilder: (context, i) {
+        final key = keys[i];
+        return KeyedSubtree(
+          key: ValueKey('flare-emoji-$section:$key'),
+          child: _cell(
+            _catalog.emojiImageProvider(key, staticPreview: true),
+            widget.onInsertEmoji == null
+                ? null
+                : () => widget.onInsertEmoji!(key),
+            size: 31,
+            label: _catalog.emojiLabel(
+              key,
+              locale: Localizations.maybeLocaleOf(context)?.toLanguageTag(),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _caption(FlareColors colors, String text) => Text(
     text,
     style: TextStyle(
-      color: colors.textTertiary,
-      fontSize: FlareSizes.fontSizeXs,
+      color: colors.textSecondary,
+      fontSize: FlareSizes.fontSizeSm,
+      fontWeight: FontWeight.w500,
     ),
   );
 
-  Widget _stickerTab(FlareColors colors, FlareStickerManifestPack pack) {
-    final hint = FlareStrings.of(context).stickerTapToSend;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            FlareSizes.spacing2sm,
-            FlareSizes.spacing2sm,
-            FlareSizes.spacing2sm,
-            0,
-          ),
-          child: ExcludeSemantics(child: _caption(colors, hint)),
-        ),
-        Expanded(child: _stickerGrid(pack, hint)),
-      ],
-    );
-  }
-
-  Widget _stickerGrid(FlareStickerManifestPack pack, String hint) {
+  /// The lab's sticker tiles: 4 across a 400 panel, 78 high, 72 images.
+  Widget _stickerGrid(FlareStickerManifestPack pack) {
     final send = widget.onSendSticker;
+    final hint = FlareStrings.of(context).stickerTapToSend;
     return GridView.builder(
-      padding: const EdgeInsets.all(FlareSizes.spacing2sm),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 84,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
+        maxCrossAxisExtent: 96,
+        mainAxisExtent: 78,
+        mainAxisSpacing: FlareSizes.spacing2xs,
       ),
       itemCount: pack.stickerIds.length,
       itemBuilder: (context, i) {
@@ -300,6 +354,7 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
             staticPreview: true,
           ),
           send == null ? null : () => send(pack.id, id),
+          size: 72,
           hint: hint,
         );
       },
@@ -309,6 +364,7 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
   Widget _cell(
     ImageProvider<Object> image,
     VoidCallback? onTap, {
+    required double size,
     String? label,
     String? hint,
   }) {
@@ -320,9 +376,11 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-        child: Padding(
-          padding: const EdgeInsets.all(FlareSizes.spacingXs),
-          child: FlareStaticImage(image: image),
+        child: Center(
+          child: SizedBox.square(
+            dimension: size,
+            child: FlareStaticImage(image: image),
+          ),
         ),
       ),
     );

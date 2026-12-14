@@ -7,6 +7,7 @@ import '../primitives/flare_unread_badge.dart';
 import '../tokens/flare_tokens.dart';
 import '../tokens/flare_strings.dart';
 import '../models/workspace_layout.dart';
+import 'action_icon.dart';
 import 'flare_avatar.dart';
 import 'flare_conversation_action_sheet.dart';
 import 'flare_message_bubble.dart' show FlareConversationKind;
@@ -30,7 +31,7 @@ class FlareConversationRow extends StatefulWidget {
     super.key,
     required this.item,
     this.active = false,
-    this.avatarSize = FlareSizes.avatarSize,
+    this.avatarSize = FlareSizes.componentConversationAvatarMobileSize,
     this.draftLabel,
     this.mentionLabel,
     this.onSelect,
@@ -83,6 +84,7 @@ class FlareConversationRow extends StatefulWidget {
 /// this stays one tab stop.
 class _FlareConversationRowState extends State<FlareConversationRow> {
   bool _focused = false;
+  bool _hovering = false;
 
   @override
   Widget build(BuildContext context) {
@@ -90,12 +92,11 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
     final strings = FlareStrings.of(context);
     final dense = widget.compact ?? FlareConversationRow.denseIn(context);
     final kind = widget.item.previewKind;
-    final mention = (widget.mentionLabel ?? strings.conversationRowMention)
-        .trim()
-        .replaceAll(RegExp(r'^\[|\]$'), '');
+    // Every prefix is a red tag before the preview (prototype `.draftTag`).
     final prefix = switch (kind) {
       'failed' => '[${strings.messageFailed}] ',
       'draft' => widget.draftLabel ?? strings.conversationRowDraft,
+      'mention' => widget.mentionLabel ?? strings.conversationRowMention,
       _ => '',
     };
     final preview = kind == 'draft'
@@ -104,17 +105,15 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
         ? strings.typing
         : widget.item.preview;
     final base = TextStyle(
-      fontSize: FlareSizes.fontSizeMd,
+      fontSize: dense ? FlareSizes.fontSizeMd : FlareSizes.fontSizeLg,
       color: colors.textSecondary,
-      height: 1.4,
+      height: FlareTextRoles.listRow.lineHeight,
     );
     final spans = <InlineSpan>[
       if (prefix.isNotEmpty)
         TextSpan(
           text: prefix,
-          style: TextStyle(
-            color: kind == 'draft' ? colors.primaryText : colors.errorText,
-          ),
+          style: TextStyle(color: colors.errorText),
         ),
       ...((kind == 'normal' || kind == 'mention' || kind == 'failed')
           ? widget.previewSpansBuilder?.call(context, base) ??
@@ -124,7 +123,6 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
     final label = [
       widget.item.title,
       if (widget.item.hasUnread) strings.unreadTab(widget.item.unreadCount),
-      if (widget.item.mentioned) mention,
       if (widget.item.pinned) strings.conversationActionSheetPin,
       if (widget.item.muted) strings.conversationActionSheetMute,
       '$prefix$preview',
@@ -135,6 +133,10 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
     final largeText =
         MediaQuery.textScalerOf(context).scale(FlareSizes.fontSizeMd) >=
         2 * FlareSizes.fontSizeMd;
+    final menu = widget.onContextMenu;
+    // Prototype `.rowMenu`: a pointer over a pane row shows a ⋯ key in place
+    // of the time.
+    final menuKey = dense && _hovering && menu != null;
     final timestamp = widget.item.timestampLabel.isEmpty
         ? null
         : Text(
@@ -142,8 +144,8 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: FlareSizes.fontSizeXs,
-              color: widget.active ? colors.textSecondary : colors.textTertiary,
+              fontSize: FlareSizes.fontSizeSm,
+              color: menuKey ? Colors.transparent : colors.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           );
@@ -152,34 +154,6 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
       maxLines: largeText ? 2 : 1,
       overflow: TextOverflow.ellipsis,
     );
-    final mentionBadge = widget.item.mentioned
-        ? Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: FlareSizes.spacingXs,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.bgSelected,
-                borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: FlareSizes.spacingXs,
-                ),
-                child: Text(
-                  mention,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: FlareSizes.fontSizeXs,
-                    fontWeight: FontWeight.w600,
-                    color: colors.primaryText,
-                  ),
-                ),
-              ),
-            ),
-          )
-        : null;
     final unreadBadge = [
       if (widget.item.hasUnread) ...[
         const SizedBox(width: FlareSizes.spacingSm),
@@ -190,30 +164,53 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
         ),
       ],
     ];
-    final inlinePreview = mentionBadge == null
-        ? previewText
-        : LayoutBuilder(
-            builder: (context, constraints) => Row(
-              children: [
-                Expanded(child: previewText),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: constraints.maxWidth / 2,
-                  ),
-                  child: mentionBadge,
-                ),
-              ],
+    // Muted wins over pinned: one 14px mark after the title, never both.
+    final mark = widget.item.muted
+        ? Icons.notifications_off_outlined
+        : widget.item.pinned
+        ? Icons.push_pin_outlined
+        : null;
+    final selected = dense && widget.active;
+    final title = Row(
+      children: [
+        Flexible(
+          child: Text(
+            widget.item.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: dense
+                  ? FlareTextRoles.listRow.fontSize
+                  : FlareTextRoles.listRowMobile.fontSize,
+              // Fixed weight: unread is the badge's job. A selected pane row is bolder.
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              color: colors.textPrimary,
             ),
-          );
+          ),
+        ),
+        if (mark != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 3),
+            child: Icon(
+              mark,
+              size: FlareSizes.iconSizeXs,
+              color: colors.textSecondary,
+            ),
+          ),
+      ],
+    );
     final row = Semantics(
       label: label,
       selected: widget.active,
       button: widget.onSelect != null,
-      // Vue: a rounded row in a list pane, a full-bleed one on a phone.
+      // Prototype `.session`: full-bleed rows; a pinned row sits on the
+      // secondary surface, the selected one on the selection tint.
       child: Material(
-        color: widget.active ? colors.bgSelected : Colors.transparent,
-        borderRadius: dense ? BorderRadius.circular(FlareSizes.radiusMd) : null,
-        clipBehavior: dense ? Clip.antiAlias : Clip.none,
+        color: widget.active
+            ? colors.bgSelected
+            : widget.item.pinned
+            ? colors.bgSecondary
+            : Colors.transparent,
         child: InkWell(
           onTap: widget.onSelect,
           onLongPress: widget.onLongPress,
@@ -224,145 +221,135 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
               ? null
               : (details) => widget.onContextMenu!(details.globalPosition),
           hoverColor: colors.bgHover,
+          onHover: (value) => setState(() => _hovering = value),
           focusColor: Colors.transparent,
           onFocusChange: (value) => setState(() => _focused = value),
           child: ExcludeSemantics(
-            child: ConstrainedBox(
-              // Vue `--flare-conversation-row-height`: 68 on a phone, 64 in a
-              // list pane, with the phone's 12 (pane: 10) above and below.
-              constraints: BoxConstraints(
-                minHeight: dense
-                    ? FlareSizes.conversationRowDesktopHeight
-                    : FlareSizes.conversationRowMobileHeight,
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: FlareSizes.spacingSm,
-                  vertical: dense
-                      ? FlareSizes.spacing2sm
-                      : FlareSizes.spacingMd,
-                ),
-                child: Row(
-                  children: [
-                    FlareAvatar(
-                      userId: widget.item.id,
-                      displayName: widget.item.title,
-                      avatarUrl: widget.item.avatarUrl,
-                      size: dense ? 40 : widget.avatarSize,
-                      presence: widget.item.presence,
-                      group: widget.item.kind == FlareConversationKind.group,
+            child: Stack(
+              children: [
+                ConstrainedBox(
+                  // 74 on a phone with 11/17 insets and a 48 avatar; 69 in a
+                  // list pane with 10/14 insets and a 44 avatar.
+                  constraints: BoxConstraints(
+                    minHeight: dense
+                        ? FlareSizes.conversationRowDesktopHeight
+                        : FlareSizes.conversationRowMobileHeight,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: dense
+                          ? FlareSizes.spacing2md
+                          : FlareSizes.componentConversationRowMobilePaddingX,
+                      vertical: dense
+                          ? FlareSizes.spacing2sm
+                          : FlareSizes.componentConversationRowMobilePaddingY,
                     ),
-                    const SizedBox(width: FlareSizes.spacingMd),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                    child: Row(
+                      children: [
+                        FlareAvatar(
+                          userId: widget.item.id,
+                          displayName: widget.item.title,
+                          avatarUrl: widget.item.avatarUrl,
+                          size: dense
+                              ? FlareSizes.avatarSize
+                              : widget.avatarSize,
+                          presence: widget.item.presence,
+                          group:
+                              widget.item.kind == FlareConversationKind.group,
+                        ),
+                        SizedBox(width: dense ? 11 : 13),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        widget.item.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: dense
-                                              ? FlareSizes.fontSizeLg
-                                              : FlareSizes.fontSize2xl,
-                                          fontWeight:
-                                              widget.item.titleEmphasis ==
-                                                  'strong'
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: colors.textPrimary,
-                                        ),
+                              Row(
+                                children: [
+                                  Expanded(child: title),
+                                  if (!largeText && timestamp != null)
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: FlareSizes
+                                            .componentConversationRowMetaWidth,
+                                      ),
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                              start: FlareSizes.spacingSm,
+                                            ),
+                                        child: timestamp,
                                       ),
                                     ),
-                                    if (widget.item.pinned)
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 4),
-                                        child: Icon(
-                                          Icons.push_pin_outlined,
-                                          size: 12,
-                                          color: colors.textTertiary,
-                                        ),
-                                      ),
-                                    if (widget.item.muted)
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 4),
-                                        child: Icon(
-                                          Icons.notifications_off_outlined,
-                                          size: 12,
-                                          color: colors.textTertiary,
-                                        ),
-                                      ),
-                                  ],
-                                ),
+                                ],
                               ),
-                              if (!largeText && timestamp != null)
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: FlareSizes
-                                        .componentConversationRowMetaWidth,
+                              const SizedBox(height: 3),
+                              if (largeText) ...[
+                                previewText,
+                                if (timestamp != null ||
+                                    unreadBadge.isNotEmpty) ...[
+                                  const SizedBox(height: FlareSizes.spacingXs),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child:
+                                            timestamp ??
+                                            const SizedBox.shrink(),
+                                      ),
+                                      ...unreadBadge,
+                                    ],
                                   ),
-                                  child: Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: FlareSizes.spacingSm,
-                                    ),
-                                    child: timestamp,
-                                  ),
+                                ],
+                              ] else
+                                Row(
+                                  children: [
+                                    Expanded(child: previewText),
+                                    ...unreadBadge,
+                                  ],
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          if (largeText) ...[
-                            previewText,
-                            if (timestamp != null ||
-                                mentionBadge != null ||
-                                unreadBadge.isNotEmpty) ...[
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: timestamp ?? const SizedBox.shrink(),
-                                  ),
-                                  if (mentionBadge != null)
-                                    Expanded(
-                                      child: Align(
-                                        alignment:
-                                            AlignmentDirectional.centerEnd,
-                                        child: mentionBadge,
-                                      ),
-                                    ),
-                                  ...unreadBadge,
-                                ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // The selected pane row's 3x28 primary bar on its leading edge.
+                if (selected)
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: Container(
+                        width: 3,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: colors.primary,
+                          borderRadius:
+                              const BorderRadiusDirectional.horizontal(
+                                end: Radius.circular(3),
                               ),
-                            ],
-                          ] else
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 20),
-                              child: Row(
-                                children: [
-                                  Expanded(child: inlinePreview),
-                                  ...unreadBadge,
-                                ],
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                if (menuKey)
+                  PositionedDirectional(
+                    end: FlareSizes.spacing2xs,
+                    top: FlareSizes.spacing3xs,
+                    child: _RowMenuKey(
+                      background: widget.active
+                          ? colors.bgSelected
+                          : colors.bgHover,
+                      onOpen: menu,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
       ),
     );
-    final menu = widget.onContextMenu;
     // Shift+F10 / the context-menu key open the menu at the row's top-left
     // plus (16, 40), as the Vue row does.
     void menuFromKey() {
@@ -378,7 +365,6 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
           color: _focused ? colors.borderSelected : Colors.transparent,
           width: 2,
         ),
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
       ),
       child: menu == null
           ? row
@@ -417,6 +403,40 @@ class _FlareConversationRowState extends State<FlareConversationRow> {
         ],
       ),
       child: framed,
+    );
+  }
+}
+
+/// The pane row's hover ⋯ key: 38x36, the ink glyph, opening the row's menu
+/// under the key. A pointer affordance only; keyboard and readers reach the
+/// same menu through the row (Shift+F10, long press).
+class _RowMenuKey extends StatelessWidget {
+  const _RowMenuKey({required this.background, required this.onOpen});
+
+  final Color background;
+  final ValueChanged<Offset> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        final box = context.findRenderObject()! as RenderBox;
+        onOpen(box.localToGlobal(Offset(0, box.size.height)));
+      },
+      child: Container(
+        width: FlareSizes.componentIconButtonSideMd,
+        height: FlareSizes.controlHeightMd,
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+        ),
+        child: Icon(
+          flareIconGlyph('more'),
+          size: FlareSizes.iconSizeMd,
+          color: FlareColors.of(context).textPrimary,
+        ),
+      ),
     );
   }
 }

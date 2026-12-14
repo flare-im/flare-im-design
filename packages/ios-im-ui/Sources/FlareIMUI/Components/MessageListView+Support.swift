@@ -60,9 +60,8 @@ extension MessageListView {
     enum TimelineEntry: Equatable {
         /// A date separator for the day of the message sent at this time.
         case date(sentAtMs: Int64)
-        /// The unread divider with the count of messages from others from there on.
-        case unread(count: Int)
-        case message(id: String, position: MessageGroupPosition)
+        case unread
+        case message(id: String)
     }
 
     /// Every row of the timeline, as the list draws them (``flareTimelineRows(_:currentUserId:conversationKind:unreadFromId:options:nowMs:timeZone:utcOffsetMinutes:)``
@@ -76,18 +75,17 @@ extension MessageListView {
                                  unreadFromId: unreadFromId, timeZone: timeZone).map { row in
             switch row {
             case .date(let atMs, _): return .date(sentAtMs: atMs)
-            case .unread(let count): return .unread(count: count)
-            case .message(let index, let position, _): return .message(id: messages[index].id, position: position)
+            case .unread: return .unread
+            case .message(let index, _): return .message(id: messages[index].id)
             }
         }
     }
 
-    /// What a message row draws above and of itself: its date pill, the unread divider, its run position and
+    /// What a message row draws above and of itself: its date label, the unread divider, its
     /// presentation, and its surface.
     struct RowLayout {
         var date: FlareTimelineDateLabel?
-        var unread: Int?
-        var position: MessageGroupPosition = .single
+        var unread = false
         var presentation = MessageRowPresentation()
         var surface: FlareMessageSurface = .bubble
     }
@@ -101,25 +99,24 @@ extension MessageListView {
         let items = zip(messages, surfaces).map { $0.groupingItem(surface: $1) }
         var layouts = surfaces.map { RowLayout(surface: $0) }
         var pendingDate: FlareTimelineDateLabel?
-        var pendingUnread: Int?
+        var pendingUnread = false
         for row in flareTimelineRows(items, currentUserId: currentUserId, conversationKind: conversationKind,
                                      unreadFromId: unreadFromId, options: options, timeZone: timeZone) {
             switch row {
             case .date(_, let label): pendingDate = label
-            case .unread(let count): pendingUnread = count
-            case .message(let index, let position, let presentation):
+            case .unread: pendingUnread = true
+            case .message(let index, let presentation):
                 layouts[index].date = pendingDate
                 layouts[index].unread = pendingUnread
-                layouts[index].position = position
                 layouts[index].presentation = presentation
                 pendingDate = nil
-                pendingUnread = nil
+                pendingUnread = false
             }
         }
         return layouts
     }
 
-    /// A date pill's words: the strings table's today and yesterday, else the locale's month and day (with the year
+    /// A date label's words: the strings table's today and yesterday, else the locale's month and day (with the year
     /// outside this one).
     static func dateLabel(_ label: FlareTimelineDateLabel, atMs: Int64, strings: FlareStrings, locale: Locale,
                           now: Date) -> String {
@@ -371,14 +368,17 @@ private struct TimelineBelowCountObserverKey: EnvironmentKey {
     static let defaultValue: ((Int) -> Void)? = nil
 }
 
+private enum FlareTimelineWidthKey: EnvironmentKey {
+    static let defaultValue = FlareSizes.messageTimelineContentMaxWidth
+}
+
 extension EnvironmentValues {
-    /// The widest a message bubble may be: the pane's width times the kit's ratio, capped by
-    /// ``FlareSizes/bubbleMaxWidth``. Measured once on the timeline and read by every row —
-    /// a `GeometryReader` per row would measure the same number hundreds of times.
-    ///
-    /// Bubbles had no width limit at all on this platform: a long message ran the full width of
-    /// the pane, so on an iPad (or any wide column) it reached edge to edge while the same message
-    /// stopped at 62–88% on the other three kits.
+    var flareTimelineWidth: CGFloat {
+        get { self[FlareTimelineWidthKey.self] }
+        set { self[FlareTimelineWidthKey.self] = newValue }
+    }
+
+    /// Measured once on the timeline and read by every row.
     var flareBubbleMaxWidth: CGFloat {
         get { self[FlareBubbleMaxWidthKey.self] }
         set { self[FlareBubbleMaxWidthKey.self] = newValue }
@@ -411,6 +411,10 @@ struct RowSwipeReply: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var gesture = FlareSwipeReplyGesture.none
     @State private var seekBounds: CGRect?
+    #if os(iOS)
+    @Environment(\.flareOverlayHostSize) private var hostSize
+    @State private var rowX: ClosedRange<CGFloat> = 0...0
+    #endif
 
     func body(content: Content) -> some View {
         if enabled {
@@ -436,7 +440,13 @@ struct RowSwipeReply: ViewModifier {
                 // that went down on a row did not scroll the list.
                 row.gesture(SwipeReplyPan(seekBounds: seekBounds, changed: changed, ended: ended))
             } else {
-                row.simultaneousGesture(drag)
+                // iOS 16–17 report the local start used by the waveform. Measure only
+                // the horizontal extent so vertical scrolling never changes this state.
+                row.onGeometryChange(for: ClosedRange<CGFloat>.self) { geometry in
+                    let frame = geometry.frame(in: .global)
+                    return frame.minX...frame.maxX
+                } action: { rowX = $0 }
+                .simultaneousGesture(drag)
             }
             #else
             row.simultaneousGesture(drag)
@@ -447,13 +457,23 @@ struct RowSwipeReply: ViewModifier {
     private var drag: some Gesture {
         DragGesture(minimumDistance: 12)
             .onChanged {
-                guard seekBounds?.contains($0.startLocation) != true else { return }
+                guard acceptsStart($0.startLocation) else { return }
                 changed(dx: $0.translation.width, dy: $0.translation.height)
             }
             .onEnded {
-                guard seekBounds?.contains($0.startLocation) != true else { return }
+                guard acceptsStart($0.startLocation) else { return }
                 ended(dx: $0.translation.width, dy: $0.translation.height)
             }
+    }
+
+    private func acceptsStart(_ point: CGPoint) -> Bool {
+        guard seekBounds?.contains(point) != true else { return false }
+        #if os(iOS)
+        return FlareSwipeReply.acceptsStart(x: rowX.lowerBound + point.x, width: max(hostSize?.width ?? 0, rowX.upperBound),
+                                            rtl: direction == .rightToLeft)
+        #else
+        return true
+        #endif
     }
 
     /// Following a finger is direct manipulation, not an animation; only the spring back to rest is animated, and
@@ -497,22 +517,79 @@ struct RowLongPress: ViewModifier {
     }
 }
 
+/// The bound scroll position keeps a message id, but can snap a partially visible row to an edge
+/// when older rows arrive. Keep the pixel offset as well. Updating the cache never invalidates a row.
+final class TimelineReadingPosition {
+    var frames: [String: CGRect] = [:]
+    var jumpTail: String?
+    private var generation = 0
+    private var distance: CGFloat?
+    private var settledDistance: CGFloat?
+
+    func measured(_ distance: CGFloat) {
+        self.distance = distance
+        DispatchQueue.main.async { [generation] in
+            if generation == self.generation { self.settledDistance = distance }
+        }
+    }
+
+    private var checkingDeparture = false
+
+    func confirmDeparture(_ report: @escaping (CGFloat) -> Void) {
+        guard !checkingDeparture else { return }
+        checkingDeparture = true
+        DispatchQueue.main.async { [generation] in
+            self.checkingDeparture = false
+            guard self.generation == generation, let distance = self.distance,
+                  distance > FlareMessageListPaging.bottomWithin else { return }
+            report(distance)
+        }
+    }
+
+    func reset() {
+        distance = nil
+        settledDistance = nil
+        jumpTail = nil
+        frames.removeAll()
+        generation += 1
+    }
+
+    func restore(_ proxy: ScrollViewProxy, rows: [TimelineFollow.Row], viewportHeight: CGFloat, prepend: Bool) {
+        let surviving = Set(rows.map(\.id))
+        // ScrollViewProxy aligns the same unit point in the viewport and target.
+        // A clipped leading row asks for a negative anchor and can snap to zero.
+        // Prefer the row nearest the middle, keeping the target inside both.
+        let middle = viewportHeight / 2
+        let anchor = frames.filter { surviving.contains($0.key) && $0.value.maxY > 0 && $0.value.minY < viewportHeight }
+            .min { abs($0.value.midY - middle) < abs($1.value.midY - middle) }
+        guard let anchor else { return }
+        let before = prepend ? settledDistance : nil
+        generation += 1
+        DispatchQueue.main.async { [generation] in
+            guard generation == self.generation else { return }
+            let height = self.frames[anchor.key]?.height ?? anchor.value.height
+            let travel = viewportHeight - height
+            var target = anchor.value.minY
+            if let before, let distance = self.distance, let frame = self.frames[anchor.key] {
+                target = frame.minY + before - distance
+            }
+            let fraction = abs(travel) > 1 ? target / travel : 0
+            proxy.scrollTo(anchor.key, anchor: UnitPoint(x: 0, y: fraction))
+        }
+    }
+}
+
 struct TimelineRowFrames: PreferenceKey {
     static let defaultValue: [String: CGRect] = [:]
     static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue(), uniquingKeysWith: { _, new in new }) }
 }
 
 
-/// 气泡最大宽 = 可用宽 × 比例，再被 ``FlareSizes/bubbleMaxWidth`` 封顶 —— 四端同一条规则。
-///
-/// 抽成纯函数是为了能直接断言这条规则本身：SwiftUI 的环境传播在单测里很难验，
-/// 而真正要钉住的是「窄栏给得更满、宽栏按比例并封顶」这个算式。
-///
-/// 改前这条规则四端各写各的：这一端**完全不设上限**（宽栏/iPad 上一条长消息贴满整栏）、
-/// Android 固定 320dp、Flutter 取屏宽而非窗格宽的 72%、web 是 `min(62%, 640)`。
+/// Compact bubbles use 80% of the thread inside its gutters. Room for the avatar
+/// and the remaining margin comes from the other 20%.
 public func flareBubbleMaxWidth(paneWidth: CGFloat) -> CGFloat {
-    let ratio = paneWidth < FlareSizes.navigationRailMinWidth
-        ? FlareSizes.componentBubbleMaxWidthRatioCompact
-        : FlareSizes.componentBubbleMaxWidthRatioRegular
-    return min(paneWidth * ratio, FlareSizes.bubbleMaxWidth)
+    if paneWidth < FlareSizes.navigationRailMinWidth {
+        return max(0, paneWidth - 2 * MessageBubbleView.compactGutter) * FlareSizes.componentBubbleMaxWidthRatioCompact
+    }
+    return min(paneWidth * FlareSizes.componentBubbleMaxWidthRatioRegular, FlareSizes.bubbleMaxWidth)
 }

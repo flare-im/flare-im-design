@@ -59,6 +59,16 @@ describe("timeline content bodies are the contract bodies", () => {
     const plain = mountContent({ contentType: "card", data: { title: "Ivy Chen", cardType: "user", id: "u2" } });
     expect(plain.find("button.fm-contact").exists()).toBe(false);
   });
+  it("card → a missing discriminator never infers a person's identity", async () => {
+    const opened: string[] = [];
+    const w = mountContent({ contentType: "card", data: {
+      title: "internal", id: "internal", userId: "u2", attributes: { cardType: "user" },
+    } }, { onCardOpen: (id: string) => opened.push(id) });
+    await w.get(".fm-contact.is-generic").trigger("click");
+    expect(w.find("button.fm-contact").exists()).toBe(false);
+    expect(w.text()).not.toContain("internal");
+    expect(opened).toEqual([]);
+  });
   it("card → FlareContactMessage with the payload subtitle", () => {
     const w = mountContent({ contentType: "card", data: { title: "Ivy Chen", subtitle: "设计", cardType: "user", id: "u2" } });
     expect(w.find(".fm-contact").exists()).toBe(true);
@@ -106,13 +116,13 @@ describe("timeline content bodies are the contract bodies", () => {
 });
 
 describe("media bodies: File / Image / Video", () => {
-  it("file → FlareFileMessage embedded; the host download lifecycle drives the action", async () => {
+  it("file → the FlareFileMessage card; the host download lifecycle drives the action", async () => {
     const w = await mountMedia(
       { contentType: "file", data: { fileName: "设计规范 v2.pdf", fileSize: 2_517_000, url: "https://cdn.example.com/a.pdf" } },
       { mediaAction: "download", mediaState: "downloading" },
     );
     const root = w.get(".fm-file");
-    expect(root.classes()).toContain("fm-file--embedded");
+    expect(root.get(".ic").text()).toBe("PDF");
     expect(root.classes()).toContain("fm-file--downloading");
     expect(w.text()).toContain("设计规范 v2.pdf");
     const action = w.get("button.dl");
@@ -121,12 +131,13 @@ describe("media bodies: File / Image / Video", () => {
     expect(action.get(".spin").attributes("aria-hidden")).toBe("true");
     expect(root.get(".bar").attributes("aria-hidden")).toBe("true");
   });
-  it("file → idle with a host action emits media-action; size · ext is the meta line", async () => {
+  it("file → idle with a host action emits media-action; the size is the meta line and the badge names the type", async () => {
     const w = await mountMedia(
       { contentType: "file", data: { fileName: "report.PDF", fileSize: 2_517_000, url: "https://cdn.example.com/a.pdf" } },
       { mediaAction: "download" },
     );
-    expect(w.text()).toContain("2.4 MB · PDF");
+    expect(w.get(".fm-file .sub").text()).toBe("2.4 MB");
+    expect(w.get(".fm-file .ic").text()).toBe("PDF");
     await w.get("button.dl").trigger("click");
     const content = w.findComponent(ContentView);
     expect(content.emitted("media-action")?.[0]).toEqual(["download"]);
@@ -141,7 +152,8 @@ describe("media bodies: File / Image / Video", () => {
       { contentType: "file", data: { fileName: "archive.bin", fileSize: gibibytes * 1024 ** 3, url: "https://cdn.example.com/archive.bin" } },
       { isSelf: true, mediaAction: "download" },
     );
-    expect(w.get(".fm-file .sub").text()).toBe(`${gibibytes}.0 GB · BIN`);
+    expect(w.get(".fm-file .sub").text()).toBe(`${gibibytes}.0 GB`);
+    expect(w.get(".fm-file .ic").text()).toBe("BIN");
   });
   it("image → FlareImageMessage in flexible mode, GIF badge and caption", async () => {
     const w = await mountMedia({ contentType: "image", data: { url: "https://cdn.example.com/a.gif", mimeType: "image/gif", description: "动图" } });

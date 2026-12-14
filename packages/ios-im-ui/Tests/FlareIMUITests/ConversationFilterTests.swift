@@ -4,6 +4,29 @@ import XCTest
 @testable import FlareIMUI
 
 final class ConversationFilterTests: XCTestCase {
+    func testScopeMenuAndActiveLabels() {
+        let copy = FlareAppStrings.zhCN
+        XCTAssertEqual(copy.chatsScopeTitle, "筛选会话")
+        XCTAssertEqual(copy.chatsEmptyScopeTitle, "没有符合条件的会话")
+        XCTAssertEqual(FlareConversationScope.allCases.map { $0.label(copy, active: false) },
+                       ["全部会话", "单聊", "群聊", "免打扰"])
+        XCTAssertEqual(FlareConversationScope.direct.label(copy, active: true), "仅单聊")
+        XCTAssertEqual(FlareConversationScope.group.label(copy, active: true), "仅群聊")
+    }
+
+    @MainActor
+    func testScopeButtonShowsTheActiveLabelOnlyForFilteredChats() throws {
+        let copy = FlareAppStrings.zhCN
+        for scope in FlareConversationScope.allCases {
+            let tree = try ConversationScopeButton(selection: scope, onSelect: { _ in }).inspect()
+            if scope == .all {
+                XCTAssertThrowsError(try tree.find(text: copy.chatsScopeAll))
+            } else {
+                XCTAssertNoThrow(try tree.find(text: scope.label(copy, active: true)))
+            }
+        }
+    }
+
     func testSharedConversationFilterVectors() throws {
         struct Row: Decodable {
             let id: String

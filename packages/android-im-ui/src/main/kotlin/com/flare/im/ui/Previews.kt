@@ -37,7 +37,7 @@ private fun AvatarPreview() = Row(Modifier.padding(12.dp), horizontalArrangement
 @Preview(showBackground = true)
 @Composable
 private fun DatePillPreview() = Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    DatePill("今天"); DatePill("昨天"); DatePill("7月15日", floating = true)
+    DatePill("今天"); DatePill("昨天"); DatePill("7月15日")
 }
 
 @Preview(showBackground = true)
@@ -225,8 +225,8 @@ private fun MessageActionSheetPreview() = MessageActionSheet()
 @Preview(showBackground = true)
 @Composable
 private fun ConversationHeaderPreview() = ConversationHeader(
-    identity = ConversationIdentity(id = "u2", title = "Ivy Chen", subtitle = "在线", presence = FlarePresence.Online,
-        action = ConversationHeaderAction("details", "会话详情")),
+    identity = ConversationIdentity(id = "u2", title = "Ivy Chen",
+        action = ConversationHeaderAction("details", "聊天详情")),
     configuration = ConversationHeaderConfiguration(replaceDefaults = true),
     actions = listOf(ConversationHeaderAction("mute", "免打扰", pressed = true)),
     showBack = true, onBack = {}, onAction = {},

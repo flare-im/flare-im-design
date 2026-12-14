@@ -13,13 +13,12 @@ export interface FlareConversationIdentity {
   id: string;
   title: string;
   kind?: FlareConversationKind;
+  /** The note shown inline after the title (prototype "5 人"); a group falls back to its member count. */
   subtitle?: string;
-  avatarUrl?: string;
-  presence?: FlareConversationHeaderPresence;
   memberCount?: number;
   typingText?: string;
   accessibilityLabel?: string;
-  /** Activated from the whole identity block (avatar, title and subtitle), e.g. open the conversation details. */
+  /** Activated from the whole identity block (title and subtitle), e.g. open the conversation details. */
   action?: FlareConversationHeaderAction;
 }
 

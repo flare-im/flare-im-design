@@ -1113,14 +1113,16 @@ public extension FlareStrings {
 public struct FlarePluginBundleHost: View {
     @ObservedObject private var controller: FlarePluginBundleHostController
     private let title: String?
+    private let showHeader: Bool
     private let onClose: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareFeedback) private var feedback
     @Environment(\.flareStrings) private var strings
 
-    public init(controller: FlarePluginBundleHostController, title: String? = nil, onClose: (() -> Void)? = nil) {
+    public init(controller: FlarePluginBundleHostController, title: String? = nil, showHeader: Bool = false,
+                onClose: (() -> Void)? = nil) {
         _controller = ObservedObject(wrappedValue: controller)
-        self.title = title; self.onClose = onClose
+        self.title = title; self.showHeader = showHeader; self.onClose = onClose
     }
 
     public var body: some View {
@@ -1129,6 +1131,8 @@ public struct FlarePluginBundleHost: View {
                 FlareScreen(title: controller.title ?? title ?? "", onBack: {
                     Task { await controller.close(); onClose() }
                 }, surface: .surface, scroll: false, backLabel: strings.close) { content }
+            } else if showHeader {
+                FlareScreen(title: controller.title ?? title ?? "", surface: .surface, scroll: false) { content }
             } else {
                 content
             }

@@ -42,7 +42,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'ABCDEF1234567');
       await tester.pump();
       expect(controller.text, 'ABCDEF1234567');
-      expect(find.text('邀请码无效'), findsOneWidget);
+      expect(find.text('未能确认邀请码，请核对后提交。'), findsOneWidget);
     },
   );
 
@@ -107,7 +107,7 @@ void main() {
       await tester.pumpWidget(
         _host(FlareInviteCodeField(controller: controller, checking: true)),
       );
-      expect(find.text('正在校验邀请码…'), findsOneWidget);
+      expect(find.text('正在检查邀请码…'), findsOneWidget);
 
       await tester.pumpWidget(
         _host(
@@ -120,7 +120,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('邀请人：A**n'), findsOneWidget);
+      expect(find.text('A**n 邀请你加入'), findsOneWidget);
 
       await tester.pumpWidget(
         _host(
@@ -130,7 +130,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('邀请码无效'), findsOneWidget);
+      expect(find.text('未能确认邀请码，请核对后提交。'), findsOneWidget);
 
       await tester.pumpWidget(
         _host(
@@ -145,7 +145,7 @@ void main() {
         ),
       );
       expect(find.text('请填写邀请码后再提交'), findsOneWidget);
-      expect(find.text('邀请人：Ann'), findsNothing);
+      expect(find.text('Ann 邀请你加入'), findsNothing);
     },
   );
 
@@ -162,7 +162,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('邀请人：Ann'), findsNothing);
+    expect(find.text('Ann 邀请你加入'), findsNothing);
   });
 
   testWidgets(
@@ -170,7 +170,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(_host(const FlareInviteCodeField()));
       expect(find.byType(FlareIconButton), findsNothing);
-      expect(find.bySemanticsLabel('扫码填入邀请码'), findsNothing);
+      expect(find.bySemanticsLabel('扫描邀请码'), findsNothing);
 
       var scans = 0;
       await tester.pumpWidget(
@@ -178,12 +178,16 @@ void main() {
       );
       final button = find.byType(FlareIconButton);
       expect(button, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(FlareInput), matching: button),
+        findsOneWidget,
+      );
       final widget = tester.widget<FlareIconButton>(button);
       expect(widget.icon, 'scan');
-      expect(widget.semanticLabel, '扫码填入邀请码');
+      expect(widget.semanticLabel, '扫描邀请码');
       expect(widget.variant, FlareIconButtonVariant.tinted);
       expect(widget.disabled, isFalse);
-      expect(find.bySemanticsLabel('扫码填入邀请码'), findsOneWidget);
+      expect(find.bySemanticsLabel('扫描邀请码'), findsOneWidget);
       await tester.tap(button);
       await tester.pump();
       expect(scans, 1);

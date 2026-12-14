@@ -29,8 +29,8 @@ public struct FlareRestoreScreenView: View {
     @Environment(\.flareStrings) private var kit
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var brand
-    @ScaledMetric(relativeTo: .title3) private var titleSize = FlareSizes.fontSize4xl
-    @ScaledMetric(relativeTo: .body) private var statusSize = FlareSizes.fontSizeLg
+    @ScaledMetric(relativeTo: .title3) private var titleSize: CGFloat = 21
+    @ScaledMetric(relativeTo: .body) private var statusSize = FlareSizes.fontSizeMd
     @AccessibilityFocusState private var titleFocused: Bool
 
     public init(screen: FlareRestoreScreen, onAction: @escaping (FlareRestoreScreen.Action) -> Void) {
@@ -58,9 +58,17 @@ public struct FlareRestoreScreenView: View {
         return VStack(spacing: FlareSizes.spacing2xl) {
             VStack(spacing: FlareSizes.spacing2md) {
                 FlareBrandLogo(size: FlareSizes.componentRestoreLogoSize)
+                    .frame(width: 74, height: 74)
+                    .background {
+                        ForEach([80, 98], id: \.self) { side in
+                            RoundedRectangle(cornerRadius: CGFloat(side) * 0.4)
+                                .stroke(colors.primary.opacity(side == 80 ? 0.15 : 0.08), lineWidth: 1.5)
+                                .frame(width: CGFloat(side), height: CGFloat(side))
+                        }
+                    }
                     .accessibilityHidden(true)
                 Text(screen.action == nil ? copy.authBrandProduct : status.label(copy))
-                    .font(.system(size: titleSize, weight: .semibold))
+                    .font(.system(size: titleSize, weight: .semibold)).tracking(-0.45)
                     .foregroundColor(colors.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($titleFocused)
@@ -70,8 +78,7 @@ public struct FlareRestoreScreenView: View {
                 buttons(action)
             } else {
                 HStack(spacing: FlareSizes.spacingSm) {
-                    ProgressView().controlSize(.small).tint(colors.primaryText)
-                        .accessibilityHidden(true)
+                    FlareSyncRing(size: 20)
                     Text(status.label(copy))
                         .font(.system(size: statusSize))
                         .foregroundColor(colors.textSecondary)
@@ -93,5 +100,28 @@ public struct FlareRestoreScreenView: View {
                 }
             }
         }
+    }
+}
+
+/// The same progress mark is used for restore, first read and the sync status.
+struct FlareSyncRing: View {
+    let size: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var spinning = false
+
+    var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        Circle().strokeBorder(colors.bgSelected, lineWidth: 2)
+            .overlay {
+                Circle().inset(by: 1).trim(from: 0, to: 0.25)
+                    .stroke(colors.primary, lineWidth: 2)
+                    .rotationEffect(.degrees(spinning && !reduceMotion ? 225 : -135))
+                    .animation(reduceMotion ? nil : .linear(duration: 0.85).repeatForever(autoreverses: false), value: spinning)
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+            .onAppear { spinning = true }
     }
 }

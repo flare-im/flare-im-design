@@ -224,7 +224,7 @@ class MediaDefaultsInteractionTest {
             }
         }
         compose.onAllNodesWithContentDescription(strings.play).assertCountEquals(2)
-        compose.onAllNodesWithContentDescription(strings.play)[0].assertButton().assertTouchTarget().performClick()
+        compose.onAllNodesWithContentDescription(strings.play)[0].assertButton().assertTouchTarget(FlareSizes.touchTargetMin).performClick()
         compose.runOnIdle { engines.single().prepared!!(5_000) }
         compose.onAllNodesWithContentDescription(strings.pause).assertCountEquals(1)
         // The other voice is still the one to play.
@@ -291,7 +291,7 @@ class MediaDefaultsInteractionTest {
             }
         }
         val pill = compose.onNodeWithText(strings.today).assertIsDisplayed().getBoundsInRoot()
-        val divider = compose.onNodeWithText(strings.newMessages(2)).assertIsDisplayed().getBoundsInRoot()
+        val divider = compose.onNodeWithText(strings.unreadDivider).assertIsDisplayed().getBoundsInRoot()
         compose.onNodeWithText(strings.yesterday).assertIsDisplayed()
         assertTrue("the unread divider sits below today's pill", divider.top >= pill.bottom)
     }

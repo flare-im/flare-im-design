@@ -88,9 +88,11 @@
       ]
     },
     "iosMessages": {
-      "path": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageListView.swift",
+      "path": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageListView+Rows.swift",
       "terms": [
-        "LazyVStack"
+        "LazyVStack",
+        "ForEach(Array(messages.enumerated()), id: \\.element.id)",
+        ".id(msg.id)"
       ]
     }
   },

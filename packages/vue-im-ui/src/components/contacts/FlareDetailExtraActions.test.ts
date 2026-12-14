@@ -41,7 +41,7 @@ describe("host actions in the detail pages", () => {
       extraActions: [{ id: "report", label: "举报", danger: true }, { id: "share", label: "分享名片" }],
     });
 
-    const keys = view.findAll(".flare-contact-detail__extra button");
+    const keys = view.findAll(".flare-contact-detail__foot button");
     expect(keys.map((key) => key.text())).toEqual(["举报", "分享名片"]);
     expect(keys[0].classes()).toContain("flare-button--danger");
     await keys[0].trigger("click");
@@ -49,7 +49,7 @@ describe("host actions in the detail pages", () => {
   });
 
   it("a contact detail without them draws nothing extra", () => {
-    expect(setup(FlareContactDetail, { contact }).find(".flare-contact-detail__extra").exists()).toBe(false);
+    expect(setup(FlareContactDetail, { contact }).find(".flare-contact-detail__foot").exists()).toBe(false);
   });
 
   it("a group detail draws them above leaving the group", async () => {

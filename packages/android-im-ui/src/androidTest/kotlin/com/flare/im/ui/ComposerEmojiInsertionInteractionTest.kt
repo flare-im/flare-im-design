@@ -32,8 +32,11 @@ class ComposerEmojiInsertionInteractionTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun replacingTheSameTokenCollapsesSelectionAndOnlyReopeningPublishesRecents() {
-        val strings = FlareStrings()
-        val key = "alien"
+        val strings = FlareStrings {
+            emojiAll = "Full catalog"
+            emojiSearchResults = "Matching emoji"
+        }
+        val key = "smiling_face"
         val token = "[$key]"
         val draft = mutableStateOf(token)
         val recent = mutableStateOf(emptyList<String>())
@@ -43,7 +46,10 @@ class ComposerEmojiInsertionInteractionTest {
         compose.setContent {
             host = LocalView.current
             locale = LocalConfiguration.current.locales[0].toLanguageTag()
-            CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile) {
+            CompositionLocalProvider(
+                LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile,
+                LocalFlareStrings provides strings,
+            ) {
                 MaterialTheme {
                     Composer(
                         value = draft.value, onValueChange = { draft.value = it },
@@ -64,6 +70,7 @@ class ComposerEmojiInsertionInteractionTest {
             val label = FlareEmojiStickerCatalog.emojiLabel(key, locale)
             compose.onAllNodes(hasContentDescription(label)).fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onNodeWithText(strings.emojiAll).assertExists()
         val cell = compose.onNodeWithContentDescription(FlareEmojiStickerCatalog.emojiLabel(key, locale))
         cell.performClick()
         compose.runOnIdle {
@@ -79,14 +86,24 @@ class ComposerEmojiInsertionInteractionTest {
         }
         emoji.performClick()
         emoji.performClick()
+        assertSearchHeadings(strings, key)
+        compose.onNodeWithContentDescription(strings.sticker).performClick()
+        compose.onNodeWithText(strings.stickerTapToSend).assertExists()
+        compose.runOnIdle { assertEquals(token + token, draft.value) }
+    }
+
+    private fun assertSearchHeadings(strings: FlareStrings, key: String) {
         compose.onNodeWithText(strings.emojiRecent).assertExists()
-        compose.onNodeWithContentDescription(strings.searchEmoji).performTextInput("no_such_emoji")
+        val search = compose.onNodeWithContentDescription(strings.searchEmoji)
+        search.performTextInput(key)
+        compose.onNodeWithText(strings.emojiSearchResults).assertExists()
+        compose.onNodeWithText(strings.emojiAll).assertDoesNotExist()
+        compose.onNodeWithText(strings.emojiRecent).assertDoesNotExist()
+        search.performTextInput("_no_such_emoji")
         compose.onNodeWithText(strings.noMatchingEmoji).assertExists()
         compose.onNodeWithContentDescription(strings.clear).performClick()
         compose.onNodeWithText(strings.emojiRecent).assertExists()
-        compose.onNodeWithContentDescription(FlareEmojiStickerCatalog.stickerPacks.first().title).performClick()
-        compose.onNodeWithText(strings.stickerTapToSend).assertExists()
-        compose.runOnIdle { assertEquals(token + token, draft.value) }
+        compose.onNodeWithText(strings.emojiAll).assertExists()
     }
 
     @Test fun phonePanelUsesTheSharedHeightAndShrinksToTheSpaceLeftBelowTheTools() {

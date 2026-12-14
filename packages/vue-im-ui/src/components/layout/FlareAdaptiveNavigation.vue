@@ -19,7 +19,6 @@ const props = withDefaults(defineProps<{
   activeId: string;
   responsiveMode: FlareApplicationResponsiveMode;
   presentation?: FlareNavigationPresentation;
-  appearance?: "default" | "workspace";
   label?: string;
   /** 谁在用这个 app。给了就画在侧栏最上面;手机底栏不画(那里没有这个位置)。 */
   identity?: FlareNavigationIdentity;
@@ -137,7 +136,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 </script>
 
 <template>
-  <nav class="flare-adaptive-navigation" :data-presentation="resolvedPresentation" :data-appearance="appearance" :aria-label="label || undefined">
+  <nav class="flare-adaptive-navigation" :data-presentation="resolvedPresentation" :aria-label="label || undefined">
     <!-- 身份 → 新建 / 搜索 → 导航。手机底栏是一行图标,没有这个纵向位置,所以只在侧栏画。 -->
     <NavigationRailHeader
       v-if="showLeading"
@@ -200,7 +199,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 .flare-adaptive-navigation:not([data-presentation="bottom"]) {
   flex-direction: column;
   width: var(--flare-size-layout-navigation-rail-width);
-  padding: var(--flare-size-spacing-lg) var(--flare-size-spacing-xs) var(--flare-size-spacing-md);
+  padding: 14px var(--flare-size-spacing-xs) var(--flare-size-spacing-md);
   border-inline-end: 1px solid var(--flare-color-border-primary);
   /* 竖栏可以比它的内容矮(身份 + 动作 + 导航加起来不止一屏,外壳又是 overflow:hidden),
      那时底下的导航项会被直接裁掉 —— 看不见,也点不到。给它自己滚。 */
@@ -209,7 +208,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   scrollbar-width: none;
 }
 .flare-adaptive-navigation:not([data-presentation="bottom"])::-webkit-scrollbar { width: 0; }
-.flare-adaptive-navigation[data-presentation="rail"] { gap: var(--flare-size-spacing-md); background: var(--flare-color-bg-secondary); }
+.flare-adaptive-navigation[data-presentation="rail"] { gap: var(--flare-size-spacing-2xs); background: var(--flare-color-bg-secondary); }
 .flare-adaptive-navigation[data-presentation="sidebar"],
 .flare-adaptive-navigation[data-presentation="expandedSidebar"] { width: var(--flare-size-layout-primary-pane-min-width); padding-inline: var(--flare-size-spacing-sm); }
 .flare-adaptive-navigation[data-presentation="expandedSidebar"] { width: var(--flare-size-layout-primary-pane-default-width); }
@@ -217,7 +216,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   flex-direction: row;
   width: 100%;
   height: auto;
-  padding: var(--flare-size-spacing-xs) max(var(--flare-size-spacing-xs), env(safe-area-inset-right)) max(var(--flare-size-spacing-xs), env(safe-area-inset-bottom)) max(var(--flare-size-spacing-xs), env(safe-area-inset-left));
+  padding: var(--flare-size-spacing-2xs) max(var(--flare-size-spacing-sm), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--flare-size-spacing-sm), env(safe-area-inset-left));
   overflow-x: auto;
   border-top: 1px solid var(--flare-color-border-primary);
   background: var(--flare-color-bg-primary);
@@ -250,16 +249,18 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   align-self: center;
   flex-direction: column;
   justify-content: center;
-  gap: var(--flare-size-spacing-xs);
+  gap: 3px;
   width: calc(var(--flare-size-layout-navigation-rail-width) - var(--flare-size-spacing-sm));
   height: 60px;
   padding: 0;
+  border-radius: var(--flare-size-radius-lg);
 }
 .flare-adaptive-navigation[data-presentation="bottom"] .flare-adaptive-navigation__item {
   flex: 1 1 var(--flare-size-layout-touch-target);
   min-width: var(--flare-size-layout-touch-target);
   flex-direction: column;
   gap: 2px;
+  min-height: 51px;
   padding-block: var(--flare-size-spacing-xs);
   padding-inline: 2px;
 }
@@ -270,13 +271,21 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 .flare-adaptive-navigation__item.is-active { color: var(--flare-color-primary-text); background: var(--flare-color-bg-selected); }
 .flare-adaptive-navigation[data-presentation="bottom"] .flare-adaptive-navigation__item.is-active { background: transparent; }
 .flare-adaptive-navigation[data-presentation="bottom"] .flare-adaptive-navigation__item:hover:not(:disabled) { background: transparent; }
+/* The chosen root's glyph is drawn heavier with a faint fill of its own colour, on the rail and the bottom bar alike. */
+.flare-adaptive-navigation__item.is-active .flare-adaptive-navigation__icon :deep(svg) { stroke-width: 2.15; fill: color-mix(in srgb, currentColor 9%, transparent); }
 .flare-adaptive-navigation__item:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 .flare-adaptive-navigation__item:disabled { opacity: var(--flare-opacity-disabled); cursor: not-allowed; }
 .flare-adaptive-navigation__icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--flare-size-icon-size-lg); height: var(--flare-size-icon-size-lg); }
-.flare-adaptive-navigation__badge { position: absolute; inset-block-start: -7px; inset-inline-end: -11px; min-width: var(--flare-size-icon-size-sm); height: var(--flare-size-icon-size-sm); padding-inline: var(--flare-size-spacing-xs); box-sizing: border-box; border-radius: var(--flare-size-radius-full); color: white; background: var(--flare-color-error); font-size: var(--flare-size-font-size-2xs); line-height: var(--flare-size-icon-size-sm); text-align: center; }
+/* The count rides the glyph's corner, cut out of the bar by a ring in the bar's own ground. */
+.flare-adaptive-navigation__badge { --flare-navigation-badge-ring: var(--flare-color-bg-secondary); position: absolute; inset-block-start: -8px; inset-inline-end: -13px; min-width: 20px; height: 20px; padding: 0 var(--flare-size-spacing-xs); box-sizing: border-box; border: 2px solid var(--flare-navigation-badge-ring); border-radius: var(--flare-size-radius-full); color: var(--flare-color-message-outgoing-foreground); background: var(--flare-color-error); font-size: var(--flare-size-font-size-xs); font-weight: 600; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.flare-adaptive-navigation__item.is-active .flare-adaptive-navigation__badge { --flare-navigation-badge-ring: var(--flare-color-bg-selected); }
+.flare-adaptive-navigation[data-presentation="bottom"] .flare-adaptive-navigation__badge { --flare-navigation-badge-ring: var(--flare-color-bg-primary); }
 .flare-adaptive-navigation__badge[data-kind="dot"] { inset-block-start: -2px; inset-inline-end: calc(-1 * var(--flare-size-spacing-xs)); min-width: var(--flare-size-spacing-sm); width: var(--flare-size-spacing-sm); height: var(--flare-size-spacing-sm); padding: 0; }
 .flare-adaptive-navigation__badge[data-kind="mention"] { background: var(--flare-color-important); }
-.flare-adaptive-navigation__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--flare-size-font-size-sm); }
+.flare-adaptive-navigation__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--flare-size-font-size-sm); font-weight: 500; }
+.flare-adaptive-navigation[data-presentation="bottom"] .flare-adaptive-navigation__label { font-size: var(--flare-size-font-size-xs); line-height: 1.25; }
+/* The glyph sits in a 29-high slot, so an item is 52.8 and the bar with its 6 top padding is 60. */
+.flare-adaptive-navigation[data-presentation="bottom"] .flare-adaptive-navigation__icon { margin-block: 2.5px; }
 .flare-adaptive-navigation[data-presentation="rail"] .flare-adaptive-navigation__label {
   display: block;
   max-width: 100%;
@@ -287,20 +296,6 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 .flare-adaptive-navigation[data-presentation="rail"] .flare-adaptive-navigation__item.is-active .flare-adaptive-navigation__label {
   color: var(--flare-color-primary-text);
   font-weight: 600;
-}
-.flare-adaptive-navigation[data-appearance="workspace"][data-presentation="bottom"] .flare-adaptive-navigation__icon {
-  width: calc(var(--flare-size-layout-touch-target-min) + var(--flare-size-spacing-sm));
-  height: calc(var(--flare-size-icon-size-lg) + var(--flare-size-spacing-xs));
-  border-radius: var(--flare-size-radius-full);
-}
-.flare-adaptive-navigation[data-appearance="workspace"][data-presentation="bottom"] .is-active .flare-adaptive-navigation__icon {
-  background: var(--flare-color-bg-selected);
-}
-.flare-adaptive-navigation[data-appearance="workspace"][data-presentation="bottom"] .is-active .flare-adaptive-navigation__label {
-  font-weight: var(--flare-size-font-weight-semibold);
-}
-.flare-adaptive-navigation[data-appearance="workspace"][data-presentation="bottom"] .flare-adaptive-navigation__badge {
-  inset-inline-end: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .flare-adaptive-navigation__item { transition: none; }

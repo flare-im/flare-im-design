@@ -10,8 +10,8 @@ import '../tokens/flare_tokens.dart';
 /// `'online' | 'offline' | 'busy' | 'away'`; Dart uses an enum (native idiom).
 enum FlarePresence { online, offline, busy, away }
 
-/// Round user avatar with an image, or deterministic initials fallback, and an
-/// optional presence dot. Spec: General/Avatar (`FlareAvatar`).
+/// Round user avatar (a group's is a rounded square) with an image, or
+/// deterministic initials fallback, and an optional presence dot. Spec: General/Avatar (`FlareAvatar`).
 ///
 /// With [onTap] the avatar is a button named by [displayName], with a touch target of
 /// at least [FlareSizes.touchTarget] however small the avatar is drawn — the way an
@@ -44,8 +44,8 @@ class FlareAvatar extends StatelessWidget {
   /// Optional presence indicator.
   final FlarePresence? presence;
 
-  /// A group's avatar: a people mark in the corner, in place of the presence dot a
-  /// group never has (Vue `FlareAvatar` `group`).
+  /// A group's avatar: a rounded square (`radius.xl`) instead of a circle, and no
+  /// presence dot (Vue `FlareAvatar` `group`).
   final bool group;
 
   /// Opens whatever this avatar stands for (usually the person's profile).
@@ -69,7 +69,9 @@ class FlareAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: tint.$1,
-        shape: BoxShape.circle,
+        // A group is a rounded square, a person a circle (no corner mark).
+        shape: group ? BoxShape.rectangle : BoxShape.circle,
+        borderRadius: group ? BorderRadius.circular(FlareSizes.radiusXl) : null,
         image: hasImage
             ? DecorationImage(
                 image: NetworkImage(avatarUrl!),
@@ -90,44 +92,15 @@ class FlareAvatar extends StatelessWidget {
             ),
     );
 
+    // The square says "group" to the eye; this says it to a screen reader.
     if (group) {
-      // The avatar's palette inverted, ringed in the surface colour so it stands off any
-      // tint or photo; the filled two-person glyph, since an outlined one at this size is a smudge.
-      final mark = (size * 0.45).roundToDouble();
       return _tappable(
-        SizedBox(
-          width: size,
-          height: size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              avatar,
-              Positioned(
-                right: -3,
-                bottom: -3,
-                child: Container(
-                  width: mark,
-                  height: mark,
-                  decoration: BoxDecoration(
-                    color: tint.$2,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: colors.bgPrimary, width: 2),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.people,
-                    size: (mark * 0.5).roundToDouble(),
-                    color: tint.$1,
-                    semanticLabel: FlareStrings.of(context).displayNameGroup,
-                  ),
-                ),
-              ),
-            ],
-          ),
+        Semantics(
+          label: FlareStrings.of(context).displayNameGroup,
+          child: avatar,
         ),
       );
     }
-
     if (presence == null) return _tappable(avatar);
 
     final dot = size * 0.28;

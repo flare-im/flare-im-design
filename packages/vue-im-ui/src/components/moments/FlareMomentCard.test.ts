@@ -85,22 +85,25 @@ describe("FlareMomentCard", () => {
   });
 
   // A host gates a feature by not binding its listener: like and comment follow the rule selectAuthor follows.
-  it("offers like and comment only when the host takes them", async () => {
+  it("shows 赞 and 评论 under the post only when the host takes them, never behind the more key", async () => {
     const events: string[] = [];
     const both = mountCard({ onLike: () => events.push("like"), onComment: () => events.push("comment") });
-    await both.get("button.flare-moment__more").trigger("click");
-    expect(actionLabels()).toEqual(["赞", "评论"]);
-    actionButtons()[1].click();
-    await nextTick();
+    expect(both.findAll(".flare-moment__key").map((key) => key.text())).toEqual(["赞", "评论"]);
+    expect(both.find("button.flare-moment__more").exists()).toBe(false);
+    await both.findAll(".flare-moment__key")[1].trigger("click");
     expect(events).toEqual(["comment"]);
-    // Picking an action closes the popover.
-    expect(both.get('button.flare-moment__more').attributes('aria-expanded')).toBe('false');
     both.unmount();
 
     const likeOnly = mountCard({ onLike: () => {} });
-    await likeOnly.get("button.flare-moment__more").trigger("click");
-    expect(actionLabels()).toEqual(["赞"]);
-    expect(document.body.querySelectorAll('[role="separator"]')).toHaveLength(0);
+    expect(likeOnly.findAll(".flare-moment__key").map((key) => key.text())).toEqual(["赞"]);
+    likeOnly.unmount();
+    expect(mountCard({}).find(".flare-moment__keys").exists()).toBe(false);
+  });
+
+  it("draws the author row as a 35 avatar beside the name over the time", () => {
+    const card = mountCard({});
+    expect(card.getComponent({ name: "FlareAvatar" }).props("size")).toBe(35);
+    expect(card.get(".flare-moment__who").text()).toBe("林夏10 分钟前");
   });
 
   it("hides the more key when nothing is left to offer", () => {
@@ -112,10 +115,10 @@ describe("FlareMomentCard", () => {
   it('names unlike explicitly rather than suggesting dismissal', async () => {
     const events: string[] = [];
     const card = mountCard({ onLike: () => events.push('like') }, { moment: { ...moment, likedBySelf: true } });
-    await card.get('button.flare-moment__more').trigger('click');
-    expect(actionLabels()).toEqual(['取消赞']);
-    actionButtons()[0].click();
-    await nextTick();
+    const like = card.get('.flare-moment__key');
+    expect(like.text()).toBe('取消赞');
+    expect(like.classes()).toContain('is-liked');
+    await like.trigger('click');
     expect(events).toEqual(['like']);
   });
 
@@ -133,10 +136,9 @@ describe("FlareMomentCard", () => {
     trigger.element.focus();
     await trigger.trigger('click');
     await nextTick();
-    expect(actionLabels()).toEqual(['赞', '举报']);
+    expect(actionLabels()).toEqual(['举报']);
     const menu = document.body.querySelector('[role="menu"]');
     expect(Boolean(menu?.closest('[data-flare-presentation="sheet"]'))).toBe(phone);
-    expect(menu?.getAttribute('aria-orientation')).toBe(phone ? 'vertical' : 'horizontal');
     actionButtons()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await nextTick();
     expect(trigger.attributes('aria-expanded')).toBe('false');

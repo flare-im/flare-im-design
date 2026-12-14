@@ -32,6 +32,73 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe("FlareSearchPanel", () => {
+  it("in the palette, Return opens the first shown result and Esc in the field leaves", async () => {
+    const state = reactive({ snapshot: { criteria: { query: "", filterId: "all" }, state: "idle", groups: [] } as FlareSearchSnapshot });
+    const opened: string[] = [];
+    let cancelled = 0;
+    const { host, searches } = mountPanel(state, { layout: "palette", onOpen: (item: { id: string }) => opened.push(item.id), onCancel: () => { cancelled += 1; } });
+    await host.get("input").setValue("周");
+    await vi.advanceTimersByTimeAsync(300);
+    expect(searches).toEqual([{ query: "周", filterId: "all" }]);
+    state.snapshot = { criteria: { query: "周", filterId: "all" }, state: "success", groups: [{ kind: "contact", label: "好友", items: [{ id: "u1", kind: "contact", title: "周屿" }] }] };
+    await nextTick();
+    expect(host.get(".flare-search-results").classes()).toContain("flare-search-results--palette");
+    await host.get("input").trigger("keydown", { key: "Enter" });
+    expect(opened).toEqual(["u1"]);
+    expect(searches).toHaveLength(1);
+    await host.get(".flare-search__esc").trigger("click");
+    expect(cancelled).toBe(1);
+    host.unmount();
+  });
+
+  it("opens the marked recent row on Return, never on clearing or choosing a scope", async () => {
+    const items = [
+      { id: "one", kind: "conversation", title: "One" },
+      { id: "two", kind: "conversation", title: "Two" },
+    ];
+    const state = reactive({ snapshot: { criteria: { query: "", filterId: "all" }, state: "idle", groups: [] } as FlareSearchSnapshot });
+    const open = vi.fn();
+    const { host } = mountPanel(state, {
+      layout: "palette", requireQuery: true, selectedItem: items[1],
+      idleGroups: [{ kind: "conversation", label: "Recent", items }], onOpen: open,
+    });
+    expect(host.get(".flare-search-row.is-default .flare-search-row__title").text()).toBe("Two");
+    await host.get("input").trigger("keydown", { key: "Enter" });
+    expect(open).toHaveBeenCalledWith(items[1]);
+    await host.findAll('[role="tab"]')[1].trigger("click");
+    await host.get("input").setValue("draft");
+    await host.get("input").setValue("");
+    await vi.advanceTimersByTimeAsync(300);
+    expect(open).toHaveBeenCalledTimes(1);
+    host.unmount();
+  });
+
+  it("resumes the selected match and scroll, then resets on a new search", async () => {
+    const items = [
+      { kind: "message" as const, id: "m1", title: "One" },
+      { kind: "message" as const, id: "m2", title: "Two" },
+    ];
+    const state = reactive({ snapshot: {
+      state: "success", criteria: { query: "match", filterId: "all" },
+      groups: [{ kind: "message", label: "Messages", items }],
+    } as FlareSearchSnapshot });
+    const open = vi.fn();
+    const { host, searches } = mountPanel(state, { layout: "palette", initialScrollTop: 128, selectedItem: items[1], onOpen: open });
+    await nextTick();
+    const body = host.get(".flare-search-panel__body").element;
+    expect(body.scrollTop).toBe(128);
+    expect(host.get(".flare-search-row.is-default").text()).toBe("Two");
+    await host.get("input").trigger("keydown", { key: "Enter" });
+    expect(open).toHaveBeenCalledWith(items[1]);
+    await host.findAll('[role="tab"]')[1].trigger("click");
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(searches).toEqual([{ query: "match", filterId: "image" }]);
+    state.snapshot = { ...state.snapshot, criteria: { query: "match", filterId: "image" }, groups: [] };
+    await nextTick(); await nextTick();
+    expect(body.scrollTop).toBe(0);
+    host.unmount();
+  });
+
   it("hands the lookup row and the local-only hint to its results and reports lookup", async () => {
     const state = reactive({ snapshot: {
       criteria: { query: 'flare_10086', filterId: 'all' }, state: 'success', groups: [{ kind: 'contact', label: '好友', items: [] }],
@@ -154,14 +221,22 @@ describe("FlareSearchPanel", () => {
   // 会话内搜索不传 requireQuery,「空词 + 图片」照旧是一次搜索(上面的用例守着)。
   it("with requireQuery a type alone rests idle, and narrows the next typed query", async () => {
     const state = reactive({ snapshot: { criteria: { query: "", filterId: "all" }, state: "idle", groups: [] } as FlareSearchSnapshot });
-    const { host, searches } = mountPanel(state, { requireQuery: true, timeRanges: [] });
+    const onIdle = vi.fn();
+    const { host, searches } = mountPanel(state, { requireQuery: true, timeRanges: [], onIdle });
     await host.findAll('[role="tab"]')[1].trigger("click");
     await nextTick();
     expect(searches).toEqual([]);
+    expect(onIdle).toHaveBeenCalledWith({ query: "", filterId: "image" });
     expect(host.find('[role="status"]').exists()).toBe(true);
     await host.get("input[type=search]").setValue("周");
     vi.advanceTimersByTime(300);
     expect(searches).toEqual([{ query: "周", filterId: "image" }]);
+    expect(onIdle).toHaveBeenCalledTimes(1);
+    await host.get("input[type=search]").setValue("");
+    vi.advanceTimersByTime(300);
+    expect(onIdle).toHaveBeenNthCalledWith(2, { query: "", filterId: "image" });
+    expect(searches).toHaveLength(1);
+    host.unmount();
   });
 
   // 空闲态插槽拿到 search(term):点一条最近搜索 = 立即搜这个词,不等 300ms,输入框同步成这个词。

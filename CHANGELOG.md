@@ -6,6 +6,8 @@ This is the target Stable release, not a published version. Package metadata rem
 
 ### Design System And Packages
 
+- `@flareim/design-plugin-vue`: `CorePluginConsentList` texts gain a required `revokeShort`, the trailing word of each granted row (撤销); `revoke` still confirms the revoke.
+
 - All four kits read a plugin card's `pv` in a stored conversation preview (one line per language tag of the card's document, written by Core, `""` for the declared text): the reader's exact tag, else the same language, else `""`, else `d` as before. `spec/message-preview-vectors.json` gains the matching stored case.
 
 - The four icon registries now include `chart` for analytics and `gift` for rewards. They occupy positions 112 and 113 in the shared order.

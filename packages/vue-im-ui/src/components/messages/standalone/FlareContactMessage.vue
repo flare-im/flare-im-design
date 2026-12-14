@@ -39,7 +39,7 @@ const kindLabel = computed(() => (props.kind === "personal" ? t("card.personal")
   </component>
 </template>
 <style scoped>
-.fm-contact { display: flex; flex-direction: column; width: var(--flare-size-component-personal-card-width); max-width: 100%; padding: 0; border-radius: var(--flare-size-radius-bubble) var(--flare-size-radius-bubble) var(--flare-size-radius-bubble) var(--flare-size-radius-bubble-tail); background: var(--flare-color-bg-primary); border: 1px solid var(--flare-color-border-secondary); box-shadow: var(--flare-component-bubble-shadow); font: inherit; color: inherit; text-align: start; }
+.fm-contact { display: flex; flex-direction: column; width: var(--flare-size-component-personal-card-width); max-width: 100%; padding: 0; border-radius: var(--flare-size-radius-bubble) var(--flare-size-radius-bubble) var(--flare-size-radius-bubble) var(--flare-size-radius-bubble-tail); background: var(--flare-color-bg-primary); border: 1px solid var(--flare-color-border-secondary); font: inherit; color: inherit; text-align: start; }
 .fm-contact.is-generic { width: var(--flare-size-component-rich-card-width); }
 .fm-contact.is-interactive { cursor: pointer; }
 .fm-contact.is-interactive:hover { border-color: var(--flare-color-border-hover); }

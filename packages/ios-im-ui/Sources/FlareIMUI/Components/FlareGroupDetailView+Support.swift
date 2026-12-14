@@ -1,16 +1,18 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
 #endif
 
 // MARK: - Rules
 
 extension FlareGroupDetail {
-    /// Cells in the member preview, the add tile included: four rows of five (Vue `MEMBER_PREVIEW_CELLS`).
+    /// Cells in the member preview, the add tile included (Vue `MEMBER_PREVIEW_CELLS`); the grid draws the keys that fit.
     static let memberPreviewCells = 20
 
     /// The members the grid previews: the first 19 with the add tile when the viewer may invite,
-    /// else the first 20. The grid heading opens the authorized roster.
+    /// else the first 20. The members action opens the authorized roster.
     static func previewMembers(_ members: [Contact], addTile: Bool) -> [Contact] {
         Array(members.prefix(addTile ? memberPreviewCells - 1 : memberPreviewCells))
     }
@@ -22,9 +24,10 @@ extension FlareGroupDetail {
         return members.filter { $0.name.lowercased().contains(needle) }
     }
 
-    /// Chooses sheet members while preserving the old local path when no host-backed search is supplied.
+    /// A host-backed search only shows the rows returned for its current query.
     static func visibleMembers(_ members: [Contact], query: String, searched: [Contact]?, remoteEnabled: Bool) -> [Contact] {
-        remoteEnabled ? (searched ?? matchingMembers(members, query: query)) : matchingMembers(members, query: query)
+        if remoteEnabled, !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return searched ?? [] }
+        return matchingMembers(members, query: query)
     }
 
     /// A friend action needs both the host's answer and an owner for the intent.
@@ -72,28 +75,6 @@ extension FlareGroupDetail {
 
 // MARK: - Supporting views
 
-/// A member-sheet action as a full-width row: the kit touch target, the danger colour for destructive actions,
-/// the secondary text colour for cancel.
-struct FlareGroupSheetRowStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let tint: Color = configuration.role == .destructive ? colors.errorText
-            : configuration.role == .cancel ? colors.textSecondary : colors.textPrimary
-        return configuration.label
-            .font(.system(size: FlareSizes.fontSizeLg))
-            .foregroundColor(tint)
-            .frame(maxWidth: .infinity, minHeight: FlareSizes.touchTarget)
-            .contentShape(Rectangle())
-            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
-                .fill(configuration.isPressed ? colors.bgSecondary : Color.clear))
-            .opacity(isEnabled ? 1 : FlareOpacity.disabled)
-    }
-}
-
 /// The join-policy sheet's body: the choices as a kit radio group starting at the current policy — none when it is
 /// unknown, and then save waits for a pick — over [cancel · save] (Vue); saving reports the pick.
 struct FlareGroupJoinPolicyPicker: View {
@@ -114,14 +95,13 @@ struct FlareGroupJoinPolicyPicker: View {
             ), vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: FlareSizes.spacingMd) {
-                ButtonView(label: cancelLabel, variant: .secondary, size: .sm, block: true, action: onCancel)
-                ButtonView(label: saveLabel, size: .sm, disabled: picked == nil, block: true) {
+                ButtonView(label: cancelLabel, variant: .secondary, block: true, action: onCancel)
+                ButtonView(label: saveLabel, disabled: picked == nil, block: true) {
                     if let picked { onPick(picked) }
                 }
             }
         }
-        .padding(.horizontal, FlareSizes.spacingLg)
-        .padding(.bottom, FlareSizes.spacingLg)
+        .padding(FlareSizes.spacingLg)
     }
 }
 
@@ -131,6 +111,7 @@ struct InviteCodeCopyView: View {
     let copyLabel: String
     let copiedLabel: String
     var showsCode = true
+    var onCopied: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @State private var copied = false
@@ -140,20 +121,24 @@ struct InviteCodeCopyView: View {
         VStack(spacing: FlareSizes.spacingLg) {
             if showsCode {
             Text(code)
-                .font(.system(size: FlareSizes.fontSize2xl, weight: .semibold, design: .monospaced))
+                .font(.system(size: FlareSizes.fontSize3xl, weight: .semibold, design: .monospaced))
                 .foregroundColor(colors.textPrimary)
                 .textSelection(.enabled)
                 .padding(FlareSizes.spacingLg)
                 .frame(maxWidth: .infinity)
                 .background(colors.bgSecondary)
-                .cornerRadius(FlareSizes.radiusMd)
+                .cornerRadius(FlareSizes.radiusLg)
             }
             ButtonView(label: copied ? copiedLabel : copyLabel, variant: copied ? .secondary : .primary,
                        block: true, icon: copied ? "check" : "copy") {
                 #if canImport(UIKit)
                 UIPasteboard.general.string = code
+                #elseif canImport(AppKit)
+                NSPasteboard.general.clearContents()
+                guard NSPasteboard.general.setString(code, forType: .string) else { return }
                 #endif
                 copied = true
+                onCopied?()
             }
         }
         // "Copied" for 1.6 s, then the key offers copying again (Vue).
@@ -169,9 +154,7 @@ struct InviteCodeCopyView: View {
 struct InviteMemberPicker: View {
     let contacts: [Contact]
     let emptyText: String
-    let inviteLabel: String
-    let cancelLabel: String
-    let onCancel: () -> Void
+    @Environment(\.flareStrings) private var strings
     let onConfirm: ([String]) -> Void
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -184,27 +167,32 @@ struct InviteMemberPicker: View {
                 EmptyStateView(title: emptyText, icon: "people")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(contacts) { c in
-                    Button {
-                        if picked.contains(c.id) { picked.remove(c.id) } else { picked.insert(c.id) }
-                    } label: {
-                        HStack(spacing: FlareSizes.spacingMd) {
-                            AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: FlareSizes.avatarSize)
-                            Text(c.name).foregroundColor(colors.textPrimary)
-                            Spacer()
-                            CheckboxView(isOn: .constant(picked.contains(c.id)))
-                                .allowsHitTesting(false)
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(contacts) { c in
+                            Button {
+                                if !picked.insert(c.id).inserted { picked.remove(c.id) }
+                            } label: {
+                                HStack(spacing: FlareSizes.spacingMd) {
+                                    AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL,
+                                               size: FlareSizes.avatarSize)
+                                    Text(c.name).foregroundColor(colors.textPrimary).lineLimit(1)
+                                    Spacer()
+                                    CheckboxView(isOn: .constant(picked.contains(c.id)))
+                                        .allowsHitTesting(false).accessibilityHidden(true)
+                                }
+                                .padding(.horizontal, FlareSizes.spacingLg).padding(.vertical, FlareSizes.spacingSm)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(picked.contains(c.id) ? .isSelected : [])
                         }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
                 }
-                .listStyle(.plain)
             }
-            HStack(spacing: FlareSizes.spacingMd) {
-                ButtonView(label: cancelLabel, variant: .secondary, block: true) { onCancel() }
-                ButtonView(label: inviteLabel, variant: .primary, block: true,
-                           action: picked.isEmpty ? nil : { onConfirm(Array(picked)) })
+            ButtonView(label: strings.groupDetailInviteConfirm(picked.count),
+                       disabled: picked.isEmpty, block: true) {
+                onConfirm(contacts.map(\.id).filter(picked.contains))
             }
             .padding(FlareSizes.spacingLg)
         }

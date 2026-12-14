@@ -12,8 +12,19 @@ describe("FlareSettingsList groups", () => {
       { title: "Account", items: [{ key: "name", label: "Name" }] },
     ] } });
     expect(host.findAll("h2").map(el => el.text())).toEqual(["Account"]);
-    expect(host.get("h2").classes()).toContain("flare-section-title");
-    expect(host.get('[role="group"]').attributes("aria-labelledby")).toBe(host.get("h2").attributes("id"));
+    expect(host.get('[role="group"]').attributes("aria-labelledby")).toBe(host.get(".flare-section-title").attributes("id"));
+    host.unmount();
+  });
+
+  it("sets later groups off with a band unless they opt out, and draws no divider inside a group", () => {
+    const host = mount(FlareSettingsList, { props: { sections: [
+      { title: "Account", items: [{ key: "a", label: "A" }, { key: "b", label: "B" }] },
+      { title: "Preferences", separated: false, items: [{ key: "c", label: "C" }] },
+      { items: [{ key: "logout", label: "Sign out", kind: "action" as const, danger: true, centered: true }] },
+    ] } });
+    expect(host.findAll(".flare-settings__section").map(el => el.classes().includes("is-separated"))).toEqual([false, false, true]);
+    const logout = host.get(".flare-settings__row.is-centered");
+    expect(logout.find(".flare-settings__chev").exists()).toBe(false);
     host.unmount();
   });
 
@@ -27,14 +38,14 @@ describe("FlareSettingsList groups", () => {
   it("keeps heading IDs distinct across lists on the same page", () => {
     const props = { sections: [{ title: "Account", items: [{ key: "name", label: "Name" }] }] };
     const page = mount({ components: { FlareSettingsList }, data: () => ({ props }), template: '<div><FlareSettingsList v-bind="props" /><FlareSettingsList v-bind="props" /></div>' });
-    const ids = page.findAll('h2').map(el => el.attributes('id'));
+    const ids = page.findAll('.flare-section-title').map(el => el.attributes('id'));
     expect(new Set(ids).size).toBe(2);
     page.unmount();
   });
 
   it("keeps selected choices and read-only rows on their existing action contracts", async () => {
     const current = { key: "system", label: "System", kind: "action" as const, current: true };
-    const host = mount(FlareSettingsList, { props: { surface: "flush", sections: [{ items: [current, { key: "id", label: "ID", kind: "value" }] }] } });
+    const host = mount(FlareSettingsList, { props: { sections: [{ items: [current, { key: "id", label: "ID", kind: "value" }] }] } });
     expect(host.get('button[aria-current="true"]').text()).toBe("System");
     await host.get('button').trigger('click');
     expect(host.emitted('select')).toEqual([[current]]);

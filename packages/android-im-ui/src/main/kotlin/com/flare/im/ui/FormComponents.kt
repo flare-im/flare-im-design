@@ -16,6 +16,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,9 +65,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 internal fun FlareControlSize.visualHeight(): Dp = when (this) {
@@ -87,17 +90,9 @@ internal val FlareControlSize.fieldInset: Dp
         FlareControlSize.Lg -> FlareSizes.spacing2md
     }
 
-private data class SizeSpec(val hPad: Dp, val font: Int)
-
-private fun sizeSpec(size: FlareControlSize) = when (size) {
-    FlareControlSize.Sm -> SizeSpec(FlareSizes.controlPadXSm, FlareSizes.fontSizeMd.value.toInt())
-    FlareControlSize.Md -> SizeSpec(FlareSizes.controlPadXMd, FlareSizes.fontSizeLg.value.toInt())
-    FlareControlSize.Lg -> SizeSpec(FlareSizes.controlPadXLg, FlareSizes.fontSizeXl.value.toInt())
-}
-
 // MARK: - Button
 
-enum class FlareButtonAppearance { Standard, Text }
+enum class FlareButtonAppearance { Standard, Text, PageAction }
 
 /** Foundation button — variant × size. Spec: General/Button. */
 @Composable
@@ -115,16 +110,107 @@ fun Button(
     maintainTouchTarget: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
+    val phone = flareCompactOverlays()
+    val spec = when {
+        LocalAuthLayout.current != null && appearance == FlareButtonAppearance.Text ->
+            authLinkLayout(LocalAuthInputAction.current)
+        LocalAuthLayout.current != null && block && variant == FlareButtonVariant.Primary ->
+            authSubmitLayout
+        appearance == FlareButtonAppearance.Text && LocalFlareHeaderIcons.current -> headerLinkLayout(phone)
+        else -> buttonLayout(size, appearance, phone)
+    }
+    ButtonSurface(label, variant, spec, loading, disabled, block, icon, onClick, appearance, maintainTouchTarget, content)
+}
+
+private val standardButtonShape = RoundedCornerShape(FlareSizes.radiusLg)
+private val actionButtonShape = RoundedCornerShape(FlareSizes.radiusMd)
+
+internal val authSubmitLayout = ButtonLayout(
+    minHeight = AuthLayout.controlHeight, font = AuthLayout.inputSize, hPad = FlareSizes.spacingLg,
+    vPad = 11.dp, shape = RoundedCornerShape(FlareSizes.radiusCard), authSubmit = true,
+)
+
+internal fun authLinkLayout(inField: Boolean) = ButtonLayout(
+    minHeight = FlareSizes.touchTarget, minWidth = if (inField) 90.dp else FlareSizes.touchTarget,
+    font = if (inField) FlareSizes.fontSizeLg else FlareSizes.fontSizeXl,
+    hPad = if (inField) FlareSizes.spacing2sm else 5.dp,
+)
+
+internal data class ButtonLayout(
+    val minHeight: Dp,
+    val font: TextUnit,
+    val hPad: Dp,
+    val minWidth: Dp = 0.dp,
+    val vPad: Dp = FlareSizes.spacing2xs,
+    val shape: RoundedCornerShape = standardButtonShape,
+    val weight: FontWeight = FontWeight.SemiBold,
+    val iconSize: Dp = (font.value + 4).dp,
+    val gap: Dp = FlareSizes.spacing2xs,
+    val authSubmit: Boolean = false,
+)
+
+/** A header link hugs longer translations but keeps the page's normal key height. */
+internal fun headerLinkLayout(phone: Boolean) = ButtonLayout(
+    minWidth = if (phone) 76.dp else 50.dp, minHeight = pageIconSize(phone).height,
+    font = FlareSizes.fontSizeXl, weight = FontWeight.Medium, iconSize = FlareSizes.iconSizeMd,
+    hPad = if (phone) FlareSizes.spacing2sm else 0.dp, vPad = 0.dp, shape = actionButtonShape,
+    gap = if (phone) FlareSizes.spacing2xs else 0.dp,
+)
+
+internal fun buttonLayout(size: FlareControlSize, appearance: FlareButtonAppearance, phone: Boolean): ButtonLayout =
+    when (appearance) {
+        FlareButtonAppearance.PageAction -> ButtonLayout(
+            minHeight = if (phone) FlareSizes.controlHeightLg else FlareSizes.controlHeightMd,
+            font = if (phone) FlareTextRoles.ListRowMobile.fontSize else FlareTextRoles.ListRow.fontSize,
+            hPad = 28.dp, shape = actionButtonShape, weight = FontWeight.Medium,
+        )
+        FlareButtonAppearance.Text -> ButtonLayout(
+            minHeight = FlareSizes.touchTarget, minWidth = FlareSizes.touchTarget, font = size.fieldFont, hPad = 0.dp,
+        )
+        FlareButtonAppearance.Standard -> ButtonLayout(
+            minHeight = size.visualHeight(), font = size.fieldFont, hPad = when (size) {
+                FlareControlSize.Sm -> FlareSizes.controlPadXSm
+                FlareControlSize.Md -> FlareSizes.controlPadXMd
+                FlareControlSize.Lg -> FlareSizes.controlPadXLg
+            },
+        )
+    }
+
+/** Empty pages keep a full-sized action on the desktop as well. */
+internal val emptyStateActionLayout = ButtonLayout(
+    minHeight = FlareSizes.controlHeightLg, minWidth = FlareSizes.componentActionMinWidth,
+    font = FlareTextRoles.ListRowMobile.fontSize, weight = FontWeight.Medium,
+    hPad = 28.dp, vPad = 0.dp, shape = actionButtonShape,
+)
+
+@Composable
+internal fun EmptyStateAction(label: String, onClick: (() -> Unit)?) {
+    ButtonSurface(
+        label, FlareButtonVariant.Primary, emptyStateActionLayout, loading = false, disabled = false,
+        block = false, icon = null, onClick = onClick, appearance = FlareButtonAppearance.PageAction,
+        maintainTouchTarget = false, content = null,
+    )
+}
+
+@Composable
+private fun ButtonSurface(
+    label: String?, variant: FlareButtonVariant, spec: ButtonLayout, loading: Boolean, disabled: Boolean,
+    block: Boolean, icon: String?, onClick: (() -> Unit)?, appearance: FlareButtonAppearance,
+    maintainTouchTarget: Boolean, content: (@Composable () -> Unit)?,
+) {
     val colors = flareColors()
-    val spec = sizeSpec(size)
     val largeText = LocalDensity.current.fontScale >= 2f
     val off = disabled || loading || onClick == null
-    val shape = RoundedCornerShape(FlareSizes.radiusLg)
+    val shape = spec.shape
+    val submit = spec.authSubmit
+    val auth = LocalAuthLayout.current != null
 
     // ghost / text 的**文字**取 primaryText 而不是 primary:两者是一对的两半,浅色下同为
     // #7047D6 所以看不出来,暗色下 primary 不变(在 #20232B 上 2.66:1,AA 正文要 4.5)而
     // primaryText 提亮成 #A78BFA(5.77:1)。ghost 的描边仍用 primary —— 描边是填充不是文字。
-    val (fill, fg, borderColor) = if (appearance == FlareButtonAppearance.Text) Triple(Color.Transparent, when (variant) {
+    val (fill, fg, borderColor) = if (submit && off && !loading) {
+        Triple(colors.authDisabled, colors.authOnDisabled, Color.Transparent)
+    } else if (appearance == FlareButtonAppearance.Text) Triple(Color.Transparent, when (variant) {
         FlareButtonVariant.Primary, FlareButtonVariant.Text, FlareButtonVariant.Ghost -> colors.primaryText
         FlareButtonVariant.Danger -> colors.errorText
         else -> colors.textSecondary
@@ -157,35 +243,37 @@ fun Button(
     var m = Modifier
         .then(if (block) Modifier.fillMaxWidth() else Modifier)
         .then(if (maintainTouchTarget) Modifier.minimumInteractiveComponentSize() else Modifier)
-        .defaultMinSize(minHeight = if (appearance == FlareButtonAppearance.Text) FlareSizes.touchTarget else size.visualHeight(), minWidth = if (appearance == FlareButtonAppearance.Text) FlareSizes.touchTarget else 0.dp)
+        .defaultMinSize(minHeight = spec.minHeight, minWidth = spec.minWidth)
         .graphicsLayer { scaleX = scale; scaleY = scale }
         // Before the fill: a disabled button fades whole, fill and label, like the web's `opacity`.
-        .flareDimmed(if (disabled || onClick == null) FlareOpacity.disabled else 1f)
+        .flareDimmed(if (!submit && (disabled || onClick == null)) FlareOpacity.disabled else 1f)
         .clip(shape).background(shownFill)
         .border(1.dp, borderColor, shape)
+    if (auth && loading) m = m.semantics { liveRegion = LiveRegionMode.Polite }
     m = m.clickable(interactionSource = interactionSource, indication = androidx.compose.foundation.LocalIndication.current,
         enabled = !off, role = androidx.compose.ui.semantics.Role.Button) { onClick?.invoke() }
-    m = m.padding(horizontal = if (appearance == FlareButtonAppearance.Text) 0.dp else spec.hPad, vertical = FlareSizes.spacing2xs)
+    m = m.padding(horizontal = spec.hPad, vertical = spec.vPad)
 
     // A block button centres its label across the width, as on iOS and the web; a hugging one has no slack to place.
     Row(
         m,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(spec.gap, Alignment.CenterHorizontally),
     ) {
         if (loading) {
             BusySpinner(FlareSizes.iconSizeSm, fg, flareStrings().loading)
         } else if (icon != null) {
-            FlareIcon(name = icon, size = (spec.font + 4).dp, tint = fg)
+            FlareIcon(name = icon, size = spec.iconSize, tint = fg)
         }
         if (content != null) content() else if (label != null) {
             Text(
                 label,
                 color = fg,
-                fontWeight = if (textFocus) FontWeight.Bold else FontWeight.SemiBold,
+                fontWeight = if (textFocus && !LocalFlareHeaderIcons.current) FontWeight.Bold else spec.weight,
                 textDecoration = TextDecoration.None,
-                fontSize = spec.font.sp,
-                maxLines = if (largeText) 2 else 1,
+                fontSize = spec.font,
+                maxLines = if (auth) Int.MAX_VALUE else if (largeText) 2 else 1,
+                lineHeight = if (auth) spec.font * 1.4f else TextUnit.Unspecified,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
@@ -216,6 +304,10 @@ internal fun Modifier.flareDimmed(alpha: Float): Modifier = graphicsLayer { this
 
 internal val LocalFlareHeaderIcons = staticCompositionLocalOf { false }
 
+internal fun pageIconSize(phone: Boolean): DpSize =
+    if (phone) DpSize(FlareSizes.touchTargetMin, FlareSizes.touchTargetMin)
+    else DpSize(FlareSizes.componentIconButtonSideMd, FlareSizes.controlHeightMd)
+
 /**
  * Icon-only button. Spec: General/IconButton. [dot] marks something new behind it (an unread count the key does not
  * spell out): a small error-coloured dot on the disc's top end, decorative — [contentDescription] says what it opens.
@@ -239,21 +331,23 @@ fun IconButton(
 ) {
     val colors = flareColors()
     val phone = flareCompactOverlays()
-    val header = phone && LocalFlareHeaderIcons.current
+    val header = LocalFlareHeaderIcons.current
+    val hit = if (header) pageIconSize(phone) else DpSize(FlareSizes.touchTarget, FlareSizes.touchTarget)
     val baseSide: Dp = customSize ?: when (size) { FlareControlSize.Sm -> FlareSizes.componentIconButtonSideSm; FlareControlSize.Md -> FlareSizes.componentIconButtonSideMd; FlareControlSize.Lg -> FlareSizes.componentIconButtonSideLg }
-    val dimDp = if (header) maxOf(baseSide, FlareSizes.touchTarget) else baseSide
+    val dimensions = if (header) hit else DpSize(baseSide, baseSide)
     val baseGlyph: Dp = if (customSize != null) (customSize.value * 0.46f).roundToInt().dp
         else when (size) { FlareControlSize.Sm -> FlareSizes.componentIconButtonGlyphSm; FlareControlSize.Md -> FlareSizes.componentIconButtonGlyphMd; FlareControlSize.Lg -> FlareSizes.componentIconButtonGlyphLg }
     val glyphDp = when {
-        header -> maxOf(baseGlyph, FlareSizes.iconSizeLg)
+        header -> FlareSizes.iconSizeMd
         phone -> maxOf(baseGlyph, FlareSizes.iconSizeMd)
         else -> baseGlyph
     }
-    val shape: Shape = if (square) RoundedCornerShape(FlareSizes.radiusMd) else CircleShape
+    val shape: Shape = if (square || header) RoundedCornerShape(FlareSizes.radiusMd) else CircleShape
     val (bgDerived, fgDerived) = when {
         active -> colors.bgSelected to colors.primary
         variant == FlareIconButtonVariant.Solid -> colors.primary to Color.White
         variant == FlareIconButtonVariant.Tinted -> colors.bgSecondary to colors.textSecondary
+        header -> Color.Transparent to colors.textPrimary
         else -> Color.Transparent to colors.textSecondary
     }
     val fg = tint ?: fgDerived
@@ -279,17 +373,18 @@ fun IconButton(
     // 存在性守卫要留着:onClick == null 的那些是装饰,不该被安上一个停用的按钮语义。
     Box(
         Modifier
-            .sizeIn(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget)
+            .sizeIn(minWidth = hit.width, minHeight = hit.height)
+            .then(if (header) Modifier.clip(shape) else Modifier)
             .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, enabled = !disabled, role = Role.Button) { onClick() } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(dimDp).graphicsLayer { scaleX = scale; scaleY = scale }
+            Modifier.size(dimensions).graphicsLayer { scaleX = scale; scaleY = scale }
                 .flareDimmed(if (disabled) FlareOpacity.disabled else 1f).clip(shape).background(bg),
             contentAlignment = Alignment.Center,
         ) { FlareIcon(name = icon, size = glyphDp, tint = fg, contentDescription = contentDescription) }
         if (dot) Box(
-            Modifier.align(Alignment.Center).offset(x = dimDp / 2 - 6.dp, y = -dimDp / 2 + 6.dp)
+            Modifier.align(Alignment.Center).offset(x = dimensions.width / 2 - 6.dp, y = -dimensions.height / 2 + 6.dp)
                 .size(8.dp).clip(CircleShape).background(colors.error),
         )
     }
@@ -308,6 +403,11 @@ fun FormField(
     counter: String? = null,
     content: @Composable () -> Unit,
 ) {
+    val auth = LocalAuthLayout.current
+    if (auth != null) {
+        AuthFormField(auth, label, required, hint, error, counter, content)
+        return
+    }
     val colors = flareColors()
     Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
         if (label != null || counter != null) {
@@ -376,7 +476,6 @@ fun Checkbox(
     onChange: ((Boolean) -> Unit)? = null,
 ) {
     val colors = flareColors()
-    val on = value || indeterminate
     Row(
         Modifier.sizeIn(minWidth = FlareSizes.touchTarget, minHeight = FlareSizes.touchTarget)
             .flareDimmed(if (disabled) FlareOpacity.disabled else 1f)
@@ -387,16 +486,24 @@ fun Checkbox(
             ) { onChange?.invoke(!value) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
     ) {
-        Box(
-            Modifier.size(FlareSizes.iconSizeMd).clip(RoundedCornerShape(FlareSizes.radiusSm))
-                .background(if (on) colors.primary else colors.bgPrimary)
-                .border(1.5.dp, if (on) colors.primary else colors.borderHover, RoundedCornerShape(FlareSizes.radiusSm)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (indeterminate) Icon(Icons.Outlined.Remove, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
-            else if (value) Icon(Icons.Outlined.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
-        }
+        FlareCheckboxMark(value, indeterminate)
         label?.let { Text(it, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg) }
+    }
+}
+
+/** The enclosing control owns focus, touch handling and checked semantics. */
+@Composable
+internal fun FlareCheckboxMark(value: Boolean, indeterminate: Boolean = false) {
+    val colors = flareColors()
+    val on = value || indeterminate
+    Box(
+        Modifier.size(FlareSizes.iconSizeMd).clip(RoundedCornerShape(FlareSizes.radiusSm))
+            .background(if (on) colors.primary else colors.bgPrimary)
+            .border(1.5.dp, if (on) colors.primary else colors.borderHover, RoundedCornerShape(FlareSizes.radiusSm)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (indeterminate) Icon(Icons.Outlined.Remove, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
+        else if (value) Icon(Icons.Outlined.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
     }
 }
 

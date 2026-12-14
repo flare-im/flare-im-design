@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { FlareMessageBubble } from "@flareim/design-vue/components";
 import type { MessageLike, MessageStatusState } from "@flareim/design-vue/contracts";
+import type { MessageMenuConfig } from "@flareim/design-vue/utils";
 import DemoStage from "./DemoStage.vue";
 import artwork from "../../../../packages/vue-im-ui/src/assets/brand/auth-technology.webp";
 
@@ -21,7 +22,11 @@ const cases = [
   { id: "file", content: { contentType: "file", file: { fileId: "f-1", fileName: "连调测试.txt", fileSize: 8704 } } },
 ];
 // A stored file offers its download key; the saved one on the right shows its folder.
-const fileMenu = { resolveMediaAction: () => "downloadMedia" as const };
+const fileMenu: MessageMenuConfig = { resolveMediaAction: () => "save" };
+const fileAction = ref("");
+function onFileAction(id: string, action: "download" | "openFolder") {
+  fileAction.value = `${id}:${action}`;
+}
 const timestamp = new Date(2025, 0, 15, 23, 13).getTime();
 function message(item: typeof cases[number], self: boolean): MessageLike {
   const id = `${item.id}-${self ? "out" : "in"}`;
@@ -39,7 +44,7 @@ function message(item: typeof cases[number], self: boolean): MessageLike {
 
 <template>
   <DemoStage>
-    <main id="media-meta-regression" :data-retries="retries">
+    <main id="media-meta-regression" :data-retries="retries" :data-file-action="fileAction">
       <label class="state-picker">Delivery state
         <select v-model="status" aria-label="Delivery state">
           <option v-for="state in states" :key="state" :value="state">{{ state }}</option>
@@ -50,6 +55,7 @@ function message(item: typeof cases[number], self: boolean): MessageLike {
           :message="message(item, self)" :self="self" current-user-id="me"
           :menu-config="item.id === 'file' ? fileMenu : undefined"
           :media-download-state="item.id === 'file' && self ? 'openFolder' : undefined"
+          @media-action="onFileAction"
           @resend="retries += 1" />
       </section>
     </main>

@@ -302,9 +302,10 @@
 
 .image-preview-modal__viewport:focus-visible { outline: 2px solid white; outline-offset: -2px; }
 
-/* Paging: a sideways swipe belongs to the gallery, not to the browser's panning. */
-.image-preview-modal__viewport.is-paging {
-  touch-action: pan-y pinch-zoom;
+/* At normal scale the preview handles both axes. Leave pinch zoom to the browser. */
+.image-preview-modal__viewport.is-swiping {
+  touch-action: pinch-zoom;
+  overflow: hidden;
 }
 
 .image-preview-modal__transform {

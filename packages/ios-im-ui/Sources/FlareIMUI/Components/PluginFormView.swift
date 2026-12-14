@@ -62,6 +62,7 @@ public struct PluginFormView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareOverlayHostSize) private var hostSize
 
     public init(inputs: [PluginInput], values: [String: PluginJSONValue]? = nil, errors: [PluginFormError] = [],
                 submitLabel: String? = nil, busy: Bool = false, disabled: Bool = false, error: String? = nil, members: [PluginMember] = [], membersLoading: Bool = false, membersRevision: Int = 0, membersError: String? = nil,
@@ -356,7 +357,8 @@ public struct PluginFormView: View {
             FormFieldView(label: input.label, required: input.required,
                           hint: control.disabled ? strings.pluginViewNoOptionsHelp : input.help, error: errorText(input)) {
                 if control.control == .cards {
-                    RadioGroupView(options: choices, selection: selection, vertical: !FlarePluginPage.refreshKeyInHeader,
+                    RadioGroupView(options: choices, selection: selection,
+                                   vertical: PluginExperienceRules.stacksChoices(width: hostSize?.width),
                                    optionLayout: .cards)
                         .disabled(frozen)
                 } else {

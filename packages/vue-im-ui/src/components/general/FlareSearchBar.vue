@@ -24,8 +24,9 @@ const props = withDefaults(
      * 放弃的只有那块底色,放大镜、占位文字、44px 触达区和按下反馈都还在。
      * 与 FlareFilterTabs 的 `appearance` 同一套词(filled / quiet):两边问的是同一个问题 ——
      * 这个控件自己画不画一块面。
+     * `palette` 是桌面搜索面板的输入行:没有底和边,主色放大镜、17px 字,离开键是行内的「Esc」。
      */
-    appearance?: "filled" | "quiet";
+    appearance?: "filled" | "quiet" | "palette";
     /** Compact list search; touch devices retain the minimum touch target. */
     density?: "normal" | "compact";
   }>(),
@@ -54,6 +55,7 @@ const canActivate = computed(() => Boolean(instance?.vnode.props?.onActivate));
 const searches = computed(() => Boolean(instance?.vnode.props?.onSearch));
 /** The cancel key exists only where leaving search means something to the host. */
 const canCancel = computed(() => Boolean(instance?.vnode.props?.onCancel));
+const palette = computed(() => props.appearance === "palette");
 // The autofocus attribute is ignored for fields inserted after the page loaded (a panel that opens
 // later), so focus it when it mounts.
 const input = ref<HTMLInputElement | null>(null);
@@ -139,9 +141,9 @@ function cancel() {
     <span class="flare-search__ico" aria-hidden="true"><FlareIcon name="search" :size="16" /></span>
     <span class="flare-search__text" :class="{ 'is-placeholder': !modelValue }">{{ modelValue || strings.entry }}</span>
   </component>
-  <div v-else ref="searchRow" class="flare-search-row" :class="{ 'has-cancel': canCancel }">
-  <div class="flare-search" :class="{ 'is-quiet': appearance === 'quiet', 'is-compact': density === 'compact' }">
-    <span class="flare-search__ico" aria-hidden="true"><FlareIcon name="search" :size="16" /></span>
+  <div v-else ref="searchRow" class="flare-search-row" :class="{ 'has-cancel': canCancel && !palette }">
+  <div class="flare-search" :class="{ 'is-quiet': appearance === 'quiet', 'is-palette': palette, 'is-compact': density === 'compact' }">
+    <span class="flare-search__ico" aria-hidden="true"><FlareIcon name="search" :size="palette ? 20 : 18" /></span>
     <input
       ref="input"
       type="search"
@@ -161,9 +163,11 @@ function cancel() {
     <button v-else-if="modelValue" type="button" class="flare-search__clear" :aria-label="strings.clear" @click="clear">
       <FlareIcon name="close" size="sm" aria-hidden="true" />
     </button>
+    <!-- The palette's way out is the key that also closes it. -->
+    <button v-if="canCancel && palette" type="button" class="flare-search__esc" :aria-label="strings.cancel" @click="cancel">Esc</button>
   </div>
   <!-- Leaving search is its own key, beside the field, where a phone keyboard cannot hide it. -->
-  <button v-if="canCancel" type="button" class="flare-search__cancel" @click="cancel">{{ strings.cancel }}</button>
+  <button v-if="canCancel && !palette" type="button" class="flare-search__cancel" @click="cancel">{{ strings.cancel }}</button>
   </div>
 </template>
 
@@ -177,11 +181,12 @@ function cancel() {
   border: 0;
   background: none;
   color: var(--flare-color-primary-text);
+  font: inherit;
   font-size: var(--flare-size-font-size-lg);
   cursor: pointer;
 }
 .flare-search {
-  --flare-search-control-height: var(--flare-size-layout-touch-target);
+  --flare-search-control-height: var(--flare-size-layout-touch-target-min);
   box-sizing: border-box;
   min-width: 0;
   display: flex;
@@ -192,8 +197,15 @@ function cancel() {
   padding: 0 var(--flare-size-spacing-md);
   border: 1px solid transparent;
   border-radius: var(--flare-size-radius-lg);
-  background: var(--flare-color-bg-secondary);
+  background: var(--flare-color-bg-tertiary);
 }
+/* The entry is a lighter strip than the field it opens: 40 high (35 compact), the placeholder at the field's 15px. */
+.flare-search.is-entry {
+  --flare-search-control-height: 40px;
+  gap: var(--flare-size-spacing-2xs);
+}
+.flare-search.is-entry.is-compact { --flare-search-control-height: 35px; }
+.flare-search.is-entry.is-compact .flare-search__text { font-size: var(--flare-size-font-size-lg); }
 .flare-search.is-compact {
   --flare-search-control-height: var(--flare-size-layout-control-height-md);
 }
@@ -206,7 +218,8 @@ function cancel() {
    被「1px 实色描边 + 2px 外发光」框住时,屏幕上最重的东西变成了那个框而不是里面的字。
    与 FlareMentionPicker 的处理同一套:文本域的焦点由它自己的边表达,光标本身也是指示。 */
 .flare-search:not(.is-entry):focus-within {
-  border-color: var(--flare-color-border-selected);
+  outline: 2px solid var(--flare-color-border-selected);
+  outline-offset: -2px;
   box-shadow: none;
 }
 /* Entry button: a button focus ring, not the look of a focused text field. */
@@ -226,8 +239,40 @@ function cancel() {
   border-radius: 0;
   background: transparent;
 }
+/* palette:搜索面板的输入行。聚焦只在下沿画一道淡主色线,面板本身就是框。 */
+.flare-search.is-palette {
+  --flare-search-control-height: 32px;
+  gap: var(--flare-size-spacing-2sm);
+  padding: 9px 14px 5px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.flare-search.is-palette:focus-within {
+  outline: none;
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--flare-color-primary) 18%, transparent);
+}
+.flare-search.is-palette .flare-search__ico { color: var(--flare-color-primary-text); }
+.flare-search.is-palette .flare-search__input { padding: 6px 0; font-size: 17px; }
+.flare-search.is-palette .flare-search__clear { width: 30px; height: 32px; margin: 0; }
+.flare-search__esc {
+  flex: none;
+  min-width: 30px;
+  min-height: 32px;
+  padding: 0 var(--flare-size-spacing-2xs);
+  border: 0;
+  border-radius: var(--flare-size-radius-sm);
+  background: none;
+  color: var(--flare-color-text-tertiary);
+  font: inherit;
+  font-size: var(--flare-size-font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.flare-search__esc:hover { background: var(--flare-color-bg-hover); }
+.flare-search__esc:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 .flare-search.is-interactive:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
-.flare-search__ico { color: var(--flare-color-text-tertiary); }
+.flare-search__ico { display: inline-flex; color: var(--flare-color-text-tertiary); }
 .flare-search__input {
   flex: 1;
   min-width: 0;
@@ -235,7 +280,8 @@ function cancel() {
   border: none;
   outline: none;
   background: none;
-  font-size: 14px;
+  font: inherit;
+  font-size: var(--flare-size-font-size-xl);
   color: var(--flare-color-text-primary);
 }
 .flare-search__input::-webkit-search-cancel-button { display: none; }
@@ -247,10 +293,10 @@ function cancel() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--flare-size-font-size-lg);
+  font-size: var(--flare-size-font-size-xl);
   color: var(--flare-color-text-primary);
 }
-.flare-search__text.is-placeholder { color: var(--flare-color-text-tertiary); }
+.flare-search__text.is-placeholder { color: var(--flare-color-text-secondary); }
 .flare-search__clear {
   display: inline-flex;
   align-items: center;

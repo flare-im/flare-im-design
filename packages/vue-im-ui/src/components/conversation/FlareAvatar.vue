@@ -7,7 +7,6 @@ import { computed, getCurrentInstance, ref, watch } from "vue";
 import { useResolvedMediaUrl } from "../../composables/useMediaResolver";
 import { avatarTint } from "../../shared/avatar-tint";
 import { translateFlare } from "../../shared/i18n/messages";
-import FlareIcon from "../general/FlareIcon.vue";
 
 /**
  * Identity avatar. Accepts the shared `FlareIdentity` shape (`id` / `name` /
@@ -30,7 +29,7 @@ const props = withDefaults(
     size?: number;
     /** Presence dot; omit (or `undefined`) to hide the dot. */
     presence?: FlarePresence;
-    /** A group's avatar: a people mark in the corner (instead of the presence dot) tells it from a person at a glance. */
+    /** A group's avatar: a rounded square (radius.xl) instead of a circle tells it from a person at a glance; groups have no presence. */
     group?: boolean;
     /**
      * The button's accessible name while the avatar is tappable (what it opens, e.g. "林夏的个人资料"). Defaults to the
@@ -57,11 +56,8 @@ const emit = defineEmits<{
 
 const identityId = computed(() => props.userId || props.id || "");
 const identityName = computed(() => props.displayName || props.name || "");
-/** What the corner mark says: a group (which has no presence), else the person's presence, else nothing. */
-const presenceLabel = computed(() =>
-  props.group ? translateFlare("displayName.group") : props.presence ? translateFlare(`chat.${props.presence}`) : "",
-);
-const groupMarkSize = computed(() => Math.round(props.size * 0.45));
+/** What the presence dot says; a group has no presence. */
+const presenceLabel = computed(() => (!props.group && props.presence ? translateFlare(`chat.${props.presence}`) : ""));
 
 const instance = getCurrentInstance();
 /** A button only while the host takes the click; read at render time so a listener bound later counts. */
@@ -120,7 +116,7 @@ watch(displaySrc, () => {
     :is="tappable() ? 'button' : 'span'"
     :type="tappable() ? 'button' : undefined"
     class="im-avatar"
-    :class="{ 'im-avatar--interactive': tappable() }"
+    :class="{ 'im-avatar--interactive': tappable(), 'im-avatar--group': group }"
     :style="style"
     :aria-label="tappable() ? buttonLabel : undefined"
     @click="onClick"
@@ -140,17 +136,7 @@ watch(displaySrc, () => {
       {{ initials }}
     </span>
     <i
-      v-if="group"
-      class="im-avatar__group"
-      role="img"
-      :aria-label="presenceLabel"
-      :title="presenceLabel"
-      :style="{ width: `${groupMarkSize}px`, height: `${groupMarkSize}px`, backgroundColor: tint.fg, color: tint.bg }"
-    >
-      <FlareIcon name="group" :size="Math.round(groupMarkSize * 0.56)" />
-    </i>
-    <i
-      v-else-if="presence"
+      v-if="presenceLabel"
       class="im-avatar__status"
       :class="`im-avatar__status--${presence}`"
       role="img"
@@ -233,20 +219,11 @@ watch(displaySrc, () => {
   border-radius: 50%;
 }
 
-/* The avatar's own palette inverted (its initials colour as the fill), ringed in the surface colour so it stands
-   off the avatar and reads on any tint or photo. Strokes are thickened: at this size the default ones vanish. */
-.im-avatar__group {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  border: 2px solid var(--flare-color-bg-primary);
-  border-radius: 50%;
-}
-.im-avatar__group :deep(svg) {
-  stroke-width: 3;
+.im-avatar--group,
+.im-avatar--group .im-avatar__image,
+.im-avatar--group .im-avatar__fallback,
+.im-avatar--group.im-avatar--interactive::after {
+  border-radius: var(--flare-size-radius-xl);
 }
 
 .im-avatar__status--online {

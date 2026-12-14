@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, getCurrentInstance, nextTick, ref, useId, watch } from "vue";
 import FlareContactItem from "./FlareContactItem.vue";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import FlareIcon from "../general/FlareIcon.vue";
 import FlareEmptyState from "../general/FlareEmptyState.vue";
-import type { FlareContact } from "../../shared/contracts";
-import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
+import FlareSectionTitle from "../layout/FlareSectionTitle.vue";
+import type { FlareContact, FlareGroupSummary } from "../../shared/contracts";
+import { useFlareI18nOptional, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
+import { flareMeAppCopy } from "../../utils/meMenu";
 import { compareContactIndexLetters, compareContactNames, contactIndexLetter, contactIndexVisibleLetters } from "../../utils/contactIndex";
 
 const props = withDefaults(
@@ -21,16 +23,21 @@ const props = withDefaults(
     selectedItems?: readonly FlareContact[];
     /** 右边那一栏正在显示的那个人。两栏布局下左列要看得出对应关系（同会话列表的 activeId）。 */
     activeId?: string;
+    /** Joined groups matching the host's search, listed under the friends with a 群聊 heading (prototype C1). */
+    groupMatches?: readonly FlareGroupSummary[];
   }>(),
-  { indexed: true, loading: false, selectable: false, selectedIds: () => [], selectedItems: () => [], activeId: "" },
+  { indexed: true, loading: false, selectable: false, selectedIds: () => [], selectedItems: () => [], activeId: "", groupMatches: () => [] },
 );
 const emit = defineEmits<{
   (e: "select", c: FlareContact): void;
   (e: "toggleSelect", id: string): void;
+  /** One of `groupMatches` was chosen. */
+  (e: "selectGroup", group: FlareGroupSummary): void;
   /** ArrowUp on the first row lets a host return to its search field. */
   (e: "focusSearch"): void;
 }>();
 const { t } = useFlareI18nOptional();
+const locale = useFlareLocaleOptional();
 
 // Rows are buttons only when the host handles `select` (see FlareContactItem).
 const instance = getCurrentInstance();
@@ -56,26 +63,28 @@ function jump(l: string, behavior: ScrollBehavior = "smooth") {
   scroller.value?.querySelector<HTMLElement>(`[data-index-letter="${l}"]`)?.scrollIntoView({ behavior, block: "start" });
 }
 
-// P4-7: every index key is at least the touch-target size and grows with the text. When the keys do not all fit
+// P4-7: every index key is at least the touch-target height and grows with the text. When the keys do not all fit
 // the list's height, evenly spaced letters are drawn and a drag over the index reaches every letter; the folded
 // ones stay named buttons for assistive technology and show while focused.
-const root = ref<HTMLElement | null>(null);
 const indexNav = ref<HTMLElement | null>(null);
+const scrollbarWidth = ref(0);
 const indexCapacity = ref(Number.POSITIVE_INFINITY);
 const letters = computed(() => groups.value.map(([l]) => l));
 const shownLetters = computed(() => contactIndexVisibleLetters(letters.value, indexCapacity.value));
 function measureIndex(): void {
+  const list = scroller.value;
+  if (!list) return;
+  scrollbarWidth.value = list.offsetWidth - list.clientWidth;
   const key = indexNav.value?.querySelector<HTMLElement>("button:not(.is-folded)");
-  const height = root.value?.clientHeight ?? 0;
+  const height = list.clientHeight;
   indexCapacity.value = key && key.offsetHeight > 0 && height > 0 ? Math.floor(height / key.offsetHeight) : Number.POSITIVE_INFINITY;
 }
-let resizeObserver: ResizeObserver | undefined;
-onMounted(() => {
-  if (typeof ResizeObserver === "undefined" || !root.value) return;
-  resizeObserver = new ResizeObserver(measureIndex);
-  resizeObserver.observe(root.value);
+watch(scroller, (list, _, onCleanup) => {
+  if (!list || typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(measureIndex);
+  observer.observe(list);
+  onCleanup(() => observer.disconnect());
 });
-onBeforeUnmount(() => resizeObserver?.disconnect());
 watch(letters, () => void nextTick(measureIndex));
 let dragPointer: number | null = null;
 let dragLetter = "";
@@ -136,7 +145,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
 </script>
 
 <template>
-  <div ref="root" class="flare-contact-list" :aria-busy="loading" :class="{ 'is-indexed': indexed && groups.length > 1, 'has-selection': chosen.length > 0 }">
+  <div class="flare-contact-list" :aria-busy="loading" :class="{ 'has-selection': chosen.length > 0 }">
     <div v-if="chosen.length" class="flare-contact-list__chosen" role="group" :aria-label="t('contactPicker.selectedCount', { count: chosen.length })">
       <button v-for="person in chosen" :key="person.id" type="button" class="flare-contact-list__chip" :aria-label="t('contactPicker.removeSelection', { name: person.name })" :title="person.name" @click="emit('toggleSelect', person.id)">
         <FlareAvatar :user-id="person.id" :display-name="person.name" :avatar-url="person.avatarUrl" :size="24" />
@@ -146,7 +155,7 @@ defineExpose({ focusFirst, focusLast, focusContact });
     <!-- A directory can be empty for a reason only the host knows — a filter, a permission, an
          invitation to add someone. Without the slot the kit's own line is what everyone gets. -->
     <FlareEmptyState v-if="!items.length && loading" loading :title="t('common.loading')" />
-    <slot v-else-if="!items.length" name="empty">
+    <slot v-else-if="!items.length && !groupMatches.length" name="empty">
       <FlareEmptyState icon="people" :title="t('contact.empty')" />
     </slot>
     <div v-else ref="scroller" class="flare-contact-list__scroll" @keydown="onKeydown">
@@ -166,11 +175,24 @@ defineExpose({ focusFirst, focusLast, focusContact });
           <template v-if="$slots.trailing" #trailing><slot name="trailing" :item="p" /></template>
         </FlareContactItem>
       </div>
+      <div v-if="groupMatches.length" role="group" :aria-labelledby="`${groupIdPrefix}-groups`">
+        <FlareSectionTitle :id="`${groupIdPrefix}-groups`" :title="flareMeAppCopy(locale, 'search.groups')" />
+        <FlareContactItem
+          v-for="g in groupMatches"
+          :key="g.id"
+          :item="{ id: g.id, name: g.name, avatarUrl: g.avatarUrl }"
+          group
+          :data-group-id="g.id"
+          :current="Boolean(activeId) && g.id === activeId"
+          @select="emit('selectGroup', g)"
+        />
+      </div>
     </div>
     <nav
       v-if="indexed && groups.length > 1"
       ref="indexNav"
       class="flare-contact-list__idx"
+      :style="{ insetInlineEnd: `${scrollbarWidth}px` }"
       :aria-label="t('contact.index')"
       @pointerdown="onIndexPointerDown"
       @pointermove="onIndexPointerMove"
@@ -194,33 +216,57 @@ defineExpose({ focusFirst, focusLast, focusContact });
 .flare-contact-list__chip:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 @media (pointer: coarse) { .flare-contact-list__chip::after { content: ""; position: absolute; inset-inline: 0; top: 50%; transform: translateY(-50%); height: var(--flare-size-layout-touch-target); } }
 
-.flare-contact-list.is-indexed .flare-contact-list__scroll { padding-inline-end: var(--flare-size-layout-touch-target-min); box-sizing: border-box; }
 /* A letter heads its rows in the list's own background: a grey band per letter striped a short list. */
+/* The letter heading reads as a section title (`textRole.section`, FlareSectionTitle's inset). */
 .flare-contact-list__head {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-2md) var(--flare-size-spacing-3xs);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--flare-color-text-tertiary);
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: var(--flare-size-spacing-sm) var(--flare-size-layout-control-pad-xmd) 5px;
+  font-size: var(--flare-text-section-font-size);
+  font-weight: var(--flare-text-section-weight);
+  line-height: var(--flare-text-list-row-line-height);
+  color: var(--flare-color-text-secondary);
   background: var(--flare-screen-background, var(--flare-color-bg-primary));
 }
+/* Float above sticky headings, just inside the scroller's content edge. */
 .flare-contact-list__idx {
   position: absolute;
-  inset-inline-end: 0;
+  z-index: 2;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   font-size: var(--flare-size-font-size-2xs);
-  font-weight: 600;
-  color: var(--flare-color-primary-text);
+  font-weight: var(--flare-size-font-weight-medium);
+  color: var(--flare-color-text-secondary);
   touch-action: none;
 }
-.flare-contact-list__idx button { position: relative; display: grid; place-items: center; min-width: var(--flare-size-layout-touch-target-min); min-height: var(--flare-size-layout-touch-target-min); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: var(--flare-size-line-height-tight); cursor: pointer; }
+/* Draw each letter in the row's trailing padding, outside the chevron. */
+.flare-contact-list__idx button {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--flare-size-layout-control-pad-xmd);
+  justify-content: end;
+  place-items: center;
+  min-width: var(--flare-size-layout-touch-target-min);
+  min-height: var(--flare-size-layout-touch-target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: var(--flare-size-line-height-tight);
+  cursor: pointer;
+}
+/* Precise pointers can click the row's chevron beside the letter. */
+@media (pointer: fine) {
+  .flare-contact-list__idx button { min-width: var(--flare-size-layout-control-pad-xmd); }
+}
 .flare-contact-list__idx button:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; border-radius: var(--flare-size-radius-sm); }
 /* A folded letter keeps its button for assistive technology and the keyboard; it shows beside the index while focused. */
 .flare-contact-list__idx button.is-folded:not(:focus-visible) { position: absolute; width: 1px; min-width: 0; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
-.flare-contact-list__idx button.is-folded:focus-visible { position: absolute; inset-inline-end: 100%; background: var(--flare-color-bg-elevated); }
+.flare-contact-list__idx button.is-folded:focus-visible { position: absolute; inset-inline-end: var(--flare-size-layout-touch-target-min); background: var(--flare-color-bg-elevated); }
 </style>

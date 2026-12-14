@@ -20,6 +20,8 @@ import {
 const props = withDefaults(defineProps<{
   activePane?: FlareWorkspacePane;
   hasDetail?: boolean;
+  /** Preserve a content pane's scroll and local state beneath a routed detail. */
+  retainContentUnderDetail?: boolean;
   paneMode?: FlareWorkspacePaneMode;
   detailMode?: FlareWorkspaceDetailPresentation;
   primaryWidth?: number;
@@ -133,7 +135,7 @@ const style = computed(() => ({
 
     <!-- Keep the list mounted beneath a phone detail so query, focus and scroll survive Back. -->
     <aside v-show="primaryVisible" key="primary" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__primary'"><slot name="primary" /></aside>
-    <main v-if="contentVisible" key="content" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__content'"><slot name="content" /></main>
+    <main v-if="contentVisible || (retainContentUnderDetail && detailVisible)" v-show="contentVisible" key="content" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : 'flare-app-layout__content'"><slot name="content" /></main>
     <!-- A routed, inline or overlay detail is the same component. Preserve its
          page stack and draft while its presentation changes with the viewport. -->
     <aside v-if="detailVisible" key="detail" :class="effectivePaneMode === 'singlePane' ? 'flare-app-layout__single' : effectiveDetailMode === 'overlay' ? 'flare-app-layout__detail-overlay' : 'flare-app-layout__detail'"><slot name="detail" /></aside>
@@ -162,10 +164,6 @@ const style = computed(() => ({
 .flare-app-layout__content,
 .flare-app-layout__single { grid-area: content; min-width: 0; min-height: 0; overflow: hidden; }
 .flare-app-layout__detail { grid-area: detail; min-width: 0; min-height: 0; overflow: hidden; border-inline-start: 1px solid var(--flare-color-border-primary); }
-.flare-app-layout[data-appearance="workspace"] > main {
-  --flare-component-chat-window-bg: color-mix(in srgb, var(--flare-color-bg-primary) 58%, var(--flare-color-bg-secondary));
-  background: var(--flare-component-chat-window-bg);
-}
 .flare-app-layout[data-pane-mode="dualPane"] { grid-template-columns: var(--flare-app-primary-width) minmax(0, 1fr); grid-template-areas: "primary content"; }
 .flare-app-layout[data-pane-mode="triplePane"] { grid-template-columns: var(--flare-app-primary-width) minmax(var(--flare-size-layout-chat-min-width), 1fr) var(--flare-app-detail-width); grid-template-areas: "primary content detail"; }
 .flare-app-layout.has-navigation[data-responsive-mode="tablet"] { grid-template-columns: auto var(--flare-app-primary-width) minmax(0, 1fr); grid-template-areas: "navigation primary content"; }

@@ -4,9 +4,26 @@ import 'package:flutter/services.dart';
 import '../models/directory_data.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
+import 'auth_scope.dart';
 import 'flare_hit_slop.dart';
+import 'flare_icon_button.dart' show FlareHeaderIconScope;
 
 enum FlareButtonAppearance { standard, text }
+
+/// Draws the [FlareButton]s under it as an empty or failure state's action
+/// (R3): at least [FlareSizes.componentActionMinWidth] wide, 44 high, 28 side
+/// padding, radius md, 16/500. FlareEmptyState puts its actions under it.
+/// Internal: hidden from the package exports.
+class FlareStateActionScope extends InheritedWidget {
+  const FlareStateActionScope({super.key, required super.child});
+
+  static bool active(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FlareStateActionScope>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(FlareStateActionScope oldWidget) => false;
+}
 
 /// A general-purpose pill action button with five [FlareButtonVariant]s and
 /// three [FlareControlSize]s. Custom-built from Flare tokens (not a Material
@@ -59,6 +76,22 @@ class _FlareButtonState extends State<FlareButton> {
   bool _hovering = false;
   bool _focused = false;
   bool _pressed = false;
+  bool _stateAction = false;
+  bool _auth = false;
+  bool _codeAction = false;
+
+  bool get _authSubmit =>
+      _auth &&
+      widget.block &&
+      widget.variant == FlareButtonVariant.primary &&
+      !_textAction;
+  bool get _textAction => widget.appearance == FlareButtonAppearance.text;
+
+  /// A text key in a page header (`FlareHeaderIconScope`) is the prototype's
+  /// `.link` (R5): 15/500 brand words, 10 side padding, radius md, 44 high on
+  /// a phone with its 20 glyph, 36 high and words only wider.
+  bool _headerLink = false;
+  bool _phone = false;
 
   bool get _off =>
       widget.disabled || widget.loading || widget.onPressed == null;
@@ -74,32 +107,79 @@ class _FlareButtonState extends State<FlareButton> {
     if (_pressed != value) setState(() => _pressed = value);
   }
 
-  double get _height => switch (widget.size) {
-    FlareControlSize.sm => FlareSizes.controlHeightSm,
-    FlareControlSize.md => FlareSizes.controlHeightMd,
-    FlareControlSize.lg => FlareSizes.controlHeightLg,
-  };
+  double get _height => _stateAction
+      ? FlareSizes.controlHeightLg
+      : switch (widget.size) {
+          FlareControlSize.sm => FlareSizes.controlHeightSm,
+          FlareControlSize.md => FlareSizes.controlHeightMd,
+          FlareControlSize.lg => FlareSizes.controlHeightLg,
+        };
 
-  double get _hPad => switch (widget.size) {
-    FlareControlSize.sm => FlareSizes.controlPadXSm,
-    FlareControlSize.md =>
-      widget.variant == FlareButtonVariant.text
-          ? FlareSizes.spacingSm
-          : FlareSizes.controlPadXMd,
-    FlareControlSize.lg => FlareSizes.controlPadXLg,
-  };
+  double get _hPad => _stateAction
+      ? FlareSizes.spacingXl + FlareSizes.spacingSm
+      : switch (widget.size) {
+          FlareControlSize.sm => FlareSizes.controlPadXSm,
+          FlareControlSize.md =>
+            widget.variant == FlareButtonVariant.text
+                ? FlareSizes.spacingSm
+                : FlareSizes.controlPadXMd,
+          FlareControlSize.lg => FlareSizes.controlPadXLg,
+        };
 
-  double get _fontSize => switch (widget.size) {
-    FlareControlSize.sm => FlareSizes.fontSizeMd,
-    FlareControlSize.md => FlareSizes.fontSizeLg,
-    FlareControlSize.lg => FlareSizes.fontSizeXl,
-  };
+  double get _fontSize => _authSubmit
+      ? FlareAuthScope.inputSize
+      : _codeAction
+      ? FlareSizes.fontSizeLg
+      : _headerLink || _auth && _textAction
+      ? FlareSizes.fontSizeXl
+      : _stateAction
+      ? FlareSizes.fontSize2xl
+      : switch (widget.size) {
+          FlareControlSize.sm => FlareSizes.fontSizeMd,
+          FlareControlSize.md => FlareSizes.fontSizeLg,
+          FlareControlSize.lg => FlareSizes.fontSizeXl,
+        };
+
+  FontWeight get _weight =>
+      _stateAction || _headerLink ? FontWeight.w500 : FontWeight.w600;
 
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
+    _stateAction = FlareStateActionScope.active(context);
+    _phone = FlareHeaderIconScope.phoneWidth(context);
+    _headerLink =
+        widget.appearance == FlareButtonAppearance.text &&
+        FlareHeaderIconScope.maybeOf(context) != null;
+    _auth = FlareAuthScope.maybeOf(context) != null;
+    _codeAction = _auth && FlareAuthInputAction.active(context);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final focusTint =
+        _textAction &&
+        (widget.label != null || widget.child != null) &&
+        _focused &&
+        !_off;
+    final focusBorder =
+        _focused &&
+        !_off &&
+        (_auth || !focusTint || MediaQuery.highContrastOf(context));
+    final (background, foreground, border) = _colors(colors);
+    final row = _content(foreground, focusTint, reduceMotion);
+    final target = _target(
+      row,
+      reduceMotion: reduceMotion,
+      background: focusTint ? foreground.withValues(alpha: .1) : background,
+      border: focusBorder ? colors.borderSelected : border,
+      focusBorder: focusBorder,
+    );
+    return _activation(target);
+  }
+
+  (Color, Color, Color) _colors(FlareColors colors) {
     final off = _off;
+    if (_authSubmit && off && !widget.loading) {
+      return (colors.authDisabled, colors.authOnDisabled, Colors.transparent);
+    }
     final hover = _hovering && !off;
     // §12.10: pressed takes the pressed colour (primaryActive, errorActive;
     // bgHover for the quieter keys) over the hover one.
@@ -159,11 +239,7 @@ class _FlareButtonState extends State<FlareButton> {
             : colors.textSecondary;
     }
 
-    final textAction = widget.appearance == FlareButtonAppearance.text;
-    final labelledTextAction =
-        textAction && (widget.label != null || widget.child != null);
-    final focusTint = labelledTextAction && _focused && !off;
-    if (textAction) {
+    if (_textAction) {
       background = Colors.transparent;
       borderColor = Colors.transparent;
       foreground = switch (widget.variant) {
@@ -175,64 +251,69 @@ class _FlareButtonState extends State<FlareButton> {
       };
     }
 
-    if (focusTint) background = foreground.withValues(alpha: 0.1);
-    final focusBorder =
-        _focused &&
-        !off &&
-        (!labelledTextAction ||
-            (MediaQuery.maybeOf(context)?.highContrast ?? false));
+    return (background, foreground, borderColor);
+  }
 
-    Widget label;
-    if (widget.child != null) {
-      label = DefaultTextStyle.merge(
-        style: TextStyle(
-          color: foreground,
-          fontSize: _fontSize,
-          fontWeight: focusTint ? FontWeight.w700 : FontWeight.w600,
-          decoration: textAction ? TextDecoration.none : null,
-        ),
-        child: IconTheme.merge(
-          data: IconThemeData(color: foreground),
-          child: widget.child!,
-        ),
-      );
-    } else {
-      label = Text(
-        widget.label ?? '',
-        style: TextStyle(
-          color: foreground,
-          fontSize: _fontSize,
-          fontWeight: focusTint ? FontWeight.w700 : FontWeight.w600,
-          decoration: textAction ? TextDecoration.none : null,
-        ),
-      );
-    }
-
+  Widget _content(Color foreground, bool focusTint, bool reduceMotion) {
+    final icon = _headerLink && !_phone ? null : widget.icon;
+    final style = TextStyle(
+      color: foreground,
+      fontSize: _fontSize,
+      height: _auth ? 1.4 : null,
+      letterSpacing: _auth ? 0 : null,
+      fontWeight: focusTint ? FontWeight.w700 : _weight,
+      decoration: _textAction ? TextDecoration.none : null,
+    );
+    final label = widget.child == null
+        ? Text(widget.label ?? '', style: style)
+        : DefaultTextStyle.merge(
+            style: style,
+            child: IconTheme.merge(
+              data: IconThemeData(color: foreground),
+              child: widget.child!,
+            ),
+          );
     // Both inline and block labels respect a bounded parent's width. Loose flex
     // also retains intrinsic sizing inside an unconstrained inline Row.
-    final row = Row(
+    return Row(
       mainAxisSize: widget.block ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (widget.loading)
           SizedBox.square(
             dimension: FlareSizes.iconSizeSm,
-            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
+            child: ExcludeSemantics(
+              child: CircularProgressIndicator(
+                value: reduceMotion ? .75 : null,
+                strokeWidth: 2,
+                color: foreground,
+              ),
+            ),
           )
-        else if (widget.icon != null)
+        else if (icon != null)
           Icon(
-            flareIconGlyph(widget.icon!),
-            size: _fontSize + 4,
+            flareIconGlyph(icon),
+            size: _headerLink ? FlareSizes.iconSizeMd : _fontSize + 4,
             color: foreground,
           ),
-        if ((widget.loading || widget.icon != null) &&
+        if ((widget.loading || icon != null) &&
             (widget.label != null || widget.child != null))
-          const SizedBox(width: FlareSizes.spacing2xs),
+          SizedBox(width: _headerLink ? 7 : FlareSizes.spacing2xs),
         if (widget.label != null || widget.child != null)
           Flexible(child: label),
       ],
     );
+  }
 
+  Widget _target(
+    Widget row, {
+    required bool reduceMotion,
+    required Color background,
+    required Color border,
+    required bool focusBorder,
+  }) {
+    final off = _off;
+    final pressed = _pressed && !off;
     final target = GestureDetector(
       onTap: off ? null : widget.onPressed,
       onTapDown: off ? null : (_) => _press(true),
@@ -247,39 +328,60 @@ class _FlareButtonState extends State<FlareButton> {
         child: AnimatedContainer(
           duration: reduceMotion ? Duration.zero : FlareMotion.fast,
           constraints: BoxConstraints(
-            minHeight: widget.appearance == FlareButtonAppearance.text
+            minHeight: _authSubmit
+                ? FlareAuthScope.controlHeight
+                : _headerLink
+                ? (_phone
+                      ? FlareSizes.touchTargetMin
+                      : FlareSizes.controlHeightMd)
+                : widget.appearance == FlareButtonAppearance.text
                 ? FlareSizes.touchTarget
                 : _height,
-            minWidth: widget.appearance == FlareButtonAppearance.text
+            minWidth: _codeAction
+                ? 90
+                : _headerLink
+                ? 0
+                : widget.appearance == FlareButtonAppearance.text
                 ? FlareSizes.touchTarget
+                : _stateAction
+                ? FlareSizes.componentActionMinWidth
                 : 0,
           ),
           padding:
               widget.contentPadding ??
               EdgeInsets.symmetric(
-                horizontal: widget.appearance == FlareButtonAppearance.text
+                horizontal: _headerLink || _codeAction
+                    ? FlareSizes.spacing2sm
+                    : _auth && _textAction
+                    ? 5
+                    : _textAction
                     ? 0
                     : _hPad,
-                vertical: FlareSizes.spacing2xs,
+                vertical: _authSubmit ? 11 : FlareSizes.spacing2xs,
               ),
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-            border: Border.all(
-              color: focusBorder ? colors.borderSelected : borderColor,
-              width: focusBorder ? 2 : 1,
-            ),
+            borderRadius: _authSubmit
+                ? BorderRadius.circular(FlareSizes.radiusCard)
+                : !_stateAction && !_headerLink
+                ? BorderRadius.circular(FlareSizes.radiusLg)
+                : BorderRadius.circular(FlareSizes.radiusMd),
+            border: Border.all(color: border, width: focusBorder ? 2 : 1),
           ),
           child: row,
         ),
       ),
     );
-    final sized = widget.block
+    return widget.block
         ? SizedBox(width: double.infinity, child: target)
         : target;
+  }
 
+  Widget _activation(Widget sized) {
+    final off = _off;
     return Semantics(
       button: true,
+      liveRegion: _auth && widget.loading,
       enabled: !off,
       child: FocusableActionDetector(
         enabled: !off,
@@ -297,7 +399,7 @@ class _FlareButtonState extends State<FlareButton> {
           ),
         },
         child: Opacity(
-          opacity: widget.disabled || widget.onPressed == null
+          opacity: !_authSubmit && (widget.disabled || widget.onPressed == null)
               ? FlareOpacity.disabled
               : 1,
           child: MouseRegion(

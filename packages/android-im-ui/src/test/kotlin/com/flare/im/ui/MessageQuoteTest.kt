@@ -18,7 +18,7 @@ class MessageQuoteTest {
 
     /** The rows the list lays a thread out as — what the id lookup is built from. */
     private fun rowsOf(messages: List<FlareMessageData>): List<MessageTimelineRow> =
-        messageTimelineRows(messages, currentUserId = "me", unreadFromId = null, zone = zone) { "那天" }
+        messageTimelineRows(messages, unreadFromId = null, zone = zone) { "那天" }
 
     @Test fun theQuoteLocatesOnlyWithAnIdAHandlerAndNoMultiSelect() {
         assertEquals("m1", messageQuoteLocateId(quote, hasOnLocate = true, multiSelectMode = false))

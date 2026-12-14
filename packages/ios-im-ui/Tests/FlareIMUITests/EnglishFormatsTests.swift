@@ -59,6 +59,7 @@ final class EnglishFormatsTests: XCTestCase {
         case "conversationHeaderIdentityLabel": return s.conversationHeaderIdentityLabel(a.text(0), a.text(1))
         case "momentAudienceSheetSelected": return s.momentAudienceSheetSelected(a.int(0))
         case "announcementReadBarReadCount": return s.announcementReadBarReadCount(a.int(0), a.int(1))
+        case "groupDetailInviteConfirm": return s.groupDetailInviteConfirm(a.int(0))
         case "imagePreviewPosition": return s.imagePreviewPosition(a.int(0), a.int(1))
         case "voiceSeconds": return s.voiceSeconds(a.int(0))
         case "ratingStar": return s.ratingStar(a.int(0))

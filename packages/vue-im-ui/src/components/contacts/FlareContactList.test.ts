@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import FlareContactItem from "./FlareContactItem.vue";
 import FlareContactList from "./FlareContactList.vue";
@@ -122,7 +122,7 @@ describe("FlareContactList selection", () => {
     });
     const box = wrapper.get("[role=checkbox]");
     expect(box.attributes("aria-checked")).toBe("true");
-    await wrapper.get(".flare-contact-item__sig").trigger("click");
+    await wrapper.get(".flare-contact-item__name").trigger("click");
     expect(wrapper.emitted("toggleSelect")).toEqual([[]]);
     expect(wrapper.emitted("select")).toBeUndefined();
     wrapper.unmount();
@@ -161,6 +161,35 @@ describe("FlareContactList index", () => {
     await buttons[2].trigger("click");
     expect(scrolled).toHaveBeenCalledTimes(1);
     page.unmount();
+  });
+
+  it("keeps the index inside the list content when a classic scrollbar appears or disappears", async () => {
+    let resize!: () => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private notify: () => void) {}
+      observe(el: Element) {
+        if (el.matches(".flare-contact-list__scroll")) resize = this.notify;
+      }
+      disconnect() {}
+    });
+    const wrapper = mount(FlareContactList, { props: { items: [] } });
+    try {
+      await wrapper.setProps({ items: contacts });
+      const list = wrapper.get(".flare-contact-list__scroll").element;
+      const index = wrapper.get<HTMLElement>(".flare-contact-list__idx").element;
+      let width = 308;
+      Object.defineProperties(list, { offsetWidth: { value: 319 }, clientWidth: { get: () => width } });
+      resize();
+      await nextTick();
+      expect(index.style.insetInlineEnd).toBe("11px");
+      width = 319;
+      resize();
+      await nextTick();
+      expect(index.style.insetInlineEnd).toBe("0px");
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
   });
 
   // P4-7: a drag over the index reaches every letter, the folded ones included.
@@ -248,4 +277,21 @@ it("keeps selected identities visible across filtered and empty pages, removing 
   await wrapper.setProps({ selectedIds: ["ivy"] });
   expect(wrapper.findAll(".flare-contact-list__chip").map(el => el.attributes("aria-label"))).toEqual(["移除已选成员 Ivy"]);
   wrapper.unmount();
+});
+
+describe("FlareContactList group matches", () => {
+  it("lists the matching groups under the friends with a 群聊 heading and reports the chosen one", async () => {
+    const group = { id: "g1", name: "Design Club", memberCount: 3 };
+    const wrapper = mount(FlareContactList, {
+      props: { items: [], indexed: false, groupMatches: [group], onSelect: () => {} },
+      attachTo: document.body,
+    });
+    expect(wrapper.get(".flare-section-title").text()).toBe("群聊");
+    const row = wrapper.get("[data-group-id='g1']");
+    expect(row.getComponent({ name: "FlareAvatar" }).props("group")).toBe(true);
+    await row.get("button").trigger("click");
+    expect(wrapper.emitted("selectGroup")).toEqual([[group]]);
+    expect(wrapper.emitted("select")).toBeUndefined();
+    wrapper.unmount();
+  });
 });

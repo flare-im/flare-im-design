@@ -1,5 +1,21 @@
 import SwiftUI
 
+/// One point along the edge of a pane, header or menu.
+struct FlareHairline: View {
+    let axis: Axis
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    init(_ axis: Axis = .horizontal) { self.axis = axis }
+
+    var body: some View {
+        FlareColors.of(scheme, brand: brand).borderPrimary
+            .frame(width: axis == .vertical ? 1 : nil, height: axis == .horizontal ? 1 : nil)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Which pane shows when collapsed to a single column. Spec union for ResponsiveLayout.
 public enum FlarePane: Sendable { case list, chat, detail }
 
@@ -42,14 +58,14 @@ public struct ResponsiveLayoutView: View {
             Group {
                 if paneMode == .triplePane, let detail {
                     HStack(spacing: 0) {
-                        list.frame(width: listWidth).overlay(alignment: .trailing) { Divider() }
+                        list.frame(width: listWidth).overlay(alignment: .trailing) { FlareHairline(.vertical) }
                         chat.frame(maxWidth: .infinity)
-                        Divider()
+                        FlareHairline(.vertical)
                         detail.frame(width: detailWidth)
                     }
                 } else if paneMode == .dualPane {
                     HStack(spacing: 0) {
-                        list.frame(width: listWidth).overlay(alignment: .trailing) { Divider() }
+                        list.frame(width: listWidth).overlay(alignment: .trailing) { FlareHairline(.vertical) }
                         if activePane == .detail, let detail { detail.frame(maxWidth: .infinity) }
                         else { chat.frame(maxWidth: .infinity) }
                     }
@@ -85,7 +101,7 @@ public struct ResponsiveLayoutView: View {
                     Spacer()
                 }
                 .padding(FlareSizes.spacingSm)
-                .overlay(Divider(), alignment: .bottom) }
+                .overlay(FlareHairline(), alignment: .bottom) }
                 if activePane == .detail, let detail { detail } else { chat }
             }
         }

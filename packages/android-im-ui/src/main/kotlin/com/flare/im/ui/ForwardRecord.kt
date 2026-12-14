@@ -174,7 +174,7 @@ internal fun ForwardRecordMessage(
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 view.more?.let { Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp) }
-                Box(Modifier.fillMaxWidth().padding(top = FlareSizes.spacingXs).height(1.dp).background(colors.borderSecondary))
+                Box(Modifier.fillMaxWidth().padding(top = FlareSizes.spacingXs).height(1.dp).background(colors.borderPrimary))
                 Text(view.hint, color = colors.textTertiary, fontSize = FlareSizes.fontSizeXs.value.sp)
             }
         }

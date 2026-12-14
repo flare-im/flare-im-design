@@ -81,8 +81,10 @@ public func flareMomentAudienceApplies(_ visibility: FlareMomentVisibility) -> B
 public struct FlareDetailExtraAction: Identifiable, Sendable {
     public let id: String
     public let label: String
+    /// Semantic icon for the leading column of a group detail row.
+    public let icon: String?
     public let danger: Bool
-    public init(id: String, label: String, danger: Bool = false) {
-        self.id = id; self.label = label; self.danger = danger
+    public init(id: String, label: String, icon: String? = nil, danger: Bool = false) {
+        self.id = id; self.label = label; self.icon = icon; self.danger = danger
     }
 }

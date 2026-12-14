@@ -3,7 +3,6 @@ package com.flare.im.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,7 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -53,14 +53,8 @@ import androidx.compose.ui.unit.sp
  * keyboard raised by the search field. Under an unbounded host (inside a vertical scroll) the list is simply
  * 300 dp tall.
  *
- * On a kit overlay (sheet, modal, drawer) the overlay supplies the surface and closes on its scrim and back, so
- * the picker drops its own card, fixed width and close control; standalone it is a 340 dp card.
- *
- * A host that sends from the picker (Vue `ForwardPicker` in a busy `FlareFormSheet`) names it with [title], holds
- * the selection ([selectedIds] with [onSelectionChange]) so a partial failure can keep only the targets that failed,
- * marks it [busy] while sending (Send spins, the rows and the search are locked) and shows what failed in [error].
- * With [cancelLabel] the footer is the form sheet's two equal keys — [cancelLabel] (closes; locked while busy) and
- * [confirmLabel] (发送（N）, off with nothing picked) — instead of the picked count beside 发送.
+ * The overlay supplies the available width. The picker owns its title, close key, count and send key.
+ * A controlled selection lets the host retain only failed targets for retry.
  */
 @Composable
 fun ForwardPicker(
@@ -75,7 +69,6 @@ fun ForwardPicker(
     busy: Boolean = false,
     error: String? = null,
     confirmLabel: String? = null,
-    cancelLabel: String? = null,
 ) {
     val colors = flareColors()
     var query by remember { mutableStateOf("") }
@@ -87,15 +80,15 @@ fun ForwardPicker(
     }
     fun toggle(id: String) {
         if (busy) return
-        val next = if (!multiple) listOf(id) else if (id in selected) selected - id else selected + id
+        val next = if (id in selected) selected - id else if (multiple) selected + id else listOf(id)
         if (selectedIds == null) { own.clear(); own.addAll(next) }
         onSelectionChange?.invoke(next)
     }
 
     val onOverlay = LocalFlareOverlaySurface.current != null
     BoxWithConstraints(
-        if (onOverlay) Modifier.fillMaxWidth()
-        else Modifier.width(340.dp).clip(RoundedCornerShape(FlareSizes.radiusXl))
+        (if (onOverlay) Modifier.fillMaxWidth() else Modifier.width(340.dp))
+            .clip(RoundedCornerShape(FlareSizes.radiusXl))
             .background(colors.bgPrimary)
             .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusXl)),
     ) {
@@ -104,26 +97,27 @@ fun ForwardPicker(
         val bounded = constraints.hasBoundedHeight
         Column(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingMd, top = FlareSizes.spacing2md, bottom = FlareSizes.spacingSm),
+                Modifier.fillMaxWidth().padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingSm, top = FlareSizes.spacingLg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(title ?: flareStrings().forwardTo, color = colors.textPrimary, fontWeight = FontWeight.SemiBold,
-                    fontSize = FlareSizes.fontSizeXl.value.sp)
-                Spacer(Modifier.weight(1f))
-                if (dismissible && !onOverlay) {
-                    Icon(Icons.Outlined.Close, contentDescription = flareStrings().close, tint = colors.textTertiary,
-                        modifier = Modifier.size(18.dp).clickable { onClose?.invoke() })
+                    modifier = Modifier.weight(1f), fontSize = FlareSizes.fontSize2xl)
+                if (dismissible) {
+                    FlareIconControl(flareStrings().close, onClick = onClose, enabled = !busy, minSize = FlareSizes.touchTargetMin) {
+                        FlareIcon("close", size = 18.dp, tint = colors.textTertiary)
+                    }
                 }
             }
             // search
             Row(
-                Modifier.padding(horizontal = FlareSizes.spacingMd).fillMaxWidth()
+                Modifier.padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, top = FlareSizes.spacingMd)
+                    .fillMaxWidth().height(38.dp)
                     .clip(RoundedCornerShape(FlareSizes.radiusLg)).background(colors.bgSecondary)
-                    .padding(horizontal = FlareSizes.spacing2sm, vertical = FlareSizes.spacingSm),
+                    .padding(horizontal = FlareSizes.spacing2sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(FlareSizes.iconSizeSm))
-                Spacer(Modifier.width(FlareSizes.spacingSm))
+                Icon(Icons.Outlined.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(17.dp))
+                Spacer(Modifier.width(FlareSizes.spacing2xs))
                 BasicTextField(
                     value = query, onValueChange = { query = it }, singleLine = true, enabled = !busy,
                     textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg),
@@ -135,34 +129,34 @@ fun ForwardPicker(
                     },
                 )
             }
+            Spacer(Modifier.height(FlareSizes.spacingSm))
             Column(
                 Modifier.then(if (bounded) Modifier.weight(1f, fill = false) else Modifier)
-                    .heightIn(max = 300.dp).verticalScroll(rememberScrollState())
-                    .padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
+                    .heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
             ) {
                 filtered.forEach { tgt ->
                     val on = selected.contains(tgt.id)
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(FlareSizes.radiusLg))
-                            .background(if (on) colors.bgSelected else Color.Transparent)
-                            .clickable(enabled = !busy) { toggle(tgt.id) }.padding(horizontal = FlareSizes.spacingSm, vertical = 7.dp),
+                        Modifier.fillMaxWidth().background(if (on) colors.bgSelected else Color.Transparent)
+                            .clickable(enabled = !busy) { toggle(tgt.id) }.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             Modifier.size(20.dp).clip(CircleShape)
                                 .background(if (on) colors.primary else Color.Transparent)
-                                .border(1.5.dp, if (on) colors.primary else colors.borderHover, CircleShape),
+                                .border(1.dp, if (on) colors.primary else colors.borderHover, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (on) Icon(Icons.Outlined.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
                         }
-                        Spacer(Modifier.width(FlareSizes.spacing2sm))
-                        Avatar(userId = tgt.id, displayName = tgt.name, size = 38.dp)
-                        Spacer(Modifier.width(FlareSizes.spacing2sm))
+                        Spacer(Modifier.width(FlareSizes.spacingMd))
+                        Avatar(userId = tgt.id, displayName = tgt.name, avatarUrl = tgt.avatarUrl, size = 38.dp)
+                        Spacer(Modifier.width(FlareSizes.spacingMd))
                         Column(Modifier.weight(1f)) {
-                            Text(tgt.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp,
+                            Text(tgt.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.Medium,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            tgt.subtitle?.let {
+                            tgt.subtitle?.takeIf(String::isNotEmpty)?.let {
+                                Spacer(Modifier.height(2.dp))
                                 Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -179,39 +173,27 @@ fun ForwardPicker(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingXs))
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
-            if (cancelLabel != null) Row(
-                Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingMd),
-                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm),
-            ) {
-                Box(Modifier.weight(1f)) {
-                    Button(label = cancelLabel, variant = FlareButtonVariant.Secondary, disabled = busy, block = true, onClick = { onClose?.invoke() })
-                }
-                Box(Modifier.weight(1f)) {
-                    Button(
-                        label = confirmLabel ?: flareStrings().send, disabled = selected.isEmpty(), loading = busy, block = true,
-                        onClick = { if (!busy) onConfirm?.invoke(selected.toList()) },
-                    )
-                }
-            } else Row(
-                Modifier.fillMaxWidth().padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, top = FlareSizes.spacing2sm, bottom = FlareSizes.spacing2md),
+            Row(
+                Modifier.fillMaxWidth().padding(FlareSizes.spacingMd),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(flareStrings().selectedCount(selected.size), color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd.value.sp)
-                Spacer(Modifier.weight(1f))
+                Text(flareStrings().selectedCount(selected.size), color = colors.textSecondary,
+                    fontSize = FlareSizes.fontSizeSm, modifier = Modifier.weight(1f))
                 val enabled = selected.isNotEmpty() && !busy
-                Box(
-                    Modifier.height(36.dp).clip(RoundedCornerShape(FlareSizes.radiusLg))
-                        .background(
-                            if (enabled) Brush.linearGradient(listOf(colors.primary, colors.primaryActive))
-                            else Brush.linearGradient(listOf(colors.bgSecondary, colors.bgSecondary)),
-                        )
-                        .then(if (enabled) Modifier.clickable { onConfirm?.invoke(selected.toList()) } else Modifier)
+                Row(
+                    Modifier.height(FlareSizes.controlHeightMd)
+                        .alpha(if (selected.isEmpty()) 0.4f else 1f)
+                        .clip(RoundedCornerShape(FlareSizes.radiusLg))
+                        .background(Brush.linearGradient(listOf(colors.primary, colors.primary.copy(alpha = 0.82f))))
+                        .clickable(enabled = enabled, role = Role.Button) { onConfirm?.invoke(selected.toList()) }
                         .padding(horizontal = FlareSizes.spacingXl),
-                    contentAlignment = Alignment.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (busy) BusySpinner(FlareSizes.iconSizeMd, colors.primaryText, flareStrings().loading)
-                    else Text(flareStrings().send, color = if (enabled) Color.White else colors.textTertiary,
-                        fontWeight = FontWeight.Medium, fontSize = FlareSizes.fontSizeMd.value.sp)
+                    if (busy) BusySpinner(15.dp, Color.White, flareStrings().loading)
+                    else FlareIcon("send", size = 15.dp, tint = Color.White)
+                    Spacer(Modifier.width(FlareSizes.spacing2xs))
+                    Text(confirmLabel ?: flareStrings().send, color = Color.White,
+                        fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSizeLg)
                 }
             }
         }

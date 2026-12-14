@@ -1,12 +1,13 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
 
 /** Switch to full-width rows when the scaled service label is as tall as its icon. */
 internal fun stackMeServices(labelSize: Dp): Boolean = labelSize >= FlareSizes.iconSizeLg
@@ -32,18 +34,40 @@ internal fun MeServicesPanel(
 ) {
     val stacked = stackMeServices(with(LocalDensity.current) { FlareSizes.fontSizeLg.toDp() })
     if (services.heading) MeServicesHeader(services.all, stacked, onEntry)
-    FlareGroupedCard {
-        if (stacked || !services.heading) {
-            services.items.forEachIndexed { index, item ->
-                if (index > 0) FlareGroupedCardDivider()
-                SettingsRow(item, onSelect = onEntry, current = item.key == current)
-            }
-        } else {
-            Row(Modifier.fillMaxWidth()) {
-                services.items.forEach { item ->
-                    MeServiceTile(item, item.key == current, onEntry, Modifier.weight(1f))
-                }
-            }
+    ServiceTiles(services.items, current, onEntry, stacked || !services.heading)
+}
+
+/** Service center reuses the same ordering, tile colors and accessibility layout as the Me preview. */
+@Composable
+fun ServiceDirectory(services: List<SettingsItem>, frequent: FlareMeServices?, permissions: SettingsItem?, onSelect: (SettingsItem) -> Unit) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        if (frequent != null) {
+            SettingsHeading(LocalFlareAppStrings.current.meFrequentServices)
+            val stacked = stackMeServices(with(LocalDensity.current) { FlareSizes.fontSizeLg.toDp() })
+            ServiceTiles(frequent.items, null, onSelect, stacked)
+        }
+        services.forEach { item -> SettingsRow(item.withServiceTile(), onSelect = onSelect) }
+        if (permissions != null) {
+            SettingsBand()
+            SettingsRow(permissions.withServiceTile(), onSelect = onSelect)
+        }
+    }
+}
+
+internal fun SettingsItem.withServiceTile(): SettingsItem {
+    val name = icon ?: FLARE_ICON_FALLBACK
+    return copy(icon = name, tile = tile ?: flareTileTone(name))
+}
+
+@Composable
+private fun ServiceTiles(items: List<SettingsItem>, current: String?, onEntry: ((SettingsItem) -> Unit)?, stacked: Boolean) {
+    if (stacked) {
+        items.forEach { item -> SettingsRow(item.withServiceTile(), onSelect = onEntry, current = item.key == current) }
+    } else {
+        Row(Modifier.fillMaxWidth().padding(bottom = FlareSizes.spacingSm)) {
+            val shown = items.take(3)
+            shown.forEach { item -> MeServiceTile(item, item.key == current, onEntry, Modifier.weight(1f)) }
+            repeat(3 - shown.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
@@ -54,8 +78,8 @@ private fun MeServicesHeader(all: Boolean, stacked: Boolean, onEntry: ((Settings
     val colors = flareColors()
     val title: @Composable (Modifier) -> Unit = { modifier ->
         Text(
-            app.meServicesHeading, fontWeight = FontWeight.Medium,
-            color = colors.textSecondary, fontSize = FlareSizes.fontSizeMd,
+            app.meServicesHeading, fontWeight = FlareTextRoles.Section.fontWeight,
+            color = colors.textSecondary, fontSize = FlareTextRoles.Section.fontSize,
             modifier = modifier.semantics { heading() },
         )
     }
@@ -63,16 +87,17 @@ private fun MeServicesHeader(all: Boolean, stacked: Boolean, onEntry: ((Settings
         if (all) {
             val entry = SettingsItem(FlareMePage.ALL_SERVICES, app.meAllServices)
             Button(
-                appearance = FlareButtonAppearance.Text,
+                appearance = FlareButtonAppearance.Text, variant = FlareButtonVariant.Text,
+                size = FlareControlSize.Sm, maintainTouchTarget = true,
                 disabled = onEntry == null,
                 onClick = { onEntry?.invoke(entry) },
             ) {
-                Text(entry.label, color = colors.primaryText, fontSize = FlareSizes.fontSizeMd)
-                FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = colors.primaryText)
+                Text(entry.label, color = colors.primaryText, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.Normal)
+                FlareIcon("chevron-right", size = FlareSizes.iconSizeXs, tint = colors.primaryText)
             }
         }
     }
-    val bounds = Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingLg)
+    val bounds = Modifier.fillMaxWidth().padding(horizontal = pageInset)
     if (stacked) {
         Column(bounds.padding(top = FlareSizes.spacingMd)) {
             title(Modifier)
@@ -96,18 +121,21 @@ private fun MeServiceTile(
     val colors = flareColors()
     val active = if (current) Modifier.background(colors.bgSelected).semantics { selected = true } else Modifier
     Column(
-        modifier.heightIn(min = FlareSizes.touchTarget).then(active).navigationFocusRing()
+        modifier.then(active).navigationFocusRing()
             .clickable(enabled = onEntry != null, role = Role.Button) { onEntry?.invoke(item) }
-            .padding(vertical = FlareSizes.spacingMd, horizontal = FlareSizes.spacingXs),
+            .padding(vertical = FlareSizes.spacing2xs, horizontal = FlareSizes.spacingXs),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs, Alignment.CenterVertically),
     ) {
-        FlareIcon(item.icon ?: FLARE_ICON_FALLBACK, size = FlareSizes.iconSizeLg, tint = colors.primaryText)
+        FlareIconTile(item.icon ?: FLARE_ICON_FALLBACK, size = FlareSizes.componentQuickTileSize, glyphSize = FlareSizes.iconSizeLg)
         Text(
             item.label, color = if (current) colors.primaryText else colors.textPrimary,
             fontWeight = if (current) FontWeight.SemiBold else null,
             fontSize = FlareSizes.fontSizeLg, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = FlareSizes.fontSizeLg * FlareSizes.lineHeightNormal,
+            modifier = Modifier.padding(top = FlareSizes.spacingSm),
         )
-        settingsRowTag(item)?.let { PluginBadgeTag(PluginBadge(it, PluginTone.Warning)) }
+        settingsRowTag(item)?.let {
+            Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeXs, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

@@ -67,8 +67,7 @@ for (const mode of ["light", "dark"] as const) {
         }, zoom);
         expect(actualZoom).toBeCloseTo(zoom, 3);
         await expect.poll(() => page.evaluate(() => devicePixelRatio)).toBeCloseTo(zoom, 3);
-        // One flat surface at every zoom (composer-studio.css): the bar's top hairline is the only edge, the
-        // field draws none, and focusing the field changes nothing on the surface (the caret is its indicator).
+        // Pointer focus changes only the bar's top border colour, including at fractional zoom.
         const surface = focused.locator('[data-flare-surface-owner="composer"]');
         const read = () => surface.evaluate((node) => {
           const style = getComputedStyle(node);
@@ -77,7 +76,6 @@ for (const mode of ["light", "dark"] as const) {
           const toolbar = node.querySelector(".composer-toolbar")!.getBoundingClientRect();
           return {
             hairline: Number.parseFloat(bar.borderTopWidth),
-            barColor: bar.borderTopColor,
             widths: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
             radius: style.borderRadius,
             focus: style.boxShadow,
@@ -86,11 +84,13 @@ for (const mode of ["light", "dark"] as const) {
             noHorizontalOverflow: node.scrollWidth <= node.clientWidth + 1,
           };
         });
+        const bar = focused.locator(".composer");
         await page.locator('[data-composer-state="default"] textarea').focus();
-        await surface.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
+        await expect(bar).toHaveCSS("border-top-color", mode === "light" ? "rgb(232, 233, 237)" : "rgba(255, 255, 255, 0.1)");
         const unfocused = await read();
-        await focused.locator("textarea").focus();
-        await surface.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
+        await focused.locator("textarea").click();
+        await expect(focused.locator("textarea")).toBeFocused();
+        await expect(bar).toHaveCSS("border-top-color", mode === "light" ? "rgb(201, 205, 215)" : "rgba(255, 255, 255, 0.16)");
         const geometry = await read();
         expect(geometry.hairline).toBeGreaterThan(0);
         expect(new Set(geometry.widths)).toEqual(new Set(["0px"]));

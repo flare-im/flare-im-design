@@ -189,7 +189,7 @@ title: 数据类型
 
 > 当前登录用户的资料。
 
-**被使用于：**[ProfilePanel](/components/profile-panel) · [ProfileEditor](/components/profile-editor)
+**被使用于：**[ProfilePanel](/components/profile-panel) · [ProfileOverview](/components/profile-overview) · [ProfileEditor](/components/profile-editor)
 
 | 名称 | 类型 | 必填 | 说明 |
 |---|---|:---:|---|
@@ -205,7 +205,7 @@ title: 数据类型
 
 > 设置分组中的一行。
 
-**被使用于：**[ProfilePanel](/components/profile-panel) · [SettingsRow](/components/settings-row)
+**被使用于：**[ProfilePanel](/components/profile-panel) · [QuickTiles](/components/quick-tiles) · [SettingsRow](/components/settings-row)
 
 | 名称 | 类型 | 必填 | 说明 |
 |---|---|:---:|---|
@@ -242,7 +242,7 @@ title: 数据类型
 
 > 包自有的会话行视图状态（不耦合运行时）。
 
-**被使用于：**[ConversationList](/components/conversation-list) · [ConversationRow](/components/conversation-row)
+**被使用于：**[ConversationList](/components/conversation-list) · [ConversationRow](/components/conversation-row) · [GlobalSearchPanel](/components/global-search-panel)
 
 | 名称 | 类型 | 必填 | 说明 |
 |---|---|:---:|---|
@@ -950,13 +950,13 @@ title: 数据类型
 | `icon` | `string` |  | Kit 图标名；不认识的回落到 plugin。 |
 | `title` | `string` |  | 插件项标题。 |
 | `order` | `number` |  | SDK 的排序键；Kit 保持给定顺序、不重排。 |
-| `upgrade` | `{ minBuild?: number } \| null` |  | SDK 的升级占位：当前构建还打不开该插件页面（已知时 `minBuild` 是第一个能打开的构建号）。flareMeMenuSections 保留这一行并加上 pluginUpgradeBadge 标签；宿主点击时打开升级提示。 |
+| `upgrade` | `{ minBuild?: number } \| null` |  | SDK 的升级占位：当前构建还打不开该插件页面（已知时 `minBuild` 是第一个能打开的构建号）。flareMePage 保留这一行并加上 pluginUpgradeBadge 标签；宿主点击时打开升级提示。 |
 
 ### MeMenu {#me-menu}
 
 `FlareMeMenu`
 
-> IM SDK features.meMenu 的结果；flareMeMenuSections(menu, labels, summaries) 把它变成 SettingsList 的分组（spec/me-menu-vectors.json）。
+> IM SDK features.meMenu 的结果；flareMePage(menu, labels, summaries, locale) 把它变成「我」页的服务、本人记录和设置（spec/me-page-vectors.json）。
 
 **原生符号：**
 
@@ -1193,15 +1193,13 @@ title: 数据类型
 
 ## 枚举 / 联合类型
 
-### MessageGroupPosition {#message-group-position}
+### ActionMenuStyle {#action-menu-style}
 
-`FlareMessageGroupPosition`
+`FlareActionMenuStyle`
 
-> 由时间线计算的同发送者消息组位置。
+> 锚定的 ActionMenu 如何画行：standard（触发菜单）、context（右键，行高 33）或 launcher（＋ 菜单，行高 42、14 圆角）。
 
-**被使用于：**[MessageBubble](/components/message-bubble)
-
-`single` · `first` · `middle` · `last`
+`standard` · `context` · `launcher`
 
 ### SettingKind {#setting-kind}
 
@@ -1274,6 +1272,21 @@ title: 数据类型
 > 会话列表筛选标签。
 
 `all` · `unread` · `mention` · `pinned` · `muted` · `archived` · `draft`
+
+### ConversationScope {#conversation-scope}
+
+`FlareConversationScope`
+
+> 列表显示哪些会话，位于筛选标签之上（筛选会话）；标签与计数在它的范围内生效。
+
+**被使用于：**[ConversationScopeMenu](/components/conversation-scope-menu)
+
+**原生符号：**
+
+- SwiftUI: `FlareConversationScope` — 群聊这一项叫 `group`。
+- Compose: `ConversationScope`
+
+`all` · `direct` · `groups` · `muted`
 
 ### ComposerState {#composer-state}
 
@@ -1481,6 +1494,16 @@ title: 数据类型
 
 `read` · `unread`
 
+### TileTone {#tile-tone}
+
+`FlareTileTone`
+
+> IconTile 的配色（`tile.<tone>.*` 令牌）；`flareTileTone(icon)` 按图标选出。
+
+**被使用于：**[IconTile](/components/icon-tile)
+
+`green` · `blue` · `amber` · `orange` · `red` · `violet`
+
 ### CallRecordScope {#call-record-scope}
 
 `FlareCallRecordScope`
@@ -1526,3 +1549,11 @@ title: 数据类型
 > 核心停止并等待用户处理的原因（actionRequired）。
 
 `kicked` · `expired` · `upgradeRequired` · `appUnavailable`
+
+### ConnectionNoticeTone {#connection-notice-tone}
+
+`FlareConnectionNoticeTone`
+
+> 连接提示的语气：能自行恢复的状态都是平静的灰色条；只有 actionRequired 是 danger。
+
+`neutral` · `danger`

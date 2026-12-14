@@ -1,17 +1,19 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -70,7 +72,7 @@ internal fun messageContextRows(menu: FlareMessageMenu?, strings: FlareStrings):
         }
         section(sections.quick)
         if (menu.onReact != null) add(FlareActionMenuRow(
-            FlareActionItem("reactions", strings.messageActionReactions, "emoji"),
+            FlareActionItem("reactions", strings.messageActionReactions, "smile"),
             separatorBefore = false, opensSubmenu = true,
         ))
         section(sections.list)
@@ -87,6 +89,7 @@ private fun messageMenuNotice(label: String) = FlareActionMenuRow(
 internal class MessagePopupPosition(
     private val point: IntOffset?,
     private val margin: Int,
+    private val shadowRoom: Int = 0,
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -95,11 +98,15 @@ internal class MessagePopupPosition(
         popupContentSize: IntSize,
     ): IntOffset {
         val anchor = point?.let { IntRect(anchorBounds.topLeft + it, IntSize.Zero) } ?: anchorBounds
-        val card = actionMenuCardBounds(anchor, windowSize, popupContentSize, layoutDirection, margin)
+        val size = IntSize(
+            (popupContentSize.width - 2 * shadowRoom).coerceAtLeast(0),
+            (popupContentSize.height - 2 * shadowRoom).coerceAtLeast(0),
+        )
+        val card = actionMenuCardBounds(anchor, windowSize, size, layoutDirection, margin)
         // A short window may have no room for either the below or above candidate.
         return IntOffset(
-            card.left.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)),
-            card.top.coerceIn(0, (windowSize.height - popupContentSize.height).coerceAtLeast(0)),
+            card.left.coerceIn(0, (windowSize.width - size.width).coerceAtLeast(0)) - shadowRoom,
+            card.top.coerceIn(0, (windowSize.height - size.height).coerceAtLeast(0)) - shadowRoom,
         )
     }
 }
@@ -117,16 +124,20 @@ internal fun MessagePointerPopup(menu: FlareMessageMenu?, state: MessagePointerS
     val picker = menu != null &&
         (available == MessagePointerPanel.QuickReactions || available == MessagePointerPanel.MenuReactions)
     val margin = with(LocalDensity.current) { FlareSizes.spacingSm.roundToPx() }
-    val placement = remember(point, margin) { MessagePopupPosition(point, margin) }
+    val shadowRoom = with(LocalDensity.current) { messageMenuShadowRoom.roundToPx() }
+    val placement = remember(point, margin, shadowRoom) { MessagePopupPosition(point, margin, shadowRoom) }
     val back = { state.navigate(available.back()) }
-    AnchoredMenuPopup(position = placement, onDismiss = back) {
-        val shape = RoundedCornerShape(FlareSizes.radiusLg)
+    AnchoredMenuPopup(position = placement, onDismiss = back, clippingEnabled = false) {
+        val shape = RoundedCornerShape(FlareSizes.radiusCard)
         val strings = flareStrings()
         val title = if (picker) strings.messageActionReactions else strings.actionMenuLabel
         val width = if (picker) FlareSizes.componentMessageReactionPickerWidth else FlareSizes.componentMessageContextMenuWidth
+        val colors = flareColors()
         Box(
-            Modifier.width(width).shadow(flareShadowElevation(flareShadows().lg), shape)
-                .background(flareColors().bgElevated).clip(shape).semantics { paneTitle = title },
+            Modifier.menuShadowRoom(messageMenuShadowRoom, back).width(width)
+                .messageMenuShadow(flareShadows()).border(1.dp, colors.borderPrimary, shape)
+                .background(colors.bgElevated, shape).clip(shape).semantics { paneTitle = title }
+                .then(if (picker) Modifier else Modifier.padding(1.dp)),
         ) {
             if (picker && menu?.onReact != null) {
                 MessageReactionPicker(menu.selectedReactions, back) { emoji ->
@@ -138,6 +149,7 @@ internal fun MessagePointerPopup(menu: FlareMessageMenu?, state: MessagePointerS
                     rows = messageContextRows(menu, strings), active = true,
                     onDismiss = back, onSelect = { item -> state.commit(); menu?.onAction?.invoke(item.id) },
                     onSubmenu = { state.navigate(MessagePointerPanel.MenuReactions) },
+                    layout = ActionMenuLayout.Context,
                     focusSubmenu = available == MessagePointerPanel.ReturnToMenu,
                     modifier = Modifier,
                 )

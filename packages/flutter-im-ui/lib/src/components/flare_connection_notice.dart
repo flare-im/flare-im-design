@@ -172,7 +172,9 @@ class _FlareConnectionNoticeState extends State<FlareConnectionNotice> {
         if (model.visible)
           FlareStatusBanner(
             text: model.bannerText(strings),
-            tone: model.tone ?? FlareStatusTone.info,
+            tone: model.tone == FlareConnectionNoticeTone.danger
+                ? FlareStatusTone.danger
+                : FlareStatusTone.neutral,
             pulse: model.pulse,
             actionText: perform == null || model.action == null
                 ? null

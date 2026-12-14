@@ -58,49 +58,11 @@ class FlareAdaptiveNavigation extends StatelessWidget {
     final items = _items;
     final mode = presentation ?? flareNavigationPresentation(responsiveMode);
     if (mode == FlareNavigationPresentation.bottom) {
-      final colors = FlareColors.of(context);
-      // NavigationBar 不暴露 selectedIconColor / selectedTextColor,只能经 theme 下发 ——
-      // 光把 indicatorColor 关掉还不够:图标和文字仍会落回 Material 的 onSecondaryContainer
-      // 之类的默认色,活跃态就不是 Flare 的 primaryText 了。
-      return NavigationBarTheme(
-        data: NavigationBarThemeData(
-          iconTheme: WidgetStateProperty.resolveWith(
-            (states) => IconThemeData(
-              color: states.contains(WidgetState.selected)
-                  ? colors.primaryText
-                  : colors.textSecondary,
-            ),
-          ),
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => TextStyle(
-              fontSize: FlareSizes.fontSizeSm,
-              color: states.contains(WidgetState.selected)
-                  ? colors.primaryText
-                  : colors.textSecondary,
-            ),
-          ),
-        ),
-        child: NavigationBar(
-          // 活跃态只由图标和文字的颜色表达。Material 默认会在活跃项外面画一块胶囊指示器 ——
-          // 那是 Material 的语言不是 Flare 的,一行四项里只有一项带色块,比它要标示的图标还显眼。
-          // iOS 一直是只用颜色。
-          indicatorColor: Colors.transparent,
-          backgroundColor: colors.bgPrimary,
-          surfaceTintColor: Colors.transparent,
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) {
-            final item = items[index];
-            if (!item.disabled) onNavigate?.call(item.id);
-          },
-          destinations: [
-            for (final item in items)
-              NavigationDestination(
-                icon: _icon(item),
-                label: item.label,
-                enabled: !item.disabled,
-              ),
-          ],
-        ),
+      return _BottomBar(
+        items: items,
+        selectedIndex: _selectedIndex,
+        onNavigate: onNavigate,
+        label: label,
       );
     }
     if (mode == FlareNavigationPresentation.rail) {
@@ -178,8 +140,10 @@ class FlareAdaptiveNavigation extends StatelessWidget {
 /// how many panes fit ([flareWorkspacePresentation]): below navigation + list + a usable chat
 /// ([flarePaneModeMinWidth], 752 with the tablet rail and the default list) it shows **one
 /// pane at a time** — the host's [activePane] — and keeps the navigation rail; a detail is then a
-/// page the host routes to, not an overlay over a screen-wide pane. A phone always shows one pane,
-/// and a pane other than the list is a page beyond the destination's root ([FlareDestinationDepth]).
+/// page the host routes to, not an overlay over a screen-wide pane. A phone always shows one pane.
+/// With no selection, [content] is the root and [primary] can be a wide-only sidebar.
+/// Selecting content from a primary list or opening a detail reports a page beyond the root
+/// ([FlareDestinationDepth]).
 ///
 /// [onLayoutChange] hands the host the presentation actually in use (pane mode + detail mode) on
 /// the first resolution and whenever it changes, so a host never has to guess it back from a width.
@@ -193,16 +157,25 @@ class FlareAppLayout extends StatelessWidget {
     this.overlay,
     this.floating,
     this.command,
-    this.activePane = FlareWorkspacePane.content,
+    FlareWorkspacePane? activePane,
     this.hasDetail = false,
     this.primaryWidth = FlareSizes.primaryPaneDefaultWidth,
     this.detailWidth = FlareSizes.detailPaneDefaultWidth,
     this.onLayoutChange,
     this.label,
-  });
+  }) : _selectedPane = activePane;
   final Widget content;
   final Widget? navigation, primary, detail, overlay, floating, command;
-  final FlareWorkspacePane activePane;
+  final FlareWorkspacePane? _selectedPane;
+  FlareWorkspacePane get activePane =>
+      _selectedPane ?? FlareWorkspacePane.content;
+
+  bool get _beyondRoot => switch (_selectedPane) {
+    FlareWorkspacePane.content => primary != null,
+    FlareWorkspacePane.detail => detail != null,
+    FlareWorkspacePane.primary || null => false,
+  };
+
   final bool hasDetail;
   final double primaryWidth, detailWidth;
 
@@ -294,13 +267,8 @@ class FlareAppLayout extends StatelessWidget {
             );
           }
         }
-        // One pane showing something other than the list is a page beyond the
-        // destination's root.
         return FlareDestinationDepth(
-          active:
-              onePane &&
-              primary != null &&
-              activePane != FlareWorkspacePane.primary,
+          active: onePane && _beyondRoot,
           child: FlareWorkspacePresentationReport(
             presentation: presentation,
             onLayoutChange: onLayoutChange,
@@ -506,6 +474,116 @@ class FlareDesktopAppShell extends StatelessWidget {
             ),
           },
           child: Focus(autofocus: true, child: layout),
+        ),
+      ),
+    );
+  }
+}
+
+/// The phone's bottom bar (prototype `.phone .nav`): one row of tabs under a
+/// hairline, the selected one told by colour alone (no pill). 11/500 labels
+/// and 24 glyphs with the rail's badges.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.items,
+    required this.selectedIndex,
+    required this.onNavigate,
+    required this.label,
+  });
+
+  final List<FlareNavigationItem> items;
+  final int selectedIndex;
+  final ValueChanged<String>? onNavigate;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    return Semantics(
+      container: true,
+      label: label,
+      child: Material(
+        color: colors.bgPrimary,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: colors.borderPrimary)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                FlareSizes.spacingSm,
+                FlareSizes.spacing2xs,
+                FlareSizes.spacingSm,
+                0,
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) const SizedBox(width: FlareSizes.spacingXs),
+                    Expanded(child: _tab(colors, items[i], i == selectedIndex)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(FlareColors colors, FlareNavigationItem item, bool active) {
+    final foreground = active ? colors.primaryText : colors.textSecondary;
+    return Semantics(
+      button: true,
+      selected: active,
+      enabled: !item.disabled,
+      label: item.accessibilityLabel ?? item.label,
+      excludeSemantics: true,
+      // Prototype `.nav button`: 4/2 padding round a 29-high icon box, a 2 gap
+      // and the 11/1.25 label, 52.8 high in all; radius md.
+      child: InkWell(
+        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+        onTap: item.disabled ? null : () => onNavigate?.call(item.id),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: FlareSizes.spacingXs,
+            horizontal: FlareSizes.spacing3xs,
+          ),
+          child: Builder(
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  height: 29,
+                  child: Center(
+                    child: IconTheme(
+                      data: IconThemeData(color: foreground),
+                      child: _NavigationRail.flareBadged(
+                        context,
+                        item,
+                        FlareSizes.iconSizeLg,
+                        ring: colors.bgPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: FlareSizes.spacing3xs),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: FlareSizes.fontSizeXs,
+                    fontWeight: FontWeight.w500,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

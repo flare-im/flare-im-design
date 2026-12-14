@@ -131,7 +131,7 @@ List<FlareActionItem> flareMessagePointerMenuItems(
       FlareActionItem(
         id: FlareMessageMenuSource.reactionsEntryId,
         label: strings.messageActionReactions,
-        icon: 'emoji',
+        icon: 'smile',
         group: 'quick',
         submenu: true,
       ),

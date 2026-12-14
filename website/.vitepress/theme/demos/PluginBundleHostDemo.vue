@@ -1,5 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { flareDesignTokens } from "@flareim/design-tokens";
 import { FlarePluginBundleHost } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 // A plugin web bundle in the kit's sandboxed frame. In an app the files come from the sandbox domain and the engine
@@ -8,7 +9,7 @@ import DemoStage from "./DemoStage.vue";
 const PAGE = `<!doctype html><meta charset="utf-8"><style>
 body{margin:0;padding:16px;font:14px/1.5 system-ui,sans-serif;color:#1f2329}
 li{padding:6px 0;border-bottom:1px solid #e5e6eb;list-style:none}ul{margin:0 0 12px;padding:0}
-button{padding:6px 14px;border-radius:6px;border:0;background:#3370ff;color:#fff;font:inherit}
+button{padding:6px 14px;border-radius:6px;border:0;background:${flareDesignTokens.colors.primary};color:#fff;font:inherit}
 <\/style><ul id="list"><li>…</li></ul><button id="publish">发布公告</button><script>
 let seq=0;const pending=new Map();
 function call(method,params){const id="d"+(++seq);parent.postMessage({bridge:1,id,type:"request",method,params:params||{}},"*");

@@ -327,7 +327,7 @@ public struct ConversationWorkspaceView: View {
                                  actionText: bannerAction ? banner.actionLabel : nil,
                                  onAction: bannerAction ? onBannerAction : nil)
                     .padding(FlareSizes.spacingSm)
-                Divider()
+                FlareHairline()
             }
             ResponsiveLayoutView(
                 activePane: activePane, onPaneChange: onPaneChange,
@@ -350,5 +350,85 @@ public struct ConversationWorkspaceView: View {
                     : nil
             )
         }
+    }
+}
+
+/// Resting pane while the inbox is visible without a selected conversation.
+public struct ConversationRestingPane: View {
+    private let label: String
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    public init(label: String) { self.label = label }
+    public var body: some View {
+        FlareBrandLogo(size: 46, variant: .mark).grayscale(1).opacity(0.24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(FlareColors.of(scheme, brand: brand).bgSecondary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+    }
+}
+
+/// Desktop sync feedback is a row below the inbox filters.
+public struct ConversationSyncStatus: View {
+    private let text: String
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    public init(_ text: String) { self.text = text }
+    public var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        HStack(spacing: 6) {
+            FlareSyncRing(size: 14)
+            Text(text).font(.system(size: FlareSizes.fontSizeMd)).foregroundColor(colors.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 6).padding(.horizontal, 16)
+        .background(colors.bgSecondary)
+    }
+}
+
+/// The scope button stays fixed as the filter tabs scroll.
+public struct ConversationScopeButton: View {
+    private let selection: FlareConversationScope
+    private let onSelect: (FlareConversationScope) -> Void
+    @Environment(\.flareAppStrings) private var app
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    public init(selection: FlareConversationScope, onSelect: @escaping (FlareConversationScope) -> Void) {
+        self.selection = selection
+        self.onSelect = onSelect
+    }
+
+    private var items: [FlareActionItem] {
+        FlareConversationScope.allCases.map { scope in
+            let icon: String = switch scope {
+            case .all: "chats"
+            case .direct: "user-round"
+            case .group: "people"
+            case .muted: "mute"
+            }
+            return FlareActionItem(id: scope.rawValue, label: scope.label(app, active: false),
+                                   icon: icon, pressed: selection == scope)
+        }
+    }
+
+    public var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        return ActionMenuView(items: items, accessibilityLabel: app.chatsScopeTitle,
+                              presentation: .options, onSelect: {
+            if let scope = FlareConversationScope(rawValue: $0) { onSelect(scope) }
+        }) {
+            if selection == .all {
+                FlareHeaderIconLabel("list-filter")
+            } else {
+                HStack(spacing: FlareSizes.spacingXs) {
+                    Text(selection.label(app, active: true)).font(.system(size: FlareSizes.fontSizeMd)).lineLimit(1)
+                    FlareIconImage(name: "list-filter", size: FlareSizes.iconSizeMd)
+                }
+                .foregroundColor(colors.primaryText)
+                .flareTouchTarget()
+            }
+        }
+        .fixedSize()
     }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/directory_data.dart' show FlareControlSize;
 import '../tokens/flare_strings.dart';
 import 'flare_icon.dart';
 import '../tokens/flare_tokens.dart';
@@ -9,13 +10,19 @@ import '../tokens/flare_tokens.dart';
 /// How a [FlareSearchBar] sits on its surface (Vue `appearance`, the same
 /// words as [FlareFilterTabsAppearance]).
 enum FlareSearchBarAppearance {
-  /// A light filled, rounded field.
+  /// The prototype's `.field`: a tertiary-filled, rounded field 44 high with
+  /// 15px text and a 2px brand ring while focused. As an entry ([readOnly]
+  /// with `onActivate`) it is the 40-high `.searchlink`.
   filled,
 
   /// No fill and no rounding: the field reads as part of the list it filters
   /// (a contacts or groups list); the glass, the placeholder and the touch
   /// target stay.
   quiet,
+
+  /// A command palette's field (the desktop search panel): no fill, a brand
+  /// glass, 17px text and an Esc key in place of 取消 (`onCancel`).
+  palette,
 }
 
 class FlareSearchBar extends StatefulWidget {
@@ -33,9 +40,15 @@ class FlareSearchBar extends StatefulWidget {
     this.onCancel,
     this.dismissesKeyboardOnOutsideTap = false,
     this.appearance = FlareSearchBarAppearance.filled,
+    this.size = FlareControlSize.md,
   });
 
   final FlareSearchBarAppearance appearance;
+
+  /// [FlareControlSize.sm] is the filled field's 34-high form (the emoji
+  /// picker's search: radius 9, 13px text, a 16 glyph); the other sizes are
+  /// the 44-high field. Only the filled field has sizes.
+  final FlareControlSize size;
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -114,14 +127,38 @@ class _FlareSearchBarState extends State<FlareSearchBar> {
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final readOnly = widget.readOnly;
+    final appearance = widget.appearance;
+    final filled = appearance == FlareSearchBarAppearance.filled;
+    final palette = appearance == FlareSearchBarAppearance.palette;
+    final entry = readOnly && widget.onActivate != null;
+    final small = filled && widget.size == FlareControlSize.sm;
+    final radius = BorderRadius.circular(small ? 9 : FlareSizes.radiusLg);
+    final fontSize = palette
+        ? 17.0
+        : small
+        ? FlareSizes.fontSizeMd
+        : filled
+        ? FlareSizes.fontSizeXl
+        : FlareSizes.fontSizeLg;
     final row = Row(
       children: [
         Icon(
           Icons.search_rounded,
-          size: FlareSizes.iconSizeMd,
-          color: colors.textTertiary,
+          // Prototype glyphs: 16 in an entry, 18 in a field, 20 in a palette.
+          size: palette
+              ? FlareSizes.iconSizeMd
+              : filled
+              ? (entry || small ? FlareSizes.iconSizeSm : 18)
+              : FlareSizes.iconSizeMd,
+          color: palette ? colors.primary : colors.textSecondary,
         ),
-        const SizedBox(width: FlareSizes.spacingSm),
+        SizedBox(
+          width: palette
+              ? FlareSizes.spacing2sm
+              : filled
+              ? (entry ? 7 : (small ? FlareSizes.spacingSm : 9))
+              : FlareSizes.spacingSm,
+        ),
         Expanded(
           child: readOnly
               ? Text(
@@ -130,9 +167,9 @@ class _FlareSearchBarState extends State<FlareSearchBar> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _controller.text.isEmpty
-                        ? colors.textTertiary
+                        ? colors.textSecondary
                         : colors.textPrimary,
-                    fontSize: FlareSizes.fontSizeLg,
+                    fontSize: fontSize,
                   ),
                 )
               : TextField(
@@ -148,13 +185,13 @@ class _FlareSearchBarState extends State<FlareSearchBar> {
                       : null,
                   style: TextStyle(
                     color: colors.textPrimary,
-                    fontSize: FlareSizes.fontSizeLg,
+                    fontSize: fontSize,
                   ),
                   decoration: InputDecoration(
                     isCollapsed: true,
                     border: InputBorder.none,
                     hintText: _placeholder,
-                    hintStyle: TextStyle(color: colors.textTertiary),
+                    hintStyle: TextStyle(color: colors.textSecondary),
                   ),
                 ),
         ),
@@ -181,14 +218,16 @@ class _FlareSearchBarState extends State<FlareSearchBar> {
           IconButton(
             onPressed: () => _controller.clear(),
             tooltip: FlareStrings.of(context).clear,
-            constraints: const BoxConstraints(
-              minWidth: FlareSizes.touchTarget,
-              minHeight: FlareSizes.touchTarget,
+            padding: EdgeInsets.zero,
+            // The small field is 34 high: its clear key keeps the full width.
+            constraints: BoxConstraints(
+              minWidth: FlareSizes.touchTargetMin,
+              minHeight: small ? 34 : FlareSizes.touchTargetMin,
             ),
             icon: FlareIcon(
               'close',
               size: FlareSizes.iconSizeSm,
-              color: colors.textTertiary,
+              color: colors.textSecondary,
             ),
           ),
       ],
@@ -197,28 +236,50 @@ class _FlareSearchBarState extends State<FlareSearchBar> {
     // the field's end edge.
     final clearShown =
         !widget.loading && _controller.text.isNotEmpty && !readOnly;
-    final quiet = widget.appearance == FlareSearchBarAppearance.quiet;
-    final inset = quiet ? FlareSizes.spacingSm : FlareSizes.spacingMd;
-    final padding = EdgeInsetsDirectional.only(
-      start: inset,
-      end: clearShown ? 0 : inset,
-    );
+    final quiet = appearance == FlareSearchBarAppearance.quiet;
+    final padding = palette
+        ? const EdgeInsetsDirectional.fromSTEB(20, 9, 14, 5)
+        : EdgeInsetsDirectional.only(
+            start: quiet ? FlareSizes.spacingSm : (small ? 12 : 13),
+            end: clearShown
+                ? 0
+                : (quiet ? FlareSizes.spacingSm : (small ? 12 : 13)),
+          );
     final decoration = BoxDecoration(
-      color: quiet ? Colors.transparent : colors.bgSecondary,
-      borderRadius: quiet
-          ? BorderRadius.zero
-          : BorderRadius.circular(FlareSizes.radiusLg),
-      border: Border.all(
-        color: !readOnly && _focus.hasFocus
-            ? colors.borderSelected
-            : Colors.transparent,
-      ),
+      color: filled ? colors.bgTertiary : Colors.transparent,
+      borderRadius: filled ? radius : BorderRadius.zero,
+      border: quiet
+          ? Border.all(
+              color: !readOnly && _focus.hasFocus
+                  ? colors.borderSelected
+                  : Colors.transparent,
+            )
+          : null,
     );
     final activate = widget.onActivate;
     if (!readOnly || activate == null) {
       final field = Container(
-        constraints: const BoxConstraints(minHeight: FlareSizes.touchTarget),
+        constraints: BoxConstraints(
+          minHeight: small
+              ? 34
+              : filled
+              ? FlareSizes.touchTargetMin
+              : FlareSizes.touchTarget,
+        ),
         decoration: decoration,
+        // The filled field's focus is a 2px brand ring drawn inside its edge;
+        // the box is always there so focusing does not remount the field.
+        foregroundDecoration: filled
+            ? BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(
+                  color: !readOnly && _focus.hasFocus
+                      ? colors.borderSelected
+                      : Colors.transparent,
+                  width: 2,
+                ),
+              )
+            : null,
         padding: padding,
         child: row,
       );
@@ -227,6 +288,36 @@ class _FlareSearchBarState extends State<FlareSearchBar> {
           ? TextFieldTapRegion(child: field)
           : field;
       if (cancel == null) return search;
+      if (palette) {
+        // The palette closes with Esc; the key says so.
+        return Row(
+          children: [
+            Expanded(child: search),
+            Semantics(
+              button: true,
+              label: FlareStrings.of(context).close,
+              excludeSemantics: true,
+              child: TextButton(
+                onPressed: cancel,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(30, 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  foregroundColor: colors.textSecondary,
+                ),
+                child: const Text(
+                  'Esc',
+                  style: TextStyle(
+                    fontSize: FlareSizes.fontSizeSm,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: .24,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: FlareSizes.spacing2md),
+          ],
+        );
+      }
       return Row(
         children: [
           Expanded(child: search),
@@ -250,30 +341,40 @@ class _FlareSearchBarState extends State<FlareSearchBar> {
         ],
       );
     }
+    // As a button: a filled entry draws 40 high inside a 44 hit area; the
+    // other looks are a full touch target.
+    final drawn = filled ? 40.0 : FlareSizes.touchTarget;
+    final hitInset = filled ? (FlareSizes.touchTargetMin - drawn) / 2 : 0.0;
     return Semantics(
       container: true,
       button: true,
       label: _placeholder,
       onTap: activate,
       excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Ink(
-          decoration: decoration,
-          child: InkWell(
-            onTap: activate,
-            borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
-            hoverColor: colors.bgHover,
-            highlightColor: colors.bgHover,
-            focusColor: colors.focusRing,
-            child: Padding(
-              padding: padding,
-              // As a button the bar is a full touch target.
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: FlareSizes.touchTarget - padding.vertical,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: activate,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: hitInset),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Ink(
+              decoration: decoration,
+              child: InkWell(
+                onTap: activate,
+                borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+                hoverColor: colors.bgHover,
+                highlightColor: colors.bgHover,
+                focusColor: colors.focusRing,
+                child: Padding(
+                  padding: padding,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: drawn - padding.vertical,
+                    ),
+                    child: row,
+                  ),
                 ),
-                child: row,
               ),
             ),
           ),

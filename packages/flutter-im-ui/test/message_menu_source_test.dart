@@ -331,6 +331,45 @@ void main() {
     );
 
     testWidgets(
+      "the hover toolbar hides while that message's menu is open (D14)",
+      variant: desktop,
+      (tester) async {
+        await tester.pumpWidget(
+          _Host(log: <String>[], snapshots: const {'m1': _snapshot}),
+        );
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: const Offset(1, 1));
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(tester.getCenter(find.text('one')));
+        await tester.pump();
+        final toolbar = find.byKey(FlareMessageBubble.hoverToolbarKey);
+        expect(toolbar, findsOneWidget);
+
+        // Opened from the toolbar's more key, the mouse still on the message.
+        await tester.tap(
+          find.descendant(
+            of: toolbar,
+            matching: find.bySemanticsLabel(strings.more),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(_pointerMenu, findsOneWidget);
+        expect(toolbar, findsNothing);
+        await mouse.moveTo(tester.getCenter(find.text('one')));
+        await tester.pumpAndSettle();
+        expect(toolbar, findsNothing);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(_pointerMenu, findsNothing);
+        await mouse.moveTo(tester.getCenter(find.text('two')));
+        await mouse.moveTo(tester.getCenter(find.text('one')));
+        await tester.pump();
+        expect(toolbar, findsOneWidget, reason: 'back once the menu closes');
+      },
+    );
+
+    testWidgets(
       'without a snapshot: one disabled loading entry, and a prefetch',
       variant: desktop,
       (tester) async {

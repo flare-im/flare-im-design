@@ -62,6 +62,46 @@ class FlareStickerPackRegistration {
   final List<FlareStickerAssetRegistration> stickers;
 }
 
+/// The catalog order every picker shows (E6): the prototype's 24 familiar
+/// faces from 微笑 first, then the rest of [keys] in their own order.
+List<String> flareEmojiCatalogOrder(Iterable<String> keys) {
+  final all = keys.toList();
+  final present = all.toSet();
+  return [
+    for (final key in _leadingEmoji)
+      if (present.contains(key)) key,
+    for (final key in all)
+      if (!_leadingEmoji.contains(key)) key,
+  ];
+}
+
+const _leadingEmoji = [
+  'smiling_face',
+  'face_with_tears_of_joy',
+  'grinning_face_with_big_eyes',
+  'winking_face',
+  'smiling_face_with_open_hands',
+  'smiling_face_with_hearts',
+  'thinking_face',
+  'red_heart',
+  'partying_face',
+  'smiling_face_with_sunglasses',
+  'beaming_face_with_smiling_eyes',
+  'rolling_on_the_floor_laughing',
+  'smiling_face_with_smiling_eyes',
+  'grinning_face_with_smiling_eyes',
+  'face_blowing_a_kiss',
+  'smirking_face',
+  'face_with_open_mouth',
+  'loudly_crying_face',
+  'face_holding_back_tears',
+  'saluting_face',
+  'squinting_face_with_tongue',
+  'grinning_squinting_face',
+  'expressionless_face',
+  'grinning_cat',
+];
+
 /// Cross-platform emoji-pack + sticker catalog, backed by the flare-im-design
 /// manifest bundled with this package (a symlink mirror of the single source
 /// `flare-im-design/assets/emoji-sticker`).
@@ -129,9 +169,9 @@ class FlareEmojiStickerCatalog extends ChangeNotifier {
     final manifest = jsonDecode(manifestStr) as Map<String, dynamic>;
 
     final emoji = (manifest['emoji'] as Map<String, dynamic>?) ?? const {};
-    _emojiKeys = ((emoji['keys'] as List?) ?? const [])
-        .map((e) => e.toString())
-        .toList(growable: false);
+    _emojiKeys = flareEmojiCatalogOrder(
+      ((emoji['keys'] as List?) ?? const []).map((e) => e.toString()),
+    );
     _emojiKeySet = _emojiKeys.toSet();
 
     final packs = (manifest['stickerPacks'] as List?) ?? const [];

@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import '../platform/flare_platform.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'auth_scope.dart';
+import 'flare_button.dart';
+import 'flare_icon.dart';
 import 'flare_icon_button.dart';
-import '../models/directory_data.dart' show FlareControlSize;
+import '../models/directory_data.dart'
+    show FlareControlSize, FlareButtonVariant;
 
 /// Semantic tone for [FlareStatusBanner].
 enum FlareStatusTone { info, success, warning, danger, neutral }
@@ -22,8 +26,10 @@ enum FlareStatusTone { info, success, warning, danger, neutral }
 /// the page.
 ///
 /// [strip] draws it as a strip across the window above the page (the shell's
-/// connection notice): no corner radius and only a bottom hairline, not a card
-/// floating in the page (Vue `FlareConnectionNotice`).
+/// connection notice), not a card floating in the page (Vue
+/// `FlareConnectionNotice`). Short of danger it is the prototype's `.notice`:
+/// a grey band with 14px words, no dot, and the action as a brand link; a
+/// danger strip keeps the tint and a bottom hairline.
 class FlareStatusBanner extends StatefulWidget {
   const FlareStatusBanner({
     super.key,
@@ -121,28 +127,37 @@ class _FlareStatusBannerState extends State<FlareStatusBanner>
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
+    if (FlareAuthScope.maybeOf(context) != null) return _authNotice(colors);
     final tone = _toneColor(colors);
     // A mouse or trackpad needs a 28 pt key, not a 48 pt touch target that makes
     // a one-line banner twice as tall (HIG: desktop controls default to 28 pt).
     final fine = flareCapabilitiesOf(context).pointer == FlarePointerKind.fine;
     final hairline = tone.withValues(alpha: 0.24);
+    final notice = widget.strip && widget.tone != FlareStatusTone.danger;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: FlareSizes.spacing2md,
-        vertical: 8,
-      ),
+      padding: notice
+          ? const EdgeInsets.symmetric(
+              horizontal: FlareSizes.spacingLg,
+              vertical: 9,
+            )
+          : const EdgeInsets.symmetric(
+              horizontal: FlareSizes.spacing2md,
+              vertical: 8,
+            ),
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.10),
+        color: notice ? colors.bgSecondary : tone.withValues(alpha: 0.10),
         borderRadius: widget.strip
             ? null
             : BorderRadius.circular(FlareSizes.radiusLg),
-        border: widget.strip
+        border: notice
+            ? null
+            : widget.strip
             ? Border(bottom: BorderSide(color: hairline))
             : Border.all(color: hairline),
       ),
       child: Row(
         children: [
-          if (widget.dot) ...[
+          if (widget.dot && !notice) ...[
             _StatusDot(
               color: tone,
               controller: _controller,
@@ -155,28 +170,61 @@ class _FlareStatusBannerState extends State<FlareStatusBanner>
               widget.text,
               style: TextStyle(
                 color: colors.textPrimary,
-                fontSize: FlareSizes.fontSizeMd,
-                height: 1.4,
+                fontSize: notice
+                    ? FlareSizes.fontSizeLg
+                    : FlareSizes.fontSizeMd,
+                height: notice ? 1.55 : 1.4,
               ),
             ),
           ),
           if (widget.actionText != null &&
               widget.actionText!.isNotEmpty &&
               widget.onAction != null) ...[
-            const SizedBox(width: FlareSizes.spacingSm),
+            SizedBox(
+              width: notice ? FlareSizes.spacing2sm : FlareSizes.spacingSm,
+            ),
             Flexible(
               child: TextButton(
                 onPressed: widget.actionDisabled ? null : widget.onAction,
+                // A notice's link is 48 × 44 on a phone, 48 × 36 wider (R9).
                 style: TextButton.styleFrom(
-                  minimumSize: fine ? const Size(0, 28) : const Size(48, 48),
-                  tapTargetSize: fine
+                  minimumSize: notice
+                      ? Size(
+                          48,
+                          FlareHeaderIconScope.phoneWidth(context)
+                              ? FlareSizes.touchTargetMin
+                              : FlareSizes.controlHeightMd,
+                        )
+                      : fine
+                      ? const Size(0, 28)
+                      : const Size(48, 48),
+                  tapTargetSize: fine || notice
                       ? MaterialTapTargetSize.shrinkWrap
                       : MaterialTapTargetSize.padded,
-                  padding: fine
+                  padding: notice
+                      ? const EdgeInsets.symmetric(
+                          horizontal: FlareSizes.spacing2sm,
+                        )
+                      : fine
                       ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
                       : null,
-                  foregroundColor: colors.textPrimary,
+                  shape: notice
+                      ? RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            FlareSizes.radiusMd,
+                          ),
+                        )
+                      : null,
+                  foregroundColor: notice
+                      ? colors.primaryText
+                      : colors.textPrimary,
                   disabledForegroundColor: colors.textTertiary,
+                  textStyle: notice
+                      ? const TextStyle(
+                          fontSize: FlareSizes.fontSizeLg,
+                          fontWeight: FontWeight.w500,
+                        )
+                      : null,
                 ),
                 child: Text(widget.actionText!),
               ),
@@ -191,6 +239,78 @@ class _FlareStatusBannerState extends State<FlareStatusBanner>
               onPressed: widget.onDismiss,
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _authNotice(FlareColors colors) {
+    final hasAction =
+        widget.actionText?.isNotEmpty == true && widget.onAction != null;
+    final pending = hasAction && widget.tone == FlareStatusTone.info;
+    final (icon, ink) = switch (widget.tone) {
+      FlareStatusTone.success => ('success', colors.authSuccess),
+      FlareStatusTone.danger => ('error', colors.errorText),
+      FlareStatusTone.warning => ('warning', colors.warningText),
+      _ => ('info', pending ? colors.textPrimary : colors.textSecondary),
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: pending
+            ? const EdgeInsetsDirectional.fromSTEB(
+                FlareSizes.spacingMd,
+                3,
+                0,
+                3,
+              )
+            : null,
+        decoration: pending
+            ? BoxDecoration(
+                color: colors.bgSecondary,
+                borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+              )
+            : null,
+        child: Row(
+          crossAxisAlignment: hasAction
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          children: [
+            if (widget.dot && !pending) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: FlareIcon(icon, color: ink, size: FlareSizes.iconSizeSm),
+              ),
+              const SizedBox(width: 7),
+            ],
+            Expanded(
+              child: Text(
+                widget.text,
+                style: TextStyle(
+                  color: ink,
+                  fontSize: pending
+                      ? FlareSizes.fontSizeLg
+                      : FlareSizes.fontSizeXl,
+                  height: 1.5,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+            if (hasAction)
+              FlareButton(
+                appearance: FlareButtonAppearance.text,
+                variant: FlareButtonVariant.text,
+                label: widget.actionText,
+                onPressed: widget.onAction,
+                disabled: widget.actionDisabled,
+              ),
+            if (widget.dismissible && widget.onDismiss != null)
+              FlareIconButton(
+                icon: 'close',
+                semanticLabel: FlareStrings.of(context).close,
+                onPressed: widget.onDismiss,
+              ),
+          ],
+        ),
       ),
     );
   }

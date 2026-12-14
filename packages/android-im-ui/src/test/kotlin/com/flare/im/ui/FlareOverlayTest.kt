@@ -13,6 +13,18 @@ import kotlin.test.assertTrue
  * toasts — so they are pinned without an emulator.
  */
 class FlareOverlayTest {
+    @Test fun onlyMessageActionsUseTheMessageScrim() {
+        val light = FlareColors.Light
+        assertEquals(androidx.compose.ui.graphics.Color(0x520C0E16), FlareSheetPresentation.Message.scrim(light))
+        assertEquals(androidx.compose.ui.graphics.Color(0x66151220), FlareSheetPresentation.Actions.scrim(light))
+        for (colors in listOf(light, FlareColors.Dark)) {
+            for (style in FlareSheetPresentation.entries) {
+                val expected = if (style == FlareSheetPresentation.Message) colors.messageSheetScrim else colors.scrim
+                assertEquals(expected, style.scrim(colors))
+            }
+        }
+    }
+
     private val mobile = FlareApplicationResponsiveMode.Mobile
     private val tablet = FlareApplicationResponsiveMode.Tablet
 

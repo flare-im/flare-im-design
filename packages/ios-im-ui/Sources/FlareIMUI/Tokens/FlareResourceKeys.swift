@@ -55,6 +55,7 @@ extension FlareStrings {
         case "messageSent": return self.messageSent
         case "messageFailed": return self.messageFailed
         case "messageEdited": return self.messageEdited
+        case "messagePinned": return self.messagePinned
         case "messageReadOnce": return self.messageReadOnce
         case "messageBurnAfterRead": return self.messageBurnAfterRead
         case "messageExpired": return self.messageExpired
@@ -78,6 +79,7 @@ extension FlareStrings {
         case "noMatchingMembers": return self.noMatchingMembers
         case "quickPhrases": return self.quickPhrases
         case "typing": return self.typing
+        case "unreadDivider": return self.unreadDivider
         case "sendMessage": return self.sendMessage
         case "voiceCall": return self.voiceCall
         case "videoCall": return self.videoCall
@@ -137,6 +139,7 @@ extension FlareStrings {
         case "hideOriginal": return self.hideOriginal
         case "showOriginal": return self.showOriginal
         case "scanToAddMe": return self.scanToAddMe
+        case "qrCardHint": return self.qrCardHint
         case "qrCardUnavailable": return self.qrCardUnavailable
         case "cancel": return self.cancel
         case "releaseToCancel": return self.releaseToCancel
@@ -167,6 +170,9 @@ extension FlareStrings {
         case "recent": return self.recent
         case "searchEmoji": return self.searchEmoji
         case "emojiRecent": return self.emojiRecent
+        case "emojiAll": return self.emojiAll
+        case "emojiPanelCollapse": return self.emojiPanelCollapse
+        case "emojiSearchResults": return self.emojiSearchResults
         case "stickerTapToSend": return self.stickerTapToSend
         case "noMatchingEmoji": return self.noMatchingEmoji
         case "emptyStickerPack": return self.emptyStickerPack
@@ -216,6 +222,7 @@ extension FlareStrings {
         case "favorites": return self.favorites
         case "moments": return self.moments
         case "settings": return self.settings
+        case "meTheme": return self.meTheme
         case "themeSystem": return self.themeSystem
         case "themeLight": return self.themeLight
         case "themeDark": return self.themeDark
@@ -235,6 +242,8 @@ extension FlareStrings {
         case "groupAdmin": return self.groupAdmin
         case "addMember": return self.addMember
         case "loginDevices": return self.loginDevices
+        case "loginSession": return self.loginSession
+        case "signOutOneSession": return self.signOutOneSession
         case "currentDevice": return self.currentDevice
         case "filesAndMedia": return self.filesAndMedia
         case "notificationSettings": return self.notificationSettings
@@ -300,9 +309,6 @@ extension FlareStrings {
         case "searchEmpty": return self.searchEmpty
         case "searchEmptyHint": return self.searchEmptyHint
         case "searchSearching": return self.searchSearching
-        case "recentSearchesTitle": return self.recentSearchesTitle
-        case "recentSearchesClear": return self.recentSearchesClear
-        case "recentSearchesClearLabel": return self.recentSearchesClearLabel
         case "resend": return self.resend
         case "groupPermissionMatrixTitle": return self.groupPermissionMatrixTitle
         case "groupPermissionMatrixReadOnlyHint": return self.groupPermissionMatrixReadOnlyHint
@@ -511,6 +517,8 @@ extension FlareStrings {
         case "groupDetailName": return self.groupDetailName
         case "groupDetailAnnouncementEmpty": return self.groupDetailAnnouncementEmpty
         case "groupDetailMyNickname": return self.groupDetailMyNickname
+        case "groupDetailMyRemarkName": return self.groupDetailMyRemarkName
+        case "groupDetailRemarkPlaceholder": return self.groupDetailRemarkPlaceholder
         case "groupDetailMuteNotif": return self.groupDetailMuteNotif
         case "groupDetailPinGroup": return self.groupDetailPinGroup
         case "groupDetailDiscoverable": return self.groupDetailDiscoverable
@@ -535,6 +543,7 @@ extension FlareStrings {
         case "groupDetailUnmute": return self.groupDetailUnmute
         case "groupDetailTransferOwner": return self.groupDetailTransferOwner
         case "groupDetailTransferConfirm": return self.groupDetailTransferConfirm
+        case "groupDetailConfirmTransfer": return self.groupDetailConfirmTransfer
         case "groupDetailRequestFriend": return self.groupDetailRequestFriend
         case "groupDetailRemoveMember": return self.groupDetailRemoveMember
         case "groupDetailNoRequests": return self.groupDetailNoRequests
@@ -605,14 +614,17 @@ extension FlareStrings {
         case "composerImage": return self.composerImage
         case "composerRichText": return self.composerRichText
         case "composerMore": return self.composerMore
+        case "composerToolsTitle": return self.composerToolsTitle
         case "composerExpandInput": return self.composerExpandInput
         case "composerCollapseInput": return self.composerCollapseInput
         case "composerFormatBold": return self.composerFormatBold
         case "composerFormatItalic": return self.composerFormatItalic
         case "composerFormatStrike": return self.composerFormatStrike
+        case "composerFormatUnderline": return self.composerFormatUnderline
         case "composerFormatCode": return self.composerFormatCode
         case "composerFormatLink": return self.composerFormatLink
         case "composerFormatHeading": return self.composerFormatHeading
+        case "composerFormatParagraph": return self.composerFormatParagraph
         case "composerFormatQuote": return self.composerFormatQuote
         case "composerFormatBullet": return self.composerFormatBullet
         case "composerFormatOrdered": return self.composerFormatOrdered
@@ -772,6 +784,9 @@ extension FlareStrings {
         case "composerSaveEdit": return self.composerSaveEdit
         case "composerEditingPlaceholder": return self.composerEditingPlaceholder
         case "composerAttachmentPreview": return self.composerAttachmentPreview
+        case "composerImageCaption": return self.composerImageCaption
+        case "composerImagePreview": return self.composerImagePreview
+        case "composerVideoCaption": return self.composerVideoCaption
         case "updatePromptMessageMetered": return self.updatePromptMessageMetered
         case "updatePromptMessageMeteredUnknown": return self.updatePromptMessageMeteredUnknown
         case "updatePromptMessageReady": return self.updatePromptMessageReady
@@ -811,6 +826,10 @@ extension FlareStrings {
         case "activityListUnreadSuffix": return self.activityListUnreadSuffix
         case "groupDetailSearchMembers": return self.groupDetailSearchMembers
         case "groupDetailNoMatchingMembers": return self.groupDetailNoMatchingMembers
+        case "momentCommentsTitle": return self.momentCommentsTitle
+        case "momentDetailTitle": return self.momentDetailTitle
+        case "momentLocatedComment": return self.momentLocatedComment
+        case "momentNoComments": return self.momentNoComments
         case "previewMessage": return self.previewMessage
         case "previewRichText": return self.previewRichText
         case "previewGif": return self.previewGif
@@ -1214,6 +1233,7 @@ extension FlareStrings {
         case "messageSent": self.messageSent = value
         case "messageFailed": self.messageFailed = value
         case "messageEdited": self.messageEdited = value
+        case "messagePinned": self.messagePinned = value
         case "messageReadOnce": self.messageReadOnce = value
         case "messageBurnAfterRead": self.messageBurnAfterRead = value
         case "messageExpired": self.messageExpired = value
@@ -1237,6 +1257,7 @@ extension FlareStrings {
         case "noMatchingMembers": self.noMatchingMembers = value
         case "quickPhrases": self.quickPhrases = value
         case "typing": self.typing = value
+        case "unreadDivider": self.unreadDivider = value
         case "sendMessage": self.sendMessage = value
         case "voiceCall": self.voiceCall = value
         case "videoCall": self.videoCall = value
@@ -1296,6 +1317,7 @@ extension FlareStrings {
         case "hideOriginal": self.hideOriginal = value
         case "showOriginal": self.showOriginal = value
         case "scanToAddMe": self.scanToAddMe = value
+        case "qrCardHint": self.qrCardHint = value
         case "qrCardUnavailable": self.qrCardUnavailable = value
         case "cancel": self.cancel = value
         case "releaseToCancel": self.releaseToCancel = value
@@ -1326,6 +1348,9 @@ extension FlareStrings {
         case "recent": self.recent = value
         case "searchEmoji": self.searchEmoji = value
         case "emojiRecent": self.emojiRecent = value
+        case "emojiAll": self.emojiAll = value
+        case "emojiPanelCollapse": self.emojiPanelCollapse = value
+        case "emojiSearchResults": self.emojiSearchResults = value
         case "stickerTapToSend": self.stickerTapToSend = value
         case "noMatchingEmoji": self.noMatchingEmoji = value
         case "emptyStickerPack": self.emptyStickerPack = value
@@ -1375,6 +1400,7 @@ extension FlareStrings {
         case "favorites": self.favorites = value
         case "moments": self.moments = value
         case "settings": self.settings = value
+        case "meTheme": self.meTheme = value
         case "themeSystem": self.themeSystem = value
         case "themeLight": self.themeLight = value
         case "themeDark": self.themeDark = value
@@ -1394,6 +1420,8 @@ extension FlareStrings {
         case "groupAdmin": self.groupAdmin = value
         case "addMember": self.addMember = value
         case "loginDevices": self.loginDevices = value
+        case "loginSession": self.loginSession = value
+        case "signOutOneSession": self.signOutOneSession = value
         case "currentDevice": self.currentDevice = value
         case "filesAndMedia": self.filesAndMedia = value
         case "notificationSettings": self.notificationSettings = value
@@ -1459,9 +1487,6 @@ extension FlareStrings {
         case "searchEmpty": self.searchEmpty = value
         case "searchEmptyHint": self.searchEmptyHint = value
         case "searchSearching": self.searchSearching = value
-        case "recentSearchesTitle": self.recentSearchesTitle = value
-        case "recentSearchesClear": self.recentSearchesClear = value
-        case "recentSearchesClearLabel": self.recentSearchesClearLabel = value
         case "resend": self.resend = value
         case "groupPermissionMatrixTitle": self.groupPermissionMatrixTitle = value
         case "groupPermissionMatrixReadOnlyHint": self.groupPermissionMatrixReadOnlyHint = value
@@ -1670,6 +1695,8 @@ extension FlareStrings {
         case "groupDetailName": self.groupDetailName = value
         case "groupDetailAnnouncementEmpty": self.groupDetailAnnouncementEmpty = value
         case "groupDetailMyNickname": self.groupDetailMyNickname = value
+        case "groupDetailMyRemarkName": self.groupDetailMyRemarkName = value
+        case "groupDetailRemarkPlaceholder": self.groupDetailRemarkPlaceholder = value
         case "groupDetailMuteNotif": self.groupDetailMuteNotif = value
         case "groupDetailPinGroup": self.groupDetailPinGroup = value
         case "groupDetailDiscoverable": self.groupDetailDiscoverable = value
@@ -1694,6 +1721,7 @@ extension FlareStrings {
         case "groupDetailUnmute": self.groupDetailUnmute = value
         case "groupDetailTransferOwner": self.groupDetailTransferOwner = value
         case "groupDetailTransferConfirm": self.groupDetailTransferConfirm = value
+        case "groupDetailConfirmTransfer": self.groupDetailConfirmTransfer = value
         case "groupDetailRequestFriend": self.groupDetailRequestFriend = value
         case "groupDetailRemoveMember": self.groupDetailRemoveMember = value
         case "groupDetailNoRequests": self.groupDetailNoRequests = value
@@ -1764,14 +1792,17 @@ extension FlareStrings {
         case "composerImage": self.composerImage = value
         case "composerRichText": self.composerRichText = value
         case "composerMore": self.composerMore = value
+        case "composerToolsTitle": self.composerToolsTitle = value
         case "composerExpandInput": self.composerExpandInput = value
         case "composerCollapseInput": self.composerCollapseInput = value
         case "composerFormatBold": self.composerFormatBold = value
         case "composerFormatItalic": self.composerFormatItalic = value
         case "composerFormatStrike": self.composerFormatStrike = value
+        case "composerFormatUnderline": self.composerFormatUnderline = value
         case "composerFormatCode": self.composerFormatCode = value
         case "composerFormatLink": self.composerFormatLink = value
         case "composerFormatHeading": self.composerFormatHeading = value
+        case "composerFormatParagraph": self.composerFormatParagraph = value
         case "composerFormatQuote": self.composerFormatQuote = value
         case "composerFormatBullet": self.composerFormatBullet = value
         case "composerFormatOrdered": self.composerFormatOrdered = value
@@ -1931,6 +1962,9 @@ extension FlareStrings {
         case "composerSaveEdit": self.composerSaveEdit = value
         case "composerEditingPlaceholder": self.composerEditingPlaceholder = value
         case "composerAttachmentPreview": self.composerAttachmentPreview = value
+        case "composerImageCaption": self.composerImageCaption = value
+        case "composerImagePreview": self.composerImagePreview = value
+        case "composerVideoCaption": self.composerVideoCaption = value
         case "updatePromptMessageMetered": self.updatePromptMessageMetered = value
         case "updatePromptMessageMeteredUnknown": self.updatePromptMessageMeteredUnknown = value
         case "updatePromptMessageReady": self.updatePromptMessageReady = value
@@ -1970,6 +2004,10 @@ extension FlareStrings {
         case "activityListUnreadSuffix": self.activityListUnreadSuffix = value
         case "groupDetailSearchMembers": self.groupDetailSearchMembers = value
         case "groupDetailNoMatchingMembers": self.groupDetailNoMatchingMembers = value
+        case "momentCommentsTitle": self.momentCommentsTitle = value
+        case "momentDetailTitle": self.momentDetailTitle = value
+        case "momentLocatedComment": self.momentLocatedComment = value
+        case "momentNoComments": self.momentNoComments = value
         case "previewMessage": self.previewMessage = value
         case "previewRichText": self.previewRichText = value
         case "previewGif": self.previewGif = value
@@ -2324,6 +2362,12 @@ extension FlareStrings {
 
 /// The colours a resource pack may name.
 let flareColorKeys: Set<String> = [
+    "authOutline",
+    "authSuccess",
+    "authHero",
+    "authOrbit",
+    "authDisabled",
+    "authOnDisabled",
     "bgDisabled",
     "bgElevated",
     "bgHover",
@@ -2335,9 +2379,12 @@ let flareColorKeys: Set<String> = [
     "borderPrimary",
     "borderSecondary",
     "borderSelected",
+    "menuText",
+    "menuIcon",
     "messageIncomingBackground",
     "messageIncomingForeground",
     "messageIncomingBorder",
+    "messageCanvas",
     "messageOutgoingBackground",
     "messageOutgoingForeground",
     "messageOutgoingBorder",
@@ -2358,6 +2405,7 @@ let flareColorKeys: Set<String> = [
     "messageReplyBorder",
     "messageReactionBackground",
     "messageReactionSelected",
+    "messageSheetScrim",
     "error",
     "errorHover",
     "errorActive",
@@ -2432,12 +2480,30 @@ let flareColorKeys: Set<String> = [
     "callChip",
     "callPopover",
     "callErrorText",
+    "tileGreenBackground",
+    "tileGreenForeground",
+    "tileBlueBackground",
+    "tileBlueForeground",
+    "tileAmberBackground",
+    "tileAmberForeground",
+    "tileOrangeBackground",
+    "tileOrangeForeground",
+    "tileRedBackground",
+    "tileRedForeground",
+    "tileVioletBackground",
+    "tileVioletForeground",
 ]
 
 extension FlareColors {
     /// These colours with the fields `values` names replaced.
     func applying(_ values: [String: Color]) -> FlareColors {
         copy(
+            authOutline: values["authOutline"],
+            authSuccess: values["authSuccess"],
+            authHero: values["authHero"],
+            authOrbit: values["authOrbit"],
+            authDisabled: values["authDisabled"],
+            authOnDisabled: values["authOnDisabled"],
             bgDisabled: values["bgDisabled"],
             bgElevated: values["bgElevated"],
             bgHover: values["bgHover"],
@@ -2449,9 +2515,12 @@ extension FlareColors {
             borderPrimary: values["borderPrimary"],
             borderSecondary: values["borderSecondary"],
             borderSelected: values["borderSelected"],
+            menuText: values["menuText"],
+            menuIcon: values["menuIcon"],
             messageIncomingBackground: values["messageIncomingBackground"],
             messageIncomingForeground: values["messageIncomingForeground"],
             messageIncomingBorder: values["messageIncomingBorder"],
+            messageCanvas: values["messageCanvas"],
             messageOutgoingBackground: values["messageOutgoingBackground"],
             messageOutgoingForeground: values["messageOutgoingForeground"],
             messageOutgoingBorder: values["messageOutgoingBorder"],
@@ -2472,6 +2541,7 @@ extension FlareColors {
             messageReplyBorder: values["messageReplyBorder"],
             messageReactionBackground: values["messageReactionBackground"],
             messageReactionSelected: values["messageReactionSelected"],
+            messageSheetScrim: values["messageSheetScrim"],
             error: values["error"],
             errorHover: values["errorHover"],
             errorActive: values["errorActive"],
@@ -2545,7 +2615,19 @@ extension FlareColors {
             callTile: values["callTile"],
             callChip: values["callChip"],
             callPopover: values["callPopover"],
-            callErrorText: values["callErrorText"]
+            callErrorText: values["callErrorText"],
+            tileGreenBackground: values["tileGreenBackground"],
+            tileGreenForeground: values["tileGreenForeground"],
+            tileBlueBackground: values["tileBlueBackground"],
+            tileBlueForeground: values["tileBlueForeground"],
+            tileAmberBackground: values["tileAmberBackground"],
+            tileAmberForeground: values["tileAmberForeground"],
+            tileOrangeBackground: values["tileOrangeBackground"],
+            tileOrangeForeground: values["tileOrangeForeground"],
+            tileRedBackground: values["tileRedBackground"],
+            tileRedForeground: values["tileRedForeground"],
+            tileVioletBackground: values["tileVioletBackground"],
+            tileVioletForeground: values["tileVioletForeground"]
         )
     }
 }

@@ -359,7 +359,7 @@ function forwardFileAction(event: FlarePluginFileAction): void { emit("fileActio
 /* Group titles (我的钱包 / 账单与记录 / 账户与安全 / a flow's section / 账单明细): one quiet label over its group, as
    PluginViewActions' list titles and PluginSectionBlock — the host's bar already carries the page title. */
 .flare-account-view__wallet-header h2, .flare-account-view__navigation h2, .flare-account-view__shortcuts h2 { margin: 0; font-size: var(--flare-size-font-size-sm); font-weight: var(--flare-size-font-weight-medium); color: var(--flare-color-text-secondary); }
-.flare-account-view__wallet-cards { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--flare-size-layout-primary-pane-min-width), calc((100% - var(--flare-size-spacing-md)) / 2))), 1fr)); gap: var(--flare-size-spacing-sm); }
+.flare-account-view__wallet-cards { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--flare-size-layout-primary-pane-min-width), calc((100% - var(--flare-size-spacing-md)) / 2))), 1fr)); gap: var(--flare-size-spacing-md); }
 .flare-account-view__wallet-card { display: grid; min-width: 0; width: 100%; gap: var(--flare-size-spacing-sm); padding: var(--flare-size-spacing-lg); border: 1px solid var(--flare-color-border-secondary); border-radius: var(--flare-size-radius-card); background: var(--flare-color-bg-primary); color: var(--flare-color-text-primary); font: inherit; text-align: start; cursor: pointer; }
 .flare-account-view__wallet-card:hover { border-color: var(--flare-color-border-primary); }
 .flare-account-view__wallet-card:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }

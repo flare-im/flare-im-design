@@ -1,12 +1,9 @@
-// The row around a message bubble: the sender's name and avatar, grouping, the avatar gutter and the select control.
+// The row around a message bubble: the sender's name and avatar, the avatar gutter and the select control.
 import { computed, type ComputedRef } from "vue";
 import { avatarTint } from "../../shared/avatar-tint";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import type { FlareMessageSurface } from "../../shared/contracts/message-surface";
-import type {
-  FlareMessageGroupPosition,
-  FlareMessageRowPresentation,
-} from "../../shared/contracts/message-grouping";
+import type { FlareMessageRowPresentation } from "../../shared/contracts/message-grouping";
 import type { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 
 export function useMessageBubbleRow(
@@ -14,7 +11,6 @@ export function useMessageBubbleRow(
     readonly message: MessageLike;
     readonly self?: boolean;
     readonly multiSelectMode?: boolean;
-    readonly groupPosition?: FlareMessageGroupPosition;
     readonly rowPresentation?: FlareMessageRowPresentation;
     readonly interactiveSenderAvatar?: boolean;
   },
@@ -45,15 +41,12 @@ export function useMessageBubbleRow(
   const senderTint = computed(() =>
     avatarTint(props.message.senderDisplayName || props.message.senderId),
   );
-  const groupPosition = computed(() => props.groupPosition ?? "single");
-  const isGroupStart = computed(() => groupPosition.value === "single" || groupPosition.value === "first");
-  const isGroupEnd = computed(() => groupPosition.value === "single" || groupPosition.value === "last");
   const rowPresentation = computed<FlareMessageRowPresentation>(() => props.rowPresentation ?? ({
     showAvatar: false,
     reserveAvatarSpace: false,
     showSenderName: false,
     avatarPlacement: props.self ? "trailing" : "leading",
-    tail: surface.value === "bubble" && isGroupEnd.value,
+    tail: surface.value === "bubble",
   }));
   const showSenderMeta = computed(
     () =>
@@ -79,7 +72,7 @@ export function useMessageBubbleRow(
   );
 
   return {
-    senderLabel, senderAvatarUrl, senderInitial, senderTint, groupPosition, isGroupStart, isGroupEnd, rowPresentation,
+    senderLabel, senderAvatarUrl, senderInitial, senderTint, rowPresentation,
     showSenderMeta, showSenderAvatar, canOpenSender, reserveAvatarSpace, showSelectControl,
   };
 }

@@ -43,6 +43,24 @@ export function flareCapabilityLabelKey(capability: string, params?: Readonly<Re
   }
 }
 
+/** The icon name for what a plugin asks to use (`FlareIconName`); an unknown capability is `info`. */
+export function flareCapabilityIcon(labelKey: FlareCapabilityLabelKey): "camera" | "location" | "mic" | "video" | "info" {
+  switch (labelKey) {
+    case "documentCapture":
+    case "camera":
+      return "camera";
+    case "locationCoarse":
+    case "locationFine":
+      return "location";
+    case "microphone":
+      return "mic";
+    case "rtcSession":
+      return "video";
+    default:
+      return "info";
+  }
+}
+
 /** Whether the consent offers "Always allow": a one-time location is confirmed every time. */
 export function flareCapabilityConsentAllowsAlways(capability: string): boolean {
   return capability !== "locationOnce";

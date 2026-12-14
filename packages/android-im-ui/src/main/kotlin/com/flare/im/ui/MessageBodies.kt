@@ -246,15 +246,15 @@ fun TextMessage(
     val probe = LocalFlareTextLastLine.current
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val ground = colors.bgSelected
-    // 消息正文取 message 角色 —— 四端同一个出处(15/1.45)。
-    val fontSize = FlareTextRoles.Message.fontSize
+    val role = messageTextRole()
+    val fontSize = role.fontSize
     val content: @Composable () -> Unit = {
         Row( verticalAlignment = Alignment.Bottom) {
             Text(
                 annotated,
                 color = if (self) colors.messageOutgoingForeground else colors.messageIncomingForeground,
-                fontSize = fontSize.value.sp,
-                lineHeight = (FlareTextRoles.Message.fontSize.value * FlareTextRoles.Message.lineHeight).sp,
+                fontSize = fontSize, fontWeight = role.fontWeight,
+                lineHeight = fontSize * role.lineHeight,
                 inlineContent = inlineEmoji,
                 modifier = Modifier.weight(1f, fill = false).then(
                     if (grounded.isEmpty()) Modifier
@@ -753,14 +753,18 @@ fun EmojiMessage(emoji: String = "🎉", onTap: (() -> Unit)? = null) {
     Box(Modifier.onClickIf(onTap)) { FlareEmojiPackMessage(emoji) }
 }
 
-/** notification / system — a centered pill. */
+@Composable
+internal fun messageTextRole(): FlareTextRole = if (flareCompactOverlays()) FlareTextRoles.MessageMobile else FlareTextRoles.Message
+
+/** Plain notice shared by system events, recalls and deletions. */
 @Composable
 fun SystemMessage(text: String) {
     val colors = flareColors()
     Text(
-        text, color = colors.textTertiary, fontSize = 12.sp,
-        modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(colors.bgTertiary)
-            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
+        text, color = colors.messageMetaForeground, fontSize = FlareTextRoles.Caption.fontSize,
+        lineHeight = FlareTextRoles.Caption.fontSize * FlareTextRoles.Caption.lineHeight,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = 7.dp),
     )
 }
 

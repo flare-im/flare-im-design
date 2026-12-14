@@ -8,12 +8,13 @@ public struct ConversationIdentity: Sendable {
     public let title: String
     public let kind: ConversationHeaderKind
     public let subtitle: String?
+    /// Available to custom identity content. The standard header only draws text.
     public let avatarURL: String?
     public let presence: FlarePresence?
     public let memberCount: Int?
     public let typingText: String?
     public let accessibilityLabel: String?
-    /// Makes the whole identity block (avatar, title, subtitle or typing text) one button that
+    /// Makes the whole identity block (title, count or typing text) one button that
     /// dispatches this action through `onAction` — e.g. open the conversation's details.
     public let action: ConversationHeaderAction?
 
@@ -222,21 +223,14 @@ public struct ConversationHeaderView: View {
         }
     }
 
-    /// The subtitle under the title: the typing text, else the subtitle, else a group's or channel's
-    /// member count, else the presence in words; empty when there is none.
+    /// Inline context, with active typing taking priority over the group member count.
     static func subtitle(_ identity: ConversationIdentity, strings: FlareStrings) -> String {
         if let typing = identity.typingText?.nilIfBlank { return typing }
         if let subtitle = identity.subtitle?.nilIfBlank { return subtitle }
         if identity.kind == .group || identity.kind == .channel, let count = identity.memberCount {
             return strings.memberCount(count)
         }
-        switch identity.presence {
-        case .online?: return strings.presenceOnline
-        case .offline?: return strings.presenceOffline
-        case .busy?: return strings.presenceBusy
-        case .away?: return strings.presenceAway
-        case nil: return ""
-        }
+        return ""
     }
 
     /// A More menu that would hold one action is a detour: that action takes the More button itself
@@ -282,17 +276,15 @@ public struct ConversationHeaderView: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            content(compact: proxy.size.width < 560)
-        }
-        .frame(height: FlareSizes.headerHeight)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(identity.accessibilityLabel ?? identity.title)
+        content(compact: compactOverlays)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(identity.accessibilityLabel ?? identity.title)
     }
 
     @Environment(\.flareCompactOverlays) private var compactOverlays
-    private var glyphSize: CGFloat { compactOverlays ? FlareSizes.iconSizeLg : FlareSizes.iconSizeMd }
-    private var buttonSide: CGFloat { compactOverlays ? FlareSizes.touchTarget : FlareSizes.touchTargetMin }
+    private let glyphSize = FlareSizes.iconSizeMd
+    private var buttonWidth: CGFloat { compactOverlays ? FlareSizes.touchTargetMin : FlareSizes.componentIconButtonSideMd }
+    private var buttonHeight: CGFloat { compactOverlays ? FlareSizes.touchTargetMin : 36 }
 
     private func content(compact: Bool) -> some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
@@ -302,14 +294,16 @@ public struct ConversationHeaderView: View {
             resolved, maxPrimary: compact ? configuration.compactMaxPrimaryActions : configuration.maxPrimaryActions)
         let identityAction = Self.identityAction(identity, capabilities: capabilities, configuration: configuration,
                                                  hasOnAction: onAction != nil)
-        return HStack(spacing: 2) {
+        return HStack(spacing: 3) {
             if showBack {
                 Button(action: { onBack?() }) {
                     // In the header's own colour like its other keys, not the platform tint.
-                    Image(systemName: flareIconSymbol("back")).font(.system(size: glyphSize))
-                        .foregroundColor(colors.textSecondary)
-                        .frame(minWidth: buttonSide, minHeight: buttonSide).contentShape(Rectangle())
+                    FlareIconImage(name: "back", size: glyphSize)
+                        .flipsForRightToLeftLayoutDirection(true)
+                        .foregroundColor(colors.textPrimary)
+                        .frame(minWidth: buttonWidth, minHeight: buttonHeight).contentShape(Rectangle())
                 }
+                    .buttonStyle(.plain)
                     .disabled(onBack == nil)
                     .accessibilityLabel(strings.back)
             }
@@ -324,9 +318,10 @@ public struct ConversationHeaderView: View {
             }
             if let trailing { trailing }
         }
-        .padding(.horizontal, compact ? FlareSizes.spacingSm : FlareSizes.spacingLg)
-        .frame(height: FlareSizes.headerHeight)
-        .background(colors.bgSecondary)
+        .padding(.leading, compact ? 5 : FlareSizes.controlPadXMd)
+        .padding(.trailing, compact ? FlareSizes.spacingMd : FlareSizes.spacing2sm)
+        .frame(height: compact ? FlareSizes.headerHeightMobile : FlareSizes.headerHeight)
+        .background(colors.bgPrimary)
         .overlay(alignment: .bottom) { Rectangle().fill(colors.borderPrimary).frame(height: 1) }
     }
 
@@ -339,7 +334,7 @@ public struct ConversationHeaderView: View {
         }
         if let action {
             Button(action: { onAction?(action) }) {
-                block.frame(minHeight: FlareSizes.touchTargetMin).contentShape(Rectangle())
+                block.frame(maxWidth: .infinity, minHeight: FlareSizes.touchTargetMin, alignment: .leading).contentShape(Rectangle())
             }
             .buttonStyle(IdentityButtonStyle(colors: colors))
             .help(Self.localizedLabel(action, kind: identity.kind, strings: strings))
@@ -352,16 +347,17 @@ public struct ConversationHeaderView: View {
 
     private func defaultIdentity(compact: Bool, colors: FlareColors) -> some View {
         let subtitle = Self.subtitle(identity, strings: strings)
+        let role = compact ? FlareTextRoles.subPageTitleMobile : FlareTextRoles.screenTitle
         return HStack(spacing: FlareSizes.spacingSm) {
-            AvatarView(userId: identity.id, displayName: identity.title, avatarURL: identity.avatarURL,
-                       size: compact ? 36 : 40, presence: identity.presence)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(identity.title).font(.system(size: FlareSizes.fontSize2xl, weight: .semibold))
-                    .foregroundColor(colors.textPrimary).lineLimit(1)
-                if !subtitle.isEmpty {
-                    Text(subtitle).font(.system(size: FlareSizes.fontSizeSm))
-                        .foregroundColor(identity.presence == .online ? colors.successText : colors.textTertiary).lineLimit(1)
-                }
+            Text.flareTitle(identity.title)
+                .font(.system(size: role.fontSize, weight: .semibold))
+                .tracking(compact ? 0.17 : 0)
+                .foregroundColor(colors.textPrimary)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+            if !subtitle.isEmpty {
+                Text(subtitle).font(.system(size: FlareSizes.fontSizeMd))
+                    .foregroundColor(colors.messageMetaForeground).lineLimit(1)
             }
         }
     }
@@ -373,13 +369,14 @@ public struct ConversationHeaderView: View {
         let label = Self.localizedLabel(action, kind: identity.kind, strings: strings)
         return Button(action: { onAction?(action) }) {
             Group {
-                if let glyph { Image(systemName: flareIconSymbol(glyph)).font(.system(size: glyphSize)) }
+                if let glyph { FlareIconImage(name: glyph, size: glyphSize) }
                 else if let actionIcon { actionIcon(action) }
                 else { Image(systemName: Self.symbol(action)).font(.system(size: glyphSize)) }
             }
-            .frame(minWidth: buttonSide, minHeight: buttonSide).contentShape(Rectangle())
+            .frame(minWidth: buttonWidth, minHeight: buttonHeight).contentShape(Rectangle())
         }
-        .foregroundColor(on ? colors.primaryText : colors.textSecondary)
+        .buttonStyle(.plain)
+        .foregroundColor(on ? colors.primaryText : colors.textPrimary)
         // A toggle that is on sits on the selected ground.
         .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd).fill(on ? colors.bgSelected : Color.clear))
         .disabled(!action.enabled || onAction == nil)
@@ -395,10 +392,9 @@ public struct ConversationHeaderView: View {
                        accessibilityLabel: label, onSelect: { id in
             if let action = actions.first(where: { $0.id == id }) { onAction?(action) }
         }) {
-            Image(systemName: flareIconSymbol(icon))
-                .font(.system(size: glyphSize))
-                .frame(minWidth: buttonSide, minHeight: buttonSide).contentShape(Rectangle())
-                .foregroundColor(colors.textSecondary)
+            FlareIconImage(name: icon, size: glyphSize)
+                .frame(minWidth: buttonWidth, minHeight: buttonHeight).contentShape(Rectangle())
+                .foregroundColor(colors.textPrimary)
         }
         .disabled(onAction == nil)
     }

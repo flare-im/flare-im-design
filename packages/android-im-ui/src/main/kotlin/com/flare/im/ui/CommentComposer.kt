@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -85,5 +86,51 @@ fun CommentComposer(
                 disabled = !state.canSubmit, loading = busy, maintainTouchTarget = true, onClick = submit,
             )
         }
+    }
+}
+
+/** Feed comment or reply, with a retained draft and an inline retry on a failed submission. */
+@Composable
+fun CommentSheet(
+    title: String,
+    replyDescription: String?,
+    placeholder: String,
+    value: String,
+    busy: Boolean,
+    error: String?,
+    onValueChange: (String) -> Unit,
+    onClose: () -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val strings = flareStrings()
+    val state = CommentComposerState(value, busy, disabled = false, error = error, maxLength = 500)
+    val focus = remember { FocusRequester() }
+    val submit = { state.submit(onSubmit) }
+    FormDialog(
+        title = title, confirmLabel = if (state.failure != null) strings.retry else strings.send,
+        cancelLabel = strings.cancel, onClose = onClose, onConfirm = submit, busy = busy,
+        confirmEnabled = state.canSubmit,
+    ) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+            replyDescription?.let {
+                Text(
+                    it, color = flareColors().textSecondary, fontSize = FlareSizes.fontSizeSm,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            TextareaField(
+                value = value, placeholder = placeholder, size = FlareControlSize.Sm, rows = 2, maxRows = 5,
+                showCount = state.showCount, maxlength = state.limit, disabled = state.locked,
+                onChange = onValueChange, onSubmit = submit,
+                inputModifier = Modifier.focusRequester(focus).semantics { contentDescription = replyDescription ?: title },
+            )
+            state.failure?.let {
+                Text(
+                    it, color = flareColors().errorText, fontSize = FlareSizes.fontSizeLg,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
+        LaunchedEffect(Unit) { if (!state.locked) focus.requestFocus() }
     }
 }

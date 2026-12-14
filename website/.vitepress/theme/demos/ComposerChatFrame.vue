@@ -134,7 +134,7 @@ function onBuild(op) {
         @build="onBuild"
       >
         <template #media-panel>
-          <EmojiStickerPanel :active-tab="emojiTab" :show-send-button="false" :disabled="mode !== 'normal'"
+          <EmojiStickerPanel :active-tab="emojiTab" :disabled="mode !== 'normal'"
             @update:active-tab="activePanel = $event" @insert-emoji="onInsertEmoji" @send-sticker="onSendSticker" />
         </template>
       </FlareComposer>

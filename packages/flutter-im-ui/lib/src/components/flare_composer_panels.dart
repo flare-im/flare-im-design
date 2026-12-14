@@ -18,6 +18,10 @@ extension _FlareComposerPanels on FlareComposerState {
           onInsertEmoji: _insertEmoji,
           onSendSticker: widget.onSendSticker,
           recentEmoji: _recentEmoji,
+          onClose: () {
+            dismissPanel();
+            _triggerOf(panel).requestFocus();
+          },
         )
       : FlareComposerActionPanel(
           actions: _resolvedActions,
@@ -45,7 +49,12 @@ extension _FlareComposerPanels on FlareComposerState {
   /// closes it, and focus goes back to the key.
   Future<void> _openPopover(_ComposerPanel panel) async {
     final trigger = _triggerOf(panel);
-    final anchor = trigger.context == null ? null : trigger.rect;
+    final anchor = trigger.context == null
+        ? null
+        : _aboveComposer(
+            trigger.rect,
+            composerEnd: panel == _ComposerPanel.more,
+          );
     final scopes = flareOverlayScopes(context);
     final strings = FlareStrings.of(context);
     final emoji = panel == _ComposerPanel.emoji;
@@ -77,6 +86,29 @@ extension _FlareComposerPanels on FlareComposerState {
     if (_panel == panel) _setState(() => _panel = null);
     // Not when the panel's action opened a page: focus belongs to the page.
     if (ModalRoute.isCurrentOf(context) ?? true) trigger.requestFocus();
+  }
+
+  /// [key] raised 2 over the composer's top edge, so a popover opens 6 above
+  /// the bar (the menu's 4 gap + 2) rather than over it (P1). The ＋ panel
+  /// ([composerEnd]) ends 10 in from the composer's end (prototype `.kitPop`).
+  Rect _aboveComposer(Rect key, {bool composerEnd = false}) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return key;
+    final origin = box.localToGlobal(Offset.zero);
+    final top =
+        (origin.dy < key.top ? origin.dy : key.top) - FlareSizes.spacing3xs;
+    if (!composerEnd) {
+      return Rect.fromLTRB(key.left, top, key.right, key.bottom);
+    }
+    const inset = FlareSizes.spacing2sm;
+    return Directionality.of(context) == TextDirection.rtl
+        ? Rect.fromLTRB(origin.dx + inset, top, key.right, key.bottom)
+        : Rect.fromLTRB(
+            key.left,
+            top,
+            origin.dx + box.size.width - inset,
+            key.bottom,
+          );
   }
 
   void _closePopover() {
@@ -133,8 +165,9 @@ extension _FlareComposerPanels on FlareComposerState {
   }
 }
 
-/// A desktop popover's surface: the kit's elevated panel, [width] wide at
-/// most, so a narrow window shrinks it.
+/// A desktop popover's surface: an elevated panel, [width] wide at most, so a
+/// narrow window shrinks it. The prototype's radius 14 and soft shadow (P1,
+/// E1).
 class _ComposerPopover extends StatelessWidget {
   const _ComposerPopover({
     required this.width,
@@ -149,7 +182,11 @@ class _ComposerPopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final radius = BorderRadius.circular(FlareSizes.radiusLg);
+    final radius = BorderRadius.circular(FlareSizes.radiusXl);
+    final dark = flareThemeIsDark(
+      FlareTheme.maybeOf(context)?.mode ?? FlareThemeMode.system,
+      systemDark: flareSystemDark(context),
+    );
     return Semantics(
       container: true,
       scopesRoute: true,
@@ -165,7 +202,9 @@ class _ComposerPopover extends StatelessWidget {
               color: colors.bgElevated,
               border: Border.all(color: colors.borderPrimary),
               borderRadius: radius,
-              boxShadow: flareOverlayShadow(context),
+              boxShadow: FlareShadows.of(
+                dark ? Brightness.dark : Brightness.light,
+              ).md,
             ),
             child: ClipRRect(borderRadius: radius, child: child),
           ),

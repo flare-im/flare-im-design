@@ -1,6 +1,9 @@
 package com.flare.im.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -9,14 +12,28 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** The rendered header carries the strings table's words for its default actions, member count and presence. */
+/** The rendered header carries the strings table's words for its default actions, member count. */
 class ConversationHeaderLabelInteractionTest {
     @get:Rule val compose = createComposeRule()
 
     private val s = FlareStrings()
+
+    @Test fun pinBarDrawsThePageLineAcrossTheFullBottomEdge() {
+        compose.setContent {
+            FlareThemeProvider(colors = FlareColors.Light) {
+                PinnedMessageBar(listOf(FlarePinnedMessage(id = "1", summary = "置顶消息")))
+            }
+        }
+        val pixels = compose.onNodeWithText("置顶消息").captureToImage().toPixelMap()
+        for (x in listOf(0, pixels.width / 2, pixels.width - 1)) {
+            assertEquals(FlareColors.Light.borderPrimary.toArgb(), pixels[x, pixels.height - 1].toArgb())
+        }
+    }
+
     private val english = listOf("Search messages", "Start audio call", "Start video call", "Add member", "Share conversation", "Conversation details")
 
     @Test fun theRenderedHeaderAndItsAddMenuCarryNoEnglishDefaultNames() {
@@ -33,11 +50,12 @@ class ConversationHeaderLabelInteractionTest {
         english.forEach { compose.onAllNodesWithText(it).assertCountEquals(0) }
     }
 
-    @Test fun aDirectHeaderNamesThePresenceInWords() {
+    @Test fun aDirectHeaderShowsTheTitleWithoutPresence() {
         compose.setContent { MaterialTheme {
-            ConversationHeader(identity = ConversationIdentity("u1", "陈默", presence = FlarePresence.Busy), onAction = {})
+            ConversationHeader(identity = ConversationIdentity("u1", "陈默"), onAction = {})
         } }
-        compose.onNodeWithText(s.presenceBusy).assertIsDisplayed()
+        compose.onNodeWithText("陈默").assertIsDisplayed()
+        compose.onAllNodesWithText(s.presenceBusy).assertCountEquals(0)
         compose.onAllNodesWithText("Busy").assertCountEquals(0)
     }
 }

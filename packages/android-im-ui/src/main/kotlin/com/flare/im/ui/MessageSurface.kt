@@ -11,7 +11,7 @@ import java.util.Locale
 /**
  * The surface a timeline row draws its content on. Spec: dataTypes `MessageSurface`.
  *
- * - [Bubble]: the coloured bubble (incoming / outgoing surfaces, the tail on the last of a run).
+ * - [Bubble]: the coloured bubble (incoming / outgoing surfaces, top corner by the sender).
  * - [BareMedia]: the media is the surface — no bubble background, padding or tail.
  * - [Card]: the content component's own shell is the surface (PluginView, RedPacketCard, a location or contact card…);
  *   [MessageBubble] draws no background, border, padding, tail or shadow around it.
@@ -74,9 +74,9 @@ data class FlareMessageSurfaceInput(
 )
 
 private val surfaceDefaults: Map<String, FlareMessageSurface> = buildMap {
-    for (type in listOf("text", "richText", "audio", "file", "imageGroup", "quote", "placeholder")) put(type, FlareMessageSurface.Bubble)
+    for (type in listOf("text", "richText", "audio", "imageGroup", "quote", "placeholder")) put(type, FlareMessageSurface.Bubble)
     for (type in listOf("image", "sticker", "emoji")) put(type, FlareMessageSurface.BareMedia)
-    for (type in listOf("location", "card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom")) {
+    for (type in listOf("file", "location", "card", "linkCard", "vote", "task", "schedule", "announcement", "miniProgram", "forward", "thread", "custom")) {
         put(type, FlareMessageSurface.Card)
     }
     for (type in listOf("system", "notification")) put(type, FlareMessageSurface.Centered)
@@ -256,10 +256,14 @@ enum class FlareMessageMetaTone { Default, OnOutgoing }
 
 /**
  * Where the meta of a row sits (spec/message-meta-placement-vectors.json `rules.placement`): a text bubble inline after
- * its last line, any other bubble in its own footer row, bare media and cards below the surface, centred rows nowhere.
+ * its last line, audio, bare media and cards below the surface, other bubbles in a footer, centred rows nowhere.
  */
 fun flareMessageMetaPlacement(surface: FlareMessageSurface, contentType: String): FlareMessageMetaPlacement = when (surface) {
-    FlareMessageSurface.Bubble -> if (contentType == "text") FlareMessageMetaPlacement.Inline else FlareMessageMetaPlacement.BubbleFooter
+    FlareMessageSurface.Bubble -> when (contentType) {
+        "text" -> FlareMessageMetaPlacement.Inline
+        "audio" -> FlareMessageMetaPlacement.Below
+        else -> FlareMessageMetaPlacement.BubbleFooter
+    }
     FlareMessageSurface.BareMedia, FlareMessageSurface.Card -> FlareMessageMetaPlacement.Below
     FlareMessageSurface.Centered -> FlareMessageMetaPlacement.None
 }

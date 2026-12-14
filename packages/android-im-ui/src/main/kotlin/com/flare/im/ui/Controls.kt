@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -15,7 +14,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,7 +28,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Screen-level large-title header — the quiet top bar for a tab surface (inbox / directory / me).
- * Sits on [FlareColors.bgPrimary], 24sp bold title, an optional trailing [actions] slot (icons).
+ * Uses the root page title role and the shared header icon sizing for [actions].
  * Distinct from [ChatHeader], which is the conversation chrome (back + avatar + presence).
  */
 @Composable
@@ -44,27 +42,7 @@ fun ScreenHeader(
     leading: @Composable RowScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val colors = flareColors()
-    Row(
-        modifier
-            .fillMaxWidth()
-            .background(colors.bgPrimary)
-            .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacing2md),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
-    ) {
-        leading()
-        Text(
-            title,
-            fontSize = FlareSizes.fontSize5xl,
-            fontWeight = FontWeight.Bold,
-            color = colors.textPrimary,
-            modifier = Modifier.weight(1f),
-        )
-        CompositionLocalProvider(LocalFlareHeaderIcons provides true) {
-            actions()
-        }
-    }
+    FlarePageHeader(title, onBack = null, actions = actions, subPage = false, leading = leading, modifier = modifier)
 }
 
 /**

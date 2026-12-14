@@ -60,10 +60,14 @@ final class ConversationHeaderIdentityTests: XCTestCase {
         XCTAssertEqual(try identity.accessibilityLabel().string(), "Design，Details")
         try identity.tap()
         XCTAssertEqual(dispatched, ["details"])
-        // The back button stays its own control, with the 48pt compact-header target on its label.
+        // The back button stays its own control, with the 44pt compact-header target on its label.
         let back = try header.inspect().find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == FlareStrings().back })
         XCTAssertEqual(try back.labelView().find(ViewType.Image.self).actualImage().name(), flareIconMap["back"])
-        XCTAssertEqual(try back.labelView().find(ViewType.Image.self).flexFrame().minWidth, FlareSizes.touchTarget)
+        let glyph = try back.labelView().find(FlareIconImage.self)
+        XCTAssertEqual(try glyph.actualView().size, FlareSizes.iconSizeMd)
+        let target = try glyph.flexFrame()
+        XCTAssertEqual(target.minWidth, FlareSizes.touchTargetMin)
+        XCTAssertEqual(target.minHeight, FlareSizes.touchTargetMin)
         XCTAssertThrowsError(try header.inspect().find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == "Back" }),
                              "no English literal in the Chinese header")
     }

@@ -1,6 +1,14 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -69,6 +77,8 @@ data class FlareNavigationRailHeader(
     val onNewAction: (String) -> Unit,
     val searchLabel: String,
     val onSearch: () -> Unit,
+    val searchAccessibilityLabel: String = searchLabel,
+    val searchOpen: Boolean = false,
 )
 
 /** The IM shell keeps its rail at desktop widths. */
@@ -91,6 +101,7 @@ internal fun ApplicationNavigationRail(
     modifier: Modifier,
     tab: @Composable (FlareApplicationNavigationItem, Modifier) -> Unit,
 ) {
+    val colors = flareColors()
     val scroll = rememberScrollState()
     val requesters = remember(items.size) { List(items.size) { FocusRequester() } }
     val enabled = items.indices.filter { items[it].enabled }
@@ -99,9 +110,12 @@ internal fun ApplicationNavigationRail(
             .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)
                 .only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
             .width(navigationWidth(presentation))
-            .verticalScroll(scroll).padding(vertical = FlareSizes.spacingMd),
+            .drawBehind {
+                val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) size.width - 0.5.dp.toPx() else 0.5.dp.toPx()
+                drawLine(colors.borderPrimary, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+            }
+            .verticalScroll(scroll).padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
     ) {
         if (header != null) {
             LaunchedEffect(header.newExpanded) {
@@ -127,54 +141,62 @@ internal fun ApplicationNavigationRail(
 @Composable
 private fun RailTools(header: FlareNavigationRailHeader) {
     val name = header.displayName.ifBlank { header.userId }
-    val newButton = remember { FocusRequester() }
-    LaunchedEffect(header.newExpanded) {
-        // Opening from a keyboard shortcut must leave the trigger focused when the popup closes.
-        if (header.newExpanded) newButton.requestFocus()
-    }
     RailHint(name) {
         Box(
             Modifier.size(FlareSizes.touchTarget).clickable(role = Role.Button, onClick = header.onAvatar),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.clearAndSetSemantics { contentDescription = name }) {
+            Box(Modifier.border(1.dp, flareColors().textPrimary.copy(alpha = 0.05f), CircleShape)
+                .clearAndSetSemantics { contentDescription = name }) {
                 Avatar(header.userId, name, size = FlareSizes.avatarSize, avatarUrl = header.avatarUrl)
             }
         }
     }
-    Box(Modifier.size(FlareSizes.touchTarget).focusRequester(newButton).navigationFocusRing()) {
-        IconButton(
-            icon = "add",
-            contentDescription = header.newLabel,
-            variant = FlareIconButtonVariant.Solid,
-            customSize = FlareSizes.navigationRailNewSize,
-            onClick = { header.onNewExpandedChange(true) },
-        )
-        ActionMenu(
-            expanded = header.newExpanded,
-            items = header.newItems,
-            label = header.newLabel,
-            placement = FlareActionMenuPlacement.End,
-            onDismiss = {
-                header.onNewExpandedChange(false)
-                newButton.requestFocus()
-            },
-            onSelect = header.onNewAction,
-        )
-    }
+    Spacer(Modifier.height(11.dp))
+    QuickMenu(
+        items = header.newItems, label = header.newLabel, rail = true,
+        expanded = header.newExpanded, onExpandedChange = header.onNewExpandedChange, onSelect = header.onNewAction,
+    )
+    Spacer(Modifier.height(FlareSizes.spacing2xs))
     val searchButton = remember { FocusRequester() }
     RailHint(header.searchLabel, Modifier.focusRequester(searchButton)) {
-        IconButton(
-            icon = "search",
-            contentDescription = header.searchLabel,
-            customSize = FlareSizes.touchTarget,
-            onClick = {
-                searchButton.requestFocus()
-                header.onSearch()
-            },
-        )
+        val colors = flareColors()
+        val shape = RoundedCornerShape(FlareSizes.radiusCard)
+        FlareIconControl(
+            label = header.searchAccessibilityLabel,
+            onClick = { searchButton.requestFocus(); header.onSearch() },
+            modifier = if (header.searchOpen) Modifier.background(colors.bgTertiary, shape) else Modifier,
+            shape = shape,
+        ) {
+            FlareIcon("search", size = FlareSizes.iconSizeLg, tint = if (header.searchOpen) colors.textPrimary else colors.textSecondary)
+        }
     }
-    HorizontalDivider(Modifier.width(FlareSizes.navigationRailDividerWidth), color = flareColors().borderPrimary)
+    HorizontalDivider(
+        Modifier.padding(top = 10.dp, bottom = 13.dp).width(FlareSizes.navigationRailDividerWidth),
+        color = lerp(flareColors().borderPrimary, flareColors().textSecondary, 0.12f),
+    )
+}
+
+/** A single solid disc inside the header or rail's larger target. */
+@Composable
+fun NewActionButton(contentDescription: String, expanded: Boolean, rail: Boolean = false, onClick: () -> Unit) {
+    val colors = flareColors()
+    val shape = RoundedCornerShape(FlareSizes.radiusCard)
+    FlareIconControl(
+        label = contentDescription, onClick = onClick,
+        minSize = FlareSizes.touchTarget, shape = shape,
+        modifier = if (expanded && rail) Modifier.background(colors.bgTertiary, shape) else Modifier,
+    ) {
+        val halo = if (expanded && !rail) Modifier.background(colors.bgSelected, CircleShape)
+            .padding(FlareSizes.spacingXs) else Modifier
+        Box(
+            halo.size(if (rail) FlareSizes.navigationRailNewSize else FlareSizes.componentHeaderNewSize)
+                .background(colors.primary, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (rail) RailAddIcon() else FlareIcon("add", size = FlareSizes.iconSizeMd, tint = Color.White)
+        }
+    }
 }
 
 /** Pointer hover and keyboard focus reveal the same name without shifting the navigation. */
@@ -216,24 +238,31 @@ internal fun Modifier.navigationFocusRing(onFocus: (Boolean) -> Unit = {}): Modi
 }
 
 @Composable
-internal fun ApplicationNavigationIcon(item: FlareApplicationNavigationItem) {
+internal fun ApplicationNavigationIcon(item: FlareApplicationNavigationItem, surface: Color) {
     val badge = item.badge
-    Box(Modifier.size(FlareSizes.iconSizeLg)) {
-        FlareIcon(name = item.icon, size = FlareSizes.iconSizeLg, tint = LocalContentColor.current,
-            contentDescription = item.accessibilityLabel)
+    Box(Modifier.size(49.dp, 29.dp), contentAlignment = Alignment.Center) {
+        FlareIcon(item.icon, FlareSizes.iconSizeLg, LocalContentColor.current, item.accessibilityLabel)
         if (badge != null && (badge.kind != FlareApplicationNavigationBadge.Kind.Count || flareCountBadgeDrawn(badge.count, badge.more))) {
             val description = badge.label ?: when (badge.kind) {
                 FlareApplicationNavigationBadge.Kind.Count -> flareCountBadgeText(badge.count, badge.more)
                 FlareApplicationNavigationBadge.Kind.Mention -> flareStrings().composerMention
                 FlareApplicationNavigationBadge.Kind.Dot -> null
             }
-            Box(Modifier.matchParentSize().offset(x = FlareSizes.spacingMd, y = -FlareSizes.spacing2xs)
-                .wrapContentSize(unbounded = true)
+            Box(Modifier.align(Alignment.TopEnd).offset(x = 1.dp, y = -5.dp)
+                .wrapContentSize(Alignment.TopEnd, unbounded = true)
                 .clearAndSetSemantics { if (description != null) contentDescription = description }) {
                 when (badge.kind) {
-                    FlareApplicationNavigationBadge.Kind.Count -> UnreadBadge(badge.count, badge.more)
+                    FlareApplicationNavigationBadge.Kind.Count -> Box(
+                        Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
+                            .background(flareColors().errorText, CircleShape).border(2.dp, surface, CircleShape)
+                            .padding(horizontal = 5.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(flareCountBadgeText(badge.count, badge.more), fontSize = FlareSizes.fontSizeXs,
+                            lineHeight = FlareSizes.fontSizeXs * 1.25f, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    }
                     FlareApplicationNavigationBadge.Kind.Dot ->
-                        Box(Modifier.size(FlareSizes.spacingSm).background(flareColors().error, CircleShape))
+                        Box(Modifier.size(FlareSizes.spacingSm).background(flareColors().errorText, CircleShape))
                     FlareApplicationNavigationBadge.Kind.Mention ->
                         FlareIcon(name = "mention", size = FlareSizes.iconSizeSm, tint = flareColors().errorText)
                 }

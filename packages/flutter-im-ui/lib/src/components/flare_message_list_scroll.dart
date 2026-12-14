@@ -117,13 +117,11 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     final messages = widget.messages;
     if (identical(_timelineMessages, messages) &&
         _timelineUnreadId == widget.unreadFromId &&
-        _timelineUserId == widget.currentUserId &&
         _timelineDependencies == _dependencies) {
       return;
     }
     _timelineMessages = messages;
     _timelineUnreadId = widget.unreadFromId;
-    _timelineUserId = widget.currentUserId;
     _timelineDependencies = _dependencies;
     _surfaces = [
       for (final message in messages)
@@ -135,13 +133,10 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     ];
     final layout = flareTimelineLayout(
       _items,
-      currentUserId: widget.currentUserId,
       unreadFromId: widget.unreadFromId,
     );
     _dayStarts = layout.dayStarts;
-    _breaksBefore = layout.breaksBefore;
     _unreadIndex = layout.unreadIndex;
-    _unreadCount = layout.unreadCount;
   }
 
   String _dayLabel(FlareMessageData message) {

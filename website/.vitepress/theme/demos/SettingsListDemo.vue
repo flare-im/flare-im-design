@@ -1,6 +1,6 @@
 <script setup>
-import { FlareSettingsList } from "@flareim/design-vue/components";
-import { flareMeMenuSections } from "@flareim/design-vue";
+import { FlareProfilePanel, FlareSettingsList } from "@flareim/design-vue/components";
+import { flareMePage } from "@flareim/design-vue";
 import DemoStage from "./DemoStage.vue";
 
 const sections = [
@@ -21,26 +21,27 @@ const sections = [
   },
 ];
 
-// 「我」页：IM SDK features.meMenu 的结果原样交给 Kit；内置项文案、图标回落、插件副标题与分组都由 Kit 决定。
+// 「我」页的服务、本人记录与设置由 Kit 按菜单分组。
 const meMenu = {
   items: [
     { kind: "builtin", id: "moments", icon: "moments", order: 10, target: { route: "moments" } },
-    { kind: "builtin", id: "reports", icon: "report", order: 20, target: { route: "reports" } },
+    { kind: "builtin", id: "reports", icon: "reports", order: 20, target: { route: "reports" } },
     { kind: "plugin", id: "plugin:flare.redpacket.wallet-entry", title: "钱包", icon: "wallet", order: 100 },
     { kind: "plugin", id: "plugin:acme.points", title: "积分", icon: "coins-stack", order: 110 },
     { kind: "builtin", id: "settings", icon: "settings", order: 2147483647, target: { route: "settings" } },
   ],
   complete: true,
 };
-const meSections = flareMeMenuSections(meMenu, undefined, { "plugin:flare.redpacket.wallet-entry": "¥12.00" }, "zh-CN");
+const { services, records, settings } = flareMePage(meMenu, undefined, { reports: "处理进度" }, "zh-CN");
+const meSections = [{ items: records }, { items: settings ? [settings] : [] }];
 </script>
 
 <template>
   <DemoStage>
     <div class="stage">
       <FlareSettingsList :sections="sections" />
-      <p class="caption">「我」页（flareMeMenuSections）</p>
-      <FlareSettingsList :sections="meSections" />
+      <p class="caption">「我」页（flareMePage）</p>
+      <FlareProfilePanel :user="{ id: 'u2', name: 'Ivy Chen' }" :show-identity="false" :services="services" :sections="meSections" />
     </div>
   </DemoStage>
 </template>

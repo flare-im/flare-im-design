@@ -79,6 +79,144 @@ final class VisualSnapshotTests: XCTestCase {
     }
 
     @MainActor
+    private func searchPanel(_ layout: SearchPanelView.Layout) -> some View {
+        let copy = FlareAppStrings.zhCN
+        let palette = layout == .palette
+        let query = palette ? "周" : ""
+        let conversations: [ConversationRowData] = [
+            .init(id: "hiking", title: "周末徒步小队", kind: .group),
+            .init(id: "friend", title: "周屿"),
+            .init(id: "design", title: "产品设计组", kind: .group)
+        ]
+        let hits: [SearchResultGroup] = [
+            .init(kind: .contact, label: copy.profileFriends, items: [
+                .init(id: "friend", kind: .contact, title: "周屿", meta: copy.searchMessageFriend)
+            ]),
+            .init(kind: .group, label: copy.searchGroups, items: [
+                .init(id: "hiking", kind: .group, title: "周末徒步小队")
+            ]),
+            .init(kind: .message, label: copy.searchMessagesOnDevice, items: [
+                .init(id: "message", kind: .message, title: "周末徒步小队", subtitle: "周六一起去看日出吗？", meta: "09:43")
+            ])
+        ]
+        let sections = flareLayoutGlobalSearch(query, results: [.friends: ["friend"], .groups: ["hiking"], .messages: ["message"]],
+                                              recentConversations: conversations.map(\.id))
+        let global = FlareGlobalSearchPage(layout: sections, onLookup: { _ in }, conversations: conversations,
+                                           onRecent: { _ in }, onAddFriend: {}, onServices: {}, onEdit: {})
+        return SearchPanelView(
+            snapshot: .init(criteria: .init(query: query, filterId: "all"), state: palette ? .success : .idle,
+                            groups: palette ? hits : []),
+            filters: ["all": copy.searchAll, "contact": copy.profileFriends, "group": copy.searchGroups,
+                      "message": copy.searchLocalMessages, "service": copy.searchServices],
+            onSearch: { _ in }, searchText: copy.searchLocalPlaceholder,
+            filterOrder: ["all", "contact", "group", "message", "service"],
+            layout: layout, global: global, onCancel: {}
+        )
+        .environment(\.flareShellResponsiveMode, palette ? .desktop : .mobile)
+        .environment(\.flareAppStrings, copy)
+    }
+
+    @MainActor
+    func testGlobalSearchSnapshot() throws {
+        let size = NSSize(width: 390 + FlareSizes.componentGlobalSearchPanelWidth, height: 600)
+        for scheme in [ColorScheme.light, .dark] {
+            let colors = FlareColors.of(scheme, brand: .violet)
+            let name = "swiftui-global-search-\(scheme == .light ? "light" : "dark")"
+            let view = HStack(alignment: .top, spacing: 0) {
+                searchPanel(.page).frame(width: 390).background(colors.bgPrimary)
+                searchPanel(.palette)
+                    .frame(width: FlareSizes.componentGlobalSearchPanelWidth,
+                           height: SearchPaletteLayout.frame(in: CGSize(width: 1440, height: 900)).height)
+                    .background(colors.bgPrimary)
+            }
+            .frame(width: size.width, height: size.height)
+            .background(colors.bgSecondary)
+            .environment(\.colorScheme, scheme)
+            let png = try nativeSnapshot(view, size: size, name: name)
+            var root = URL(fileURLWithPath: #filePath)
+            for _ in 0..<3 { root.deleteLastPathComponent() }
+            let baseline = root.appendingPathComponent("Snapshots/\(name).png")
+            if ProcessInfo.processInfo.environment["UPDATE_GOLDENS"] == "1" {
+                try png.write(to: baseline)
+            }
+            try assertPixelsEqual(Data(contentsOf: baseline), png, "Global search snapshot changed")
+        }
+    }
+
+    @MainActor
+    private func inbox(phone: Bool) -> some View {
+        let rows: [ConversationRowData] = [
+            .init(id: "hike", title: "周末徒步小队", preview: "周屿：明天几点出发？",
+                  timestampLabel: "09:43", unreadCount: 3, pinned: true, mentioned: true, kind: .group),
+            .init(id: "friend", title: "周屿", timestampLabel: "09:12", draftPreview: "我带水和水果"),
+            .init(id: "design", title: "产品设计组", preview: "明天一起看稿",
+                  timestampLabel: "昨天", unreadCount: 12, muted: true, kind: .group)
+        ]
+        return VStack(spacing: 0) {
+            if phone {
+                ScreenHeaderView(title: "消息", actions: { FlareNewActionIcon() })
+                SearchBarView(text: .constant(""), placeholder: "搜索", readOnly: true, onActivate: {})
+                    .padding(.horizontal, FlareSizes.spacingLg).padding(.top, 2)
+            }
+            FilterTabsView(options: [
+                .init(value: "all", label: "全部"), .init(value: "unread", label: "未读", badge: 2),
+                .init(value: "mention", label: "@我", badge: 1)
+            ], selection: .constant("all"), appearance: .quiet,
+               trailing: AnyView(ConversationScopeButton(selection: .all, onSelect: { _ in })))
+            ForEach(rows) { item in
+                ConversationRowView(item: item, active: !phone && item.id == "friend", compact: !phone)
+            }
+        }
+        .environment(\.flareShellResponsiveMode, phone ? .mobile : .desktop)
+    }
+
+    @MainActor
+    private var thread: some View {
+        VStack(spacing: 0) {
+            DatePillView(label: "今天")
+            MessageBubbleView(message: .init(id: "question", senderId: "friend", senderName: "周屿",
+                content: FlareTextContent("明天几点出发？"), timeLabel: "09:43"),
+                currentUserId: "self", conversationKind: .group)
+            MessageBubbleView(message: .init(id: "map", senderId: "friend", senderName: "周屿",
+                content: FlareFileContent(name: "徒步路线.pdf", url: "", sizeBytes: 120000),
+                timeLabel: "09:44"), currentUserId: "self", conversationKind: .group,
+                onMediaDownload: { _, _ in })
+            UnreadDividerView()
+            MessageBubbleView(message: .init(id: "answer", senderId: "self", senderName: "林夏",
+                content: FlareTextContent("八点在地铁站见吧。"), timeLabel: "09:50", status: .read),
+                currentUserId: "self", conversationKind: .group)
+        }
+        .environment(\.flareShellResponsiveMode, .mobile)
+    }
+
+    @MainActor
+    func testInboxAndChatSnapshot() throws {
+        let size = NSSize(width: 390 + 320 + 390, height: 400)
+        for scheme in [ColorScheme.light, .dark] {
+            let colors = FlareColors.of(scheme, brand: .violet)
+            let name = "swiftui-inbox-chat-\(scheme == .light ? "light" : "dark")"
+            let view = HStack(alignment: .top, spacing: 0) {
+                inbox(phone: true).frame(width: 390)
+                inbox(phone: false).frame(width: 320)
+                thread.padding(.vertical, 12)
+                    .frame(width: 390, height: size.height, alignment: .top)
+                    .background(colors.messageCanvas)
+            }
+            .frame(width: size.width, height: size.height, alignment: .top)
+            .background(colors.bgPrimary)
+            .environment(\.colorScheme, scheme)
+            let png = try nativeSnapshot(view, size: size, name: name)
+            var root = URL(fileURLWithPath: #filePath)
+            for _ in 0..<3 { root.deleteLastPathComponent() }
+            let baseline = root.appendingPathComponent("Snapshots/\(name).png")
+            if ProcessInfo.processInfo.environment["UPDATE_GOLDENS"] == "1" {
+                try png.write(to: baseline)
+            }
+            try assertPixelsEqual(Data(contentsOf: baseline), png, "Inbox and chat snapshot changed")
+        }
+    }
+
+    @MainActor
     func testMessageMetadataSnapshot() throws {
         let states = FlareMessageDeliveryStatus.allCases
         let view = HStack(spacing: 20) {

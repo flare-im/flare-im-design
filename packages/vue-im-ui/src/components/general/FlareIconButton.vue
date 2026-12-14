@@ -12,8 +12,11 @@ const props = withDefaults(
     ariaLabel: string;
     /** Falls back to the global config size when omitted. */
     size?: FlareControlSize;
-    /** Visual weight. */
-    variant?: "plain" | "tinted" | "solid";
+    /**
+     * Visual weight. `disc`: a root header's ＋ — a primary disc (component.headerNewSize) inside the 44 hit area,
+     * white glyph at md (20) drawn heavier; open (`active`) leaves it exactly as it is (no halo under its menu).
+     */
+    variant?: "plain" | "tinted" | "solid" | "disc";
     shape?: "circle" | "square";
     disabled?: boolean;
     /** Toggle-active look (e.g. a selected filter). */
@@ -96,14 +99,14 @@ const overrideStyle = computed(() => {
 }
 .flare-icon-button.is-phone {
   --flare-icon-button-hit-floor: 0px;
-  --flare-icon-button-target-min: var(--flare-header-action-target, var(--flare-size-layout-touch-target-min));
-  --flare-icon-button-glyph-min: var(--flare-header-action-glyph, var(--flare-size-icon-size-md));
+  --flare-icon-button-target-min: var(--flare-size-layout-touch-target-min);
+  --flare-icon-button-glyph-min: var(--flare-size-icon-size-md);
 }
 @media (pointer: coarse) {
   .flare-icon-button {
     --flare-icon-button-hit-floor: 0px;
-    --flare-icon-button-target-min: var(--flare-header-action-target, var(--flare-size-layout-touch-target-min));
-    --flare-icon-button-glyph-min: var(--flare-header-action-glyph, var(--flare-size-icon-size-md));
+    --flare-icon-button-target-min: var(--flare-size-layout-touch-target-min);
+    --flare-icon-button-glyph-min: var(--flare-size-icon-size-md);
   }
 }
 .flare-icon-button:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
@@ -129,6 +132,36 @@ const overrideStyle = computed(() => {
 .flare-icon-button--tinted:active:not(:disabled) { background: var(--flare-color-bg-hover); }
 .flare-icon-button--solid:active:not(:disabled) { background: var(--flare-color-primary-active); }
 .flare-icon-button.is-active { background: var(--flare-color-bg-selected); color: var(--flare-color-primary-text); }
+.flare-icon-button.flare-icon-button--disc {
+  --flare-icon-button-side: var(--flare-size-layout-touch-target-min);
+  --flare-icon-button-glyph: var(--flare-size-icon-size-md);
+  --flare-icon-button-glyph-min: 0px;
+  --flare-icon-button-target-min: 0px;
+  isolation: isolate;
+  color: var(--flare-color-message-outgoing-foreground);
+}
+.flare-icon-button--disc::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: var(--flare-size-component-header-new-size);
+  height: var(--flare-size-component-header-new-size);
+  border-radius: 50%;
+  background: var(--flare-color-primary);
+}
+.flare-icon-button--disc :deep(svg) { stroke-width: 2.25; }
+.flare-icon-button--disc[data-quick-trigger] {
+  --flare-icon-button-side: var(--flare-size-layout-touch-target);
+  transform: none;
+}
+.flare-icon-button--disc[data-quick-trigger][aria-expanded="true"]::before {
+  box-shadow: 0 0 0 var(--flare-size-spacing-xs) var(--flare-color-bg-selected);
+}
+.flare-icon-button--disc[data-quick-trigger]:active:not(:disabled) { transform: none; }
+.flare-icon-button.flare-icon-button--disc.is-active { background: transparent; color: var(--flare-color-message-outgoing-foreground); }
+@media (hover: hover) {
+  .flare-icon-button--disc:hover:not(:disabled):not(.is-active):not([aria-expanded="true"]) { background: var(--flare-color-bg-hover); }
+}
 /* 和 FlareSettingsRow 的红点同一画法，贴在右上角。 */
 .flare-icon-button__dot {
   position: absolute;

@@ -98,8 +98,14 @@ class _FlareRestoreScreenViewState extends State<FlareRestoreScreenView> {
     final panel = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // The prototype's 74 orb around the mark (its glow rings are not drawn).
         const ExcludeSemantics(
-          child: FlareBrandLogo(size: FlareSizes.componentRestoreLogoSize),
+          child: SizedBox.square(
+            dimension: 74,
+            child: Center(
+              child: FlareBrandLogo(size: FlareSizes.componentRestoreLogoSize),
+            ),
+          ),
         ),
         const SizedBox(height: FlareSizes.spacing2md),
         Focus(
@@ -112,6 +118,7 @@ class _FlareRestoreScreenViewState extends State<FlareRestoreScreenView> {
               style: TextStyle(
                 fontSize: FlareSizes.fontSize4xl,
                 fontWeight: FontWeight.w600,
+                letterSpacing: -.45,
                 color: colors.textPrimary,
               ),
             ),
@@ -137,10 +144,11 @@ class _FlareRestoreScreenViewState extends State<FlareRestoreScreenView> {
             children: [
               ExcludeSemantics(
                 child: SizedBox.square(
-                  dimension: FlareSizes.iconSizeSm,
+                  dimension: FlareSizes.iconSizeMd,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: colors.primaryText,
+                    color: colors.primary,
+                    backgroundColor: colors.bgSelected,
                     // A still ring when motion is reduced.
                     value: MediaQuery.disableAnimationsOf(context)
                         ? 0.75
@@ -152,7 +160,8 @@ class _FlareRestoreScreenViewState extends State<FlareRestoreScreenView> {
                 line,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: FlareSizes.fontSizeLg,
+                  fontSize: FlareSizes.fontSizeMd,
+                  height: 20 / FlareSizes.fontSizeMd,
                   color: colors.textSecondary,
                 ),
               ),

@@ -6,6 +6,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
 
+/** The trailing edge if the meta fits after the measured text, or null for its own row. */
+internal fun inlineMetaEnd(lineEnd: Int, gap: Int, metaWidth: Int, maxWidth: Int): Int? =
+    (lineEnd + gap + metaWidth).takeIf { lineEnd >= 0 && it <= maxWidth }
+
 /**
  * A text bubble's body with its meta after the last line (spec/message-meta-placement-vectors.json `rules.inline`): when
  * the last line leaves room for the meta beside it, the meta sits at the bubble's bottom trailing corner on that line and
@@ -30,9 +34,9 @@ internal fun InlineMetaLayout(body: @Composable () -> Unit, meta: @Composable ()
             // Where the last line ends inside the bubble: the text sits at the body's end in an outgoing bubble whose
             // quote is wider than it, at its start otherwise.
             val lineEnd = if (probe.lastLineEnd < 0) -1 else (if (alignEnd) bodyWidth - probe.textWidth else 0) + probe.lastLineEnd
-            val beside = lineEnd >= 0 && lineEnd + gapPx + metaWidth <= constraints.maxWidth
-            if (beside) {
-                val width = maxOf(bodyWidth, lineEnd + gapPx + metaWidth).coerceIn(constraints.minWidth, constraints.maxWidth)
+            val inlineEnd = inlineMetaEnd(lineEnd, gapPx, metaWidth, constraints.maxWidth)
+            if (inlineEnd != null) {
+                val width = maxOf(bodyWidth, inlineEnd).coerceIn(constraints.minWidth, constraints.maxWidth)
                 val height = maxOf(bodyHeight, metaHeight)
                 layout(width, height) {
                     var y = 0

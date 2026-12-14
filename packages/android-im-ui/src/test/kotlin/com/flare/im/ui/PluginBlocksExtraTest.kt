@@ -259,9 +259,13 @@ class PluginBlocksExtraTest {
         assertTrue(setOf("redPacket.card", "redPacket.compose", "redPacket.detail", "redPacket.review", "status.card").containsAll(PluginUiVocabulary.renderers))
         assertTrue(PluginUiVocabulary.native.containsAll(setOf("documentCapture", "locationOnce")))
         // The renderers this kit draws (its omit list may still hide the newer ones from the engine).
-        for (renderer in listOf("redPacket.card", "redPacket.review")) {
-            assertTrue(hasResolvedPresentation(PluginViewModel(available = true, title = "x", presentation = mapOf("renderer" to renderer))), renderer)
-        }
+        assertTrue(hasResolvedPresentation(PluginViewModel(available = true, title = "x", presentation = mapOf("renderer" to "redPacket.card"))))
+        val review = PluginViewModel(
+            available = true, title = "x", actions = listOf(PluginViewAction("send", "Send")),
+            presentation = mapOf("renderer" to "redPacket.review", "actions" to mapOf("submit" to "send")),
+        )
+        assertTrue(hasResolvedPresentation(review))
+        assertFalse(hasResolvedPresentation(review.copy(actions = emptyList())), "a review without a submit key keeps its recovery document")
         // status.card draws through the page's status card (rules.statusCard), not a compiled presentation.
         assertTrue(pluginStatusCard(PluginViewModel(available = true, title = "x", presentation = mapOf("renderer" to "status.card"))))
         for (renderer in listOf("redPacket.composer", "redPacket.detail", "account", "flare.qr", "redPacket.pay", "payment.confirm")) {

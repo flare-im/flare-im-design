@@ -61,7 +61,8 @@ const props = withDefaults(
      * `message`: a message's long-press sheet (P5-2) — the messageSheet component tokens (corner 18, handle 34×4, at
      * most 520 wide and centred on a wide touch screen); the handle stays put while the content scrolls.
      */
-    variant?: "default" | "message";
+    /** `menu`: an action menu's sheet — corner 22, handle 32×4, edge-to-edge rows; a shown title leads with its close key over a hairline. */
+    variant?: "default" | "message" | "menu";
   }>(),
   { maxHeight: "72vh", dismissible: true, showClose: false, presentation: "auto", titleHidden: false, fill: false, variant: "default" },
 );
@@ -147,11 +148,11 @@ function endSwipe(event: PointerEvent) {
   </FlareModal>
   <Teleport v-else :to="overlayContainer">
     <transition name="flare-sheet-fade">
-      <div v-if="open" class="flare-overlay-scrim flare-sheet-scrim" :style="[{ zIndex: `calc(var(--flare-z-index-modal) + ${stackIndex})` }, visibleViewportStyle]" @click="dismissible && emit('close')">
+      <div v-if="open" class="flare-overlay-scrim flare-sheet-scrim" :class="{ 'flare-sheet-scrim--message': variant === 'message' }" :style="[{ zIndex: `calc(var(--flare-z-index-modal) + ${stackIndex})` }, visibleViewportStyle]" @click="dismissible && emit('close')">
         <div
           ref="sheetEl"
           class="flare-sheet"
-          :class="{ 'flare-sheet--fill': fill, 'flare-sheet--inset': inset, 'flare-sheet--message': variant === 'message' }"
+          :class="{ 'flare-sheet--fill': fill, 'flare-sheet--inset': inset, 'flare-sheet--message': variant === 'message', 'flare-sheet--menu': variant === 'menu' }"
           :style="sheetStyle"
           role="dialog"
           :aria-label="title"
@@ -187,6 +188,10 @@ function endSwipe(event: PointerEvent) {
   justify-content: center;
   background: var(--flare-color-scrim);
 }
+/* A message's long-press sheet dims the timeline less (messageSheetScrim .32); every other sheet uses scrim (.40). */
+.flare-sheet-scrim--message {
+  background: var(--flare-color-message-sheet-scrim);
+}
 .flare-sheet {
   box-sizing: border-box;
   min-width: 0;
@@ -220,18 +225,51 @@ function endSwipe(event: PointerEvent) {
 .flare-sheet__header .flare-sheet__title { flex: 1; padding-inline-start: var(--flare-size-layout-control-height-sm); }
 .flare-sheet__title { flex: none; padding: var(--flare-size-spacing-xs) var(--flare-size-spacing-md) var(--flare-size-spacing-sm); font-size: var(--flare-size-font-size-md); font-weight: 500; color: var(--flare-color-text-tertiary); text-align: center; }
 
-/* A message's long-press sheet: its own corner, handle and width; the handle stays put and the content scrolls. */
+/* A message's long-press sheet: its own corner, handle and width, no shadow (the scrim lifts it); the handle stays put
+   and the content scrolls. */
 .flare-sheet--message {
   max-width: var(--flare-size-component-message-sheet-max-width);
-  padding-inline: 0;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
   border-radius: var(--flare-size-component-message-sheet-radius) var(--flare-size-component-message-sheet-radius) 0 0;
+  box-shadow: none;
   overflow: hidden;
+}
+/* The handle sits in a 90 × 24 grab target (prototype). */
+.flare-sheet--message .flare-sheet__grab-area {
+  align-self: center;
+  width: 90px;
+  min-height: var(--flare-size-spacing-2xl);
 }
 .flare-sheet--message .flare-sheet__grip {
   width: var(--flare-size-component-message-sheet-handle-width);
   height: var(--flare-size-component-message-sheet-handle-height);
+  border-radius: var(--flare-size-radius-sm);
+  background: var(--flare-color-text-disabled);
 }
 .flare-sheet__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* An action menu's sheet: no shadow (the scrim lifts it), rows run edge to edge; its title (新建) is a page-size heading
+   on the root header's inset (19) with an ink close key. */
+.flare-sheet--menu {
+  padding: var(--flare-size-spacing-2sm) 0 calc(var(--flare-size-spacing-lg) + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--flare-size-radius-sheet) var(--flare-size-radius-sheet) 0 0;
+  box-shadow: none;
+}
+.flare-sheet--menu .flare-sheet__grab-area { min-height: 4px; }
+.flare-sheet--menu .flare-sheet__grip { width: 32px; }
+.flare-sheet--menu .flare-sheet__header {
+  min-height: 56px;
+  padding: 0 var(--flare-size-spacing-md) 0 19px;
+  border-bottom: 1px solid var(--flare-color-border-primary);
+}
+.flare-sheet--menu .flare-sheet__close { color: var(--flare-color-text-primary); }
+.flare-sheet--menu .flare-sheet__header .flare-sheet__title {
+  padding: 0;
+  font-size: var(--flare-text-screen-title-mobile-font-size);
+  font-weight: 600;
+  color: var(--flare-color-text-primary);
+  text-align: start;
+}
 
 /* 面的升起跟着遮罩的过渡类走:嵌套的 <transition> 在外层 v-if 离场时不会播放自己的 leave,
    面板会一下子消失。遮罩与面用同一时长,Vue 按遮罩的过渡结束移除节点。 */

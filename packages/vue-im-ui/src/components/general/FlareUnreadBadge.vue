@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { flareCountBadgeText } from "../../shared/contracts/count-badge";
 
 /**
- * The unread pill: a tab's, a navigation item's or a row's count of unread things, in the primary colour with
+ * The unread pill: a tab's, a navigation item's or a row's count of unread things, in the error colour with
  * tabular digits, capped at 99+ (`flareCountBadgeText`, spec/count-badge-vectors.json). `more` says there are more
  * than `count` (the server counted one page) and reads 99+ whatever the count. Nothing is drawn for a count of 0
  * unless `dot` (a small marker with no number) or `more` is set. `quiet` is the muted look of a conversation the
@@ -50,19 +50,19 @@ const text = computed(() => {
 </template>
 
 <style scoped>
-/* The same pill as the conversation row's unread count and the navigation badge: primary fill, the outgoing
-   bubble's foreground for the digits, a quiet neutral variant for a silenced conversation. */
+/* The same pill as the conversation row's unread count and the navigation badge: error fill, white digits
+   (11/600, 18 tall), a quiet neutral variant (border.secondary fill) for a silenced conversation. */
 .flare-unread-badge {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: var(--flare-size-icon-size-md);
-  height: var(--flare-size-icon-size-md);
-  padding-inline: var(--flare-size-spacing-2xs);
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
   border-radius: var(--flare-size-radius-full);
-  background: var(--flare-color-primary);
+  background: var(--flare-color-error);
   color: var(--flare-color-message-outgoing-foreground);
   font-size: var(--flare-size-font-size-xs);
   font-weight: 600;
@@ -71,7 +71,7 @@ const text = computed(() => {
   white-space: nowrap;
 }
 .flare-unread-badge--quiet {
-  background: var(--flare-color-bg-tertiary);
+  background: var(--flare-color-border-secondary);
   color: var(--flare-color-text-secondary);
 }
 .flare-unread-badge--dot {

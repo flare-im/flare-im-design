@@ -1,3 +1,4 @@
+import '../components/flare_message_bubble.dart' show FlareConversationKind;
 import 'conversation_row_data.dart';
 
 /// The conversation list filter: all, unread or mentioning me.
@@ -13,6 +14,24 @@ enum FlareConversationFilter {
     FlareConversationFilter.all => true,
     FlareConversationFilter.unread => row.unreadCount > 0,
     FlareConversationFilter.mentioned => row.mentioned,
+  };
+}
+
+/// Which conversations the list shows, under the filter tabs (prototype
+/// `sheet:scope`, 筛选会话): all, direct chats, groups or muted ones. The tabs
+/// and their counts work inside it.
+enum FlareConversationScope {
+  all,
+  direct,
+  groups,
+  muted;
+
+  bool matches(ConversationRowData row) => switch (this) {
+    FlareConversationScope.all => true,
+    FlareConversationScope.direct =>
+      row.kind == null || row.kind == FlareConversationKind.single,
+    FlareConversationScope.groups => row.kind == FlareConversationKind.group,
+    FlareConversationScope.muted => row.muted,
   };
 }
 

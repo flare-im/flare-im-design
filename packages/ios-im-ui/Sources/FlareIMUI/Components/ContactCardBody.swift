@@ -28,22 +28,13 @@ struct ContactCardBody: View {
     @ScaledMetric(relativeTo: .body) private var nameSize = FlareSizes.fontSizeXl
     @ScaledMetric(relativeTo: .caption) private var detailSize = FlareSizes.fontSizeXs
 
-    /// Message avatars must already be web URLs. Never infer a host from a relative path.
-    private var avatarURL: String? {
-        guard let raw = card.imageURL?.trimmingCharacters(in: .whitespacesAndNewlines),
-              let url = URLComponents(string: raw), let host = url.host, !host.isEmpty,
-              let scheme = url.scheme?.lowercased(),
-              flareSafeURLSchemes.contains(scheme) else { return nil }
-        return url.url?.absoluteString
-    }
-
     var body: some View {
         let colors = FlareColors.of(scheme, brand: brand)
         let footer = card.kind.footer(strings)
         let detail = card.kind == .generic ? card.subtitle : card.sourceLabel
         VStack(alignment: .leading, spacing: FlareSizes.spacingSm) {
             HStack(spacing: FlareSizes.spacingMd) {
-                AvatarView(userId: card.userId ?? "", displayName: card.title, avatarURL: avatarURL,
+                AvatarView(userId: card.userId ?? "", displayName: card.title, avatarURL: card.imageURL,
                            size: footer == nil ? FlareSizes.avatarSize : FlareSizes.componentPersonalCardAvatarSize,
                            group: card.kind == .group)
                     .accessibilityHidden(true)
@@ -59,7 +50,7 @@ struct ContactCardBody: View {
                 if interactive && footer == nil { disclosure }
             }
             if let footer {
-                Rectangle().fill(colors.borderSecondary).frame(height: 1).accessibilityHidden(true)
+                FlareHairline()
                 HStack(spacing: FlareSizes.spacingSm) {
                     Text(footer).font(.system(size: detailSize))
                         .frame(maxWidth: .infinity, alignment: .leading)

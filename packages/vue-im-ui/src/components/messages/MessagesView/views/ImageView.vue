@@ -97,7 +97,7 @@ function fallbackFromLocal(url: string): void {
       :alt="description"
       :badge="badge"
       :loading="resolving"
-      max-width="var(--flare-component-media-image-max-width)"
+      max-width="min(290px, 75cqw)"
       max-height="min(300px, 42vh)"
       @click="openPreview"
       @load-error="fallbackFromLocal"
@@ -117,28 +117,25 @@ function fallbackFromLocal(url: string): void {
 </template>
 
 <style scoped>
-/* `100%` as well as the viewport share: a media body must never be wider than the bubble it sits
-   in. Without it a bubble narrower than 72vw — any bubble outside a timeline, or any narrow pane —
-   has its picture hang out over the page edge (FR-157). */
+/* The frame requests the timeline share. Both the wrapper and FlareImageMessage's own max-width
+   still cap it at the available bubble width, including in a standalone preview (FR-157). */
 .im-image {
   position: relative;
   display: inline-flex;
   flex-direction: column;
   gap: 7px;
-  max-width: min(72vw, 100%);
+  max-width: 100%;
 }
 
-@container flare-timeline (max-width: 599px) {
-  .im-image {
-    max-width: min(76vw, 100%);
-  }
-}
-
-/* The picture's own `min(width, 100%)` cap is a percentage, which intrinsic sizing ignores: the bubble was sized to
-   the image file's natural width (up to the bubble limit) while the picture drew at its 240px cap, so an outgoing
-   picture sat at the start of a too-wide bubble instead of against the edge. The width here already carries the
-   timeline bound (`min(76cqw, 240px)`), so it stands without the percentage. */
+/* The prototype's photo frame: every picture is min(290px, 75% of the timeline) wide whatever its file size, and
+   its height follows the aspect up to the height cap (the frame crops past it). The width carries the timeline bound
+   (`cqw`) rather than a percentage, which intrinsic sizing would ignore. */
 .im-image :deep(.fm-img--flex) {
-  max-width: var(--fm-img-max-w);
+  width: var(--fm-img-max-w);
+}
+
+.im-image :deep(.fm-img--flex img) {
+  width: 100%;
+  object-fit: cover;
 }
 </style>

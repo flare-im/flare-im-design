@@ -31,7 +31,7 @@ for (const [width, theme] of [[240, "light"], [320, "dark"]] as const) {
 
     const issues = await rows.evaluateAll(nodes => nodes.flatMap(row => {
       const fields = row.querySelectorAll<HTMLElement>(
-        ".im-conv-item__title, .im-conv-item__preview, .im-conv-item__time, .im-conv-item__prefix, .im-conv-item__mention, .im-conv-item__unread-pill",
+        ".im-conv-item__title, .im-conv-item__preview, .im-conv-item__time, .im-conv-item__prefix, .im-conv-item__unread-pill",
       );
       const rowBounds = row.getBoundingClientRect();
       const issues: string[] = [];
@@ -65,8 +65,9 @@ test("keyboard focus reaches both ends of a virtual conversation list with enlar
   const second = list.locator('[data-conversation-id="conv-1"]').getByRole("button");
   const last = list.locator('[data-conversation-id="conv-999"]').getByRole("button");
   const defaultHeight = await first.evaluate(node => node.clientHeight);
+  await expect(first.locator(".im-conv-item__title")).toHaveCSS("font-size", "15px");
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-  await expect(first.locator(".im-conv-item__title")).toHaveCSS("font-size", "28px");
+  await expect(first.locator(".im-conv-item__title")).toHaveCSS("font-size", "30px");
   await page.keyboard.press("Tab");
   await expect(first).toBeFocused();
   await expect(last).toHaveCount(0);

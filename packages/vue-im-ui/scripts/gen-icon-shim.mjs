@@ -27,7 +27,7 @@ const MAP = {
   AddCircleOutline: ["CirclePlus"], AddOutline: ["Plus"], AlertCircleOutline: ["CircleAlert"],
   AppsOutline: ["LayoutGrid"], ArchiveOutline: ["Archive"], ArrowBackOutline: ["ArrowLeft"],
   ArrowDownOutline: ["ArrowDown"], ArrowRedoOutline: ["Forward"], ArrowUndoOutline: ["Reply"],
-  AtOutline: ["AtSign"], BanOutline: ["Ban"], BookmarkOutline: ["Bookmark"], CalendarOutline: ["Calendar"],
+  AtOutline: ["AtSign"], BanOutline: ["Ban"], BookmarkAddOutline: ["BookmarkPlus"], BookmarkOutline: ["Bookmark"], CalendarOutline: ["Calendar"],
   CallOutline: ["Phone"], CameraOutline: ["Camera"], CameraReverseOutline: ["SwitchCamera"],
   ChatbubbleEllipsesOutline: ["MessageCircleMore"], ChatbubbleOutline: ["MessageCircle"],
   ChatbubblesOutline: ["MessagesSquare"], CheckboxOutline: ["SquareCheck"],
@@ -45,15 +45,15 @@ const MAP = {
   HeartDislikeOutline: ["HeartOff"], HeartOutline: ["Heart"], ImageOutline: ["Image"],
   InformationCircle: ["Info", true], InformationCircleOutline: ["Info"], LanguageOutline: ["Languages"],
   LibraryOutline: ["Library"], LinkOutline: ["Link"], ListOutline: ["List"], LocationOutline: ["MapPin"],
-  LockClosedOutline: ["Lock"], LogInOutline: ["LogIn"], LogOutOutline: ["LogOut"], MailUnreadOutline: ["MailOpen"],
+  LockClosedOutline: ["LockKeyhole"], LogInOutline: ["LogIn"], LogOutOutline: ["LogOut"], MailUnreadOutline: ["MailOpen"],
   MegaphoneOutline: ["Megaphone"], MicOffOutline: ["MicOff"], MicOutline: ["Mic"],
   MoonOutline: ["Moon"], PricetagOutline: ["Tag"], PhonePortraitOutline: ["MonitorSmartphone"],
   NotificationsOffOutline: ["BellOff"], NotificationsOutline: ["Bell"], PauseOutline: ["Pause"],
-  PeopleOutline: ["Users"], PersonAddOutline: ["UserPlus"], PersonOutline: ["User"], PinOutline: ["Pin"],
+  PeopleOutline: ["Users"], PersonAddOutline: ["UserPlus"], PersonOutline: ["UserRound"], PinOutline: ["Pin"],
   PlanetOutline: ["Compass"], PlayCircleOutline: ["CirclePlay"], PlayOutline: ["Play"], QrCodeOutline: ["QrCode"],
   ReaderOutline: ["Quote"], RefreshOutline: ["RefreshCw"], RemoveOutline: ["Minus"],
   ReorderThreeOutline: ["ListOrdered"], ReturnUpBackOutline: ["Reply"], SearchOutline: ["Search"],
-  SendOutline: ["Send"], SettingsOutline: ["Settings"], ShareOutline: ["Share2"], Star: ["Star", true],
+  SendOutline: ["SendHorizontal"], SettingsOutline: ["Settings"], ShareOutline: ["Share2"], Star: ["Star", true],
   StarOutline: ["Star"], SyncOutline: ["RefreshCw"], TerminalOutline: ["Terminal"], TextOutline: ["Type"],
   ThumbsUpOutline: ["ThumbsUp"], TimeOutline: ["Clock"], TrashOutline: ["Trash"], VideocamOffOutline: ["VideoOff"],
   VideocamOutline: ["Video"], VolumeHighOutline: ["Volume2"], VolumeMuteOutline: ["VolumeX"],
@@ -67,7 +67,7 @@ const MAP = {
   SparklesOutline: ["Sparkles"], Time: ["Clock", true], WifiOutline: ["Wifi"],
   PodiumOutline: ["Vote"],
   // Semantic registry additions (Round 5): glyphs the kit draws for concepts that had no name.
-  AddReactionOutline: ["FaceSlightlySmilingPlus"], AlertOctagonOutline: ["OctagonAlert"], ArchiveRestoreOutline: ["ArchiveRestore"],
+  ArchiveRestoreOutline: ["ArchiveRestore"],
   BarChartOutline: ["ChartColumn"], CallEndOutline: ["PhoneOff"], ChatbubbleDotOutline: ["MessageSquareDot"],
   ChatbubbleOffOutline: ["MessageSquareOff"], ChecklistOutline: ["ListChecks"], EraserOutline: ["Eraser"],
   GitMergeOutline: ["Merge"], GlobeOutline: ["Globe"], KeyOutline: ["KeyRound"], KeyboardOutline: ["Keyboard"],
@@ -84,6 +84,13 @@ const MAP = {
   ScanOutline: ["ScanLine"], FlashlightOutline: ["Flashlight"],
   // The drag handle of an admin sortable list row.
   ReorderTwoOutline: ["GripVertical"],
+  // Prototype-fidelity glyphs (client-navigation prototype, 2026-12).
+  ImagesOutline: ["Images"], OptionsOutline: ["SlidersHorizontal"], HelpCircleOutline: ["CircleQuestionMark"],
+  PricetagsOutline: ["Tags"], SquarePenOutline: ["SquarePen"], CloudOfflineOutline: ["CloudOff"],
+  ChatbubblePlusOutline: ["MessageCirclePlus"], FilterOutline: ["ListFilter"], PencilLineOutline: ["PencilLine"],
+  OctagonAlertOutline: ["OctagonAlert"],
+  // The voice bubble's play key draws a solid triangle (and solid bars) like the prototype and Material.
+  Play: ["Play", true], Pause: ["Pause", true],
 };
 
 function walk(dir) {

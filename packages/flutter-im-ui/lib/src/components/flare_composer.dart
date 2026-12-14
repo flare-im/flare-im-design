@@ -15,7 +15,7 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_action_menu.dart';
-import 'flare_overlay.dart' show flareOverlayScopes, flareOverlayShadow;
+import 'flare_overlay.dart' show flareOverlayScopes;
 import 'composer/flare_composer_action_panel.dart';
 import 'composer/flare_composer_parts.dart';
 import '../models/directory_data.dart' show FlareMentionCandidate;
@@ -685,7 +685,8 @@ class FlareComposerState extends State<FlareComposer> {
           final strings = FlareStrings.of(context);
           return Container(
             decoration: BoxDecoration(
-              color: m.wide ? colors.bgPrimary : colors.bgSecondary,
+              // White on every width, as the prototype draws it (C1).
+              color: colors.bgPrimary,
               // The one line between the composer and the timeline, as on
               // every kit (Vue `--flare-component-composer-border`): the
               // timeline is the same bg.primary as the band, so without it the
@@ -717,7 +718,8 @@ class FlareComposerState extends State<FlareComposer> {
                     FlareSizes.spacingMd,
                     FlareSizes.spacingSm,
                   )
-                : const EdgeInsets.only(bottom: 4),
+                // The prototype's phone band: 4 above, nothing below (C1).
+                : const EdgeInsets.only(top: FlareSizes.spacingXs),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -759,6 +761,10 @@ class FlareComposerState extends State<FlareComposer> {
                   if (!m.mobile && panel != null) panel,
                   Container(
                     key: const ValueKey('composer-editor'),
+                    // Never null (see foregroundDecoration above).
+                    margin: EdgeInsets.symmetric(
+                      horizontal: m.wide ? 0 : _Metrics.phoneInset,
+                    ),
                     color: colors.bgPrimary,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

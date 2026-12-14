@@ -1,0 +1,196 @@
+/* The prototype lab's emoji / sticker picker. `--emoji-picker-key` is the height of its keys and search
+   (34 under a pointer; the composer raises it to 44 on a phone layout). */
+.composer-emoji-sticker-panel {
+  --emoji-picker-key: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--flare-size-spacing-sm);
+  min-height: 0;
+  padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-2md) var(--flare-size-spacing-2md);
+  color: var(--flare-color-text-primary);
+  background: var(--flare-color-bg-primary);
+}
+
+.panel-head,
+.panel-packs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-xs);
+  min-height: var(--emoji-picker-key);
+}
+
+.panel-head__grow {
+  flex: 1 1 auto;
+}
+
+.panel-modes {
+  display: flex;
+  align-items: center;
+  gap: var(--flare-size-spacing-xs);
+  min-width: 0;
+}
+
+.mode-tab {
+  flex: 0 0 auto;
+  min-height: var(--emoji-picker-key);
+  padding: 3px var(--flare-size-spacing-md);
+  border: 0;
+  border-radius: 7px;
+  color: var(--flare-color-text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: var(--flare-size-font-size-md);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode-tab.is-active {
+  color: var(--flare-color-primary-text);
+  background: var(--flare-color-bg-selected);
+}
+
+.panel-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--emoji-picker-key);
+  height: var(--emoji-picker-key);
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--flare-color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .mode-tab:not(.is-active):hover,
+  .panel-close:hover {
+    background: var(--flare-color-bg-hover);
+  }
+}
+
+/* A filled search, 9 round, 13px text. */
+.panel-search {
+  flex: 0 0 auto;
+}
+
+.panel-search :deep(.flare-search) {
+  --flare-search-control-height: var(--emoji-picker-key);
+  border-radius: 9px;
+}
+
+.panel-search :deep(.flare-search__input) {
+  font-size: var(--flare-size-font-size-md);
+}
+
+.panel-hint {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-sm);
+}
+
+.panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.panel-section + .panel-section {
+  margin-top: var(--flare-size-spacing-sm);
+}
+
+.section-heading {
+  margin: 0 0 5px;
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-sm);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.section-empty {
+  margin: 0;
+  padding: var(--flare-size-spacing-sm) 2px;
+  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-sm);
+}
+
+/* Eight emoji across in 44 high cells, 31px images; stickers four across as 78 high tiles. */
+.asset-grid {
+  display: grid;
+  align-items: start;
+}
+
+.asset-grid--emoji {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: 2px;
+}
+
+@media (pointer: coarse) {
+  .mode-tab {
+    min-height: var(--flare-size-layout-touch-target-min);
+  }
+
+  /* Keep the eight-column dock where it fits. Narrower hosts need fewer
+     columns so a tap never belongs to two neighbouring emoji. */
+  .asset-grid--emoji {
+    column-gap: 0;
+    grid-template-columns: repeat(auto-fill, minmax(max(12.5%, var(--flare-size-layout-touch-target-min)), 1fr));
+  }
+}
+
+.asset-grid--sticker {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--flare-size-spacing-2xs);
+}
+
+.asset-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--flare-size-layout-touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.asset-cell :deep(.frozen-sticker-thumb-root--fill) {
+  width: 31px;
+  height: 31px;
+}
+
+.asset-cell:hover:not(:disabled) {
+  background: var(--flare-color-bg-hover);
+}
+
+.asset-cell--sticker {
+  height: 78px;
+}
+
+.asset-cell--sticker :deep(.frozen-sticker-thumb-root--fill) {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--flare-size-radius-md);
+  overflow: hidden;
+}
+
+.asset-cell:disabled {
+  opacity: var(--flare-opacity-disabled);
+  cursor: not-allowed;
+}
+
+.asset-cell:focus-visible,
+.mode-tab:focus-visible,
+.panel-close:focus-visible {
+  outline: 2px solid var(--flare-color-border-selected);
+  outline-offset: -2px;
+}

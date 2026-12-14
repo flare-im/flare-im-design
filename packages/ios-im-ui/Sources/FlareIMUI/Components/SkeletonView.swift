@@ -76,20 +76,33 @@ public struct SkeletonView: View {
             .overlay(shimmer(radius: size / 2)).clipShape(Circle())
     }
 
+    @Environment(\.flareCompactOverlays) private var phone
+
     private func conversation(_ colors: FlareColors) -> some View {
-        VStack(spacing: FlareSizes.spacing2md) {
-            ForEach(0..<rows, id: \.self) { _ in
-                HStack(spacing: FlareSizes.spacingMd) {
-                    circle(colors, 44)
-                    VStack(alignment: .leading, spacing: 8) {
-                        line(colors, fraction: 0.42, height: 11)
-                        line(colors, fraction: 0.68, height: 11)
+        let titles: [CGFloat] = [0.44, 0.27, 0.32, 0.40]
+        let previews: [CGFloat] = [0.64, 0.72, 0.47]
+        let diameter = phone ? FlareSizes.componentConversationAvatarMobileSize : FlareSizes.avatarSize
+        return VStack(spacing: 0) {
+            ForEach(0..<rows, id: \.self) { index in
+                HStack(spacing: phone ? 14 : 11) {
+                    Circle().fill(colors.bgTertiary).frame(width: diameter, height: diameter)
+                        .overlay(shimmer(radius: diameter / 2)).clipShape(Circle())
+                    GeometryReader { geo in
+                        VStack(alignment: .leading, spacing: 11) {
+                            RoundedRectangle(cornerRadius: 5).fill(colors.bgTertiary)
+                                .frame(width: geo.size.width * titles[index % titles.count], height: 12)
+                                .overlay(shimmer(radius: 5)).clipped()
+                            RoundedRectangle(cornerRadius: 5).fill(colors.bgTertiary)
+                                .frame(width: geo.size.width * previews[index % previews.count], height: 10)
+                                .overlay(shimmer(radius: 5)).clipped()
+                        }
                     }
-                    block(colors, width: 34, height: 11)
+                    .frame(height: 33)
                 }
+                .frame(height: phone ? FlareSizes.conversationRowMobileHeight : FlareSizes.conversationRowDesktopHeight)
             }
         }
-        .padding(FlareSizes.spacingLg)
+        .padding(.horizontal, phone ? 16 : 14)
     }
 
     private func message(_ colors: FlareColors) -> some View {
@@ -186,5 +199,33 @@ public struct SkeletonView: View {
             }
         }
         .padding(FlareSizes.spacingLg)
+    }
+}
+
+/// Placeholders for the search entry and tabs during the first read.
+public struct ConversationLoadingHeader: View {
+    @Environment(\.flareCompactOverlays) private var phone
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+
+    public init() {}
+    public var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        VStack(spacing: 0) {
+            if phone {
+                RoundedRectangle(cornerRadius: 11).fill(colors.bgTertiary).frame(height: 40)
+                    .padding(.horizontal, 16).padding(.top, 2)
+            }
+            HStack(spacing: 20) {
+                ForEach(0..<3) { index in
+                    RoundedRectangle(cornerRadius: 4).fill(colors.bgTertiary)
+                        .frame(width: index == 1 ? 44 : 32, height: 11)
+                }
+            }
+            .padding(.leading, 18)
+            .frame(maxWidth: .infinity, minHeight: phone ? 48 : 59, alignment: .leading)
+            Rectangle().fill(colors.borderPrimary).frame(height: 1)
+        }
+        .accessibilityHidden(true)
     }
 }

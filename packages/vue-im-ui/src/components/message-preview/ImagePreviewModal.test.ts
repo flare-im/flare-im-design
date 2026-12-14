@@ -8,6 +8,34 @@ import ImagePreviewModal from "./ImagePreviewModal.vue";
 afterEach(() => setFlareRuntimeLocale('zh-CN'));
 
 describe("image preview opened from a thumbnail", () => {
+  it("dismisses a gallery on a downward swipe only at normal zoom, and ignores multi-touch", async () => {
+    const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
+      show: true, imageSrc: "blob:one", galleryIndex: 0, galleryCount: 2,
+    } });
+    try {
+      await flushPromises();
+      const viewport = document.querySelector<HTMLElement>(".image-preview-modal__viewport")!;
+      const image = viewport.querySelector("img")!;
+      Object.defineProperty(image, "naturalWidth", { value: 300 });
+      image.dispatchEvent(new Event("load"));
+      const drag = (multi = false) => {
+        viewport.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, clientY: 100 }));
+        if (multi) viewport.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 2, clientY: 80 }));
+        viewport.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, clientX: -90, clientY: 100 + window.innerHeight * 0.2 }));
+      };
+      drag(true);
+      expect(wrapper.emitted("update:show")).toBeUndefined();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
+      await flushPromises();
+      drag();
+      expect(wrapper.emitted("update:show")).toBeUndefined();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "0", ctrlKey: true, bubbles: true }));
+      await flushPromises();
+      drag();
+      expect(wrapper.emitted("update:show")).toEqual([[false]]);
+      expect(wrapper.emitted("next")).toBeUndefined();
+    } finally { wrapper.unmount(); }
+  });
   it("suppresses the host's export action and browser context menu for protected images", async () => {
     const wrapper = mount(ImagePreviewModal, { attachTo: document.body, props: {
       show: true, imageSrc: 'blob:protected-test', protectedContent: true,

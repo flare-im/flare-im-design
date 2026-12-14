@@ -58,7 +58,7 @@ internal class PullRefreshGesture(private val threshold: Float, private val onRe
 
 /** The host owns the read. Its indicator never replaces the list or takes focus from a row. */
 @Composable
-internal fun PullRefresh(
+fun PullRefresh(
     refreshing: Boolean,
     onRefresh: (() -> Unit)?,
     content: @Composable () -> Unit,
@@ -98,7 +98,7 @@ private fun PullRefreshIndicator(refreshing: Boolean, progress: Float, modifier:
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (refreshing) BusySpinner(FlareSizes.iconSizeMd, colors.primary)
-        else FlareIcon("refresh", size = FlareSizes.iconSizeMd, tint = colors.primary)
+        if (refreshing) BusySpinner(FlareSizes.iconSizeMd, colors.primaryText)
+        else FlareIcon("refresh", size = FlareSizes.iconSizeMd, tint = colors.primaryText)
     }
 }

@@ -80,6 +80,7 @@ function pickViaInput(options: { multiple?: boolean; accept?: string; capture?: 
       done(files.length ? platformOk(files.map(toPicked)) : platformErr("CANCELLED", "no file selected"));
     }, { once: true });
     input.addEventListener("cancel", () => done(platformErr("CANCELLED", "picker dismissed")), { once: true });
+    input.addEventListener("error", () => done(platformErr("FAILED", "file picker failed")), { once: true });
     document.body.appendChild(input);
     try {
       input.click();
@@ -174,10 +175,18 @@ export function createWebPlatformAdapter(options: FlareWebPlatformAdapterOptions
       return pickViaInput({ multiple: options.multiple, accept: options.video ? "image/*,video/*" : "image/*" });
     },
     async share(payload: FlareSharePayload) {
-      const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { share?: (data: ShareData) => Promise<void> });
+      const nav = typeof navigator === "undefined" ? undefined : navigator;
       if (!nav || typeof nav.share !== "function") return platformErr("UNSUPPORTED", "navigator.share is unavailable");
       try {
-        await nav.share({ title: payload.title, text: payload.text, url: payload.url });
+        const data: ShareData = { title: payload.title, text: payload.text, url: payload.url };
+        if (payload.files?.length) {
+          const files = payload.files.map(item => item.file).filter((file): file is File => file instanceof File);
+          if (files.length !== payload.files.length || !nav.canShare?.({ files })) {
+            return platformErr("UNSUPPORTED", "file sharing is unavailable");
+          }
+          data.files = files;
+        }
+        await nav.share(data);
         return platformOk(undefined);
       } catch (error) {
         return { ok: false, error: normalizePlatformError(error) };

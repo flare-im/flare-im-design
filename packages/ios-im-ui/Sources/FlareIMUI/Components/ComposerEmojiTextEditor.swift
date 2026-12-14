@@ -41,6 +41,7 @@ struct FlareComposerEmojiTextEditor: View {
     let textColor: Color
     let hintColor: Color
     let insertion: ComposerInsertion
+    let onSubmit: () -> Void
     let onFocus: (ComposerFocus) -> Void
     @ObservedObject private var catalog = FlareEmojiStickerCatalog.shared
     @FocusState private var focused: Bool
@@ -50,7 +51,7 @@ struct FlareComposerEmojiTextEditor: View {
         FlareComposerEmojiUIKitEditor(
             text: $text, disabled: disabled, expanded: expanded, fontSize: fontSize,
             bold: bold, italic: italic, strike: strike, underline: underline,
-            textColor: textColor, insertion: insertion, onFocus: onFocus
+            textColor: textColor, insertion: insertion, onSubmit: onSubmit, onFocus: onFocus
         )
         .overlay(alignment: .topLeading) {
             if text.isEmpty {
@@ -62,8 +63,9 @@ struct FlareComposerEmojiTextEditor: View {
             }
         }
         #else
-        TextField(placeholder, text: $text, axis: .vertical)
-            .lineLimit(expanded ? 9...14 : 1...5)
+        TextField("", text: $text, prompt: Text(placeholder).foregroundColor(hintColor), axis: .vertical)
+            .textFieldStyle(.plain)
+            .lineLimit(expanded ? 6...14 : 1...6)
             .font(.system(size: fontSize, weight: bold ? .bold : .regular))
             .italic(italic)
             .strikethrough(strike)
@@ -72,6 +74,7 @@ struct FlareComposerEmojiTextEditor: View {
             .disabled(disabled)
             .frame(idealWidth: composerTextWidth(text, size: fontSize, bold: bold, italic: italic))
             .focused($focused)
+            .onSubmit(onSubmit)
             .onChange(of: focused) { onFocus($0 ? .keyboard : .idle) }
             .simultaneousGesture(TapGesture().onEnded { onFocus(.pointer) })
         #endif

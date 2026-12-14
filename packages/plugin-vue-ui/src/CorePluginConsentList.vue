@@ -1,14 +1,17 @@
 <script setup lang="ts">
 /**
- * The plugin capabilities the viewer allowed "always" on this device (`capability.plugin_capability_consents`), as kit
- * settings rows: the plugin, then what it may use. Selecting a row asks to take it back (the kit's confirm); once
- * confirmed the consent is revoked (`capability.plugin_capability_consent_revoke`) and the plugin asks again next time.
+ * The plugin capabilities the viewer allowed "always" on this device (`capability.plugin_capability_consents`), under
+ * the page's standing note and an 已允许 heading, as kit settings rows: the capability's tile, the plugin, what it may
+ * use under it and 收回 at the end. Selecting a row asks to take it back (the kit's confirm); once confirmed the consent
+ * is revoked (`capability.plugin_capability_consent_revoke`) and the plugin asks again next time.
  */
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import {
   FlareEmptyState,
   FlareSettingsList,
+  FlareSettingsNotice,
   FlareStatusBanner,
+  flareCapabilityIcon,
   flareCapabilityLabelKey,
   useFlareConfirm,
   useFlareI18n,
@@ -27,8 +30,14 @@ const props = defineProps<{
   port: CorePluginConsentPort | null;
   /** The plugin's name as the host knows it; the plugin id otherwise. */
   pluginName?: (pluginId: string) => string | undefined;
-  /** The host's copy. */
-  texts: { empty: string; revokeTitle: string; revokeDescription: string; revoke: string; failed: string; revokeFailed?: string };
+  /**
+   * The host's copy: `notice` heads the page, `allowed` the rows, `empty` / `emptyHint` say there are none.
+   * `revokeShort` is a row's trailing word (撤销); `revoke` confirms it.
+   */
+  texts: {
+    notice: string; allowed: string; empty: string; emptyHint: string;
+    revokeTitle: string; revokeDescription: string; revoke: string; revokeShort: string; failed: string; revokeFailed?: string;
+  };
 }>();
 
 const { t } = useFlareI18n();
@@ -67,14 +76,16 @@ async function load(): Promise<void> {
 watch(() => props.port, () => { consents.value = []; loaded.value = false; void load(); }, { immediate: true });
 
 const key = (c: Consent) => `${c.pluginId}\u0000${c.capability}`;
-/** What it may use: the kit's capability line (a level-1 location is the fine one). */
-function capabilityText(c: Consent): string {
-  const params = c.capability === "locationOnce" ? { precision: c.level >= 1 ? "fine" : "coarse" } : null;
-  return t(`capability.label.${flareCapabilityLabelKey(c.capability, params)}`);
+/** What it may use: the kit's capability key (a level-1 location is the fine one). */
+function labelKey(c: Consent) {
+  return flareCapabilityLabelKey(c.capability, c.capability === "locationOnce" ? { precision: c.level >= 1 ? "fine" : "coarse" } : null);
 }
+const capabilityText = (c: Consent): string => t(`capability.label.${labelKey(c)}`);
 const sections = computed<FlareSettingsSection[]>(() => [{
+  title: props.texts.allowed,
   items: consents.value.map((c): FlareSettingsItem => ({
-    key: key(c), label: props.pluginName?.(c.pluginId) ?? c.pluginId, detail: capabilityText(c), kind: "navigation", disabled: loading.value,
+    key: key(c), label: props.pluginName?.(c.pluginId) ?? c.pluginId, sub: capabilityText(c), icon: flareCapabilityIcon(labelKey(c)), tile: true,
+    detail: props.texts.revokeShort, kind: "navigation", disabled: loading.value,
   })),
 }]);
 async function select(item: FlareSettingsItem): Promise<void> {
@@ -106,12 +117,14 @@ async function select(item: FlareSettingsItem): Promise<void> {
 <template>
   <div class="core-plugin-consents" :aria-busy="loading">
     <FlareStatusBanner v-if="error" :text="error" tone="danger" :action-text="t('common.retry')" @action="load" />
+    <FlareSettingsNotice v-if="consents.length || (loaded && !error)" :text="texts.notice" />
     <FlareEmptyState v-if="loading && !consents.length" loading :title="t('common.loading')" />
-    <FlareEmptyState v-else-if="loaded && !consents.length && !error" icon="lock" :title="texts.empty" />
+    <FlareEmptyState v-else-if="loaded && !consents.length && !error" class="core-plugin-consents__empty" icon="admin" :title="texts.empty" :description="texts.emptyHint" />
     <FlareSettingsList v-else-if="consents.length" :sections="sections" @select="select" />
   </div>
 </template>
 
 <style scoped>
-.core-plugin-consents { display: flex; flex-direction: column; gap: var(--flare-size-spacing-md); }
+.core-plugin-consents { display: flex; flex-direction: column; min-height: 100%; }
+.core-plugin-consents__empty { flex: 1; }
 </style>

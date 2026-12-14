@@ -115,7 +115,8 @@ void main() {
       expect(tester.widgetList(find.byType(FlareCheckbox)).length, 2);
       expect(
         tester.getSize(find.byType(FlareAvatar).first),
-        const Size.square(FlareSizes.avatarSize),
+        // The prototype's 35 list avatar (C8).
+        const Size.square(FlareSizes.componentListAvatarSize),
       );
       await tester.tap(find.text('Ann'));
       await tester.tap(find.byType(FlareCheckbox).last);

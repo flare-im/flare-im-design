@@ -82,9 +82,6 @@ describe("bubble palette vectors", () => {
       .filter((line) => line.includes(":")).map((line) => [line.slice(0, line.indexOf(":")).trim(), line.slice(line.indexOf(":") + 1).trim()]));
   };
   const variable = (token: string) => `var(--flare-color-${token.replaceAll(".", "-")})`;
-  const fill = (declarations: Record<string, string>) =>
-    declarations.background === "var(--flare-component-bubble-tail-fill)"
-      ? declarations["--flare-component-bubble-tail-fill"] : declarations.background;
   const rules = {
     incoming: { ...rule(".message-bubble"), ...rule(".message-bubble:not(.message-bubble--chromeless-media)") },
     outgoing: rule(".message-bubble.message-bubble-self:not(.message-bubble--chromeless-media)"),
@@ -93,11 +90,10 @@ describe("bubble palette vectors", () => {
 
   it.each(Object.entries(palette.tones))("paints %s with the table's tokens", (tone, tokens) => {
     const declarations = rules[tone as keyof typeof rules];
-    expect(fill(declarations)).toBe(variable(tokens.background));
+    expect(declarations.background).toBe(variable(tokens.background));
     expect(declarations.color).toBe(variable(tokens.foreground));
     if (tokens.edge) {
       expect(declarations.border).toBe(`1px solid ${variable(tokens.edge)}`);
-      expect(declarations["--flare-component-bubble-tail-fill"], "the tail takes the failure fill").toBe(variable(tokens.background));
     } else {
       expect(declarations.border ?? "0").toBe("0");
     }

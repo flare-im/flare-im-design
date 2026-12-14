@@ -218,6 +218,8 @@ public struct MessageContentView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.openURL) private var openURL
+    @Environment(\.flareTimelineWidth) private var timelineWidth
+    @Environment(\.flareCompactOverlays) private var compact
     @Environment(\.flareStrings) private var strings
 
     public init(
@@ -434,7 +436,8 @@ public struct MessageContentView: View {
                 width: c.width, height: c.height, onTap: action)
         case let c as FlareImageContent:
             let picture = flarePictureSource(c)
-            let frame = Self.imageSize(c)
+            let inset: CGFloat = compact ? 11 : FlareSizes.componentMessageGutterInline
+            let frame = Self.imageSize(c, columnWidth: max(0, timelineWidth - inset * 2))
             ImageMessageView(src: picture.src, width: frame.width, height: frame.height, alt: c.alt,
                              onTap: action ?? session.map { session in
                                  { session.open(c, messageId: messageId, index: 0, gallery: gallery, onDownload: download,
@@ -451,12 +454,13 @@ public struct MessageContentView: View {
                                  { session.present(c, onDownload: download, onReveal: reveal, downloadId: downloadId) }
                              })
         case let c as FlareAudioContent:
+            let outbound = ctx.isSelf && !failed
             if let action {
-                VoiceMessageView(seconds: c.durationSec, onPlay: action)
+                VoiceMessageView(seconds: c.durationSec, outbound: outbound, onPlay: action)
             } else if let session {
-                FlareVoiceMessageBody(content: c, id: messageId ?? c.url, playback: session.voice)
+                FlareVoiceMessageBody(content: c, id: messageId ?? c.url, playback: session.voice, outbound: outbound)
             } else {
-                VoiceMessageView(seconds: c.durationSec)
+                VoiceMessageView(seconds: c.durationSec, outbound: outbound)
             }
         case let c as FlareFileContent:
             FileMessageView(name: c.name, size: Self.bytes(c.sizeBytes), ext: Self.fileExtension(c.name),
@@ -516,10 +520,12 @@ public struct MessageContentView: View {
 
     /// The timeline's picture frame: the image width, and the height its aspect gives when the host knows its size —
     /// kept between a strip and a square — else 4:3. The same rule as the other kits.
-    static func imageSize(_ image: FlareImageContent) -> CGSize {
-        let width: CGFloat = 240
-        guard let w = image.width, let h = image.height, w > 0, h > 0 else { return CGSize(width: width, height: 180) }
-        return CGSize(width: width, height: min(max(width * CGFloat(h / w), 48), 240))
+    static func imageSize(_ image: FlareImageContent, columnWidth: CGFloat = FlareSizes.messageTimelineContentMaxWidth) -> CGSize {
+        let width = min(290, columnWidth * 0.75)
+        guard let w = image.width, let h = image.height, w > 0, h > 0 else {
+            return CGSize(width: width, height: width * 0.75)
+        }
+        return CGSize(width: width, height: min(max(width * CGFloat(h / w), FlareSizes.touchTarget), width))
     }
 
     /// A file's type as its card names it: the name's extension, upper-cased; nil without one.
@@ -545,6 +551,7 @@ struct FlareVoiceMessageBody: View {
     let content: FlareAudioContent
     let id: String
     @ObservedObject var playback: FlareVoicePlayback
+    var outbound = false
 
     var body: some View {
         let active = playback.activeId == id
@@ -553,10 +560,10 @@ struct FlareVoiceMessageBody: View {
         let shown = duration > 0 ? max(0, duration - elapsed).rounded(.up) : elapsed.rounded(.down)
         let seconds = Int(exactly: shown) ?? 0
         if active && playback.phase == .failed {
-            VoiceMessageView(seconds: content.durationSec, failed: true, onPlay: toggle)
+            VoiceMessageView(seconds: content.durationSec, failed: true, outbound: outbound, onPlay: toggle)
         } else {
             VoicePlayerView(durationLabel: flareVoiceDuration(seconds), progress: duration > 0 ? elapsed / duration : 0,
-                            playing: active && playback.phase == .playing, speed: playback.speed,
+                            playing: active && playback.phase == .playing, speed: playback.speed, outbound: outbound,
                             onToggle: toggle, onSeek: seek(duration: duration), onCycleSpeed: playback.cycleSpeed)
                 .inMessage(seconds: seconds)
         }
@@ -571,7 +578,7 @@ struct FlareVoiceMessageBody: View {
 }
 
 /// The kit card shell: the card surface of the kit's own card bodies (`spec/message-surface-vectors.json`
-/// rules.cardShell) — radius lg, the primary background and a hairline, at most ``FlareSizes/componentRichCardWidth``
+/// rules.cardShell) — card radius, the primary background and a hairline, at most ``FlareSizes/componentRichCardWidth``
 /// wide — with the quote slot inside it at its top. `padded` gives a body without inner padding the shell's md.
 struct FlareMessageCardShell<Content: View>: View {
     let padded: Bool
@@ -584,7 +591,7 @@ struct FlareMessageCardShell<Content: View>: View {
 
     var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusLg, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusCard, style: .continuous)
         FlareMessageCardLayout(fillWidth: fillWidth, maxWidth: maxWidth) {
             VStack(alignment: .leading, spacing: 0) {
                 if quote != nil {
@@ -602,7 +609,7 @@ struct FlareMessageCardShell<Content: View>: View {
         .background(shape.fill(colors.bgPrimary))
         .clipShape(shape)
         // Decoration only: a stroke over the body must not take the taps meant for its controls.
-        .overlay(shape.stroke(colors.borderSecondary, lineWidth: 1).allowsHitTesting(false))
+        .overlay(shape.strokeBorder(colors.borderPrimary, lineWidth: 1).allowsHitTesting(false))
         .fixedSize(horizontal: false, vertical: true)
     }
 }

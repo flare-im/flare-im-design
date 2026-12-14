@@ -9,7 +9,7 @@ import { resolveMessageId } from "../../shared/contracts/messageRow";
 import { normalizeMessageRowsForVirtualList, localRow } from "../../utils/messageRows";
 import { timelineDateLabel } from "../../shared/timeline-label";
 import { flareTimelineRows } from "../../shared/contracts/message-grouping";
-import type { FlareMessageGroupPosition, FlareMessageRowPresentation } from "../../shared/contracts/message-grouping";
+import type { FlareMessageRowPresentation } from "../../shared/contracts/message-grouping";
 import type { FlareMessageSurface } from "../../shared/contracts/message-surface";
 import { messageSurfaceOf } from "../../utils/messageSurface";
 import type { MessageListProps } from "./useMessageList";
@@ -36,13 +36,12 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
   const virtualViewportHeightPx = ref(0);
   type TimelineRow =
     | { kind: "time"; key: string; label: string }
-    | { kind: "unread"; key: string; count: number }
+    | { kind: "unread"; key: string }
     | {
         kind: "message";
         key: string;
         message: MessageLike;
         surface: FlareMessageSurface;
-        groupPosition: FlareMessageGroupPosition;
         presentation: FlareMessageRowPresentation;
       };
 
@@ -100,9 +99,8 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
     },
   });
   const messageRenderers = useFlareMessageRenderers();
-  // The rows (spec/message-grouping-vectors.json): date pills at each local day, the unread divider, and every message
-  // with its surface (C1), run position and presentation. The surface is decided here once so grouping and the bubble
-  // agree on it.
+  // The rows (spec/message-grouping-vectors.json): a date label at each local day, the unread divider, and every
+  // message with its surface (C1) and presentation. The surface is decided here once so the row and the bubble agree.
   const timelineRows = computed<TimelineRow[]>(() => {
     const messages = displayMessages.value;
     const surfaces = messages.map((message) => messageSurfaceOf(message, messageRenderers));
@@ -131,7 +129,7 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
         const message = messages[next];
         rows.push({ kind: "time", key: `time-${timelineKey(message)}`, label: timeLabel(row.atMs) });
       } else if (row.kind === "unread") {
-        rows.push({ kind: "unread", key: `unread-${timelineKey(messages[next])}`, count: row.count });
+        rows.push({ kind: "unread", key: `unread-${timelineKey(messages[next])}` });
       } else {
         const message = messages[row.index];
         next = row.index + 1;
@@ -140,7 +138,6 @@ export function useMessageListRows(props: MessageListProps, prior: ReturnType<ty
           key: timelineKey(message),
           message,
           surface: surfaces[row.index],
-          groupPosition: row.position,
           presentation: row.presentation,
         });
       }

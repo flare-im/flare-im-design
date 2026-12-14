@@ -38,6 +38,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { composePalette } from "../tokens/compose-palette.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -589,6 +590,7 @@ ${colorFields.map((f) => `            ${f}: values["${f}"]`).join(",\n")}
     fields: () => stringFieldsFor("android"),
     path: "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareResourceKeys.kt",
     render(fields) {
+      const palette = composePalette(colorFields);
       return `${KEYS_BANNER}
 
 package com.flare.im.ui
@@ -613,7 +615,10 @@ ${colorFields.map((f) => `    "${f}",`).join("\n")}
 
 /** These colours with the fields [values] names replaced. */
 internal fun FlareColors.applying(values: Map<String, Color>): FlareColors = copy(
-${colorFields.map((f) => `    ${f} = values["${f}"] ?: this.${f},`).join("\n")}
+    auth = auth.copy(
+${palette.auth.map(({ field, key }) => `        ${key} = values["${field}"] ?: this.${field},`).join("\n")}
+    ),
+${palette.base.map((f) => `    ${f} = values["${f}"] ?: this.${f},`).join("\n")}
 )
 `;
     },

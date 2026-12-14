@@ -23,7 +23,7 @@ class IconControlAccessibilityTest {
         composerEmoji = "Emoji"
         composerMention = "Mention"
         composerVoice = "Voice"
-        composerImage = "Image"
+        actionImage = "Image"
         composerRichText = "Rich text"
         composerMore = "More features"
         composerExpandInput = "Expand input"

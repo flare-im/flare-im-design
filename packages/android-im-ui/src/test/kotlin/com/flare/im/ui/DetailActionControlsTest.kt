@@ -12,9 +12,9 @@ class DetailActionControlsTest {
     fun joinChoicesKeepTheHostsLabelsAndAnswersInOrder() {
         val labels = flareGroupDetailLabels(flareStringsEnglish())
         val decisions = GroupJoinDecision.entries
-        assertEquals(listOf(labels.approve, labels.reject), decisions.map { it.label(labels) })
-        assertEquals(listOf(FlareButtonVariant.Primary, FlareButtonVariant.Secondary), decisions.map { it.variant })
-        assertEquals(listOf(true, false), decisions.map { it.approved })
+        assertEquals(listOf(labels.reject, labels.approve), decisions.map { it.label(labels) })
+        assertEquals(listOf(FlareButtonVariant.Secondary, FlareButtonVariant.Primary), decisions.map { it.variant })
+        assertEquals(listOf(false, true), decisions.map { it.approved })
     }
 
     @Test

@@ -1,80 +1,88 @@
 <script setup lang="ts">
-import { useScreenLayout } from "../../shared/screenLayout";
+/**
+ * Group members (I4, R16): the heading is the host's `title` alone at 13 / 500 (the group's name in chat details, as the
+ * prototype draws it), and opens the roster when the host handles `viewAll`; one line of member keys follows, the
+ * add-member key last. A key is 55 wide: the list avatar (35) over the name in 13 secondary text.
+ * `members` may be longer than one line holds; the keys that fit are drawn.
+ */
 import { flareIcons } from "../../shared/icons";
-import { computed, getCurrentInstance } from "vue";
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from "vue";
 import { NIcon } from "naive-ui";
+import { flareDesignTokens } from "@flareim/design-tokens";
 import FlareAvatar from "../conversation/FlareAvatar.vue";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 import type { FlareContact } from "../../shared/contracts";
 
-const { detail: detailLayout } = useScreenLayout();
+/** One member key's width (prototype 55) and the gap after it (6). */
+const CELL_WIDTH = 55;
+const CELL_GAP = 6;
+const AVATAR_SIZE = parseFloat(flareDesignTokens.sizes.component.listAvatarSize);
+
 const props = withDefaults(
   defineProps<{
+    /** The heading's label: the host names the section (the group's name in chat details). */
+    title: string;
     members: FlareContact[];
-    ownerId?: string;
-    adminIds?: string[];
     showAdd?: boolean;
-    columns?: number;
-    /** Members in the group when `members` is a preview of the first few. */
+    /** Members in the group when `members` is a preview of the first few (spoken with the roster entry). */
     total?: number;
   }>(),
-  { adminIds: () => [], showAdd: true, columns: 5 },
+  { showAdd: true },
 );
 const emit = defineEmits<{
   (e: "select", id: string): void;
   (e: "addMember"): void;
-  /** Open the full roster. The head becomes the entry to it only when the host handles this. */
+  /** Open the full roster. The heading becomes the entry to it only when the host handles this. */
   (e: "viewAll"): void;
 }>();
-
 const instance = getCurrentInstance();
-// 同 FlareProfilePanel：宿主接了才画成可点的入口，没接就还是一行说明文字。
 const opensRoster = computed(() => Boolean(instance?.vnode.props?.onViewAll));
-
 const { t } = useFlareI18n();
-const roleFor = (m: FlareContact) => {
-  if (m.id === props.ownerId) return t("group.owner");
-  if (props.adminIds.includes(m.id)) return t("group.admin");
-  return "";
-};
-// minmax(0, 1fr): a long nickname truncates inside its cell instead of widening the column.
-const gridStyle = computed(() => ({ gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` }));
+
+// How many keys the line holds; unmeasured (0) draws every key passed in.
+const line = ref<HTMLElement | null>(null);
+const lineWidth = ref(0);
+let observer: ResizeObserver | null = null;
+onMounted(() => {
+  if (!line.value || typeof ResizeObserver === "undefined") return;
+  observer = new ResizeObserver(([entry]) => { lineWidth.value = entry.contentRect.width; });
+  observer.observe(line.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+const shown = computed(() => {
+  if (!lineWidth.value) return props.members;
+  const fit = Math.max(1, Math.floor((lineWidth.value + CELL_GAP) / (CELL_WIDTH + CELL_GAP)));
+  return props.members.slice(0, props.showAdd ? Math.max(0, fit - 1) : fit);
+});
 </script>
 
 <template>
-  <div class="flare-member-grid" :class="{ 'is-detail': detailLayout }">
+  <div class="flare-member-grid">
+    <!-- The spoken name starts with the visible one, then says where it goes (the roster and its count). -->
     <component
       :is="opensRoster ? 'button' : 'div'"
       :type="opensRoster ? 'button' : undefined"
       class="flare-member-grid__head"
       :class="{ 'is-interactive': opensRoster }"
-      :aria-label="opensRoster ? t('group.membersTitle', { count: total ?? members.length }) : undefined"
+      :aria-label="opensRoster ? `${title}，${t('group.membersTitle', { count: total ?? members.length })}` : undefined"
       @click="opensRoster && emit('viewAll')"
     >
-      <span class="flare-member-grid__title">{{ t("group.members") }}</span>
-      <span class="flare-member-grid__count">{{ t("group.memberCount", { count: total ?? members.length }) }}</span>
-      <span v-if="opensRoster" class="flare-member-grid__chev">
-        <n-icon aria-hidden="true" :size="16" :component="flareIcons['chevron-right']" />
-      </span>
+      <span class="flare-member-grid__title">{{ title }}</span>
     </component>
-    <div class="flare-member-grid__grid" :style="gridStyle">
+    <div v-if="members.length || showAdd" ref="line" class="flare-member-grid__line">
       <button
-        v-for="m in members"
+        v-for="m in shown"
         :key="m.id"
         type="button"
         class="flare-member-grid__cell"
         :title="m.name"
         @click="emit('select', m.id)"
       >
-        <FlareAvatar :user-id="m.id" :display-name="m.name" :avatar-url="m.avatarUrl" :size="48" />
-        <span v-if="roleFor(m)" class="flare-member-grid__role" :class="{ 'is-owner': m.id === ownerId }">
-          {{ roleFor(m) }}
-        </span>
+        <FlareAvatar :user-id="m.id" :display-name="m.name" :avatar-url="m.avatarUrl" :size="AVATAR_SIZE" />
         <span class="flare-member-grid__name">{{ m.name }}</span>
       </button>
-
       <button v-if="showAdd" type="button" class="flare-member-grid__cell flare-member-grid__add" @click="emit('addMember')">
-        <span class="flare-member-grid__add-icon"><n-icon aria-hidden="true" size="var(--flare-size-icon-size-lg)" :component="flareIcons['add']" /></span>
+        <span class="flare-member-grid__add-icon"><n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="flareIcons['add']" /></span>
         <span class="flare-member-grid__name">{{ t("group.addMember") }}</span>
       </button>
     </div>
@@ -82,106 +90,71 @@ const gridStyle = computed(() => ({ gridTemplateColumns: `repeat(${props.columns
 </template>
 
 <style scoped>
-.flare-member-grid {
-  padding: 16px;
-}
-.flare-member-grid.is-detail { padding: var(--flare-size-spacing-sm) 0 var(--flare-size-spacing-md); }
-.flare-member-grid.is-detail .flare-member-grid__grid { row-gap: var(--flare-size-spacing-md); max-width: var(--flare-size-layout-detail-pane-max-width); }
-/* 组名 + 人数。人数原来只是一行说明文字，同时「群成员 / N 名成员」在下面的设置列表里
-   又整行重复了一遍 —— 现在这一行就是打开完整成员名单的入口，那一行随之去掉。 */
+/* The heading reads as a section title (FlareSectionTitle: 13 / 500 secondary, 8 18 5, 34 high). */
 .flare-member-grid__head {
   display: flex;
   align-items: center;
-  gap: var(--flare-size-spacing-xs);
+  box-sizing: border-box;
   width: 100%;
-  margin-bottom: var(--flare-size-spacing-xs);
-  /* The same inset as the settings sections' titles above and below it. */
-  padding: 0 var(--flare-size-spacing-sm);
+  min-height: 34px;
+  padding: var(--flare-size-spacing-sm) var(--flare-size-layout-control-pad-xmd) 5px;
   border: 0;
   background: none;
   font: inherit;
   text-align: start;
 }
-.flare-member-grid__head.is-interactive {
-  /* 它替掉的是一整行设置行，触达区得跟那一行一样够得着。 */
-  min-height: var(--flare-size-layout-touch-target);
-  cursor: pointer;
-}
-.flare-member-grid__head.is-interactive:focus-visible {
-  outline: 2px solid var(--flare-color-border-selected);
-  outline-offset: 2px;
-  border-radius: var(--flare-size-radius-sm);
-}
-/* Reads as a section title like 群信息 / 我在本群 (FlareSectionTitle); the count and chevron make it the roster's entry. */
+.flare-member-grid__head.is-interactive { cursor: pointer; }
+.flare-member-grid__head.is-interactive:hover { background: var(--flare-color-bg-hover); }
+.flare-member-grid__head.is-interactive:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: -2px; }
 .flare-member-grid__title {
-  font-size: var(--flare-size-font-size-sm);
-  font-weight: var(--flare-size-font-weight-medium);
+  flex: 1;
+  min-width: 0;
+  font-size: var(--flare-text-section-font-size);
+  font-weight: var(--flare-text-section-weight);
+  line-height: var(--flare-text-section-line-height);
   color: var(--flare-color-text-secondary);
 }
-.flare-member-grid__count {
-  margin-inline-start: auto;
-  font-size: var(--flare-size-font-size-sm);
-  color: var(--flare-color-text-tertiary);
-}
-.flare-member-grid__chev {
-  display: inline-flex;
-  align-items: center;
-  color: var(--flare-color-text-tertiary);
-}
-.flare-member-grid__grid {
-  display: grid;
-  gap: var(--flare-size-spacing-2md) var(--flare-size-spacing-2sm);
+/* One line of 55 x 61 keys (prototype: 6 12 padding, 6 gap). */
+.flare-member-grid__line {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px var(--flare-size-spacing-md);
+  overflow: hidden;
 }
 .flare-member-grid__cell {
-  position: relative;
-  min-width: 0;
+  flex: none;
+  width: 55px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   padding: 0;
   border: 0;
+  border-radius: var(--flare-size-radius-sm);
   background: none;
+  font-family: inherit;
   cursor: pointer;
 }
-.flare-member-grid__cell:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; border-radius: var(--flare-size-radius-md); }
-.flare-member-grid__role {
-  position: absolute;
-  top: 34px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: var(--flare-size-font-size-2xs);
-  line-height: 1.4;
-  /* A neutral chip, not white on a text colour: `text-tertiary` is light enough in dark mode
-     that white on it reads at 2.54:1. The owner chip below keeps its colour. */
-  color: var(--flare-color-text-secondary);
-  background: var(--flare-color-bg-tertiary);
-}
-.flare-member-grid__role.is-owner {
-  /* The coloured chip carries its own foreground: the neutral one above would read at 1.2:1 on it. */
-  color: #fff;
-  background: var(--flare-color-warning);
-}
+.flare-member-grid__cell:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .flare-member-grid__name {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--flare-size-font-size-md);
+  line-height: var(--flare-text-list-row-line-height);
   color: var(--flare-color-text-secondary);
 }
 .flare-member-grid__add-icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--flare-size-component-list-avatar-size);
+  height: var(--flare-size-component-list-avatar-size);
   border-radius: 50%;
   color: var(--flare-color-text-tertiary);
   border: 1px dashed var(--flare-color-border-hover);
   transition: color var(--flare-transition-fast), border-color var(--flare-transition-fast);
 }
-.flare-member-grid__add:hover .flare-member-grid__add-icon {
-  color: var(--flare-color-primary-text);
-  border-color: var(--flare-color-primary);
-}
+.flare-member-grid__add:hover .flare-member-grid__add-icon { color: var(--flare-color-primary-text); border-color: var(--flare-color-primary); }
 </style>

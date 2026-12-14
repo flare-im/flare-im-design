@@ -1,8 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
 
-/// The 109 semantic icon names exposed by [FlareIcon], in canonical order.
+/// The 128 semantic icon names exposed by [FlareIcon], in canonical order.
 ///
 /// Kept in lock-step with the cross-platform icon-library contract so every
 /// platform ships the same fixed vocabulary of glyphs.
@@ -102,6 +104,8 @@ const List<String> flareIconNames = <String>[
   'transfer-owner',
   'silence',
   'report',
+  // My report records (the 我的举报 row); `report` is the flag that files one.
+  'reports',
   'chevron-up',
   'chevron-left',
   'keyboard',
@@ -126,6 +130,21 @@ const List<String> flareIconNames = <String>[
   'flashlight',
   'chart',
   'gift',
+  // Prototype-fidelity glyphs (Lucide names in ICON-LIBRARY.md).
+  'images',
+  'key',
+  'sliders',
+  'help',
+  'tags',
+  'compose',
+  'cloud-off',
+  'message-circle-plus',
+  'globe',
+  'flag',
+  'user-round',
+  'smile',
+  'list-filter',
+  'pencil-line',
 ];
 
 /// Maps each semantic name in [flareIconNames] to the closest Material glyph.
@@ -199,11 +218,11 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'merge-forward': Icons.merge_outlined,
   'multi-select': Icons.checklist_outlined,
   'quote': Icons.format_quote_outlined,
-  'reaction': Icons.add_reaction_outlined,
+  'reaction': Icons.sentiment_satisfied_outlined,
   'translate': Icons.translate_outlined,
   'mention': Icons.alternate_email_outlined,
   'read': Icons.done_all_outlined,
-  'mark': Icons.flag_outlined,
+  'mark': Icons.bookmark_add_outlined,
   // Web uses a single T glyph for the rich-composer toggle. `text_format`
   // renders as an underlined A, which made the Flutter footer look like a
   // font-color action instead of the same rich-text entry point.
@@ -232,7 +251,8 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'remove-member': Icons.person_remove_outlined,
   'transfer-owner': Icons.key_outlined,
   'silence': Icons.comments_disabled_outlined,
-  'report': Icons.report_outlined,
+  'report': Icons.flag_outlined,
+  'reports': Icons.report_outlined,
   'chevron-up': Icons.expand_less_outlined,
   'chevron-left': Icons.chevron_left_outlined,
   'keyboard': Icons.keyboard_outlined,
@@ -252,6 +272,20 @@ const Map<String, IconData> flareIconMap = <String, IconData>{
   'flashlight': Icons.flashlight_on_outlined,
   'chart': Icons.bar_chart_outlined,
   'gift': Icons.card_giftcard_outlined,
+  'images': Icons.photo_library_outlined,
+  'key': Icons.key_outlined,
+  'sliders': Icons.tune,
+  'help': Icons.help_outline,
+  'tags': Icons.sell_outlined,
+  'compose': Icons.edit_square,
+  'cloud-off': Icons.cloud_off_outlined,
+  'message-circle-plus': Icons.add_comment_outlined,
+  'globe': Icons.language,
+  'flag': Icons.flag_outlined,
+  'user-round': Icons.person_outline,
+  'smile': Icons.sentiment_satisfied_outlined,
+  'list-filter': Icons.filter_list,
+  'pencil-line': Icons.border_color_outlined,
 };
 
 /// The red packet as a line glyph — the card's small envelope (rounded body,
@@ -331,11 +365,15 @@ class FlareIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = flareIconNameOrFallback(name);
     if (resolved == null) return const SizedBox.shrink();
-    return Icon(
+    final icon = Icon(
       flareIconMap[resolved],
       size: size,
       color: color ?? FlareColors.of(context).textSecondary,
       semanticLabel: semanticLabel,
     );
+    // Material's pin stands upright; the prototype's pin leans to the trailing edge.
+    return resolved == 'pin'
+        ? Transform.rotate(angle: math.pi / 4, child: icon)
+        : icon;
   }
 }

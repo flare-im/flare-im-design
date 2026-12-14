@@ -58,15 +58,14 @@ export interface MessageListProps {
   showGroupSenderName?: boolean;
   /**
    * Id (`resolveMessageId`) of the first unread message. The list draws the unread
-   * divider above it, counting the messages from others below; keep it fixed while
-   * the conversation stays open.
+   * divider above it; keep it fixed while the conversation stays open.
    */
   unreadFromId?: string;
 }
 
 const props = withDefaults(defineProps<MessageListProps>(), {
   showIncomingAvatar: true,
-  showSelfAvatar: false,
+  showSelfAvatar: true,
   showGroupSenderName: true,
 });
 
@@ -231,8 +230,8 @@ defineExpose({
         />
         <template v-for="item in virtualItems" :key="item.key">
           <FlareDatePill v-if="item.kind === 'time'" :label="item.label" />
-          <slot v-else-if="item.kind === 'unread'" name="unread-divider" :count="item.count">
-            <FlareUnreadDivider :count="item.count" />
+          <slot v-else-if="item.kind === 'unread'" name="unread-divider">
+            <FlareUnreadDivider />
           </slot>
           <MessageBubble
             v-else
@@ -245,7 +244,6 @@ defineExpose({
             :actions="effectiveActions"
             :media-download-state="mediaDownloadStates?.[resolveMessageId(item.message)] ?? 'idle'"
             :conversation-kind="conversationKind"
-            :group-position="item.groupPosition"
             :row-presentation="item.presentation"
             :surface="item.surface"
             :fresh="freshIds.has(resolveMessageId(item.message))"

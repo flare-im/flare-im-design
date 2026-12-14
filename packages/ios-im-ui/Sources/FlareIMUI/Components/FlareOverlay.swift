@@ -321,7 +321,7 @@ struct FlareLayerPresenter<SheetLayer: View, CoverLayer: View, PushLayer: View>:
     private func pushable<V: View>(_ view: V) -> some View {
         if allowsPush {
             view.navigationDestination(isPresented: $pushShown) {
-                FlarePushedLayer(isPresented: $isPresented, content: pushLayer)
+                FlarePushedLayer(value: $isPresented, presented: { $0 }) { _ in pushLayer() }
             }
         } else {
             view
@@ -421,16 +421,38 @@ struct FlareLayerPresenter<SheetLayer: View, CoverLayer: View, PushLayer: View>:
     }
 }
 
-private struct FlarePushedLayer<Content: View>: View {
-    @Binding var isPresented: Bool
+public extension View {
+    /// A single optional selection drives the push, the visible page and the system pop.
+    /// Replacing a non-nil item updates this page in place, including on iOS 16.
+    func flareNavigationDestination<Item, Destination: View>(
+        item: Binding<Item?>, @ViewBuilder destination: @escaping (Item) -> Destination
+    ) -> some View {
+        navigationDestination(isPresented: item.flarePresented) {
+            FlarePushedLayer(value: item, presented: { $0 != nil }) { current in
+                if let current { destination(current) }
+            }
+        }
+    }
+}
+
+private extension Optional {
+    var flarePresented: Bool {
+        get { self != nil }
+        set { if !newValue { self = nil } }
+    }
+}
+
+private struct FlarePushedLayer<Value, Content: View>: View {
+    @Binding var value: Value
+    let presented: (Value) -> Bool
+    @ViewBuilder let content: (Value) -> Content
     @Environment(\.dismiss) private var dismiss
-    let content: () -> Content
 
     var body: some View {
-        content()
+        content(value)
             // The presenting view may be off screen while this destination owns navigation.
-            .onChange(of: isPresented) { presented in
-                if !presented { dismiss() }
+            .onChange(of: presented(value)) { shown in
+                if !shown { dismiss() }
             }
     }
 }

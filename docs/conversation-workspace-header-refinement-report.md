@@ -6,19 +6,19 @@
 
 ## 2. ConversationHeader design
 
-新增正式 `ConversationHeader`，仅消费 `ConversationIdentity`、`ConversationHeaderAction[]`、`ConversationHeaderCapabilities` 和配置对象。默认结构固定为 Leading identity、Main title/subtitle、可选上下文与 Actions；Host 可通过定向 slot/builder 替换头像、标题、副标题、动作图标或 trailing，而无需接管整个 Header。旧 `ChatHeader` 保留为兼容包装，不再作为新代码首选。
+新增正式 `ConversationHeader`，仅消费 `ConversationIdentity`、`ConversationHeaderAction[]`、`ConversationHeaderCapabilities` 和配置对象。默认结构固定为 Leading identity、Main title/subtitle、可选上下文与 Actions；Host 可通过定向 slot/builder 替换身份区（标题、副标题）、动作、动作图标或 trailing，而无需接管整个 Header。旧 `ChatHeader` 保留为兼容包装，不再作为新代码首选。
 
 ## 3. Avatar model
 
-Identity 支持 `avatarUrl`、initials fallback、placeholder、presence、无障碍标签和可选 `avatarAction`。头像行为只由 Host 提供的数据与 capability 决定，组件不查询联系人、不导入 SDK 类型。头像动作只有在可用、可见且有处理器时才成为可交互目标。
+Identity 只有标题与一条行内副信息（`subtitle`，群聊缺省为成员数「5 人」）、输入中提示、无障碍标签和可选的整块 `action`（如打开聊天详情）。Header 不画头像，也不画在线状态。组件不查询联系人、不导入 SDK 类型；动作只有在可用、可见且有处理器时才成为可交互目标。
 
 ## 4. Direct conversation behavior
 
-Direct conversation 默认以对方头像、标题和低权重 presence/subtitle 构成身份区。默认动作预设可包含 Search、Audio Call、Video Call 和 More，但最终是否展示由 capability 与 Host 配置过滤。消息时间线默认不重复发送者名称，自身头像默认隐藏。
+Direct conversation 的身份区是对方名字。动作由 capability 与 Host 配置过滤：Reference Web App 在桌面给查找聊天记录与聊天详情，手机单聊保留查找聊天记录（单聊没有带该行的详情页）。消息时间线不显示发送者名字，每条消息都带头像，自己的头像默认在尾侧。
 
 ## 5. Group conversation behavior
 
-Group conversation 支持群头像、成员数量或群描述作为单一副信息层。默认动作以 Search、Members/Details 和 More 为基础；群聊 incoming 消息默认显示发送者名，并在分组首条显示头像。Reference Web App 只启用其真实具备的搜索、详情和 SDK diagnostics，不伪造关系链、加成员或分享能力。
+Group conversation 的身份区是群名加行内成员数。桌面动作是查找聊天记录与聊天详情；手机只留聊天详情，查找聊天记录在群详情面板里。群聊每条收到的消息都显示头像和发送者名。Reference Web App 只启用其真实具备的能力，不伪造关系链、加成员或分享能力。
 
 ## 6. Header actions
 
@@ -38,19 +38,19 @@ Plus 是独立的会话动作入口，不是固定业务按钮。Host 可完整�
 
 ## 10. Overflow strategy
 
-桌面优先展示高频 primary actions，Plus 与 More 保持独立入口；窄于 Header 可用宽度时，低优先级动作进入 More。移动端只保留 1 至 2 个必要动作，其余进入 overflow，头像和标题区域拥有更高收缩优先级。菜单关闭后焦点返回触发按钮。
+桌面优先展示高频 primary actions，Plus 与 More 保持独立入口；窄于 Header 可用宽度时，低优先级动作进入 More。移动端只保留 1 至 2 个必要动作，其余进入 overflow，标题区域拥有更高收缩优先级。菜单关闭后焦点返回触发按钮。
 
 ## 11. MessageTimeline changes
 
 `MessageList` 对外同时导出语义别名 `MessageTimeline`。时间线内容使用 `message.timeline.contentMaxWidth = 920px` 约束宽屏阅读宽度，incoming/outgoing 仍分别靠左和靠右。稀疏消息从顶部自然起排；Timeline 是 Workspace 唯一弹性滚动区，并保留底部 inset、滚动锚定和新消息能力。
 
-## 12. Message grouping
+## 12. Message rows (no grouping)
 
-新增跨端 `MessageGroupPosition`：`single`、`first`、`middle`、`last`。分组由 sender、默认五分钟时间间隔、消息类型与 system/notification 边界计算，再把明确结果传给 Bubble。Bubble 不再猜测分组，测试覆盖同发送者、不同发送者、时间间隔、系统边界与 incoming/outgoing。
+消息不再分组（`spec/message-grouping-vectors.json`）：每条消息单独一行，没有 run 与位置。四端用 `messageRowPresentation` 纯函数给出每行的头像、昵称和头像位置，再把结果传给 Bubble；时间线行只有日期、未读分隔和消息三种（Vue 的 `FlareTimelineRow`）。
 
 ## 13. Avatar alignment
 
-Incoming 默认保留稳定 leading avatar gutter，`single/first` 显示头像，`middle/last` 隐藏头像但保持同一横向基线。Group sender name 只在分组首条显示；Direct 默认不重复名称。Outgoing 默认不显示自身头像，但 contract 支持 `showSelfAvatar`。Vue 对缺省 Boolean prop 的归一化已通过显式默认值处理，避免头像被意外关闭。
+每条消息都显示头像，单聊也显示对方头像。群聊里每条收到的消息都带发送者名字；单聊不显示名字。自己的消息默认在尾侧显示自己的头像（`showSelfAvatar` 默认开启）。气泡在头像一侧的顶角是尾角（`radius.bubbleTail`）。
 
 ## 14. MessageMeta
 
@@ -74,7 +74,7 @@ Header、Timeline、Bubble、MessageMeta、Reaction 和 Composer 全部消费 se
 
 ## 19. Accessibility
 
-Header identity 是命名区域；头像、Plus、More 和普通动作均提供语义标签、disabled 状态、tooltip 与最小触控目标。Tab 遵循视觉顺序，Enter/Space 激活动作，Escape 关闭菜单并恢复焦点。Timeline 保持消息语义，重复 hover 时间已删除；Composer 的 minimal/expanded 均保持可命名按钮、键盘发送、IME 和焦点恢复。浏览器检查覆盖可访问名称、无正 tabindex、可见焦点、reduced motion 与 forced colors。
+Header identity 是命名区域；Plus、More 和普通动作均提供语义标签、disabled 状态、tooltip 与最小触控目标。Tab 遵循视觉顺序，Enter/Space 激活动作，Escape 关闭菜单并恢复焦点。Timeline 保持消息语义，重复 hover 时间已删除；Composer 的 minimal/expanded 均保持可命名按钮、键盘发送、IME 和焦点恢复。浏览器检查覆盖可访问名称、无正 tabindex、可见焦点、reduced motion 与 forced colors。
 
 ## 20. Vue docs
 
@@ -82,7 +82,7 @@ Header identity 是命名区域；头像、Plus、More 和普通动作均提供�
 
 ## 21. Native usage docs
 
-Flutter、Compose、SwiftUI 文档提供可复制的真实 Usage Code，不伪造 Web 视觉 Preview。三端均实现 ConversationHeader identity/actions/Plus/overflow、ChatWorkspace 顺序、MessageGroupPosition 与 Timeline avatar/sender 规则。Spec 已按各端真实参数名记录 Vue slots、Flutter/Compose `contextBanner` 与 SwiftUI `context`，平台签名漂移为 0。
+Flutter、Compose、SwiftUI 文档提供可复制的真实 Usage Code，不伪造 Web 视觉 Preview。三端均实现 ConversationHeader identity/actions/Plus/overflow、ChatWorkspace 顺序与 `messageRowPresentation` 的 Timeline avatar/sender 规则。Spec 已按各端真实参数名记录 Vue slots、Flutter/Compose `contextBanner` 与 SwiftUI `context`，平台签名漂移为 0。
 
 ## 22. Tests
 
@@ -90,7 +90,7 @@ Vue：44 个测试文件、270 项通过。Flutter：351 项通过。Android：G
 
 ## 23. Visual regression
 
-RC fixture 覆盖 Violet Light/Dark、Graphite Light/Dark、large text、六主题 Light 与代表主题 Dark，共 9 项视觉测试。基线包含 Direct Header、Group Header、完整 ChatWorkspace、分组头像、Reaction、MessageMeta 与 minimal Composer。视觉资源页使用无站点外壳专用画布，避免 VitePress 导航遮挡组件；另更新 desktop/mobile reference app 基线并在无更新模式下复跑通过。
+RC fixture 覆盖 Violet Light/Dark、Graphite Light/Dark、large text、六主题 Light 与代表主题 Dark，共 9 项视觉测试。基线包含 Direct Header、Group Header、完整 ChatWorkspace、消息头像、Reaction、MessageMeta 与 minimal Composer。视觉资源页使用无站点外壳专用画布，避免 VitePress 导航遮挡组件；另更新 desktop/mobile reference app 基线并在无更新模式下复跑通过。
 
 ## 24. Remaining P2/P3
 

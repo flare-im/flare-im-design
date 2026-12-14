@@ -46,6 +46,13 @@ describe("FlareBottomSheet presentation", () => {
     expect(surface().getAttribute("aria-label")).toBe("Notifications");
     // One shared scrim class across Sheet, Modal and Drawer.
     expect(surface().parentElement!.classList).toContain("flare-overlay-scrim");
+    expect(surface().parentElement!.classList).not.toContain("flare-sheet-scrim--message");
+  });
+
+  it("dims the timeline with the message scrim only for the message variant", async () => {
+    mountSheet({ variant: "message" }, true);
+    await nextTick();
+    expect(surface().parentElement!.classList).toContain("flare-sheet-scrim--message");
   });
 
   it("gives the first field focus and reports a downward touch dismissal to the host", async () => {

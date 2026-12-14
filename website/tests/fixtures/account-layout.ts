@@ -1,7 +1,7 @@
 import { createApp, h, type App } from "vue";
 import FlarePluginPage from "../../../packages/vue-im-ui/src/components/messages/FlarePluginPage.vue";
 import { useFlareI18nProvider } from "../../../packages/vue-im-ui/src/shared/i18n/useFlareI18n";
-import { useViewportProvider } from "../../../packages/vue-im-ui/src/composables/useViewport";
+import { useAccountViewport } from "./account-viewport";
 import type { FlarePluginPageActionPayload, FlarePluginPageViewModel } from "../../../packages/vue-im-ui/src/shared/contracts/plugin-ui";
 import vectors from "../../../spec/account-layout-vectors.json";
 
@@ -19,7 +19,7 @@ export function mountAccountLayoutFixture(index: number, state = "loaded", width
   document.body.replaceChildren(host);
   app = createApp({ setup() {
     useFlareI18nProvider(item.locale as "zh-CN" | "en-US");
-    useViewportProvider();
+    useAccountViewport();
     return () => h(FlarePluginPage, {
       page: { pluginId: "fixture.wallet", page: item.page }, title: item.view.title,
       ...(width === undefined ? {} : { contentMaxWidth: width }),

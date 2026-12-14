@@ -9,11 +9,11 @@ import FlareSearchResults from "./FlareSearchResults.vue";
 const hosts: ReturnType<typeof mount>[] = [];
 afterEach(() => hosts.splice(0).forEach(host => host.unmount()));
 
-function mountResults(groups: FlareSearchResultGroup[]) {
+function mountResults(groups: FlareSearchResultGroup[], extra: Record<string, unknown> = {}) {
   const host = mount(defineComponent({
     setup() {
       useFlareI18nProvider("en-US");
-      return () => h(FlareSearchResults as Component, { groups, query: "ship" });
+      return () => h(FlareSearchResults as Component, { groups, query: "ship", ...extra });
     },
   }), { attachTo: document.body });
   hosts.push(host);
@@ -21,6 +21,46 @@ function mountResults(groups: FlareSearchResultGroup[]) {
 }
 
 describe("FlareSearchResults", () => {
+  it("limits only the idle palette to three recent chats and puts quick access next in keyboard order", async () => {
+    const chats = Array.from({ length: 6 }, (_, i) => ({ id: String(i), kind: "conversation" as const, title: `Chat ${i}` }));
+    const groups: FlareSearchResultGroup[] = [
+      { kind: "conversation", label: "Recent chats", items: chats },
+      { kind: "action", label: "Quick access", items: [
+        { id: "add", kind: "action", title: "Add friend" },
+        { id: "services", kind: "action", title: "Services" },
+      ] },
+    ];
+    const palette = mountResults(groups, { variant: "palette", query: " " });
+    const rows = palette.findAll(".flare-search-row");
+    expect(rows.map(row => row.attributes("aria-label"))).toEqual(["Chat 0", "Chat 1", "Chat 2", "Add friend", "Services"]);
+    await rows[2].trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(rows[3].element);
+    expect(mountResults(groups, { query: "" }).findAll(".flare-search-row")).toHaveLength(8);
+    expect(mountResults([groups[0]], { variant: "palette", query: "Chat" }).findAll(".flare-search-row")).toHaveLength(6);
+  });
+
+  it("draws icons for messages and quick access rows, a group's square, and the palette's first row as the default", () => {
+    const opened: string[] = [];
+    const results = mountResults([
+      { kind: 'conversation', label: 'Recent chats', items: [{ id: 'c1', kind: 'conversation', title: 'Hike', group: true, target: { conversationId: 'c1' } }] },
+      { kind: 'message', label: 'Messages', items: [{ id: 'm1', kind: 'message', title: 'Ivy', subtitle: 'ship it' }] },
+      { kind: 'action', label: 'Quick access', items: [{ id: 'add-friend', kind: 'action', title: 'Add friend', icon: 'person-add' }] },
+    ], { variant: 'palette', onOpen: (item: { id: string }) => opened.push(item.id) });
+    const rows = results.findAll('.flare-search-row');
+    expect(rows[0].classes()).toContain('is-default');
+    expect(rows[0].find('.im-avatar--group').exists()).toBe(true);
+    expect(rows[1].find('.flare-search-row__icon').exists()).toBe(true);
+    expect(rows[2].find('.flare-search-row__icon').exists()).toBe(true);
+    expect(rows.every((row) => row.find('.flare-search-row__chevron').exists())).toBe(true);
+    expect((results.vm as unknown as { openDefault: () => boolean }).openDefault()).toBe(true);
+    expect(opened).toEqual(['c1']);
+  });
+
+  it("puts the lookup hint under the lookup row", () => {
+    const results = mountResults([], { lookupText: 'Find a user or group ID', lookupHint: 'Look up this keyword online', onLookup: () => {} });
+    expect(results.get('.flare-search-lookup').text()).toBe('Find a user or group IDLook up this keyword online');
+  });
+
   it("keeps a late message match in the visible excerpt and the complete message in its accessible name", () => {
     const subtitle = '🙂前文'.repeat(100) + 'ship the release' + '，后文'.repeat(100);
     const results = mountResults([{ kind: 'message', label: 'Messages', items: [{ id: 'm', kind: 'message', title: 'Ivy', subtitle }] }]);

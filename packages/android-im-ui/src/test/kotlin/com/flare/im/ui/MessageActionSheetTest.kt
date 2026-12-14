@@ -113,6 +113,7 @@ class MessageActionSheetTest {
         val menu = messageMenuSections(extras + listOf(delete, reply))
         assertEquals(listOf(reply), menu.quick)
         assertEquals(listOf("scan", "report"), menu.list.map { it.id })
+        assertEquals("flag", menu.list.single { it.id == "report" }.icon)
         assertEquals(listOf(strings.messageActionScan, strings.report), menu.list.map { it.label })
         assertEquals(listOf("deleteSelf", "deleteForMembers"), menu.danger.map { it.id })
         assertEquals(strings.messageActionDeleteForMembers, menu.danger.last().label)
@@ -135,12 +136,35 @@ class MessageActionSheetTest {
         assertTrue(messageMenuActions(FlareMessageActionAvailability(), strings, mediaSaved = true).isEmpty())
     }
 
+    @Test fun sixReactionCellsFitThePhoneAndRetainATouchTargetAtNarrowWidths() {
+        val count = flareQuickReactions.size
+        val padding = FlareSizes.spacing2md * 2
+        assertEquals(6, count)
+        assertEquals(2.dp, messageReactionGap)
+        val width = messageReactionCellWidth(390.dp - padding, count)
+        assertEquals(58.dp, width)
+        assertEquals(358.dp, width * count + messageReactionGap * (count - 1))
+        assertEquals(278.dp / count, messageReactionCellWidth(316.dp - padding, count))
+        assertEquals(44.dp, messageReactionCellWidth(302.dp - padding, count))
+        assertEquals(44.dp, messageReactionCellWidth(260.dp - padding, count))
+        assertEquals(44.dp, FlareSizes.touchTargetMin)
+        assertEquals(46.dp, FlareSizes.componentMessageReactionHitHeight)
+    }
+
+    @Test fun sheetListDividersStartUnderTheLabels() {
+        assertEquals(50.dp, messageActionLabelInset)
+        assertEquals(64.dp, FlareSizes.spacing2md + messageActionLabelInset)
+        assertEquals(52.dp, FlareSizes.componentMessageListRowMinHeight)
+    }
+
     @Test fun quickColumnsRespectTextSizeAndSpaceForAnIcon() {
         val width = FlareSizes.componentMessageSheetMaxWidth
         val usual = FlareSizes.fontSizeMd.value.dp
         for (count in 1..4) assertEquals(count, messageQuickColumns(count, usual, width))
         assertEquals(2, messageQuickColumns(4, FlareSizes.fontSize2xl.value.dp, width))
         assertEquals(1, messageQuickColumns(4, usual, FlareSizes.componentMessageQuickBlockSize))
+        assertEquals(1, messageQuickColumns(4, usual, 97.dp))
+        assertEquals(2, messageQuickColumns(4, usual, 98.dp))
     }
 
     @Test fun messagePanelsStayAtTheBottomOnWideScreensAndHonorTheHeightCap() {

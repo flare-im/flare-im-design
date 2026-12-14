@@ -22,6 +22,7 @@ public struct RichTextMessageView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareCompactOverlays) private var compact
     @Environment(\.flareMessageBodyForeground) private var bodyForeground
 
     /// The address a covered spoiler's run links to: tapping it reveals, it never leaves the kit.
@@ -40,7 +41,8 @@ public struct RichTextMessageView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let paint = Paint(colors: colors, isSelf: isSelf, size: FlareSizes.fontSizeXl * textScale,
+        let role = compact ? FlareTextRoles.messageMobile : FlareTextRoles.message
+        let paint = Paint(colors: colors, isSelf: isSelf, size: role.fontSize * textScale,
                           strings: strings, revealed: revealed, bodyForeground: bodyForeground)
         VStack(alignment: .leading, spacing: FlareSizes.spacing2xs) {
             let heading = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -57,7 +59,8 @@ public struct RichTextMessageView: View {
             }
         }
         .foregroundColor(paint.foreground)
-        .lineSpacing(4)
+        .lineSpacing(paint.size * (role.lineHeight - FlareSizes.lineHeightTight))
+        .frame(minHeight: paint.size * role.lineHeight)
         .textSelectableIf(selectable)
         .onChange(of: docJson) { _ in revealed = false }
         .environment(\.openURL, OpenURLAction { url in

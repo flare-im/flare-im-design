@@ -2,7 +2,7 @@ import { nextTick, onBeforeUnmount, onMounted, watch, type ComputedRef, type Ref
 import { canFocusFlareModalTarget } from "../../../shared/useModalSurface";
 import { useFlarePlatformSafe } from "../../../shared/platform/useFlarePlatform";
 import type { FlareComposerAttachAction } from "../EnhancedComposer.vue";
-import { PICKER_INTENTS, pickThrough } from "./composerPicker";
+import { PICKER_INTENTS, useComposerPicker } from "./composerPicker";
 import { composerPanelTrigger } from "./useComposerPopover";
 import type { useComposerVoice } from "./useComposerVoice";
 
@@ -44,6 +44,7 @@ export function useComposerPanels(
     onToggleRichMode: (enabled: boolean) => void;
     onBuild: (intent: string) => void;
     onFiles: (files: File[]) => void;
+    onCameraError: (reason: "unavailable" | "failed") => void;
   },
 ) {
   const {
@@ -52,6 +53,7 @@ export function useComposerPanels(
     recorder, cancelVoiceRecording, drop, closeMention, touchKeyboard, dismissTouchKeyboard, focusInput,
   } = context;
   const platform = useFlarePlatformSafe();
+  const pickThrough = useComposerPicker(() => props.conversationKey, context);
 
   function closePanels(): void {
     closeMention();
@@ -197,7 +199,7 @@ export function useComposerPanels(
     closePanels();
     const picker = PICKER_INTENTS[intent as keyof typeof PICKER_INTENTS];
     if (picker && platform.capabilities.value[picker.capability] === "supported") {
-      void pickThrough(platform.adapter.value, picker).then((files) => { if (files.length) context.onFiles(files); });
+      void pickThrough(platform.adapter.value, picker);
       if (!touchKeyboard()) focusInput();
       return;
     }

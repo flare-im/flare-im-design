@@ -42,6 +42,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -71,8 +72,7 @@ class ComposerPanelPlacementTest {
         val emoji = compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable())
         val mention = compose.onNodeWithContentDescription(strings.composerMention)
         val more = compose.onNodeWithContentDescription(strings.composerMore)
-        // The picker's emoji tab is a named glyph tab now, not a text label.
-        val picker = compose.onNode((hasContentDescription(strings.emojiStickerPickerEmoji) and isSelectable()) or hasContentDescription(strings.emojiStickerPickerLoading))
+        val picker = compose.onNode(hasContentDescription(strings.emojiStickerPickerEmoji) and isSelectable())
         val candidate = compose.onNodeWithText(member.name)
         val tile = compose.onNodeWithText(action.label!!)
 
@@ -95,7 +95,9 @@ class ComposerPanelPlacementTest {
         candidate.assertDoesNotExist()
         more.assertIsOn()
         assertBelow(editor, more)
-        assertBelow(more, tile)
+        val heading = compose.onNodeWithText(strings.composerToolsTitle)
+        assertBelow(more, heading)
+        assertBelow(heading, tile)
 
         editor.performSemanticsAction(SemanticsActions.RequestFocus).assertIsFocused()
         more.assertIsOff()
@@ -163,6 +165,8 @@ class ComposerPanelPlacementTest {
         val anchor = scrollAnchor()
         assertEquals(25 to 3, anchor)
         more.performClick()
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, strings.composerToolsTitle)).assertExists()
+        compose.onNodeWithText(strings.composerToolsTitle).assertExists()
         val tile = compose.onNodeWithText(action.label!!)
         assertTrue(tile.fetchSemanticsNode().boundsInWindow.bottom <= more.fetchSemanticsNode().boundsInWindow.top)
         assertEquals(original, editor.fetchSemanticsNode().boundsInWindow)
@@ -177,7 +181,8 @@ class ComposerPanelPlacementTest {
         val outside = compose.onNodeWithContentDescription(strings.close)
         val window = outside.fetchSemanticsNode().size
         with(windowDensity) {
-            assertEquals(minOf(window.width, FlareSizes.componentEmojiPanelWidth.roundToPx()), size.width)
+            val inset = minOf(76.dp.roundToPx(), window.width / 20)
+            assertEquals(minOf(window.width - 2 * inset, FlareSizes.componentEmojiPanelWidth.roundToPx()), size.width)
             assertEquals(FlareSizes.componentEmojiPanelHeight.roundToPx(), size.height)
         }
         assertTrue(search.fetchSemanticsNode().boundsInWindow.bottom <= emoji.fetchSemanticsNode().boundsInWindow.top)

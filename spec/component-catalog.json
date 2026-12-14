@@ -142,10 +142,10 @@
     "supportsDensity": "The component takes a density of its own (its prop says what the values mean); the kit has no global density scale."
   },
   "counts": {
-    "total": 213,
-    "stable": 211,
-    "general": 74,
-    "im": 133
+    "total": 223,
+    "stable": 221,
+    "general": 77,
+    "im": 141
   },
   "specializedMessageGroups": {
     "Text": [
@@ -525,7 +525,7 @@
         "vue": "packages/vue-im-ui/src/components/layout/FlareAdaptiveNavigation.vue",
         "flutter": "packages/flutter-im-ui/lib/src/application/application_composition_shells.dart",
         "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ApplicationComposition.kt",
-        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Application/ApplicationComposition.swift"
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Application/AdaptiveNavigationView.swift"
       },
       "docs": {
         "zh": "website/components/adaptive-navigation.md",
@@ -3128,7 +3128,7 @@
         "vue": "packages/vue-im-ui/src/components/messages/standalone/FlareImageMessage.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_message_bodies_media.dart",
         "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageBodies.kt",
-        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
       },
       "docs": {
         "zh": "website/components/image-message.md",
@@ -3329,7 +3329,7 @@
         "vue": "packages/vue-im-ui/src/components/messages/standalone/FlareVideoMessage.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_message_bodies_media.dart",
         "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MessageBodies.kt",
-        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
       },
       "docs": {
         "zh": "website/components/video-message.md",
@@ -3424,7 +3424,7 @@
         "vue": "packages/vue-im-ui/src/components/messages/standalone/FlareVoiceMessage.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_message_bodies_media.dart",
         "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/VoiceMessage.kt",
-        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
       },
       "docs": {
         "zh": "website/components/voice-message.md",
@@ -3538,7 +3538,7 @@
         "vue": "packages/vue-im-ui/src/components/messages/standalone/FlareFileMessage.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_message_bodies_media.dart",
         "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FileMessage.kt",
-        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageBodyViews.swift"
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MessageMediaViews.swift"
       },
       "docs": {
         "zh": "website/components/file-message.md",
@@ -4455,6 +4455,7 @@
         "retryUpload",
         "removeUpload",
         "filesDrop",
+        "cameraError",
         "update:richTitle",
         "update:sendAsRichDoc",
         "actionsOpen",
@@ -4489,6 +4490,7 @@
         "retryUpload",
         "removeUpload",
         "filesDrop",
+        "cameraError",
         "update:richTitle",
         "update:sendAsRichDoc",
         "actionsOpen",
@@ -4534,7 +4536,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#Composer",
-      "searchText": "composer composer im-ui stable message input send message 输入框 消息编辑器 composer composer 输入 idle replying editing uploading offline readonly sendblocked send sendrich attach image emoji sendsticker typing cancelreply action voicesend voicestart voiceend voicecancel togglepanel togglerichmode clearedit retryupload removeupload filesdrop update:richtitle update:sendasrichdoc actionsopen recentemojichange supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive the input — rich or plain text, emoji, format bar, attachments, reply strip. emits built content; send is optimistic. 输入框 —— 富文本 / 纯文本、表情、格式条、附件、回复条。产出内容；发送为乐观。"
+      "searchText": "composer composer im-ui stable message input send message 输入框 消息编辑器 composer composer 输入 idle replying editing uploading offline readonly sendblocked send sendrich attach image emoji sendsticker typing cancelreply action voicesend voicestart voiceend voicecancel togglepanel togglerichmode clearedit retryupload removeupload filesdrop cameraerror update:richtitle update:sendasrichdoc actionsopen recentemojichange supportsconfiguration supportscustomactions supportscustomcontent supportsslots supportscapabilities supportsresponsive the input — rich or plain text, emoji, format bar, attachments, reply strip. emits built content; send is optimistic. 输入框 —— 富文本 / 纯文本、表情、格式条、附件、回复条。产出内容；发送为乐观。"
     },
     {
       "name": "VoiceHoldButton",
@@ -4810,8 +4812,8 @@
         "default",
         "insertEmoji",
         "sendSticker",
-        "sendText",
-        "update:activeTab"
+        "update:activeTab",
+        "close"
       ],
       "states": [
         "default"
@@ -4819,8 +4821,8 @@
       "interactions": [
         "insertEmoji",
         "sendSticker",
-        "sendText",
-        "update:activeTab"
+        "update:activeTab",
+        "close"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -4862,7 +4864,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#EmojiStickerPicker",
-      "searchText": "emojistickerpicker composer im-ui stable composer composer 输入 default insertemoji sendsticker sendtext update:activetab supportsconfiguration the composer emoji + sticker picker: animated emoji keys and sticker packs from the kit asset catalog, with recents. composer 的表情 + 贴纸选择器：来自 kit 资源目录的动态表情键与贴纸包，带最近使用。"
+      "searchText": "emojistickerpicker composer im-ui stable composer composer 输入 default insertemoji sendsticker update:activetab close supportsconfiguration the composer emoji + sticker picker: animated emoji keys and sticker packs from the kit asset catalog, with recents. composer 的表情 + 贴纸选择器：来自 kit 资源目录的动态表情键与贴纸包，带最近使用。"
     },
     {
       "name": "ComposerMediaPreview",
@@ -5354,8 +5356,7 @@
       ],
       "interactions": [
         "action",
-        "react",
-        "emojiExpanded"
+        "react"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5397,7 +5398,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MessageActionSheet",
-      "searchText": "messageactionsheet message im-ui stable message message 消息 reactionstrip quickactions emojiexpanded action react emojiexpanded supportsconfiguration supportscustomactions supportscapabilities supportsresponsive the message long-press action sheet — a reaction strip, quick actions (reply/forward/recall), and grouped actions (multi-select/mark/pin/copy/edit/delete). delete in red. 消息长按操作面板 —— 表情条、快捷操作（回复 / 转发 / 撤回）、分组操作（多选 / 标记 / 置顶 / 复制 / 编辑 / 删除）。删除为红色。"
+      "searchText": "messageactionsheet message im-ui stable message message 消息 reactionstrip quickactions emojiexpanded action react supportsconfiguration supportscustomactions supportscapabilities supportsresponsive the message long-press action sheet — a reaction strip, quick actions (reply/forward/recall), and grouped actions (multi-select/mark/pin/copy/edit/delete). delete in red. 消息长按操作面板 —— 表情条、快捷操作（回复 / 转发 / 撤回）、分组操作（多选 / 标记 / 置顶 / 复制 / 编辑 / 删除）。删除为红色。"
     },
     {
       "name": "ImagePreviewModal",
@@ -5580,7 +5581,8 @@
         "play",
         "download",
         "reveal",
-        "loadError"
+        "loadError",
+        "retry"
       ],
       "states": [
         "loading",
@@ -5592,7 +5594,8 @@
         "play",
         "download",
         "reveal",
-        "loadError"
+        "loadError",
+        "retry"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -5634,7 +5637,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#VideoPlayerModal",
-      "searchText": "videoplayermodal media im-ui stable media media & uploads 媒体与上传 loading playing paused update:show play download reveal loaderror supportsconfiguration supportsresponsive full-screen video player with poster and title. 全屏视频播放器，带封面与标题。"
+      "searchText": "videoplayermodal media im-ui stable media media & uploads 媒体与上传 loading playing paused update:show play download reveal loaderror retry supportsconfiguration supportsresponsive full-screen video player with poster and title. 全屏视频播放器，带封面与标题。"
     },
     {
       "name": "MarkdownPreview",
@@ -5845,7 +5848,7 @@
         "vue": "packages/vue-im-ui/src/components/general/FlareSearchBar.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_search_bar.dart",
         "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/SearchBar.kt",
-        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/GeneralViews.swift"
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/SearchBarView.swift"
       },
       "docs": {
         "zh": "website/components/search-bar.md",
@@ -5871,7 +5874,7 @@
       "supportsConfiguration": true,
       "supportsCustomActions": false,
       "supportsCustomContent": false,
-      "supportsSlots": false,
+      "supportsSlots": true,
       "supportsCapabilities": false,
       "supportsDensity": false,
       "supportsResponsive": false,
@@ -5889,7 +5892,7 @@
         "responsive": false,
         "keyboard": true,
         "density": false,
-        "slots": false,
+        "slots": true,
         "customization": false
       },
       "docExamples": {
@@ -5968,7 +5971,8 @@
         "submit",
         "focus",
         "blur",
-        "clear"
+        "clear",
+        "next"
       ],
       "states": [
         "empty",
@@ -5981,7 +5985,8 @@
         "submit",
         "focus",
         "blur",
-        "clear"
+        "clear",
+        "next"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -6023,7 +6028,7 @@
         "gallery": true
       },
       "sourceOfTruth": "spec/components.json#Input",
-      "searchText": "input form general-ui stable form form 表单 empty focused atlimit disabled update:modelvalue submit focus blur clear supportsconfiguration general text input — single/multi-line, char limit, clearable, disabled/read-only; the backbone of forms and search. 通用文本输入框 —— 单 / 多行、字数限制、可清除、禁用 / 只读，撑起表单与搜索。"
+      "searchText": "input form general-ui stable form form 表单 empty focused atlimit disabled update:modelvalue submit focus blur clear next supportsconfiguration supportsslots general text input — single/multi-line, char limit, clearable, disabled/read-only; the backbone of forms and search. 通用文本输入框 —— 单 / 多行、字数限制、可清除、禁用 / 只读，撑起表单与搜索。"
     },
     {
       "name": "PinInput",
@@ -6212,7 +6217,9 @@
         "disabled",
         "update:modelValue",
         "check",
-        "scan"
+        "scan",
+        "submit",
+        "blur"
       ],
       "states": [
         "off",
@@ -6226,7 +6233,9 @@
       "interactions": [
         "update:modelValue",
         "check",
-        "scan"
+        "scan",
+        "submit",
+        "blur"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -6268,7 +6277,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#InviteCodeField",
-      "searchText": "invitecodefield form general-ui stable form form 表单 off idle typing checking valid invalid disabled update:modelvalue check scan supportsconfiguration registration-form invite-code field — hidden, optional or required by app mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to. 注册表单的邀请码字段 —— 按应用模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
+      "searchText": "invitecodefield form general-ui stable form form 表单 off idle typing checking valid invalid disabled update:modelvalue check scan submit blur supportsconfiguration registration-form invite-code field — hidden, optional or required by app mode; normalizes what is typed, asks the host to pre-check a complete code, and shows the inviter it resolved to. 注册表单的邀请码字段 —— 按应用模式隐藏 / 选填 / 必填；归一化输入，码输完后请宿主预检，并展示解析出的邀请人。"
     },
     {
       "name": "EmptyState",
@@ -6613,6 +6622,361 @@
       },
       "sourceOfTruth": "spec/components.json#ConnectionNotice",
       "searchText": "connectionnotice feedback im-ui stable feedback feedback 状态与反馈 idle connecting syncing online switching reconnecting waitingfornetwork serviceunavailable actionrequired retry signin update diagnose supportsconfiguration the app shell's connection notice — the core sdk's connection status in; the kit's words, tone, countdown, development mode badge and way back out, decided the same way in every app. 应用外壳的连接提示 —— 输入核心 sdk 的连接状态，输出 kit 统一的文案、语气、倒计时、开发模式角标与恢复动作，各应用判断方式一致。"
+    },
+    {
+      "name": "SyncIndicator",
+      "slug": "sync-indicator",
+      "category": "Conversation",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Sync indicator — a 14px ring turning in the brand colour beside its words, inline in a header or as a strip at the top of a list pane.",
+        "zh": "同步提示 —— 品牌色转动的 14px 圆环加文字，可内嵌在页头，也可作为列表栏顶部的一条。"
+      },
+      "aliases": [
+        "Conversation",
+        "会话",
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "not-applicable"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareSyncIndicator"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationSyncStatus"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ConversationSyncStatus"
+        }
+      },
+      "sourcePaths": {
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_screen_header.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConversationListHeader.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationWorkspaceView.swift"
+      },
+      "docs": {
+        "zh": "website/components/sync-indicator.md",
+        "en": "website/en/components/sync-indicator.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#SyncIndicator",
+      "searchText": "syncindicator conversation im-ui stable conversation conversation 会话 default supportsconfiguration sync indicator — a 14px ring turning in the brand colour beside its words, inline in a header or as a strip at the top of a list pane. 同步提示 —— 品牌色转动的 14px 圆环加文字，可内嵌在页头，也可作为列表栏顶部的一条。"
+    },
+    {
+      "name": "ConversationScopeMenu",
+      "slug": "conversation-scope-menu",
+      "category": "Conversation",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": "筛选会话",
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Conversation scope menu — the filter key beside the inbox tabs that narrows the list to all, direct, group or muted chats.",
+        "zh": "会话范围菜单 —— 会话列表标签旁的筛选键，把列表收窄到全部、单聊、群聊或免打扰。"
+      },
+      "aliases": [
+        "Conversation",
+        "会话",
+        "default",
+        "select"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [
+        "select"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "not-applicable"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationScopeMenu"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ConversationScopeButton"
+        }
+      },
+      "sourcePaths": {
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ConversationListHeader.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationWorkspaceView.swift"
+      },
+      "docs": {
+        "zh": "website/components/conversation-scope-menu.md",
+        "en": "website/en/components/conversation-scope-menu.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#ConversationScopeMenu",
+      "searchText": "conversationscopemenu conversation im-ui stable conversation conversation 会话 default select supportsconfiguration conversation scope menu — the filter key beside the inbox tabs that narrows the list to all, direct, group or muted chats. 会话范围菜单 —— 会话列表标签旁的筛选键，把列表收窄到全部、单聊、群聊或免打扰。"
+    },
+    {
+      "name": "ConversationLoadingHeader",
+      "slug": "conversation-loading-header",
+      "category": "Conversation",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": false,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": false,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "loading"
+        ]
+      },
+      "summary": {
+        "en": "Conversation loading header — fixed placeholders for the search entry and the inbox tabs during the first read, so no inoperable control shows.",
+        "zh": "会话加载页头 —— 首次读取期间用固定占位块代替搜索入口与会话标签，不露出还不能用的控件。"
+      },
+      "aliases": [
+        "Conversation",
+        "会话",
+        "loading"
+      ],
+      "states": [
+        "loading"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "not-applicable"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ConversationLoadingHeader"
+        }
+      },
+      "sourcePaths": {
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/SkeletonView.swift"
+      },
+      "docs": {
+        "zh": "website/components/conversation-loading-header.md",
+        "en": "website/en/components/conversation-loading-header.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#ConversationLoadingHeader",
+      "searchText": "conversationloadingheader conversation im-ui stable conversation conversation 会话 loading conversation loading header — fixed placeholders for the search entry and the inbox tabs during the first read, so no inoperable control shows. 会话加载页头 —— 首次读取期间用固定占位块代替搜索入口与会话标签，不露出还不能用的控件。"
+    },
+    {
+      "name": "ConversationRestingPane",
+      "slug": "conversation-resting-pane",
+      "category": "Conversation",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Conversation resting pane — the neutral content pane beside the inbox when no conversation is selected: the muted brand mark on bg.secondary.",
+        "zh": "会话空闲栏 —— 没有选中会话时收件箱旁的中性内容栏：bg.secondary 底上的淡化品牌标志。"
+      },
+      "aliases": [
+        "Conversation",
+        "会话",
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "not-applicable"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationRestingPane"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ConversationRestingPane"
+        }
+      },
+      "sourcePaths": {
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareBrandLogo.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/ConversationWorkspaceView.swift"
+      },
+      "docs": {
+        "zh": "website/components/conversation-resting-pane.md",
+        "en": "website/en/components/conversation-resting-pane.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#ConversationRestingPane",
+      "searchText": "conversationrestingpane conversation im-ui stable conversation conversation 会话 default supportsconfiguration conversation resting pane — the neutral content pane beside the inbox when no conversation is selected: the muted brand mark on bg.secondary. 会话空闲栏 —— 没有选中会话时收件箱旁的中性内容栏：bg.secondary 底上的淡化品牌标志。"
     },
     {
       "name": "AccessDiagnostics",
@@ -7437,7 +7801,8 @@
         "indexed",
         "select",
         "toggleSelect",
-        "focusSearch"
+        "focusSearch",
+        "selectGroup"
       ],
       "states": [
         "loading",
@@ -7447,7 +7812,8 @@
       "interactions": [
         "select",
         "toggleSelect",
-        "focusSearch"
+        "focusSearch",
+        "selectGroup"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -7489,7 +7855,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ContactList",
-      "searchText": "contactlist contacts im-ui stable contacts contacts 通讯录 loading empty indexed select toggleselect focussearch supportsconfiguration supportsslots supportsresponsive the address book — contacts grouped a–z by pinyin/letter, with a side index bar and quick jump. 通讯录 —— 按拼音 / 字母 a–z 分组的联系人列表，带侧边索引条与快速跳转。"
+      "searchText": "contactlist contacts im-ui stable contacts contacts 通讯录 loading empty indexed select toggleselect focussearch selectgroup supportsconfiguration supportsslots supportsresponsive the address book — contacts grouped a–z by pinyin/letter, with a side index bar and quick jump. 通讯录 —— 按拼音 / 字母 a–z 分组的联系人列表，带侧边索引条与快速跳转。"
     },
     {
       "name": "ContactItem",
@@ -7643,13 +8009,14 @@
         "message",
         "call",
         "video",
-        "edit",
-        "editDescription",
-        "toggleStar",
         "block",
         "remove",
         "extraAction",
-        "primaryAction"
+        "primaryAction",
+        "remarkAndTags",
+        "moments",
+        "permissions",
+        "back"
       ],
       "states": [
         "default"
@@ -7658,13 +8025,14 @@
         "message",
         "call",
         "video",
-        "edit",
-        "editDescription",
-        "toggleStar",
         "block",
         "remove",
         "extraAction",
-        "primaryAction"
+        "primaryAction",
+        "remarkAndTags",
+        "moments",
+        "permissions",
+        "back"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -7706,7 +8074,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ContactDetail",
-      "searchText": "contactdetail contacts im-ui stable contacts contacts 通讯录 default message call video edit editdescription togglestar block remove extraaction primaryaction supportsconfiguration supportsresponsive contact card — avatar/name/signature + profile fields + message/voice/video/more actions. 联系人名片 —— 头像 / 名称 / 签名 + 资料字段 + 发消息 / 语音 / 视频 / 更多操作。"
+      "searchText": "contactdetail contacts im-ui stable contacts contacts 通讯录 default message call video block remove extraaction primaryaction remarkandtags moments permissions back supportsconfiguration supportsresponsive contact card — avatar/name/signature + profile fields + message/voice/video/more actions. 联系人名片 —— 头像 / 名称 / 签名 + 资料字段 + 发消息 / 语音 / 视频 / 更多操作。"
     },
     {
       "name": "GroupDetail",
@@ -7789,6 +8157,7 @@
         "inviteMembers",
         "leave",
         "searchMembers",
+        "searchHistory",
         "extraAction",
         "requestFriend"
       ],
@@ -7819,6 +8188,7 @@
         "inviteMembers",
         "leave",
         "searchMembers",
+        "searchHistory",
         "extraAction",
         "requestFriend"
       ],
@@ -7862,7 +8232,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#GroupDetail",
-      "searchText": "groupdetail group im-ui stable group groups 群组 default manage back openchat updatename updateannouncement updatemynickname setjoinpolicy togglediscoverable togglemuteall setflag togglemymuted togglemypinned loadjoinrequests respondrequest ensureinvitelink promotemember mutemember transferowner removemember loadcontacts invitemembers leave searchmembers extraaction requestfriend supportsconfiguration supportscapabilities supportsresponsive group detail/management — info / my settings / management / permissions, member grid, member actions, join approval, invite link. 群详情 / 管理 —— 群信息 / 我在本群 / 群管理 / 群权限 + 成员网格 + 成员操作 + 入群审批 + 邀请链接。"
+      "searchText": "groupdetail group im-ui stable group groups 群组 default manage back openchat updatename updateannouncement updatemynickname setjoinpolicy togglediscoverable togglemuteall setflag togglemymuted togglemypinned loadjoinrequests respondrequest ensureinvitelink promotemember mutemember transferowner removemember loadcontacts invitemembers leave searchmembers searchhistory extraaction requestfriend supportsconfiguration supportscapabilities supportsresponsive group detail/management — info / my settings / management / permissions, member grid, member actions, join approval, invite link. 群详情 / 管理 —— 群信息 / 我在本群 / 群管理 / 群权限 + 成员网格 + 成员操作 + 入群审批 + 邀请链接。"
     },
     {
       "name": "NewFriendRequests",
@@ -8194,6 +8564,196 @@
       "searchText": "profilepanel profile im-ui stable profile profile 个人中心 default edit qr action toggle logout allservices supportsconfiguration supportsresponsive account identity and host-provided destinations, with independent profile and qr actions and responsive whole-section columns. 账户身份与宿主配置的功能入口，资料与二维码独立操作，宽屏按完整分组分栏展示。"
     },
     {
+      "name": "ProfileOverview",
+      "slug": "profile-overview",
+      "category": "Profile",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Profile overview — the viewer's own profile in the wide 我 pane: avatar, name, account, 编辑资料 and the 签名 row.",
+        "zh": "个人资料概览 —— 宽屏「我」页右栏里本人的资料：头像、名字、账号、编辑资料键与签名行。"
+      },
+      "aliases": [
+        "Profile",
+        "个人中心",
+        "default",
+        "edit",
+        "signature"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [
+        "edit",
+        "signature"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareProfileOverview"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareProfileOverview"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ProfileOverview"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "ProfileOverviewView"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/profile/FlareProfileOverview.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_profile_overview.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/ProfilePanel.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/ProfileOverviewView.swift"
+      },
+      "docs": {
+        "zh": "website/components/profile-overview.md",
+        "en": "website/en/components/profile-overview.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#ProfileOverview",
+      "searchText": "profileoverview profile im-ui stable profile profile 个人中心 default edit signature supportsconfiguration profile overview — the viewer's own profile in the wide 我 pane: avatar, name, account, 编辑资料 and the 签名 row. 个人资料概览 —— 宽屏「我」页右栏里本人的资料：头像、名字、账号、编辑资料键与签名行。"
+    },
+    {
+      "name": "QuickTiles",
+      "slug": "quick-tiles",
+      "category": "Profile",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Quick tiles — up to three services side by side, each a 46 tinted icon tile over its label and tag.",
+        "zh": "快捷入口 —— 最多三个服务并排，每个是 46 的着色图标块，下面是名称与标签。"
+      },
+      "aliases": [
+        "Profile",
+        "个人中心",
+        "default",
+        "select"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [
+        "select"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareQuickTiles"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareQuickTiles"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/profile/FlareQuickTiles.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_quick_tiles.dart"
+      },
+      "docs": {
+        "zh": "website/components/quick-tiles.md",
+        "en": "website/en/components/quick-tiles.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#QuickTiles",
+      "searchText": "quicktiles profile im-ui stable profile profile 个人中心 default select supportsconfiguration quick tiles — up to three services side by side, each a 46 tinted icon tile over its label and tag. 快捷入口 —— 最多三个服务并排，每个是 46 的着色图标块，下面是名称与标签。"
+    },
+    {
       "name": "ProfileEditor",
       "slug": "profile-editor",
       "category": "Profile",
@@ -8402,6 +8962,100 @@
       },
       "sourceOfTruth": "spec/components.json#SettingsList",
       "searchText": "settingslist profile im-ui stable profile profile 个人中心 default toggle select supportsconfiguration settings list — grouped toggles/navigation/choice rows; a general settings container. 设置列表 —— 分组的开关 / 跳转 / 选择项，通用设置容器。"
+    },
+    {
+      "name": "SettingsNotice",
+      "slug": "settings-notice",
+      "category": "Profile",
+      "layer": "im-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Settings notice — a page's standing note above its rows: primary text on a bg.secondary band, full bleed.",
+        "zh": "设置说明 —— 页面行列表上方的常驻说明：bg.secondary 底色通栏，主文字色。"
+      },
+      "aliases": [
+        "Profile",
+        "个人中心",
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareSettingsNotice"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareSettingsNotice"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "SettingsNotice"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "FlareSettingsNotice"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/layout/FlareSettingsNotice.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_section_title.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/SettingsList.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareCapabilityConsent.swift"
+      },
+      "docs": {
+        "zh": "website/components/settings-notice.md",
+        "en": "website/en/components/settings-notice.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#SettingsNotice",
+      "searchText": "settingsnotice profile im-ui stable profile profile 个人中心 default supportsconfiguration settings notice — a page's standing note above its rows: primary text on a bg.secondary band, full bleed. 设置说明 —— 页面行列表上方的常驻说明：bg.secondary 底色通栏，主文字色。"
     },
     {
       "name": "VersionPanel",
@@ -9053,6 +9707,94 @@
       },
       "sourceOfTruth": "spec/components.json#ResponsiveLayout",
       "searchText": "responsivelayout layout general-ui stable layout layout 布局 single dual triple panechange layoutchange supportsconfiguration supportscustomcontent supportsslots supportsresponsive available-container layout: single below 720 logical units, dual from 720, triple from 1100 when content fits. large text may reduce pane count. dual pane foregrounds detail when requested. 按容器可用宽度分栏：720 逻辑单位以下单栏，720 起双栏，1100 起且内容能容纳时三栏。大字号可减少栏数；双栏下详情替换聊天。"
+    },
+    {
+      "name": "SectionTitle",
+      "slug": "section-title",
+      "category": "Layout",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Section title — a group heading over full-bleed rows: section text in the secondary colour, 18 inset, at least 34 high, with an optional trailing link.",
+        "zh": "分组标题 —— 通栏行列表上方的分组标题：section 字号、次要文字色、18 内缩、至少 34 高，末端可放一个链接。"
+      },
+      "aliases": [
+        "Layout",
+        "布局",
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareSectionTitle"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareSectionTitle"
+        },
+        "compose": {
+          "support": "not-applicable"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/layout/FlareSectionTitle.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_section_title.dart"
+      },
+      "docs": {
+        "zh": "website/components/section-title.md",
+        "en": "website/en/components/section-title.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#SectionTitle",
+      "searchText": "sectiontitle layout general-ui stable layout layout 布局 default supportsconfiguration section title — a group heading over full-bleed rows: section text in the secondary colour, 18 inset, at least 34 high, with an optional trailing link. 分组标题 —— 通栏行列表上方的分组标题：section 字号、次要文字色、18 内缩、至少 34 高，末端可放一个链接。"
     },
     {
       "name": "GroupCallView",
@@ -9723,8 +10465,8 @@
         "states": []
       },
       "summary": {
-        "zh": "群成员网格 —— 头像网格 + 群主/管理员角标 + 加成员。",
-        "en": "Group member grid — avatars + owner/admin badges + add."
+        "zh": "群成员 —— 一行成员头像 + 加成员。",
+        "en": "Group members — one line of member avatars + add."
       },
       "aliases": [
         "Group",
@@ -9780,7 +10522,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#GroupMemberGrid",
-      "searchText": "groupmembergrid group im-ui stable group groups 群组 select addmember viewall supportsconfiguration supportscapabilities supportsresponsive group member grid — avatars + owner/admin badges + add. 群成员网格 —— 头像网格 + 群主/管理员角标 + 加成员。"
+      "searchText": "groupmembergrid group im-ui stable group groups 群组 select addmember viewall supportsconfiguration supportscapabilities supportsresponsive group members — one line of member avatars + add. 群成员 —— 一行成员头像 + 加成员。"
     },
     {
       "name": "ReactionSummary",
@@ -16996,6 +17738,109 @@
       "searchText": "icon datadisplay general-ui stable datadisplay data display 数据展示 supportsconfiguration icon library — a cross-platform set of semantic icon names (search/send/heart/…); each platform maps the same names. 图标库 —— 一套跨端语义化命名图标(search/send/heart/…),四端映射同名到各自 glyph 源。"
     },
     {
+      "name": "IconTile",
+      "slug": "icon-tile",
+      "category": "DataDisplay",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": true,
+        "states": true,
+        "interaction": false,
+        "responsive": false,
+        "keyboard": false,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [
+          {
+            "name": "size",
+            "values": [
+              "row",
+              "quick"
+            ]
+          }
+        ],
+        "states": [
+          "default"
+        ]
+      },
+      "summary": {
+        "en": "Icon tile — a registry icon on a rounded tile of its tone: a row's leading tile or a quick tile.",
+        "zh": "图标块 —— 注册表图标放在对应色调的圆角块上：行首图标块或快捷入口图标块。"
+      },
+      "aliases": [
+        "DataDisplay",
+        "Data Display",
+        "数据展示",
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "interactions": [],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "supported",
+          "package": "@flareim/design-vue",
+          "symbol": "FlareIconTile"
+        },
+        "flutter": {
+          "support": "supported",
+          "package": "flare_im_design",
+          "symbol": "FlareIconTile"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "FlareIconTile"
+        },
+        "ios": {
+          "support": "supported",
+          "package": "FlareIMUI",
+          "symbol": "FlareIconTile"
+        }
+      },
+      "sourcePaths": {
+        "vue": "packages/vue-im-ui/src/components/general/FlareIconTile.vue",
+        "flutter": "packages/flutter-im-ui/lib/src/components/flare_icon_tile.dart",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/FlareIconTile.kt",
+        "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/FlareIconTile.swift"
+      },
+      "docs": {
+        "zh": "website/components/icon-tile.md",
+        "en": "website/en/components/icon-tile.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#IconTile",
+      "searchText": "icontile datadisplay general-ui stable datadisplay data display 数据展示 default supportsconfiguration icon tile — a registry icon on a rounded tile of its tone: a row's leading tile or a quick tile. 图标块 —— 注册表图标放在对应色调的圆角块上：行首图标块或快捷入口图标块。"
+    },
+    {
       "name": "ConfigProvider",
       "slug": "config-provider",
       "category": "General",
@@ -17863,7 +18708,8 @@
         "open",
         "viewAll",
         "cancel",
-        "lookup"
+        "lookup",
+        "idle"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -17905,12 +18751,12 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#SearchPanel",
-      "searchText": "searchpanel overlay im-ui stable message search search workspace 聊天搜索 overlay overlays 浮层与弹窗 idle loading success failure stalesnapshot search open viewall cancel lookup supportsconfiguration supportsslots supportsresponsive search field, filters, result snapshot and recovery in one panel. 组合搜索输入、筛选、结果快照与失败恢复。"
+      "searchText": "searchpanel overlay im-ui stable message search search workspace 聊天搜索 overlay overlays 浮层与弹窗 idle loading success failure stalesnapshot search open viewall cancel lookup idle supportsconfiguration supportsslots supportsresponsive search field, filters, result snapshot and recovery in one panel. 组合搜索输入、筛选、结果快照与失败恢复。"
     },
     {
-      "name": "RecentSearches",
-      "slug": "recent-searches",
-      "category": "Navigation",
+      "name": "GlobalSearchOverlay",
+      "slug": "global-search-overlay",
+      "category": "Overlay",
       "layer": "general-ui",
       "scope": "public-library",
       "status": "stable",
@@ -17923,19 +18769,18 @@
       "supportsCapabilities": false,
       "supportsDensity": false,
       "supportsResponsive": false,
-      "previewMode": "responsive",
+      "previewMode": "single",
       "previewViewports": [
-        "desktop",
-        "mobile"
+        "desktop"
       ],
       "previewPresentation": "isolated",
-      "previewOpener": null,
+      "previewOpener": "打开全局搜索",
       "docsSections": {
         "configuration": true,
         "variants": false,
         "states": true,
         "interaction": true,
-        "responsive": true,
+        "responsive": false,
         "keyboard": true,
         "density": false,
         "slots": false,
@@ -17944,65 +18789,162 @@
       "docExamples": {
         "variants": [],
         "states": [
-          "default",
-          "empty"
+          "open"
         ]
       },
       "summary": {
-        "en": "Recent searches — the terms used last, one tap from searching again, with one way to forget them all.",
-        "zh": "最近搜索 —— 最近用过的搜索词，点一下再搜一次；一处清除全部。"
+        "en": "Global search overlay — the wide-window search panel anchored beside the navigation rail; an outside tap closes it without dimming the workspace.",
+        "zh": "全局搜索浮层 —— 宽窗口里贴着导航栏的搜索面板；点外面关闭，不压暗工作区。"
       },
       "aliases": [
-        "Navigation",
-        "导航",
-        "default",
-        "empty",
-        "pick",
-        "clear"
+        "Overlay",
+        "Overlays",
+        "浮层与弹窗",
+        "open",
+        "closing",
+        "close"
       ],
       "states": [
-        "default",
-        "empty"
+        "open"
       ],
       "interactions": [
-        "pick",
-        "clear"
+        "closing",
+        "close"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
       "platforms": {
         "vue": {
-          "support": "supported",
-          "package": "@flareim/design-vue",
-          "symbol": "FlareRecentSearches"
+          "support": "not-applicable"
         },
         "flutter": {
-          "support": "supported",
-          "package": "flare_im_design",
-          "symbol": "FlareRecentSearches"
+          "support": "not-applicable"
         },
         "compose": {
-          "support": "not-applicable"
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "GlobalSearchOverlay"
         },
         "ios": {
           "support": "not-applicable"
         }
       },
       "sourcePaths": {
-        "vue": "packages/vue-im-ui/src/components/general/FlareRecentSearches.vue",
-        "flutter": "packages/flutter-im-ui/lib/src/components/flare_recent_searches.dart"
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/GlobalSearchOverlay.kt"
       },
       "docs": {
-        "zh": "website/components/recent-searches.md",
-        "en": "website/en/components/recent-searches.md"
+        "zh": "website/components/global-search-overlay.md",
+        "en": "website/en/components/global-search-overlay.md"
       },
       "examples": {
         "live": true,
         "code": true,
         "gallery": false
       },
-      "sourceOfTruth": "spec/components.json#RecentSearches",
-      "searchText": "recentsearches navigation general-ui stable navigation navigation 导航 default empty pick clear supportsconfiguration recent searches — the terms used last, one tap from searching again, with one way to forget them all. 最近搜索 —— 最近用过的搜索词，点一下再搜一次；一处清除全部。"
+      "sourceOfTruth": "spec/components.json#GlobalSearchOverlay",
+      "searchText": "globalsearchoverlay overlay general-ui stable overlay overlays 浮层与弹窗 open closing close supportsconfiguration global search overlay — the wide-window search panel anchored beside the navigation rail; an outside tap closes it without dimming the workspace. 全局搜索浮层 —— 宽窗口里贴着导航栏的搜索面板；点外面关闭，不压暗工作区。"
+    },
+    {
+      "name": "GlobalSearchPanel",
+      "slug": "global-search-panel",
+      "category": "Overlay",
+      "layer": "general-ui",
+      "scope": "public-library",
+      "status": "stable",
+      "since": "1.0.0",
+      "replacement": null,
+      "supportsConfiguration": true,
+      "supportsCustomActions": false,
+      "supportsCustomContent": false,
+      "supportsSlots": false,
+      "supportsCapabilities": false,
+      "supportsDensity": false,
+      "supportsResponsive": false,
+      "previewMode": "single",
+      "previewViewports": [
+        "desktop"
+      ],
+      "previewPresentation": "isolated",
+      "previewOpener": null,
+      "docsSections": {
+        "configuration": true,
+        "variants": false,
+        "states": true,
+        "interaction": true,
+        "responsive": false,
+        "keyboard": true,
+        "density": false,
+        "slots": false,
+        "customization": false
+      },
+      "docExamples": {
+        "variants": [],
+        "states": [
+          "idle",
+          "loading",
+          "results",
+          "empty"
+        ]
+      },
+      "summary": {
+        "en": "Global search panel — the controlled global search page: the field, the filter tabs, then the recent conversations and quick access when the query is empty, or the results.",
+        "zh": "全局搜索面板 —— 受控的全局搜索页：输入框、筛选标签，查询为空时是最近会话与快捷入口，否则是结果。"
+      },
+      "aliases": [
+        "Overlay",
+        "Overlays",
+        "浮层与弹窗",
+        "idle",
+        "loading",
+        "results",
+        "empty",
+        "valueChange",
+        "filter",
+        "action"
+      ],
+      "states": [
+        "idle",
+        "loading",
+        "results",
+        "empty"
+      ],
+      "interactions": [
+        "valueChange",
+        "filter",
+        "action"
+      ],
+      "accessibility": "accessibility-contract",
+      "responsive": "application-layout-vectors",
+      "platforms": {
+        "vue": {
+          "support": "not-applicable"
+        },
+        "flutter": {
+          "support": "not-applicable"
+        },
+        "compose": {
+          "support": "supported",
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "GlobalSearchPanel"
+        },
+        "ios": {
+          "support": "not-applicable"
+        }
+      },
+      "sourcePaths": {
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/GlobalSearchPanel.kt"
+      },
+      "docs": {
+        "zh": "website/components/global-search-panel.md",
+        "en": "website/en/components/global-search-panel.md"
+      },
+      "examples": {
+        "live": true,
+        "code": true,
+        "gallery": false
+      },
+      "sourceOfTruth": "spec/components.json#GlobalSearchPanel",
+      "searchText": "globalsearchpanel overlay general-ui stable overlay overlays 浮层与弹窗 idle loading results empty valuechange filter action supportsconfiguration global search panel — the controlled global search page: the field, the filter tabs, then the recent conversations and quick access when the query is empty, or the results. 全局搜索面板 —— 受控的全局搜索页：输入框、筛选标签，查询为空时是最近会话与快捷入口，否则是结果。"
     },
     {
       "name": "TransferQueue",
@@ -20612,11 +21554,11 @@
       "replacement": null,
       "supportsConfiguration": true,
       "supportsCustomActions": false,
-      "supportsCustomContent": false,
-      "supportsSlots": false,
+      "supportsCustomContent": true,
+      "supportsSlots": true,
       "supportsCapabilities": false,
       "supportsDensity": false,
-      "supportsResponsive": false,
+      "supportsResponsive": true,
       "previewMode": "responsive",
       "previewViewports": [
         "desktop",
@@ -20632,8 +21574,8 @@
         "responsive": true,
         "keyboard": true,
         "density": false,
-        "slots": false,
-        "customization": false
+        "slots": true,
+        "customization": true
       },
       "docExamples": {
         "variants": [],
@@ -20642,8 +21584,8 @@
         ]
       },
       "summary": {
-        "en": "Sign-in scaffold — the brand panel beside the form on wide windows, the brand above the form on narrow ones, an optional back key and the page heading; the host's sign-in or sign-up form goes in the body.",
-        "zh": "登录页骨架 —— 宽窗口时品牌面板在表单旁，窄窗口时品牌在表单上方，可选返回键与页面标题；宿主的登录或注册表单放在正文里。"
+        "zh": "登录和注册共用一个可滚动表单。宽窗左侧展示品牌与对话气泡，窄窗将标识放在任务标题上方。",
+        "en": "One scrollable task for sign-in or registration. A wide window pairs the form with a brand story and conversation bubbles. Narrow windows place the logo above the task."
       },
       "aliases": [
         "sign in",
@@ -20705,7 +21647,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#AuthShell",
-      "searchText": "authshell layout general-ui stable sign in sign up login page auth layout 登录页 注册页 登录 认证 layout layout 布局 default back supportsconfiguration sign-in scaffold — the brand panel beside the form on wide windows, the brand above the form on narrow ones, an optional back key and the page heading; the host's sign-in or sign-up form goes in the body. 登录页骨架 —— 宽窗口时品牌面板在表单旁，窄窗口时品牌在表单上方，可选返回键与页面标题；宿主的登录或注册表单放在正文里。"
+      "searchText": "authshell layout general-ui stable sign in sign up login page auth layout 登录页 注册页 登录 认证 layout layout 布局 default back supportsconfiguration supportscustomcontent supportsslots supportsresponsive one scrollable task for sign-in or registration. a wide window pairs the form with a brand story and conversation bubbles. narrow windows place the logo above the task. 登录和注册共用一个可滚动表单。宽窗左侧展示品牌与对话气泡，窄窗将标识放在任务标题上方。"
     },
     {
       "name": "BottomSheet",
@@ -21153,8 +22095,8 @@
         ]
       },
       "summary": {
-        "en": "A small menu of actions: the new, more and context menus of an IM app, drawn from the shared action descriptor. Anchored to its trigger or the pointer on pointer devices and a bottom sheet on phones (Vue, Flutter); the system pull-down menu on iOS and the anchored dropdown on Android.",
-        "zh": "一组操作的小菜单：IM 应用的新建、更多与右键菜单，按共享的操作描述绘制。指针设备上锚定在触发器或指针位置，手机上是底部面板（Vue、Flutter）；iOS 为系统下拉菜单，Android 为锚定下拉菜单。"
+        "en": "A small menu of actions drawn from the shared action descriptor. Vue and Flutter support anchored menus and phone sheets. The quick menu opens below the phone button or beside the desktop rail.",
+        "zh": "按共享操作描述绘制的小菜单。Vue 与 Flutter 支持锚定菜单和手机底部面板。快捷菜单从手机按钮下方或桌面侧栏旁展开。"
       },
       "aliases": [
         "Overlay",
@@ -21215,7 +22157,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ActionMenu",
-      "searchText": "actionmenu overlay general-ui stable overlay overlays 浮层与弹窗 closed open select update:open close supportsconfiguration a small menu of actions: the new, more and context menus of an im app, drawn from the shared action descriptor. anchored to its trigger or the pointer on pointer devices and a bottom sheet on phones (vue, flutter); the system pull-down menu on ios and the anchored dropdown on android. 一组操作的小菜单：im 应用的新建、更多与右键菜单，按共享的操作描述绘制。指针设备上锚定在触发器或指针位置，手机上是底部面板（vue、flutter）；ios 为系统下拉菜单，android 为锚定下拉菜单。"
+      "searchText": "actionmenu overlay general-ui stable overlay overlays 浮层与弹窗 closed open select update:open close supportsconfiguration a small menu of actions drawn from the shared action descriptor. vue and flutter support anchored menus and phone sheets. the quick menu opens below the phone button or beside the desktop rail. 按共享操作描述绘制的小菜单。vue 与 flutter 支持锚定菜单和手机底部面板。快捷菜单从手机按钮下方或桌面侧栏旁展开。"
     },
     {
       "name": "FormSheet",
@@ -21562,6 +22504,7 @@
       "name": "RestoreScreen",
       "slug": "restore-screen",
       "category": "Account",
+      "layer": "im-ui",
       "scope": "public-library",
       "status": "stable",
       "since": "1.0.0",
@@ -21657,12 +22600,12 @@
         "en": "website/en/components/restore-screen.md"
       },
       "examples": {
-        "live": false,
+        "live": true,
         "code": true,
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#RestoreScreen",
-      "searchText": "restorescreen account  stable account accounts & verification 账户与认证 restoring restoringslow restorefailed sessionexpired action supportsconfiguration the app's own account-restore pages (p7): waiting while the identity is not known yet, the retryable failure and the expired session. 应用自己的账号恢复页（p7）：身份还没确定时的等待页、可再试的失败页和登录失效页。"
+      "searchText": "restorescreen account im-ui stable account accounts & verification 账户与认证 restoring restoringslow restorefailed sessionexpired action supportsconfiguration the app's own account-restore pages (p7): waiting while the identity is not known yet, the retryable failure and the expired session. 应用自己的账号恢复页（p7）：身份还没确定时的等待页、可再试的失败页和登录失效页。"
     },
     {
       "name": "MetricTile",

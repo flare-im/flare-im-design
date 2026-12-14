@@ -23,6 +23,7 @@ internal fun FlareStringsBuilder.englishFormats() {
     translatedBy = { provider -> "Translated by $provider" }
     pollOptionHint = { index -> "Option $index" }
     yearMonth = { year, month -> "${ENGLISH_MONTHS.getOrElse(month - 1) { month.toString() }} $year" }
+    groupDetailInviteConfirm = { count -> "Invite ($count)" }
     confirmCount = { count -> "Confirm ($count)" }
     memberCount = { count -> english(count, "{count} member", "{count} members") }
     wordCharCount = { words, chars ->

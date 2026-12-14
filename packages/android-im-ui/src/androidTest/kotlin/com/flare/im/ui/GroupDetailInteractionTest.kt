@@ -1,5 +1,10 @@
 package com.flare.im.ui
 
+import android.view.KeyEvent
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -12,7 +17,13 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -28,6 +39,8 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -66,21 +79,46 @@ class GroupDetailInteractionTest {
         },
     )
 
-    @Test fun theInviteSheetRendersTheHostUrlAfterLoadingAndCopiesThatSameUrl() {
-        val payload = "https://scan.flare.test/g/AAAAAAAAAAAAAAAAAAAAAA"
+    private val inviteQrLabel = "${strings.qrCode}, ${model.name}"
+
+    private fun closeSheet() {
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
+    }
+
+    @Test fun pickerUsesOneCheckboxTargetIncludingTheMarkAndTheFarEdge() {
+        var picked by mutableStateOf(false)
+        compose.setContent { MaterialTheme {
+            ContactList(
+                items = listOf(Contact("ann", "Ann")), indexed = false,
+                selectable = true, selectedIds = if (picked) setOf("ann") else emptySet(),
+                onToggleSelect = { picked = !picked },
+            )
+        } }
+        // 18 inset + 20 checkbox + 12 gap + 35 avatar + 10 gap.
+        compose.onNodeWithText("Ann", useUnmergedTree = true).assertLeftPositionInRootIsEqualTo(95.dp)
+        val row = compose.onNodeWithContentDescription("Ann")
+        row.assertIsOff().performTouchInput { click(Offset(28.dp.toPx(), center.y)) }
+        row.assertIsOn().performTouchInput { click(Offset(width - 4.dp.toPx(), center.y)) }
+        row.assertIsOff()
+    }
+
+    @Test fun theInviteSheetRendersTheHostUrlButCopiesOnlyTheCode() {
+        val shortCode = "AAAAAAAAAAAAAAAAAAAAAA"
+        val payload = "https://scan.flare.test/g/$shortCode"
         var code by mutableStateOf<String?>(null)
         var loading by mutableStateOf(true)
         var reads = 0
         lateinit var clipboard: androidx.compose.ui.platform.ClipboardManager
         compose.setContent { MaterialTheme {
             clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-            FlareGroupDetail(model = model, inviteCode = code, loadingInviteLink = loading, onEnsureInviteLink = { reads++ })
+            FlareGroupDetail(model = model, invite = code?.let { FlareGroupInvite(it, payload) }, loadingInviteLink = loading, onEnsureInviteLink = { reads++ })
         } }
         compose.onNode(hasText(labels.inviteLink) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
-        compose.onNodeWithContentDescription(labels.inviteLink).assertDoesNotExist()
-        compose.onNodeWithText(labels.copyCode).assertIsNotEnabled()
-        compose.runOnIdle { code = payload; loading = false }
-        val frame = compose.onNodeWithContentDescription(labels.inviteLink).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription(inviteQrLabel).assertDoesNotExist()
+        compose.onNodeWithText(labels.copyCode).assertDoesNotExist()
+        compose.runOnIdle { code = shortCode; loading = false }
+        val frame = compose.onNodeWithContentDescription(inviteQrLabel).performScrollTo().assertIsDisplayed()
             .assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Image))
         // Actual shared-frame pixels bind to the supplied URL, including its quiet zone.
         val pixels = frame.captureToImage().toPixelMap()
@@ -97,22 +135,22 @@ class GroupDetailInteractionTest {
             assertEquals(if (dark) FlareColors.Light.textPrimary else FlareColors.Light.bgPrimary,
                 pixels[(left + (x + 0.5f) * module).toInt(), (top + (y + 0.5f) * module).toInt()])
         }
-        compose.onNodeWithText(payload).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(shortCode).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(labels.copyCode).assertIsEnabled().performClick()
         compose.onNode(isDialog()).assertDoesNotExist()
-        compose.runOnIdle { assertEquals(1, reads); assertEquals(payload, clipboard.getText()?.text) }
+        compose.runOnIdle { assertEquals(1, reads); assertEquals(shortCode, clipboard.getText()?.text) }
     }
 
     @Test fun anUnavailableInviteHasNoStaleQrAndCanBeClosed() {
-        var code by mutableStateOf<String?>("https://scan.flare.test/g/AAAAAAAAAAAAAAAAAAAAAA")
-        compose.setContent { MaterialTheme { FlareGroupDetail(model = model, inviteCode = code) } }
+        var code by mutableStateOf<String?>("AAAAAAAAAAAAAAAAAAAAAA")
+        compose.setContent { MaterialTheme { FlareGroupDetail(model = model, invite = code?.let { FlareGroupInvite(it, "https://scan.flare.test/g/$it") }) } }
         compose.onNode(hasText(labels.inviteLink) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
-        compose.onNodeWithContentDescription(labels.inviteLink).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription(inviteQrLabel).performScrollTo().assertIsDisplayed()
         compose.runOnIdle { code = null }
-        compose.onNodeWithContentDescription(labels.inviteLink).assertDoesNotExist()
+        compose.onNodeWithContentDescription(inviteQrLabel).assertDoesNotExist()
         compose.onNodeWithText(labels.cannotGenerate).assertIsDisplayed()
-        compose.onNodeWithText(labels.copyCode).assertIsNotEnabled()
-        compose.onNodeWithText(labels.close).performClick()
+        compose.onNodeWithText(labels.copyCode).assertDoesNotExist()
+        closeSheet()
         compose.onNode(isDialog()).assertDoesNotExist()
     }
 
@@ -171,40 +209,55 @@ class GroupDetailInteractionTest {
 
     @Test fun memberActionsWithoutHandlersAreNotOffered() {
         compose.setContent { MaterialTheme { FlareGroupDetail(model = model) } }
+        compose.onAllNodesWithText(FlareAppStrings.zhCN.chatSearchHistory).assertCountEquals(0)
         compose.onNodeWithText("Ann").performClick()
         compose.onNodeWithText(labels.removeMember).assertIsDisplayed()
         compose.onAllNodesWithText(labels.unsetAdmin).assertCountEquals(0)
         compose.onAllNodesWithText(labels.mute).assertCountEquals(0)
     }
 
-    @Test fun slotsSitAfterTheInfoSectionAndAfterTheButtonsInThePageInset() {
+    @Test fun findFollowsTheAnnouncementAndTheReportActionPrecedesLeave() {
+        val events = mutableListOf<String>()
         compose.setContent { MaterialTheme {
             FlareGroupDetail(
                 model = model.copy(announcement = "周五评审", myNickname = "主持人"),
                 afterInfo = { Text("公告 2/3 人已读", Modifier.testTag("afterInfo")) },
-                footer = { Text("举报群聊", Modifier.testTag("footer")) },
+                onSearchHistory = { events += "find" },
+                extraActions = listOf(FlareDetailExtraAction("report", "举报群聊", icon = "report")),
+                onExtraAction = { events += it },
                 onOpenChat = { _, _ -> },
             )
         } }
-        // Bounds are compared at one scroll position: scroll first, then read every node.
         val afterInfo = compose.onNodeWithTag("afterInfo").performScrollTo().assertIsDisplayed()
-        afterInfo.assertLeftPositionInRootIsEqualTo(FlareSizes.spacingLg)
+        afterInfo.assertLeftPositionInRootIsEqualTo(pageInset)
         val afterInfoBounds = afterInfo.getUnclippedBoundsInRoot()
-        // The info section is the announcement row: the name is the hero and the members are the grid above it.
         val announcement = compose.onNode(hasText(labels.announcement) and hasText("周五评审")).getUnclippedBoundsInRoot()
-        val myInGroup = compose.onNodeWithText(labels.myInGroupSection).getUnclippedBoundsInRoot()
-        assertTrue("afterInfo follows the info section", afterInfoBounds.top >= announcement.bottom)
-        assertTrue("afterInfo precedes the next section", afterInfoBounds.bottom <= myInGroup.top)
-
-        val footer = compose.onNodeWithTag("footer").performScrollTo().assertIsDisplayed()
-        // The footer lines up with the cards above it.
-        footer.assertLeftPositionInRootIsEqualTo(FlareSizes.spacingMd)
-        val footerBounds = footer.getUnclippedBoundsInRoot()
-        val leave = compose.onNodeWithText(labels.dissolve).getUnclippedBoundsInRoot()
+        val find = compose.onNodeWithText(FlareAppStrings.zhCN.chatSearchHistory)
+        val findBounds = find.getUnclippedBoundsInRoot()
+        assertTrue("find follows the announcement", findBounds.top >= announcement.bottom)
+        assertTrue("read status follows group info", afterInfoBounds.top >= findBounds.bottom)
+        find.performScrollTo().performClick()
+        val report = compose.onNodeWithText("举报群聊").performScrollTo().performClick()
+        val leave = compose.onNodeWithText(labels.dissolve).performScrollTo().getUnclippedBoundsInRoot()
         val message = compose.onNodeWithText(labels.message).getUnclippedBoundsInRoot()
-        assertTrue("footer follows the leave row", footerBounds.top >= leave.bottom)
-        // The message button is pinned under the scrolling page, not one of its rows.
-        assertTrue("the message button sits under the page", message.top >= footerBounds.bottom)
+        val gap = leave.top - report.getUnclippedBoundsInRoot().bottom
+        assertEquals((FlareSizes.spacingSm + FlareSizes.spacingXs).value, gap.value, 0.5f)
+        assertTrue("the message button sits under the page", message.top >= leave.bottom)
+        compose.runOnIdle { assertEquals(listOf("find", "report"), events) }
+    }
+
+    @Test fun membersCanReadTheAnnouncementAndOnlyManagersCanEditIt() {
+        var viewer by mutableStateOf(model.copy(announcement = "周五评审", capabilities = FlareGroupCapabilities.none))
+        compose.setContent { MaterialTheme { FlareGroupDetail(model = viewer) } }
+        compose.onNodeWithText(labels.announcement).performScrollTo().performClick()
+        compose.onNode(hasText("周五评审") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onNodeWithText(labels.editAnnouncement).assertDoesNotExist()
+        closeSheet()
+        compose.onNodeWithText(labels.leave).performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { viewer = viewer.copy(capabilities = model.capabilities) }
+        compose.onNodeWithText(labels.announcement).performScrollTo().performClick()
+        compose.onNodeWithText(labels.editAnnouncement).performClick()
+        compose.onNode(hasSetTextAction() and hasText("周五评审")).assertIsDisplayed()
     }
 
     @Test fun theMessageButtonIsDrawnOnlyWhenTheHostOpensChats() {
@@ -256,10 +309,13 @@ class GroupDetailInteractionTest {
         val big = model.copy(memberCount = 30, members = model.members + (1..27).map { Contact("m$it", "成员$it") })
         val roles = mutableListOf<Pair<String, Boolean>>()
         compose.setContent { MaterialTheme { FlareGroupDetail(model = big, onPromoteMember = { id, admin -> roles += id to admin }) } }
-        // The grid previews 19 members and the add tile: member 27 is only in the sheet.
+        // The preview is one line. Member 27 is only in the sheet.
         compose.onAllNodesWithText("成员27").assertCountEquals(0)
-        // The members row, not the grid's heading of the same word.
-        compose.onNode(hasText(labels.members) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
+        for (heading in listOf(labels.members, strings.memberCount(30), strings.groupDetailInfoSection,
+                strings.groupDetailMyInGroupSection, strings.groupDetailManageSection, strings.groupDetailPermsSection)) {
+            compose.onAllNodesWithText(heading).assertCountEquals(0)
+        }
+        compose.onNodeWithText(big.name).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText(strings.groupDetailMembersTitle(30)).assertIsDisplayed()
         compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("成员27")
         // The member row, not the search field that now holds the same text.
@@ -270,7 +326,7 @@ class GroupDetailInteractionTest {
 
     @Test fun aSearchWithoutMatchesSaysSo() {
         compose.setContent { MaterialTheme { FlareGroupDetail(model = model) } }
-        compose.onNode(hasText(labels.members) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
+        compose.onNodeWithText(model.name).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("陈")
         compose.onNodeWithText(strings.groupDetailNoMatchingMembers).assertIsDisplayed()
     }
@@ -284,7 +340,8 @@ class GroupDetailInteractionTest {
         compose.onNode(hasText(labels.joinRequests) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
         // The sheet is capped and its list scrolls: the last request is reachable, not cut off below the sheet.
         compose.onNode(isDialog()).assertExists()
-        compose.onNodeWithText("申请人30").performScrollTo().assertIsDisplayed()
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(requests.lastIndex)
+        compose.onNodeWithText("申请人30").assertIsDisplayed()
         compose.onAllNodesWithText(labels.approve).onLast().performScrollTo().performClick()
         compose.runOnIdle { assertEquals(listOf("r30" to true), answered) }
     }
@@ -308,14 +365,15 @@ class GroupDetailInteractionTest {
                 if (fail) error("群聊名称保存失败，请重试。")
             })
         } }
-        // The hero's pencil opens the name editor; there is no 群聊名称 row.
-        compose.onNodeWithContentDescription(labels.editName).performClick()
+        // Rename is one row after the personal nickname. The header only opens the roster.
+        compose.onNodeWithContentDescription(labels.editName).assertDoesNotExist()
+        compose.onNodeWithText(labels.editName).performScrollTo().performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("设计评审群")
         compose.onNodeWithText(labels.save).performClick()
         compose.onNodeWithText("群聊名称保存失败，请重试。").assertIsDisplayed()
         compose.onNode(hasSetTextAction() and hasText("设计评审群")).assertExists()
         fail = false
-        compose.onNodeWithText(labels.save).performClick()
+        compose.onNodeWithText(strings.retry).performClick()
         compose.waitForIdle()
         compose.onNode(isDialog()).assertDoesNotExist()
         compose.runOnIdle { assertEquals(List(2) { FlareGroupDetailEditKind.Name to "设计评审群" }, submitted) }
@@ -348,8 +406,9 @@ class GroupDetailInteractionTest {
         compose.onNodeWithText(labels.unmute).performClick()
         compose.runOnIdle { assertEquals(listOf("bob" to false), mutes) }
         // No capability: no management section, and leaving instead of dissolving.
-        compose.onAllNodesWithText(labels.manageSection).assertCountEquals(0)
-        compose.onAllNodesWithText(labels.permsSection).assertCountEquals(0)
+        compose.onAllNodesWithText(labels.joinMode).assertCountEquals(0)
+        compose.onAllNodesWithText(labels.onlyAdminPin).assertCountEquals(0)
+        compose.onNodeWithText(labels.editName).assertDoesNotExist()
         compose.onNodeWithText(labels.leave).performScrollTo().assertIsDisplayed()
     }
 }

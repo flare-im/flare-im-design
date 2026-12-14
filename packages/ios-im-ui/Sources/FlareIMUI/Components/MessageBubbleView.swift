@@ -1,23 +1,15 @@
 import SwiftUI
 
-/// Where a bubble's 4pt directional tail sits (radius 16 elsewhere). Matches the
-/// Android / Flutter bubble grammar: self = bottom-trailing, incoming =
-/// bottom-leading, typing = top-leading.
-enum FlareBubbleTail: Sendable { case none, bottomTrailing, bottomLeading, topLeading }
+/// The corner adjacent to the avatar is the only small corner.
+enum FlareBubbleTail: Sendable { case none, topTrailing, topLeading }
 
-/// Radius-16 bubble shape with an optional 4pt tail corner.
-func flareBubbleShape(_ tail: FlareBubbleTail, radius: CGFloat = 16, tailRadius: CGFloat = 4) -> UnevenRoundedRectangle {
-    let r = radius, t = tailRadius
-    switch tail {
-    case .none:
-        return UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r, bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
-    case .bottomTrailing:
-        return UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r, bottomTrailingRadius: t, topTrailingRadius: r, style: .continuous)
-    case .bottomLeading:
-        return UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: t, bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
-    case .topLeading:
-        return UnevenRoundedRectangle(topLeadingRadius: t, bottomLeadingRadius: r, bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
-    }
+func flareBubbleShape(_ tail: FlareBubbleTail) -> UnevenRoundedRectangle {
+    let radius = FlareSizes.radiusBubble
+    let small = FlareSizes.radiusBubbleTail
+    return UnevenRoundedRectangle(
+        topLeadingRadius: tail == .topLeading ? small : radius,
+        bottomLeadingRadius: radius, bottomTrailingRadius: radius,
+        topTrailingRadius: tail == .topTrailing ? small : radius, style: .continuous)
 }
 
 /// A reply's quote stacked over the bubble content. The stack is as wide as the content, or
@@ -83,11 +75,11 @@ struct FlareMessageMetaStack: Layout {
 /// view (optimistic), never a network wait.
 ///
 /// The row draws its content on one surface (`spec/message-surface-vectors.json`, ``FlareMessageSurface``):
-/// a text, rich text, voice, file, album or quoting message in the coloured bubble; a picture, sticker or lone
+/// a text, rich text, voice, album or quoting message in the coloured bubble; a picture, sticker or lone
 /// emoji bare; a card (plugin cards, red packets, locations, contact and link cards, polls, tasks …) as its own
 /// shell with nothing drawn around it — a quote then sits inside the shell at its top; a system line, recall or
 /// deletion as a centred notice. The time and receipt sit where `spec/message-meta-placement-vectors.json` puts
-/// them: after a text's last line, in the footer of other bubbles, or under bare media and cards. On a reacted
+/// them: after a text's last line, in the footer of rich bubbles, or under voice, bare media and cards. On a reacted
 /// message they share the reaction footer. Failed messages carry a retry badge outside the surface.
 /// A valid group receipt places a read ring after the time. The host can open the member list via
 /// `onReadReceiptOpen`.
@@ -96,10 +88,11 @@ struct FlareMessageMetaStack: Layout {
 /// The row is one VoiceOver element: sender, content summary, time and status (`spec/message-receipt-vectors.json`
 /// labels). Card and reaction controls are independently reachable.
 public struct MessageBubbleView: View {
+    nonisolated static let compactGutter: CGFloat = 11
+
     private let message: FlareMessageData
     private let currentUserId: String
     private let conversationKind: FlareConversationKind
-    private let groupPosition: MessageGroupPosition
     private let rowPresentation: MessageRowPresentation
     private let surfaceOverride: FlareMessageSurface?
     private let mediaState: FlareMediaDownloadState?
@@ -127,6 +120,7 @@ public struct MessageBubbleView: View {
     private var gallery: FlareImageGallerySource?
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareCompactOverlays) private var compact
     @Environment(\.flareBubbleMaxWidth) private var bubbleMaxWidth
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
@@ -136,14 +130,14 @@ public struct MessageBubbleView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .footnote) private var quoteTextSize: CGFloat = FlareSizes.fontSizeSm
-    /// Notices and the sender's name follow Dynamic Type.
+    @ScaledMetric(relativeTo: .footnote) private var senderSize = FlareSizes.fontSizeMd
     @ScaledMetric(relativeTo: .footnote) private var smallTextSize: CGFloat = FlareSizes.fontSizeSm
-    @ScaledMetric(relativeTo: .caption) private var metaTextSize: CGFloat = FlareSizes.fontSizeXs
+    @ScaledMetric(relativeTo: .caption) private var metaTextSize: CGFloat = FlareSizes.fontSizeSm
 
     /// - Parameters:
     ///   - surface: The surface to draw on; nil derives it from the content, the quote, the recall / delete state
     ///     and the host's registrations (``flareContentRenderers(_:surfaces:)``). ``MessageListView`` passes the
-    ///     one it grouped by.
+    ///     resolved surface.
     ///   - multiSelectMode: Batch-selection mode (same name as Flutter/Compose).
     ///     A check control leads the row, the content is inert and tapping the whole row toggles it.
     ///   - selected: Whether this message is in the host's selection.
@@ -174,15 +168,14 @@ public struct MessageBubbleView: View {
     ///     before `onMediaAction`.
     ///   - onLocationOpen: A tapped location (message, the location); before `onMediaAction`. Without either the
     ///     card opens Apple Maps at the point.
-    ///   - onAvatarTap: The host handles a visible sender avatar outside multi-select mode.
+    ///   - onAvatarTap: The host handles an incoming sender avatar outside multi-select mode.
     ///   - resendDisabledReason: When non-nil, keep the failure badge disabled and explain why next to it.
     ///   - onReadReceiptOpen: A tap on the read ring of an outgoing group message. Without it the ring is an image.
     public init(
         message: FlareMessageData,
         currentUserId: String,
         conversationKind: FlareConversationKind = .single,
-        groupPosition: MessageGroupPosition = .single,
-        rowPresentation: MessageRowPresentation = MessageRowPresentation(),
+        rowPresentation: MessageRowPresentation? = nil,
         surface: FlareMessageSurface? = nil,
         mediaState: FlareMediaDownloadState? = nil,
         onMediaAction: ((FlareMessageData, FlareMessageContent) -> Void)? = nil,
@@ -207,8 +200,8 @@ public struct MessageBubbleView: View {
         self.message = message
         self.currentUserId = currentUserId
         self.conversationKind = conversationKind
-        self.groupPosition = groupPosition
-        self.rowPresentation = rowPresentation
+        self.rowPresentation = rowPresentation ?? messageRowPresentation(
+            message: message, currentUserId: currentUserId, groupConversation: conversationKind == .group, surface: surface)
         self.surfaceOverride = surface
         self.mediaState = mediaState
         self.onMediaAction = onMediaAction
@@ -332,11 +325,12 @@ public struct MessageBubbleView: View {
     /// and the status or read summary of the viewer's own message.
     static func accessibilityLabel(_ message: FlareMessageData, isSelf: Bool, conversationKind: FlareConversationKind,
                                    strings: FlareStrings, locale: Locale, resendDisabledReason: String? = nil) -> String {
-        flareMessageAccessibilityLabel(
+        let label = flareMessageAccessibilityLabel(
             sender: message.senderName, preview: flareMessagePreviewText(message.content, strings: strings),
             time: message.timeLabel, isSelf: isSelf, status: message.receiptStatus,
             conversationKind: conversationKind, readSummary: message.readSummary, strings: strings, locale: locale,
             resendDisabledReason: resendDisabledReason)
+        return message.pinned ? strings.messagePinned + flareListSeparator(locale) + label : label
     }
 
     private var isSelf: Bool { message.senderId == currentUserId }
@@ -352,17 +346,16 @@ public struct MessageBubbleView: View {
                        colors)
         } else {
             let card = surface == .card
-            HStack(alignment: .top, spacing: FlareSizes.spacingSm) {
+            HStack(alignment: .top, spacing: compact ? FlareSizes.spacing2xs : 11) {
                 if multiSelectMode { selectionControl(colors) }
-                if !isSelf && rowPresentation.reserveAvatarSpace { avatar }
-                if isSelf { Spacer(minLength: 40) }
+                if !isSelf && rowPresentation.showAvatar { avatar }
+                if isSelf { Spacer(minLength: 0) }
                 bubbleColumn(colors)
-                if !isSelf { Spacer(minLength: 40) }
-                if isSelf && rowPresentation.reserveAvatarSpace { avatar }
+                if !isSelf { Spacer(minLength: 0) }
+                if isSelf && rowPresentation.showAvatar { avatar }
             }
-            .padding(.horizontal, FlareSizes.spacingMd)
-            .padding(.top, groupStart ? FlareSizes.spacingSm : 2)
-            .padding(.bottom, groupEnd ? FlareSizes.spacingSm : 2)
+            .padding(.horizontal, compact ? Self.compactGutter : FlareSizes.componentMessageGutterInline)
+            .padding(.vertical, FlareSizes.spacing2md / 2)
             .background(selected ? colors.messageSelectedBackground : Color.clear)
             .modifier(RowTap(action: Self.rowTap(multiSelectMode: multiSelectMode, id: message.id,
                                                 onToggleSelect: onToggleSelect)))
@@ -377,17 +370,15 @@ public struct MessageBubbleView: View {
         }
     }
 
-    /// Centred notice pill for system lines, recalled and deleted messages.
+    /// Centred notice for system lines, recalled and deleted messages.
     private func noticeLine(_ text: String, _ colors: FlareColors) -> some View {
         Text(text)
             .font(.system(size: smallTextSize))
-            .foregroundColor(colors.textTertiary)
+            .foregroundColor(colors.messageMetaForeground)
             .multilineTextAlignment(.center)
             .padding(.horizontal, FlareSizes.spacingMd)
-            .padding(.vertical, FlareSizes.spacingXs)
-            .background(Capsule().fill(colors.bgTertiary))
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, FlareSizes.spacingSm)
+            .frame(maxWidth: .infinity, minHeight: smallTextSize * FlareTextRoles.caption.lineHeight)
+            .padding(.vertical, FlareSizes.spacing2md / 2)
     }
 
     private func selectionControl(_ colors: FlareColors) -> some View {
@@ -395,7 +386,7 @@ public struct MessageBubbleView: View {
             .font(.system(size: 22))
             .foregroundColor(selected ? colors.primaryText : colors.textTertiary)
             .frame(width: 24, height: 24)
-            .padding(.top, showAvatar ? 5 : 0)
+            .padding(.top, rowPresentation.showAvatar ? 5 : 0)
             .accessibilityLabel(strings.select)
             .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
@@ -408,36 +399,30 @@ public struct MessageBubbleView: View {
         }
     }
 
-    private var groupStart: Bool { groupPosition == .single || groupPosition == .first }
-    private var groupEnd: Bool { groupPosition == .single || groupPosition == .last }
-    private var showAvatar: Bool { rowPresentation.showAvatar }
-    /// Only a bubble ending its run draws the tail; bare media and cards never do.
-    private var tail: Bool { surface == .bubble && rowPresentation.tail && groupEnd }
+    private var tail: Bool { surface == .bubble && rowPresentation.tail }
 
     @ViewBuilder
     private var avatar: some View {
-        if showAvatar {
-            let picture = AvatarView(userId: message.senderId, displayName: message.senderName,
-                                     avatarURL: message.senderAvatarURL, size: FlareSizes.componentMessageAvatarSize)
-            if let onAvatarTap, !multiSelectMode {
-                Button { onAvatarTap(message) } label: { picture }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(message.senderName)
-            } else {
-                picture
-            }
+        let picture = AvatarView(userId: message.senderId, displayName: message.senderName,
+                                 avatarURL: message.senderAvatarURL, size: FlareSizes.componentMessageAvatarSize)
+        if let onAvatarTap, !multiSelectMode, !isSelf {
+            Button { onAvatarTap(message) } label: { picture.flareTouchTarget() }
+                .buttonStyle(.plain)
+                .flareCompactLayout(width: FlareSizes.componentMessageAvatarSize, height: FlareSizes.componentMessageAvatarSize)
+                .accessibilityLabel(message.senderName)
         } else {
-            Color.clear.frame(width: FlareSizes.componentMessageAvatarSize, height: 1)
+            picture
         }
     }
 
     private func bubbleColumn(_ colors: FlareColors) -> some View {
         // 最大宽由时间线量一次后经环境下发(见 EnvironmentValues.flareBubbleMaxWidth)。
-        VStack(alignment: isSelf ? .trailing : .leading, spacing: 2) {
+        VStack(alignment: isSelf ? .trailing : .leading, spacing: FlareSizes.spacingXs) {
             if rowPresentation.showSenderName {
                 Text(message.senderName)
-                    .font(.system(size: smallTextSize, weight: .semibold))
-                    .foregroundColor(colors.textSecondary)
+                    .font(.system(size: senderSize))
+                    .foregroundColor(colors.messageMetaForeground)
+                    .frame(minHeight: senderSize * FlareSizes.lineHeightNormal)
             }
             HStack(alignment: .center, spacing: .zero) {
                 if failed {
@@ -481,15 +466,16 @@ public struct MessageBubbleView: View {
         return summary
     }
 
-    /// Whether the message has a meta row: a time, an edit or a lifecycle to say, or my delivery status.
+    /// A pin, time, edit, lifecycle or outgoing delivery status needs a metadata row.
     private var showsMeta: Bool {
-        !message.timeLabel.isEmpty || message.edited || message.lifecycle != nil || isSelf
+        message.pinned || !message.timeLabel.isEmpty || message.edited || message.lifecycle != nil || isSelf
     }
 
     private func meta(_ placement: FlareMessageMetaPlacement, reservesActionSpace: Bool = false) -> MessageMetaView {
         var view = MessageMetaView(
             timestamp: message.timeLabel,
             edited: message.edited || message.lifecycle?.mutation == .edited,
+            pinned: message.pinned,
             status: isSelf && !failed ? message.receiptStatus : nil,
             ephemeral: message.lifecycle?.ephemeral ?? .none,
             placement: placement,
@@ -513,13 +499,14 @@ public struct MessageBubbleView: View {
         let receipt = flareMessageReceiptPresentation(conversationKind: conversationKind, isSelf: isSelf,
                                                       status: message.receiptStatus, readSummary: message.readSummary)
         return FlareTextTrailingReservation(
-            text: MessageMetaView.reservation(labels: labels, receipt: receipt), size: metaTextSize)
+            text: MessageMetaView.reservation(labels: labels, receipt: receipt, pinned: message.pinned), size: metaTextSize)
     }
 
     @ViewBuilder
     private func bubbleInner(_ colors: FlareColors) -> some View {
         let placement = metaPlacement
-        let showsSurfaceMeta = showsMeta && !hasReactionFooter
+        let showsSurfaceMeta = showsMeta && !hasReactionFooter && placement != .below
+        let voice = message.content is FlareAudioContent
         Group {
             if placement == .inline && showsSurfaceMeta {
                 // The meta sits at the end of the text's last line: the text keeps its room there (drawn clear),
@@ -536,8 +523,8 @@ public struct MessageBubbleView: View {
                 }
             }
         }
-        .padding(.horizontal, FlareSizes.componentBubblePaddingX)
-        .padding(.vertical, FlareSizes.componentBubblePaddingY)
+        .padding(.horizontal, voice ? 7 : FlareSizes.componentBubblePaddingX)
+        .padding(.vertical, voice ? FlareSizes.spacingXs : FlareSizes.componentBubblePaddingY)
     }
 
     /// The content under the reply's quote, when it has one.
@@ -595,8 +582,7 @@ public struct MessageBubbleView: View {
     private func surfaceBody(_ colors: FlareColors) -> some View {
         switch surface {
         case .bareMedia, .card:
-            let shape = AnyShape(RoundedRectangle(cornerRadius: surface == .card ? FlareSizes.radiusLg
-                                                  : FlareSizes.radiusCard, style: .continuous))
+            let shape = AnyShape(RoundedRectangle(cornerRadius: FlareSizes.radiusCard, style: .continuous))
             // The meta row under bare media and cards ends at the surface's trailing edge, whoever sent it.
             let showsSurfaceMeta = showsMeta && !hasReactionFooter
             FlareMessageMetaStack(bodyTrailing: isSelf, hasMeta: showsSurfaceMeta, spacing: FlareSizes.spacingXs) {
@@ -609,24 +595,19 @@ public struct MessageBubbleView: View {
                 if showsSurfaceMeta { meta(.below) }
             }
         case .bubble, .centered:
-            let shape = flareBubbleShape(tail ? (isSelf ? .bottomTrailing : .bottomLeading) : .none)
+            let shape = flareBubbleShape(tail ? (isSelf ? .topTrailing : .topLeading) : .none)
             let palette = flareMessageBubblePalette(tone, colors: colors)
-            if let edge = palette.edge {
-                // Keep the failed surface distinct from the outgoing fill.
+            let below = showsMeta && !hasReactionFooter && metaPlacement == .below
+            FlareMessageMetaStack(bodyTrailing: isSelf, hasMeta: below, spacing: FlareSizes.spacingXs) {
                 bubbleInner(colors)
                     .background(shape.fill(palette.background))
-                    .overlay(shape.stroke(edge, lineWidth: 1).allowsHitTesting(false))
+                    .overlay {
+                        if let edge = palette.edge {
+                            shape.stroke(edge, lineWidth: 1).allowsHitTesting(false)
+                        }
+                    }
                     .background { locateRing(colors, shape: AnyShape(shape)) }
-            } else if isSelf {
-                bubbleInner(colors)
-                    .background(shape.fill(palette.background))
-                    .background { locateRing(colors, shape: AnyShape(shape)) }
-            } else {
-                // The incoming bubble as every kit draws it: a fill a step darker than the chat canvas (bg.primary)
-                // under the small shadow token, so the bubble and the gap between two of them read without a hairline.
-                bubbleInner(colors)
-                    .background(shape.fill(palette.background).flareShadow(FlareShadows.of(scheme).sm))
-                    .background { locateRing(colors, shape: AnyShape(shape)) }
+                if below { meta(.below) }
             }
         }
     }

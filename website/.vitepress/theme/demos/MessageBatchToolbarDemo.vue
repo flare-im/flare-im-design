@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { useRouter } from "vitepress";
 import {
   FlareBottomSheet,
   FlareButton,
@@ -31,6 +32,16 @@ const note = ref("");
 const selectAll = () => { ids.value = Array.from({ length: total }, (_, index) => `m${index + 1}`); };
 const identity = { id: "demo", title: "设计评审", kind: "group" };
 const platform = { adapter: createWebPlatformAdapter({ historyBack: true }) };
+// The adapter owns an extra entry with the same URL. VitePress otherwise
+// reloads the demo on Back, discarding the draft and restarting selection.
+const router = useRouter();
+const beforeLoad = router.onBeforePageLoad;
+onMounted(() => {
+  const currentPage = location.href;
+  router.onBeforePageLoad = (href) =>
+    new URL(href, currentPage).href === currentPage ? false : beforeLoad?.(href);
+});
+onBeforeUnmount(() => { router.onBeforePageLoad = beforeLoad; });
 const status = computed(() => {
   if (!selecting.value) return "已退出多选。";
   return last.value ? `最近一次操作:${last.value}` : "选择消息后在这里执行批量操作。";

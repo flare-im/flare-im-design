@@ -440,18 +440,17 @@
       ]
     },
     {
-      "name": "MessageGroupPosition",
-      "symbol": "FlareMessageGroupPosition",
+      "name": "ActionMenuStyle",
+      "symbol": "FlareActionMenuStyle",
       "kind": "enum",
       "summary": {
-        "en": "A timeline-computed position in a same-sender message run.",
-        "zh": "由时间线计算的同发送者消息组位置。"
+        "en": "Anchored ActionMenu rows use standard for trigger menus, context for secondary clicks (33 high), or launcher for the ＋ quick menu (minimum 48 on phones and 42 beside the rail, with a 14 corner radius).",
+        "zh": "锚定的 ActionMenu 支持 standard（触发菜单）、context（右键，行高 33）和 launcher（＋ 快捷菜单，手机行高至少 48、侧栏行高至少 42，圆角 14）。"
       },
       "values": [
-        "single",
-        "first",
-        "middle",
-        "last"
+        "standard",
+        "context",
+        "launcher"
       ]
     },
     {
@@ -1739,6 +1738,33 @@
         "archived",
         "draft"
       ]
+    },
+    {
+      "name": "ConversationScope",
+      "symbol": "FlareConversationScope",
+      "kind": "enum",
+      "summary": {
+        "en": "Which conversations the list shows, under the filter tabs (筛选会话); the tabs and their counts work inside it.",
+        "zh": "列表显示哪些会话，位于筛选标签之上（筛选会话）；标签与计数在它的范围内生效。"
+      },
+      "values": [
+        "all",
+        "direct",
+        "groups",
+        "muted"
+      ],
+      "platformSymbols": {
+        "ios": {
+          "symbol": "FlareConversationScope",
+          "note": {
+            "en": "The groups case is `group`.",
+            "zh": "群聊这一项叫 `group`。"
+          }
+        },
+        "compose": {
+          "symbol": "ConversationScope"
+        }
+      }
     },
     {
       "name": "ComposerState",
@@ -4175,6 +4201,23 @@
       }
     },
     {
+      "name": "TileTone",
+      "symbol": "FlareTileTone",
+      "kind": "enum",
+      "summary": {
+        "en": "The colour pair of an IconTile (`tile.<tone>.*` tokens); `flareTileTone(icon)` picks it from the icon.",
+        "zh": "IconTile 的配色（`tile.<tone>.*` 令牌）；`flareTileTone(icon)` 按图标选出。"
+      },
+      "values": [
+        "green",
+        "blue",
+        "amber",
+        "orange",
+        "red",
+        "violet"
+      ]
+    },
+    {
       "name": "MeMenu",
       "symbol": "FlareMeMenu",
       "kind": "interface",
@@ -4581,6 +4624,19 @@
         "expired",
         "upgradeRequired",
         "appUnavailable"
+      ]
+    },
+    {
+      "name": "ConnectionNoticeTone",
+      "symbol": "FlareConnectionNoticeTone",
+      "kind": "enum",
+      "summary": {
+        "en": "How a visible connection notice reads: every state that recovers on its own is the calm grey strip; only actionRequired is danger.",
+        "zh": "连接提示的语气：能自行恢复的状态都是平静的灰色条；只有 actionRequired 是 danger。"
+      },
+      "values": [
+        "neutral",
+        "danger"
       ]
     },
     {
@@ -5707,7 +5763,9 @@
           "type": "\"surface\" | \"canvas\"",
           "required": false,
           "default": "\"surface\"",
-          "platforms": ["vue"],
+          "platforms": [
+            "vue"
+          ],
           "description": {
             "en": "Use canvas for grouped rows on a page. The default is the primary list surface.",
             "zh": "分组列表用 canvas 与页面底色一致，默认使用普通列表底色。"
@@ -6465,7 +6523,8 @@
           "name": "capabilities",
           "type": "ConversationActionCapabilities",
           "platforms": [
-            "vue"
+            "vue",
+            "ios"
           ],
           "description": {
             "en": "Conversation actions the host implements; default rows offer a menu with exactly these, and no menu without it.",
@@ -6511,8 +6570,8 @@
         "contextMenu"
       ],
       "notes": {
-        "en": "Default rows use ConversationRow. Pinned rows precede normal rows, preserving order within each group. Vue emits select/action/toggleSelect; rows present their own menu from `capabilities` (dropdown at the pointer, action sheet on phones). Its item slot receives item, active and selected. The Vue instance exposes `focusItem(id)`, which scrolls a virtual list as needed and returns whether the default row received focus. Native platforms expose onSelect/onLongPress and the host presents ConversationActionSheet; Flutter also exposes onLoadMore. Vue virtualization shares the row density tokens (64px desktop / 68px mobile); custom item slots should provide their matching estimatedRowHeight.",
-        "zh": "默认行使用 ConversationRow。置顶优先，组内保持宿主顺序。Vue 提供 select/action/toggleSelect，行根据 `capabilities` 在指针处显示下拉菜单，手机上显示操作面板。item 插槽接收 item、active、selected。Vue 实例提供 `focusItem(id)`，按需滚动虚拟列表，并返回默认会话行是否拿到焦点。原生端提供 onSelect/onLongPress，由宿主呈现 ConversationActionSheet，Flutter 另有 onLoadMore。Vue 默认虚拟行高与行组件共享设计 token（桌面 64px / 手机 68px），自定义 item 插槽应提供对应 estimatedRowHeight。"
+        "en": "Default rows use ConversationRow. Pinned rows precede normal rows, preserving order within each group. Vue emits select/action/toggleSelect; rows present their own menu from `capabilities` (dropdown at the pointer, action sheet on phones). Its item slot receives item, active and selected. The Vue instance exposes `focusItem(id)`, which scrolls a virtual list as needed and returns whether the default row received focus. Native platforms expose onSelect/onLongPress and the host presents ConversationActionSheet; Flutter also exposes onLoadMore. The iOS pointer menu uses capabilities and emits action. Vue virtualization shares the row density tokens (64px desktop / 68px mobile); custom item slots should provide their matching estimatedRowHeight.",
+        "zh": "默认行使用 ConversationRow。置顶优先，组内保持宿主顺序。Vue 提供 select/action/toggleSelect，行根据 `capabilities` 在指针处显示下拉菜单，手机上显示操作面板。item 插槽接收 item、active、selected。Vue 实例提供 `focusItem(id)`，按需滚动虚拟列表，并返回默认会话行是否拿到焦点。原生端提供 onSelect/onLongPress，由宿主呈现 ConversationActionSheet，Flutter 另有 onLoadMore。iOS 指针菜单根据 capabilities 显示操作，并发送 action。Vue 默认虚拟行高与行组件共享设计 token（桌面 64px / 手机 68px），自定义 item 插槽应提供对应 estimatedRowHeight。"
       },
       "platforms": {
         "vue": {
@@ -6534,7 +6593,8 @@
       },
       "eventPlatforms": {
         "contextMenu": [
-          "flutter"
+          "flutter",
+          "compose"
         ],
         "select": [
           "vue",
@@ -6551,7 +6611,8 @@
           "flutter"
         ],
         "action": [
-          "vue"
+          "vue",
+          "ios"
         ],
         "toggleSelect": [
           "vue"
@@ -6619,7 +6680,8 @@
           "name": "capabilities",
           "type": "ConversationActionCapabilities",
           "platforms": [
-            "vue"
+            "vue",
+            "ios"
           ],
           "description": {
             "en": "Conversation actions the host implements. The row offers a menu (right-click, Shift+F10, long-press) with exactly these actions; without it there is no menu.",
@@ -6708,11 +6770,13 @@
       },
       "eventPlatforms": {
         "contextMenu": [
-          "flutter"
+          "flutter",
+          "compose"
         ],
         "action": [
           "vue",
-          "flutter"
+          "flutter",
+          "ios"
         ],
         "longPress": [
           "flutter",
@@ -6978,15 +7042,6 @@
           "description": {
             "en": "What the conversation is, in the kit vocabulary shared with the header (FR-056).",
             "zh": "这段会话是什么，与头部共用一套词汇（FR-056）。"
-          }
-        },
-        {
-          "name": "groupPosition",
-          "type": "MessageGroupPosition",
-          "default": "single",
-          "description": {
-            "en": "Explicit position in the same-sender run; the timeline, not the bubble, owns grouping.",
-            "zh": "在同发送者消息组中的显式位置；分组由时间线而非气泡负责。"
           }
         },
         {
@@ -9083,18 +9138,6 @@
             "en": "Accessible label of the download action (defaults to the localized \"Download\").",
             "zh": "下载操作的无障碍标签（默认本地化的“下载”）。"
           }
-        },
-        {
-          "name": "embedded",
-          "type": "boolean",
-          "default": false,
-          "platforms": [
-            "vue"
-          ],
-          "description": {
-            "en": "Drop the card chrome when the body sits inside a message bubble; the timeline dispatcher renders it this way.",
-            "zh": "置于消息气泡内时去掉卡片 chrome；时间线分发器以此模式渲染。"
-          }
         }
       ],
       "platforms": {
@@ -9307,7 +9350,12 @@
           "type": "'personal' | 'group' | 'generic'",
           "required": false,
           "default": "\"personal\"",
-          "platforms": ["vue", "flutter", "ios", "compose"],
+          "platforms": [
+            "vue",
+            "flutter",
+            "ios",
+            "compose"
+          ],
           "description": {
             "en": "A person's card (about 300 wide, a 48 avatar, the footer \"Contact card ›\"), a group's read-only card (\"Group card · view only\", never opens) or a card of a type the kit does not know (no kind line, no action). The raw type string is never shown (P6-10).",
             "zh": "个人名片（宽约 300、头像 48、底沿「个人名片 ›」）、群名片（只读「群名片 · 仅供查看」，不可点）或套件不认识的类型（不画类型行、不可点）。原始类型串不显示（P6-10）。"
@@ -10273,17 +10321,6 @@
           ]
         },
         {
-          "name": "moreTitleVisible",
-          "type": "boolean",
-          "description": {
-            "en": "Show the title in the more panel.",
-            "zh": "更多面板显示标题。"
-          },
-          "platforms": [
-            "vue"
-          ]
-        },
-        {
           "name": "sendVoiceHandler",
           "type": "(payload: VoiceRecordingPayload) => void | Promise<void>",
           "description": {
@@ -10359,6 +10396,7 @@
         "retryUpload",
         "removeUpload",
         "filesDrop",
+        "cameraError",
         "update:richTitle",
         "update:sendAsRichDoc",
         "actionsOpen",
@@ -10475,6 +10513,7 @@
         "filesDrop": [
           "vue"
         ],
+        "cameraError": ["vue"],
         "removeUpload": [
           "vue"
         ],
@@ -10739,13 +10778,10 @@
       "events": [
         "insertEmoji",
         "sendSticker",
-        "sendText",
-        "update:activeTab"
+        "update:activeTab",
+        "close"
       ],
       "eventPlatforms": {
-        "sendText": [
-          "vue"
-        ],
         "update:activeTab": [
           "vue"
         ]
@@ -10801,18 +10837,6 @@
           }
         },
         {
-          "name": "canSend",
-          "type": "boolean",
-          "default": "false",
-          "platforms": [
-            "vue"
-          ],
-          "description": {
-            "en": "Enable the inline send button.",
-            "zh": "启用内联发送按钮。"
-          }
-        },
-        {
           "name": "sending",
           "type": "boolean",
           "default": "false",
@@ -10834,18 +10858,6 @@
           "description": {
             "en": "Disable every pick.",
             "zh": "禁用全部选择。"
-          }
-        },
-        {
-          "name": "showSendButton",
-          "type": "boolean",
-          "default": "true",
-          "platforms": [
-            "vue"
-          ],
-          "description": {
-            "en": "Show the inline send button.",
-            "zh": "显示内联发送按钮。"
           }
         },
         {
@@ -10913,6 +10925,15 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose the tab list, each emoji / sticker as a named button, and the recents section as a named group. Decorative animation is hidden."
+      },
+      "platformAliases": {
+        "compose": {
+          "events": {
+            "close": [
+              "onDismiss"
+            ]
+          }
+        }
       }
     },
     {
@@ -11499,8 +11520,7 @@
       ],
       "events": [
         "action",
-        "react",
-        "emojiExpanded"
+        "react"
       ],
       "platforms": {
         "vue": {
@@ -11523,11 +11543,6 @@
       "notes": {
         "en": "One typed dispatch on every platform: `action` carries the stable action id (reply / forward / recall / multiSelect / mark / pin / copy / edit / delete …) and `react` the emoji; the host performs the operation. Vue builds the model from the message's menuConfig, native hosts pass capability-filtered entries. Presentation uses the kit presenters: Vue MessageMenu (dropdown on desktop, bottom sheet on phones), Flutter `FlareMessageActionSheet.show`, iOS `flareBottomSheet`, Compose `BottomSheet`; the native presenters follow BottomSheet auto (a Modal on wide layouts, the label as a hidden title). The attachment grid is [ComposerActionPanel](/en/components/composer-action-panel), not this component.",
         "zh": "四端统一为一个类型化分发：`action` 带稳定的操作 id（reply / forward / recall / multiSelect / mark / pin / copy / edit / delete …），`react` 带表情；操作由宿主执行。Vue 由消息的 menuConfig 生成模型，原生宿主传入按能力过滤后的条目。呈现使用组件库呈现器：Vue MessageMenu（桌面下拉，手机底部面板）、Flutter `FlareMessageActionSheet.show`、iOS `flareBottomSheet`、Compose `BottomSheet`；原生呈现器遵循 BottomSheet auto（宽布局为 Modal，标签作为隐藏标题）。附件九宫格是 [ComposerActionPanel](/components/composer-action-panel)，不是本组件。"
-      },
-      "eventPlatforms": {
-        "emojiExpanded": [
-          "vue"
-        ]
       },
       "accessibility": {
         "role": "group",
@@ -11862,7 +11877,8 @@
         "play",
         "download",
         "reveal",
-        "loadError"
+        "loadError",
+        "retry"
       ],
       "platforms": {
         "vue": {
@@ -11914,7 +11930,8 @@
         ],
         "loadError": [
           "vue"
-        ]
+        ],
+        "retry": ["vue"]
       },
       "accessibility": {
         "role": "dialog",
@@ -12121,7 +12138,8 @@
         ],
         "cancel": [
           "vue",
-          "flutter"
+          "flutter",
+          "compose"
         ]
       },
       "accessibility": {
@@ -12141,6 +12159,15 @@
         },
         "reducedMotionBehavior": "Remove non-essential motion; preserve state change with static content or immediate transition.",
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
+      },
+      "platformAliases": {
+        "compose": {
+          "events": {
+            "cancel": [
+              "onEscape"
+            ]
+          }
+        }
       }
     },
     {
@@ -12442,6 +12469,17 @@
             "en": "Multi-line only: grow with the content between these row counts.",
             "zh": "仅多行：在行数区间内随内容增高。"
           }
+        },
+        {
+          "name": "enterkeyhint",
+          "type": "string",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "zh": "输入法动作提示。主机按顺序移动焦点，在最后一项提交。",
+            "en": "Keyboard action hint. The host advances focus and submits on the last field."
+          }
         }
       ],
       "states": [
@@ -12455,7 +12493,8 @@
         "submit",
         "focus",
         "blur",
-        "clear"
+        "clear",
+        "next"
       ],
       "platforms": {
         "vue": {
@@ -12476,8 +12515,8 @@
         }
       },
       "notes": {
-        "en": "Text changes travel over v-model (update:modelValue), not an input event. The native platforms only expose onSubmit; clear / focus / blur are Vue-only. readonly, countBy, status, required, autosize and the prefix slot are Vue-only for now. Use FlareInputGroup to join an input with a button or select.",
-        "zh": "文本变化走 v-model(update:modelValue),不是 input 事件。原生端只有 onSubmit;clear / focus / blur 目前只有 Vue 有。 readonly、countBy、status、required、autosize 与 prefix 插槽目前仅 Vue。输入框与按钮或选择器拼成一行用 FlareInputGroup。"
+        "en": "Text changes travel over v-model (update:modelValue), not an input event. SwiftUI and Compose support focus requests, blur and submission. readonly, countBy, status, required and autosize are Vue-only for now. Use FlareInputGroup to join an input with a button or select. In AuthShell, the outlined field starts at 50 with a two-unit focus stroke. Provide a 48-unit action via action in Vue, suffix in SwiftUI and Flutter, or trailing in Compose.",
+        "zh": "文本变化走 v-model(update:modelValue),不是 input 事件。SwiftUI 和 Compose 支持请求焦点、失焦与提交。 readonly、countBy、status、required、autosize目前仅 Vue。输入框与按钮或选择器拼成一行用 FlareInputGroup。 四端在 AuthShell 内使用 50 高的描边框，焦点描边为 2。末端可放 48 的操作区，Vue 使用 action 插槽，SwiftUI 和 Flutter 使用 suffix，Compose 使用 trailing。"
       },
       "model": {
         "prop": "modelValue",
@@ -12488,10 +12527,15 @@
           "vue"
         ],
         "blur": [
-          "vue"
+          "vue",
+          "ios",
+          "compose"
         ],
         "clear": [
           "vue"
+        ],
+        "next": [
+          "compose"
         ]
       },
       "accessibility": {
@@ -12516,25 +12560,47 @@
         "compose": {
           "props": {
             "inputmode": "inputMode"
+          },
+          "slots": {
+            "action": [
+              "trailing"
+            ]
+          }
+        },
+        "flutter": {
+          "slots": {
+            "action": [
+              "suffix"
+            ]
+          }
+        },
+        "ios": {
+          "slots": {
+            "action": [
+              "suffix"
+            ]
           }
         }
       },
       "slots": [
         "prefix",
-        "suffix"
+        "suffix",
+        "action"
       ],
       "slotPlatforms": {
         "suffix": [
           "vue",
+          "flutter",
           "compose"
         ],
         "prefix": [
-          "vue"
+          "vue",
+          "flutter"
         ]
       },
       "slotReasons": {
-        "suffix": "Trailing adornment inside the field, such as a money input's currency (R6); Flutter and SwiftUI place it through their own field decoration.",
-        "prefix": "Leading adornment inside the field (an icon preview); the native kits place it through their own field decoration."
+        "suffix": "The SwiftUI suffix is an interactive button, exposed here as the action slot.",
+        "prefix": "Vue and Flutter accept a leading adornment inside the field."
       }
     },
     {
@@ -12672,8 +12738,8 @@
           "type": "\"off\" | \"optional\" | \"required\"",
           "default": "\"optional\"",
           "description": {
-            "en": "App invite mode. `off` hides the field; `optional` displays the plain label; `required` adds a red asterisk to the label.",
-            "zh": "应用邀请模式。`off` 隐藏字段，`optional` 仅显示标签，`required` 在标签旁加红色星号。"
+            "zh": "off 隐藏。认证表单只给 optional 标注选填，required 保留必填语义。",
+            "en": "Off hides the field. The auth form marks only optional entries and exposes required state to assistive technology."
           }
         },
         {
@@ -12743,6 +12809,14 @@
           "platforms": [
             "vue"
           ]
+        },
+        {
+          "name": "notice",
+          "type": "string",
+          "description": {
+            "zh": "预检不可用时提示仍可提交，正式错误优先。",
+            "en": "Advisory pre-check failure. Submission remains available and a final error takes precedence."
+          }
         }
       ],
       "states": [
@@ -12757,7 +12831,9 @@
       "events": [
         "update:modelValue",
         "check",
-        "scan"
+        "scan",
+        "submit",
+        "blur"
       ],
       "model": {
         "prop": "modelValue",
@@ -12800,8 +12876,43 @@
         "screenReaderSemantics": "Expose localized name, role, value/state and required-ness; the checking / inviter / error line is a live status region. Decorative imagery is hidden."
       },
       "notes": {
-        "en": "Pre-check runs once about 400 ms after typing stops, only for a normalized code with 4–12 valid characters. Hosts perform the request and supply checking / checkResult. Native kits use a controlled value / binding and onCheck; onScan presence controls scan availability. Vue uses scannable and the scan event.",
-        "zh": "预检仅对归一化后 4–12 位有效码触发，停止输入约 400 ms 后请求一次。宿主发请求并回填 checking / checkResult。原生端用受控值 / Binding 表达 model，回调为 onCheck；扫码是否可用由 onScan 是否传入决定，Vue 则使用 scannable 与 scan 事件。"
+        "en": "Pre-check runs once about 400 ms after typing stops, only for a normalized code with 4–12 valid characters. Hosts perform the request and supply checking / checkResult. Native kits use a controlled value / binding and onCheck; onScan presence controls scan availability. Vue uses scannable and the scan event. Scanning is a trailing action inside the input. A confirmed code shows a check and the inviter below it.",
+        "zh": "预检仅对归一化后 4–12 位有效码触发，停止输入约 400 ms 后请求一次。宿主发请求并回填 checking / checkResult。原生端用受控值 / Binding 表达 model，回调为 onCheck；扫码是否可用由 onScan 是否传入决定，Vue 则使用 scannable 与 scan 事件。 扫码操作位于输入框内。有效码下方显示成功图标和邀请人。"
+      },
+      "platformAliases": {
+        "flutter": {
+          "props": {
+            "notice": [
+              "hint"
+            ]
+          }
+        },
+        "compose": {
+          "props": {
+            "notice": [
+              "hint"
+            ]
+          },
+          "events": {
+            "submit": [
+              "onNext"
+            ]
+          }
+        },
+        "ios": {
+          "props": {
+            "notice": [
+              "hint"
+            ]
+          }
+        }
+      },
+      "eventPlatforms": {
+        "blur": [
+          "vue",
+          "ios",
+          "compose"
+        ]
       }
     },
     {
@@ -13030,8 +13141,8 @@
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
       },
       "notes": {
-        "en": "Vue's `title` and `dismissible` turn the strip into a notice a person reads once and puts away — the console's platform announcements, by level (`tone`): a bold subject over the text and a close key (named by the kit's \"Close\", 48 logical px) that reports `dismiss`; the host keeps which notices were dismissed. Without them the banner is unchanged. They serve web consoles; the native banners stay status strips.",
-        "zh": "Vue 的 `title` 与 `dismissible` 让这条状态条承载看过即可关闭的通知 —— 控制台按级别（`tone`）显示的平台公告：正文上方加粗的主题，以及一个关闭键（名称取组件库的「关闭」，48 逻辑像素），点击上报 `dismiss`；哪些公告已关闭由宿主记住。不传时横幅不变。它们服务于 Web 控制台；原生端横幅仍是状态条。"
+        "en": "Vue's `title` and `dismissible` turn the strip into a notice a person reads once and puts away — the console's platform announcements, by level (`tone`): a bold subject over the text and a close key (named by the kit's \"Close\", 48 logical px) that reports `dismiss`; the host keeps which notices were dismissed. Without them the banner is unchanged. They serve web consoles; the native banners stay status strips. All kits present inline feedback inside AuthShell with an icon, text and a polite announcement.",
+        "zh": "Vue 的 `title` 与 `dismissible` 让这条状态条承载看过即可关闭的通知 —— 控制台按级别（`tone`）显示的平台公告：正文上方加粗的主题，以及一个关闭键（名称取组件库的「关闭」，48 逻辑像素），点击上报 `dismiss`；哪些公告已关闭由宿主记住。不传时横幅不变。它们服务于 Web 控制台；原生端横幅仍是状态条。 四端在 AuthShell 中将反馈作为表单内的一行，保留图标、文字和读屏播报。"
       }
     },
     {
@@ -13120,6 +13231,300 @@
       "notes": {
         "en": "Rules: spec/connection-notice-vectors.json, run by all four kits against their tracker (FlareConnectionNoticeTracker). idle and online show nothing (a poor-quality line shows no banner); connecting \"Connecting…\", reconnecting \"Connection lost. Reconnecting…\" with \"Retrying in Ns\" and Retry now, waitingForNetwork \"No network. Reconnects when it is back.\", serviceUnavailable \"Service temporarily unavailable. Recovering…\" with Diagnose, and actionRequired by reason (kicked \"Signed in on another device\" and expired \"Your sign-in has expired\" with Sign in again, upgradeRequired \"Update the app to keep using it\" with Update now, appUnavailable \"Service suspended\" with no action; a missing reason reads expired) show at once. syncing \"Syncing messages…\" (with its progress) shows once it has lasted 1 s, switching \"Switching connection…\" once it has lasted 2 s; until then a banner that was already up keeps what it showed. A reconnecting banner stays up at least 1.5 s. Tones: info for connecting, syncing, switching; warning for reconnecting, waitingForNetwork, serviceUnavailable; danger for actionRequired. An action is drawn only while the host handles it. developmentMode draws a 开发模式 / Development mode badge in every phase. The banner is the kit StatusBanner (48 logical px action target).",
         "zh": "规则：spec/connection-notice-vectors.json，四端各用自己的跟踪器（FlareConnectionNoticeTracker）共跑。idle 与 online 不显示（线路质量差也不显示横幅）；connecting「正在连接…」、reconnecting「连接已断开，正在重连…」加「N 秒后重试」与「立即重试」、waitingForNetwork「网络不可用，恢复后会自动重连」、serviceUnavailable「服务暂时不可用，正在自动恢复…」加「诊断」、actionRequired 按原因（kicked「已在其他设备登录」与 expired「登录已过期」配「重新登录」，upgradeRequired「需要更新后才能继续使用」配「立即更新」，appUnavailable「服务已暂停」无动作；缺少原因按 expired）立即显示。syncing「正在同步消息…」（带进度）持续满 1 秒才显示，switching「正在切换线路…」持续满 2 秒才显示；在此之前，已经显示的横幅保持原内容。reconnecting 横幅至少显示 1.5 秒。语气：connecting、syncing、switching 为 info；reconnecting、waitingForNetwork、serviceUnavailable 为 warning；actionRequired 为 danger。宿主处理对应动作时才画出按钮。developmentMode 在任何阶段都显示「开发模式」角标。横幅就是 kit 的 StatusBanner（操作触控区 48 逻辑像素）。"
+      }
+    },
+    {
+      "name": "SyncIndicator",
+      "category": "Conversation",
+      "summary": {
+        "en": "Sync indicator — a 14px ring turning in the brand colour beside its words, inline in a header or as a strip at the top of a list pane.",
+        "zh": "同步提示 —— 品牌色转动的 14px 圆环加文字，可内嵌在页头，也可作为列表栏顶部的一条。"
+      },
+      "dataSource": {
+        "en": "the host's sync state, as product copy",
+        "zh": "宿主的同步状态，以产品文案传入"
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "What is happening, for example 正在读取消息.",
+            "zh": "正在发生什么，例如「正在读取消息」。"
+          }
+        },
+        {
+          "name": "strip",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "platforms": [
+            "flutter",
+            "compose"
+          ],
+          "description": {
+            "en": "Draw the full-width row at the top of a list pane instead of the inline form.",
+            "zh": "画成列表栏顶部的通栏一条，而不是内嵌样式。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [],
+      "platforms": {
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareSyncIndicator"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationSyncStatus"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationSyncStatus"
+        }
+      },
+      "platformAliases": {
+        "ios": {
+          "props": {
+            "label": [
+              "text"
+            ]
+          }
+        },
+        "compose": {
+          "props": {
+            "label": [
+              "text"
+            ],
+            "strip": [
+              "rail"
+            ]
+          }
+        }
+      },
+      "accessibility": {
+        "role": "status",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "The ring stops turning.",
+        "screenReaderSemantics": "The words are announced politely when they change; the ring is decorative."
+      },
+      "notes": {
+        "en": "13px secondary text. Vue draws the same status inside its conversation list header.",
+        "zh": "13px 次要文字色。Vue 在会话列表页头内画同样的状态。"
+      }
+    },
+    {
+      "name": "ConversationScopeMenu",
+      "category": "Conversation",
+      "summary": {
+        "en": "Conversation scope menu — the filter key beside the inbox tabs that narrows the list to all, direct, group or muted chats.",
+        "zh": "会话范围菜单 —— 会话列表标签旁的筛选键，把列表收窄到全部、单聊、群聊或免打扰。"
+      },
+      "dataSource": {
+        "en": "the host's current scope",
+        "zh": "宿主持有的当前范围"
+      },
+      "props": [
+        {
+          "name": "scope",
+          "type": "ConversationScope",
+          "required": true,
+          "description": {
+            "en": "The applied scope; its choice is marked in the menu.",
+            "zh": "当前范围；菜单里对应的选项标为已选。"
+          }
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "platforms": [
+            "compose"
+          ],
+          "description": {
+            "en": "The menu's title and the key's accessible name (iOS uses the kit string).",
+            "zh": "菜单标题，也是按键的无障碍名称（iOS 用 kit 文案）。"
+          }
+        },
+        {
+          "name": "activeLabel",
+          "type": "string",
+          "required": false,
+          "platforms": [
+            "compose"
+          ],
+          "description": {
+            "en": "Names the applied filter beside the key; null for all chats.",
+            "zh": "在按键旁写出已应用的筛选；全部会话时为空。"
+          }
+        },
+        {
+          "name": "menuLabel",
+          "type": "(scope: ConversationScope) => string",
+          "required": true,
+          "platforms": [
+            "compose"
+          ],
+          "description": {
+            "en": "Names each choice (iOS uses the kit strings).",
+            "zh": "每个选项的名称（iOS 用 kit 文案）。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [
+        "select"
+      ],
+      "platforms": {
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationScopeButton"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationScopeMenu"
+        }
+      },
+      "platformAliases": {
+        "ios": {
+          "props": {
+            "scope": [
+              "selection"
+            ]
+          }
+        }
+      },
+      "accessibility": {
+        "role": "button",
+        "labelRequired": true,
+        "focusable": "self",
+        "keyboardBehavior": [
+          "Enter or Space opens the menu",
+          "Arrow keys move between choices",
+          "Escape closes the menu"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "The menu appears without motion.",
+        "screenReaderSemantics": "A button named by the menu title whose value is the applied filter; the choices are a menu with the applied one selected."
+      },
+      "notes": {
+        "en": "The list-filter glyph turns the brand colour while a filter applies. A phone opens the choices as a sheet, a wide window as a menu. The Flutter reference app builds the same key from ActionMenu.",
+        "zh": "有筛选时 list-filter 图标变成品牌色。手机上以底部面板列出选项，宽窗口以菜单列出。Flutter 参考应用用 ActionMenu 组出同一个键。"
+      }
+    },
+    {
+      "name": "ConversationLoadingHeader",
+      "category": "Conversation",
+      "summary": {
+        "en": "Conversation loading header — fixed placeholders for the search entry and the inbox tabs during the first read, so no inoperable control shows.",
+        "zh": "会话加载页头 —— 首次读取期间用固定占位块代替搜索入口与会话标签，不露出还不能用的控件。"
+      },
+      "dataSource": {
+        "en": "the host's first-read state",
+        "zh": "宿主的首次读取状态"
+      },
+      "props": [],
+      "states": [
+        "loading"
+      ],
+      "events": [],
+      "platforms": {
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationLoadingHeader"
+        }
+      },
+      "accessibility": {
+        "role": "none",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "The placeholders are hidden from assistive technology; Compose's sync line is read as text."
+      },
+      "notes": {
+        "en": "A phone adds the search-entry placeholder above three tab placeholders (32, 44, 32 wide); a divider closes the header.",
+        "zh": "手机在三个标签占位块（宽 32、44、32）上方多一个搜索入口占位；页头以分隔线收尾。"
+      }
+    },
+    {
+      "name": "ConversationRestingPane",
+      "category": "Conversation",
+      "summary": {
+        "en": "Conversation resting pane — the neutral content pane beside the inbox when no conversation is selected: the muted brand mark on bg.secondary.",
+        "zh": "会话空闲栏 —— 没有选中会话时收件箱旁的中性内容栏：bg.secondary 底上的淡化品牌标志。"
+      },
+      "dataSource": {
+        "en": "none",
+        "zh": "无"
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Spoken label for the unselected, empty or failed inbox.",
+            "zh": "未选择会话、列表为空或读取失败时的读屏提示。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [],
+      "platforms": {
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ConversationRestingPane"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ConversationRestingPane"
+        }
+      },
+      "accessibility": {
+        "role": "none",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "Decorative and hidden from assistive technology."
+      },
+      "notes": {
+        "en": "The 46 brand mark at 24% opacity. It stays the same while the inbox loads or retries.",
+        "zh": "46 的品牌标志，24% 不透明度。收件箱加载或重试时也保持不变。"
       }
     },
     {
@@ -14031,7 +14436,8 @@
       "events": [
         "select",
         "toggleSelect",
-        "focusSearch"
+        "focusSearch",
+        "selectGroup"
       ],
       "notes": {
         "en": "Virtualised + sticky group headers; A–Z side index jumps. longPress is implemented on no platform and has been removed from the contract. Rows are buttons only when the host handles select; in selection mode the row is a checkbox and select is not fired. toggleSelect carries the contact id on Vue and the contact on native platforms. Vue reserves space for the alphabet rail so long names and row actions stay clear of the index. Search empty states use the host empty slot, separate from failed loading and Retry. Vue selectable lists can show compact removable selectedItems chips above their own scroller. Filtering and empty results keep the selected identities visible; selectedIds and the host remain authoritative. Vue exposes focusFirst/focusLast/focusContact(id) for a host search field and return navigation. Row focus does not open a profile or toggle a checkbox; trailing actions and Tab keep their native behavior. IME and modified arrow keys are not intercepted. Native touch clients keep platform focus/navigation; hardware keyboard parity is not claimed. Empty first-load shows a named loading status; background loading keeps existing rows and marks the list busy. Decorative row avatars do not repeat contact names.",
@@ -14081,6 +14487,13 @@
         "flutter": {
           "props": {
             "trailing": "trailingBuilder"
+          }
+        },
+        "compose": {
+          "events": {
+            "selectGroup": [
+              "onOpenGroup"
+            ]
           }
         }
       },
@@ -14276,7 +14689,12 @@
           "type": "string[]",
           "required": false,
           "default": "[]",
-          "platforms": ["vue", "flutter", "ios", "compose"],
+          "platforms": [
+            "vue",
+            "flutter",
+            "ios",
+            "compose"
+          ],
           "description": {
             "en": "Short host lines about how this profile was reached, under the signature: \"This is you\" on the user's own card, \"Shared by X\" for a shared card (P6-11). Empty lines are dropped.",
             "zh": "宿主给的几行来历说明，画在签名下面：点自己的名片时「这是我」，分享来的名片「由 X 推荐」（P6-11）。空行不画。"
@@ -14290,14 +14708,35 @@
         "message",
         "call",
         "video",
-        "edit",
-        "editDescription",
-        "toggleStar",
         "block",
         "remove",
         "extraAction",
-        "primaryAction"
+        "primaryAction",
+        "remarkAndTags",
+        "moments",
+        "permissions",
+        "back"
       ],
+      "eventPlatforms": {
+        "back": [
+          "ios",
+          "compose"
+        ],
+        "remarkAndTags": [
+          "vue",
+          "flutter",
+          "ios",
+          "compose"
+        ],
+        "moments": [
+          "vue",
+          "flutter"
+        ],
+        "permissions": [
+          "vue",
+          "flutter"
+        ]
+      },
       "platforms": {
         "vue": {
           "package": "@flareim/design-vue",
@@ -14314,23 +14753,6 @@
         "compose": {
           "package": "com.flare.im:im-ui-compose",
           "symbol": "ContactDetail"
-        }
-      },
-      "platformAliases": {
-        "flutter": {
-          "events": {
-            "edit": "onEditRemark"
-          }
-        },
-        "ios": {
-          "events": {
-            "edit": "onEditRemark"
-          }
-        },
-        "compose": {
-          "events": {
-            "edit": "onEditRemark"
-          }
         }
       },
       "accessibility": {
@@ -14402,9 +14824,40 @@
           "name": "inviteCode",
           "type": "string",
           "required": false,
+          "platforms": ["vue", "flutter", "ios"],
           "description": {
-            "en": "Group invite code to share.",
-            "zh": "可分享的群邀请码。"
+            "en": "Short group invite code to display and copy, even when no QR code is available.",
+            "zh": "供展示和复制的群邀请码。没有二维码时仍可复制。"
+          }
+        },
+        {
+          "name": "inviteUrl",
+          "type": "string",
+          "required": false,
+          "platforms": ["vue", "ios"],
+          "description": {
+            "en": "Group invite link encoded in the QR code.",
+            "zh": "用于生成二维码的群邀请链接。"
+          }
+        },
+        {
+          "name": "inviteQrPayload",
+          "type": "string",
+          "required": false,
+          "platforms": ["flutter"],
+          "description": {
+            "en": "Payload for the group invite QR code.",
+            "zh": "用于生成群邀请二维码的内容。"
+          }
+        },
+        {
+          "name": "invite",
+          "type": "FlareGroupInvite",
+          "required": false,
+          "platforms": ["compose"],
+          "description": {
+            "en": "The group invite contains the short `code` to display and copy and an optional `qrPayload` for the QR code.",
+            "zh": "群邀请信息包含供展示和复制的短码 `code`，以及用于生成二维码的可选内容 `qrPayload`。"
           }
         },
         {
@@ -14434,8 +14887,7 @@
           "type": "view",
           "platforms": [
             "flutter",
-            "ios",
-            "compose"
+            "ios"
           ],
           "description": {
             "en": "Content drawn after the message and leave buttons, e.g. a report entry. Vue uses the `footer` slot.",
@@ -14478,6 +14930,7 @@
         "inviteMembers",
         "leave",
         "searchMembers",
+        "searchHistory",
         "extraAction",
         "requestFriend"
       ],
@@ -14537,6 +14990,23 @@
           "ios",
           "compose"
         ]
+      },
+      "platformAliases": {
+        "ios": {
+          "events": {
+            "searchHistory": "onSearch"
+          }
+        }
+      },
+      "slotPlatforms": {
+        "footer": [
+          "vue",
+          "flutter",
+          "ios"
+        ]
+      },
+      "slotReasons": {
+        "footer": "Not built on Compose. Host actions go in extraActions, drawn before the leave row, and host content goes in afterInfo; the Android reference app needs neither a slot under the leave row."
       }
     },
     {
@@ -14907,6 +15377,140 @@
       }
     },
     {
+      "name": "ProfileOverview",
+      "category": "Profile",
+      "summary": {
+        "en": "Profile overview — the viewer's own profile in the wide 我 pane: avatar, name, account, 编辑资料 and the 签名 row.",
+        "zh": "个人资料概览 —— 宽屏「我」页右栏里本人的资料：头像、名字、账号、编辑资料键与签名行。"
+      },
+      "dataSource": {
+        "en": "the signed-in user's profile, passed in by you",
+        "zh": "由你传入的当前登录用户资料"
+      },
+      "props": [
+        {
+          "name": "user",
+          "type": "UserProfile",
+          "required": true,
+          "description": {
+            "en": "The signed-in user.",
+            "zh": "当前登录用户。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [
+        "edit",
+        "signature"
+      ],
+      "eventPlatforms": {
+        "signature": [
+          "flutter"
+        ]
+      },
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareProfileOverview"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareProfileOverview"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "ProfileOverviewView"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "ProfileOverview"
+        }
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": false,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab visits 编辑资料, then the 签名 row",
+          "Enter or Space activates the focused control"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "The name is a heading; 编辑资料 is a button and the 签名 row a button named by its label and value. The avatar is decorative."
+      },
+      "notes": {
+        "en": "A 112 avatar beside the name (24/700), the account and a solid 编辑资料 key; a hairline; then 个人信息 with the 签名 row. The key and the row open the same host-owned editor (`edit`); Flutter reports the row as `onSignature`.",
+        "zh": "112 头像旁是名字（24/700）、账号与实心的「编辑资料」键；一条发丝线；然后是「个人信息」与签名行。键与行打开宿主的同一个编辑器（`edit`）；Flutter 把签名行单独报为 `onSignature`。"
+      }
+    },
+    {
+      "name": "QuickTiles",
+      "category": "Profile",
+      "summary": {
+        "en": "Quick tiles — up to three services side by side, each a 46 tinted icon tile over its label and tag.",
+        "zh": "快捷入口 —— 最多三个服务并排，每个是 46 的着色图标块，下面是名称与标签。"
+      },
+      "dataSource": {
+        "en": "host-owned service entries (SettingsItem)",
+        "zh": "宿主持有的服务入口（SettingsItem）"
+      },
+      "props": [
+        {
+          "name": "items",
+          "type": "SettingsItem[]",
+          "required": true,
+          "description": {
+            "en": "The entries; the first three are drawn. An entry without an icon draws the plugin glyph.",
+            "zh": "入口列表，画前三个；没有图标的入口画 plugin 字形。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [
+        "select"
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareQuickTiles"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareQuickTiles"
+        }
+      },
+      "accessibility": {
+        "role": "group",
+        "labelRequired": false,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Tab visits each tile in order",
+          "Enter or Space selects the focused tile"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "Each tile is a button named by its label and tag; the icon tile is decorative."
+      },
+      "notes": {
+        "en": "常用服务 on 我 and 我的常用 in 服务中心. Fewer than three keep a third of the width each; Vue stacks them once large text no longer fits three across.",
+        "zh": "用于「我」的常用服务与服务中心的我的常用。不足三个时每个仍占三分之一宽；Vue 在大字号下放不下三列时改为纵向排列。"
+      }
+    },
+    {
       "name": "ProfileEditor",
       "category": "Profile",
       "summary": {
@@ -15090,6 +15694,69 @@
       "notes": {
         "en": "The 我 page draws the records and settings of flareMePage(menu, labels?, summaries?, locale?) through it (spec/me-page-vectors.json). Row icons outside the registry draw the plugin glyph (spec/icon-fallback-vectors.json), never a question mark. Vue groups match ProfilePanel with one quiet border, lg radius and token spacing, without card shadows. Sections with neither rows nor an explanation are omitted. A footer explanation remains visible without rows, with no empty card. Level-two headings name their groups through unique IDs. The flush surface has no outer margins or border for continuous sheet choices. Use SettingsItem.current for a selected choice, keeping its label aligned with the other options. With multiple nonempty sections, card mode uses two whole-section columns at a 640px content width; narrow panes and flush lists stay in one column. DOM and keyboard order flow down each column. Long row labels balance their lines to reduce orphan characters without truncating the label. Inside Vue Screen detail, avoid a second outer inset, keep sections in one column and use spacing.md between groups. Vue omits a section heading identical to its parent Screen title, retaining the group name through aria-label and preserving row intents.",
         "zh": "「我」页用它画 flareMePage(menu, labels?, summaries?, locale?) 的本人记录和设置（spec/me-page-vectors.json）。行图标不在注册表里时画 plugin 字形（spec/icon-fallback-vectors.json），不画问号。 Vue 分组与 ProfilePanel 共用轻边框、lg 圆角及 token 间距，不叠加卡片阴影；既无设置项也无说明的空分组不绘制；没有设置项时仍保留 footer 说明，不绘制空卡。标题为二级标题，组通过唯一 id 关联标题。flush 表面无外边距或边框，继续用于面板内的连续选择列表；当前选择沿用 SettingsItem.current，与其它选项保持相同文本起点。 card 表面有多个非空分组且组件内容宽度达到 640px 时，按完整分组分两栏；窄栏与 flush 保持单列，DOM 与键盘顺序沿每栏从上到下。长行标题均衡换行，减少孤字，不截断标签。 在 Vue Screen 的 detail 布局中不重复增加外边距，分组保持单列，组间距使用 spacing.md。 Vue 隐去与父 Screen 同名的重复分区标题，通过 aria-label 保留分组名称，行操作意图不变。"
+      }
+    },
+    {
+      "name": "SettingsNotice",
+      "category": "Profile",
+      "summary": {
+        "en": "Settings notice — a page's standing note above its rows: primary text on a bg.secondary band, full bleed.",
+        "zh": "设置说明 —— 页面行列表上方的常驻说明：bg.secondary 底色通栏，主文字色。"
+      },
+      "dataSource": {
+        "en": "product copy passed in by you",
+        "zh": "由你传入的产品文案"
+      },
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "What the page manages or what happens next.",
+            "zh": "这一页管什么，或接下来会发生什么。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareSettingsNotice"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareSettingsNotice"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "FlareSettingsNotice"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "SettingsNotice"
+        }
+      },
+      "accessibility": {
+        "role": "text",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "Read as plain text before the rows."
+      },
+      "notes": {
+        "en": "14/1.55 text with a 9 block and lg inline padding. It stays on the list's loading and empty states too.",
+        "zh": "14/1.55 文字，纵向 9、横向 lg 内边距。列表加载中与为空时同样显示。"
       }
     },
     {
@@ -15885,6 +16552,76 @@
       }
     },
     {
+      "name": "SectionTitle",
+      "category": "Layout",
+      "summary": {
+        "en": "Section title — a group heading over full-bleed rows: section text in the secondary colour, 18 inset, at least 34 high, with an optional trailing link.",
+        "zh": "分组标题 —— 通栏行列表上方的分组标题：section 字号、次要文字色、18 内缩、至少 34 高，末端可放一个链接。"
+      },
+      "dataSource": {
+        "en": "product copy passed in by you",
+        "zh": "由你传入的产品文案"
+      },
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "The heading, for example 常用服务 or a contact letter.",
+            "zh": "标题文字，例如「常用服务」或通讯录字母。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [],
+      "slots": [
+        "default"
+      ],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareSectionTitle"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareSectionTitle"
+        }
+      },
+      "platformAliases": {
+        "flutter": {
+          "props": {
+            "title": [
+              "text"
+            ],
+            "default": [
+              "trailing"
+            ]
+          }
+        }
+      },
+      "accessibility": {
+        "role": "heading",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "Announced as a heading; a trailing link is its own control."
+      },
+      "notes": {
+        "en": "8 above and 5 below the text. The default slot (Flutter `trailing`) sits at the end. The iOS and Compose kits draw the same heading inside their lists and settings pages but do not export it.",
+        "zh": "文字上 8、下 5。默认插槽（Flutter 为 `trailing`）放在末端。iOS 与 Compose kit 在列表与设置页内部画同样的标题，但不导出。"
+      }
+    },
+    {
       "name": "GroupCallView",
       "category": "Call",
       "summary": {
@@ -16412,13 +17149,15 @@
       },
       "props": [
         {
-          "name": "count",
-          "type": "number",
+          "name": "label",
+          "type": "string",
           "required": false,
-          "default": "0",
+          "platforms": [
+            "flutter"
+          ],
           "description": {
-            "zh": "未读消息数，0 时显示通用新消息文案",
-            "en": "Unread message count; 0 shows the generic new-messages label"
+            "zh": "覆盖默认文案「以下是新消息」",
+            "en": "Overrides the default label (以下是新消息)"
           }
         }
       ],
@@ -16574,8 +17313,8 @@
       "name": "GroupMemberGrid",
       "category": "Group",
       "summary": {
-        "zh": "群成员网格 —— 头像网格 + 群主/管理员角标 + 加成员。",
-        "en": "Group member grid — avatars + owner/admin badges + add."
+        "zh": "群成员 —— 一行成员头像 + 加成员。",
+        "en": "Group members — one line of member avatars + add."
       },
       "dataSource": {
         "zh": "由你传入",
@@ -16592,25 +17331,6 @@
           }
         },
         {
-          "name": "ownerId",
-          "type": "string",
-          "required": false,
-          "description": {
-            "zh": "群主用户 ID，用于标注群主角色",
-            "en": "Owner user id, used to tag the owner role"
-          }
-        },
-        {
-          "name": "adminIds",
-          "type": "string[]",
-          "required": false,
-          "default": "[]",
-          "description": {
-            "zh": "管理员用户 ID 列表",
-            "en": "Admin user id list"
-          }
-        },
-        {
           "name": "showAdd",
           "type": "boolean",
           "required": false,
@@ -16618,16 +17338,6 @@
           "description": {
             "zh": "是否显示添加成员格子",
             "en": "Whether to show the add-member cell"
-          }
-        },
-        {
-          "name": "columns",
-          "type": "number",
-          "required": false,
-          "default": "5",
-          "description": {
-            "zh": "网格列数",
-            "en": "Number of grid columns"
           }
         },
         {
@@ -17940,7 +18650,12 @@
           "description": {
             "zh": "吸顶模式，滚动时固定在滚动区顶部",
             "en": "Sticky mode, pinned to the top of the scroll area"
-          }
+          },
+          "platforms": [
+            "vue",
+            "flutter",
+            "ios"
+          ]
         }
       ],
       "states": [],
@@ -23693,7 +24408,11 @@
           "description": {
             "zh": "是否已赞(切换文案)。",
             "en": "Whether liked (toggles the label)."
-          }
+          },
+          "platforms": [
+            "vue",
+            "flutter"
+          ]
         },
         {
           "name": "canLike",
@@ -23767,6 +24486,16 @@
       "notes": {
         "en": "Like, Comment, then Delete (canDelete, the viewer's own moment) or Report (canReport) in the same slot. A divider sits only between two drawn actions. Vue `canLike` / `canComment` take an action out of the group; Flutter draws an action without its callback disabled instead.",
         "zh": "赞、评论，然后在同一位置放删除（canDelete，自己的动态）或举报（canReport）。只有两个都画出的操作之间才有分隔线。Vue 的 `canLike` / `canComment` 把一项从组里去掉；Flutter 则把没有回调的一项画成禁用。"
+      },
+      "eventPlatforms": {
+        "like": [
+          "vue",
+          "flutter"
+        ],
+        "comment": [
+          "vue",
+          "flutter"
+        ]
       }
     },
     {
@@ -24203,8 +24932,8 @@
         "screenReaderSemantics": "Expose localized name, role, value/state, availability, and progress. Decorative imagery is hidden."
       },
       "notes": {
-        "en": "Vue: `click` carries the native MouseEvent, so `@click.stop` works on a table-row action. `warning` writes the tone's text colour on a 6% tint (the Tag recipe); the native kits do not have the warning variant, circle, dashed or type yet (registered as an enum exception in spec/validate.mjs).",
-        "zh": "Vue：`click` 携带原生 MouseEvent，表格行内按钮可用 `@click.stop`。`warning` 用警示文字色配 6% 浅底（同 Tag）；原生三端尚无 warning 变体、circle、dashed、type（已在 spec/validate.mjs 登记为枚举例外）。"
+        "en": "Vue: `click` carries the native MouseEvent, so `@click.stop` works on a table-row action. `warning` writes the tone's text colour on a 6% tint (the Tag recipe); the native kits do not have the warning variant, circle, dashed or type yet (registered as an enum exception in spec/validate.mjs). AuthShell uses a full-width primary action starting at 50, a tinted disabled state and a visible action label during progress.",
+        "zh": "Vue：`click` 携带原生 MouseEvent，表格行内按钮可用 `@click.stop`。`warning` 用警示文字色配 6% 浅底（同 Tag）；原生三端尚无 warning 变体、circle、dashed、type（已在 spec/validate.mjs 登记为枚举例外）。 在 AuthShell 中，主操作从 50 高起，禁用使用淡品牌色，提交中同时显示动作和进度。"
       }
     },
     {
@@ -24378,8 +25107,8 @@
           "type": "boolean",
           "required": false,
           "description": {
-            "zh": "必填星号。",
-            "en": "Required mark."
+            "zh": "声明必填。在认证表单内只提供必填语义，其他页面沿用星号。",
+            "en": "Indicates a required input. AuthShell conveys the requirement to assistive technology and omits the visible asterisk."
           }
         },
         {
@@ -24466,6 +25195,17 @@
           "description": {
             "en": "Validation tone of the hint; an error is `error`, which replaces the hint.",
             "zh": "提示的校验色；错误用 `error`，会替换提示。"
+          }
+        },
+        {
+          "name": "optionalLabel",
+          "type": "string",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "zh": "紧邻非必填字段标签的本地化选填标记。",
+            "en": "Localized optional marker beside the label of an optional input."
           }
         }
       ],
@@ -26124,6 +26864,93 @@
       }
     },
     {
+      "name": "IconTile",
+      "category": "DataDisplay",
+      "summary": {
+        "en": "Icon tile — a registry icon on a rounded tile of its tone: a row's leading tile or a quick tile.",
+        "zh": "图标块 —— 注册表图标放在对应色调的圆角块上：行首图标块或快捷入口图标块。"
+      },
+      "dataSource": {
+        "en": "an icon name passed in by you; the tone follows the icon",
+        "zh": "由你传入的图标名；色调随图标而定"
+      },
+      "props": [
+        {
+          "name": "icon",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "A semantic name from the icon registry; an unknown name draws the plugin glyph.",
+            "zh": "图标注册表里的语义名；不认识的名字画 plugin 字形。"
+          }
+        },
+        {
+          "name": "size",
+          "type": "'row' | 'quick'",
+          "required": false,
+          "default": "row",
+          "description": {
+            "en": "`row`: 35 tile, radius lg, 20 glyph. `quick`: 46 tile, radius xl, 24 glyph. Flutter and Compose take the side length; iOS also has `action` for the ＋ panel.",
+            "zh": "`row`：35 方块、lg 圆角、20 图标。`quick`：46 方块、xl 圆角、24 图标。Flutter 与 Compose 传边长；iOS 另有 ＋ 面板用的 `action`。"
+          }
+        },
+        {
+          "name": "tone",
+          "type": "TileTone",
+          "required": false,
+          "platforms": [
+            "flutter",
+            "ios",
+            "compose"
+          ],
+          "description": {
+            "en": "Overrides the tone; by default it is `flareTileTone(icon)`.",
+            "zh": "指定色调；默认取 `flareTileTone(icon)`。"
+          }
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "events": [],
+      "platforms": {
+        "vue": {
+          "package": "@flareim/design-vue",
+          "symbol": "FlareIconTile"
+        },
+        "flutter": {
+          "package": "flare_im_design",
+          "symbol": "FlareIconTile"
+        },
+        "ios": {
+          "package": "FlareIMUI",
+          "symbol": "FlareIconTile"
+        },
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "FlareIconTile"
+        }
+      },
+      "accessibility": {
+        "role": "img",
+        "labelRequired": false,
+        "focusable": "none",
+        "keyboardBehavior": [],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "No motion.",
+        "screenReaderSemantics": "Decorative and hidden from assistive technology; the row or tile around it carries the name."
+      },
+      "notes": {
+        "en": "The tone rule is shared: money and people green, adding and checking blue, labels and files amber, dates orange, gifts and places red, anything else violet. Colours come from the `tile.<tone>.background` / `tile.<tone>.foreground` tokens. Vue exports the rule as `flareTileTone(icon)`.",
+        "zh": "色调规则四端一致：钱与人绿色，添加与核对蓝色，标签与文件琥珀色，日期橙色，礼物与地点红色，其余紫色。颜色取 `tile.<tone>.background` / `tile.<tone>.foreground` 令牌。Vue 以 `flareTileTone(icon)` 导出这条规则。"
+      }
+    },
+    {
       "name": "ConfigProvider",
       "category": "General",
       "summary": {
@@ -27047,7 +27874,6 @@
           },
           "platforms": [
             "vue",
-            "ios",
             "compose"
           ]
         }
@@ -27064,7 +27890,8 @@
         "open",
         "viewAll",
         "cancel",
-        "lookup"
+        "lookup",
+        "idle"
       ],
       "platforms": {
         "vue": {
@@ -27106,8 +27933,8 @@
         "idle"
       ],
       "notes": {
-        "en": "Vue, iOS and Compose show the search bar's Cancel beside the field when the host provides a cancel handler. The Vue `idle` slot replaces the idle line and receives `search(term)` to search and focus the field, plus `focusField()` for an action that removes the focused control. Put [RecentSearches](/en/components/recent-searches) here and apply `v-if` to the slot template itself. A result group with `hasMore` draws a more row without a count. When its kind matches a type ID, Vue selects that type and reports `viewAll`. The native panels report `onViewAll`; the host can remount with the new `criteria.filterId` or open its own list. Vue, iOS and Compose show `snapshot.warning` above partial results with a retry action. Give the page layout a height in a sheet or dialog, for example by filling the modal or wrapping the panel in a box with a height.",
-        "zh": "Vue、iOS 和 Compose 在宿主提供取消回调时，在搜索框旁显示「取消」。Vue 的 `idle` 插槽替换空闲提示，提供 `search(term)` 立即搜索并聚焦输入框，以及 `focusField()`，供移除当前焦点控件的动作调用。将 [RecentSearches](/components/recent-searches) 放入该插槽，`v-if` 写在插槽模板上。结果带 `hasMore` 时显示不带数量的查看更多行。分组与筛选 ID 对应时，Vue 切换到该筛选并上报 `viewAll`。原生面板上报 `onViewAll`，宿主可以用新的 `criteria.filterId` 重建面板，或打开自己的列表。Vue、iOS 和 Compose 在部分结果上方显示 `snapshot.warning`，并提供重试。整页布局放在弹层时需要高度，例如填满弹层，或套有高度的容器。"
+        "en": "Vue, iOS and Compose show the search bar's Cancel beside the field when the host provides a cancel handler. The Vue `idle` slot replaces the idle line and receives `search(term)` to search and focus the field, plus `focusField()` for an action that removes the focused control. Put the empty-query state here (recent conversations and quick access, laid out by `flareLayoutGlobalSearch`, spec/global-search-layout-vectors.json) and apply `v-if` to the slot template itself. A result group with `hasMore` draws a more row without a count. When its kind matches a type ID, Vue selects that type and reports `viewAll`. The native panels report `onViewAll`; the host can remount with the new `criteria.filterId` or open its own list. Vue, iOS and Compose show `snapshot.warning` above partial results with a retry action. Give the page layout a height in a sheet or dialog, for example by filling the modal or wrapping the panel in a box with a height.",
+        "zh": "Vue、iOS 和 Compose 在宿主提供取消回调时，在搜索框旁显示「取消」。Vue 的 `idle` 插槽替换空闲提示，提供 `search(term)` 立即搜索并聚焦输入框，以及 `focusField()`，供移除当前焦点控件的动作调用。把查询为空时的内容（最近会话与快捷访问，由 `flareLayoutGlobalSearch` 排布，spec/global-search-layout-vectors.json）放入该插槽，`v-if` 写在插槽模板上。结果带 `hasMore` 时显示不带数量的查看更多行。分组与筛选 ID 对应时，Vue 切换到该筛选并上报 `viewAll`。原生面板上报 `onViewAll`，宿主可以用新的 `criteria.filterId` 重建面板，或打开自己的列表。Vue、iOS 和 Compose 在部分结果上方显示 `snapshot.warning`，并提供重试。整页布局放在弹层时需要高度，例如填满弹层，或套有高度的容器。"
       },
       "slotPlatforms": {
         "idle": [
@@ -27115,7 +27942,7 @@
         ]
       },
       "slotReasons": {
-        "idle": "The native panels draw the idle line themselves and have no recent-search list yet (RecentSearches is Vue only in 1.0.0); the slot arrives on a platform together with that list, not before it has anything to hold."
+        "idle": "Native global search pages lay out the empty-query state (recent conversations and quick access) outside this panel, so the native panels draw only the idle line."
       },
       "eventPlatforms": {
         "cancel": [
@@ -27125,76 +27952,170 @@
         ],
         "lookup": [
           "vue"
-        ]
+        ],
+        "idle": ["vue"]
       }
     },
     {
-      "name": "RecentSearches",
-      "category": "Navigation",
+      "name": "GlobalSearchOverlay",
+      "category": "Overlay",
       "summary": {
-        "en": "Recent searches — the terms used last, one tap from searching again, with one way to forget them all.",
-        "zh": "最近搜索 —— 最近用过的搜索词，点一下再搜一次；一处清除全部。"
+        "en": "Global search overlay — the wide-window search panel anchored beside the navigation rail; an outside tap closes it without dimming the workspace.",
+        "zh": "全局搜索浮层 —— 宽窗口里贴着导航栏的搜索面板；点外面关闭，不压暗工作区。"
       },
       "dataSource": {
-        "en": "host-owned list (per signed-in user, in the host's storage); `flareRememberSearch` is the shared rule for keeping it",
-        "zh": "宿主持有的列表（按登录用户、存在宿主自己的存储里）；`flareRememberSearch` 是四端共用的记录规则"
+        "en": "the host's search content",
+        "zh": "宿主的搜索内容"
       },
-      "states": [
-        "default",
-        "empty"
-      ],
-      "events": [
-        "pick",
-        "clear"
-      ],
       "props": [
-        {
-          "name": "items",
-          "type": "string[]",
-          "required": true,
-          "description": {
-            "en": "Terms, newest first. With none the component draws nothing, so the page's idle line shows instead.",
-            "zh": "搜索词，最新的在前。为空时不渲染任何东西，页面的空闲提示照常显示。"
-          }
-        },
         {
           "name": "title",
           "type": "string",
+          "required": true,
           "description": {
-            "en": "Section heading; defaults to the kit's \"Recent searches\".",
-            "zh": "分节标题；默认用组件库的「最近搜索」。"
-          }
-        },
-        {
-          "name": "clearText",
-          "type": "string",
-          "description": {
-            "en": "The clear key's words; defaults to the kit's \"Clear\".",
-            "zh": "清除键的文案；默认用组件库的「清除」。"
+            "en": "The overlay's accessible name.",
+            "zh": "浮层的无障碍名称。"
           }
         }
       ],
-      "notes": {
-        "en": "A part of a search page's idle state: put it in [SearchPanel](/en/components/search-panel)'s `idle` slot and pass `search` to `pick`. Vue only in 1.0.0: the native search panels have no idle slot yet.",
-        "zh": "搜索页空闲态的一部分：放进 [SearchPanel](/components/search-panel) 的 `idle` 插槽，把 `search` 接到 `pick`。1.0.0 仅 Vue：原生搜索面板还没有空闲态插槽。"
-      },
+      "states": [
+        "open"
+      ],
+      "events": [
+        "closing",
+        "close"
+      ],
+      "slots": [
+        "content"
+      ],
       "platforms": {
-        "vue": {
-          "package": "@flareim/design-vue",
-          "symbol": "FlareRecentSearches"
-        },
-        "flutter": {
-          "package": "flare_im_design",
-          "symbol": "FlareRecentSearches"
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "GlobalSearchOverlay"
         }
       },
       "accessibility": {
-        "role": "group",
+        "role": "dialog",
         "labelRequired": true,
         "focusable": "descendants",
         "keyboardBehavior": [
-          "Tab visits the clear key, then each term in order",
-          "Enter or Space on a term searches for it"
+          "Escape closes the overlay"
+        ],
+        "touchTarget": {
+          "minWidth": 48,
+          "minHeight": 48,
+          "unit": "logicalPx",
+          "appliesTo": "interactiveTargets"
+        },
+        "reducedMotionBehavior": "The panel appears without motion.",
+        "screenReaderSemantics": "A dialog named by title; content outside it is not announced while it is open."
+      },
+      "notes": {
+        "en": "`closing` fires when the close starts (drop in-flight work), `close` when it has finished. Vue presents SearchPanel in a Modal (`placement=\"start\"`, layout `palette`), iOS with the `flareSearchPalette` modifier.",
+        "zh": "`closing` 在开始关闭时触发（丢弃进行中的请求），`close` 在关闭完成后触发。Vue 用 Modal（`placement=\"start\"`、`palette` 版式）放 SearchPanel，iOS 用 `flareSearchPalette` 修饰符。"
+      }
+    },
+    {
+      "name": "GlobalSearchPanel",
+      "category": "Overlay",
+      "summary": {
+        "en": "Global search panel — the controlled global search page: the field, the filter tabs, then the recent conversations and quick access when the query is empty, or the results.",
+        "zh": "全局搜索面板 —— 受控的全局搜索页：输入框、筛选标签，查询为空时是最近会话与快捷入口，否则是结果。"
+      },
+      "dataSource": {
+        "en": "host-owned text, local and remote snapshots and inbox order",
+        "zh": "宿主持有的文字、本地与远端快照、收件箱顺序"
+      },
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "The query text (Compose `TextFieldValue`, so an IME draft is not searched).",
+            "zh": "查询文字（Compose 为 `TextFieldValue`，输入法草稿不触发搜索）。"
+          }
+        },
+        {
+          "name": "snapshot",
+          "type": "SearchSnapshot",
+          "required": true,
+          "description": {
+            "en": "The results to show.",
+            "zh": "要显示的结果。"
+          }
+        },
+        {
+          "name": "filters",
+          "type": "Record<string,string>",
+          "required": true,
+          "description": {
+            "en": "Filter tab id to label.",
+            "zh": "筛选标签 id 到名称。"
+          }
+        },
+        {
+          "name": "recentConversations",
+          "type": "ConversationRowModel[]",
+          "required": true,
+          "description": {
+            "en": "The inbox in order, for the empty-query state.",
+            "zh": "按收件箱顺序的会话，用于查询为空时。"
+          }
+        },
+        {
+          "name": "directory",
+          "type": "SearchSnapshot?",
+          "required": true,
+          "description": {
+            "en": "Directory matches appended to local results on explicit request.",
+            "zh": "用户主动查找后追加在本地结果下方的目录结果。"
+          }
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "Wide-window layout: the first row is selected and arrow keys move the selection.",
+            "zh": "宽窗口版式：默认选中第一行，方向键移动选择。"
+          }
+        },
+        {
+          "name": "autofocus",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": {
+            "en": "Focus the field when the panel opens.",
+            "zh": "打开时聚焦输入框。"
+          }
+        }
+      ],
+      "states": [
+        "idle",
+        "loading",
+        "results",
+        "empty"
+      ],
+      "events": [
+        "valueChange",
+        "filter",
+        "action"
+      ],
+      "platforms": {
+        "compose": {
+          "package": "com.flare.im:im-ui-compose",
+          "symbol": "GlobalSearchPanel"
+        }
+      },
+      "accessibility": {
+        "role": "search",
+        "labelRequired": true,
+        "focusable": "descendants",
+        "keyboardBehavior": [
+          "Up and Down move the selection",
+          "Enter opens the selected row"
         ],
         "touchTarget": {
           "minWidth": 48,
@@ -27203,7 +28124,11 @@
           "appliesTo": "interactiveTargets"
         },
         "reducedMotionBehavior": "No motion.",
-        "screenReaderSemantics": "A section named by its heading; the terms are a list of full-width buttons named by the term (the clock glyph is decorative); the clear key is named \"Clear recent searches\"."
+        "screenReaderSemantics": "The field is a search field; each row is a button named by its title."
+      },
+      "notes": {
+        "en": "Vue, Flutter and iOS draw global search with SearchPanel's global layout (`flareLayoutGlobalSearch`, spec/global-search-layout-vectors.json). Keep the panel in a SaveableStateProvider while a result is open so its scroll position survives.",
+        "zh": "Vue、Flutter 与 iOS 用 SearchPanel 的全局版式（`flareLayoutGlobalSearch`，spec/global-search-layout-vectors.json）画全局搜索。打开结果期间把面板放在 SaveableStateProvider 里，保留滚动位置。"
       }
     },
     {
@@ -30340,16 +31265,16 @@
         "screenReaderSemantics": "Expose the title as the region name (heading), the back button with an accessible name, and the body as scrollable content."
       },
       "notes": {
-        "en": "All four Kits share the optional content column; the default remains unconstrained. Header and body use the same available-container width while the surface background fills the pane. Generic focused headers use 12 horizontal/8 vertical insets, a 48-unit inner minimum,48-unit back target, 8 gap and 24 bold title. Platform safe areas remain native. Actions/footer and navigation are composition, not business logic. Vue detail aligns header, body and footer on a leading reading column using screenReadingWidth and spacing tokens. SettingsList and ProfileEditor consume an internal context to avoid repeated insets. Switching layouts preserves body instances; nested Screens reset context. The host controls back navigation and phones keep page.",
-        "zh": "四套 Kit 共用可选内容栏，默认不限制宽度。页头与正文使用同一可用容器宽度，表面背景仍铺满区域。通用聚焦页头使用横向12／纵向8边距、内部至少48、返回键48触控区、8间距和24加粗标题。平台安全区保留原生适配；actions／footer 与导航属于组合，不包含业务规则。 Vue 的 detail 布局统一标题、正文和页脚的边界，阅读栏宽度继续使用 screenReadingWidth，间距继续使用 spacing tokens。SettingsList、ProfileEditor 等通过内部上下文避免重复内边距；布局切换不重新挂载正文，嵌套 Screen 会重置上下文。宿主自行控制返回键，手机继续使用 page。"
+        "en": "All four Kits share the optional content column; the default remains unconstrained. Header and body use the same available-container width while the surface background fills the pane. Sub-page headers are 56 high on phones and 60 on desktop, with an 18 leading inset, a 44 back target, a 17/600 title (19/600 on desktop) and a 1px border.primary bottom line. Platform safe areas remain native. Actions/footer and navigation are composition, not business logic. The detail layout centres header, body and footer on one reading column of layout.readableWidth (740) on a white surface. SettingsList and ProfileEditor consume an internal context to avoid repeated insets. Switching layouts preserves body instances; nested Screens reset context. The host controls back navigation and phones keep page.",
+        "zh": "四套 Kit 共用可选内容栏，默认不限制宽度。页头与正文使用同一可用容器宽度，表面背景仍铺满区域。子页页头手机高 56、桌面高 60，左边距 18，返回键 44 触控区，标题 17/600（桌面 19/600），底部一条 border.primary 发丝线。平台安全区保留原生适配；actions／footer 与导航属于组合，不包含业务规则。 detail 布局把标题、正文和页脚居中放在同一阅读栏里，宽度为 layout.readableWidth（740），白色表面。SettingsList、ProfileEditor 等通过内部上下文避免重复内边距；布局切换不重新挂载正文，嵌套 Screen 会重置上下文。宿主自行控制返回键，手机继续使用 page。"
       }
     },
     {
       "name": "AuthShell",
       "category": "Layout",
       "summary": {
-        "en": "Sign-in scaffold — the brand panel beside the form on wide windows, the brand above the form on narrow ones, an optional back key and the page heading; the host's sign-in or sign-up form goes in the body.",
-        "zh": "登录页骨架 —— 宽窗口时品牌面板在表单旁，窄窗口时品牌在表单上方，可选返回键与页面标题；宿主的登录或注册表单放在正文里。"
+        "zh": "登录和注册共用一个可滚动表单。宽窗左侧展示品牌与对话气泡，窄窗将标识放在任务标题上方。",
+        "en": "One scrollable task for sign-in or registration. A wide window pairs the form with a brand story and conversation bubbles. Narrow windows place the logo above the task."
       },
       "dataSource": {
         "en": "passed in by you (localized copy); the form and its validation are the host's",
@@ -30395,8 +31320,8 @@
           "name": "headline",
           "type": "string",
           "description": {
-            "en": "Headline of the brand panel; wide windows only.",
-            "zh": "品牌面板的大标题；只在宽窗口显示。"
+            "zh": "宽窗品牌标题。用换行分隔首行与强调色的第二行。",
+            "en": "Wide brand headline. A newline separates the opening line from the accented reply."
           }
         },
         {
@@ -30429,6 +31354,14 @@
           "description": {
             "en": "Optional product or account-entry note after the form; scrolls with the form on phones.",
             "zh": "表单后的产品或账号说明；手机上随表单滚动。"
+          }
+        },
+        {
+          "name": "registering",
+          "type": "boolean",
+          "description": {
+            "zh": "创建账号时收紧字段间距。标题、表单和提交动作由宿主切换。",
+            "en": "Use tighter spacing for registration. The host changes the heading, fields and submit action."
           }
         }
       ],
@@ -30473,8 +31406,53 @@
         "screenReaderSemantics": "The title is the task heading and names the form region; backLabel names the back action. The active layout exposes its product name; decorative artwork is hidden from assistive technology."
       },
       "notes": {
-        "en": "The layout follows the shell's own width: at `appShellCompactMinWidth` (900) and wider the brand panel sits beside the form; below it the brand lockup moves above the heading and the headline and description are not drawn. Vue passes the form in the default slot, Flutter as `child`, SwiftUI and Compose as `content`. The kit owns the composition and the heading hierarchy only; fields, validation and submission stay in the app. Product composition and shared metrics are specified in docs/auth-product-experience.md. Vue additionally supports utility and footer slots.",
-        "zh": "布局按骨架自身宽度切换：`appShellCompactMinWidth`（900）及以上品牌面板在表单旁；以下品牌标识移到标题上方，不画大标题与说明。表单在 Vue 走默认插槽，Flutter 走 `child`，SwiftUI 与 Compose 走 `content`。组件库只负责版式与标题层级；字段、校验与提交留在应用里。 品牌构图与跨端尺寸见 docs/auth-product-experience.md；Vue 额外提供 utility 与 footer 插槽。"
+        "zh": "按可用尺寸和字号布局。常规字号下从 900 起按 44% 和 56% 分栏，表单最大宽度 420。短窗依次隐藏插画和品牌说明。四端的认证外壳为内部表单提供专用外观，详见 docs/auth-product-experience.md。宿主负责公开策略、校验、提交及会话。",
+        "en": "At standard text size the shell splits 44% and 56% from 900, with a 420 form cap. Short windows hide the illustration first, then the story. All kits scope the control appearance to this shell as documented in docs/auth-product-experience.md. Hosts supply policy, validation, submission and session handling."
+      },
+      "slots": [
+        "default",
+        "notice",
+        "utility",
+        "footer"
+      ],
+      "slotPlatforms": {
+        "utility": [
+          "vue"
+        ],
+        "footer": [
+          "vue",
+          "compose"
+        ]
+      },
+      "slotReasons": {
+        "utility": "Vue hosts may add a language control before the task. Native hosts place utilities in their own content.",
+        "footer": "Flutter and SwiftUI provide a text footer. The host places its interactive action in the form content."
+      },
+      "platformAliases": {
+        "flutter": {
+          "slots": {
+            "default": [
+              "child"
+            ]
+          }
+        },
+        "ios": {
+          "slots": {
+            "default": [
+              "content"
+            ]
+          }
+        },
+        "compose": {
+          "slots": {
+            "default": [
+              "content"
+            ],
+            "footer": [
+              "switchAction"
+            ]
+          }
+        }
       }
     },
     {
@@ -30978,8 +31956,8 @@
       "name": "ActionMenu",
       "category": "Overlay",
       "summary": {
-        "en": "A small menu of actions: the new, more and context menus of an IM app, drawn from the shared action descriptor. Anchored to its trigger or the pointer on pointer devices and a bottom sheet on phones (Vue, Flutter); the system pull-down menu on iOS and the anchored dropdown on Android.",
-        "zh": "一组操作的小菜单：IM 应用的新建、更多与右键菜单，按共享的操作描述绘制。指针设备上锚定在触发器或指针位置，手机上是底部面板（Vue、Flutter）；iOS 为系统下拉菜单，Android 为锚定下拉菜单。"
+        "en": "A small menu of actions drawn from the shared action descriptor. Vue and Flutter support anchored menus and phone sheets. The quick menu opens below the phone button or beside the desktop rail.",
+        "zh": "按共享操作描述绘制的小菜单。Vue 与 Flutter 支持锚定菜单和手机底部面板。快捷菜单从手机按钮下方或桌面侧栏旁展开。"
       },
       "dataSource": {
         "en": "FlareActionItem[] built by the host or by a kit composite (row, header and message menus); the component reports the selected id.",
@@ -31073,6 +32051,18 @@
           "description": {
             "en": "auto: a bottom sheet on phone form factors (platform capability bottomSheet) and an anchored menu elsewhere.",
             "zh": "auto：手机形态（平台能力 bottomSheet）为底部面板，其它为锚定菜单。"
+          }
+        },
+        {
+          "name": "quick",
+          "type": "boolean",
+          "default": "false",
+          "platforms": [
+            "vue"
+          ],
+          "description": {
+            "en": "Anchor the quick menu below the trigger or beside the rail with right-start. Tap the trigger then a row, or slide 10px from the trigger to start tracking. Releasing outside or cancelling closes it without selecting.",
+            "zh": "快捷菜单在按钮下方展开，right-start 时从侧栏向内容区展开。可轻点按钮再点操作，或从按钮按住滑动 10 px 后滑选。移出松手或系统取消时只收起菜单。"
           }
         },
         {
@@ -31527,7 +32517,10 @@
           "name": "product",
           "type": "string",
           "required": true,
-          "platforms": ["vue", "compose"],
+          "platforms": [
+            "vue",
+            "compose"
+          ],
           "description": {
             "en": "The app's name, under the logo while waiting.",
             "zh": "应用名，等待时画在标志下面。"
@@ -31537,7 +32530,9 @@
           "name": "status",
           "type": "string",
           "required": true,
-          "platforms": ["compose"],
+          "platforms": [
+            "compose"
+          ],
           "description": {
             "en": "The waiting line the host chose for the current phase (Compose draws the waiting page only; the error pages are EmptyState).",
             "zh": "宿主按当前阶段给的等待文字（Compose 只画等待页，两个错误页用 EmptyState）。"
@@ -31547,7 +32542,9 @@
           "name": "copy",
           "type": "FlareRestoreCopy",
           "required": true,
-          "platforms": ["vue"],
+          "platforms": [
+            "vue"
+          ],
           "description": {
             "en": "The host's words for each status, signing in again and signing in with another account (strings/app/common.json restore.*); retry is the kit's own word.",
             "zh": "宿主给的各状态文案、「重新登录」和「使用其他账号登录」（strings/app/common.json 的 restore.*）；「重试」用 kit 自己的文案。"
@@ -31557,7 +32554,10 @@
           "name": "description",
           "type": "string",
           "required": false,
-          "platforms": ["vue", "flutter"],
+          "platforms": [
+            "vue",
+            "flutter"
+          ],
           "description": {
             "en": "Why the session ended, under the expiry title when it says more than the title (kicked by another sign-in).",
             "zh": "会话为什么结束，比标题多说了什么时画在失效标题下（如被其他设备顶下线）。"

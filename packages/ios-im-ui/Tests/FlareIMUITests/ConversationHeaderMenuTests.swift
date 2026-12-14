@@ -47,12 +47,12 @@ final class ConversationHeaderMenuTests: XCTestCase {
         ])
         // Groups become sections; `details` has no group, so it stays with `data`.
         XCTAssertEqual(ActionMenuRules.sections(overflow).map { $0.map(\.id) }, [["mute"], ["export", "details"]])
-        XCTAssertEqual(ActionMenuRules.symbol(overflow[0]), "checkmark", "a pressed action is checked")
+        XCTAssertEqual(ActionMenuRules.icon(overflow[0]), "check", "a pressed action is checked")
 
         let add = ConversationHeaderView.regions(resolved, maxPrimary: 3).add
             .map { ConversationHeaderView.menuItem($0, kind: .group, strings: strings) }
         XCTAssertEqual(add.map(\.id), ["addMember", "share"])
-        XCTAssertEqual(add.map { ActionMenuRules.symbol($0) }, ["person.badge.plus", "square.and.arrow.up"])
+        XCTAssertEqual(add.map { ActionMenuRules.icon($0) }, ["person-add", "share"])
         XCTAssertFalse(add.contains(where: \.danger))
     }
 

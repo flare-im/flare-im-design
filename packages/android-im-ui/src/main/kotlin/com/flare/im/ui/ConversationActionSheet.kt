@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -133,6 +133,7 @@ fun ConversationActionSheet(
     deleteText: String? = null,
     emptyText: String? = null,
     onAction: ((String, FlareConversationAction) -> Unit)? = null,
+    anchorInWindow: IntOffset? = null,
     onClose: (() -> Unit)? = null,
 ) {
     val strings = flareStrings()
@@ -165,6 +166,20 @@ fun ConversationActionSheet(
         FlareConversationAction.Delete -> deleteText
     }
 
+    if (anchorInWindow != null) {
+        ActionMenu(
+            expanded = true, anchorInWindow = anchorInWindow, label = conversation.title,
+            items = entries.map { entry ->
+                FlareActionItem(
+                    id = entry.action.name, label = labelFor(entry.action), icon = conversationActionIconName(entry.action),
+                    group = if (entry.danger) "danger" else "manage", danger = entry.danger, enabled = !busy,
+                )
+            },
+            onDismiss = { onClose?.invoke() },
+            onSelect = { id -> onAction?.invoke(conversation.id, FlareConversationAction.valueOf(id)) },
+        )
+        return
+    }
     val inSheet = LocalFlareOverlaySurface.current != null
     Column(
         Modifier.fillMaxWidth()
@@ -203,7 +218,7 @@ fun ConversationActionSheet(
             if (danger.isNotEmpty()) {
                 Spacer(Modifier.size(FlareSizes.spacingSm))
                 ActionGroup(colors) {
-                    HorizontalDivider(color = colors.borderSecondary)
+                    FlareHairline()
                     danger.forEach { ActionRow(it, labelFor(it.action), busy, colors, onAction?.let { cb -> { cb(conversation.id, it.action) } }) }
                 }
             }

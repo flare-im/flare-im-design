@@ -471,7 +471,8 @@ final class LocationComponentsTests: XCTestCase {
         listed.nearbyLoaded([poi("a", 87.5)], for: here)
         let rows = try picker(listed).inspect()
         XCTAssertNoThrow(try rows.find(text: s.locationCurrent), "an unnamed position reads as the current location")
-        XCTAssertNoThrow(try rows.find(text: "Road a · 88m"))
+        XCTAssertNoThrow(try rows.find(text: "Road a"))
+        XCTAssertNoThrow(try rows.find(text: "88m"))
     }
 
     @MainActor

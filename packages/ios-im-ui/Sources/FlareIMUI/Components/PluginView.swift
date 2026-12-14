@@ -262,7 +262,8 @@ public struct PluginView: View {
     }
 
     /// Every action, choice and submit waits while the card or one of its actions is busy; a read-only copy never acts.
-    var locked: Bool { busy || busyActionId != nil || view.readOnly || inlineForm.pending || offline }
+    private var processing: Bool { busy || busyActionId != nil || inlineForm.pending }
+    var locked: Bool { processing || view.readOnly || offline }
 
     /// An action whose form can show in place: every input it draws (block-bound ones left out, R6.1) is known and
     /// none is a password.
@@ -333,7 +334,7 @@ public struct PluginView: View {
         let formTitle = Self.inlineHeading(inlineFormTitle)
         let formDescription = Self.inlineHeading(inlineFormDescription)
         // R1: a page's blocks are 16 apart (a card keeps its tighter rhythm).
-        let content = VStack(alignment: .leading, spacing: embedded ? FlareSizes.spacingLg : FlareSizes.spacingMd) {
+        let content = VStack(alignment: .leading, spacing: special ? 0 : embedded ? FlareSizes.spacingLg : FlareSizes.spacingMd) {
             if !embedded && !special {
                 header(colors)
             } else if !view.available, !view.title.isEmpty {
@@ -352,9 +353,9 @@ public struct PluginView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if special {
-                ResolvedPresentationView(view: view, busy: locked,
+                ResolvedPresentationView(view: view, busy: processing, disabled: offline,
                     onRequest: { id in if let action = view.actions.first(where: { $0.id == id }) { run(action, PluginActionPayload()) } })
-                if view.readOnly, let reason { Text(reason).foregroundColor(colors.textTertiary) }
+                if view.readOnly, let reason { copyCaption(reason, colors) }
             } else if view.available, pageLayout, let result = PluginExperienceRules.resultBlock(view) {
                 resultView(result)
             } else if view.available {
@@ -434,12 +435,7 @@ public struct PluginView: View {
                 ForEach(keys.filter { $0.disabledReason != nil }) { action in
                     PluginCaption(text: action.disabledReason ?? "")
                 }
-                if view.readOnly, let reason {
-                    Text(reason)
-                        .font(.system(size: FlareSizes.fontSizeSm * textScale))
-                        .foregroundColor(colors.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                if view.readOnly, let reason { copyCaption(reason, colors) }
             }
             if showError, inlineAction == nil, let failure {
                 StatusBannerView(text: failure, tone: .danger)
@@ -499,6 +495,13 @@ public struct PluginView: View {
     }
 
     // MARK: Parts
+
+    private func copyCaption(_ reason: String, _ colors: FlareColors) -> some View {
+        Text(reason)
+            .font(.system(size: FlareSizes.fontSizeSm * textScale))
+            .foregroundColor(colors.textTertiary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
     private func header(_ colors: FlareColors) -> some View {
         HStack(spacing: FlareSizes.spacingXs) {

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from "vue";
+import { onBeforeUnmount, ref } from "vue";
 import { FlareInviteCodeField } from "@flareim/design-vue/components";
 import DemoStage from "./DemoStage.vue";
 
@@ -14,21 +14,27 @@ const error = ref("");
 const prefill = ref("");
 const last = ref("尚未预检");
 let timer = null;
+onBeforeUnmount(() => clearTimeout(timer));
 
 function onCheck(normalized) {
-  last.value = `check：${normalized}`;
+  last.value = "正在检查邀请码";
   error.value = "";
   checkResult.value = null;
   checking.value = true;
   clearTimeout(timer);
   timer = setTimeout(() => {
+    if (code.value !== normalized) return;
     checking.value = false;
+    last.value = "预检完成";
     checkResult.value = normalized.endsWith("X")
       ? { valid: false }
       : { valid: true, inviterDisplayName: "A**n" };
   }, 700);
 }
 function onUpdate(next) {
+  clearTimeout(timer);
+  checking.value = false;
+  last.value = "尚未预检";
   code.value = next;
   // A changed code invalidates the previous verdict; the host clears it.
   checkResult.value = null;
@@ -38,8 +44,6 @@ function submitEmpty() {
   error.value = mode.value === "required" && !code.value ? "请输入邀请码后再注册" : "";
 }
 function deepLink() {
-  code.value = "";
-  checkResult.value = null;
   prefill.value = `ab-12cd`;
 }
 function reset() {
@@ -63,6 +67,8 @@ function reset() {
         :checking="checking"
         :check-result="checkResult"
         :error="error"
+        scannable
+        @scan="onUpdate('F8X2M9')"
         @update:model-value="onUpdate"
         @check="onCheck"
       />
@@ -78,7 +84,7 @@ function reset() {
         <button type="button" @click="submitEmpty">模拟提交（必填校验）</button>
         <button type="button" @click="reset">重置</button>
       </div>
-      <p role="status">{{ last }}。以 X 结尾的码会被判无效；本地模拟，不触发 SDK。</p>
+      <p role="status">{{ last }}。以 X 结尾的码无效。扫码和预检均为本地模拟，不启用相机或联网。</p>
     </div>
   </DemoStage>
 </template>

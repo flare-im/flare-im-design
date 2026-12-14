@@ -1,30 +1,27 @@
 /**
- * Message runs, row presentation and date pills (docs/message-surface-and-meta.md C4). Pure rules, tested
- * against spec/message-grouping-vectors.json by all four kits. A run is one sender within five minutes; centered rows
- * (system, recall, delete), a switch between card and the other surfaces, date pills and the unread divider break it.
+ * Row presentation and date labels (docs/message-surface-and-meta.md C4). Pure rules, tested against
+ * spec/message-grouping-vectors.json by all four kits. There are no runs: every message stands alone with its own
+ * avatar, its sender name in groups and a tail on its bubble; centered rows (system, recall, delete) carry none.
  */
 import type { FlareConversationKind } from "./conversation";
 import type { FlareMessageSurface } from "./message-surface";
-
-export type FlareMessageGroupPosition = "single" | "first" | "middle" | "last";
 
 export interface FlareMessageRowPresentation {
   showAvatar: boolean;
   reserveAvatarSpace: boolean;
   showSenderName: boolean;
   avatarPlacement: "leading" | "trailing";
-  /** Draw the bubble tail: a bubble surface ending its run. */
+  /** Draw the bubble tail (the corner next to the avatar): every bubble surface. */
   tail: boolean;
 }
 
 export interface FlareMessageGroupingOptions {
-  timeGapMs?: number;
   showIncomingAvatar?: boolean;
   showSelfAvatar?: boolean;
   showGroupSenderName?: boolean;
 }
 
-/** What grouping reads of a message. A missing time joins its neighbours, as an unsent draft does. */
+/** What the timeline reads of a message to lay out its row. */
 export interface FlareMessageGroupingItem {
   id: string;
   senderId: string;
@@ -32,40 +29,8 @@ export interface FlareMessageGroupingItem {
   surface: FlareMessageSurface;
 }
 
-export const FLARE_MESSAGE_GROUP_GAP_MS = 5 * 60_000;
-
-/** Whether two neighbouring messages share a run (vectors rules.shareGroup). */
-export function messagesShareGroup(
-  previous: FlareMessageGroupingItem | undefined,
-  current: FlareMessageGroupingItem | undefined,
-  timeGapMs = FLARE_MESSAGE_GROUP_GAP_MS,
-): boolean {
-  if (!previous || !current) return false;
-  if (previous.surface === "centered" || current.surface === "centered") return false;
-  if ((previous.surface === "card") !== (current.surface === "card")) return false;
-  const senderId = previous.senderId?.trim();
-  if (!senderId || senderId !== current.senderId?.trim()) return false;
-  return !previous.atMs || !current.atMs || Math.abs(current.atMs - previous.atMs) <= timeGapMs;
-}
-
-export function messageGroupPosition(
-  items: readonly FlareMessageGroupingItem[],
-  index: number,
-  timeGapMs = FLARE_MESSAGE_GROUP_GAP_MS,
-): FlareMessageGroupPosition {
-  const current = items[index];
-  if (!current || current.surface === "centered") return "single";
-  const joinedPrevious = messagesShareGroup(items[index - 1], current, timeGapMs);
-  const joinedNext = messagesShareGroup(current, items[index + 1], timeGapMs);
-  if (!joinedPrevious && !joinedNext) return "single";
-  if (!joinedPrevious) return "first";
-  if (!joinedNext) return "last";
-  return "middle";
-}
-
 export function messageRowPresentation(
   item: { senderId: string; surface?: FlareMessageSurface },
-  position: FlareMessageGroupPosition,
   currentUserId: string,
   conversationKind: FlareConversationKind | undefined,
   options: FlareMessageGroupingOptions = {},
@@ -76,14 +41,13 @@ export function messageRowPresentation(
   if (surface === "centered") {
     return { showAvatar: false, reserveAvatarSpace: false, showSenderName: false, avatarPlacement, tail: false };
   }
-  const edge = position === "single" || position === "first";
-  const avatarOn = self ? Boolean(options.showSelfAvatar) : (options.showIncomingAvatar ?? true);
+  const avatarOn = self ? (options.showSelfAvatar ?? true) : (options.showIncomingAvatar ?? true);
   return {
-    showAvatar: avatarOn && edge,
+    showAvatar: avatarOn,
     reserveAvatarSpace: avatarOn,
-    showSenderName: !self && conversationKind === "group" && (options.showGroupSenderName ?? true) && edge,
+    showSenderName: !self && conversationKind === "group" && (options.showGroupSenderName ?? true),
     avatarPlacement,
-    tail: surface === "bubble" && (position === "single" || position === "last"),
+    tail: surface === "bubble",
   };
 }
 
@@ -92,8 +56,8 @@ export type FlareTimelineDateLabel = "today" | "yesterday" | "monthDay" | "yearM
 
 export type FlareTimelineRow =
   | { kind: "date"; atMs: number; label: FlareTimelineDateLabel }
-  | { kind: "unread"; count: number }
-  | { kind: "message"; index: number; position: FlareMessageGroupPosition; presentation: FlareMessageRowPresentation };
+  | { kind: "unread" }
+  | { kind: "message"; index: number; presentation: FlareMessageRowPresentation };
 
 interface LocalDay { year: number; month: number; day: number }
 
@@ -120,9 +84,8 @@ export function flareTimelineDateLabel(atMs: number, nowMs: number, utcOffsetMin
 }
 
 /**
- * The timeline's rows: a date pill before the first message and at each new local day, the unread divider right
- * before `unreadFromId` (counting the others' messages from it on), and each message with its run position and
- * presentation — a date pill or the divider ends the run before it.
+ * The timeline's rows: a date label before the first message and at each new local day, the unread divider right
+ * before `unreadFromId`, and each message with its presentation.
  */
 export function flareTimelineRows(
   items: readonly FlareMessageGroupingItem[],
@@ -137,30 +100,18 @@ export function flareTimelineRows(
 ): FlareTimelineRow[] {
   const { currentUserId, conversationKind, options = {}, utcOffsetMinutes } = context;
   const nowMs = context.nowMs ?? Date.now();
-  const gap = options.timeGapMs ?? FLARE_MESSAGE_GROUP_GAP_MS;
-  const unreadIndex = context.unreadFromId ? items.findIndex((item) => item.id === context.unreadFromId) : -1;
-  const startsDay: boolean[] = [];
-  let previous: LocalDay | null = null;
-  for (const item of items) {
-    if (!item.atMs) {
-      startsDay.push(false);
-      continue;
-    }
-    const day = localDay(item.atMs, utcOffsetMinutes);
-    startsDay.push(!previous || !sameDay(previous, day));
-    previous = day;
-  }
-  const dividerBefore = (index: number) => index === unreadIndex || startsDay[index] === true;
   const rows: FlareTimelineRow[] = [];
+  let previous: LocalDay | null = null;
   items.forEach((item, index) => {
-    if (startsDay[index]) rows.push({ kind: "date", atMs: item.atMs, label: flareTimelineDateLabel(item.atMs, nowMs, utcOffsetMinutes) });
-    if (index === unreadIndex) {
-      rows.push({ kind: "unread", count: items.slice(index).filter((other) => other.senderId !== currentUserId).length });
+    if (item.atMs) {
+      const day = localDay(item.atMs, utcOffsetMinutes);
+      if (!previous || !sameDay(previous, day)) {
+        rows.push({ kind: "date", atMs: item.atMs, label: flareTimelineDateLabel(item.atMs, nowMs, utcOffsetMinutes) });
+      }
+      previous = day;
     }
-    let position = messageGroupPosition(items, index, gap);
-    if (index > 0 && dividerBefore(index)) position = position === "middle" ? "first" : position === "last" ? "single" : position;
-    if (index + 1 < items.length && dividerBefore(index + 1)) position = position === "middle" ? "last" : position === "first" ? "single" : position;
-    rows.push({ kind: "message", index, position, presentation: messageRowPresentation(item, position, currentUserId, conversationKind, options) });
+    if (context.unreadFromId && item.id === context.unreadFromId) rows.push({ kind: "unread" });
+    rows.push({ kind: "message", index, presentation: messageRowPresentation(item, currentUserId, conversationKind, options) });
   });
   return rows;
 }

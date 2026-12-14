@@ -5,7 +5,7 @@
 // "+" panel and toolbar, menus, buttons) draws them and tints them like any other icon.
 //
 // The geometry is the same as the Vue glyph (icon-custom.ts, or the Lucide icon itself; 24-unit box);
-// here each stroke is outlined at the Material weight (2 units) because a font only fills. Contours of
+// here each stroke is outlined at its design weight because a font only fills. Contours of
 // one glyph may overlap: all of them wind clockwise, so the non-zero fill paints their union. Zero
 // dependencies: the tables are written by hand.
 //
@@ -61,9 +61,10 @@ function capsule([x0, y0], [x1, y1], h) {
 
 /** The band a stroke of half-width `h` paints along a circular arc (y down, angles from +x). */
 function strokedArc(cx, cy, r, from, to, h) {
-  const outer = arc(cx, cy, r + h, from, to, 2);
+  const steps = Math.max(2, Math.ceil(Math.abs(to - from) / (Math.PI / 4)));
+  const outer = arc(cx, cy, r + h, from, to, steps);
   if (r - h <= 0) return [[cx, cy, true], ...outer];
-  return [...outer, ...arc(cx, cy, r - h, to, from, 2)];
+  return [...outer, ...arc(cx, cy, r - h, to, from, steps)];
 }
 
 /** The band a stroke of half-width `h` paints along the quadratic curve p0 → c → p1 (butt ends). */
@@ -119,9 +120,47 @@ const RICH_TEXT = [
   capsule([20, 5], [20, 7], h),
 ].map((points) => ({ points, hole: false }));
 
+// Launcher variants use the navigation prototype's 1.85-wide round strokes.
+// Keep the base registry glyphs for the same actions on other surfaces.
+const half = 1.85 / 2;
+const quarter = Math.PI / 2;
+const lines = (...shapes) => shapes.map((points) => ({ points, hole: false }));
+const line = (x, y, u, v) => capsule([x, y], [u, v], half);
+const bend = (x, y, r, from, to) => strokedArc(x, y, r, from, to, half);
+const MESSAGE_CIRCLE = lines(
+  bend(12, 12, 10, Math.PI - .45, 5 * quarter + .44),
+  line(3, 16.34, 3.1, 17.5), line(3.1, 17.5, 2.1, 21.6),
+  line(2.1, 21.6, 6.7, 20.97), line(6.7, 20.97, 7.77, 21.06),
+);
+const PERSON = [
+  { points: circle(9, 7, 4 + half), hole: false },
+  { points: circle(9, 7, 4 - half), hole: true },
+  ...lines(
+    line(2, 21, 2, 19), bend(6, 19, 4, -Math.PI, -quarter),
+    line(6, 15, 12, 15), bend(12, 19, 4, -quarter, 0), line(16, 19, 16, 21),
+  ),
+];
+const USER_PLUS = [...PERSON, ...lines(line(19, 8, 19, 14), line(16, 11, 22, 11))];
+const secondUserAngle = Math.acos(.25);
+const USERS = [...PERSON, ...lines(
+  bend(15, 7, 4, -secondUserAngle, secondUserAngle), circle(16, 3.128, half), circle(16, 10.872, half),
+  bend(18, 19, 4, -secondUserAngle, 0), circle(19, 15.128, half), line(22, 19, 22, 21),
+)];
+const SCAN_LINE = lines(
+  line(7, 12, 17, 12),
+  line(3, 7, 3, 5), bend(5, 5, 2, -Math.PI, -quarter), line(5, 3, 7, 3),
+  line(17, 3, 19, 3), bend(19, 5, 2, -quarter, 0), line(21, 5, 21, 7),
+  line(21, 17, 21, 19), bend(19, 19, 2, 0, quarter), line(19, 21, 17, 21),
+  line(7, 21, 5, 21), bend(5, 19, 2, quarter, Math.PI), line(3, 19, 3, 17),
+);
+
 const GLYPHS = [
   { name: "redPacket", code: 0xe000, contours: RED_PACKET },
   { name: "richText", code: 0xe001, contours: RICH_TEXT },
+  { name: "messageCircle", code: 0xe002, contours: MESSAGE_CIRCLE },
+  { name: "userPlus", code: 0xe003, contours: USER_PLUS },
+  { name: "users", code: 0xe004, contours: USERS },
+  { name: "scanLine", code: 0xe005, contours: SCAN_LINE },
 ];
 
 // ── outline → font units ──────────────────────────────────────────────────────────────────────

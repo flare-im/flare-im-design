@@ -1,4 +1,5 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flare_im_design/src/components/icon_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,7 +26,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(FlareVoicePlayer),
-        matching: find.byType(FlareIcon),
+        matching: find.byType(FlareIconControl),
       ),
     );
     expect(opened, same(content));

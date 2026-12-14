@@ -57,16 +57,19 @@ fun QRCard(
     onRefresh: (() -> Unit)? = null,
     onSave: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    /** Scan instructions for the encoded destination, such as a group invitation. */
+    hint: String? = null,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
     val displayPayload = qrPayload?.takeIf { phase in listOf("ready", "offline") && (refreshInMs == null || refreshInMs > 0) }
     val symbol = remember(displayPayload) { displayPayload?.takeIf { it.isNotEmpty() }?.let(QrEncoder::encodeText) }
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.width(240.dp)
-            .shadow(14.dp, RoundedCornerShape(FlareSizes.radiusBubble), clip = false)
-            .clip(RoundedCornerShape(FlareSizes.radiusBubble)).background(colors.bgPrimary)
-            .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusBubble)).padding(18.dp),
+            .shadow(14.dp, shape, clip = false)
+            .clip(shape).background(colors.bgPrimary)
+            .border(1.dp, colors.borderPrimary, shape).padding(18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(userId = name, displayName = name, size = 44.dp, avatarUrl = avatarUrl)
@@ -74,8 +77,8 @@ fun QRCard(
             Column {
                 Text(name, color = colors.textPrimary, fontWeight = FontWeight.SemiBold,
                     fontSize = FlareSizes.fontSize2xl.value.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                subtitle?.let {
-                    Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
+                subtitle?.takeIf { it.isNotEmpty() }?.let {
+                    Text(it, modifier = Modifier.padding(top = FlareSizes.spacing3xs), color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -83,7 +86,7 @@ fun QRCard(
         FlareQrFrame(symbol = symbol, label = "${strings.qrCode}, $name", modifier = Modifier.padding(top = FlareSizes.spacingLg),
             loading = phase == "loading" || phase == "refreshing")
         if (symbol != null) {
-            Text(strings.scanToAddMe, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
+            Text(hint ?: strings.qrCardHint, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = FlareSizes.spacingMd),
                 textAlign = TextAlign.Center)
         }

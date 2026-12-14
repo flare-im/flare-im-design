@@ -32,11 +32,16 @@ test("keyboard focus is visible", async ({ page }) => {
 });
 
 test("reduced motion suppresses continuous status animation", async ({ page }) => {
+  // Sending now draws a static clock. Use a genuinely animated status and
+  // verify its normal behaviour before changing the media preference.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/embed/component-frame?name=ProgressBar&viewport=desktop");
+  const fill = page.locator('[role="progressbar"]:not([aria-valuenow]) .flare-progress-bar__fill');
+  await expect(fill).toHaveCSS("animation-iteration-count", "infinite");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await ready(page);
-  const spinner = page.locator("#rc-visual-fixture .rotating").first();
-  await expect(spinner).toBeVisible();
-  await expect(spinner).toHaveCSS("animation-iteration-count", "1");
+  await expect(fill).toBeVisible();
+  await expect(fill).toHaveCSS("animation-name", "none");
+  await expect(fill).toHaveCSS("animation-iteration-count", "1");
 });
 
 test("forced colors preserves status and focus affordances", async ({ page }) => {

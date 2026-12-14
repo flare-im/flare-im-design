@@ -35,12 +35,13 @@ const props = withDefaults(defineProps<{
   appearance?: "filled" | "quiet";
   /**
    * `md`(默认)是独立成段的一行筛选。
+   * `lg` 只给 quiet:宽屏列表顶上那条兼作页头的筛选 —— 15px 标签、整条 60 高(layout.headerHeight)、下划线 24。
    * `sm` 是**辅助条件**的紧凑胶囊:搜索页那种「输入框下面跟一排类型」的位置 ——
    * 默认尺寸在那里一颗 48 高、两排就吃掉近百像素,读起来像一排大按钮而不是筛选条件。
    * 视觉box 收到 30,触达区由 ::after 撑到触达目标(48,与 FlareButton 同一套做法);这一排自己是滚动容器,
    * 所以容器要给 ::after 留出高度(见样式),否则撑出去的部分会被它自己裁掉。
    */
-  size?: "md" | "sm";
+  size?: "md" | "sm" | "lg";
   /**
    * false while what the tabs filter is loading: the row dims to the disabled opacity and takes no picks until it is
    * enabled again (a plugin page's filters while it refreshes or loads more).
@@ -50,6 +51,8 @@ const props = withDefaults(defineProps<{
 const { t } = useFlareI18nOptional();
 const active = defineModel<string>({ default: "" });
 const emit = defineEmits<{ (e: "change", value: string): void }>();
+/** `trailing`: keys after the tabs on the same bar (a scope filter), outside the tablist and under the same rule. */
+defineSlots<{ trailing?(): unknown }>();
 
 const layoutStyle = computed<CSSProperties>(() => ({
   "--flare-filter-columns": String(Math.max(1, Math.floor(props.columns))),
@@ -87,26 +90,26 @@ function onKeydown(event: KeyboardEvent): void {
     class="flare-filter-tabs"
     :class="[`flare-filter-tabs--${layout}`, `flare-filter-tabs--${appearance}`, `flare-filter-tabs--size-${size}`, { 'is-disabled': !enabled }]"
     :style="layoutStyle"
-    role="tablist"
-    :aria-label="ariaLabel ?? t('common.filters')"
-    @keydown="onKeydown"
   >
-    <button
-      v-for="option in options"
-      :key="option.value"
-      type="button"
-      role="tab"
-      class="flare-filter-tab"
-      :class="{ 'flare-filter-tab--active': active === option.value }"
-      :aria-selected="active === option.value"
-      :tabindex="option === tabStop ? 0 : -1"
-      :disabled="!enabled"
-      @click="select(option.value)"
-    >
-      <component :is="option.icon" v-if="option.icon" class="flare-filter-tab__icon" />
-      {{ option.label }}
-      <span v-if="flareCountBadgeDrawn(option.badge, option.badgeMore)" class="flare-filter-tab__badge">{{ flareCountBadgeText(option.badge, option.badgeMore) }}</span>
-    </button>
+    <div class="flare-filter-tabs__list" role="tablist" :aria-label="ariaLabel ?? t('common.filters')" @keydown="onKeydown">
+      <button
+        v-for="option in options"
+        :key="option.value"
+        type="button"
+        role="tab"
+        class="flare-filter-tab"
+        :class="{ 'flare-filter-tab--active': active === option.value }"
+        :aria-selected="active === option.value"
+        :tabindex="option === tabStop ? 0 : -1"
+        :disabled="!enabled"
+        @click="select(option.value)"
+      >
+        <component :is="option.icon" v-if="option.icon" class="flare-filter-tab__icon" />
+        {{ option.label }}
+        <span v-if="flareCountBadgeDrawn(option.badge, option.badgeMore)" class="flare-filter-tab__badge">{{ flareCountBadgeText(option.badge, option.badgeMore) }}</span>
+      </button>
+    </div>
+    <div v-if="$slots.trailing" class="flare-filter-tabs__trailing"><slot name="trailing" /></div>
   </div>
 </template>
 
@@ -114,21 +117,40 @@ function onKeydown(event: KeyboardEvent): void {
 .flare-filter-tabs {
   display: flex;
   align-items: center;
+  min-width: 0;
+}
+.flare-filter-tabs__list {
+  display: flex;
+  flex: 1;
+  align-items: center;
   gap: 6px;
+  min-width: 0;
   overflow-x: auto;
   padding: 2px;
   scrollbar-width: none;
 }
-.flare-filter-tabs::-webkit-scrollbar {
+.flare-filter-tabs__list::-webkit-scrollbar {
   display: none;
 }
+.flare-filter-tabs__trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--flare-color-text-secondary);
+}
+/* A trailing icon key is the prototype's `.icon` on wide layouts: 38x36, radius md (a phone keeps its 44 hit area). */
+.flare-filter-tabs__trailing :deep(.flare-icon-button:not(.is-phone)) {
+  height: var(--flare-size-layout-control-height-md);
+  min-height: max(var(--flare-size-layout-control-height-md), var(--flare-icon-button-target-min, 0px));
+  border-radius: var(--flare-size-radius-md);
+}
 
-.flare-filter-tabs--wrap {
+.flare-filter-tabs--wrap .flare-filter-tabs__list {
   flex-wrap: wrap;
   overflow-x: hidden;
 }
 
-.flare-filter-tabs--grid {
+.flare-filter-tabs--grid .flare-filter-tabs__list {
   display: grid;
   grid-template-columns: repeat(var(--flare-filter-columns), minmax(0, 1fr));
   gap: 4px;
@@ -223,7 +245,7 @@ function onKeydown(event: KeyboardEvent): void {
    so it carries the room the hit areas need as padding and takes it back with a negative margin: the layout still
    holds the pill plus 2px, nothing is clipped and the row never scrolls vertically. The grid and quiet rows draw a
    surface or a rule of their own and grow to the touch target on coarse pointers instead. */
-.flare-filter-tabs--filled:not(.flare-filter-tabs--grid) {
+.flare-filter-tabs--filled:not(.flare-filter-tabs--grid) .flare-filter-tabs__list {
   padding-block: var(--flare-size-spacing-2sm);
   margin-block: calc(var(--flare-size-spacing-3xs) - var(--flare-size-spacing-2sm));
 }
@@ -238,8 +260,7 @@ function onKeydown(event: KeyboardEvent): void {
   height: max(100%, var(--flare-size-layout-touch-target));
 }
 @media (pointer: coarse) {
-  .flare-filter-tabs--grid .flare-filter-tab,
-  .flare-filter-tabs--quiet .flare-filter-tab {
+  .flare-filter-tabs--grid .flare-filter-tab {
     min-height: var(--flare-size-layout-touch-target);
   }
   /* Overrides the kit's coarse-pointer floor on buttons, which would grow the pill itself. */
@@ -268,19 +289,27 @@ function onKeydown(event: KeyboardEvent): void {
 
 /* ── quiet:文字 + 下划线 ─────────────────────────────────────────────────────
    常驻在列表顶上的那条筛选。不画药丸,所以它不会和上面的搜索框叠成两排灰圆角;
-   选中用颜色 + 字重 + 一道下划线三重表达,不只靠颜色。 */
+   选中用颜色 + 字重 + 一道下划线三重表达,不只靠颜色。整条一道全宽底线(连着 trailing),
+   标签 14px、间距 20(--flare-filter-tabs-gap)、首项与行头像同一左缘 18(--flare-filter-tabs-inset),下划线 22x3 居中
+   (--flare-filter-tabs-underline-width / -height / -radius:搜索页的类型用标签等宽的 2px 线)。 */
 .flare-filter-tabs--quiet {
-  gap: 0;
-  padding: 0;
-  border-block-end: 1px solid var(--flare-color-border-secondary);
+  padding-block-start: var(--flare-size-spacing-xs);
+  padding-inline-end: var(--flare-size-spacing-2sm);
+  border-block-end: 1px solid var(--flare-color-border-primary);
+}
+.flare-filter-tabs--quiet .flare-filter-tabs__list {
+  gap: var(--flare-filter-tabs-gap, var(--flare-size-spacing-xl));
+  padding: 0 0 0 var(--flare-filter-tabs-inset, 18px);
 }
 .flare-filter-tabs--quiet .flare-filter-tab {
   position: relative;
-  /* 左右 8px = 列表行自己的槽宽:第一个标签的文字、搜索里的文字、下面行的头像共用一条左边缘。 */
-  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-sm);
+  gap: var(--flare-size-spacing-xs);
+  min-height: var(--flare-size-layout-touch-target-min);
+  padding: 0 1px;
   border: 0;
   border-radius: 0;
   background: transparent;
+  font-size: var(--flare-size-font-size-lg);
 }
 .flare-filter-tabs--quiet .flare-filter-tab--active {
   color: var(--flare-color-primary-text);
@@ -288,11 +317,13 @@ function onKeydown(event: KeyboardEvent): void {
 }
 .flare-filter-tabs--quiet .flare-filter-tab--active::after {
   position: absolute;
-  inset-inline: var(--flare-size-spacing-sm);
+  inset-inline-start: 50%;
   inset-block-end: 0;
-  height: 2px;
-  border-radius: 1px;
+  width: var(--flare-filter-tabs-underline-width, 22px);
+  height: var(--flare-filter-tabs-underline-height, 3px);
+  border-radius: var(--flare-filter-tabs-underline-radius, 2px);
   background: var(--flare-color-primary);
+  transform: translateX(-50%);
   content: "";
 }
 /* 计数在这里是补充说明,不是角标:红底白字会把「未读 3」变成三个警报中最响的一个。 */
@@ -300,11 +331,17 @@ function onKeydown(event: KeyboardEvent): void {
   min-width: 0;
   height: auto;
   padding: 0;
-  color: inherit;
+  color: var(--flare-color-text-secondary);
   background: transparent;
-  font-weight: 400;
-  opacity: 0.7;
+  font-size: var(--flare-size-font-size-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
+/* lg:宽屏列表顶上兼作页头的那条,整条 60 高。 */
+.flare-filter-tabs--quiet.flare-filter-tabs--size-lg { min-height: var(--flare-size-layout-header-height); box-sizing: border-box; padding-block-start: 0; padding-inline-end: var(--flare-size-spacing-md); }
+.flare-filter-tabs--quiet.flare-filter-tabs--size-lg .flare-filter-tabs__list { gap: var(--flare-filter-tabs-gap, 21px); }
+.flare-filter-tabs--quiet.flare-filter-tabs--size-lg .flare-filter-tab { gap: 5px; min-height: calc(var(--flare-size-layout-header-height) - 1px); font-size: var(--flare-size-font-size-xl); }
+.flare-filter-tabs--quiet.flare-filter-tabs--size-lg .flare-filter-tab--active::after { width: var(--flare-filter-tabs-underline-width, 24px); }
 @media (prefers-reduced-motion: no-preference) {
   .flare-filter-tabs--quiet .flare-filter-tab--active::after {
     transition: background 0.15s ease;

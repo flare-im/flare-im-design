@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vitepress";
 import spec from "../../../../spec/components.json";
 import catalog from "../../../../spec/component-catalog.json";
@@ -18,7 +18,7 @@ const docsSections = computed(() => catalogEntry.value?.docsSections ?? {});
 const override = computed(() => metadata.overrides?.[props.name] ?? {});
 const layer = computed(() => layers.components[props.name]);
 const examples = computed(() => curatedExamples[props.name] ?? []);
-const selectedPlatform = ref("vue");
+const selectedPlatform = ref();
 const copied = ref(false);
 
 const capabilityKeys = [
@@ -40,12 +40,17 @@ const packageNames = computed(() => [...new Set(Object.values(entry.value?.platf
 const slug = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 const componentBase = computed(() => (en.value ? "/en/components" : "/components"));
 const platformRows = computed(() => [
-  { label: "Vue", key: "vue", note: t("网站仅运行 Vue 公共组件，并继承文档站主题。", "The website runs only the public Vue component and inherits the documentation theme.") },
+  { label: "Vue", key: "vue", note: entry.value?.platforms.vue
+    ? t("网站仅运行 Vue 公共组件，并继承文档站主题。", "The website runs only the public Vue component and inherits the documentation theme.")
+    : t("Vue 使用已有组件组合出这个界面。", "Vue composes this view from other public components.") },
   { label: "Flutter", key: "flutter", note: t("这里只记录 Widget 与 Semantics，不在网页模拟原生截图。", "This page documents widgets and Semantics; it does not simulate native screenshots.") },
   { label: "Android Compose", key: "compose", note: t("这里只记录 Compose API 与语义，不在网页模拟原生截图。", "This page documents Compose APIs and semantics; it does not simulate native screenshots.") },
   { label: "SwiftUI", key: "ios", note: t("这里只记录 SwiftUI API、Dynamic Type 与语义，不在网页模拟原生截图。", "This page documents SwiftUI APIs, Dynamic Type, and semantics; it does not simulate native screenshots.") },
 ].map((row) => ({ ...row, value: catalogEntry.value?.platforms?.[row.key] })));
 const availablePlatforms = computed(() => platformRows.value.filter((row) => row.value?.support === "supported"));
+watch(availablePlatforms, (rows) => {
+  if (!rows.some((row) => row.key === selectedPlatform.value)) selectedPlatform.value = rows[0]?.key;
+}, { immediate: true });
 const platformStatusLabel = (support) => ({
   supported: t("支持", "Supported"),
   partial: t("部分支持", "Partial"),
@@ -100,7 +105,8 @@ const code = computed(() => {
   const curated = examples.value.find((example) => example[selectedPlatform.value]);
   if (curated) return curated[selectedPlatform.value];
   const symbol = catalogEntry.value?.platforms?.[selectedPlatform.value]?.symbol ?? props.name;
-  const required = (entry.value?.props ?? []).filter((prop) => prop.required);
+  const required = (entry.value?.props ?? []).filter((prop) =>
+    prop.required && (!prop.platforms || prop.platforms.includes(selectedPlatform.value)));
   if (selectedPlatform.value === "vue") {
     const declarations = required.map((prop) => "const " + prop.name.replace(/[^a-zA-Z0-9_$]/g, "_") + " = " + placeholder(prop.type, "vue") + ";").join("\n");
     const attrs = required.map((prop) => "  :" + prop.name + "=\"" + prop.name.replace(/[^a-zA-Z0-9_$]/g, "_") + "\"").join("\n");
@@ -142,7 +148,11 @@ async function copyCode() {
       <div><dt>{{ t("始于", "Since") }}</dt><dd>{{ override.since ?? metadata.defaultSince }}</dd></div>
     </dl>
 
-    <section><h2 id="preview">{{ t("预览", "Preview") }}</h2><ComponentPreview :name="name" /></section>
+    <section>
+      <h2 id="preview">{{ t("预览", "Preview") }}</h2>
+      <p v-if="!entry.platforms.vue">{{ t("仅原生套件导出此组件。下面用 Vue 公共组件演示同一场景。", "Only native kits export this component. The preview shows the same use case with Vue components.") }}</p>
+      <ComponentPreview :name="name" />
+    </section>
 
     <section>
       <h2 id="usage">{{ t("用法", "Usage") }}</h2>
@@ -166,6 +176,7 @@ async function copyCode() {
           <pre v-if="example[selectedPlatform]" :data-language="language"><code>{{ example[selectedPlatform] }}</code></pre>
         </div>
       </div>
+      <p v-else-if="!entry.platforms.vue">{{ entry.notes?.[loc] }}</p>
       <p v-else>{{ t("上方示例直接运行公开 Vue 组件；复杂组合请参阅 Customization 与 Recipes。", "The example above runs the public Vue component directly; see Customization and Recipes for composed cases.") }}</p>
     </section>
 

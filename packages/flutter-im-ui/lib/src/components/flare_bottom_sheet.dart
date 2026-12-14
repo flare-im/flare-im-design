@@ -7,9 +7,11 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_button.dart';
 import 'flare_form_field.dart';
+import 'flare_icon_button.dart';
 import 'flare_input.dart';
 import 'flare_modal.dart';
 import 'flare_overlay.dart';
+import 'flare_screen_header.dart';
 
 /// How a [FlareBottomSheet] appears (spec `presentation`).
 enum FlareSheetPresentation {
@@ -73,6 +75,7 @@ class FlareBottomSheet extends StatelessWidget {
     this.fill = false,
     this.showClose = false,
     this.inset = false,
+    this.head = false,
     required this.child,
   });
 
@@ -108,6 +111,11 @@ class FlareBottomSheet extends StatelessWidget {
 
   /// Leave a small margin around the phone sheet and round all four corners.
   final bool inset;
+
+  /// A page-like head (prototype `.sheet .head`): [title] in 24/600 leading
+  /// with a close ✕, over a hairline, under a 32x4 handle on 22-rounded
+  /// corners. Handed to a FlareModal it keeps the title and the close control.
+  final bool head;
   final Widget child;
 
   /// The child draws its own header: in fill mode the title is not drawn.
@@ -163,6 +171,7 @@ class FlareBottomSheet extends StatelessWidget {
     bool fill = false,
     bool showClose = false,
     bool inset = false,
+    bool head = false,
     Listenable? listenable,
     double? dialogWidth,
     required WidgetBuilder builder,
@@ -182,6 +191,7 @@ class FlareBottomSheet extends StatelessWidget {
       fill: fill,
       showClose: showClose,
       inset: inset,
+      head: head,
       // The sheet inspects the content itself for an owned header in fill mode.
       child: fill ? builder(inner) : Builder(builder: builder),
     );
@@ -250,7 +260,9 @@ class FlareBottomSheet extends StatelessWidget {
       isDismissible: dismissible,
       enableDrag: dismissible && busy == null,
       backgroundColor: Colors.transparent,
-      barrierColor: FlareColors.of(context).scrim,
+      barrierColor: message
+          ? FlareColors.of(context).messageSheetScrim
+          : FlareColors.of(context).scrim,
       elevation: 0,
       constraints: BoxConstraints(
         maxWidth: message
@@ -365,7 +377,7 @@ class FlareBottomSheet extends StatelessWidget {
       fill: fill,
       dismissible: dismissible,
       busy: isBusy,
-      showClose: showClose,
+      showClose: showClose || head,
       scrollable: false,
       child: body,
     );
@@ -382,7 +394,11 @@ class FlareBottomSheet extends StatelessWidget {
     final named = title != null && title.isNotEmpty;
     final message = presentation == FlareSheetPresentation.message;
     final radius = Radius.circular(
-      message ? FlareSizes.componentMessageSheetRadius : FlareSizes.radius2xl,
+      message
+          ? FlareSizes.componentMessageSheetRadius
+          : head
+          ? FlareSizes.radiusSheet
+          : FlareSizes.radius2xl,
     );
     final headingHidden = _headingHidden;
     Widget frame = DecoratedBox(
@@ -414,9 +430,14 @@ class FlareBottomSheet extends StatelessWidget {
                 children: [
                   Center(
                     child: Container(
-                      margin: const EdgeInsets.symmetric(
-                        vertical: FlareSizes.spacingSm,
-                      ),
+                      margin: head
+                          ? const EdgeInsets.only(
+                              top: FlareSizes.spacing2sm,
+                              bottom: FlareSizes.spacingXs,
+                            )
+                          : const EdgeInsets.symmetric(
+                              vertical: FlareSizes.spacingSm,
+                            ),
                       width: message
                           ? FlareSizes.componentMessageSheetHandleWidth
                           : FlareSizes.iconSizeXl,
@@ -424,14 +445,42 @@ class FlareBottomSheet extends StatelessWidget {
                           ? FlareSizes.componentMessageSheetHandleHeight
                           : FlareSizes.spacingXs,
                       decoration: BoxDecoration(
-                        color: colors.borderHover,
+                        // The message sheet's handle is the darker one
+                        // (prototype ≈#B7BAC1); a 4-high pill reads as its r6.
+                        color: message
+                            ? colors.textDisabled
+                            : head
+                            ? colors.borderPrimary
+                            : colors.borderHover,
                         borderRadius: BorderRadius.circular(
                           FlareSizes.radiusFull,
                         ),
                       ),
                     ),
                   ),
-                  if (named && !headingHidden)
+                  if (named && !headingHidden && head)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: colors.borderPrimary),
+                        ),
+                      ),
+                      child: Semantics(
+                        namesRoute: true,
+                        container: true,
+                        child: FlareScreenHeader(
+                          title: title,
+                          actions: [
+                            FlareIconButton(
+                              icon: 'close',
+                              semanticLabel: FlareStrings.of(context).close,
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (named && !headingHidden)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         FlareSizes.spacingLg,

@@ -19,7 +19,7 @@ class MessagePointerMenuTest {
 
     @Test fun toolbarUsesTheWindowThresholdAndTheActualFreeSpace() {
         val threshold = FlareSizes.appShellCompactMinWidth
-        val room = FlareSizes.componentIconButtonSideSm * 3
+        val room = 104.dp
         val compact = listOf(MessageTool.More)
         assertEquals(compact, messageToolbarTools(menu, threshold - 1.dp, room))
         assertEquals(compact, messageToolbarTools(menu, threshold, room - 1.dp))
@@ -29,6 +29,30 @@ class MessagePointerMenuTest {
         assertEquals(compact, messageToolbarTools(disabled, threshold, room))
     }
 
+    @Test fun anOpenMenuHidesOnlyItsOwnToolbarUntilDismissal() {
+        val state = MessagePointerState()
+        val other = MessagePointerState()
+        assertFalse(state.showsToolbar(hovered = false))
+        assertTrue(state.showsToolbar(hovered = true))
+        state.focusWithin = true
+        assertTrue(state.showsToolbar(hovered = false))
+        for (point in listOf(null, IntOffset(24, 12))) {
+            state.open(MessagePointerPanel.Menu, point)
+            assertFalse(state.showsToolbar(hovered = true))
+            assertTrue(other.showsToolbar(hovered = true))
+            state.navigate(MessagePointerPanel.MenuReactions)
+            assertFalse(state.showsToolbar(hovered = true))
+            state.navigate(state.panel.back())
+            assertFalse(state.showsToolbar(hovered = false))
+            state.navigate(state.panel.back())
+            assertTrue(state.showsToolbar(hovered = false))
+        }
+        state.open(MessagePointerPanel.QuickReactions)
+        assertFalse(state.showsToolbar(hovered = true))
+        state.commit()
+        assertTrue(state.showsToolbar(hovered = true))
+    }
+
     @Test fun keyboardMenuHasTheSheetsSectionsAndExactlyOneReactionsRow() {
         val rows = messageContextRows(menu, strings)
         assertEquals(
@@ -36,6 +60,8 @@ class MessagePointerMenuTest {
             rows.flatMap { if (it.separatorBefore) listOf("|", it.item.id) else listOf(it.item.id) },
         )
         assertEquals(strings.messageActionReactions, rows.single { it.opensSubmenu }.item.label)
+        assertEquals("smile", rows.single { it.opensSubmenu }.item.icon)
+        assertEquals("flag", FlareMessageHostAction.Report.entry(strings).icon)
         assertEquals(listOf("recall", "deleteSelf"), rows.filter { it.item.danger }.map { it.item.id })
         assertEquals(flareQuickReactions.size, flareQuickReactions.distinct().size)
         assertEquals(6, flareQuickReactions.size)
@@ -100,6 +126,17 @@ class MessagePointerMenuTest {
         assertEquals(IntOffset(252, 0), edge.calculatePosition(row, IntSize(440, 260), LayoutDirection.Ltr, card))
         val trigger = MessagePopupPosition(null, margin = 8)
         assertEquals(IntOffset(256, 88), trigger.calculatePosition(row, IntSize(500, 600), LayoutDirection.Rtl, card))
+    }
+
+    @Test fun shadowRoomDoesNotDisplaceTheMessageCard() {
+        val row = IntRect(40, 20, 440, 88)
+        val popup = MessagePopupPosition(IntOffset(35, 28), margin = 8, shadowRoom = 30)
+        assertEquals(IntOffset(45, 18), popup.calculatePosition(row, IntSize(500, 600), LayoutDirection.Ltr, IntSize(244, 320)))
+        val layers = messageMenuShadowLayers(FlareShadows.Light)
+        assertEquals(listOf(24.dp, 4.dp), layers.map { it.blur })
+        assertEquals(listOf(6f, 1f), layers.map { it.offset.y })
+        assertEquals(listOf(23, 10), layers.map { (it.color.alpha * 255).toInt() })
+        assertEquals(FlareShadows.Dark.lg, messageMenuShadowLayers(FlareShadows.Dark))
     }
 
     @Test fun rowActionsOperateTheOriginalMessageAndNeverEscapeSelectionMode() {

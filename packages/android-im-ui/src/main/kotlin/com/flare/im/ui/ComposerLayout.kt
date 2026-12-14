@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 
@@ -58,15 +59,19 @@ internal fun ComposerInputLayout(
 ) {
     val inset = FlareSizes.spacingMd
     val gap = FlareSizes.spacingLg
-    val padding = if (compact) Modifier else Modifier.padding(
-        start = inset + gap, end = inset, top = FlareSizes.spacingSm, bottom = FlareSizes.spacing2md / 2,
-    )
+    val padding = if (compact) {
+        Modifier.padding(start = FlareSizes.spacing2xs, end = FlareSizes.spacing2xs, top = FlareSizes.spacingXs)
+    } else {
+        Modifier.padding(start = inset + gap, end = inset, top = FlareSizes.spacingSm, bottom = FlareSizes.spacingSm)
+    }
     Layout(
         modifier = Modifier.fillMaxWidth().then(padding),
         content = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f).then(if (compact) Modifier.padding(start = gap) else Modifier)) { editor() }
-                if (compact) expand()
+                Box(
+                    Modifier.weight(1f).then(if (compact) Modifier.padding(start = 9.dp, top = 10.dp, bottom = 10.dp) else Modifier),
+                ) { editor() }
+                if (compact) Box(Modifier.align(Alignment.Top)) { expand() }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!compact) expand()
@@ -84,7 +89,7 @@ internal fun ComposerInputLayout(
         val field = children.first().measure(
             constraints.copy(minWidth = editorWidth, maxWidth = editorWidth, minHeight = 0, maxHeight = available),
         )
-        val minimum = FlareSizes.componentComposerDesktopHeight.roundToPx()
+        val minimum = FlareSizes.touchTargetMin.roundToPx()
         val rowHeight = maxOf(field.height, minimum, if (stacked) 0 else keys.height).coerceAtMost(available)
         val height = constraints.constrainHeight(rowHeight + reserved)
         layout(width, height) {

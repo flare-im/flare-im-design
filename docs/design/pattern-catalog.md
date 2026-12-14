@@ -122,7 +122,6 @@ Every presenter keeps the same queue, durations, close control and polite announ
 - A lifecycle mutation outranks every other state (spec `messageLifecycle.precedence`).
 - A recalled message renders a centred notice in place of its content. "你撤回了一条消息" when it is yours; "{name} 撤回了一条消息" in a group; "对方撤回了一条消息" in a direct chat.
 - The notice has no status, avatar, reactions, selection, long-press or swipe-reply.
-- It ends the sender's grouping run.
 - It is a quiet chip: tertiary surface, regular weight, no border or shadow, the same as system notices, so a notice never outranks the messages around it.
 
 **API.** Vue `isRecalled` on `MessageLike`. Flutter, iOS and Compose: `lifecycle` mutation `recalled` on `FlareMessageData` (`isRecalled` computed). Strings: `messageRecalledSelf`, `messageRecalledPeer`, `messageRecalledGroupOther`, overridable per host.
@@ -212,8 +211,7 @@ Three components, one rule each:
 ## 14. Where unread messages start
 
 **Rules.**
-- Opening a conversation with unread messages marks the first one with a divider that counts the unread messages from others.
-- The divider starts a new sender run, so the first unread message shows its avatar and name.
+- Opening a conversation with unread messages marks the first one with a divider (以下是新消息).
 - First-load loading, an empty conversation and loading older pages are separate states.
 
 **API.** Vue `unreadFromId` on `FlareMessageList` (default `FlareUnreadDivider`, replaceable through `#unread-divider`); `#empty`, `#header` and `#footer` slots; the footer keeps a reader at the tail while it grows (typing indicator).
@@ -252,10 +250,13 @@ In Vue, `FlareIMAppKit.searchAction` points to the host's global search navigati
 - Every menu draws the kit's one action descriptor, `FlareActionItem`, in host order; a separator comes where the group changes.
 - Hidden actions are left out; unavailable ones stay in place, announced as disabled with their reason; toggles carry a check; destructive ones use the error text colour.
 - Choosing closes the menu first, then reports the id. Escape or back closes it and returns focus to the trigger.
-- On pointer devices the menu is anchored to its trigger or the pointer; on phones (Vue, Flutter) it is a bottom sheet titled with the menu's name. iOS and Android use their native anchored menus.
+- Vue and Flutter default to an anchored menu on pointer devices and a sheet on phones. The inbox ＋ opens an anchored menu below the phone button or beside the desktop rail. Its accessible name is “Quick actions”. Only the optional scan action starts a second group.
+- For the inbox ＋, tap the trigger and then a row, or slide from the trigger toward a row. After 10 logical pixels the kit tracks the pointer and highlights the row under it. Releasing outside or cancelling dismisses the menu without selecting anything. The composer and message menus retain their own presentations.
 - A menu without visible actions never opens.
 
 **API.** Vue `FlareActionMenu` (`items`, `label`, the trigger as its default slot, or `open` with `x` / `y` for a context menu). Flutter `FlareActionMenu(builder:)` and `FlareActionMenu.show(context, items:, label:, anchor:)`. iOS `ActionMenuView(items:accessibilityLabel:onSelect:label:)`. Compose `ActionMenu(expanded, items, onDismiss, onSelect)` inside the trigger's `Box`.
+
+The phone inbox uses `FlareActionMenu quick presentation="anchored"` in Vue and `FlareActionMenuPresentation.anchored` with `FlareActionMenuStyle.launcher` in Flutter. The navigation rail supplies the side placement. Pass the same items and selection handler to both.
 
 **Used by.** The kits' conversation row, header and message menus; the Tauri new menu; the iOS toolbar menu; the Android overflow menu on contacts, contact details and group details.
 
@@ -286,6 +287,7 @@ In Vue, `FlareIMAppKit.searchAction` points to the host's global search navigati
 - Every app shows one notice, at the top of the conversation list; the chat page and the shell do not repeat it. A session that has ended for good leaves the list for the full-page restore-failed or expired screen (`spec/restore-screen-vectors.json`). A cold start whose SDK cannot load keeps the stored session; only a session the SDK rejects is cleared.
 - The network and line diagnostics page is the kit's `AccessDiagnostics`: the host passes `access.getStatus` and `access.listAccessPoints` as they arrive and runs the actions; the page's state, the latency grades and what each result says are shared (`spec/access-diagnostics-vectors.json`). Recovering moves the recovery tools to the top. The entry lives in settings; a login page shows it only while the service is unavailable.
 - Vue `FlareAccessDiagnostics` with `compact` shows recovery first and groups the current and available lines into collapsed disclosures.
+- Vue 的 `switching` 表示正在固定或取消固定。它和刷新、导入、复制的忙碌状态会暂时禁用其他操作。提供复制动作时，组件会提示诊断包含主机名和连接状态。
 
 - Updating is the kit's `UpdatePrompt`, `ProgressBar` and `VersionPanel`: the host passes `update://state` as it arrives and runs the actions; the phases, the words and which buttons exist are shared (`spec/update-prompt-vectors.json`). A forced prompt has no close button, no later and no skip, and offers 继续浏览 only when read-only browsing is allowed; a download can go to the background unless forced; a finished download asks for a restart and never restarts by itself; a failure offers 重试 and the website or the app store. The prompt is a bottom sheet, a modal or a page over the whole window, all of them the kit's own surfaces.
 
@@ -312,7 +314,7 @@ The core records the original nickname span with the resolved user ID. Offsets u
 - Profile, settings and feed pages keep their header and content in a centred column on wide panes; the page background still fills the pane.
 - Lists that drive a detail pane use list and detail panes instead of a wide column.
 
-**API.** Vue `FlareScreen` `readable` (`--flare-component-screen-reading-width`, 720 px). Vue `FlareMessageList` also accepts `readable` for a centered timeline (`--flare-size-layout-message-timeline-content-max-width`, 920 px).
+**API.** Vue `FlareScreen` `readable` (`--flare-component-screen-reading-width` = `layout.readableWidth`, 740 px, centred; the header still spans the pane). Vue `FlareMessageList` also accepts `readable` for a centered timeline (`--flare-size-layout-message-timeline-content-max-width`, 920 px).
 
 **Used by.** Web 我, 圈子, 设置 and 通讯录 pages.
 
@@ -446,7 +448,7 @@ When the account overview and its navigation appear side by side, use `FlareProf
 - A draft that trims to nothing is a cleared draft. A row with an empty draft is an ordinary row, not a row with an empty draft on it.
 - Presence that nobody could look up is **absent, not offline**. The core answers an impossible lookup with an empty shell; reading that as 离线 puts a state in front of a reader that nobody ever reported. An absent presence draws no dot.
 
-**API.** `ConversationRowData` (`previewKind`, `titleEmphasis`, `unreadLabel`) on four kits; `hostFacts(draftPreview:typing:presence:)` on the two whose models are value types (Kotlin gets it from `data class`). `spec/conversation-state-vectors.json` covers the precedence.
+**API.** `ConversationRowData` (`previewKind`, `unreadLabel`) on four kits; `hostFacts(draftPreview:typing:presence:)` on the two whose models are value types (Kotlin gets it from `data class`). `spec/conversation-state-vectors.json` covers the precedence.
 
 **Used by.** Every conversation list in the five reference apps.
 

@@ -15,13 +15,15 @@ class GlobalSearchLayoutVectorsTest {
             val results = case.obj("results")!!.entries.associate { (key, ids) ->
                 kind(key as String) to strings(ids)
             }
-            val layout = flareLayoutGlobalSearch(case.str("query")!!, results, strings(case["recent"]))
+            val layout = flareLayoutGlobalSearch(case.str("query")!!, results, strings(case["recentConversations"]))
             val expected = case.obj("expected")!!
             val sections = expected.items("sections").map {
                 FlareSearchSection(kind(it.str("kind")!!), strings(it["ids"]))
             }
             assertEquals(
-                FlareGlobalSearchLayout(sections, expected.bool("lookup")!!, expected.bool("localEmpty")!!),
+                FlareGlobalSearchLayout(
+                    sections, expected.bool("quickAccess")!!, expected.bool("lookup")!!, expected.bool("localEmpty")!!,
+                ),
                 layout, case.str("id"),
             )
         }

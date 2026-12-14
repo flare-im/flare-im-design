@@ -18,10 +18,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.delay
 
 /**
@@ -52,11 +55,15 @@ fun InviteCodeField(
     onCheck: ((String) -> Unit)? = null,
     /** Shows a scan button at the end of the input. The host opens its scanner and writes the code it reads back. */
     onScan: (() -> Unit)? = null,
+    hint: String? = null,
+    focusRequester: FocusRequester? = null,
+    onNext: (() -> Unit)? = null,
+    onBlur: (() -> Unit)? = null,
 ) {
     val state = inviteCodeFieldState(mode, value, checking, checkResult, error, disabled)
     if (state == FlareInviteCodeFieldState.Off) return
     val strings = flareStrings()
-    val colors = flareColors()
+    val auth = LocalAuthLayout.current != null
 
     // Deep-link prefill: applied once, while the field is empty. A person who clears the field
     // afterwards is not re-filled.
@@ -64,84 +71,92 @@ fun InviteCodeField(
     LaunchedEffect(prefill, mode) {
         if (prefillApplied || prefill.isNullOrEmpty() || value.isNotEmpty()) return@LaunchedEffect
         val next = normalizeInviteCode(prefill)
-        if (next.isEmpty()) return@LaunchedEffect
+        if (inviteCodeToCheck(next) == null) return@LaunchedEffect
         prefillApplied = true
         onValueChange(next)
     }
 
     // Debounced pre-check: one request about 400 ms after the last change, and only for a complete
     // code. Keyed on the value, so every keystroke restarts the wait.
-    var lastRequested by remember { mutableStateOf<String?>(null) }
+    val check by rememberUpdatedState(onCheck)
     val codeToCheck = inviteCodeToCheck(value, mode, disabled)
-    LaunchedEffect(codeToCheck) {
-        if (codeToCheck == null) { lastRequested = null; return@LaunchedEffect }
-        if (codeToCheck == lastRequested) return@LaunchedEffect
-        lastRequested = null
+    LaunchedEffect(codeToCheck, onCheck != null) {
+        if (codeToCheck == null || check == null || !error.isNullOrEmpty() || checkResult != null) return@LaunchedEffect
         delay(FLARE_INVITE_CHECK_DEBOUNCE_MS)
-        lastRequested = codeToCheck
-        onCheck?.invoke(codeToCheck)
+        check?.invoke(codeToCheck)
     }
 
-    // A stale result for another code must not be shown as this code's verdict.
-    val resultMatches = checkResult == null || inviteCodeToCheck(value) != null
-    val inviter = checkResult?.inviterDisplayName?.trim()
+    val resultMatches = inviteCodeToCheck(value) != null
     val errorLine = when {
         !error.isNullOrEmpty() -> error
-        value.length >= 4 && inviteCodeToCheck(value) == null -> strings.inviteCodeInvalid
+        value.length >= 4 && !resultMatches -> strings.inviteCodeInvalid
         state == FlareInviteCodeFieldState.Invalid && resultMatches -> strings.inviteCodeInvalid
         else -> null
+    }
+    val status = state == FlareInviteCodeFieldState.Checking ||
+        (state == FlareInviteCodeFieldState.Valid && resultMatches)
+    val scan: (@Composable () -> Unit)? = onScan?.let {
+        { InviteScan(auth, disabled, it) }
     }
     FormField(
         label = label ?: strings.inviteCodeLabel,
         required = mode == FlareInviteCodeMode.Required,
         error = errorLine,
+        hint = hint.takeUnless { status },
     ) {
         Column(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
                     Input(
-                        value = value,
-                        onValueChange = { raw -> onValueChange(normalizeInviteCode(raw)) },
+                        value = value, onValueChange = { raw -> onValueChange(normalizeInviteCode(raw)) },
                         placeholder = placeholder ?: strings.inviteCodePlaceholder,
-                        disabled = disabled,
-                        monospace = true,
+                        disabled = disabled, monospace = !auth, focusRequester = focusRequester,
+                        onNext = onNext, onBlur = onBlur, trailing = scan.takeIf { auth },
                     )
                 }
-                // The host opens its scanner and writes the code it reads back through onValueChange.
-                if (onScan != null) {
-                    IconButton(
-                        icon = "scan",
-                        contentDescription = strings.inviteCodeScan,
-                        variant = FlareIconButtonVariant.Tinted,
-                        disabled = disabled,
-                        onClick = onScan,
-                    )
-                }
+                if (!auth) scan?.invoke()
             }
-            val statusModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            if (state == FlareInviteCodeFieldState.Checking) {
-                Spacer(Modifier.height(FlareSizes.spacing2xs))
-                Row(statusModifier, verticalAlignment = Alignment.CenterVertically) {
-                    BusySpinner(FlareSizes.iconSizeSm, colors.textSecondary, flareStrings().loading)
-                    Spacer(Modifier.width(FlareSizes.spacing2xs))
-                    Text(strings.inviteCodeChecking, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp)
-                }
-            } else if (state == FlareInviteCodeFieldState.Valid && resultMatches) {
-                Spacer(Modifier.height(FlareSizes.spacing2xs))
-                Row(statusModifier, verticalAlignment = Alignment.CenterVertically) {
-                    FlareIcon("success", size = FlareSizes.iconSizeSm, tint = colors.successText)
-                    Spacer(Modifier.width(FlareSizes.spacing2xs))
-                    Text(
-                        if (!inviter.isNullOrEmpty()) strings.inviteCodeInviter.replace("{name}", inviter) else strings.inviteCodeValid,
-                        color = colors.successText,
-                        fontSize = FlareSizes.fontSizeSm.value.sp,
-                    )
-                }
-            }
+            if (status) InviteCheckStatus(checking, checkResult?.inviterDisplayName?.trim(), auth)
         }
+    }
+}
+
+@Composable
+private fun InviteScan(auth: Boolean, disabled: Boolean, scan: () -> Unit) {
+    val label = flareStrings().inviteCodeScan
+    if (auth) {
+        FlareIconControl(label, scan, enabled = !disabled) {
+            FlareIcon("scan", size = FlareSizes.iconSizeMd)
+        }
+    } else {
+        IconButton(icon = "scan", contentDescription = label, variant = FlareIconButtonVariant.Tinted,
+            disabled = disabled, onClick = scan)
+    }
+}
+
+@Composable
+private fun InviteCheckStatus(checking: Boolean, inviter: String?, auth: Boolean) {
+    val strings = flareStrings()
+    val colors = flareColors()
+    val ink = when {
+        checking -> colors.textSecondary
+        auth -> colors.authSuccess
+        else -> colors.successText
+    }
+    val text = when {
+        checking -> strings.inviteCodeChecking
+        !inviter.isNullOrEmpty() -> strings.inviteCodeInviter.replace("{name}", inviter)
+        else -> strings.inviteCodeValid
+    }
+    val font = if (auth) FlareSizes.fontSizeLg else FlareSizes.fontSizeSm
+    Spacer(Modifier.height(FlareSizes.spacing2xs))
+    Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+        if (checking) BusySpinner(FlareSizes.iconSizeSm, ink, strings.loading)
+        else FlareIcon("success", size = FlareSizes.iconSizeSm, tint = ink)
+        Spacer(Modifier.width(if (auth) 7.dp else FlareSizes.spacing2xs))
+        Text(text, color = ink, fontSize = font, lineHeight = font * 1.5f, letterSpacing = 0.sp)
     }
 }

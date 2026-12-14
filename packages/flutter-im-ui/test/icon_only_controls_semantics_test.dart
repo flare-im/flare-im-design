@@ -37,12 +37,12 @@ void _expectNamedButton(WidgetTester tester, String name) {
 void _expectTouchTarget(SemanticsNode node, String name) {
   expect(
     node.rect.width,
-    greaterThanOrEqualTo(FlareSizes.touchTarget),
+    greaterThanOrEqualTo(FlareSizes.touchTargetMin),
     reason: '$name width',
   );
   expect(
     node.rect.height,
-    greaterThanOrEqualTo(FlareSizes.touchTarget),
+    greaterThanOrEqualTo(FlareSizes.touchTargetMin),
     reason: '$name height',
   );
 }
@@ -461,8 +461,9 @@ void main() {
                 text: 'Hello',
                 time: '1m',
               ),
-              // The ··· key exists only with an action behind it.
-              onLike: () {},
+              // The ··· key exists only with a moment option behind it.
+              canDelete: true,
+              onDelete: () {},
             ),
           ),
         ),

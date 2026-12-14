@@ -52,6 +52,13 @@ import "@flareim/design-vue/style.css";
 </template>
 ```
 
+## 消息与平台交互
+
+- `FlareComposer` 拍照成功后通过 `files-drop` 打开宿主的附件确认流程。取消时无事件。权限或能力不可用时发出 `camera-error` 的 `unavailable`，拍摄或读取失败时发出 `failed`。宿主负责提示。
+- `useVoiceRecorder` 在窗口失焦或页面隐藏时暂停录音，回到前台后要手动继续。`FlareMessageList` 内的语音共用播放速度，切换语音时停止上一条。
+- 只有 `cardType` 为 `user` 且有 `id` 的名片才会触发 `cardOpen`。图片预览在原倍率下支持下拉关闭。视频播放失败时可重试，时间线重新向宿主解析地址。
+- Web 分享适配器把 `files` 里的 DOM 文件交给系统分享面板。文件缺失或系统不支持文件分享时返回 `UNSUPPORTED`，取消时返回 `CANCELLED`。
+
 ## Ownership
 
 Message timelines fill the chat pane: incoming messages align to its left edge and
@@ -206,3 +213,9 @@ npm run typecheck
 npm run build
 npm run pack
 ```
+
+
+### 返回时保留当前位置
+
+- `FlareAppLayout` 的 `retainContentUnderDetail` 在单栏详情下保留内容节点和滚动位置。回到列表时释放内容。
+- `FlareSearchPanel` 可通过 `scrollOffset()` 读取结果区位置。点开结果之前调用 `flushPendingSearch()` 可立即提交尚在等待输入停顿的查询。再次打开时传回 `snapshot`、`initialScrollTop` 和 `selectedItem`，桌面面板标记选中行，回车打开该行。清空关键词时 `idle` 交回空查询的筛选条件。通过 `idleGroups` 传入最近会话和快捷入口，空查询也可按回车打开标记的行。

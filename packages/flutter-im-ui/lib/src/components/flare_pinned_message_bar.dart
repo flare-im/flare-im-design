@@ -48,7 +48,11 @@ class _FlarePinnedMessageBarState extends State<FlarePinnedMessageBar> {
             vertical: FlareSizes.spacingSm,
           ),
           decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: colors.pinned, width: 3)),
+            // The prototype's `.ux-pins` hairline under the bar (G1).
+            border: Border(
+              left: BorderSide(color: colors.pinned, width: 3),
+              bottom: BorderSide(color: colors.borderPrimary),
+            ),
           ),
           child: Row(
             children: [

@@ -22,11 +22,7 @@ async function openWorkspace(page: import("@playwright/test").Page) {
   return workspace;
 }
 
-/**
- * The timeline's edge gutter: 16px on a wide timeline and 8px on a narrow one (`@container flare-timeline`).
- * The avatar slot next to it is one value at every width — avatar 40 + spacing.sm, the same sum on the four
- * kits (message-bubble.css) — so it is read as well, to show it does not follow the pane.
- */
+// Both gutters follow the pane. The avatar slot is 35 + 11 on desktop and 44 + 6 on a phone.
 function guttersOf(workspace: import("@playwright/test").Locator) {
   return workspace.locator(".message-list").first().evaluate((list) => ({
     edge: Number.parseFloat(getComputedStyle(list.querySelector(".message-list-content")!).paddingLeft),
@@ -39,11 +35,11 @@ test("a chat in a narrow pane is laid out for the pane, not for the window", asy
 
   // Wide window, wide pane: the desktop gutter.
   await workspace.evaluate((node) => { node.style.width = "1200px"; });
-  await expect.poll(() => guttersOf(workspace)).toEqual({ edge: 16, avatar: 48 });
+  await expect.poll(() => guttersOf(workspace)).toEqual({ edge: 16, avatar: 46 });
 
   // Same wide window, narrow pane: the phone gutter, because the timeline asks its own box.
   await workspace.evaluate((node, width) => { node.style.width = `${width}px`; }, NARROW);
-  await expect.poll(() => guttersOf(workspace)).toEqual({ edge: 8, avatar: 48 });
+  await expect.poll(() => guttersOf(workspace)).toEqual({ edge: 11, avatar: 50 });
 
   // And the bubble is capped by the pane, not by the window.
   const bubble = await workspace.locator(".message-bubble-host").first().evaluate((host) => ({
@@ -74,7 +70,10 @@ test("the numbers a bubble is measured by come from the pane, not from the windo
   await expect.poll(read).toEqual({ bubbleMax: "min(62%, 640px)", gutter: "16px" });
 
   await workspace.evaluate((node, width) => { node.style.width = `${width}px`; }, NARROW);
-  await expect.poll(read).toEqual({ bubbleMax: "88%", gutter: "8px" });
+  await expect.poll(read).toEqual({ bubbleMax: "calc(0.80 * (100cqi - 2 * 11px))", gutter: "11px" });
+  // This message is longer than a compact row. The cap takes 80% of the pane after its two gutters.
+  const width = await workspace.locator(".message-bubble").first().evaluate(node => node.getBoundingClientRect().width);
+  expect(width).toBeCloseTo(0.8 * (NARROW - 2 * 11), 1);
 
   // The window never moved, and `:root` still carries the unconditional base — so nothing about
   // this chat was decided by the window.

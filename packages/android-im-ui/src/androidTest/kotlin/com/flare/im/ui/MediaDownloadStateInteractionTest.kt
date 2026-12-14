@@ -88,18 +88,18 @@ class MediaDownloadStateInteractionTest {
             }
         }
         compose.onNodeWithContentDescription(locate).assertDoesNotExist()
-        compose.onNodeWithContentDescription(strings.download).assertButton().assertTouchTarget().performClick()
+        compose.onNodeWithContentDescription(strings.download).assertButton().assertTouchTarget(FlareSizes.touchTargetMin).performClick()
 
         compose.runOnIdle { state = downloading }
         // The progress ring replaces the download key.
-        compose.onNodeWithContentDescription(strings.downloading).assertHasNoClickAction().assertTouchTarget()
+        compose.onNodeWithContentDescription(strings.downloading).assertHasNoClickAction().assertTouchTarget(FlareSizes.touchTargetMin)
         compose.onNodeWithContentDescription(strings.download).assertDoesNotExist()
         compose.onNodeWithText("8.5 KB · TXT").assertExists()
 
         compose.runOnIdle { state = saved }
         compose.onNodeWithText("8.5 KB · TXT").assertExists()
         compose.onNodeWithContentDescription(strings.download).assertDoesNotExist()
-        compose.onNodeWithContentDescription(locate).assertButton().assertTouchTarget().performClick()
+        compose.onNodeWithContentDescription(locate).assertButton().assertTouchTarget(FlareSizes.touchTargetMin).performClick()
 
         // Only an explicit re-save retries the moved file. A download failure has its own message.
         compose.runOnIdle { state = FlareMediaDownloadState(FlareMediaDownloadStatus.Moved) }
@@ -252,11 +252,12 @@ class MediaDownloadStateInteractionTest {
                 )
             }
         }
-        // The file card: its key is its trailing edge, and the time sits under it at the bubble's bottom right.
+        // The save key ends 8dp inside the file card. Its timestamp sits below the card.
         val key = bounds(compose.onNodeWithContentDescription(strings.download))
         val name = bounds(compose.onNodeWithText("连调测试.txt", useUnmergedTree = true))
         val fileTime = bounds(compose.onNodeWithText("00:11", useUnmergedTree = true))
-        assertSameEdge(key.right, fileTime.right, "file card: time at the card's trailing edge")
+        assertSameEdge(key.right + 8.dp, fileTime.right, "file card: time at the card's trailing edge")
+        assertTrue("file time below card", fileTime.top >= key.bottom + 6.dp)
         assertTrue("file card: time is not at the card's start", fileTime.left > name.left + 8.dp)
         // A bare picture: the time under it at its trailing edge.
         val picture = bounds(compose.onNodeWithContentDescription("照片", useUnmergedTree = true))

@@ -242,7 +242,7 @@ fun MessageContentView(
 
     val colors = flareColors()
     // Only a bubble's own surface recolours the body: a card's shell and bare media sit on the default palette.
-    val onBubble = surface == null || surface == FlareMessageSurface.Bubble
+    val onBubble = if (surface == null) content !is FlareFileContent else surface == FlareMessageSurface.Bubble
     // The bubble's tone: a failed outgoing message is the failure surface, whose body takes the failure foreground.
     val tone = LocalFlareMessageBubbleTone.current
         ?: if (isSelf) FlareMessageBubbleTone.Outgoing else FlareMessageBubbleTone.Incoming
@@ -276,7 +276,7 @@ fun MessageContentView(
                 is FlareStickerContent -> StickerMessage(url = content.url, packageId = content.packageId,
                     stickerId = content.stickerId, width = content.width, height = content.height, onTap = action)
                 is FlareImageContent -> ImageMessageBody(model = flarePictureModel(flarePictureSource(content)),
-                    maxWidth = 240, maxHeight = 240, alt = content.alt, onTap = action)
+                    maxWidth = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toInt(), maxHeight = 290, alt = content.alt, onTap = action)
                 is FlareImageGroupContent -> ImageGroupMessage(
                     content.images, description = content.description, self = outgoing,
                     onOpen = when (tap) {
@@ -386,19 +386,20 @@ internal fun FlareMessageCardShell(
     quote: (@Composable () -> Unit)?,
     padded: Boolean = true,
     fillWidth: Boolean = true,
+    flat: Boolean = false,
     maxWidth: Dp = FlareSizes.componentRichCardWidth,
     content: @Composable (Modifier) -> Unit,
 ) {
     if (!card) { content(Modifier); return }
     val colors = flareColors()
-    val shape = RoundedCornerShape(FlareSizes.radiusLg)
+    val shape = RoundedCornerShape(if (flat) FlareSizes.radiusCard else FlareSizes.radiusLg)
     val fill = if (fillWidth) Modifier.fillMaxWidth() else Modifier
     Column(
         Modifier.widthIn(max = maxWidth).then(fill)
-            .shadow(flareShadowElevation(flareShadows().card), shape, clip = false)
+            .then(if (flat) Modifier else Modifier.shadow(flareShadowElevation(flareShadows().card), shape, clip = false))
             .clip(shape)
             .background(colors.bgPrimary)
-            .border(1.dp, colors.borderSecondary, shape),
+            .border(1.dp, colors.borderPrimary, shape),
     ) {
         if (quote != null) Box(Modifier.fillMaxWidth().padding(start = FlareSizes.spacingMd, end = FlareSizes.spacingMd, top = FlareSizes.spacingMd)) { quote() }
         Box(if (padded) fill.padding(FlareSizes.spacingMd) else fill) { content(fill) }
@@ -421,6 +422,8 @@ internal fun contactCardOpener(
 }
 
 internal fun duration(seconds: Int): String = "%02d:%02d".format(seconds / 60, seconds % 60)
+
+internal fun timelineImageWidth(pane: Dp?): Dp = minOf(290.dp, pane?.times(0.75f) ?: 290.dp)
 
 /** A video body's badge: its length, or nothing when the message does not carry one — unknown, not a "00:00" video. */
 internal fun videoDurationLabel(seconds: Int): String = if (seconds > 0) duration(seconds) else ""

@@ -41,7 +41,18 @@ function confirm() { if (!props.busy && !props.confirmDisabled) emit("confirm");
 .flare-form-sheet { min-height: 0; overflow: hidden; flex-shrink: 1; width: min(100%, 480px); box-sizing: border-box; margin-inline: auto; padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-lg) var(--flare-size-spacing-md); display: flex; flex-direction: column; gap: var(--flare-size-spacing-md); }
 .flare-form-sheet.is-compact { gap: var(--flare-size-spacing-sm); }
 .flare-form-sheet__description { margin: 0; color: var(--flare-color-text-secondary); font-size: var(--flare-size-font-size-sm); line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.flare-form-sheet__fields { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+/* Let a field's focus ring fit inside the scrollport without moving the field. */
+.flare-form-sheet__fields {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: calc(-1 * var(--flare-size-spacing-xs));
+  padding: var(--flare-size-spacing-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--flare-size-spacing-md);
+}
 .flare-form-sheet__description, .flare-form-sheet__error, .flare-form-sheet__actions { flex: none; }
 /* Keep native disabled inheritance without a fieldset anonymous box preventing flex children from shrinking. */
 .flare-form-sheet__fieldset { display: contents; border: 0; margin: 0; padding: 0; }

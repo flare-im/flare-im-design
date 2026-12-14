@@ -32,7 +32,8 @@ class ComposerEmojiPanelInteractionTest {
         compose.onNodeWithContentDescription(strings.composerEmoji).assertIsOff().performClick()
         compose.waitForIdle()
         // The open panel's emoji tab reads the same name; the composer's key is the toggle.
-        compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable()).assertIsOn().performClick()
+        compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable()).assertIsOn()
+        compose.onNodeWithContentDescription(strings.emojiPanelCollapse).performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription(strings.composerEmoji).assertIsOff()
     }

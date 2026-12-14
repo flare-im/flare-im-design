@@ -14,15 +14,18 @@ func flareHasResolvedPresentation(_ view: PluginViewModel) -> Bool {
 struct ResolvedPresentationView: View {
     let view: PluginViewModel
     let busy: Bool
+    let disabled: Bool
     let onRequest: (String) -> Void
-    init(view: PluginViewModel, busy: Bool, onRequest: @escaping (String) -> Void) {
+    init(view: PluginViewModel, busy: Bool, disabled: Bool = false, onRequest: @escaping (String) -> Void) {
         self.view = view; self.busy = busy; self.onRequest = onRequest
+        self.disabled = disabled || view.readOnly
     }
     private var p: [String: PluginJSONValue] { view.presentation?.props ?? [:] }
     private var unknown: Bool { p["journal"]?["known"]?.boolValue == false }
     private func text(_ key: String) -> String { p[key]?.stringValue ?? "" }
     private func bound(_ name: String) -> PluginViewAction? {
-        view.actions.first { $0.id == view.presentation?.actions[name] }
+        guard !disabled else { return nil }
+        return view.actions.first { $0.id == view.presentation?.actions[name] }
     }
     private func request(_ name: String) { if !busy, !unknown, let a = bound(name) { onRequest(a.id) } }
     var body: some View {

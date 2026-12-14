@@ -133,7 +133,7 @@ class FlareMessageList extends StatefulWidget {
     this.emptyPlaceholder,
     this.footer,
     this.showIncomingAvatar = true,
-    this.showSelfAvatar = false,
+    this.showSelfAvatar = true,
     this.showGroupSenderName = true,
     this.unreadFromId,
     this.locale,
@@ -318,8 +318,7 @@ class FlareMessageList extends StatefulWidget {
   final bool showGroupSenderName;
 
   /// Id of the first unread message. The list draws a [FlareUnreadDivider]
-  /// above it, counting the messages from others from there on, and starts a
-  /// new sender run at it. Keep it fixed while the conversation stays open.
+  /// above it. Keep it fixed while the conversation stays open.
   final String? unreadFromId;
 
   /// Language tag the date separators follow (`zh-CN`, `en-US`); defaults to
@@ -497,22 +496,19 @@ class _FlareMessageListState extends State<FlareMessageList>
 
   List<FlareMessageData>? _timelineMessages;
   String? _timelineUnreadId;
-  String? _timelineUserId;
   int _timelineDependencies = -1;
 
   /// Bumped when an inherited dependency (the content scope's surfaces)
   /// changes: the surfaces are read again.
   int _dependencies = 0;
 
-  /// The surface of each row, as grouping and the bubbles read it.
+  /// The surface of each row, as the presentation and the bubbles read it.
   List<FlareMessageSurface> _surfaces = const [];
   List<FlareTimelineItem> _items = const [];
 
   /// Rows that open a local calendar day.
   Set<int> _dayStarts = const {};
-  Set<int> _breaksBefore = const {};
   int _unreadIndex = -1;
-  int _unreadCount = 0;
 
   /// Starts the window on [id]. A second jump inside a running window moves the
   /// mark rather than adding one, which is why the clock is restarted from zero
@@ -839,12 +835,11 @@ class _FlareMessageListState extends State<FlareMessageList>
               : _downloadGalleryPicture,
           reveal: widget.onMediaReveal == null ? null : _revealGalleryPicture,
           downloadStateOf: _galleryPictureState,
-          // The chat canvas the four kits share (Vue
-          // `--flare-component-chat-window-bg`): the incoming bubble is drawn by
-          // its fill against this surface, so it has to be the one the bubble's
-          // colour was chosen for.
+          // The chat canvas the four kits share (`message.canvas`, Vue
+          // `--flare-component-chat-window-bg`): the white incoming bubble is
+          // drawn by its fill against this grey.
           child: ColoredBox(
-            color: colors.bgPrimary,
+            color: colors.messageCanvas,
             child: Column(
               children: [
                 if (olderEdge.visible && !emptyWindow)

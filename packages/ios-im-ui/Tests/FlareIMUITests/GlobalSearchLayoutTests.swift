@@ -11,7 +11,7 @@ final class GlobalSearchLayoutTests: XCTestCase {
         let id: String
         let query: String
         let results: [String: [String]]
-        let recent: [String]
+        let recentConversations: [String]
         let expected: Expected
     }
 
@@ -21,6 +21,7 @@ final class GlobalSearchLayoutTests: XCTestCase {
             let ids: [String]
         }
         let sections: [Section]
+        let quickAccess: Bool
         let lookup: Bool
         let localEmpty: Bool
     }
@@ -37,9 +38,10 @@ final class GlobalSearchLayoutTests: XCTestCase {
             let results = try Dictionary(uniqueKeysWithValues: vector.results.map { name, ids in
                 (try XCTUnwrap(FlareSearchSectionKind(rawValue: name), vector.id), ids)
             })
-            let actual = flareLayoutGlobalSearch(vector.query, results: results, recent: vector.recent)
+            let actual = flareLayoutGlobalSearch(vector.query, results: results, recentConversations: vector.recentConversations)
             XCTAssertEqual(actual.sections.map(\.kind.rawValue), vector.expected.sections.map(\.kind), vector.id)
             XCTAssertEqual(actual.sections.map(\.ids), vector.expected.sections.map(\.ids), vector.id)
+            XCTAssertEqual(actual.quickAccess, vector.expected.quickAccess, vector.id)
             XCTAssertEqual(actual.lookup, vector.expected.lookup, vector.id)
             XCTAssertEqual(actual.localEmpty, vector.expected.localEmpty, vector.id)
         }

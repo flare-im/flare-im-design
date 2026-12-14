@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntRect
 
 internal sealed interface ComposerPanel {
     /** Capture once on open, including when the host publishes a new history on every insertion. */
@@ -21,6 +22,7 @@ internal sealed interface ComposerPanel {
 }
 
 internal class ComposerPanels {
+    var bounds by mutableStateOf(IntRect.Zero)
     val emoji = ComposerPanelAnchor()
     val more = ComposerPanelAnchor()
     var active by mutableStateOf<ComposerPanel?>(null)
@@ -90,6 +92,7 @@ internal fun ComposerPanelHost(
     val content: @Composable () -> Unit = {
         when (shown) {
             is ComposerPanel.Emoji -> FlareEmojiStickerPicker(
+                onDismiss = panels::dismiss,
                 recentEmojiKeys = shown.recent,
                 onInsertEmoji = insertEmoji,
                 onSendSticker = sendSticker,
@@ -116,9 +119,9 @@ internal fun ComposerPanelHost(
         val emoji = shown is ComposerPanel.Emoji
         val strings = flareStrings()
         ComposerPanelOverlay(
-            anchor = if (emoji) panels.emoji else panels.more,
-            width = if (emoji) FlareSizes.componentEmojiPanelWidth else FlareSizes.componentComposerPanelWidth,
-            label = if (emoji) strings.composerEmoji else strings.composerMore,
+            composer = panels.bounds,
+            emoji = emoji,
+            label = if (emoji) strings.composerEmoji else strings.composerToolsTitle,
             onDismiss = panels::dismiss,
             content = content,
         )

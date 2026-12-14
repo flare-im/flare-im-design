@@ -470,8 +470,8 @@ void main() {
       ),
     );
 
-    testWidgets('reactions are 27 on 44 x 46 keys with no fill, the viewer\'s '
-        'own outlined', (tester) async {
+    testWidgets('reactions are 27 on 58 x 44 keys with no fill, the viewer\'s '
+        'own outlined (S3)', (tester) async {
       await sheet(
         tester,
         availability: const FlareMessageActionAvailability(canReact: true),
@@ -482,11 +482,7 @@ void main() {
       final key = tester.getSize(
         find.byKey(FlareMessageReactionStrip.keyOf(flareQuickReactions[1])),
       );
-      expect(key.width, greaterThanOrEqualTo(FlareSizes.touchTargetMin));
-      expect(
-        key.height,
-        greaterThanOrEqualTo(FlareSizes.componentMessageReactionHitHeight),
-      );
+      expect(key, const Size(58, FlareSizes.touchTargetMin));
       BoxDecoration? decorationOf(String emoji) =>
           tester
                   .widget<Container>(
@@ -606,7 +602,7 @@ void main() {
       expect(copy.dy, greaterThan(reply.dy));
     });
 
-    testWidgets('list rows are 16 regular and 52 tall; recall and delete red '
+    testWidgets('list rows are 16/500 and 52 tall; recall and delete red '
         'in their own section', (tester) async {
       const strings = FlareStrings();
       await sheet(
@@ -620,7 +616,8 @@ void main() {
       );
       final edit = tester.widget<Text>(find.text(strings.messageActionEdit));
       expect(edit.style?.fontSize, FlareSizes.fontSize2xl);
-      expect(edit.style?.fontWeight, isNull);
+      // The prototype's flat rows: 16/500 (S5).
+      expect(edit.style?.fontWeight, FontWeight.w500);
       final colors = FlareColors.light;
       final recall = tester.widget<Text>(
         find.text(strings.messageActionRecall),
@@ -637,6 +634,31 @@ void main() {
         greaterThan(tester.getCenter(find.text(strings.messageActionEdit)).dy),
       );
       expect(find.byType(Divider), findsNWidgets(2));
+      // A 24 icon box puts the name 50 in; a row after another opens with a
+      // hairline inset 50 and 8 (S5).
+      Finder rowOf(String label) => find
+          .ancestor(of: find.text(label), matching: find.byType(InkWell))
+          .first;
+      final deleteRow = rowOf(strings.messageActionDeleteSelf);
+      expect(
+        tester.getTopLeft(find.text(strings.messageActionDeleteSelf)).dx -
+            tester.getTopLeft(deleteRow).dx,
+        50,
+      );
+      final line = tester.getRect(
+        find.descendant(of: deleteRow, matching: find.byType(ColoredBox)),
+      );
+      final rowRect = tester.getRect(deleteRow);
+      expect(line.left - rowRect.left, 50);
+      expect(rowRect.right - line.right, 8);
+      expect(line.height, 1);
+      expect(
+        find.descendant(
+          of: rowOf(strings.messageActionRecall),
+          matching: find.byType(ColoredBox),
+        ),
+        findsNothing,
+      );
     });
   });
 }

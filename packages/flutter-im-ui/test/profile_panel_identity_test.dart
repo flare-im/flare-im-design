@@ -52,8 +52,8 @@ void main() {
     expect(qr, findsOneWidget);
     final qrNode = tester.getSemantics(qr);
     expect(qrNode, isSemantics(isButton: true, hasTapAction: true));
-    expect(qrNode.rect.width, greaterThanOrEqualTo(FlareSizes.touchTarget));
-    expect(qrNode.rect.height, greaterThanOrEqualTo(FlareSizes.touchTarget));
+    // The prototype's 44 QR key on a page (M14).
+    expect(qrNode.rect.size, const Size.square(FlareSizes.touchTargetMin));
     for (
       SemanticsNode? node = qrNode.parent;
       node != null;
@@ -94,41 +94,28 @@ void main() {
     final signature = tester.getTopLeft(find.text('保持好奇'));
     expect(signature.dx, name.dx);
     expect(signature.dy, greaterThan(name.dy));
-    // Vue `.flare-profile__id`: the Flare ID in the secondary text colour.
-    expect(colorOf('Flare ID: linxia'), colors.textSecondary);
+    // 「Flare ID · linxia」 in the secondary text colour (M4).
+    expect(colorOf('Flare ID · linxia'), colors.textSecondary);
     expect(
       tester.widget<FlareAvatar>(find.byType(FlareAvatar)).size,
       FlareSizes.componentMeIdentityAvatarSize,
     );
 
-    // Only the entry group is a card (one hairline edge, no shadow): neither
-    // the identity row nor the QR control sits on one.
-    final surfaces = [
-      for (final box in tester.widgetList<Container>(find.byType(Container)))
-        if (box.decoration case final BoxDecoration d?
-            when d.color == colors.bgElevated)
-          box,
-    ];
-    expect(surfaces, hasLength(1));
-    final group = (surfaces.single.decoration! as BoxDecoration);
-    expect(group.borderRadius, BorderRadius.circular(FlareSizes.radiusLg));
-    expect(group.boxShadow, isNull);
-    expect(group.border, Border.all(color: colors.borderSecondary));
-    final card = find.byWidget(surfaces.single);
-    expect(find.descendant(of: card, matching: find.text('林夏')), findsNothing);
-    expect(
-      find.descendant(of: card, matching: find.byIcon(flareIconMap['qr']!)),
-      findsNothing,
-    );
+    // No cards: the blocks are full-bleed on the page, set apart by 8px
+    // bands (M6).
     for (final box in tester.widgetList<Container>(find.byType(Container))) {
       final d = box.decoration;
       if (d is BoxDecoration) {
-        expect(d.color, isNot(colors.messageOutgoingBackground));
+        expect(d.color, isNot(colors.bgElevated));
+        expect(d.boxShadow, isNull);
       }
     }
-    // Chevrons: the identity row and the one navigation entry.
-    final chevron = tester.widget<Icon>(find.byIcon(Icons.chevron_right).first);
-    expect(chevron.color, colors.textTertiary);
+    expect(find.byType(FlareSectionBand), findsOneWidget);
+    // The QR key is the identity's only trailing mark, in ink (M5); the one
+    // chevron is the settings row's.
+    final qr = tester.widget<Icon>(find.byIcon(flareIconMap['qr']!));
+    expect(qr.color, colors.textPrimary);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
   });
 
   testWidgets('a host identity replaces the row and keeps the entries', (

@@ -1,6 +1,10 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.background
@@ -30,6 +34,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,13 +62,14 @@ internal fun composerToolKeys(
     emojiOpen: Boolean? = null,
     capabilities: FlareComposerCapabilities = FlareComposerCapabilities(),
     mentionOpen: Boolean? = null,
+    editing: Boolean = false,
 ): List<FlareIconControlSpec> = buildList {
     val allows = capabilities::allowsTool
     if (allows("emoji")) add(FlareIconControlSpec("emoji", "emoji", strings.composerEmoji, !disabled && canEmoji, checked = emojiOpen))
     if (allows("mention")) add(FlareIconControlSpec("mention", "mention", strings.composerMention, !disabled, checked = mentionOpen))
     if (canVoice && allows("voice")) add(FlareIconControlSpec("voice", "mic", strings.composerVoice, !disabled))
-    if (allows("image")) add(FlareIconControlSpec("image", "image", strings.composerImage, !disabled && canImage))
-    if (allows("richText")) add(FlareIconControlSpec("richText", "rich-text", strings.composerRichText, !disabled, checked = richMode))
+    if (allows("image")) add(FlareIconControlSpec("image", "image", strings.actionImage, !disabled && canImage))
+    if (!editing && allows("richText")) add(FlareIconControlSpec("richText", "rich-text", strings.composerRichText, !disabled, checked = richMode))
     // "+" with nothing to open or attach is hidden, not drawn disabled.
     if (allows("attachments") && canMore) add(FlareIconControlSpec("more", if (panelOpen == true) "close" else "add", strings.composerMore, !disabled, checked = panelOpen))
 }
@@ -162,10 +170,11 @@ fun Composer(
     mentionEveryone: Boolean = false,
     /**
      * Editing one of the user's messages (Vue `editing`): an edit strip stands where the reply strip would and reads
-     * the text as it is now, the placeholder (when the host gives none) and the send key say so, and [onClearEdit]
+     * the original [editPreview] if supplied. A controlled edit keeps its text until its host changes it. [onClearEdit]
      * is the strip's ×. The host routes the send to its edit.
      */
     editing: Boolean = false,
+    editPreview: String? = null,
     onClearEdit: (() -> Unit)? = null,
     /** Nothing can go out now (Vue `sendBlocked`, offline): the text stays editable, the send and voice keys are off. */
     sendBlocked: Boolean = false,
@@ -179,9 +188,12 @@ fun Composer(
     emojiRecents: FlareEmojiRecents? = null,
     /** The conversation's list, so recording and preview are exclusive with message playback. */
     messageListState: FlareMessageListState? = null,
+    /** Native mobile hosts keep the paged panels inline even on wide screens. */
+    panelFormFactor: FlareComposerPanelFormFactor? = null,
 ) {
     val strings = flareStrings()
     val compact = flareCompactOverlays()
+    val inline = panelFormFactor?.let { it == FlareComposerPanelFormFactor.Mobile } ?: compact
     val panels = remember(conversationKey) { ComposerPanels() }
     val draft = remember(conversationKey) { ComposerDraft() }
     val text = value ?: draft.local
@@ -195,11 +207,13 @@ fun Composer(
     val resolved = resolveComposerActions(defaultComposerActions(), capabilities, actions)
     val hasActions = onAction != null && resolved.isNotEmpty()
     val allows = capabilities::allowsTool
-    val offersVoice = enableVoice && onVoiceSend != null && allows("voice")
+    val offersVoice = !editing && enableVoice && onVoiceSend != null && allows("voice")
     val hasMentions = mentionCandidates.isNotEmpty() || mentionEveryone
     var voiceMode by remember(conversationKey, offersVoice) { mutableStateOf(false) }
     var expanded by remember(conversationKey) { mutableStateOf(false) }
-    var richMode by remember(conversationKey, allows("richText")) { mutableStateOf(rich && allows("richText")) }
+    // A plain-text edit overlays the draft. Its lifetime must not reset the draft's format.
+    var richDraft by remember(conversationKey) { mutableStateOf(rich) }
+    val richMode = !editing && allows("richText") && richDraft
     val shown = panels.visible(
         disabled, allows("emoji") && onEmoji == null, allows("attachments") && hasActions,
         allows("mention") && hasMentions, text,
@@ -209,10 +223,11 @@ fun Composer(
         if (!canSend) return
         if (richMode && onSendRich != null) onSendRich(text.trim()) else onSend?.invoke(text.trim())
         if (panels.active is ComposerPanel.Mention) panels.active = null
-        update("", user = false)
+        // A controlled edit stays visible until its host confirms the save.
+        if (!editing || value == null) update("", user = false)
     }
     val keys = composerToolKeys(
-        strings, disabled, canEmoji = true, canVoice = offersVoice,
+        strings, disabled, canEmoji = true, canVoice = offersVoice, editing = editing,
         canImage = onImage != null || onAttach != null, canMore = hasActions || onAttach != null,
         richMode = richMode, panelOpen = if (hasActions) shown == ComposerPanel.More else null,
         emojiOpen = if (onEmoji == null) shown is ComposerPanel.Emoji else null,
@@ -221,9 +236,10 @@ fun Composer(
 
     Column(
         modifier.fillMaxWidth().composerSurface(draft.metrics)
-            .then(if (compact) Modifier.padding(bottom = FlareSizes.spacingXs) else Modifier),
+            .onGloballyPositioned { panels.bounds = it.boundsInWindow().roundToIntRect() }
+            .padding(top = 1.dp),
     ) {
-        ComposerContext(compact, statusHint, editing, text, onClearEdit, replyTo, replyLabel, onCancelReply)
+        ComposerContext(compact, statusHint, editing, editPreview?.trim()?.ifEmpty { null } ?: text, onClearEdit, replyTo, replyLabel, onCancelReply)
         if (voiceMode && offersVoice) {
             Box(if (compact) Modifier.padding(start = FlareSizes.spacingSm, end = FlareSizes.spacingSm, top = FlareSizes.spacingXs) else Modifier) {
                 InlineVoiceComposer(
@@ -240,7 +256,7 @@ fun Composer(
             compact, draft.metrics, '\n' in text || '\r' in text,
             editor = {
                 val hint = placeholder ?: if (editing) strings.composerEditingPlaceholder else strings.composerPlaceholder
-                ComposerEditor(draft, text, hint, disabled, expanded, onFocus = { panels.active = null }) {
+                ComposerEditor(draft, text, hint, disabled, expanded, if (editing) editPreview.orEmpty() else null, onSubmit = ::send, onFocus = { panels.active = null }) {
                     val next = composerTextWithinLimit(it, maxLength)
                     val at = if (!hasMentions || richMode || !allows("mention")) null else composerTypedMentionAt(text, next)
                     update(next)
@@ -252,15 +268,15 @@ fun Composer(
             expand = { ComposerTool(composerExpandKey(strings, disabled, expanded), compact) { expanded = !expanded } },
             tools = {
                 ComposerTools(
-                    compact, panels, keys, emojiRecents?.keys.orEmpty(), onEmoji, onImage, onAttach, onActionsOpen,
-                    onVoice = { voiceMode = true }, onRichText = { richMode = !richMode },
+                    compact, inline, panels, keys, emojiRecents?.keys.orEmpty(), onEmoji, onImage, onAttach, onActionsOpen,
+                    onVoice = { expanded = false; voiceMode = true }, onRichText = { richDraft = !richDraft },
                     onTypeAt = { update(composerTextWithinLimit(text + "@", maxLength)) },
                     canSend = canSend, editing = editing, onSend = ::send,
                 )
             },
         )
         ComposerPanelHost(
-            panels, shown, compact, resolved, actionsLoading,
+            panels, shown, inline, resolved, actionsLoading,
             onAction = { action ->
                 if (disabled || !allows("attachments") || !action.enabled) return@ComposerPanelHost
                 panels.active = null
@@ -321,6 +337,8 @@ private fun ComposerEditor(
     placeholder: String,
     disabled: Boolean,
     expanded: Boolean,
+    editPreview: String?,
+    onSubmit: () -> Unit,
     onFocus: () -> Unit,
     onEdit: (String) -> Unit,
 ) {
@@ -329,9 +347,9 @@ private fun ComposerEditor(
     FlareComposerEmojiEditText(
         value = text, onValueChange = onEdit, enabled = !disabled,
         placeholder = placeholder, onFocus = onFocus, expanded = expanded,
-        textColor = colors.textPrimary, hintColor = colors.textTertiary,
+        textColor = colors.textPrimary, hintColor = colors.textSecondary,
         fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal, textDecoration = TextDecoration.None,
-        replacement = edit,
+        replacement = edit, onSubmit = onSubmit, editPreview = editPreview,
         onSelectionChange = { a, b -> if (a >= 0 && b >= 0) draft.selection = minOf(a, b) to maxOf(a, b) },
         metrics = draft.metrics, modifier = Modifier.fillMaxWidth(),
     )
@@ -350,16 +368,17 @@ private fun ComposerContext(
 ) {
     val strings = flareStrings()
     val colors = flareColors()
-    statusHint?.let { hint ->
+    statusHint?.takeIf { it.isNotBlank() }?.let { hint ->
         Row(
             Modifier.fillMaxWidth().heightIn(min = FlareSizes.controlHeightSm + FlareSizes.spacingXs)
-                .padding(horizontal = FlareSizes.spacingMd),
+                .padding(horizontal = if (compact) FlareSizes.spacingLg else FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(FlareSizes.spacing2xs).clip(RoundedCornerShape(FlareSizes.radiusFull)).background(colors.warning))
+            Box(Modifier.size(FlareSizes.spacingSm).clip(RoundedCornerShape(FlareSizes.radiusFull)).background(colors.warning))
             Spacer(Modifier.width(FlareSizes.spacingSm))
             Text(hint, color = colors.warningText, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.SemiBold)
         }
+        HorizontalDivider(color = colors.borderPrimary)
     }
     if (editing) ReplyStrip(strings.composerEditingMessage, text, strings.composerCancelEdit, colors, onClearEdit, compact)
     else replyTo?.let {
@@ -434,7 +453,7 @@ internal fun composerTextWithMention(text: String, name: String, typedAt: Int?, 
 
 /** The strip above the input: [heading] (回复 + who, or 编辑消息) over [summary], and its × named [cancelLabel]. */
 @Composable
-private fun ReplyStrip(
+internal fun ReplyStrip(
     heading: String,
     summary: String,
     cancelLabel: String,
@@ -442,28 +461,22 @@ private fun ReplyStrip(
     onCancel: (() -> Unit)?,
     band: Boolean = false,
 ) {
-    // In the band the strip is part of it: same white, same full width, closed
-    // by the same hairline. As a rounded card on the ground it reads as a
-    // separate object from the message it is attached to.
+    val shape = RoundedCornerShape(FlareSizes.radiusMd)
+    val inset = if (band) FlareSizes.spacingLg else FlareSizes.spacingSm
     Row(
-        Modifier.fillMaxWidth()
-            .then(
-                if (band) {
-                    Modifier.background(colors.bgPrimary)
-                } else {
-                    Modifier.padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs)
-                        .clip(RoundedCornerShape(FlareSizes.radiusMd)).background(colors.bgSecondary)
-                }
-            )
-            .padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+            .then(if (band) Modifier else Modifier.padding(bottom = FlareSizes.spacingSm).clip(shape))
+            .background(colors.messageReplyBackground),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(3.dp).size(width = 3.dp, height = 28.dp).background(colors.primary))
-        Spacer(Modifier.width(FlareSizes.spacingSm))
-        Column(Modifier.weight(1f)) {
-            Text(heading, color = colors.primaryText, fontSize = FlareSizes.fontSizeXs.value.sp, fontWeight = FontWeight.SemiBold)
-            Text(summary, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.width(3.dp).fillMaxHeight().background(colors.messageReplyBorder))
+        Column(Modifier.weight(1f).padding(start = inset)) {
+            Text(heading, color = colors.primaryText, fontSize = FlareSizes.fontSizeXs, fontWeight = FontWeight.SemiBold)
+            Text(summary, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        IconButton(onClick = { onCancel?.invoke() }) { Icon(Icons.Rounded.Close, cancelLabel, Modifier.size(18.dp), tint = colors.textTertiary) }
+        FlareIconControl(label = cancelLabel, onClick = onCancel, minSize = FlareSizes.touchTargetMin) {
+            FlareIcon("close", size = 18.dp, tint = colors.textTertiary)
+        }
     }
+    if (band) HorizontalDivider(color = colors.borderPrimary)
 }

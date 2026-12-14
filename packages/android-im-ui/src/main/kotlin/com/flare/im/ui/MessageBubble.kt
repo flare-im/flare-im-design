@@ -33,13 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
@@ -55,7 +52,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /** What the multi-select layer of [MessageBubble] renders for one row. */
 internal data class MessageSelectionUi(
@@ -98,17 +94,24 @@ internal fun messageQuoteLocateId(replyTo: FlareReplyTarget?, hasOnLocate: Boole
 
 /** The width of the timeline pane a [MessageList] lays its rows out in; bubbles size against it, not the screen. */
 internal val LocalFlareTimelinePaneWidth = staticCompositionLocalOf<Dp?> { null }
+internal val LocalFlareSenderAvatars = androidx.compose.runtime.compositionLocalOf<Map<String, String>> { emptyMap() }
 
-/** What a bubble's own chrome draws on its surface: a background, padding, tail and shadow only on a bubble. */
-internal data class MessageSurfaceChrome(val background: Boolean, val padding: Boolean, val tail: Boolean, val shadow: Boolean)
+internal fun timelineAvatar(message: FlareMessageData, avatars: Map<String, String>): String? =
+    avatars[message.senderId]?.takeIf { it.isNotBlank() } ?: message.senderAvatarUrl
 
-/** A bubble draws its chrome; bare media and cards draw none — a card's own shell is the surface. */
-internal fun messageSurfaceChrome(surface: FlareMessageSurface, tail: Boolean): MessageSurfaceChrome =
-    if (surface == FlareMessageSurface.Bubble) MessageSurfaceChrome(background = true, padding = true, tail = tail, shadow = true)
-    else MessageSurfaceChrome(background = false, padding = false, tail = false, shadow = false)
+/** The small corner is always beside the sender. Media and cards own their surface. */
+internal fun messageBubbleShape(surface: FlareMessageSurface, self: Boolean): RoundedCornerShape? {
+    if (surface != FlareMessageSurface.Bubble) return null
+    return RoundedCornerShape(
+        topStart = if (self) FlareSizes.radiusBubble else FlareSizes.radiusBubbleTail,
+        topEnd = if (self) FlareSizes.radiusBubbleTail else FlareSizes.radiusBubble,
+        bottomStart = FlareSizes.radiusBubble,
+        bottomEnd = FlareSizes.radiusBubble,
+    )
+}
 
 /**
- * One message in a thread — content, sender, grouping, receipt. Spec: Message/MessageBubble (`MessageBubble`). Status
+ * One message in a thread — content, sender, receipt. Spec: Message/MessageBubble (`MessageBubble`). Status
  * comes from host lifecycle state (optimistic), never a network wait.
  *
  * Surface (spec/message-surface-vectors.json): [surface], or the kit's own derivation — the content type, the quote, the
@@ -119,14 +122,14 @@ internal fun messageSurfaceChrome(surface: FlareMessageSurface, tail: Boolean): 
  * line (system lines, recalls, and "Message deleted").
  *
  * Meta (spec/message-meta-placement-vectors.json): a text bubble ends its last line with the time and receipt and moves
- * them to their own row when they do not fit; other bubbles keep them in a footer row; bare media and cards have them
+ * them to their own row when needed. Other bubbles keep them in a footer row. Voice, bare media and cards have them
  * under the surface at the trailing edge in the default palette. Reacted messages share that footer with their pills.
  * A failed message has a retry badge outside the surface. [resendDisabledReason] explains why retry is
  * unavailable. A valid group summary becomes a read ring that opens the list via [onReadReceiptOpen].
  *
  * The time is [FlareMessageData.timeLabel], else the clock of [FlareMessageData.sentAtMs] in the kit's locale
- * ([flareLocale]) — never the device's. The bubble is at most the timeline pane's width times the bubble ratio, capped by
- * `bubbleMaxWidth`. The avatar draws [FlareMessageData.senderAvatarUrl]; [onAvatarTap] makes it a key.
+ * ([flareLocale]) — never the device's. [flareBubbleMaxWidth] caps the bubble against the timeline pane.
+ * The avatar draws [FlareMessageData.senderAvatarUrl]; [onAvatarTap] makes it a key.
  *
  * Multi-select (names shared with Flutter/iOS): [multiSelectMode] shows a leading check control, makes the content
  * read-only (no key, option, link or media reacts) and the whole row tap-to-toggle via [onToggleSelect] (receives the
@@ -145,8 +148,7 @@ fun MessageBubble(
     message: FlareMessageData,
     currentUserId: String,
     conversationKind: FlareConversationKind = FlareConversationKind.Single,
-    groupPosition: MessageGroupPosition = MessageGroupPosition.Single,
-    rowPresentation: MessageRowPresentation = MessageRowPresentation(),
+    rowPresentation: MessageRowPresentation? = null,
     surface: FlareMessageSurface? = null,
     mediaState: FlareMediaDownloadState? = null,
     onMediaAction: ((FlareMessageData, FlareMessageContent) -> Unit)? = null,
@@ -179,7 +181,7 @@ fun MessageBubble(
 ) {
     val row: @Composable () -> Unit = {
         MessageBubbleRow(
-            message = message, currentUserId = currentUserId, conversationKind = conversationKind, groupPosition = groupPosition,
+            message = message, currentUserId = currentUserId, conversationKind = conversationKind,
             rowPresentation = rowPresentation, surface = surface, mediaState = mediaState, onMediaAction = onMediaAction,
             onResend = onResend, multiSelectMode = multiSelectMode, selected = selected, onToggleSelect = onToggleSelect,
             onReact = onReact, onLocateMessage = onLocateMessage, onOpenFile = onOpenFile, onOpenLink = onOpenLink, onVote = onVote,
@@ -204,8 +206,7 @@ internal fun MessageBubbleRow(
     message: FlareMessageData,
     currentUserId: String,
     conversationKind: FlareConversationKind,
-    groupPosition: MessageGroupPosition,
-    rowPresentation: MessageRowPresentation,
+    rowPresentation: MessageRowPresentation?,
     surface: FlareMessageSurface?,
     mediaState: FlareMediaDownloadState?,
     onMediaAction: ((FlareMessageData, FlareMessageContent) -> Unit)?,
@@ -237,11 +238,10 @@ internal fun MessageBubbleRow(
     val resolved = surface ?: rememberFlareMessageSurface(message)
 
     if (resolved == FlareMessageSurface.Centered) {
-        NoticeLine(messageNoticeText(message, self, conversationKind, strings), colors)
+        SystemMessage(messageNoticeText(message, self, conversationKind, strings))
         return
     }
 
-    val groupEnd = groupPosition == MessageGroupPosition.Single || groupPosition == MessageGroupPosition.Last
     val onLocateQuote = messageQuoteLocateId(message.replyTo, onLocateMessage != null, multiSelectMode)
         ?.let { id -> { onLocateMessage?.invoke(id); Unit } }
     val status = message.lifecycle?.visualStatus ?: message.status
@@ -260,7 +260,9 @@ internal fun MessageBubbleRow(
         ?.let { cb -> { cb(message.serverId ?: message.id) } }
     val actions = messageRowActions(strings, multiSelectMode, onReply, onLongPress?.let { open -> { open(null) } }, retry, openList)
     MessageRowFrame(
-        message, self, groupPosition, rowPresentation, multiSelectMode, selected, onToggleSelect,
+        message, self, rowPresentation ?: messageRowPresentation(
+            message, currentUserId, conversationKind == FlareConversationKind.Group, surface = resolved,
+        ), multiSelectMode, selected, onToggleSelect,
         label, actions, onLongPress, onAvatarTap, messageMenu, failed, retry, resendDisabledReason,
     ) {
         val intents = MessageBodyIntents(
@@ -271,7 +273,6 @@ internal fun MessageBubbleRow(
         )
         MessageSurfaceBody(
             message = message, self = self, surface = resolved,
-            tail = groupEnd && (self || rowPresentation.reserveAvatarSpace),
             colors = colors, mediaState = mediaState, time = time, status = status, receipt = receipt,
             onMediaAction = onMediaAction, onMediaDownload = onMediaDownload, onMediaReveal = onMediaReveal,
             onOpenFile = onOpenFile, onOpenLink = onOpenLink, onLocateQuote = onLocateQuote, intents = intents,
@@ -304,7 +305,6 @@ internal fun messageRowActions(
 private fun MessageRowFrame(
     message: FlareMessageData,
     self: Boolean,
-    groupPosition: MessageGroupPosition,
     rowPresentation: MessageRowPresentation,
     multiSelectMode: Boolean,
     selected: Boolean,
@@ -321,9 +321,8 @@ private fun MessageRowFrame(
 ) {
     val strings = flareStrings()
     val colors = flareColors()
-    val showAvatar = rowPresentation.showAvatar
-    val groupStart = groupPosition == MessageGroupPosition.Single || groupPosition == MessageGroupPosition.First
-    val groupEnd = groupPosition == MessageGroupPosition.Single || groupPosition == MessageGroupPosition.Last
+    val compact = flareCompactOverlays()
+    val avatarGap = if (compact) FlareSizes.spacing2xs else 11.dp
     val selection = messageSelectionUi(multiSelectMode, selected, onToggleSelect != null)
     val toggle = onToggleSelect?.let { cb -> { cb(message.id) } }
     val currentToggle by rememberUpdatedState(toggle)
@@ -343,12 +342,7 @@ private fun MessageRowFrame(
             },
     ) { rowModifier ->
         Row(
-            rowModifier.padding(
-                    start = FlareSizes.spacingMd,
-                    end = FlareSizes.spacingMd,
-                    top = if (groupStart) FlareSizes.spacingSm else FlareSizes.componentMessageRowPaddingBlock,
-                    bottom = if (groupEnd) FlareSizes.spacingSm else FlareSizes.componentMessageRowPaddingBlock,
-                ),
+            rowModifier.padding(horizontal = messageRowInset(compact), vertical = 7.dp),
             horizontalArrangement = if (self) Arrangement.End else Arrangement.Start,
             verticalAlignment = Alignment.Top,
         ) {
@@ -360,28 +354,33 @@ private fun MessageRowFrame(
                     modifier = Modifier.size(22.dp).align(Alignment.CenterVertically),
                 )
                 Spacer(Modifier.width(FlareSizes.spacingSm))
-                if (self) Spacer(Modifier.weight(1f))
             }
-            if (!self && rowPresentation.reserveAvatarSpace) {
-                MessageAvatarSlot(message, showAvatar, onAvatarTap.takeUnless { multiSelectMode })
-                Spacer(Modifier.width(FlareSizes.spacingSm))
+            if (!self && rowPresentation.showAvatar) {
+                MessageAvatarSlot(message, onAvatarTap.takeUnless { multiSelectMode })
+                Spacer(Modifier.width(avatarGap))
             }
             if (failed) MessageFailureBadge(
                 onResend = retry,
                 disabledReason = resendDisabledReason.takeUnless { multiSelectMode },
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
-            Column(horizontalAlignment = if (self) Alignment.End else Alignment.Start) {
+            // Measure both avatar slots before the body so a long outgoing line cannot squeeze its trailing avatar.
+            Column(
+                Modifier.weight(1f, fill = self && selection.showCheck),
+                horizontalAlignment = if (self) Alignment.End else Alignment.Start,
+            ) {
                 if (rowPresentation.showSenderName) {
-                    // Vue `.message-meta__name`: xs, secondary, 600, nudged in by xs.
-                    Text(message.senderName, color = colors.textSecondary, fontSize = FlareSizes.fontSizeXs.value.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = FlareSizes.spacingXs))
+                    Text(
+                        message.senderName, color = colors.messageMetaForeground, fontSize = FlareSizes.fontSizeMd,
+                        fontWeight = FontWeight.Normal, modifier = Modifier.padding(bottom = FlareSizes.spacingXs),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 body()
             }
-            if (self && rowPresentation.reserveAvatarSpace) {
-                Spacer(Modifier.width(FlareSizes.spacingSm))
-                MessageAvatarSlot(message, showAvatar, onAvatarTap.takeUnless { multiSelectMode })
+            if (self && rowPresentation.showAvatar) {
+                Spacer(Modifier.width(avatarGap))
+                MessageAvatarSlot(message, onTap = null)
             }
         }
         // Multi-select: a tap anywhere on the row selects it; nothing under it reacts.
@@ -415,14 +414,13 @@ internal fun messageNoticeText(message: FlareMessageData, self: Boolean, convers
         else -> flareMessagePreviewText(message.content, strings)
     }
 
-/** The avatar of a row (its URL, initials meanwhile), or its gutter; with [onTap] a key named by the sender. */
+/** The avatar of a row (its URL, initials meanwhile) with [onTap] a key named by the sender. */
 @Composable
-private fun MessageAvatarSlot(message: FlareMessageData, show: Boolean, onTap: ((FlareMessageData) -> Unit)?) {
-    if (!show) { Spacer(Modifier.width(FlareSizes.componentMessageAvatarSize)); return }
+private fun MessageAvatarSlot(message: FlareMessageData, onTap: ((FlareMessageData) -> Unit)?) {
     val avatar = @Composable {
         Avatar(
             userId = message.senderId, displayName = message.senderName, size = FlareSizes.componentMessageAvatarSize,
-            avatarUrl = message.senderAvatarUrl,
+            avatarUrl = timelineAvatar(message, LocalFlareSenderAvatars.current),
         )
     }
     if (onTap == null) {
@@ -431,6 +429,7 @@ private fun MessageAvatarSlot(message: FlareMessageData, show: Boolean, onTap: (
     } else {
         FlareIconControl(
             label = message.senderName,
+            minSize = FlareSizes.touchTargetMin,
             onClick = { onTap(message) },
             modifier = Modifier.flareTouchTargetBeyond(FlareSizes.componentMessageAvatarSize),
         ) { Box(Modifier.clearAndSetSemantics {}) { avatar() } }
@@ -445,23 +444,11 @@ private class MessageBodyIntents(
     val locationOpen: ((FlareLocationContent) -> Unit)? = null,
 )
 
-/** Centred notice pill for system lines, recalled and deleted messages. */
-@Composable
-private fun NoticeLine(text: String, colors: FlareColors) {
-    Box(Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacingSm), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.clip(RoundedCornerShape(999.dp)).background(colors.bgTertiary)
-                .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
-        ) { Text(text, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp) }
-    }
-}
-
 @Composable
 private fun MessageSurfaceBody(
     message: FlareMessageData,
     self: Boolean,
     surface: FlareMessageSurface,
-    tail: Boolean,
     colors: FlareColors,
     mediaState: FlareMediaDownloadState?,
     time: String,
@@ -482,7 +469,8 @@ private fun MessageSurfaceBody(
     val tone = flareMessageBubbleTone(self, status)
     val conversationId = LocalFlareConversationId.current
     val contentType = flareMessageContentType(message.content).first
-    val placement = flareMessageMetaPlacement(surface, contentType)
+    val hasReactions = message.reactions.isNotEmpty()
+    val placement = if (hasReactions) FlareMessageMetaPlacement.Below else flareMessageMetaPlacement(surface, contentType)
     val maxWidth = flareBubbleMaxWidth()
     val quoteView: (@Composable () -> Unit)? = quote?.let { q -> { MessageQuote(q, colors, onLocateQuote, onCard = surface == FlareMessageSurface.Card) } }
     val body: @Composable () -> Unit = {
@@ -512,8 +500,6 @@ private fun MessageSurfaceBody(
             )
         }
     }
-    val hasReactions = message.reactions.isNotEmpty()
-    val metaPlacement = if (hasReactions && placement != FlareMessageMetaPlacement.None) FlareMessageMetaPlacement.Below else placement
     val hasMeta = time.isNotEmpty() || message.edited || message.lifecycle != null || self
     val meta: @Composable (Modifier) -> Unit = { modifier ->
         MessageMetaContent(
@@ -523,7 +509,7 @@ private fun MessageSurfaceBody(
             lifecycle = if (self) message.lifecycle else null,
             ephemeral = message.lifecycle?.ephemeral ?: FlareMessageEphemeralState.None,
             density = FlareMessageMetaDensity.Compact,
-            placement = metaPlacement,
+            placement = placement,
             outgoing = self,
             receipt = receipt,
             onReadReceiptOpen = onReadReceiptOpen,
@@ -543,7 +529,7 @@ private fun MessageSurfaceBody(
                 metadataNeedsOwnRow = onReadReceiptOpen != null,
                 body = messageBody,
                 metadata = {
-                    if (hasMeta && metaPlacement != FlareMessageMetaPlacement.None) meta(Modifier)
+                    if (hasMeta && placement != FlareMessageMetaPlacement.None) meta(Modifier)
                 },
             )
         } else {
@@ -551,9 +537,10 @@ private fun MessageSurfaceBody(
         }
     }
 
-    if (surface != FlareMessageSurface.Bubble) {
+    val shape = messageBubbleShape(surface, self)
+    if (shape == null) {
         // Bare media and cards: the content is the surface, the meta goes under it at the trailing edge.
-        val markShape = RoundedCornerShape(if (surface == FlareMessageSurface.Card) FlareSizes.radiusLg else FlareSizes.radiusCard)
+        val markShape = RoundedCornerShape(FlareSizes.radiusCard)
         withReactionFooter {
             Column(
                 modifier = Modifier.widthIn(max = maxWidth),
@@ -570,25 +557,13 @@ private fun MessageSurfaceBody(
         return
     }
 
-    // Flare thread grammar, as Vue's message-bubble.css: radius 16 with the speaker's bottom corner at 4, and on the last of a
-    // run that corner at 7 with the tail curve hung off it; received = message.incoming, a step darker than the chat canvas,
-    // with the small shadow token and no outline; outgoing uses message semantics; a failed outgoing bubble is the failure
-    // surface with its red edge (spec/message-surface-vectors.json `palette`).
-    val chrome = messageSurfaceChrome(surface, tail)
-    val tailCorner = if (chrome.tail) 7.dp else FlareSizes.radiusBubbleTail
-    val shape = RoundedCornerShape(
-        topStart = FlareSizes.radiusBubble, topEnd = FlareSizes.radiusBubble,
-        bottomStart = if (self) FlareSizes.radiusBubble else tailCorner,
-        bottomEnd = if (!self) FlareSizes.radiusBubble else tailCorner,
-    )
-    val tailOnLeft = self == (LocalLayoutDirection.current == LayoutDirection.Rtl)
     val palette = flareMessageBubblePalette(tone, colors)
     val quotedBody: @Composable () -> Unit = {
         if (quoteView == null) body() else QuotedBody(quote = quoteView, body = body)
     }
     val inner: @Composable () -> Unit = {
         when {
-            !hasMeta || hasReactions -> quotedBody()
+            !hasMeta || placement == FlareMessageMetaPlacement.Below -> quotedBody()
             placement == FlareMessageMetaPlacement.Inline -> InlineMetaLayout(body = quotedBody, meta = { meta(Modifier) }, alignEnd = self)
             else -> Column(horizontalAlignment = if (self) Alignment.End else Alignment.Start) {
                 quotedBody()
@@ -597,40 +572,31 @@ private fun MessageSurfaceBody(
             }
         }
     }
-    withReactionFooter {
+    val voice = contentType == "audio"
+    val bubble: @Composable () -> Unit = {
         Box(
             Modifier.widthIn(max = maxWidth)
-                .then(Modifier.locateMark(message.id, shape, colors.primary))
-                // The incoming bubble as every kit draws it: a fill a step darker than the chat canvas (bg.primary) under
-                // the small shadow token, so the bubble and the gap between two of them read without a hairline. The failure
-                // surface alone keeps an edge.
-                .then(if (!self && chrome.shadow) Modifier.shadow(flareShadowElevation(flareShadows().sm), shape, clip = false) else Modifier)
-                .then(if (chrome.tail) Modifier.drawBehind { drawBubbleTail(tailOnLeft, palette.background) } else Modifier)
+                .locateMark(message.id, shape, colors.primary)
                 .clip(shape)
                 .background(palette.background)
                 .then(palette.edge?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
-                .padding(horizontal = FlareSizes.componentBubblePaddingX, vertical = FlareSizes.componentBubblePaddingY),
-        ) { inner() }
+                .padding(
+                    horizontal = if (voice) 7.dp else FlareSizes.componentBubblePaddingX,
+                    vertical = if (voice) FlareSizes.spacingXs else FlareSizes.componentBubblePaddingY,
+                ),
+        ) {
+            val progress = message.uploadProgress.takeIf { self }
+            if (progress == null) inner() else MessageTransferSurface(progress = progress, content = inner)
+        }
     }
-}
-
-/**
- * Vue's tail (message-bubble.css `::after`): an 18 × 15 curve in the bubble's fill, hung 9 past the speaker's bottom corner
- * and 1 below the bubble, drawn outside the bubble's clip.
- */
-private fun DrawScope.drawBubbleTail(left: Boolean, fill: Color) {
-    val u = 1.dp.toPx()
-    val x0 = if (left) -9 * u else size.width - 9 * u
-    val y0 = size.height + u - 15 * u
-    fun x(v: Float) = x0 + (if (left) v else 18 - v) * u
-    fun y(v: Float) = y0 + v * u
-    val path = Path().apply {
-        moveTo(x(18f), y(1f))
-        cubicTo(x(14f), y(7f), x(9f), y(10f), x(0f), y(12f))
-        cubicTo(x(5f), y(15f), x(13f), y(15f), x(18f), y(9f))
-        close()
+    withReactionFooter {
+        if (placement == FlareMessageMetaPlacement.Below && hasMeta && !hasReactions) {
+            Column(horizontalAlignment = Alignment.End) {
+                bubble()
+                meta(Modifier.padding(top = FlareSizes.spacingXs))
+            }
+        } else bubble()
     }
-    drawPath(path, fill)
 }
 
 /**
@@ -691,7 +657,7 @@ private fun MessageQuote(quote: FlareReplyTarget, colors: FlareColors, onLocate:
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
             FlareIcon("reply", size = FlareSizes.iconSizeSm, tint = colors.textSecondary)
-            Text(sender, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp,
+            Text(sender, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(quote.summary, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd, fontWeight = FontWeight.Bold,
@@ -699,17 +665,14 @@ private fun MessageQuote(quote: FlareReplyTarget, colors: FlareColors, onLocate:
     }
 }
 
-/**
- * 气泡最大宽 = 时间线窗格宽 × 比例，再被 `layout.bubbleMaxWidth` 封顶 —— 四端同一条规则（窄窗格给得更满）。
- * 基准是窗格宽，不是屏宽：双栏布局下时间线只占一栏，按屏宽算气泡会偏宽。
- */
-internal fun flareBubbleMaxWidth(pane: Dp): Dp {
-    val ratio = if (pane < FlareSizes.navigationRailMinWidth) {
-        FlareSizes.componentBubbleMaxWidthRatioCompact
-    } else {
-        FlareSizes.componentBubbleMaxWidthRatioRegular
+/** On a phone the bubble can take 80% of the thread inside its gutters, before reserving the avatar. */
+internal fun flareBubbleMaxWidth(pane: Dp, compact: Boolean): Dp {
+    val cap = when {
+        compact -> (pane - messageRowInset(compact) * 2).coerceAtLeast(0.dp) * FlareSizes.componentBubbleMaxWidthRatioCompact
+        pane < FlareSizes.navigationRailMinWidth -> pane * FlareSizes.componentBubbleMaxWidthRatioCompact
+        else -> pane * FlareSizes.componentBubbleMaxWidthRatioRegular
     }
-    return minOf(pane * ratio, FlareSizes.bubbleMaxWidth)
+    return minOf(cap, FlareSizes.bubbleMaxWidth)
 }
 
 /**
@@ -717,4 +680,7 @@ internal fun flareBubbleMaxWidth(pane: Dp): Dp {
  * a bubble outside a list measures its own row.
  */
 @Composable
-internal fun flareBubbleMaxWidth(): Dp = LocalFlareTimelinePaneWidth.current?.let(::flareBubbleMaxWidth) ?: FlareSizes.bubbleMaxWidth
+internal fun flareBubbleMaxWidth(): Dp {
+    val pane = LocalFlareTimelinePaneWidth.current ?: return FlareSizes.bubbleMaxWidth
+    return flareBubbleMaxWidth(pane, flareCompactOverlays())
+}

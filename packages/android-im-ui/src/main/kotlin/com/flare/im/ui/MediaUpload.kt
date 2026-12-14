@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -38,6 +40,7 @@ data class FlareMediaUploadItem(
     val previewUrl: String? = null,
     /** The line on the item (待发送, …); none when null. */
     val status: String? = null,
+    val sizeBytes: Long? = null,
 )
 
 /**
@@ -67,6 +70,33 @@ fun MediaUpload(
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+        if (items.size == 1 && items.single().sizeBytes != null) {
+            val item = items.single()
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(FlareSizes.radiusMd)).background(colors.bgSecondary)) {
+                Box(Modifier.fillMaxWidth()) {
+                    if (item.image) {
+                        AsyncImage(
+                            model = item.previewUrl, contentDescription = item.name, contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxWidth().heightIn(
+                                min = FlareSizes.touchTarget, max = LocalConfiguration.current.screenHeightDp.dp * 0.37f,
+                            ).padding(horizontal = FlareSizes.touchTarget)
+                                .clickable(enabled = !disabled && onPreview != null, onClickLabel = strings.pluginFilePreview) {
+                                    onPreview?.invoke(item.id)
+                                },
+                        )
+                    }
+                    remove(item, Modifier.align(Alignment.TopEnd))
+                }
+                Row(Modifier.fillMaxWidth().padding(FlareSizes.spacingMd), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                    Text(item.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    formatBytes(item.sizeBytes?.toDouble(), flareLocale().toLanguageTag())?.let {
+                        Text(it, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm)
+                    }
+                }
+            }
+            return@Column
+        }
         items.filter { it.image }.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
                 row.forEach { item ->

@@ -61,6 +61,8 @@ const rsize = computed(() => props.size ?? config.size.value);
   /* radius-lg (10px) — Flutter/Compose/SwiftUI all draw the button at radiusLg;
      the Vue box was the only one still at radius-md (8px). */
   border-radius: var(--flare-size-radius-lg);
+  /* The system font, as every other control: a bare <button> falls back to the UA's own (Arial on macOS). */
+  font-family: inherit;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -164,6 +166,20 @@ const rsize = computed(() => props.size ?? config.size.value);
 .flare-button--danger.is-text { color: var(--flare-color-error-text); }
 .flare-button--warning.is-text { color: var(--flare-color-warning-text); }
 .flare-button--secondary.is-text { color: var(--flare-color-text-secondary); }
+/* A text link among a page header's actions (圈子 发表): 15/500 in a radius-md key, 0 10 inside, 36 high on wide layouts
+   and 44 on a phone, a 20 glyph 6 before the label. */
+.flare-header-actions .flare-button.is-text {
+  gap: var(--flare-size-spacing-2xs);
+  height: var(--flare-size-layout-control-height-md);
+  min-height: var(--flare-size-layout-control-height-md);
+  padding-inline: var(--flare-size-spacing-2sm);
+  border: 0;
+  border-radius: var(--flare-size-radius-md);
+  font-size: var(--flare-size-font-size-xl);
+  font-weight: var(--flare-size-font-weight-medium);
+}
+.flare-header-actions.is-phone .flare-button.is-text { height: var(--flare-size-layout-touch-target-min); min-height: var(--flare-size-layout-touch-target-min); }
+.flare-header-actions .flare-button.is-text .flare-button__icon { font-size: var(--flare-size-icon-size-md); }
 /* Hover fills only where hover exists: on touch screens :hover sticks after a tap. Text actions never inherit the
    filled secondary button's hover border. */
 @media (hover: hover) {
@@ -212,4 +228,38 @@ const rsize = computed(() => props.size ?? config.size.value);
   .flare-button__spinner { animation: none; }
 }
 @keyframes flare-btn-spin { to { transform: rotate(360deg); } }
+.flare-auth-shell__content .flare-button--primary.is-block {
+  margin-top: var(--auth-submit-gap);
+  min-height: calc(var(--flare-size-layout-touch-target) + 2px);
+  height: auto;
+  padding: 11px var(--flare-size-spacing-2md);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  white-space: normal;
+  border-radius: var(--flare-size-radius-card);
+}
+.flare-auth-shell__content .flare-button--primary.is-block:disabled:not(.is-loading) {
+  opacity: 1;
+  background: var(--flare-color-auth-disabled);
+  color: var(--flare-color-auth-on-disabled);
+}
+.flare-auth-shell__content .flare-button--primary.is-block.is-loading { opacity: 1; }
+.flare-auth-shell__footer .flare-button--text, .flare-auth-shell .flare-input__action .flare-button--text {
+  height: auto;
+  min-height: var(--flare-size-layout-touch-target);
+  max-width: 100%;
+  padding-inline: 5px;
+  font-size: inherit;
+  white-space: normal;
+  line-height: 1.45;
+}
+.flare-auth-shell .flare-input__action .flare-button--text {
+  min-width: 90px;
+  padding-inline: var(--flare-size-spacing-2sm);
+  font-size: .875rem;
+}
+.flare-auth-shell__footer .flare-button--text:hover:not(:disabled) { background: transparent; text-decoration: underline; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  .flare-auth-shell .flare-button:focus-visible { outline: 2px solid currentColor; }
+}
 </style>

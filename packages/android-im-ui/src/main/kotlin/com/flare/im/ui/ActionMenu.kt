@@ -5,6 +5,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,7 +45,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -56,6 +63,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
@@ -63,6 +72,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -173,6 +183,12 @@ internal fun flareActionIcon(name: String): ImageVector =
 /** Open below a toolbar button or alongside a rail, toward the content area. */
 enum class FlareActionMenuPlacement { Below, End }
 
+/** The rail trigger is centred inside 72 dp. The menu begins 8 dp beyond the rail. */
+internal fun Density.railMenuOffset(top: Dp = 5.dp): IntOffset {
+    val gutter = (FlareSizes.navigationRailWidth - FlareSizes.touchTarget) / 2
+    return IntOffset((gutter + FlareSizes.spacingSm).roundToPx(), top.roundToPx())
+}
+
 /**
  * Where an [ActionMenu] card goes, in window pixels — the Material dropdown rule applied to the
  * visible card: aligned to the anchor's start edge, else its end edge, else the window edge; below
@@ -235,6 +251,8 @@ internal class ActionMenuPositionProvider(
     private val shadowRoom: Int,
     private val edgeMargin: Int,
     private val placement: FlareActionMenuPlacement = FlareActionMenuPlacement.Below,
+    private val railOffset: IntOffset = IntOffset.Zero,
+    private val anchorInWindow: IntOffset? = null,
     private val onPlaced: (TransformOrigin) -> Unit = {},
 ) : PopupPositionProvider {
     override fun calculatePosition(
@@ -247,8 +265,12 @@ internal class ActionMenuPositionProvider(
             (popupContentSize.width - 2 * shadowRoom).coerceAtLeast(0),
             (popupContentSize.height - 2 * shadowRoom).coerceAtLeast(0),
         )
-        val bounds = actionMenuCardBounds(anchorBounds, windowSize, card, layoutDirection, edgeMargin, placement)
-        onPlaced(actionMenuTransformOrigin(anchorBounds, bounds))
+        val anchor = anchorInWindow?.let { IntRect(it, IntSize.Zero) } ?: if (placement == FlareActionMenuPlacement.End) {
+            val dx = if (layoutDirection == LayoutDirection.Ltr) railOffset.x else -railOffset.x
+            anchorBounds.translate(IntOffset(dx, railOffset.y))
+        } else anchorBounds
+        val bounds = actionMenuCardBounds(anchor, windowSize, card, layoutDirection, edgeMargin, placement)
+        onPlaced(actionMenuTransformOrigin(if (anchorInWindow == null) anchorBounds else anchor, bounds))
         return IntOffset(bounds.left - shadowRoom, bounds.top - shadowRoom)
     }
 }
@@ -284,8 +306,10 @@ fun ActionMenu(
     modifier: Modifier = Modifier,
     label: String? = null,
     placement: FlareActionMenuPlacement = FlareActionMenuPlacement.Below,
+    anchorInWindow: IntOffset? = null,
 ) {
     val rows = actionMenuRows(items)
+    val rail = placement == FlareActionMenuPlacement.End
     val openState = remember { MutableTransitionState(false) }
     openState.targetState = expanded && rows.isNotEmpty()
     // Stays composed while the close animation runs.
@@ -297,11 +321,13 @@ fun ActionMenu(
     val depth = flareShadowElevation(flareShadows().lg)
     val reducedMotion = flareReducedMotion()
     val transformOrigin = remember { mutableStateOf(TransformOrigin.Center) }
-    val positionProvider = remember(density, depth, placement) {
+    val positionProvider = remember(density, depth, placement, anchorInWindow) {
         ActionMenuPositionProvider(
             shadowRoom = with(density) { depth.roundToPx() },
             edgeMargin = with(density) { FlareSizes.touchTarget.roundToPx() },
             placement = placement,
+            railOffset = density.railMenuOffset(),
+            anchorInWindow = anchorInWindow,
             onPlaced = { transformOrigin.value = it },
         )
     }
@@ -317,22 +343,12 @@ fun ActionMenu(
             transitionSpec = { if (reducedMotion) snap() else tween(FlareMotion.fast, easing = FlareMotion.fastEasing) },
             label = "ActionMenuShown",
         ) { open -> if (open) 1f else 0f }
-        val shape = RoundedCornerShape(FlareSizes.radiusLg)
-        Box(
-            Modifier
-                // A tap in the shadow room is a tap outside the menu.
-                .pointerInput(onDismiss, depth) {
-                    val room = depth.toPx()
-                    detectTapGestures { at ->
-                        val onCard = at.x in room..(size.width - room) && at.y in room..(size.height - room)
-                        if (!onCard) onDismiss()
-                    }
-                }
-                .padding(depth),
-        ) {
+        val shape = RoundedCornerShape(if (rail) FlareSizes.radiusXl else FlareSizes.radiusLg)
+        Box(Modifier.menuShadowRoom(depth, onDismiss)) {
             ActionMenuRows(
                 rows = rows,
                 active = openState.targetState,
+                layout = if (rail) ActionMenuLayout.Rail else ActionMenuLayout.Standard,
                 onDismiss = onDismiss,
                 onSelect = { chooseActionMenuItem(it, onDismiss, onSelect) },
                 modifier = Modifier
@@ -349,8 +365,9 @@ fun ActionMenu(
                     .background(colors.bgElevated, shape)
                     .clip(shape)
                     .then(modifier)
-                    .widthIn(min = ActionMenuMinWidth, max = ActionMenuMaxWidth)
+                    .widthIn(min = if (rail) 206.dp else ActionMenuMinWidth, max = ActionMenuMaxWidth)
                     .width(IntrinsicSize.Max)
+                    .then(if (rail) Modifier.padding(1.dp) else Modifier)
                     .semantics {
                         paneTitle = name
                         contentDescription = name
@@ -359,6 +376,16 @@ fun ActionMenu(
         }
     }
 }
+
+/** Padding keeps the native popup from clipping shadows. A tap there still dismisses the menu. */
+internal fun Modifier.menuShadowRoom(depth: Dp, onDismiss: () -> Unit) =
+    pointerInput(onDismiss, depth) {
+        val room = depth.toPx()
+        detectTapGestures { at ->
+            val onCard = at.x in room..(size.width - room) && at.y in room..(size.height - room)
+            if (!onCard) onDismiss()
+        }
+    }.padding(depth)
 
 /**
  * Back can arrive through the host dispatcher or directly in the focusable popup window.
@@ -370,13 +397,14 @@ internal fun AnchoredMenuPopup(
     onDismiss: () -> Unit,
     active: Boolean = true,
     clippingEnabled: Boolean = true,
+    focusable: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     FlareNativeBackEffect(enabled = active, onBack = onDismiss)
     Popup(
         popupPositionProvider = position,
         onDismissRequest = { if (active) onDismiss() },
-        properties = PopupProperties(focusable = true, dismissOnBackPress = true, clippingEnabled = clippingEnabled),
+        properties = PopupProperties(focusable = focusable, dismissOnBackPress = true, clippingEnabled = clippingEnabled),
         content = content,
     )
 }
@@ -390,6 +418,47 @@ internal fun verticalFocusTarget(key: Key, enabled: List<Int>, current: Int): In
     else -> null
 }
 
+internal enum class ActionMenuLayout(val inset: Dp, val gap: Dp, val padding: Dp, val glyph: Dp) {
+    Standard(4.dp, 8.dp, 12.dp, FlareSizes.iconSizeMd),
+    Rail(FlareSizes.spacing2xs, FlareSizes.spacingMd, 13.dp, FlareSizes.iconSizeMd),
+    Launcher(FlareSizes.spacing2xs, FlareSizes.spacingMd, 13.dp, FlareSizes.iconSizeMd),
+    LauncherRail(Rail.inset, Rail.gap, Rail.padding, Rail.glyph),
+    Context(5.dp, 10.dp, 10.dp, FlareSizes.iconSizeSm),
+    Sheet(0.dp, 9.dp, 18.dp, FlareSizes.iconSizeMd);
+
+    val launcher get() = this == Launcher || this == LauncherRail
+
+    fun minHeight(pointer: FlarePointerKind) = when (this) {
+        Context -> 33.dp
+        Launcher -> FlareSizes.touchTarget
+        Rail, LauncherRail -> if (this == Rail || pointer == FlarePointerKind.Fine) 42.dp else FlareSizes.touchTarget
+        Sheet -> FlareSizes.componentListRowMinHeight
+        Standard -> actionMenuRowMinHeight(pointer)
+    }
+
+    fun checkTint(colors: FlareColors, enabled: Boolean) = when {
+        !enabled -> colors.textDisabled
+        this == Sheet -> colors.textSecondary
+        else -> colors.primaryText
+    }
+}
+
+@Composable
+fun ActionMenuSheet(
+    items: List<FlareActionItem>,
+    title: String,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    BottomSheet(onClose = onDismiss, title = title, presentation = FlareSheetPresentation.Actions) {
+        ActionMenuRows(
+            rows = actionMenuRows(items), active = true, onDismiss = onDismiss,
+            onSelect = { chooseActionMenuItem(it, onDismiss, onSelect) },
+            modifier = Modifier.padding(bottom = FlareSizes.spacingLg), layout = ActionMenuLayout.Sheet,
+        )
+    }
+}
+
 @Composable
 internal fun ActionMenuRows(
     rows: List<FlareActionMenuRow>,
@@ -399,6 +468,9 @@ internal fun ActionMenuRows(
     modifier: Modifier,
     onSubmenu: (() -> Unit)? = null,
     focusSubmenu: Boolean = false,
+    layout: ActionMenuLayout = ActionMenuLayout.Standard,
+    highlightedId: String? = null,
+    slide: QuickMenuSlide? = null,
 ) {
     val enabled = rows.indices.filter { rows[it].item.enabled }
     val keyboard = LocalInputModeManager.current.inputMode == InputMode.Keyboard
@@ -410,7 +482,7 @@ internal fun ActionMenuRows(
         mutableIntStateOf(restore ?: enabled.firstOrNull() ?: -1)
     }
     val colors = flareColors()
-    val minHeight = actionMenuRowMinHeight(flarePlatform().capabilities.pointer)
+    val minHeight = layout.minHeight(flarePlatform().capabilities.pointer)
     val iconColumn = rows.any { it.item.icon != null }
     fun choose(index: Int) {
         if (!active || index !in enabled) return
@@ -443,19 +515,24 @@ internal fun ActionMenuRows(
             .focusProperties { canFocus = !rowTakesFocus }
             .focusable()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = FlareSizes.spacingXs),
+            .padding(layout.inset),
     ) {
         rows.forEachIndexed { index, row ->
             if (row.separatorBefore) {
                 HorizontalDivider(
-                    Modifier.padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs),
+                    if (layout.launcher) Modifier.padding(horizontal = FlareSizes.spacing2sm, vertical = layout.inset / 2)
+                    else Modifier.padding(vertical = FlareSizes.spacingXs),
                     color = colors.borderPrimary,
                 )
             }
             ActionMenuRow(
-                item = row.item, iconColumn = iconColumn, minHeight = minHeight, colors = colors,
+                item = row.item, iconColumn = iconColumn, minHeight = minHeight, colors = colors, layout = layout,
                 opensSubmenu = row.opensSubmenu,
-                modifier = Modifier.focusRequester(focus[index]).onFocusChanged { if (it.isFocused) current = index },
+                aimed = if (slide != null || highlightedId != null) highlightedId == row.item.id else null,
+                modifier = Modifier.focusRequester(focus[index]).onFocusChanged { if (it.isFocused) current = index }
+                    .then(if (slide == null) Modifier else Modifier.onGloballyPositioned {
+                        slide.place(row.item.id, it.boundsInRoot())
+                    }),
                 onChoose = { choose(index) },
             )
         }
@@ -471,53 +548,92 @@ internal fun ActionMenuRows(
 /** The card's starting size as it grows open, a fraction of its full size. */
 private const val OpeningScale = 0.8f
 
+private fun Modifier.menuHighlight(colors: FlareColors, layout: ActionMenuLayout) =
+    background(colors.bgSelected).then(if (!layout.launcher) Modifier else Modifier.drawBehind {
+        val width = layout.inset.toPx() / 2
+        val height = FlareSizes.iconSizeMd.toPx()
+        val x = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - width
+        drawRect(colors.primaryText, Offset(x, (size.height - height) / 2), Size(width, height))
+    })
+
 @Composable
 private fun ActionMenuRow(
     item: FlareActionItem,
     opensSubmenu: Boolean,
     iconColumn: Boolean,
     minHeight: Dp,
+    layout: ActionMenuLayout,
+    aimed: Boolean?,
     colors: FlareColors,
     modifier: Modifier,
     onChoose: () -> Unit,
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    val hovered by interactions.collectIsHoveredAsState()
+    var focused by remember { mutableStateOf(false) }
+    val pressing = layout.launcher && interactions.collectIsPressedAsState().value
+    val highlighted = item.enabled && (aimed ?: (hovered || focused || pressing))
+    val sheet = layout == ActionMenuLayout.Sheet
     val labelColor = when {
         !item.enabled -> colors.textDisabled
         item.danger -> colors.errorText
+        highlighted -> colors.primaryText
+        layout.launcher -> colors.menuText
         else -> colors.textPrimary
     }
     val iconTint = when {
         !item.enabled -> colors.textDisabled
         item.danger -> colors.errorText
+        highlighted -> colors.primaryText
+        layout.launcher -> colors.menuIcon
+        sheet -> colors.textPrimary
         else -> colors.textSecondary
     }
     val pressed = item.pressed
     val action = if (pressed != null) {
         Modifier.toggleable(value = pressed, enabled = item.enabled, role = Role.Checkbox) { onChoose() }
+    } else if (layout.launcher) {
+        Modifier.clickable(interactions, indication = null, enabled = item.enabled, role = Role.Button, onClick = onChoose)
     } else {
         Modifier.clickable(enabled = item.enabled, role = Role.Button, onClick = onChoose)
     }
     val spokenName = item.accessibilityLabel
     Row(
         modifier.fillMaxWidth()
-            .padding(horizontal = FlareSizes.spacingXs)
             .heightIn(min = minHeight)
             .clip(RoundedCornerShape(FlareSizes.radiusMd))
+            .hoverable(interactions).onFocusChanged { focused = it.isFocused }
+            .then(if (highlighted) Modifier.menuHighlight(colors, layout) else Modifier)
             .then(action)
             .then(if (spokenName != null) Modifier.semantics { contentDescription = spokenName } else Modifier)
-            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs),
+            .padding(horizontal = layout.padding, vertical = when (layout) {
+                ActionMenuLayout.Sheet -> FlareSizes.spacingMd
+                ActionMenuLayout.Rail -> 0.dp
+                ActionMenuLayout.Launcher, ActionMenuLayout.LauncherRail -> 7.dp
+                else -> 5.dp
+            }),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+        horizontalArrangement = Arrangement.spacedBy(layout.gap),
     ) {
         if (iconColumn) {
-            Box(Modifier.size(FlareSizes.iconSizeMd), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(layout.glyph), contentAlignment = Alignment.Center) {
                 item.icon?.let { icon ->
-                    Icon(flareActionIcon(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(FlareSizes.iconSizeMd))
+                    val vector = if (layout.launcher) quickMenuIcon(icon) else flareActionIcon(icon)
+                    Icon(vector, contentDescription = null, tint = iconTint, modifier = Modifier.size(layout.glyph))
                 }
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(item.label, color = labelColor, fontSize = FlareSizes.fontSizeLg)
+            val size = when (layout) {
+                ActionMenuLayout.Sheet -> FlareTextRoles.ListRowMobile.fontSize
+                ActionMenuLayout.Launcher -> FlareTextRoles.SubPageTitleMobile.fontSize
+                else -> FlareSizes.fontSizeLg
+            }
+            Text(
+                item.label, color = labelColor, fontSize = size,
+                lineHeight = size * if (layout.launcher) FlareSizes.lineHeightSnug else 1.48f,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+            )
             val reason = item.disabledReason
             if (!item.enabled && !reason.isNullOrBlank()) {
                 Text(reason, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
@@ -527,12 +643,14 @@ private fun ActionMenuRow(
         if (!badge.isNullOrEmpty()) {
             Text(badge, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
         }
-        if (opensSubmenu) FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = iconTint)
+        if (opensSubmenu || (sheet && pressed == null)) {
+            FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = if (sheet) colors.textSecondary else iconTint)
+        }
         if (pressed == true) {
             Icon(
                 Icons.Outlined.Check,
                 contentDescription = null,
-                tint = if (item.enabled) colors.primaryText else colors.textDisabled,
+                tint = layout.checkTint(colors, item.enabled),
                 modifier = Modifier.size(FlareSizes.iconSizeMd),
             )
         }

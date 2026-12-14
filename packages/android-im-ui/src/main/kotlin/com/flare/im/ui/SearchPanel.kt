@@ -145,7 +145,7 @@ fun SearchPanel(
                 }
             }
         }
-        HorizontalDivider(color = colors.borderSecondary)
+        HorizontalDivider(color = colors.borderPrimary)
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(results).padding(vertical = FlareSizes.spacingSm)) {
             val status: @Composable (String) -> Unit = { text ->
                 Text(text, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd,

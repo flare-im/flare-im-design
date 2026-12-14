@@ -133,6 +133,7 @@ const themeSensitiveFiles = [
   "packages/vue-im-ui/src/components/messages/MessageBubble.vue",
   "packages/vue-im-ui/src/components/messages/MessageStatus.vue",
   "packages/vue-im-ui/src/design-system/styles/chat/message-bubble.css",
+  "packages/vue-im-ui/src/design-system/styles/chat/message-footer.css",
   "packages/flutter-im-ui/lib/src/components/flare_conversation_row.dart",
   "packages/flutter-im-ui/lib/src/components/flare_composer.dart",
   "packages/flutter-im-ui/lib/src/components/flare_composer_format_bar.dart",

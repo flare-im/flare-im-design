@@ -69,10 +69,16 @@ List<FlareContact> _gridMembers(WidgetTester tester) => tester
     .widget<FlareGroupMemberGrid>(find.byType(FlareGroupMemberGrid))
     .members;
 
-Finder _memberHeader(int count) => find.ancestor(
-  of: find.text(_strings.memberCount(count)),
-  matching: find.byType(InkWell),
-);
+// The member head is the group's name alone (R16).
+Finder _memberHeader(String name) => find
+    .ancestor(
+      of: find.descendant(
+        of: find.byType(FlareGroupMemberGrid),
+        matching: find.text(name),
+      ),
+      matching: find.byType(InkWell),
+    )
+    .first;
 
 void main() {
   testWidgets('the grid previews 19 members and the add tile for a manager, '
@@ -83,7 +89,10 @@ void main() {
     );
     expect(grid.members, hasLength(19));
     expect(grid.showAdd, isTrue);
-    expect(find.text(_strings.memberCount(500)), findsOneWidget);
+    // No count and no 群成员 title on the head: the name alone (R16).
+    expect(find.text(_strings.memberCount(500)), findsNothing);
+    expect(find.text(_strings.groupMembers), findsNothing);
+    expect(_memberHeader('Big group'), findsOneWidget);
 
     await _pump(tester, _model(500, canManage: false));
     expect(_gridMembers(tester), hasLength(20));
@@ -95,10 +104,10 @@ void main() {
   testWidgets('the members header opens every member with search; a choice '
       'opens the member actions', (tester) async {
     final log = await _pump(tester, _model(30));
-    final row = _memberHeader(30);
+    final row = _memberHeader('Big group');
     expect(
       find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)),
-      findsOneWidget,
+      findsNothing,
     );
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -155,14 +164,15 @@ void main() {
         ownerId: 'owner',
       ),
     );
-    expect(find.text(_strings.memberCount(104)), findsOneWidget);
-    expect(find.text(_labels.memberCount(104)), findsNothing);
-    final header = _memberHeader(104);
+    expect(find.text(_strings.memberCount(104)), findsNothing);
+    final header = _memberHeader('Protected group');
     expect(
       tester.getSemantics(header),
       matchesSemantics(
-        label: '${_strings.groupMembers}\n${_strings.memberCount(104)}',
+        label: 'Protected group',
         textDirection: TextDirection.ltr,
+        // The group name heads the members and opens the roster.
+        isHeader: true,
         isButton: true,
         isFocusable: true,
         hasFocusAction: true,
@@ -196,7 +206,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(_memberHeader(4));
+      await tester.tap(_memberHeader('Big group'));
       await tester.pumpAndSettle();
       final sheet = find.byType(FlareBottomSheet);
       Finder inSheet(String label) =>
@@ -247,7 +257,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(_memberHeader(30));
+    await tester.tap(_memberHeader('Big group'));
     await tester.pumpAndSettle();
     final sheet = find.byType(BottomSheet);
 
@@ -302,7 +312,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(_memberHeader(30));
+      await tester.tap(_memberHeader('Big group'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.descendant(
@@ -346,12 +356,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // The pencil beside the title renames (Vue: the name is written once).
-    await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is FlareIconButton && w.semanticLabel == _labels.editName,
-      ),
-    );
+    // The head only names the group: a manager renames from its row (R16).
+    await tester.tap(find.text(_labels.editName));
     await tester.pumpAndSettle();
     expect(find.byType(FlareBottomSheet), findsOneWidget);
     await tester.enterText(

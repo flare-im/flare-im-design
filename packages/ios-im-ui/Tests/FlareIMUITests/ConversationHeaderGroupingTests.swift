@@ -27,36 +27,20 @@ final class ConversationHeaderGroupingTests: XCTestCase {
         XCTAssertEqual(resolved[2].label, "Invite people")
     }
 
-    func testGroupingCoversSenderTimeAndSystemBoundaries() {
+    func testAdjacentMessagesRepeatIdentityExceptForNotices() {
         let messages = [
             message("1", "ivy", 1_000), message("2", "ivy", 2_000),
             message("3", "ivy", 400_000), message("4", "system", 401_000, system: true),
-            message("5", "ivy", 402_000), message("6", "me", 403_000),
-        ]
-        XCTAssertEqual(messageGroupPosition(messages, index: 0), .first)
-        XCTAssertEqual(messageGroupPosition(messages, index: 1), .last)
-        XCTAssertEqual(messageGroupPosition(messages, index: 2), .single)
-        XCTAssertEqual(messageGroupPosition(messages, index: 3), .single)
-        XCTAssertEqual(messageGroupPosition(messages, index: 4), .single)
-
-        // A recalled message is a notice: it stands alone and ends the sender's run.
-        let recalledRun = [
-            message("r1", "ivy", 1_000), message("r2", "ivy", 2_000),
-            FlareMessageData(id: "r3", senderId: "ivy", senderName: "ivy", content: FlareTextContent("gone"), sentAtMs: 3_000,
+            FlareMessageData(id: "5", senderId: "ivy", senderName: "ivy", content: FlareTextContent("gone"),
                              lifecycle: FlareMessageLifecycle(mutation: .recalled)),
-            message("r4", "ivy", 4_000),
+            message("6", "me", 403_000),
         ]
-        XCTAssertEqual(recalledRun.indices.map { messageGroupPosition(recalledRun, index: $0) }, [.first, .last, .single, .single])
-
-        let incoming = messageRowPresentation(
-            message: messages[0], position: .first, currentUserId: "me", groupConversation: true)
-        let outgoing = messageRowPresentation(
-            message: messages[5], position: .single, currentUserId: "me", groupConversation: true)
-        XCTAssertTrue(incoming.showAvatar)
-        XCTAssertTrue(incoming.showSenderName)
-        XCTAssertTrue(incoming.reserveAvatarSpace)
-        XCTAssertFalse(outgoing.showAvatar)
-        XCTAssertFalse(outgoing.showSenderName)
+        let rows = messages.map { messageRowPresentation(message: $0, currentUserId: "me", groupConversation: true) }
+        XCTAssertEqual(rows.map(\.showAvatar), [true, true, true, false, false, true])
+        XCTAssertEqual(rows.map(\.reserveAvatarSpace), rows.map(\.showAvatar))
+        XCTAssertEqual(rows.map(\.tail), rows.map(\.showAvatar))
+        XCTAssertEqual(rows.map(\.showSenderName), [true, true, true, false, false, false])
+        XCTAssertEqual(rows.last?.avatarPlacement, .trailing)
     }
 
     private func message(_ id: String, _ sender: String, _ time: Int64, system: Bool = false) -> FlareMessageData {

@@ -156,7 +156,7 @@ class FlareVoicePlayer extends StatelessWidget {
                   timeLabel,
                   style: TextStyle(
                     color: colors.textTertiary,
-                    fontSize: 12,
+                    fontSize: FlareSizes.fontSizeMd,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -235,16 +235,23 @@ class FlareVoicePlayer extends StatelessWidget {
     );
   }
 
-  static const double _disc = 36;
+  /// The prototype's 44 play key around a 34 disc (`.vo-play:before`, inset 5).
+  static const double _key = FlareSizes.touchTargetMin;
+  static const double _disc = 34;
   static const double _glyph = 18;
 
-  /// How far the play control's touch target reaches past its disc.
-  static const double _targetInset = (FlareSizes.touchTarget - _disc) / 2;
+  /// How far the play control's touch target reaches past its key.
+  static const double _targetInset = (FlareSizes.touchTarget - _key) / 2;
 
   Widget _playButton(FlareColors colors, FlareStrings strings) {
-    // In a message bubble the disc is a tint of the bubble's accent, which
-    // its foreground already contrasts with.
-    final glyphColor = framed ? Colors.white : colors.primary;
+    // In a message bubble the disc is the bubble's accent (white on an
+    // outgoing bubble), the glyph whichever of white or the brand reads on it.
+    final glyphColor =
+        framed ||
+            ThemeData.estimateBrightnessForColor(colors.primary) ==
+                Brightness.dark
+        ? Colors.white
+        : colors.messageOutgoingBackground;
     return FlareIconControl(
       label: failed
           ? strings.retry
@@ -256,10 +263,11 @@ class FlareVoicePlayer extends StatelessWidget {
       tooltip: false,
       alignment: AlignmentDirectional.centerStart,
       child: SizedBox(
-        width: _disc,
-        height: _disc,
+        width: _key,
+        height: _key,
         child: Stack(
           clipBehavior: Clip.none,
+          alignment: Alignment.center,
           children: [
             Container(
               width: _disc,
@@ -267,9 +275,7 @@ class FlareVoicePlayer extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: framed
-                    ? null
-                    : colors.primary.withValues(alpha: FlareOpacity.tintWeak),
+                color: framed ? null : colors.primary,
                 gradient: framed
                     ? LinearGradient(
                         colors: [
@@ -289,20 +295,19 @@ class FlareVoicePlayer extends StatelessWidget {
                         color: glyphColor,
                       ),
                     )
-                  : FlareIcon(
-                      failed
-                          ? 'refresh'
-                          : playing
-                          ? 'pause'
-                          : 'play',
+                  // The prototype's play triangle is solid (D5).
+                  : failed || playing
+                  ? FlareIcon(
+                      failed ? 'refresh' : 'pause',
                       size: _glyph,
                       color: glyphColor,
-                    ),
+                    )
+                  : Icon(Icons.play_arrow, size: _glyph, color: glyphColor),
             ),
             if (unplayed && !playing)
               Positioned(
-                top: -1,
-                right: -1,
+                top: (_key - _disc) / 2 - 1,
+                right: (_key - _disc) / 2 - 1,
                 child: Container(
                   width: 9,
                   height: 9,
@@ -322,11 +327,11 @@ class FlareVoicePlayer extends StatelessWidget {
   Widget _waveform(FlareColors colors) => _VoiceSeekBar(
     levels: _bars(),
     progress: progress,
-    color: colors.borderHover,
-    filledColor: colors.primary,
+    accent: colors.primary,
     onSeek: onSeek,
   );
 
+  /// The prototype's 44 square speed key in accent text.
   Widget _speedPill(FlareColors colors) {
     return Semantics(
       container: true,
@@ -336,23 +341,18 @@ class FlareVoicePlayer extends StatelessWidget {
       onTap: onCycleSpeed,
       child: GestureDetector(
         onTap: onCycleSpeed,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FlareSizes.spacingSm,
-            vertical: FlareSizes.spacingXs,
-          ),
-          decoration: BoxDecoration(
-            color: colors.bgSecondary,
-            borderRadius: BorderRadius.circular(FlareSizes.radiusFull),
-            border: Border.all(color: colors.borderPrimary),
-          ),
-          child: Text(
-            _speedLabel(),
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: FlareSizes.fontSizeXs,
-              fontWeight: FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox.square(
+          dimension: FlareSizes.touchTargetMin,
+          child: Center(
+            child: Text(
+              _speedLabel(),
+              style: TextStyle(
+                color: colors.primaryText,
+                fontSize: FlareSizes.fontSizeSm,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
@@ -369,15 +369,15 @@ class _VoiceSeekBar extends StatefulWidget {
   const _VoiceSeekBar({
     required this.levels,
     required this.progress,
-    required this.color,
-    required this.filledColor,
+    required this.accent,
     this.onSeek,
   });
 
   final List<double> levels;
   final double progress;
-  final Color color;
-  final Color filledColor;
+
+  /// The bars' colour: played bars in full, the rest dimmed (D5).
+  final Color accent;
   final void Function(double ratio)? onSeek;
 
   @override
@@ -432,8 +432,9 @@ class _VoiceSeekBarState extends State<_VoiceSeekBar> {
         // waveform little room.
         child: FlareVoiceWaveform(
           levels: widget.levels,
-          color: widget.color,
-          filledColor: widget.filledColor,
+          // Idle, every bar at .76; once playback moves, the rest at .34.
+          color: widget.accent.withValues(alpha: shown > 0 ? 0.34 : 0.76),
+          filledColor: widget.accent,
           filled: (shown * widget.levels.length).round(),
           maxHeight: 26,
         ),

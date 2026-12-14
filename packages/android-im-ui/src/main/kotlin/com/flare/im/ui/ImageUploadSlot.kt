@@ -5,6 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
+import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,10 +59,11 @@ fun FlareImageUploadSlot(
     previewLoading: Boolean = false,
     previewDisabled: Boolean = false,
     onPreview: (() -> Unit)? = null,
+    previewHeight: Dp? = null,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
-    val shape = RoundedCornerShape(FlareSizes.radiusLg)
+    val shape = RoundedCornerShape(FlareSizes.radiusCard)
     val tint = when (state) {
         FlareImageUploadState.Uploaded -> colors.successText
         FlareImageUploadState.Failed -> colors.errorText
@@ -73,10 +80,10 @@ fun FlareImageUploadSlot(
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
         Text(title, color = colors.textPrimary, fontSize = FlareSizes.fontSizeMd,
-            fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Box(
-            Modifier.fillMaxWidth().aspectRatio(1.6f).heightIn(min = FlareSizes.touchTarget)
-                .clip(shape).background(colors.bgSecondary)
+            Modifier.fillMaxWidth().then(if (previewHeight == null) Modifier.aspectRatio(1.6f) else Modifier.height(previewHeight))
+                .heightIn(min = FlareSizes.touchTarget).clip(shape).background(colors.bgPrimary)
                 .border(1.dp, if (state == FlareImageUploadState.Failed) colors.error else colors.borderPrimary, shape)
                 .then(interaction).semantics(mergeDescendants = true) {
                     contentDescription = title
@@ -86,7 +93,7 @@ fun FlareImageUploadSlot(
             contentAlignment = Alignment.Center,
         ) {
             if (preview != null) {
-                Box(Modifier.fillMaxSize().padding(FlareSizes.spacingSm), contentAlignment = Alignment.Center) { preview() }
+                Box(Modifier.fillMaxSize().padding(FlareSizes.spacingMd), contentAlignment = Alignment.Center) { preview() }
             } else if (state != FlareImageUploadState.Uploading && !previewLoading) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
@@ -99,15 +106,53 @@ fun FlareImageUploadSlot(
             if (state == FlareImageUploadState.Uploading || previewLoading) {
                 BusySpinner(FlareSizes.iconSizeLg, colors.primaryText, flareStrings().loading)
             }
-            if (preview != null || state == FlareImageUploadState.Uploading || previewLoading) {
+            if (previewHeight == null && (preview != null || state == FlareImageUploadState.Uploading || previewLoading)) {
                 Text(if (previewMode) "$statusText · ${viewLabel.orEmpty()}" else statusText, color = tint, fontSize = FlareSizes.fontSizeSm,
                     modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
                         .background(colors.bgElevated).padding(horizontal = FlareSizes.spacingSm, vertical = FlareSizes.spacingXs))
             }
         }
+        if (previewHeight != null) Text(statusText, color = tint, fontSize = FlareSizes.fontSizeSm)
         if (state == FlareImageUploadState.Failed && onRetry != null) {
             Button(label = retryText, variant = FlareButtonVariant.Text, size = FlareControlSize.Sm,
                 disabled = disabled, maintainTouchTarget = true, onClick = onRetry)
         }
+    }
+}
+
+/** A single local image awaiting confirmation. The picker and the lifetime of the URI belong to the host. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ImageSelectionField(
+    title: String,
+    statusText: String,
+    localPreview: String?,
+    fileName: String?,
+    onChoose: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val strings = flareStrings()
+    FlareImageUploadSlot(
+        title = title, state = FlareImageUploadState.Empty, statusText = statusText,
+        actionText = if (localPreview == null) strings.pluginFormChooseImage else strings.pluginFileReplace,
+        retryText = strings.retry, onChoose = onChoose, previewHeight = FlareSizes.touchTargetMin * 2.5f,
+        preview = if (localPreview == null) null else ({
+            AsyncImage(model = localPreview, contentDescription = fileName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }),
+    )
+    if (localPreview == null) return
+    if (!fileName.isNullOrBlank()) Text(
+        fileName, color = flareColors().textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = FlareSizes.spacingXs),
+    )
+    FlowRow(
+        modifier = Modifier.padding(top = FlareSizes.spacingSm),
+        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+        verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs),
+    ) {
+        Button(label = strings.pluginFileReplace, variant = FlareButtonVariant.Secondary, size = FlareControlSize.Sm,
+            maintainTouchTarget = true, onClick = onChoose)
+        Button(label = strings.pluginFileRemove, variant = FlareButtonVariant.Text, size = FlareControlSize.Sm,
+            maintainTouchTarget = true, onClick = onRemove)
     }
 }

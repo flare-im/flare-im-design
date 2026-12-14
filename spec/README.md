@@ -48,7 +48,7 @@ Top-level tables shared by every component:
 <!-- CATALOG:START -->
 ## Component catalog
 
-**212 components / 23 categories** (source in [`components.json`](./components.json);
+**223 components / 23 categories** (source in [`components.json`](./components.json);
 props/events extracted and calibrated from the `@flareim/design-vue` source).
 
 > This section is generated from the contract by `gen-readme-catalog.mjs`; do not edit by hand — a hand-written catalog rots as the contract grows.
@@ -61,38 +61,38 @@ props/events extracted and calibrated from the `@flareim/design-vue` source).
   `Composer` · `ComposerActionPanel` · `ComposerMediaPreview` · `ComposerReplyStrip` · `ComposerSendButton` · `ContactPicker` · `EmojiPicker` · `EmojiStickerPicker` · `LocationPicker` · `MentionPicker` · `PollComposer` · `QuickPhrases` · `RichMarkdownInput` · `SlashCommandMenu` · `StickerPanel` · `VoiceHoldButton` · `VoiceRecordingBar`
 - **Message content** — 17
   `ContactMessage` · `EmojiMessage` · `FileMessage` · `ImageGrid` · `ImageGroupMessage` · `ImageMessage` · `LinkCardMessage` · `LocationMessage` · `RichTextMessage` · `StickerMessage` · `SystemMessage` · `TaskMessage` · `TextMessage` · `UnknownMessage` · `VideoMessage` · `VoiceMessage` · `VoteMessage`
+- **Profile** — 16
+  `DeviceSessions` · `MyInvitePanel` · `NotificationAlertSettings` · `NotificationDeliverySettings` · `NotificationPreferences` · `ProfileCard` · `ProfileEditor` · `ProfileOverview` · `ProfilePanel` · `QRCard` · `QuickTiles` · `SettingsList` · `SettingsNotice` · `SettingsRow` · `StorageUsage` · `VersionPanel`
 - **Feedback** — 14
   `AccessDiagnostics` · `AnnouncementReadBar` · `CapabilityBoundary` · `ConnectionNotice` · `EmptyState` · `InAppNotificationBanner` · `InAppNotificationHost` · `PermissionPrompt` · `ProgressBar` · `SearchResults` · `Skeleton` · `StatusBanner` · `Toast` · `UpdatePrompt`
-- **Profile** — 13
-  `DeviceSessions` · `MyInvitePanel` · `NotificationAlertSettings` · `NotificationDeliverySettings` · `NotificationPreferences` · `ProfileCard` · `ProfileEditor` · `ProfilePanel` · `QRCard` · `SettingsList` · `SettingsRow` · `StorageUsage` · `VersionPanel`
-- **Data Display** — 11
-  `Avatar` · `ChartCard` · `CodeBlock` · `DataTable` · `DescriptionList` · `Icon` · `MetricTile` · `PermissionTree` · `Rating` · `Tag` · `Tree`
+- **Conversation** — 12
+  `ChatWallpaperPicker` · `ConversationActionSheet` · `ConversationBatchToolbar` · `ConversationDetails` · `ConversationList` · `ConversationLoadingHeader` · `ConversationRestingPane` · `ConversationRow` · `ConversationScopeMenu` · `ForwardPicker` · `StartConversationDialog` · `SyncIndicator`
+- **Data Display** — 12
+  `Avatar` · `ChartCard` · `CodeBlock` · `DataTable` · `DescriptionList` · `Icon` · `IconTile` · `MetricTile` · `PermissionTree` · `Rating` · `Tag` · `Tree`
+- **Layout** — 10
+  `AppLayout` · `AuthShell` · `ChatWorkspace` · `ConversationWorkspace` · `DesktopAppShell` · `MobileAppShell` · `ResponsiveLayout` · `Screen` · `ScreenHeader` · `SectionTitle`
 - **Call** — 9
   `CallControls` · `CallDevicePicker` · `CallDock` · `CallRecordCard` · `CallSurface` · `CallView` · `GroupCallView` · `IncomingCall` · `ScreenShare`
-- **Layout** — 9
-  `AppLayout` · `AuthShell` · `ChatWorkspace` · `ConversationWorkspace` · `DesktopAppShell` · `MobileAppShell` · `ResponsiveLayout` · `Screen` · `ScreenHeader`
 - **Media & uploads** — 9
   `FileUpload` · `ImagePreviewModal` · `ImageUploadSlot` · `MarkdownPreview` · `MediaCenter` · `MediaUpload` · `TransferProgress` · `TransferQueue` · `VideoPlayerModal`
 - **Moments** — 9
   `CommentComposer` · `CommentThread` · `MomentActionPopover` · `MomentAudienceSheet` · `MomentCard` · `MomentComposer` · `MomentsCoverHeader` · `MomentsVisibilityRuleList` · `TopicChip`
-- **Conversation** — 8
-  `ChatWallpaperPicker` · `ConversationActionSheet` · `ConversationBatchToolbar` · `ConversationDetails` · `ConversationList` · `ConversationRow` · `ForwardPicker` · `StartConversationDialog`
+- **Overlays** — 9
+  `ActionMenu` · `BottomSheet` · `DangerConfirm` · `Drawer` · `FormSheet` · `GlobalSearchOverlay` · `GlobalSearchPanel` · `Modal` · `SearchPanel`
 - **General** — 8
   `ActivityList` · `BrandLogo` · `Button` · `ConfigProvider` · `IconButton` · `QRMatrix` · `UnreadBadge` · `UserIdentity`
 - **Plugin interfaces** — 8
   `CapabilityConsent` · `PluginBundleHost` · `PluginDetailSheet` · `PluginForm` · `PluginPage` · `PluginUpgradeNotice` · `PluginView` · `ResultView`
 - **Contacts** — 7
   `ContactDetail` · `ContactItem` · `ContactList` · `ContactMatchList` · `NewFriendRequests` · `RelationActionBar` · `UnknownUserPlaceholder`
-- **Navigation** — 7
-  `AdaptiveNavigation` · `CommandPalette` · `FilterTabs` · `RecentSearches` · `SearchBar` · `SegmentedControl` · `Steps`
-- **Overlays** — 7
-  `ActionMenu` · `BottomSheet` · `DangerConfirm` · `Drawer` · `FormSheet` · `Modal` · `SearchPanel`
 - **Red packets** — 7
   `RedPacketArch` · `RedPacketCard` · `RedPacketComposer` · `RedPacketDetail` · `RedPacketOpenSheet` · `RedPacketPage` · `RedPacketReview`
 - **Groups** — 6
   `GroupDetail` · `GroupList` · `GroupMemberGrid` · `GroupPermissionMatrix` · `MemberPanel` · `MemberRoleSheet`
-- **Accounts & verification** — 3
-  `AccountView` · `DocumentCapture` · `DocumentSlot`
+- **Navigation** — 6
+  `AdaptiveNavigation` · `CommandPalette` · `FilterTabs` · `SearchBar` · `SegmentedControl` · `Steps`
+- **Accounts & verification** — 4
+  `AccountView` · `DocumentCapture` · `DocumentSlot` · `RestoreScreen`
 - **Patterns** — 2
   `ConversationListContainer` · `FriendListContainer`
 - **AppKit** — 1

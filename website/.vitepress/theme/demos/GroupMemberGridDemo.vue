@@ -11,7 +11,7 @@ const members = [
 <template>
   <DemoStage>
     <div class="stage">
-      <FlareGroupMemberGrid :members="members" owner-id="ivy" :admin-ids="['leo']" />
+      <FlareGroupMemberGrid :members="members" />
     </div>
   </DemoStage>
 </template>

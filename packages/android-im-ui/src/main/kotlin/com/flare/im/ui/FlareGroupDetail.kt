@@ -1,28 +1,15 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,11 +21,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -54,11 +36,6 @@ data class FlareGroupDetailLabels(
     val notSet: String = groupDetailDefaults.groupDetailNotSet,
     /** Shown in place of a switch whose state could not be read; the copy lives in [FlareStrings]. */
     val settingUnavailable: String = groupDetailDefaults.groupDetailSettingUnavailable,
-    // Sections
-    val infoSection: String = groupDetailDefaults.groupDetailInfoSection,
-    val myInGroupSection: String = groupDetailDefaults.groupDetailMyInGroupSection,
-    val manageSection: String = groupDetailDefaults.groupDetailManageSection,
-    val permsSection: String = groupDetailDefaults.groupDetailPermsSection,
     // 群信息
     val name: String = groupDetailDefaults.groupDetailName,
     val announcement: String = groupDetailDefaults.groupDetailAnnouncement,
@@ -107,7 +84,6 @@ data class FlareGroupDetailLabels(
     val confirmTransfer: String = groupDetailDefaults.groupDetailConfirmTransfer,
     // Invite members
     val invite: String = groupDetailDefaults.groupDetailInvite,
-    val inviteSearchPlaceholder: String = groupDetailDefaults.groupDetailInviteSearchPlaceholder,
     // Join requests
     val loading: String = groupDetailDefaults.groupDetailLoading,
     val noRequests: String = groupDetailDefaults.groupDetailNoRequests,
@@ -132,10 +108,6 @@ fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = Flar
     unavailableHint = strings.groupDetailUnavailableHint,
     notSet = strings.groupDetailNotSet,
     settingUnavailable = strings.groupDetailSettingUnavailable,
-    infoSection = strings.groupDetailInfoSection,
-    myInGroupSection = strings.groupDetailMyInGroupSection,
-    manageSection = strings.groupDetailManageSection,
-    permsSection = strings.groupDetailPermsSection,
     name = strings.groupDetailName,
     announcement = strings.groupDetailAnnouncement,
     members = strings.groupDetailMembers,
@@ -174,7 +146,6 @@ fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = Flar
     transferConfirm = strings.groupDetailTransferConfirm,
     confirmTransfer = strings.groupDetailConfirmTransfer,
     invite = strings.groupDetailInvite,
-    inviteSearchPlaceholder = strings.groupDetailInviteSearchPlaceholder,
     loading = strings.groupDetailLoading,
     noRequests = strings.groupDetailNoRequests,
     reject = strings.reject,
@@ -187,20 +158,20 @@ fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = Flar
     close = strings.close,
 )
 
+/** Only [code] is displayed and copied. [qrPayload] is an optional, separately encoded URL. */
+data class FlareGroupInvite(val code: String, val qrPayload: String?)
+
 /**
- * Group detail / management — a full presentational screen: header, hero, member grid,
- * and Feishu-style settings (群信息 / 我在本群 / 群管理 / 群权限), plus the member action sheet,
- * join-request approval, invite picker and invite link. The grid previews the first 20 cells (19 members
- * and the add tile when the viewer may invite); the grid heading opens the authorized roster with a search
- * field, where choosing a member opens the same member actions. It owns its editing dialogs / sheets and
- * reuses the kit [GroupMemberGrid] and [SettingsRow]. Purely presentational — NO SDK / session: it renders
- * [model] and emits intents.
+ * The group name and a single line of members open the searchable roster. Member keys keep their
+ * own actions, including the invite key when available. A manager can rename from the settings list.
+ * The flat settings rows, member sheets and editing dialogs render [model] and emit host intents.
  *
  * Every management entry follows the host's answer: [FlareGroupDetailModel.capabilities] through
  * [groupManagementEntries], and each member's sheet through [FlareGroupDetailModel.memberActions]
  * ([groupDetailMemberActions]); an empty section is not drawn. The kit reads no role or owner rule of its own.
  *
- * The name, announcement and nickname rows open an editor on the current value. With [submitEdit] the editor waits
+ * The announcement opens a reading sheet with an edit key for managers. Like the name and nickname
+ * editors, it starts from the current value. With [submitEdit] the editor waits
  * for the host's write: busy while it runs, open with the draft and the error when it throws, closed when it returns.
  * Without it the matching update callback fires and the editor closes, as before.
  *
@@ -209,21 +180,21 @@ fun flareGroupDetailLabels(strings: FlareStrings): FlareGroupDetailLabels = Flar
  * dissolving are emitted as tapped: the host confirms them (e.g. with [DangerConfirm]) because it
  * owns the busy and error states of the write. [headerActions] fills the end of the header row.
  *
- * Two slots place host content on the page: [afterInfo] after the group information section and
- * [footer] after the group management buttons. Both scroll with the page and keep its horizontal
- * inset; nothing is drawn for a null slot. The message button is drawn only when [onOpenChat] is set.
+ * [onSearchHistory] adds a search row after the announcement. [afterInfo] follows the group info section.
+ * [extraActions] adds host actions before the final leave row.
+ * The message button is drawn only when [onOpenChat] is set.
  *
  * Mirrors the Vue kit's `FlareGroupDetail.vue`.
  */
 @Composable
 fun FlareGroupDetail(
     model: FlareGroupDetailModel?,
+    onSearchHistory: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     loading: Boolean = false,
     joinRequests: List<FlareGroupJoinRequestView> = emptyList(),
     loadingJoinRequests: Boolean = false,
-    /** Complete host-supplied invite URL; the kit renders/copies it without classification. */
-    inviteCode: String? = null,
+    invite: FlareGroupInvite? = null,
     loadingInviteLink: Boolean = false,
     invitableContacts: List<Contact> = emptyList(),
     labels: FlareGroupDetailLabels = flareGroupDetailLabels(flareStrings()),
@@ -231,14 +202,12 @@ fun FlareGroupDetail(
     onBack: (() -> Unit)? = null,
     /** Host controls at the end of the header row (e.g. an overflow menu). */
     headerActions: (@Composable RowScope.() -> Unit)? = null,
-    /** The header's title (the page's name, Vue `FlareScreen title`); null names it after the group. */
+    /** The page heading defaults to the localized chat details title. */
     title: String? = null,
     /** Host content under the header, over the page (e.g. a refresh-failed banner). */
     notice: (@Composable () -> Unit)? = null,
     /** Host content after the group information section (e.g. the announcement read bar). */
     afterInfo: (@Composable () -> Unit)? = null,
-    /** Host content after the message and leave buttons (e.g. a report entry). */
-    footer: (@Composable () -> Unit)? = null,
     /**
      * Opens a chat with the group's members; the message button is drawn only when this is set.
      * Carries the member ids and the group name so the host does not have to re-derive them;
@@ -284,6 +253,8 @@ fun FlareGroupDetail(
     onExtraAction: ((String) -> Unit)? = null,
 ) {
     val colors = flareColors()
+    var announcementOpen by remember(model?.groupId) { mutableStateOf(false) }
+    val detailScroll = rememberScrollState()
     FlareNativeBackEffect(enabled = onBack != null) { onBack?.invoke() }
 
     // The name, announcement and nickname editors: the kit prompt presenter, owned by the page so it needs no host presenter.
@@ -323,24 +294,13 @@ fun FlareGroupDetail(
     fun hasMemberActions(m: FlareGroupDetailModel, id: String): Boolean =
         sheetEntries(m, id).isNotEmpty() || groupMemberCanRequestFriend(m, id, onRequestFriend != null)
 
-    Column(modifier.fillMaxSize().background(colors.bgSecondary)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingXs, vertical = FlareSizes.spacingXs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, labels.back, tint = colors.textPrimary) }
-            } else {
-                Spacer(Modifier.width(FlareSizes.spacingMd))
-            }
-            Text(
-                // The same page title as FlareScreen's (and the web's sub-page headers).
-                title ?: model?.name ?: labels.fallbackTitle, color = colors.textPrimary,
-                fontWeight = FontWeight.Bold, fontSize = FlareSizes.fontSize5xl.value.sp,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-            )
-            headerActions?.invoke(this)
-        }
+    val offered = model?.let { groupManagementEntries(it.capabilities).toSet() }.orEmpty()
+    fun can(entry: FlareGroupManagementEntry) = entry in offered
+    Column(modifier.fillMaxSize().background(colors.bgPrimary)) {
+        FlarePageHeader(
+            title ?: LocalFlareAppStrings.current.groupDetailTitle, onBack, subPage = true, backLabel = labels.back,
+            actions = headerActions,
+        )
         notice?.invoke()
 
         if (model == null) {
@@ -349,209 +309,82 @@ fun FlareGroupDetail(
                     BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading)
                 }
             } else {
-                EmptyState(title = labels.unavailable, description = labels.unavailableHint)
+                EmptyState(title = labels.unavailable, description = labels.unavailableHint, icon = "group")
             }
             return@Column
         }
 
         val m = model
-        val groupName = m.name.ifEmpty { labels.fallbackTitle }
-        val offered = groupManagementEntries(m.capabilities).toSet()
-        fun can(entry: FlareGroupManagementEntry) = entry in offered
-
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            // Hero, as on Vue: the avatar beside the name; the name (and the pencil after it) is the rename entry, so the
-            // name is written once on the page — there is no separate group name row below.
-            val canRename = can(FlareGroupManagementEntry.EditName)
-            Row(
-                Modifier.fillMaxWidth().padding(FlareSizes.spacingMd),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingMd),
-            ) {
-                Avatar(userId = m.groupId, displayName = groupName, size = 52.dp)
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs)) {
-                    Text(
-                        groupName, color = colors.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = FlareSizes.fontSize3xl,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                            .then(if (canRename) Modifier.heightIn(min = FlareSizes.touchTarget).clip(RoundedCornerShape(FlareSizes.radiusMd))
-                                .clickable { edit(FlareGroupDetailEditKind.Name) }.wrapContentHeight().padding(horizontal = FlareSizes.spacingSm) else Modifier),
-                    )
-                    if (canRename) IconButton(onClick = { edit(FlareGroupDetailEditKind.Name) }, modifier = Modifier.size(FlareSizes.touchTarget)) {
-                        FlareIcon("edit", size = FlareSizes.iconSizeSm, tint = colors.textTertiary, contentDescription = labels.editName)
-                    }
-                }
-            }
-            val showAdd = can(FlareGroupManagementEntry.InviteMembers)
-            GroupMemberGrid(
-                members = groupPreviewMembers(m.members, showAdd),
-                total = m.memberCount,
-                ownerId = m.ownerId,
-                adminIds = m.adminIds,
-                showAdd = showAdd,
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(detailScroll)) {
+            GroupDetailMembers(
+                m, labels, showAdd = can(FlareGroupManagementEntry.InviteMembers),
+                onOpen = { membersOpen = true },
                 onSelect = { id -> if (hasMemberActions(m, id)) memberSheet = id },
-                onAddMember = { onLoadContacts(); inviteMembersOpen = true },
-                title = labels.members,
-                onViewAll = { membersOpen = true },
+                onInvite = { onLoadContacts(); inviteMembersOpen = true },
             )
-
-            // Settings sections — each is one elevated grouped card (Feishu-style), the same
-            // [FlareGroupedCard] the kit's SettingsList draws, so the two surfaces can't drift.
-
-            // 群信息
-            SectionTitle(labels.infoSection)
             FlareGroupedCard {
-                val canEditAnnouncement = can(FlareGroupManagementEntry.EditAnnouncement)
-                SettingsRow(
-                    // A row the viewer can change opens its editor and carries a chevron; the rest read as values.
-                    item = SettingsItem("announcement", labels.announcement, icon = "announcement", kind = if (canEditAnnouncement) FlareSettingKind.Navigation else FlareSettingKind.Value, detail = m.announcement?.ifEmpty { null } ?: labels.notSet),
-                    onSelect = { if (canEditAnnouncement) edit(FlareGroupDetailEditKind.Announcement) },
+                ChatDetailRow(
+                    item = groupAnnouncementRow(m, labels),
+                    onSelect = {
+                        if (m.announcement.isNullOrEmpty() && can(FlareGroupManagementEntry.EditAnnouncement)) {
+                            edit(FlareGroupDetailEditKind.Announcement)
+                        } else announcementOpen = true
+                    },
+                )
+                if (onSearchHistory != null) ChatDetailRow(
+                    SettingsItem("searchHistory", LocalFlareAppStrings.current.chatSearchHistory, icon = "search"),
+                    onSelect = { onSearchHistory() },
                 )
             }
             afterInfo?.let { slot ->
-                Box(Modifier.fillMaxWidth().padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, top = FlareSizes.spacingSm)) {
+                Box(Modifier.fillMaxWidth().padding(start = pageInset, end = pageInset, bottom = FlareSizes.spacingSm)) {
                     slot()
                 }
             }
 
-            // 我在本群
-            SectionTitle(labels.myInGroupSection)
             FlareGroupedCard {
-                m.myRemarkName?.let { remark ->
-                    SettingsRow(
-                        item = SettingsItem("myRemarkName", labels.myRemarkName, icon = "edit", kind = FlareSettingKind.Navigation, detail = remark.ifEmpty { labels.notSet }),
-                        onSelect = { edit(FlareGroupDetailEditKind.Remark) },
+                groupPersonalRows(m, labels, can(FlareGroupManagementEntry.EditName)).forEach { row ->
+                    ChatDetailRow(
+                        item = row,
+                        onSelect = {
+                            when (it.key) {
+                                "myRemarkName" -> edit(FlareGroupDetailEditKind.Remark)
+                                "myNickname" -> edit(FlareGroupDetailEditKind.Nickname)
+                                "name" -> edit(FlareGroupDetailEditKind.Name)
+                            }
+                        },
+                        onToggle = { item, value ->
+                            when (item.key) {
+                                "myMuted" -> onToggleMyMuted(value)
+                                "myPinned" -> onToggleMyPinned(value)
+                            }
+                        },
                     )
-                    FlareGroupedCardDivider()
-                }
-                SettingsRow(
-                    item = SettingsItem("myNickname", labels.myNickname, icon = "edit", kind = FlareSettingKind.Navigation, detail = m.myNickname?.ifEmpty { null } ?: labels.notSet),
-                    onSelect = { edit(FlareGroupDetailEditKind.Nickname) },
-                )
-                FlareGroupedCardDivider()
-                // A setting that could not be read claims neither state: it reads as unavailable.
-                SettingsRow(
-                    item = m.myMuted?.let { SettingsItem("myMuted", labels.muteNotif, icon = "mute", kind = FlareSettingKind.Toggle, value = it) }
-                        ?: SettingsItem("myMuted", labels.muteNotif, icon = "mute", kind = FlareSettingKind.Value, detail = labels.settingUnavailable),
-                    onToggle = { _, v -> onToggleMyMuted(v) },
-                )
-                FlareGroupedCardDivider()
-                SettingsRow(
-                    item = m.myPinned?.let { SettingsItem("myPinned", labels.pinGroup, icon = "pin", kind = FlareSettingKind.Toggle, value = it) }
-                        ?: SettingsItem("myPinned", labels.pinGroup, icon = "pin", kind = FlareSettingKind.Value, detail = labels.settingUnavailable),
-                    onToggle = { _, v -> onToggleMyPinned(v) },
-                )
-            }
-
-            // 群管理 and 群权限: each row only for the capability that names it; an empty section is not drawn.
-            val manageRows = buildList<@Composable () -> Unit> {
-                if (can(FlareGroupManagementEntry.Discoverable)) add {
-                    SettingsRow(
-                        item = SettingsItem("discoverable", labels.discoverable, icon = "search", kind = FlareSettingKind.Toggle, value = m.discoverable),
-                        onToggle = { _, v -> onToggleDiscoverable(v) },
-                    )
-                }
-                if (can(FlareGroupManagementEntry.JoinPolicy)) add {
-                    SettingsRow(
-                        item = SettingsItem("joinPolicy", labels.joinMode, icon = "lock", kind = if (onSetJoinPolicy != null) FlareSettingKind.Navigation else FlareSettingKind.Value, detail = groupJoinPolicyLabel(m.joinPolicy, labels)),
-                        onSelect = if (onSetJoinPolicy != null) ({ joinModeOpen = true }) else null,
-                    )
-                }
-                if (can(FlareGroupManagementEntry.JoinRequests)) add {
-                    SettingsRow(
-                        item = SettingsItem("joinRequests", labels.joinRequests, icon = "join-request", kind = FlareSettingKind.Navigation, detail = joinRequests.size.takeIf { it > 0 }?.toString()),
-                        onSelect = { onLoadJoinRequests(); joinRequestsOpen = true },
-                    )
-                }
-                if (can(FlareGroupManagementEntry.MuteAll)) add {
-                    SettingsRow(
-                        item = SettingsItem("muteAll", labels.muteAll, icon = "silence", kind = FlareSettingKind.Toggle, value = m.muteAll),
-                        onToggle = { _, v -> onToggleMuteAll(v) },
-                    )
-                }
-                if (can(FlareGroupManagementEntry.InviteLink)) add {
-                    SettingsRow(
-                        item = SettingsItem("inviteLink", labels.inviteLink, icon = "link", kind = FlareSettingKind.Navigation),
-                        onSelect = { onEnsureInviteLink(); inviteLinkOpen = true },
-                    )
-                }
-            }
-            if (manageRows.isNotEmpty()) {
-                SectionTitle(labels.manageSection)
-                FlareGroupedCard {
-                    manageRows.forEachIndexed { index, row ->
-                        if (index > 0) FlareGroupedCardDivider()
-                        row()
-                    }
                 }
             }
 
-            val permRows = buildList<@Composable () -> Unit> {
-                val forbidGroupFriendRequests = m.forbidGroupFriendRequests
-                if (m.capabilities.canManageInfo && forbidGroupFriendRequests != null) add {
-                    SettingsRow(
-                        item = SettingsItem("forbidGroupFriendRequests", labels.forbidGroupFriendRequests,
-                            icon = "lock", kind = FlareSettingKind.Toggle, value = forbidGroupFriendRequests),
-                        onToggle = { _, v -> onSetFlag("forbidGroupFriendRequests", v) },
-                    )
-                }
-                if (can(FlareGroupManagementEntry.OnlyAdminCanAtAll)) add {
-                    SettingsRow(
-                        item = SettingsItem("onlyAdminAtAll", labels.onlyAdminAtAll, icon = "mention", kind = FlareSettingKind.Toggle, value = m.onlyAdminCanAtAll),
-                        onToggle = { _, v -> onSetFlag("onlyAdminCanAtAll", v) },
-                    )
-                }
-                if (can(FlareGroupManagementEntry.OnlyAdminCanPin)) add {
-                    SettingsRow(
-                        item = SettingsItem("onlyAdminPin", labels.onlyAdminPin, icon = "pin", kind = FlareSettingKind.Toggle, value = m.onlyAdminCanPin),
-                        onToggle = { _, v -> onSetFlag("onlyAdminCanPin", v) },
-                    )
-                }
-                if (can(FlareGroupManagementEntry.ShareCardPermission)) add {
-                    SettingsRow(
-                        item = SettingsItem("shareCard", labels.shareCard, icon = "share", kind = FlareSettingKind.Toggle, value = m.shareCardPermission),
-                        onToggle = { _, v -> onSetFlag("shareCardPermission", v) },
-                    )
-                }
-            }
-            if (permRows.isNotEmpty()) {
-                SectionTitle(labels.permsSection)
-                FlareGroupedCard {
-                    permRows.forEachIndexed { index, row ->
-                        if (index > 0) FlareGroupedCardDivider()
-                        row()
-                    }
-                }
-            }
+            GroupManagementRows(
+                m, labels, offered, joinRequests.size, onToggleDiscoverable, onToggleMuteAll,
+                onJoinPolicy = if (onSetJoinPolicy != null) ({ joinModeOpen = true }) else null,
+                onJoinRequests = { onLoadJoinRequests(); joinRequestsOpen = true },
+                onInviteLink = { onEnsureInviteLink(); inviteLinkOpen = true },
+            )
+            GroupPermissionRows(m, labels, offered, onSetFlag)
 
-            // The page's closing actions: one untitled group of action rows (Vue / Flutter / SwiftUI
-            // `footSections`), the host's extra actions first, leaving (or dissolving) last, in red.
-            Spacer(Modifier.height(FlareSizes.spacingLg))
-            FlareGroupedCard {
-                extraActions.forEachIndexed { index, action ->
-                    if (index > 0) FlareGroupedCardDivider()
-                    SettingsRow(
-                        item = SettingsItem("extra:${action.id}", action.label, kind = FlareSettingKind.Action, danger = action.danger),
-                        onSelect = { onExtraAction?.invoke(action.id) },
-                    )
-                }
-                if (extraActions.isNotEmpty()) FlareGroupedCardDivider()
-                // Leaving is the host's to confirm: the tap is the intent.
-                SettingsRow(
-                    item = SettingsItem("leave", if (can(FlareGroupManagementEntry.Dissolve)) labels.dissolve else labels.leave,
-                        kind = FlareSettingKind.Action, danger = true),
-                    onSelect = { onLeave() },
+            extraActions.forEach { action ->
+                ChatDetailRow(
+                    item = SettingsItem("extra:${action.id}", action.label, icon = action.icon, kind = FlareSettingKind.Action, danger = action.danger),
+                    onSelect = { onExtraAction?.invoke(action.id) },
                 )
             }
-            footer?.let { slot ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingLg)) { slot() }
-            }
+            SettingsSectionGap()
+            ChatDetailRow(groupExitRow(labels, can(FlareGroupManagementEntry.Dissolve)), onSelect = { onLeave() })
         }
         onOpenChat?.let { openChat ->
             Box(Modifier.fillMaxWidth().background(colors.bgPrimary)
-                .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm)) {
+                .padding(horizontal = pageInset, vertical = FlareSizes.spacingSm)) {
                 Button(
-                    label = labels.message, size = FlareControlSize.Lg, block = true, maintainTouchTarget = true,
+                    label = labels.message, size = FlareControlSize.Lg, block = true,
                     onClick = { openChat(m.members.map { it.id }, m.name) },
                 )
             }
@@ -561,6 +394,13 @@ fun FlareGroupDetail(
     // ── Edit name / announcement / nickname ─────────────────────────────────────
     FlareDialogPresenter(editor)
 
+    if (announcementOpen && model != null) {
+        GroupAnnouncementSheet(
+            model, labels, canEdit = can(FlareGroupManagementEntry.EditAnnouncement),
+            onClose = { announcementOpen = false }, onEdit = { edit(FlareGroupDetailEditKind.Announcement) },
+        )
+    }
+
     // ── All members ─────────────────────────────────────────────────────────────
     if (membersOpen && model != null) {
         val m = model
@@ -569,8 +409,9 @@ fun FlareGroupDetail(
         var remoteMembers by remember(m.groupId, m.members, query) { mutableStateOf<List<Contact>?>(null) }
         var searchingMembers by remember(m.groupId, m.members, query) { mutableStateOf(false) }
         var memberSearchError by remember(m.groupId, m.members, query) { mutableStateOf<String?>(null) }
-        LaunchedEffect(m.groupId, m.members, query, onSearchMembers) {
-            val search = onSearchMembers
+        val latestSearch by rememberUpdatedState(onSearchMembers)
+        LaunchedEffect(m.groupId, m.members, query, onSearchMembers != null) {
+            val search = latestSearch
             val trimmed = query.trim()
             if (search == null || trimmed.isEmpty()) return@LaunchedEffect
             delay(250)
@@ -585,29 +426,25 @@ fun FlareGroupDetail(
         val matching = remember(m.members, query, remoteMembers, onSearchMembers) {
             visibleGroupMembers(m.members, query, remoteMembers, onSearchMembers != null)
         }
-        BottomSheet(onClose = { membersOpen = false }, title = strings.groupDetailMembersTitle(m.memberCount)) {
+        BottomSheet(onClose = { membersOpen = false }, title = strings.groupDetailMembersTitle(m.memberCount), fill = true) {
             Box(Modifier.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm)) {
                 SearchBar(value = query, onValueChange = { query = it }, placeholder = strings.groupDetailSearchMembers, loading = searchingMembers)
             }
-            if (memberSearchError != null) {
-                Text(
-                    memberSearchError ?: strings.groupDetailNoMatchingMembers, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd.value.sp,
-                    modifier = Modifier.fillMaxWidth().padding(FlareSizes.spacing2xl),
-                )
-            } else if (matching.isEmpty()) {
-                Text(
-                    strings.groupDetailNoMatchingMembers, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd.value.sp,
-                    modifier = Modifier.fillMaxWidth().padding(FlareSizes.spacing2xl),
-                )
-            } else {
-                Box(Modifier.weight(1f, fill = false)) {
-                    ContactList(
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                when {
+                    memberSearchError != null -> Text(
+                        memberSearchError.orEmpty(), color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg,
+                    )
+                    searchingMembers && matching.isEmpty() -> BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, strings.loading)
+                    matching.isEmpty() -> Text(
+                        strings.groupDetailNoMatchingMembers, color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg,
+                    )
+                    else -> ContactList(
                         items = matching,
                         indexed = false,
-                        // The same member actions as the grid: a member opens the sheet only with something to do to them.
-                        onSelect = if (m.memberActions.isEmpty()) null else ({ member ->
+                        onSelect = { member ->
                             if (hasMemberActions(m, member.id)) { membersOpen = false; memberSheet = member.id }
-                        }),
+                        },
                     )
                 }
             }
@@ -618,11 +455,10 @@ fun FlareGroupDetail(
     val selected = memberSheet
     if (selected != null && model != null) {
         val m = model
-        val member = m.members.firstOrNull { it.id == selected }
-        BottomSheet(onClose = { memberSheet = null }, title = member?.name ?: labels.memberManage) {
+        BottomSheet(onClose = { memberSheet = null }, title = labels.memberManage) {
             Column(
                 Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())
-                    .padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
+                    .padding(FlareSizes.spacingLg),
                 verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
             ) {
                 if (groupMemberCanRequestFriend(m, selected, onRequestFriend != null)) {
@@ -696,35 +532,16 @@ fun FlareGroupDetail(
         GroupJoinRequestsSheet(labels, joinRequests, loadingJoinRequests, onRespondRequest) { joinRequestsOpen = false }
     }
     if (inviteLinkOpen) {
-        GroupInviteLinkDialog(labels, inviteCode, loadingInviteLink) { inviteLinkOpen = false }
+        GroupInviteLinkSheet(labels, model, invite, loadingInviteLink) { inviteLinkOpen = false }
     }
 
     // ── Invite members ──────────────────────────────────────────────────────────
     if (inviteMembersOpen) {
-        val memberIds = model?.members?.map { it.id }?.toSet() ?: emptySet()
-        val invitable = invitableContacts.filter { it.id !in memberIds }
-        BottomSheet(onClose = { inviteMembersOpen = false }, title = labels.invite) {
-            StartConversationDialog(
-                searchPlaceholder = labels.inviteSearchPlaceholder,
-                contacts = invitable.map { FlareContactOption(id = it.id, name = it.name, avatarUrl = it.avatarUrl, subtitle = it.signature) },
-                allowGroup = true,
-                onConfirm = { ids ->
-                    inviteMembersOpen = false
-                    if (ids.isNotEmpty()) onInviteMembers(ids)
-                },
-            )
-        }
+        GroupInviteMembersSheet(
+            labels, model?.members.orEmpty(), invitableContacts,
+            onClose = { inviteMembersOpen = false }, onInvite = onInviteMembers,
+        )
     }
-}
-
-@Composable
-private fun SectionTitle(title: String) {
-    val colors = flareColors()
-    Spacer(Modifier.height(FlareSizes.spacingMd))
-    Text(
-        title, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm.value.sp, fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(horizontal = FlareSizes.spacingLg, vertical = FlareSizes.spacingSm),
-    )
 }
 
 @Composable
@@ -736,9 +553,107 @@ private fun MemberActionButton(
     Button(
         label = label,
         variant = variant,
-        size = if (variant == FlareButtonVariant.Danger) FlareControlSize.Lg else FlareControlSize.Md,
         block = true,
         maintainTouchTarget = true,
         onClick = onClick,
     )
+}
+
+/** Reuse the grid's single heading for the name. The roster count belongs to accessibility and the sheet. */
+@Composable
+private fun GroupDetailMembers(
+    model: FlareGroupDetailModel,
+    labels: FlareGroupDetailLabels,
+    showAdd: Boolean,
+    onOpen: () -> Unit,
+    onSelect: (String) -> Unit,
+    onInvite: () -> Unit,
+) {
+    GroupMemberGrid(
+        title = model.name.ifEmpty { labels.fallbackTitle }, memberCountText = { "" },
+        total = model.memberCount, onViewAll = onOpen,
+        members = groupPreviewMembers(model.members, showAdd), showAdd = showAdd,
+        onSelect = onSelect, onAddMember = onInvite,
+    )
+}
+
+@Composable
+private fun GroupManagementRows(
+    m: FlareGroupDetailModel,
+    labels: FlareGroupDetailLabels,
+    offered: Set<FlareGroupManagementEntry>,
+    requestCount: Int,
+    onToggleDiscoverable: (Boolean) -> Unit,
+    onToggleMuteAll: (Boolean) -> Unit,
+    onJoinPolicy: (() -> Unit)?,
+    onJoinRequests: () -> Unit,
+    onInviteLink: () -> Unit,
+) {
+    fun can(entry: FlareGroupManagementEntry) = entry in offered
+    if (can(FlareGroupManagementEntry.Discoverable)) {
+        ChatDetailRow(
+            item = SettingsItem("discoverable", labels.discoverable, icon = "search", kind = FlareSettingKind.Toggle, value = m.discoverable),
+            onToggle = { _, v -> onToggleDiscoverable(v) },
+        )
+    }
+    if (can(FlareGroupManagementEntry.JoinPolicy)) {
+        ChatDetailRow(
+            item = SettingsItem("joinPolicy", labels.joinMode, icon = "lock", kind = if (onJoinPolicy != null) FlareSettingKind.Navigation else FlareSettingKind.Value, detail = groupJoinPolicyLabel(m.joinPolicy, labels)),
+            onSelect = onJoinPolicy?.let { open -> { _ -> open() } },
+        )
+    }
+    if (can(FlareGroupManagementEntry.JoinRequests)) {
+        ChatDetailRow(
+            item = SettingsItem("joinRequests", labels.joinRequests, icon = "join-request", kind = FlareSettingKind.Navigation, detail = requestCount.takeIf { it > 0 }?.toString()),
+            onSelect = { onJoinRequests() },
+        )
+    }
+    if (can(FlareGroupManagementEntry.MuteAll)) {
+        ChatDetailRow(
+            item = SettingsItem("muteAll", labels.muteAll, icon = "silence", kind = FlareSettingKind.Toggle, value = m.muteAll),
+            onToggle = { _, v -> onToggleMuteAll(v) },
+        )
+    }
+    if (can(FlareGroupManagementEntry.InviteLink)) {
+        ChatDetailRow(
+            item = SettingsItem("inviteLink", labels.inviteLink, icon = "link", kind = FlareSettingKind.Navigation),
+            onSelect = { onInviteLink() },
+        )
+    }
+}
+
+@Composable
+private fun GroupPermissionRows(
+    m: FlareGroupDetailModel,
+    labels: FlareGroupDetailLabels,
+    offered: Set<FlareGroupManagementEntry>,
+    onSetFlag: (String, Boolean) -> Unit,
+) {
+    fun can(entry: FlareGroupManagementEntry) = entry in offered
+    val forbidGroupFriendRequests = m.forbidGroupFriendRequests
+    if (m.capabilities.canManageInfo && forbidGroupFriendRequests != null) {
+        ChatDetailRow(
+            item = SettingsItem("forbidGroupFriendRequests", labels.forbidGroupFriendRequests,
+                icon = "lock", kind = FlareSettingKind.Toggle, value = forbidGroupFriendRequests),
+            onToggle = { _, v -> onSetFlag("forbidGroupFriendRequests", v) },
+        )
+    }
+    if (can(FlareGroupManagementEntry.OnlyAdminCanAtAll)) {
+        ChatDetailRow(
+            item = SettingsItem("onlyAdminAtAll", labels.onlyAdminAtAll, icon = "mention", kind = FlareSettingKind.Toggle, value = m.onlyAdminCanAtAll),
+            onToggle = { _, v -> onSetFlag("onlyAdminCanAtAll", v) },
+        )
+    }
+    if (can(FlareGroupManagementEntry.OnlyAdminCanPin)) {
+        ChatDetailRow(
+            item = SettingsItem("onlyAdminPin", labels.onlyAdminPin, icon = "pin", kind = FlareSettingKind.Toggle, value = m.onlyAdminCanPin),
+            onToggle = { _, v -> onSetFlag("onlyAdminCanPin", v) },
+        )
+    }
+    if (can(FlareGroupManagementEntry.ShareCardPermission)) {
+        ChatDetailRow(
+            item = SettingsItem("shareCard", labels.shareCard, icon = "share", kind = FlareSettingKind.Toggle, value = m.shareCardPermission),
+            onToggle = { _, v -> onSetFlag("shareCardPermission", v) },
+        )
+    }
 }

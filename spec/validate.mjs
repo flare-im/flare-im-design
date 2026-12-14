@@ -89,8 +89,9 @@ for (const c of spec.components) {
   }
   if (c.notes !== undefined && (!c.notes?.en || !c.notes?.zh))
     errors.push(`${where}: notes must be bilingual { en, zh }`);
-  // props required non-empty; states/events optional (display-only components have none)
-  if (!Array.isArray(c.props) || c.props.length === 0) errors.push(`${where}: empty props`);
+  // props must be an array; it may be empty only for a component that takes no parameters on any platform
+  // (checked against the signatures below). states/events optional (display-only components have none).
+  if (!Array.isArray(c.props)) errors.push(`${where}: props must be an array`);
   for (const f of ["states", "events"])
     if (c[f] !== undefined && !Array.isArray(c[f])) errors.push(`${where}: ${f} must be an array`);
   // 平台覆盖分两类，性质完全不同，不能混为一谈：
@@ -472,6 +473,9 @@ for (const c of spec.components) {
       const surface = loadSurface(signatureRoots, c, p);
       if (!surface) continue; // 符号缺失已在上面报错
       const d = compareComponent(spec, c, p, surface);
+      const params = [...surface.props].filter((n) => n !== "modifier" && !surface.events.has(n));
+      if (Array.isArray(c.props) && c.props.length === 0 && params.length)
+        errors.push(`component "${c.name}" [${p}]: declares no props but ${c.platforms[p].symbol} takes ${params.join(", ")} (declare them)`);
       const items = [
         ...d.missingProps.map((x) => `prop "${x}" declared but not implemented`),
         ...d.missingEvents.map((x) => `event "${x}" declared but not implemented`),

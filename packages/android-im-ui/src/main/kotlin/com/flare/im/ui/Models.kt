@@ -39,7 +39,7 @@ data class ConversationRowData(
     val tags: List<ConversationRowTag> = emptyList(),
     val typing: Boolean = false,
     val failed: Boolean = false,
-    /** [FlareConversationKind.Group] puts the group mark on the row's avatar (Vue `FlareConversationRowModel.kind`). */
+    /** [FlareConversationKind.Group] rounds the square corners of the row's avatar (Vue `FlareConversationRowModel.kind`). */
     val kind: FlareConversationKind? = null,
 ) {
     val hasUnread: Boolean get() = unreadCount > 0
@@ -51,8 +51,6 @@ data class ConversationRowData(
         mentioned -> "mention"
         else -> "normal"
     }
-    /** Title weight tier: strong only when unread and not quiet (muted without a mention). */
-    val titleEmphasis: String get() = if (hasUnread && !(muted && !mentioned)) "strong" else "quiet"
     val unreadLabel: String get() = if (unreadCount > 999) "999+" else unreadCount.coerceAtLeast(0).toString()
 }
 
@@ -103,4 +101,4 @@ fun flareMomentAudienceApplies(visibility: FlareMomentVisibility): Boolean =
  * 宿主自己的操作（举报、分享名片、后台工具），画在详情页里套件自带的按钮旁边（FR-046）。
  * [danger] 用危险色；套件只把 [id] 报回去，别的什么都不知道。
  */
-data class FlareDetailExtraAction(val id: String, val label: String, val danger: Boolean = false)
+data class FlareDetailExtraAction(val id: String, val label: String, val danger: Boolean = false, val icon: String? = null)

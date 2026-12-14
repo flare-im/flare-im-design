@@ -7,7 +7,7 @@
   },
   "rules": {
     "phases": "Before the first status, idle and online (good or poor quality) show nothing. connecting shows at once. syncing shows nothing: the shell's compact syncing label (`shell.syncing`) is the only sync status on every app (five-app alignment P2-5), and a banner that was up gives way at once unless a reconnecting hold keeps it. switching shows once it has lasted switchingDelayMs. reconnecting shows at once with a countdown and the retry action. waitingForNetwork shows at once, without an action. serviceUnavailable shows at once with the diagnose action (drawn only when the host handles it). actionRequired shows its reason: kicked and expired offer signIn, upgradeRequired offers update, appUnavailable offers nothing; a missing reason, or any other string, reads as expired. `reason` is the SDK's string as it arrives (switching carries failure, drain, failback, manual or manifest): any value is taken, and only actionRequired reads it.",
-    "tone": "info for connecting and switching; warning for reconnecting, waitingForNetwork and serviceUnavailable; danger for actionRequired.",
+    "tone": "neutral for every state the app recovers from on its own (connecting, switching, reconnecting, waitingForNetwork, serviceUnavailable): a calm grey strip, as the design prototype draws the offline notice; danger for actionRequired, which needs the person.",
     "pulse": "Every visible phase pulses except waitingForNetwork and actionRequired.",
     "countdown": "Whole seconds to nextRetryAt, rounded up: ceil((nextRetryAt - now) / 1000) while that is above 0; none without nextRetryAt or once it has passed.",
     "carry": "A phase change remembers what the banner showed at that moment (text, tone, pulse). While switching has not reached its delay, the banner keeps showing that, without countdown or action, so a delayed phase never opens a gap in a banner that was already up.",
@@ -35,8 +35,8 @@
     {
       "name": "connecting shows at once",
       "steps": [
-        { "at": 0, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true } },
-        { "at": 5000, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true } }
+        { "at": 0, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
+        { "at": 5000, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } }
       ]
     },
     {
@@ -52,13 +52,13 @@
       "steps": [
         { "at": 0, "status": { "phase": "switching", "reason": "failure" }, "expect": { "visible": false, "next": 2000 } },
         { "at": 1200, "status": { "phase": "switching", "reason": "drain" }, "expect": { "visible": false, "next": 2000 } },
-        { "at": 2000, "expect": { "visible": true, "text": "switching", "tone": "info", "pulse": true } }
+        { "at": 2000, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } }
       ]
     },
     {
       "name": "connecting gives way to a sync at once",
       "steps": [
-        { "at": 0, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true } },
+        { "at": 0, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
         { "at": 300, "status": { "phase": "syncing", "progress": 0.3 }, "expect": { "visible": false } },
         { "at": 1800, "status": { "phase": "online" }, "expect": { "visible": false } }
       ]
@@ -77,73 +77,73 @@
         { "at": 0, "status": { "phase": "online" }, "expect": { "visible": false } },
         { "at": 100, "status": { "phase": "switching" }, "expect": { "visible": false, "next": 2100 } },
         { "at": 2099, "expect": { "visible": false, "next": 2100 } },
-        { "at": 2100, "expect": { "visible": true, "text": "switching", "tone": "info", "pulse": true } },
+        { "at": 2100, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } },
         { "at": 2600, "status": { "phase": "online" }, "expect": { "visible": false } }
       ]
     },
     {
       "name": "reconnecting counts down to the next attempt and offers a retry",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting", "nextRetryAt": 5000, "attempt": 2 }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "countdown": 5, "action": "retry", "next": 1000 } },
-        { "at": 400, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "countdown": 5, "action": "retry", "next": 1000 } },
-        { "at": 1000, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "countdown": 4, "action": "retry", "next": 2000 } },
-        { "at": 4999, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "countdown": 1, "action": "retry", "next": 5000 } },
-        { "at": 5000, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "action": "retry" } },
-        { "at": 6000, "status": { "phase": "reconnecting", "nextRetryAt": 9500, "attempt": 3 }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "countdown": 4, "action": "retry", "next": 6500 } }
+        { "at": 0, "status": { "phase": "reconnecting", "nextRetryAt": 5000, "attempt": 2 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 5, "action": "retry", "next": 1000 } },
+        { "at": 400, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 5, "action": "retry", "next": 1000 } },
+        { "at": 1000, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 4, "action": "retry", "next": 2000 } },
+        { "at": 4999, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 1, "action": "retry", "next": 5000 } },
+        { "at": 5000, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
+        { "at": 6000, "status": { "phase": "reconnecting", "nextRetryAt": 9500, "attempt": 3 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 4, "action": "retry", "next": 6500 } }
       ]
     },
     {
       "name": "reconnecting without a next attempt time shows no countdown",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "action": "retry" } }
+        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } }
       ]
     },
     {
       "name": "a reconnect that succeeds quickly keeps the banner up for the hold",
       "steps": [
         { "at": 0, "status": { "phase": "online" }, "expect": { "visible": false } },
-        { "at": 1000, "status": { "phase": "reconnecting", "nextRetryAt": 1500, "attempt": 1 }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "countdown": 1, "action": "retry", "next": 1500 } },
-        { "at": 1300, "status": { "phase": "online" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "next": 2500 } },
-        { "at": 2499, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "next": 2500 } },
+        { "at": 1000, "status": { "phase": "reconnecting", "nextRetryAt": 1500, "attempt": 1 }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 1, "action": "retry", "next": 1500 } },
+        { "at": 1300, "status": { "phase": "online" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 2500 } },
+        { "at": 2499, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 2500 } },
         { "at": 2500, "expect": { "visible": false } }
       ]
     },
     {
       "name": "the held banner keeps what it showed last",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "action": "retry" } },
-        { "at": 200, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true } },
-        { "at": 500, "status": { "phase": "syncing" }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true, "next": 1500 } },
-        { "at": 900, "status": { "phase": "online" }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true, "next": 1500 } },
+        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
+        { "at": 200, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
+        { "at": 500, "status": { "phase": "syncing" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true, "next": 1500 } },
+        { "at": 900, "status": { "phase": "online" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true, "next": 1500 } },
         { "at": 1500, "expect": { "visible": false } }
       ]
     },
     {
       "name": "a reconnect that outlasted the hold ends at once",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "action": "retry" } },
+        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
         { "at": 2000, "status": { "phase": "online" }, "expect": { "visible": false } }
       ]
     },
     {
       "name": "a switch after a drop keeps the banner it found until the switch shows",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "action": "retry" } },
-        { "at": 500, "status": { "phase": "switching" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "next": 1500 } },
-        { "at": 1500, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "next": 2500 } },
-        { "at": 2500, "expect": { "visible": true, "text": "switching", "tone": "info", "pulse": true } }
+        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
+        { "at": 500, "status": { "phase": "switching" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 1500 } },
+        { "at": 1500, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "next": 2500 } },
+        { "at": 2500, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } }
       ]
     },
     {
       "name": "waiting for the network shows without an action",
       "steps": [
-        { "at": 0, "status": { "phase": "waitingForNetwork" }, "expect": { "visible": true, "text": "waitingForNetwork", "tone": "warning" } }
+        { "at": 0, "status": { "phase": "waitingForNetwork" }, "expect": { "visible": true, "text": "waitingForNetwork", "tone": "neutral" } }
       ]
     },
     {
       "name": "an unavailable service recovers on its own and offers diagnostics",
       "steps": [
-        { "at": 0, "status": { "phase": "serviceUnavailable" }, "expect": { "visible": true, "text": "serviceUnavailable", "tone": "warning", "pulse": true, "action": "diagnose" } }
+        { "at": 0, "status": { "phase": "serviceUnavailable" }, "expect": { "visible": true, "text": "serviceUnavailable", "tone": "neutral", "pulse": true, "action": "diagnose" } }
       ]
     },
     {
@@ -161,24 +161,24 @@
       "steps": [
         { "at": 0, "status": { "phase": "online" }, "expect": { "visible": false } },
         { "at": 100, "status": { "phase": "switching", "reason": "drain" }, "expect": { "visible": false, "next": 2100 } },
-        { "at": 2100, "expect": { "visible": true, "text": "switching", "tone": "info", "pulse": true } },
+        { "at": 2100, "expect": { "visible": true, "text": "switching", "tone": "neutral", "pulse": true } },
         { "at": 2200, "status": { "phase": "actionRequired", "reason": "accountSuspended" }, "expect": { "visible": true, "text": "expired", "tone": "danger", "action": "signIn" } }
       ]
     },
     {
       "name": "an action required ends the hold",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "action": "retry" } },
+        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
         { "at": 200, "status": { "phase": "actionRequired", "reason": "kicked" }, "expect": { "visible": true, "text": "kicked", "tone": "danger", "action": "signIn" } },
         { "at": 300, "status": { "phase": "idle" }, "expect": { "visible": false } },
-        { "at": 400, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true } },
+        { "at": 400, "status": { "phase": "connecting" }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } },
         { "at": 600, "status": { "phase": "online" }, "expect": { "visible": false } }
       ]
     },
     {
       "name": "idle shows nothing at once, even during a hold",
       "steps": [
-        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "action": "retry" } },
+        { "at": 0, "status": { "phase": "reconnecting" }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "action": "retry" } },
         { "at": 300, "status": { "phase": "idle" }, "expect": { "visible": false } },
         { "at": 400, "status": { "phase": "online" }, "expect": { "visible": false } }
       ]
@@ -187,9 +187,9 @@
       "name": "development mode shows its badge whatever the phase",
       "steps": [
         { "at": 0, "status": { "phase": "online", "developmentMode": true }, "expect": { "visible": false, "badge": true } },
-        { "at": 100, "status": { "phase": "reconnecting", "nextRetryAt": 3100, "developmentMode": true }, "expect": { "visible": true, "text": "reconnecting", "tone": "warning", "pulse": true, "countdown": 3, "action": "retry", "badge": true, "next": 1100 } },
+        { "at": 100, "status": { "phase": "reconnecting", "nextRetryAt": 3100, "developmentMode": true }, "expect": { "visible": true, "text": "reconnecting", "tone": "neutral", "pulse": true, "countdown": 3, "action": "retry", "badge": true, "next": 1100 } },
         { "at": 200, "status": { "phase": "idle", "developmentMode": true }, "expect": { "visible": false, "badge": true } },
-        { "at": 300, "status": { "phase": "connecting", "developmentMode": false }, "expect": { "visible": true, "text": "connecting", "tone": "info", "pulse": true } }
+        { "at": 300, "status": { "phase": "connecting", "developmentMode": false }, "expect": { "visible": true, "text": "connecting", "tone": "neutral", "pulse": true } }
       ]
     }
   ]

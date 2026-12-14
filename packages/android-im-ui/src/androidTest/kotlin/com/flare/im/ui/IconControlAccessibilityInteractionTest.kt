@@ -233,8 +233,8 @@ class IconControlAccessibilityInteractionTest {
         compose.setContent {
             FlareThemeProvider { VoicePlayer(durationLabel = "0:12", playing = playing, onToggle = { playing = !playing }) }
         }
-        compose.onNodeWithContentDescription(strings.play).assertButton().assertTouchTarget().performClick()
-        compose.onNodeWithContentDescription(strings.pause).assertButton().assertTouchTarget()
+        compose.onNodeWithContentDescription(strings.play).assertButton().assertTouchTarget(FlareSizes.touchTargetMin).performClick()
+        compose.onNodeWithContentDescription(strings.pause).assertButton().assertTouchTarget(FlareSizes.touchTargetMin)
     }
 
     @Test fun emojiCategoryTabsAreNamedTabsWithTouchTargets() {
@@ -261,7 +261,7 @@ class IconControlAccessibilityInteractionTest {
         }
         compose.onNodeWithContentDescription("Ship the release").assertRole(Role.Checkbox).assertIsOff().assertTouchTarget().performClick()
         compose.onNodeWithContentDescription("Ship the release").assertIsOn()
-        compose.onNodeWithContentDescription(strings.download).assertButton().assertTouchTarget().performClick()
+        compose.onNodeWithContentDescription(strings.download).assertButton().assertTouchTarget(FlareSizes.touchTargetMin).performClick()
         compose.runOnIdle { assertEquals(1, downloads) }
     }
 }

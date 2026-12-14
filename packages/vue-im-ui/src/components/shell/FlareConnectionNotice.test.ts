@@ -64,7 +64,7 @@ describe("FlareConnectionNotice", () => {
     await vi.advanceTimersByTimeAsync(2000);
     expect(bannerText()).toBe("连接已断开，正在重连…");
     const button = host!.find(".flare-status-banner__action");
-    expect(button.text()).toBe("立即重试");
+    expect(button.text()).toBe("重连");
     await button.trigger("click");
     expect(retry).toHaveBeenCalledTimes(1);
   });
@@ -111,7 +111,7 @@ describe("FlareConnectionNotice", () => {
     expect(host!.find(".flare-connection-notice__badge").text()).toBe("Development mode");
     current.value = { phase: "waitingForNetwork", developmentMode: true };
     await nextTick();
-    expect(bannerText()).toBe("No network. Reconnects when it is back.");
+    expect(bannerText()).toBe("Offline · showing messages on this device");
     current.value = { phase: "serviceUnavailable" };
     await nextTick();
     expect(host!.find(".flare-connection-notice__badge").exists()).toBe(false);

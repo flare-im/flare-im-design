@@ -14,6 +14,19 @@ import kotlin.test.assertTrue
 
 /** The shared gallery table (`spec/image-gallery-vectors.json`) and what a tap on a picture presents. */
 class ImageGalleryTest {
+    @Test fun standaloneAlbumOpensAtTheExactTileAndDoesNotBorrowMessageActions() {
+        val images = listOf("content://picker/1", "content://picker/1", "https://example.com/a.jpg")
+        val gallery = imageAlbum(images)
+        assertEquals(images, gallery.items.map { it.source })
+        for ((index, item) in gallery.items.withIndex()) {
+            val page = requireNotNull(gallery.page(item.selection))
+            assertEquals(index, page.index)
+            assertEquals(null, page.onDownload)
+            assertEquals(null, page.stateKey)
+        }
+        assertEquals(emptyList(), imageAlbum(emptyList()).items)
+    }
+
     private fun vectorsFile(): File {
         var dir: File? = File(".").absoluteFile
         while (dir != null) {

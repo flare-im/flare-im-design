@@ -86,7 +86,8 @@ function activate(pane: FlareWorkspacePane): void {
       :label="label"
       @layout-change="emit('layoutChange', $event)"
     >
-      <template #primary>
+      <!-- No primary slot, no list pane: a phone shows the content as the destination's root page. -->
+      <template v-if="$slots.primary" #primary>
         <WorkspacePane
           class="flare-workspace-frame__pane"
           :state="stateFor('primary')"

@@ -58,7 +58,8 @@ public struct ConnectionNoticeView: View {
                     .background(Capsule().fill(colors.warning.opacity(FlareOpacity.tintWeak)))
             }
             if model.visible {
-                StatusBannerView(text: model.bannerText(strings), tone: model.tone ?? .info, pulse: model.pulse,
+                StatusBannerView(text: model.bannerText(strings), tone: model.tone == .danger ? .danger : .neutral,
+                                 dot: model.tone == .danger, pulse: model.pulse,
                                  actionText: perform == nil ? nil : model.action?.label(strings),
                                  onAction: perform, floating: floating,
                                  // Above the shell, the banner is a strip across the window, not a card in it.

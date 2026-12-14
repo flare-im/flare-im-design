@@ -7,7 +7,8 @@ import java.net.URL
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +42,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -324,6 +324,16 @@ internal fun rememberFlareInlineEmojiContent(keys: Set<String>): Map<String, Inl
     }
 }
 
+/** The lab picker opens with three rows of familiar faces. Keep the remaining catalog and runtime order. */
+private val leadingEmoji = listOf(
+    "smiling_face", "face_with_tears_of_joy", "grinning_face_with_big_eyes", "winking_face",
+    "smiling_face_with_open_hands", "smiling_face_with_hearts", "thinking_face", "red_heart",
+    "partying_face", "smiling_face_with_sunglasses", "beaming_face_with_smiling_eyes", "rolling_on_the_floor_laughing",
+    "smiling_face_with_smiling_eyes", "grinning_face_with_smiling_eyes", "face_blowing_a_kiss", "smirking_face",
+    "face_with_open_mouth", "loudly_crying_face", "face_holding_back_tears", "saluting_face",
+    "squinting_face_with_tongue", "grinning_squinting_face", "expressionless_face", "grinning_cat",
+).withIndex().associate { (index, key) -> key to index }
+
 /** The two sections shown by the composer. Searches use the Chinese resource name in every locale. */
 internal data class EmojiPickerSections(val recent: List<String>, val keys: List<String>)
 
@@ -332,12 +342,13 @@ internal fun emojiPickerSections(
     available: List<String>,
     query: String,
 ): EmojiPickerSections {
+    val ordered = available.sortedBy { leadingEmoji[it] ?: leadingEmoji.size }
     val term = query.trim()
     if (term.isEmpty()) {
         val visible = flareVisibleRecentEmoji(recent, available).take(FLARE_EMOJI_RECENT_MAX)
-        return EmojiPickerSections(visible, available)
+        return EmojiPickerSections(visible, ordered)
     }
-    val matches = available.filter { key ->
+    val matches = ordered.filter { key ->
         key.contains(term, ignoreCase = true) || FlareEmojiStickerCatalog.emojiLabel(key, "zh-Hans").contains(term)
     }
     return EmojiPickerSections(emptyList(), matches)
@@ -350,6 +361,7 @@ internal fun emojiPickerSections(
  */
 @Composable
 fun FlareEmojiStickerPicker(
+    onDismiss: () -> Unit,
     onInsertEmoji: ((String) -> Unit)? = null,
     onSendSticker: ((packageId: String, stickerId: String) -> Unit)? = null,
     emojiLabel: String? = null,
@@ -357,28 +369,61 @@ fun FlareEmojiStickerPicker(
     recentEmojiKeys: List<String> = emptyList(),
 ) {
     val strings = flareStrings()
-    val panel = modifier.fillMaxWidth().height(FlareSizes.componentEmojiPanelHeight)
-    if (!rememberCatalogLoaded()) {
-        Box(panel, contentAlignment = Alignment.Center) {
-            BusySpinner(FlareSizes.iconSizeLg, flareColors().textTertiary, strings.emojiStickerPickerLoading)
-        }
-        return
-    }
-
     val revision by FlareEmojiStickerCatalog.revision.collectAsState()
-    val packs = remember(revision) { FlareEmojiStickerCatalog.stickerPacks }
-    var tab by remember { mutableIntStateOf(0) }
-    val current = tab.coerceIn(0, packs.size)
-    Column(panel) {
-        Box(Modifier.weight(1f)) {
-            if (current == 0) {
-                EmojiPackGrid(recentEmojiKeys, revision, onInsertEmoji)
-            } else {
-                key(packs[current - 1].id) { StickerPackGrid(packs[current - 1], onSendSticker) }
+    val loaded = rememberCatalogLoaded()
+    val packs = remember(loaded, revision) { FlareEmojiStickerCatalog.stickerPacks }
+    var stickers by remember { mutableStateOf(false) }
+    var packId by remember { mutableStateOf<String?>(null) }
+    val current = packs.firstOrNull { it.id == packId } ?: packs.firstOrNull()
+    Column(
+        modifier.fillMaxWidth().height(FlareSizes.componentEmojiPanelHeight)
+            .padding(start = FlareSizes.spacing2md, end = FlareSizes.spacing2md, top = FlareSizes.spacing2sm, bottom = FlareSizes.spacing2md),
+        verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingXs),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f)) {
+                PickerTab(emojiLabel ?: strings.emojiStickerPickerEmoji, !stickers) { stickers = false }
+                PickerTab(strings.sticker, stickers) { stickers = true }
+            }
+            FlareIconControl(label = strings.emojiPanelCollapse, onClick = onDismiss, minSize = FlareSizes.touchTargetMin) {
+                FlareIcon("close", size = FlareSizes.iconSizeMd, tint = flareColors().textSecondary)
             }
         }
-        FlareHairline()
-        EmojiPackTabs(emojiLabel ?: strings.emojiStickerPickerEmoji, packs, current) { tab = it }
+        when {
+            !loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                BusySpinner(FlareSizes.iconSizeLg, flareColors().textTertiary, strings.emojiStickerPickerLoading)
+            }
+            !stickers -> EmojiPackGrid(recentEmojiKeys, revision, onInsertEmoji)
+            current == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(strings.emptyStickerPack, color = flareColors().textSecondary, fontSize = FlareSizes.fontSizeLg)
+            }
+            else -> {
+                if (packs.size > 1) {
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        for (pack in packs) PickerTab(pack.title, current.id == pack.id) { packId = pack.id }
+                    }
+                }
+                key(current.id) { StickerPackGrid(current, onSendSticker) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickerTab(label: String, selected: Boolean, onSelect: () -> Unit) {
+    val colors = flareColors()
+    Box(
+        Modifier.height(FlareSizes.touchTargetMin).clip(RoundedCornerShape(FlareSizes.radiusMd))
+            .selectable(selected = selected, role = Role.Tab, onClick = onSelect)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, fontSize = FlareSizes.fontSizeMd, fontWeight = FontWeight.Medium,
+            color = if (selected) colors.primaryText else colors.textSecondary,
+            modifier = Modifier.background(if (selected) colors.bgSelected else colors.bgPrimary, RoundedCornerShape(FlareSizes.radiusMd))
+                .padding(horizontal = FlareSizes.spacing2md, vertical = FlareSizes.spacing2xs),
+        )
     }
 }
 
@@ -391,31 +436,30 @@ private fun EmojiPackGrid(recent: List<String>, revision: Int, onInsertEmoji: ((
         emojiPickerSections(recent, FlareEmojiStickerCatalog.emojiKeys, query)
     }
     Column {
-        Box(Modifier.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs)) {
-            SearchBar(
-                value = draft,
-                onValueChange = { next ->
-                    draft = next
-                    next.flareCommittedSearchQuery()?.let { query = it }
-                },
-                placeholder = strings.searchEmoji,
-            )
-        }
+        SearchBar(
+            value = draft,
+            onValueChange = { next ->
+                draft = next
+                next.flareCommittedSearchQuery()?.let { query = it }
+            },
+            placeholder = strings.searchEmoji,
+            compact = true,
+        )
         if (sections.keys.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(strings.noMatchingEmoji, color = flareColors().textSecondary, fontSize = FlareSizes.fontSizeLg)
             }
         } else {
             // A new query starts at its first match even if the full catalog had been scrolled.
-            key(query) { EmojiResultsGrid(sections, onInsertEmoji) }
+            val heading = if (query.isEmpty()) strings.emojiAll else strings.emojiSearchResults
+            key(query) { EmojiResultsGrid(sections, heading, onInsertEmoji) }
         }
     }
 }
 
 @Composable
-private fun EmojiResultsGrid(sections: EmojiPickerSections, onInsertEmoji: ((String) -> Unit)?) {
+private fun EmojiResultsGrid(sections: EmojiPickerSections, heading: String, onInsertEmoji: ((String) -> Unit)?) {
     val strings = flareStrings()
-    val cellSize = FlareSizes.touchTarget + FlareSizes.spacingXs
     val locale = currentLocaleTag()
     val colors = flareColors()
     fun LazyGridScope.section(title: String, keys: List<String>) {
@@ -423,32 +467,32 @@ private fun EmojiResultsGrid(sections: EmojiPickerSections, onInsertEmoji: ((Str
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 title, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm,
-                fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = FlareSizes.spacing3xs),
+                fontWeight = FontWeight.Medium, modifier = Modifier.padding(vertical = FlareSizes.spacingSm),
             )
         }
         items(keys) { key ->
             val preview = FlareEmojiStickerCatalog.emojiStaticPreviewBytes(key)
-            Box(Modifier.size(cellSize)) {
+            Box(
+                Modifier.fillMaxWidth().height(FlareSizes.touchTargetMin).clip(RoundedCornerShape(FlareSizes.radiusLg))
+                    .clickable(enabled = onInsertEmoji != null, role = Role.Button) { onInsertEmoji?.invoke(key) },
+                contentAlignment = Alignment.Center,
+            ) {
                 FlareStaticCatalogImage(
                     assetPath = if (preview == null) "${FlareEmojiStickerCatalog.ASSET_ROOT}/emoji/$key.webp" else null,
                     previewBytes = preview,
                     remoteUrl = FlareEmojiStickerCatalog.emojiRuntimeUri(key),
                     contentDescription = FlareEmojiStickerCatalog.emojiLabel(key, locale),
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(FlareSizes.radiusLg))
-                        .clickable(enabled = onInsertEmoji != null, role = Role.Button) { onInsertEmoji?.invoke(key) }
-                        .padding(FlareSizes.spacingSm),
+                    modifier = Modifier.size(31.dp),
                 )
             }
         }
     }
     LazyVerticalGrid(
-        columns = GridCells.FixedSize(cellSize),
-        contentPadding = PaddingValues(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacing2sm),
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2sm, Alignment.Start),
-        verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
+        // Eight columns at 390–400 dp. Narrow panes keep the minimum tap target.
+        columns = GridCells.Adaptive(FlareSizes.touchTargetMin),
     ) {
         section(strings.emojiRecent, sections.recent)
-        section(strings.emojiStickerPickerAll, sections.keys)
+        section(heading, sections.keys)
     }
 }
 
@@ -495,42 +539,4 @@ private fun StickerPreview(pack: FlareStickerPack, id: String, description: Stri
         contentDescription = description,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun EmojiPackTabs(emojiLabel: String, packs: List<FlareStickerPack>, current: Int, onSelect: (Int) -> Unit) {
-    val colors = flareColors()
-    val tabSize = FlareSizes.componentComposerActionHeight
-    Row(
-        Modifier.fillMaxWidth().background(colors.bgPrimary)
-            .padding(horizontal = FlareSizes.spacing2sm, vertical = FlareSizes.spacingXs),
-        horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val labels = listOf(emojiLabel) + packs.map { it.title }
-        labels.forEachIndexed { i, label ->
-            val selected = i == current
-            Box(
-                Modifier.size(tabSize).clip(CircleShape)
-                    .selectable(selected = selected, role = Role.Tab) { onSelect(i) }
-                    .semantics { contentDescription = label },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.size(tabSize - FlareSizes.spacingXs).clip(CircleShape)
-                        .background(if (selected) colors.bgSelected else colors.bgSecondary)
-                        .border(FlareSizes.spacing3xs, if (selected) colors.borderSelected else Color.Transparent, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val pack = packs.getOrNull(i - 1)
-                    val first = pack?.stickerIds?.firstOrNull()
-                    if (pack == null || first == null) {
-                        FlareIcon("emoji", size = FlareSizes.iconSizeMd, tint = if (selected) colors.primaryText else colors.textSecondary)
-                    } else {
-                        StickerPreview(pack, first, description = null, modifier = Modifier.size(FlareSizes.componentIconButtonSideSm).clip(CircleShape))
-                    }
-                }
-            }
-        }
-    }
 }

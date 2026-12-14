@@ -4,7 +4,7 @@ import FlareGlyph from "../general/FlareGlyph.vue";
 import FlareSkeleton from "../general/FlareSkeleton.vue";
 import { nextComposerActionTile } from "./actionPanelKeyboard";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
-import { flareIcons } from "../../shared/icons";
+import { flareIcons, flareTileTone, type FlareTileTone } from "../../shared/icons";
 import {
   FLARE_COMPOSER_ACTION_ICONS,
   FLARE_DEFAULT_COMPOSER_ACTION_IDS,
@@ -56,6 +56,11 @@ const defaults: FlareComposerActionItem[] = FLARE_DEFAULT_COMPOSER_ACTION_IDS.ma
 const isIconName = (name: string): boolean => Object.prototype.hasOwnProperty.call(flareIcons, name);
 function glyphFor(action: FlareComposerActionItem): string {
   return resolveComposerActionIcon(action, isIconName);
+}
+const TILE_TONES: readonly string[] = ["green", "blue", "amber", "orange", "red", "violet"];
+/** The badge's tint (`tile.<tone>.*`): the item's own tone when it names one, else its glyph's (photo green, file amber…). */
+function toneFor(action: FlareComposerActionItem): FlareTileTone {
+  return action.tone && TILE_TONES.includes(action.tone) ? action.tone as FlareTileTone : flareTileTone(glyphFor(action));
 }
 const resolvedActions = computed(() => labelComposerActions<FlareComposerActionItem>(resolveComposerActions<string | Component>({
   defaults,
@@ -157,7 +162,7 @@ function select(action: FlareComposerActionItem): void {
           :aria-label="a.accessibilityLabel || a.label"
           @click="select(a)"
         >
-          <span class="flare-action-panel__ico">
+          <span class="flare-action-panel__ico" :style="{ '--flare-action-tile-bg': `var(--flare-color-tile-${toneFor(a)}-background)`, '--flare-action-tile-fg': `var(--flare-color-tile-${toneFor(a)}-foreground)` }">
             <component :is="a.icon" v-if="a.icon && typeof a.icon !== 'string'" />
             <FlareGlyph v-else :icon="glyphFor(a)" :size="24" />
           </span>
@@ -184,17 +189,19 @@ function select(action: FlareComposerActionItem): void {
 </template>
 
 <style scoped>
+/* The prototype's 聊天工具 grid: 81 tall tiles 10 apart (4 across), a tinted 44 badge over a 13/500 label. */
 .flare-action-panel {
-  --flare-action-panel-gap: 16px;
-  --flare-action-panel-row: 76px;
-  padding: 16px;
+  --flare-action-panel-gap: var(--flare-size-spacing-2sm);
+  --flare-action-panel-row: 81px;
+  padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-2sm) 18px;
   background: var(--flare-color-bg-primary);
 }
 .flare-action-panel__grid {
   display: grid;
   grid-template-columns: repeat(var(--flare-action-panel-columns), minmax(0, 1fr));
   grid-auto-rows: var(--flare-action-panel-row);
-  gap: var(--flare-action-panel-gap);
+  row-gap: var(--flare-action-panel-gap);
+  column-gap: var(--flare-size-spacing-xs);
 }
 /* Desktop: at most `rows` rows, the rest scrolls inside the panel. */
 .flare-action-panel[data-form-factor="desktop"] .flare-action-panel__pages {
@@ -221,21 +228,27 @@ function select(action: FlareComposerActionItem): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--flare-size-spacing-2xs);
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--flare-size-layout-touch-target-min);
+  padding: var(--flare-size-spacing-2xs) 0;
   border: none;
+  border-radius: var(--flare-size-radius-md);
+  color: var(--flare-color-text-primary);
   background: none;
+  font-family: inherit;
   cursor: pointer;
 }
 .flare-action-panel__tile:disabled { opacity: var(--flare-opacity-disabled); cursor: not-allowed; }
 /* A loading plugin tile: the icon square and a short label bar, in the kit Skeleton's tint (still under reduced motion). */
 .flare-action-panel__tile.is-skeleton { cursor: default; }
 .flare-action-panel__ico {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--flare-size-radius-lg);
-  background: var(--flare-color-bg-secondary);
+  flex: none;
+  width: var(--flare-size-component-action-tile-size);
+  height: var(--flare-size-component-action-tile-size);
+  border-radius: 11px;
+  color: var(--flare-action-tile-fg);
+  background: var(--flare-action-tile-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -246,8 +259,10 @@ function select(action: FlareComposerActionItem): void {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  color: var(--flare-color-text-secondary);
+  font-size: var(--flare-size-font-size-md);
+  font-weight: 500;
+  line-height: 1.48;
+  color: inherit;
 }
 .flare-action-panel__ico :deep(svg) { width: 24px; height: 24px; }
 .flare-action-panel__badge,

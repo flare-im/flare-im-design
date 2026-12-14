@@ -8,24 +8,32 @@ import 'action_icon.dart';
 import 'flare_action_menu.dart';
 import 'flare_button.dart';
 
-/// Visual weight of a [FlareIconButton].
+/// Visual weight of a [FlareIconButton]. [solid] is the brand circle with a
+/// white glyph (the phone header's ＋ at [FlareSizes.componentHeaderNewSize]).
 enum FlareIconButtonVariant { plain, tinted, solid }
 
-/// Applies the phone header's icon scale to controls inside the header.
+/// Draws the icon keys inside a page header as the prototype's header keys
+/// (R4): a 44 square on a phone, 38 × 36 wider, radius md, a 20 ink glyph.
+/// [muted] keeps the secondary glyph colour (a filter bar's key).
 class FlareHeaderIconScope extends InheritedWidget {
-  const FlareHeaderIconScope({super.key, required super.child});
+  const FlareHeaderIconScope({
+    super.key,
+    this.muted = false,
+    required super.child,
+  });
 
-  static bool active(BuildContext context) =>
-      phoneWidth(context) &&
-      context.dependOnInheritedWidgetOfExactType<FlareHeaderIconScope>() !=
-          null;
+  final bool muted;
+
+  static FlareHeaderIconScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FlareHeaderIconScope>();
 
   static bool phoneWidth(BuildContext context) =>
       (MediaQuery.maybeSizeOf(context)?.width ?? double.infinity) <
       FlareSizes.navigationRailMinWidth;
 
   @override
-  bool updateShouldNotify(FlareHeaderIconScope oldWidget) => false;
+  bool updateShouldNotify(FlareHeaderIconScope oldWidget) =>
+      muted != oldWidget.muted;
 }
 
 /// A square/circular icon-only button — three [FlareIconButtonVariant]s, three
@@ -81,7 +89,7 @@ class FlareIconButton extends StatefulWidget {
   final Color? backgroundColor;
 
   /// Explicit side length (logical px). When set, the button side = customSize
-  /// and the glyph size = round(customSize * 0.46). When null, the sm/md/lg
+  /// and the glyph size = round(customSize * 0.46) (0.625 for [FlareIconButtonVariant.solid]). When null, the sm/md/lg
   /// bucket is used unchanged.
   final double? customSize;
 
@@ -114,8 +122,11 @@ class _FlareIconButtonState extends State<FlareIconButton> {
         FlareControlSize.lg => FlareSizes.componentIconButtonSideLg,
       };
 
+  // A solid circle carries a larger glyph: 20 in the header's 32 (prototype `.newItem`).
   double get _glyph => widget.customSize != null
-      ? (widget.customSize! * 0.46).roundToDouble()
+      ? (widget.customSize! *
+                (widget.variant == FlareIconButtonVariant.solid ? .625 : .46))
+            .roundToDouble()
       : switch (widget.size) {
           FlareControlSize.sm => FlareSizes.componentIconButtonGlyphSm,
           FlareControlSize.md => FlareSizes.componentIconButtonGlyphMd,
@@ -125,14 +136,24 @@ class _FlareIconButtonState extends State<FlareIconButton> {
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
-    final glyph = FlareHeaderIconScope.phoneWidth(context)
-        ? math.max(
-            _glyph,
-            FlareHeaderIconScope.active(context)
-                ? FlareSizes.iconSizeLg
-                : FlareSizes.iconSizeMd,
-          )
+    final phone = FlareHeaderIconScope.phoneWidth(context);
+    final solid = widget.variant == FlareIconButtonVariant.solid;
+    final scope = solid ? null : FlareHeaderIconScope.maybeOf(context);
+    final header = scope != null;
+    final glyph = header
+        ? FlareSizes.iconSizeMd
+        : phone && !solid
+        ? math.max(_glyph, FlareSizes.iconSizeMd)
         : _glyph;
+    final box = !header
+        ? Size.square(_side)
+        : phone
+        ? const Size.square(FlareSizes.touchTargetMin)
+        : const Size(
+            FlareSizes.componentIconButtonSideMd,
+            FlareSizes.controlHeightMd,
+          );
+    final hit = header ? box : const Size.square(FlareSizes.touchTarget);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final off = widget.disabled;
     final hover = _hovering && !off;
@@ -141,7 +162,9 @@ class _FlareIconButtonState extends State<FlareIconButton> {
     final pressed = _pressed && !_off;
 
     Color background = Colors.transparent;
-    Color foreground = colors.textSecondary;
+    Color foreground = header && !scope.muted
+        ? colors.textPrimary
+        : colors.textSecondary;
 
     switch (widget.variant) {
       case FlareIconButtonVariant.plain:
@@ -167,8 +190,9 @@ class _FlareIconButtonState extends State<FlareIconButton> {
         foreground = Colors.white;
     }
 
-    // Active also while the menu this button opens is open.
-    if (widget.active || FlareActionMenu.isOpenOf(context)) {
+    // Active also while the menu this button opens is open; a solid circle keeps its brand fill.
+    if (widget.variant != FlareIconButtonVariant.solid &&
+        (widget.active || FlareActionMenu.isOpenOf(context))) {
       background = colors.bgSelected;
       foreground = colors.primaryText;
     }
@@ -177,6 +201,61 @@ class _FlareIconButtonState extends State<FlareIconButton> {
     if (widget.backgroundColor != null) background = widget.backgroundColor!;
     if (widget.tintColor != null) foreground = widget.tintColor!;
 
+    return _target(
+      hit,
+      AnimatedScale(
+        scale: pressed && !reduceMotion ? FlareButton.pressScale : 1,
+        duration: FlareMotion.fast,
+        curve: FlareMotion.fastCurve,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : FlareMotion.fast,
+          width: box.width,
+          height: box.height,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: background,
+            boxShadow: solid && FlareActionMenu.isOpenOf(context)
+                ? [
+                    BoxShadow(
+                      color: colors.bgSelected,
+                      spreadRadius: FlareSizes.spacingXs,
+                    ),
+                  ]
+                : null,
+            borderRadius: widget.square || header
+                ? BorderRadius.circular(FlareSizes.radiusMd)
+                : BorderRadius.circular(FlareSizes.radiusFull),
+          ),
+          child: _icon(glyph, foreground, colors),
+        ),
+      ),
+    );
+  }
+
+  Widget _icon(double glyph, Color foreground, FlareColors colors) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(flareIconGlyph(widget.icon), size: glyph, color: foreground),
+        if (widget.dot)
+          PositionedDirectional(
+            top: -1,
+            end: -1,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: colors.error,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _target(Size hit, Widget child) {
+    final off = widget.disabled;
     return Opacity(
       opacity: off ? 0.45 : 1,
       child: Semantics(
@@ -206,57 +285,14 @@ class _FlareIconButtonState extends State<FlareIconButton> {
             onTapUp: _off ? null : (_) => _press(false),
             onTapCancel: _off ? null : () => _press(false),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: FlareSizes.touchTarget,
-                minHeight: FlareSizes.touchTarget,
+              constraints: BoxConstraints(
+                minWidth: hit.width,
+                minHeight: hit.height,
               ),
               // 因子 1：按钮只有「圆盘或触达区，取大者」那么大。不写因子的 Center 会撑满父级给的
               // 宽松约束 —— 放进 Positioned(top: 0, bottom: 0) 里（图片预览两侧的翻页键）就成了
               // 一整条不透明的命中区，盖住同一侧的关闭键，点「关闭」变成翻页。
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: AnimatedScale(
-                  scale: pressed && !reduceMotion ? FlareButton.pressScale : 1,
-                  duration: FlareMotion.fast,
-                  curve: FlareMotion.fastCurve,
-                  child: AnimatedContainer(
-                    duration: reduceMotion ? Duration.zero : FlareMotion.fast,
-                    width: _side,
-                    height: _side,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: background,
-                      borderRadius: widget.square
-                          ? BorderRadius.circular(FlareSizes.radiusMd)
-                          : BorderRadius.circular(FlareSizes.radiusFull),
-                    ),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Icon(
-                          flareIconGlyph(widget.icon),
-                          size: glyph,
-                          color: foreground,
-                        ),
-                        if (widget.dot)
-                          PositionedDirectional(
-                            top: -1,
-                            end: -1,
-                            child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: colors.error,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              child: Center(widthFactor: 1, heightFactor: 1, child: child),
             ),
           ),
         ),

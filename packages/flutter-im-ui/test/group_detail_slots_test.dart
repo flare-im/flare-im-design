@@ -49,8 +49,38 @@ Future<void> _scrollToEnd(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('afterInfo follows the group information section, inset like '
-      'its card, and scrolls with the page', (tester) async {
+  for (final width in [390.0, 1200.0]) {
+    testWidgets('chat details at $width are flat: no hero, no group headings, '
+        'and the member head is the name alone (R7, R16)', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 2400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_host(const FlareGroupDetail(model: _model)));
+
+      for (final heading in ['群信息', '我在本群', '群管理', '群权限', '群成员']) {
+        expect(find.text(heading), findsNothing, reason: heading);
+      }
+      final avatars = tester.widgetList<FlareAvatar>(find.byType(FlareAvatar));
+      expect(avatars.where((a) => a.size == 52), isEmpty, reason: 'no hero');
+      final grid = tester.widget<FlareGroupMemberGrid>(
+        find.byType(FlareGroupMemberGrid),
+      );
+      expect(grid.title, 'Team');
+      expect(grid.memberCountText!(2), isEmpty);
+      expect(find.text('Team'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(FlareGroupMemberGrid),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsNothing,
+      );
+      expect(grid.showAdd, isTrue);
+    });
+  }
+
+  testWidgets('afterInfo follows the group information section, at the rows\' '
+      'inset, and scrolls with the page', (tester) async {
     // Tall enough to lay the whole page out at once.
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 2400);
@@ -62,22 +92,25 @@ void main() {
     await tester.pumpWidget(_host(detail));
     final slot = find.byKey(_afterInfo);
     final rect = tester.getRect(slot);
-    // After the last row of 群信息, before the next section's title.
+    // After the last row of 群信息, before the next rows; no group headings
+    // (R7).
     final infoRow = find.ancestor(
       of: find.text(_labels.announcement),
       matching: find.byType(FlareSettingsRow),
     );
-    expect(rect.top, greaterThan(tester.getBottomLeft(infoRow).dy));
+    expect(rect.top, greaterThanOrEqualTo(tester.getBottomLeft(infoRow).dy));
     expect(
       rect.bottom,
-      lessThan(tester.getTopLeft(find.text(_labels.myInGroup)).dy),
+      lessThanOrEqualTo(tester.getTopLeft(find.text(_labels.myNickname)).dy),
     );
-    expect(rect.left, FlareSizes.spacingMd);
-    expect(rect.right, 800 - FlareSizes.spacingMd);
-    // The section cards share that inset (their rows sit inside the cards'
-    // hairline edge).
-    expect(tester.getTopLeft(infoRow).dx, rect.left + 1);
-    expect(tester.getTopRight(infoRow).dx, rect.right - 1);
+    for (final heading in ['群信息', '我在本群', '群管理', '群权限']) {
+      expect(find.text(heading), findsNothing, reason: heading);
+    }
+    // The rows run full-bleed (G3); the slot takes their 18 text inset.
+    expect(rect.left, flarePageInset);
+    expect(rect.right, 800 - flarePageInset);
+    expect(tester.getTopLeft(infoRow).dx, 0);
+    expect(tester.getTopRight(infoRow).dx, 800);
 
     expect(find.descendant(of: _page, matching: slot), findsOneWidget);
     tester.view.physicalSize = const Size(800, 600);
@@ -90,7 +123,7 @@ void main() {
     expect(tester.getTopLeft(slot).dy, greaterThan(before));
   });
 
-  testWidgets('footer follows the leave rows, inset like the section cards', (
+  testWidgets('footer follows the leave rows, at the rows\' inset', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -109,10 +142,10 @@ void main() {
     );
     // 发消息 leads the page under the title (Vue), not the footer.
     expect(slot.top, greaterThanOrEqualTo(leave.bottom));
-    // The rows sit inside their card's 1 px border; the slot lines up with the card.
-    expect(slot.left, FlareSizes.spacingMd);
-    expect(slot.left, leave.left - 1);
-    expect(slot.right, leave.right + 1);
+    // The rows run full-bleed; the slot takes their 18 text inset.
+    expect(slot.left, flarePageInset);
+    expect(slot.left, leave.left + flarePageInset);
+    expect(slot.right, leave.right - flarePageInset);
     expect(
       find.descendant(of: _page, matching: find.byKey(_footer)),
       findsOneWidget,
@@ -129,8 +162,8 @@ void main() {
       _host(FlareGroupDetail(model: _model, onOpenChat: (_, _) {})),
     );
     // The settings stay one list (nothing is spliced in after 群信息); the
-    // page's closing actions (leave, a host's report) are a one-section list
-    // of their own further down.
+    // page's closing actions are a list of their own further down, out of
+    // this first screen.
     final lists = tester.widgetList<FlareSettingsList>(
       find.byType(FlareSettingsList),
     );
@@ -139,11 +172,47 @@ void main() {
     final leave = tester.getRect(
       find.widgetWithText(FlareSettingsRow, _labels.dissolve),
     );
-    // Nothing after the leave row but its card's border, margin and the list's padding.
-    expect(
-      tester.getRect(_page).bottom - leave.bottom,
-      closeTo(1 + FlareSizes.spacingLg + FlareSizes.spacingSm, 0.01),
+    // Nothing after the leave row: no card border, margin or padding.
+    expect(tester.getRect(_page).bottom - leave.bottom, closeTo(0, 0.01));
+  });
+
+  testWidgets('a host row carries its glyph; a band, then leaving as centred '
+      'red text (D12)', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        FlareGroupDetail(
+          model: _model,
+          extraActions: const [
+            FlareDetailExtraAction(id: 'report', label: '举报群聊', icon: 'report'),
+          ],
+        ),
+      ),
     );
+    await _scrollToEnd(tester);
+    final report = tester.widget<FlareSettingsRow>(
+      find.widgetWithText(FlareSettingsRow, '举报群聊'),
+    );
+    expect(report.item.icon, 'report');
+    expect(
+      find.descendant(
+        of: find.widgetWithText(FlareSettingsRow, '举报群聊'),
+        matching: find.byIcon(flareIconMap['report']!),
+      ),
+      findsOneWidget,
+    );
+    final leaveRow = find.widgetWithText(FlareSettingsRow, _labels.dissolve);
+    final leave = tester.widget<FlareSettingsRow>(leaveRow);
+    expect(leave.item.centered, isTrue);
+    expect(leave.item.danger, isTrue);
+    expect(leave.item.icon, isNull);
+    final band = tester.getRect(find.byType(FlareSectionBand).last);
+    expect(
+      band.top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.widgetWithText(FlareSettingsRow, '举报群聊')).bottom,
+      ),
+    );
+    expect(band.bottom, lessThanOrEqualTo(tester.getRect(leaveRow).top));
   });
 
   testWidgets('the message button is drawn only when the host opens chats', (
@@ -182,5 +251,29 @@ void main() {
     expect(opened, hasLength(1));
     expect(opened.single.$1, ['owner', 'u2']);
     expect(opened.single.$2, 'Team');
+  });
+
+  testWidgets('查找聊天记录 follows 群公告 only when the host searches the chat (I6)', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 2400);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_host(const FlareGroupDetail(model: _model)));
+    final label = FlareAppStrings.zhCN.chatSearchHistory;
+    expect(find.text(label), findsNothing);
+
+    var searched = 0;
+    await tester.pumpWidget(
+      _host(FlareGroupDetail(model: _model, onSearchHistory: () => searched++)),
+    );
+    final row = find.widgetWithText(FlareSettingsRow, label);
+    expect(row, findsOneWidget);
+    expect(
+      tester.getTopLeft(row).dy,
+      greaterThan(tester.getTopLeft(find.text(_labels.announcement)).dy),
+    );
+    await tester.tap(row);
+    expect(searched, 1);
   });
 }

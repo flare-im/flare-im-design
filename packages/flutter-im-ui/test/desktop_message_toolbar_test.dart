@@ -382,7 +382,7 @@ void main() {
           _message('keyboard'),
         ], react: (id, emoji) => reactions.add('$id $emoji')),
       );
-      await tabToAction(tester, 'emoji');
+      await tabToAction(tester, 'smile');
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pumpAndSettle();
       expect(find.text(flareQuickReactions.first), findsOneWidget);
@@ -410,7 +410,7 @@ void main() {
         ], react: (id, emoji) => reactions.add('$id $emoji')),
       );
       await _hover(tester, _surface('pick'));
-      await tester.tap(key('emoji'));
+      await tester.tap(key('smile'));
       await tester.pumpAndSettle();
       expect(find.byType(FlareMessageReactionPicker), findsOneWidget);
       final rows = {
@@ -435,7 +435,7 @@ void main() {
       await _hover(tester, _surface('narrow'));
       expect(_toolbar, findsOneWidget);
       expect(key('more'), findsOneWidget);
-      expect(key('emoji'), findsNothing);
+      expect(key('smile'), findsNothing);
       expect(key('reply'), findsNothing);
     },
   );
@@ -446,7 +446,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(_host([_message('mute')], canReact: false));
       await _hover(tester, _surface('mute'));
-      expect(key('emoji'), findsNothing);
+      expect(key('smile'), findsNothing);
       expect(key('reply'), findsOneWidget);
       expect(key('more'), findsOneWidget);
     },

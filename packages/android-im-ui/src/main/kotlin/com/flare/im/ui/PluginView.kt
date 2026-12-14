@@ -273,7 +273,7 @@ internal fun PluginViewContent(
     val bound = remember(view) { pluginBoundInputs(view) }
     val inlineAction = pluginInlineFormAction(view, inlineFormActionId, onAction != null)
     val plan = if (pageLayout && view.available) pluginPagePlan(view, inlineAction?.id) else null
-    val cardPlaces = if (cardFooter && view.available) pluginActionPlaces(view, embedded = false) else null
+    val cardPlaces = if (cardFooter && view.available && !PluginViewFormat.readOnly(view)) pluginActionPlaces(view, embedded = false) else null
     val warnScope = LocalPluginWarnScope.current.orEmpty()
     if (view.available && pluginDedupeActions(if (embedded) view.actions + view.menuActions else view.actions).second) {
         PluginDevWarnings.warn(context, "dupe:$warnScope:${view.title}", "Plugin view \"${view.title}\" ($warnScope) declares visible actions with one label; the first is drawn")
@@ -302,7 +302,8 @@ internal fun PluginViewContent(
     var inlineForm by remember(inlineAction?.id) { mutableStateOf(PluginInlineFormState()) }
     // The rows action last handed over, as (action id, row key): only that row's key spins while the action runs.
     var rowRun by remember { mutableStateOf<Pair<String, String>?>(null) }
-    val locked = busy || busyActionId != null || inlineForm.pending || PluginViewFormat.readOnly(view) || offline
+    val pending = busy || busyActionId != null || inlineForm.pending
+    val locked = pending || PluginViewFormat.readOnly(view) || offline
     val failure = error?.takeIf { it.isNotEmpty() }
     val formPending = formRun?.let { busy || busyActionId == it.action.id } ?: false
     val emitAction by rememberUpdatedState(onAction)
@@ -398,7 +399,7 @@ internal fun PluginViewContent(
     }
 
     val keys = when {
-        plan != null -> emptyList()
+        plan != null || PluginViewFormat.readOnly(view) -> emptyList()
         cardPlaces != null -> cardPlaces.footer.filter { it.id != inlineAction?.id }
         else -> PluginViewFormat.keys(view, embedded).filter { it.id != inlineAction?.id }
     }
@@ -578,7 +579,7 @@ internal fun PluginViewContent(
             is PluginViewPart.Line -> Text(
                 part.text,
                 color = if (part.quiet) colors.textTertiary else colors.textSecondary,
-                fontSize = if (part.quiet) FlareSizes.fontSizeSm else FlareSizes.fontSizeMd,
+                fontSize = FlareSizes.fontSizeMd,
             )
             is PluginViewPart.Fields -> PluginFieldList(part.fields, view.title)
             PluginViewPart.Quick -> plan?.let { PluginQuickKeys(it.places.quick, phone, busyActionId, locked || onAction == null, offlineCaption, runPlace) }
@@ -663,10 +664,21 @@ internal fun PluginViewContent(
     val qrProps = pluginQrPresentationProps(view)
     if (hasResolvedPresentation(view)) {
         val content: @Composable () -> Unit = {
-            quote?.invoke()
-            ResolvedPresentation(view, locked, { id -> view.actions.firstOrNull { it.id == id }?.let { run(it, PluginActionPayload.Empty) } },
-                busyActionId = busyActionId, error = failure)
-            if (PluginViewFormat.readOnly(view) && reasonLine != null) Text(reasonLine, color = colors.textTertiary)
+            // The packet draws its quote inside the envelope and owns the same width as the copy caption.
+            androidx.compose.runtime.CompositionLocalProvider(LocalFlareCardQuote provides quote) {
+                ResolvedPresentation(
+                    view, busy = pending, offline = offline, error = failure,
+                    onRequest = if (onAction == null) null else ({ id ->
+                        view.actions.firstOrNull { it.id == id }?.let { run(it, PluginActionPayload.Empty) }
+                    }),
+                )
+            }
+            if (PluginViewFormat.readOnly(view) && reasonLine != null) {
+                Text(
+                    reasonLine, color = colors.textTertiary, fontSize = FlareSizes.fontSizeMd,
+                    modifier = Modifier.widthIn(max = FlareSizes.componentRedPacketCardWidth),
+                )
+            }
         }
         // In a thread the card keeps its own width, so the message row can put the sender's own card on its side (Vue).
         if (list == null) Column(Modifier.then(if (embedded) Modifier.fillMaxWidth() else Modifier).padding(pluginViewInsetPadding(inset))) { content() }

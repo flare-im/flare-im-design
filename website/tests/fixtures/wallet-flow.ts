@@ -1,7 +1,7 @@
 import { createApp, h, type App } from "vue";
 import FlarePluginPage from "../../../packages/vue-im-ui/src/components/messages/FlarePluginPage.vue";
 import { useFlareI18nProvider } from "../../../packages/vue-im-ui/src/shared/i18n/useFlareI18n";
-import { useViewportProvider } from "../../../packages/vue-im-ui/src/composables/useViewport";
+import { useAccountViewport } from "./account-viewport";
 import type { FlarePluginPageViewModel } from "../../../packages/vue-im-ui/src/shared/contracts/plugin-ui";
 import type { FlarePluginPageActionPayload } from "../../../packages/vue-im-ui/src/shared/contracts/plugin-ui";
 import vectors from "../../../spec/wallet-flow-account-vectors.json";
@@ -27,7 +27,7 @@ function mountWalletView(item: {locale: string; page: string; view: unknown}) {
   document.body.replaceChildren(host);
   app = createApp({ setup() {
     useFlareI18nProvider(item.locale as "zh-CN" | "en-US");
-    useViewportProvider();
+    useAccountViewport();
     return () => h(FlarePluginPage, {
       page: { pluginId: "plugin.wallet", page: item.page },
       view: item.view as unknown as FlarePluginPageViewModel,

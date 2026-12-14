@@ -133,29 +133,33 @@ struct MessageRowMenu: ViewModifier {
             .help(strings.more)
         }
         .focused($toolsFocused)
-        .background(Capsule().fill(colors.bgElevated))
-        .flareShadow(FlareShadows.of(scheme).sm)
+        .padding(1)
+        .background(RoundedRectangle(cornerRadius: 9).fill(colors.bgPrimary))
+        .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(colors.borderPrimary, lineWidth: 1)
+            .allowsHitTesting(false))
+        .shadow(color: colors.textPrimary.opacity(0.04), radius: 3.5, y: 2)
         .position(layout.center)
         .accessibilityElement(children: .contain)
     }
 }
 
 struct MessageToolsLayout {
-    let side = FlareSizes.touchTargetMin
+    let side: CGFloat = 34
     let expanded: Bool
     let center: CGPoint
     let trigger: CGPoint
 
     init(bubble: CGRect, size: CGSize, placeLeft: Bool, canReact: Bool, canReply: Bool) {
-        let gap = FlareSizes.spacingXs
+        let gap = FlareSizes.spacingSm
         let available = placeLeft ? bubble.minX : size.width - bubble.maxX
-        let fullWidth = side * CGFloat(1 + (canReact ? 1 : 0) + (canReply ? 1 : 0))
+        let fullWidth = side * CGFloat(1 + (canReact ? 1 : 0) + (canReply ? 1 : 0)) + 2
         expanded = available >= fullWidth + gap
-        let width = expanded ? fullWidth : side
+        let height = side + 2
+        let width = expanded ? fullWidth : height
         let x = placeLeft ? bubble.minX - gap - width : bubble.maxX + gap
         let left = max(0, min(size.width - width, x))
-        let y = max(0, min(size.height - side, bubble.minY))
-        center = CGPoint(x: left + width / 2, y: y + side / 2)
-        trigger = CGPoint(x: left, y: y + side)
+        let y = max(0, min(size.height - height, bubble.minY))
+        center = CGPoint(x: left + width / 2, y: y + height / 2)
+        trigger = CGPoint(x: left, y: y + height)
     }
 }

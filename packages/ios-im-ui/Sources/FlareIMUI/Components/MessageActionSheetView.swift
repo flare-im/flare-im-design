@@ -49,16 +49,17 @@ public struct MessageActionSheetView: View {
         let hasHeader = !reactions.isEmpty || !sections.quick.isEmpty
         VStack(spacing: .zero) {
             if !reactions.isEmpty, let onReact {
-                MessageReactionStrip(reactions: reactions, selectedReactions: selectedReactions, onReact: onReact)
-                    .padding(.bottom, FlareSizes.spacingSm)
+                MessageReactionStrip(reactions: reactions, selectedReactions: selectedReactions,
+                                     onReact: onReact, presentation: .sheet)
+                    .padding(.bottom, 7)
             }
             if !sections.quick.isEmpty { quickGrid(sections.quick, colors) }
             if !sections.list.isEmpty {
-                if hasHeader { Divider() }
+                if hasHeader { separator(colors) }
                 rows(sections.list, colors, danger: false)
             }
             if !sections.danger.isEmpty {
-                if hasHeader || !sections.list.isEmpty { Divider() }
+                if hasHeader || !sections.list.isEmpty { separator(colors) }
                 rows(sections.danger, colors, danger: true)
             }
             if entries.isEmpty && reactions.isEmpty {
@@ -68,11 +69,15 @@ public struct MessageActionSheetView: View {
                     .padding(FlareSizes.spacingLg)
             }
         }
-        .padding(.horizontal, FlareSizes.spacingMd)
-        .padding(.bottom, FlareSizes.spacingMd)
+        .padding(.horizontal, FlareSizes.spacing2md)
+        .padding(.bottom, FlareSizes.spacing2sm)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label ?? strings.messageActionSheetLabel)
+    }
+
+    private func separator(_ colors: FlareColors) -> some View {
+        Divider().frame(height: 1).overlay(colors.borderPrimary).padding(.vertical, FlareSizes.spacingXs)
     }
 
     static func quickColumns(count: Int, typeSize: DynamicTypeSize) -> Int {
@@ -86,14 +91,14 @@ public struct MessageActionSheetView: View {
             ForEach(entries) { entry in
                 Button { onAction?(entry.id) } label: {
                     VStack(spacing: FlareSizes.spacingSm) {
-                        FlareIconImage(name: entry.icon, size: FlareSizes.componentMessageQuickIconSize)
+                        FlareIconImage(name: entry.icon, size: FlareSizes.iconSizeLg)
                             .foregroundColor(colors.primaryText)
                             .frame(width: FlareSizes.componentMessageQuickBlockSize,
                                    height: FlareSizes.componentMessageQuickBlockSize)
-                            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusCard, style: .continuous)
+                            .background(RoundedRectangle(cornerRadius: 15, style: .continuous)
                                 .fill(colors.bgSelected))
                         Text(entry.label)
-                            .font(.system(size: quickLabelSize))
+                            .font(.system(size: quickLabelSize, weight: .medium))
                             .foregroundColor(colors.textPrimary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -113,22 +118,33 @@ public struct MessageActionSheetView: View {
     private func rows(_ entries: [FlareMessageMenuEntry], _ colors: FlareColors, danger: Bool) -> some View {
         ForEach(entries) { entry in
             Button(role: danger ? .destructive : nil) { onAction?(entry.id) } label: {
-                HStack(spacing: FlareSizes.spacingMd) {
+                HStack(spacing: FlareSizes.spacing2md) {
                     FlareIconImage(name: entry.icon, size: FlareSizes.iconSizeMd)
                         .foregroundColor(danger ? colors.errorText : colors.textSecondary)
+                        .frame(width: FlareSizes.iconSizeLg, height: FlareSizes.iconSizeLg)
                     Text(entry.label)
-                        .font(.system(size: rowLabelSize, weight: .regular))
+                        .font(.system(size: rowLabelSize, weight: .medium))
                         .foregroundColor(danger ? colors.errorText : colors.textPrimary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(FlareSizes.spacingSm)
+                .padding(.horizontal, FlareSizes.spacingMd)
+                .padding(.vertical, FlareSizes.spacing2sm)
                 .frame(maxWidth: .infinity, minHeight: FlareSizes.componentMessageListRowMinHeight, alignment: .leading)
-                .contentShape(Rectangle())
+                .contentShape(RoundedRectangle(cornerRadius: 11))
             }
             .buttonStyle(.plain)
             .disabled(!entry.enabled || onAction == nil)
             .accessibilityLabel(entry.label)
+            .overlay(alignment: .top) {
+                if entry.id != entries.first?.id {
+                    Rectangle().fill(colors.borderPrimary.opacity(0.64))
+                        .frame(height: 1)
+                        .padding(.leading, 50)
+                        .padding(.trailing, FlareSizes.spacingSm)
+                        .allowsHitTesting(false)
+                }
+            }
         }
     }
 }

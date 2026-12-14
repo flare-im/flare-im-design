@@ -33,7 +33,7 @@ final class TimelineDateSeparatorTests: XCTestCase {
     func testTheFirstMessageIsDated() {
         let messages = [message("a", date(2026, 6, 10, 9))]
         let entries = MessageListView.timelineEntries(messages, unreadFromId: nil, currentUserId: "me")
-        XCTAssertEqual(entries, [.date(sentAtMs: messages[0].sentAtMs), .message(id: "a", position: .single)])
+        XCTAssertEqual(entries, [.date(sentAtMs: messages[0].sentAtMs), .message(id: "a")])
     }
 
     func testHoursApartOnTheSameDayDrawNoSeparator() {
@@ -43,34 +43,13 @@ final class TimelineDateSeparatorTests: XCTestCase {
         XCTAssertEqual(dates(entries), [0], "only the first message is dated")
     }
 
-    func testCrossingMidnightDrawsASeparatorThatEndsTheSenderRun() {
-        // Three minutes apart from one sender would be one run; the day between them ends it.
+    func testCrossingMidnightDrawsASeparator() {
         let messages = [message("a", date(2026, 6, 10, 23, 58)), message("b", date(2026, 6, 11, 0, 1))]
         let entries = MessageListView.timelineEntries(messages, unreadFromId: nil, currentUserId: "me")
         XCTAssertEqual(entries, [
-            .date(sentAtMs: messages[0].sentAtMs), .message(id: "a", position: .single),
-            .date(sentAtMs: messages[1].sentAtMs), .message(id: "b", position: .single),
+            .date(sentAtMs: messages[0].sentAtMs), .message(id: "a"),
+            .date(sentAtMs: messages[1].sentAtMs), .message(id: "b"),
         ])
-    }
-
-    func testARunNeverContinuesAcrossADateSeparator() {
-        let messages = [
-            message("a", date(2026, 6, 10, 23, 55)), message("b", date(2026, 6, 10, 23, 57)),
-            message("c", date(2026, 6, 10, 23, 59)), message("d", date(2026, 6, 11, 0, 1)),
-            message("e", date(2026, 6, 11, 0, 2)), message("f", date(2026, 6, 11, 0, 3)),
-        ]
-        let positions = MessageListView.timelineEntries(messages, unreadFromId: nil, currentUserId: "me").compactMap { entry -> MessageGroupPosition? in
-            if case let .message(_, position) = entry { return position }
-            return nil
-        }
-        XCTAssertEqual(positions, [.first, .middle, .last, .first, .middle, .last],
-                       "the row above the separator closes its run and the row below it opens a new one")
-        // The first row's own separator opens the timeline, not a run: a lone first run stays whole.
-        let sameDay = Array(messages.prefix(3))
-        XCTAssertEqual(MessageListView.timelineEntries(sameDay, unreadFromId: nil, currentUserId: "me").compactMap { entry -> MessageGroupPosition? in
-            if case let .message(_, position) = entry { return position }
-            return nil
-        }, [.first, .middle, .last])
     }
 
     func testUndatedMessagesNeitherStartADayNorResetTheDay() {
@@ -81,7 +60,7 @@ final class TimelineDateSeparatorTests: XCTestCase {
                        [.date(sentAtMs: messages[1].sentAtMs)])
     }
 
-    func testTheUnreadDividerComesAfterTheDateSeparatorAndStartsASenderRun() {
+    func testTheUnreadDividerComesAfterTheDateSeparator() {
         let messages = [
             message("a", date(2026, 6, 10, 22)),
             message("b", date(2026, 6, 11, 8), sender: "me"),
@@ -91,14 +70,13 @@ final class TimelineDateSeparatorTests: XCTestCase {
         ]
         let unreadAtDayStart = MessageListView.timelineEntries(messages, unreadFromId: "b", currentUserId: "me")
         XCTAssertEqual(Array(unreadAtDayStart[2...4]), [
-            .date(sentAtMs: messages[1].sentAtMs), .unread(count: 3), .message(id: "b", position: .single),
-        ], "the day, then where the unread messages start inside it; my own message is not counted")
+            .date(sentAtMs: messages[1].sentAtMs), .unread, .message(id: "b"),
+        ], "the day, then where the unread messages start inside it")
 
-        // Inside a run: the row above closes it and the first unread row opens a new one.
-        let unreadInsideRun = MessageListView.timelineEntries(messages, unreadFromId: "d", currentUserId: "me")
-        XCTAssertEqual(unreadInsideRun.suffix(4), [
-            .message(id: "c", position: .single), .unread(count: 2),
-            .message(id: "d", position: .first), .message(id: "e", position: .last),
+        let unreadInsideDay = MessageListView.timelineEntries(messages, unreadFromId: "d", currentUserId: "me")
+        XCTAssertEqual(unreadInsideDay.suffix(4), [
+            .message(id: "c"), .unread,
+            .message(id: "d"), .message(id: "e"),
         ])
         XCTAssertFalse(MessageListView.timelineEntries(messages, unreadFromId: "gone", currentUserId: "me")
             .contains { if case .unread = $0 { return true } else { return false } })
@@ -131,7 +109,7 @@ final class TimelineDateSeparatorTests: XCTestCase {
             messages: [message("a", yesterdayNoon, text: "earlier"), message("b", todayMorning, text: "unread one")],
             currentUserId: "me", unreadFromId: "b")
         let texts = try list.inspect().findAll(ViewType.Text.self).map { try $0.string() }
-        let order = [strings.yesterday, "earlier", strings.today, strings.newMessages(1), "unread one"]
+        let order = [strings.yesterday, "earlier", strings.today, strings.unreadDivider, "unread one"]
             .map { label in texts.firstIndex(of: label) }
         XCTAssertFalse(order.contains(nil), "\(texts)")
         XCTAssertEqual(order.compactMap { $0 }, order.compactMap { $0 }.sorted(), "\(texts)")

@@ -27,29 +27,46 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Copy for [MomentAudienceSheet]. 两个方向的措辞刻意分开。 */
 data class FlareMomentAudienceLabels(
-    val title: String = "谁可以看",
-    val public: String = "公开",
-    val publicHint: String = "所有人可见",
-    val friends: String = "朋友可见",
-    val friendsHint: String = "你的好友可见",
-    val private: String = "私密",
-    val privateHint: String = "仅自己可见",
-    val include: String = "部分可见",
-    val includeHint: String = "仅选中的朋友可见",
-    val exclude: String = "不给谁看",
-    val excludeHint: String = "选中的朋友看不到",
-    val pick: String = "选择朋友",
-    val done: String = "完成",
-    /** 「已选 N 人」。lambda 而非模板串，让复数形式不同的语言也能表达。 */
-    val selected: (Int) -> String = { "已选 $it 人" },
-)
+    val title: String,
+    val public: String,
+    val publicHint: String,
+    val friends: String,
+    val friendsHint: String,
+    val private: String,
+    val privateHint: String,
+    val include: String,
+    val includeHint: String,
+    val exclude: String,
+    val excludeHint: String,
+    val pick: String,
+    val done: String,
+    val selected: (Int) -> String,
+) {
+    companion object {
+        fun from(strings: FlareStrings) = FlareMomentAudienceLabels(
+            title = strings.pickVisibility,
+            public = strings.momentAudienceSheetPublic,
+            publicHint = strings.momentAudienceSheetPublicHint,
+            friends = strings.momentAudienceSheetFriends,
+            friendsHint = strings.momentAudienceSheetFriendsHint,
+            private = strings.momentAudienceSheetPrivate,
+            privateHint = strings.momentAudienceSheetPrivateHint,
+            include = strings.momentAudienceSheetInclude,
+            includeHint = strings.momentAudienceSheetIncludeHint,
+            exclude = strings.momentAudienceSheetExclude,
+            excludeHint = strings.momentAudienceSheetExcludeHint,
+            pick = strings.momentAudienceSheetPick,
+            done = strings.momentAudienceSheetDone,
+            selected = strings.momentAudienceSheetSelected,
+        )
+    }
+}
 
 /**
  * 发动态时的「谁可以看」。
@@ -67,7 +84,7 @@ fun MomentAudienceSheet(
     audienceMode: FlareMomentAudienceMode,
     audienceUserIds: List<String>,
     contacts: List<ContactBrief>,
-    labels: FlareMomentAudienceLabels = FlareMomentAudienceLabels(),
+    labels: FlareMomentAudienceLabels = FlareMomentAudienceLabels.from(flareStrings()),
     onVisibilityChanged: ((FlareMomentVisibility) -> Unit)? = null,
     onAudienceChanged: ((FlareMomentAudienceMode, List<String>) -> Unit)? = null,
     onClose: (() -> Unit)? = null,
@@ -100,7 +117,7 @@ fun MomentAudienceSheet(
     ) {
         val tone = if (active) (accent ?: colors.textPrimary) else colors.textSecondary
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick)
+            Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = FlareSizes.touchTargetMin)
                 .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -172,13 +189,14 @@ fun MomentAudienceSheet(
                                     onAudienceChanged?.invoke(audienceMode, ids)
                                 }
                                 .background(if (on) colors.bgHover else Color.Transparent)
+                                .heightIn(min = FlareSizes.touchTargetMin)
                                 .padding(
                                     horizontal = FlareSizes.spacingMd,
                                     vertical = FlareSizes.spacingXs,
                                 ),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Avatar(userId = c.userId, displayName = c.displayName, size = 32.dp)
+                            Avatar(userId = c.userId, displayName = c.displayName, avatarUrl = c.avatarUrl, size = 32.dp)
                             Spacer(Modifier.width(FlareSizes.spacingSm))
                             Text(
                                 c.displayName, color = colors.textPrimary,
@@ -203,10 +221,9 @@ fun MomentAudienceSheet(
             Modifier.fillMaxWidth().padding(FlareSizes.spacingMd),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
         ) {
-            Text(
-                labels.done, color = colors.primaryText, fontWeight = FontWeight.Medium,
-                fontSize = FlareSizes.fontSizeMd.value.sp,
-                modifier = Modifier.clickable { onClose?.invoke() },
+            Button(
+                label = labels.done, variant = FlareButtonVariant.Text, maintainTouchTarget = true,
+                disabled = onClose == null, onClick = { onClose?.invoke() },
             )
         }
     }

@@ -304,6 +304,7 @@ public struct FlareStickerPackMessage: View {
 /// account-scoped history. Each presentation keeps its initial order even
 /// when the host immediately persists and publishes a new list.
 public struct FlareEmojiStickerPicker: View {
+    private let onClose: (() -> Void)?
     private let onInsertEmoji: ((String) -> Void)?
     private let onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)?
     private let keyboard: FlareSearchKeyboard?
@@ -311,6 +312,7 @@ public struct FlareEmojiStickerPicker: View {
     private let height: CGFloat?
     @State private var openedRecents: [String]
     @State private var query = ""
+    @State private var stickers = false
     @State private var tab = 0
     @Environment(\.flareStrings) private var strings
     @Environment(\.colorScheme) private var scheme
@@ -321,12 +323,14 @@ public struct FlareEmojiStickerPicker: View {
     /// keyboard it forwards Escape only after the input method is finished.
     public init(emojiLabel: String? = nil, height: CGFloat? = FlareSizes.componentEmojiPanelHeight,
                 recentEmojiKeys: [String] = [], keyboard: FlareSearchKeyboard? = nil,
+                onClose: (() -> Void)? = nil,
                 onInsertEmoji: ((String) -> Void)? = nil,
                 onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)? = nil) {
         self.emojiLabel = emojiLabel
         self.height = height
         _openedRecents = State(initialValue: recentEmojiKeys)
         self.keyboard = keyboard
+        self.onClose = onClose
         self.onInsertEmoji = onInsertEmoji
         self.onSendSticker = onSendSticker
     }
@@ -334,21 +338,51 @@ public struct FlareEmojiStickerPicker: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let packs = catalog.loadedStickerPacks()
-        let current = min(tab, packs.count)
-        VStack(spacing: 0) {
-            if current == 0 {
-                SearchBarView(text: $query, placeholder: strings.searchEmoji,
-                              dismissesKeyboardOnOutsideTap: true, committedOnly: true,
-                              keyboard: keyboard)
-                    .padding([.horizontal, .top], FlareSizes.spacingSm)
-                EmojiResults(query: query, recent: openedRecents, catalog: catalog, onInsert: onInsertEmoji)
-            } else {
-                StickerPage(pack: packs[current - 1], catalog: catalog, onSend: onSendSticker)
+        VStack(spacing: FlareSizes.spacingSm) {
+            HStack(spacing: FlareSizes.spacingXs) {
+                segment(emojiLabel ?? strings.composerEmoji, selected: !stickers, colors: colors) { stickers = false }
+                segment(strings.sticker, selected: stickers, colors: colors) { stickers = true }
+                Spacer(minLength: 0)
+                if let onClose {
+                    IconButtonView(icon: "close", accessibilityLabel: strings.emojiPanelCollapse,
+                                   customSize: FlareSizes.componentComposerToolbarIcon, action: onClose)
+                }
             }
-            Divider()
-            packTabs([emojiLabel ?? strings.composerEmoji] + packs.map(\.title), current: current, colors: colors)
+            if !stickers {
+                SearchBarView(text: $query, placeholder: strings.searchEmoji, appearance: .compact,
+                              dismissesKeyboardOnOutsideTap: true, committedOnly: true, keyboard: keyboard)
+                EmojiResults(query: query, recent: openedRecents, catalog: catalog, onInsert: onInsertEmoji)
+            } else if packs.isEmpty {
+                Text(strings.emptyStickerPack)
+                    .foregroundColor(colors.textSecondary)
+                    .frame(maxHeight: .infinity)
+            } else {
+                let current = min(tab, packs.count - 1)
+                packTabs(packs.map(\.title), current: current, colors: colors)
+                StickerPage(pack: packs[current], catalog: catalog, onSend: onSendSticker)
+            }
         }
+        .padding(.top, FlareSizes.spacing2sm)
+        .padding([.horizontal, .bottom], FlareSizes.spacing2md)
         .frame(height: height)
+        .background(colors.bgPrimary)
+    }
+
+    private func segment(_ label: String, selected: Bool, colors: FlareColors,
+                         onSelect: @escaping () -> Void) -> some View {
+        Button(action: onSelect) {
+            Text(label)
+                .font(.system(size: FlareTextRoles.section.fontSize, weight: .medium))
+                .foregroundColor(selected ? colors.primaryText : colors.textSecondary)
+                .padding(.horizontal, FlareSizes.spacingMd)
+                .frame(height: FlareSizes.controlHeightSm)
+                .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
+                    .fill(selected ? colors.bgSelected : Color.clear))
+                .flareTouchTarget()
+        }
+        .buttonStyle(.plain)
+        .flareCompactLayout(height: FlareSizes.componentComposerToolbarIcon)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func packTabs(_ labels: [String], current: Int, colors: FlareColors) -> some View {
@@ -356,18 +390,7 @@ public struct FlareEmojiStickerPicker: View {
             HStack(spacing: FlareSizes.spacing2xs) {
                 ForEach(Array(labels.enumerated()), id: \.offset) { idx, label in
                     let selected = idx == current
-                    Button { tab = idx } label: {
-                        Text(label)
-                            .font(.system(size: FlareSizes.fontSizeSm, weight: selected ? .semibold : .regular))
-                            .foregroundColor(selected ? colors.textPrimary : colors.textSecondary)
-                            .padding(.horizontal, FlareSizes.spacingMd).padding(.vertical, FlareSizes.spacing2xs)
-                            .background(RoundedRectangle(cornerRadius: FlareSizes.radiusMd)
-                                .fill(selected ? colors.bgHover : Color.clear))
-                            .frame(minWidth: FlareSizes.touchTarget, minHeight: FlareSizes.touchTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    segment(label, selected: selected, colors: colors) { tab = idx }
                 }
             }
             .padding(.horizontal, FlareSizes.spacingSm)
@@ -380,6 +403,23 @@ public struct FlareEmojiStickerPicker: View {
         let recent: [String]
         let catalog: FlareEmojiStickerCatalog
         let onInsert: ((String) -> Void)?
+
+        /// The picker opens with three rows of favorites, then follows the project manifest.
+        static func orderedKeys(_ keys: [String]) -> [String] {
+            let favorites = [
+                "smiling_face", "face_with_tears_of_joy", "grinning_face_with_big_eyes", "winking_face",
+                "smiling_face_with_open_hands", "smiling_face_with_hearts", "thinking_face", "red_heart",
+                "partying_face", "smiling_face_with_sunglasses", "beaming_face_with_smiling_eyes",
+                "rolling_on_the_floor_laughing", "smiling_face_with_smiling_eyes", "grinning_face_with_smiling_eyes",
+                "face_blowing_a_kiss", "smirking_face", "face_with_open_mouth", "loudly_crying_face",
+                "face_holding_back_tears", "saluting_face", "squinting_face_with_tongue",
+                "grinning_squinting_face", "expressionless_face", "grinning_cat"
+            ]
+            let available = Set(keys)
+            let pinned = Set(favorites)
+            return favorites.filter(available.contains) + keys.filter { !pinned.contains($0) }
+        }
+
         @Environment(\.locale) private var locale
         @Environment(\.flareStrings) private var strings
         @Environment(\.colorScheme) private var scheme
@@ -387,7 +427,7 @@ public struct FlareEmojiStickerPicker: View {
 
         var body: some View {
             let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-            let keys = catalog.loadedEmojiKeys()
+            let keys = Self.orderedKeys(catalog.loadedEmojiKeys())
             let term = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let matches = term.isEmpty ? keys : keys.filter {
                 $0.contains(term) || catalog.emojiLabel($0, locale: "zh-Hans").contains(term)
@@ -402,10 +442,13 @@ public struct FlareEmojiStickerPicker: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, FlareSizes.spacingLg)
                     } else {
+                        Text(term.isEmpty ? strings.emojiAll : strings.emojiSearchResults)
+                            .font(.system(size: FlareTextRoles.caption.fontSize, weight: .medium))
+                            .foregroundColor(colors.textSecondary)
+                            .accessibilityAddTraits(.isHeader)
                         grid(matches)
                     }
                 }
-                .padding(FlareSizes.spacingSm)
             }
             .id(term)
         }
@@ -416,7 +459,7 @@ public struct FlareEmojiStickerPicker: View {
             if !visible.isEmpty {
                 VStack(alignment: .leading, spacing: FlareSizes.spacingXs) {
                     Text(strings.emojiRecent)
-                        .font(.system(size: FlareSizes.fontSizeSm, weight: .semibold))
+                        .font(.system(size: FlareTextRoles.caption.fontSize, weight: .medium))
                         .foregroundColor(colors.textSecondary)
                         .accessibilityHidden(true)
                     grid(Array(visible.prefix(flareEmojiRecentMax)))
@@ -428,7 +471,7 @@ public struct FlareEmojiStickerPicker: View {
         }
 
         private func grid(_ keys: [String]) -> some View {
-            let columns = [GridItem(.adaptive(minimum: FlareSizes.touchTarget), spacing: 0)]
+            let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: 0), count: 8)
             return LazyVGrid(columns: columns, spacing: 0) {
                 ForEach(keys, id: \.self) { key in
                     let label = catalog.emojiBracketLabel(key, locale: locale.identifier)
@@ -438,7 +481,8 @@ public struct FlareEmojiStickerPicker: View {
                             data: catalog.emojiStaticPreviewData(key)
                         ) { Text(label) }
                             .frame(width: FlareSizes.iconSizeXl, height: FlareSizes.iconSizeXl)
-                            .frame(width: FlareSizes.touchTarget, height: FlareSizes.touchTarget)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: FlareSizes.touchTargetMin)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

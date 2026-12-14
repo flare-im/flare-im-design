@@ -33,7 +33,7 @@ void main() {
       expect(find.byType(Container), findsNWidgets(2));
     });
 
-    testWidgets('marks a group with a named people mark, not a presence dot', (
+    testWidgets('draws a group as a named rounded square, not a presence dot', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -46,8 +46,19 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.people), findsOneWidget);
-      expect(find.bySemanticsLabel('群聊'), findsOneWidget);
+      final box =
+          tester
+                  .widget<Container>(
+                    find.descendant(
+                      of: find.byType(FlareAvatar),
+                      matching: find.byType(Container),
+                    ),
+                  )
+                  .decoration!
+              as BoxDecoration;
+      expect(box.shape, BoxShape.rectangle);
+      expect(box.borderRadius, BorderRadius.circular(FlareSizes.radiusXl));
+      expect(find.bySemanticsLabel(RegExp('群聊')), findsOneWidget);
       expect(find.byType(FlarePresenceDot), findsNothing);
     });
 
@@ -471,6 +482,45 @@ void main() {
       );
       expect(find.byIcon(Icons.rocket_launch), findsOneWidget);
       expect(find.byIcon(flareIconMap['chats']!), findsNothing);
+    });
+
+    testWidgets('a FlareButton action is the state action: 120 wide at '
+        'least, 44 high, 28 padding, r8, 16/500 (R3)', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          FlareEmptyState(
+            title: '和朋友聊起来',
+            actions: [
+              FlareButton(
+                label: '添加好友',
+                size: FlareControlSize.lg,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      final box = find
+          .descendant(
+            of: find.byType(FlareButton),
+            matching: find.byType(AnimatedContainer),
+          )
+          .first;
+      final size = tester.getSize(box);
+      expect(size.width, greaterThanOrEqualTo(120));
+      expect(size.height, 44);
+      final container = tester.widget<AnimatedContainer>(box);
+      expect(
+        (container.decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(FlareSizes.radiusMd),
+      );
+      expect(
+        container.padding,
+        const EdgeInsets.symmetric(horizontal: 28, vertical: 6),
+      );
+      final label = tester.widget<Text>(find.text('添加好友'));
+      expect(label.style?.fontSize, 16);
+      expect(label.style?.fontWeight, FontWeight.w500);
     });
 
     testWidgets('actions put the host controls under the text, in one row', (

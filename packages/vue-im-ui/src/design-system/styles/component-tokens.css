@@ -1,8 +1,16 @@
-.flare-phone-header-actions {
-  --flare-header-action-target: var(--flare-size-layout-touch-target);
-  --flare-header-action-glyph: var(--flare-size-icon-size-lg);
-  --flare-header-labelled-action-glyph: var(--flare-size-icon-size-md);
+/* A page header's icon keys (the prototype's `.icon`): an ink 20 glyph in a radius-md key, 38x36 on wide layouts and the
+   44 hit area on a phone (FlareIconButton's phone floor). The root header's ＋ disc keeps its own drawing; an open key
+   keeps its selected colours. A labelled key's glyph is 20 on a phone. */
+.flare-header-actions .flare-icon-button:not(.flare-icon-button--disc) { border-radius: var(--flare-size-radius-md); }
+.flare-header-actions .flare-icon-button:not(.flare-icon-button--disc):not(.is-active) { color: var(--flare-color-text-primary); }
+.flare-header-actions:not(.is-phone) .flare-icon-button:not(.flare-icon-button--disc) {
+  width: var(--flare-size-component-icon-button-side-md);
+  height: var(--flare-size-layout-control-height-md);
+  min-width: max(var(--flare-size-component-icon-button-side-md), var(--flare-icon-button-target-min, 0px));
+  min-height: max(var(--flare-size-layout-control-height-md), var(--flare-icon-button-target-min, 0px));
+  font-size: var(--flare-size-component-icon-button-glyph-md);
 }
+.flare-header-actions.is-phone { --flare-header-labelled-action-glyph: var(--flare-size-icon-size-md); }
 
 :root {
   --flare-component-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Inter, "Segoe UI", sans-serif;
@@ -20,18 +28,14 @@
   --flare-component-bubble-max-width: min(68%, var(--flare-size-layout-bubble-max-width));
   --flare-component-bubble-rich-min-width: var(--flare-size-component-bubble-rich-min-width);
   --flare-component-bubble-system-max-width: var(--flare-size-component-bubble-system-max-width);
-  --flare-component-bubble-shadow: var(--flare-shadow-sm);
-  --flare-component-bubble-glow: 0 0 0 1px color-mix(in srgb, var(--flare-color-primary) 18%, transparent);
   --flare-component-bubble-on-sent-muted: var(--flare-color-message-status-on-outgoing);
   --flare-component-chat-hdr-title: var(--flare-color-text-primary);
   --flare-component-chat-hdr-meta: var(--flare-color-message-meta-foreground);
   --flare-component-chat-hdr-typing: var(--flare-color-primary-text);
-  /* 时间线自己的画布。气泡靠**面的色差**立住(见 chat/message-bubble.css),所以画布是
-     什么色不能听凭宿主:这个 token 之前声明了却没有任何消费者,时间线是透明的,底色由
-     外面碰巧铺了什么决定 —— 同一套气泡在 app 里画在 primary 面上、在文档 demo 里画在
-     secondary 面上,后者只有 1.05:1。现在时间线读它,默认与 `FlareAppLayout` 铺的同一种面。
-     要放聊天壁纸的宿主把它设成 transparent 或自己的壁纸,不必去改 `.message-list-root`。 */
-  --flare-component-chat-window-bg: var(--flare-color-bg-primary);
+  /* 时间线自己的画布 message.canvas:白色的进来气泡靠与这张灰底的色差立住(见
+     chat/message-bubble.css 与 spec/message-surface-vectors.json palette.canvas)。要放聊天壁纸的
+     宿主把它设成 transparent 或自己的壁纸,不必去改 `.message-list-root`。 */
+  --flare-component-chat-window-bg: var(--flare-color-message-canvas);
   /* 输入区与它自己的面板是同一块面，不是浮在灰底上的一张白卡片：卡片让输入框四周
      多出一圈包裹，面板一开又多一圈，一屏上叠了三层边。整块用主面色，只靠顶上一条
      发丝线和消息区分开。 */
@@ -46,7 +50,7 @@
   --flare-component-media-card-min-width: var(--flare-size-component-media-card-min-width);
   --flare-component-media-image-max-width: var(--flare-size-component-media-image-max-width);
   /* Content column of a readable FlareScreen (profile, settings and feed pages on wide panes). */
-  --flare-component-screen-reading-width: 720px;
+  --flare-component-screen-reading-width: var(--flare-size-layout-readable-width);
   /* Width of a sheet presented as a dialog on pointer devices; a host widens it for a search palette. */
   /* 开关轨道的尺寸。44 恰好和 layout.avatarSize 同值,写成字面量会被裸值门禁当成
      「本该引用 avatarSize」——可它是轨道宽,不是头像。给它自己的名字。 */
@@ -66,7 +70,6 @@
   --flare-component-media-video-width: var(--flare-size-component-media-video-width);
   --flare-component-message-gutter-inline: var(--flare-size-component-message-gutter-inline);
   --flare-component-message-shadow: var(--flare-shadow-sm);
-  --flare-component-message-tail-space: var(--flare-size-component-message-tail-space);
   --flare-component-message-pinned-bg: color-mix(in srgb, var(--flare-color-warning) 12%, var(--flare-color-bg-primary));
   --flare-component-message-pinned-border: color-mix(in srgb, var(--flare-color-warning) 46%, var(--flare-color-border-primary));
   --flare-component-message-pinned-text: var(--flare-color-warning-text);

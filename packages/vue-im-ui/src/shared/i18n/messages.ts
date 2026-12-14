@@ -185,17 +185,16 @@ export function resolveFlareMessage(
   return interpolateMessage(hit === undefined ? key : selectPluralForm(hit, language, params), params);
 }
 
-// Runtime locale mirror, kept in sync by the i18n provider's setLocale so plain
-// Modules with no `locale` in hand can still
-// translate via translateFlare().
-let runtimeLocale: FlareLocale = FLARE_DEFAULT_LOCALE;
+// The provider also supplies modules outside setup(). Their computed values
+// must update on a language change even when the underlying rows are unchanged.
+const runtimeLocale = shallowRef<FlareLocale>(FLARE_DEFAULT_LOCALE);
 
 export function setFlareRuntimeLocale(locale: FlareLocale): void {
-  runtimeLocale = locale;
+  runtimeLocale.value = locale;
 }
 
 export function currentFlareRuntimeLocale(): FlareLocale {
-  return runtimeLocale;
+  return runtimeLocale.value;
 }
 
 /** Translate against the current runtime locale (see {@link setFlareRuntimeLocale}). */
@@ -203,5 +202,5 @@ export function translateFlare(
   key: string,
   params?: Record<string, string | number>,
 ): string {
-  return resolveFlareMessage(runtimeLocale, key, params);
+  return resolveFlareMessage(runtimeLocale.value, key, params);
 }

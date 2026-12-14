@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
 
-/// The unread pill uses semantic primary color, tabular digits, and caps at 99+. Shared by the
-/// conversation row, tabs and nav. Renders nothing when [count] is 0 unless
+/// The unread pill: the error colour (a muted conversation's quiet pill is grey), 18 high,
+/// tabular digits, capped at [maxCount]+. Shared by the conversation row, tabs and nav. Renders nothing when [count] is 0 unless
 /// [dot] is set (a small marker with no number).
 class FlareUnreadBadge extends StatelessWidget {
   const FlareUnreadBadge({
@@ -28,21 +28,18 @@ class FlareUnreadBadge extends StatelessWidget {
       return Container(
         width: 8,
         height: 8,
-        decoration: BoxDecoration(
-          color: colors.primary,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: colors.error, shape: BoxShape.circle),
       );
     }
 
-    final base = quiet ? colors.bgTertiary : colors.primary;
+    final base = quiet ? colors.borderSecondary : colors.error;
     return Container(
-      constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
       // Do not set `alignment` here. Inside the conversation row's bounded
       // metadata column an aligned Container expands to the full column width,
-      // turning a one-digit badge into a long pill. Padding gives the text the
-      // same 20px minimum while allowing the badge to shrink-wrap everywhere.
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      // turning a one-digit badge into a long pill. Padding gives the 11px text
+      // the 18px height while allowing the badge to shrink-wrap everywhere.
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3.5),
       decoration: BoxDecoration(
         color: base,
         borderRadius: BorderRadius.circular(999),

@@ -55,6 +55,35 @@ void main() {
     );
   });
 
+  testWidgets('the grid opens on the catalog order from 微笑, 8 across (E5, '
+      'E6)', (tester) async {
+    await pumpPicker(tester);
+    expect(find.text(const FlareStrings().emojiAll), findsOneWidget);
+    final first = tester.getRect(cell('smiling_face'));
+    expect(first.size, const Size(372 / 8, 44));
+    expect(
+      tester.getTopLeft(cell('face_with_tears_of_joy')).dx,
+      greaterThan(first.left),
+    );
+    // The ninth key starts the second row.
+    expect(tester.getTopLeft(cell('partying_face')).dy, greaterThan(first.top));
+  });
+
+  testWidgets('the close key collapses the panel', (tester) async {
+    var closed = 0;
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: FlareEmojiStickerPicker(onClose: () => closed++)),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel(const FlareStrings().collapse));
+    expect(closed, 1);
+  });
+
   testWidgets('no recent emoji, no recent row', (tester) async {
     await pumpPicker(tester);
     expect(find.text(const FlareStrings().emojiRecent), findsNothing);
@@ -97,6 +126,8 @@ void main() {
 
   testWidgets('every sticker tab says a tap sends', (tester) async {
     await pumpPicker(tester);
+    await tester.tap(find.text(const FlareStrings().sticker));
+    await tester.pump();
     for (final pack in FlareEmojiStickerCatalog.instance.stickerPacks) {
       await tester.tap(find.text(pack.title));
       await tester.pump();
@@ -137,17 +168,18 @@ void main() {
         tester.getSize(find.byType(FlareEmojiStickerPicker)).height,
         FlareSizes.componentEmojiPanelHeight,
       );
-      await tester.tap(cell('blue_heart'));
+      // Two of the familiar faces the grid opens on (E6).
+      await tester.tap(cell('red_heart'));
       await tester.pumpWidget(host());
-      await tester.tap(cell('broken_heart'));
+      await tester.tap(cell('winking_face'));
       await tester.pumpWidget(host());
-      expect(controller.text, '[blue_heart][broken_heart]');
+      expect(controller.text, '[red_heart][winking_face]');
       expect(reports, [
-        ['blue_heart', 'alien'],
-        ['broken_heart', 'blue_heart', 'alien'],
+        ['red_heart', 'alien'],
+        ['winking_face', 'red_heart', 'alien'],
       ]);
       // Still the row the panel opened with.
-      expect(recent('blue_heart'), findsNothing);
+      expect(recent('red_heart'), findsNothing);
       expect(recent('alien'), findsOneWidget);
 
       await tester.tap(find.byIcon(flareIconMap['emoji']!));
@@ -156,11 +188,11 @@ void main() {
       await tester.tap(find.byIcon(flareIconMap['emoji']!));
       await tester.pump();
       expect(
-        tester.getTopLeft(recent('broken_heart')).dx,
-        lessThan(tester.getTopLeft(recent('blue_heart')).dx),
+        tester.getTopLeft(recent('winking_face')).dx,
+        lessThan(tester.getTopLeft(recent('red_heart')).dx),
       );
       expect(
-        tester.getTopLeft(recent('blue_heart')).dx,
+        tester.getTopLeft(recent('red_heart')).dx,
         lessThan(tester.getTopLeft(recent('alien')).dx),
       );
     },

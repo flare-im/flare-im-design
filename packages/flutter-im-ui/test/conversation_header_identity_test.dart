@@ -47,10 +47,12 @@ void main() {
       greaterThanOrEqualTo(FlareSizes.touchTarget),
     );
     await tester.tap(find.text('12 members'));
-    await tester.tap(find.byType(FlareAvatar));
+    await tester.tap(find.text('Team Flare'));
     expect(actions, ['identity', 'identity']);
-    // The back button stays its own control.
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    // The header draws no avatar (H3).
+    expect(find.byType(FlareAvatar), findsNothing);
+    // The back button stays its own control: an arrow, not a chevron.
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     expect(back, 1);
     expect(actions, hasLength(2));
     // Keyboard: back, then the identity block.
@@ -185,7 +187,8 @@ void main() {
       tester.getSemantics(find.byTooltip('Search messages')),
       isSemantics(hasToggledState: true, isToggled: false),
     );
-    expect(button().color, colors.textSecondary);
+    // Header keys are ink (H2).
+    expect(button().color, colors.textPrimary);
 
     await tester.pumpWidget(header(null));
     expect(

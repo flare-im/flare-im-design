@@ -102,7 +102,8 @@ void main() {
       final header = find
           .ancestor(of: find.text('Safe page'), matching: find.byType(Row))
           .first;
-      expect(tester.getTopLeft(header).dy, 32);
+      // The full-width sub-page header (G8) starts right under the safe area.
+      expect(tester.getTopLeft(header).dy, 24);
       expect(tester.getBottomLeft(find.byType(SingleChildScrollView)).dy, 1566);
       expect(
         tester
@@ -141,8 +142,9 @@ void main() {
               matching: find.byType(Row),
             )
             .first;
-        expect(tester.getSize(row).width, 1336);
-        expect(tester.getSize(row).height, 48);
+        // Full width less the 18 start inset and the 10 end inset (G8).
+        expect(tester.getSize(row).width, 1332);
+        expect(tester.getSize(row).height, FlareSizes.headerHeight);
         expect(tester.takeException(), isNull);
       }
       await tester.pumpWidget(
@@ -159,7 +161,7 @@ void main() {
                   .first,
             )
             .width,
-        1336,
+        1332,
       );
     },
   );
@@ -206,15 +208,18 @@ void main() {
         state == 'account' ? 'Aligned page' : 'State page',
       );
       final header = find.ancestor(of: title, matching: find.byType(Row)).first;
-      expect(tester.getSize(header).width, 856, reason: state);
+      // Full width less the back key's 4 start inset and the 10 end inset
+      // (G8); the body keeps its reading column.
+      expect(tester.getSize(header).width, 1346, reason: state);
       expect(
         tester.getSize(header).height,
         greaterThanOrEqualTo(48),
         reason: state,
       );
+      // The prototype's wide `.head`: a 38 × 36 back key, 3 before the title.
       final back = find.byType(IconButton).first;
-      expect(tester.getSize(back), const Size(48, 48));
-      expect(tester.getTopLeft(title).dx - tester.getTopRight(back).dx, 8);
+      expect(tester.getSize(back), const Size(38, 36));
+      expect(tester.getTopLeft(title).dx - tester.getTopRight(back).dx, 3);
       expect(
         tester
             .widget<Icon>(

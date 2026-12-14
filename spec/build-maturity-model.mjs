@@ -172,8 +172,8 @@ const interactions = {
     MultiSelect: { states: ["inactive", "single", "range", "all", "busy"], events: ["replace", "toggle", "extend", "selectAll", "clear", "commit"] },
   },
   desktopShortcuts: {
-    actions: ["search", "commandPalette", "newConversation", "focusComposer", "send", "newline", "closeOverlay", "previousConversation", "nextConversation", "toggleDetails", "reply", "edit", "delete", "copy"],
-    reserved: { commandPalette: "Primary+K", search: "Primary+F", newConversation: "Primary+N", send: "Primary+Enter", closeOverlay: "Escape", previousConversation: "Alt+ArrowUp", nextConversation: "Alt+ArrowDown", toggleDetails: "Primary+Shift+D" },
+    actions: ["search", "commandPalette", "newConversation", "focusComposer", "send", "newline", "closeOverlay", "previousConversation", "nextConversation", "toggleDetails", "reply", "edit", "delete", "copy", "openSettings"],
+    reserved: { commandPalette: "Primary+K", search: "Primary+F", newConversation: "Primary+N", send: "Primary+Enter", closeOverlay: "Escape", previousConversation: "Alt+ArrowUp", nextConversation: "Alt+ArrowDown", toggleDetails: "Primary+Shift+D", openSettings: "Primary+Comma" },
     platformMapping: { vue: "KeyboardEvent.metaKey || ctrlKey", flutter: "SingleActivator.meta/control", compose: "KeyEvent isMetaPressed || isCtrlPressed", ios: "Commands and keyboardShortcut at host scene" },
   },
   mobileGestures: {

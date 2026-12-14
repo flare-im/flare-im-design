@@ -167,6 +167,24 @@ void main() {
       }
     });
 
+    testWidgets('the message sheet uses the message sheet scrim', (
+      tester,
+    ) async {
+      final context = await _pumpHost(tester, size: _phone);
+      FlareBottomSheet.show<void>(
+        context,
+        presentation: FlareSheetPresentation.message,
+        builder: (_) => const Text('Body'),
+      );
+      await tester.pumpAndSettle();
+      final colors = FlareColors.of(context);
+      final barriers = tester
+          .widgetList<ModalBarrier>(find.byType(ModalBarrier))
+          .map((barrier) => barrier.color);
+      expect(barriers, contains(colors.messageSheetScrim));
+      expect(barriers, isNot(contains(colors.scrim)));
+    });
+
     testWidgets('a sheet that is not dismissible ignores scrim and back', (
       tester,
     ) async {

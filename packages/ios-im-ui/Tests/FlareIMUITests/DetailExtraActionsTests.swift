@@ -19,7 +19,7 @@ final class DetailExtraActionsTests: XCTestCase {
 
         XCTAssertThrowsError(try view.inspect().find(button: FlareStrings().report))
         XCTAssertThrowsError(try view.inspect().find(button: FlareStrings().myInviteShare))
-        let menu = try view.inspect().find(ActionMenuView<FlareContactDetail.MoreLabel>.self).actualView()
+        let menu = try view.inspect().find(ActionMenuView<FlareHeaderIconLabel>.self).actualView()
         let surface = try menu.panel(.openActions).rows.inspect()
         try surface.find(button: FlareStrings().report).tap()
         XCTAssertNoThrow(try surface.find(button: FlareStrings().myInviteShare))

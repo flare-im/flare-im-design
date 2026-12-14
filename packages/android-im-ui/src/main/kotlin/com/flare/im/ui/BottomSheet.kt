@@ -55,9 +55,12 @@ import androidx.compose.ui.unit.dp
  * How a [BottomSheet] appears. [Auto] is a bottom sheet on the phone form factor ([flareCompactOverlays]) and
  * otherwise hands the content to [Modal] as a centered box; [Sheet] is always a bottom sheet. A centered box on
  * every form factor is [Modal] itself, and a side panel is [Drawer]. [Message] stays at the bottom at all
- * widths with the message width limit. All bottom-aligned surfaces share the handle, corners and height cap.
+ * widths with the message width limit. [Actions] has a close key and a full-width title above the action list.
  */
-enum class FlareSheetPresentation { Auto, Sheet, Message }
+enum class FlareSheetPresentation { Auto, Sheet, Message, Actions }
+
+internal fun FlareSheetPresentation.scrim(colors: FlareColors) =
+    if (this == FlareSheetPresentation.Message) colors.messageSheetScrim else colors.scrim
 
 /**
  * Bottom sheet — the kit surface for short, focused tasks: pickers, forms, confirms, prompts and sheet content
@@ -65,7 +68,8 @@ enum class FlareSheetPresentation { Auto, Sheet, Message }
  *
  * Composing it shows it; the host removes it in [onClose]. [presentation] is resolved once, when the sheet
  * opens, and kept until it closes (rotating across the breakpoint does not swap the window and lose the
- * content's state). As a sheet it opens a full-display dialog window with the token scrim (`colors.scrim`, the
+ * content's state). As a sheet it opens a full-display dialog window with the token scrim (message actions use
+ * `colors.messageSheetScrim`, all other sheets use `colors.scrim`. The
  * platform dim is off) and a bottom-aligned surface carrying the top radius, a drag handle, the optional
  * [title] (the accessible name; drawn unless [titleHidden]) and the navigation-bar and keyboard insets. Off the
  * phone form factor ([FlareSheetPresentation.Auto]) the same content is shown by [Modal], with the title leading
@@ -97,6 +101,10 @@ fun BottomSheet(
     fill: Boolean = false,
     inset: Boolean = false,
     maxHeightRatio: Float? = null,
+    /** The corner close control is only drawn when Auto resolves to a modal. */
+    showClose: Boolean = false,
+    /** Keep sensitive forms out of screenshots in both presentations. */
+    secure: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val strings = flareStrings()
@@ -120,27 +128,31 @@ fun BottomSheet(
             maxHeightRatio = maxHeightRatio,
             fill = fill,
             dismissible = dismissible,
-            showClose = false,
+            showClose = showClose,
+            secure = secure,
             busy = false,
             // Sheet content owns its scrolling; the box only bounds it.
             scrollable = false,
             actions = null,
             footer = null,
-            bodyPadding = PaddingValues(bottom = FlareSizes.spacingSm),
+            bodyPadding = PaddingValues(
+                top = if (titleShown) 0.dp else FlareSizes.spacingXl, bottom = FlareSizes.spacingSm,
+            ),
             content = { CompositionLocalProvider(LocalFlareSheetHeader provides header) { content() } },
         )
         return
     }
 
     val message = style == FlareSheetPresentation.Message
+    val actions = style == FlareSheetPresentation.Actions
     val reducedMotion = flareReducedMotion()
     FlareOverlayScaffold(
         kind = FlareOverlaySurfaceKind.Sheet,
+        secure = secure,
         onClose = onClose,
         dismissible = dismissible,
-        scrim = flareColors().scrim,
-        // A sheet has no close button: the scrim is its close control.
-        scrimLabel = if (flareScrimAnnounced(dismissible, showClose = false)) strings.close else null,
+        scrim = style.scrim(flareColors()),
+        scrimLabel = if (flareScrimAnnounced(dismissible, showClose = actions && titleShown)) strings.close else null,
         contentAlignment = Alignment.BottomCenter,
         enter = if (reducedMotion) flareReducedEnter
         else slideInVertically(tween(FlareMotion.slow, easing = FlareMotion.slowEasing)) { it },
@@ -148,10 +160,12 @@ fun BottomSheet(
         else slideOutVertically(tween(FlareMotion.normal, easing = FlareMotion.normalEasing)) { it },
     ) { close, bounds ->
         BottomSheetSurface(
-            modifier, bounds, maxHeight, maxHeightRatio, fill, inset && !message, message,
+            modifier, bounds, maxHeight, maxHeightRatio, fill, inset && !message, style,
             title?.takeIf { it.isNotBlank() } ?: strings.bottomSheetLabel, close.takeIf { dismissible },
         ) {
-            if (titleShown && title != null) SheetTitle(title)
+            if (titleShown && title != null) {
+                if (actions) ActionSheetTitle(title, close.takeIf { dismissible }) else SheetTitle(title)
+            }
             Column(Modifier.fillMaxWidth().weight(1f, fill = fill)) {
                 CompositionLocalProvider(LocalFlareSheetHeader provides header) { content() }
             }
@@ -170,12 +184,13 @@ private fun BottomSheetSurface(
     maxHeightRatio: Float?,
     fill: Boolean,
     inset: Boolean,
-    message: Boolean,
+    style: FlareSheetPresentation,
     label: String,
     close: (() -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val radius = FlareSizes.componentMessageSheetRadius
+    val message = style == FlareSheetPresentation.Message
+    val radius = if (style == FlareSheetPresentation.Actions) FlareSizes.radiusSheet else FlareSizes.componentMessageSheetRadius
     val corners = if (inset) RoundedCornerShape(radius) else RoundedCornerShape(topStart = radius, topEnd = radius)
     val margin = if (inset) FlareSizes.spacingSm else 0.dp
     val safeDrawing = WindowInsets.safeDrawing
@@ -199,16 +214,26 @@ private fun BottomSheetSurface(
             .navigationBarsPadding()
             .imePadding(),
     ) {
-        SheetHandle(close) { drag = it }
+        SheetHandle(close, style) { drag = it }
         content()
     }
 }
 
 /** Dragging starts on the fixed handle, so scrolling the action list cannot dismiss the sheet. */
 @Composable
-private fun ColumnScope.SheetHandle(close: (() -> Unit)?, onDrag: (Float) -> Unit) {
+private fun ColumnScope.SheetHandle(close: (() -> Unit)?, style: FlareSheetPresentation, onDrag: (Float) -> Unit) {
     val currentClose by rememberUpdatedState(close)
-    val handle = Modifier.fillMaxWidth().height(FlareSizes.touchTargetMin).pointerInput(close != null) {
+    val actions = style == FlareSheetPresentation.Actions
+    val message = style == FlareSheetPresentation.Message
+    val insets = if (actions) Modifier.padding(top = FlareSizes.spacing2sm, bottom = FlareSizes.spacingXs)
+        else Modifier.padding(vertical = FlareSizes.spacingSm)
+    val colors = flareColors()
+    val tint = when {
+        message -> colors.textDisabled
+        actions -> colors.borderPrimary
+        else -> colors.borderHover
+    }
+    val handle = Modifier.fillMaxWidth().pointerInput(close != null) {
         if (currentClose == null) return@pointerInput
         var distance = 0f
         detectVerticalDragGestures(
@@ -223,14 +248,26 @@ private fun ColumnScope.SheetHandle(close: (() -> Unit)?, onDrag: (Float) -> Uni
             onDrag(distance)
         }
     }
-    Box(handle.align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
+    Box(handle.then(insets), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(
-                width = FlareSizes.componentMessageSheetHandleWidth,
+                width = if (message) FlareSizes.componentMessageSheetHandleWidth else FlareSizes.iconSizeXl,
                 height = FlareSizes.componentMessageSheetHandleHeight,
-            ).background(flareColors().borderPrimary, RoundedCornerShape(FlareSizes.radiusFull)),
+            ).background(tint, RoundedCornerShape(FlareSizes.radiusFull)),
         )
     }
+}
+
+@Composable
+private fun ActionSheetTitle(title: String, close: (() -> Unit)?) {
+    FlarePageHeader(
+        title = title,
+        onBack = null,
+        subPage = false,
+        actions = {
+            if (close != null) IconButton("close", contentDescription = flareStrings().close, onClick = close)
+        },
+    )
 }
 
 @Composable
@@ -242,7 +279,7 @@ private fun SheetTitle(title: String) {
         fontWeight = FontWeight.Medium,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()
-            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingXs)
+            .padding(start = FlareSizes.spacingLg, end = FlareSizes.spacingLg, bottom = FlareSizes.spacingSm)
             .semantics { heading() },
     )
 }

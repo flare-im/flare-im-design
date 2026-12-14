@@ -49,12 +49,29 @@ public extension EnvironmentValues {
     }
 }
 
+extension Text {
+    /// Keep the literal spacing of names such as “测试群2”. Chinese system
+    /// typesetting automatically inserts a gap at a Han/ASCII boundary.
+    static func flareTitle(_ title: String) -> Text {
+        guard #available(iOS 17, macOS 14, *) else { return Text(verbatim: title) }
+        let scalars = title.unicodeScalars
+        let mixed = zip(scalars, scalars.dropFirst()).contains { left, right in
+            (left.properties.isIdeographic && right.isASCII && CharacterSet.alphanumerics.contains(right)) ||
+            (right.properties.isIdeographic && left.isASCII && CharacterSet.alphanumerics.contains(left))
+        }
+        return Text(verbatim: title).typesettingLanguage(Locale.Language(identifier: "en-US"), isEnabled: mixed)
+    }
+}
+
 /// The visible controls live in one row, including the return action in a pushed page.
 struct FlareScreenHeaderModifier<Actions: View>: ViewModifier {
     let title: String
     let onBack: (() -> Void)?
     let backDisabled: Bool
     let actions: Actions
+    var interceptsBack = true
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isPresented) private var isPresented
 
@@ -66,16 +83,18 @@ struct FlareScreenHeaderModifier<Actions: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .frame(maxWidth: FlareSizes.readableWidth)
             // A page fills its column from the top: content shorter than the screen (a loading spinner) would
             // otherwise be centred, and the header inset with it.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(FlareColors.of(scheme, brand: brand).bgPrimary.ignoresSafeArea())
             .environment(\.flareScreenTitle, title)
             .safeAreaInset(edge: .top, spacing: .zero) {
                 FlarePageHeader(title: title, back: back, backDisabled: backDisabled, actions: actions)
             }
             .modifier(FlareSurfaceHeaderDeclaration(back: back))
             .flareLayerDismissDisabled(backDisabled)
-            .flareStackPage(interceptBack: onBack, backDisabled: backDisabled)
+            .flareStackPage(interceptBack: interceptsBack ? onBack : nil, backDisabled: backDisabled)
     }
 }
 
@@ -84,16 +103,38 @@ struct FlarePageHeader<Actions: View>: View {
     let back: (() -> Void)?
     let backDisabled: Bool
     let actions: Actions
+    var backLabel: String? = nil
     @Environment(\.flareStrings) private var strings
+    @Environment(\.flareCompactOverlays) private var compact
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.flareBrandTheme) private var brand
+    @ScaledMetric(relativeTo: .headline) private var scale: CGFloat = 1
 
     var body: some View {
-        ScreenHeaderView(title: title, leading: {
+        let colors = FlareColors.of(scheme, brand: brand)
+        let role = compact ? FlareTextRoles.subPageTitleMobile : FlareTextRoles.screenTitle
+        HStack(spacing: 3) {
             if let back {
-                IconButtonView(icon: "back", accessibilityLabel: strings.back,
+                IconButtonView(icon: "back", accessibilityLabel: backLabel ?? strings.back,
                                disabled: backDisabled, action: back)
                     .flipsForRightToLeftLayoutDirection(true)
             }
-        }, actions: { actions })
+            if !title.isEmpty {
+                Text.flareTitle(title)
+                    .font(.system(size: role.fontSize * scale, weight: .semibold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Spacer(minLength: FlareSizes.spacingXs)
+            actions
+        }
+        .environment(\.flareHeaderIcons, true)
+        .foregroundColor(colors.textPrimary)
+        .padding(.leading, back == nil ? FlareSizes.controlPadXMd : compact ? 5 : FlareSizes.spacingXs)
+        .padding(.trailing, compact ? FlareSizes.spacingMd : FlareSizes.spacing2sm)
+        .frame(minHeight: compact ? FlareSizes.headerHeightMobile : FlareSizes.headerHeight)
+        .background(colors.bgPrimary)
+        .overlay(alignment: .bottom) { colors.borderPrimary.frame(height: 1) }
     }
 }
 

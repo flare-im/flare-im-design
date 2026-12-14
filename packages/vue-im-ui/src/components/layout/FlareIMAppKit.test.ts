@@ -9,6 +9,7 @@ import FlareAppLayout from "./FlareAppLayout.vue";
 import FlareDesktopAppShell from "./FlareDesktopAppShell.vue";
 import FlareIMAppKit from "./FlareIMAppKit.vue";
 import FlareScreen from "./FlareScreen.vue";
+import FlareWorkspaceFrame from "./FlareWorkspaceFrame.vue";
 
 // The shell contract (FR-095): the shell measures its own box, keeps every destination it has shown, and steps
 // its phone navigation aside while the active destination shows a page beyond its root.
@@ -182,6 +183,16 @@ describe("FlareIMAppKit", () => {
     // One main landmark: the frame's content pane took it, so the destination around it is not a second one.
     expect(shell.findAll("main")).toHaveLength(1);
     expect(shell.findAll('[role="main"]')).toHaveLength(0);
+    shell.unmount();
+  });
+
+  it("keeps the phone navigation beside a workspace frame with no list pane: its content is the root page", async () => {
+    const shell = await mountShell(390, { activeNavigationId: "chats" }, (id) => id === "chats"
+      ? h(FlareWorkspaceFrame as Component, null, { default: () => "Feed" })
+      : h("p", id));
+    expect(shell.text()).toContain("Feed");
+    expect(shell.findComponent(FlareAdaptiveNavigation).exists()).toBe(true);
+    expect(shell.get(".flare-im-app-kit").attributes("data-navigation-hidden")).toBeUndefined();
     shell.unmount();
   });
 

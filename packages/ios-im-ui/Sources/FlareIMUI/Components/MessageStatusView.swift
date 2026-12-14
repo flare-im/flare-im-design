@@ -58,7 +58,7 @@ public struct MessageStatusView: View {
     @FocusState private var focused: Bool
 
     /// - Parameters:
-    ///   - tint: Tint on the outgoing surface. Read and failed use their dedicated colors.
+    ///   - tint: Tint on the outgoing surface. Failed messages keep their error color.
     ///   - resendDisabledReason: The reason retry is unavailable, also announced by VoiceOver.
     ///   - onResend: The failed badge is a retry control only with this listener.
     public init(
@@ -119,7 +119,7 @@ public struct MessageStatusView: View {
 
     @ViewBuilder
     private func glyph(_ colors: FlareColors, _ dim: CGFloat, _ state: FlareMessageDeliveryStatus) -> some View {
-        let stroke = StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+        let stroke = StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)
         switch state {
         case .pending, .sending:
             FlareIconImage(name: state == .pending ? "more" : "clock", size: dim)
@@ -131,7 +131,7 @@ public struct MessageStatusView: View {
                 .frame(width: dim, height: dim)
         case .read:
             MessageDoubleCheckShape()
-                .stroke(tint == nil ? colors.messageStatusRead : colors.messageStatusReadOnOutgoing, style: stroke)
+                .stroke(tint ?? colors.messageStatusRead, style: stroke)
                 .frame(width: dim, height: dim)
         case .failed:
             FlareIconImage(name: "error", size: dim)

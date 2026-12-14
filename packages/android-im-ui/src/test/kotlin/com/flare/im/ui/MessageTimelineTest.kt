@@ -18,14 +18,14 @@ class MessageTimelineTest {
     private fun message(id: String, sender: String, sentAtMs: Long) =
         FlareMessageData(id = id, senderId = sender, senderName = sender, content = FlareTextContent(id), sentAtMs = sentAtMs)
 
-    /** Rows as short strings: "day:<label>", "unread:<count>", or the message id. */
+    /** Rows as short strings: "day:<label>", "unread", or the message id. */
     private fun rows(messages: List<FlareMessageData>, unreadFromId: String? = null): List<String> =
-        messageTimelineRows(messages, currentUserId = "me", unreadFromId = unreadFromId, zone = zone) { ms ->
+        messageTimelineRows(messages, unreadFromId = unreadFromId, zone = zone) { ms ->
             FlareTimeFormat.timelineDateLabel(ms, "今天", "昨天", Locale.CHINA, nowMs = at(2026, 9, 14, 18, 30), zone = zone)
         }.map { row ->
             when (row) {
                 is MessageTimelineRow.Day -> "day:${row.label}"
-                is MessageTimelineRow.Unread -> "unread:${row.count}"
+                is MessageTimelineRow.Unread -> "unread"
                 is MessageTimelineRow.Message -> row.key
             }
         }
@@ -44,63 +44,30 @@ class MessageTimelineTest {
         assertEquals(listOf("day:9/12", "a", "day:昨天", "b", "day:今天", "c"), rows(messages))
     }
 
-    @Test fun theUnreadDividerComesAfterThePillAndEndsTheRun() {
+    @Test fun theUnreadDividerComesAfterTheDayLabel() {
         val messages = listOf(
             message("a", "ann", at(2026, 9, 13, 22, 0)),
             message("b", "ann", at(2026, 9, 14, 9, 0)),
             message("c", "ann", at(2026, 9, 14, 9, 1)),
             message("d", "me", at(2026, 9, 14, 9, 2)),
         )
-        assertEquals(listOf("day:昨天", "a", "day:今天", "unread:2", "b", "c", "d"), rows(messages, unreadFromId = "b"))
+        assertEquals(listOf("day:昨天", "a", "day:今天", "unread", "b", "c", "d"), rows(messages, unreadFromId = "b"))
 
-        // Inside a day, the divider breaks the sender run: the row above closes it, the first unread row opens one.
-        val run = listOf(
-            message("r1", "ann", at(2026, 9, 14, 9, 0)),
-            message("r2", "ann", at(2026, 9, 14, 9, 1)),
-            message("r3", "ann", at(2026, 9, 14, 9, 2)),
-            message("r4", "ann", at(2026, 9, 14, 9, 3)),
-        )
-        val built = messageTimelineRows(run, "me", "r3", zone) { "今天" }
-        assertEquals(listOf("day:r1", "r1", "r2", "unread:r3", "r3", "r4"), built.map { it.key })
-        assertEquals(
-            listOf(MessageGroupPosition.First, MessageGroupPosition.Last, MessageGroupPosition.First, MessageGroupPosition.Last),
-            built.filterIsInstance<MessageTimelineRow.Message>().map { it.groupPosition },
-        )
-        // An unknown id draws no divider.
-        assertEquals(listOf("day:今天", "r1", "r2", "r3", "r4"), rows(run, unreadFromId = "gone"))
+        assertEquals(listOf("day:昨天", "a", "day:今天", "b", "unread", "c", "d"), rows(messages, unreadFromId = "c"))
+        assertEquals(listOf("day:昨天", "a", "day:今天", "b", "c", "d"), rows(messages, unreadFromId = "gone"))
     }
 
-    @Test fun aSenderRunNeverContinuesAcrossADatePill() {
-        // Two minutes apart share a run by time, but midnight falls between them.
+    @Test fun rowKeysAreStableAtMidnightAndTheUnreadBoundary() {
         val messages = listOf(
             message("a", "ann", at(2026, 9, 13, 23, 57)),
             message("b", "ann", at(2026, 9, 13, 23, 58)),
             message("c", "ann", at(2026, 9, 14, 0, 0)),
             message("d", "ann", at(2026, 9, 14, 0, 1)),
         )
-        val built = messageTimelineRows(messages, "me", null, zone) { "day" }
+        val built = messageTimelineRows(messages, null, zone) { "day" }
         assertEquals(listOf("day:a", "a", "b", "day:c", "c", "d"), built.map { it.key })
-        assertEquals(
-            listOf(MessageGroupPosition.First, MessageGroupPosition.Last, MessageGroupPosition.First, MessageGroupPosition.Last),
-            built.filterIsInstance<MessageTimelineRow.Message>().map { it.groupPosition },
-        )
-        // A lone message between two pills stands alone.
-        val lone = listOf(
-            message("x", "ann", at(2026, 9, 13, 23, 59)),
-            message("y", "ann", at(2026, 9, 14, 0, 0)),
-            message("z", "ann", at(2026, 9, 15, 0, 0)),
-        )
-        assertEquals(
-            List(3) { MessageGroupPosition.Single },
-            messageTimelineRows(lone, "me", null, zone) { "day" }.filterIsInstance<MessageTimelineRow.Message>().map { it.groupPosition },
-        )
-        // The pill and the unread divider at the same message break the run once.
-        val both = messageTimelineRows(messages, "me", "c", zone) { "day" }
+        val both = messageTimelineRows(messages, "c", zone) { "day" }
         assertEquals(listOf("day:a", "a", "b", "day:c", "unread:c", "c", "d"), both.map { it.key })
-        assertEquals(
-            listOf(MessageGroupPosition.First, MessageGroupPosition.Last, MessageGroupPosition.First, MessageGroupPosition.Last),
-            both.filterIsInstance<MessageTimelineRow.Message>().map { it.groupPosition },
-        )
     }
 
     @Test fun anUndatedMessageNeitherGetsNorResetsAPill() {

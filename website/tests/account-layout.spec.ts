@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const vectors = JSON.parse(readFileSync(new URL("../../spec/account-layout-vectors.json", import.meta.url), "utf8")) as {
-  viewports: Array<{ width: number; outerWidth: number; walletColumns: number; formWidth: number }>;
+  metrics: { pageGutter: number; gridInnerThreshold: number; cardGap: number; formMaxWidth: number };
+  viewports: Array<{ width: number; outerWidth: number }>;
   cases: Array<{ id: string; layout: string; expected: { urgentTexts: string[]; informationTexts: string[]; exactAmounts: string[] } }>;
 };
+// Plugin experience R1 changed the outside gutters. The grid threshold is a content width.
+const desktopGutter = 24;
+const gridBreakpoint = vectors.metrics.gridInnerThreshold + 2 * desktopGutter;
 
 for (const viewport of vectors.viewports) for (const mode of ["light", "dark"] as const) {
   test(`shared account layouts ${viewport.width}px ${mode}`, async ({ page }, testInfo) => {
@@ -23,32 +27,45 @@ for (const viewport of vectors.viewports) for (const mode of ["light", "dark"] a
       expect(headerBox.width, item.id).toBeCloseTo(viewport.outerWidth, 0);
       expect(bodyBox.x, item.id).toBeCloseTo(headerBox.x, 0);
       expect(bodyBox.width, item.id).toBeCloseTo(headerBox.width, 0);
-      expect((await page.locator(".flare-screen__back").boundingBox())!.width).toBe(48);
+      const phone = viewport.width < 600;
+      const gutter = phone ? vectors.metrics.pageGutter : desktopGutter;
+      const back = (await page.locator(".flare-screen__back").boundingBox())!;
+      expect([back.width, back.height]).toEqual(phone ? [44, 44] : [38, 36]);
+      expect(headerBox.height).toBe(phone ? 56 : 60);
       const padding = await page.locator(".flare-plugin-page__scroll").evaluate(node => {
         const style = getComputedStyle(node);
         return [style.paddingTop, style.paddingLeft, style.paddingBottom];
       });
-      expect(padding).toEqual(["12px", "16px", "20px"]);
+      expect(padding).toEqual(["12px", `${gutter}px`, "20px"]);
       if (item.layout !== "flow") {
         for (const text of item.expected.urgentTexts) await expect(page.getByText(text, { exact: true })).toBeVisible();
         for (const text of item.expected.informationTexts) await expect(page.getByText(text, { exact: true })).toBeHidden();
-        const toggle = page.locator("details summary");
+        const toggle = page.locator("[data-account-information]");
         expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(48);
       }
       if (item.layout === "wallet") {
-        const cards = page.locator("[data-wallet-card]");
+        const cards = page.locator("[data-account-entry]");
+        await expect(cards).toHaveCount(2);
         const first = (await cards.nth(0).boundingBox())!, second = (await cards.nth(1).boundingBox())!;
-        expect(Math.abs(first.y - second.y) < 1, item.id).toBe(viewport.walletColumns === 2);
-        if (viewport.walletColumns === 2) expect(first.height, `${item.id}: long content sets its own card height`).toBeGreaterThan(second.height);
+        const twoColumns = viewport.outerWidth >= gridBreakpoint;
+        expect(Math.abs(first.y - second.y) < 1, item.id).toBe(twoColumns);
+        if (twoColumns) expect(first.height, `${item.id}: long content sets its own card height`).toBeGreaterThan(second.height);
         await expect(page.locator("[data-account-balance]").first()).toHaveText(item.expected.exactAmounts[0]);
-        const meta = await page.locator(".flare-account-view__wallet-card-details").first().evaluate(node => {
-          const style = getComputedStyle(node), value = getComputedStyle(node.querySelector("dd")!);
-          return { columns: style.gridTemplateColumns.split(" ").length, fontSize: value.fontSize, weight: value.fontWeight };
-        });
-        expect(meta).toEqual({ columns: 2, fontSize: "14px", weight: "500" });
+        if (phone) {
+          const details = page.locator(".flare-account-view__wallet-card-details");
+          await expect(details).toHaveCSS("flex-wrap", "wrap");
+          await expect(details.locator("dd").first()).toHaveCSS("font-size", "12px");
+          await expect(details.locator("dd").first()).toHaveCSS("font-weight", "500");
+          await expect(page.locator("[data-other-wallets]")).toContainText(item.expected.exactAmounts[1]);
+        } else {
+          await expect(page.locator("[data-wallet-card-foot]")).toHaveCount(2);
+          await expect(page.locator(".flare-account-view__wallet-card-details")).toHaveCount(0);
+        }
       }
       if (item.layout === "flow") {
-        expect((await page.locator("[data-inline-action-form]").boundingBox())!.width, item.id).toBeCloseTo(viewport.formWidth, 0);
+        // The labeled form now sits directly on the page, without a second receipt inset.
+        const available = viewport.outerWidth - 2 * gutter;
+        expect((await page.locator("[data-inline-action-form]").boundingBox())!.width, item.id).toBeCloseTo(Math.min(available, vectors.metrics.formMaxWidth), 0);
       }
       const overflow = await page.locator(".flare-account-view").evaluate(node => {
         const box = node.getBoundingClientRect();
@@ -72,7 +89,18 @@ test("page frame is stable across states and respects explicit widths", async ({
     await page.evaluate(async ({ state, width }) => (await import("/tests/fixtures/account-layout.ts")).mountAccountLayoutFixture(0, state, width), { state, width });
     const expected = width === null ? 1360 : width ?? 880;
     for (const selector of [".flare-screen__header", ".flare-screen__body"]) expect((await page.locator(selector).boundingBox())!.width, `${state}/${width}`).toBeCloseTo(expected, 0);
-    if (state === "loaded") expect((await page.locator(".flare-account-view").boundingBox())!.width).toBeCloseTo(expected - 32, 0);
+    if (state === "loaded") expect((await page.locator(".flare-account-view").boundingBox())!.width).toBeCloseTo(expected - 2 * desktopGutter, 0);
+  }
+  for (const width of [gridBreakpoint - 1, gridBreakpoint]) {
+    await page.evaluate(async width => (await import("/tests/fixtures/account-layout.ts")).mountAccountLayoutFixture(0, "loaded", width), width);
+    const cards = page.locator("[data-wallet-card]");
+    const first = (await cards.nth(0).boundingBox())!, second = (await cards.nth(1).boundingBox())!;
+    if (width === gridBreakpoint) {
+      expect(second.y).toBe(first.y);
+      expect(second.x - first.x - first.width).toBe(vectors.metrics.cardGap);
+    } else {
+      expect(second.y - first.y - first.height).toBe(vectors.metrics.cardGap);
+    }
   }
 });
 
@@ -92,5 +120,5 @@ test("safe areas add to the normal header and page spacing", async ({ page, cont
   await expect.poll(() => page.evaluate(() => ({
     top: getComputedStyle(document.querySelector(".flare-screen__header")!).paddingTop,
     bottom: getComputedStyle(document.querySelector(".flare-plugin-page__scroll")!).paddingBottom,
-  }))).toEqual({ top: "42px", bottom: "54px" });
+  }))).toEqual({ top: "39px", bottom: "54px" });
 });

@@ -3,7 +3,7 @@ import ViewInspector
 import XCTest
 @testable import FlareIMUI
 
-/// Batch 2b: the header's default actions and presence subtitle speak the strings table (K8), a More
+/// Batch 2b: the header's default actions and member count speak the strings table (K8), a More
 /// menu that would hold one action becomes that action (K3), and the inbox keeps the host's order (K8).
 final class ConversationHeaderLabelTests: XCTestCase {
     private let s = FlareStrings()
@@ -19,7 +19,7 @@ final class ConversationHeaderLabelTests: XCTestCase {
                         s.conversationHeaderAddMember, s.conversationHeaderShare, s.conversationHeaderDetails])
         XCTAssertEqual([s.conversationHeaderSearch, s.conversationHeaderAudioCall, s.conversationHeaderVideoCall,
                         s.conversationHeaderAddMember, s.conversationHeaderShare, s.conversationHeaderDetails],
-                       ["搜索消息", "发起语音通话", "发起视频通话", "添加成员", "分享会话", "会话详情"])
+                       ["查找聊天记录", "发起语音通话", "发起视频通话", "添加成员", "分享会话", "聊天详情"])
 
         // A host label, or a default id whose label the host changed, is never replaced.
         let renamed = ConversationHeaderAction(id: "search", label: "Find in chat")
@@ -44,19 +44,19 @@ final class ConversationHeaderLabelTests: XCTestCase {
         }
     }
 
-    func testThePresenceSubtitleIsWordsFromTheStringsTable() {
-        func subtitle(_ identity: ConversationIdentity) -> String { ConversationHeaderView.subtitle(identity, strings: s) }
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "u1", title: "Ada", presence: .online)), "在线")
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "u1", title: "Ada", presence: .offline)), s.presenceOffline)
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "u1", title: "Ada", presence: .busy)), s.presenceBusy)
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "u1", title: "Ada", presence: .away)), s.presenceAway)
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "g1", title: "Room", kind: .group, presence: .online, memberCount: 8)),
-                       s.memberCount(8), "a group's member count comes before a presence")
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "u1", title: "Ada", presence: .online, memberCount: 2)), s.presenceOnline,
-                       "a direct conversation shows no member count (Vue)")
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "u1", title: "Ada", subtitle: " ", presence: .online, typingText: "Ada 正在输入")),
-                       "Ada 正在输入")
-        XCTAssertEqual(subtitle(ConversationIdentity(id: "u1", title: "Ada")), "")
+    @MainActor
+    func testIdentityOmitsAvatarAndPresenceAndKeepsTypingAndGroupCount() throws {
+        for status in [FlarePresence.online, .offline, .busy, .away] {
+            let identity = ConversationIdentity(id: "u1", title: "Ada", presence: status, memberCount: 2)
+            let view = try ConversationHeaderView(identity: identity).inspect()
+            XCTAssertNoThrow(try view.find(text: "Ada"))
+            XCTAssertThrowsError(try view.find(AvatarView.self))
+            XCTAssertEqual(ConversationHeaderView.subtitle(identity, strings: s), "")
+        }
+        let group = ConversationIdentity(id: "g1", title: "Room", kind: .group, memberCount: 8)
+        XCTAssertEqual(ConversationHeaderView.subtitle(group, strings: s), s.memberCount(8))
+        let typing = ConversationIdentity(id: "g1", title: "Room", kind: .group, memberCount: 8, typingText: "Ada 正在输入")
+        XCTAssertEqual(ConversationHeaderView.subtitle(typing, strings: s), "Ada 正在输入")
     }
 
     // MARK: K3 — a sole overflow action

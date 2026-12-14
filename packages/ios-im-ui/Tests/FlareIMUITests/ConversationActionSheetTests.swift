@@ -92,4 +92,33 @@ final class ConversationActionSheetTests: XCTestCase {
         }
         XCTAssertNotEqual(ConversationActionSheetView.symbol(for: .pin), ConversationActionSheetView.symbol(for: .unpin))
     }
+
+    func testPointerMenuUsesSheetLocalizationOrderIconsAndDangerSections() {
+        let strings = FlareStrings { $0.conversationActionSheetClearHistory = "Clear history" }
+        let sheet = ConversationActionSheetView(conversation: base, capabilities: every)
+        let items = sheet.menuItems(strings: strings)
+        XCTAssertEqual(items.map(\.id), ids(base, every).map(\.rawValue))
+        XCTAssertEqual(items.map(\.icon), ["pin", "mute", "mark-unread", "archive", "eye-off", "clear-history", "delete"])
+        XCTAssertEqual(items.filter(\.danger).map(\.id), ["clearHistory", "delete"])
+        XCTAssertEqual(items.map(\.group), ["manage", "manage", "manage", "manage", "manage", "danger", "danger"])
+        XCTAssertEqual(items.first { $0.id == "clearHistory" }?.label, "Clear history")
+    }
+
+    @MainActor
+    func testPointerActionsOnlyRunFromWideRowsAndNeverInvokeLongPress() {
+        let item = ConversationRowData(id: "chat", title: "Team", unreadCount: 4, pinned: true, muted: true)
+        var selected: [String] = []
+        func row(_ compact: Bool) -> ConversationRowView {
+            ConversationRowView(item: item, onLongPress: { _ in XCTFail("Unexpected sheet") }, compact: compact,
+                                capabilities: every, onAction: { selected.append($0.id + "/" + $1.rawValue) })
+        }
+        let wide = row(true)
+        XCTAssertEqual(wide.menuItems.prefix(3).map(\.id), ["unpin", "unmute", "markRead"])
+        wide.chooseAction("markUnread")
+        wide.chooseAction("unpin")
+        let phone = row(false)
+        XCTAssertTrue(phone.menuItems.isEmpty)
+        phone.chooseAction("unpin")
+        XCTAssertEqual(selected, ["chat/unpin"])
+    }
 }

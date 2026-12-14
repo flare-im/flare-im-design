@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../models/workspace_layout.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon_button.dart';
+import 'flare_shell_scope.dart';
 
 /// Screen-level large-title header — the quiet top bar for a tab surface
 /// (inbox / directory / me). Distinct from the chat header (conversation
 /// chrome). Spec: Layout/ScreenHeader.
+///
+/// The prototype's `.head`: on a phone 56 high with the 24/600 title, in a
+/// pane 60 high with the 19/600 title. [syncLabel] puts the sync ring and its
+/// words before the actions.
 class FlareScreenHeader extends StatelessWidget {
   const FlareScreenHeader({
     super.key,
     required this.title,
     this.leading,
     this.actions = const [],
+    this.syncLabel,
   });
 
   final String title;
@@ -21,16 +28,30 @@ class FlareScreenHeader extends StatelessWidget {
   final Widget? leading;
   final List<Widget> actions;
 
+  /// While the first sync runs: a [FlareSyncIndicator] with these words.
+  final String? syncLabel;
+
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
+    final mode = FlareShellScope.responsiveModeOf(context);
+    final phone = mode == null
+        ? FlareHeaderIconScope.phoneWidth(context)
+        : mode == FlareApplicationResponsiveMode.mobile;
+    final role = phone
+        ? FlareTextRoles.screenTitleMobile
+        : FlareTextRoles.screenTitle;
     return Container(
       width: double.infinity,
       color: colors.bgPrimary,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: FlareSizes.spacing2md,
+      constraints: BoxConstraints(
+        minHeight: phone
+            ? FlareSizes.headerHeightMobile
+            : FlareSizes.headerHeight,
       ),
+      padding: phone
+          ? const EdgeInsetsDirectional.fromSTEB(19, 5, 12, 6)
+          : const EdgeInsetsDirectional.fromSTEB(18, 6, 10, 6),
       child: Row(
         children: [
           if (leading != null) ...[
@@ -44,15 +65,91 @@ class FlareScreenHeader extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.textPrimary,
-                fontSize: FlareSizes.fontSize5xl,
-                fontWeight: FontWeight.bold,
-                height: 1.2,
+                fontSize: role.fontSize,
+                fontWeight: FontWeight.w600,
+                height: role.lineHeight,
+                letterSpacing: role.fontSize * .01,
               ),
             ),
           ),
-          for (final action in actions) FlareHeaderIconScope(child: action),
+          if (syncLabel case final label?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                end: FlareSizes.spacing2xs,
+              ),
+              child: FlareSyncIndicator(label: label),
+            ),
+          for (final action in actions) ...[
+            const SizedBox(width: 3),
+            FlareHeaderIconScope(child: action),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// The sync status: a 14px ring turning in the brand colour and its words in
+/// 13px secondary text, announced politely. Inline it sits in a header;
+/// [strip] draws the prototype's `.railSync` row at the top of a list pane.
+class FlareSyncIndicator extends StatelessWidget {
+  const FlareSyncIndicator({
+    super.key,
+    required this.label,
+    this.strip = false,
+  });
+
+  final String label;
+  final bool strip;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final row = Row(
+      mainAxisSize: strip ? MainAxisSize.max : MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: FlareSizes.iconSizeXs,
+          child: CircularProgressIndicator(
+            value: still ? .25 : null,
+            strokeWidth: 2,
+            color: colors.primary,
+            backgroundColor: colors.bgSelected,
+          ),
+        ),
+        SizedBox(width: strip ? FlareSizes.spacing2xs : FlareSizes.spacingSm),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: FlareSizes.fontSizeMd,
+              height: 20 / FlareSizes.fontSizeMd,
+            ),
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: strip
+          ? ColoredBox(
+              color: colors.bgSecondary,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FlareSizes.spacingLg,
+                  vertical: FlareSizes.spacing2xs,
+                ),
+                child: row,
+              ),
+            )
+          : row,
     );
   }
 }

@@ -283,7 +283,7 @@ class FlareConversationDetails extends StatelessWidget {
 
   Widget _sectionGap(FlareColors colors) => Padding(
     padding: const EdgeInsets.symmetric(vertical: FlareSizes.spacingSm),
-    child: Divider(height: 1, color: colors.borderSecondary),
+    child: Divider(height: 1, color: colors.borderPrimary),
   );
 }
 
