@@ -12,7 +12,8 @@ export function useLongPress(
   let timer: number | undefined;
   let activeTouchId: number | undefined;
 
-  function clearTimer(): void {
+  function resetPress(): void {
+    activeTouchId = undefined;
     if (timer !== undefined) {
       window.clearTimeout(timer);
       timer = undefined;
@@ -22,7 +23,7 @@ export function useLongPress(
   function onTouchStart(event: TouchEvent): void {
     if (!toValue(options.enabled)) return;
     if (event.touches.length !== 1) return;
-    clearTimer();
+    resetPress();
     const touch = event.touches[0];
     if (!touch) return;
     activeTouchId = touch.identifier;
@@ -33,25 +34,22 @@ export function useLongPress(
   }
 
   function onTouchEnd(event: TouchEvent): void {
-    if (activeTouchId === undefined) {
-      clearTimer();
-      return;
+    if (activeTouchId === undefined) return;
+    if (!Array.from(event.changedTouches).some((t) => t.identifier === activeTouchId)) return;
+    // Once the hold fires, the browser would hit-test its click against the newly opened menu.
+    if (timer === undefined && event.type === "touchend" && event.cancelable) {
+      event.preventDefault();
     }
-    const ended = Array.from(event.changedTouches).some((t) => t.identifier === activeTouchId);
-    if (ended) {
-      activeTouchId = undefined;
-      clearTimer();
-    }
+    resetPress();
   }
 
   function onTouchMove(): void {
-    clearTimer();
-    activeTouchId = undefined;
+    if (timer !== undefined) resetPress();
   }
 
   function bind(el: HTMLElement): void {
     el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchend", onTouchEnd, { passive: false });
     el.addEventListener("touchcancel", onTouchEnd, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: true });
   }
@@ -72,7 +70,7 @@ export function useLongPress(
         unbind(boundEl);
         boundEl = null;
       }
-      clearTimer();
+      resetPress();
       if (!el) return;
       boundEl = el;
       bind(el);
@@ -81,7 +79,7 @@ export function useLongPress(
   );
 
   onBeforeUnmount(() => {
-    clearTimer();
+    resetPress();
     if (boundEl) unbind(boundEl);
   });
 }

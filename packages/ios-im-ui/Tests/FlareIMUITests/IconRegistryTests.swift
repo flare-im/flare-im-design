@@ -58,6 +58,20 @@ final class IconRegistryTests: XCTestCase {
     }
 
     @MainActor
+    func testShareDrawsThreeOutlinedNodesAndTwoLinks() throws {
+        XCTAssertTrue(flareKitGlyphNames.contains("share"))
+        let icon = try IconView("share", size: 24).inspect().find(FlareIconImage.self).shape()
+        let path = try icon.path(in: CGRect(x: 0, y: 0, width: 24, height: 24))
+        for center in [CGPoint(x: 6, y: 12), CGPoint(x: 18, y: 5), CGPoint(x: 18, y: 19)] {
+            XCTAssertFalse(path.contains(center))
+            XCTAssertTrue(path.contains(CGPoint(x: center.x + 2, y: center.y)))
+        }
+        XCTAssertTrue(path.contains(CGPoint(x: 12, y: 8.5)))
+        XCTAssertTrue(path.contains(CGPoint(x: 12, y: 15.5)))
+        XCTAssertFalse(path.contains(CGPoint(x: 18, y: 12)))
+    }
+
+    @MainActor
     func testSendPlanePointsHorizontallyAlongTheReadingDirection() throws {
         let composer = try FlareComposerSendButton(active: true).inspect().find(FlareIconImage.self).actualView()
         let recording = try VoiceRecordingBarView(durationLabel: "1").inspect().find(FlareIconImage.self).actualView()

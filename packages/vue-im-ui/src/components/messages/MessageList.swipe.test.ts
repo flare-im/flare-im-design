@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { h, type Component } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FlareUiProvider from "../../design-system/provider/FlareUiProvider.vue";
 import type { MessageLike } from "../../shared/contracts/messageRow";
 import MessageBubble from "./MessageBubble.vue";
@@ -22,7 +22,12 @@ function message(id: string, minute: number, extra: Partial<MessageLike> = {}): 
 
 const rows = [message("1", 0), message("2", 1, { isRecalled: true })];
 const mounted: Array<{ unmount(): void }> = [];
-afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); document.body.innerHTML = ""; });
+afterEach(() => {
+  mounted.splice(0).forEach((wrapper) => wrapper.unmount());
+  document.body.innerHTML = "";
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 function mountList(props: Record<string, unknown>) {
   const host = mount(FlareUiProvider, {
@@ -34,13 +39,13 @@ function mountList(props: Record<string, unknown>) {
   return host;
 }
 
-function touch(target: Element, type: string, x: number, y: number): void {
+function touch(target: Element, type: string, x: number, y: number): boolean {
   const point = { identifier: 1, target, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y };
   const event = new Event(type, { bubbles: true, cancelable: true }) as Event & Record<string, unknown>;
   const list = type === "touchend" || type === "touchcancel" ? [] : [point];
   Object.defineProperty(event, "touches", { value: list });
   Object.defineProperty(event, "changedTouches", { value: [point] });
-  target.dispatchEvent(event);
+  return target.dispatchEvent(event);
 }
 
 function swipe(target: Element, dx: number, dy = 0, end = "touchend"): void {
@@ -51,6 +56,50 @@ function swipe(target: Element, dx: number, dy = 0, end = "touchend"): void {
 }
 
 const row = (host: ReturnType<typeof mountList>, id: string) => host.get(`.message-row[data-message-id="${id}"]`);
+
+describe("MessageList long press", () => {
+  beforeEach(() => {
+    vi.stubGlobal("innerWidth", 390);
+    vi.useFakeTimers();
+  });
+
+  it.each(["pin", "backdrop"])("keeps the sheet open on release over %s until the next tap", async (over) => {
+    const onPin = vi.fn();
+    const host = mountList({ onPin });
+    await flushPromises();
+    const bubble = row(host, "server-1").get(".message-bubble").element;
+    const y = over === "pin" ? 700 : 121;
+    const pointer = { bubbles: true, pointerType: "touch", clientX: 171, clientY: y };
+    bubble.dispatchEvent(new PointerEvent("pointerdown", pointer));
+    touch(bubble, "touchstart", 171, y);
+    await vi.advanceTimersByTimeAsync(550);
+
+    const pin = document.querySelector<HTMLButtonElement>(".msg-ctx-sheet__list-row")!;
+    const target = over === "pin" ? pin : document.querySelector<HTMLElement>(".flare-sheet-scrim--message")!;
+    target.dispatchEvent(new PointerEvent("pointerup", pointer));
+    // Touchend keeps its original target. A browser hit-tests again for the click unless touchend was cancelled.
+    if (touch(bubble, "touchend", 171, y)) target.click();
+    await host.vm.$nextTick();
+    expect(onPin).not.toHaveBeenCalled();
+    expect(pin.isConnected).toBe(true);
+
+    touch(pin, "touchstart", 171, 700);
+    if (touch(pin, "touchend", 171, 700)) pin.click();
+    expect(onPin).toHaveBeenCalledOnce();
+  });
+
+  it("only cancels a completed hold, even if the finger moves slightly after it fires", async () => {
+    const host = mountList({ onPin: vi.fn() });
+    await flushPromises();
+    const bubble = row(host, "server-1").get(".message-bubble").element;
+    touch(bubble, "touchstart", 171, 700);
+    expect(touch(bubble, "touchend", 171, 700)).toBe(true);
+    touch(bubble, "touchstart", 171, 700);
+    await vi.advanceTimersByTimeAsync(550);
+    touch(bubble, "touchmove", 172, 700);
+    expect(touch(bubble, "touchend", 172, 700)).toBe(false);
+  });
+});
 
 describe("MessageList swipe to reply", () => {
   it("replies to a row dragged past the arming distance", async () => {

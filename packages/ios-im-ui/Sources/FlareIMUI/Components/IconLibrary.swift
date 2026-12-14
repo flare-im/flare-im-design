@@ -56,7 +56,7 @@ public let flareIconMap: [String: String] = [
     "delete": "trash",
     "heart": "heart",
     "comment": "bubble.left",
-    "share": "square.and.arrow.up",
+    "share": "square.and.arrow.up", // Raw SF Symbol only. FlareIconImage draws the three connected nodes.
     "camera": "camera",
     "image": "photo",
     // A map pin, as the location message and attach tile draw it (`location` is the current-position arrow).
@@ -199,7 +199,7 @@ let flareIconFloorSymbols: [String: String] = [
 ]
 
 /// Names with custom drawing or transforms owned by ``FlareIconImage``.
-let flareKitGlyphNames: Set<String> = ["send", "red-packet", "rich-text", "mark"]
+let flareKitGlyphNames: Set<String> = ["send", "share", "red-packet", "rich-text", "mark"]
 
 /// A semantic icon at `size`: the registry's SF Symbol, or for a kit-drawn name (``flareKitGlyphNames``) the kit's
 /// own line glyph in a `size` square. Either takes the foreground colour, as a symbol does. Controls that draw a
@@ -236,12 +236,26 @@ struct FlareIconImage: View {
                 .rotationEffect(.degrees(45))
                 .environment(\.layoutDirection, .leftToRight)
                 .flipsForRightToLeftLayoutDirection(true)
+        case "share": share.frame(width: size, height: size)
         case "red-packet": FlareRedPacketIcon().frame(width: size, height: size)
         case "rich-text": FlareRichTextIcon().frame(width: size, height: size)
         case "mark": FlareBookmarkAddIcon(size: size, weight: weight)
         default:
             Self.symbol(name, size: size, weight: weight)
         }
+    }
+
+    /// Flutter's Material `share_outlined` on its 24-unit grid.
+    private var share: Path {
+        var path = Path()
+        for center in [CGPoint(x: 6, y: 12), CGPoint(x: 18, y: 5), CGPoint(x: 18, y: 19)] {
+            path.addEllipse(in: CGRect(origin: center, size: .zero).insetBy(dx: -2, dy: -2))
+        }
+        path.move(to: CGPoint(x: 8, y: 11))
+        path.addLine(to: CGPoint(x: 16, y: 6))
+        path.move(to: CGPoint(x: 8, y: 13))
+        path.addLine(to: CGPoint(x: 16, y: 18))
+        return path.strokedPath(StrokeStyle(lineWidth: 2)).applying(.init(scaleX: size / 24, y: size / 24))
     }
 }
 
