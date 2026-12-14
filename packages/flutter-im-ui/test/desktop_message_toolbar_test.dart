@@ -418,6 +418,15 @@ void main() {
           tester.getCenter(find.text(emoji)).dy,
       };
       expect(rows, hasLength(1), reason: 'one horizontal row, no menu');
+      expect(
+        tester.getSize(find.byType(FlareMessageReactionPicker)).height,
+        lessThanOrEqualTo(
+          FlareSizes.componentMessageReactionHitHeight +
+              2 * FlareSizes.spacingXs +
+              2,
+        ),
+        reason: 'a strip one key tall, not the height the panel offers',
+      );
       await tester.tap(find.text(flareQuickReactions[2]));
       await tester.pumpAndSettle();
       expect(reactions, ['pick ${flareQuickReactions[2]}']);

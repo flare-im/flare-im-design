@@ -65,18 +65,22 @@ class FlareMessageReactionStrip extends StatelessWidget {
                     ? FlareSizes.componentMessageReactionHitHeight
                     : FlareSizes.touchTargetMin,
               ),
-              alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: shape,
                 border: chosen
                     ? Border.all(color: colors.borderSelected, width: 1.5)
                     : null,
               ),
-              child: Text(
-                emoji,
-                style: const TextStyle(
-                  fontSize: FlareSizes.componentMessageReactionSize,
-                  height: 1,
+              // heightFactor keeps a key its own height where the anchored
+              // picker's panel offers the whole screen height.
+              child: Center(
+                heightFactor: 1,
+                child: Text(
+                  emoji,
+                  style: const TextStyle(
+                    fontSize: FlareSizes.componentMessageReactionSize,
+                    height: 1,
+                  ),
                 ),
               ),
             ),
