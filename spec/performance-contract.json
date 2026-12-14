@@ -62,7 +62,7 @@
       ]
     },
     "flutterMessages": {
-      "path": "packages/flutter-im-ui/lib/src/components/flare_message_list.dart",
+      "path": "packages/flutter-im-ui/lib/src/components/flare_message_list_scroll.dart",
       "terms": [
         "SliverChildBuilderDelegate"
       ]

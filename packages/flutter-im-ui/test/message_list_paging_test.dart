@@ -147,6 +147,73 @@ void main() {
       home: Scaffold(body: SizedBox(height: 400, child: list)),
     );
 
+    for (final panel in ['mention', 'emoji']) {
+      testWidgets('$panel search leaves paging inside the timeline', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(392, 880);
+        addTearDown(tester.view.reset);
+        var requests = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              appBar: AppBar(),
+              body: Column(
+                children: [
+                  Expanded(
+                    child: FlareMessageList(
+                      messages: rows(1, 15),
+                      currentUserId: 'me',
+                      hasOlder: true,
+                      onLoadOlder: () => requests++,
+                    ),
+                  ),
+                  const FlareComposer(
+                    mentionCandidates: [
+                      FlareMentionCandidate(id: 'ann', name: 'Ann'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final older = find.text(strings.messageListLoadOlder);
+        final timeline = tester
+            .widget<CustomScrollView>(find.byType(CustomScrollView))
+            .controller!;
+        timeline.jumpTo(timeline.position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(older.hitTestable(), findsOneWidget);
+        await tester.tap(find.byIcon(flareIconMap[panel]!));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(FlareSearchBar));
+        tester.view.viewInsets = const FakeViewPadding(bottom: 349);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(tester.testTextInput.isVisible, isTrue);
+        final dock = find.byType(
+          panel == 'mention' ? FlareMentionPicker : FlareEmojiStickerPicker,
+        );
+        expect(tester.getBottomLeft(dock).dy, 531);
+        final list = tester.getRect(find.byType(FlareMessageList));
+        expect(list.height, inExclusiveRange(0, 48));
+        expect(timeline.position.viewportDimension, list.height);
+        expect(list.bottom, tester.getTopLeft(find.byType(FlareComposer)).dy);
+        expect(older.hitTestable(), findsNothing);
+
+        tester.view.resetViewInsets();
+        await tester.pumpAndSettle();
+        timeline.jumpTo(timeline.position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        await tester.tap(older);
+        expect(requests, 1);
+      });
+    }
+
     testWidgets('a detached window offers newer pages and the latest', (
       tester,
     ) async {

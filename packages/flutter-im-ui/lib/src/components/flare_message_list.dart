@@ -803,14 +803,7 @@ class _FlareMessageListState extends State<FlareMessageList>
     // The rows a host handle answers for are this build's rows.
     _handle._attach(this, _locatable);
     _measureBottomAfterFrame();
-    final pivot = _pivotId == null ? null : _indexes[_pivotId];
-    final split = pivot ?? widget.messages.length;
-    final before = [for (var i = split - 1; i >= 0; i--) widget.messages[i].id];
-    final after = widget.messages.skip(split).map((m) => m.id).toList();
     final newBelow = _newBelow;
-    final emptyWindow = widget.messages.isEmpty;
-    final olderEdge = flareMessageListEdge(_olderEnd);
-    final newerEdge = flareMessageListEdge(_newerEnd);
     final latest = flareMessageListLatestEntry(
       hasNewer: widget.hasNewer,
       handled: widget.onJumpToLatest != null,
@@ -837,184 +830,72 @@ class _FlareMessageListState extends State<FlareMessageList>
           // drawn by its fill against this grey.
           child: ColoredBox(
             color: colors.messageCanvas,
-            child: Column(
-              children: [
-                if (olderEdge.visible && !emptyWindow)
-                  _endBand(
-                    olderEdge,
-                    error: widget.olderError,
-                    label: _loadOlderText,
-                    requested: _requested,
-                    load: () => _requestOlder(retry: true),
-                    colors: colors,
-                  ),
-                Expanded(
-                  child: widget.messages.isEmpty
-                      ? Center(child: _emptyWindow())
-                      : Stack(
-                          children: [
-                            Positioned.fill(
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: FlareSizes
-                                        .messageTimelineContentMaxWidth,
-                                  ),
-                                  child: NotificationListener<Notification>(
-                                    onNotification: (n) {
-                                      // Content that grew or shrank without a
-                                      // scroll moves the end of the timeline.
-                                      if (n is ScrollMetricsNotification) {
-                                        if (n.depth == 0) {
-                                          _measureBottom(n.metrics);
-                                          _fill(n.metrics);
-                                        }
-                                        return false;
-                                      }
-                                      if (n is! ScrollNotification ||
-                                          n.depth != 0)
-                                        return false;
-                                      // The reader's own drag: the place is
-                                      // theirs again, not the located row's.
-                                      if (n is ScrollStartNotification &&
-                                          n.dragDetails != null) {
-                                        _locatedHoldId = null;
-                                        _pagingHeld = false;
-                                      }
-                                      // The reader scrolling the list (a drag or
-                                      // a wheel) ends a hold on the answer.
-                                      if (n is UserScrollNotification &&
-                                          n.direction != ScrollDirection.idle) {
-                                        _pagingHeld = false;
-                                        _tellBottom(_bottom.readerMoved());
-                                      }
-                                      if (n is ScrollUpdateNotification) {
-                                        if (n.dragDetails != null)
-                                          _askForPages(n.metrics);
-                                        _syncFollow(n.metrics);
-                                        _measureBottom(n.metrics);
-                                      } else if (n is ScrollEndNotification) {
-                                        _syncFollow(n.metrics);
-                                        _measureBottom(n.metrics);
-                                      }
-                                      return false;
-                                    },
-                                    child: LayoutBuilder(
-                                      builder: (context, constraints) {
-                                        final height = constraints.maxHeight;
-                                        final previous = _viewportHeight;
-                                        _viewportHeight = height;
-                                        // The center is at the bottom, so a reader at
-                                        // the newest message stays there by itself; a
-                                        // reader who scrolled up keeps the top rows.
-                                        if (previous != null &&
-                                            previous != height &&
-                                            !_followTail &&
-                                            _controller.hasClients &&
-                                            _controller.position.hasPixels) {
-                                          _controller.position.correctBy(
-                                            previous - height,
-                                          );
-                                        }
-                                        final footerOffset =
-                                            widget.footer == null ? 0 : 1;
-                                        return CustomScrollView(
-                                          key: _viewportKey,
-                                          controller: _controller,
-                                          reverse: true,
-                                          center: _centerKey,
-                                          slivers: [
-                                            // The pivot and newer rows, below the
-                                            // center: they grow downwards, so rows
-                                            // added here never shift the rows above.
-                                            SliverList(
-                                              delegate:
-                                                  SliverChildBuilderDelegate(
-                                                    (context, i) =>
-                                                        _message(split + i),
-                                                    childCount: after.length,
-                                                    findChildIndexCallback:
-                                                        (key) {
-                                                          final i = after.indexOf(
-                                                            (key
-                                                                    as ValueKey<
-                                                                      String
-                                                                    >)
-                                                                .value,
-                                                          );
-                                                          return i < 0
-                                                              ? null
-                                                              : i;
-                                                        },
-                                                  ),
-                                            ),
-                                            // Older rows grow upwards from the
-                                            // center: their measured heights never
-                                            // shift the rows below them.
-                                            //
-                                            // The `footer` slot is item 0 of this sliver rather than a
-                                            // sliver of its own: everything before the centre sits at a
-                                            // negative scroll offset, which this viewport is anchored past,
-                                            // so a footer put there is laid out and never seen. Item 0 of
-                                            // the centre is the bottom-most row, which is where "under the
-                                            // newest message" actually is.
-                                            SliverList(
-                                              key: _centerKey,
-                                              delegate: SliverChildBuilderDelegate(
-                                                (context, i) =>
-                                                    footerOffset == 1 && i == 0
-                                                    ? widget.footer!
-                                                    : _message(
-                                                        split -
-                                                            1 -
-                                                            (i - footerOffset),
-                                                      ),
-                                                childCount:
-                                                    before.length +
-                                                    footerOffset,
-                                                findChildIndexCallback: (key) {
-                                                  final i = before.indexOf(
-                                                    (key as ValueKey<String>)
-                                                        .value,
-                                                  );
-                                                  return i < 0
-                                                      ? null
-                                                      : i + footerOffset;
-                                                },
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ),
+            child: widget.messages.isEmpty
+                ? Center(child: _emptyWindow())
+                : Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth:
+                                  FlareSizes.messageTimelineContentMaxWidth,
                             ),
-                            if (latest.shown)
-                              PositionedDirectional(
-                                end: FlareSizes.spacingMd,
-                                bottom: FlareSizes.spacingMd,
-                                child: FlareScrollToLatest(
-                                  count: latest.count,
-                                  onTap: () => _onLatestKey(latest.action),
-                                ),
-                              ),
-                          ],
+                            child: NotificationListener<Notification>(
+                              onNotification: (n) {
+                                // Content that grew or shrank without a
+                                // scroll moves the end of the timeline.
+                                if (n is ScrollMetricsNotification) {
+                                  if (n.depth == 0) {
+                                    _measureBottom(n.metrics);
+                                    _fill(n.metrics);
+                                  }
+                                  return false;
+                                }
+                                if (n is! ScrollNotification || n.depth != 0)
+                                  return false;
+                                // The reader's own drag: the place is
+                                // theirs again, not the located row's.
+                                if (n is ScrollStartNotification &&
+                                    n.dragDetails != null) {
+                                  _locatedHoldId = null;
+                                  _pagingHeld = false;
+                                }
+                                // The reader scrolling the list (a drag or
+                                // a wheel) ends a hold on the answer.
+                                if (n is UserScrollNotification &&
+                                    n.direction != ScrollDirection.idle) {
+                                  _pagingHeld = false;
+                                  _tellBottom(_bottom.readerMoved());
+                                }
+                                if (n is ScrollUpdateNotification) {
+                                  if (n.dragDetails != null)
+                                    _askForPages(n.metrics);
+                                  _syncFollow(n.metrics);
+                                  _measureBottom(n.metrics);
+                                } else if (n is ScrollEndNotification) {
+                                  _syncFollow(n.metrics);
+                                  _measureBottom(n.metrics);
+                                }
+                                return false;
+                              },
+                              child: _timelineScrollView(colors),
+                            ),
+                          ),
                         ),
-                ),
-                if (newerEdge.visible && !emptyWindow)
-                  _endBand(
-                    newerEdge,
-                    error: widget.newerError,
-                    label: FlareStrings.of(context).messageListLoadNewer,
-                    requested: _requestedNewer,
-                    load: () => _requestNewer(retry: true),
-                    colors: colors,
+                      ),
+                      if (latest.shown)
+                        PositionedDirectional(
+                          end: FlareSizes.spacingMd,
+                          bottom: FlareSizes.spacingMd,
+                          child: FlareScrollToLatest(
+                            count: latest.count,
+                            onTap: () => _onLatestKey(latest.action),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
           ),
         ),
       ),

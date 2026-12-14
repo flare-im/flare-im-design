@@ -364,6 +364,96 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     );
   }
 
+  // Both paging controls belong to the scrollable content. A docked panel
+  // and keyboard can leave less height than a single button.
+  Widget _timelineScrollView(FlareColors colors) {
+    final pivot = _pivotId == null ? null : _indexes[_pivotId];
+    final split = pivot ?? widget.messages.length;
+    final before = [for (var i = split - 1; i >= 0; i--) widget.messages[i].id];
+    final after = widget.messages.skip(split).map((m) => m.id).toList();
+    final olderEdge = flareMessageListEdge(_olderEnd);
+    final newerEdge = flareMessageListEdge(_newerEnd);
+
+    final newer = newerEdge.visible
+        ? _endBand(
+            newerEdge,
+            error: widget.newerError,
+            label: FlareStrings.of(context).messageListLoadNewer,
+            requested: _requestedNewer,
+            load: () => _requestNewer(retry: true),
+            colors: colors,
+          )
+        : null;
+    // Before the reader has a pivot, the first item of the center sliver
+    // is the bottom of the window. Otherwise newer rows grow below it.
+    final bottom = [
+      if (after.isEmpty && newer != null) newer,
+      if (widget.footer case final footer?) footer,
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        final previous = _viewportHeight;
+        _viewportHeight = height;
+        // The center is at the bottom, so a reader at
+        // the newest message stays there by itself; a
+        // reader who scrolled up keeps the top rows.
+        if (previous != null &&
+            previous != height &&
+            !_followTail &&
+            _controller.hasClients &&
+            _controller.position.hasPixels) {
+          _controller.position.correctBy(previous - height);
+        }
+
+        return CustomScrollView(
+          key: _viewportKey,
+          controller: _controller,
+          reverse: true,
+          center: _centerKey,
+          slivers: [
+            if (after.isNotEmpty && newer != null)
+              SliverToBoxAdapter(child: newer),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, i) => _message(split + i),
+                childCount: after.length,
+                findChildIndexCallback: (key) {
+                  final i = after.indexOf((key as ValueKey<String>).value);
+                  return i < 0 ? null : i;
+                },
+              ),
+            ),
+            SliverList(
+              key: _centerKey,
+              delegate: SliverChildBuilderDelegate(
+                (context, i) => i < bottom.length
+                    ? bottom[i]
+                    : _message(split - 1 - (i - bottom.length)),
+                childCount: before.length + bottom.length,
+                findChildIndexCallback: (key) {
+                  final i = before.indexOf((key as ValueKey<String>).value);
+                  return i < 0 ? null : i + bottom.length;
+                },
+              ),
+            ),
+            if (olderEdge.visible)
+              SliverToBoxAdapter(
+                child: _endBand(
+                  olderEdge,
+                  error: widget.olderError,
+                  label: _loadOlderText,
+                  requested: _requested,
+                  load: () => _requestOlder(retry: true),
+                  colors: colors,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   /// Pages are asked for within the shared distance of either edge while the
   /// reader drags. The view runs bottom to top, so the top is the far end.
   void _askForPages(ScrollMetrics metrics) {

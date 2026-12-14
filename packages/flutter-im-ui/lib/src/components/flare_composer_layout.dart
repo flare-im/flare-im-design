@@ -44,6 +44,7 @@ extension _FlareComposerLayout on FlareComposerState {
     String label,
     VoidCallback? action, {
     bool active = false,
+    bool expandable = false,
     String? disabledReason,
     bool compact = false,
     FocusNode? focusNode,
@@ -78,6 +79,7 @@ extension _FlareComposerLayout on FlareComposerState {
       ),
       icon: Semantics(
         hint: disabledReason,
+        expanded: expandable ? active : null,
         child: Icon(
           icon,
           color: disabled
@@ -110,6 +112,7 @@ extension _FlareComposerLayout on FlareComposerState {
           flareIconGlyph('mention'),
           s.composerMention,
           () => _onMention(m),
+          expandable: true,
           active: _panel == _ComposerPanel.mention,
           compact: m.wide,
         ),
@@ -230,7 +233,11 @@ extension _FlareComposerLayout on FlareComposerState {
       (_voiceTool ? 1 : 0) +
       (widget.enableMentions && _allowsTool('mention') ? 1 : 0);
 
-  Widget _inputField(_Metrics m, FlareColors colors) {
+  Widget _inputField(
+    _Metrics m,
+    FlareColors colors, {
+    required bool compactDraft,
+  }) {
     final inline = _effectiveRich
         ? _formatting.inlineStyles
         : const <RichComposerInlineStyle>{};
@@ -285,8 +292,12 @@ extension _FlareComposerLayout on FlareComposerState {
                 onTapAlwaysCalled: true,
                 onTapOutside: (_) {},
                 enabled: !widget.disabled,
-                minLines: _expanded ? 6 : 1,
-                maxLines: _expanded ? 14 : 6,
+                minLines: _expanded && !compactDraft ? 6 : 1,
+                maxLines: compactDraft
+                    ? 2
+                    : _expanded
+                    ? 14
+                    : 6,
                 maxLength: widget.maxLength,
                 textInputAction: TextInputAction.newline,
                 onSubmitted: (_) => _send(),
@@ -348,7 +359,7 @@ extension _FlareComposerLayout on FlareComposerState {
     final candidates = _availableMentionCandidates;
     final conversationKey = widget.conversationKey;
     final controller = _controller;
-    return FlareMentionPicker(
+    final picker = FlareMentionPicker(
       candidates: query.isEmpty
           ? candidates
           : candidates.where((candidate) {
@@ -356,6 +367,7 @@ extension _FlareComposerLayout on FlareComposerState {
                   (candidate.detail?.toLowerCase().contains(query) ?? false);
             }).toList(),
       framed: false,
+      docked: _phone,
       onClose: dismissPanel,
       onSelect: (candidate) {
         if (mounted &&
@@ -365,16 +377,93 @@ extension _FlareComposerLayout on FlareComposerState {
         }
       },
     );
+    if (!_phone) return picker;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) dismissPanel();
+      },
+      child: picker,
+    );
   }
 
   /// The panel drawn in the composer itself: the mention list, and on a phone
   /// the emoji and "+" panels below the tools. A desktop opens those two as
   /// popovers at their keys instead ([_openPopover]).
-  Widget? _panelContent(_Metrics m) => switch (_panel) {
-    _ComposerPanel.mention => _mentionPanel(),
-    final panel? when m.mobile => _inlinePanel(panel),
-    _ => null,
-  };
+  Widget? _panelContent(_Metrics m) {
+    final content = switch (_panel) {
+      _ComposerPanel.mention => _mentionPanel(),
+      final panel? when m.mobile => _inlinePanel(panel),
+      _ => null,
+    };
+    if (content == null) return null;
+    final panel = TapRegion(groupId: _focusNode, child: content);
+    return _phonePickerOpen ? Flexible(child: panel) : panel;
+  }
+
+  bool get _phonePickerOpen =>
+      _phone &&
+      (_panel == _ComposerPanel.emoji || _panel == _ComposerPanel.mention);
+
+  // Scaffold consumes the keyboard inset and its chat column gives the
+  // composer unbounded height. Let the picker yield to the measured editor.
+  Widget _phoneComposer(BuildContext context, _Metrics m, FlareColors colors) {
+    final media = MediaQuery.of(context);
+    return MediaQuery.fromView(
+      view: View.of(context),
+      child: Builder(
+        builder: (context) {
+          final available = flareOverlayDefaultMaxHeight(context, ratio: 1);
+          final height = _phonePickerOpen
+              ? (available - FlareSizes.headerHeightMobile).clamp(
+                  0.0,
+                  double.infinity,
+                )
+              : double.infinity;
+          final composer = _composerBand(
+            m,
+            colors,
+            compactDraft: height < FlareSizes.componentEmojiPanelHeight,
+          );
+          return MediaQuery(
+            data: media,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: height),
+              child: Theme.of(context).platform == TargetPlatform.iOS
+                  ? Stack(
+                      fit: StackFit.passthrough,
+                      children: [
+                        composer,
+                        if (_panel == _ComposerPanel.mention)
+                          _backEdge(context),
+                      ],
+                    )
+                  : composer,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // PopScope disables Cupertino's route swipe. Outside the composer the
+  // existing tap region dismisses the picker, including on an edge swipe.
+  Widget _backEdge(BuildContext context) {
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    return PositionedDirectional(
+      start: 0,
+      top: 0,
+      bottom: 0,
+      width: 20,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragUpdate: (drag) {
+          if (ltr ? drag.delta.dx > 0 : drag.delta.dx < 0) dismissPanel();
+        },
+      ),
+    );
+  }
 }
 
 /// The two shapes a composer takes, resolved once from the width it is given so

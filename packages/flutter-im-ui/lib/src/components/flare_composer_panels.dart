@@ -176,6 +176,9 @@ extension _FlareComposerPanels on FlareComposerState {
 
   /// Focus that arrives while a key is down came by the keyboard (Tab).
   void _focusEdgeChanged() {
+    if (_focusNode.hasFocus && _phone && _panel == _ComposerPanel.mention) {
+      dismissPanel();
+    }
     final next = !_focusNode.hasFocus
         ? _FocusEdge.idle
         : _focusEdge != _FocusEdge.idle

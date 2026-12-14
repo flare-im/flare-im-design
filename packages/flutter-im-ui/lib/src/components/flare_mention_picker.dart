@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import '../models/directory_data.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'composer/flare_composer_picker_panel.dart';
 import 'flare_avatar.dart';
+import 'flare_search_bar.dart';
 
 /// @-mention picker — searchable member list with an optional "Everyone" row.
 /// Labels default to [FlareStrings]. `FlareComposer` presents it beside the
@@ -28,6 +30,7 @@ class FlareMentionPicker extends StatefulWidget {
     this.emptyText,
     this.autofocus = false,
     this.framed = true,
+    this.docked = false,
   });
 
   final List<FlareMentionCandidate> candidates;
@@ -45,6 +48,9 @@ class FlareMentionPicker extends StatefulWidget {
   /// True draws the picker as its own floating card; false fills the surface
   /// that frames it, such as a sheet.
   final bool framed;
+
+  /// Uses the phone composer's emoji panel surface and search field.
+  final bool docked;
 
   @override
   State<FlareMentionPicker> createState() => _FlareMentionPickerState();
@@ -141,38 +147,74 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
       name: widget.everyoneLabel ?? strings.everyone,
       isEveryone: true,
     );
-    _results = [if (showEveryone) everyone, ...filtered];
-    final active = _results.isEmpty
-        ? -1
-        : _active.clamp(0, _results.length - 1);
+    _results = [
+      if (showEveryone) everyone,
+      if (widget.docked) ...[
+        ...filtered.where((c) => c.isEveryone),
+        ...filtered.where((c) => !c.isEveryone),
+      ] else
+        ...filtered,
+    ];
+    final rows = _results.isEmpty
+        ? _empty(colors, strings)
+        : _rows(colors, strings);
+    if (widget.docked) {
+      return Focus(
+        onKeyEvent: _onKey,
+        child: FlareComposerPickerPanel(
+          onClose: widget.onClose,
+          heading: Semantics(
+            header: true,
+            child: Text(
+              strings.composerMention,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: FlareSizes.fontSizeLg,
+                fontWeight: FontWeight.w600,
+                color: colors.textPrimary,
+              ),
+            ),
+          ),
+          filter: FlareSearchBar(
+            controller: _query,
+            size: FlareControlSize.sm,
+            placeholder: widget.searchPlaceholder ?? strings.searchMembers,
+          ),
+          body: rows,
+        ),
+      );
+    }
+    return _popover(colors, strings, rows);
+  }
 
+  Widget _rows(FlareColors colors, FlareStrings strings) {
+    final active = _active.clamp(0, _results.length - 1);
+    return ListView.builder(
+      shrinkWrap: !widget.docked,
+      padding: const EdgeInsets.symmetric(vertical: FlareSizes.spacingSm),
+      itemCount: _results.length,
+      itemBuilder: (context, i) {
+        final candidate = _results[i];
+        return candidate.isEveryone
+            ? _everyoneRow(colors, strings, candidate, i == active)
+            : _personRow(colors, candidate, i == active, i);
+      },
+    );
+  }
+
+  Widget _popover(FlareColors colors, FlareStrings strings, Widget rows) {
     final picker = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _search(colors, strings),
         Flexible(
-          child: (filtered.isEmpty && !showEveryone)
-              ? _empty(colors, strings)
+          child: _results.isEmpty
+              ? rows
               : ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 264),
-                  child: ListView(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: FlareSizes.spacingSm,
-                    ),
-                    children: [
-                      for (var i = 0; i < _results.length; i++)
-                        _results[i].isEveryone
-                            ? _everyoneRow(
-                                colors,
-                                strings,
-                                _results[i],
-                                i == active,
-                              )
-                            : _personRow(colors, _results[i], i == active, i),
-                    ],
-                  ),
+                  child: rows,
                 ),
         ),
       ],
@@ -266,6 +308,8 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
     );
   }
 
+  double get _avatarSize => widget.docked ? 40 : 32;
+
   Widget _everyoneRow(
     FlareColors colors,
     FlareStrings strings,
@@ -286,8 +330,8 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: _avatarSize,
+              height: _avatarSize,
               decoration: BoxDecoration(
                 color: colors.primary,
                 shape: BoxShape.circle,
@@ -349,7 +393,7 @@ class _FlareMentionPickerState extends State<FlareMentionPicker> {
               userId: c.id,
               displayName: c.name,
               avatarUrl: c.avatarUrl,
-              size: 32,
+              size: _avatarSize,
             ),
             const SizedBox(width: FlareSizes.spacingMd),
             Expanded(

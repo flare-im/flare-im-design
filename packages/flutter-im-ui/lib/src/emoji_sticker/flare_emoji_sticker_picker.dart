@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../components/flare_icon.dart';
+import '../components/composer/flare_composer_picker_panel.dart';
 import '../components/flare_search_bar.dart';
-import '../components/icon_control.dart';
 import '../models/directory_data.dart' show FlareControlSize;
 import '../models/emoji_recent.dart';
 import '../tokens/flare_strings.dart';
@@ -114,32 +113,16 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
     final packs = _catalog.stickerPacks;
     final stickers = _stickers && packs.isNotEmpty;
     final pack = _pack.clamp(0, packs.isEmpty ? 0 : packs.length - 1);
-    return SizedBox(
+    return FlareComposerPickerPanel(
       height: widget.height,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          FlareSizes.spacingLg - 2,
-          FlareSizes.spacing2sm,
-          FlareSizes.spacingLg - 2,
-          FlareSizes.spacingLg - 2,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: FlareSizes.spacingSm,
-          children: [
-            _head(colors, hasStickers: packs.isNotEmpty, stickers: stickers),
-            if (stickers) _packNames(colors, packs, pack) else _search(),
-            Expanded(
-              child: stickers ? _stickerGrid(packs[pack]) : _emojiBody(colors),
-            ),
-          ],
-        ),
-      ),
+      onClose: widget.onClose,
+      heading: _tabs(colors, hasStickers: packs.isNotEmpty, stickers: stickers),
+      filter: stickers ? _packNames(colors, packs, pack) : _search(),
+      body: stickers ? _stickerGrid(packs[pack]) : _emojiBody(colors),
     );
   }
 
-  /// 表情 / 贴纸 and the close key.
-  Widget _head(
+  Widget _tabs(
     FlareColors colors, {
     required bool hasStickers,
     required bool stickers,
@@ -160,19 +143,6 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
             strings.sticker,
             selected: stickers,
             onTap: () => setState(() => _stickers = true),
-          ),
-        const Spacer(),
-        if (widget.onClose != null)
-          FlareIconControl(
-            label: strings.collapse,
-            onTap: widget.onClose,
-            minWidth: 34,
-            minHeight: 34,
-            child: FlareIcon(
-              'close',
-              size: FlareSizes.iconSizeMd,
-              color: colors.textSecondary,
-            ),
           ),
       ],
     );

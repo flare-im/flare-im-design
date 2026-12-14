@@ -16,7 +16,8 @@ import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
 import 'flare_action_menu.dart';
-import 'flare_overlay.dart' show flareOverlayScopes;
+import 'flare_overlay.dart'
+    show flareOverlayDefaultMaxHeight, flareOverlayScopes;
 import 'composer/flare_composer_action_panel.dart';
 import 'composer/flare_composer_parts.dart';
 import '../models/directory_data.dart' show FlareMentionCandidate;
@@ -147,7 +148,8 @@ class FlareComposer extends StatefulWidget {
   final FlareComposerSubmitMode desktopSubmitMode;
 
   /// Members to mention. Typing "@" at the start of a word, or the mention
-  /// tool, opens a [FlareMentionPicker] over them; a pick writes "@name ".
+  /// tool, opens a [FlareMentionPicker] over them. On phones it replaces the
+  /// keyboard in the emoji slot. A pick writes "@name " and resumes editing.
   /// Empty, both only put in "@".
   final List<FlareMentionCandidate> mentionCandidates;
 
@@ -220,6 +222,7 @@ class FlareComposerState extends State<FlareComposer> {
   late FocusNode _focusNode;
   late bool _ownsFocusNode;
   _ComposerPanel? _panel;
+  bool _phone = false;
   bool _expanded = false;
   bool _richMode = false;
   bool _formatLevelsOpen = false;
@@ -314,6 +317,7 @@ class FlareComposerState extends State<FlareComposer> {
         if (mounted &&
             _controller.value == value &&
             _availableMentionCandidates.isNotEmpty) {
+          if (_phone) _focusNode.unfocus();
           setState(() {
             _closeTransientPanels();
             _panel = _ComposerPanel.mention;
@@ -687,95 +691,103 @@ class FlareComposerState extends State<FlareComposer> {
             _keyCount,
             mobile: FlarePlatform.usesMobileComposerPanels(context),
           );
-          final rich = _effectiveRich;
-          final content = _panelContent(m);
-          final panel = content == null
-              ? null
-              : TapRegion(groupId: _focusNode, child: content);
-          final (hasText, hasLineBreak) = _rowInputs(_controller.text);
-          return Container(
-            decoration: BoxDecoration(
-              // White on every width, as the prototype draws it (C1).
-              color: colors.bgPrimary,
-              // The one line between the composer and the timeline, as on
-              // every kit (Vue `--flare-component-composer-border`): the
-              // timeline is the same bg.primary as the band, so without it the
-              // field reads as part of the thread.
-              border: Border(top: BorderSide(color: colors.borderPrimary)),
-            ),
-            // Focus redraws that line over the band, so the composer's size
-            // never changes (P6-2): a pointer only strengthens it, Tab draws
-            // the brand edge. Never null: a Container that gains one wraps
-            // its child anew, which would remount the field.
-            foregroundDecoration: BoxDecoration(
-              border: switch (_focusEdge) {
-                _FocusEdge.idle => null,
-                _FocusEdge.pointer => Border(
-                  top: BorderSide(color: colors.borderHover),
-                ),
-                _FocusEdge.keyboard => Border(
-                  top: BorderSide(
-                    color: colors.primary,
-                    width: FlareSizes.componentFocusRingWidth,
-                  ),
-                ),
-              },
-            ),
-            padding: m.wide
-                ? EdgeInsets.fromLTRB(
-                    FlareSizes.spacingMd,
-                    rich ? 0 : FlareSizes.spacingSm,
-                    FlareSizes.spacingMd,
-                    FlareSizes.spacingSm,
-                  )
-                // The prototype's phone band: 4 above, nothing below (C1).
-                : const EdgeInsets.only(top: FlareSizes.spacingXs),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ..._header(m),
-                if (_voiceMode && widget.onVoiceSend != null)
-                  FlareInlineVoice(
-                    disabled: widget.disabled,
-                    sendBlocked: widget.sendBlocked,
-                    onKeyboard: () {
-                      setState(() => _voiceMode = false);
-                      _focusInput();
-                    },
-                    onSend: widget.onVoiceSend!,
-                  )
-                else ...[
-                  if (!m.mobile && panel != null) panel,
-                  Container(
-                    key: const ValueKey('composer-editor'),
-                    // Never null (see foregroundDecoration above).
-                    margin: EdgeInsets.symmetric(
-                      horizontal: m.wide ? 0 : _Metrics.phoneInset,
-                    ),
-                    color: colors.bgPrimary,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (rich) _formatBar(m, colors),
-                        ComposerFieldRow(
-                          key: const ValueKey('composer-field-row'),
-                          measure: m.wide,
-                          hasText: hasText,
-                          hasLineBreak: hasLineBreak,
-                          keysAtBottom: _expanded,
-                          field: _inputField(m, colors),
-                          keys: m.wide ? _tools(m) : _resizeTool(m),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!m.wide) _tools(m),
-                  if (m.mobile && panel != null) panel,
-                ],
-              ],
-            ),
-          );
+          _phone = m.mobile && !m.wide;
+          return _phone
+              ? _phoneComposer(context, m, colors)
+              : _composerBand(m, colors);
         },
+      ),
+    );
+  }
+
+  Widget _composerBand(
+    _Metrics m,
+    FlareColors colors, {
+    bool compactDraft = false,
+  }) {
+    final rich = _effectiveRich;
+    final panel = _panelContent(m);
+    final (hasText, hasLineBreak) = _rowInputs(_controller.text);
+    return Container(
+      decoration: BoxDecoration(
+        // White on every width, as the prototype draws it (C1).
+        color: colors.bgPrimary,
+        // The one line between the composer and the timeline, as on
+        // every kit (Vue `--flare-component-composer-border`): the
+        // timeline is the same bg.primary as the band, so without it the
+        // field reads as part of the thread.
+        border: Border(top: BorderSide(color: colors.borderPrimary)),
+      ),
+      // Focus redraws that line over the band, so the composer's size
+      // never changes (P6-2): a pointer only strengthens it, Tab draws
+      // the brand edge. Never null: a Container that gains one wraps
+      // its child anew, which would remount the field.
+      foregroundDecoration: BoxDecoration(
+        border: switch (_focusEdge) {
+          _FocusEdge.idle => null,
+          _FocusEdge.pointer => Border(
+            top: BorderSide(color: colors.borderHover),
+          ),
+          _FocusEdge.keyboard => Border(
+            top: BorderSide(
+              color: colors.primary,
+              width: FlareSizes.componentFocusRingWidth,
+            ),
+          ),
+        },
+      ),
+      padding: m.wide
+          ? EdgeInsets.fromLTRB(
+              FlareSizes.spacingMd,
+              rich ? 0 : FlareSizes.spacingSm,
+              FlareSizes.spacingMd,
+              FlareSizes.spacingSm,
+            )
+          // The prototype's phone band: 4 above, nothing below (C1).
+          : const EdgeInsets.only(top: FlareSizes.spacingXs),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ..._header(m),
+          if (_voiceMode && widget.onVoiceSend != null)
+            FlareInlineVoice(
+              disabled: widget.disabled,
+              sendBlocked: widget.sendBlocked,
+              onKeyboard: () {
+                setState(() => _voiceMode = false);
+                _focusInput();
+              },
+              onSend: widget.onVoiceSend!,
+            )
+          else ...[
+            if (!m.mobile && panel != null) panel,
+            Container(
+              key: const ValueKey('composer-editor'),
+              // Never null (see foregroundDecoration above).
+              margin: EdgeInsets.symmetric(
+                horizontal: m.wide ? 0 : _Metrics.phoneInset,
+              ),
+              color: colors.bgPrimary,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (rich) _formatBar(m, colors),
+                  ComposerFieldRow(
+                    key: const ValueKey('composer-field-row'),
+                    measure: m.wide,
+                    hasText: hasText,
+                    hasLineBreak: hasLineBreak,
+                    keysAtBottom: _expanded,
+                    field: _inputField(m, colors, compactDraft: compactDraft),
+                    keys: m.wide ? _tools(m) : _resizeTool(m),
+                  ),
+                ],
+              ),
+            ),
+            if (!m.wide) _tools(m),
+            if (m.mobile && panel != null) panel,
+          ],
+        ],
       ),
     );
   }

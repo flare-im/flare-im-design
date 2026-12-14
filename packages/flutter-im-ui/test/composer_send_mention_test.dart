@@ -175,38 +175,45 @@ void main() {
       return controller;
     }
 
-    testWidgets('a typed "@" keeps the editor focused and filters candidates', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(390, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final controller = await pumpComposer(tester);
-      tester.view.viewInsets = const FakeViewPadding(bottom: 270);
-      await tester.pump();
-      await _type(tester, 'hi ');
-      await _type(tester, 'hi @');
-      await tester.pumpAndSettle();
-      final picker = find.byType(FlareMentionPicker);
-      expect(picker, findsOneWidget);
-      expect(find.byType(FlareBottomSheet), findsNothing);
-      final editor = tester.widget<ExtendedTextField>(
-        find.byType(ExtendedTextField),
-      );
-      expect(editor.focusNode!.hasFocus, isTrue);
-      expect(tester.testTextInput.isVisible, isTrue);
-      await _type(tester, 'hi @An');
-      await tester.pumpAndSettle();
-      expect(find.text('Ann'), findsOneWidget);
-      expect(find.text('Bob'), findsNothing);
+    testWidgets(
+      'wide @ popover stays above the focused editor and filters',
+      (tester) async {
+        tester.view.physicalSize = const Size(1024, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final controller = await pumpComposer(tester);
+        await _type(tester, 'hi ');
+        await _type(tester, 'hi @');
+        await tester.pumpAndSettle();
+        final picker = find.byType(FlareMentionPicker);
+        expect(picker, findsOneWidget);
+        expect(
+          tester.getBottomLeft(picker).dy,
+          lessThanOrEqualTo(
+            tester.getTopLeft(find.byType(ExtendedTextField)).dy,
+          ),
+        );
+        expect(find.byType(FlareSearchBar), findsNothing);
+        expect(find.byType(FlareBottomSheet), findsNothing);
+        final editor = tester.widget<ExtendedTextField>(
+          find.byType(ExtendedTextField),
+        );
+        expect(editor.focusNode!.hasFocus, isTrue);
+        expect(tester.testTextInput.isVisible, isTrue);
+        await _type(tester, 'hi @An');
+        await tester.pumpAndSettle();
+        expect(find.text('Ann'), findsOneWidget);
+        expect(find.text('Bob'), findsNothing);
 
-      await tester.tap(find.text('Ann'));
-      await tester.pumpAndSettle();
-      expect(find.byType(FlareMentionPicker), findsNothing);
-      expect(controller.text, 'hi @Ann ');
-      expect(controller.selection.baseOffset, 'hi @Ann '.length);
-      expect(editor.focusNode!.hasFocus, isTrue);
-    });
+        await tester.tap(find.text('Ann'));
+        await tester.pumpAndSettle();
+        expect(find.byType(FlareMentionPicker), findsNothing);
+        expect(controller.text, 'hi @Ann ');
+        expect(controller.selection.baseOffset, 'hi @Ann '.length);
+        expect(editor.focusNode!.hasFocus, isTrue);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
 
     testWidgets(
       'a pick from the mention tool on a phone refocuses the editor',
@@ -271,6 +278,9 @@ void main() {
     testWidgets('the open picker updates its roster and rejects a stale pick', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(390, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       const everyone = FlareMentionCandidate(
         id: '__all__',
         name: 'Everyone in the group',
