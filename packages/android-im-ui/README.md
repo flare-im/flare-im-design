@@ -61,6 +61,9 @@ Use `ComposerMediaPreview` after a picker returns. Keep its items and caption un
 succeeds. A thumbnail can open `ImageGallery` with the selected index. Local files need to stay
 available through upload and retry. Set the outgoing row's `uploadProgress` from the timeline
 and keep its client ID when retrying. `VideoPlayer` exposes the current time and a seek slider.
+Pass the message description as `FlareImageContent.alt` or `FlareVideoContent.description`
+to show the caption under the media and in text previews.
+
 Bind the current application's and user's history with `emojiRecents = FlareEmojiRecents(keys, onUse)`.
 In `onUse`, store `flareRecordEmojiUse(previousKeys, key)`. The panel snapshots those keys when opened and
 uses `flareVisibleRecentEmoji` to hide unavailable resources. A standalone `FlareEmojiStickerPicker`

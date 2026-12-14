@@ -176,6 +176,9 @@ FlareMessageSurfaceInput flareMessageSurfaceInputOf(
     subtype: key.subtype,
     loneEmoji: loneEmoji,
     hasQuote: message.replyTo != null,
+    hasCaption:
+        message.content is FlareVideoContent &&
+        flareMediaCaption(message.content).isNotEmpty,
     recalled: message.isRecalled,
     deleted: message.isDeleted,
     registered: registered,

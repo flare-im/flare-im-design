@@ -62,6 +62,33 @@ class MediaDefaultsInteractionTest {
     private fun clickLabel(label: String) =
         SemanticsMatcher("click label $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
+    @Test fun singleMediaCaptionsAppearBelowTheirThumbnails() {
+        val picture = localPicture("flare-caption.png", android.graphics.Color.BLUE)
+        val image = message("i1", FlareImageContent("", localPath = picture.absolutePath, alt = "Morning light"))
+        val video = message("v1", FlareVideoContent("clip", description = "  Evening light  "))
+        var transferring by mutableStateOf(false)
+        compose.setContent {
+            FlareThemeProvider {
+                Column {
+                    MessageBubble(image, currentUserId = "me", mediaState = if (transferring) FlareMediaDownloadState(FlareMediaDownloadStatus.Downloading, 40) else null)
+                    MessageBubble(video.copy(uploadProgress = if (transferring) 60 else null), currentUserId = "ann")
+                }
+            }
+        }
+        fun checkCaption(label: String, caption: String) {
+            val thumbnail = compose.onNode(clickLabel(label), useUnmergedTree = true).getBoundsInRoot()
+            val text = compose.onNodeWithText(caption, useUnmergedTree = true).assertIsDisplayed()
+            assertTrue(text.getBoundsInRoot().top >= thumbnail.bottom)
+            compose.onNodeWithText(caption).assertDoesNotExist()
+        }
+        for (active in listOf(false, true)) {
+            compose.runOnIdle { transferring = active }
+            compose.onNodeWithContentDescription("Morning light").assert(clickLabel(strings.imagePreviewOpen))
+            checkCaption(strings.imagePreviewOpen, "Morning light")
+            checkCaption(strings.play, "Evening light")
+        }
+    }
+
     @Test fun tappingAnImagePresentsThePreviewAndCloseDismissesIt() {
         compose.setContent {
             FlareThemeProvider {

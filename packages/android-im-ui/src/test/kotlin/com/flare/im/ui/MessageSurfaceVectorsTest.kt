@@ -101,6 +101,24 @@ class MessageSurfaceVectorsTest {
     private fun message(content: FlareMessageContent, replyTo: FlareReplyTarget? = null, lifecycle: FlareMessageLifecycle? = null) =
         FlareMessageData(id = "m", senderId = "u", senderName = "Ann", content = content, replyTo = replyTo, lifecycle = lifecycle)
 
+    @Test fun singleMediaCaptionsAreTrimmedAndOnlyCaptionedVideosGainABubble() {
+        val image = FlareImageContent("photo", alt = "  Morning light  ")
+        val video = FlareVideoContent("clip", description = "  Evening light  ")
+        assertEquals("Morning light", image.mediaCaption)
+        assertEquals("Evening light", video.mediaCaption)
+        assertEquals(FlareMessageSurface.BareMedia, flareMessageSurface(message(image)))
+        assertEquals(FlareMessageSurface.Bubble, flareMessageSurface(message(video)))
+        for (blank in listOf(null, "", " \n ")) {
+            val picture = image.copy(alt = blank)
+            val clip = video.copy(description = blank)
+            assertNull(picture.mediaCaption)
+            assertNull(clip.mediaCaption)
+            assertEquals(FlareMessageSurface.BareMedia, flareMessageSurface(message(clip)))
+            assertEquals(zh.previewImage, flareMessagePreviewText(picture, zh))
+            assertEquals(zh.previewVideo, flareMessagePreviewText(clip, zh))
+        }
+    }
+
     /** The double layer of P0-1: every plugin card is a card, so the row draws no bubble around PluginView's shell. */
     @Test fun pluginAndRedPacketCardsAreCardsWithoutRegistering() {
         val plugin = message(FlareGenericContent("custom", "Poll", subtype = "flare.plugin.message.v1"))

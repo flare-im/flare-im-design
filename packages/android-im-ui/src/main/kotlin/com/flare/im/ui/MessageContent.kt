@@ -51,9 +51,23 @@ data class FlareImageGroupContent(val images: List<FlareImageContent>, val descr
     override val type get() = "imageGroup"
 }
 
-data class FlareVideoContent(val url: String, val poster: String? = null, val durationSec: Int = 0, val localPath: String? = null) : FlareMessageContent {
+data class FlareVideoContent(
+    val url: String,
+    val poster: String? = null,
+    val durationSec: Int = 0,
+    val localPath: String? = null,
+    val description: String? = null,
+) : FlareMessageContent {
     override val type get() = "video"
 }
+
+/** The caption below a single photo or clip. Albums draw their own title. */
+internal val FlareMessageContent.mediaCaption: String?
+    get() = when (this) {
+        is FlareImageContent -> alt
+        is FlareVideoContent -> description
+        else -> null
+    }?.trim()?.takeIf(String::isNotEmpty)
 
 data class FlareAudioContent(val url: String, val durationSec: Int = 0) : FlareMessageContent {
     override val type get() = "audio"

@@ -221,6 +221,7 @@ public struct MessageContentView: View {
     @Environment(\.flareTimelineWidth) private var timelineWidth
     @Environment(\.flareCompactOverlays) private var compact
     @Environment(\.flareStrings) private var strings
+    @ScaledMetric(relativeTo: .caption) private var captionSize = FlareSizes.fontSizeSm
 
     public init(
         content: FlareMessageContent,
@@ -357,8 +358,8 @@ public struct MessageContentView: View {
         }
     }
 
-    private func measuredBody(_ session: FlareMediaSession?) -> some View {
-        canonicalBody(session)
+    @ViewBuilder private func measuredBody(_ session: FlareMediaSession?) -> some View {
+        let body = canonicalBody(session)
             .modifier(MessageMediaIssues(state: ctx.mediaState, messageId: messageId,
                                          gallery: content is FlareImageGroupContent ? gallery : nil,
                                          retry: download))
@@ -371,6 +372,22 @@ public struct MessageContentView: View {
                         .padding(FlareSizes.spacingSm)
                 }
             }
+        if let caption = content.mediaCaption {
+            // Keep the caption clear of the thumbnail's tap target and download progress.
+            let width = (content as? FlareImageContent).map { imageFrame($0).width } ?? VideoMessageView.defaultWidth
+            VStack(alignment: .leading, spacing: FlareSizes.spacing2xs) {
+                body
+                Text(caption)
+                    .font(.system(size: captionSize))
+                    .lineSpacing(captionSize * (1.45 - FlareSizes.lineHeightTight))
+                    .frame(minHeight: captionSize * 1.45)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true) // The thumbnail already reads its caption.
+            }
+            .frame(width: width, alignment: .leading)
+        } else {
+            body
+        }
     }
 
     private var action: (() -> Void)? {
@@ -436,9 +453,8 @@ public struct MessageContentView: View {
                 width: c.width, height: c.height, onTap: action)
         case let c as FlareImageContent:
             let picture = flarePictureSource(c)
-            let inset: CGFloat = compact ? 11 : FlareSizes.componentMessageGutterInline
-            let frame = Self.imageSize(c, columnWidth: max(0, timelineWidth - inset * 2))
-            ImageMessageView(src: picture.src, width: frame.width, height: frame.height, alt: c.alt,
+            let frame = imageFrame(c)
+            ImageMessageView(src: picture.src, width: frame.width, height: frame.height, alt: c.mediaCaption,
                              onTap: action ?? session.map { session in
                                  { session.open(c, messageId: messageId, index: 0, gallery: gallery, onDownload: download,
                                                 onReveal: reveal, downloadId: downloadId) }
@@ -449,7 +465,7 @@ public struct MessageContentView: View {
                                   onOpen: albumOpener(c, session: session))
         case let c as FlareVideoContent:
             VideoMessageView(poster: c.poster, duration: c.durationSec > 0 ? Self.duration(c.durationSec) : "",
-                             localVideoPath: c.localPath,
+                             alt: c.mediaCaption, localVideoPath: c.localPath,
                              onPlay: action ?? session.map { session in
                                  { session.present(c, onDownload: download, onReveal: reveal, downloadId: downloadId) }
                              })
@@ -516,6 +532,11 @@ public struct MessageContentView: View {
         if let onCardOpen, let userId = card.userId { return { onCardOpen(userId) } }
         guard card.kind == .generic || card.userId != nil, let onMediaAction else { return nil }
         return { onMediaAction(card) }
+    }
+
+    private func imageFrame(_ image: FlareImageContent) -> CGSize {
+        let inset: CGFloat = compact ? 11 : FlareSizes.componentMessageGutterInline
+        return Self.imageSize(image, columnWidth: max(0, timelineWidth - inset * 2))
     }
 
     /// The timeline's picture frame: the image width, and the height its aspect gives when the host knows its size —

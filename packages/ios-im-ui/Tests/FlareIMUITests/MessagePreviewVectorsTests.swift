@@ -49,7 +49,7 @@ final class MessagePreviewVectorsTests: XCTestCase {
         switch vector.kind {
         case "text": return FlareTextContent(f.text ?? "")
         case "image": return FlareImageContent(url: "", alt: f.description, animated: f.animated ?? false)
-        case "video": return FlareVideoContent(url: "")
+        case "video": return FlareVideoContent(url: "", description: f.description)
         case "audio": return FlareAudioContent(url: "")
         case "file": return FlareFileContent(name: f.fileName ?? "", url: "")
         case "location": return FlareLocationContent(name: f.title ?? "")

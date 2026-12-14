@@ -222,7 +222,7 @@ public extension FlareMessageData {
             contentType: content.specContentType,
             subtype: (content as? FlareGenericContent)?.subtype,
             hasQuote: replyTo != nil,
-            hasCaption: false,
+            hasCaption: content is FlareVideoContent && content.mediaCaption != nil,
             loneEmoji: text.map { $0.mentions.isEmpty && flareIsLoneEmojiText($0.text) } ?? false,
             recalled: isRecalled,
             deleted: isDeleted,

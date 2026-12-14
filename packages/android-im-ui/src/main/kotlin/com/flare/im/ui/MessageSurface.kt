@@ -184,6 +184,7 @@ fun flareMessageSurface(
             registered = flareRegisteredSurface(surfaces, message.content.type, type, subtype),
             loneEmoji = text != null && flareIsLoneEmojiText(text.text, text.mentions, isKnownPackKey),
             hasQuote = message.replyTo != null,
+            hasCaption = message.content is FlareVideoContent && message.content.mediaCaption != null,
             recalled = message.isRecalled,
             deleted = message.isDeleted,
         ),

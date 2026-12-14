@@ -65,8 +65,8 @@ String flareMessagePreviewText(
       return c.images.isEmpty
           ? strings.previewImageGroup
           : strings.previewImageGroupCount(c.images.length);
-    case FlareVideoContent _:
-      return strings.previewVideo;
+    case FlareVideoContent c:
+      return _or(c.description, strings.previewVideo);
     case FlareAudioContent _:
       return strings.previewAudio;
     case FlareFileContent c:

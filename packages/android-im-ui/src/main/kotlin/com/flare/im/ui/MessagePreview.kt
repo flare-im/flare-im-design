@@ -30,11 +30,11 @@ fun flareMessagePreviewText(content: FlareMessageContent?, strings: FlareStrings
         .joinToString(" ").ifEmpty { strings.previewRichText }
     is FlareImageContent -> when {
         content.animated -> strings.previewGif
-        else -> content.alt?.trim().orEmpty().ifEmpty { strings.previewImage }
+        else -> content.mediaCaption ?: strings.previewImage
     }
     // An album says how many it carries; one with none says only what it is.
     is FlareImageGroupContent -> if (content.images.isEmpty()) strings.previewImageGroup else strings.previewImageGroupCount(content.images.size)
-    is FlareVideoContent -> strings.previewVideo
+    is FlareVideoContent -> content.mediaCaption ?: strings.previewVideo
     is FlareAudioContent -> strings.previewAudio
     is FlareFileContent -> content.name.trim().let { if (it.isEmpty()) strings.previewFile else strings.previewFileNamed(it) }
     is FlareLocationContent -> content.name.trim().ifEmpty { content.address.trim() }

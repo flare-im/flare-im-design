@@ -262,7 +262,10 @@ FlareMessageContent _contentFor(String kind, Map<String, dynamic> fields) {
         images: List.filled(count, const FlareImageContent(url: '')),
       );
     case 'video':
-      return const FlareVideoContent(url: '');
+      return FlareVideoContent(
+        url: '',
+        description: fields['description'] as String?,
+      );
     case 'audio':
       return const FlareAudioContent(url: '');
     case 'file':

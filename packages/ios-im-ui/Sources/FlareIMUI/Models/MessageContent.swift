@@ -36,6 +36,7 @@ public struct FlareRichTextContent: FlareMessageContent {
 public struct FlareImageContent: FlareMessageContent {
     public let url: String
     public let thumbnailURL: String?
+    /// The image description shown under the picture.
     public let alt: String?
     /// The image moves (GIF / APNG). Its one-line summary says so — a moving image reads as
     /// `[动图]`, not `[图片]` — so fill it from the source's format or MIME type.
@@ -96,13 +97,25 @@ public struct FlareVideoContent: FlareMessageContent {
     public let url: String
     public let poster: String?
     public let durationSec: Int
+    /// The sender's caption shown under the video.
+    public let description: String?
     /// A host-resolved local copy, kept separate from the message's network address.
     public let localPath: String?
-    public init(url: String, poster: String? = nil, durationSec: Int = 0, localPath: String? = nil) {
+    public init(url: String, poster: String? = nil, durationSec: Int = 0, localPath: String? = nil,
+                description: String? = nil) {
         self.url = url; self.poster = poster; self.durationSec = durationSec
         self.localPath = localPath
+        self.description = description
     }
     public var type: String { "video" }
+}
+
+extension FlareMessageContent {
+    var mediaCaption: String? {
+        let raw = (self as? FlareImageContent)?.alt ?? (self as? FlareVideoContent)?.description
+        guard let text = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+        return text
+    }
 }
 
 public struct FlareAudioContent: FlareMessageContent {

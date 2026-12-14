@@ -32,12 +32,12 @@ public func flareMessagePreviewText(_ content: FlareMessageContent?, strings s: 
                         s.previewRichText)
     case let c as FlareImageContent:
         if c.animated || urlLooksAnimated(c.url) { return s.previewGif }
-        return fallback(c.alt, s.previewImage)
+        return c.mediaCaption ?? s.previewImage
     case let c as FlareImageGroupContent:
         // An album says how many it carries; one with none says only what it is.
         return c.images.isEmpty ? s.previewImageGroup : s.previewImageGroupCount(c.images.count)
-    case is FlareVideoContent:
-        return s.previewVideo
+    case let c as FlareVideoContent:
+        return c.mediaCaption ?? s.previewVideo
     case is FlareAudioContent:
         return s.previewAudio
     case let c as FlareFileContent:

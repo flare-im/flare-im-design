@@ -160,6 +160,8 @@ Content types (`MessageContentView` / bubble bodies): text, image, video, audio,
 location, card, sticker, emoji, notification, placeholder — plus `FlareGenericContent`
 for product types and `FlareContentRegistry.register(type) { content, ctx in AnyView(…) }`.
 
+单图和视频的 `description` 分别传给 `FlareImageContent.alt` 和 `FlareVideoContent.description`，非空说明显示在缩略图下方。会话摘要优先显示说明，动图仍显示动图标签。
+
 `recentEmojiKeys` is an optional `Binding<[String]>` to local resource keys scoped
 to the current app and account. The kit records up to eight keys on insertion
 and freezes the visible order while the picker stays open. Supply the host's

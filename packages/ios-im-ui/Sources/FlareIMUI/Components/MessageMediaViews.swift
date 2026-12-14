@@ -43,6 +43,7 @@ public struct ImageMessageView: View {
             .flareMessageTap(Self.tap(failed: failed, retry: { failed = false; attempt += 1 }, onTap: onTap))
             .accessibilityLabel(failed ? "\(strings.imageLoadFailed) · \(strings.retry)"
                                 : (alt?.isEmpty == false ? alt! : strings.messageImage))
+            .accessibilityValue(failed ? alt ?? "" : "")
             .onChange(of: src) { _ in failed = false; attempt = 0 }
     }
 

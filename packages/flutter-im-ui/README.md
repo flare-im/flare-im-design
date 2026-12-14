@@ -47,6 +47,8 @@ Use `FlareTheme(colors: customColors, child: ...)` for a custom semantic theme. 
 
 Group and contact details use small buttons with the shared minimum touch target. Settings rows render a compact switch and handle activation across the entire row. In `FlareComposer`, tapping outside the editor or opening a tool dismisses the keyboard. Emoji insertion preserves the draft and keeps the picker open until the user taps the editor or switches tools.
 
+把消息的 `description` 传给单图的 `FlareImageContent.alt` 或视频的 `FlareVideoContent.description`。非空说明显示在媒体下方和会话摘要里，动图摘要保留动图标签。
+
 `FlareImagePreview.imageBuilder` and `FlareImagePreview.present(..., imageBuilder:)`
 let a host resolve local files, authenticated media, or cached images while the
 package continues to own the full-screen viewer, zoom gestures, and controls.

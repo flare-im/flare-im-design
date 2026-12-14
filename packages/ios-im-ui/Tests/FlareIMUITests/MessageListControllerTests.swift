@@ -57,11 +57,13 @@ final class MessageListControllerTests: XCTestCase {
     /// Spins until `settled()` holds, or until the deadline. A scroll is asked for and then happens over
     /// however many passes the machine gives it: a fixed sleep is a guess that a loaded machine loses, and
     /// this test has been seen failing that way with two targets reporting the same offset.
-    private static func spin(until settled: () -> Bool, timeout: TimeInterval = 4) {
+    private static func spin(until settled: () throws -> Bool, timeout: TimeInterval = 4) rethrows -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
-        while !settled(), Date() < deadline {
+        while try !settled() {
+            guard Date() < deadline else { return false }
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         }
+        return true
     }
 
     /// Spins until a scroll asked for from `before` has started and then stopped moving (FR-123, FR-149).
@@ -265,13 +267,17 @@ final class MessageListControllerTests: XCTestCase {
         defer { hosted.window.orderOut(nil) }
 
         XCTAssertFalse(controller.scrollToMessage("m3"), "not paged in yet")
+        let document = try XCTUnwrap(hosted.scroll.documentView)
+        let previousHeight = document.frame.height
         timeline.messages.insert(contentsOf: Self.timeline(own: 3, from: 0, count: 20), at: 0)
-        Self.spin(0.9)
+        XCTAssertTrue(Self.spin(until: { document.frame.height > previousHeight }), "the page was laid out")
 
         let beforeThird = hosted.offset
         XCTAssertTrue(controller.scrollToMessage("m3"), "the list is drawing it now")
         Self.spinUntilSettled(from: beforeThird, { hosted.offset })
-        XCTAssertGreaterThan(try drawnSelfBubble(hosted).pixels, Self.onScreen, "the row paged in is drawn")
+        // Only sample the window after scrolling settles. The lazy stack may still be laying out m3.
+        XCTAssertTrue(try Self.spin(until: { try drawnSelfBubble(hosted).pixels > Self.onScreen }),
+                      "the row paged in is drawn")
     }
 
     // MARK: - FR-114: either of a row's two ids

@@ -190,5 +190,17 @@ describe("media bodies: File / Image / Video", () => {
     expect((video.element as HTMLButtonElement).disabled).toBe(false);
     expect(w.get(".fm-video img").attributes("src")).toBe("https://cdn.example.com/c.jpg");
     expect(w.get(".fm-video .dur").text()).toBe("00:42");
+    expect(w.find(".im-media-caption").exists()).toBe(false);
+  });
+  it.each(["image", "video"])("%s → the caption follows the media frame", async (contentType) => {
+    const w = await mountMedia({
+      contentType,
+      source: { url: "https://cdn.example.com/media" },
+      cover: { url: "https://cdn.example.com/cover.jpg" },
+      description: " 周末出游 ",
+    });
+    const frame = w.get(contentType === "image" ? ".fm-img" : ".fm-video");
+    expect(frame.element.nextElementSibling).toBe(w.get(".im-media-caption").element);
+    expect(w.get(".im-media-caption").text()).toBe("周末出游");
   });
 });

@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -275,8 +276,7 @@ fun MessageContentView(
                 is FlareEmojiContent -> EmojiMessage(content.emoji, onTap = action)
                 is FlareStickerContent -> StickerMessage(url = content.url, packageId = content.packageId,
                     stickerId = content.stickerId, width = content.width, height = content.height, onTap = action)
-                is FlareImageContent -> ImageMessageBody(model = flarePictureModel(flarePictureSource(content)),
-                    maxWidth = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toInt(), maxHeight = 290, alt = content.alt, onTap = action)
+                is FlareImageContent, is FlareVideoContent -> SingleMediaMessage(content, action)
                 is FlareImageGroupContent -> ImageGroupMessage(
                     content.images, description = content.description, self = outgoing,
                     onOpen = when (tap) {
@@ -290,8 +290,6 @@ fun MessageContentView(
                         else -> null
                     },
                 )
-                is FlareVideoContent -> VideoMessage(poster = content.poster, duration = videoDurationLabel(content.durationSec),
-                    localVideoPath = content.localPath, onPlay = action)
                 is FlareAudioContent -> TimelineVoicePlayer(
                     content, voiceKey, media?.voice?.takeIf { tap is FlareContentTap.PlayVoice }, isSelf, action,
                 )
@@ -370,6 +368,33 @@ fun MessageContentView(
             } else if (content !is FlareFileContent && mediaState != null) {
                 MediaDownloadFeedback(mediaState, onMediaDownload?.let { download -> { download(content) } })
             }
+        }
+    }
+}
+
+/** The transfer surface stacks the caption below the thumbnail, outside its tap target. */
+@Composable
+private fun SingleMediaMessage(content: FlareMessageContent, action: (() -> Unit)?) {
+    val image = (content as? FlareImageContent)?.let { flarePictureModel(flarePictureSource(it)) }
+    when (content) {
+        is FlareImageContent -> ImageMessageBody(
+            model = image,
+            maxWidth = timelineImageWidth(LocalFlareTimelinePaneWidth.current).value.toInt(),
+            maxHeight = 290, alt = content.alt, onTap = action,
+        )
+        is FlareVideoContent -> VideoMessage(
+            poster = content.poster, duration = videoDurationLabel(content.durationSec),
+            localVideoPath = content.localPath, onPlay = action,
+        )
+    }
+    content.mediaCaption?.let { caption ->
+        // The timeline row and a standalone picture's alt already announce this text.
+        val announced = LocalFlareMessageSurface.current != null || image != null
+        Box(if (announced) Modifier.clearAndSetSemantics {} else Modifier) {
+            Text(
+                caption, Modifier.padding(top = FlareSizes.spacing2xs), color = flareColors().textPrimary,
+                fontSize = FlareSizes.fontSizeSm, lineHeight = FlareSizes.fontSizeSm * 1.45f,
+            )
         }
     }
 }

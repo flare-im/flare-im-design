@@ -204,6 +204,9 @@ class FlareMessageContentView extends StatelessWidget {
         contentType: loneEmoji ? 'text' : key.contentType,
         subtype: key.subtype,
         loneEmoji: loneEmoji,
+        hasCaption:
+            content is FlareVideoContent &&
+            flareMediaCaption(content).isNotEmpty,
         registered: FlareContentScope.surfaceFor(context, content.type),
       ),
     );
@@ -237,7 +240,7 @@ class FlareMessageContentView extends StatelessWidget {
     }
 
     final colors = FlareColors.of(context);
-    Widget body = _body(context, surface);
+    Widget body = _withMediaCaption(_body(context, surface));
     if (surface == FlareMessageSurface.bubble) {
       // The same content bodies serve standalone previews and runtime
       // bubbles. Only a bubble scopes its foreground here; on a card or bare
@@ -281,6 +284,31 @@ class FlareMessageContentView extends StatelessWidget {
       );
     }
     return IgnorePointer(ignoring: selectionMode, child: body);
+  }
+
+  Widget _withMediaCaption(Widget media) {
+    final caption = flareMediaCaption(content);
+    if (caption.isEmpty) return media;
+    final words = Builder(
+      builder: (context) => Text(
+        caption,
+        style: TextStyle(
+          color: FlareColors.of(context).textPrimary,
+          fontSize: FlareSizes.fontSizeSm,
+          height: 1.45,
+        ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: FlareSizes.spacing2xs,
+      // The frame already carries the description as its label.
+      children: [
+        media,
+        ExcludeSemantics(child: words),
+      ],
+    );
   }
 
   /// Built-in card bodies that have no shell of their own: the kit card shell
@@ -328,6 +356,7 @@ class FlareMessageContentView extends StatelessWidget {
     ),
     FlareVideoContent c => FlareVideoMessage(
       poster: c.poster,
+      alt: c.description,
       localVideoPath: c.localPath,
       duration: _duration(c.durationSec),
     ),
@@ -442,6 +471,7 @@ class FlareMessageContentView extends StatelessWidget {
       ),
       FlareVideoContent c => FlareVideoMessage(
         poster: c.poster,
+        alt: c.description,
         localVideoPath: c.localPath,
         duration: _duration(c.durationSec),
         // No address yet (the media is still being resolved): nothing plays.

@@ -66,7 +66,7 @@ class MessagePreviewVectorsTest {
         return when (kind) {
             "text" -> FlareTextContent(text("text"))
             "image" -> FlareImageContent(url = "", alt = fields["description"] as? String, animated = fields["animated"] == true)
-            "video" -> FlareVideoContent(url = "")
+            "video" -> FlareVideoContent(url = "", description = fields["description"] as? String)
             "audio" -> FlareAudioContent(url = "")
             "file" -> FlareFileContent(name = text("fileName"), url = "")
             "location" -> FlareLocationContent(name = text("title"))

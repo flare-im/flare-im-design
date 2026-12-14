@@ -295,6 +295,7 @@ class FlareVideoContent extends FlareMessageContent {
     this.localPath,
     this.poster,
     this.durationSec = 0,
+    this.description,
   });
   final String url;
 
@@ -302,9 +303,19 @@ class FlareVideoContent extends FlareMessageContent {
   final String? localPath;
   final String? poster;
   final int durationSec;
+
+  /// The sender's caption, shown below the video and in one-line previews.
+  final String? description;
   @override
   String get type => 'video';
 }
+
+/// Single-media captions. Albums draw their own description after the grid.
+String flareMediaCaption(FlareMessageContent content) => switch (content) {
+  FlareImageContent c => c.alt?.trim() ?? '',
+  FlareVideoContent c => c.description?.trim() ?? '',
+  _ => '',
+};
 
 class FlareAudioContent extends FlareMessageContent {
   const FlareAudioContent({

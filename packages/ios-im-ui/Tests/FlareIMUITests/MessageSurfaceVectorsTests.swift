@@ -349,6 +349,39 @@ final class MessageSurfaceVectorsTests: XCTestCase {
     }
 
     @MainActor
+    func testMediaCaptionsAppearUnderTheThumbnail() throws {
+        let image = MessageBubbleView(message: message(FlareImageContent(url: "", alt: "  海边\n"), self: false),
+                                      currentUserId: "me", onMediaAction: { _, _ in })
+        XCTAssertEqual(image.surface, .bareMedia)
+        let picture = try image.inspect().find(MessageContentView.self)
+        XCTAssertNoThrow(try picture.find(ImageMessageView.self))
+        XCTAssertNoThrow(try picture.find(text: "海边"))
+        XCTAssertEqual(try picture.find(ViewType.Button.self).accessibilityLabel().string(), "海边")
+
+        let video = MessageBubbleView(message: message(FlareVideoContent(url: "", description: "  日落\n")),
+                                      currentUserId: "me", onMediaAction: { _, _ in })
+        XCTAssertEqual(video.surface, .bubble)
+        let clip = try video.inspect().find(MessageContentView.self)
+        XCTAssertNoThrow(try clip.find(VideoMessageView.self))
+        XCTAssertNoThrow(try clip.find(text: "日落"))
+        XCTAssertEqual(try clip.find(ViewType.Button.self).accessibilityLabel().string(), "日落")
+    }
+
+    @MainActor
+    func testBlankMediaCaptionsLeaveTheThumbnailBare() throws {
+        let image = FlareImageContent(url: "", alt: " \n")
+        let video = FlareVideoContent(url: "", description: " \n")
+        for media in [image, video] as [FlareMessageContent] {
+            let bubble = MessageBubbleView(message: message(media), currentUserId: "me", onMediaAction: { _, _ in })
+            XCTAssertEqual(bubble.surface, .bareMedia)
+            let body = try bubble.inspect().find(MessageContentView.self)
+            XCTAssertTrue(body.findAll(ViewType.Text.self).isEmpty)
+        }
+        XCTAssertEqual(flareMessagePreviewText(image, strings: zh), zh.previewImage)
+        XCTAssertEqual(flareMessagePreviewText(video, strings: zh), zh.previewVideo)
+    }
+
+    @MainActor
     func testACardDrawsItsMetaBelowAndAFailedCardOffersTheRetryKey() throws {
         var resent = 0
         let bubble = MessageBubbleView(message: message(FlareLocationContent(name: "西湖"), status: .failed),

@@ -213,7 +213,8 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
     }
 
     if (surface == FlareMessageSurface.bareMedia) {
-      // Bare media carries its own frame.
+      // Keep the upload overlay on the frame, clear of any caption below it.
+      final captioned = flareMediaCaption(message.content).isNotEmpty;
       return below(
         _locateMark(
           context,
@@ -227,7 +228,8 @@ extension _FlareMessageRowSurface on _FlareMessageRowState {
                     Positioned(
                       left: FlareSizes.spacingSm,
                       right: FlareSizes.spacingSm,
-                      bottom: FlareSizes.spacingSm,
+                      top: captioned ? FlareSizes.spacingSm : null,
+                      bottom: captioned ? null : FlareSizes.spacingSm,
                       child: IgnorePointer(
                         child: FlareUploadProgress(
                           percent: message.uploadProgress!,
