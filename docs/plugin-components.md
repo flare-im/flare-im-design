@@ -106,7 +106,7 @@ These presentation and read-recovery additions are Vue-only. Existing native pre
 - **块**：
   - text：按 `maxLines` 截断，溢出时显示「展开」。
   - fields：键值对。
-  - choices：单选点一项立即提交；多选勾选后点提交键，键名取块持有的动作 label。显示结果时每项有票数条、百分比和「{count} 票」（英文按复数写「1 vote」），选中项打勾；`closed` 时只读，底部显示「已结束」。块的 `total` 只是百分比的分母（可能是人数，也可能是票数之和），Kit 不画它：「N 票」只用于选项，参与人数由插件自己的行给出（投票第二版 §6）。
+  - choices：单选投票先暂选，选项有变化才显示「取消」与「确认」。确认后执行原动作，改票也需确认。取消或选回原项恢复已提交的选择，日程回复（rsvp）仍点一下提交；多选勾选后点提交键，键名取块持有的动作 label。显示结果时每项有票数条、百分比和「{count} 票」（英文按复数写「1 vote」），选中项打勾；`closed` 时只读，底部显示「已结束」。块的 `total` 只是百分比的分母（可能是人数，也可能是票数之和），Kit 不画它：「N 票」只用于选项，参与人数由插件自己的行给出（投票第二版 §6）。
     - 多选上限 `maxSelections`（只在多选，1..=选项数）：草稿选满后，草稿以外的选项变灰、`aria-disabled`、点击无效；已选的仍可取消，取消后其余恢复。提交键除了「非空且与已选不同」，还要求不超过上限：插件把上限调低后，已有的选择只能减到上限以内才能提交。可选时页脚以「最多选 {n} 项」开头。单选、没有该字段时不限。卡片、详情面板、插件页面一致。规则见 `rules.maxSelections`，步骤见 `maxSelections`。
   - entries：带序号；`more` 时显示「查看全部（total）」，触发 `openDetail`。`grouped` 时是一个扁平列表：带 `group` 的条目前插一行组头「选项 · N 票 · P%」（缺的段省略），组内从 1 编号，`numbered: false` 不编号；`viewerId`（宿主传入的当前用户）那一行带「我」。规则见 `rules.entriesGrouped` 与 `entryGroupHeaders`。
     - 徽标 `badge {text, tone}`：插件 `valueLabels` 把条目里的枚举值（如账单行的类型）映射成文字与语义色，核心 SDK 已翻译，未映射的值原样、neutral。Kit 用 Tag 画，顺序为序号、头像、名字、「我」、徽标、正文；未知 tone 按 neutral。没有徽标不留空位。规则见 `rules.badge`。

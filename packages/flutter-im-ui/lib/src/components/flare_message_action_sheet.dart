@@ -155,7 +155,12 @@ List<FlareMessageMenuEntry> messageMenuActions(
       compact ? strings.messageActionLocate : strings.showInFolder,
       'folder',
     ),
-    (a.canEdit, 'edit', strings.messageActionEdit, 'edit'),
+    (
+      a.canEdit && (content is! FlareRichTextContent || content.hasEditableSource),
+      'edit',
+      strings.messageActionEdit,
+      'edit',
+    ),
     (a.canDelete, 'deleteSelf', strings.messageActionDeleteSelf, 'delete'),
   ];
   return [

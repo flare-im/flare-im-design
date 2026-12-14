@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../models/directory_data.dart';
 import '../tokens/flare_strings.dart';
@@ -7,10 +6,9 @@ import '../tokens/flare_tokens.dart';
 import 'content_control.dart';
 import 'flare_avatar.dart';
 import 'flare_comment_thread.dart';
-import 'flare_icon.dart';
+import 'action_icon.dart';
 import 'flare_image_grid.dart';
 import 'flare_moment_action_popover.dart';
-import 'icon_control.dart';
 
 /// Elevated for an isolated card; flat for a continuous Moments timeline;
 /// [detail] for a moment opened on its own (an inbox row): the whole text, a
@@ -35,9 +33,9 @@ const int flareMomentFoldLines = 6;
 ///
 /// Like and Comment are always-visible keys under the post, each only when the
 /// host takes it ([onLike], [onComment]). The ··· key holds the moment's
-/// options, Delete / Report by [canDelete] / [canReport], and is not drawn
-/// without one. Opened, the options line up under the key; Escape or any
-/// option folds them and focus returns to the key.
+/// options. Sharing comes first, followed by Report or a separated Delete.
+/// [onOpen] opens details from the body or, for image-only posts, the time.
+/// The image itself always keeps its independent preview action.
 /// Long text folds behind Expand ([flareMomentFoldChars] /
 /// [flareMomentFoldLines]); comments fold past 3 lines (5 in [detail]).
 class FlareMomentCard extends StatefulWidget {
@@ -47,6 +45,8 @@ class FlareMomentCard extends StatefulWidget {
     this.presentation = FlareMomentPresentation.card,
     this.canDelete = false,
     this.canReport = false,
+    this.onOpen,
+    this.onShare,
     this.onLike,
     this.onComment,
     this.onDelete,
@@ -74,6 +74,8 @@ class FlareMomentCard extends StatefulWidget {
   /// When true the ··· popover shows a Report action → [onReport]; mutually
   /// exclusive with [canDelete] (you do not report your own moment).
   final bool canReport;
+  final VoidCallback? onOpen;
+  final VoidCallback? onShare;
   final VoidCallback? onLike;
   final VoidCallback? onComment;
   final VoidCallback? onDelete;
@@ -88,19 +90,7 @@ class FlareMomentCard extends StatefulWidget {
 }
 
 class _FlareMomentCardState extends State<FlareMomentCard> {
-  bool _menuOpen = false;
   bool _expanded = false;
-  final FocusNode _more = FocusNode(debugLabel: 'moment ···');
-
-  @override
-  void dispose() {
-    _more.dispose();
-    super.dispose();
-  }
-
-  bool get _hasOptions =>
-      (widget.canDelete && widget.onDelete != null) ||
-      (widget.canReport && widget.onReport != null);
 
   bool get _longText {
     final text = widget.moment.text ?? '';
@@ -108,29 +98,15 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
         '\n'.allMatches(text).length + 1 > flareMomentFoldLines;
   }
 
-  void _closeMenu() {
-    if (!_menuOpen) return;
-    setState(() => _menuOpen = false);
-    _more.requestFocus();
+  Widget _openTarget(Widget child) {
+    final open = widget.onOpen;
+    return open == null
+        ? child
+        : FlareContentControl(onTap: open, child: child);
   }
 
-  void _run(VoidCallback? action) {
-    _closeMenu();
-    action?.call();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FlareColors.of(context);
+  Widget _header(BuildContext context, FlareColors colors, bool hasText) {
     final moment = widget.moment;
-    final likes = moment.likes;
-    final comments = moment.comments;
-    final hasEngagement = likes.isNotEmpty || comments.isNotEmpty;
-    final detail = widget.presentation == FlareMomentPresentation.detail;
-    // The detail view is as flat as the feed: it sits on its modal's surface.
-    final inFeed =
-        widget.presentation == FlareMomentPresentation.feed || detail;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final phone =
         MediaQuery.sizeOf(context).width < FlareSizes.navigationRailMinWidth;
     final selectAuthor = widget.onSelectAuthor;
@@ -149,8 +125,6 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
       ),
     );
 
-    final strings = FlareStrings.of(context);
-    final fold = !detail && _longText;
     final authorAvatar = ExcludeSemantics(
       child: selectAuthor == null
           ? avatar
@@ -171,9 +145,16 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
             child: name,
           );
     final time = moment.time ?? '';
+    final timestamp = Text(
+      time,
+      style: TextStyle(
+        fontSize: FlareSizes.fontSizeMd,
+        color: colors.textSecondary,
+      ),
+    );
     // The avatar repeats the name, so it is never announced; with a handled
     // author it is a pointer shortcut to the name's action.
-    final header = Row(
+    return Row(
       children: [
         authorAvatar,
         const SizedBox(width: FlareSizes.spacing2sm),
@@ -183,24 +164,29 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               authorName,
-              if (time.isNotEmpty)
-                Text(
-                  time,
-                  style: TextStyle(
-                    fontSize: FlareSizes.fontSizeMd,
-                    color: colors.textSecondary,
-                  ),
-                ),
+              if (time.isNotEmpty) hasText ? timestamp : _openTarget(timestamp),
             ],
           ),
         ),
-        if (_hasOptions) _moreKey(colors),
+        FlareMomentActionPopover(
+          key: ValueKey(moment.id),
+          canDelete: widget.canDelete,
+          canReport: widget.canReport,
+          onShare: widget.onShare,
+          onDelete: widget.onDelete,
+          onReport: widget.onReport,
+        ),
       ],
     );
-    final hasText = moment.text != null && moment.text!.isNotEmpty;
+  }
+
+  List<Widget> _body(BuildContext context, FlareColors colors, bool detail) {
+    final moment = widget.moment;
+    final strings = FlareStrings.of(context);
+    final fold = !detail && _longText;
     // Prototype `.post p`: 14 under the author row, 13 over what follows (R6).
-    final body = <Widget>[
-      if (hasText)
+    return <Widget>[
+      _openTarget(
         Padding(
           padding: const EdgeInsets.only(
             top: FlareSizes.spacing2md,
@@ -217,6 +203,7 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
             ),
           ),
         ),
+      ),
       if (fold)
         Semantics(
           expanded: _expanded,
@@ -238,6 +225,21 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
           ),
         ),
     ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FlareColors.of(context);
+    final moment = widget.moment;
+    final likes = moment.likes;
+    final comments = moment.comments;
+    final hasEngagement = likes.isNotEmpty || comments.isNotEmpty;
+    final detail = widget.presentation == FlareMomentPresentation.detail;
+    // The detail view is as flat as the feed: it sits on its modal's surface.
+    final inFeed =
+        widget.presentation == FlareMomentPresentation.feed || detail;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasText = moment.text?.isNotEmpty == true;
     final actions = _actionRow(colors, moment);
     return Container(
       decoration: detail
@@ -271,94 +273,56 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
         horizontal: FlareSizes.spacingLg + FlareSizes.spacing3xs,
         vertical: FlareSizes.spacingXl,
       ),
-      child: CallbackShortcuts(
-        bindings: {
-          if (_menuOpen)
-            const SingleActivator(LogicalKeyboardKey.escape): _closeMenu,
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            header,
-            // The options open under the ··· key.
-            if (_menuOpen)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FocusTraversalGroup(child: _options()),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _header(context, colors, hasText),
+          if (hasText) ..._body(context, colors, detail),
+          if (moment.images.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: hasText ? 0 : 13),
+              child: FlareImageGrid(
+                images: moment.images,
+                onOpen: widget.onOpenImage,
               ),
-            ...body,
-            if (moment.images.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.only(top: hasText ? 0 : 13),
-                child: FlareImageGrid(
-                  images: moment.images,
-                  onOpen: (i) => widget.onOpenImage?.call(i),
-                ),
-              ),
-            if (moment.location != null && moment.location!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: FlareSizes.spacingSm),
-                child: Opacity(
-                  opacity: 0.8,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        size: 13,
-                        color: colors.primaryText,
-                      ),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          moment.location!,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.primaryText,
-                          ),
+            ),
+          if (moment.location != null && moment.location!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: FlareSizes.spacingSm),
+              child: Opacity(
+                opacity: 0.8,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.location_on_outlined,
+                      size: 13,
+                      color: colors.primaryText,
+                    ),
+                    const SizedBox(width: 3),
+                    Flexible(
+                      child: Text(
+                        moment.location!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.primaryText,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ?actions,
-            if (hasEngagement || detail)
-              Padding(
-                padding: EdgeInsets.only(
-                  top: inFeed ? FlareSizes.spacingXs : FlareSizes.spacing2sm,
-                ),
-                child: _engagement(colors, likes, comments),
+            ),
+          ?actions,
+          if (hasEngagement || detail)
+            Padding(
+              padding: EdgeInsets.only(
+                top: inFeed ? FlareSizes.spacingXs : FlareSizes.spacing2sm,
               ),
-          ],
-        ),
+              child: _engagement(colors, likes, comments),
+            ),
+        ],
       ),
-    );
-  }
-
-  /// The ··· key: Ellipsis 20 in ink, at the end of the author row.
-  Widget _moreKey(FlareColors colors) => FlareIconControl(
-    focusNode: _more,
-    label: FlareStrings.of(context).momentActions,
-    expanded: _menuOpen,
-    onTap: () => setState(() => _menuOpen = !_menuOpen),
-    alignment: AlignmentDirectional.centerEnd,
-    child: FlareIcon(
-      'more',
-      size: FlareSizes.iconSizeMd,
-      color: _menuOpen ? colors.primary : colors.textPrimary,
-    ),
-  );
-
-  /// The moment's options behind the ··· key: Delete for the viewer's own
-  /// moment, Report for someone else's.
-  Widget _options() {
-    final onDelete = widget.onDelete, onReport = widget.onReport;
-    return FlareMomentActionPopover(
-      canDelete: widget.canDelete && onDelete != null,
-      canReport: widget.canReport && onReport != null,
-      onDelete: onDelete == null ? null : () => _run(onDelete),
-      onReport: onReport == null ? null : () => _run(onReport),
     );
   }
 
@@ -368,13 +332,17 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
     final onLike = widget.onLike, onComment = widget.onComment;
     if (onLike == null && onComment == null) return null;
     final s = FlareStrings.of(context);
+    Color ink(bool? liked) =>
+        liked == true ? colors.primaryText : colors.textSecondary;
     Widget key(
       IconData icon,
       String label,
       VoidCallback onTap, {
-      Color? tint,
+      bool? liked,
     }) => Semantics(
       button: true,
+      toggled: liked,
+      onTapHint: liked == true ? s.unlike : null,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
@@ -389,14 +357,14 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 18, color: tint ?? colors.textSecondary),
+                Icon(icon, size: 18, color: ink(liked)),
                 const SizedBox(width: 7),
                 Text(
                   label,
                   style: TextStyle(
                     fontSize: FlareSizes.fontSize2xl,
                     fontWeight: FontWeight.w500,
-                    color: colors.textSecondary,
+                    color: ink(liked),
                   ),
                 ),
               ],
@@ -414,13 +382,13 @@ class _FlareMomentCardState extends State<FlareMomentCard> {
         children: [
           if (onLike != null)
             key(
-              moment.likedBySelf ? Icons.favorite : Icons.favorite_border,
-              moment.likedBySelf ? s.unlike : s.like,
+              flareIconGlyph('heart'),
+              moment.likedBySelf ? s.momentLiked : s.like,
               onLike,
-              tint: moment.likedBySelf ? colors.errorText : null,
+              liked: moment.likedBySelf,
             ),
           if (onComment != null)
-            key(Icons.chat_bubble_outline, s.comment, onComment),
+            key(flareLauncherIcon('comment')!, s.comment, onComment),
         ],
       ),
     );

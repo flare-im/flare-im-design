@@ -122,8 +122,8 @@ class FlareImagePreview extends StatefulWidget {
           saved: state?.isSaved ?? false,
           downloadIssue: flareMediaIssueLabel(state, FlareStrings.of(ctx)),
           onClose: () => Navigator.of(ctx).maybePop(),
-          onDownload: onDownload,
-          onReveal: onReveal,
+          onDownload: state?.isUnavailable == true ? null : onDownload,
+          onReveal: state?.isUnavailable == true ? null : onReveal,
           imageBuilder: imageBuilder,
         );
     return showGeneralDialog(
@@ -479,6 +479,7 @@ class _FlareImagePreviewState extends State<FlareImagePreview> {
     return FlareIconButton(
       icon: icon,
       semanticLabel: label,
+      disabled: onTap == null,
       onPressed: onTap,
       tintColor: Colors.white,
       backgroundColor: Colors.white24,
@@ -575,8 +576,8 @@ class _FlareImageGalleryState extends State<_FlareImageGallery> {
     final index = _index;
     final image = widget.images[index];
     final picture = flarePictureSource(image, preferThumbnail: false);
-    final download = widget.onDownload;
-    final reveal = widget.onReveal;
+    final download = state?.isUnavailable == true ? null : widget.onDownload;
+    final reveal = state?.isUnavailable == true ? null : widget.onReveal;
     return FlareImagePreview(
       // A new image starts at normal size.
       key: ValueKey(index),

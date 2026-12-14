@@ -8,6 +8,7 @@ import '../models/rich_doc.dart';
 import '../models/url_safety.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_link_mismatch.dart';
 
 /// rich text — the RichDoc v2 document the core stores for a rich-text message
 /// ([docJson]), drawn as headings, paragraphs, quotes, code, lists
@@ -256,12 +257,40 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
   Widget _text(List<FlareRichRun> runs, TextStyle base, _Paint paint) {
     final span = TextSpan(
       style: base,
-      children: [for (final run in runs) _run(run, base, paint)],
+      children: [for (final run in runs) _run(run, runs, base, paint)],
     );
     return widget.selectable ? SelectableText.rich(span) : Text.rich(span);
   }
 
-  InlineSpan _run(FlareRichRun run, TextStyle base, _Paint paint) {
+  // A change of emphasis can split a single displayed address across runs.
+  void _openLink(String url, FlareRichRun run, List<FlareRichRun> runs) {
+    var start = runs.indexOf(run);
+    var end = start + 1;
+    while (start > 0 && runs[start - 1].link == run.link) {
+      start--;
+    }
+    while (end < runs.length && runs[end].link == run.link) {
+      end++;
+    }
+    final label = runs
+        .getRange(start, end)
+        .where((part) => _revealed || !part.has(FlareRichMark.spoiler))
+        .map((part) => part.text)
+        .join();
+    final mismatch = FlareLinkMismatch.check(url, [label]);
+    if (mismatch != null) {
+      mismatch.show(context);
+      return;
+    }
+    widget.onLinkTap?.call(url);
+  }
+
+  InlineSpan _run(
+    FlareRichRun run,
+    List<FlareRichRun> runs,
+    TextStyle base,
+    _Paint paint,
+  ) {
     final fontSize = base.fontSize ?? FlareSizes.fontSizeXl;
     if (run.has(FlareRichMark.spoiler) && !_revealed) {
       final reveal = TapGestureRecognizer()
@@ -315,7 +344,7 @@ class _FlareRichTextMessageState extends State<FlareRichTextMessage> {
       style = style.copyWith(color: paint.link);
       final url = safeExternalUrl(href);
       if (url != null && widget.onLinkTap != null) {
-        open = TapGestureRecognizer()..onTap = () => widget.onLinkTap!(url);
+        open = TapGestureRecognizer()..onTap = () => _openLink(url, run, runs);
         _recognizers.add(open);
       }
     }

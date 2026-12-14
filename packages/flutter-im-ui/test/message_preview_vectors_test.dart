@@ -107,6 +107,47 @@ void main() {
     expect(selfSent.messageId, 's7');
   });
 
+  test('quotes and jump announcements hide retained bodies after removal', () {
+    for (final words in [zh, flareStringsEnglish]) {
+      for (final (lifecycle, notice) in [
+        (
+          const FlareMessageLifecycle(
+            mutation: FlareMessageMutationState.recalled,
+          ),
+          words.systemEventMessageRecalled,
+        ),
+        (
+          const FlareMessageLifecycle(
+            mutation: FlareMessageMutationState.deleted,
+          ),
+          words.messageDeleted,
+        ),
+        (
+          const FlareMessageLifecycle(
+            ephemeral: FlareMessageEphemeralState.expired,
+          ),
+          words.messageExpired,
+        ),
+      ]) {
+        final original = FlareMessageData(
+          id: 'c7',
+          serverId: 's7',
+          senderId: 'ann',
+          senderName: 'Ann',
+          content: const FlareTextContent('old body'),
+          lifecycle: lifecycle,
+        );
+        final target = flareReplyTargetFor(original, words);
+        expect(target.summary, notice);
+        expect(target.messageId, 's7');
+        expect(
+          flareLocatedAnnouncement(original, words),
+          words.jumpedToMessage('Ann', notice),
+        );
+      }
+    }
+  });
+
   test('every case in the shared table is covered', () {
     expect(cases, isNotEmpty);
     expect(vectors['fallbackKey'], 'preview.message');

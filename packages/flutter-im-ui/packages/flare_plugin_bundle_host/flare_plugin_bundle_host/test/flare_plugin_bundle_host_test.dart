@@ -267,18 +267,12 @@ void main() {
     });
   });
 
-  testWidgets('host forwards page navigation and restores bundle visibility', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    String? channel;
+  ({List<String> channels, List<bool> visibility}) platformViews() {
+    final channels = <String>[];
     final visibility = <bool>[];
-    final navigator = GlobalKey<NavigatorState>();
     addTearDown(() {
-      debugDefaultTargetPlatformOverride = null;
       messenger.setMockMethodCallHandler(SystemChannels.platform_views, null);
-      final name = channel;
-      if (name != null) {
+      for (final name in channels) {
         messenger.setMockMethodCallHandler(MethodChannel(name), null);
       }
     });
@@ -287,8 +281,9 @@ void main() {
     ) async {
       if (call.method != 'create') return null;
       final id = (call.arguments as Map)['id'];
-      channel = '$flarePluginBundleViewType/view_$id';
-      messenger.setMockMethodCallHandler(MethodChannel(channel!), (call) async {
+      final channel = '$flarePluginBundleViewType/view_$id';
+      channels.add(channel);
+      messenger.setMockMethodCallHandler(MethodChannel(channel), (call) async {
         if (call.method == 'attach') return {'state': 'ready'};
         if (call.method == 'setVisible') {
           visibility.add(call.arguments['visible'] as bool);
@@ -297,6 +292,16 @@ void main() {
       });
       return 0;
     });
+    return (channels: channels, visibility: visibility);
+  }
+
+  testWidgets('host forwards page navigation and restores bundle visibility', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final (:channels, :visibility) = platformViews();
+    final navigator = GlobalKey<NavigatorState>();
     FlarePluginBundleNavigation? target;
     await tester.pumpWidget(
       MaterialApp(
@@ -326,7 +331,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(channel, isNotNull);
+    final channel = channels.single;
     final reply = await nativeCall('hostRequest', {
       'method': 'ui.navigate',
       'params': '{"pluginId":"acme.target","page":"acme.target.detail"}',
@@ -347,6 +352,111 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     debugDefaultTargetPlatformOverride = null;
   });
+
+  testWidgets(
+    'offline bundle waits to open and resumes the same page after reconnect',
+    (tester) async {
+      final (:channels, :visibility) = platformViews();
+      var reconnects = 0;
+      var closes = 0;
+      Future<void> show({required bool offline}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FlarePluginBundleHost(
+              request: const FlarePluginBundleOpenRequest(
+                pluginId: 'acme.source',
+                contributionId: 'acme.source.entry',
+              ),
+              title: 'Example',
+              offline: offline,
+              onReconnect: () => reconnects++,
+              onNavigate: (_) => fail('offline navigation'),
+              onFallback: (reason) => fail(reason),
+              onClose: (_) => closes++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(offline: true);
+      expect(find.text('Example'), findsOneWidget);
+      await tester.tap(find.text(const FlareStrings().connectionRetry));
+      await tester.pumpAndSettle();
+      expect(reconnects, 1);
+      expect(channels, isEmpty);
+      await show(offline: false);
+      final channel = channels.single;
+      expect(find.byType(AndroidView), findsOneWidget);
+      await show(offline: true);
+      expect(find.byKey(FlarePluginPage.offlineKey), findsOneWidget);
+      expect(find.byType(AndroidView), findsNothing);
+      expect(find.byType(AndroidView, skipOffstage: false), findsOneWidget);
+      expect(visibility, [false]);
+      const params = '{"page":"acme.target.detail","title":"Confirm?"}';
+      for (final method in ['ui.navigate', 'ui.confirm']) {
+        final reply = await nativeCall('hostRequest', {
+          'method': method,
+          'params': params,
+        }, channel: channel);
+        expect(reply, {'error': 'unavailable'});
+      }
+      expect(
+        await nativeCall('navigate', {'params': params}, channel: channel),
+        isFalse,
+      );
+      await show(offline: false);
+      expect(channels, [channel]);
+      expect(visibility, [false, true]);
+      expect(find.byType(AndroidView), findsOneWidget);
+      await show(offline: true);
+      await nativeCall('close', {}, channel: channel);
+      expect(closes, 1);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
+
+  testWidgets(
+    'offline bundle detail follows chat connectivity while open',
+    (tester) async {
+      final (:channels, :visibility) = platformViews();
+      final online = ValueNotifier(true);
+      addTearDown(online.dispose);
+      const anchor = ValueKey('card');
+      await tester.pumpWidget(
+        const MaterialApp(home: SizedBox.shrink(key: anchor)),
+      );
+      final result = FlarePluginBundleSheet.show(
+        tester.element(find.byKey(anchor)),
+        request: const FlarePluginBundleOpenRequest(
+          pluginId: 'acme.source',
+          contributionId: 'acme.source.card',
+          presentation: FlarePluginBundlePresentation.detail,
+        ),
+        title: 'Detail',
+        online: online,
+        onFallback: (reason) => fail(reason),
+      );
+      await tester.pumpAndSettle();
+      final channel = channels.single;
+      online.value = false;
+      await tester.pumpAndSettle();
+      expect(find.byType(AndroidView), findsNothing);
+      expect(
+        find.text(const FlareStrings().pluginViewAvailableOnline),
+        findsOneWidget,
+      );
+      online.value = true;
+      await tester.pumpAndSettle();
+      expect(find.byType(AndroidView), findsOneWidget);
+      expect(channels, [channel]);
+      expect(visibility, [false, true]);
+      await nativeCall('close', {}, channel: channel);
+      await tester.pumpAndSettle();
+      expect((await result).fellBack, isFalse);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
 
   group('engine bindings', () {
     test('refusal reasons come out of the SDK error text', () {

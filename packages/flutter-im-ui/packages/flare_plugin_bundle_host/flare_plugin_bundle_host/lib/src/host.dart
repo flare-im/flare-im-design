@@ -129,6 +129,8 @@ class FlarePluginBundleHost extends StatefulWidget {
     this.onOpenExternal,
     this.onHeightChange,
     this.showHeader = true,
+    this.offline = false,
+    this.onReconnect,
     this.gestureRecognizers,
   });
 
@@ -141,6 +143,10 @@ class FlarePluginBundleHost extends StatefulWidget {
   final Future<bool> Function(Uri url)? onOpenExternal;
   final ValueChanged<double>? onHeightChange;
   final bool showHeader;
+
+  /// Keep an open bundle suspended until the host reports a live connection.
+  final bool offline;
+  final VoidCallback? onReconnect;
 
   /// Gestures the page claims; by default all of them (it scrolls itself).
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
@@ -186,7 +192,9 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
     final routeVisible = ModalRoute.isCurrentOf(context) ?? true;
     if (routeVisible != _routeVisible) {
       _routeVisible = routeVisible;
-      unawaited(_call('setVisible', {'visible': routeVisible}));
+      if (!widget.offline) {
+        unawaited(_call('setVisible', {'visible': routeVisible}));
+      }
     }
     final dark = FlareColors.of(context).bgPrimary.computeLuminance() < 0.5;
     if (_themeRead && dark == _dark) return;
@@ -208,6 +216,9 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
       _finished = false;
     } else if (oldWidget.request.locale != widget.request.locale) {
       unawaited(_call('setLocale', {'locale': widget.request.locale}));
+    }
+    if (_routeVisible && oldWidget.offline != widget.offline) {
+      unawaited(_call('setVisible', {'visible': !widget.offline}));
     }
   }
 
@@ -251,7 +262,9 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
     _view?.setMethodCallHandler(null);
     _view = view;
     view.setMethodCallHandler(_onViewCall);
-    if (!_routeVisible) unawaited(_call('setVisible', {'visible': false}));
+    if (!_routeVisible || widget.offline) {
+      unawaited(_call('setVisible', {'visible': false}));
+    }
     unawaited(_attach(view));
   }
 
@@ -314,6 +327,7 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
         }
         return null;
       case 'navigate':
+        if (widget.offline) return false;
         final target = FlarePluginBundleNavigation.of(_decode(args['params']));
         return target != null && (widget.onNavigate?.call(target) ?? false);
       case 'close':
@@ -344,30 +358,32 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
     }
   }
 
+  String? _boundedText(Object? value, int limit) {
+    if (value is! String || value.trim().isEmpty) return null;
+    final runes = value.trim().runes;
+    return runes.length <= limit
+        ? value.trim()
+        : String.fromCharCodes(runes.take(limit));
+  }
+
   /// A request the engine handed the Android host to draw.
   Future<Map<String, Object?>> _hostRequest(
     String method,
     Map<String, Object?> params,
   ) async {
-    final strings = FlareStrings.of(context);
-    String? text(String key, int limit) {
-      final value = params[key];
-      if (value is! String || value.trim().isEmpty) return null;
-      final runes = value.trim().runes;
-      return runes.length <= limit
-          ? value.trim()
-          : String.fromCharCodes(runes.take(limit));
+    if (widget.offline && method != 'ui.close') {
+      return flarePluginBundleHostAnswer(error: 'unavailable');
     }
-
+    final strings = FlareStrings.of(context);
     switch (method) {
       case 'ui.setTitle':
-        final title = text('title', 64);
+        final title = _boundedText(params['title'], 64);
         if (title == null)
           return flarePluginBundleHostAnswer(error: 'unavailable');
         setState(() => _title = title);
         return flarePluginBundleHostAnswer();
       case 'ui.toast':
-        final message = text('message', 200);
+        final message = _boundedText(params['message'], 200);
         if (message == null)
           return flarePluginBundleHostAnswer(error: 'unavailable');
         FlareToast.show(
@@ -386,7 +402,9 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
           description: ask.message ?? '',
           confirmText: ask.confirmLabel,
         );
-        return flarePluginBundleHostAnswer(result: {'confirmed': confirmed});
+        return flarePluginBundleHostAnswer(
+          result: {'confirmed': confirmed && mounted && !widget.offline},
+        );
       case 'ui.openExternal':
         final url = flarePluginBundleExternalUrl(params['url']);
         if (url == null)
@@ -398,7 +416,9 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
           target: url.toString(),
           confirmText: strings.pluginBundleExternalOpen,
         );
-        if (!confirmed) return flarePluginBundleHostAnswer(error: 'cancelled');
+        if (!confirmed || !mounted || widget.offline) {
+          return flarePluginBundleHostAnswer(error: 'cancelled');
+        }
         final open = widget.onOpenExternal;
         var opened = false;
         try {
@@ -536,14 +556,21 @@ class _FlarePluginBundleHostState extends State<FlarePluginBundleHost>
   Widget build(BuildContext context) {
     final strings = FlareStrings.of(context);
     final colors = FlareColors.of(context);
-    final layer = _stateLayer(strings, colors);
+    final layer = widget.offline
+        ? FlarePluginPage.offlineState(context, onReconnect: widget.onReconnect)
+        : _stateLayer(strings, colors);
     final body = Stack(
       fit: StackFit.expand,
       children: [
-        KeyedSubtree(
-          key: ValueKey(widget.request.identity),
-          child: _platformView(),
-        ),
+        // Wait to create a cold view. Keep a live one offstage with focus
+        // excluded, so reconnect restores the same native page and draft.
+        if (!widget.offline || _view != null)
+          Visibility(
+            key: ValueKey(widget.request.identity),
+            visible: !widget.offline,
+            maintainState: true,
+            child: _platformView(),
+          ),
         ?layer,
       ],
     );

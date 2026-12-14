@@ -77,6 +77,50 @@ Future<FlareMessageListController> _pump(
 }
 
 void main() {
+  testWidgets('quote and controller recheck a loaded target before locating', (
+    tester,
+  ) async {
+    final controller = FlareMessageListController();
+    addTearDown(controller.dispose);
+    final unavailable = <String>[];
+    var allowed = true;
+    await tester.pumpWidget(
+      _host(
+        FlareMessageList(
+          messages: [
+            _message('original'),
+            const FlareMessageData(
+              id: 'reply',
+              senderId: 'ann',
+              senderName: 'Ann',
+              content: FlareTextContent('reply'),
+              replyTo: FlareReplyTarget(
+                messageId: 'original',
+                senderName: 'Ann',
+                summary: 'quoted text',
+              ),
+            ),
+          ],
+          currentUserId: 'me',
+          controller: controller,
+          canLocateMessage: (id) => allowed && id == 'original',
+          onLocateMessage: unavailable.add,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    allowed = false;
+    expect(controller.scrollToMessage('original'), isFalse);
+    await tester.tap(find.text('quoted text'));
+    await tester.pump();
+    expect(unavailable, ['original']);
+    expect(_marks(tester), isEmpty);
+    allowed = true;
+    await tester.tap(find.text('quoted text'));
+    await _untilMarked(tester);
+    expect(_marksRow(tester, 'message original'), isTrue);
+  });
+
   testWidgets('the row a jump landed on is marked, and fades out of it', (
     tester,
   ) async {

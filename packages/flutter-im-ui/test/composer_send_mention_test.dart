@@ -208,6 +208,55 @@ void main() {
       expect(editor.focusNode!.hasFocus, isTrue);
     });
 
+    testWidgets(
+      'a pick from the mention tool on a phone refocuses the editor',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final controller = await pumpComposer(tester);
+        await tester.tap(find.byIcon(Icons.alternate_email_outlined));
+        await tester.pumpAndSettle();
+        final editor = tester.widget<ExtendedTextField>(
+          find.byType(ExtendedTextField),
+        );
+        expect(editor.focusNode!.hasFocus, isFalse);
+        await tester.tap(find.text('Ann'));
+        await tester.pumpAndSettle();
+        expect(controller.text, '@Ann ');
+        expect(editor.focusNode!.hasFocus, isTrue);
+      },
+    );
+
+    testWidgets('choosing reply focuses the editor', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      Widget composer(FlareReplyTarget? reply) => _host(
+        FlareComposer(
+          controller: controller,
+          replyTo: reply,
+          onCancelReply: () {},
+          onSend: (_) => true,
+        ),
+      );
+      await tester.pumpWidget(composer(null));
+      final editor = tester.widget<ExtendedTextField>(
+        find.byType(ExtendedTextField),
+      );
+      expect(editor.focusNode!.hasFocus, isFalse);
+      await tester.pumpWidget(
+        composer(
+          const FlareReplyTarget(
+            senderName: 'Bob',
+            summary: 'hey',
+            messageId: 'm1',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(editor.focusNode!.hasFocus, isTrue);
+    });
+
     testWidgets('closing the picker leaves the "@"', (tester) async {
       final controller = await pumpComposer(tester);
       await _type(tester, '@');

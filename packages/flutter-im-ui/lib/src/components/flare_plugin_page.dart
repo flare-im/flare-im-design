@@ -28,6 +28,8 @@ import 'flare_status_banner.dart';
 import 'plugin_paging.dart';
 import 'flare_plugin_qr.dart';
 
+part 'flare_plugin_page_content.dart';
+
 /// Plugin page host — a full-screen page for a plugin's `page` contribution
 /// (red packet v5's wallet and its history, a list): the kit [FlareScreen]
 /// with the heading and back key, the select filters of its rows as
@@ -72,6 +74,7 @@ class FlarePluginPage extends StatefulWidget {
     this.onSurfaceHints,
     this.appearance,
     this.offline = false,
+    this.onReconnect,
     this.onDone,
     this.onTab,
     this.contentMaxWidth = FlareSizes.directoryContentMaxWidth,
@@ -152,6 +155,9 @@ class FlarePluginPage extends StatefulWidget {
   /// The host is offline: a warning banner under the header, the last view
   /// stays, every action is disabled (R8).
   final bool offline;
+
+  /// Request a connection attempt without retrying the last service action.
+  final VoidCallback? onReconnect;
 
   /// A result page's done key (R7): the host pops to the page that started
   /// the flow and refreshes it, or closes the page. Without it done is back.
@@ -277,6 +283,29 @@ class FlarePluginPage extends StatefulWidget {
   static const Key barKey = ValueKey('flare-plugin-page-bar');
   static const Key tabsKey = ValueKey('flare-plugin-page-tabs');
 
+  /// The service has no readable local view, or its content is a bundle.
+  static Widget offlineState(BuildContext context, {VoidCallback? onReconnect}) {
+    final strings = FlareStrings.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        child: FlareEmptyState(
+          key: offlineKey,
+          icon: 'cloud-off',
+          title: strings.presenceOffline,
+          description: strings.pluginViewAvailableOnline,
+          actions: [
+            if (onReconnect != null)
+              FlareButton(
+                label: strings.connectionRetry,
+                size: FlareControlSize.lg,
+                onPressed: onReconnect,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// The filter tabs of the input [inputId] (a test hook).
   static Key filterKey(String inputId) =>
       ValueKey('flare-plugin-page-filter:$inputId');
@@ -333,7 +362,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
       _scanRefresh = Timer.periodic(Duration(milliseconds: interval), (_) {
         if (!mounted ||
             !flarePluginMayRefresh(
-              visible: widget.visible && _routeVisible,
+              visible: !widget.offline && widget.visible && _routeVisible,
               foreground: _foreground,
               loading: widget.loading,
               refreshing: widget.refreshing,
@@ -353,7 +382,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
   Timer? _skeletonDelay;
   bool _skeleton = false;
   void _configureSkeleton() {
-    final first = widget.loading && widget.view == null;
+    final first = !widget.offline && widget.loading && widget.view == null;
     if (!first) {
       _skeletonDelay?.cancel();
       _skeletonDelay = null;
@@ -393,7 +422,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
           return;
         }
         if (!flarePluginMayRefresh(
-          visible: widget.visible && _routeVisible,
+          visible: !widget.offline && widget.visible && _routeVisible,
           foreground: _foreground,
           loading: widget.loading,
           refreshing: widget.refreshing,
@@ -444,6 +473,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
 
   void _publishSurface() {
     final qr =
+        !widget.offline &&
         widget.visible &&
         _foreground &&
         _routeVisible &&
@@ -485,7 +515,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
       // Visibility is read after the frame: an action that opened the next
       // page has covered this one by then.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted &&
+        if (mounted && !widget.offline &&
             flarePluginRefreshAfterAction(
               ok: ok,
               visible:
@@ -542,7 +572,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
 
   Future<void> _refresh() {
     final refresh = widget.onRefresh;
-    if (refresh == null) return Future.value();
+    if (widget.offline || refresh == null) return Future.value();
     _endPull();
     final pull = _pull = Completer<void>();
     refresh(FlarePluginRefreshReason.pull);
@@ -561,6 +591,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
   }
 
   bool get _filtersBusy =>
+      widget.offline ||
       widget.loading ||
       (widget.refreshing && !_automaticRefresh) ||
       widget.loadingMore;
@@ -575,11 +606,13 @@ class _FlarePluginPageState extends State<FlarePluginPage>
     );
   }
 
-  void _runAction(String actionId, FlarePluginActionPayload payload) =>
-      widget.onAction?.call(
-        actionId,
-        flarePluginPagePayload(widget.page, widget.view, payload),
-      );
+  void _runAction(String actionId, FlarePluginActionPayload payload) {
+    if (!mounted || _keysOff) return;
+    widget.onAction?.call(
+      actionId,
+      flarePluginPagePayload(widget.page, widget.view, payload),
+    );
+  }
 
   Widget _qr(FlarePluginPageViewModel view) {
     final raw = view.presentation?['props'];
@@ -629,12 +662,24 @@ class _FlarePluginPageState extends State<FlarePluginPage>
       error: widget.error,
     );
     final loaded = state == FlarePluginPageState.loaded ? view! : null;
+    if (widget.offline && loaded == null) {
+      return FlareScreen(
+        title: title,
+        onBack: widget.onBack,
+        scroll: false,
+        surface: FlareScreenSurface.surface,
+        child: FlarePluginPage.offlineState(context, onReconnect: widget.onReconnect),
+      );
+    }
     // §11: a red packet renderer draws the kit's red packet page.
     final redPacket = loaded != null && flareRedPacketPageDraws(loaded);
     final account =
         loaded != null &&
         !redPacket &&
         _appearance(loaded) == FlarePluginPageAppearance.account;
+    // Keep local form state, but do not expose balances or stale codes.
+    final hideContent = widget.offline &&
+        (account || redPacket || loaded?.presentation?['renderer'] == 'flare.qr');
     final inline = loaded == null || account || redPacket
         ? null
         : _inlineFormId(loaded);
@@ -757,7 +802,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
                   key: FlarePluginPage.tabsKey,
                   options: [for (final tab in tabs) tab.label],
                   selectedIndex: tabs.indexWhere((tab) => tab.selected),
-                  onSelect: (index) {
+                  onSelect: widget.offline ? null : (index) {
                     final page = flarePluginPageTabChoice(tabs, index);
                     if (page != null) widget.onTab?.call(page);
                   },
@@ -806,8 +851,8 @@ class _FlarePluginPageState extends State<FlarePluginPage>
               key: FlarePluginPage.refreshKey,
               icon: 'refresh',
               semanticLabel: strings.pluginPageRefresh,
-              disabled: widget.refreshing,
-              onPressed: widget.refreshing
+              disabled: widget.offline || widget.refreshing,
+              onPressed: widget.offline || widget.refreshing
                   ? null
                   : () => widget.onRefresh!(FlarePluginRefreshReason.key),
             ),
@@ -840,6 +885,14 @@ class _FlarePluginPageState extends State<FlarePluginPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.offline && !hideContent)
+              FlareStatusBanner(
+                key: FlarePluginPage.offlineKey,
+                text: strings.pluginViewOffline,
+                tone: FlareStatusTone.warning,
+                actionText: strings.connectionRetry,
+                onAction: widget.onReconnect,
+              ),
             // R1: a 2-high bar under the header while a refresh runs; the
             // body stays. A pull shows its own spinner instead.
             if (widget.refreshing &&
@@ -856,14 +909,24 @@ class _FlarePluginPageState extends State<FlarePluginPage>
                 children: [
                   Positioned.fill(
                     // R1: a touch page pulls; a pointer has the header key.
-                    child: canRefresh && !pointer
-                        ? RefreshIndicator.adaptive(
-                            onRefresh: _refresh,
-                            child: scroll,
-                          )
-                        : scroll,
+                    child: Visibility(
+                      visible: !hideContent,
+                      maintainState: true,
+                      child: canRefresh && !pointer
+                          ? RefreshIndicator.adaptive(
+                              notificationPredicate: (notification) =>
+                                  !widget.offline && defaultScrollNotificationPredicate(notification),
+                              onRefresh: _refresh,
+                              child: scroll,
+                            )
+                          : scroll,
+                    ),
                   ),
-                  if (pinnedDay != null)
+                  if (hideContent)
+                    Positioned.fill(
+                      child: FlarePluginPage.offlineState(context, onReconnect: widget.onReconnect),
+                    ),
+                  if (!hideContent && pinnedDay != null)
                     Positioned(
                       key: const ValueKey('flare-plugin-page-pinned-day'),
                       top: 0,
@@ -907,235 +970,7 @@ class _FlarePluginPageState extends State<FlarePluginPage>
     onPressed: widget.onRetry,
   );
 
-  Widget _loaded(
-    FlareColors colors,
-    FlareStrings strings,
-    FlarePluginPageViewModel view, {
-    required bool account,
-    bool redPacket = false,
-    required String? inline,
-    required bool pinBar,
-  }) {
-    final cursor = view.nextPageCursor;
-    final busy =
-        cursor != null && _cursor.busy(cursor, loadingMore: widget.loadingMore);
-    final pagingDisabled = busy || _filtersBusy || widget.onLoadMore == null;
-    final error = widget.error;
-    final actionError = widget.actionError;
-    final filters = flarePluginPageFilters(
-      view,
-      widget.filters,
-      strings.pluginViewAll,
-    );
-    final empty =
-        view.fields.isEmpty &&
-        view.blocks.isEmpty &&
-        view.actions.isEmpty &&
-        view.presentation == null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // R8: offline keeps the last view under a warning.
-        if (widget.offline) ...[
-          FlareStatusBanner(
-            key: FlarePluginPage.offlineKey,
-            text: strings.pluginViewOffline,
-            tone: FlareStatusTone.warning,
-          ),
-          const SizedBox(height: FlareSizes.spacingMd),
-        ],
-        // A refresh that failed keeps the shown view under the failure.
-        if (error != null && error.isNotEmpty) ...[
-          FlareStatusBanner(
-            key: FlarePluginPage.bannerKey,
-            text: error,
-            tone: FlareStatusTone.danger,
-            actionText: widget.onRefresh != null && !widget.refreshing
-                ? strings.retry
-                : null,
-            onAction: widget.refreshing || widget.onRefresh == null
-                ? null
-                : () => widget.onRefresh!(FlarePluginRefreshReason.key),
-          ),
-          const SizedBox(height: FlareSizes.spacingMd),
-        ],
-        // R8: an action failure, at the top, with a close key (the account
-        // layout and the red packet page draw their own).
-        if (!account &&
-            !redPacket &&
-            actionError != null &&
-            actionError.isNotEmpty &&
-            actionError != _dismissedError) ...[
-          FlareStatusBanner(
-            key: FlarePluginPage.actionErrorKey,
-            text: actionError,
-            tone: FlareStatusTone.danger,
-            dismissible: true,
-            onDismiss: () => setState(() => _dismissedError = actionError),
-          ),
-          const SizedBox(height: FlareSizes.spacingMd),
-        ],
-        for (final filter in filters) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: FlareSizes.spacingXs),
-            child: Text(
-              filter.input.label,
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: FlareSizes.fontSizeSm,
-              ),
-            ),
-          ),
-          Semantics(
-            container: true,
-            label: filter.input.label,
-            child: FlareFilterTabs(
-              key: FlarePluginPage.filterKey(filter.input.id),
-              options: [
-                for (final tab in filter.tabs)
-                  FlareFilterTabOption(
-                    value: tab.value ?? '',
-                    label: tab.label,
-                  ),
-              ],
-              selected: filter.selected ?? '',
-              enabled: !_filtersBusy,
-              onSelect: (key) => _choose(filter, key),
-            ),
-          ),
-          const SizedBox(height: FlareSizes.spacingXs),
-        ],
-        if (filters.isNotEmpty) const SizedBox(height: FlareSizes.spacingSm),
-        if (widget.providerName?.isNotEmpty == true)
-          Text(
-            strings.scanProvidedBy.replaceAll('{name}', widget.providerName!),
-          ),
-        if (view.presentation?['renderer'] == 'flare.qr') _qr(view),
-        if (empty)
-          FlareEmptyState(title: strings.pluginViewEmpty, icon: 'info')
-        else if (redPacket)
-          FlareRedPacketPage(
-            key: ValueKey(widget.page),
-            view: view,
-            busyActionId: widget.busyActionId,
-            refreshing: widget.refreshing,
-            error: widget.actionError,
-            formErrors: widget.formErrors,
-            settleToken: widget.settleToken,
-            members: widget.members,
-            memberCount: widget.memberCount,
-            membersLoading: widget.membersLoading,
-            membersError: widget.membersError,
-            membersRevision: widget.membersRevision,
-            onMemberSearch: widget.onMemberSearch,
-            onMembersRetry: widget.onMembersRetry,
-            resolveUser: widget.resolveUser,
-            viewerId: widget.viewerId,
-            onAction: widget.onAction == null || widget.offline
-                ? null
-                : _runAction,
-            onRefresh: widget.onRefresh == null
-                ? null
-                : () => widget.onRefresh!(FlarePluginRefreshReason.key),
-            onBack: widget.onBack,
-          )
-        else if (account)
-          FlareAccountView(
-            fileStates: widget.fileStates,
-            onFileAction: widget.onFileAction,
-            view: view,
-            busyActionId: widget.busyActionId,
-            error: widget.actionError,
-            formErrors: widget.formErrors,
-            members: widget.members,
-            membersLoading: widget.membersLoading,
-            membersRevision: widget.membersRevision,
-            membersError: widget.membersError,
-            onMemberSearch: widget.onMemberSearch,
-            onMembersRetry: widget.onMembersRetry,
-            settleToken: widget.settleToken,
-            offline: widget.offline,
-            resolveUser: widget.resolveUser,
-            viewerId: widget.viewerId,
-            onAction: widget.onAction == null ? null : _runAction,
-          )
-        else
-          FlarePluginView(
-            key: _viewKey,
-            onInteractionChanged: (active) => _interacting = active,
-            fileStates: widget.fileStates,
-            protectedMedia: widget.protectedMedia,
-            onProtectedMediaRead: widget.onProtectedMediaRead,
-            onFileAction: widget.onFileAction,
-            locationStates: widget.locationStates,
-            onLocationAction: widget.onLocationAction,
-            view: view,
-            embedded: true,
-            actionLayout: FlarePluginActionLayout.roles,
-            inlineFormActionId: inline,
-            pinBar: pinBar,
-            offline: widget.offline,
-            showError: false,
-            onDone: widget.onDone ?? widget.onBack,
-            // §5.8: an empty list under a chosen filter offers "all" again.
-            onClearFilters:
-                widget.onFilter == null ||
-                    _filtersBusy ||
-                    filters.every((filter) => filter.selected == null)
-                ? null
-                : () => widget.onFilter!({
-                    for (final MapEntry(:key, :value) in widget.filters.entries)
-                      if (!filters.any((filter) => filter.input.id == key))
-                        key: value,
-                  }),
-            resolveUser: widget.resolveUser,
-            viewerId: widget.viewerId,
-            busyActionId: widget.busyActionId,
-            error: widget.actionError,
-            formErrors: widget.formErrors,
-            members: widget.members,
-            membersLoading: widget.membersLoading,
-            membersRevision: widget.membersRevision,
-            membersError: widget.membersError,
-            onMemberSearch: widget.onMemberSearch,
-            onMembersRetry: widget.onMembersRetry,
-            settleToken: widget.settleToken,
-            resolveImage: widget.resolveImage,
-            onQrRefresh: widget.onQrRefresh,
-            onAction: widget.onAction == null ? null : _runAction,
-          ),
-        if (cursor != null) ...[
-          const SizedBox(height: FlareSizes.spacingMd),
-          FlareButton(
-            key: FlarePluginPage.loadMoreKey,
-            label: strings.pluginViewLoadMore,
-            variant: FlareButtonVariant.secondary,
-            size: FlareControlSize.md,
-            block: true,
-            loading: busy,
-            disabled: pagingDisabled,
-            onPressed: pagingDisabled ? null : () => _loadMore(cursor),
-          ),
-        ] else if (view.blocks.any(
-              (b) => b is FlarePluginRowsBlock && b.rows.isNotEmpty,
-            ) &&
-            widget.pagingToken > 0) ...[
-          // §5.8: the end of a paged list says so.
-          const SizedBox(height: FlareSizes.spacingMd),
-          Text(
-            strings.pluginViewEndOfList,
-            key: const ValueKey('flare-plugin-page-end'),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: FlareTextRoles.caption.fontSize,
-              color: colors.textTertiary,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  void _dismiss(String error) => setState(() => _dismissedError = error);
 }
 
 /// The refresh bar (R1, §7): 2 high, an indeterminate segment on a 1.2 s

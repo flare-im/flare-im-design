@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../primitives/flare_presence_dot.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
+import 'flare_media_image.dart';
 
 /// Presence state shown as a corner dot on [FlareAvatar].
 ///
@@ -35,7 +36,7 @@ class FlareAvatar extends StatelessWidget {
   /// Human name — source of the initials fallback.
   final String displayName;
 
-  /// Optional avatar image URL; when absent/empty, initials are shown.
+  /// Initials appear while the image loads or if it is missing or fails.
   final String? avatarUrl;
 
   /// Diameter in logical pixels. Defaults to the layout avatar token.
@@ -62,7 +63,7 @@ class FlareAvatar extends StatelessWidget {
     // list, chat header, message bubbles.
     final tint = seedTint(
       displayName.isNotEmpty ? displayName : userId,
-      FlareColors.of(context),
+      colors,
     );
     final avatar = Container(
       width: size,
@@ -72,24 +73,21 @@ class FlareAvatar extends StatelessWidget {
         // A group is a rounded square, a person a circle (no corner mark).
         shape: group ? BoxShape.rectangle : BoxShape.circle,
         borderRadius: group ? BorderRadius.circular(FlareSizes.radiusXl) : null,
-        image: hasImage
-            ? DecorationImage(
-                image: NetworkImage(avatarUrl!),
-                fit: BoxFit.cover,
-              )
-            : null,
       ),
-      alignment: Alignment.center,
-      child: hasImage
-          ? null
-          : Text(
-              _initials(displayName),
-              style: TextStyle(
-                color: tint.$2,
-                fontSize: size * 0.4,
-                fontWeight: FontWeight.w600,
-              ),
+      clipBehavior: hasImage ? Clip.antiAlias : Clip.none,
+      child: flareMediaImage(
+        avatarUrl,
+        placeholder: Center(
+          child: Text(
+            _initials(displayName),
+            style: TextStyle(
+              color: tint.$2,
+              fontSize: size * 0.4,
+              fontWeight: FontWeight.w600,
             ),
+          ),
+        ),
+      ),
     );
 
     // The square says "group" to the eye; this says it to a screen reader.

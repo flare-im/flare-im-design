@@ -18,6 +18,7 @@ import 'forward_record.dart';
 import 'markdown_preview.dart';
 import 'message_content.dart';
 import 'message_data.dart';
+import 'message_lifecycle.dart';
 
 /// The one-line summary of [content] in the host's words.
 ///
@@ -161,17 +162,20 @@ String _genericPreview(FlareGenericContent content, FlareStrings strings) {
   }
 }
 
-/// The reply target for [message]: who is quoted, the one-line summary of what
-/// they said, and the core id the quote block locates — the row's
-/// [FlareMessageData.serverId] when the core knows it by another id, its own id
-/// otherwise. [FlareReplyTarget.messageId] means the same thing here as on a
-/// quote that arrived from the core.
-///
-/// This is the one place a reply strip and a quote block get their words, so
-/// they read the same on all four platforms — and never as a blank line: a
-/// message that summarises as nothing shows [FlareStrings.previewMessage].
-/// The same summary is what an application sends as the core's
-/// `quotedTextPreview`.
+/// A lifecycle notice replaces both the stored quote and any remaining body.
+/// Hosts check this before decoding a snapshot from a loaded original.
+String? flareQuoteSourceNotice(
+  FlareMessageLifecycle? lifecycle,
+  FlareStrings strings,
+) => switch (lifecycle?.mutation) {
+  FlareMessageMutationState.recalled => strings.systemEventMessageRecalled,
+  FlareMessageMutationState.deleted => strings.messageDeleted,
+  _ =>
+    lifecycle?.ephemeral == FlareMessageEphemeralState.expired
+        ? strings.messageExpired
+        : null,
+};
+
 /// What a reply strip, a bubble's quote or a screen-reader announcement says about [content]: its
 /// summary, or the word for a message with nothing readable. Never blank, so none of those places is
 /// ever an empty line. Same name and same rule as the Compose kit's.
@@ -199,7 +203,7 @@ String flareLocatedAnnouncement(
   final sender = message.senderName.trim();
   return strings.jumpedToMessage(
     sender.isEmpty ? strings.previewMessage : sender,
-    flareMessageReplySummary(message.content, strings, locale: locale),
+    flareReplyTargetFor(message, strings, locale: locale).summary,
   );
 }
 
@@ -208,15 +212,12 @@ FlareReplyTarget flareReplyTargetFor(
   FlareStrings strings, {
   String? locale,
 }) {
-  final summary = flareMessagePreviewText(
-    message.content,
-    strings,
-    locale: locale,
-  ).trim();
   final coreId = message.serverId ?? '';
   return FlareReplyTarget(
     senderName: message.senderName,
-    summary: summary.isEmpty ? strings.previewMessage : summary,
+    summary:
+        flareQuoteSourceNotice(message.lifecycle, strings) ??
+        flareMessageReplySummary(message.content, strings, locale: locale),
     messageId: coreId.isEmpty ? message.id : coreId,
     senderId: message.senderId,
   );

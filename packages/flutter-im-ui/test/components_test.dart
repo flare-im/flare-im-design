@@ -19,6 +19,37 @@ void main() {
       expect(find.text('H'), findsOneWidget);
     });
 
+    testWidgets('shows cached photos and restores initials on load failure', (
+      tester,
+    ) async {
+      Widget avatar(String? url) => _host(
+        FlareAvatar(userId: 'u1', displayName: 'Henry Ford', avatarUrl: url),
+      );
+      await tester.pumpWidget(avatar(null));
+      final initials = tester.widget<Text>(find.text('H'));
+
+      // Flutter's widget test HTTP client rejects this uncached URL with 400.
+      await tester.pumpWidget(avatar('https://example.test/missing.png'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('H'), findsOneWidget);
+      expect(tester.widget<Text>(find.text('H')).style, initials.style);
+
+      const cached = NetworkImage('https://example.test/avatar.png');
+      final photo = await tester.runAsync(() => createTestImage());
+      imageCache.putIfAbsent(
+        cached,
+        () => OneFrameImageStreamCompleter(
+          Future.value(ImageInfo(image: photo!)),
+        ),
+      );
+      addTearDown(() => imageCache.evict(cached));
+      await tester.pumpWidget(avatar(cached.url));
+      await tester.pumpAndSettle();
+      expect(find.text('H'), findsNothing);
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+    });
+
     testWidgets('shows a presence dot when presence is set', (tester) async {
       await tester.pumpWidget(
         _host(

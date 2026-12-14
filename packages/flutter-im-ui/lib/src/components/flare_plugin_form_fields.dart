@@ -1,10 +1,13 @@
 part of 'flare_plugin_form.dart';
 
 extension _FlarePluginFormFields on FlarePluginFormState {
+  bool get _memberSearchBlocked =>
+      widget.offline && widget.onMemberSearch != null;
+
   Future<void> _pickMembers(FlarePluginInput input) async {
     // fill: the picker takes the sheet's height and brings its own header, so
     // the sheet's title is its accessible name only.
-    if (widget.busy) return;
+    if (widget.busy || _memberSearchBlocked) return;
     // Closing the sheet would hand focus back to a typed field and raise the
     // touch keyboard again.
     FocusManager.instance.primaryFocus?.unfocus();
@@ -37,8 +40,15 @@ extension _FlarePluginFormFields on FlarePluginFormState {
           title: input.label,
           loading: widget.membersLoading,
           error: widget.membersError,
-          onSearch: widget.onMemberSearch,
-          onRetry: widget.onMembersRetry,
+          // Keep server search mode so selections from earlier queries survive.
+          searchable: !_memberSearchBlocked,
+          onSearch: widget.onMemberSearch == null
+              ? null
+              : (query) {
+                  if (mounted && !widget.offline)
+                    widget.onMemberSearch?.call(query);
+                },
+          onRetry: widget.offline ? null : widget.onMembersRetry,
           onSelect: (chosen) {
             if (!mounted ||
                 revision != widget.membersRevision ||
@@ -168,7 +178,11 @@ extension _FlarePluginFormFields on FlarePluginFormState {
             removeLabel: strings.pluginFileRemove,
             previewLabel: file.preview ? strings.pluginFilePreview : null,
             previewLoading: file.previewLoading,
-            disabled: disabled || widget.onFileAction == null || policy == null,
+            disabled:
+                disabled ||
+                widget.offline ||
+                widget.onFileAction == null ||
+                policy == null,
             onChoose: () =>
                 _fileAction(input, FlarePluginFileActionKind.choose),
             onReplace: () =>
@@ -277,7 +291,10 @@ extension _FlarePluginFormFields on FlarePluginFormState {
                         ? strings.pluginLocationLocate
                         : strings.pluginLocationRelocate,
                     loading: locating,
-                    disabled: disabled || widget.onLocationAction == null,
+                    disabled:
+                        disabled ||
+                        widget.offline ||
+                        widget.onLocationAction == null,
                     onPressed: () => _locationAction(
                       input,
                       FlarePluginLocationActionKind.locate,
@@ -591,7 +608,7 @@ extension _FlarePluginFormFields on FlarePluginFormState {
                 variant: FlareButtonVariant.secondary,
                 size: FlareControlSize.sm,
                 label: input.placeholder ?? strings.select,
-                disabled: disabled,
+                disabled: disabled || _memberSearchBlocked,
                 onPressed: () => _pickMembers(input),
               ),
             ],
@@ -635,6 +652,7 @@ extension _FlarePluginFormFields on FlarePluginFormState {
                       final file = _fileState(input);
                       final ready =
                           !widget.busy &&
+                          !widget.offline &&
                           widget.onFileAction != null &&
                           input.file != null;
                       return FlareDocumentSlot(

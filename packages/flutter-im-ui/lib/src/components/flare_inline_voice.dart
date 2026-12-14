@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:video_player/video_player.dart';
 import '../models/directory_data.dart';
+import '../strings/flare_composer_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
@@ -27,10 +28,14 @@ class FlareInlineVoice extends StatefulWidget {
     required this.onKeyboard,
     required this.onSend,
     this.disabled = false,
+    this.sendBlocked = false,
   });
   final VoidCallback onKeyboard;
   final Future<bool> Function(String path, int durationMs) onSend;
   final bool disabled;
+
+  /// Block manual and time-limit sends while keeping the local recording.
+  final bool sendBlocked;
 
   /// The longest recording, in seconds (16 kHz mono PCM).
   static const int limitSeconds = 65;
@@ -56,6 +61,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
   static const _limitBytes = FlareInlineVoice.limitSeconds * 32000;
   int get _duration => (_bytes * 1000 ~/ 32000).clamp(0, _limitMs);
   bool get _tooShort => _paused && _duration < 250;
+  bool get _sendBlocked => widget.disabled || widget.sendBlocked;
   @override
   void initState() {
     super.initState();
@@ -296,7 +302,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     if (_busy ||
         _path == null ||
         _duration < 250 ||
-        widget.disabled ||
+        _sendBlocked ||
         _confirm != null) {
       return;
     }
@@ -308,6 +314,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     });
     try {
       await _player?.pause();
+      if (!mounted || _sendBlocked) return;
       if (!await widget.onSend(_path!, _duration))
         throw _VoiceError(strings.inlineVoiceComposerSendFailed);
       // The host owns an accepted source file; do not delete it during asynchronous upload.
@@ -327,6 +334,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     String label,
     VoidCallback? action, {
     bool accent = false,
+    String? disabledReason,
   }) => IconButton(
     tooltip: label,
     onPressed: action,
@@ -337,15 +345,48 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
       backgroundColor: Colors.transparent,
       foregroundColor: accent ? FlareColors.of(context).primary : null,
     ),
-    icon: Icon(icon),
+    icon: Semantics(hint: disabledReason, child: Icon(icon)),
   );
+
+  List<Widget> _notes(
+    FlareColors colors,
+    FlareStrings strings,
+    String? offline,
+  ) {
+    final note = _error ?? (_tooShort ? strings.voiceTooShort : null);
+    return [
+      if (note != null)
+        Text(
+          note,
+          style: TextStyle(
+            color: _error != null ? colors.errorText : colors.textSecondary,
+            fontSize: FlareSizes.fontSizeSm,
+          ),
+        ),
+      if (offline != null && (_error == null || _recording || _paused))
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            offline,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colors.warningText,
+              fontSize: FlareSizes.fontSizeSm,
+            ),
+          ),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final started = _recording || _paused;
     final confirm = _confirm;
-    final note = _error ?? (_tooShort ? strings.voiceTooShort : null);
+    final offline = widget.sendBlocked
+        ? FlareComposerStrings.of(context).voiceOffline
+        : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -443,20 +484,14 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
                       _button(
                         flareIconGlyph('send'),
                         strings.send,
-                        _busy || widget.disabled || _tooShort ? null : _send,
+                        _busy || _sendBlocked || _tooShort ? null : _send,
+                        disabledReason: offline,
                         accent: true,
                       ),
                   ],
                 ),
         ),
-        if (note != null)
-          Text(
-            note,
-            style: TextStyle(
-              color: _error != null ? colors.errorText : colors.textSecondary,
-              fontSize: 12,
-            ),
-          ),
+        ..._notes(colors, strings, offline),
       ],
     );
   }

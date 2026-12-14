@@ -3,12 +3,48 @@ part of 'flare_composer.dart';
 // The composer layout: tool keys, the input field, inline panels, the width
 // metrics and the status hint over the field.
 extension _FlareComposerLayout on FlareComposerState {
+  String? get _sendDisabledReason {
+    final hint = widget.statusHint?.trim() ?? '';
+    if (widget.disabled && hint.isNotEmpty) return hint;
+    return widget.sendBlocked ? FlareComposerStrings.of(context).offline : null;
+  }
+
+  List<Widget> _header(_Metrics m) {
+    final strings = FlareStrings.of(context);
+    // Voice replaces the field with its own recording-specific explanation.
+    final hint = _sendDisabledReason ?? widget.statusHint?.trim() ?? '';
+    return [
+      if (!_voiceMode && hint.isNotEmpty)
+        _ComposerStatusHint(text: hint, flush: !m.wide),
+      if (widget.editing)
+        FlareComposerReplyStrip(
+          key: const ValueKey('composer-edit-strip'),
+          label: strings.composerEditingMessage,
+          senderName: '',
+          summary: (widget.editPreview?.trim().isNotEmpty ?? false)
+              ? widget.editPreview!.trim()
+              : _controller.text.trim(),
+          cancelLabel: strings.composerCancelEdit,
+          onCancel: widget.onClearEdit,
+          flush: !m.wide,
+        )
+      else if (widget.replyTo case final reply?)
+        FlareComposerReplyStrip(
+          label: _replyLabel,
+          senderName: flareQuoteSenderText(reply, strings),
+          summary: reply.summary,
+          onCancel: widget.onCancelReply,
+          flush: !m.wide,
+        ),
+    ];
+  }
+
   Widget _tool(
     IconData icon,
     String label,
     VoidCallback? action, {
     bool active = false,
-    bool enabled = true,
+    String? disabledReason,
     bool compact = false,
     FocusNode? focusNode,
   }) {
@@ -16,10 +52,11 @@ extension _FlareComposerLayout on FlareComposerState {
     // On a desktop the key of the open panel takes the prototype's soft fill
     // behind a mute glyph (D3); a phone tints the glyph instead.
     final filled = active && compact;
+    final disabled = widget.disabled || disabledReason != null;
     return IconButton(
       focusNode: focusNode,
       tooltip: label,
-      onPressed: widget.disabled || !enabled ? null : action,
+      onPressed: disabled ? null : action,
       // A 20 glyph everywhere (C5); desktop only packs the keys denser.
       iconSize: FlareSizes.iconSizeMd,
       padding: EdgeInsets.zero,
@@ -39,13 +76,16 @@ extension _FlareComposerLayout on FlareComposerState {
         ),
         maximumSize: Size(compact ? 34 : 44, compact ? 36 : 44),
       ),
-      icon: Icon(
-        icon,
-        color: !enabled || widget.disabled
-            ? colors.textDisabled
-            : active && !compact
-            ? colors.primary
-            : colors.textSecondary,
+      icon: Semantics(
+        hint: disabledReason,
+        child: Icon(
+          icon,
+          color: disabled
+              ? colors.textDisabled
+              : active && !compact
+              ? colors.primary
+              : colors.textSecondary,
+        ),
       ),
     );
   }
@@ -94,6 +134,7 @@ extension _FlareComposerLayout on FlareComposerState {
           flareIconGlyph('image'),
           s.actionImage,
           _openImage,
+          disabledReason: _sendDisabledReason,
           compact: m.wide,
         ),
       if (_richTool)
@@ -110,6 +151,7 @@ extension _FlareComposerLayout on FlareComposerState {
           flareIconGlyph(_panel == _ComposerPanel.more ? 'close' : 'add'),
           s.composerMore,
           () => _onPlus(m),
+          disabledReason: _hasActionPanel ? null : _sendDisabledReason,
           active: m.wide && _panel == _ComposerPanel.more,
           compact: m.wide,
           focusNode: _moreTrigger,
@@ -120,6 +162,7 @@ extension _FlareComposerLayout on FlareComposerState {
             !widget.sendBlocked &&
             (_canSend || _controller.text.trim().isNotEmpty) &&
             (widget.onSend != null || widget.onSendRich != null),
+        disabledReason: _sendDisabledReason,
         busy: _sending,
         onTap: () {
           _focusNode.unfocus();
@@ -188,7 +231,9 @@ extension _FlareComposerLayout on FlareComposerState {
       (widget.enableMentions && _allowsTool('mention') ? 1 : 0);
 
   Widget _inputField(_Metrics m, FlareColors colors) {
-    final inline = _formatting.inlineStyles;
+    final inline = _effectiveRich
+        ? _formatting.inlineStyles
+        : const <RichComposerInlineStyle>{};
     return Padding(
       padding: m.text,
       child: Focus(

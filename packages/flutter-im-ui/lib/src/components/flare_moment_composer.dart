@@ -8,6 +8,8 @@ import 'flare_button.dart';
 import 'flare_icon.dart';
 import 'flare_icon_button.dart';
 import 'flare_input.dart';
+import 'flare_screen.dart';
+import 'flare_section_title.dart';
 import 'flare_status_banner.dart';
 import 'icon_control.dart';
 
@@ -19,10 +21,10 @@ enum FlareMomentComposerLayout { card, page }
 /// location / visibility rows. Post is disabled until there is text or at least
 /// one image. Spec: Moments/Composer (`FlareMomentComposer`).
 ///
-/// [FlareMomentComposerLayout.page] fills its box: the header stays on top,
-/// the field takes focus and grows from three to eight lines, and the rest
+/// [FlareMomentComposerLayout.page] keeps a back/title/post header on top,
+/// the field takes focus and grows from four to eight lines, and the rest
 /// scrolls. [submitError] (the host's publish failure) shows above the field
-/// with Retry. [images] replaces the built-in grid (a `FlareMediaUpload`
+/// with Retry. [imagesSlot] replaces the built-in grid (a `FlareMediaUpload`
 /// with per-file states). With [onLocationChanged] the location row edits in
 /// place: Enter or ✓ keeps it, Escape or ✕ leaves it; posting keeps an open
 /// edit first.
@@ -45,7 +47,7 @@ class FlareMomentComposer extends StatefulWidget {
     this.onRemoveImage,
     this.onPickLocation,
     this.onPickVisibility,
-    this.placeholder = '这一刻的想法…',
+    this.placeholder,
     this.cancelLabel = '取消',
     this.postLabel = '发表',
     this.locationLabel = '所在位置',
@@ -63,7 +65,9 @@ class FlareMomentComposer extends StatefulWidget {
   final void Function(int index)? onRemoveImage;
   final VoidCallback? onPickLocation;
   final VoidCallback? onPickVisibility;
-  final String placeholder;
+
+  /// Defaults to the localized prompt for a new moment.
+  final String? placeholder;
   final String cancelLabel;
   final String postLabel;
   final String locationLabel;
@@ -279,60 +283,101 @@ class _FlareMomentComposerState extends State<FlareMomentComposer> {
     );
   }
 
-  /// The editor of a page or a drawer: the header on top, the rest scrolls.
+  /// The publishing page uses the same back control, title and text action as
+  /// other secondary screens. Only the body scrolls when the keyboard opens.
   Widget _page(FlareColors colors, bool canPost) {
+    final strings = FlareStrings.of(context);
     final error = widget.submitError;
-    return Material(
-      color: colors.bgPrimary,
+    return FlareScreen(
+      title: strings.momentPublishTitle,
+      onBack: () {
+        if (!widget.busy) widget.onCancel?.call();
+      },
+      actions: [
+        FlareButton(
+          size: FlareControlSize.sm,
+          appearance: FlareButtonAppearance.text,
+          label: widget.postLabel,
+          disabled: !canPost,
+          onPressed: _submit,
+        ),
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _header(colors, canPost),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (error != null && error.isNotEmpty && !widget.busy)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        FlareSizes.spacingLg,
-                        FlareSizes.spacingMd,
-                        FlareSizes.spacingLg,
-                        0,
-                      ),
-                      child: FlareStatusBanner(
-                        text: error,
-                        tone: FlareStatusTone.danger,
-                        dot: false,
-                        actionText: _canPost
-                            ? FlareStrings.of(context).retry
-                            : null,
-                        onAction: _submit,
-                      ),
-                    ),
-                  TextField(
-                    controller: _controller,
-                    autofocus: true,
-                    enabled: !widget.busy,
-                    onChanged: (_) => setState(() {}),
-                    minLines: 3,
-                    maxLines: 8,
-                    keyboardType: TextInputType.multiline,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.55,
-                      color: colors.textPrimary,
-                    ),
-                    decoration: _textDecoration(colors),
-                  ),
-                  ?_images(colors),
-                  _rows(colors),
-                ],
+          if (error != null && error.isNotEmpty && !widget.busy)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                flarePageInset,
+                FlareSizes.spacingMd,
+                flarePageInset,
+                0,
+              ),
+              child: FlareStatusBanner(
+                text: error,
+                tone: FlareStatusTone.danger,
+                dot: false,
+                actionText: _canPost ? strings.retry : null,
+                onAction: _submit,
               ),
             ),
-          ),
+          _pageEditor(colors, strings),
+          ?_images(colors),
+          _rows(colors),
         ],
+      ),
+    );
+  }
+
+  Widget _pageEditor(FlareColors colors, FlareStrings strings) {
+    final shape = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(FlareSizes.radiusLg),
+      borderSide: BorderSide.none,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        flarePageInset,
+        flarePageInset + FlareSizes.spacingSm,
+        flarePageInset,
+        FlareSizes.spacingSm,
+      ),
+      child: Semantics(
+        label: strings.momentContentLabel,
+        child: TextField(
+          controller: _controller,
+          autofocus: true,
+          enabled: !widget.busy,
+          onChanged: (_) => setState(() {}),
+          minLines: 4,
+          maxLines: 8,
+          keyboardType: TextInputType.multiline,
+          style: TextStyle(
+            fontSize: FlareSizes.fontSizeXl,
+            height: 1.48,
+            color: colors.textPrimary,
+          ),
+          decoration: InputDecoration(
+            constraints: const BoxConstraints(minHeight: 104),
+            isDense: true,
+            filled: true,
+            fillColor: colors.bgTertiary,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 13,
+              vertical: FlareSizes.spacingSm,
+            ),
+            border: shape,
+            enabledBorder: shape,
+            disabledBorder: shape,
+            focusedBorder: shape.copyWith(
+              borderSide: BorderSide(
+                color: colors.borderSelected,
+                width: FlareSizes.componentFocusRingWidth,
+              ),
+            ),
+            hintText: widget.placeholder ?? strings.momentPublishPlaceholder,
+            hintStyle: TextStyle(color: colors.textSecondary),
+          ),
+        ),
       ),
     );
   }
@@ -348,7 +393,7 @@ class _FlareMomentComposerState extends State<FlareMomentComposer> {
     focusedBorder: UnderlineInputBorder(
       borderSide: BorderSide(color: colors.borderSelected, width: 2),
     ),
-    hintText: widget.placeholder,
+    hintText: widget.placeholder ?? FlareStrings.of(context).momentTextHint,
     hintStyle: TextStyle(color: colors.textTertiary, fontSize: 15),
   );
 

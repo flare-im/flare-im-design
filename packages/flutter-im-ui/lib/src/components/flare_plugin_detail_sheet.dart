@@ -36,6 +36,7 @@ class FlarePluginDetailSheet extends StatefulWidget {
     this.title,
     this.view,
     this.loading = false,
+    this.offline = false,
     this.error,
     this.resolveUser,
     this.viewerId,
@@ -54,6 +55,9 @@ class FlarePluginDetailSheet extends StatefulWidget {
   final String? title;
   final FlarePluginViewModel? view;
   final bool loading;
+
+  /// Keep the loaded detail and local drafts while its network actions wait.
+  final bool offline;
 
   /// Loading failed: the host's text, with a retry key.
   final String? error;
@@ -126,6 +130,7 @@ class _FlarePluginDetailSheetState extends State<FlarePluginDetailSheet> {
   }
 
   void _loadMore(String cursor) {
+    if (widget.offline) return;
     if (!_cursor.ask(cursor, loadingMore: widget.loadingMore)) return;
     setState(() {});
     widget.onLoadMore?.call(cursor);
@@ -176,6 +181,7 @@ class _FlarePluginDetailSheetState extends State<FlarePluginDetailSheet> {
               key: const ValueKey('flare-plugin-detail-retry'),
               label: strings.retry,
               variant: FlareButtonVariant.secondary,
+              disabled: widget.offline,
               onPressed: widget.onRetry,
             ),
           ],
@@ -185,6 +191,7 @@ class _FlarePluginDetailSheetState extends State<FlarePluginDetailSheet> {
       final detail = FlarePluginView(
         view: view!,
         embedded: true,
+        offline: widget.offline,
         resolveUser: widget.resolveUser,
         viewerId: widget.viewerId,
         busyActionId: widget.busyActionId,
@@ -212,7 +219,7 @@ class _FlarePluginDetailSheetState extends State<FlarePluginDetailSheet> {
               size: FlareControlSize.sm,
               block: true,
               loading: busy,
-              disabled: busy,
+              disabled: busy || widget.offline,
               onPressed: busy ? null : () => _loadMore(cursor),
             ),
           ],
@@ -229,7 +236,20 @@ class _FlarePluginDetailSheetState extends State<FlarePluginDetailSheet> {
           FlareSizes.spacingLg,
           FlareSizes.spacingXl,
         ),
-        child: SingleChildScrollView(child: body),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              body,
+              if (widget.offline)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(strings.pluginViewAvailableOnline),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

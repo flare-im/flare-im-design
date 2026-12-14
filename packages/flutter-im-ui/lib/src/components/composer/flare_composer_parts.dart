@@ -140,6 +140,7 @@ class FlareComposerSendButton extends StatelessWidget {
     this.onTap,
     this.compact = false,
     this.label,
+    this.disabledReason,
   });
 
   final bool active;
@@ -152,6 +153,9 @@ class FlareComposerSendButton extends StatelessWidget {
   /// The key's name when it is not plain "send" (saving an edit); the kit's
   /// "send" when null.
   final String? label;
+
+  /// Reason announced on the disabled send key alongside its usual name.
+  final String? disabledReason;
 
   @override
   Widget build(BuildContext context) {
@@ -177,22 +181,25 @@ class FlareComposerSendButton extends StatelessWidget {
         minimumSize: size,
         maximumSize: size,
       ),
-      icon: !busy
-          ? Icon(
-              flareIconGlyph('send'),
-              color: colors.primaryText.withValues(
-                alpha: active ? 1 : FlareOpacity.sendDisabled,
+      icon: Semantics(
+        hint: active && !busy ? null : disabledReason,
+        child: !busy
+            ? Icon(
+                flareIconGlyph('send'),
+                color: colors.primaryText.withValues(
+                  alpha: active ? 1 : FlareOpacity.sendDisabled,
+                ),
+              )
+            : reduceMotion
+            ? Icon(Icons.schedule_outlined, color: colors.primaryText)
+            : SizedBox.square(
+                dimension: glyph,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.primary,
+                ),
               ),
-            )
-          : reduceMotion
-          ? Icon(Icons.schedule_outlined, color: colors.primaryText)
-          : SizedBox.square(
-              dimension: glyph,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: colors.primary,
-              ),
-            ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/flare_tokens.dart';
+import 'flare_icon.dart';
 
 /// One storage category as the host measured it. [id] must be stable — it is
 /// echoed in every callback.
@@ -9,6 +10,8 @@ class FlareStorageCategory {
   const FlareStorageCategory({
     required this.id,
     required this.label,
+    this.icon = 'file',
+    this.detail,
     this.bytes,
     this.fileCount,
     this.clearable = false,
@@ -18,6 +21,11 @@ class FlareStorageCategory {
 
   final String id;
   final String label;
+  final String icon;
+
+  /// Scope or location for a category, even when its size is not measurable.
+  /// An informational row still counts as unmeasured in the overall total.
+  final String? detail;
 
   /// Bytes this category occupies. `null` (or any non-finite or negative
   /// number) means "not measured yet" — the row says so instead of printing
@@ -220,7 +228,10 @@ class FlareStorageUsage extends StatelessWidget {
     final colors = FlareColors.of(context);
     final totals = storageTotals(categories, totalBytes);
     final totalValue = _sizeText(totals.total);
-    final totalLabel = _totalIsFloor(totals)
+    final totalLabel =
+        _totalIsFloor(totals) && !categories.any((c) => _isKnownBytes(c.bytes))
+        ? unknownText
+        : _totalIsFloor(totals)
         ? '$atLeastText $totalValue'
         : totalValue;
     final freeLabel = formatBytes(deviceFreeBytes, locale);
@@ -443,6 +454,13 @@ class FlareStorageUsage extends StatelessWidget {
   }) {
     final share = storageShare(category.bytes, totals.total);
     final files = _fileCountLabel(category.fileCount);
+    final detail = category.detail?.trim() ?? '';
+    final summary = [
+      if (_isKnownBytes(category.bytes) || detail.isEmpty)
+        _sizeText(category.bytes),
+      if (files != null) files,
+      if (detail.isNotEmpty) detail,
+    ].join(' · ');
     final canClear = canClearStorage(category) && onClear != null;
     final error = category.error;
     return Column(
@@ -468,8 +486,8 @@ class FlareStorageUsage extends StatelessWidget {
                         color: colors.primary.withValues(alpha: 0.10),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.insert_drive_file_outlined,
+                      child: FlareIcon(
+                        category.icon,
                         size: 18,
                         color: colors.primaryText,
                       ),
@@ -490,9 +508,7 @@ class FlareStorageUsage extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            files == null
-                                ? _sizeText(category.bytes)
-                                : '${_sizeText(category.bytes)} · $files',
+                            summary,
                             style: TextStyle(
                               color: colors.textSecondary,
                               fontSize: FlareSizes.fontSizeSm,

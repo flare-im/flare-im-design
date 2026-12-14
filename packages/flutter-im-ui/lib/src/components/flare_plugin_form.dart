@@ -29,6 +29,7 @@ import 'flare_select.dart';
 import 'flare_status_banner.dart';
 
 part 'flare_plugin_form_fields.dart';
+part 'flare_plugin_form_submit.dart';
 
 /// The inputs of a plugin action (spec Form/PluginForm), put on the kit sheet
 /// by the host (or by [FlarePluginView] for a card action).
@@ -47,6 +48,7 @@ class FlarePluginForm extends StatefulWidget {
     this.submitLabel,
     this.embedded = false,
     this.busy = false,
+    this.offline = false,
     this.error,
     this.members = const [],
     this.membersLoading = false,
@@ -81,6 +83,9 @@ class FlarePluginForm extends StatefulWidget {
   /// Page composition: no sheet inset or cancel key; the submit fills the row.
   final bool embedded;
   final bool busy;
+
+  /// Keeps local edits and cancel available while online actions wait.
+  final bool offline;
 
   /// A failure line above the keys.
   final String? error;
@@ -197,7 +202,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
   }
 
   void _fileAction(FlarePluginInput input, FlarePluginFileActionKind action) {
-    if (widget.busy || !_visible.contains(input)) return;
+    if (widget.busy || widget.offline || !_visible.contains(input)) return;
     late FlarePluginFileAction event;
     setState(() => event = _advanceFile(input, action));
     widget.onFileAction?.call(event);
@@ -210,7 +215,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
   /// the host has no handler for that key): the action then goes out as
   /// itself.
   bool nativeInto(FlarePluginActionTarget? target) {
-    if (widget.busy) return false;
+    if (widget.busy || widget.offline) return false;
     final input = _visible
         .where(
           (candidate) => flarePluginNativeIntoKey(target, candidate) != null,
@@ -260,7 +265,8 @@ class FlarePluginFormState extends State<FlarePluginForm> {
         _draft[input.id] = null;
         _editedSinceErrors.add(input.id);
       });
-    } else if (widget.locationStates[input.id]?.locating == true) {
+    } else if (widget.offline ||
+        widget.locationStates[input.id]?.locating == true) {
       return;
     }
     widget.onLocationAction?.call(
@@ -347,6 +353,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
       }
     }
     if (!identical(old.members, widget.members) ||
+        old.offline != widget.offline ||
         old.membersLoading != widget.membersLoading ||
         old.membersRevision != widget.membersRevision ||
         old.membersError != widget.membersError) {
@@ -601,10 +608,16 @@ class FlarePluginFormState extends State<FlarePluginForm> {
       )
       .length;
 
+  bool get _submitDisabled =>
+      widget.busy ||
+      widget.offline ||
+      _filesPending ||
+      _noOptions ||
+      _photosMissing > 0;
+
   void _submit() {
     // Enter runs this too: hold back whatever holds the key back.
-    if (widget.busy || _filesPending || _noOptions || _photosMissing > 0)
-      return;
+    if (_submitDisabled) return;
     setState(() => _attempted = true);
     if (_visible.any(
       (input) => flarePluginCheckInput(input, _draft[input.id]) != null,
@@ -705,18 +718,6 @@ class FlarePluginFormState extends State<FlarePluginForm> {
               ],
             ],
           );
-          final uploads = _uploads;
-          final missing = _photosMissing;
-          final submitNote = _filesPending && uploads.total > 0
-              ? strings.pluginViewUploading
-                    .replaceAll('{done}', '${uploads.done}')
-                    .replaceAll('{total}', '${uploads.total}')
-              : missing > 0
-              ? (missing == 1
-                        ? strings.realnamePhotosNeededOne
-                        : strings.realnamePhotosNeeded)
-                    .replaceAll('{count}', '$missing')
-              : null;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -739,110 +740,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
                 ),
               ],
               const SizedBox(height: FlareSizes.spacingLg),
-              if (widget.embedded && widget.pinSubmit)
-                // R6: a phone page's form submits from a bar pinned to the
-                // bottom; the body keeps room for it.
-                OverlayPortal(
-                  controller: _pinned,
-                  overlayChildBuilder: (context) => Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: FlarePluginPinnedBar(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          FlareButton(
-                            key: const ValueKey('flare-plugin-form-submit'),
-                            label:
-                                widget.submitLabel ?? strings.pluginViewSubmit,
-                            size: FlareControlSize.lg,
-                            block: true,
-                            loading: widget.busy,
-                            disabled:
-                                widget.busy ||
-                                _filesPending ||
-                                _noOptions ||
-                                missing > 0,
-                            onPressed: _submit,
-                          ),
-                          if (submitNote != null)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: FlareSizes.spacingXs,
-                              ),
-                              child: Text(
-                                submitNote,
-                                key: const ValueKey(
-                                  'flare-plugin-form-submit-note',
-                                ),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: FlareTextRoles.caption.fontSize,
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  child: SizedBox(
-                    height:
-                        FlareSizes.controlHeightLg +
-                        FlareSizes.spacingMd * 2 +
-                        FlareSizes.spacingXl +
-                        MediaQuery.paddingOf(context).bottom,
-                  ),
-                )
-              else ...[
-                Row(
-                  children: [
-                    if (!widget.embedded) ...[
-                      Expanded(
-                        child: FlareButton(
-                          key: const ValueKey('flare-plugin-form-cancel'),
-                          label: strings.cancel,
-                          variant: FlareButtonVariant.secondary,
-                          disabled: widget.busy,
-                          onPressed: widget.onCancel,
-                        ),
-                      ),
-                      const SizedBox(width: FlareSizes.spacingMd),
-                    ],
-                    Expanded(
-                      child: FlareButton(
-                        key: const ValueKey('flare-plugin-form-submit'),
-                        label: widget.submitLabel ?? strings.pluginViewSubmit,
-                        loading: widget.busy,
-                        disabled:
-                            widget.busy ||
-                            _filesPending ||
-                            _noOptions ||
-                            missing > 0,
-                        onPressed: _submit,
-                      ),
-                    ),
-                  ],
-                ),
-                if (submitNote != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: FlareSizes.spacingXs),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        submitNote,
-                        key: const ValueKey('flare-plugin-form-submit-note'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: FlareTextRoles.caption.fontSize,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+              _submitControls(strings, colors),
             ],
           );
         },

@@ -29,6 +29,15 @@ extension _FlarePluginViewPlacements on FlarePluginViewState {
       (MediaQuery.maybeSizeOf(context)?.width ?? 0) >=
       FlareSizes.appShellCompactMinWidth;
 
+  bool _hasOnlineAction(FlarePluginBlock block) => switch (block) {
+    FlarePluginChoicesBlock() => block.action != null && !block.closed,
+    FlarePluginRowsBlock() => block.actions.isNotEmpty,
+    FlarePluginHeroBlock() => block.actions.isNotEmpty,
+    FlarePluginBannerBlock() => block.action != null,
+    FlarePluginQrBlock() => block.refreshOperation != null,
+    _ => false,
+  };
+
   Widget _offlineCaption(FlareStrings strings) => Padding(
     key: const ValueKey('flare-plugin-available-online'),
     padding: const EdgeInsets.only(top: FlareSizes.spacingXs),
@@ -360,7 +369,7 @@ extension _FlarePluginViewPlacements on FlarePluginViewState {
     BuildContext anchor,
     List<FlarePluginAction> actions,
   ) async {
-    if (_locked || widget.onAction == null) return;
+    if (_keysOff) return;
     final strings = FlareStrings.of(context);
     final box = anchor.findRenderObject();
     final picked = await FlareActionMenu.show(

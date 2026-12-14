@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flare_im_design/src/components/flare_storage_usage.dart';
 
@@ -24,6 +25,50 @@ void main() {
     busy: busy,
     error: error,
   );
+
+  testWidgets('protected rows describe scope without adding bytes or actions', (
+    tester,
+  ) async {
+    final cleared = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareStorageUsage(
+            onClear: cleared.add,
+            categories: [
+              category(bytes: mb),
+              const FlareStorageCategory(
+                id: 'downloads',
+                label: 'Downloads',
+                detail: 'Kept',
+                icon: 'folder',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Kept'), findsOneWidget);
+    expect(find.text('总计 至少 1.0 MB'), findsOneWidget);
+    expect(find.text('0 B'), findsNothing);
+    await tester.tap(find.text('清理'));
+    expect(cleared, ['images']);
+  });
+
+  testWidgets('all sizes unavailable gives an unknown total', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlareStorageUsage(
+            categories: [category(bytes: null, clearable: false)],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('总计 未知'), findsOneWidget);
+    expect(find.textContaining('0 B'), findsNothing);
+    expect(find.text('清理'), findsNothing);
+  });
 
   group('formatBytes', () {
     test('prints whole bytes below 1 KB, zero included', () {

@@ -71,6 +71,27 @@ class FlarePluginViewModel {
       );
 
   final bool available;
+
+  /// Preserve the readable card while stripping action bindings, even when
+  /// the host receives a live presentation for a forwarded preview.
+  FlarePluginViewModel readOnlyCopy() => available
+      ? FlarePluginViewModel(
+          available: true,
+          title: title,
+          fields: fields,
+          blocks: [
+            for (final block in blocks)
+              // A preview has no active expand key. Keep its text readable.
+              if (block is FlarePluginTextBlock)
+                FlarePluginTextBlock(text: block.text, style: block.style)
+              else
+                block,
+          ],
+          presentation: presentation,
+          unavailableReason: FlarePluginUnavailableReason.unboundCopy,
+        )
+      : this;
+
   final Map<String, Object?>? presentation;
   final String title;
   final List<FlarePluginField> fields;
@@ -92,7 +113,8 @@ class FlarePluginViewModel {
   /// The build floor an upgrade notice asks the host about
   /// ([FlarePluginUpgradeNotice]'s status): null when the view needs no
   /// update, 0 when the plugin named none.
-  int? get upgradeFloor => !available &&
+  int? get upgradeFloor =>
+      !available &&
           unavailableReason == FlarePluginUnavailableReason.upgradeRequired
       ? minBuild ?? 0
       : null;

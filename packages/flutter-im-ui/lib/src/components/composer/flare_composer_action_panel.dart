@@ -177,6 +177,7 @@ class FlareComposerActionPanel extends StatefulWidget {
     this.capabilities = const FlareComposerCapabilities(),
     this.crossAxisCount = 4,
     this.onAction,
+    this.disabledReason,
     this.formFactor = FlareComposerPanelFormFactor.mobile,
     this.rows,
     this.loading = false,
@@ -192,6 +193,9 @@ class FlareComposerActionPanel extends StatefulWidget {
   /// (default 3).
   final int? rows;
   final void Function(FlareComposerAction action)? onAction;
+
+  /// Temporarily disable all visible actions, preserving host restrictions.
+  final String? disabledReason;
 
   /// The plugin items are still on their way: one row of skeleton squares
   /// follows the other tiles until they arrive.
@@ -300,7 +304,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
     _seen
       ..clear()
       ..addAll(resolvedActions.map((action) => action.id));
-    final first = _paged
+    final first = _paged || widget.disabledReason != null
         ? null
         : resolvedActions
               .where((action) => action.enabled && !skeletons.contains(action))
@@ -484,14 +488,15 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
     FlareStrings strings, {
     required bool autofocus,
   }) {
-    final ringed = _keyboard && _focused == action.id;
-    return Semantics(
+    final enabled = action.enabled && widget.disabledReason == null;
+    final ringed = enabled && _keyboard && _focused == action.id;
+    final tile = Semantics(
       button: true,
-      enabled: action.enabled,
+      enabled: enabled,
       label: action.accessibilityLabel ?? action.resolveLabel(strings),
-      hint: action.enabled ? null : action.disabledReason,
+      hint: enabled ? null : action.disabledReason ?? widget.disabledReason,
       child: InkWell(
-        onTap: action.enabled ? () => widget.onAction?.call(action) : null,
+        onTap: enabled ? () => widget.onAction?.call(action) : null,
         autofocus: autofocus,
         focusColor: Colors.transparent,
         onFocusChange: (focused) {
@@ -531,15 +536,17 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
                   size: FlareSizes.componentActionTileSize,
                 ),
               ),
-              Text(
-                action.resolveLabel(strings),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.textPrimary,
-                  fontSize: FlareSizes.fontSizeMd,
-                  fontWeight: FontWeight.w500,
-                  height: 1.3,
+              ExcludeSemantics(
+                child: Text(
+                  action.resolveLabel(strings),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontSize: FlareSizes.fontSizeMd,
+                    fontWeight: FontWeight.w500,
+                    height: 1.3,
+                  ),
                 ),
               ),
             ],
@@ -547,6 +554,7 @@ class _FlareComposerActionPanelState extends State<FlareComposerActionPanel> {
         ),
       ),
     );
+    return Opacity(opacity: enabled ? 1 : FlareOpacity.disabled, child: tile);
   }
 }
 

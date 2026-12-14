@@ -20,6 +20,7 @@ class _MenuLauncherState extends State<_MenuLauncher>
   FocusNode get _trigger => widget.menu._triggerFocus ?? _focus;
 
   LocalHistoryEntry? _history;
+  OverlayEntry? _menuSemantics;
   bool _sliding = false;
   bool _byKeyboard = false;
   bool _focusVisible = false;
@@ -42,6 +43,7 @@ class _MenuLauncherState extends State<_MenuLauncher>
     final entry = _history;
     _history = null;
     entry?.remove();
+    _removeMenuSemantics();
     WidgetsBinding.instance.removeObserver(this);
     _focus.dispose();
     super.dispose();
@@ -66,7 +68,24 @@ class _MenuLauncherState extends State<_MenuLauncher>
     ModalRoute.of(context)?.addLocalHistoryEntry(_history!);
     WidgetsBinding.instance.addObserver(this);
     _portal.show();
+    // The barrier hides the trigger, which would normally be the portal's
+    // traversal parent. Give the same panel a parent above the barrier.
+    final entry = OverlayEntry(
+      builder: (_) => Semantics(
+        container: true,
+        traversalParentIdentifier: _portal,
+        child: const SizedBox.expand(),
+      ),
+    );
+    _menuSemantics = entry;
+    Overlay.of(context).insert(entry);
     setState(() {});
+  }
+
+  void _removeMenuSemantics() {
+    _menuSemantics?.remove();
+    _menuSemantics?.dispose();
+    _menuSemantics = null;
   }
 
   void _hide() {
@@ -75,6 +94,7 @@ class _MenuLauncherState extends State<_MenuLauncher>
     _sliding = false;
     WidgetsBinding.instance.removeObserver(this);
     _portal.hide();
+    _removeMenuSemantics();
     if (_sourceVisible && ModalRoute.isCurrentOf(context) != false) {
       _trigger.requestFocus();
     }
@@ -176,7 +196,7 @@ class _MenuLauncherState extends State<_MenuLauncher>
       textDirection: Directionality.of(context),
       rail: _rail,
     );
-    return Stack(
+    final stack = Stack(
       fit: StackFit.expand,
       children: [
         ModalBarrier(
@@ -202,6 +222,13 @@ class _MenuLauncherState extends State<_MenuLauncher>
           ),
         ),
       ],
+    );
+    return BlockSemantics(
+      child: Semantics(
+        container: true,
+        traversalChildIdentifier: _portal,
+        child: stack,
+      ),
     );
   }
 

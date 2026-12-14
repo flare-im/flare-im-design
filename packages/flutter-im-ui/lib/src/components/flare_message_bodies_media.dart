@@ -603,6 +603,7 @@ class FlareFileMessage extends StatelessWidget {
     required String progress,
     required String downloadLabel,
   }) {
+    if (downloadState?.isUnavailable == true) return null;
     if (downloading) {
       if (onDownload == null && onReveal == null) return null;
       // Not a control, but it keeps its place: a tap on the progress does not

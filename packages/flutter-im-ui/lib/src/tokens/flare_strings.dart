@@ -298,6 +298,9 @@ class FlareStrings {
     this.contactPickerSearch = '搜索',
     this.contactPickerEmpty = '没有联系人',
     this.contactPickerSelfSuffix = '（我）',
+    this.cardShareConfirm = '确认分享',
+    this.cardShareTo = '发送给',
+    this.cardShareReselect = '重新选择',
     // 插件卡片 v2、位置署名
     this.locationOsmAttribution = '© OpenStreetMap contributors',
     this.pluginViewSubmit = '提交',
@@ -535,6 +538,19 @@ class FlareStrings {
     this.searchViewMore = '查看更多',
     // en: Moment actions
     this.momentActions = '动态操作',
+    this.momentOptionsTitle = '动态选项',
+    this.momentPublishPlaceholder = '分享新鲜事…',
+    this.momentShare = '分享',
+    this.momentShareFailed = '暂时无法分享这条动态，请稍后重试。',
+    this.momentLiked = '已赞',
+    this.momentPublishTitle = '发表动态',
+    this.momentContentLabel = '动态内容',
+    this.momentsDisabledTitle = '圈子未开启',
+    this.momentsDisabledDescription = '此应用暂不提供动态。',
+    this.momentShowEntry = '显示圈子入口',
+    this.momentEntryShown = '已显示圈子入口',
+    this.momentEntryHidden = '已隐藏入口，圈子功能仍开启',
+    this.momentEntrySaveFailed = '无法保存圈子入口设置，请重试。',
     // en: Remove image
     this.removeImage = '移除图片',
     // 语音转文字 / 表情贴纸
@@ -1908,6 +1924,9 @@ class FlareStrings {
   final String contactPickerSearch;
   final String contactPickerEmpty;
   final String contactPickerSelfSuffix;
+  final String cardShareConfirm;
+  final String cardShareTo;
+  final String cardShareReselect;
 
   // 插件卡片 v2、位置署名
   /// OpenStreetMap's data credit (ODbL), drawn on its static maps; not translated.
@@ -2171,8 +2190,21 @@ class FlareStrings {
   final String searchViewMore;
 
   // en: Moment actions
-  /// The moment card's ··· control, which opens like / comment / delete.
+  /// The moment card's ··· control.
   final String momentActions;
+  final String momentOptionsTitle;
+  final String momentPublishPlaceholder;
+  final String momentShare;
+  final String momentShareFailed;
+  final String momentLiked;
+  final String momentPublishTitle;
+  final String momentContentLabel;
+  final String momentsDisabledTitle;
+  final String momentsDisabledDescription;
+  final String momentShowEntry;
+  final String momentEntryShown;
+  final String momentEntryHidden;
+  final String momentEntrySaveFailed;
 
   // en: Remove image
   /// The moment composer's control that removes one picked image.
@@ -3553,6 +3585,9 @@ class FlareStrings {
     String? contactPickerSearch,
     String? contactPickerEmpty,
     String? contactPickerSelfSuffix,
+    String? cardShareConfirm,
+    String? cardShareTo,
+    String? cardShareReselect,
     String? locationOsmAttribution,
     String? pluginViewSubmit,
     String? pluginViewCopyReference,
@@ -3778,6 +3813,19 @@ class FlareStrings {
     String? more,
     String? searchViewMore,
     String? momentActions,
+    String? momentOptionsTitle,
+    String? momentPublishPlaceholder,
+    String? momentShare,
+    String? momentShareFailed,
+    String? momentLiked,
+    String? momentPublishTitle,
+    String? momentContentLabel,
+    String? momentsDisabledTitle,
+    String? momentsDisabledDescription,
+    String? momentShowEntry,
+    String? momentEntryShown,
+    String? momentEntryHidden,
+    String? momentEntrySaveFailed,
     String? removeImage,
     String? hideTranscript,
     String? showTranscript,
@@ -4780,6 +4828,9 @@ class FlareStrings {
       contactPickerSearch: contactPickerSearch ?? this.contactPickerSearch,
       contactPickerEmpty: contactPickerEmpty ?? this.contactPickerEmpty,
       contactPickerSelfSuffix: contactPickerSelfSuffix ?? this.contactPickerSelfSuffix,
+      cardShareConfirm: cardShareConfirm ?? this.cardShareConfirm,
+      cardShareTo: cardShareTo ?? this.cardShareTo,
+      cardShareReselect: cardShareReselect ?? this.cardShareReselect,
       locationOsmAttribution: locationOsmAttribution ?? this.locationOsmAttribution,
       pluginViewSubmit: pluginViewSubmit ?? this.pluginViewSubmit,
       pluginViewCopyReference: pluginViewCopyReference ?? this.pluginViewCopyReference,
@@ -5005,6 +5056,19 @@ class FlareStrings {
       more: more ?? this.more,
       searchViewMore: searchViewMore ?? this.searchViewMore,
       momentActions: momentActions ?? this.momentActions,
+      momentOptionsTitle: momentOptionsTitle ?? this.momentOptionsTitle,
+      momentPublishPlaceholder: momentPublishPlaceholder ?? this.momentPublishPlaceholder,
+      momentShare: momentShare ?? this.momentShare,
+      momentShareFailed: momentShareFailed ?? this.momentShareFailed,
+      momentLiked: momentLiked ?? this.momentLiked,
+      momentPublishTitle: momentPublishTitle ?? this.momentPublishTitle,
+      momentContentLabel: momentContentLabel ?? this.momentContentLabel,
+      momentsDisabledTitle: momentsDisabledTitle ?? this.momentsDisabledTitle,
+      momentsDisabledDescription: momentsDisabledDescription ?? this.momentsDisabledDescription,
+      momentShowEntry: momentShowEntry ?? this.momentShowEntry,
+      momentEntryShown: momentEntryShown ?? this.momentEntryShown,
+      momentEntryHidden: momentEntryHidden ?? this.momentEntryHidden,
+      momentEntrySaveFailed: momentEntrySaveFailed ?? this.momentEntrySaveFailed,
       removeImage: removeImage ?? this.removeImage,
       hideTranscript: hideTranscript ?? this.hideTranscript,
       showTranscript: showTranscript ?? this.showTranscript,

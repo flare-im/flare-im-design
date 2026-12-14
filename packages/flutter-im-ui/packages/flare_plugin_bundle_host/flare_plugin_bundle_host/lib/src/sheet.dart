@@ -1,4 +1,5 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 
 import 'host.dart';
@@ -36,6 +37,7 @@ abstract final class FlarePluginBundleSheet {
     required FlarePluginBundleOpenRequest request,
     required String title,
     required ValueChanged<String> onFallback,
+    ValueListenable<bool>? online,
     bool Function(FlarePluginBundleNavigation target)? onNavigate,
   }) async {
     final height = ValueNotifier<double>(initialHeight);
@@ -45,13 +47,14 @@ abstract final class FlarePluginBundleSheet {
       await FlareBottomSheet.show<void>(
         context,
         title: title,
-        builder: (sheet) => ValueListenableBuilder<double>(
-          valueListenable: height,
-          builder: (_, value, _) => SizedBox(
-            height: value,
+        builder: (sheet) => ListenableBuilder(
+          listenable: Listenable.merge([height, online]),
+          builder: (_, _) => SizedBox(
+            height: height.value,
             child: FlarePluginBundleHost(
               request: request,
               title: title,
+              offline: online?.value == false,
               onNavigate: onNavigate,
               onHeightChange: (next) => height.value = heightOf(next),
               onFallback: (reason) {

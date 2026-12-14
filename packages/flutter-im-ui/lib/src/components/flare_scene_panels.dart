@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
@@ -411,7 +412,8 @@ class FlareDangerConfirm extends StatelessWidget {
   /// when given, has succeeded; false when cancelled or dismissed. While
   /// [action] runs the confirmation shows busy and nothing closes it — not the
   /// scrim, a drag, Escape nor back; a failure keeps it open with the error so
-  /// the user can retry or cancel.
+  /// the user can retry or cancel. A live [blockedReason] disables confirmation
+  /// and explains why, leaving cancel available.
   static Future<bool> show(
     BuildContext context, {
     required String title,
@@ -419,6 +421,7 @@ class FlareDangerConfirm extends StatelessWidget {
     String target = '',
     String? confirmText,
     String? cancelText,
+    ValueListenable<String?>? blockedReason,
     Future<void> Function()? action,
   }) async {
     final busy = ValueNotifier<bool>(false);
@@ -434,6 +437,7 @@ class FlareDangerConfirm extends StatelessWidget {
           target: target,
           confirmText: confirmText,
           cancelText: cancelText,
+          blockedReason: blockedReason,
           action: action,
         ),
       );
@@ -463,7 +467,7 @@ class FlareDangerConfirm extends StatelessWidget {
       size: FlareControlSize.lg,
       block: true,
       loading: busy,
-      disabled: busy,
+      disabled: busy || onConfirm == null,
       onPressed: onConfirm,
     );
     // Thumb-reachable full-width keys on the phone form factor, danger last;
@@ -555,11 +559,13 @@ class _FlareDangerConfirmPresenter extends StatefulWidget {
     required this.target,
     required this.confirmText,
     required this.cancelText,
+    this.blockedReason,
     this.action,
   });
   final ValueNotifier<bool> busy;
   final String title, description, target;
   final String? confirmText, cancelText;
+  final ValueListenable<String?>? blockedReason;
   final Future<void> Function()? action;
 
   @override
@@ -578,6 +584,7 @@ class _FlareDangerConfirmPresenterState
   }
 
   Future<void> _confirm() async {
+    if (widget.blockedReason?.value != null) return;
     final action = widget.action;
     if (action == null) {
       Navigator.of(context).pop(true);
@@ -603,15 +610,24 @@ class _FlareDangerConfirmPresenterState
   }
 
   @override
-  Widget build(BuildContext context) => FlareDangerConfirm(
+  Widget build(BuildContext context) {
+    final reason = widget.blockedReason;
+    if (reason == null) return _dialog(null);
+    return ValueListenableBuilder<String?>(
+      valueListenable: reason,
+      builder: (_, text, _) => _dialog(text),
+    );
+  }
+
+  Widget _dialog(String? blockedReason) => FlareDangerConfirm(
     title: widget.title,
     description: widget.description,
     target: widget.target,
     confirmText: widget.confirmText,
     cancelText: widget.cancelText,
     busy: _busy,
-    error: _error,
-    onConfirm: _confirm,
+    error: blockedReason ?? _error,
+    onConfirm: blockedReason == null ? _confirm : null,
     onCancel: () => Navigator.of(context).pop(false),
   );
 }

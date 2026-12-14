@@ -152,13 +152,10 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     );
   }
 
+  bool _canLocate(String id) => widget.canLocateMessage?.call(id) ?? true;
+
   void _locate(String id) {
-    final index = _locatable[id];
-    if (index == null) {
-      widget.onLocateMessage?.call(id);
-    } else {
-      _scrollToRow(index);
-    }
+    if (!_handle.scrollToMessage(id)) widget.onLocateMessage?.call(id);
   }
 
   /// Brings a loaded row into view. Rows are built lazily, so a row outside
@@ -166,9 +163,11 @@ extension _FlareMessageListScroll on _FlareMessageListState {
   /// estimated from the heights of the rows that are built.
   Future<void> _scrollToRow(int index) async {
     if (index >= widget.messages.length) return;
+    _awaitingInitialLatest = false;
     final id = widget.messages[index].id;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     for (var attempt = 0; attempt < 12 && mounted; attempt++) {
+      if (attempt > 0 && !_canLocate(id)) return;
       final row = _rowKeys[id]?.currentContext;
       if (row != null) {
         _markLocated(id);
@@ -244,6 +243,57 @@ extension _FlareMessageListScroll on _FlareMessageListState {
     _followTail = true;
     _browseTailId = null;
     _correctPixels(0);
+  }
+
+  bool get _initialSyncPending =>
+      widget.followInitialSync &&
+      widget.unreadFromId == null &&
+      (widget.hasNewer || widget.messages.isEmpty);
+
+  void _updatePosition(FlareMessageList oldWidget, Set<String> surviving) {
+    // The cached segment and its repair belong to one open. A newer page
+    // requested by a reader follows the ordinary history path below.
+    if (!widget.followInitialSync || widget.unreadFromId != null) {
+      _awaitingInitialLatest = false;
+    }
+    if (_awaitingInitialLatest) {
+      _awaitingInitialLatest = _initialSyncPending;
+      _detachedSinceRows = widget.hasNewer;
+      _showNewest();
+      return;
+    }
+    if (oldWidget.messages == widget.messages) return;
+    final wasDetached = _detachedSinceRows;
+    _detachedSinceRows = widget.hasNewer;
+    final appended = _FlareMessageListState._appendedCount(
+      oldWidget.messages,
+      widget.messages,
+    );
+    final ownNewest =
+        appended > 0 && widget.messages.last.senderId == widget.currentUserId;
+    if (flareMessageListNewerPage(
+      [for (final m in oldWidget.messages) m.id],
+      [for (final m in widget.messages) m.id],
+      wasDetached: wasDetached,
+    )) {
+      // A newer page read into a detached window grows under the reader,
+      // who stays on the rows they are reading even when it ends in one of
+      // their own messages; what arrives later is counted from its last row.
+      _keepReaderInPlace(surviving);
+      _followTail = false;
+      _browseTailId = widget.messages.last.id;
+    } else if (oldWidget.messages.isEmpty || _followTail || ownNewest) {
+      // A message of the reader's own takes them to the newest row: the
+      // reader arriving there.
+      if (ownNewest) _tellBottom(_bottom.wentToLatest());
+      _showNewest();
+      if (widget.hasNewer) {
+        _followTail = false;
+        _browseTailId = widget.messages.lastOrNull?.id;
+      }
+    } else {
+      _keepReaderInPlace(surviving);
+    }
   }
 
   /// A reader who scrolled up keeps the top row in view where it is: it becomes

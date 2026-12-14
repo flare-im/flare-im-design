@@ -16,7 +16,10 @@ extension _FlareComposerPanels on FlareComposerState {
       panel == _ComposerPanel.emoji
       ? FlareEmojiStickerPicker(
           onInsertEmoji: _insertEmoji,
-          onSendSticker: widget.onSendSticker,
+          onSendSticker: widget.disabled || widget.onSendSticker == null
+              ? null
+              : _sendSticker,
+          stickerDisabledReason: _sendDisabledReason,
           recentEmoji: _recentEmoji,
           onClose: () {
             dismissPanel();
@@ -25,6 +28,7 @@ extension _FlareComposerPanels on FlareComposerState {
         )
       : FlareComposerActionPanel(
           actions: _resolvedActions,
+          disabledReason: _sendDisabledReason,
           onAction: _activatePanelAction,
           loading: widget.actionPanelLoading,
           formFactor: mobile
@@ -58,6 +62,7 @@ extension _FlareComposerPanels on FlareComposerState {
     final scopes = flareOverlayScopes(context);
     final strings = FlareStrings.of(context);
     final emoji = panel == _ComposerPanel.emoji;
+    _popoverTop = anchor?.top;
     _setState(() {
       _closeTransientPanels();
       _panel = panel;
@@ -68,15 +73,23 @@ extension _FlareComposerPanels on FlareComposerState {
       builder: (routeContext) {
         _popoverRoute = ModalRoute.of(routeContext);
         return scopes(
-          _ComposerPopover(
-            width: emoji
-                ? FlareSizes.componentEmojiPanelWidth
-                : FlareSizes.componentComposerPanelWidth,
-            label: emoji ? strings.composerEmoji : strings.composerMore,
-            child: ValueListenableBuilder<int>(
-              valueListenable: _popoverRevision,
-              builder: (_, _, _) => _panelBody(panel, mobile: false),
-            ),
+          ValueListenableBuilder<int>(
+            valueListenable: _popoverRevision,
+            builder: (_, _, _) {
+              // The route keeps its opening anchor. Leave room if a new
+              // status line raises the composer while this panel is open.
+              final rise = (anchor?.top ?? 0) - (_popoverTop ?? 0);
+              return Padding(
+                padding: EdgeInsets.only(bottom: rise > 0 ? rise : 0),
+                child: _ComposerPopover(
+                  width: emoji
+                      ? FlareSizes.componentEmojiPanelWidth
+                      : FlareSizes.componentComposerPanelWidth,
+                  label: emoji ? strings.composerEmoji : strings.composerMore,
+                  child: _panelBody(panel, mobile: false),
+                ),
+              );
+            },
           ),
         );
       },
@@ -132,8 +145,19 @@ extension _FlareComposerPanels on FlareComposerState {
   void _refreshPopover() {
     if (_popoverRoute == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _popoverRevision.value++;
+      if (!mounted || _popoverRoute == null || _panel == null) return;
+      final trigger = _triggerOf(_panel!);
+      if (trigger.context != null) {
+        _popoverTop = _aboveComposer(trigger.rect).top;
+      }
+      _popoverRevision.value++;
     });
+  }
+
+  void _sendSticker(String packageId, String stickerId) {
+    // A popover can still hold the callback from the previous frame.
+    if (!mounted || widget.disabled || widget.sendBlocked) return;
+    widget.onSendSticker?.call(packageId, stickerId);
   }
 
   void _insertEmoji(String key) {

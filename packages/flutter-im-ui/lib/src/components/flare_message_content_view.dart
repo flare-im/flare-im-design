@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'action_icon.dart';
+import 'flare_link_mismatch.dart';
 import 'flare_media_controller.dart';
 import 'flare_message_bodies.dart';
 import 'flare_image_group_message.dart';
@@ -18,6 +19,7 @@ import '../models/message_data.dart';
 import '../models/message_preview.dart' show flareNotificationText;
 import '../models/message_surface.dart';
 import '../models/url_safety.dart';
+import '../tokens/flare_app_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_icon.dart';
@@ -233,9 +235,10 @@ class FlareMessageContentView extends StatelessWidget {
 
     final custom = FlareContentScope.builderFor(context, content.type);
     if (custom != null) {
+      final child = custom(context, content, ctx);
       return IgnorePointer(
-        ignoring: selectionMode,
-        child: custom(context, content, ctx),
+        ignoring: selectionMode || previewMode,
+        child: previewMode ? ExcludeFocus(child: child) : child,
       );
     }
 
@@ -331,9 +334,31 @@ class FlareMessageContentView extends StatelessWidget {
     if (url != null) onOpenLink?.call(url);
   }
 
-  VoidCallback? _openerFor(String raw) {
-    if (onOpenLink == null || safeExternalUrl(raw) == null) return null;
-    return () => _openLink(raw);
+  Widget _linkCard(BuildContext context, FlareLinkCardContent card) {
+    final url = safeExternalUrl(card.url);
+    // Only the site label claims a source; a title or description is free
+    // text ("Node.js", "README.md") and the card shows the real host anyway.
+    final mismatch = url == null
+        ? null
+        : FlareLinkMismatch.check(url, [card.siteName]);
+    VoidCallback? open = onLocate;
+    if (open == null && url != null) {
+      if (onMediaAction != null) {
+        open = () => onMediaAction!(card);
+      } else if (onOpenLink != null) {
+        open = () => onOpenLink!(url);
+      }
+      if (open != null && mismatch != null) open = () => mismatch.show(context);
+    }
+    return FlareLinkCardMessage(
+      title: card.title,
+      description: card.description,
+      thumb: card.imageUrl,
+      domain: mismatch == null
+          ? (url == null ? '' : Uri.parse(url).host)
+          : FlareAppStrings.of(context).chatLinkSourceWarning,
+      onOpen: open,
+    );
   }
 
   /// A media body while its upload runs: drawn like the finished one (a
@@ -534,14 +559,7 @@ class FlareMessageContentView extends StatelessWidget {
             action(c) == null ? null : (_) => onMediaAction!(c),
         },
       ),
-      FlareLinkCardContent c => FlareLinkCardMessage(
-        title: c.title,
-        description: c.description,
-        thumb: c.imageUrl,
-        domain: c.url,
-        // A link card is a link: the same intent as a link in a text body.
-        onOpen: onLocate ?? action(c) ?? _openerFor(c.url),
-      ),
+      FlareLinkCardContent c => _linkCard(context, c),
       FlarePollContent c => FlareVoteMessage(
         title: c.title,
         options: c.options.map((text) => FlareVoteOption(text)).toList(),

@@ -288,6 +288,67 @@ void main() {
       },
     );
 
+    Future<void> syncPage(
+      WidgetTester tester,
+      int last, {
+      required bool attached,
+      FlareMessageListController? controller,
+      VoidCallback? onLoadNewer,
+    }) async {
+      await tester.pumpWidget(
+        host(
+          FlareMessageList(
+            messages: rows(1, last),
+            currentUserId: 'me',
+            controller: controller,
+            followInitialSync: true,
+            hasNewer: !attached,
+            onLoadNewer: onLoadNewer,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final first in [0, 12]) {
+      testWidgets('initial sync follows the latest from $first cached rows', (
+        tester,
+      ) async {
+        final controller = FlareMessageListController();
+        addTearDown(controller.dispose);
+        await syncPage(
+          tester,
+          first,
+          attached: first == 0,
+          controller: controller,
+        );
+        await syncPage(tester, 24, attached: false, controller: controller);
+        expect(controller.scroll.position.extentBefore, 0);
+        await syncPage(tester, 36, attached: true, controller: controller);
+        expect(controller.scroll.position.extentBefore, 0);
+        expect(find.text('第 36 条').hitTestable(), findsOneWidget);
+      });
+    }
+
+    testWidgets('paging by hand takes precedence over initial sync', (
+      tester,
+    ) async {
+      var requests = 0;
+      await syncPage(
+        tester,
+        30,
+        attached: false,
+        onLoadNewer: () => requests++,
+      );
+      final reading = find.text('第 30 条');
+      final y = tester.getTopLeft(reading).dy;
+      await tester.tap(find.text(strings.messageListLoadNewer));
+      expect(requests, 1);
+      await syncPage(tester, 40, attached: true);
+      expect(tester.getTopLeft(reading).dy, closeTo(y, 1));
+      expect(find.text('第 40 条'), findsNothing);
+    });
+
     testWidgets('a newer page keeps the reader where they are', (tester) async {
       var messages = rows(1, 30);
       var hasNewer = true;

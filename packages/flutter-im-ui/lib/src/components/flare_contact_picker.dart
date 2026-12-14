@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../models/contact_picker.dart';
-import '../models/directory_data.dart' show FlareControlSize;
+import '../models/directory_data.dart'
+    show FlareControlSize, FlareForwardTarget;
+import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
 import 'flare_bottom_sheet.dart';
 import 'flare_button.dart';
+import 'flare_card_share_confirmation.dart';
 import 'flare_empty_state.dart';
 import 'flare_filter_tabs.dart';
 import 'flare_icon.dart';
@@ -15,16 +18,15 @@ import 'flare_search_bar.dart';
 /// Choose the person a contact card names: tabs for the groups the host
 /// passes (friends, group members — one group shows no tabs), a search over
 /// names and subtitles, and a lazily built list, so a long address book only
-/// builds the rows on screen. One tap answers in single mode; [multiple] mode
+/// builds the rows on screen. Single mode previews a card when [shareTarget]
+/// is set and otherwise answers on tap. [multiple] mode
 /// toggles rows and answers from the confirm key. The signed-in user stays
 /// selectable and reads "(me)". Present it with
 /// `FlareBottomSheet.show(fill: true, ...)`: it brings its own header
 /// ([FlareSheetOwnHeader]), so the sheet draws no second title.
 ///
-/// While the host sends the card ([sending], the same meaning as
-/// `FlareLocationPicker.sending`) the tapped row — in [multiple] mode the
-/// confirm key — spins and the rows take no taps; once it is cleared, single
-/// mode forgets that row and multiple mode keeps its choice for a retry. Pass
+/// While [sending], the tapped row or confirmation button shows progress.
+/// A failed share stays on the review step for retry or reselection. Pass
 /// a changing `sending` through `FlareBottomSheet.show(listenable:)`.
 /// Spec: Composer/ContactPicker.
 class FlareContactPicker extends StatefulWidget implements FlareSheetOwnHeader {
@@ -35,6 +37,8 @@ class FlareContactPicker extends StatefulWidget implements FlareSheetOwnHeader {
     this.multiple = false,
     this.maxSelected,
     this.title,
+    this.shareTarget,
+    this.shareBlockedReason,
     this.sending = false,
     this.loading = false,
     this.error,
@@ -44,7 +48,7 @@ class FlareContactPicker extends StatefulWidget implements FlareSheetOwnHeader {
     this.onCancel,
     this.emptyTitle,
     this.emptyDescription,
-  });
+  }) : assert(!multiple || shareTarget == null);
 
   final List<FlareContactPickerGroup> groups;
 
@@ -60,8 +64,12 @@ class FlareContactPicker extends StatefulWidget implements FlareSheetOwnHeader {
   /// Header title; the kit's "Choose a contact" when null.
   final String? title;
 
-  /// The host is sending the card for the chosen person: the tapped row (in
-  /// [multiple] mode the confirm key) spins, and the rows take no taps.
+  /// Review a personal card for this chat before reporting [onSelect].
+  /// Reselecting keeps the current group and query.
+  final FlareForwardTarget? shareTarget;
+  final String? shareBlockedReason;
+
+  /// Blocks changes to the selection while the host is sending.
   final bool sending;
 
   /// Host-owned server search. Results are already filtered when onSearch is set.
@@ -70,8 +78,7 @@ class FlareContactPicker extends StatefulWidget implements FlareSheetOwnHeader {
   final ValueChanged<String>? onSearch;
   final VoidCallback? onRetry;
 
-  /// The chosen people: one on a tap in single mode, the toggled ones from the
-  /// confirm key in [multiple] mode.
+  /// The chosen people, after confirmation when sharing or in [multiple] mode.
   final ValueChanged<List<FlareContactPickerEntry>>? onSelect;
   final VoidCallback? onCancel;
 
@@ -89,6 +96,7 @@ class _FlareContactPickerState extends State<FlareContactPicker> {
   /// The row a single-mode tap answered with: it spins while the host sends,
   /// and is forgotten once the send settles.
   String? _pending;
+  FlareContactPickerEntry? _preview;
 
   @override
   void didUpdateWidget(FlareContactPicker oldWidget) {
@@ -110,6 +118,12 @@ class _FlareContactPickerState extends State<FlareContactPicker> {
       );
     }
     if (oldWidget.sending && !widget.sending) _pending = null;
+    if (_preview != null &&
+        !widget.sending &&
+        (oldWidget.shareTarget?.id != widget.shareTarget?.id ||
+            !(_group?.entries.contains(_preview) ?? false))) {
+      _preview = null;
+    }
   }
 
   @override
@@ -160,6 +174,10 @@ class _FlareContactPickerState extends State<FlareContactPicker> {
         _atLimit(entry))
       return;
     if (!widget.multiple) {
+      if (widget.shareTarget != null) {
+        setState(() => _preview = entry);
+        return;
+      }
       setState(() => _pending = entry.userId);
       widget.onSelect?.call([entry]);
       return;
@@ -193,6 +211,93 @@ class _FlareContactPickerState extends State<FlareContactPicker> {
 
   @override
   Widget build(BuildContext context) {
+    if ((_preview, widget.shareTarget) case (final entry?, final target?)) {
+      return FlareCardShareConfirmation(
+        items: [
+          FlareCardContent(
+            title: entry.name,
+            userId: entry.userId,
+            imageUrl: entry.avatarUrl,
+          ),
+        ],
+        recipients: [target],
+        busy: widget.sending,
+        blockedReason: widget.shareBlockedReason,
+        onSend:
+            widget.loading ||
+                (widget.error?.isNotEmpty ?? false) ||
+                widget.onSelect == null
+            ? null
+            : () => widget.onSelect!([entry]),
+        onReselect: () => setState(() => _preview = null),
+        onCancel: widget.onCancel,
+      );
+    }
+    return _picker(context);
+  }
+
+  Widget _header(FlareStrings strings, FlareColors colors, String title) {
+    return SizedBox(
+      height: FlareSizes.controlHeightLg,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: FlareSizes.spacingMd),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: widget.onCancel,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.textSecondary,
+                    minimumSize: const Size(
+                      FlareSizes.touchTargetMin,
+                      FlareSizes.touchTargetMin,
+                    ),
+                    textStyle: const TextStyle(fontSize: FlareSizes.fontSizeXl),
+                  ),
+                  child: Text(strings.cancel),
+                ),
+              ),
+            ),
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: FlareSizes.fontSize2xl,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: widget.multiple
+                    ? FlareButton(
+                        key: const ValueKey('flare-contact-picker-confirm'),
+                        size: FlareControlSize.sm,
+                        label: _chosen.isEmpty
+                            ? strings.confirm
+                            : '${strings.confirm} (${_chosen.length}${widget.maxSelected == null ? '' : '/${widget.maxSelected}'})',
+                        disabled:
+                            _chosen.isEmpty ||
+                            widget.loading ||
+                            (widget.error?.isNotEmpty ?? false),
+                        loading: widget.sending,
+                        onPressed: _chosen.isEmpty ? null : _confirm,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _picker(BuildContext context) {
     final colors = FlareColors.of(context);
     final strings = FlareStrings.of(context);
     final title = widget.title ?? strings.contactPickerTitle;
@@ -206,70 +311,7 @@ class _FlareContactPickerState extends State<FlareContactPicker> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: FlareSizes.controlHeightLg,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: FlareSizes.spacingMd,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          onPressed: widget.onCancel,
-                          style: TextButton.styleFrom(
-                            foregroundColor: colors.textSecondary,
-                            minimumSize: const Size(
-                              FlareSizes.touchTargetMin,
-                              FlareSizes.touchTargetMin,
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: FlareSizes.fontSizeXl,
-                            ),
-                          ),
-                          child: Text(strings.cancel),
-                        ),
-                      ),
-                    ),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: FlareSizes.fontSize2xl,
-                          fontWeight: FontWeight.w600,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: widget.multiple
-                            ? FlareButton(
-                                key: const ValueKey(
-                                  'flare-contact-picker-confirm',
-                                ),
-                                size: FlareControlSize.sm,
-                                label: _chosen.isEmpty
-                                    ? strings.confirm
-                                    : '${strings.confirm} (${_chosen.length}${widget.maxSelected == null ? '' : '/${widget.maxSelected}'})',
-                                disabled:
-                                    _chosen.isEmpty ||
-                                    widget.loading ||
-                                    (widget.error?.isNotEmpty ?? false),
-                                loading: widget.sending,
-                                onPressed: _chosen.isEmpty ? null : _confirm,
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _header(strings, colors, title),
             if (widget.searchable)
               Padding(
                 padding: const EdgeInsets.symmetric(

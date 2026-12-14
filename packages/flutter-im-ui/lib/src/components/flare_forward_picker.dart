@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../models/directory_data.dart';
+import '../models/message_content.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_avatar.dart';
+import 'flare_card_share_confirmation.dart';
 import 'flare_icon.dart';
 import 'icon_control.dart';
 
@@ -21,6 +23,8 @@ class FlareForwardPicker extends StatefulWidget {
     this.title,
     this.searchPlaceholder,
     this.sendLabel,
+    this.shareItems = const [],
+    this.shareBlockedReason,
     this.selectedText,
     this.busy = false,
     this.selected,
@@ -35,6 +39,11 @@ class FlareForwardPicker extends StatefulWidget {
   final String? title;
   final String? searchPlaceholder;
   final String? sendLabel;
+
+  /// For a selection containing cards, show the items and all chosen chats
+  /// before [onConfirm]. Reselect returns to the same search and checkboxes.
+  final List<FlareMessageContent> shareItems;
+  final String? shareBlockedReason;
 
   /// Formats the "N selected" footer text (defaults to "已选 N").
   final String Function(int count)? selectedText;
@@ -62,9 +71,12 @@ class _FlareForwardPickerState extends State<FlareForwardPicker> {
   String get _title => widget.title ?? FlareStrings.of(context).forwardTo;
   String get _searchPlaceholder =>
       widget.searchPlaceholder ?? FlareStrings.of(context).searchConversations;
-  String get _sendLabel => widget.sendLabel ?? FlareStrings.of(context).send;
+  String get _sendLabel => widget.shareItems.isNotEmpty
+      ? FlareStrings.of(context).confirmAction
+      : widget.sendLabel ?? FlareStrings.of(context).send;
   final TextEditingController _query = TextEditingController();
   final Set<String> _selected = <String>{};
+  bool _reviewing = false;
 
   @override
   void initState() {
@@ -83,6 +95,7 @@ class _FlareForwardPickerState extends State<FlareForwardPicker> {
       final ids = {for (final target in widget.targets) target.id};
       _selected.removeWhere((id) => !ids.contains(id));
     }
+    if (_selected.isEmpty || widget.shareItems.isEmpty) _reviewing = false;
   }
 
   /// The host's choice, kept to the chats on offer.
@@ -128,6 +141,25 @@ class _FlareForwardPickerState extends State<FlareForwardPicker> {
 
   @override
   Widget build(BuildContext context) {
+    if (_reviewing) {
+      return FlareCardShareConfirmation(
+        items: widget.shareItems,
+        recipients: widget.targets
+            .where((t) => _selected.contains(t.id))
+            .toList(),
+        busy: widget.busy,
+        blockedReason: widget.shareBlockedReason,
+        onSend: widget.onConfirm == null
+            ? null
+            : () => widget.onConfirm!(_selected.toList()),
+        onReselect: () => setState(() => _reviewing = false),
+        onCancel: widget.onClose,
+      );
+    }
+    return _picker(context);
+  }
+
+  Widget _picker(BuildContext context) {
     final colors = FlareColors.of(context);
     final rows = _filtered;
     return Container(
@@ -311,6 +343,15 @@ class _FlareForwardPickerState extends State<FlareForwardPicker> {
     );
   }
 
+  void _submit() {
+    if (widget.busy || _selected.isEmpty) return;
+    if (widget.shareItems.isNotEmpty) {
+      setState(() => _reviewing = true);
+      return;
+    }
+    widget.onConfirm?.call(_selected.toList());
+  }
+
   Widget _footer(FlareColors colors) {
     final count = _selected.length;
     final enabled = count > 0 && !widget.busy;
@@ -332,9 +373,7 @@ class _FlareForwardPickerState extends State<FlareForwardPicker> {
             ),
           ),
           GestureDetector(
-            onTap: enabled
-                ? () => widget.onConfirm?.call(_selected.toList())
-                : null,
+            onTap: enabled ? _submit : null,
             child: Opacity(
               opacity: enabled || (widget.busy && count > 0) ? 1 : 0.4,
               child: Container(

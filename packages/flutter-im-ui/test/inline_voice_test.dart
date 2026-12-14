@@ -311,6 +311,100 @@ void main() {
     await waitFor(tester, () => capture.disposes == 1);
   });
 
+  testWidgets(
+    'composer keeps a clip offline at the limit and blocks manual send',
+    (tester) async {
+      const reason = '离线时录音会保留，恢复连接后可发送';
+      final sent = <int>[];
+      Widget host(bool blocked) => MaterialApp(
+        home: Scaffold(
+          body: FlareComposer(
+            enableVoice: true,
+            sendBlocked: blocked,
+            onVoiceSend: (_, duration) async {
+              sent.add(duration);
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.pumpWidget(host(false));
+      await tester.tap(find.byIcon(flareIconMap['mic']!));
+      await tester.pump();
+      await record(tester, 32000);
+      await tester.pumpWidget(host(true));
+      expect(find.text(reason), findsOneWidget);
+      expect(find.text(_strings.presenceOffline), findsNothing);
+      capture.data.add(Uint8List((FlareInlineVoice.limitSeconds - 1) * 32000));
+      await waitFor(
+        tester,
+        () => find.byTooltip(_strings.send).evaluate().isNotEmpty,
+      );
+      expect(find.text(reason), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byTooltip(_strings.send)),
+        isSemantics(isEnabled: false, hasTapAction: false, hint: reason),
+      );
+      await tester.tap(find.byTooltip(_strings.send));
+      await settleIO(tester);
+      expect(sent, isEmpty);
+      await tester.pumpWidget(host(false));
+      expect(find.text(reason), findsNothing);
+      expect(sent, isEmpty);
+      await tester.tap(find.byTooltip(_strings.send));
+      await waitFor(
+        tester,
+        () => find.byType(FlareInlineVoice).evaluate().isEmpty,
+      );
+      expect(sent, [FlareInlineVoice.limitSeconds * 1000]);
+      await waitFor(tester, () => capture.disposes == 1);
+    },
+  );
+
+  testWidgets(
+    'offline mic starts locally and explains when the clip can send',
+    (tester) async {
+      const reason = 'Your recording stays here. Reconnect to send.';
+      final sent = <int>[];
+      Widget host(bool blocked) => MaterialApp(
+        home: FlareStringsScope(
+          strings: flareStringsEnglish,
+          child: Scaffold(
+            body: FlareComposer(
+              enableVoice: true,
+              sendBlocked: blocked,
+              onVoiceSend: (_, duration) async {
+                sent.add(duration);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(host(true));
+      await tester.tap(find.byTooltip(flareStringsEnglish.composerVoice));
+      await tester.pump();
+      expect(find.text(reason), findsOneWidget);
+      expect(find.byKey(const ValueKey('composer-status-hint')), findsNothing);
+      await tester.tap(find.byTooltip(flareStringsEnglish.inlineVoiceStart));
+      await waitFor(tester, () => capture.starts == 1);
+      capture.data.add(Uint8List(32000));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('0:01'), findsOneWidget);
+      await tester.tap(find.byTooltip(flareStringsEnglish.inlineVoicePause));
+      final send = find.byTooltip(flareStringsEnglish.send);
+      await waitFor(tester, () => send.evaluate().isNotEmpty);
+      expect(find.text(reason), findsOneWidget);
+      await tester.tap(send);
+      await tester.pumpWidget(host(false));
+      expect(sent, isEmpty);
+      expect(find.text(reason), findsNothing);
+      await tester.tap(send);
+      await waitFor(tester, () => capture.disposes == 1);
+      expect(sent, [1000]);
+    },
+  );
+
   testWidgets('at the limit it stops and sends like the send key', (
     tester,
   ) async {

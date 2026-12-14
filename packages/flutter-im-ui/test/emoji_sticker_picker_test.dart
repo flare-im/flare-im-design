@@ -1,4 +1,5 @@
 import 'package:flare_im_design/flare_im_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -123,6 +124,124 @@ void main() {
       expect(cell('alien'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'an open picker blocks only sticker sends until reconnect',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = defaultTargetPlatform == TargetPlatform.macOS
+          ? const Size(1024, 800)
+          : const Size(390, 800);
+      addTearDown(tester.view.reset);
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      var sends = 0;
+      Widget host(bool blocked) => MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: FlareComposer(
+              sendBlocked: blocked,
+              controller: controller,
+              onSendSticker: (_, _) => sends++,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(host(true));
+      await tester.tap(find.byIcon(flareIconMap['emoji']!));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(cell('red_heart'));
+      await tester.pump();
+      expect(controller.text, '[red_heart]');
+      await tester.tap(find.text(const FlareStrings().sticker));
+      await tester.pump();
+      final tile = find
+          .descendant(of: find.byType(GridView), matching: find.byType(InkWell))
+          .first;
+      const reason = '网络已断开，恢复连接后可发送';
+      expect(find.text(reason), findsOneWidget);
+      expect(
+        tester.getSemantics(tile),
+        isSemantics(isEnabled: false, hasTapAction: false, hint: reason),
+      );
+      await tester.tap(tile);
+      expect(sends, 0);
+      expect(find.text(const FlareStrings().stickerTapToSend), findsNothing);
+      await tester.pumpWidget(host(false));
+      await tester.pump();
+      expect(find.text(reason), findsNothing);
+      await tester.tap(tile);
+      expect(sends, 1);
+      final beforeDisconnect = tester
+          .widget<FlareEmojiStickerPicker>(find.byType(FlareEmojiStickerPicker))
+          .onSendSticker!;
+      await tester.pumpWidget(host(true));
+      beforeDisconnect('pack', 'sticker');
+      await tester.pump();
+      await tester.tap(tile);
+      expect(sends, 1);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    }),
+  );
+
+  testWidgets('disabled sticker tiles explain why and stay browsable', (
+    tester,
+  ) async {
+    const reason = 'Reconnect to send';
+    const strings = FlareStrings();
+    final pack = FlareEmojiStickerCatalog.instance.stickerPacks.last;
+    final sent = <String>[];
+    Widget host(String? blocked) => MaterialApp(
+      home: Scaffold(
+        body: FlareEmojiStickerPicker(
+          stickerDisabledReason: blocked,
+          onSendSticker: (_, id) => sent.add(id),
+        ),
+      ),
+    );
+    await tester.pumpWidget(host(reason));
+    await tester.tap(find.text(strings.sticker));
+    await tester.pump();
+    await tester.tap(find.text(pack.title));
+    await tester.pump();
+    final tile = find.bySemanticsLabel('${pack.title} 1');
+    expect(
+      tester.getSemantics(tile),
+      isSemantics(
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        hasTapAction: false,
+        hint: reason,
+      ),
+    );
+    expect(find.text(strings.stickerTapToSend), findsNothing);
+    final gridOpacity = find
+        .ancestor(of: find.byType(GridView), matching: find.byType(Opacity))
+        .first;
+    expect(tester.widget<Opacity>(gridOpacity).opacity, FlareOpacity.disabled);
+    await tester.tap(tile);
+    expect(sent, isEmpty);
+
+    await tester.pumpWidget(host(null));
+    expect(tester.widget<Opacity>(gridOpacity).opacity, 1);
+    expect(
+      tester.getSemantics(tile),
+      isSemantics(
+        isEnabled: true,
+        hasTapAction: true,
+        hint: strings.stickerTapToSend,
+      ),
+    );
+    await tester.tap(tile);
+    expect(sent, [pack.stickerIds.first]);
+  });
 
   testWidgets('every sticker tab says a tap sends', (tester) async {
     await pumpPicker(tester);

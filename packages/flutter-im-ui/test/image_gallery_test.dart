@@ -130,6 +130,32 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('only the unavailable gallery arrow is dimmed', (tester) async {
+      double opacity(String label) {
+        final button = find.ancestor(
+          of: find.bySemanticsLabel(label),
+          matching: find.byType(FlareIconButton),
+        );
+        final fade = find.descendant(
+          of: button,
+          matching: find.byType(Opacity),
+        );
+        return tester.widget<Opacity>(fade).opacity;
+      }
+
+      await open(tester);
+      expect(opacity('上一张'), lessThan(1));
+      expect(opacity('下一张'), 1);
+      await tester.tap(find.bySemanticsLabel('下一张'));
+      await tester.pumpAndSettle();
+      expect(opacity('上一张'), 1);
+      expect(opacity('下一张'), 1);
+      await tester.tap(find.bySemanticsLabel('下一张'));
+      await tester.pumpAndSettle();
+      expect(opacity('上一张'), 1);
+      expect(opacity('下一张'), lessThan(1));
+    });
+
     testWidgets('← and → page like the side keys, stopping at the ends; Esc '
         'closes', (tester) async {
       await open(tester, initialIndex: 1);

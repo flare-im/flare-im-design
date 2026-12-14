@@ -93,6 +93,27 @@ TextStyle _label(WidgetTester tester, String label) =>
     tester.widget<Text>(find.text(label)).style!;
 
 void main() {
+  testWidgets('launcher exposes each action once in screen reader traversal', (
+    tester,
+  ) async {
+    final selected = <String>[];
+    await tester.pumpWidget(_host(selected));
+    await _tap(tester, _button);
+
+    final nodes = tester.semantics.simulatedAccessibilityTraversal();
+    for (final item in _items) {
+      expect(nodes.where((node) => node.label == item.label), [
+        isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
+      ]);
+    }
+    expect(nodes.map((node) => node.label), isNot(contains('Quick')));
+    final add = nodes.singleWhere((node) => node.label == 'Add');
+    add.owner!.performAction(add.id, SemanticsAction.tap);
+    await tester.pumpAndSettle();
+    expect(selected, ['add']);
+    expect(_panel, findsNothing);
+  });
+
   testWidgets('launcher is a named, dismissible menu on the current page', (
     tester,
   ) async {

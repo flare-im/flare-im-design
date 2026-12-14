@@ -478,6 +478,13 @@ void main() {
         _node(tester, _strings.momentActions),
         isSemantics(isExpanded: true),
       );
+      await tester.pumpAndSettle();
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(
+        _node(tester, _strings.momentActions),
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: false),
+      );
 
       var removed = -1, added = 0;
       await tester.pumpWidget(

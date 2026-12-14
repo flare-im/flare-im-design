@@ -24,6 +24,7 @@ class FlareEmojiStickerPicker extends StatefulWidget {
     super.key,
     this.onInsertEmoji,
     this.onSendSticker,
+    this.stickerDisabledReason,
     this.onClose,
     this.emojiLabel,
     this.height = FlareSizes.componentEmojiPanelHeight,
@@ -34,6 +35,10 @@ class FlareEmojiStickerPicker extends StatefulWidget {
 
   /// Null leaves the sticker keys disabled.
   final void Function(String packageId, String stickerId)? onSendSticker;
+
+  /// Disables sticker sends and explains why to screen readers. The composer
+  /// shows the same reason by the field. Emoji and pack tabs remain available.
+  final String? stickerDisabledReason;
 
   /// The close key (收起); none without it.
   final VoidCallback? onClose;
@@ -60,6 +65,9 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
   final TextEditingController _query = TextEditingController();
   bool _stickers = false;
   int _pack = 0;
+
+  void Function(String, String)? get _sendSticker =>
+      widget.stickerDisabledReason == null ? widget.onSendSticker : null;
 
   /// The lab's cells: 8 columns, 44 high (46 wide in a 400 panel).
   static const _emojiCells = SliverGridDelegateWithFixedCrossAxisCount(
@@ -236,9 +244,10 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
           ),
         ),
       ),
-      ExcludeSemantics(
-        child: _caption(colors, FlareStrings.of(context).stickerTapToSend),
-      ),
+      if (_sendSticker != null)
+        ExcludeSemantics(
+          child: _caption(colors, FlareStrings.of(context).stickerTapToSend),
+        ),
     ],
   );
 
@@ -336,9 +345,11 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
 
   /// The lab's sticker tiles: 4 across a 400 panel, 78 high, 72 images.
   Widget _stickerGrid(FlareStickerManifestPack pack) {
-    final send = widget.onSendSticker;
-    final hint = FlareStrings.of(context).stickerTapToSend;
-    return GridView.builder(
+    final send = _sendSticker;
+    final hint = send == null
+        ? widget.stickerDisabledReason
+        : FlareStrings.of(context).stickerTapToSend;
+    final grid = GridView.builder(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 96,
         mainAxisExtent: 78,
@@ -355,9 +366,14 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
           ),
           send == null ? null : () => send(pack.id, id),
           size: 72,
+          label: '${pack.title} ${i + 1}',
           hint: hint,
         );
       },
+    );
+    return Opacity(
+      opacity: widget.stickerDisabledReason == null ? 1 : FlareOpacity.disabled,
+      child: grid,
     );
   }
 

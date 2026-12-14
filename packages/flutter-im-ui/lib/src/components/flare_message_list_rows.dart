@@ -661,33 +661,48 @@ extension _FlareMessageListRows on _FlareMessageListState {
     );
   }
 
-  /// Saves a picture of the gallery with the message it belongs to.
   void _downloadGalleryPicture(FlareImageGalleryItem item) {
-    final download = widget.onMediaDownload;
-    final message = _galleryMessage(item);
-    if (download != null && message != null) download(message, item.image);
+    final target = _galleryTarget(item);
+    if (target != null)
+      widget.onMediaDownload?.call(target.message, target.image);
   }
 
-  /// Shows a saved picture of the gallery in its folder.
   void _revealGalleryPicture(FlareImageGalleryItem item) {
-    final reveal = widget.onMediaReveal;
-    final message = _galleryMessage(item);
-    if (reveal != null && message != null) reveal(message, item.image);
+    final target = _galleryTarget(item);
+    if (target != null)
+      widget.onMediaReveal?.call(target.message, target.image);
   }
 
-  /// The live download state of this gallery picture.
   ValueListenable<FlareMediaDownloadState?>? _galleryPictureState(
     FlareImageGalleryItem item,
   ) {
-    final message = _galleryMessage(item);
-    if (message == null) return null;
-    final key = flareMediaDownloadStateKey(message, item.image);
+    final target = _galleryTarget(item);
+    if (target == null) {
+      return const AlwaysStoppedAnimation(
+        FlareMediaDownloadState(status: FlareMediaDownloadStatus.unavailable),
+      );
+    }
+    final key = flareMediaDownloadStateKey(target.message, target.image);
     return key == null ? null : flareMediaDownloadEntry(_downloadStates, key);
   }
 
-  FlareMessageData? _galleryMessage(FlareImageGalleryItem item) {
+  /// A gallery keeps its opening snapshot. Pair the current row with its
+  /// current picture, but never substitute a replacement at the same index.
+  ({FlareMessageData message, FlareImageContent image})? _galleryTarget(
+    FlareImageGalleryItem item,
+  ) {
     final index = _indexes[item.messageId];
-    return index == null ? null : widget.messages[index];
+    if (!mounted || index == null) return null;
+    final message = widget.messages[index];
+    if (message.isRecalled || message.isDeleted) return null;
+    final image = switch (message.content) {
+      FlareImageContent single when item.index == 0 => single,
+      FlareImageGroupContent(:final images) when item.index < images.length =>
+        images[item.index],
+      _ => null,
+    };
+    if (image == null || !image.sameSourceAs(item.image)) return null;
+    return (message: message, image: image);
   }
 
   /// The gallery of the rows on screen, rebuilt only when the host passes new rows.

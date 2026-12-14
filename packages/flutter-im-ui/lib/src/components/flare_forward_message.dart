@@ -26,6 +26,9 @@ import 'flare_message_content_view.dart';
 ///   sender, the time, the summary line and, for content other than text, the
 ///   content drawn under it. In [selectionMode] the card does not respond.
 ///
+/// Both inline items and drawer items are previews. Custom renderers receive
+/// the chat's content scope but no message identity or interactive controls.
+///
 /// Spec: Message/MessageContentView (`FlareForwardMessage`, drawn by
 /// `FlareMessageContentView` for a [FlareForwardContent]).
 class FlareForwardMessage extends StatelessWidget {
@@ -89,6 +92,7 @@ class FlareForwardMessage extends StatelessWidget {
         // message, whoever forwarded it.
         return FlareMessageContentView(
           content: content,
+          previewMode: true,
           selectionMode: selectionMode,
           surface: natural == FlareMessageSurface.bubble
               ? FlareMessageSurface.card
@@ -193,16 +197,7 @@ class FlareForwardMessage extends StatelessWidget {
     );
     final open = selectionMode
         ? null
-        : () => FlareDrawer.show<void>(
-            context,
-            title: view.drawerTitle,
-            navigable: false,
-            builder: (_) => _FlareForwardRecordList(
-              key: drawerListKey,
-              record: record,
-              locale: locale,
-            ),
-          );
+        : () => _openRecord(context, view.drawerTitle, locale);
     return Semantics(
       button: true,
       enabled: !selectionMode,
@@ -215,6 +210,38 @@ class FlareForwardMessage extends StatelessWidget {
         onTap: open,
         child: body,
       ),
+    );
+  }
+
+  void _openRecord(BuildContext context, String title, String locale) {
+    // The drawer is on the root navigator, outside the chat's renderers.
+    final owner = context
+        .getElementForInheritedWidgetOfExactType<FlareContentScope>();
+    final scope = owner?.widget as FlareContentScope?;
+    final list = _FlareForwardRecordList(
+      key: drawerListKey,
+      record: record,
+      locale: locale,
+    );
+    FlareDrawer.show<void>(
+      context,
+      title: title,
+      navigable: false,
+      builder: (_) => scope == null
+          ? list
+          : FlareContentScope(
+              // A lazy item may first appear after the chat has closed.
+              // Keep its summary and never call a disposed host.
+              builders: {
+                for (final entry in scope.builders.entries)
+                  entry.key: (context, content, render) =>
+                      owner?.mounted == true
+                      ? entry.value(context, content, render)
+                      : const SizedBox.shrink(),
+              },
+              surfaces: scope.surfaces,
+              child: list,
+            ),
     );
   }
 
@@ -337,7 +364,10 @@ class _FlareForwardRecordList extends StatelessWidget {
                   ),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: FlareMessageContentView(content: content),
+                    child: FlareMessageContentView(
+                      content: content,
+                      previewMode: true,
+                    ),
                   ),
                 ),
             ],

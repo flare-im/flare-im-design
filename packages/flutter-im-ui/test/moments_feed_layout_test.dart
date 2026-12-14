@@ -24,9 +24,13 @@ Widget _host(Widget child, {bool dark = false, double scale = 1}) =>
     MaterialApp(
       theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
       home: Scaffold(
-        body: MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-          child: SingleChildScrollView(child: child),
+        body: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: SingleChildScrollView(child: child),
+          ),
         ),
       ),
     );
@@ -100,16 +104,25 @@ void main() {
           expect(tester.takeException(), isNull);
         }
         expect((likes, comments), (1, 1));
-        await tester.tap(find.byTooltip(const FlareStrings().momentActions));
+        const strings = FlareStrings();
+        final more = find.byTooltip(strings.momentActions);
+        await tester.ensureVisible(more);
+        await tester.tap(more);
         await tester.pumpAndSettle();
+        expect(find.text(strings.delete), findsOneWidget);
         expect(
-          find.widgetWithText(FlareButton, const FlareStrings().delete),
-          findsOneWidget,
+          find.byType(FlareBottomSheet),
+          width < 600 ? findsOneWidget : findsNothing,
         );
         expect(
-          find.widgetWithText(FlareButton, const FlareStrings().like),
-          findsNothing,
+          tester
+              .widget<FlareActionMenu>(find.byType(FlareActionMenu))
+              .items
+              .single
+              .id,
+          'delete',
         );
+        expect(tester.takeException(), isNull);
       });
     }
   }

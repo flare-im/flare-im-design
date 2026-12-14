@@ -129,12 +129,17 @@ class FlareRichTextContent extends FlareMessageContent {
     required this.docJson,
     this.plainText = '',
     this.title = '',
+    this.hasEditableSource = false,
   });
 
   /// The document's JSON text, as the core sends it.
   final String docJson;
   final String plainText;
   final String title;
+
+  /// The host can restore the author's source without flattening this document.
+  /// Permission to edit still comes from the message action snapshot.
+  final bool hasEditableSource;
   @override
   String get type => 'richText';
 }
@@ -268,6 +273,12 @@ class FlareImageContent extends FlareMessageContent {
   /// SDK media cache — never an address taken from message content. Drawn in
   /// place of [url] and [thumbnailUrl] when present (not on the web).
   final String? localPath;
+
+  /// A timeline refresh may resolve a local copy or rebuild the same image.
+  bool sameSourceAs(FlareImageContent other) =>
+      url == other.url &&
+      (url.isNotEmpty ||
+          (localPath?.isNotEmpty == true && localPath == other.localPath));
 
   /// What the image shows, in words — the caption the sender wrote or the
   /// core's description. A one-line summary prefers it over "[图片]".
@@ -442,11 +453,15 @@ class FlareLinkCardContent extends FlareMessageContent {
   const FlareLinkCardContent({
     required this.url,
     required this.title,
+    this.siteName,
     this.description,
     this.imageUrl,
   });
   final String url;
   final String title;
+
+  /// Sender-supplied site label. Never use it as the destination.
+  final String? siteName;
   final String? description;
   final String? imageUrl;
   @override
@@ -579,8 +594,16 @@ class FlareGenericContent extends FlareMessageContent {
 /// progress, and [done] means the file is saved on this device, so the key
 /// shows it in its folder instead. A [failed] download and a saved file found
 /// [moved] (gone from where it was saved) also say so where the media is
-/// drawn, with the save again beside it — no toast.
-enum FlareMediaDownloadStatus { idle, downloading, done, failed, moved }
+/// drawn, with the save again beside it — no toast. [unavailable] hides
+/// save, retry and reveal until the host allows media actions again.
+enum FlareMediaDownloadStatus {
+  idle,
+  downloading,
+  done,
+  failed,
+  moved,
+  unavailable,
+}
 
 class FlareMediaDownloadState {
   const FlareMediaDownloadState({
@@ -593,6 +616,8 @@ class FlareMediaDownloadState {
   final int progressPct;
 
   bool get isDownloading => status == FlareMediaDownloadStatus.downloading;
+
+  bool get isUnavailable => status == FlareMediaDownloadStatus.unavailable;
 
   /// The file is saved on this device: its key shows it in its folder.
   bool get isSaved => status == FlareMediaDownloadStatus.done;

@@ -231,6 +231,52 @@ void main() {
       },
     );
 
+    testWidgets('a domain split across marked runs cannot disguise a link', (
+      tester,
+    ) async {
+      final opened = <String>[];
+      final doc = jsonEncode({
+        'type': 'doc',
+        'version': 2,
+        'children': [
+          {
+            'type': 'paragraph',
+            'children': [
+              {
+                'type': 'link',
+                'href':
+                    'https://notes.example.com.gifts.invalid/check?private=1',
+                'children': [
+                  t('notes.'),
+                  t('example.com', ['bold']),
+                ],
+              },
+            ],
+          },
+        ],
+      });
+      await pump(
+        tester,
+        FlareRichTextMessage(docJson: doc, onLinkTap: opened.add),
+      );
+      final link = spansOf(
+        tester,
+        'notes.',
+      ).firstWhere((s) => s.text == 'notes.');
+      (link.recognizer! as TapGestureRecognizer).onTap!();
+      await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+      expect(
+        find.descendant(
+          of: find.byType(FlareModal),
+          matching: find.text('notes.example.com'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('notes.example.com.gifts.invalid'), findsOneWidget);
+      expect(find.textContaining('private=1'), findsNothing);
+    });
+
     // The core's Markdown normaliser stores the composer's `[key]` as literal
     // text, not as an emoji run; a rich body reads the token as a plain text
     // body does. Unknown keys and code stay the words they are.

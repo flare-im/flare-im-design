@@ -164,6 +164,7 @@ export 'src/components/flare_pinned_message_bar.dart';
 export 'src/components/flare_poll_composer.dart';
 export 'src/components/flare_location_picker.dart';
 export 'src/components/flare_contact_picker.dart';
+export 'src/components/flare_card_share_confirmation.dart';
 export 'src/components/flare_profile_card.dart';
 export 'src/components/flare_profile_editor.dart';
 export 'src/components/flare_profile_overview.dart';

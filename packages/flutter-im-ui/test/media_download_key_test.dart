@@ -17,6 +17,9 @@ const _downloading = FlareMediaDownloadState(
   progressPct: 40,
 );
 const _saved = FlareMediaDownloadState(status: FlareMediaDownloadStatus.done);
+const _unavailable = FlareMediaDownloadState(
+  status: FlareMediaDownloadStatus.unavailable,
+);
 
 /// A player that loads instantly and never touches a platform.
 class _FakePlayer extends ValueNotifier<VideoPlayerValue>
@@ -272,6 +275,12 @@ void main() {
       expect(chat.reveals, ['doc']);
       expect(chat.opened, isEmpty);
 
+      chat.set('doc', _unavailable);
+      await tester.pump();
+      expect(_cardGlyph('folder'), findsNothing);
+      expect(_cardGlyph('download'), findsNothing);
+      expect(find.text('8.5 KB · TXT'), findsOneWidget);
+
       // The file was gone: the host puts the download back.
       chat.set('doc', const FlareMediaDownloadState());
       await tester.pump();
@@ -287,6 +296,39 @@ void main() {
   group('viewer key follows the live state', () {
     setUp(() => flareMediaPlayerFactory = (_) => _FakePlayer());
     tearDown(() => flareMediaPlayerFactory = VideoPlayerController.networkUrl);
+
+    testWidgets('an open image loses retry and regains reveal', (tester) async {
+      final state = ValueNotifier<FlareMediaDownloadState?>(
+        const FlareMediaDownloadState(status: FlareMediaDownloadStatus.failed),
+      );
+      addTearDown(state.dispose);
+      final taps = <String>[];
+      await tester.pumpWidget(_host(const Text('open')));
+      final closed = FlareImagePreview.present(
+        tester.element(find.text('open')),
+        imageSrc: 'https://media.example/full.jpg',
+        onDownload: () => taps.add('download'),
+        onReveal: () => taps.add('reveal'),
+        downloadState: state,
+      );
+      await tester.pumpAndSettle();
+      final retry = '${_strings.mediaDownloadFailed} · ${_strings.retry}';
+      expect(find.bySemanticsLabel(retry), findsOneWidget);
+
+      state.value = _unavailable;
+      await tester.pump();
+      expect(find.bySemanticsLabel(retry), findsNothing);
+      expect(_viewerKey('folder'), findsNothing);
+      expect(_viewerKey('download'), findsNothing);
+
+      state.value = _saved;
+      await tester.pump();
+      await tester.tap(_viewerKey('folder'));
+      expect(taps, ['reveal']);
+      Navigator.of(tester.element(find.byType(FlareImagePreview))).pop();
+      await tester.pumpAndSettle();
+      await closed;
+    });
 
     testWidgets('image preview: download, progress, folder, without closing', (
       tester,
@@ -321,6 +363,14 @@ void main() {
       await tester.tap(_viewerKey('folder'));
       expect(chat.reveals, ['img']);
 
+      chat.set('img', _unavailable);
+      await tester.pump();
+      await tester.pump();
+      expect(preview().onDownload, isNull);
+      expect(preview().onReveal, isNull);
+      expect(_viewerKey('folder'), findsNothing);
+      expect(_viewerKey('download'), findsNothing);
+
       // The saved copy was deleted: the key offers the download again.
       chat.set('img', const FlareMediaDownloadState());
       await tester.pump();
@@ -353,6 +403,14 @@ void main() {
       await tester.pump();
       expect(chat.downloads, ['vid']);
       expect(player().downloading, isTrue);
+
+      chat.set('vid', _unavailable);
+      await tester.pump();
+      await tester.pump();
+      expect(player().onDownload, isNull);
+      expect(player().onReveal, isNull);
+      expect(_viewerKey('folder'), findsNothing);
+      expect(_viewerKey('download'), findsNothing);
 
       chat.set('vid', _saved);
       await tester.pump();

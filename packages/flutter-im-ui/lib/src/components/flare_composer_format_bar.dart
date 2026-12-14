@@ -10,6 +10,7 @@ extension _FlareComposerFormatBar on FlareComposerState {
     required FlareColors colors,
     required bool coarse,
     VoidCallback? onTap,
+    String? disabledReason,
     bool active = false,
     double? visualWidth,
     double? layoutWidth,
@@ -19,7 +20,8 @@ extension _FlareComposerFormatBar on FlareComposerState {
         ? FlareSizes.touchTargetMin
         : FlareSizes.controlHeightSm;
     final radius = BorderRadius.circular(FlareSizes.radiusSm);
-    final foreground = widget.disabled
+    final disabled = widget.disabled || disabledReason != null;
+    final foreground = disabled
         ? colors.textDisabled
         : active
         ? colors.primaryText
@@ -29,6 +31,8 @@ extension _FlareComposerFormatBar on FlareComposerState {
       child: Semantics(
         button: true,
         selected: active,
+        enabled: !disabled,
+        hint: disabledReason,
         label: label,
         child: SizedBox(
           key: ValueKey('composer-format-$id'),
@@ -37,7 +41,7 @@ extension _FlareComposerFormatBar on FlareComposerState {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              onTap: widget.disabled ? null : onTap,
+              onTap: disabled ? null : onTap,
               borderRadius: radius,
               child: Center(
                 child: Ink(
@@ -275,6 +279,9 @@ extension _FlareComposerFormatBar on FlareComposerState {
                 id: 'image',
                 label: s.actionImage,
                 glyph: const Icon(Icons.image_outlined),
+                disabledReason: widget.onImage == null
+                    ? null
+                    : _sendDisabledReason,
                 colors: colors,
                 coarse: coarse,
                 onTap: () {

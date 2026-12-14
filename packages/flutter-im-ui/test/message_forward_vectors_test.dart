@@ -61,6 +61,125 @@ void main() {
 
   test('reads every case', () => expect(cases, hasLength(greaterThan(5))));
 
+  for (final mode in [FlareForwardMode.single, FlareForwardMode.merged]) {
+    testWidgets('$mode keeps scoped cards readable without input or focus', (
+      tester,
+    ) async {
+      var calls = 0;
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      final record = FlareForwardContent(
+        mode: mode,
+        items: const [
+          FlareForwardItem(
+            senderName: 'Ann',
+            content: FlareGenericContent(contentType: 'custom', label: 'Poll'),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        _host(
+          FlareContentScope(
+            builders: {
+              'custom': (_, _, context) {
+                expect(context.previewMode, isTrue);
+                expect(context.messageId, isNull);
+                // Even a builder that ignores previewMode cannot act.
+                return TextButton(
+                  focusNode: focus,
+                  onPressed: () => calls++,
+                  child: const Text('Poll option'),
+                );
+              },
+            },
+            child: FlareMessageContentView(content: record, messageId: 'outer'),
+          ),
+        ),
+      );
+      if (mode == FlareForwardMode.merged) {
+        await tester.tap(find.byKey(FlareForwardMessage.cardKey));
+        await tester.pumpAndSettle();
+      }
+      final option = find.text('Poll option');
+      expect(option, findsOneWidget);
+      await tester.tapAt(tester.getCenter(option));
+      focus.requestFocus();
+      await tester.pump();
+      expect(focus.hasFocus, isFalse);
+      expect(calls, 0);
+    });
+  }
+
+  testWidgets('a record outliving the chat stops calling scoped builders', (
+    tester,
+  ) async {
+    final open = ValueNotifier(true);
+    addTearDown(open.dispose);
+    var rendered = 0;
+    final record = FlareForwardContent(
+      mode: FlareForwardMode.merged,
+      items: [
+        for (var i = 0; i < 30; i++)
+          FlareForwardItem(
+            plainText: 'Summary $i',
+            content: const FlareGenericContent(
+              contentType: 'custom',
+              label: 'Poll',
+            ),
+          ),
+      ],
+    );
+    await tester.pumpWidget(
+      _host(
+        ValueListenableBuilder<bool>(
+          valueListenable: open,
+          builder: (_, active, _) => !active
+              ? const SizedBox.shrink()
+              : FlareContentScope(
+                  builders: {
+                    'custom': (_, _, _) {
+                      expect(open.value, isTrue);
+                      rendered++;
+                      return const Text('Poll');
+                    },
+                  },
+                  child: FlareMessageContentView(content: record),
+                ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(FlareForwardMessage.cardKey));
+    await tester.pumpAndSettle();
+    expect(rendered, greaterThan(0));
+    expect(find.byKey(FlareForwardMessage.itemKey(29)), findsNothing);
+    open.value = false;
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(FlareForwardMessage.itemKey(29)),
+      360,
+      scrollable: find
+          .descendant(
+            of: find.byKey(FlareForwardMessage.drawerListKey),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Summary 29'), findsOneWidget);
+  });
+
+  test('the copy shows long text without an inactive expand control', () {
+    const view = FlarePluginViewModel(
+      available: true,
+      title: 'Poll',
+      blocks: [FlarePluginTextBlock(text: 'line one\nline two', maxLines: 1)],
+    );
+    final block = view.readOnlyCopy().blocks.single as FlarePluginTextBlock;
+    expect(block.text, 'line one\nline two');
+    expect(block.maxLines, isNull);
+    expect((view.blocks.single as FlarePluginTextBlock).maxLines, 1);
+  });
+
   for (final v in cases) {
     final id = v['id'] as String;
     final record = _record(v['input'] as Map<String, dynamic>);

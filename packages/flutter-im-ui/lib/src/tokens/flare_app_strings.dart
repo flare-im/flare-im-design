@@ -346,6 +346,9 @@ class FlareAppStrings {
   /// 附件未能发送，请重试 · Could not send the attachment. Try again.
   String get chatAttachmentSendFailed => _text('chat.attachmentSendFailed');
 
+  /// 返回聊天 · Back to chat
+  String get chatBackToChat => _text('chat.backToChat');
+
   /// 没能读取拍好的照片，没有发送 · Couldn't read the photo you took. It was not sent.
   String get chatCameraFailed => _text('chat.cameraFailed');
 
@@ -504,6 +507,18 @@ class FlareAppStrings {
 
   /// 链接已复制 · Link copied
   String get chatLinkCopied => _text('chat.linkCopied');
+
+  /// 实际目标 · Actual destination
+  String get chatLinkDestination => _text('chat.linkDestination');
+
+  /// 显示的来源与实际目标不一致，已停止跳转。 · This link was blocked because its destination differs from the displayed source.
+  String get chatLinkMismatch => _text('chat.linkMismatch');
+
+  /// 显示来源 · Displayed source
+  String get chatLinkSource => _text('chat.linkSource');
+
+  /// 来源待核实 · Unverified source
+  String get chatLinkSourceWarning => _text('chat.linkSourceWarning');
 
   /// 暂无可用链接 · No link is available
   String get chatLinkUnavailable => _text('chat.linkUnavailable');
@@ -1945,7 +1960,7 @@ class FlareAppStrings {
   /// 清除缓存 · Clear cache
   String get profileClearCache => _text('profile.clearCache');
 
-  /// 清除后，看过的图片需要重新下载。 · Pictures you have seen will be downloaded again.
+  /// 已下载文件和聊天记录会保留。再次查看图片或文件时，可能需要重新下载。 · Downloaded files and chat history will be kept. You may need to download images or files again to view them.
   String get profileClearCacheConfirm => _text('profile.clearCacheConfirm');
 
   /// 缓存没有清除，请重试 · Could not clear the cache. Try again.
@@ -2443,6 +2458,12 @@ class FlareAppStrings {
   /// 缓存与本地数据 · Cache and local data
   String get settingsStorageCache => _text('settings.storageCache');
 
+  /// 已下载文件 · Downloaded files
+  String get settingsStorageDownloads => _text('settings.storageDownloads');
+
+  /// 清除缓存时保留 · Kept when you clear the cache
+  String get settingsStorageKept => _text('settings.storageKept');
+
   /// 存储占用未能读取，请重试 · Could not measure storage. Try again.
   String get settingsStorageLoadFailed => _text('settings.storageLoadFailed');
 
@@ -2728,6 +2749,7 @@ const Map<String, String> _zhCN = {
   'card.scopeFriends': '只能分享好友的名片',
   'card.sharedBy': '由 {name} 推荐',
   'chat.attachmentSendFailed': '附件未能发送，请重试',
+  'chat.backToChat': '返回聊天',
   'chat.cameraFailed': '没能读取拍好的照片，没有发送',
   'chat.cameraUnavailable': '相机不可用',
   'chat.cardSendFailed': '名片没有发出，请重试',
@@ -2781,6 +2803,10 @@ const Map<String, String> _zhCN = {
   'chat.inboxEmptyDescription': '添加第一位好友，开始一段对话。',
   'chat.inboxEmptyTitle': '还没有会话',
   'chat.linkCopied': '链接已复制',
+  'chat.linkDestination': '实际目标',
+  'chat.linkMismatch': '显示的来源与实际目标不一致，已停止跳转。',
+  'chat.linkSource': '显示来源',
+  'chat.linkSourceWarning': '来源待核实',
   'chat.linkUnavailable': '暂无可用链接',
   'chat.listFailedDescription': '请稍后再试，你可以继续使用其他页面。',
   'chat.listFailedTitle': '消息未能载入',
@@ -3261,7 +3287,7 @@ const Map<String, String> _zhCN = {
   'profile.businessContract': '业务契约',
   'profile.cacheCleared': '缓存已清除',
   'profile.clearCache': '清除缓存',
-  'profile.clearCacheConfirm': '清除后，看过的图片需要重新下载。',
+  'profile.clearCacheConfirm': '已下载文件和聊天记录会保留。再次查看图片或文件时，可能需要重新下载。',
   'profile.clearCacheFailed': '缓存没有清除，请重试',
   'profile.connectedShort': '已连接',
   'profile.connectionStatus': '连接状态',
@@ -3427,6 +3453,8 @@ const Map<String, String> _zhCN = {
   'settings.sessionPlatforms.windows': 'Windows',
   'settings.sessionSignedIn': '登录时间：{time}',
   'settings.storageCache': '缓存与本地数据',
+  'settings.storageDownloads': '已下载文件',
+  'settings.storageKept': '清除缓存时保留',
   'settings.storageLoadFailed': '存储占用未能读取，请重试',
   'settings.storageMedia': '图片与文件缓存',
   'settings.storageMessages': '本地聊天数据',
@@ -3587,6 +3615,7 @@ const Map<String, String> _enUS = {
   'card.scopeFriends': 'You can only share your friends\' contact cards',
   'card.sharedBy': 'Shared by {name}',
   'chat.attachmentSendFailed': 'Could not send the attachment. Try again.',
+  'chat.backToChat': 'Back to chat',
   'chat.cameraFailed': 'Couldn\'t read the photo you took. It was not sent.',
   'chat.cameraUnavailable': 'Camera unavailable',
   'chat.cardSendFailed': 'The contact card wasn\'t sent. Try again.',
@@ -3640,6 +3669,10 @@ const Map<String, String> _enUS = {
   'chat.inboxEmptyDescription': 'Add your first friend to start a conversation.',
   'chat.inboxEmptyTitle': 'No conversations yet',
   'chat.linkCopied': 'Link copied',
+  'chat.linkDestination': 'Actual destination',
+  'chat.linkMismatch': 'This link was blocked because its destination differs from the displayed source.',
+  'chat.linkSource': 'Displayed source',
+  'chat.linkSourceWarning': 'Unverified source',
   'chat.linkUnavailable': 'No link is available',
   'chat.listFailedDescription': 'Try again later. Other pages still work.',
   'chat.listFailedTitle': 'Messages did not load',
@@ -4120,7 +4153,7 @@ const Map<String, String> _enUS = {
   'profile.businessContract': 'Business contract',
   'profile.cacheCleared': 'Cache cleared',
   'profile.clearCache': 'Clear cache',
-  'profile.clearCacheConfirm': 'Pictures you have seen will be downloaded again.',
+  'profile.clearCacheConfirm': 'Downloaded files and chat history will be kept. You may need to download images or files again to view them.',
   'profile.clearCacheFailed': 'Could not clear the cache. Try again.',
   'profile.connectedShort': 'Connected',
   'profile.connectionStatus': 'Connection status',
@@ -4286,6 +4319,8 @@ const Map<String, String> _enUS = {
   'settings.sessionPlatforms.windows': 'Windows',
   'settings.sessionSignedIn': 'Signed in: {time}',
   'settings.storageCache': 'Cache and local data',
+  'settings.storageDownloads': 'Downloaded files',
+  'settings.storageKept': 'Kept when you clear the cache',
   'settings.storageLoadFailed': 'Could not measure storage. Try again.',
   'settings.storageMedia': 'Image and file cache',
   'settings.storageMessages': 'Local chat data',

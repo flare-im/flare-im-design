@@ -14,6 +14,92 @@ const _strings = FlareStrings();
 /// Editing a sent message and a conversation that takes no messages: the Vue
 /// composer's `editing` / `editPreview` / `clear-edit` and `statusHint`.
 void main() {
+  test(
+    'rich edit needs permission and restorable source, copy uses plain text',
+    () {
+      List<String> actions(bool allowed, bool hasSource) => messageMenuActions(
+        FlareMessageActionAvailability(canEdit: allowed, canCopy: true),
+        _strings,
+        content: FlareRichTextContent(
+          docJson: '{}',
+          plainText: 'readable',
+          hasEditableSource: hasSource,
+        ),
+      ).map((action) => action.id).toList();
+      expect(actions(true, true), ['copy', 'edit']);
+      expect(actions(false, true), ['copy']);
+      expect(actions(true, false), ['copy']);
+    },
+  );
+
+  testWidgets(
+    'saving source preserves indentation, line breaks and a failed edit',
+    (tester) async {
+      const source = '    code 👋\n\n**bold**  \nnext  \n';
+      final controller = TextEditingController(text: source);
+      addTearDown(controller.dispose);
+      final saved = <String>[];
+      await tester.pumpWidget(
+        _host(
+          FlareComposer(
+            controller: controller,
+            editing: true,
+            rich: true,
+            onSendRich: (_) => fail('an edit must not send a new document'),
+            onSend: (text) async {
+              saved.add(text);
+              return saved.length > 1;
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.byTooltip(_strings.composerSaveEdit));
+      await tester.pumpAndSettle();
+      expect(controller.text, source);
+      expect(saved, [source]);
+      await tester.tap(find.byTooltip(_strings.composerSaveEdit));
+      await tester.pumpAndSettle();
+      expect(saved, [source, source]);
+      expect(controller.text, isEmpty);
+    },
+  );
+
+  testWidgets('editing isolates the original rich draft and its formatting', (
+    tester,
+  ) async {
+    final draft = TextEditingController(text: 'draft');
+    final edit = TextEditingController(text: '# Source');
+    addTearDown(draft.dispose);
+    addTearDown(edit.dispose);
+    String? sent;
+    Widget composer({bool editing = false, bool busy = false}) => _host(
+      FlareComposer(
+        controller: editing ? edit : draft,
+        editing: editing,
+        disabled: busy,
+        onSendRich: (text) => sent = text,
+      ),
+    );
+    await tester.pumpWidget(composer());
+    await tester.tap(find.byTooltip(_strings.composerRichText));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(_strings.composerBold));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(composer(editing: true));
+    await tester.pumpAndSettle();
+    final field = tester.widget<ExtendedTextField>(
+      find.byType(ExtendedTextField),
+    );
+    expect(field.controller!.text, '# Source');
+    expect(field.style!.fontWeight, FontWeight.normal);
+    await tester.pumpWidget(composer(editing: true, busy: true));
+    await tester.pumpWidget(composer());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(_strings.send));
+    await tester.pumpAndSettle();
+    expect(sent, '**draft**');
+  });
+
   testWidgets('an edit shows its strip instead of the reply, saves from the '
       'send key and closes from the strip', (tester) async {
     final controller = TextEditingController(text: 'fixed text');

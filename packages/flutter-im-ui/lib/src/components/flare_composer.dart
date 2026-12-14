@@ -11,6 +11,7 @@ import '../emoji_sticker/flare_emoji_sticker_picker.dart';
 import 'composer/composer_field_row.dart';
 import 'composer/rich_text_composer_formatter.dart';
 
+import '../strings/flare_composer_strings.dart';
 import '../tokens/flare_strings.dart';
 import '../tokens/flare_tokens.dart';
 import 'action_icon.dart';
@@ -155,12 +156,9 @@ class FlareComposer extends StatefulWidget {
   /// A group may keep this true while its roster is still loading.
   final bool enableMentions;
 
-  /// The field holds a sent message being edited (the Vue kit's `editing`):
-  /// an "editing" strip with [editPreview] (the field's text when null) and a
-  /// close control replaces the reply strip, the send key saves, and rich text
-  /// and voice step aside — an edit replaces plain text. The host owns the
-  /// text it puts in and what [FlareComposer.onSend] does with it; the
-  /// composer clears the field on a true answer as it does for a send.
+  /// While editing, the strip shows [editPreview] and the send key saves.
+  /// [onSend] receives the exact input, including significant whitespace in
+  /// rich source. The host owns its format and restores the draft on success.
   final bool editing;
   final String? editPreview;
 
@@ -173,9 +171,8 @@ class FlareComposer extends StatefulWidget {
   /// `statusHint`). Pair it with [disabled]; empty or null draws nothing.
   final String? statusHint;
 
-  /// Sending is blocked right now — the IM connection is not online (the Vue
-  /// kit's `sendBlocked`): typing, attaching and the draft go on, the send key
-  /// and Enter do nothing until it clears.
+  /// Offline, keep editing, emoji, mentions and local voice recording available.
+  /// Explain why sending, attachments, stickers and "+" actions have to wait.
   final bool sendBlocked;
 
   /// The person's recently used emoji keys, most recent first (P6-3). The host
@@ -194,7 +191,7 @@ class FlareComposer extends StatefulWidget {
 class FlareComposerState extends State<FlareComposer> {
   bool _allowsTool(String id) => widget.capabilities.allowsTool(id);
 
-  /// Rich text and voice are not ways to edit a sent text message.
+  /// Editing retains the original format. Only new messages can switch modes.
   bool get _richTool => _allowsTool('richText') && !widget.editing;
   bool get _voiceTool =>
       widget.enableVoice && _allowsTool('voice') && !widget.editing;
@@ -238,6 +235,7 @@ class FlareComposerState extends State<FlareComposer> {
   /// The open desktop popover (P6-4), rebuilt from [_popoverRevision] when
   /// the composer's widget changes.
   ModalRoute<Object?>? _popoverRoute;
+  double? _popoverTop;
   final ValueNotifier<int> _popoverRevision = ValueNotifier(0);
 
   /// How the field got focus, drawn on the bar's top edge (P6-2).
@@ -430,10 +428,12 @@ class FlareComposerState extends State<FlareComposer> {
           offset: range.start + mention.length,
         ),
       );
-      if (!_focusNode.hasFocus) _focusInput();
     } else {
       _insert(mention);
     }
+    // The mention tool closed the keyboard on a phone; the pick hands the
+    // caret back so the next keystroke lands after the mention.
+    if (!_focusNode.hasFocus) _focusInput();
   }
 
   @override
@@ -449,7 +449,8 @@ class FlareComposerState extends State<FlareComposer> {
     };
     if (widget.disabled || !panelAvailable) _closeTransientPanels();
     if (widget.disabled || !_voiceTool) _voiceMode = false;
-    if (widget.disabled || !_richTool) {
+    // Editing temporarily hides the draft's tools and keeps its formatting.
+    if (!_allowsTool('richText') || (widget.disabled && !widget.editing)) {
       _richMode = false;
       _formatLevelsOpen = false;
       _formatting = const RichComposerFormatting();
@@ -459,6 +460,14 @@ class FlareComposerState extends State<FlareComposer> {
     if (widget.editing &&
         !widget.disabled &&
         (!oldWidget.editing || oldWidget.editPreview != widget.editPreview)) {
+      _focusInput();
+    }
+    // Choosing reply does the same, so the answer is typed right away.
+    final reply = widget.replyTo;
+    if (reply != null &&
+        !widget.disabled &&
+        (oldWidget.replyTo == null ||
+            oldWidget.replyTo!.messageId != reply.messageId)) {
       _focusInput();
     }
     if (widget.controller != oldWidget.controller) {
@@ -512,7 +521,9 @@ class FlareComposerState extends State<FlareComposer> {
   void _setState(VoidCallback change) => setState(change);
 
   Future<void> _send() async {
-    final text = _controller.text.trim();
+    final controller = _controller;
+    final input = controller.text;
+    final text = input.trim();
     if (widget.disabled ||
         widget.sendBlocked ||
         _sending ||
@@ -534,7 +545,7 @@ class FlareComposerState extends State<FlareComposer> {
     if (onSend == null) return;
     var sent = false;
     try {
-      final result = onSend(text);
+      final result = onSend(widget.editing ? input : text);
       if (result is Future<bool>) {
         setState(() => _sending = true);
         sent = await result;
@@ -546,9 +557,9 @@ class FlareComposerState extends State<FlareComposer> {
     } finally {
       if (_sending && mounted) setState(() => _sending = false);
     }
-    if (!sent || !mounted) return;
-    // Clear what was sent; anything typed while it was on its way stays.
-    if (_controller.text.trim() == text) _clearWithoutTyping();
+    if (!sent || !mounted || controller != _controller) return;
+    // Preserve any changes made while the request was in flight.
+    if (controller.text == input) _clearWithoutTyping();
     if (widget.replyTo != null) widget.onCancelReply?.call();
     setState(() {
       _expanded = false;
@@ -583,7 +594,7 @@ class FlareComposerState extends State<FlareComposer> {
     } else if (_hasActionPanel) {
       _togglePanel(_ComposerPanel.more, hideKeyboard: true);
       if (_panel == _ComposerPanel.more) widget.onActionsOpen?.call();
-    } else {
+    } else if (!widget.sendBlocked) {
       _focusNode.unfocus();
       dismissPanel();
       widget.onAttach?.call();
@@ -592,6 +603,7 @@ class FlareComposerState extends State<FlareComposer> {
 
   void _activatePanelAction(FlareComposerAction action) {
     if (widget.disabled ||
+        widget.sendBlocked ||
         !_allowsTool('attachments') ||
         !_resolvedActions.any((x) => x.id == action.id && x.enabled))
       return;
@@ -631,7 +643,7 @@ class FlareComposerState extends State<FlareComposer> {
   }
 
   void _openImage() {
-    if (widget.disabled || !_allowsTool('image')) return;
+    if (widget.disabled || widget.sendBlocked || !_allowsTool('image')) return;
     _focusNode.unfocus();
     setState(_closeTransientPanels);
     (widget.onImage ?? widget.onAttach)?.call();
@@ -681,8 +693,6 @@ class FlareComposerState extends State<FlareComposer> {
               ? null
               : TapRegion(groupId: _focusNode, child: content);
           final (hasText, hasLineBreak) = _rowInputs(_controller.text);
-          final statusHint = widget.statusHint?.trim() ?? '';
-          final strings = FlareStrings.of(context);
           return Container(
             decoration: BoxDecoration(
               // White on every width, as the prototype draws it (C1).
@@ -723,34 +733,11 @@ class FlareComposerState extends State<FlareComposer> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (statusHint.isNotEmpty)
-                  _ComposerStatusHint(text: statusHint, flush: !m.wide),
-                if (widget.editing)
-                  FlareComposerReplyStrip(
-                    key: const ValueKey('composer-edit-strip'),
-                    label: strings.composerEditingMessage,
-                    senderName: '',
-                    summary: (widget.editPreview?.trim().isNotEmpty ?? false)
-                        ? widget.editPreview!.trim()
-                        : _controller.text.trim(),
-                    cancelLabel: strings.composerCancelEdit,
-                    onCancel: widget.onClearEdit,
-                    flush: !m.wide,
-                  )
-                else if (widget.replyTo != null)
-                  FlareComposerReplyStrip(
-                    label: _replyLabel,
-                    senderName: flareQuoteSenderText(
-                      widget.replyTo!,
-                      FlareStrings.of(context),
-                    ),
-                    summary: widget.replyTo!.summary,
-                    onCancel: widget.onCancelReply,
-                    flush: !m.wide,
-                  ),
+                ..._header(m),
                 if (_voiceMode && widget.onVoiceSend != null)
                   FlareInlineVoice(
                     disabled: widget.disabled,
+                    sendBlocked: widget.sendBlocked,
                     onKeyboard: () {
                       setState(() => _voiceMode = false);
                       _focusInput();

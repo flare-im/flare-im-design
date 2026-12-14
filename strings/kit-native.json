@@ -1794,6 +1794,9 @@
       "contactPickerSearch",
       "contactPickerEmpty",
       "contactPickerSelfSuffix",
+      "cardShareConfirm",
+      "cardShareTo",
+      "cardShareReselect",
       "",
       "// 插件卡片 v2、位置署名",
       "/// OpenStreetMap's data credit (ODbL), drawn on its static maps; not translated.",
@@ -2057,8 +2060,21 @@
       "searchViewMore",
       "",
       "// en: Moment actions",
-      "/// The moment card's ··· control, which opens like / comment / delete.",
+      "/// The moment card's ··· control.",
       "momentActions",
+      "momentOptionsTitle",
+      "momentPublishPlaceholder",
+      "momentShare",
+      "momentShareFailed",
+      "momentLiked",
+      "momentPublishTitle",
+      "momentContentLabel",
+      "momentsDisabledTitle",
+      "momentsDisabledDescription",
+      "momentShowEntry",
+      "momentEntryShown",
+      "momentEntryHidden",
+      "momentEntrySaveFailed",
       "",
       "// en: Remove image",
       "/// The moment composer's control that removes one picked image.",
@@ -7392,6 +7408,21 @@
         "ios"
       ]
     },
+    "cardShareConfirm": {
+      "zh": "确认分享",
+      "en": "Confirm sharing",
+      "kits": ["flutter"]
+    },
+    "cardShareTo": {
+      "zh": "发送给",
+      "en": "Send to",
+      "kits": ["flutter"]
+    },
+    "cardShareReselect": {
+      "zh": "重新选择",
+      "en": "Choose again",
+      "kits": ["flutter"]
+    },
     "contactPickerTitle": {
       "zh": "选择联系人",
       "en": "Choose a contact",
@@ -11181,6 +11212,71 @@
           "type": "@Sendable (String, String) -> String"
         }
       }
+    },
+    "momentOptionsTitle": {
+      "zh": "动态选项",
+      "en": "Moment options",
+      "kits": ["flutter"]
+    },
+    "momentPublishPlaceholder": {
+      "zh": "分享新鲜事…",
+      "en": "Share what’s new…",
+      "kits": ["flutter"]
+    },
+    "momentLiked": {
+      "zh": "已赞",
+      "en": "Liked",
+      "kits": ["flutter"]
+    },
+    "momentShare": {
+      "zh": "分享",
+      "en": "Share",
+      "kits": ["flutter"]
+    },
+    "momentShareFailed": {
+      "zh": "暂时无法分享这条动态，请稍后重试。",
+      "en": "Couldn’t share this moment. Try again later.",
+      "kits": ["flutter"]
+    },
+    "momentPublishTitle": {
+      "zh": "发表动态",
+      "en": "New moment",
+      "kits": ["flutter"]
+    },
+    "momentContentLabel": {
+      "zh": "动态内容",
+      "en": "Moment text",
+      "kits": ["flutter"]
+    },
+    "momentsDisabledTitle": {
+      "zh": "圈子未开启",
+      "en": "Moments is disabled",
+      "kits": ["flutter"]
+    },
+    "momentsDisabledDescription": {
+      "zh": "此应用暂不提供动态。",
+      "en": "Moments is unavailable in this app.",
+      "kits": ["flutter"]
+    },
+    "momentShowEntry": {
+      "zh": "显示圈子入口",
+      "en": "Show Moments tab",
+      "kits": ["flutter"]
+    },
+    "momentEntryShown": {
+      "zh": "已显示圈子入口",
+      "en": "Moments tab shown",
+      "kits": ["flutter"]
+    },
+    "momentEntryHidden": {
+      "zh": "已隐藏入口，圈子功能仍开启",
+      "en": "Tab hidden. Moments is still available.",
+      "kits": ["flutter"]
+    },
+    "momentEntrySaveFailed": {
+      "zh": "无法保存圈子入口设置，请重试。",
+      "en": "Couldn’t save the Moments tab setting. Try again.",
+      "kits": ["flutter"]
     },
     "momentTextHint": {
       "zh": "这一刻的想法…",

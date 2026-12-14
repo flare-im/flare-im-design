@@ -98,6 +98,7 @@ class FlareMessageList extends StatefulWidget {
     this.olderError,
     this.loadOlderText,
     this.hasNewer = false,
+    this.followInitialSync = false,
     this.loadingNewer = false,
     this.newerError,
     this.onLoadNewer,
@@ -129,6 +130,7 @@ class FlareMessageList extends StatefulWidget {
     this.onReact,
     this.onReadReceiptOpen,
     this.menu,
+    this.canLocateMessage,
     this.onLocateMessage,
     this.emptyPlaceholder,
     this.footer,
@@ -157,6 +159,12 @@ class FlareMessageList extends StatefulWidget {
   /// ([onJumpToLatest]). Left at the defaults the list draws no newer end,
   /// never asks for newer and keeps only the new-messages key.
   final bool hasNewer;
+
+  /// Open at the latest even if the first pages are empty or cached below a
+  /// gap. Stop once the first non-empty page reaches the latest, or earlier
+  /// for an unread anchor, a locate or reader navigation. Leave false for
+  /// history windows, where newer pages grow below the reader.
+  final bool followInitialSync;
 
   /// A newer page is being read: the newer end shows a spinner.
   final bool loadingNewer;
@@ -299,10 +307,14 @@ class FlareMessageList extends StatefulWidget {
   /// secondary click both raise [onMessageLongPress].
   final FlareMessageMenuSource? menu;
 
-  /// A quote was tapped whose message is not in [messages] (the host may load
+  /// Recheck a loaded target before scrolling. A rejected quote tap goes back to
+  /// the host for an explanation, just like an unavailable target.
+  final bool Function(String id)? canLocateMessage;
+
+  /// A quote was tapped whose message is not accessible in [messages] (the host may load
   /// older history to reach it, then show it with
   /// [FlareMessageListController.scrollToMessage], which takes this same id
-  /// back unchanged). A quoted message that is loaded is scrolled into view by
+  /// back unchanged). An accessible loaded message is scrolled into view by
   /// the list itself, without calling this — loaded means some row answers to
   /// the quote's [FlareReplyTarget.messageId], by its own id or by its
   /// [FlareMessageData.serverId].
@@ -367,7 +379,7 @@ class FlareMessageListController {
   bool scrollToMessage(String id) {
     final list = _list;
     final index = _rows[id];
-    if (list == null || index == null) return false;
+    if (list == null || index == null || !list._canLocate(id)) return false;
     unawaited(list._scrollToRow(index));
     return true;
   }
@@ -464,6 +476,9 @@ class _FlareMessageListState extends State<FlareMessageList>
   /// now are a newer page.
   bool _detachedSinceRows = false;
 
+  /// The first local page is still waiting for the end of the timeline.
+  bool _awaitingInitialLatest = false;
+
   /// The row a locate took the reader to, until the reader drags: rows that
   /// change meanwhile keep it where the locate put it.
   String? _locatedHoldId;
@@ -544,6 +559,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   /// bottom; leaving it starts the count of messages below.
   void _syncFollow(ScrollMetrics metrics) {
     if (!_trackScroll) return;
+    _awaitingInitialLatest = false;
     // The bottom of a detached window is not the latest message: nothing
     // arrives there to follow.
     final atBottom =
@@ -589,6 +605,7 @@ class _FlareMessageListState extends State<FlareMessageList>
   void initState() {
     super.initState();
     _detachedSinceRows = widget.hasNewer;
+    _awaitingInitialLatest = _initialSyncPending;
   }
 
   @override
@@ -624,6 +641,7 @@ class _FlareMessageListState extends State<FlareMessageList>
       _requested = false;
       _requestedNewer = false;
       _jumpRequested = false;
+      _awaitingInitialLatest = _initialSyncPending;
       _locatedHoldId = null;
       _pagingHeld = false;
       _fillAskedFor = null;
@@ -641,6 +659,10 @@ class _FlareMessageListState extends State<FlareMessageList>
             : _bottom.replaced(),
       );
       _jumpRequested = false;
+      _awaitingInitialLatest =
+          _awaitingInitialLatest &&
+          oldWidget.windowId == widget.windowId &&
+          _initialSyncPending;
       _locatedHoldId = null;
       _pagingHeld = true;
       _requested = false;
@@ -653,35 +675,8 @@ class _FlareMessageListState extends State<FlareMessageList>
         _followTail = false;
         _browseTailId = widget.messages.lastOrNull?.id;
       }
-    } else if (oldWidget.messages != widget.messages) {
-      final wasDetached = _detachedSinceRows;
-      _detachedSinceRows = widget.hasNewer;
-      final appended = _appendedCount(oldWidget.messages, widget.messages);
-      final ownNewest =
-          appended > 0 && widget.messages.last.senderId == widget.currentUserId;
-      if (flareMessageListNewerPage(
-        [for (final m in oldWidget.messages) m.id],
-        [for (final m in widget.messages) m.id],
-        wasDetached: wasDetached,
-      )) {
-        // A newer page read into a detached window grows under the reader,
-        // who stays on the rows they are reading even when it ends in one of
-        // their own messages; what arrives later is counted from its last row.
-        _keepReaderInPlace(surviving);
-        _followTail = false;
-        _browseTailId = widget.messages.last.id;
-      } else if (oldWidget.messages.isEmpty || _followTail || ownNewest) {
-        // A message of the reader's own takes them to the newest row: the
-        // reader arriving there.
-        if (ownNewest) _tellBottom(_bottom.wentToLatest());
-        _showNewest();
-        if (widget.hasNewer) {
-          _followTail = false;
-          _browseTailId = widget.messages.lastOrNull?.id;
-        }
-      } else {
-        _keepReaderInPlace(surviving);
-      }
+    } else {
+      _updatePosition(oldWidget, surviving);
     }
     // An attached window answers the jump the reader asked for, whatever it
     // brought.
@@ -782,6 +777,7 @@ class _FlareMessageListState extends State<FlareMessageList>
         widget.onLoadOlder == null ||
         (!retry && _olderEnd.failed))
       return;
+    if (retry) _awaitingInitialLatest = false;
     setState(() => _requested = true);
     widget.onLoadOlder!();
   }
@@ -795,6 +791,7 @@ class _FlareMessageListState extends State<FlareMessageList>
         widget.onLoadNewer == null ||
         (!retry && _newerEnd.failed))
       return;
+    if (retry) _awaitingInitialLatest = false;
     setState(() => _requestedNewer = true);
     widget.onLoadNewer!();
   }

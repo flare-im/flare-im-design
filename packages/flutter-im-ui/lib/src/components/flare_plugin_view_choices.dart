@@ -1,5 +1,16 @@
 part of 'flare_plugin_view.dart';
 
+class _PendingChoice {
+  const _PendingChoice(this.block, this.actionId, this.selection);
+  final int block;
+  final String actionId;
+  final List<int> selection;
+}
+
+extension _ChoiceInteraction on FlarePluginChoicesBlock {
+  bool get _oneTapReply => !multiple && action?.id == 'rsvp';
+}
+
 /// The choices state [FlarePluginViewState] reads.
 extension _FlarePluginViewChoices on FlarePluginViewState {
   List<int> _viewSelection(FlarePluginChoicesBlock block) => [
@@ -14,16 +25,15 @@ extension _FlarePluginViewChoices on FlarePluginViewState {
   bool _interactive(FlarePluginChoicesBlock block, int index) =>
       !flarePluginReadOnly(widget.view) &&
       block.action != null &&
+      block.action!.disabledReason == null &&
       !block.closed &&
-      !_locked &&
-      _pending?.block != index &&
-      widget.onAction != null;
+      !_keysOff &&
+      _pending?.block != index;
 
   List<int> _shown(FlarePluginChoicesBlock block, int index) {
     final pending = _pending;
     if (pending != null && pending.block == index) return pending.selection;
-    if (block.multiple && block.action != null && !block.closed)
-      return _drafts[index] ?? _viewSelection(block);
+    if (block.action != null && !block.closed) return _draft(block, index);
     return _viewSelection(block);
   }
 
@@ -31,8 +41,9 @@ extension _FlarePluginViewChoices on FlarePluginViewState {
       _drafts[index] ?? _viewSelection(block);
 
   bool _submitEnabled(FlarePluginChoicesBlock block, int index) {
-    final draft = _draft(block, index);
-    return draft.isNotEmpty &&
+    final draft = _drafts[index];
+    return draft != null &&
+        draft.isNotEmpty &&
         !_sameSet(draft, _viewSelection(block)) &&
         flarePluginWithinCap(block, draft);
   }
@@ -53,22 +64,60 @@ class _ChoicesBlock extends StatelessWidget {
     required this.block,
     required this.selected,
     required this.interactive,
+    required this.offline,
     this.capped = const {},
     required this.submitEnabled,
     required this.submitLoading,
     required this.onPick,
+    required this.onCancel,
     required this.onSubmit,
   });
   final FlarePluginChoicesBlock block;
   final List<int> selected;
   final bool interactive;
+  final bool offline;
 
   /// Options the cap holds back: listed, dimmed and not tappable.
   final Set<int> capped;
   final bool submitEnabled;
   final bool submitLoading;
   final ValueChanged<int> onPick;
+  final VoidCallback? onCancel;
   final VoidCallback onSubmit;
+
+  Widget _controls(FlareStrings strings) {
+    final action = block.action!;
+    final confirm = FlareButton(
+      key: const ValueKey('flare-plugin-choices-submit'),
+      label: block.multiple ? action.label : strings.confirmAction,
+      variant: action.style == FlarePluginActionStyle.danger
+          ? FlareButtonVariant.danger
+          : FlareButtonVariant.primary,
+      block: true,
+      maintainTouchTarget: true,
+      loading: submitLoading,
+      disabled: !interactive || !submitEnabled,
+      onPressed: onSubmit,
+    );
+    if (block.multiple) return confirm;
+    return Row(
+      children: [
+        Expanded(
+          child: FlareButton(
+            key: const ValueKey('flare-plugin-choices-cancel'),
+            label: strings.cancel,
+            variant: FlareButtonVariant.secondary,
+            block: true,
+            maintainTouchTarget: true,
+            disabled: onCancel == null,
+            onPressed: onCancel,
+          ),
+        ),
+        const SizedBox(width: FlareSizes.spacingSm),
+        Expanded(child: confirm),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +131,11 @@ class _ChoicesBlock extends StatelessWidget {
       ?flarePluginChoiceCapHint(block, strings),
       if (block.closed) strings.pluginViewEnded,
     ].join(' · ');
-    final boxes = block.multiple && interactive;
+    final disconnected = offline && block.action != null && !block.closed;
+    final boxes = block.multiple && (interactive || disconnected);
+    final showControls = block.multiple
+        ? boxes
+        : !block._oneTapReply && (submitEnabled || submitLoading);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -94,27 +147,17 @@ class _ChoicesBlock extends StatelessWidget {
             showResults: block.showResults,
             selected: chosen.contains(option.index),
             box: boxes,
-            capped: interactive && capped.contains(option.index),
+            disabled: disconnected || (interactive && capped.contains(option.index)),
             onTap: interactive && !capped.contains(option.index)
                 ? () => onPick(option.index)
                 : null,
           ),
           const SizedBox(height: FlareSizes.spacingXs),
         ],
-        if (interactive && block.multiple && block.action != null)
+        if (showControls)
           Padding(
             padding: const EdgeInsets.only(top: FlareSizes.spacingXs),
-            child: FlareButton(
-              key: const ValueKey('flare-plugin-choices-submit'),
-              label: block.action!.label,
-              variant: block.action!.style == FlarePluginActionStyle.danger
-                  ? FlareButtonVariant.danger
-                  : FlareButtonVariant.primary,
-              block: true,
-              loading: submitLoading,
-              disabled: !submitEnabled || submitLoading,
-              onPressed: onSubmit,
-            ),
+            child: _controls(strings),
           ),
         if (footer.isNotEmpty)
           Text(
@@ -137,7 +180,7 @@ class _ChoiceRow extends StatelessWidget {
     required this.showResults,
     required this.selected,
     required this.box,
-    this.capped = false,
+    this.disabled = false,
     this.onTap,
   });
   final FlarePluginChoice option;
@@ -145,8 +188,8 @@ class _ChoiceRow extends StatelessWidget {
   final bool selected;
   final bool box;
 
-  /// Held back by the cap: drawn at the disabled opacity, read as disabled.
-  final bool capped;
+  /// Held back by the cap or the connection.
+  final bool disabled;
   final VoidCallback? onTap;
 
   @override
@@ -279,10 +322,10 @@ class _ChoiceRow extends StatelessWidget {
       button: onTap != null && !box,
       checked: box ? selected : null,
       selected: selected,
-      enabled: capped ? false : null,
+      enabled: disabled ? false : null,
       value: value,
       child: onTap == null
-          ? (capped ? Opacity(opacity: FlareOpacity.disabled, child: row) : row)
+          ? (disabled ? Opacity(opacity: FlareOpacity.disabled, child: row) : row)
           : Material(
               type: MaterialType.transparency,
               child: InkWell(onTap: onTap, borderRadius: radius, child: row),

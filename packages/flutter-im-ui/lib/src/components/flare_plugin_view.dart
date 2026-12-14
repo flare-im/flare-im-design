@@ -30,6 +30,7 @@ import 'flare_status_banner.dart';
 import 'flare_tag.dart';
 
 part 'flare_plugin_view_placements.dart';
+part 'flare_plugin_view_form_sheet.dart';
 part 'flare_plugin_view_text_blocks.dart';
 part 'flare_plugin_view_choices.dart';
 part 'flare_plugin_view_people.dart';
@@ -54,7 +55,8 @@ enum FlarePluginActionLayout { inline, compact, list, roles, quick }
 /// through [onAction] as opaque ids with the viewer's selection or form
 /// values, and the host invokes them.
 ///
-/// Choices are marked at once when submitted and settle when a new [view]
+/// A single vote stays local until confirmed. Cancel restores the original
+/// choice. Submitted choices are marked at once and settle when a new [view]
 /// arrives; a new non-empty [error] reverts them. An action with a form opens
 /// [FlarePluginForm] on the kit sheet. The host's settle signal is
 /// [settleToken] (incremented once per finished action, after [error] and
@@ -300,13 +302,6 @@ class FlarePluginView extends StatefulWidget {
   State<FlarePluginView> createState() => FlarePluginViewState();
 }
 
-class _Pending {
-  const _Pending(this.block, this.actionId, this.selection);
-  final int block;
-  final String actionId;
-  final List<int> selection;
-}
-
 class _FormState {
   const _FormState({this.busy = false, this.errors = const [], this.error});
   final bool busy;
@@ -323,7 +318,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
   /// A section's fold the reader chose, by its index in the flat blocks.
   final Map<int, bool> _folded = {};
   final Map<int, List<int>> _drafts = {};
-  _Pending? _pending;
+  _PendingChoice? _pending;
 
   /// The row whose action was run last: its key spins while that action is
   /// in flight.
@@ -338,6 +333,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
   BuildContext? _sheetContext;
   final ValueNotifier<_FormState> _form = ValueNotifier(const _FormState());
   final ValueNotifier<bool> _formBusy = ValueNotifier(false);
+  ValueNotifier<String?>? _confirmBlock;
   String? _inlineSubmitted;
   int _inlineRevision = 0;
 
@@ -366,6 +362,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
   /// Runs the top-level action [id] (a key the page draws); a danger one
   /// always asks first.
   void runAction(String id) {
+    if (_keysOff) return;
     final action = flarePluginTopLevelActions(
       widget.view,
       embedded: true,
@@ -400,10 +397,11 @@ class FlarePluginViewState extends State<FlarePluginView> {
     super.didUpdateWidget(old);
     // Answers are kept per id: hosts pass resolvers as closures built in
     // build, so a new function is not a new directory.
-    if (old.view != widget.view) {
+    if (old.view != widget.view || old.viewerId != widget.viewerId) {
       _pending = null;
       _drafts.clear();
     }
+    if (widget.onAction == null) _drafts.clear();
     final previousInline = flarePluginInlineFormAction(
       old.view,
       old.inlineFormActionId,
@@ -414,16 +412,22 @@ class FlarePluginViewState extends State<FlarePluginView> {
       _inlineRevision++;
     }
     final error = widget.error;
-    if (error != null && error.isNotEmpty && error != old.error) _revert();
+    if (error != null && error.isNotEmpty && error != old.error) {
+      _pending = null;
+    }
     // The fallback: busyActionId leaving the action.
     final before = old.busyActionId;
     if (before != null && widget.busyActionId != before) _settle(before);
     // The explicit signal: every change of the token (a busyActionId set and
     // cleared within one frame never shows a change).
     if (widget.settleToken != old.settleToken) _settle(null);
-    // The open form's sheet is another route: update it after this frame.
+    // Open overlays are separate routes. Update them after this frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncForm();
+      if (!mounted) return;
+      _confirmBlock?.value = widget.offline
+          ? FlareStrings.of(context).pluginViewAvailableOnline
+          : null;
+      if (_formAction != null) _syncForm();
     });
     _requestUsers();
   }
@@ -473,7 +477,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
 
   void _refreshQr(FlarePluginQrBlock block) {
     final operation = block.refreshOperation;
-    if (_locked || operation == null) return;
+    if (_locked || widget.offline || operation == null) return;
     widget.onQrRefresh?.call((
       operation: operation,
       valuePath: block.valuePath,
@@ -491,9 +495,13 @@ class FlarePluginViewState extends State<FlarePluginView> {
       setState(() => _drafts[index] = draft.toList()..sort());
       return;
     }
-    final current = _viewSelection(block);
-    if (current.length == 1 && current.first == option) return;
-    _submitChoices(block, index, [option]);
+    if (_viewSelection(block).contains(option)) {
+      setState(() => _drafts.remove(index));
+    } else if (block._oneTapReply) {
+      _submitChoices(block, index, [option]);
+    } else {
+      setState(() => _drafts[index] = [option]);
+    }
   }
 
   void _submitChoices(
@@ -502,13 +510,17 @@ class FlarePluginViewState extends State<FlarePluginView> {
     List<int> selection,
   ) {
     final action = block.action;
-    if (action == null) return;
+    if (action == null || !_interactive(block, index) || selection.isEmpty) {
+      return;
+    }
     final sorted = List<int>.of(selection)..sort();
     _run(
       action,
       FlarePluginActionPayload(selection: sorted),
-      before: () =>
-          setState(() => _pending = _Pending(index, action.id, sorted)),
+      before: () => setState(() {
+        _drafts.remove(index);
+        _pending = _PendingChoice(index, action.id, sorted);
+      }),
     );
   }
 
@@ -518,13 +530,6 @@ class FlarePluginViewState extends State<FlarePluginView> {
         FlarePluginActionPayload(row: (key: row.key, input: input)),
         before: () => setState(() => _rowInFlight = row.key),
       );
-
-  void _revert() {
-    final pending = _pending;
-    if (pending == null) return;
-    _drafts.remove(pending.block);
-    _pending = null;
-  }
 
   /// The host finished an action ([actionId] when the fallback knows which):
   /// an optimistic choice reverts when the result carries an error or form
@@ -542,7 +547,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
     if (failed &&
         pending != null &&
         (actionId == null || pending.actionId == actionId)) {
-      _revert();
+      _pending = null;
     }
     final form = _formAction;
     if (form != null &&
@@ -560,7 +565,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
     VoidCallback? before,
     bool confirmDanger = false,
   }) async {
-    if (_locked || widget.offline || widget.onAction == null) return;
+    if (_keysOff) return;
     // A native target writing `into` an input of a form on this view runs
     // through that input's own key, so the host's answer is written into the
     // form's current scope (no earlier touch of the input needed).
@@ -590,15 +595,17 @@ class FlarePluginViewState extends State<FlarePluginView> {
         ? ''
         : null;
     if (confirm != null) {
+      // A card or poll selection belongs to its original view. Embedded
+      // pages can rebuild an equivalent form projection while the sheet is up.
+      final checkView = !widget.embedded || payload.selection != null;
+      final view = widget.view;
+      final viewer = widget.viewerId;
       widget.onInteractionChanged?.call(true);
-      final ok = await FlareDangerConfirm.show(
-        context,
-        title: action.label,
-        description: confirm,
-        confirmText: action.label,
-      );
+      final ok = await _confirmAction(action, confirm);
+      if (!mounted) return;
       widget.onInteractionChanged?.call(false);
-      if (!ok || !mounted) return;
+      if (!ok || _keysOff || viewer != widget.viewerId) return;
+      if (checkView && view != widget.view) return;
     }
     if (action.form.isNotEmpty) {
       _openForm(action, payload, before);
@@ -642,7 +649,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
     int frames,
   ) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _formAction?.id != formActionId) return;
+      if (!mounted || _keysOff || _formAction?.id != formActionId) return;
       final form = _sheetFormKey?.currentState;
       if (form != null) {
         form.nativeInto(target);
@@ -666,8 +673,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
     bool inline = false,
   }) {
     if (!mounted ||
-        _locked ||
-        widget.onAction == null ||
+        _keysOff ||
         !widget.view.available ||
         flarePluginReadOnly(widget.view))
       return;
@@ -684,138 +690,6 @@ class FlarePluginViewState extends State<FlarePluginView> {
     );
   }
 
-  void _syncForm() {
-    final action = _formAction;
-    final busy =
-        widget.busy || (action != null && widget.busyActionId == action.id);
-    _formBusy.value = busy;
-    _form.value = _FormState(
-      busy: busy,
-      errors: _formSubmitted ? widget.formErrors : const [],
-      error: _formSubmitted ? widget.error : null,
-    );
-  }
-
-  void _openForm(
-    FlarePluginAction action,
-    FlarePluginActionPayload carry,
-    VoidCallback? before,
-  ) {
-    widget.onInteractionChanged?.call(true);
-    _formAction = action;
-    _formCarry = carry;
-    _formBefore = before;
-    _formSubmitted = false;
-    _syncForm();
-    final inputs = _formInputs(action);
-    _sheetFormKey = GlobalKey<FlarePluginFormState>();
-    Widget form(BuildContext sheetContext) {
-      _sheetContext = sheetContext;
-      return ValueListenableBuilder<_FormState>(
-        valueListenable: _form,
-        builder: (context, state, _) => FlarePluginForm(
-          key: _sheetFormKey,
-          fileStates: widget.fileStates,
-          onFileAction: widget.onFileAction,
-          locationStates: widget.locationStates,
-          onLocationAction: widget.onLocationAction,
-          inputs: inputs,
-          errors: state.errors,
-          busy: state.busy,
-          error: state.error,
-          members: widget.members,
-          membersLoading: widget.membersLoading,
-          membersRevision: widget.membersRevision,
-          membersError: widget.membersError,
-          onMemberSearch: widget.onMemberSearch,
-          onMembersRetry: widget.onMembersRetry,
-          onSubmit: (values) {
-            if (!mounted || _locked) return;
-            _formSubmitted = true;
-            _syncForm();
-            // Every platform sends the carried selection with the values.
-            _submitFormValues(
-              action,
-              values,
-              carry: _formCarry,
-              before: _formBefore,
-            );
-          },
-          onCancel: () => Navigator.of(sheetContext).maybePop(),
-        ),
-      );
-    }
-
-    // R6: ≤ 4 plain fields on a sheet (a dialog off phones); more, or a
-    // file, document, image or members input, as a page of its own.
-    final Future<void> shown =
-        flarePluginFormPlacement([
-              for (final input in inputs) input.kind,
-            ], inline: false) ==
-            FlarePluginFormPlacement.page
-        ? Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              fullscreenDialog: true,
-              builder: (routeContext) => ValueListenableBuilder<bool>(
-                valueListenable: _formBusy,
-                builder: (context, busy, child) =>
-                    PopScope(canPop: !busy, child: child!),
-                child: FlareScreen(
-                  key: const ValueKey('flare-plugin-form-page'),
-                  title: action.label,
-                  onBack: () => Navigator.of(routeContext).maybePop(),
-                  scroll: false,
-                  surface: FlareScreenSurface.surface,
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: FlareSizes.componentFormColumnWidth,
-                      ),
-                      child: Builder(builder: form),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          )
-        : FlareBottomSheet.show<void>(
-            context,
-            title: action.label,
-            busy: _formBusy,
-            builder: form,
-          );
-    shown.whenComplete(() {
-      widget.onInteractionChanged?.call(false);
-      _sheetContext = null;
-      if (_formAction == action) {
-        _formAction = null;
-        _formCarry = const FlarePluginActionPayload();
-        _formBefore = null;
-        _formSubmitted = false;
-      }
-    });
-  }
-
-  void _closeForm() {
-    final sheet = _sheetContext;
-    _formAction = null;
-    _formCarry = const FlarePluginActionPayload();
-    _formBefore = null;
-    _formSubmitted = false;
-    if (sheet != null && sheet.mounted) {
-      final route = ModalRoute.of(sheet);
-      final navigator = Navigator.of(sheet);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        // A successful action may already have pushed its next page. Remove
-        // this form's route specifically instead of popping that new page.
-        if (navigator.mounted && route != null && route.isActive) {
-          navigator.removeRoute(route);
-        }
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (flareHasResolvedPresentation(widget.view)) {
@@ -823,7 +697,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
         view: widget.view,
         fileStates: widget.fileStates,
         onFileAction: widget.onFileAction,
-        busy: _locked,
+        busy: _locked || widget.offline,
         onRequest: (id) {
           final action = widget.view.actions
               .where((a) => a.id == id)
@@ -897,7 +771,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
             variant: FlareButtonVariant.quiet,
             size: FlareControlSize.sm,
             appearance: FlareButtonAppearance.text,
-            disabled: _locked,
+            disabled: _locked || widget.offline,
             onPressed: openDetail,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1047,7 +921,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
             children.add(
               FlarePluginBannerView(
                 block: banner,
-                busy: _locked,
+                busy: _keysOff,
                 onAction: readOnly || widget.onAction == null
                     ? null
                     : (action) =>
@@ -1107,12 +981,16 @@ class FlarePluginViewState extends State<FlarePluginView> {
                 block: block,
                 selected: _shown(block, i),
                 interactive: _interactive(block, i),
+                offline: widget.offline && !readOnly,
                 capped: _capped(block, i),
                 submitEnabled: _submitEnabled(block, i),
                 submitLoading:
-                    block.action != null &&
-                    widget.busyActionId == block.action!.id,
+                    _pending?.block == i &&
+                    widget.busyActionId == _pending?.actionId,
                 onPick: (option) => _pick(block, i, option),
+                onCancel: _locked
+                    ? null
+                    : () => setState(() => _drafts.remove(i)),
                 onSubmit: () =>
                     _submitChoices(block, i, _drafts[i] ?? const []),
               ),
@@ -1120,7 +998,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
                 block: block,
                 userOf: _userOf,
                 viewerId: widget.viewerId,
-                onSeeAll: widget.onOpenDetail,
+                onSeeAll: widget.offline ? null : widget.onOpenDetail,
               ),
               FlarePluginPeopleBlock() => _PeopleBlock(
                 block: block,
@@ -1142,7 +1020,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
                 block: block,
                 labelRows: widget.labelRows,
                 readOnly: readOnly,
-                locked: _locked || widget.onAction == null,
+                locked: _keysOff,
                 busyActionId: widget.busyActionId,
                 rowInFlight: _rowInFlight,
                 nameOf: (id) => _userOf(id).name,
@@ -1174,14 +1052,14 @@ class FlarePluginViewState extends State<FlarePluginView> {
               ),
               FlarePluginQrBlock() => FlarePluginQrView(
                 block: block,
-                busy: _locked,
+                busy: _locked || widget.offline,
                 onRefresh: widget.onQrRefresh == null || readOnly
                     ? null
                     : () => _refreshQr(block),
               ),
               FlarePluginHeroBlock() => FlarePluginHeroView(
                 block: block,
-                busy: _locked,
+                busy: _keysOff,
                 busyActionId: widget.busyActionId,
                 footer: i == heroAt
                     ? _quickRow(places!.quick.where(drawn).toList(), strings)
@@ -1194,7 +1072,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
               FlarePluginStepsBlock() => FlarePluginStepsView(block: block),
               FlarePluginBannerBlock() => FlarePluginBannerView(
                 block: block,
-                busy: _locked,
+                busy: _keysOff,
                 onAction: readOnly || widget.onAction == null
                     ? null
                     : (action) =>
@@ -1206,7 +1084,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
               FlarePluginProtectedMediaBlock() => FlarePluginProtectedMediaView(
                 block: block,
                 states: widget.protectedMedia,
-                busy: _locked,
+                busy: _locked || widget.offline,
                 onRead: readOnly ? null : widget.onProtectedMediaRead,
               ),
               FlarePluginResultBlock() => const SizedBox.shrink(),
@@ -1274,6 +1152,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
                       pinSubmit: widget.pinBar,
                       submitLabel: inlineAction.label,
                       busy: _locked,
+                      offline: widget.offline,
                       errors: widget.formErrors,
                       error: widget.error,
                       members: widget.members,
@@ -1383,6 +1262,11 @@ class FlarePluginViewState extends State<FlarePluginView> {
             inline: inlineAction,
           ),
         );
+      }
+      if (!widget.embedded && widget.offline && !readOnly &&
+          (keys.isNotEmpty || menuActions.isNotEmpty || openDetail != null ||
+              flat.any((entry) => _hasOnlineAction(entry.block)))) {
+        children.add(_offlineCaption(strings));
       }
       if (reason != null) {
         children.add(_reasonLine(colors, reason, secondary: false));
