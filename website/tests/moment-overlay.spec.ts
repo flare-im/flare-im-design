@@ -31,7 +31,7 @@ for (const width of [1280, 390]) {
     await page.goto("/en/components/moment-card");
     const cards = page.locator(".flare-moment");
     await expect(cards).toHaveCount(2);
-    for (const [index, label] of ["Like", "Unlike"].entries()) {
+    for (const [index, label] of ["Like", "Liked"].entries()) {
       const card = cards.nth(index);
       const actions = card.locator(".flare-moment__keys");
       const boxes = await expectLegibleButtons(actions, 2);
@@ -43,14 +43,16 @@ for (const width of [1280, 390]) {
         expect(box.right).toBeLessThanOrEqual(bounds.x + bounds.width);
       }
       await expect(actions.getByRole("button").first()).toHaveCSS("padding-inline-start", "10px");
-      await actions.getByRole("button", { name: label, exact: true }).click();
-      await expect(actions.getByRole("button", { name: index ? "Like" : "Unlike", exact: true })).toBeVisible();
+      await actions.getByRole("button", { name: label, exact: true, pressed: index === 1 }).click();
+      const toggled = actions.getByRole("button", { name: index ? "Like" : "Liked", exact: true, pressed: index === 0 });
+      await expect(toggled).toBeVisible();
+      if (index === 0) await expect(toggled).toHaveAttribute("title", "Unlike");
     }
     // Only the second card grants Delete. Like and Comment never move into More.
     await expect(cards.first().getByRole("button", { name: "More" })).toHaveCount(0);
     const more = cards.last().getByRole("button", { name: "More" });
     await more.click();
-    const menu = page.getByRole("menu", { name: "More" });
+    const menu = page.getByRole("menu", { name: "Moment options" });
     await expect(menu.getByRole("menuitem")).toHaveText(["Delete"]);
     await expect(menu).toBeInViewport({ ratio: 1 });
     const pop = (await menu.boundingBox())!;

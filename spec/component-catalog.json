@@ -2242,6 +2242,7 @@
         "olderError",
         "newerError",
         "atBottomChange",
+        "visibleTail",
         "react",
         "reply",
         "edit",
@@ -2286,6 +2287,7 @@
       ],
       "interactions": [
         "atBottomChange",
+        "visibleTail",
         "react",
         "reply",
         "edit",
@@ -2359,7 +2361,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MessageList",
-      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange react reply edit delete recall forward pin mark preview resend mediaaction multiselect loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply action copy openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
+      "searchText": "messagelist message im-ui stable message message 消息 loading empty loadingolder loadingnewer atbottom multiselect oldererror newererror atbottomchange visibletail react reply edit delete recall forward pin mark preview resend mediaaction multiselect loadolder loadnewer jumptolatest toggleselect messagelongpress avatartap locatemessage swipereply action copy openfile mediadownload mediareveal openlink filesdrop vote tasktoggle cardopen locationopen readreceiptopen supportsconfiguration supportscustomcontent supportsslots supportsresponsive the virtualised message thread — grouping, load-older and load-newer, back to latest, multi-select, per-message actions, media state. 虚拟化消息线程 —— 分组、加载更早与更新、回到最新、多选、逐条操作、媒体状态。"
     },
     {
       "name": "ConversationHeader",
@@ -8508,7 +8510,8 @@
         "action",
         "toggle",
         "logout",
-        "allServices"
+        "allServices",
+        "manageServices"
       ],
       "states": [
         "default"
@@ -8519,7 +8522,8 @@
         "action",
         "toggle",
         "logout",
-        "allServices"
+        "allServices",
+        "manageServices"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -8561,7 +8565,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#ProfilePanel",
-      "searchText": "profilepanel profile im-ui stable profile profile 个人中心 default edit qr action toggle logout allservices supportsconfiguration supportsresponsive account identity and host-provided destinations, with independent profile and qr actions and responsive whole-section columns. 账户身份与宿主配置的功能入口，资料与二维码独立操作，宽屏按完整分组分栏展示。"
+      "searchText": "profilepanel profile im-ui stable profile profile 个人中心 default edit qr action toggle logout allservices manageservices supportsconfiguration supportsresponsive account identity and host-provided destinations, with independent profile and qr actions and responsive whole-section columns. 账户身份与宿主配置的功能入口，资料与二维码独立操作，宽屏按完整分组分栏展示。"
     },
     {
       "name": "ProfileOverview",
@@ -8702,8 +8706,8 @@
         ]
       },
       "summary": {
-        "en": "Quick tiles — up to three services side by side, each a 46 tinted icon tile over its label and tag.",
-        "zh": "快捷入口 —— 最多三个服务并排，每个是 46 的着色图标块，下面是名称与标签。"
+        "en": "One row of up to four pinned services. Each has a tinted 46px icon tile above a single-line name and optional tag. Truncate long names visually and announce them in full.",
+        "zh": "一行最多四个常用服务。每格用 46 的着色图标块，下方为单行名称和可选标签。过长的名称截断，读屏读全名。"
       },
       "aliases": [
         "Profile",
@@ -8751,7 +8755,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#QuickTiles",
-      "searchText": "quicktiles profile im-ui stable profile profile 个人中心 default select supportsconfiguration quick tiles — up to three services side by side, each a 46 tinted icon tile over its label and tag. 快捷入口 —— 最多三个服务并排，每个是 46 的着色图标块，下面是名称与标签。"
+      "searchText": "quicktiles profile im-ui stable profile profile 个人中心 default select supportsconfiguration one row of up to four pinned services. each has a tinted 46px icon tile above a single-line name and optional tag. truncate long names visually and announce them in full. 一行最多四个常用服务。每格用 46 的着色图标块，下方为单行名称和可选标签。过长的名称截断，读屏读全名。"
     },
     {
       "name": "ProfileEditor",
@@ -12532,7 +12536,8 @@
           "suspended",
           "crashed",
           "fallback",
-          "closed"
+          "closed",
+          "offline"
         ]
       },
       "summary": {
@@ -12555,13 +12560,15 @@
         "crashed",
         "fallback",
         "closed",
+        "offline",
         "close",
         "navigate",
         "back",
         "title",
         "resize",
         "failed",
-        "retry"
+        "retry",
+        "reconnect"
       ],
       "states": [
         "opening",
@@ -12569,7 +12576,8 @@
         "suspended",
         "crashed",
         "fallback",
-        "closed"
+        "closed",
+        "offline"
       ],
       "interactions": [
         "fallback",
@@ -12580,7 +12588,8 @@
         "resize",
         "closed",
         "failed",
-        "retry"
+        "retry",
+        "reconnect"
       ],
       "accessibility": "accessibility-contract",
       "responsive": "application-layout-vectors",
@@ -12621,7 +12630,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#PluginBundleHost",
-      "searchText": "pluginbundlehost plugin im-ui stable web bundle plugin bundle sandboxed page web 包 插件网页 沙箱页面 plugin plugin interfaces 插件界面 opening ready suspended crashed fallback closed fallback close navigate back title resize closed failed retry supportsconfiguration plugin web bundle host — a plugin's sandboxed web page (design 8.4): served only from the engine's verified cache on the plugin's own origin, its bridge carried to the engine, and the host requests it makes (title, toast, confirm, external link, clipboard, navigate, close) drawn with kit components. 插件 web 包宿主 —— 插件的沙箱网页（设计 8.4）：只从引擎已校验的缓存、在插件自己的源上提供文件，桥消息交给引擎，页面发起的宿主请求（标题、提示、确认、外链、剪贴板、跳转、关闭）用 kit 组件绘制。"
+      "searchText": "pluginbundlehost plugin im-ui stable web bundle plugin bundle sandboxed page web 包 插件网页 沙箱页面 plugin plugin interfaces 插件界面 opening ready suspended crashed fallback closed offline fallback close navigate back title resize closed failed retry reconnect supportsconfiguration plugin web bundle host — a plugin's sandboxed web page (design 8.4): served only from the engine's verified cache on the plugin's own origin, its bridge carried to the engine, and the host requests it makes (title, toast, confirm, external link, clipboard, navigate, close) drawn with kit components. 插件 web 包宿主 —— 插件的沙箱网页（设计 8.4）：只从引擎已校验的缓存、在插件自己的源上提供文件，桥消息交给引擎，页面发起的宿主请求（标题、提示、确认、外链、剪贴板、跳转、关闭）用 kit 组件绘制。"
     },
     {
       "name": "DocumentCapture",
@@ -13359,6 +13368,7 @@
         "back",
         "refresh",
         "retry",
+        "reconnect",
         "loadMore",
         "filter",
         "action",
@@ -13386,6 +13396,7 @@
         "back",
         "refresh",
         "retry",
+        "reconnect",
         "loadMore",
         "filter",
         "action",
@@ -13440,7 +13451,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#PluginPage",
-      "searchText": "pluginpage plugin im-ui stable plugin page wallet plugin screen 钱包 插件页面 钱包页 plugin plugin interfaces 插件界面 loading error unavailable loaded refreshing loadingmore offline back refresh retry loadmore filter action membersearch membersretry surfacehints fileaction autorefresh qrrefresh locationaction protectedmediaread done tab supportsconfiguration plugin page host — a full-screen page for a plugin's page contribution (a wallet, a list): header with back, pull to refresh, the resolved view drawn by the pluginview document renderer, load more. 插件页面宿主 —— 插件 page 贡献（钱包、列表）的全屏页面：带返回的页头、下拉刷新、由 pluginview 文档渲染器画出的解析视图、加载更多。"
+      "searchText": "pluginpage plugin im-ui stable plugin page wallet plugin screen 钱包 插件页面 钱包页 plugin plugin interfaces 插件界面 loading error unavailable loaded refreshing loadingmore offline back refresh retry reconnect loadmore filter action membersearch membersretry surfacehints fileaction autorefresh qrrefresh locationaction protectedmediaread done tab supportsconfiguration plugin page host — a full-screen page for a plugin's page contribution (a wallet, a list): header with back, pull to refresh, the resolved view drawn by the pluginview document renderer, load more. 插件页面宿主 —— 插件 page 贡献（钱包、列表）的全屏页面：带返回的页头、下拉刷新、由 pluginview 文档渲染器画出的解析视图、加载更多。"
     },
     {
       "name": "PluginUpgradeNotice",
@@ -15705,14 +15716,16 @@
         "states": []
       },
       "summary": {
-        "zh": "动态卡片 —— 头像/正文/九宫格/位置/时间 + 「···」赞评弹条 + 点赞行 + 评论。圈子的签名件。",
-        "en": "Moment card — author/text/photo grid/location/time + a ··· like-comment popover + likers row + comments. The feed's hero."
+        "zh": "动态卡片展示作者、正文、图片、位置、时间、赞评和动态选项。",
+        "en": "Moment card with author, text, photos, location, time, engagement and post options."
       },
       "aliases": [
         "Moments",
         "圈子",
         "like",
         "comment",
+        "open",
+        "share",
         "openImage",
         "selectAuthor",
         "selectLiker",
@@ -15724,6 +15737,8 @@
       "interactions": [
         "like",
         "comment",
+        "open",
+        "share",
         "openImage",
         "selectAuthor",
         "selectLiker",
@@ -15758,7 +15773,7 @@
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/moments/FlareMomentCard.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_moment_card.dart",
-        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComponents.kt",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentCard.kt",
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MomentViews.swift"
       },
       "docs": {
@@ -15771,7 +15786,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MomentCard",
-      "searchText": "momentcard moments im-ui stable moments moments 圈子 like comment openimage selectauthor selectliker selectcomment delete report supportsconfiguration moment card — author/text/photo grid/location/time + a ··· like-comment popover + likers row + comments. the feed's hero. 动态卡片 —— 头像/正文/九宫格/位置/时间 + 「···」赞评弹条 + 点赞行 + 评论。圈子的签名件。"
+      "searchText": "momentcard moments im-ui stable moments moments 圈子 like comment open share openimage selectauthor selectliker selectcomment delete report supportsconfiguration moment card with author, text, photos, location, time, engagement and post options. 动态卡片展示作者、正文、图片、位置、时间、赞评和动态选项。"
     },
     {
       "name": "MomentComposer",
@@ -15868,7 +15883,7 @@
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/moments/FlareMomentComposer.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_moment_composer.dart",
-        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComponents.kt",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComposer.kt",
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MomentViews.swift"
       },
       "docs": {
@@ -15921,14 +15936,15 @@
         "states": []
       },
       "summary": {
-        "zh": "赞/评论弹条 —— 从「···」滑出的深色胶囊(仿微信黑气泡)。",
-        "en": "Like/comment popover — a dark capsule that slides from the ··· button."
+        "zh": "动态选项菜单，按宿主提供的操作展示。",
+        "en": "Options menu for the actions available on a moment."
       },
       "aliases": [
         "Moments",
         "圈子",
         "like",
         "comment",
+        "share",
         "delete",
         "report"
       ],
@@ -15936,6 +15952,7 @@
       "interactions": [
         "like",
         "comment",
+        "share",
         "delete",
         "report"
       ],
@@ -15966,7 +15983,7 @@
       "sourcePaths": {
         "vue": "packages/vue-im-ui/src/components/moments/FlareMomentActionPopover.vue",
         "flutter": "packages/flutter-im-ui/lib/src/components/flare_moment_action_popover.dart",
-        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComponents.kt",
+        "compose": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentActionPopover.kt",
         "ios": "packages/ios-im-ui/Sources/FlareIMUI/Components/MomentViews.swift"
       },
       "docs": {
@@ -15979,7 +15996,7 @@
         "gallery": false
       },
       "sourceOfTruth": "spec/components.json#MomentActionPopover",
-      "searchText": "momentactionpopover moments im-ui stable moments moments 圈子 like comment delete report supportsconfiguration supportscustomactions like/comment popover — a dark capsule that slides from the ··· button. 赞/评论弹条 —— 从「···」滑出的深色胶囊(仿微信黑气泡)。"
+      "searchText": "momentactionpopover moments im-ui stable moments moments 圈子 like comment share delete report supportsconfiguration supportscustomactions options menu for the actions available on a moment. 动态选项菜单，按宿主提供的操作展示。"
     },
     {
       "name": "MomentsCoverHeader",

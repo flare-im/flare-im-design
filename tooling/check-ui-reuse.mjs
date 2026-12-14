@@ -30,7 +30,11 @@ function check(path, required, forbidden) {
 // The 我 page (base_shell's me tab part) hands whole surfaces to the kit (profile panel, settings
 // sections), so guard the composites instead of a standalone button.
 check(`${imApps}/flare-im-flutter-app/lib/screens/base_shell.dart`, [/FlareProfilePanel\(/, /FlareSettingsSection\(/, /package:flare_im_design/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
-for (const page of ['moments_screen', 'base_shell']) {
+// The feed delegates its publish button to the same widget as My Moments.
+check(`${imApps}/flare-im-flutter-app/lib/screens/moments_screen.dart`, [
+  /import 'moment_publish\.dart';/, /MomentPublishButton\(/, /package:flare_im_design/,
+], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
+for (const page of ['moment_publish', 'base_shell']) {
   check(`${imApps}/flare-im-flutter-app/lib/screens/${page}.dart`, [/FlareButton\(/, /package:flare_im_design/], /\b(?:FilledButton|OutlinedButton|TextButton|TextField|AlertDialog)\s*[.(]/);
 }
 // The IM action host now delegates whole contact/group/request/search surfaces to the kit, so

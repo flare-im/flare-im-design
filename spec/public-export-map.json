@@ -3434,7 +3434,7 @@
         "compose": {
           "package": "com.flare.im:im-ui-compose",
           "symbol": "MomentCard",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComponents.kt"
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentCard.kt"
         },
         "ios": {
           "package": "FlareIMUI",
@@ -3460,7 +3460,7 @@
         "compose": {
           "package": "com.flare.im:im-ui-compose",
           "symbol": "MomentComposer",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComponents.kt"
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComposer.kt"
         },
         "ios": {
           "package": "FlareIMUI",
@@ -3486,7 +3486,7 @@
         "compose": {
           "package": "com.flare.im:im-ui-compose",
           "symbol": "MomentActionPopover",
-          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentComponents.kt"
+          "sourcePath": "packages/android-im-ui/src/main/kotlin/com/flare/im/ui/MomentActionPopover.kt"
         },
         "ios": {
           "package": "FlareIMUI",
