@@ -35,14 +35,21 @@ void main() {
       final expected = (vector['expected'] as Map).cast<String, dynamic>();
       for (final locale in strings.keys) {
         test('${vector['id']} reads the same in $locale', () {
-          expect(
-            flareStoredPreviewText(
-              vector['token'] as String,
-              strings[locale]!,
-              locale: locale,
-            ),
-            expected[locale],
+          final table = strings[locale]!;
+          final line = flareStoredPreviewText(
+            vector['token'] as String,
+            table,
+            locale: locale,
           );
+          expect(line, expected[locale]);
+          if ((vector['id'] as String).startsWith('custom')) {
+            final card = FlareGenericContent(
+              contentType: 'custom',
+              label: 'Card title',
+              summary: line,
+            );
+            expect(flareMessageReplySummary(card, table), expected[locale]);
+          }
         });
       }
     }

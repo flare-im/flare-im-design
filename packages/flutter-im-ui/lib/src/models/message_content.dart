@@ -542,11 +542,15 @@ class FlareGenericContent extends FlareMessageContent {
   const FlareGenericContent({
     required this.contentType,
     required this.label,
+    this.summary,
     this.itemCount = 0,
     this.payloadJson,
   });
   final String contentType;
   final String label;
+
+  /// The localized stored preview. The card renderer keeps [label] as its title.
+  final String? summary;
 
   /// Opaque data for a scoped renderer. The kit never evaluates it.
   final String? payloadJson;

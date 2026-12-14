@@ -102,11 +102,11 @@ fun flareReplyTarget(message: FlareMessageData, strings: FlareStrings, locale: S
 )
 
 /**
- * A body the kit has no renderer for reads as its own label when it has one; a forward and an album
- * read as how many they carry, and everything else as the word for its wire type.
+ * A card can have its own localized summary. Other bodies read as their label or wire type,
+ * and a forward or album reads as its item count.
  */
 private fun genericPreviewText(content: FlareGenericContent, strings: FlareStrings): String {
-    val label = content.label.trim()
+    val label = content.summary?.trim().orEmpty().ifEmpty { content.label.trim() }
     val count = content.itemCount
     return when {
         isForward(content.contentType) && count > 1 -> strings.previewForwardCount(count)

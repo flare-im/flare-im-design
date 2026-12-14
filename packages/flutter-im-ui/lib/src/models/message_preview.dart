@@ -136,6 +136,8 @@ String flareMessagePreviewText(
 /// forwarded messages, an album, a quote, a system line — read the same as they
 /// do on Vue without the kit modelling a body it cannot draw.
 String _genericPreview(FlareGenericContent content, FlareStrings strings) {
+  final summary = content.summary?.trim() ?? '';
+  if (summary.isNotEmpty) return summary;
   switch (content.contentType) {
     case 'forward':
       return content.itemCount > 1

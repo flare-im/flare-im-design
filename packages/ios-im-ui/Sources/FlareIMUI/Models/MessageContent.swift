@@ -292,10 +292,13 @@ public struct FlareGenericContent: FlareMessageContent {
     public let itemCount: Int
     /// Opaque data for a registered renderer. The kit never evaluates it.
     public let payloadJson: String?
+    /// The custom message's localized preview. Its renderer still receives the original body label.
+    public let summary: String?
     public init(contentType: String, label: String, itemCount: Int = 0, payloadJson: String? = nil,
-                subtype: String? = nil) {
+                subtype: String? = nil, summary: String? = nil) {
         self.contentType = contentType; self.label = label; self.itemCount = itemCount
         self.payloadJson = payloadJson; self.subtype = subtype
+        self.summary = summary
     }
     public var type: String { contentType }
 }

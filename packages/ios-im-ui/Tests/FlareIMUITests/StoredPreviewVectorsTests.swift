@@ -35,6 +35,21 @@ final class StoredPreviewVectorsTests: XCTestCase {
         }
     }
 
+    func testCardRepliesAndLocatedAnnouncementsUseTheStoredLine() throws {
+        let cards = try table().stored.filter { $0.id.hasPrefix("custom") }
+        XCTAssertGreaterThanOrEqual(cards.count, 3)
+        for vector in cards {
+            for (locale, strings) in ["zh-CN": FlareStrings(), "en-US": FlareStrings.english] {
+                let line = try XCTUnwrap(vector.expected[locale])
+                let summary = flareStoredPreviewText(vector.token, strings: strings, locale: locale)
+                let card = FlareGenericContent(contentType: "custom", label: "loading", summary: summary)
+                let row = FlareMessageData(id: "1", senderId: "a", senderName: "Ann", content: card)
+                XCTAssertEqual(FlareReplyTarget(replyingTo: row, strings: strings).summary, line)
+                XCTAssertEqual(flareLocatedAnnouncement(row, strings: strings), strings.jumpedToMessage("Ann", line))
+            }
+        }
+    }
+
     /// A host names the events it owns; the kit names the rest, and the server's own words beat both.
     func testAHostNamesItsOwnEventsFirst() {
         let s = FlareStrings()

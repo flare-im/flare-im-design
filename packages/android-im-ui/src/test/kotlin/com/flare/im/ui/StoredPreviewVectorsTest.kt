@@ -29,7 +29,14 @@ class StoredPreviewVectorsTest {
             val case = raw as Map<*, *>
             val expected = case["expected"] as Map<*, *>
             for ((locale, strings) in listOf("zh-CN" to FlareStrings(), "en-US" to flareStringsEnglish())) {
-                assertEquals(expected[locale], flareStoredPreviewText(case["token"] as String, strings, locale), "${case["id"]} in $locale")
+                val line = flareStoredPreviewText(case["token"] as String, strings, locale)
+                assertEquals(expected[locale], line, "${case["id"]} in $locale")
+                if ((case["id"] as String).startsWith("custom")) {
+                    val content = FlareGenericContent("custom", label = "Body title", summary = line)
+                    val message = FlareMessageData(id = "m", senderId = "u", senderName = "Ivy", content = content)
+                    assertEquals(expected[locale], flareReplyTarget(message, strings, locale).summary)
+                    assertEquals(strings.jumpedToMessage("Ivy", line), flareLocatedAnnouncement(message, strings, locale))
+                }
             }
         }
     }

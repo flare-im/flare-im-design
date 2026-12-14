@@ -168,8 +168,8 @@ data class FlareLinkCardContent(val url: String, val title: String, val descript
 
 /**
  * A content type this kit has no body for, carried by its wire type (`forward`, `image_group`,
- * `quote`, `rich_text`…) with a plain [label] to show in its place. A one-line summary reads the
- * label when there is one, else the word for [contentType]; [itemCount] is how many items a
+ * `quote`, `rich_text`…) with a plain [label] to show in its place. A preview reads [summary] first,
+ * then the label, then the word for [contentType]. [itemCount] is how many items a
  * collection type carries (a forward's messages, an album's images), 0 when it carries none.
  */
 data class FlareGenericContent(
@@ -183,6 +183,8 @@ data class FlareGenericContent(
      * `custom:<subtype>` ([FlareContentScope] `surfaces`). A wire type `custom.<subtype>` carries it in its name.
      */
     val subtype: String? = null,
+    /** A card's localized line from [flareStoredPreviewText]. The body keeps its original [label]. */
+    val summary: String? = null,
 ) : FlareMessageContent {
     override val type get() = contentType
 }

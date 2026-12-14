@@ -4,6 +4,8 @@ import { buildUiTaggedMessageContent, messageContentTypeForUi } from "./messageC
 export type MessageContentLike = {
   contentType?: string;
   data?: Record<string, unknown>;
+  /** Reader-local preview of a custom card, separate from its renderer's payload. */
+  summary?: string;
 };
 
 export type ContentElem = Record<string, unknown> & {

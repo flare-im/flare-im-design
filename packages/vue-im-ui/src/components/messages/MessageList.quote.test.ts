@@ -52,6 +52,18 @@ function mountList(props: Record<string, unknown> = {}, listeners: Record<string
 }
 
 describe("MessageList locating a quoted message", () => {
+  it("uses the reader's card summary for the quote and the located announcement", async () => {
+    const summary = "[Red packet] Good luck · Fully claimed";
+    const card = message("2", "ivy", 1, { contentType: "custom", data: {}, summary });
+    const reply = { ...coreQuoteOf("3", "server-2", 2), quotePreview: summary };
+    const { host } = mountList({ messages: [card, reply], hasOlder: false });
+    expect(host.get(".im-quote__source strong").text()).toBe(summary);
+    await host.get(".im-quote__source--clickable").trigger("click");
+    await nextTick();
+    expect(host.get(".message-list__locate-announcement").text()).toContain(summary);
+    host.unmount();
+  });
+
   it("lets a quote in Core's content envelope jump to the row it names", async () => {
     const onLocateMessage = vi.fn();
     const host = mount(FlareUiProvider, {

@@ -9,7 +9,7 @@ import { currentFlareRuntimeLocale, resolveFlareMessage } from "../shared/i18n/m
 export function getContentDecodedPreview(
   decoded: ContentElem | null | undefined,
   locale?: string,
-  storedNoticePreview?: string | null,
+  storedPreview?: string | null,
 ): string {
   if (!decoded) return "";
   const type = decoded.contentType;
@@ -116,7 +116,7 @@ export function getContentDecodedPreview(
       return (type === "system" ? systemContentEventText(decoded, root, locale) : "")
         || readString(root, ...fields)
         || readString(pickNestedPayload(decoded, type), ...fields)
-        || displayTextFromStoredPreview(storedNoticePreview, locale)
+        || displayTextFromStoredPreview(storedPreview, locale)
         || resolveFlareMessage(locale, type === "system" ? "preview.system" : "preview.notification");
     }
     case "vote":
@@ -128,7 +128,9 @@ export function getContentDecodedPreview(
     case "announcement":
       return readString(pickNestedPayload(decoded, "announcement"), "title", "body") || resolveFlareMessage(locale, "preview.announcement");
     case "custom":
-      return readString(pickNestedPayload(decoded, "custom"), "description", "text") || resolveFlareMessage(locale, "preview.custom");
+      return displayTextFromStoredPreview(storedPreview, locale)
+        || readString(pickNestedPayload(decoded, "custom"), "description", "text")
+        || resolveFlareMessage(locale, "preview.custom");
     case "placeholder":
       return readString(pickNestedPayload(decoded, "placeholder"), "fallbackText") || resolveFlareMessage(locale, "preview.placeholder");
     default:
@@ -197,7 +199,7 @@ export function previewVisualFromMessageContent(
       url: readString(sticker, "url") || readString(root, "url"),
     };
   }
-  const text = getContentDecodedPreview(elem, locale).trim();
+  const text = customSummary(content) || getContentDecodedPreview(elem, locale).trim();
   return text ? { kind: "text", text } : null;
 }
 
@@ -394,13 +396,17 @@ function formatPreviewText(text: string, locale?: string): string {
   return formatPackKeysInPlainTextForPreview(markdownToPlainText(text), locale);
 }
 
+function customSummary(content?: MessageContentLike | null): string {
+  return content?.contentType === "custom" ? readString(content, "summary") : "";
+}
+
 export function previewTextFromMessageContent(
   content?: MessageContentLike | null,
   locale?: string,
-  storedNoticePreview?: string | null,
+  storedPreview?: string | null,
 ): string {
   if (!content) return "";
-  return getContentDecodedPreview(normalizeToContentElem(content), locale, storedNoticePreview);
+  return customSummary(content) || getContentDecodedPreview(normalizeToContentElem(content), locale, storedPreview);
 }
 
 export function hasRenderableMessageContent(content?: MessageContentLike | null): boolean {
@@ -417,6 +423,8 @@ export type MessageTextSource = {
 
 /** Plain-text extraction for copy/reply preview with no host runtime dependency. */
 export function getMessageText(message: MessageTextSource): string {
+  const summary = customSummary(message.content);
+  if (summary) return summary;
   const data = (message.content as { data?: Record<string, unknown> } | undefined)?.data ?? {};
   const text = data.text ?? data.emoji ?? data.title ?? data.description;
   if (typeof text === "string" && text.trim()) return formatPreviewText(text);

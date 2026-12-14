@@ -136,7 +136,7 @@ private func genericPreview(_ c: FlareGenericContent, _ s: FlareStrings) -> Stri
     case "announcement":
         return fallback(label, s.previewAnnouncement)
     case "custom":
-        return fallback(label, s.previewCustom)
+        return fallback(firstText(c.summary, label), s.previewCustom)
     case "placeholder":
         return fallback(label, s.previewPlaceholder)
     case "unknown":

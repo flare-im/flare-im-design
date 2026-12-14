@@ -40,7 +40,9 @@ const quotedSender = computed(() =>
     t,
   ),
 );
-const quotedPreview = computed(() => readString(payload.value, "quotedTextPreview", "preview"));
+const quotedPreview = computed(() =>
+  readString(props.messageExtra, "quotePreview") || readString(payload.value, "quotedTextPreview", "preview"),
+);
 const currentText = computed(() => {
   const direct = readString(payload.value, "currentText", "text", "body");
   if (direct) return direct;

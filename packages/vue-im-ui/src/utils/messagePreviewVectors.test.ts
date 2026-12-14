@@ -75,7 +75,13 @@ describe("shared stored preview vectors", () => {
   for (const vector of vectors.stored as StoredVector[]) {
     for (const locale of ["zh-CN", "en-US"]) {
       it(`${vector.id} reads the same in ${locale}`, () => {
-        expect(displayTextFromStoredPreview(vector.token, locale)).toBe(vector.expected[locale]);
+        const summary = displayTextFromStoredPreview(vector.token, locale);
+        expect(summary).toBe(vector.expected[locale]);
+        if (vector.id.startsWith("custom")) {
+          const card = { contentType: "custom", data: { description: "Card title" } };
+          expect(previewTextFromMessageContent(card, locale, vector.token)).toBe(vector.expected[locale]);
+          expect(replySummary({ ...card, summary }, locale)).toBe(vector.expected[locale]);
+        }
       });
     }
   }
