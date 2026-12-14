@@ -65,12 +65,13 @@ public struct FlareActionItem: Identifiable, Hashable, Sendable {
 ///   never reports.
 /// - A `pressed` item is checkable: a check while true, which VoiceOver reads as selected.
 /// - A `danger` item is destructive (label and icon in the error colour).
-/// - `accessibilityLabel` names the menu. Invisible items are left out, and a menu with no visible
+/// - `accessibilityLabel` names the trigger. `title` overrides that label for the open menu.
+///   Invisible items are left out, and a menu with no visible
 ///   item never opens: only `label` is drawn.
 public struct ActionMenuView<Label: View>: View {
     /// Quick actions open below the trigger, with direct slide selection.
     public enum Presentation { case anchored, quick, actions, options }
-    private let presentation: Presentation
+    let presentation: Presentation
     @State private var showingSheet = false
     @State private var pending: String?
     @State private var layer = UUID()
@@ -79,13 +80,16 @@ public struct ActionMenuView<Label: View>: View {
     @Environment(\.flareStrings) private var strings
     private let items: [FlareActionItem]
     private let accessibilityLabel: String
+    private let title: String
     private let onSelect: (String) -> Void
     private let label: Label
 
-    public init(items: [FlareActionItem], accessibilityLabel: String, presentation: Presentation = .anchored,
+    public init(items: [FlareActionItem], accessibilityLabel: String, title: String? = nil,
+                presentation: Presentation = .anchored,
                 onSelect: @escaping (String) -> Void,
                 @ViewBuilder label: () -> Label) {
         self.presentation = presentation
+        self.title = title ?? accessibilityLabel
         self.items = items; self.accessibilityLabel = accessibilityLabel
         self.onSelect = onSelect; self.label = label()
     }
@@ -129,26 +133,26 @@ public struct ActionMenuView<Label: View>: View {
                 onDismiss: {
                     guard let id = pending else { return }
                     pending = nil
-                    onSelect(id)
+                    if items.contains(where: { $0.id == id && $0.visible && $0.enabled }) { onSelect(id) }
                 },
                 sheetLayer: {
                     MessageSheetOverlay(appearance: .actions, onDismiss: { showingSheet = false }) { sheetRows }
                 },
                 coverLayer: {
-                    ModalView(title: accessibilityLabel, titleHidden: true, showClose: false,
+                    ModalView(title: title, titleHidden: true, showClose: false,
                               onClose: { showingSheet = false }) { sheetRows }
                 },
                 pushLayer: { EmptyView() }
             ))
     }
 
-    private var sheetRows: some View {
+    var sheetRows: some View {
         let colors = FlareColors.of(scheme, brand: brand)
         return VStack(spacing: 0) {
-            ScreenHeaderView(title: accessibilityLabel, actions: {
+            ScreenHeaderView(title: title, actions: {
                 IconButtonView(icon: "close", accessibilityLabel: strings.close) { showingSheet = false }
             })
-            ForEach(items.filter(\.visible)) { item in
+            ActionMenuSurface.rows(ActionMenuRules.sections(items), colors: colors, layout: .sheet) { item in
                 ActionMenuSurface.row(item, colors, layout: .sheet, submenu: presentation == .actions) {
                     pending = item.id
                     showingSheet = false
@@ -176,7 +180,7 @@ public struct ActionMenuView<Label: View>: View {
 
     func panel(_ control: AnchoredMenuControl) -> NavigationRailMenu {
         NavigationRailMenu(layout: presentation == .quick ? .quickPhone : .rail, slide: slide,
-                           items: items, label: accessibilityLabel, onDismiss: {
+                           items: items, label: title, onDismiss: {
             slide.cancel()
             control.dismiss(.actions)
         }) { id in
@@ -197,7 +201,11 @@ enum ActionMenuSurface {
         // Popover padding starts inside the one-point border.
         var contentInset: CGFloat { inset + (self == .sheet ? 0 : 1) }
         var radius: CGFloat { self == .message ? FlareSizes.radiusCard : FlareSizes.radiusXl }
-        var separatorHeight: CGFloat { quick ? 7 : self == .message ? 9 : 1 }
+        var separatorHeight: CGFloat {
+            if quick { return 7 }
+            return self == .rail ? 1 : 9
+        }
+        var separatorInset: CGFloat { quick ? FlareSizes.spacing2sm : self == .sheet ? FlareSizes.controlPadXMd : 0 }
         var rowHeight: CGFloat {
             switch self {
             case .rail: return 42
@@ -217,29 +225,34 @@ enum ActionMenuSurface {
         }
     }
 
-    static func sheet<Row: View>(_ sections: [[FlareActionItem]], label: String, colors: FlareColors,
-                                 layout: Layout = .rail, width: CGFloat? = nil, maxWidth: CGFloat = ActionMenuRules.maxWidth,
-                                 @ViewBuilder row: @escaping (FlareActionItem) -> Row) -> some View {
-        return VStack(alignment: .leading, spacing: 0) {
+    static func rows<Row: View>(_ sections: [[FlareActionItem]], colors: FlareColors, layout: Layout,
+                                @ViewBuilder row: @escaping (FlareActionItem) -> Row) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
                 if index > 0 {
                     Rectangle().fill(colors.borderPrimary).frame(height: 1)
-                        .padding(.horizontal, layout.quick ? FlareSizes.spacing2sm : 0)
+                        .padding(.horizontal, layout.separatorInset)
                         .padding(.vertical, (layout.separatorHeight - 1) / 2)
                 }
                 ForEach(section) { item in row(item) }
             }
         }
-        .padding(layout.contentInset)
-        // Content width, clamped — the host's labels decide, within the kit's bounds.
-        .frame(minWidth: width ?? min(ActionMenuRules.minWidth, maxWidth), maxWidth: width ?? maxWidth, alignment: .leading)
-        .fixedSize(horizontal: width == nil, vertical: false)
-        .background {
-            // Quick menus frame the scroll viewport so the border stays put.
-            if !layout.quick { surface(layout, colors) }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
+    }
+
+    static func sheet<Row: View>(_ sections: [[FlareActionItem]], label: String, colors: FlareColors,
+                                 layout: Layout = .rail, width: CGFloat? = nil, maxWidth: CGFloat = ActionMenuRules.maxWidth,
+                                 @ViewBuilder row: @escaping (FlareActionItem) -> Row) -> some View {
+        rows(sections, colors: colors, layout: layout, row: row)
+            .padding(layout.contentInset)
+            // Content width, clamped — the host's labels decide, within the kit's bounds.
+            .frame(minWidth: width ?? min(ActionMenuRules.minWidth, maxWidth), maxWidth: width ?? maxWidth, alignment: .leading)
+            .fixedSize(horizontal: width == nil, vertical: false)
+            .background {
+                // Quick menus frame the scroll viewport so the border stays put.
+                if !layout.quick { surface(layout, colors) }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(label)
     }
 
     static func surface(_ layout: Layout, _ colors: FlareColors) -> some View {

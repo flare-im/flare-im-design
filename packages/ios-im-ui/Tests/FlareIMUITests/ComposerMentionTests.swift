@@ -99,6 +99,49 @@ final class ComposerMentionTests: XCTestCase {
     }
 
     @MainActor
+    func testDockedPickerUsesCompactSearchNamedCloseAndTheAuthorizedRows() throws {
+        var closed = false
+        var selected: String?
+        let picker = MentionPickerView(candidates: [ann, bob], allowEveryone: true, docked: true,
+                                       onSelect: { selected = $0.id }, onClose: { closed = true })
+        let panel = try picker.inspect()
+        XCTAssertNoThrow(try panel.find(text: s.composerMention))
+        XCTAssertNoThrow(try panel.find(SearchBarView.self))
+        XCTAssertNoThrow(try panel.find(text: s.notifyEveryone))
+        let avatar = try panel.find(AvatarView.self).actualView()
+        XCTAssertEqual(try avatar.inspect().zStack().fixedWidth(), 40)
+        XCTAssertEqual(try avatar.inspect().zStack().fixedHeight(), 40)
+        try panel.find(button: ann.name).tap()
+        XCTAssertEqual(selected, ann.id)
+        try panel.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == self.s.collapse }).tap()
+        XCTAssertTrue(closed)
+
+        let members = MentionPickerView(candidates: [ann], docked: true)
+        XCTAssertThrowsError(try members.inspect().find(text: s.everyone))
+        XCTAssertNoThrow(try members.inspect().find(text: ann.name))
+        let empty = MentionPickerView(candidates: [], docked: true)
+        XCTAssertNoThrow(try empty.inspect().find(text: s.noMatchingMembers))
+    }
+
+    @MainActor
+    func testMentionButtonAnnouncesCollapsedWhenPickerIsAvailable() throws {
+        let composer = ComposerView(mentionCandidates: [ann])
+        let button = try composer.inspect().find(ViewType.Button.self,
+                                                  where: { try $0.accessibilityLabel().string() == self.s.composerMention })
+        XCTAssertEqual(try button.accessibilityValue().string(), s.collapse)
+        let disabled = ComposerView(disabled: true, mentionCandidates: [ann])
+        XCTAssertTrue(try disabled.inspect().find(ViewType.Button.self,
+                      where: { try $0.accessibilityLabel().string() == self.s.composerMention }).isDisabled())
+    }
+
+    func testAuthorizedEveryoneIsFirstAndNeverDuplicated() {
+        let explicit = MentionCandidate(id: "all", name: s.everyone, isEveryone: true)
+        let rows = MentionPickerView.results([ann, explicit, bob], allowEveryone: true,
+                                             everyoneLabel: s.everyone, query: "")
+        XCTAssertEqual(rows.map(\.id), ["all", ann.id, bob.id])
+    }
+
+    @MainActor
     func testEditorQueryFiltersTheRosterWithoutAnIndependentSearchField() throws {
         let typed = MentionPickerView(candidates: [ann, bob], allowEveryone: true, editorQuery: "aN")
         XCTAssertNoThrow(try typed.inspect().find(text: ann.name))
@@ -107,6 +150,8 @@ final class ComposerMentionTests: XCTestCase {
 
         let toolbar = MentionPickerView(candidates: [ann, bob], allowEveryone: true)
         XCTAssertNoThrow(try toolbar.inspect().find(ViewType.TextField.self))
+        XCTAssertThrowsError(try toolbar.inspect().find(SearchBarView.self))
+        XCTAssertEqual(try toolbar.inspect().find(ViewType.VStack.self).fixedWidth(), 280)
     }
 
     @MainActor

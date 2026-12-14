@@ -501,6 +501,7 @@ public struct FlarePluginPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // R3: a development warning names the plugin and the page before the value's place.
                 .environment(\.flarePluginScope, "\(page.pluginId) \(page.page) ")
+                .environment(\.flarePluginChoicesPage, PluginChoicesPage(page: page, data: view.data))
             }
         }
     }

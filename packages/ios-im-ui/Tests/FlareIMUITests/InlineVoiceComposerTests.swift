@@ -215,6 +215,35 @@ final class InlineVoiceComposerTests: XCTestCase {
         XCTAssertNil(capture.failure)
     }
 
+    func testImmediateReconnectAtTheOfflineLimitWaitsForAnExplicitSend() async throws {
+        let take = Take(65)
+        try take.writeWave()
+        let capture = recorder(take)
+        defer { capture.cancel() }
+        var queued: Task<Void, Never>?
+        await capture.start {
+            queued = capture.submit({ _, _ in
+                XCTFail("The automatic submission was blocked at the limit")
+                return false
+            }, onAccepted: { XCTFail("Cannot close an offline take") })
+        }
+        capture.sendBlocked = true
+        capture.tick()
+        capture.sendBlocked = false
+        let automatic = try XCTUnwrap(queued)
+        await automatic.value
+        XCTAssertEqual(capture.state, .paused)
+        XCTAssertNil(capture.failure)
+        let sent = await capture.send { url, duration in
+            defer { try? FileManager.default.removeItem(at: url) }
+            XCTAssertEqual(duration, 65_000)
+            XCTAssertEqual(try? AVAudioFile(forReading: url).length, AVAudioFramePosition(65 * 16_000))
+            return true
+        }
+        XCTAssertTrue(sent)
+        XCTAssertEqual(capture.state, .idle)
+    }
+
     func testVoicePlaybackAndRecordingPauseEachOther() async {
         let capture = recorder(Take(8))
         defer { capture.cancel() }

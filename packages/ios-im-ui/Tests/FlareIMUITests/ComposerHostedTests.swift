@@ -10,9 +10,21 @@ import XCTest
 final class ComposerHostedTests: XCTestCase {
     private final class Model: ObservableObject {
         @Published var width: CGFloat = 900
+        @Published var hostWidth: CGFloat = 900
+        @Published var height: CGFloat = 600
+        @Published var hasOlder = false
+        @Published var dockedMentionPresented = false
+        @Published var roster = [MentionCandidate(id: "ann", name: "Ann")]
         @Published var draft = String(repeating: "W", count: 34)
+        @Published var reply: FlareReplyTarget?
+        @Published var offline = false
+        var renderedOffline = false
+        var composerMounted = false
+        @Published var editID: String?
         var marker: CGRect = .zero
         var actions: [String] = []
+        var sentText: [String] = []
+        var sentRich: [String] = []
     }
 
     private struct Chat: View {
@@ -21,30 +33,53 @@ final class ComposerHostedTests: XCTestCase {
 
         var body: some View {
             VStack(spacing: 0) {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            Color.clear.frame(height: 850)
-                            Color.clear.frame(height: 60).id("marker")
-                                .background(GeometryReader { geo in
-                                    let frame = geo.frame(in: .global)
-                                    Color.clear.onAppear { model.marker = frame }
-                                        .onChange(of: frame) { model.marker = $0 }
-                                })
-                            Color.clear.frame(height: 900)
-                        }
-                    }
-                    .onAppear { proxy.scrollTo("marker", anchor: .center) }
+                if model.hasOlder {
+                    Color.clear.frame(height: FlareSizes.headerHeightMobile)
+                    let row = FlareMessageData(id: "m", senderId: "u", senderName: "Ann", content: FlareTextContent("Hi"))
+                    MessageListView(messages: [row], currentUserId: "me", hasOlder: true, onLoadOlder: {})
+                    // Match the app's selection wrapper, which keeps the editor mounted.
+                    composer.id("chat").frame(height: nil)
+                } else {
+                    markerTimeline
+                    composer
                 }
-                ComposerView(text: $model.draft, placeholder: String(repeating: "W", count: 100),
-                             onSend: { _ in }, onImage: {},
-                             actions: FlareComposerActionPanel.defaultActions, onAction: { model.actions.append($0.id) })
             }
             .flareComposerPanelHost()
             .environment(\.flareFeedback, feedback)
-            .environment(\.flareOverlayHostSize, CGSize(width: 900, height: 600))
-            .frame(width: model.width, height: 600)
-            .frame(width: 900, height: 600, alignment: .leading)
+            .environment(\.flareOverlayHostSize, CGSize(width: model.hostWidth, height: model.height))
+            .frame(width: model.width, height: model.height)
+            .frame(width: 900, height: 600, alignment: .bottomLeading)
+        }
+
+        private var markerTimeline: some View {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: 850)
+                        Color.clear.frame(height: 60).id("marker")
+                            .background(GeometryReader { geo in
+                                let frame = geo.frame(in: .global)
+                                Color.clear.onAppear { model.marker = frame }
+                                    .onChange(of: frame) { model.marker = $0 }
+                            })
+                        Color.clear.frame(height: 900)
+                    }
+                }
+                .onAppear { proxy.scrollTo("marker", anchor: .center) }
+            }
+        }
+
+        private var composer: some View {
+            ComposerView(text: $model.draft, placeholder: String(repeating: "W", count: 100),
+                         replyTo: model.reply, onSend: { model.sentText.append($0) }, onImage: {},
+                         onSendRich: { model.sentRich.append($0) },
+                         actions: FlareComposerActionPanel.defaultActions, onAction: { model.actions.append($0.id) },
+                         mentionCandidates: model.roster,
+                         dockedMentionPresented: $model.dockedMentionPresented,
+                         editing: model.editID != nil, editPreview: "preview", editID: model.editID,
+                         sendBlocked: model.offline)
+                .onAppear { model.composerMounted = true }
+                .onChange(of: model.offline) { model.renderedOffline = $0 }
         }
     }
 
@@ -66,6 +101,14 @@ final class ComposerHostedTests: XCTestCase {
         window.contentView?.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.15))
         window.contentView?.layoutSubtreeIfNeeded()
+    }
+
+    private func render(_ window: NSWindow, until ready: () -> Bool) {
+        let deadline = Date().addingTimeInterval(2)
+        while !ready() && Date() < deadline {
+            window.contentView?.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
     }
 
     private func click(_ point: NSPoint, in window: NSWindow) throws {
@@ -166,6 +209,250 @@ final class ComposerHostedTests: XCTestCase {
         }
     }
 
+    func testDisconnectWhileThePanelIsOpenDisablesReturnUntilReconnect() throws {
+        try withWindow { window, model, feedback in
+            @MainActor func connectionChanged(offline: Bool) {
+                model.offline = offline
+                render(window) { model.renderedOffline == offline }
+                XCTAssertEqual(model.renderedOffline, offline)
+            }
+            let x = model.width - FlareSizes.spacingMd - FlareSizes.componentComposerToolbarIcon * 1.5
+            try click(NSPoint(x: x, y: 30), in: window)
+            XCTAssertTrue(feedback.blocksDesktopShortcuts)
+            connectionChanged(offline: true)
+            try press("\r", code: 36, in: window)
+            XCTAssertTrue(model.actions.isEmpty)
+            XCTAssertTrue(feedback.blocksDesktopShortcuts)
+            connectionChanged(offline: false)
+            try press("\r", code: 36, in: window)
+            XCTAssertEqual(model.actions, [FlareComposerActionPanel.defaultActions[0].id])
+            XCTAssertFalse(feedback.blocksDesktopShortcuts)
+        }
+    }
+
+    func testReplyFocusesTheEditorAndUpdatingItsPreviewDoesNotStealFocus() throws {
+        try withWindow { window, model, _ in
+            model.draft = ""
+            model.offline = true
+            settle(window)
+            XCTAssertTrue(window.makeFirstResponder(nil))
+            model.reply = FlareReplyTarget(senderName: "Ann", summary: "first", messageId: "one")
+            settle(window)
+            XCTAssertTrue(window.firstResponder is NSTextView)
+            try press("x", code: 7, in: window)
+            XCTAssertEqual(model.draft, "x")
+            XCTAssertTrue(window.makeFirstResponder(nil))
+            settle(window)
+            model.reply = FlareReplyTarget(senderName: "Ann", summary: "edited", messageId: "one")
+            settle(window)
+            XCTAssertFalse(window.firstResponder is NSTextView)
+            model.reply = FlareReplyTarget(senderName: "Ann", summary: "second", messageId: "two")
+            settle(window)
+            XCTAssertTrue(window.firstResponder is NSTextView)
+        }
+    }
+
+    private func fields(in view: NSView) -> [NSTextField] {
+        if let field = view as? NSTextField { return [field] }
+        return view.subviews.flatMap { fields(in: $0) }
+    }
+
+    func testTypedMentionDocksSearchBelowTheEditorAtPhoneWidthAndReturnsTheCaret() throws {
+        try withWindow { window, model, _ in
+            model.width = 390
+            model.hostWidth = model.width
+            model.draft = "hi  later"
+            model.roster = [MentionCandidate(id: "ann", name: "Ana")]
+            settle(window)
+            let root = try XCTUnwrap(window.contentView)
+            let input = try XCTUnwrap(fields(in: root).first)
+            XCTAssertTrue(window.makeFirstResponder(input))
+            settle(window)
+            let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+            editor.setSelectedRange(NSRange(location: 3, length: 0))
+            let before = input.convert(input.bounds, to: nil)
+            try press("@", code: 19, in: window)
+            XCTAssertEqual(model.draft, "hi @ later")
+            let search = try XCTUnwrap(fields(in: root).first { $0 !== input })
+            XCTAssertTrue(model.dockedMentionPresented)
+            let after = input.convert(input.bounds, to: nil)
+            XCTAssertEqual(after.minY - before.minY, FlareSizes.componentEmojiPanelHeight, accuracy: 1)
+            XCTAssertLessThan(search.convert(search.bounds, to: nil).maxY, after.minY)
+            XCTAssertGreaterThan(search.bounds.width, 280)
+            XCTAssertTrue(window.makeFirstResponder(search))
+            model.height = 320
+            settle(window)
+            XCTAssertLessThan(input.convert(input.bounds, to: nil).maxY, model.height)
+            XCTAssertGreaterThan(search.convert(search.bounds, to: nil).minY, 0)
+            try press("a", code: 0, in: window)
+            XCTAssertEqual(model.draft, "hi @ later")
+            model.roster = [MentionCandidate(id: "ann", name: "Ann")]
+            settle(window)
+            try press("\r", code: 36, in: window)
+            XCTAssertEqual(model.draft, "hi @Ann  later")
+            XCTAssertEqual(fields(in: root).count, 1)
+            XCTAssertFalse(model.dockedMentionPresented)
+            try press("x", code: 7, in: window)
+            XCTAssertEqual(model.draft, "hi @Ann x later")
+        }
+    }
+
+    func testPhoneToolbarReplacesEmojiInPlaceAndEditingClosesThePicker() throws {
+        try withWindow { window, model, _ in
+            model.width = 390
+            model.hostWidth = model.width
+            model.draft = "draft"
+            settle(window)
+            let root = try XCTUnwrap(window.contentView)
+            let input = try XCTUnwrap(fields(in: root).first)
+            try click(NSPoint(x: 24, y: 22), in: window)
+            let emoji = try XCTUnwrap(fields(in: root).first { $0 !== input })
+            let searchFrame = emoji.convert(emoji.bounds, to: nil)
+            let editorFrame = input.convert(input.bounds, to: nil)
+            try click(NSPoint(x: 90, y: FlareSizes.componentEmojiPanelHeight + 22), in: window)
+            let search = try XCTUnwrap(fields(in: root).first { $0 !== input })
+            XCTAssertTrue(model.dockedMentionPresented)
+            XCTAssertEqual(search.convert(search.bounds, to: nil), searchFrame)
+            XCTAssertEqual(input.convert(input.bounds, to: nil), editorFrame)
+            XCTAssertTrue(window.makeFirstResponder(search))
+            try press("z", code: 6, in: window)
+            // AppKit tracks a text-field mouse-down synchronously until the matching mouse-up.
+            XCTAssertTrue(window.makeFirstResponder(input))
+            settle(window)
+            XCTAssertFalse(model.dockedMentionPresented)
+            XCTAssertEqual(fields(in: root).count, 1)
+            XCTAssertEqual(model.draft, "draft")
+        }
+    }
+
+    func testFocusedDockedPickersKeepResultsAboveTheKeyboardWithPaging() throws {
+        for x in [90, 24] {
+            try withWindow { window, model, _ in
+                model.width = 402
+                model.hostWidth = model.width
+                model.draft = ""
+                model.hasOlder = true
+                model.roster = (1...5).map { MentionCandidate(id: "\($0)", name: "User \($0)") }
+                settle(window)
+                let root = try XCTUnwrap(window.contentView)
+                let input = try XCTUnwrap(fields(in: root).first)
+                try click(NSPoint(x: x, y: 22), in: window)
+                let search = try XCTUnwrap(fields(in: root).first { $0 !== input })
+                XCTAssertTrue(window.makeFirstResponder(search))
+                model.height = 422 + FlareSizes.headerHeightMobile
+                settle(window)
+                for draft in ["", String(repeating: "line\n", count: 16)] {
+                    model.draft = draft
+                    settle(window)
+                    let searchFrame = search.convert(search.bounds, to: nil)
+                    let editor = input.convert(input.bounds, to: nil)
+                    XCTAssertLessThan(editor.maxY, 422)
+                    XCTAssertLessThan(searchFrame.maxY + FlareSizes.componentComposerToolbarIcon, editor.minY)
+                    let frames = scrollViews(in: root).map { $0.convert($0.bounds, to: nil) }
+                    let results = try XCTUnwrap(frames.first { $0.maxY < searchFrame.minY })
+                    XCTAssertGreaterThanOrEqual(results.minY, FlareSizes.spacing2md)
+                    // Three padded avatars also fit two 44 pt emoji rows, both captions, gaps and divider.
+                    XCTAssertGreaterThanOrEqual(results.height, 3 * (40 + 2 * FlareSizes.spacingSm))
+                }
+            }
+        }
+    }
+
+    private func scrollViews(in view: NSView) -> [NSScrollView] {
+        if let scroll = view as? NSScrollView { return [scroll] }
+        return view.subviews.flatMap { scrollViews(in: $0) }
+    }
+
+    func testShortTimelineScrollsPagingButtonAboveEditor() throws {
+        try withWindow { window, model, _ in
+            model.width = 402
+            model.hostWidth = model.width
+            model.hasOlder = true
+            model.draft = "Hi"
+            model.height = 120 + FlareSizes.headerHeightMobile
+            settle(window)
+            let root = try XCTUnwrap(window.contentView)
+            let paging = try XCTUnwrap(scrollViews(in: root).first { $0.bounds.height > 0 })
+            XCTAssertGreaterThanOrEqual(try XCTUnwrap(paging.documentView).frame.height, 48)
+            XCTAssertLessThan(paging.bounds.height, FlareSizes.touchTargetMin)
+            XCTAssertEqual(paging.convert(paging.bounds, to: nil).maxY, 120, accuracy: 1)
+        }
+    }
+
+    func testBackDismissesDockedSearchAndPreservesTheTypedAt() throws {
+        try withWindow { window, model, _ in
+            model.width = 390
+            model.hostWidth = model.width
+            model.draft = ""
+            settle(window)
+            let root = try XCTUnwrap(window.contentView)
+            let input = try XCTUnwrap(fields(in: root).first)
+            XCTAssertTrue(window.makeFirstResponder(input))
+            settle(window)
+            try press("@", code: 19, in: window)
+            XCTAssertTrue(model.dockedMentionPresented)
+            model.dockedMentionPresented = false
+            render(window) { self.fields(in: root).count == 1 }
+            XCTAssertEqual(fields(in: root).count, 1)
+            XCTAssertEqual(model.draft, "@")
+        }
+    }
+
+    func testLongDraftLeavesRoomForMembersWhenTheKeyboardReducesHeight() throws {
+        try withWindow { window, model, _ in
+            model.width = 390
+            model.hostWidth = model.width
+            model.height = 320
+            let draft = String(repeating: "line\n", count: 16)
+            model.draft = draft
+            settle(window)
+            let root = try XCTUnwrap(window.contentView)
+            let input = try XCTUnwrap(fields(in: root).first)
+            try click(NSPoint(x: 90, y: 22), in: window)
+            let search = try XCTUnwrap(fields(in: root).first { $0 !== input })
+            XCTAssertGreaterThan(search.convert(search.bounds, to: nil).minY, 2 * FlareSizes.touchTargetMin)
+            XCTAssertEqual(model.draft, draft)
+        }
+    }
+
+    func testRevokedRosterDismissesPhoneSearchWithoutChangingTheDraft() throws {
+        try withWindow { window, model, _ in
+            model.width = 390
+            model.hostWidth = model.width
+            model.draft = "keep"
+            settle(window)
+            try click(NSPoint(x: 90, y: 22), in: window)
+            XCTAssertTrue(model.dockedMentionPresented)
+            model.roster = []
+            render(window) { !model.dockedMentionPresented }
+            XCTAssertFalse(model.dockedMentionPresented)
+            XCTAssertEqual(model.draft, "keep")
+        }
+    }
+
+    func testMentionToolHandsKeyboardBackToTheComposerWhileOffline() throws {
+        try withWindow { window, model, _ in
+            model.draft = ""
+            model.offline = true
+            settle(window)
+            let x = model.width - FlareSizes.spacingMd - FlareSizes.componentComposerToolbarIcon * 4.5
+            try click(NSPoint(x: x, y: 30), in: window)
+            let fields = fields(in: try XCTUnwrap(window.contentView))
+            XCTAssertEqual(fields.count, 2)
+            let search = try XCTUnwrap(fields.first { $0.currentEditor() != nil })
+            XCTAssertLessThan(search.bounds.width, 280, "Wide toolbar search stays inside the existing popover")
+            XCTAssertFalse(model.dockedMentionPresented)
+            let input = try XCTUnwrap(fields.first { $0 !== search })
+            XCTAssertLessThan(input.convert(input.bounds, to: nil).minY, FlareSizes.touchTargetMin)
+            try press("a", code: 0, in: window)
+            try press("\r", code: 36, in: window)
+            XCTAssertEqual(model.draft, "@Ann ")
+            XCTAssertTrue(window.firstResponder is NSTextView)
+            try press("x", code: 7, in: window)
+            XCTAssertEqual(model.draft, "@Ann x")
+        }
+    }
+
     func testOpeningAndDismissingTheToolsLeavesTheScrolledMarkerFixed() throws {
         try withWindow { window, model, feedback in
             let marker = model.marker
@@ -180,6 +467,56 @@ final class ComposerHostedTests: XCTestCase {
             XCTAssertFalse(feedback.blocksDesktopShortcuts)
             XCTAssertEqual(model.marker, marker)
             XCTAssertTrue(model.actions.isEmpty)
+        }
+    }
+
+    func testChoosingEditSelectsTheFullSourceEvenWhenAnotherEditHasTheSamePreview() throws {
+        try withWindow { window, model, _ in
+            // Let SwiftUI install the editor before changing its identity. Focus
+            // and AppKit's field-editor selection arrive on separate main turns.
+            render(window) { model.composerMounted }
+            XCTAssertTrue(model.composerMounted)
+            for id in ["a", "b"] {
+                let source = "  **\(id) 👋**\n[link](https://example.com)  \n"
+                let selection = NSRange(location: 0, length: source.utf16.count)
+                model.draft = source
+                model.editID = id
+                render(window) {
+                    guard let editor = window.firstResponder as? NSTextView else { return false }
+                    return editor.string == source && editor.selectedRange() == selection
+                }
+                let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+                XCTAssertEqual(model.draft, source)
+                XCTAssertEqual(editor.string, source)
+                XCTAssertEqual(editor.selectedRange(), selection)
+                try press("x", code: 7, in: window)
+                render(window) { model.draft == "x" }
+                XCTAssertEqual(model.draft, "x")
+            }
+        }
+    }
+
+    func testDraftFormattingResumesAfterSavingAnUnformattedEdit() throws {
+        try withWindow { window, model, _ in
+            model.draft = "draft"
+            settle(window)
+            let side = FlareSizes.componentComposerToolbarIcon
+            let trailing = model.width - FlareSizes.spacingMd
+            let send = NSPoint(x: trailing - side * 0.5, y: 30)
+            try click(NSPoint(x: trailing - side * 2.5, y: 30), in: window)
+            let stripY = FlareSizes.spacingSm + FlareSizes.touchTargetMin + FlareSizes.controlHeightSm / 2
+            try click(NSPoint(x: FlareSizes.spacingMd + side * 1.5, y: stripY), in: window)
+            model.editID = "one"
+            model.draft = "  <p>source</p>  "
+            settle(window)
+            try click(send, in: window)
+            XCTAssertEqual(model.sentText, ["  <p>source</p>  "])
+            XCTAssertTrue(model.sentRich.isEmpty)
+            model.editID = nil
+            model.draft = "draft"
+            settle(window)
+            try click(send, in: window)
+            XCTAssertEqual(model.sentRich, ["**draft**"])
         }
     }
 }

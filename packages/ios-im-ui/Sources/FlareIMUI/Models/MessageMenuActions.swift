@@ -78,6 +78,7 @@ public func messageMenuActions(_ availability: FlareMessageActionAvailability, s
                                mediaSaved: Bool = false) -> [FlareMessageMenuEntry] {
     let a = availability
     let copyable = flareCopyableText(content) != nil
+    let canEdit = a.canEdit && ((content as? FlareRichTextContent)?.hasEditableSource ?? true)
     let candidates: [(Bool, String, String, String)] = [
         (a.canReply, "reply", strings.messageActionReply, "reply"),
         (a.canForward, "forward", strings.messageActionForward, "forward"),
@@ -92,7 +93,7 @@ public func messageMenuActions(_ availability: FlareMessageActionAvailability, s
         (a.canMultiSelect, "preview", strings.messageActionPreview, "eye"),
         mediaSaved ? (a.canSave, "locate", strings.messageActionLocate, "folder")
             : (a.canSave, "save", strings.messageActionSave, "download"),
-        (a.canEdit, "edit", strings.messageActionEdit, "edit"),
+        (canEdit, "edit", strings.messageActionEdit, "edit"),
         (a.canDelete, "deleteSelf", strings.messageActionDeleteSelf, "delete"),
     ]
     return candidates.compactMap { allowed, id, label, icon in

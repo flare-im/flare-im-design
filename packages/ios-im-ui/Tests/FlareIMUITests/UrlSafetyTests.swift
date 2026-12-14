@@ -1,3 +1,5 @@
+import SwiftUI
+import ViewInspector
 import XCTest
 @testable import FlareIMUI
 
@@ -50,5 +52,62 @@ final class UrlSafetyTests: XCTestCase {
     func testRefusesNilWithoutThrowing() {
         XCTAssertNil(safeExternalURL(nil))
         XCTAssertFalse(isSafeExternalURL(nil))
+    }
+
+    func testFileNamesDoNotClaimASiteUnlessExplicit() throws {
+        let url = try XCTUnwrap(URL(string: "https://nodejs.org/en"))
+        let extensions = "c cpp dart go h java js json jsx kt md mjs py rb rs sh swift ts tsx txt yaml yml"
+        for ext in extensions.split(separator: " ") {
+            let label = "Example.\(ext)"
+            XCTAssertNil(FlareLinkMismatch.check(url, label: label))
+            XCTAssertNil(FlareLinkMismatch.check(url, label: label.uppercased()))
+            XCTAssertEqual(FlareLinkMismatch.check(url, label: "https://\(label)")?.source, label.lowercased())
+        }
+        XCTAssertNil(FlareLinkMismatch.check(url, label: "Node.js · README.md（pubspec.yaml）"))
+        XCTAssertEqual(FlareLinkMismatch.check(url, label: "Node.js · paypal.com")?.source, "paypal.com")
+    }
+
+    func testCaptionUsesOnlyHostsAndNondefaultPorts() throws {
+        let url = try XCTUnwrap(URL(string: "https://user:password@notes.example.com/path?secret=1"))
+        for label in ["版本 v1.2 · HTTPS://NOTES.EXAMPLE.COM.:443/", "Ann <ann@mail.example.com>",
+                      "example.com", "www.notes.example.com"] {
+            XCTAssertNil(FlareLinkMismatch.check(url, label: label), label)
+        }
+        XCTAssertEqual(FlareLinkMismatch.check(url, label: "来源：（gifts.invalid）")?.source, "gifts.invalid")
+        XCTAssertNotNil(FlareLinkMismatch.check(url, label: "notes.example.com.other.test"))
+        XCTAssertEqual(FlareLinkMismatch.check(url, label: "Hiking · notes.example.com:9443/details"),
+                       FlareLinkMismatch(source: "notes.example.com:9443", destination: "notes.example.com"))
+    }
+
+    func testRichLinkChecksJoinedVisibleRunsWithoutAffectingOtherLinksToSameTarget() throws {
+        let href = "https://nodejs.org/en"
+        let runs = [FlareRichRun("pay", link: href), FlareRichRun("pal.com", marks: [.bold], link: href),
+                    FlareRichRun(" "), FlareRichRun("Node.js", link: href),
+                    FlareRichRun(" gifts.invalid", marks: [.spoiler], link: href)]
+        let covered = FlareRichLinkWarnings(runs, revealed: false)
+        let local = try XCTUnwrap(covered.links[0])
+        XCTAssertEqual(covered.links[1], local)
+        XCTAssertEqual(covered.warnings[local]?.source, "paypal.com")
+        XCTAssertNil(covered.links[3])
+        let shown = FlareRichLinkWarnings(runs, revealed: true)
+        XCTAssertEqual(shown.warnings[try XCTUnwrap(shown.links[3])]?.source, "gifts.invalid")
+    }
+
+    @MainActor
+    func testLinkCardsCheckSiteOnlyBeforeBothHostCallbacks() throws {
+        var opened = [String]()
+        let url = "https://nodejs.org/en"
+        for site in ["README.md", "Node.js", "nodejs.org"] {
+            let card = FlareLinkCardContent(url: url, title: "example.org", siteName: site, description: "other.org")
+            let view = MessageContentView(content: card, onOpenLink: { opened.append($0) })
+            try view.inspect().find(ViewType.Button.self).tap()
+        }
+        XCTAssertEqual(opened, [url, url, url])
+        let mismatch = FlareLinkCardContent(url: url, title: "News", siteName: "https://Node.js")
+        let link = MessageContentView(content: mismatch, onOpenLink: { opened.append($0) })
+        let media = MessageContentView(content: mismatch, onMediaAction: { _ in opened.append("media") })
+        try link.inspect().find(ViewType.Button.self).tap()
+        try media.inspect().find(ViewType.Button.self).tap()
+        XCTAssertEqual(opened.count, 3)
     }
 }

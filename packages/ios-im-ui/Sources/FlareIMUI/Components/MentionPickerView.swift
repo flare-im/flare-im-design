@@ -8,6 +8,7 @@ public struct MentionPickerView: View {
     private let candidates: [MentionCandidate]
     private let allowEveryone: Bool
     private let editorQuery: String?
+    private let docked: Bool
     private let onSelect: ((MentionCandidate) -> Void)?
     private let onClose: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
@@ -18,12 +19,16 @@ public struct MentionPickerView: View {
     /// The row Enter picks; arrows move it (FR-103).
     @State private var highlighted = 0
     @FocusState private var searchFocused: Bool
+    @State private var composing = false
+    @State private var navigating = false
 
-    /// When `editorQuery` is present the composer supplies the search text and keeps keyboard focus.
+    /// The wide popover can search from the editor. The docked picker owns its search field.
     public init(candidates: [MentionCandidate], allowEveryone: Bool = false, editorQuery: String? = nil,
+                docked: Bool = false,
                 onSelect: ((MentionCandidate) -> Void)? = nil, onClose: (() -> Void)? = nil) {
         self.candidates = candidates; self.allowEveryone = allowEveryone
-        self.editorQuery = editorQuery
+        self.editorQuery = docked ? nil : editorQuery
+        self.docked = docked
         self.onSelect = onSelect; self.onClose = onClose
     }
 
@@ -31,9 +36,9 @@ public struct MentionPickerView: View {
     /// its name or detail contains the query (trimmed, any case) — Vue `results`.
     static func results(_ candidates: [MentionCandidate], allowEveryone: Bool, everyoneLabel: String,
                         query: String) -> [MentionCandidate] {
-        let all = allowEveryone
-            ? [MentionCandidate(id: everyoneId, name: everyoneLabel, isEveryone: true)] + candidates
-            : candidates
+        let everyone = candidates.first(where: \.isEveryone) ?? (allowEveryone
+            ? MentionCandidate(id: everyoneId, name: everyoneLabel, isEveryone: true) : nil)
+        let all = everyone.map { [$0] + candidates.filter { !$0.isEveryone } } ?? candidates
         let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !needle.isEmpty else { return all }
         return all.filter { "\($0.name) \($0.detail ?? "")".lowercased().contains(needle) }
@@ -57,6 +62,42 @@ public struct MentionPickerView: View {
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let rows = self.rows
+        Group {
+            if docked { dockedPanel(colors, rows) }
+            else { popover(colors, rows) }
+        }
+        .onChange(of: effectiveQuery) { _ in highlighted = 0 }
+    }
+
+    private func dockedPanel(_ colors: FlareColors, _ rows: [MentionCandidate]) -> some View {
+        VStack(spacing: FlareSizes.spacingSm) {
+            HStack(spacing: FlareSizes.spacingXs) {
+                Text(strings.composerMention)
+                    .font(.system(size: FlareSizes.fontSizeLg, weight: .semibold))
+                    .foregroundColor(colors.textPrimary)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if let onClose {
+                    IconButtonView(icon: "close", accessibilityLabel: strings.collapse,
+                                   customSize: FlareSizes.componentComposerToolbarIcon, action: onClose)
+                }
+            }
+            SearchBarView(text: $query, placeholder: strings.searchMembers, appearance: .compact,
+                          dismissesKeyboardOnOutsideTap: true, committedOnly: true,
+                          keyboard: FlareSearchKeyboard(onMove: { delta in
+                              navigating = true
+                              highlighted = Self.movedHighlight(highlighted, by: delta, count: rows.count)
+                          }, onEscape: onClose, onCompositionChange: { composing = $0 }),
+                          onSubmit: { pick(at: highlighted, in: rows) })
+            candidateList(colors, rows).frame(maxHeight: .infinity, alignment: .top)
+        }
+        .padding(.top, FlareSizes.spacing2sm)
+        .padding([.horizontal, .bottom], FlareSizes.spacing2md)
+        .modifier(ComposerPanelEscape(composing: composing) { onClose?() })
+    }
+
+    private func popover(_ colors: FlareColors, _ rows: [MentionCandidate]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if editorQuery == nil {
                 HStack(spacing: FlareSizes.spacingSm) {
@@ -77,43 +118,46 @@ public struct MentionPickerView: View {
                 Divider().overlay(colors.borderPrimary)
             }
 
-            if rows.isEmpty {
-                Text(strings.noMatchingMembers)
-                    .font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textTertiary)
-                    .frame(maxWidth: .infinity).padding(.vertical, 24)
-            } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                                let active = searchFocused && index == highlighted
-                                Group {
-                                    if row.isEveryone { everyoneRow(colors, row, active: active) }
-                                    else { personRow(colors, row, active: active) }
-                                }
-                                .id(row.id)
-                            }
-                        }
-                    }
-                    .frame(maxHeight: 264)
-                    .onChange(of: highlighted) { index in
-                        guard rows.indices.contains(index) else { return }
-                        proxy.scrollTo(rows[index].id)
-                    }
-                }
-            }
+            candidateList(colors, rows)
         }
         .frame(width: 280)
         .background(RoundedRectangle(cornerRadius: FlareSizes.radiusXl).fill(colors.bgPrimary)
             .overlay(RoundedRectangle(cornerRadius: FlareSizes.radiusXl).stroke(colors.borderPrimary, lineWidth: 1)))
         .shadow(color: Color.black.opacity(0.16), radius: 28, y: 12)
-        // A new query highlights its first match again.
-        .onChange(of: effectiveQuery) { _ in highlighted = 0 }
         // Desktop toolbar search may take focus. A typed mention stays in the editor and mobile toolbar
         // search waits for a tap.
         .onAppear {
             if editorQuery == nil, !flareUsesMobileComposerPanels, Self.focusesSearchOnOpen(platform.capabilities) {
                 searchFocused = true
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func candidateList(_ colors: FlareColors, _ rows: [MentionCandidate]) -> some View {
+        if rows.isEmpty {
+            Text(strings.noMatchingMembers)
+                .font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textTertiary)
+                .frame(maxWidth: .infinity).padding(.vertical, 24)
+        } else {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                            let active = (searchFocused || navigating) && index == highlighted
+                            Group {
+                                if row.isEveryone { everyoneRow(colors, row, active: active) }
+                                else { personRow(colors, row, active: active) }
+                            }
+                            .id(row.id)
+                        }
+                    }
+                }
+                .frame(maxHeight: docked ? nil : 264)
+                .onChange(of: highlighted) { index in
+                    guard rows.indices.contains(index) else { return }
+                    proxy.scrollTo(rows[index].id)
+                }
             }
         }
     }
@@ -133,13 +177,16 @@ public struct MentionPickerView: View {
         onSelect?(rows[index])
     }
 
+    static let dockedAvatarSize: CGFloat = 40
+    private var avatarSize: CGFloat { docked ? Self.dockedAvatarSize : 32 }
+
     private func everyoneRow(_ colors: FlareColors, _ row: MentionCandidate, active: Bool) -> some View {
         Button {
             onSelect?(row)
         } label: {
             HStack(spacing: FlareSizes.spacingMd) {
                 Image(systemName: "person.2").font(.system(size: 15)).foregroundColor(.white)
-                    .frame(width: 32, height: 32).background(Circle().fill(colors.primary))
+                    .frame(width: avatarSize, height: avatarSize).background(Circle().fill(colors.primary))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(strings.everyone).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textPrimary)
                     Text(strings.notifyEveryone).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textTertiary)
@@ -157,7 +204,7 @@ public struct MentionPickerView: View {
     private func personRow(_ colors: FlareColors, _ c: MentionCandidate, active: Bool) -> some View {
         Button { onSelect?(c) } label: {
             HStack(spacing: FlareSizes.spacingMd) {
-                AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: 32)
+                AvatarView(userId: c.id, displayName: c.name, avatarURL: c.avatarURL, size: avatarSize)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(c.name).font(.system(size: FlareSizes.fontSizeLg)).foregroundColor(colors.textPrimary).lineLimit(1)
                     if let d = c.detail, !d.isEmpty {

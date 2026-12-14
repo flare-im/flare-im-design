@@ -161,6 +161,61 @@ final class QuickMenuSnapshotTests: XCTestCase {
         }
     }
 
+    @MainActor func testMomentOptionsStayAboveTheFeedAndLeaveNoSurfaceBehind() throws {
+        for compact in [true, false] {
+            try checkMomentOptions(compact: compact)
+        }
+    }
+
+    @MainActor private func checkMomentOptions(compact: Bool) throws {
+        let size = CGSize(width: compact ? 390 : 1040, height: 640)
+        let feedback = FlareFeedback(announce: { _ in })
+        let author = MomentAuthor(id: "me", name: "Fixture")
+        let post = Moment(id: "p", author: author, text: "A walk", time: "10:00",
+                          likes: [.init(id: author.id, name: author.name)],
+                          comments: [.init(id: "c", author: author, text: "Comment")], likedBySelf: true)
+        var frames: [CGRect] = []
+        var selected: [String] = []
+        let feed = ScrollView {
+            MomentCardView(moment: post, canDelete: true, onOpen: { XCTFail() }, onShare: { selected.append("share") },
+                           onLike: { XCTFail() }, onComment: { XCTFail() }, onDelete: { XCTFail() }, appearance: .feed)
+                .background(GeometryReader { proxy in
+                    let frame = proxy.frame(in: .global)
+                    Color.clear.task(id: frame) { frames.append(frame) }
+                })
+        }
+        // The app places its feed inside IMAppKitView, which passes this mode down.
+        .environment(\.flareShellResponsiveMode, resolveApplicationResponsiveMode(width: size.width))
+        .flareFeedbackHost(feedback)
+        .environment(\._accessibilityReduceMotion, true)
+        .frame(width: size.width, height: size.height)
+        let window = mount(feed, size: size)
+        let host = try XCTUnwrap(window.contentView)
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
+        window.displayIfNeeded()
+        waitFor("Feed layout") { frames.last?.width == size.width }
+        let original = try XCTUnwrap(frames.last)
+        frames.removeAll()
+        let name = "swiftui-moment-\(compact ? "phone" : "wide")"
+        let before = try snapshot(host, name: "\(name)-before")
+        let point = host.convert(CGPoint(x: 100, y: 100), to: host.superview)
+        let list = try XCTUnwrap(host.hitTest(point)?.enclosingScrollView)
+        try click(window, at: CGPoint(x: size.width - 38, y: 40)) {
+            feedback.layers.count == 1 && host.hitTest(point)?.enclosingScrollView !== list
+        }
+        XCTAssertEqual(feedback.layers.map(\.kind), compact ? [.sheet] : [.modal], name)
+        _ = try snapshot(host, name: "\(name)-open")
+        // The first row sits at the bottom of a phone, just under the ellipsis on a wide screen.
+        let share = compact ? CGPoint(x: 85, y: size.height - 110) : CGPoint(x: size.width - 100, y: 90)
+        try click(window, at: share) { feedback.layers.isEmpty && host.hitTest(point)?.enclosingScrollView === list }
+        XCTAssertEqual(selected, ["share"], name)
+        let after = try snapshot(host, name: "\(name)-closed")
+        XCTAssertTrue(frames.allSatisfy { $0 == original }, "The open menu moved the feed \(frames)")
+        let bodyAndComments = CGRect(x: 0, y: 72, width: size.width, height: original.height - 72)
+        assertUnchanged(bodyAndComments, width: size.width, before: before, after: after, name: name)
+    }
+
     @MainActor private func checkInbox(rail: Bool, scheme: ColorScheme) throws {
         let name = "swiftui-\(rail ? "rail" : "phone")-\(scheme)"
         let size = CGSize(width: rail ? 920 : 390, height: 480)

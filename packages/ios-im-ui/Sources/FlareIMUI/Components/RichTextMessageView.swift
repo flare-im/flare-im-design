@@ -155,10 +155,14 @@ public struct RichTextMessageView: View {
 
     /// One paragraph or heading: its runs as one Text, so links stay tappable and the lines wrap as one.
     static func paragraph(_ runs: [FlareRichRun], paint: Paint, size: CGFloat, weight: Font.Weight) -> some View {
-        let text = runs.reduce(Text(verbatim: "")) { result, run in result + Self.text(run, paint: paint, size: size, weight: weight) }
+        let warnings = FlareRichLinkWarnings(runs, revealed: paint.revealed)
+        let text = runs.enumerated().reduce(Text(verbatim: "")) { result, part in
+            result + Self.text(part.element, paint: paint, size: size, weight: weight, warning: warnings.links[part.offset])
+        }
         let covered = !paint.revealed && runs.contains { $0.has(.spoiler) }
         return text
             .accessibilityLabel(covered ? Text(verbatim: spokenText(runs, paint: paint)) : text)
+            .modifier(RichLinkWarningPresenter(warnings: warnings.warnings))
     }
 
     /// What VoiceOver reads for runs with a covered spoiler: the spoiler's name in its place.
@@ -166,7 +170,7 @@ public struct RichTextMessageView: View {
         runs.map { $0.has(.spoiler) && !paint.revealed ? paint.strings.messageSpoilerReveal : $0.text }.joined()
     }
 
-    static func text(_ run: FlareRichRun, paint: Paint, size: CGFloat, weight: Font.Weight) -> Text {
+    static func text(_ run: FlareRichRun, paint: Paint, size: CGFloat, weight: Font.Weight, warning: URL?) -> Text {
         if let key = run.emoji, !key.isEmpty, FlareEmojiStickerCatalog.shared.hasEmojiKey(key),
            !(run.has(.spoiler) && !paint.revealed),
            let image = flareInlineEmojiImage(key: key, side: size * 1.2) {
@@ -185,10 +189,10 @@ public struct RichTextMessageView: View {
                     words = "[\(key)]"
                 }
                 let piece = FlareRichRun(words, marks: run.marks, code: run.code, link: run.link, mention: run.mention)
-                return result + Text(attributed(piece, paint: paint, size: size, weight: weight))
+                return result + Text(attributed(piece, paint: paint, size: size, weight: weight, warning: warning))
             }
         }
-        return Text(attributed(run, paint: paint, size: size, weight: weight))
+        return Text(attributed(run, paint: paint, size: size, weight: weight, warning: warning))
     }
 
     /// The parts a text run's `[key]` emoji-pack tokens split it into, or nil when the run draws as the words
@@ -204,7 +208,8 @@ public struct RichTextMessageView: View {
         return drawsEmoji ? parts : nil
     }
 
-    static func attributed(_ run: FlareRichRun, paint: Paint, size: CGFloat, weight: Font.Weight) -> AttributedString {
+    static func attributed(_ run: FlareRichRun, paint: Paint, size: CGFloat, weight: Font.Weight,
+                           warning: URL? = nil) -> AttributedString {
         if run.has(.spoiler) && !paint.revealed {
             // The words are not drawn at all while covered: blank space as wide as them, on a ground in the
             // text colour.
@@ -226,7 +231,7 @@ public struct RichTextMessageView: View {
         if run.code { out.backgroundColor = paint.foreground.opacity(0.10) }
         if run.mention != nil, !paint.isSelf { out.foregroundColor = paint.colors.primaryText }
         if let href = run.link, let safe = safeExternalURL(href), let url = URL(string: safe) {
-            out.link = url
+            out.link = warning ?? url
             out.foregroundColor = paint.link
             out.underlineStyle = .single
         }

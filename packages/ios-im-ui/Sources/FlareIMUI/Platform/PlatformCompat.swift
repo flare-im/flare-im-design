@@ -352,7 +352,7 @@ private final class FlareComposerEmojiAttachment: NSTextAttachment {
 struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
     @Binding var text: String
     let disabled: Bool
-    let expanded: Bool
+    let lines: ClosedRange<Int>
     let fontSize: CGFloat
     let bold: Bool
     let italic: Bool
@@ -372,6 +372,10 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
         insertion.insert = { [weak view, weak coordinator = context.coordinator] token in
             guard let view, let coordinator else { return false }
             return coordinator.insert(token, in: view)
+        }
+        insertion.focus = { [weak view, weak coordinator = context.coordinator] selection in
+            guard let view, let coordinator else { return }
+            coordinator.focus(view, selection: selection)
         }
         view.delegate = context.coordinator
         view.backgroundColor = .clear
@@ -409,7 +413,7 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
         guard width > 0 else { return .zero }
         let measured = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
         let line = fontSize * FlareSizes.lineHeightNormal
-        let height = min(max(expanded ? 6 * line : line, measured.height), (expanded ? 14 : 6) * line)
+        let height = min(max(CGFloat(lines.lowerBound) * line, measured.height), CGFloat(lines.upperBound) * line)
         return CGSize(width: width, height: height)
     }
 
@@ -439,6 +443,25 @@ struct FlareComposerEmojiUIKitEditor: UIViewRepresentable {
 
         func textViewDidEndEditing(_ textView: UITextView) {
             (textView as? ComposerTextView)?.endedEditing()
+        }
+
+        func focus(_ view: UITextView, selection: ComposerEditorSelection) {
+            guard view.window != nil, view.isEditable, view.markedTextRange == nil else { return }
+            if !view.isFirstResponder { view.becomeFirstResponder() }
+            if case .preserve = selection { return }
+            let draft = parent.text
+            if rawText(from: view.attributedText) != draft {
+                render(draft, in: view, moveCaretToEnd: true)
+            }
+            let end = view.textStorage.length
+            if case .caret(let caret) = selection {
+                // An inline emoji is a single attachment, even when its draft token spans many characters.
+                let offset = caret >= draft.count ? end : attributedText(String(draft.prefix(caret))).length
+                view.selectedRange = NSRange(location: min(offset, end), length: 0)
+            } else {
+                view.selectedRange = NSRange(location: 0, length: end)
+            }
+            view.scrollRangeToVisible(view.selectedRange)
         }
 
         func insert(_ token: String, in view: UITextView) -> Bool {
@@ -616,6 +639,16 @@ final class FlareLayerWindow {
     }
     #elseif os(macOS)
     weak var view: NSView?
+
+    func applyComposerSelection(_ selection: ComposerEditorSelection, in draft: String) {
+        guard let editor = view?.window?.firstResponder as? NSTextView,
+              editor.string == draft, !editor.hasMarkedText() else { return }
+        switch selection {
+        case .preserve: return
+        case .caret(let caret): editor.setSelectedRange(NSRange(location: draft.prefix(caret).utf16.count, length: 0))
+        case .selectAll: editor.setSelectedRange(NSRange(location: 0, length: draft.utf16.count))
+        }
+    }
 
     func captureFocus() -> () -> Void {
         let before = view?.window?.firstResponder as? NSView

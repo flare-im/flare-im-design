@@ -217,7 +217,6 @@ public struct MessageContentView: View {
     private var gallery: FlareImageGallerySource?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
-    @Environment(\.openURL) private var openURL
     @Environment(\.flareTimelineWidth) private var timelineWidth
     @Environment(\.flareCompactOverlays) private var compact
     @Environment(\.flareStrings) private var strings
@@ -423,14 +422,6 @@ public struct MessageContentView: View {
         }
     }
 
-    /// Opening a link card: the host's link handler, else the platform opener for a web address. A card
-    /// whose URL is not one has no tap, so nothing looks actionable that cannot act.
-    private func openCard(_ url: String) -> (() -> Void)? {
-        if let onOpenLink { return { onOpenLink(url) } }
-        guard case .system(let safe) = TextMessageView.linkTap(url, hostHandles: false) else { return nil }
-        return { openURL(safe) }
-    }
-
     @ViewBuilder private func canonicalBody(_ session: FlareMediaSession?) -> some View {
         switch content {
         case let c as FlareForwardContent:
@@ -490,8 +481,7 @@ public struct MessageContentView: View {
         case let c as FlareCardContent:
             ContactMessageView(card: c, onOpen: Self.cardOpener(c, onCardOpen: onCardOpen, onMediaAction: ctx.onMediaAction))
         case let c as FlareLinkCardContent:
-            LinkCardMessageView(title: c.title, domain: c.url, thumb: c.imageURL, description: c.description,
-                                onOpen: action ?? openCard(c.url))
+            CheckedLinkCardView(card: c, mediaAction: action, onOpenLink: onOpenLink)
         case let c as FlarePollContent:
             VoteMessageView(title: c.title, options: c.options.map { FlareVoteOption($0) },
                             onSelect: onVote.map { vote in { _, index in vote(index) } })

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Key navigation follows the same grid as touch. Unavailable tiles occupy
 /// their normal slots, so a disabled item never shifts the next row's columns.
-struct ComposerPanelKeyboard: Equatable {
+struct ComposerPanelKeyboard: Hashable {
     enum Key: CaseIterable, Hashable {
         case left, right, up, down, enter
 

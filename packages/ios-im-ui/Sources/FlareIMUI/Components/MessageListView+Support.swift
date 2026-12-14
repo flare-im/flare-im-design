@@ -178,6 +178,7 @@ struct TimelineEnd: PreferenceKey {
     struct Position: Equatable {
         let distanceToBottom: CGFloat
         let tailId: String?
+        var distanceFromTop: CGFloat?
     }
     static let defaultValue: Position? = nil
     static func reduce(value: inout Position?, nextValue: () -> Position?) { value = nextValue() ?? value }
@@ -197,6 +198,7 @@ struct TimelinePagingRows: Equatable {
     let detached: Bool
     /// The host's name for the window (`windowId`), nil when it names none.
     var windowId: String? = nil
+    var followInitialSync = false
 }
 
 /// What a change of the rows does to the reading position of a window that may be detached from the latest.
@@ -209,6 +211,8 @@ struct TimelinePaging: Equatable {
     var jumpRequested = false
     /// The host's name for the window the rows last came with.
     var windowId: String?
+    /// A normal open is waiting for its first non-empty, attached page. Browsing or locating cancels it.
+    var awaitingInitialLatest = false
     /// The window was replaced and the reader has not moved since: the list asks for no page by itself. Neither the
     /// list placing the new window nor a locate landing near an end is the reader moving (`locateAfterReplace`).
     var requestsHeld = false
@@ -238,6 +242,13 @@ struct TimelinePaging: Equatable {
         case keep
     }
 
+    /// A list that started empty only mounts its scroll view when the first rows arrive.
+    mutating func appeared(_ value: TimelinePagingRows) {
+        windowId = value.windowId
+        if value.detached { detachedSinceRows = true }
+        awaitingInitialLatest = awaitingInitialLatest && value.followInitialSync && value.detached
+    }
+
     /// The latest window the reader asked for opens at its newest message; rows appended to a window that was
     /// detached are a newer page; everything else follows ``TimelineFollow/rowsChanged(from:to:)``.
     mutating func rowsChanged(from previous: [String], to value: TimelinePagingRows, follow: inout TimelineFollow) -> RowsChange {
@@ -245,6 +256,7 @@ struct TimelinePaging: Equatable {
         if value.detached { detachedSinceRows = true }
         let previousWindowId = windowId
         windowId = value.windowId
+        if !value.followInitialSync { awaitingInitialLatest = false }
         if FlareMessageListPaging.windowReplaced(previous: previous, next: value.rows.map(\.id), jumpRequested: jumpRequested,
                                                  hasNewer: value.detached, previousWindowId: previousWindowId,
                                                  windowId: value.windowId) {
@@ -252,6 +264,7 @@ struct TimelinePaging: Equatable {
             // nothing of the reader's place in the old one applies, and the list asks for nothing by itself until the
             // reader moves it. The reader is not at the bottom of a window they did not ask for until they move it.
             bottomStep = jumpRequested && !value.detached ? .jumpedToLatest : .replaced
+            awaitingInitialLatest = awaitingInitialLatest && previousWindowId == value.windowId && value.detached
             jumpRequested = false
             detachedSinceRows = value.detached
             requestsHeld = true
@@ -263,8 +276,17 @@ struct TimelinePaging: Equatable {
         }
         if jumpRequested && !value.detached {
             bottomStep = .jumpedToLatest
+            awaitingInitialLatest = false
             jumpRequested = false
             detachedSinceRows = false
+            follow.reachedBottom(tailId: value.rows.last?.id)
+            return .latest
+        }
+        if awaitingInitialLatest {
+            // A cache repair and the first attached page share one opening intent. Do not leave the
+            // detached flag sticky if the gap closes one update before the next rows arrive.
+            awaitingInitialLatest = value.detached || value.rows.isEmpty
+            detachedSinceRows = value.detached
             follow.reachedBottom(tailId: value.rows.last?.id)
             return .latest
         }
@@ -289,12 +311,14 @@ struct TimelinePaging: Equatable {
 
     /// The reader moved the list themselves: their place is theirs again, not the located row's, and so is paging.
     mutating func readerMoved() {
+        awaitingInitialLatest = false
         requestsHeld = false
         locatedId = nil
     }
 
     /// The list scrolled to a located row.
     mutating func located(_ id: String) {
+        awaitingInitialLatest = false
         locatedId = id
     }
 
@@ -327,14 +351,19 @@ struct ReaderScrollWatch: ViewModifier {
 /// system reports it (iOS 18, macOS 15): it follows every scroll, which a geometry preference inside the content does
 /// not on a Mac. Older systems read the end row's position instead.
 struct ScrollBottomDistance: ViewModifier {
-    let measured: (CGFloat) -> Void
+    let tailId: String?
+    let measured: (TimelineEnd.Position) -> Void
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, macOS 15.0, *) {
-            content.onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentSize.height + geometry.contentInsets.bottom - geometry.contentOffset.y - geometry.containerSize.height
-            } action: { _, distance in
-                measured(distance)
+            content.onScrollGeometryChange(for: TimelineEnd.Position.self) { geometry in
+                let distance = geometry.contentSize.height + geometry.contentInsets.bottom
+                    - geometry.contentOffset.y - geometry.containerSize.height
+                let top = geometry.contentOffset.y + geometry.contentInsets.top
+                return TimelineEnd.Position(distanceToBottom: distance, tailId: tailId,
+                                            distanceFromTop: geometry.contentSize.height > 0 ? max(0, top) : nil)
+            } action: { _, position in
+                measured(position)
             }
         } else {
             content
@@ -346,9 +375,14 @@ struct ScrollBottomDistance: ViewModifier {
 /// macOS 14). Older systems keep the row frames the list collects itself.
 struct BottomVisibleRow: ViewModifier {
     @Binding var id: String?
+    let visibleTargets: ([String]) -> Void
     func body(content: Content) -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
+        if #available(iOS 18.0, macOS 15.0, *) {
             content.scrollPosition(id: $id, anchor: .bottom)
+                .defaultScrollAnchor(.bottom)
+                .onScrollTargetVisibilityChange(idType: String.self, visibleTargets)
+        } else if #available(iOS 17.0, macOS 14.0, *) {
+            content.scrollPosition(id: $id, anchor: .bottom).defaultScrollAnchor(.bottom)
         } else {
             content
         }
@@ -522,14 +556,17 @@ struct RowLongPress: ViewModifier {
 final class TimelineReadingPosition {
     var frames: [String: CGRect] = [:]
     var jumpTail: String?
+    var readerMoved = false
     private var generation = 0
     private var distance: CGFloat?
     private var settledDistance: CGFloat?
 
-    func measured(_ distance: CGFloat) {
+    func measured(_ distance: CGFloat, settled: @escaping () -> Void) {
         self.distance = distance
         DispatchQueue.main.async { [generation] in
-            if generation == self.generation { self.settledDistance = distance }
+            guard generation == self.generation, self.distance == distance else { return }
+            self.settledDistance = distance
+            settled()
         }
     }
 
@@ -550,6 +587,7 @@ final class TimelineReadingPosition {
         distance = nil
         settledDistance = nil
         jumpTail = nil
+        readerMoved = false
         frames.removeAll()
         generation += 1
     }

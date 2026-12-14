@@ -76,11 +76,11 @@ public struct FlareComposerAction: Identifiable {
     public let group: String?
     public let order: Int?
     public let visible: Bool
-    public let enabled: Bool
+    public private(set) var enabled: Bool
     public let badge: String?
     public let intent: String?
     public let accessibilityLabel: String?
-    public let disabledReason: String?
+    public private(set) var disabledReason: String?
     public init(
         id: String,
         label: String? = nil,
@@ -99,6 +99,14 @@ public struct FlareComposerAction: Identifiable {
         self.group = group; self.order = order; self.visible = visible; self.enabled = enabled
         self.badge = badge; self.intent = intent; self.accessibilityLabel = accessibilityLabel
         self.disabledReason = disabledReason
+    }
+
+    /// A temporary restriction keeps each tile's identity and any stronger host restriction.
+    func blocked(_ reason: String) -> Self {
+        var tile = self
+        tile.enabled = false
+        tile.disabledReason = disabledReason ?? reason
+        return tile
     }
 
     /// The label the tile shows: the host's, else the kit's copy for a built-in id, else the id itself so a tile
@@ -306,7 +314,8 @@ public struct FlareComposerActionPanel: View {
         .padding(FlareSizes.spacing2sm)
         .frame(maxWidth: .infinity)
         .background(colors.bgPrimary)
-        .background { if onAction != nil { shortcuts(keyboard, actions) } }
+        // Rebind hardware shortcuts when availability changes while the panel remains open.
+        .background { if onAction != nil { shortcuts(keyboard, actions).id(keyboard) } }
         .onAppear { restoreFocus(keyboard) }
         .onChange(of: keyboard) { restoreFocus($0) }
         .onChange(of: page) { _ in restoreFocus(keyboard) }

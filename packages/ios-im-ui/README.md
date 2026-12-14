@@ -23,6 +23,18 @@ host owns its backend, persistence, permissions, and side effects.
 手机和侧栏菜单展开时，页面保持原有对比度，松开「＋」即结束按压反馈。
 透明层拦截菜单外的触控，点按只收起菜单，列表不会滚动。VoiceOver 焦点留在菜单内，可用退出手势收起。
 
+## 圈子
+
+时间线用 `MomentCardView(moment: post, appearance: .feed)`。正文通过 `onOpen` 打开详情，纯图片动态点时间打开详情。
+图片单独调用 `onOpenImage`，回传所点图片的下标。`onLike`、`onComment` 和 `onSelectComment` 分别处理切换赞、评论和回复。
+
+在根视图安装 `flareFeedbackHost`。「…」在手机上打开「动态选项」底部面板，在宽屏锚定按钮弹出。
+传入 `onShare` 时先显示分享。本人动态传 `canDelete` 和 `onDelete`，由宿主在删除前确认。
+其他人的动态传 `canReport` 和 `onReport`。没有可用动作时收起「…」。
+
+`MomentComposerView(layout: .page)` 自带返回键、「发表动态」标题和发表按钮。抽屉只需提供读屏名并关闭外层标题栏。
+上传和发表期间传入 `busy`，提交失败时用 `submitError` 显示重试入口并保留草稿。
+
 ## Managed access
 
 Pass the current `FlareAccessStatus` and an array of `FlareAccessPoint` to
@@ -123,7 +135,13 @@ MessageListView(
     mediaDownloadStates: mediaStates,   // [id: FlareMediaDownloadState]
     onMessageLongPress: { showActions(for: $0) },
     onMediaAction: { _, content in open(content) },
-    onResend: { resend($0.id) }
+    onResend: { resend($0.id) },
+    hasNewer: hasNewer,
+    // Normal opens follow the cache through the first attached page.
+    // Leave this off for a search result or a detached history window.
+    followInitialSync: openingLatest,
+    windowId: timelineViewID,
+    unreadFromId: firstUnreadID
 )
 
 // Media saves: the kit keeps each file's key (download, progress, folder); the host does the I/O

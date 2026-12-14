@@ -57,8 +57,8 @@ final class PluginViewVectorsTests: XCTestCase {
         return (entry?["embedded"]?.boolValue ?? false, entry?["viewerId"]?.stringValue, entry?["displayName"]?.stringValue)
     }
 
-    private func string(_ value: PluginJSONValue?) -> String? { value?.stringValue }
-    private func int(_ value: PluginJSONValue?) -> Int? { value?.numberValue.map { Int($0) } }
+    func string(_ value: PluginJSONValue?) -> String? { value?.stringValue }
+    func int(_ value: PluginJSONValue?) -> Int? { value?.numberValue.map { Int($0) } }
 
     // MARK: Views
 
@@ -310,7 +310,7 @@ final class PluginViewVectorsTests: XCTestCase {
     // MARK: Behaviour on the card
 
     @MainActor
-    func testChoicesSubmitOnTapAndAClosedPollIsReadOnly() throws {
+    func testChoicesWaitForConfirmationAndAClosedPollIsReadOnly() throws {
         let table = try table()
         let views = try views(table)
         var calls: [(String, PluginActionPayload)] = []
@@ -318,15 +318,14 @@ final class PluginViewVectorsTests: XCTestCase {
 
         let open = try card(try XCTUnwrap(views["poll-open-single"]).0, table: table, onAction: record).inspect()
         try open.find(button: "桌游").tap()
-        XCTAssertEqual(calls.map(\.0), ["vote"])
-        XCTAssertEqual(calls.last?.1, PluginActionPayload(selection: [1]))
+        XCTAssertTrue(calls.isEmpty, "a first choice waits for confirmation")
 
         calls = []
         let voted = try card(try XCTUnwrap(views["poll-voted-single"]).0, table: table, onAction: record).inspect()
         try voted.find(button: "桌游").tap()
         XCTAssertTrue(calls.isEmpty, "a tap on the only selected option is ignored")
         try voted.find(button: "爬山").tap()
-        XCTAssertEqual(calls.last?.1, PluginActionPayload(selection: [0]))
+        XCTAssertTrue(calls.isEmpty, "a changed choice also waits for confirmation")
 
         let closed = try card(try XCTUnwrap(views["poll-closed"]).0, table: table, onAction: record).inspect()
         XCTAssertTrue(try closed.find(button: "桌游").isDisabled())
@@ -454,65 +453,9 @@ final class PluginViewVectorsTests: XCTestCase {
     func testOptimisticStepsFollowTheTable() throws {
         let table = try table()
         let views = try views(table)
-        for scenario in table["optimistic"]?.arrayValue ?? [] {
-            let name = string(scenario["name"]) ?? "?"
-            var view = try XCTUnwrap(views[string(scenario["view"]) ?? ""]).0
-            var state = PluginChoicesInteraction()
-            // The host's signals, applied as the view sees them: one value per change (error, busyActionId and
-            // settleToken together).
-            var signal = PluginHostSignal()
-            var busyActionId: String? { signal.busyActionId }
-            for (number, step) in (scenario["steps"]?.arrayValue ?? []).enumerated() {
-                let label = "\(name) step \(number + 1)"
-                func choices() throws -> (Int, PluginChoicesBlock) {
-                    for (index, block) in view.blocks.enumerated() { if case .choices(let c) = block { return (index, c) } }
-                    throw XCTSkip("no choices block")
-                }
-                var (index, block) = try choices()
-                let locked = busyActionId != nil
-                var emitted: (String, [Int])?
-                if let option = int(step["tap"]) ?? int(step["toggle"]) {
-                    if let selection = state.tap(block, at: index, option: option, locked: locked), let action = block.action {
-                        state.submitted(block: index, actionId: action.id, selection: selection)
-                        emitted = (action.id, selection)
-                    }
-                }
-                if step["submit"]?.boolValue == true, let selection = state.submission(block, at: index, locked: locked),
-                   let action = block.action {
-                    state.submitted(block: index, actionId: action.id, selection: selection)
-                    emitted = (action.id, selection)
-                }
-                if let host = step["host"]?.objectValue {
-                    if let next = host["view"]?.stringValue {
-                        view = try XCTUnwrap(views[next]).0
-                        state.viewChanged()
-                        (index, block) = try choices()
-                    }
-                    var next = signal
-                    if let change = host["error"] { next.error = change.stringValue }
-                    if let change = host["busyActionId"] { next.busyActionId = change.stringValue }
-                    if let token = int(host["settleToken"]) { next.settleToken = token }
-                    state.hostChanged(from: signal, to: next)
-                    signal = next
-                }
-                if let emit = step["emit"] {
-                    XCTAssertEqual(emitted?.0, string(emit["actionId"]), label)
-                    XCTAssertEqual(emitted?.1, (emit["payload"]?["selection"]?.arrayValue ?? []).compactMap { int($0) }, label)
-                } else {
-                    XCTAssertNil(emitted?.0, "\(label) emits nothing")
-                }
-                if let selected = step["selected"]?.arrayValue {
-                    XCTAssertEqual(state.shown(block, at: index), selected.compactMap { int($0) }, "\(label) selected")
-                }
-                if let interactive = step["interactive"]?.boolValue {
-                    XCTAssertEqual(state.isInteractive(block, at: index, locked: busyActionId != nil), interactive,
-                                   "\(label) interactive")
-                }
-                if let enabled = step["submitEnabled"]?.boolValue {
-                    XCTAssertEqual(state.submitEnabled(block, at: index), enabled, "\(label) submit")
-                }
-            }
-        }
+        let scenarios = try XCTUnwrap(table["optimistic"]?.arrayValue)
+        XCTAssertGreaterThanOrEqual(scenarios.count, 11)
+        try checkChoiceSteps(scenarios, views: views)
     }
 
     // MARK: Time

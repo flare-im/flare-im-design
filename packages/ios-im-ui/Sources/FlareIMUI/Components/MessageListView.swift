@@ -1,6 +1,3 @@
-#if canImport(UIKit)
-import UIKit
-#endif
 import SwiftUI
 
 /// The message thread — grouping, media state, load-older. Spec:
@@ -27,21 +24,23 @@ public struct MessageListView: View {
     private let olderError: String?
     private let loadOlderText: String?
     private let onLoadOlder: (() -> Void)?
-    private let hasNewer: Bool
+    let hasNewer: Bool
+    let followInitialSync: Bool
     private let loadingNewer: Bool
     private let newerError: String?
     private let onLoadNewer: (() -> Void)?
-    private let onJumpToLatest: (() -> Void)?
-    private let windowId: String?
-    private let onAtBottomChange: ((Bool) -> Void)?
+    let onJumpToLatest: (() -> Void)?
+    let windowId: String?
+    let onAtBottomChange: ((Bool) -> Void)?
+    let onVisibleTail: ((String) -> Void)?
     let conversationId: String?
     /// Whether the reader is at the bottom (`atBottom`), as last told to the host, for ``bottomConversationId``.
-    @State private var bottom = FlareMessageListPaging.BottomReport()
-    @State private var bottomConversationId: String?
+    @State var bottom = FlareMessageListPaging.BottomReport()
+    @State var bottomConversationId: String?
     @State private var requested = false
     @State private var requestedNewer = false
     /// Whether the reader asked for the latest window, and whether the window was detached since the rows last changed.
-    @State private var paging = TimelinePaging()
+    @State var paging = TimelinePaging()
     /// How far the first row's top is above the viewport's top and the end below its bottom, as last reported;
     /// nil until the row is laid out.
     @State private var pagingFromTop: CGFloat?
@@ -51,8 +50,8 @@ public struct MessageListView: View {
     @State private var fillAskedFor: String?
     /// The bottom-most visible row (iOS 17 and later): the reading position the scroll view keeps when rows are
     /// added above it.
-    @State private var visibleId: String?
-    @State private var readingPosition = TimelineReadingPosition()
+    @State var visibleId: String?
+    @State var readingPosition = TimelineReadingPosition()
     @State var coordinateSpace = UUID()
     /// The quoted row a quote tap asked for; each tap bumps the generation, so a repeated
     /// tap on the same quote scrolls again.
@@ -66,16 +65,16 @@ public struct MessageListView: View {
     /// it still owns.
     @State private var controllerToken = UUID()
     /// Where the reader is, and whether new messages bring the list down.
-    @State private var follow = TimelineFollow()
+    @State var follow = TimelineFollow()
     /// The message ids the timeline last drew, to tell messages added at the end from older ones added above.
-    @State private var timelineIds: [String] = []
+    @State var timelineIds: [String] = []
     /// Bumped to go to the newest message.
-    @State private var jumpGeneration = 0
+    @State var jumpGeneration = 0
     /// The bottom-most visible row on the iOS 16 path, where the system reports one: read, never written.
-    @State private var legacyVisibleId: String?
+    @State var legacyVisibleId: String?
     @Environment(\.flareCompactOverlays) var compactTimeline
-    @Environment(\.flareLegacyTimelineScrolling) private var legacyTimelineScrolling
-    @Environment(\.flareTimelineBelowCountObserver) private var timelineBelowCountObserver
+    @Environment(\.flareLegacyTimelineScrolling) var legacyTimelineScrolling
+    @Environment(\.flareTimelineBelowCountObserver) var timelineBelowCountObserver
     let messages: [FlareMessageData]
     let currentUserId: String
     let conversationKind: FlareConversationKind
@@ -126,7 +125,7 @@ public struct MessageListView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) var strings
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.locale) var locale
     @Environment(\.flareContentSurfaces) var contentSurfaces
 
@@ -175,6 +174,9 @@ public struct MessageListView: View {
     ///     history past its last row. The list draws its newer end below the timeline, asks for newer pages as the
     ///     reader nears the bottom (`onLoadNewer`) and offers the way back to the latest (`onJumpToLatest`). Left at
     ///     the defaults the list draws no newer end, never asks for newer and keeps only the new-messages key.
+    ///   - followInitialSync: Open at the latest, including an empty or cached window below a sync gap. The first
+    ///     attached page ends this behavior. A reader scroll, manual page, unread marker or locate takes priority.
+    ///     Leave this off for history and search windows.
     ///   - loadingNewer: A newer page is being read: the newer end shows a spinner.
     ///   - newerError: The last newer page failed: the newer end shows it with a retry.
     ///   - onLoadNewer: Reads the next newer page.
@@ -189,6 +191,8 @@ public struct MessageListView: View {
     ///     answer false until the reader moves the list, goes to the newest row (the new-messages key, a message of
     ///     their own) or gets the latest window they asked for. It is the bottom of the window shown, attached to the
     ///     latest or not (Vue `atBottomChange`).
+    ///   - onVisibleTail: The measured last row at the bottom of the displayed window, by row ID. A host
+    ///     can confirm that a positive bottom report still applies after a detached window gains rows.
     ///   - onAvatarTap: The host handles a visible sender avatar outside multi-select mode.
     ///   - onReadReceiptOpen: Open the member list from a valid group read ring.
     ///   - resendDisabledReason: Disables retry and explains why beside the failed message.
@@ -225,9 +229,11 @@ public struct MessageListView: View {
         hasOlder: Bool = false, olderError: String? = nil, loadOlderText: String? = nil,
         onLoadOlder: (() -> Void)? = nil,
         hasNewer: Bool = false, loadingNewer: Bool = false, newerError: String? = nil,
+        followInitialSync: Bool = false,
         onLoadNewer: (() -> Void)? = nil, onJumpToLatest: (() -> Void)? = nil,
         windowId: String? = nil,
         onAtBottomChange: ((Bool) -> Void)? = nil,
+        onVisibleTail: ((String) -> Void)? = nil,
         conversationId: String? = nil,
         multiSelectMode: Bool = false,
         selectedIds: Set<String> = [],
@@ -255,7 +261,11 @@ public struct MessageListView: View {
         self.onLoadNewer = onLoadNewer; self.onJumpToLatest = onJumpToLatest
         self.windowId = windowId
         self.onAtBottomChange = onAtBottomChange
-        self._paging = State(initialValue: TimelinePaging(detachedSinceRows: hasNewer, windowId: windowId))
+        self.onVisibleTail = onVisibleTail
+        let opening = followInitialSync && unreadFromId == nil
+        self.followInitialSync = opening
+        self._paging = State(initialValue: TimelinePaging(detachedSinceRows: hasNewer, windowId: windowId,
+                                                         awaitingInitialLatest: opening && (hasNewer || messages.isEmpty)))
         self._bottomConversationId = State(initialValue: conversationId)
         self.messages = messages
         self.currentUserId = currentUserId
@@ -315,6 +325,8 @@ public struct MessageListView: View {
         #endif
         .flareMessageReceiptTips()
         .modifier(MessageMenuHost())
+        // A framed editor can lose its layout priority. Yield the phone timeline first.
+        .layoutPriority(compactTimeline ? -1 : 0)
         .onChange(of: pendingMenuReady) { id in
             guard let id else { return }
             pendingMenuId = nil
@@ -353,6 +365,7 @@ public struct MessageListView: View {
     /// Whether it asked: an end that already asked and has not settled asks nothing.
     @discardableResult private func askOlder(retry: Bool) -> Bool {
         guard !requested, !loadingOlder, hasOlder, let onLoadOlder, retry || !olderEnd.failed else { return false }
+        if retry { paging.awaitingInitialLatest = false }
         requested = true
         onLoadOlder()
         return true
@@ -360,10 +373,15 @@ public struct MessageListView: View {
 
     @discardableResult private func askNewer(retry: Bool) -> Bool {
         guard !requestedNewer, !loadingNewer, hasNewer, let onLoadNewer, retry || !newerEnd.failed else { return false }
+        // A layout callback for the cache can still be in flight after its repair has arrived.
+        guard retry || !followInitialSync || (paging.detachedSinceRows && messages.last?.id == timelineIds.last) else {
+            return false
+        }
+        if retry { paging.awaitingInitialLatest = false }
         requestedNewer = true
         // The row at the bottom holds the reading position while the page grows under it, rather than the end
         // of the timeline, which would carry the reader down with the new rows.
-        if visibleId == Self.timelineEndId { visibleId = messages.last?.id }
+        if !paging.awaitingInitialLatest, visibleId == Self.timelineEndId { visibleId = messages.last?.id }
         onLoadNewer()
         return true
     }
@@ -372,23 +390,36 @@ public struct MessageListView: View {
     @ViewBuilder
     private func endBand(_ edge: FlareMessageListPaging.Edge, error: String?, label: String, disabled: Bool,
                          colors: FlareColors, load: @escaping () -> Void) -> some View {
-        if edge.error, let error { Text(error).foregroundColor(colors.textPrimary).padding(.horizontal, 12) }
-        if edge.spinner { ProgressView().frame(minHeight: 48) }
-        else if edge.button {
-            Button(action: load) { Text(label).frame(minWidth: 48, minHeight: 48) }.disabled(disabled)
+        if edge.error || edge.spinner || edge.button {
+            let band = VStack(spacing: 0) {
+                if edge.error, let error { Text(error).foregroundColor(colors.textPrimary).padding(.horizontal, 12) }
+                if edge.spinner { ProgressView().frame(minHeight: 48) }
+                else if edge.button {
+                    Button(action: load) { Text(label).frame(minWidth: 48, minHeight: 48) }.disabled(disabled)
+                }
+            }
+            ViewThatFits(in: .vertical) {
+                band
+                ScrollView { band }
+            }
         }
     }
 
     /// The reader moved: an edge row reported a new position. Pages are asked for within the shared distance of
     /// either edge; the first report of a window only records where it is, and so does every report of a replaced
     /// window until the reader moves it. Any report may also fill the viewport (``pagingFill()``).
-    private func pagingMoved(fromTop: CGFloat?? = .none, fromBottom: CGFloat?? = .none) {
+    func pagingMoved(fromTop: CGFloat?? = .none, fromBottom: CGFloat?? = .none) {
+        // During initial placement the proxy can report the old top and the new bottom separately.
+        // Where scroll geometry is available, only the pair from the same layout can ask for a fill.
+        if #available(iOS 18.0, macOS 15.0, *), paging.awaitingInitialLatest,
+           fromTop == nil || fromBottom == nil { return }
         var moved = false
         if case .some(let top) = fromTop, top != pagingFromTop { moved = pagingFromTop != nil; pagingFromTop = top }
         if case .some(let bottom) = fromBottom, bottom != pagingFromBottom { moved = moved || pagingFromBottom != nil; pagingFromBottom = bottom }
         // In a replaced window the reader's first move lets the list ask again; its own moves never do.
         guard paging.mayAsk else { return }
-        guard moved else { return pagingFill() }
+        // Moving the tail to a repaired local page is a layout change, not a reader paging gesture.
+        guard moved, !paging.awaitingInitialLatest else { return pagingFill() }
         let wanted = FlareMessageListPaging.requests(fromTop: pagingFromTop ?? .infinity, fromBottom: pagingFromBottom ?? .infinity,
                                                      older: olderEnd, newer: newerEnd)
         if wanted.older { askOlder(retry: false) }
@@ -451,7 +482,9 @@ public struct MessageListView: View {
             .onChange(of: newerError) { _ in requestedNewer = false }
             .onChange(of: conversationId) { _ in
                 requested = false; visibleId = nil; readingPosition.reset(); locatedId = nil
-                requestedNewer = false; paging = TimelinePaging(detachedSinceRows: hasNewer, windowId: windowId)
+                requestedNewer = false
+                paging = TimelinePaging(detachedSinceRows: hasNewer, windowId: windowId,
+                                        awaitingInitialLatest: followInitialSync && (hasNewer || messages.isEmpty))
                 pagingFromTop = nil; pagingFromBottom = nil; fillAskedFor = nil
                 follow = TimelineFollow()
                 bottomForConversation()
@@ -504,346 +537,4 @@ public struct MessageListView: View {
             generation.wrappedValue += 1
         }
     }
-
-    /// The id of the empty row after the newest message: the end of the timeline.
-    static let timelineEndId = "flare-timeline-end"
-
-    @ViewBuilder var timeline: some View {
-        // What the follow rules read from the messages; the change handlers get it as their new value, because
-        // their closures still see the previous messages.
-        let followRows = messages.map { TimelineFollow.Row(id: $0.id, own: $0.senderId == currentUserId) }
-        let pagingRows = TimelinePagingRows(rows: followRows, detached: hasNewer, windowId: windowId)
-        GeometryReader { viewport in
-            if #available(iOS 17.0, macOS 14.0, *), !legacyTimelineScrolling {
-                ScrollViewReader { proxy in
-                    ScrollView { rows(viewportHeight: viewport.size.height) }
-                        // The bottom-most visible row is the reading position: rows added above keep it in place.
-                        .scrollPosition(id: $visibleId, anchor: .bottom)
-                        // Opens at the newest message, and keeps a reader at the bottom there while the content or
-                        // the viewport grows.
-                        .defaultScrollAnchor(.bottom)
-                        .coordinateSpace(name: coordinateSpace)
-                        .onAppear { timelineIds = followRows.map(\.id) }
-                        // Where the reader is, from the scroll view's own position: the bottom-most
-                        // visible row. A geometry preference inside the content only tells the list
-                        // where the end was when the content was last laid out, which is not where the
-                        // reader went (a macOS scroll never lays the content out again).
-                        .onChange(of: visibleId) { id in syncAnchor(id) }
-                        .onChange(of: pagingRows) { value in
-                            let previousFirst = timelineIds.first
-                            let previousLast = timelineIds.last
-                            switch rowsChanged(value) {
-                            case .latest: goToLatest(tailId: value.rows.last?.id)
-                            case .newerPage:
-                                // The row at the bottom holds the place rather than the end, which the new rows moved.
-                                if visibleId == Self.timelineEndId { visibleId = previousLast }
-                                keepLocatedRow(proxy, in: value)
-                            case .keep:
-                                if !keepLocatedRow(proxy, in: value), previousFirst != value.rows.first?.id {
-                                    readingPosition.restore(proxy, rows: value.rows, viewportHeight: viewport.size.height,
-                                                            prepend: previousLast == value.rows.last?.id)
-                                }
-                            }
-                        }
-                        .onPreferenceChange(TimelineStart.self) { pagingMoved(fromTop: .some($0.map { max(0, -$0) })) }
-                        .onPreferenceChange(TimelineEnd.self) {
-                            pagingMoved(fromBottom: .some($0.map { max(0, $0.distanceToBottom) }))
-                            measureBottomFromEndRow($0)
-                            if #unavailable(iOS 18.0, macOS 15.0), let end = $0 {
-                                finishJump(proxy, distance: end.distanceToBottom, viewport: viewport.size.height)
-                            }
-                        }
-                        .modifier(ScrollBottomDistance { distance in
-                            measureBottom(distance)
-                            finishJump(proxy, distance: distance, viewport: viewport.size.height)
-                        })
-                        .onChange(of: jumpGeneration) { _ in
-                            readingPosition.jumpTail = timelineIds.last
-                            goToLatest(tailId: timelineIds.last)
-                        }
-                        .onChange(of: viewport.size.height) { _ in
-                            // A located row stays where the locate put it: a band that changes the height is not the
-                            // reader asking for the bottom.
-                            if paging.locatedId == nil, follow.followTail || follow.atBottom {
-                                goToLatest(tailId: timelineIds.last)
-                            }
-                        }
-                        .onChange(of: locateGeneration) { _ in
-                            // A row scrolled to by the proxy is not the bound position; a stale one would pull the
-                            // list back to it when the content next changes.
-                            readingPosition.jumpTail = nil
-                            visibleId = nil
-                            if let locatedId { paging.located(locatedId); tellBottom { $0.located() } }
-                            DispatchQueue.main.async { scrollToLocated(proxy) }
-                        }
-                        .modifier(ReaderScrollWatch { readerMoved() })
-                        .onPreferenceChange(TimelineRowFrames.self) { measureRows($0, proxy: proxy) }
-                }
-            } else {
-                ScrollViewReader { proxy in
-                    ScrollView { rows(viewportHeight: viewport.size.height) }
-                        .coordinateSpace(name: coordinateSpace)
-                        // The position this path scrolls with is the proxy (iOS 16 has no bound
-                        // position), but where the reader *is* comes from the scroll view itself
-                        // wherever the system reports it — the row frames below are recomputed only
-                        // when the content is laid out again, which scrolling does not do.
-                        .modifier(BottomVisibleRow(id: $legacyVisibleId))
-                        .onChange(of: legacyVisibleId) { id in syncAnchor(id) }
-                        .onAppear {
-                            timelineIds = followRows.map(\.id)
-                            scrollToEnd(proxy, tailId: followRows.last?.id)
-                        }
-                        .onChange(of: locateGeneration) { _ in
-                            // Match the modern path: a row scrolled to by the proxy is not the bound
-                            // position. Where the system keeps one (BottomVisibleRow), it still names
-                            // the end this list was sent to, and the located row's mark changing the
-                            // content would pull the reader back there.
-                            legacyVisibleId = nil
-                            if let locatedId { paging.located(locatedId); tellBottom { $0.located() } }
-                            // Let this update finish before asking the proxy to move. In the legacy
-                            // path an onAppear/end-restoration scroll can otherwise run later in the
-                            // same pass and pull the reader back.
-                            DispatchQueue.main.async { scrollToLocated(proxy) }
-                        }
-                        .modifier(ReaderScrollWatch { readerMoved() })
-                        .onPreferenceChange(TimelineRowFrames.self) { measureRows($0, proxy: proxy) }
-                        .onPreferenceChange(TimelineEnd.self) {
-                            syncPosition($0)
-                            pagingMoved(fromBottom: .some($0.map { max(0, $0.distanceToBottom) }))
-                            measureBottomFromEndRow($0)
-                        }
-                        .modifier(ScrollBottomDistance { measureBottom($0) })
-                        .onPreferenceChange(TimelineStart.self) { pagingMoved(fromTop: .some($0.map { max(0, -$0) })) }
-                        .onChange(of: jumpGeneration) { _ in scrollToEnd(proxy, tailId: timelineIds.last) }
-                        .onChange(of: viewport.size.height) { _ in
-                            if paging.locatedId == nil, follow.followTail || follow.atBottom {
-                                scrollToEnd(proxy, tailId: timelineIds.last)
-                            }
-                        }
-                        .onChange(of: pagingRows) { value in
-                            let rows = value.rows
-                            let prepend = timelineIds.first != rows.first?.id && timelineIds.last == rows.last?.id
-                            if rowsChanged(value) == .latest {
-                                scrollToEnd(proxy, tailId: rows.last?.id)
-                                return
-                            }
-                            if keepLocatedRow(proxy, in: value) { return }
-                            readingPosition.restore(proxy, rows: rows, viewportHeight: viewport.size.height, prepend: prepend)
-                        }
-                }
-            }
-        }
-        .overlay(alignment: .bottomTrailing) { scrollToLatestKey }
-        .onChange(of: follow.pendingBelowCount(messages)) { count in timelineBelowCountObserver?(count) }
-    }
-
-    /// The floating key (``FlareMessageListPaging/latestEntry(hasNewer:handled:belowCount:)``): back to the latest
-    /// messages for a detached window, else the count of the messages that arrived below a reader who scrolled up.
-    @ViewBuilder private var scrollToLatestKey: some View {
-        let entry = FlareMessageListPaging.latestEntry(hasNewer: hasNewer, handled: onJumpToLatest != nil,
-                                                       belowCount: follow.pendingBelowCount(messages))
-        if entry.shown {
-            ScrollToLatestView(count: entry.count) {
-                if entry.action == .jumpToLatest {
-                    paging.jumpRequested = true
-                    onJumpToLatest?()
-                } else {
-                    tellBottom { $0.wentToLatest() }
-                    jumpGeneration += 1
-                }
-            }
-            .padding(FlareSizes.spacingLg)
-        }
-    }
-
-    /// The rows or the detached state changed: records the ids and says what the reading position does
-    /// (``TimelinePaging/rowsChanged(from:to:follow:)``).
-    private func rowsChanged(_ value: TimelinePagingRows) -> TimelinePaging.RowsChange {
-        let previous = timelineIds
-        timelineIds = value.rows.map(\.id)
-        let change = paging.rowsChanged(from: previous, to: value, follow: &follow)
-        switch paging.bottomStep {
-        case .replaced: tellBottom { $0.replaced() }
-        case .jumpedToLatest: tellBottom { $0.jumpedToLatest() }
-        case .ownArrived: tellBottom { $0.wentToLatest() }
-        case .none: break
-        }
-        return change
-    }
-
-    /// Another conversation starts the bottom report over: it answers once more after the first layout.
-    private func bottomForConversation() {
-        guard bottomConversationId != conversationId else { return }
-        bottomConversationId = conversationId
-        bottom.anotherConversation()
-    }
-
-    /// Takes one step of the bottom report (``FlareMessageListPaging/BottomReport``) and tells the host what it
-    /// changed about the reader being at the bottom, if anything.
-    private func tellBottom(_ step: (inout FlareMessageListPaging.BottomReport) -> Bool?) {
-        bottomForConversation()
-        var report = bottom
-        let answer = step(&report)
-        if report != bottom { bottom = report }
-        if let answer { onAtBottomChange?(answer) }
-    }
-
-    /// One layout or scroll, as the bottom report reads it: how far the end of the timeline is below the viewport.
-    private func measureBottom(_ fromBottom: CGFloat) {
-        readingPosition.measured(fromBottom)
-        // An append can report its taller content before SwiftUI moves the bottom anchor.
-        // Report a departure only if it survives that layout pass.
-        if bottom.reported == true && fromBottom > FlareMessageListPaging.bottomWithin {
-            readingPosition.confirmDeparture { settled in
-                tellBottom { $0.layout(fromBottom: settled) }
-            }
-        } else {
-            tellBottom { $0.layout(fromBottom: max(0, fromBottom)) }
-        }
-    }
-
-    /// Where the scroll view does not report its geometry (before iOS 18 and macOS 15), the end row's position is the
-    /// layout the bottom report reads.
-    private func measureBottomFromEndRow(_ end: TimelineEnd.Position?) {
-        guard let end else { return }
-        if #unavailable(iOS 18.0, macOS 15.0) { measureBottom(end.distanceToBottom) }
-    }
-
-    private func measureRows(_ frames: [String: CGRect], proxy: ScrollViewProxy) {
-        // A prepend can briefly put all rows outside the viewport. Keep the last visible geometry.
-        guard !frames.isEmpty else { return }
-        // The proxy can finish while the lazy stack still estimates the target's position.
-        // Centre it once when it first has a measured frame.
-        keepLocatedRow(proxy) { readingPosition.frames[$0] == nil && frames[$0] != nil }
-        readingPosition.frames = frames
-    }
-
-    /// Under a locate the located row is what stays (`locateAfterReplace`): once this update is laid out it is put back
-    /// in the middle, where the locate puts it, whatever rows landed around it — the scroll that was taking the reader
-    /// there aimed at an offset measured before. False when there is no located row, or it is gone.
-    @discardableResult
-    private func keepLocatedRow(_ proxy: ScrollViewProxy, in value: TimelinePagingRows) -> Bool {
-        keepLocatedRow(proxy) { id in value.rows.contains { $0.id == id } }
-    }
-
-    @discardableResult
-    private func keepLocatedRow(_ proxy: ScrollViewProxy, loaded: (String) -> Bool) -> Bool {
-        guard let id = paging.prependAnchor(readerRow: nil, loaded: loaded) else { return false }
-        DispatchQueue.main.async {
-            guard paging.locatedId == id else { return }
-            proxy.scrollTo(id, anchor: .center)
-        }
-        return true
-    }
-
-    /// The reader moved the list themselves: written only when there is a hold to let go of.
-    private func readerMoved() {
-        readingPosition.jumpTail = nil
-        if !paging.mayAsk || paging.locatedId != nil { paging.readerMoved() }
-        tellBottom { $0.readerMoved() }
-    }
-
-    /// The reader's position from the end of the timeline, written only when what it decides changes.
-    private func syncPosition(_ end: TimelineEnd.Position?) {
-        var next = follow
-        next.sync(distanceToBottom: end?.distanceToBottom ?? .infinity, tailId: end?.tailId)
-        if hasNewer { next.detach() }
-        if next != follow { follow = next }
-    }
-
-    /// The reader's position from the bottom-most visible row. Nil is the position the list was put in
-    /// and nobody has scrolled away from — it opens at the newest message — so nil decides nothing.
-    private func syncAnchor(_ id: String?) {
-        guard let id else { return }
-        var next = follow
-        next.sync(atEnd: id == Self.timelineEndId || id == messages.last?.id, tailId: messages.last?.id)
-        if hasNewer { next.detach() }
-        if next != follow { follow = next }
-    }
-
-    /// A long jump can stop a row short when the lazy stack replaces estimated
-    /// heights. Once the end is within a viewport, finish against the measured marker.
-    private func finishJump(_ proxy: ScrollViewProxy, distance: CGFloat, viewport: CGFloat) {
-        guard let tail = readingPosition.jumpTail, distance < viewport else { return }
-        if distance <= 0 {
-            readingPosition.jumpTail = nil
-            return
-        }
-        DispatchQueue.main.async {
-            guard readingPosition.jumpTail == tail else { return }
-            readingPosition.jumpTail = nil
-            guard timelineIds.last == tail, paging.locatedId == nil, !hasNewer else { return }
-            // Bring the one-point marker as high as the scroll bounds allow.
-            // This clamps to the actual end even when row heights are estimates.
-            proxy.scrollTo(Self.timelineEndId, anchor: .top)
-        }
-    }
-
-    /// Goes to the newest message through the bound position (iOS 17 and later).
-    private func goToLatest(tailId: String?) {
-        if visibleId != Self.timelineEndId { visibleId = Self.timelineEndId }
-        follow.reachedBottom(tailId: tailId)
-        // Going to the newest message leaves the located row.
-        if paging.locatedId != nil { paging.locatedId = nil }
-    }
-
-    /// Goes to the newest message through the proxy (iOS 16), again once the rows have been laid out.
-    ///
-    /// Twice after this update, not once: a row appended in the same update is laid out after the
-    /// first scroll, which then lands a row short of the end, and the row the reader is sent to is the
-    /// end of the timeline, so it must be measured before the list can reach it.
-    private func scrollToEnd(_ proxy: ScrollViewProxy, tailId: String?) {
-        // Where the system keeps a bound position, it restores the row that binding names whenever the
-        // content changes — the row before the one just added — and would pull the list back off the
-        // end it was just sent to. The two say the same thing here.
-        legacyVisibleId = Self.timelineEndId
-        proxy.scrollTo(Self.timelineEndId, anchor: .bottom)
-        follow.reachedBottom(tailId: tailId)
-        // Going to the newest message leaves the located row.
-        if paging.locatedId != nil { paging.locatedId = nil }
-        let locateAtRequest = locateGeneration
-        DispatchQueue.main.async {
-            guard locateAtRequest == locateGeneration else { return }
-            proxy.scrollTo(Self.timelineEndId, anchor: .bottom)
-            DispatchQueue.main.async {
-                guard locateAtRequest == locateGeneration else { return }
-                proxy.scrollTo(Self.timelineEndId, anchor: .bottom)
-            }
-        }
-    }
-
-    /// What a screen reader is told when a jump lands. The ring tells everyone else; a reader who cannot
-    /// see it gets the same fact in words — which row, and what it says — from the one summary a reply
-    /// strip would show. A Mac posts nothing: this notification is UIKit's.
-    @MainActor
-    private func announceLocated(_ id: String) {
-        guard let message = messages.first(where: { $0.id == id || $0.serverId == id }) else { return }
-        #if canImport(UIKit)
-        UIAccessibility.post(
-            notification: .announcement,
-            argument: flareLocatedAnnouncement(message, strings: strings))
-        #endif
-    }
-
-    /// Scrolls the located row into view: animated, or at once under Reduce Motion.
-    private func scrollToLocated(_ proxy: ScrollViewProxy) {
-        guard let locatedId else { return }
-        if reduceMotion {
-            proxy.scrollTo(locatedId, anchor: .center)
-        } else if #available(iOS 17.0, macOS 14.0, *) {
-            // Lazy stacks can estimate a newly prepended page a screen away from its actual
-            // position. Correct a missed target once, after the animated scroll has settled.
-            let request = locateGeneration
-            withAnimation(FlareMotion.normalAnimation, completionCriteria: .removed) {
-                proxy.scrollTo(locatedId, anchor: .center)
-            } completion: {
-                guard request == locateGeneration, paging.locatedId == locatedId,
-                      readingPosition.frames[locatedId] == nil else { return }
-                proxy.scrollTo(locatedId, anchor: .center)
-            }
-        } else {
-            withAnimation(FlareMotion.normalAnimation) { proxy.scrollTo(locatedId, anchor: .center) }
-        }
-    }
-
 }

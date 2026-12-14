@@ -51,7 +51,7 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var failure: Failure?
     private(set) var levels: [Double] = []
-    var canSend: Bool { state == .paused && !busy && elapsed >= Self.minimum }
+    var canSend: Bool { state == .paused && !busy && !sendBlocked && elapsed >= Self.minimum }
     var canResume: Bool { state == .paused && !busy && elapsed < Self.limit }
 
     private var recorder: InlineVoiceSegment?
@@ -62,6 +62,14 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     private var accumulated: TimeInterval = 0
     private var generation = 0
     private var sending = false
+    /// The limit callback can outlive the SwiftUI view value that started this take.
+    @Published var sendBlocked = false {
+        didSet {
+            // Reconnection enables an explicit retry. It must not release an offline submission.
+            if sendBlocked && !oldValue { sendGeneration &+= 1 }
+        }
+    }
+    private var sendGeneration = 0
     private var onLimit: (() -> Void)?
     private let requestAccess: () async -> Bool
     private let record: (TimeInterval, AVAudioRecorderDelegate) throws -> InlineVoiceSegment
@@ -232,8 +240,10 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
     func submit(_ action: @escaping (URL, Int) async -> Bool,
                 onAccepted: @escaping () -> Void) -> Task<Void, Never> {
         let request = generation
+        let attempt = sendGeneration
+        let allowed = canSend
         return Task {
-            guard generation == request else { return }
+            guard allowed, generation == request, attempt == sendGeneration else { return }
             if await send(action) { onAccepted() }
         }
     }
@@ -245,8 +255,9 @@ final class InlineVoiceCapture: NSObject, ObservableObject, AVAudioRecorderDeleg
         stopPreview()
         busy = true
         let request = generation
+        let attempt = sendGeneration
         defer { if request == generation { busy = false } }
-        guard let clip = await preparedClip() else { return false }
+        guard let clip = await preparedClip(), attempt == sendGeneration, !sendBlocked else { return false }
         self.clip = nil
         sending = true
         let accepted = await action(clip, Int(elapsed * 1000))

@@ -54,24 +54,51 @@ struct MomentComposerEditor<Images: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: .zero) {
-            HStack {
-                ButtonView(label: strings.cancel, variant: .ghost, size: .sm, disabled: busy,
-                           maintainTouchTarget: true, action: onCancel)
-                Spacer(minLength: .zero)
-                ButtonView(label: strings.post, size: .sm, disabled: !canPost,
-                           maintainTouchTarget: true, action: submit)
-            }
-            .padding(.horizontal, FlareSizes.spacing2md).padding(.vertical, FlareSizes.spacingSm)
-            divider
             if layout == .page {
+                FlarePageHeader(title: strings.momentPublishTitle, back: onCancel, backDisabled: busy,
+                                actions: ButtonView(label: strings.post, size: .sm, disabled: !canPost,
+                                                    appearance: .text, maintainTouchTarget: true, action: submit))
                 ScrollView { editor }
             } else {
+                HStack {
+                    ButtonView(label: strings.cancel, variant: .ghost, size: .sm, disabled: busy,
+                               maintainTouchTarget: true, action: onCancel)
+                    Spacer(minLength: .zero)
+                    ButtonView(label: strings.post, size: .sm, disabled: !canPost,
+                               maintainTouchTarget: true, action: submit)
+                }
+                .padding(.horizontal, FlareSizes.spacing2md).padding(.vertical, FlareSizes.spacingSm)
+                divider
                 editor
             }
         }
     }
 
     private var divider: some View { Rectangle().fill(colors.borderPrimary).frame(height: 1) }
+
+    private var pageField: some View {
+        let shape = RoundedRectangle(cornerRadius: FlareSizes.radiusLg)
+        let prompt = Text(strings.momentPublishPlaceholder).foregroundColor(colors.textSecondary)
+        return TextField(strings.momentContentLabel, text: $draft.text, prompt: prompt, axis: .vertical)
+            .accessibilityLabel(strings.momentContentLabel)
+            .textFieldStyle(.plain)
+            .font(.system(size: FlareSizes.fontSizeXl))
+            .foregroundColor(colors.textPrimary)
+            .lineLimit(4...8)
+            .padding(.horizontal, 13)
+            .padding(.vertical, FlareSizes.spacingSm)
+            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+            .background(shape.fill(colors.bgTertiary))
+            .overlay {
+                if writing { shape.strokeBorder(colors.borderSelected, lineWidth: FlareSizes.componentFocusRingWidth) }
+            }
+            .padding(.horizontal, FlareSizes.controlPadXMd)
+            .padding(.top, FlareSizes.controlPadXMd + FlareSizes.spacingSm)
+            .padding(.bottom, FlareSizes.spacingSm)
+            .disabled(busy)
+            .focused($writing)
+            .onAppear { writing = !busy }
+    }
 
     private var editor: some View {
         VStack(alignment: .leading, spacing: .zero) {
@@ -80,17 +107,16 @@ struct MomentComposerEditor<Images: View>: View {
                                  actionText: canPost ? strings.retry : nil, onAction: submit)
                     .padding(.horizontal, FlareSizes.spacingLg).padding(.top, FlareSizes.spacingMd)
             }
-            let field = TextField(strings.momentTextHint, text: $draft.text, axis: .vertical)
-                .focused($writing)
-                .font(.system(size: FlareSizes.fontSizeXl))
-                .foregroundColor(colors.textPrimary)
-                .textFieldStyle(.plain)
-                .padding(FlareSizes.spacing2md)
-                .disabled(busy)
             if layout == .page {
-                field.lineLimit(3...8).onAppear { writing = true }
+                pageField
             } else {
-                field.lineLimit(4...)
+                TextField(strings.momentTextHint, text: $draft.text, axis: .vertical)
+                    .font(.system(size: FlareSizes.fontSizeXl))
+                    .foregroundColor(colors.textPrimary)
+                    .textFieldStyle(.plain)
+                    .padding(FlareSizes.spacing2md)
+                    .disabled(busy)
+                    .lineLimit(4...)
             }
             images()
             divider

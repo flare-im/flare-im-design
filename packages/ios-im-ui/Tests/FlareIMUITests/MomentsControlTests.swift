@@ -67,7 +67,7 @@ final class MomentsControlTests: XCTestCase {
         let body = try post.find(text: "周末去爬山")
         XCTAssertEqual(try body.attributes().font().size(), 16)
         XCTAssertEqual(try body.flexFrame().minHeight, 27.2, accuracy: 0.01)
-        let insets = try post.padding()
+        let insets = try body.padding()
         XCTAssertEqual(insets.top, 14)
         XCTAssertEqual(insets.bottom, 13)
         for label in [s.like, s.comment] {
@@ -79,9 +79,9 @@ final class MomentsControlTests: XCTestCase {
     }
 
     func testThePopoverDrawsOnlyTheActionsTheHostHandles() {
-        XCTAssertEqual(MomentActionPopoverView(onDelete: {}, onReport: {}).items.map(\.id), ["delete"])
-        XCTAssertEqual(MomentActionPopoverView(onReport: {}).items.map(\.id), ["report"])
-        XCTAssertTrue(MomentActionPopoverView().items.isEmpty)
+        XCTAssertEqual(MomentActionPopoverView(onDelete: {}, onReport: {}).items(s).map(\.id), ["delete"])
+        XCTAssertEqual(MomentActionPopoverView(onReport: {}).items(s).map(\.id), ["report"])
+        XCTAssertTrue(MomentActionPopoverView().items(s).isEmpty)
         XCTAssertTrue(MomentCardView.folds(String(repeating: "字", count: 281)))
         XCTAssertTrue(MomentCardView.folds("1\n2\n3\n4\n5\n6\n7"))
         XCTAssertFalse(MomentCardView.folds("周末去爬山"))

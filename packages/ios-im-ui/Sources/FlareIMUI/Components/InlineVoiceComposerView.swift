@@ -4,6 +4,7 @@ import SwiftUI
 /// a file requested by a form) still requires explicit submission.
 public struct InlineVoiceComposerView: View {
     private let disabled: Bool
+    private let sendBlocked: Bool
     private let sendAtLimit: Bool
     private let onKeyboard: () -> Void
     private let onSend: (URL, Int) async -> Bool
@@ -14,16 +15,17 @@ public struct InlineVoiceComposerView: View {
         self.init(disabled: disabled, sendAtLimit: false, onKeyboard: onKeyboard, onSend: onSend)
     }
 
-    init(disabled: Bool, sendAtLimit: Bool, onKeyboard: @escaping () -> Void,
+    init(disabled: Bool, sendBlocked: Bool = false, sendAtLimit: Bool, onKeyboard: @escaping () -> Void,
          onSend: @escaping (URL, Int) async -> Bool) {
         self.disabled = disabled
+        self.sendBlocked = sendBlocked
         self.sendAtLimit = sendAtLimit
         self.onKeyboard = onKeyboard
         self.onSend = onSend
     }
 
     public var body: some View {
-        InlineVoiceBar(capture: capture, disabled: disabled, sendAtLimit: sendAtLimit,
+        InlineVoiceBar(capture: capture, disabled: disabled, sendBlocked: sendBlocked, sendAtLimit: sendAtLimit,
                        onKeyboard: onKeyboard, onSend: onSend)
     }
 }
@@ -31,6 +33,7 @@ public struct InlineVoiceComposerView: View {
 struct InlineVoiceBar: View {
     @ObservedObject var capture: InlineVoiceCapture
     let disabled: Bool
+    var sendBlocked = false
     let sendAtLimit: Bool
     let onKeyboard: () -> Void
     let onSend: (URL, Int) async -> Bool
@@ -60,7 +63,14 @@ struct InlineVoiceBar: View {
             if let failure = capture.failure, capture.state != .confirmingDiscard {
                 Text(failure.message(strings)).font(.system(size: hintSize)).foregroundColor(colors.errorText)
             }
+            if sendBlocked, capture.state != .confirmingDiscard, capture.failure == nil || capture.state != .idle {
+                Text(strings.inlineVoiceComposerOffline)
+                    .font(.system(size: hintSize)).foregroundColor(colors.warningText)
+                    .multilineTextAlignment(.center)
+            }
         }
+        .onAppear { capture.sendBlocked = sendBlocked }
+        .onChange(of: sendBlocked) { capture.sendBlocked = $0 }
         .onDisappear { capture.cancel() }
         .onChange(of: disabled) { value in if value { capture.suspend() } }
         .onChange(of: phase) { value in
@@ -98,7 +108,9 @@ struct InlineVoiceBar: View {
                     key("mic", strings.inlineVoiceComposerResume, accent: true,
                         blocked: disabled || !capture.canResume) { Task { await start() } }
                 }
-                key("send", strings.sendVoice, accent: true, blocked: disabled || !capture.canSend, action: send)
+                key("send", strings.sendVoice, accent: true,
+                    blocked: disabled || sendBlocked || !capture.canSend, action: send)
+                    .accessibilityHint(sendBlocked ? strings.inlineVoiceComposerOffline : "")
             } else {
                 key("pause", strings.inlineVoiceComposerPause, accent: true, action: capture.pause)
             }

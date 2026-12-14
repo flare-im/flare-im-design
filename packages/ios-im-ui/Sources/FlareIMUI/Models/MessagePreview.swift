@@ -160,12 +160,22 @@ public func flareLocatedAnnouncement(
         summary.isEmpty ? s.previewMessage : summary)
 }
 
+/// Lifecycle notices take precedence over any stale body or stored quote.
+public func flareQuoteSourceNotice(_ state: FlareMessageLifecycle?, strings: FlareStrings) -> String? {
+    switch state?.mutation {
+    case .recalled: return strings.systemEventMessageRecalled
+    case .deleted: return strings.messageDeleted
+    default: return state?.ephemeral == .expired ? strings.messageExpired : nil
+    }
+}
+
 public extension FlareReplyTarget {
     /// The message a reply quotes, read from the quoted row: who sent it, what it says in one line,
     /// and which row to locate. A body with no readable text is named ``FlareStrings/previewMessage``
     /// rather than left blank — the reply strip and the bubble's quote are never an empty line.
     init(replyingTo message: FlareMessageData, strings: FlareStrings, locale: String? = nil) {
-        let summary = flareMessagePreviewText(message.content, strings: strings, locale: locale)
+        let summary = flareQuoteSourceNotice(message.lifecycle, strings: strings)
+            ?? flareMessagePreviewText(message.content, strings: strings, locale: locale)
         // The quoted message's core id, the one every other client knows it by; a row still on its
         // way has only the id it was drawn with, which is all that exists yet.
         let core = (message.serverId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

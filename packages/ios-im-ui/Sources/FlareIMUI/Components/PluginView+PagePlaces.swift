@@ -1,8 +1,59 @@
 import SwiftUI
 
+/// Where a ``PluginView`` sits: the padding it gives itself, in every state.
+public enum PluginViewInset: String, Sendable, CaseIterable {
+    /// None: the host's surface pads it.
+    case none
+    /// The kit bottom sheet's insets — spacing md on top, lg at the sides, xl at the bottom (``PluginFormView``'s).
+    case sheet
+    /// The top of a sheet with more under it (a preface above ``PluginFormView``): md on top, lg at the sides and no
+    /// bottom inset, so the next part's own top inset is the gap.
+    case sheetTop
+}
+
+/// Visual arrangement only. Every arrangement uses the same guarded action/form runner. `page` is the plugin page's
+/// archetype layout (R2 of docs/plugin-experience.md, ``PluginExperienceRules/places(_:embedded:inlineFormActionId:)``):
+/// overview quick keys and list cards, a task's bar, a records page's header key and command row, the danger card.
+public enum PluginViewActionLayout: Sendable { case inline, compact, list, page }
+
 // MARK: - Page places (R2, R5, R7, R8, 6.1)
 
 extension PluginView {
+    /// An action whose form can show in place: every input it draws (block-bound ones left out, R6.1) is known and
+    /// none is a password.
+    static func inlineAction(_ view: PluginViewModel, id: String?, hasAction: Bool) -> PluginViewAction? {
+        guard view.available, !view.readOnly, hasAction, let id,
+              let action = view.actions.first(where: { $0.id == id }), action.confirm?.isEmpty != false,
+              let form = action.form, !form.isEmpty else { return nil }
+        let bound = PluginExperienceRules.boundInputs(view)
+        let drawn = form.filter { !bound.contains($0) }
+        let inputs = PluginExperienceRules.drawnInputs(view, action)
+        return !drawn.isEmpty && inputs.count == drawn.count && !inputs.contains(where: { $0.kind == .password })
+            ? action : nil
+    }
+
+    static func inlineHeading(_ value: String?) -> String? {
+        value.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// The keys of the action row: the footer actions, and on an embedded view (no title row) the menu actions.
+    static func actionRow(_ view: PluginViewModel, embedded: Bool) -> [PluginViewAction] {
+        guard !view.readOnly else { return [] }
+        return view.actions + (embedded ? view.menuActions : [])
+    }
+
+    /// The ⋯ key is on the title row: a card (not embedded) with menu actions, or more than three footer actions
+    /// (R2.4: the fourth on go to the menu after the menu actions).
+    static func showsMenuKey(_ view: PluginViewModel, embedded: Bool) -> Bool {
+        !embedded && view.available && !view.readOnly
+            && !PluginExperienceRules.places(view, embedded: false, inlineFormActionId: nil).menu.isEmpty
+    }
+
+    /// The menu actions as kit menu items, in order; style danger in the error colour.
+    static func menuItems(_ view: PluginViewModel) -> [FlareActionItem] {
+        view.menuActions.map { FlareActionItem(id: $0.id, label: $0.label, danger: $0.style == .danger) }
+    }
+
     /// Where an action form opens (R6): a sheet for ≤ 4 drawn fields without files or members, else a page form (a
     /// large sheet here).
     static func formPlacement(_ view: PluginViewModel, _ action: PluginViewAction) -> PluginFormPlacement {
@@ -346,10 +397,40 @@ struct PluginFieldValue: View {
     }
 }
 
+/// Identical options can resolve against different page records. Keep the opaque
+/// action data with the page reference, including inside projected account views.
+struct PluginChoicesPage: Equatable, Sendable {
+    let page: PluginPageRef
+    let data: PluginJSONValue?
+}
+
+private struct PluginChoicesPageKey: EnvironmentKey {
+    static let defaultValue: PluginChoicesPage? = nil
+}
+
+extension EnvironmentValues {
+    var flarePluginChoicesPage: PluginChoicesPage? {
+        get { self[PluginChoicesPageKey.self] }
+        set { self[PluginChoicesPageKey.self] = newValue }
+    }
+}
+
 /// An action on its way out: confirmation and form come first; `block` marks a choices submit.
 struct PluginActionRun: Identifiable {
     let id = UUID()
     let action: PluginViewAction
     let payload: PluginActionPayload
     let block: Int?
+    let view: PluginViewModel
+    let viewerId: String?
+    var choicesPage: PluginChoicesPage?
+
+    /// A final warning belongs to the same viewer and card. Embedded forms may rebuild
+    /// while a sheet is open. A choice always belongs to its original poll.
+    func canConfirm(_ current: PluginViewModel, viewerId: String?, locked: Bool, hasAction: Bool,
+                    embedded: Bool = false, choicesPage: PluginChoicesPage? = nil) -> Bool {
+        !locked && hasAction && current.available && !current.readOnly && self.viewerId == viewerId
+            && (payload.selection == nil || self.choicesPage == choicesPage)
+            && (current == view || (embedded && payload.selection == nil))
+    }
 }

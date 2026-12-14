@@ -41,6 +41,37 @@ final class MomentComposerTests: XCTestCase {
     }
 
     @MainActor
+    func testPageHasVisibleTitleNamedMultilineFieldAndBackAndSubmitKeys() throws {
+        let copy = FlareStrings()
+        for busy in [true, false] {
+            var posted: [String] = []
+            var closed = 0
+            let composer = MomentComposerView(images: ["image"], busy: busy, onSubmit: { posted.append($0) },
+                                              onCancel: { closed += 1 }, imageUpload: AnyView(EmptyView()), layout: .page)
+            let view = try composer.inspect()
+            XCTAssertNoThrow(try view.find(text: "发表动态"))
+            let field = try view.find(ViewType.TextField.self)
+            XCTAssertEqual(try field.accessibilityLabel().string(), copy.momentContentLabel)
+            XCTAssertEqual(try field.prompt().string(), "分享新鲜事…")
+            XCTAssertEqual(try field.flexFrame().minHeight, 104)
+            XCTAssertEqual(field.isDisabled(), busy)
+            let back = try view.find(ViewType.Button.self, where: { try $0.accessibilityLabel().string() == copy.back })
+            let post = try view.find(button: copy.post)
+            XCTAssertEqual(back.isDisabled(), busy)
+            XCTAssertEqual(post.isDisabled(), busy)
+            if busy {
+                XCTAssertThrowsError(try post.tap())
+                XCTAssertThrowsError(try back.tap())
+            } else {
+                try post.tap()
+                try back.tap()
+            }
+            XCTAssertEqual(posted, busy ? [] : [""])
+            XCTAssertEqual(closed, busy ? 0 : 1)
+        }
+    }
+
+    @MainActor
     func testPageRetryPostsImageOnlyDraftAndDisappearsWhileBusy() throws {
         var attempts: [String] = []
         let strings = FlareStrings()

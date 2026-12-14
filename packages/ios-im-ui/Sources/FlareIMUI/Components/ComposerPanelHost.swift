@@ -31,6 +31,19 @@ private extension EnvironmentValues {
 struct ComposerPanelHost: ViewModifier {
     @Environment(\.composerPanelHosted) private var hosted
 
+    // The keyboard shortens the host. Reserve the header, search field and three padded member
+    // rows (also enough for two emoji rows and their captions) before allowing the draft to grow.
+    static func dockedSpace(in height: CGFloat) -> (picker: CGFloat, editor: CGFloat) {
+        let controls = FlareSizes.componentComposerToolbarIcon + FlareSearchBarAppearance.compact.height(readOnly: false)
+        let insets = FlareSizes.spacing2sm + 2 * FlareSizes.spacingSm + FlareSizes.spacing2md
+        let results = 3 * (MentionPickerView.dockedAvatarSize + 2 * FlareSizes.spacingSm)
+        let editorInsets = ComposerFocus.idle.thickness + FlareSizes.spacingXs + 2 * FlareSizes.spacing2sm
+        let minimum = controls + insets + results
+        let available = height - FlareSizes.headerHeightMobile - FlareSizes.componentComposerActionWidth - editorInsets
+        let editor = max(FlareSizes.spacing2xl, available - minimum)
+        return (max(0, available - editor), editor)
+    }
+
     func body(content: Content) -> some View {
         if hosted {
             content

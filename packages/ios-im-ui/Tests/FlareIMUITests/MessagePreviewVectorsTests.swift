@@ -110,6 +110,22 @@ final class MessagePreviewVectorsTests: XCTestCase {
         }
     }
 
+    func testQuoteNoticesHideStaleBodiesAndKeepTheirLocation() {
+        let strings = FlareStrings()
+        let states: [(FlareMessageLifecycle, String)] = [
+            (.init(mutation: .recalled, ephemeral: .expired), strings.systemEventMessageRecalled),
+            (.init(mutation: .deleted), strings.messageDeleted),
+            (.init(ephemeral: .expired), strings.messageExpired),
+        ]
+        for (state, expected) in states {
+            let row = FlareMessageData(id: "client", senderId: "author", senderName: "A",
+                                       content: FlareTextContent("stale"), serverId: "source", lifecycle: state)
+            let target = FlareReplyTarget(replyingTo: row, strings: strings)
+            XCTAssertEqual(target.summary, expected)
+            XCTAssertEqual(target.messageId, "source")
+        }
+    }
+
     /// What a jump says out loud. Posting it needs a device with an accessibility service; composing it
     /// does not, and the sentence is the part that can be wrong.
     func testALandedJumpIsNamedBySenderAndTheLineAReplyWouldShow() {

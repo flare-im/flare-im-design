@@ -15,8 +15,8 @@ import SwiftUI
 /// - Actions: style danger → the danger key, primary → the primary key, else the secondary key. `confirm` asks in the
 ///   kit DangerConfirm first; `form` collects ``PluginFormView`` in a kit bottom sheet, whose submit emits
 ///   `onAction(id, {formValues})`.
-/// - Choices: a single choice submits on tap; a multiple choice toggles a draft submitted by a key named after the
-///   block's action. The submitted options show at once and revert when `error` turns non-empty; a new `view`
+/// - Choices: confirm or cancel a single choice draft. RSVP replies remain immediate. Multiple choices use the
+///   block's action label. The submitted options show at once and revert when `error` turns non-empty. A new `view`
 ///   settles them. A multiple choice with `maxSelections` holds back every other option once the draft is full (the
 ///   ticked ones still untick), submits only a draft within the limit and leads its footer with "最多选 n 项".
 /// - Badges: an entry or a row with a `badge` draws it as a kit tag in its tone (entries: after the name and the me
@@ -53,22 +53,6 @@ import SwiftUI
 ///   image the host resolves (`resolveImage`, never a URL in the view); a QR code whose refresh key hands the host the
 ///   query (`onQrRefresh`); a hero and a banner whose keys run like the footer keys; steps; a timeline. Fields, stats,
 ///   heroes and cells with a `count` or `duration` format draw compact counts and durations in the viewer's words.
-/// Where a ``PluginView`` sits: the padding it gives itself, in every state.
-public enum PluginViewInset: String, Sendable, CaseIterable {
-    /// None: the host's surface pads it.
-    case none
-    /// The kit bottom sheet's insets — spacing md on top, lg at the sides, xl at the bottom (``PluginFormView``'s).
-    case sheet
-    /// The top of a sheet with more under it (a preface above ``PluginFormView``): md on top, lg at the sides and no
-    /// bottom inset, so the next part's own top inset is the gap.
-    case sheetTop
-}
-
-/// Visual arrangement only. Every arrangement uses the same guarded action/form runner. `page` is the plugin page's
-/// archetype layout (R2 of docs/plugin-experience.md, ``PluginExperienceRules/places(_:embedded:inlineFormActionId:)``):
-/// overview quick keys and list cards, a task's bar, a records page's header key and command row, the danger card.
-public enum PluginViewActionLayout: Sendable { case inline, compact, list, page }
-
 public struct PluginView: View {
     let view: PluginViewModel
     private let icon: String?
@@ -133,6 +117,7 @@ public struct PluginView: View {
     @Environment(\.flareStrings) var strings
     /// R3: the plugin and page a development warning names (set by ``FlarePluginPage``).
     @Environment(\.flarePluginScope) var scope
+    @Environment(\.flarePluginChoicesPage) private var choicesPage
 
     /// - Parameters:
     ///   - displayName: The card envelope's `displayName` (the plugin's name): it leads the unavailable reason line.
@@ -265,36 +250,7 @@ public struct PluginView: View {
     private var processing: Bool { busy || busyActionId != nil || inlineForm.pending }
     var locked: Bool { processing || view.readOnly || offline }
 
-    /// An action whose form can show in place: every input it draws (block-bound ones left out, R6.1) is known and
-    /// none is a password.
-    static func inlineAction(_ view: PluginViewModel, id: String?, hasAction: Bool) -> PluginViewAction? {
-        guard view.available, !view.readOnly, hasAction, let id,
-              let action = view.actions.first(where: { $0.id == id }), action.confirm?.isEmpty != false,
-              let form = action.form, !form.isEmpty else { return nil }
-        let bound = PluginExperienceRules.boundInputs(view)
-        let drawn = form.filter { !bound.contains($0) }
-        let inputs = PluginExperienceRules.drawnInputs(view, action)
-        return !drawn.isEmpty && inputs.count == drawn.count && !inputs.contains(where: { $0.kind == .password })
-            ? action : nil
-    }
     private var inlineAction: PluginViewAction? { Self.inlineAction(view, id: inlineFormActionId, hasAction: onAction != nil) }
-
-    static func inlineHeading(_ value: String?) -> String? {
-        value.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
-    }
-
-    /// The keys of the action row: the footer actions, and on an embedded view (no title row) the menu actions.
-    static func actionRow(_ view: PluginViewModel, embedded: Bool) -> [PluginViewAction] {
-        guard !view.readOnly else { return [] }
-        return view.actions + (embedded ? view.menuActions : [])
-    }
-
-    /// The ⋯ key is on the title row: a card (not embedded) with menu actions, or more than three footer actions
-    /// (R2.4: the fourth on go to the menu after the menu actions).
-    static func showsMenuKey(_ view: PluginViewModel, embedded: Bool) -> Bool {
-        !embedded && view.available && !view.readOnly
-            && !PluginExperienceRules.places(view, embedded: false, inlineFormActionId: nil).menu.isEmpty
-    }
 
     /// Where this view's actions draw (R2); a status card's key leaves its other places.
     var places: PluginActionPlaces {
@@ -325,9 +281,7 @@ public struct PluginView: View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let reason = PluginViewFormat.reasonLine(view, displayName: displayName, strings)
         let places = self.places
-        // A card's footer holds its first three actions (R2.4); a page draws its places; the account view keeps its
-        // own arrangement.
-        // An unbound copy draws no keys at all.
+        // Cards keep the first three footer actions. Pages place their own actions.
         let keys = view.readOnly ? [] : !embedded ? places.footer
             : pageLayout ? [] : Self.actionRow(view, embedded: embedded).filter { $0.id != inlineAction?.id }
         let special = flareHasResolvedPresentation(view)
@@ -400,7 +354,8 @@ public struct PluginView: View {
                                    pinSubmit: pageLayout && !FlarePluginPage.refreshKeyInHeader, onSubmit: { values in
                         guard !locked, Self.inlineAction(view, id: action.id, hasAction: onAction != nil) != nil,
                               inlineForm.begin(action.id) else { return }
-                        emit(PluginActionRun(action: action, payload: .empty, block: nil), formValues: values)
+                        emit(PluginActionRun(action: action, payload: .empty, block: nil, view: view, viewerId: viewerId),
+                             formValues: values)
                     }).id("\(action.id)/\(inlineForm.revision)")
                     // R6: the form column is at most 560, at the leading side.
                     }.frame(maxWidth: FlareSizes.componentFormColumnWidth, alignment: .leading)
@@ -435,6 +390,9 @@ public struct PluginView: View {
                 ForEach(keys.filter { $0.disabledReason != nil }) { action in
                     PluginCaption(text: action.disabledReason ?? "")
                 }
+                if offline && !embedded && PluginViewFormat.needsConnection(view, hasDetail: onOpenDetail != nil) {
+                    PluginCaption(text: strings.pluginViewAvailableOnline)
+                }
                 if view.readOnly, let reason { copyCaption(reason, colors) }
             }
             if showError, inlineAction == nil, let failure {
@@ -468,7 +426,14 @@ public struct PluginView: View {
         .flareBottomSheet(item: $confirming, title: confirming?.action.label, titleHidden: true) { request in
             DangerConfirmView(title: request.action.label, description: request.action.confirm ?? "", target: "",
                               confirmText: request.action.label,
-                              onConfirm: { confirming = nil; proceed(request) }, onCancel: { confirming = nil })
+                              onConfirm: {
+                                  guard confirming?.id == request.id else { return }
+                                  confirming = nil
+                                  guard request.canConfirm(view, viewerId: viewerId, locked: locked,
+                                                           hasAction: onAction != nil, embedded: embedded,
+                                                           choicesPage: choicesPage) else { return }
+                                  proceed(request)
+                              }, onCancel: { confirming = nil })
         }
         // R6: up to four plain fields in a sheet; a longer form (or files, documents, members) as a page.
         .flareBottomSheet(item: formRunBinding(.sheet), title: formRun?.action.label, dismissible: !formPending) { request in
@@ -485,7 +450,17 @@ public struct PluginView: View {
         .preference(key: PluginPageChromeKey.self,
                     value: !pageLayout || special ? nil
                         : PluginExperienceRules.resultBlock(view) != nil ? resultChrome : pageChrome(places))
-        .onChange(of: view) { _ in interaction.viewChanged() }
+        .onChange(of: view) { _ in
+            interaction.viewChanged()
+            if !embedded || confirming?.payload.selection != nil { confirming = nil }
+        }
+        .onChange(of: viewerId) { _ in interaction.viewChanged(); confirming = nil }
+        .onChange(of: choicesPage) { _ in
+            interaction.viewChanged()
+            if confirming?.payload.selection != nil { confirming = nil }
+            if formRun?.payload.selection != nil { formRun = nil; formSubmitted = false }
+        }
+        .onChange(of: locked) { if $0 { confirming = nil } }
         .onChange(of: inlineAction?.id) { _ in inlineForm = PluginInlineFormState() }
         // A native request belongs to the form it was handed to: a later form starts without it.
         .onChange(of: formRun == nil) { closed in if closed { nativeRequest = nil } }
@@ -544,11 +519,6 @@ public struct PluginView: View {
         .fixedSize()
     }
 
-    /// The menu actions as kit menu items, in order; style danger in the error colour.
-    static func menuItems(_ view: PluginViewModel) -> [FlareActionItem] {
-        view.menuActions.map { FlareActionItem(id: $0.id, label: $0.label, danger: $0.style == .danger) }
-    }
-
     /// The ⋯ key at the end of the title row (R5: IconButton sm, 30 with a 16 glyph): the kit action menu of the menu
     /// actions.
     private func menuKey(_ colors: FlareColors) -> some View {
@@ -581,9 +551,11 @@ public struct PluginView: View {
                 shown: interaction.shown(choices, at: index),
                 capped: Set(choices.options.map(\.index).filter { interaction.capped(choices, at: index, option: $0) }),
                 interactive: onAction != nil && !view.readOnly && interaction.isInteractive(choices, at: index, locked: locked),
+                offline: offline && !view.readOnly,
                 submitEnabled: interaction.submitEnabled(choices, at: index),
-                submitLoading: choices.action.map { $0.id == busyActionId } ?? false,
+                submitLoading: interaction.pending?.block == index && interaction.pending?.actionId == busyActionId,
                 onPick: { pick(choices, at: index, option: $0) },
+                onCancel: processing || view.readOnly ? nil : { interaction.cancel(at: index) },
                 onSubmit: { submitDraft(choices, at: index) }
             )
         case .entries(let entries):
@@ -742,12 +714,13 @@ public struct PluginView: View {
             // submit): open that form and run the target through the input's key there.
             if formRun == nil, let holder = nativeIntoHolder(target, excluding: action.id) {
                 nativeRequest = PluginNativeIntoRequest(target: target)
-                let request = PluginActionRun(action: holder, payload: .empty, block: block)
+                let request = PluginActionRun(action: holder, payload: .empty, block: block, view: view, viewerId: viewerId)
                 if case .confirm = PluginActionFlow.start(holder) { confirming = request } else { proceed(request) }
                 return
             }
         }
-        let request = PluginActionRun(action: action, payload: payload, block: block)
+        let request = PluginActionRun(action: action, payload: payload, block: block, view: view, viewerId: viewerId,
+                                      choicesPage: choicesPage)
         if case .confirm = PluginActionFlow.start(action) { confirming = request } else { proceed(request) }
     }
 
@@ -793,6 +766,8 @@ public struct PluginView: View {
     private func emit(_ request: PluginActionRun, formValues: [String: PluginJSONValue]?) {
         let payload = PluginActionFlow.payload(request.payload, formValues: formValues)
         if let block = request.block, let selection = payload.selection {
+            guard request.canConfirm(view, viewerId: viewerId, locked: locked,
+                                     hasAction: onAction != nil, choicesPage: choicesPage) else { return }
             interaction.submitted(block: block, actionId: request.action.id, selection: selection)
         }
         activeRow = payload.row?.key

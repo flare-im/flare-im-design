@@ -22,8 +22,16 @@ func composerEmojiTokenRuns(
 
 /// The panel asks the live text system to replace its current selection.
 /// No second copy of the draft or mirrored selection to keep in sync.
+enum ComposerEditorSelection {
+    case preserve
+    case caret(Int)
+    case selectAll
+}
+
 final class ComposerInsertion {
     var insert: ((String) -> Bool)?
+    /// Character offset in the draft after a mention. A reply leaves the current selection intact.
+    var focus: ((ComposerEditorSelection) -> Void)?
 }
 
 /// The field owns its intrinsic width. The placeholder is never part of the
@@ -33,6 +41,7 @@ struct FlareComposerEmojiTextEditor: View {
     let placeholder: String
     let disabled: Bool
     let expanded: Bool
+    let dockedPicker: Bool
     let fontSize: CGFloat
     let bold: Bool
     let italic: Bool
@@ -45,11 +54,23 @@ struct FlareComposerEmojiTextEditor: View {
     let onFocus: (ComposerFocus) -> Void
     @ObservedObject private var catalog = FlareEmojiStickerCatalog.shared
     @FocusState private var focused: Bool
+    @Environment(\.flareOverlayHostSize) private var hostSize
+    #if os(macOS)
+    @State private var editorWindow = FlareLayerWindow()
+    #endif
+
+    private var lines: ClosedRange<Int> {
+        let normal = expanded ? 6...14 : 1...6
+        guard dockedPicker, let height = hostSize?.height else { return normal }
+        let room = ComposerPanelHost.dockedSpace(in: height).editor
+        let limit = max(1, Int(room / (fontSize * FlareSizes.lineHeightNormal)))
+        return min(limit, normal.lowerBound)...min(limit, normal.upperBound)
+    }
 
     var body: some View {
         #if canImport(UIKit)
         FlareComposerEmojiUIKitEditor(
-            text: $text, disabled: disabled, expanded: expanded, fontSize: fontSize,
+            text: $text, disabled: disabled, lines: lines, fontSize: fontSize,
             bold: bold, italic: italic, strike: strike, underline: underline,
             textColor: textColor, insertion: insertion, onSubmit: onSubmit, onFocus: onFocus
         )
@@ -65,7 +86,7 @@ struct FlareComposerEmojiTextEditor: View {
         #else
         TextField("", text: $text, prompt: Text(placeholder).foregroundColor(hintColor), axis: .vertical)
             .textFieldStyle(.plain)
-            .lineLimit(expanded ? 6...14 : 1...6)
+            .lineLimit(lines)
             .font(.system(size: fontSize, weight: bold ? .bold : .regular))
             .italic(italic)
             .strikethrough(strike)
@@ -74,6 +95,18 @@ struct FlareComposerEmojiTextEditor: View {
             .disabled(disabled)
             .frame(idealWidth: composerTextWidth(text, size: fontSize, bold: bold, italic: italic))
             .focused($focused)
+            .background(FlareWindowReader(target: editorWindow))
+            .onAppear {
+                insertion.focus = { [field = $focused, draft = $text, window = editorWindow] selection in
+                    field.wrappedValue = true
+                    // Apply the requested selection after AppKit's default focus selection.
+                    DispatchQueue.main.async {
+                        guard field.wrappedValue else { return }
+                        window.applyComposerSelection(selection, in: draft.wrappedValue)
+                    }
+                }
+            }
+            .onDisappear { insertion.focus = nil }
             .onSubmit(onSubmit)
             .onChange(of: focused) { onFocus($0 ? .keyboard : .idle) }
             .simultaneousGesture(TapGesture().onEnded { onFocus(.pointer) })

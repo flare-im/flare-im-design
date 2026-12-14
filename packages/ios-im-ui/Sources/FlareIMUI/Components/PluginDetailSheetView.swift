@@ -46,6 +46,7 @@ public struct PluginDetailSheetView: View {
     private let error: String?
     private let resolveUser: (@Sendable (String) async -> PluginUser?)?
     private let viewerId: String?
+    private let offline: Bool
     private let busyActionId: String?
     private let actionError: String?
     private let formErrors: [PluginFormError]
@@ -64,13 +65,14 @@ public struct PluginDetailSheetView: View {
 
     public init(title: String? = nil, view: PluginViewModel? = nil, loading: Bool = false, error: String? = nil,
                 resolveUser: (@Sendable (String) async -> PluginUser?)? = nil, viewerId: String? = nil,
-                busyActionId: String? = nil,
+                offline: Bool = false, busyActionId: String? = nil,
                 actionError: String? = nil, formErrors: [PluginFormError] = [], members: [PluginMember] = [],
                 settleToken: Int = 0, loadingMore: Bool = false,
                 onRetry: (() -> Void)? = nil, onAction: ((String, PluginActionPayload) -> Void)? = nil,
                 onLoadMore: ((String) -> Void)? = nil) {
         self.title = title; self.view = view; self.loading = loading; self.error = error
         self.resolveUser = resolveUser; self.viewerId = viewerId; self.busyActionId = busyActionId
+        self.offline = offline
         self.actionError = actionError; self.formErrors = formErrors; self.members = members
         self.settleToken = settleToken; self.loadingMore = loadingMore
         self.onRetry = onRetry; self.onAction = onAction; self.onLoadMore = onLoadMore
@@ -105,7 +107,7 @@ public struct PluginDetailSheetView: View {
         switch state {
         case .hidden: EmptyView()
         case .ready(let cursor):
-            ButtonView(label: strings.pluginViewLoadMore, variant: .text, disabled: onLoadMore == nil, block: true) {
+            ButtonView(label: strings.pluginViewLoadMore, variant: .text, disabled: offline || onLoadMore == nil, block: true) {
                 if let asked = paging.tap(cursor: cursor, loadingMore: loadingMore) { onLoadMore?(asked) }
             }
         case .loading:
@@ -128,7 +130,7 @@ public struct PluginDetailSheetView: View {
                         .font(.system(size: FlareSizes.fontSizeLg * textScale))
                         .foregroundColor(colors.textSecondary)
                         .multilineTextAlignment(.center)
-                    ButtonView(label: strings.retry, variant: .secondary, disabled: onRetry == nil) { onRetry?() }
+                    ButtonView(label: strings.retry, variant: .secondary, disabled: offline || onRetry == nil) { onRetry?() }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, FlareSizes.spacingXl)
@@ -138,7 +140,7 @@ public struct PluginDetailSheetView: View {
                         PluginView(view: view, viewerId: viewerId, busyActionId: busyActionId, error: actionError,
                                    embedded: true,
                                    resolveUser: resolveUser, members: members, formErrors: formErrors,
-                                   settleToken: settleToken, onAction: onAction)
+                                   settleToken: settleToken, onAction: onAction, offline: offline)
                         loadMoreKey(paging.key(cursor: view.nextCursor, loadingMore: loadingMore))
                     }
                 }

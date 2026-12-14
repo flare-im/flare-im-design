@@ -27,8 +27,11 @@ public struct FlareRichTextContent: FlareMessageContent {
     public let docJson: String
     public let plainText: String
     public let title: String
-    public init(docJson: String, plainText: String = "", title: String = "") {
+    /// The host can restore the original source. Editing still needs the message's current permission.
+    public let hasEditableSource: Bool
+    public init(docJson: String, plainText: String = "", title: String = "", hasEditableSource: Bool = false) {
         self.docJson = docJson; self.plainText = plainText; self.title = title
+        self.hasEditableSource = hasEditableSource
     }
     public var type: String { "richText" }
 }
@@ -285,10 +288,12 @@ public struct FlareAnnouncementContent: FlareMessageContent {
 public struct FlareLinkCardContent: FlareMessageContent {
     public let url: String
     public let title: String
+    public let siteName: String?
     public let description: String?
     public let imageURL: String?
-    public init(url: String, title: String, description: String? = nil, imageURL: String? = nil) {
-        self.url = url; self.title = title; self.description = description; self.imageURL = imageURL
+    public init(url: String, title: String, siteName: String? = nil, description: String? = nil, imageURL: String? = nil) {
+        self.url = url; self.title = title; self.siteName = siteName
+        self.description = description; self.imageURL = imageURL
     }
     public var type: String { "linkCard" }
 }

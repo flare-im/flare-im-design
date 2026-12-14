@@ -16,66 +16,6 @@ private struct ComposerMetrics {
     var toolHeight: CGFloat? { band ? nil : 36 }
 }
 
-enum ComposerPanel: Hashable {
-    case emoji, mention, actions
-}
-
-/// The composer has one panel at a time. A typed mention also remembers where to insert the name.
-struct ComposerPanelFlow {
-    private struct TypedMention {
-        let prefix: String
-        let suffix: String
-
-        func query(in text: String) -> Substring? {
-            guard text.hasPrefix(prefix), text.hasSuffix(suffix),
-                  text.count >= prefix.count + suffix.count else { return nil }
-            let query = text.dropFirst(prefix.count).dropLast(suffix.count)
-            guard query.count <= 40, !query.contains(where: \.isNewline) else { return nil }
-            return query
-        }
-    }
-
-    private(set) var active: ComposerPanel?
-    private var typedMention: TypedMention?
-    var mentionTrigger: Int? { typedMention.map { $0.prefix.count - 1 } }
-
-    func mentionQuery(in text: String) -> String? { typedMention?.query(in: text).map { String($0) } }
-
-    mutating func toggle(_ panel: ComposerPanel) {
-        active = active == panel ? nil : panel
-        typedMention = nil
-    }
-
-    /// Opens the picker when the edit typed an "@" at the start of a word; true when it opened.
-    mutating func textChanged(previous: String, next: String) -> Bool {
-        if active == .mention {
-            if typedMention != nil, mentionQuery(in: next) == nil { close(.mention) }
-            return false
-        }
-        guard let index = ComposerView.typedMentionTrigger(previous: previous, next: next) else { return false }
-        active = .mention
-        typedMention = TypedMention(prefix: String(next.prefix(index + 1)), suffix: String(next.dropFirst(index + 1)))
-        return true
-    }
-
-    /// Puts "@label " into `text` over the typed token, closes the picker and returns the new text. The
-    /// label is the candidate's name — the roster display name the core matches — and the everyone
-    /// candidate is written with `everyoneLabel`.
-    mutating func pick(_ candidate: MentionCandidate, into text: String, everyoneLabel: String) -> String {
-        let query = mentionQuery(in: text)
-        defer { close() }
-        guard typedMention == nil || query != nil else { return text }
-        let name = candidate.isEveryone ? everyoneLabel : candidate.name
-        return ComposerView.insertingMention(name, into: text, at: mentionTrigger, queryLength: query?.count ?? 0)
-    }
-
-    mutating func close(_ panel: ComposerPanel? = nil) {
-        guard panel == nil || active == panel else { return }
-        active = nil
-        typedMention = nil
-    }
-}
-
 /// The shared message composer. Phones place panels below the tools. Wide
 /// chat panes use ``SwiftUI/View/flareComposerPanelHost()`` to float panels
 /// above their triggers. The host owns local echo and persistence.
@@ -108,8 +48,10 @@ public struct ComposerView: View {
     private let voiceCancelLabel: String?
     private let sendAccent: AnyShapeStyle?
     private let mentionCandidates: [MentionCandidate]
+    private let dockedMentionPresented: Binding<Bool>?
     private let editing: Bool
     private let editPreview: String?
+    private let editID: String?
     private let onClearEdit: (() -> Void)?
     private let statusHint: String?
     private let sendBlocked: Bool
@@ -118,6 +60,8 @@ public struct ComposerView: View {
     @Environment(\.flareBrandTheme) private var flareBrandTheme
     @Environment(\.flareStrings) private var strings
     @Environment(\.flareCompactOverlays) private var compactOverlays
+    @Environment(\.flareOverlayHostSize) private var hostSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var localText = ""
     private let draft: Binding<String>?
     private let onImage: (() -> Void)?
@@ -196,17 +140,20 @@ public struct ComposerView: View {
         /// and picking someone puts "@name " into the text; `onSend` still sends the text, and the core
         /// finds the mentions in it. Empty keeps the key typing "@".
         mentionCandidates: [MentionCandidate] = [],
+        /// The phone chat can intercept Back while this is true. Set it to false to dismiss the picker.
+        dockedMentionPresented: Binding<Bool>? = nil,
         /// The text holds a sent message being edited: an edit strip replaces the reply strip (its cancel calls
         /// `onClearEdit`), the empty field reads ``FlareStrings/composerEditingPlaceholder`` and the send key saves.
         /// The host owns the edit until it saves successfully or is cancelled. The send key always
-        /// submits plain text via `onSend` and keeps the field intact for retry.
+        /// submits the exact source via `onSend` and keeps the field intact for retry.
         /// `editPreview` is the strip's summary; without one the strip shows the text.
         editing: Bool = false,
         editPreview: String? = nil,
+        editID: String? = nil,
         onClearEdit: (() -> Void)? = nil,
         /// Why the conversation cannot be written to (read-only group, outdated build), shown above the field.
         statusHint: String? = nil,
-        /// Sending is paused (no connection): the text can still be typed and kept, the send key is off.
+        /// Offline keeps local editing, mentions, emoji and recording available while disabling all sends.
         sendBlocked: Bool = false
     ) {
         self.draft = text; self.onImage = onImage; self.onSendRich = onSendRich
@@ -237,29 +184,49 @@ public struct ComposerView: View {
         self.onVoiceEnd = onVoiceEnd
         self.onVoiceCancel = onVoiceCancel
         self.mentionCandidates = mentionCandidates
+        self.dockedMentionPresented = dockedMentionPresented
         self.editing = editing
         self.editPreview = editPreview
+        self.editID = editID
         self.onClearEdit = onClearEdit
         self.statusHint = statusHint
         self.sendBlocked = sendBlocked
     }
 
-    private var canSend: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !disabled && !sendBlocked }
-    private var resolvedActions: [FlareComposerAction] {
-        resolveComposerActions(
-            defaults: FlareComposerActionPanel.actions(for: strings),
-            capabilities: capabilities,
-            actions: actions
-        )
+    private var allowsSending: Bool { !disabled && !sendBlocked }
+    private var canSend: Bool { allowsSending && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    // A panel or shortcut may retain an earlier view value. Recheck the mounted composer's permission.
+    private final class SendAccess {
+        var enabled = true
+        var mentions: [MentionCandidate] = []
     }
-    private var hasActionPanel: Bool { onAction != nil && (!resolvedActions.isEmpty || actionsLoading) }
+    @State private var sendAccess = SendAccess()
+    var stickerAction: ((String, String) -> Void)? {
+        guard allowsSending, let onSendSticker else { return nil }
+        return { [sendAccess] pack, sticker in
+            if sendAccess.enabled { onSendSticker(pack, sticker) }
+        }
+    }
+    private var sendDisabledReason: String? {
+        if disabled, let statusHint, !statusHint.isEmpty { return statusHint }
+        return sendBlocked ? strings.composerOffline : nil
+    }
+    func panelActions(_ strings: FlareStrings) -> [FlareComposerAction] {
+        let items = resolveComposerActions(defaults: FlareComposerActionPanel.actions(for: strings),
+                                           capabilities: capabilities, actions: actions)
+        return sendBlocked ? items.map { $0.blocked(strings.composerOffline) } : items
+    }
+    private var hasActionPanel: Bool { onAction != nil && (actionsLoading || !panelActions(strings).isEmpty) }
     /// "+" with nothing to open or attach is hidden, not drawn disabled.
     private var plusShown: Bool { allows("attachments") && (hasActionPanel || onAttach != nil) }
-    private var hasMentionPicker: Bool { capabilities.allowsTool("mention") && !mentionCandidates.isEmpty }
+    private var availableMentions: [MentionCandidate] {
+        !disabled && capabilities.allowsTool("mention") ? mentionCandidates : []
+    }
+    private var hasMentionPicker: Bool { !availableMentions.isEmpty }
     /// Each toolbar key the host offers (``FlareComposerCapabilities/availableToolIDs``). A key taken away also
     /// closes what it opened; the draft stays.
     private func allows(_ tool: String) -> Bool {
-        !(editing && tool == "richText") && capabilities.allowsTool(tool)
+        !(editing && (tool == "richText" || tool == "voice")) && capabilities.allowsTool(tool)
     }
     private var offersVoice: Bool { enableVoice && onVoiceSend != nil && allows("voice") }
     /// Rich mode is on only while the host offers the rich-text key.
@@ -284,19 +251,25 @@ public struct ComposerView: View {
         ComposerMetrics(band: compactOverlays)
     }
 
+    private var showsDockedPicker: Bool {
+        compactOverlays && (panelFlow.active == .mention || panelFlow.active == .emoji)
+    }
+
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
         let m = metrics
         VStack(spacing: 0) {
-            if let statusHint, !statusHint.isEmpty { statusHintRow(statusHint, colors, m) }
+            if !voiceMode, let hint = sendDisabledReason ?? statusHint, !hint.isEmpty {
+                statusHintRow(hint, colors, m)
+            }
             if editing { editStrip(colors, m) } else if let replyTo { replyStrip(replyTo, colors, m) }
             if voiceMode, offersVoice, let onVoiceSend {
-                InlineVoiceComposerView(disabled: disabled || sendBlocked, sendAtLimit: true,
+                InlineVoiceComposerView(disabled: disabled, sendBlocked: sendBlocked, sendAtLimit: true,
                                         onKeyboard: { voiceMode = false }, onSend: onVoiceSend)
                     .padding(.horizontal, m.band ? FlareSizes.spacingSm : 0)
                     .padding(.top, m.band ? FlareSizes.spacingXs : 0)
             } else {
-                if !flareUsesMobileComposerPanels && panelFlow.active == .mention { activePanel(m) }
+                if !m.band && !flareUsesMobileComposerPanels && panelFlow.active == .mention { activePanel(m) }
                 if richOn { formatStrip(colors, m) }
                 ComposerInputLayout(phone: m.band, hasNewline: text.contains(where: \.isNewline), expanded: expanded) {
                     input(colors)
@@ -307,17 +280,14 @@ public struct ComposerView: View {
                     toolbar(colors, distributed: m.band)
                 }
                 .padding(.horizontal, m.band ? FlareSizes.spacing2xs : 0)
-                if panelFlow.active == .mention {
-                    if flareUsesMobileComposerPanels { activePanel(m) }
-                } else if m.band {
-                    activePanel(m)
-                }
+                panelsBelowInput(m, colors)
             }
         }
         .padding(.horizontal, m.band ? 0 : FlareSizes.spacingMd)
         .padding(.top, ComposerFocus.idle.thickness + (m.band ? FlareSizes.spacingXs : FlareSizes.spacingSm))
         .padding(.bottom, m.band ? 0 : FlareSizes.spacingSm)
         .background(colors.bgPrimary)
+        .layoutPriority(showsDockedPicker ? 1 : 0)
         .overlay(alignment: .top) { Rectangle().fill(colors.borderPrimary)
             .frame(height: ComposerFocus.idle.thickness)
             .opacity(focus == .idle ? 1 : 0)
@@ -328,15 +298,33 @@ public struct ComposerView: View {
         }
         .anchorPreference(key: ComposerPopupKey.self, value: .bounds) { popup(anchor: $0) }
         .modifier(ComposerPanelHost())
+        .onAppear { sendAccess.enabled = allowsSending; sendAccess.mentions = availableMentions }
+        .onChange(of: allowsSending) { sendAccess.enabled = $0 }
+        .onChange(of: availableMentions) { sendAccess.mentions = $0 }
+        .onDisappear { sendAccess.enabled = false; sendAccess.mentions = [] }
         .onChange(of: capabilities) { _ in closeRevokedTools() }
         .onChange(of: disabled) { if $0 { panelFlow.close() } }
+        .onChange(of: editing ? editID ?? editPreview ?? "" : nil) { identity in
+            guard identity != nil, !disabled else { return }
+            panelFlow.close()
+            voiceMode = false
+            focusEditor(.selectAll)
+        }
+        .onChange(of: replyTo.map { $0.messageId ?? "" }) { target in
+            guard target != nil, !disabled, !voiceMode else { return }
+            panelFlow.close()
+            focusEditor()
+        }
         .onChange(of: hasActionPanel) { available in if !available { panelFlow.close(.actions) } }
         .onChange(of: hasMentionPicker) { available in if !available { panelFlow.close(.mention) } }
     }
 
     private func input(_ colors: FlareColors) -> some View {
-        FlareComposerEmojiTextEditor(
+        // Editing a source temporarily hides the ordinary draft's formatting.
+        let formats = richOn ? self.formats : []
+        return FlareComposerEmojiTextEditor(
             text: textBinding, placeholder: copy.placeholder, disabled: disabled, expanded: expanded,
+            dockedPicker: showsDockedPicker,
             fontSize: formats.contains("heading") ? headingSize : bodySize,
             bold: formats.contains("bold"), italic: formats.contains("italic"),
             strike: formats.contains("strike"), underline: formats.contains("link") || formats.contains("underline"),
@@ -355,24 +343,49 @@ public struct ComposerView: View {
     }
 
     @ViewBuilder
+    private func panelsBelowInput(_ m: ComposerMetrics, _ colors: FlareColors) -> some View {
+        if showsDockedPicker {
+            let height = FlareSizes.componentEmojiPanelHeight
+            let minimum = hostSize.map { ComposerPanelHost.dockedSpace(in: $0.height).picker }
+            activePanel(m)
+                .frame(maxWidth: .infinity, minHeight: minimum, idealHeight: height, maxHeight: height)
+                .background(colors.bgPrimary)
+                .overlay(alignment: .top) { Divider().overlay(colors.borderPrimary) }
+                .transaction { if reduceMotion { $0.animation = nil } }
+        } else if m.band || (flareUsesMobileComposerPanels && panelFlow.active == .mention) {
+            activePanel(m)
+        }
+    }
+
+    @ViewBuilder
     private func activePanel(_ m: ComposerMetrics) -> some View {
         switch panelFlow.active {
         case .emoji where onEmoji == nil && allows("emoji"):
             FlareEmojiStickerPicker(
                 emojiLabel: strings.composerEmoji,
-                height: m.band ? FlareSizes.componentEmojiPanelHeight : nil,
+                height: nil,
                 recentEmojiKeys: recentEmojiKeys?.wrappedValue ?? [],
                 keyboard: FlareSearchKeyboard(
                     onEscape: { dismissPanel(.emoji) }, onCompositionChange: { searchingMarkedText = $0 }),
+                stickerDisabledReason: sendDisabledReason,
                 onClose: { dismissPanel(.emoji) },
                 onInsertEmoji: insertEmoji,
-                onSendSticker: sendBlocked || disabled ? nil : onSendSticker
+                onSendSticker: stickerAction
             )
             .modifier(ComposerPanelEscape(composing: searchingMarkedText) { dismissPanel(.emoji) })
             .onDisappear { searchingMarkedText = false }
         case .mention where hasMentionPicker:
             let query = panelFlow.mentionQuery(in: text)
-            if panelFlow.mentionTrigger == nil || query != nil {
+            if m.band {
+                MentionPickerView(candidates: mentionCandidates, allowEveryone: true, docked: true,
+                                  onSelect: pickMention, onClose: { dismissPanel(.mention) })
+                    .onAppear {
+                        FlareLayerPlatform.endEditing()
+                        dockedMentionPresented?.wrappedValue = true
+                    }
+                    .onDisappear { dockedMentionPresented?.wrappedValue = false }
+                    .onChange(of: dockedMentionPresented?.wrappedValue) { if $0 == false { dismissPanel(.mention) } }
+            } else if panelFlow.mentionTrigger == nil || query != nil {
                 MentionPickerView(candidates: mentionCandidates, allowEveryone: true, editorQuery: query,
                                   onSelect: pickMention, onClose: { panelFlow.close(.mention) })
                     .padding(.horizontal, m.band ? FlareSizes.spacingSm : 0)
@@ -380,7 +393,7 @@ public struct ComposerView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         case .actions where hasActionPanel && allows("attachments"):
-            FlareComposerActionPanel(actions: resolvedActions,
+            FlareComposerActionPanel(actions: panelActions(strings),
                                      formFactor: m.band ? .mobile : .desktop,
                                      loading: actionsLoading,
                                      onAction: activatePanelAction)
@@ -423,7 +436,7 @@ public struct ComposerView: View {
 
     /// A "+" tile: the panel closes, and the tile goes to the host — except voice, which is the composer's own.
     private func activatePanelAction(_ action: FlareComposerAction) {
-        guard !disabled, allows("attachments"), action.enabled else { return }
+        guard allowsSending, sendAccess.enabled, allows("attachments"), action.enabled else { return }
         panelFlow.close(.actions)
         if Self.panelTileOpensRecorder(action, offersVoice: offersVoice) {
             voiceMode = true
@@ -446,13 +459,15 @@ public struct ComposerView: View {
         if !allows("emoji") { panelFlow.close(.emoji) }
         if !allows("attachments") { panelFlow.close(.actions) }
         if !offersVoice { voiceMode = false }
-        if !allows("richText") { formatMode = false; formats = []; pickingHeading = false }
+        if !capabilities.allowsTool("richText") { formatMode = false; formats = []; pickingHeading = false }
     }
 
     private func panelButton(_ panel: ComposerPanel, icon: String, label: String, colors: FlareColors,
+                             disabledReason: String? = nil,
                              activate: @escaping () -> Void) -> some View {
-        iconButton(icon, label: label, activate, colors, active: panelFlow.active == panel)
-            .flareComposerFocus($triggerFocus, equals: panel) { if !disabled { activate() } }
+        iconButton(icon, label: label, activate, colors, active: panelFlow.active == panel,
+                   disabledReason: disabledReason)
+            .flareComposerFocus($triggerFocus, equals: panel) { if !disabled && disabledReason == nil { activate() } }
             .accessibilityFocused($accessibleTrigger, equals: panel)
     }
 
@@ -469,12 +484,11 @@ public struct ComposerView: View {
                 if distributed { Spacer(minLength: 0) }
             }
             if allows("mention") {
-                iconButton("mention", label: strings.composerMention, mentionKey, colors, active: panelFlow.active == .mention)
+                panelButton(.mention, icon: "mention", label: strings.composerMention, colors: colors, activate: mentionKey)
                 if distributed { Spacer(minLength: 0) }
             }
             if offersVoice {
-                // Offline the recorder is off too (Vue `send-blocked`): a voice message could not go either.
-                iconButton("mic", label: strings.composerVoice, sendBlocked ? nil : {
+                iconButton("mic", label: strings.composerVoice, {
                     FlareLayerPlatform.endEditing()
                     panelFlow.close()
                     voiceMode = true
@@ -484,10 +498,11 @@ public struct ComposerView: View {
             if allows("image") {
                 if let openImage = onImage ?? onAttach {
                     iconButton("image", label: strings.actionImage, {
+                        guard sendAccess.enabled else { return }
                         FlareLayerPlatform.endEditing()
                         panelFlow.close()
                         openImage()
-                    }, colors)
+                    }, colors, disabledReason: sendDisabledReason)
                 }
                 if distributed { Spacer(minLength: 0) }
             }
@@ -499,14 +514,16 @@ public struct ComposerView: View {
             }
             if plusShown {
                 panelButton(.actions, icon: panelFlow.active == .actions ? "close" : "add",
-                            label: strings.composerMore, colors: colors) {
+                            label: strings.composerMore, colors: colors,
+                            disabledReason: hasActionPanel ? nil : sendDisabledReason) {
                     FlareLayerPlatform.endEditing()
                     if hasActionPanel { panelFlow.toggle(.actions) }
-                    else { panelFlow.close(); onAttach?() }
+                    else if sendAccess.enabled { panelFlow.close(); onAttach?() }
                 }
                 if distributed { Spacer(minLength: 0) }
             }
             FlareComposerSendButton(active: canSend, label: editing ? strings.composerSaveEdit : nil, onSend: send)
+                .accessibilityHint(sendDisabledReason ?? "")
                 .flareCompactLayout(width: metrics.toolWidth, height: metrics.toolHeight)
         }
         .frame(maxWidth: distributed ? .infinity : nil, alignment: .trailing)
@@ -662,11 +679,15 @@ public struct ComposerView: View {
     /// Why nothing can be sent here: a dot and the sentence, above the field (Vue `composer-status-hint`).
     private func statusHintRow(_ hint: String, _ colors: FlareColors, _ m: ComposerMetrics) -> some View {
         HStack(spacing: FlareSizes.spacingSm) {
-            Circle().fill(colors.textTertiary).frame(width: 6, height: 6).accessibilityHidden(true)
-            Text(hint).font(.system(size: FlareSizes.fontSizeSm)).foregroundColor(colors.textSecondary)
+            Circle().fill(colors.warning).frame(width: FlareSizes.spacingSm, height: FlareSizes.spacingSm)
+                .accessibilityHidden(true)
+            Text(hint).font(.system(size: FlareSizes.fontSizeSm, weight: .semibold))
+                .foregroundColor(colors.warningText)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, m.band ? 16 : FlareSizes.spacingSm).padding(.vertical, FlareSizes.spacingXs)
+        .padding(.horizontal, m.band ? FlareSizes.spacingLg : FlareSizes.spacingSm).padding(.vertical, FlareSizes.spacingXs)
+        .frame(minHeight: 36)
+        .overlay(alignment: .bottom) { Rectangle().fill(colors.borderPrimary).frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 
@@ -679,24 +700,31 @@ public struct ComposerView: View {
     }
 
     private func iconButton(_ icon: String, label: String, _ action: (() -> Void)?, _ colors: FlareColors,
-                            active: Bool = false) -> some View {
+                            active: Bool = false, disabledReason: String? = nil) -> some View {
         let style = Self.toolColors(icon: icon, active: active, compact: metrics.band, colors: colors)
-        return Button { action?() } label: {
+        let unavailable = disabled || action == nil || disabledReason != nil
+        return Button { if !unavailable { action?() } } label: {
             FlareIconImage(name: icon, size: FlareSizes.iconSizeMd)
                 .frame(width: FlareSizes.touchTargetMin, height: FlareSizes.touchTargetMin).contentShape(Rectangle())
-                .foregroundColor(style.glyph)
+                .foregroundColor(unavailable ? colors.textDisabled : style.glyph)
         }
-        .buttonStyle(.plain).disabled(disabled || action == nil)
+        .buttonStyle(.plain).disabled(unavailable)
         .flareCompactLayout(width: metrics.toolWidth, height: metrics.toolHeight)
         .background(RoundedRectangle(cornerRadius: 7).fill(style.fill))
         .accessibilityLabel(label)
+        .accessibilityValue(icon == "mention" && hasMentionPicker ? (active ? strings.expand : strings.collapse) : "")
+        .accessibilityHint(disabledReason ?? "")
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private func send() {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !disabled, !sendBlocked, !t.isEmpty, onSend != nil || onSendRich != nil else { return }
-        if richOn, let onSendRich { onSendRich(Self.formatted(t, formats: formats, headingLevel: headingLevel)) } else { onSend?(t) }
+        guard allowsSending, sendAccess.enabled, !t.isEmpty, onSend != nil || onSendRich != nil else { return }
+        if richOn, let onSendRich {
+            onSendRich(Self.formatted(t, formats: formats, headingLevel: headingLevel))
+        } else {
+            onSend?(editing ? text : t)
+        }
         if !editing { text = "" }
         panelFlow.close(.mention)
     }
@@ -707,7 +735,8 @@ public struct ComposerView: View {
     private func mentionKey() {
         guard hasMentionPicker else {
             panelFlow.close()
-            text += "@"
+            textBinding.wrappedValue += "@"
+            focusEditor(.caret(text.count))
             return
         }
         FlareLayerPlatform.endEditing()
@@ -719,9 +748,24 @@ public struct ComposerView: View {
         _ = panelFlow.textChanged(previous: previous, next: next)
     }
 
-    private func pickMention(_ candidate: MentionCandidate) {
+    private func pickMention(_ selected: MentionCandidate) {
+        guard panelFlow.active == .mention, !sendAccess.mentions.isEmpty,
+              let candidate = MentionPickerView.results(sendAccess.mentions, allowEveryone: true,
+                  everyoneLabel: strings.everyone, query: "").first(where: {
+                      $0.id == selected.id && $0.isEveryone == selected.isEveryone
+                  }) else { return }
+        let suffix = panelFlow.mentionSuffixLength
         let updated = panelFlow.pick(candidate, into: text, everyoneLabel: strings.everyone)
         if updated != text { textBinding.wrappedValue = updated }
+        focusEditor(.caret(max(0, updated.count - suffix)))
+    }
+
+    /// The picker's search field or a message action can still own focus until the next render.
+    private func focusEditor(_ selection: ComposerEditorSelection = .preserve) {
+        DispatchQueue.main.async {
+            guard panelFlow.active == nil, !voiceMode else { return }
+            insertion.focus?(selection)
+        }
     }
 
     /// Where a typed "@" opens the picker: a pure insertion (a keystroke, an IME commit or a paste) that
