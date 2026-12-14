@@ -5,8 +5,7 @@
  *   strings/kit-native.json   the native kits' `FlareStrings`: Chinese defaults, English preset, per-kit layout
  *   strings/kit-vue.json      the Vue kit's message catalog, by dotted key path, per locale
  *
- * The native kits share field names; the Vue kit has a vocabulary of its own (only ~14% of leaf names coincide), so
- * each has a source of its own instead of one merged word list.
+ * Plain fields whose kits include Vue keep their shared field names in the Vue catalog.
  *
  * `kit-native.json` keys every field by name: `zh` is the Chinese default (a function field's `zh` is a template over
  * its `params`, such as `已读 ({count})`), `en` the English preset for the kits in `enKits` (default: all of `kits`),
@@ -68,7 +67,13 @@ for (const kit of KITS) {
   }
 }
 for (const [name, field] of Object.entries(native.fields)) {
-  for (const kit of field.kits) if (!declared[kit].includes(name)) fail(`fields.${name}: ${kit} is in kits but not in layout.${kit}`);
+  if (field.kits.includes("vue")) {
+    if (name in vue.messages || field.params || typeof field.zh !== "string" || typeof field.en !== "string") {
+      fail(`fields.${name}: Vue requires a unique plain bilingual string`);
+    }
+    vue.messages[name] = { "zh-CN": field.zh, "en-US": field.en };
+  }
+  for (const kit of field.kits) if (kit !== "vue" && !declared[kit]?.includes(name)) fail(`fields.${name}: ${kit} is in kits but not in layout.${kit}`);
   if ((field.enKits ?? []).some((kit) => !field.kits.includes(kit))) fail(`fields.${name}: enKits names a kit that does not declare it`);
   for (const kit of field.kits) {
     const r = resolve(kit, name);
@@ -707,7 +712,7 @@ for (const [path, entry] of Object.entries(vue.messages)) {
   }
 }
 function renderVueMessages() {
-  return `${banner("kit-vue.json")}
+  return `${banner("kit-vue.json and strings/kit-native.json")}
 import type { FlareMessageTree } from "./messages";
 ${vue.builtin.map((b, i) => `
 export const ${b.export}: FlareMessageTree = {

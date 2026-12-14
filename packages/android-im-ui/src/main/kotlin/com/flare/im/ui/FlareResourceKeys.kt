@@ -322,6 +322,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "permissionSoftAskNotificationsDeniedBody",
     "permissionSoftAskNotificationsAction",
     "composerPlaceholder",
+    "composerOffline",
     "composerReply",
     "composerEmoji",
     "composerMention",
@@ -372,6 +373,7 @@ internal val flareStringKeys: Set<String> = setOf(
     "inlineVoiceComposerResume",
     "inlineVoiceComposerDiscard",
     "inlineVoiceComposerSendFailed",
+    "inlineVoiceComposerOffline",
     "emojiStickerPickerEmoji",
     "emojiStickerPickerLoading",
     "groupPermissionMatrixTitle",
@@ -882,6 +884,19 @@ internal val flareStringKeys: Set<String> = setOf(
     "presenceAway",
     "myQrCode",
     "momentActions",
+    "momentOptionsTitle",
+    "momentPublishPlaceholder",
+    "momentShare",
+    "momentShareFailed",
+    "momentLiked",
+    "momentPublishTitle",
+    "momentContentLabel",
+    "momentsDisabledTitle",
+    "momentsDisabledDescription",
+    "momentShowEntry",
+    "momentEntryShown",
+    "momentEntryHidden",
+    "momentEntrySaveFailed",
     "momentReplyTo",
     "favorites",
     "moments",
@@ -1519,6 +1534,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "permissionSoftAskNotificationsDeniedBody" -> this.permissionSoftAskNotificationsDeniedBody
     "permissionSoftAskNotificationsAction" -> this.permissionSoftAskNotificationsAction
     "composerPlaceholder" -> this.composerPlaceholder
+    "composerOffline" -> this.composerOffline
     "composerReply" -> this.composerReply
     "composerEmoji" -> this.composerEmoji
     "composerMention" -> this.composerMention
@@ -1569,6 +1585,7 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "inlineVoiceComposerResume" -> this.inlineVoiceComposerResume
     "inlineVoiceComposerDiscard" -> this.inlineVoiceComposerDiscard
     "inlineVoiceComposerSendFailed" -> this.inlineVoiceComposerSendFailed
+    "inlineVoiceComposerOffline" -> this.inlineVoiceComposerOffline
     "emojiStickerPickerEmoji" -> this.emojiStickerPickerEmoji
     "emojiStickerPickerLoading" -> this.emojiStickerPickerLoading
     "groupPermissionMatrixTitle" -> this.groupPermissionMatrixTitle
@@ -2079,6 +2096,19 @@ internal fun FlareStrings.stringValue(key: String): String? = when (key) {
     "presenceAway" -> this.presenceAway
     "myQrCode" -> this.myQrCode
     "momentActions" -> this.momentActions
+    "momentOptionsTitle" -> this.momentOptionsTitle
+    "momentPublishPlaceholder" -> this.momentPublishPlaceholder
+    "momentShare" -> this.momentShare
+    "momentShareFailed" -> this.momentShareFailed
+    "momentLiked" -> this.momentLiked
+    "momentPublishTitle" -> this.momentPublishTitle
+    "momentContentLabel" -> this.momentContentLabel
+    "momentsDisabledTitle" -> this.momentsDisabledTitle
+    "momentsDisabledDescription" -> this.momentsDisabledDescription
+    "momentShowEntry" -> this.momentShowEntry
+    "momentEntryShown" -> this.momentEntryShown
+    "momentEntryHidden" -> this.momentEntryHidden
+    "momentEntrySaveFailed" -> this.momentEntrySaveFailed
     "momentReplyTo" -> this.momentReplyTo
     "favorites" -> this.favorites
     "moments" -> this.moments

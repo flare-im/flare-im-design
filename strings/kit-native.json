@@ -433,6 +433,7 @@
       "",
       "// 输入区（Composer / VoiceHoldButton / ComposerReplyStrip / InlineVoiceComposer）",
       "composerPlaceholder",
+      "composerOffline",
       "composerReply",
       "composerEmoji",
       "composerMention",
@@ -483,6 +484,7 @@
       "inlineVoiceComposerResume",
       "inlineVoiceComposerDiscard",
       "inlineVoiceComposerSendFailed",
+      "inlineVoiceComposerOffline",
       "emojiStickerPickerEmoji",
       "// 表情目录尚未载入时的进度名；en: \"Loading emoji\"",
       "emojiStickerPickerLoading",
@@ -1093,6 +1095,19 @@
       "profilePanelEditProfile",
       "myQrCode",
       "momentActions",
+      "momentOptionsTitle",
+      "momentPublishPlaceholder",
+      "momentShare",
+      "momentShareFailed",
+      "momentLiked",
+      "momentPublishTitle",
+      "momentContentLabel",
+      "momentsDisabledTitle",
+      "momentsDisabledDescription",
+      "momentShowEntry",
+      "momentEntryShown",
+      "momentEntryHidden",
+      "momentEntrySaveFailed",
       "momentReplyTo",
       "momentReplyToComment",
       "",
@@ -3804,6 +3819,7 @@
       "searchDateRangeFilterInvalid",
       "// ComposerView",
       "composerPlaceholder",
+      "composerOffline",
       "composerReply",
       "voiceHoldButtonLabel",
       "voiceHoldButtonRecording",
@@ -4025,6 +4041,7 @@
       "inlineVoiceComposerMicDenied",
       "/// en: \"Sending failed. Try again.\" — the recorder when the host refused the clip.",
       "inlineVoiceComposerSendFailed",
+      "inlineVoiceComposerOffline",
       "/// en: \"Cancel recording\"",
       "cancelRecording",
       "/// en: \"Send voice message\"",
@@ -4095,6 +4112,19 @@
       "removeImage",
       "/// en: \"Moment actions\"",
       "momentActions",
+      "momentOptionsTitle",
+      "momentPublishPlaceholder",
+      "momentShare",
+      "momentShareFailed",
+      "momentLiked",
+      "momentPublishTitle",
+      "momentContentLabel",
+      "momentsDisabledTitle",
+      "momentsDisabledDescription",
+      "momentShowEntry",
+      "momentEntryShown",
+      "momentEntryHidden",
+      "momentEntrySaveFailed",
       "/// en: \"Add to list\"",
       "momentsVisibilityRuleListAdd",
       "/// en: \"My QR code\"",
@@ -6841,7 +6871,8 @@
       "kits": [
         "android",
         "flutter",
-        "ios"
+        "ios",
+        "vue"
       ]
     },
     "composerMore": {
@@ -6874,6 +6905,11 @@
       "kits": [
         "flutter"
       ]
+    },
+    "composerOffline": {
+      "zh": "网络已断开，恢复连接后可发送",
+      "en": "Offline. Reconnect to send.",
+      "kits": ["android", "ios"]
     },
     "composerPlaceholder": {
       "zh": "发送消息",
@@ -9805,6 +9841,11 @@
         "ios"
       ]
     },
+    "inlineVoiceComposerOffline": {
+      "zh": "离线时录音会保留，恢复连接后可发送",
+      "en": "Your recording stays here. Reconnect to send.",
+      "kits": ["android", "ios"]
+    },
     "inlineVoiceComposerSendFailed": {
       "zh": "发送失败，请重试",
       "en": "Couldn't send. Try again.",
@@ -11216,67 +11257,67 @@
     "momentOptionsTitle": {
       "zh": "动态选项",
       "en": "Moment options",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentPublishPlaceholder": {
       "zh": "分享新鲜事…",
       "en": "Share what’s new…",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentLiked": {
       "zh": "已赞",
       "en": "Liked",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentShare": {
       "zh": "分享",
       "en": "Share",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentShareFailed": {
       "zh": "暂时无法分享这条动态，请稍后重试。",
       "en": "Couldn’t share this moment. Try again later.",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentPublishTitle": {
       "zh": "发表动态",
       "en": "New moment",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentContentLabel": {
       "zh": "动态内容",
       "en": "Moment text",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentsDisabledTitle": {
       "zh": "圈子未开启",
       "en": "Moments is disabled",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentsDisabledDescription": {
       "zh": "此应用暂不提供动态。",
       "en": "Moments is unavailable in this app.",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentShowEntry": {
       "zh": "显示圈子入口",
       "en": "Show Moments tab",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentEntryShown": {
       "zh": "已显示圈子入口",
       "en": "Moments tab shown",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentEntryHidden": {
       "zh": "已隐藏入口，圈子功能仍开启",
       "en": "Tab hidden. Moments is still available.",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentEntrySaveFailed": {
       "zh": "无法保存圈子入口设置，请重试。",
       "en": "Couldn’t save the Moments tab setting. Try again.",
-      "kits": ["flutter"]
+      "kits": ["android", "flutter", "ios"]
     },
     "momentTextHint": {
       "zh": "这一刻的想法…",

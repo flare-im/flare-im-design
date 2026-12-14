@@ -480,6 +480,7 @@ extension FlareStrings {
         case "searchDateRangeFilterUnlimited": return self.searchDateRangeFilterUnlimited
         case "searchDateRangeFilterInvalid": return self.searchDateRangeFilterInvalid
         case "composerPlaceholder": return self.composerPlaceholder
+        case "composerOffline": return self.composerOffline
         case "composerReply": return self.composerReply
         case "voiceHoldButtonLabel": return self.voiceHoldButtonLabel
         case "voiceHoldButtonRecording": return self.voiceHoldButtonRecording
@@ -639,6 +640,7 @@ extension FlareStrings {
         case "inlineVoiceComposerDiscard": return self.inlineVoiceComposerDiscard
         case "inlineVoiceComposerMicDenied": return self.inlineVoiceComposerMicDenied
         case "inlineVoiceComposerSendFailed": return self.inlineVoiceComposerSendFailed
+        case "inlineVoiceComposerOffline": return self.inlineVoiceComposerOffline
         case "cancelRecording": return self.cancelRecording
         case "sendVoice": return self.sendVoice
         case "pause": return self.pause
@@ -676,6 +678,19 @@ extension FlareStrings {
         case "announcementBannerDismiss": return self.announcementBannerDismiss
         case "removeImage": return self.removeImage
         case "momentActions": return self.momentActions
+        case "momentOptionsTitle": return self.momentOptionsTitle
+        case "momentPublishPlaceholder": return self.momentPublishPlaceholder
+        case "momentShare": return self.momentShare
+        case "momentShareFailed": return self.momentShareFailed
+        case "momentLiked": return self.momentLiked
+        case "momentPublishTitle": return self.momentPublishTitle
+        case "momentContentLabel": return self.momentContentLabel
+        case "momentsDisabledTitle": return self.momentsDisabledTitle
+        case "momentsDisabledDescription": return self.momentsDisabledDescription
+        case "momentShowEntry": return self.momentShowEntry
+        case "momentEntryShown": return self.momentEntryShown
+        case "momentEntryHidden": return self.momentEntryHidden
+        case "momentEntrySaveFailed": return self.momentEntrySaveFailed
         case "momentsVisibilityRuleListAdd": return self.momentsVisibilityRuleListAdd
         case "myQrCode": return self.myQrCode
         case "rating": return self.rating
@@ -1658,6 +1673,7 @@ extension FlareStrings {
         case "searchDateRangeFilterUnlimited": self.searchDateRangeFilterUnlimited = value
         case "searchDateRangeFilterInvalid": self.searchDateRangeFilterInvalid = value
         case "composerPlaceholder": self.composerPlaceholder = value
+        case "composerOffline": self.composerOffline = value
         case "composerReply": self.composerReply = value
         case "voiceHoldButtonLabel": self.voiceHoldButtonLabel = value
         case "voiceHoldButtonRecording": self.voiceHoldButtonRecording = value
@@ -1817,6 +1833,7 @@ extension FlareStrings {
         case "inlineVoiceComposerDiscard": self.inlineVoiceComposerDiscard = value
         case "inlineVoiceComposerMicDenied": self.inlineVoiceComposerMicDenied = value
         case "inlineVoiceComposerSendFailed": self.inlineVoiceComposerSendFailed = value
+        case "inlineVoiceComposerOffline": self.inlineVoiceComposerOffline = value
         case "cancelRecording": self.cancelRecording = value
         case "sendVoice": self.sendVoice = value
         case "pause": self.pause = value
@@ -1854,6 +1871,19 @@ extension FlareStrings {
         case "announcementBannerDismiss": self.announcementBannerDismiss = value
         case "removeImage": self.removeImage = value
         case "momentActions": self.momentActions = value
+        case "momentOptionsTitle": self.momentOptionsTitle = value
+        case "momentPublishPlaceholder": self.momentPublishPlaceholder = value
+        case "momentShare": self.momentShare = value
+        case "momentShareFailed": self.momentShareFailed = value
+        case "momentLiked": self.momentLiked = value
+        case "momentPublishTitle": self.momentPublishTitle = value
+        case "momentContentLabel": self.momentContentLabel = value
+        case "momentsDisabledTitle": self.momentsDisabledTitle = value
+        case "momentsDisabledDescription": self.momentsDisabledDescription = value
+        case "momentShowEntry": self.momentShowEntry = value
+        case "momentEntryShown": self.momentEntryShown = value
+        case "momentEntryHidden": self.momentEntryHidden = value
+        case "momentEntrySaveFailed": self.momentEntrySaveFailed = value
         case "momentsVisibilityRuleListAdd": self.momentsVisibilityRuleListAdd = value
         case "myQrCode": self.myQrCode = value
         case "rating": self.rating = value

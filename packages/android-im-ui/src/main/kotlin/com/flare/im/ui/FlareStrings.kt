@@ -844,6 +844,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
     // 输入区（Composer / VoiceHoldButton / ComposerReplyStrip / InlineVoiceComposer）
     val composerPlaceholder: String
         get() = (overrides["composerPlaceholder"] as? String) ?: "发送消息"
+    val composerOffline: String
+        get() = (overrides["composerOffline"] as? String) ?: "网络已断开，恢复连接后可发送"
     val composerReply: String
         get() = (overrides["composerReply"] as? String) ?: "回复"
     val composerEmoji: String
@@ -944,6 +946,8 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["inlineVoiceComposerDiscard"] as? String) ?: "删除录音"
     val inlineVoiceComposerSendFailed: String
         get() = (overrides["inlineVoiceComposerSendFailed"] as? String) ?: "发送失败，请重试"
+    val inlineVoiceComposerOffline: String
+        get() = (overrides["inlineVoiceComposerOffline"] as? String) ?: "离线时录音会保留，恢复连接后可发送"
     val emojiStickerPickerEmoji: String
         get() = (overrides["emojiStickerPickerEmoji"] as? String) ?: "表情"
     // 表情目录尚未载入时的进度名；en: "Loading emoji"
@@ -2087,6 +2091,32 @@ class FlareStrings private constructor(private val overrides: Map<String, Any>) 
         get() = (overrides["myQrCode"] as? String) ?: "我的二维码"
     val momentActions: String
         get() = (overrides["momentActions"] as? String) ?: "动态操作"
+    val momentOptionsTitle: String
+        get() = (overrides["momentOptionsTitle"] as? String) ?: "动态选项"
+    val momentPublishPlaceholder: String
+        get() = (overrides["momentPublishPlaceholder"] as? String) ?: "分享新鲜事…"
+    val momentShare: String
+        get() = (overrides["momentShare"] as? String) ?: "分享"
+    val momentShareFailed: String
+        get() = (overrides["momentShareFailed"] as? String) ?: "暂时无法分享这条动态，请稍后重试。"
+    val momentLiked: String
+        get() = (overrides["momentLiked"] as? String) ?: "已赞"
+    val momentPublishTitle: String
+        get() = (overrides["momentPublishTitle"] as? String) ?: "发表动态"
+    val momentContentLabel: String
+        get() = (overrides["momentContentLabel"] as? String) ?: "动态内容"
+    val momentsDisabledTitle: String
+        get() = (overrides["momentsDisabledTitle"] as? String) ?: "圈子未开启"
+    val momentsDisabledDescription: String
+        get() = (overrides["momentsDisabledDescription"] as? String) ?: "此应用暂不提供动态。"
+    val momentShowEntry: String
+        get() = (overrides["momentShowEntry"] as? String) ?: "显示圈子入口"
+    val momentEntryShown: String
+        get() = (overrides["momentEntryShown"] as? String) ?: "已显示圈子入口"
+    val momentEntryHidden: String
+        get() = (overrides["momentEntryHidden"] as? String) ?: "已隐藏入口，圈子功能仍开启"
+    val momentEntrySaveFailed: String
+        get() = (overrides["momentEntrySaveFailed"] as? String) ?: "无法保存圈子入口设置，请重试。"
     val momentReplyTo: String
         get() = (overrides["momentReplyTo"] as? String) ?: "回复"
     val momentReplyToComment: (String, String) -> String
@@ -3948,6 +3978,9 @@ class FlareStringsBuilder internal constructor() {
     var composerPlaceholder: String
         get() = (values["composerPlaceholder"] as? String) ?: "发送消息"
         set(value) { values["composerPlaceholder"] = value }
+    var composerOffline: String
+        get() = (values["composerOffline"] as? String) ?: "网络已断开，恢复连接后可发送"
+        set(value) { values["composerOffline"] = value }
     var composerReply: String
         get() = (values["composerReply"] as? String) ?: "回复"
         set(value) { values["composerReply"] = value }
@@ -4098,6 +4131,9 @@ class FlareStringsBuilder internal constructor() {
     var inlineVoiceComposerSendFailed: String
         get() = (values["inlineVoiceComposerSendFailed"] as? String) ?: "发送失败，请重试"
         set(value) { values["inlineVoiceComposerSendFailed"] = value }
+    var inlineVoiceComposerOffline: String
+        get() = (values["inlineVoiceComposerOffline"] as? String) ?: "离线时录音会保留，恢复连接后可发送"
+        set(value) { values["inlineVoiceComposerOffline"] = value }
     var emojiStickerPickerEmoji: String
         get() = (values["emojiStickerPickerEmoji"] as? String) ?: "表情"
         set(value) { values["emojiStickerPickerEmoji"] = value }
@@ -5774,6 +5810,45 @@ class FlareStringsBuilder internal constructor() {
     var momentActions: String
         get() = (values["momentActions"] as? String) ?: "动态操作"
         set(value) { values["momentActions"] = value }
+    var momentOptionsTitle: String
+        get() = (values["momentOptionsTitle"] as? String) ?: "动态选项"
+        set(value) { values["momentOptionsTitle"] = value }
+    var momentPublishPlaceholder: String
+        get() = (values["momentPublishPlaceholder"] as? String) ?: "分享新鲜事…"
+        set(value) { values["momentPublishPlaceholder"] = value }
+    var momentShare: String
+        get() = (values["momentShare"] as? String) ?: "分享"
+        set(value) { values["momentShare"] = value }
+    var momentShareFailed: String
+        get() = (values["momentShareFailed"] as? String) ?: "暂时无法分享这条动态，请稍后重试。"
+        set(value) { values["momentShareFailed"] = value }
+    var momentLiked: String
+        get() = (values["momentLiked"] as? String) ?: "已赞"
+        set(value) { values["momentLiked"] = value }
+    var momentPublishTitle: String
+        get() = (values["momentPublishTitle"] as? String) ?: "发表动态"
+        set(value) { values["momentPublishTitle"] = value }
+    var momentContentLabel: String
+        get() = (values["momentContentLabel"] as? String) ?: "动态内容"
+        set(value) { values["momentContentLabel"] = value }
+    var momentsDisabledTitle: String
+        get() = (values["momentsDisabledTitle"] as? String) ?: "圈子未开启"
+        set(value) { values["momentsDisabledTitle"] = value }
+    var momentsDisabledDescription: String
+        get() = (values["momentsDisabledDescription"] as? String) ?: "此应用暂不提供动态。"
+        set(value) { values["momentsDisabledDescription"] = value }
+    var momentShowEntry: String
+        get() = (values["momentShowEntry"] as? String) ?: "显示圈子入口"
+        set(value) { values["momentShowEntry"] = value }
+    var momentEntryShown: String
+        get() = (values["momentEntryShown"] as? String) ?: "已显示圈子入口"
+        set(value) { values["momentEntryShown"] = value }
+    var momentEntryHidden: String
+        get() = (values["momentEntryHidden"] as? String) ?: "已隐藏入口，圈子功能仍开启"
+        set(value) { values["momentEntryHidden"] = value }
+    var momentEntrySaveFailed: String
+        get() = (values["momentEntrySaveFailed"] as? String) ?: "无法保存圈子入口设置，请重试。"
+        set(value) { values["momentEntrySaveFailed"] = value }
     var momentReplyTo: String
         get() = (values["momentReplyTo"] as? String) ?: "回复"
         set(value) { values["momentReplyTo"] = value }

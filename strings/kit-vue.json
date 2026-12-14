@@ -3159,6 +3159,58 @@
       "zh-CN": "发消息",
       "en-US": "Message"
     },
+    "moment.optionsTitle": {
+      "zh-CN": "动态选项",
+      "en-US": "Moment options"
+    },
+    "moment.publishPlaceholder": {
+      "zh-CN": "分享新鲜事…",
+      "en-US": "Share what’s new…"
+    },
+    "moment.liked": {
+      "zh-CN": "已赞",
+      "en-US": "Liked"
+    },
+    "moment.share": {
+      "zh-CN": "分享",
+      "en-US": "Share"
+    },
+    "moment.shareFailed": {
+      "zh-CN": "暂时无法分享这条动态，请稍后重试。",
+      "en-US": "Couldn’t share this moment. Try again later."
+    },
+    "moment.publishTitle": {
+      "zh-CN": "发表动态",
+      "en-US": "New moment"
+    },
+    "moment.contentLabel": {
+      "zh-CN": "动态内容",
+      "en-US": "Moment text"
+    },
+    "moment.disabledTitle": {
+      "zh-CN": "圈子未开启",
+      "en-US": "Moments is disabled"
+    },
+    "moment.disabledDescription": {
+      "zh-CN": "此应用暂不提供动态。",
+      "en-US": "Moments is unavailable in this app."
+    },
+    "moment.showEntry": {
+      "zh-CN": "显示圈子入口",
+      "en-US": "Show Moments tab"
+    },
+    "moment.entryShown": {
+      "zh-CN": "已显示圈子入口",
+      "en-US": "Moments tab shown"
+    },
+    "moment.entryHidden": {
+      "zh-CN": "已隐藏入口，圈子功能仍开启",
+      "en-US": "Tab hidden. Moments is still available."
+    },
+    "moment.entrySaveFailed": {
+      "zh-CN": "无法保存圈子入口设置，请重试。",
+      "en-US": "Couldn’t save the Moments tab setting. Try again."
+    },
     "moment.like": {
       "zh-CN": "赞",
       "en-US": "Like"
@@ -4498,6 +4550,14 @@
     "composer.permissionDenied": {
       "zh-CN": "权限被拒绝",
       "en-US": "Permission denied"
+    },
+    "composer.offlineHint": {
+      "zh-CN": "网络已断开，恢复连接后可发送",
+      "en-US": "Offline. Reconnect to send."
+    },
+    "composer.voiceOfflineHint": {
+      "zh-CN": "离线时录音会保留，恢复连接后可发送",
+      "en-US": "Your recording stays here. Reconnect to send."
     },
     "composer.offline": {
       "zh-CN": "离线，暂不可发送",
