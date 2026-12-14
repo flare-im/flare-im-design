@@ -44,7 +44,7 @@ export function useComposerVoice(
     if (recorder.cancel()) context.onCancel();
   }
   async function startVoiceRecording(): Promise<void> {
-    if (editingBlocked.value || props.sendBlocked || props.sending) return;
+    if (editingBlocked.value || props.sending) return;
     voiceError.value = "";
     setActivePanel(null);
     inputExpanded.value = false;
@@ -59,7 +59,7 @@ export function useComposerVoice(
     voiceSubmitting.value = true;
     try {
       await recorder.finalize();
-      if (generation !== voiceGeneration || !recorder.preview.value || editingBlocked.value || props.sendBlocked) return;
+      if (generation !== voiceGeneration || !recorder.preview.value || editingBlocked.value || props.sendBlocked || props.sending) return;
       const payload = recorder.preview.value;
       if (props.sendVoiceHandler) await props.sendVoiceHandler(payload);
       else context.onSend(payload);

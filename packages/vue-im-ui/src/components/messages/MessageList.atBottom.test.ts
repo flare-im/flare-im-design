@@ -99,12 +99,18 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 /** Long enough for the list's own placing (two frames, then re-scrolls up to 760 ms) to finish. */
 const settle = () => wait(900);
 
-function mountList(initial: MessageLike[], options: { hasNewer?: boolean; windowId?: string } = {}) {
+function mountList(initial: MessageLike[], options: {
+  hasNewer?: boolean;
+  windowId?: string;
+  followInitialSync?: boolean;
+  unreadFromId?: string;
+} = {}) {
   const told: boolean[] = [];
   const messages = ref(initial);
   const hasNewer = ref(Boolean(options.hasNewer));
   const windowId = ref(options.windowId);
   const conversationId = ref("c1");
+  const onLoadNewer = vi.fn();
   let notifyListResize: (() => void) | undefined;
   patch(globalThis as { ResizeObserver: unknown }, "ResizeObserver", class {
     constructor(private readonly notify: ResizeObserverCallback) {}
@@ -123,7 +129,8 @@ function mountList(initial: MessageLike[], options: { hasNewer?: boolean; window
       default: () => h(MessageList as Component, {
         conversationId: conversationId.value, currentUserId: "me", messages: messages.value, hasOlder: false,
         hasNewer: hasNewer.value, windowId: windowId.value,
-        onLoadNewer: () => {}, onJumpToLatest: () => {},
+        followInitialSync: options.followInitialSync, unreadFromId: options.unreadFromId,
+        onLoadNewer, onJumpToLatest: () => {},
         onAtBottomChange: (atBottom: boolean) => told.push(atBottom),
       }),
     },
@@ -136,7 +143,7 @@ function mountList(initial: MessageLike[], options: { hasNewer?: boolean; window
   const list = host.findComponent(MessageList as Component).vm as unknown as {
     scrollToMessage(id: string, smooth?: boolean): Promise<boolean>;
   };
-  return { host, told, messages, hasNewer, windowId, conversationId, scroller, list };
+  return { host, told, messages, hasNewer, windowId, conversationId, scroller, list, onLoadNewer };
 }
 
 describe("whether the reader is at the bottom (atBottomChange)", () => {
@@ -156,6 +163,67 @@ describe("whether the reader is at the bottom (atBottomChange)", () => {
     await flushPromises();
     await settle();
     expect(told).toEqual([true]);
+  });
+
+  it("follows a local page through sync at both ends until the reader scrolls up", async () => {
+    vi.useFakeTimers();
+    const { told, messages, scroller } = mountList([]);
+    messages.value = rows(11, 20);
+    await vi.advanceTimersByTimeAsync(3 * FRAME_MS);
+    expect(scroller.offset).toBe(scroller.bottomOffset);
+
+    messages.value = rows(6, 25);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(scroller.bottomOffset);
+    expect(told).toEqual([true]);
+
+    scroller.readerScrollsTo(600);
+    await vi.advanceTimersByTimeAsync(FRAME_MS);
+    const readingOffset = scroller.offset;
+    messages.value = rows(1, 30);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(readingOffset + 5 * ROW_PX);
+    expect(told).toEqual([true, false]);
+  });
+
+  it.each([0, 12])("follows initial sync through a gap from %i cached rows to the latest window", async (cached) => {
+    vi.useFakeTimers();
+    const { messages, hasNewer, scroller, told } = mountList(rows(1, cached), {
+      followInitialSync: true, hasNewer: cached > 0,
+    });
+    await vi.advanceTimersByTimeAsync(900);
+    hasNewer.value = true;
+    messages.value = rows(1, 24);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(scroller.bottomOffset);
+    hasNewer.value = false;
+    messages.value = rows(1, 36);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(scroller.bottomOffset);
+    expect(told).toEqual([true]);
+  });
+
+  it.each(["manual", "scroll", "locate", "unread", "replacement"])("gives %s priority over initial sync", async (intent) => {
+    vi.useFakeTimers();
+    const { host, messages, hasNewer, scroller, list, windowId, onLoadNewer } = mountList(rows(1, 24), {
+      followInitialSync: true, hasNewer: true, windowId: "view-1", unreadFromId: intent === "unread" ? "m10" : undefined,
+    });
+    await vi.advanceTimersByTimeAsync(900);
+    if (intent === "manual") {
+      expect(onLoadNewer).not.toHaveBeenCalled();
+      await host.get(".message-list-pagination--newer button").trigger("click");
+      expect(onLoadNewer).toHaveBeenCalledOnce();
+    }
+    if (intent === "scroll") scroller.readerScrollsTo(600);
+    if (intent === "locate") expect(await list.scrollToMessage("m8", false)).toBe(true);
+    if (intent === "replacement") windowId.value = "view-2";
+    await vi.advanceTimersByTimeAsync(900);
+    const before = scroller.offset;
+    hasNewer.value = false;
+    messages.value = rows(1, 36);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(scroller.offset).toBe(before);
+    expect(scroller.offset).toBeLessThan(scroller.bottomOffset);
   });
 
   it("tells false when the reader scrolls up and true when they come back, and nothing within the distance", async () => {

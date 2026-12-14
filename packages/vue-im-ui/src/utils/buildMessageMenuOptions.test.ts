@@ -16,6 +16,21 @@ const keys = (omit?: readonly string[]) =>
   buildMessageMenuItems(message, "me", config, undefined, omit).map((item) => item.id);
 
 describe("buildMessageMenuItems", () => {
+  it("offers rich editing only with an unambiguous original source and a permitted edit", () => {
+    const rich = (data: Record<string, unknown>, allowed = true) =>
+      buildMessageMenuItems({ ...message, messageType: 15, content: { contentType: "rich_text", data } }, "ivy",
+        { availability: () => ({ canEdit: allowed }) }).some(item => item.id === "edit");
+    const sourcePayload = { markdown: "**team**", html: "<p>team</p>" };
+    expect(rich({ plainText: "team", docJson: "{}" })).toBe(false);
+    expect(rich({ sourcePayload })).toBe(false);
+    expect(rich({ sourcePayload, inputFormat: "html" })).toBe(true);
+    expect(rich({ sourcePayload, inputFormat: "markdown" }, false)).toBe(false);
+    expect(rich({ sourcePayload: { markdown: "  " } })).toBe(false);
+    expect(rich({ sourcePayload: { markdown: "**team**" } })).toBe(true);
+    expect(rich({ sourcePayload, inputFormat: "doc_json" })).toBe(false);
+    expect(rich({ sourcePayload, inputFormat: "html", inputFormatVersion: "1" })).toBe(false);
+  });
+
   it("offers reply and forward where no other control does (right-click, tablet long-press)", () => {
     expect(keys()).toEqual(expect.arrayContaining(["reply", "forward"]));
   });

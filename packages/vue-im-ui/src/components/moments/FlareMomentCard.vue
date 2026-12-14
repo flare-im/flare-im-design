@@ -5,8 +5,8 @@
  *
  * People and comments are controls only when the host does something with them (`selectAuthor`, `selectLiker`,
  * `selectComment`). Like and comment follow the same rule: a host turns a feature off by not taking its intent, and
- * the card then does not offer it. The ··· key holds only the options, Delete / Report by `canDelete` / `canReport`,
- * and is not drawn without one.
+ * the card then does not offer it. The ··· key offers share, then delete or report by ownership.
+ * The body opens a detail view independently of the image grid. For a photo-only post use the time.
  */
 import { ref, computed, getCurrentInstance } from "vue";
 import { NIcon } from "naive-ui";
@@ -32,6 +32,8 @@ const emit = defineEmits<{
   (e: "comment"): void;
   (e: "delete"): void;
   (e: "report"): void;
+  (e: "share"): void;
+  (e: "open"): void;
   (e: "openImage", index: number): void;
   (e: "selectAuthor", id: string): void;
   (e: "selectLiker", id: string): void;
@@ -47,12 +49,12 @@ const hasEngagement = computed(() => likes.value.length > 0 || comments.value.le
 const { t } = useFlareI18n();
 const { isH5 } = useFlareAdaptiveSafe();
 const instance = getCurrentInstance();
-const handles = (listener: "onSelectAuthor" | "onSelectLiker" | "onSelectComment" | "onLike" | "onComment"): boolean =>
+const handles = (listener: "onOpen" | "onShare" | "onSelectAuthor" | "onSelectLiker" | "onSelectComment" | "onLike" | "onComment"): boolean =>
   Boolean(instance?.vnode.props?.[listener]) &&
   (!(listener === "onComment" || listener === "onSelectComment") || props.canComment !== false) &&
   (listener !== "onLike" || props.canLike !== false);
 // Read from the vnode at render time (like `handles` above), so a host that binds a listener later gets the action.
-const hasOptions = (): boolean => Boolean(props.canDelete) || Boolean(props.canReport);
+const hasOptions = (): boolean => handles("onShare") || Boolean(props.canDelete) || Boolean(props.canReport);
 function threadListeners(): Record<string, (...args: never[]) => void> {
   const listeners: Record<string, (...args: never[]) => void> = {};
   if (handles("onSelectComment")) listeners.select = (comment: FlareMomentComment) => emit("selectComment", comment);
@@ -62,12 +64,14 @@ function threadListeners(): Record<string, (...args: never[]) => void> {
 
 function menuItems(): FlareActionItem[] {
   return [
-    { id: 'delete', label: t('common.delete'), icon: 'delete', visible: Boolean(props.canDelete), danger: true },
+    { id: 'share', label: t('moment.share'), icon: 'share', visible: handles("onShare") },
+    { id: 'delete', label: t('common.delete'), icon: 'delete', group: 'danger', visible: Boolean(props.canDelete), danger: true },
     { id: 'report', label: t('common.report'), icon: 'flag', visible: !props.canDelete && Boolean(props.canReport) },
   ];
 }
 function selectAction(id: string): void {
-  if (id === 'delete') emit('delete');
+  if (id === 'share') emit('share');
+  else if (id === 'delete') emit('delete');
   else if (id === 'report') emit('report');
 }
 </script>
@@ -92,9 +96,10 @@ function selectAction(id: string): void {
       <div class="flare-moment__who">
         <button v-if="handles('onSelectAuthor')" type="button" class="flare-moment__name is-interactive" @click="emit('selectAuthor', moment.author.id)">{{ moment.author.name }}</button>
         <div v-else class="flare-moment__name">{{ moment.author.name }}</div>
-        <span v-if="moment.time" class="flare-moment__time">{{ moment.time }}</span>
+        <button v-if="handles('onOpen') && !moment.text" type="button" class="flare-moment__time" @click="emit('open')">{{ moment.time || t('moment.detailTitle') }}</button>
+        <span v-else-if="moment.time" class="flare-moment__time">{{ moment.time }}</span>
       </div>
-      <FlareActionMenu v-if="hasOptions()" v-model:open="menuOpen" :items="menuItems()" :label="t('common.more')" @select="selectAction">
+      <FlareActionMenu v-if="hasOptions()" v-model:open="menuOpen" :items="menuItems()" :label="t('moment.optionsTitle')" titled :navigates="false" @select="selectAction">
         <FlareIconButton
           class="flare-moment__more"
           :icon="EllipsisHorizontal"
@@ -107,7 +112,12 @@ function selectAction(id: string): void {
         />
       </FlareActionMenu>
     </header>
-    <p v-if="moment.text" class="flare-moment__text" :class="{ 'is-clamped': appearance !== 'detail' && longText && !expanded }">{{ moment.text }}</p>
+    <component
+      :is="handles('onOpen') ? 'button' : 'p'" v-if="moment.text"
+      :type="handles('onOpen') ? 'button' : undefined"
+      class="flare-moment__text" :class="{ 'is-clamped': appearance !== 'detail' && longText && !expanded }"
+      @click="handles('onOpen') && emit('open')"
+    >{{ moment.text }}</component>
     <button v-if="longText && appearance !== 'detail'" type="button" class="flare-moment__expand" :aria-expanded="expanded" @click="expanded = !expanded">{{ t(expanded ? 'pluginView.collapse' : 'pluginView.expand') }}</button>
 
     <div v-if="moment.images && moment.images.length" class="flare-moment__media">
@@ -120,8 +130,9 @@ function selectAction(id: string): void {
 
     <!-- 赞 and 评论 are always on show under the post (prototype K12), each only when the host takes it. -->
     <div v-if="handles('onLike') || handles('onComment')" class="flare-moment__keys">
-      <button v-if="handles('onLike')" type="button" class="flare-moment__key" :class="{ 'is-liked': moment.likedBySelf }" @click="emit('like')">
-        <n-icon aria-hidden="true" :component="flareIcons.heart" />{{ t(moment.likedBySelf ? 'moment.unlike' : 'moment.like') }}
+      <button v-if="handles('onLike')" type="button" class="flare-moment__key" :class="{ 'is-liked': moment.likedBySelf }"
+        :aria-pressed="!!moment.likedBySelf" :title="moment.likedBySelf ? t('moment.unlike') : undefined" @click="emit('like')">
+        <n-icon aria-hidden="true" :component="flareIcons.heart" />{{ t(moment.likedBySelf ? 'moment.liked' : 'moment.like') }}
       </button>
       <button v-if="handles('onComment')" type="button" class="flare-moment__key" @click="emit('comment')">
         <n-icon aria-hidden="true" :component="flareIcons.comment" />{{ t('common.comment') }}
@@ -180,10 +191,13 @@ button.flare-moment__avatar { cursor: pointer; }
 .flare-moment__name.is-interactive { cursor: pointer; }
 .flare-moment__name.is-interactive:hover { text-decoration: underline; }
 .flare-moment__name:focus-visible,
+.flare-moment__time:focus-visible,
+.flare-moment__text:focus-visible,
 .flare-moment__liker:focus-visible,
 .flare-moment__key:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; border-radius: 2px; }
 .flare-moment__time { font-size: var(--flare-size-font-size-md); line-height: var(--flare-text-list-row-line-height); color: var(--flare-color-text-secondary); overflow-wrap: anywhere; }
 .flare-moment__more { flex: none; margin-inline-end: -12px; }
+button.flare-moment__time, button.flare-moment__text { padding: 0; border: 0; background: none; text-align: start; font-family: inherit; cursor: pointer; }
 /* Rhythm (prototype K10, R6): the text 14 under the author row and 13 above the images; the keys 8 under what is above
    them, 21 under the text (its 13 plus 8). */
 .flare-moment__text {
@@ -216,7 +230,7 @@ button.flare-moment__avatar { cursor: pointer; }
   cursor: pointer;
 }
 .flare-moment__key :deep(.n-icon) { font-size: 18px; }
-.flare-moment__key.is-liked { color: var(--flare-color-error-text); }
+.flare-moment__key.is-liked { color: var(--flare-color-primary-text); }
 /* 互动区与正文之间要有分界，但一条线就够：卡片已经是这条动态的容器了，里面不需要第二个容器。 */
 .flare-moment__engagement {
   display: grid;

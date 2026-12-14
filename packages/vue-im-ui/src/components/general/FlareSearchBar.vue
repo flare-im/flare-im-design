@@ -29,6 +29,8 @@ const props = withDefaults(
     appearance?: "filled" | "quiet" | "palette";
     /** Compact list search; touch devices retain the minimum touch target. */
     density?: "normal" | "compact";
+    /** An open suggestions list navigated from this field, without moving focus off the query. */
+    listbox?: { id: string; activeId?: string; onKeydown: (event: KeyboardEvent) => void };
   }>(),
   { modelValue: "", loading: false, autofocus: false, readOnly: false, debounce: 300, appearance: "filled", density: "normal" },
 );
@@ -148,6 +150,11 @@ function cancel() {
       ref="input"
       type="search"
       class="flare-search__input"
+      :role="listbox ? 'combobox' : undefined"
+      :aria-expanded="listbox ? true : undefined"
+      :aria-autocomplete="listbox ? 'list' : undefined"
+      :aria-controls="listbox?.id"
+      :aria-activedescendant="listbox?.activeId"
       :value="modelValue"
       :placeholder="strings.placeholder"
       :aria-label="strings.placeholder"
@@ -157,6 +164,7 @@ function cancel() {
       autocapitalize="off"
       @input="onInput"
       @compositionend="onCompositionEnd"
+      @keydown="listbox?.onKeydown($event)"
       @keydown.enter.prevent="submit"
     />
     <span v-if="loading" class="flare-search__spin" role="status" :aria-label="t('common.loading')" />

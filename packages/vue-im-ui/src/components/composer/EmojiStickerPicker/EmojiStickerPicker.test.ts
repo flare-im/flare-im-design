@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, type Component } from "vue";
+import { defineComponent, h, nextTick, reactive, type Component } from "vue";
+import { COMPOSER_CLASSIC_STICKER_ITEMS } from "../ComposerEmojiStickerPopover/composerStickers";
 import { useFlareI18nProvider } from "../../../shared/i18n/useFlareI18n";
 import { COMPOSER_EMOJI_ITEMS } from "../ComposerEmojiStickerPopover/composerEmojiAssets";
 import EmojiStickerPicker from "./index.vue";
@@ -14,6 +15,43 @@ function mountPicker(locale: "zh-CN" | "en-US", props: Record<string, unknown> =
 }
 
 describe("EmojiStickerPicker", () => {
+  it("blocks sticker taps and pending picks offline while emoji stay editable", async () => {
+    const props = reactive({ activeTab: "sticker", disabled: false, disabledReason: "", onSendSticker: vi.fn(), onInsertEmoji: vi.fn() });
+    const host = mountPicker("zh-CN", props);
+    let finish!: (url: string) => void;
+    const loader = vi.spyOn(COMPOSER_CLASSIC_STICKER_ITEMS[0]!, "loadUrl")
+      .mockReturnValueOnce(new Promise<string>(resolve => { finish = resolve; }));
+    try {
+      const sticker = () => host.get(".asset-cell--sticker");
+      await sticker().trigger("click");
+      props.disabled = true;
+      props.disabledReason = "网络已断开，恢复连接后可发送";
+      await nextTick();
+      finish("blob:sticker");
+      await flushPromises();
+      expect(sticker().attributes("disabled")).toBeDefined();
+      expect(sticker().attributes("title")).toBe(props.disabledReason);
+      expect(sticker().attributes("aria-description")).toBe(props.disabledReason);
+      expect(host.find(".panel-hint").exists()).toBe(false);
+      await sticker().trigger("click");
+      expect(props.onSendSticker).not.toHaveBeenCalled();
+      props.activeTab = "emoji";
+      await nextTick();
+      await host.get(".asset-grid--emoji button").trigger("click");
+      expect(props.onInsertEmoji).toHaveBeenCalledOnce();
+      props.disabled = false;
+      props.disabledReason = "";
+      props.activeTab = "sticker";
+      await nextTick();
+      await sticker().trigger("click");
+      await flushPromises();
+      expect(props.onSendSticker).toHaveBeenCalledOnce();
+    } finally {
+      loader.mockRestore();
+      host.unmount();
+    }
+  });
+
   it("puts the 表情 / 贴纸 modes and a close key on top, in the provider locale", async () => {
     const onClose = vi.fn();
     const onUpdateActiveTab = vi.fn();

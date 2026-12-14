@@ -160,6 +160,7 @@ function select(action: FlareComposerActionItem): void {
           :disabled="a.enabled === false"
           :title="a.disabledReason || a.label"
           :aria-label="a.accessibilityLabel || a.label"
+          :aria-description="a.enabled === false ? a.disabledReason : undefined"
           @click="select(a)"
         >
           <span class="flare-action-panel__ico" :style="{ '--flare-action-tile-bg': `var(--flare-color-tile-${toneFor(a)}-background)`, '--flare-action-tile-fg': `var(--flare-color-tile-${toneFor(a)}-foreground)` }">

@@ -2,10 +2,20 @@
 import { nextTick, ref } from "vue";
 import { messageTakesFocus } from "./timelineFocus";
 import type { MessageLike } from "./MessageBubble.vue";
-import { resolveMessageId } from "../../shared/contracts/messageRow";
+import { findMessage, resolveMessageId } from "../../shared/contracts/messageRow";
+import { normalizeToContentElem, pickNestedPayload } from "../../utils/contentElem";
+import { readString } from "../../utils/contentData";
 import { previewTextFromMessageContent } from "../../utils/messagePreview";
 import type { useMessageListIntents } from "./useMessageListIntents";
 import type { useMessageListRows } from "./useMessageListRows";
+
+function quoteId(message: MessageLike): string {
+  if (message.content?.contentType !== "quote") return message.replyTo?.trim() ?? "";
+  const content = normalizeToContentElem(message.content);
+  if (!content) return "";
+  const quote = pickNestedPayload(content, "quote");
+  return readString(Object.keys(quote).length ? quote : content, "quotedMessageId");
+}
 
 export function useMessageListLocate(prior: ReturnType<typeof useMessageListIntents> & ReturnType<typeof useMessageListRows>) {
   const {
@@ -14,6 +24,16 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
     focusedMessageId,
   } = prior;
   const pendingTimers = new Set<number>();
+  // Off-window quotes can still ask the host. A known hidden row must never
+  // become a focus target or have a stale body read aloud when tapped.
+  function quoteLocatable(message: MessageLike): boolean {
+    const id = quoteId(message);
+    if (!id) return false;
+    const source = findMessage(prior.displayMessages.value, id);
+    if (!source) return Boolean(prior.instance?.vnode.props?.onLocateMessage);
+    return !source.isRecalled && source.lifecycle?.mutation !== "recalled"
+      && source.lifecycle?.mutation !== "deleted" && source.content?.contentType !== "placeholder";
+  }
   /**
    * The mark a located row wears (`spec/locate-highlight-vectors.json`): one row at a time, for one
    * window. A second locate inside that window clears the first at once — two marked rows would say
@@ -82,6 +102,7 @@ export function useMessageListLocate(prior: ReturnType<typeof useMessageListInte
     pendingTimers.add(timer);
   }
   return {
+    quoteLocatable,
     pendingTimers,
     LOCATE_HIGHLIGHT_MS,
     locatedEl,

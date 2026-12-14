@@ -54,6 +54,13 @@ import "@flareim/design-vue/style.css";
 
 ## 消息与平台交互
 
+- `FlareMessageList` 显示宿主按当前窗口投影的 `quotePreview`。引用正文使用 `currentContent`，不会把原文摘要当作回复。原文已撤回、已删除或不可见时，宿主传入对应提示，列表禁用该原文的定位。
+- 普通会话打开最新消息时，宿主可给 `FlareMessageList` 传 `followInitialSync`，让列表从空页或仍有 `hasNewer` 缺口的缓存页跟随到最新消息。定位、未读锚点、手动翻页或滚动优先。历史窗口默认保留阅读位置。
+- 读取更早消息时保留 `messages` 并置 `loadingOlder`。超时或失败后关闭加载状态并传入 `olderError`。在 `hasOlder` 且宿主监听 `load-older` 时，列表提供「重试」，等待用户操作再请求。
+- `FlareComposer` 用 `replyId` 区分摘要相同的回复目标。选人或切换回复目标时，光标回到输入框。
+- 在手机布局中，`FlareComposer` 将成员选择器停靠在表情面板的位置。点击或键入 `@` 后可独立搜索成员，关闭时保留已输入的 `@`。宽屏浮层继续支持在正文里输入名字筛选。宿主通过 `mentionCandidates` 提供成员，单聊将 `capabilities.mentions` 设为 `false`。
+- 编辑富文本时，用 `@flareim/design-vue/utils` 的 `flareRichEditSource` 读取原始 Markdown 或 HTML。宿主独立保存草稿，向 `FlareComposer` 传 `editing`、`editId` 和原文。组件全选原文，提交后保留内容。宿主保存成功或用户取消时结束编辑并恢复草稿。
+- 断线时给 `FlareComposer` 和 `FlareComposerMediaPreview` 传 `sendBlocked`。把 `media-panel` 插槽的 `sendBlocked`、`disabledReason` 分别绑定到 `FlareEmojiStickerPicker` 的 `disabled`、`disabledReason`。输入框会解释原因，禁用发图、贴纸和「＋」面板的各项。仍可编辑草稿、插入表情与提及、录音和试听。录音留在面板里，重连后手动发送。
 - `FlareComposer` 拍照成功后通过 `files-drop` 打开宿主的附件确认流程。取消时无事件。权限或能力不可用时发出 `camera-error` 的 `unavailable`，拍摄或读取失败时发出 `failed`。宿主负责提示。
 - `useVoiceRecorder` 在窗口失焦或页面隐藏时暂停录音，回到前台后要手动继续。`FlareMessageList` 内的语音共用播放速度，切换语音时停止上一条。
 - 只有 `cardType` 为 `user` 且有 `id` 的名片才会触发 `cardOpen`。图片预览在原倍率下支持下拉关闭。视频播放失败时可重试，时间线重新向宿主解析地址。
@@ -92,6 +99,13 @@ leaf-selection mode is for grouping-only trees. The host still owns authorizatio
 The package owns rendering, focus, selection affordances, responsive composition, accessibility semantics, theme resolution, and deterministic UI state projection. The host owns application routing, data acquisition, authoritative lifecycle state, permissions, commands, persistence, media transport, and business policy.
 
 General UI and IM UI are logical layers inside one cohesive package. They are not separate placeholder packages and there are no compatibility entry points for the former repository layout.
+
+## 消息链接与插件投票
+
+- 链接卡片核对站点名，富文本核对同一链接的可见文字。文件名和框架名（如 `README.md`、`Node.js`）只有写成完整 URL 时才参与核对。来源不一致时，组件只展示双方主机与端口的提示，不提供可跳转的链接。
+- `FlarePluginView` 和 `FlarePluginPage` 的单选投票在本地暂选。确认后继续执行插件声明的提醒和表单。取消或点回原项不产生请求。日程 `rsvp` 仍为单击回复，多选仍由提交按钮发送。
+- 宿主在消息渲染器上层调用 `provideFlareContentOffline(() => offline.value)`。卡片断线时保留暂选，允许取消，恢复连接后仍需确认。自定义渲染器可用 `useFlareContentOffline()` 读取同一状态。插件页面通过 `offline` 属性传递连接状态。
+- `FlareDangerConfirm` 的 `disabled` 只禁用确认，用户仍能取消和关闭。操作提交中用 `busy` 锁定全部控件。
 
 ## Plugin administration lists
 
@@ -178,7 +192,10 @@ blocks keep natural height. The default `flow` layout preserves cards and chat.
 
 ## Page actions and platform status
 
-- `FlareMomentComposer` with `layout="page"` keeps the visibility action next to Publish. The host supplies the current visibility and responds to `pick-visibility` with its audience picker.
+- Pass the SDK's service projection as the fifth argument to `flareMePage(menu, labels, summaries, locale, projection)`. Share its `services` between `FlareProfilePanel`, `FlareServiceCenter` and `FlareServiceManagement`. The profile emits `all-services` and `manage-services`. The center emits `open` and shows the device permissions row when `permissions` is bound.
+- `FlareServiceManagement` emits `action` with the action name and service ID. The host supplies `busy`, `error` and the resulting projection. Use the arrow buttons or Alt+Up and Alt+Down in a pinned row to move it. Focus follows the row and switches to the opposite arrow at either end.
+- `FlareMomentCard` emits `open` from the body or the time of a photo-only post, and `open-image` from a photo. Bind `share` to put Share first in the options sheet or popover. Set `can-delete` for the author's posts or `can-report` for other posts. The host confirms deletion.
+- `FlareMomentComposer` with `layout="page"` shows a back button, title and Publish. The host supplies the current visibility and responds to `pick-visibility` below the location row with its audience picker.
 - `FlareNotificationDeliverySettings` accepts `status-label` for a platform-specific permission label. The host checks permission and handles changes to delivery preferences.
 
 ## File and image uploads

@@ -46,13 +46,13 @@ const quotedPreview = computed(() =>
 const currentText = computed(() => {
   const direct = readString(payload.value, "currentText", "text", "body");
   if (direct) return direct;
-  const camelCurrentContent = pickNestedPayload(payload.value as ContentElem, "currentContent");
-  const currentContent = camelCurrentContent;
+  const currentContent = pickNestedPayload(payload.value as ContentElem, "currentContent");
   const currentData = pickNestedPayload(currentContent as ContentElem, "data");
   return (
     readString(currentContent, "text", "body") ||
     readString(currentData, "text", "body") ||
-    readString(props.messageExtra, "textPreview", "quotePreview")
+    // The outer preview can contain the original, including when that source was recalled.
+    t("preview.message")
   );
 });
 </script>

@@ -2,9 +2,13 @@
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import type { FlareMentionCandidate } from '../../shared/contracts';
 import FlareAvatar from '../conversation/FlareAvatar.vue';
+import ComposerPickerPanel from "./ComposerPickerPanel.vue";
+import { useFlareNativeBack } from "../../shared/platform/useFlareNativeBack";
 import { useFlareI18n } from "../../shared/i18n/useFlareI18n";
 const props = withDefaults(defineProps<{
   candidates: FlareMentionCandidate[];
+  /** Use the phone composer's dock and its own search instead of a desktop popover. */
+  docked?: boolean;
   /** Inline typed mentions search with the token in the main editor. */
   editorQuery?: string;
   allowEveryone?: boolean;
@@ -19,6 +23,7 @@ const strings = computed(() => ({
   emptyText: props.emptyText ?? t("mentionPicker.empty"),
 }));
 const emit = defineEmits<{ select: [candidate: FlareMentionCandidate]; close: [] }>();
+useFlareNativeBack(() => props.docked, () => emit("close"));
 const query = ref('');
 const list = ref<HTMLElement>();
 const listId = `flare-mention-${useId()}`;
@@ -26,7 +31,7 @@ const results = computed(() => {
   const all: FlareMentionCandidate[] = props.allowEveryone
     ? [{ id: '__all__', name: strings.value.everyoneLabel, isEveryone: true }, ...props.candidates]
     : props.candidates;
-  const q = (props.editorQuery ?? query.value).trim().toLocaleLowerCase();
+  const q = (props.docked ? query.value : props.editorQuery ?? query.value).trim().toLocaleLowerCase();
   return all.filter(c => `${c.name} ${c.detail ?? ''}`.toLocaleLowerCase().includes(q));
 });
 // Combobox: focus stays in the search field; the arrows move the highlighted person and Enter picks
@@ -55,9 +60,18 @@ function onKeydown(event: KeyboardEvent) {
 defineExpose({ onKeydown });
 </script>
 <template>
-  <section class="flare-mention" :aria-label="strings.searchPlaceholder">
+  <ComposerPickerPanel
+    v-model="query"
+    class="flare-mention"
+    :class="{ 'flare-mention--floating': !docked }"
+    :label="docked ? t('composerMention') : strings.searchPlaceholder"
+    :close-label="docked ? t('common.close') : undefined"
+    :search-placeholder="docked ? strings.searchPlaceholder : undefined"
+    :listbox="{ id: listId, activeId, onKeydown }"
+    @close="emit('close')"
+  >
     <input
-      v-if="editorQuery === undefined"
+      v-if="!docked && editorQuery === undefined"
       v-model="query"
       class="flare-mention__search"
       type="search"
@@ -70,7 +84,7 @@ defineExpose({ onKeydown });
       :placeholder="strings.searchPlaceholder"
       @keydown="onKeydown"
     />
-    <div :id="listId" ref="list" class="flare-mention__list" role="listbox" :aria-label="strings.searchPlaceholder">
+    <div :id="listId" ref="list" :class="docked ? 'panel-scroll' : 'flare-mention__list'" role="listbox" :aria-label="strings.searchPlaceholder">
       <div
         v-for="(candidate, index) in results"
         :id="`${listId}-${index}`"
@@ -83,19 +97,24 @@ defineExpose({ onKeydown });
         @mousemove="activeIndex = index"
         @click="emit('select', candidate)"
       >
-        <FlareAvatar :user-id="candidate.id" :display-name="candidate.name" :avatar-url="candidate.avatarUrl" :size="32" />
-        <span class="flare-mention__copy"><strong>{{ candidate.name }}</strong><small v-if="candidate.detail">{{ candidate.detail }}</small></span>
+        <FlareAvatar :user-id="candidate.id" :display-name="candidate.name" :avatar-url="candidate.avatarUrl" :size="docked ? 40 : 32" />
+        <span class="flare-mention__copy">
+          <strong>{{ candidate.name }}</strong>
+          <small v-if="docked && candidate.isEveryone">{{ t("mention.everyoneDetail") }}</small>
+          <small v-else-if="candidate.detail">{{ candidate.detail }}</small>
+        </span>
       </div>
       <p v-if="!results.length" role="status">{{ strings.emptyText }}</p>
     </div>
-  </section>
+  </ComposerPickerPanel>
 </template>
 <style scoped>
-.flare-mention { width: 320px; max-width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--flare-color-border-primary); border-radius: var(--flare-size-radius-card); background: var(--flare-color-bg-primary); color: var(--flare-color-text-primary); }
+.flare-mention--floating { width: 320px; max-width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--flare-color-border-primary); border-radius: var(--flare-size-radius-card); background: var(--flare-color-bg-primary); color: var(--flare-color-text-primary); }
 .flare-mention__search { box-sizing: border-box; width: 100%; min-height: 48px; padding: 12px; border: 0; border-bottom: 1px solid var(--flare-color-border-primary); background: transparent; color: inherit; font: inherit; }
 .flare-mention__list { max-height: 280px; overflow-y: auto; padding: 4px; }
 .flare-mention__person { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: start; font: inherit; cursor: pointer; }
 .flare-mention__person.is-active { background: var(--flare-color-bg-selected); }
+.composer-picker-panel .flare-mention__person { box-sizing: border-box; padding-block: var(--flare-size-spacing-xs); }
 /* 焦点用它本来就有的那条下划线加重表示,不画框。原来是 2px 实色 outline 配 offset -2px,
    等于沿着整条输入框的四边画一个实心紫色矩形 —— 而面板一开就自动聚焦,这个框是常驻的。
    行和按钮继续用那圈 outline:它们是小目标,框得住;一条整宽的文本域框不住。 */

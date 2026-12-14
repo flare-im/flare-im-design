@@ -18,9 +18,11 @@ export function useComposerTools(
     readonly actions?: FlareComposerAttachAction[];
     readonly actionsLoading?: boolean;
     readonly richMode: boolean;
+    readonly editing: boolean;
   },
   t: ReturnType<typeof useFlareI18n>["t"],
   voiceAvailable: ComputedRef<boolean>,
+  disabledReason: ComputedRef<string | undefined>,
 ) {
   // ── Toolbar tools (host availability; omitted shows every tool) ─────────────
   function toolAvailable(tool: FlareComposerToolId): boolean {
@@ -31,7 +33,8 @@ export function useComposerTools(
   const mentionToolAvailable = computed(() => props.capabilities?.mentions !== false && toolAvailable("mention"));
   const voiceToolAvailable = computed(() => voiceAvailable.value && toolAvailable("voice"));
   const imageToolAvailable = computed(() => toolAvailable("image"));
-  const richTextToolAvailable = computed(() => toolAvailable("richText"));
+  // The draft's formatting is independent of the original source being edited.
+  const richTextToolAvailable = computed(() => !props.editing && toolAvailable("richText"));
   const attachmentsToolAvailable = computed(() => toolAvailable("attachments"));
   /** Rich mode is the host's, but a composer without the rich-text tool does not present it. */
   const richActive = computed(() => props.richMode && richTextToolAvailable.value);
@@ -41,13 +44,17 @@ export function useComposerTools(
   const defaultAttachActions: FlareComposerAttachAction[] = FLARE_DEFAULT_COMPOSER_ACTION_IDS.map((id) => ({
     id, icon: FLARE_COMPOSER_ACTION_ICONS[id], kind: "feature",
   }));
-  const moreActions = computed(() =>
-    labelComposerActions<FlareComposerAttachAction>(resolveComposerActions<Component | string>({
+  const moreActions = computed(() => {
+    const actions = labelComposerActions<FlareComposerAttachAction>(resolveComposerActions<Component | string>({
       defaults: defaultAttachActions,
       capabilities: props.capabilities,
       actions: props.actions,
-    }), t).filter((action) => voiceAvailable.value || (action.intent ?? action.id) !== "voice"),
-  );
+    }), t).filter((action) => voiceAvailable.value || (action.intent ?? action.id) !== "voice");
+    const reason = disabledReason.value;
+    return !reason ? actions : actions.map(action => ({
+      ...action, enabled: false, disabledReason: action.disabledReason || reason,
+    }));
+  });
   /** "+" is offered only while it has something to show: an emptied menu closes it and hides the key. */
   const moreAvailable = computed(() => attachmentsToolAvailable.value && (moreActions.value.length > 0 || props.actionsLoading === true));
   return {

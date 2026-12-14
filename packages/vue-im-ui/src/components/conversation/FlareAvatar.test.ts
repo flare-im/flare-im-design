@@ -7,6 +7,15 @@ let wrapper: ReturnType<typeof mount>;
 afterEach(() => { wrapper?.unmount(); });
 
 describe("FlareAvatar", () => {
+  it("falls back to initials on image failure and tries the next URL", async () => {
+    wrapper = mount(FlareAvatar, { props: { displayName: "林夏", avatarUrl: "blob:offline-avatar" } });
+    await wrapper.get("img").trigger("error");
+    expect(wrapper.find("img").exists()).toBe(false);
+    expect(wrapper.get(".im-avatar__fallback").text()).toBe("林");
+    await wrapper.setProps({ avatarUrl: "blob:next-avatar" });
+    expect(wrapper.get("img").attributes("src")).toBe("blob:next-avatar");
+  });
+
   it("renders the presence dot from `presence` with a text label (not colour alone)", () => {
     wrapper = mount(FlareAvatar, { props: { userId: "u1", presence: "away" } });
     const dot = wrapper.find(".im-avatar__status");

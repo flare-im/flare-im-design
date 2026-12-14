@@ -1,9 +1,9 @@
 // FlarePluginView's actions: choices, confirmation, forms and the settle signal; admin layout and row actions.
-import { computed, useSlots, reactive, ref, watch } from "vue";
+import { computed, useSlots, ref, watch } from "vue";
 import FlarePluginForm from "../../form/FlarePluginForm.vue";
 import { flarePluginDrawnInputs, flarePluginFormPlacement, flarePluginTopLevelActions } from "../../../shared/contracts/plugin-experience";
-import { flarePluginChoiceCapped, flarePluginWithinCap } from "../../../shared/contracts/plugin-ui";
-import type { FlarePluginAction, FlarePluginActionPayload, FlarePluginBlock, FlarePluginChoicesBlock, FlarePluginFieldsBlock, FlarePluginFileAction, FlarePluginLocationAction, FlarePluginInput, FlarePluginRow, FlarePluginRowsBlock } from "../../../shared/contracts/plugin-ui";
+import type { FlarePluginAction, FlarePluginActionPayload, FlarePluginBlock, FlarePluginFieldsBlock, FlarePluginFileAction, FlarePluginLocationAction, FlarePluginInput, FlarePluginRow, FlarePluginRowsBlock } from "../../../shared/contracts/plugin-ui";
+import { usePluginChoicesViewModel } from "./usePluginChoicesViewModel";
 import type { PluginViewEmit, PluginViewProps } from "./usePluginView";
 import type { usePluginViewState } from "./usePluginViewState";
 
@@ -42,112 +42,13 @@ export function usePluginViewActions(
     run(action, {});
   }
 
-  // ── choices: drafts (multiple) and the optimistic submit ─────────────────
-  const drafts = reactive(new Map<number, number[]>());
-  const pending = ref<{
-    block: number;
-    actionId: string;
-    selection: number[];
-  } | null>(null);
-  const viewSelection = (block: FlarePluginChoicesBlock) =>
-    block.options.filter((o) => o.selected).map((o) => o.index);
-  const sameSet = (a: ReadonlyArray<number>, b: ReadonlyArray<number>) =>
-    a.length === b.length && [...a].sort().join() === [...b].sort().join();
-  function choicesInteractive(
-    block: FlarePluginChoicesBlock,
-    index: number,
-  ): boolean {
-    return (
-      Boolean(block.action) &&
-      !block.closed &&
-      !locked.value &&
-      pending.value?.block !== index
-    );
-  }
-  function shownSelection(
-    block: FlarePluginChoicesBlock,
-    index: number,
-  ): number[] {
-    if (pending.value?.block === index) return pending.value.selection;
-    if (block.multiple && block.action && !block.closed)
-      return drafts.get(index) ?? viewSelection(block);
-    return viewSelection(block);
-  }
-  function submitEnabled(block: FlarePluginChoicesBlock, index: number): boolean {
-    const draft = drafts.get(index) ?? viewSelection(block);
-    return (
-      draft.length > 0 &&
-      !sameSet(draft, viewSelection(block)) &&
-      flarePluginWithinCap(block, draft)
-    );
-  }
-  /** Options the cap holds back (spec rules.maxSelections): the multiple draft is full and does not hold them. */
-  function cappedOptions(
-    block: FlarePluginChoicesBlock,
-    index: number,
-  ): number[] {
-    if (!block.multiple || pending.value?.block === index) return [];
-    const draft = drafts.get(index) ?? viewSelection(block);
-    return block.options
-      .map((o) => o.index)
-      .filter((option) => flarePluginChoiceCapped(block, draft, option));
-  }
-  function pick(
-    block: FlarePluginChoicesBlock,
-    index: number,
-    option: number,
-  ): void {
-    if (!choicesInteractive(block, index) || !block.action) return;
-    if (block.multiple) {
-      if (cappedOptions(block, index).includes(option)) return;
-      const draft = new Set(drafts.get(index) ?? viewSelection(block));
-      if (draft.has(option)) draft.delete(option);
-      else draft.add(option);
-      drafts.set(
-        index,
-        [...draft].sort((a, b) => a - b),
-      );
-      return;
-    }
-    const current = viewSelection(block);
-    if (current.length === 1 && current[0] === option) return;
-    submitChoices(block, index, [option]);
-  }
-  function submitChoices(
-    block: FlarePluginChoicesBlock,
-    index: number,
-    selection: number[],
-  ): void {
-    const action = block.action;
-    if (!action) return;
-    const sorted = [...selection].sort((a, b) => a - b);
-    run(action, { selection: sorted }, () => {
-      pending.value = { block: index, actionId: action.id, selection: sorted };
-    });
-  }
-  function revert(): void {
-    if (!pending.value) return;
-    drafts.delete(pending.value.block);
-    pending.value = null;
-  }
-  // A new view is the truth; a failure reverts.
-  watch(
-    () => props.view,
-    () => {
-      pending.value = null;
-      drafts.clear();
-    },
-  );
-  watch(
-    () => props.error,
-    (error, before) => {
-      if (error && error !== before) revert();
-    },
-  );
+  const choices = usePluginChoicesViewModel(props, state, run);
+  watch(() => props.error, error => { if (error) choices.revert(); });
 
   // ── actions, confirmation and forms ──────────────────────────────────────
   const confirming = ref<{
     action: FlarePluginAction;
+    choice: boolean;
     proceed: () => void;
   } | null>(null);
   const formAction = ref<FlarePluginAction | null>(null);
@@ -165,6 +66,12 @@ export function usePluginViewActions(
   // snapshots only; the command still sends exactly its declared bound input.
   const formRowContext = ref<FlarePluginFieldsBlock | null>(null);
   const formSubmitted = ref(false);
+  // A draft, final warning or form carrying a selection belongs to the original poll and viewer only.
+  watch([() => props.view, () => props.viewerId], () => {
+    choices.reset();
+    if (confirming.value?.choice) confirming.value = null;
+    if (formCarry.value?.payload.selection) clearForm();
+  });
   const inlineAttempted = ref(false),
     inlineRevision = ref(0);
   const inlineInitialValues = ref<Record<string, unknown>>();
@@ -284,19 +191,21 @@ export function usePluginViewActions(
       send(action.id, payload);
     };
     // R2: on a page a danger action always asks first, declared confirm text or not.
-    if (action.confirm || (rolesLayout.value && action.style === "danger")) confirming.value = { action, proceed };
-    else proceed();
+    if (action.confirm || (rolesLayout.value && action.style === "danger")) {
+      confirming.value = { action, proceed, choice: Boolean(payload.selection) };
+    } else proceed();
   }
   function confirmed(): void {
     const next = confirming.value;
+    if (locked.value || next?.action.disabledReason || (next?.choice && !instance?.vnode.props?.onAction)) return;
     confirming.value = null;
     next?.proceed();
   }
   function submitForm(values: Record<string, unknown>): void {
     const action = formAction.value;
-    if (!action || locked.value) return;
-    formSubmitted.value = true;
     const carry = formCarry.value;
+    if (!action || locked.value || action.disabledReason || (carry?.payload.selection && !instance?.vnode.props?.onAction)) return;
+    formSubmitted.value = true;
     dispatchForm(action, carry?.payload ?? {}, values, carry?.before);
   }
   function dispatchForm(
@@ -323,7 +232,9 @@ export function usePluginViewActions(
     dispatchForm(action, action.values ? { input: action.values } : {}, values);
   }
   function closeForm(): void {
-    if (formBusy.value) return;
+    if (!formBusy.value) clearForm();
+  }
+  function clearForm(): void {
     formAction.value = null;
     formCarry.value = null;
     formRowContext.value = null;
@@ -351,22 +262,14 @@ export function usePluginViewActions(
         );
       }
     }
-    if (
-      failed &&
-      pending.value &&
-      (!actionId || pending.value.actionId === actionId)
-    )
-      revert();
+    if (failed) choices.revert(actionId);
     if (
       formAction.value &&
       formSubmitted.value &&
       !failed &&
       (!actionId || formAction.value.id === actionId)
     ) {
-      formAction.value = null;
-      formCarry.value = null;
-      formRowContext.value = null;
-      formSubmitted.value = false;
+      clearForm();
     }
   }
   // The explicit signal: every change of the token settles (a same-frame busyActionId never shows a change).
@@ -497,17 +400,7 @@ export function usePluginViewActions(
     runMenu,
     runAction,
     runOwned,
-    drafts,
-    pending,
-    viewSelection,
-    sameSet,
-    choicesInteractive,
-    shownSelection,
-    submitEnabled,
-    cappedOptions,
-    pick,
-    submitChoices,
-    revert,
+    choices,
     confirming,
     formAction,
     inlineForm,

@@ -17,7 +17,7 @@ const props = defineProps<{
   holdToTalk?: boolean;
   /** A send is in flight; every control freezes until it settles. */
   submitting?: boolean;
-  /** Sending is blocked by the host (offline, read-only) even though a clip exists. */
+  /** Offline. The person can still record, pause and play the local clip. */
   sendBlocked?: boolean;
   sendLabel: string;
 }>();
@@ -96,9 +96,14 @@ onBeforeUnmount(pausePlayback);
 const shown = computed(() => formatVoiceDuration(elapsedMs.value));
 const keyboardLabel = computed(() => hasSession.value || preview.value || requestPending.value
   ? t('composer.returnKeyboard') : t('composer.returnKeyboardIdle'));
-const unavailable = computed(() => props.sendBlocked || props.submitting || requestPending.value);
+const unavailable = computed(() => props.submitting || requestPending.value);
+const offlineHint = computed(() => props.sendBlocked ? t("composer.voiceOfflineHint") : undefined);
 function startHold(): void { holding.value = true; emit("start"); }
-function cancelHold(): void { holding.value = false; emit("discard"); }
+function cancelHold(): void {
+  holding.value = false;
+  // An automatic pause (disconnect or duration limit) unmounts the hold button.
+  if (!paused.value) emit("discard");
+}
 function finishHold(): void {
   holding.value = false;
   // Releasing during the permission prompt invalidates that capture request.
@@ -120,7 +125,7 @@ function finishHold(): void {
     <template v-else-if="!paused">
       <FlareVoiceHoldButton v-if="holdToTalk && (!recording || holding)" class="voice-record"
         :label="t('composer.holdToRecord')" :recording-label="t('composer.releaseToReview')"
-        :disabled="sendBlocked || submitting" :busy="requestPending" slide-to-cancel
+        :disabled="submitting" :busy="requestPending" slide-to-cancel
         @start="startHold" @end="finishHold" @cancel="cancelHold">
         <template #trailing><time v-if="recording">{{ shown }}</time></template>
       </FlareVoiceHoldButton>
@@ -145,12 +150,13 @@ function finishHold(): void {
       </div>
       <div class="voice-review-actions">
         <FlareIconButton size="md" :icon="flareIcons.delete" :disabled="submitting" :title="t('composer.discardRecording')" :ariaLabel="t('composer.discardRecording')" @click="askDiscard" />
-        <FlareIconButton v-if="hasSession" size="md" :icon="flareIcons.mic" :disabled="sendBlocked || submitting || atLimit" :title="t('composer.resumeRecording')" :ariaLabel="t('composer.resumeRecording')" @click="emit('resume')" />
-        <FlareIconButton size="md" variant="solid" :icon="flareIcons.send" :disabled="!preview || sendBlocked || submitting || tooShort" :aria-busy="submitting" :title="sendLabel" :ariaLabel="sendLabel" @click="emit('send')" />
+        <FlareIconButton v-if="hasSession" size="md" :icon="flareIcons.mic" :disabled="submitting || atLimit" :title="t('composer.resumeRecording')" :ariaLabel="t('composer.resumeRecording')" @click="emit('resume')" />
+        <FlareIconButton size="md" variant="solid" :icon="flareIcons.send" :disabled="!preview || sendBlocked || submitting || tooShort" :aria-busy="submitting" :title="offlineHint || sendLabel" :ariaLabel="sendLabel" :aria-description="offlineHint" @click="emit('send')" />
       </div>
     </template>
     <audio v-if="previewUrl" ref="audio" :src="previewUrl" @timeupdate="playbackMs = (audio?.currentTime ?? 0) * 1000" @ended="playing = false" @pause="playing = false" />
   </section>
+  <p v-if="offlineHint" role="status" class="voice-offline">{{ offlineHint }}</p>
 </template>
 
 <style scoped>
@@ -170,6 +176,13 @@ function finishHold(): void {
 .voice-seek { width: 100%; min-width: 0; min-height: var(--flare-size-layout-touch-target); margin: 0; height: var(--flare-size-layout-touch-target); box-sizing: border-box; padding: 0; cursor: pointer; }
 .voice-review-actions { display: flex; align-items: center; gap: var(--voice-control-gap); }
 .voice-limit { flex: none; color: var(--flare-color-text-tertiary); font-size: var(--flare-size-font-size-xs); white-space: nowrap; }
+.voice-offline {
+  margin: 0;
+  padding-block-end: var(--flare-size-spacing-xs);
+  color: var(--flare-color-warning-text);
+  text-align: center;
+  font-size: var(--flare-size-font-size-sm);
+}
 .voice-discard-confirm { display: flex; flex: 1; align-items: center; min-width: 0; gap: var(--flare-size-spacing-xs); }
 .voice-discard-question { flex: 1; min-width: 0; color: var(--flare-color-text-primary); font-size: var(--flare-size-font-size-md); }
 .voice-recording-dot { width: var(--flare-size-spacing-xs); height: var(--flare-size-spacing-xs); border-radius: var(--flare-size-radius-full); background: var(--flare-color-error); animation: voice-record-pulse 1s ease-in-out infinite alternate; }

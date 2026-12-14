@@ -40,7 +40,8 @@ export function useComposerKeyboard(
   function submit(): void {
     if (!useRichEditor.value) {
       const node = textarea();
-      if (node && node.value !== value.value) {
+      // Textareas display CRLF as LF. An untouched source keeps its original line endings.
+      if (node && node.value !== (props.editing ? value.value.replace(/\r\n?/g, "\n") : value.value)) {
         value.value = props.maxLength ? node.value.slice(0, props.maxLength) : node.value;
       }
     }
@@ -51,9 +52,10 @@ export function useComposerKeyboard(
     closeMention();
     setActivePanel(null);
     context.onSend(submittedText);
-    value.value = "";
-    if (!useRichEditor.value) {
-      plainInputResetKey.value += 1;
+    // The host ends an edit only after acceptance, keeping a rejected save available for retry.
+    if (!props.editing) {
+      value.value = "";
+      if (!useRichEditor.value) plainInputResetKey.value += 1;
     }
     if (!keepKeyboardClosed) focusInput();
   }

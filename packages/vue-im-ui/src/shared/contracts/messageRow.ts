@@ -32,6 +32,8 @@ export type MessageLike = {
   replyTo?: string;
   textPreview?: string;
   quotePreview?: string;
+  /** Display name of the visible source of a plain reply. Never an account identifier. */
+  quoteSenderName?: string;
   /** Pinned in the conversation; the bubble shows the pin marker and the menu offers unpin. */
   pinned?: boolean;
   /** Host string metadata the content renderers may read (e.g. `ephemeralState`). */

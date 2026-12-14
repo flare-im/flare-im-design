@@ -8,12 +8,27 @@ import { flareIcons } from "../../../shared/icons";
 import type { FlareIconName } from "../../../shared/icons";
 import { useFlarePluginWarnScope } from "./warnScope";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
-import { useFlareContentSelection, useFlareMessageQuote } from "../../../shared/message-renderers";
+import { useFlareContentOffline, useFlareContentSelection, useFlareMessageQuote } from "../../../shared/message-renderers";
 import { flareServerNowMs } from "../../../shared/server-clock";
 import type { FlareActionItem } from "../../../shared/contracts/action-menu";
 import { flarePluginFallbackName, flarePluginFlatBlocks, flarePluginFormatText, flarePluginInlineFormAction, flarePluginReasonLine, flarePluginShowsDetailKey, flarePluginUnavailableKey } from "../../../shared/contracts/plugin-ui";
 import type { FlarePluginAction, FlarePluginBannerBlock, FlarePluginBlock, FlarePluginField, FlarePluginFieldsBlock, FlarePluginFormat, FlarePluginHeroBlock, FlarePluginQrBlock, FlarePluginSectionBlock, FlarePluginStatsBlock, FlarePluginProtectedItem, FlarePluginProtectedMediaBlock, FlarePluginRowsBlock, FlarePluginStrings, FlarePluginUser } from "../../../shared/contracts/plugin-ui";
 import type { PluginViewEmit, PluginViewProps } from "./usePluginView";
+
+/** Local cancellation stays available offline. A submitted action or a read-only host blocks all interaction. */
+function usePluginInteractionState(props: PluginViewProps) {
+  const selecting = useFlareContentSelection();
+  const contentOffline = useFlareContentOffline();
+  const offline = computed(() => props.offline || (!props.embedded && contentOffline()));
+  const inlinePending = ref(false);
+  const hostBusy = computed(() =>
+    props.busy || Boolean(props.busyActionId) || selecting() ||
+    !props.view.available || props.view.unavailableReason === "unbound_copy",
+  );
+  const hostLocked = computed(() => hostBusy.value || offline.value);
+  const locked = computed(() => hostLocked.value || inlinePending.value);
+  return { selecting, offline, hostBusy, inlinePending, hostLocked, locked };
+}
 
 export function usePluginViewState(props: PluginViewProps, emit: PluginViewEmit) {
   const { t } = useFlareI18nOptional();
@@ -118,18 +133,8 @@ export function usePluginViewState(props: PluginViewProps, emit: PluginViewEmit)
       props.view.available &&
       SPECIAL_RENDERERS.has(props.view.presentation?.renderer ?? ""),
   );
-  const selecting = useFlareContentSelection();
-  const inlinePending = ref(false);
-  const hostLocked = computed(
-    () =>
-      props.busy ||
-      props.offline ||
-      Boolean(props.busyActionId) ||
-      selecting() ||
-      !props.view.available ||
-      props.view.unavailableReason === "unbound_copy",
-  );
-  const locked = computed(() => hostLocked.value || inlinePending.value);
+  const interaction = usePluginInteractionState(props);
+  const { locked, offline } = interaction;
   // The reason line (spec rules.unavailableReason): the reason's copy, led by the envelope's displayName.
   const reasonLine = computed(() => {
     const reason = props.view.unavailableReason;
@@ -255,7 +260,7 @@ export function usePluginViewState(props: PluginViewProps, emit: PluginViewEmit)
   const createAction = computed(() => (rolesLayout.value ? flarePluginTopLevelActions(props.view, true).find((action) => flarePluginActionRole(action) === "primary") : undefined));
   /** R8 offline: the line under the first primary key group. */
   const offlineCaption = computed(() => {
-    if (!props.offline || !places.value) return undefined;
+    if (!offline.value || !places.value) return undefined;
     const all = places.value;
     return all.quick.length ? "quick" : all.bar.length ? "bar" : all.footer.length ? "footer" : all.commands.length ? "commands" : undefined;
   });
@@ -434,10 +439,7 @@ export function usePluginViewState(props: PluginViewProps, emit: PluginViewEmit)
     quoteShown,
     SPECIAL_RENDERERS,
     specialPresentation,
-    selecting,
-    inlinePending,
-    hostLocked,
-    locked,
+    ...interaction,
     reasonLine,
     menuActions,
     menuSource,

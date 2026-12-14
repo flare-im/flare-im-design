@@ -3,8 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { TIMELINE_FOCUS_KEYS } from "./timelineFocus";
 import type { MessageLike } from "./MessageBubble.vue";
 import { findMessage, resolveMessageId } from "../../shared/contracts/messageRow";
-import { countAppendedItems, countPrependedItems, normalizeToContentElem, pickNestedPayload, readString, restorePrependScrollTop } from "../../utils";
-import type { ScrollAnchorSnapshot } from "../../utils";
+import { countAppendedItems, countPrependedItems } from "../../utils";
+import { escapeSelectorValue, useMessageListAnchor } from "./useMessageListAnchor";
 import { FLARE_MESSAGE_LIST_BOTTOM_WITHIN_PX, FlareMessageListBottomReport, flareMessageListLatestEntry, flareMessageListFillsViewport, flareMessageListRequests, flareMessageListWindowReplaced } from "./messageListPaging";
 import type { MessageListEmit, MessageListProps } from "./useMessageList";
 import type { useMessageListIntents } from "./useMessageListIntents";
@@ -17,7 +17,6 @@ const HISTORY_START_HINT_MS = 2400;
 
 export function useMessageListScroll(props: MessageListProps, emit: MessageListEmit, prior: ReturnType<typeof useMessageListIntents> & ReturnType<typeof useMessageListRows> & ReturnType<typeof useMessageListLocate>) {
   const {
-    instance,
     listens,
     olderEnd,
     newerEnd,
@@ -55,14 +54,18 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
    */
   let rowsDetached = false;
   let tailDetached = false;
+  // A latest open can deliver an empty window or cached rows before its first complete page.
+  // Once a reader takes over, later hasNewer transitions are ordinary paging.
+  const initialSyncPending = () => Boolean(props.followInitialSync && !props.unreadFromId &&
+    (props.hasNewer || !displayMessages.value.length));
+  let awaitingInitialLatest = initialSyncPending();
   /** The rows the tail watcher last saw, to tell a newer page from a message that arrived. */
   let tailSeenMessages: readonly MessageLike[] = [];
   let listResizeObserver: ResizeObserver | null = null;
   let footerResizeObserver: ResizeObserver | null = null;
-  type ReadingAnchor = ScrollAnchorSnapshot & { messageId?: string; offset?: number; generation: number };
-  let anchorGeneration = 0;
-  let pendingPrependAnchor: ReadingAnchor | null = null;
-  let preservingPrependAnchor = false;
+  const anchor = useMessageListAnchor({
+    getScrollContainer, enterBrowseMode, updateShortTimelineSpacer, syncAtBottomState, scheduleTimer,
+  });
   let bottomScrollGeneration = 0;
   /**
    * The window was replaced and the reader has not moved since: the list asks for no page by itself. The scroll the
@@ -326,7 +329,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     }
     // Pages are asked for within the shared distance of either edge (spec/message-list-paging-vectors.json), once the
     // reader has moved a replaced window.
-    if (requestsHeld) return;
+    if (requestsHeld || awaitingInitialLatest) return;
     const wanted = flareMessageListRequests(
       { fromTop: root.scrollTop, fromBottom: Math.max(0, root.scrollHeight - root.scrollTop - root.clientHeight) },
       olderEnd.value,
@@ -338,29 +341,26 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
 
   function requestOlder(retry = false): void {
     if (loadOlderRequested || props.loadingOlder || !props.hasOlder || (!retry && props.olderError)) return;
+    if (retry) awaitingInitialLatest = false;
     loadOlderRequested = true;
-    capturePrependAnchor();
+    if (!awaitingInitialLatest) anchor.capture(locatedRowId);
     emit("load-older");
   }
 
   /** Rows read in below the window grow under the reader, so nothing has to be anchored first. */
   function requestNewer(retry = false): void {
     if (loadNewerRequested || props.loadingNewer || !props.hasNewer || (!retry && props.newerError)) return;
+    if (retry) awaitingInitialLatest = false;
     loadNewerRequested = true;
     emit("load-newer");
   }
 
-  function cancelAnchorRestore(): void {
-    anchorGeneration += 1;
-    pendingPrependAnchor = null;
-    preservingPrependAnchor = false;
-  }
-
   /** The reader moves the list (wheel, touch, pointer, key): their place is theirs again, and so is paging. */
   function onReaderMoves(): void {
+    awaitingInitialLatest = false;
     requestsHeld = false;
     locatedRowId = null;
-    cancelAnchorRestore();
+    anchor.cancel();
     tellBottom(bottomReport.readerMoved());
   }
 
@@ -374,79 +374,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     // The newest row of a window the host replaced is not, even when it is theirs.
     if (shouldAutoScrollForBatch(batch)) tellBottom(bottomReport.wentToLatest());
     return followTail.value || isAtBottom.value || shouldAutoScrollForBatch(batch);
-  }
-
-  function capturePrependAnchor(root?: HTMLElement | null): void {
-    const el = root ?? getScrollContainer();
-    if (!el) return;
-    enterBrowseMode();
-    const bounds = el.getBoundingClientRect();
-    // Under a locate the located row is the anchor, at the place the locate puts it (the middle), even while the scroll
-    // that takes it there is still running: the row on screen at this instant is only on the way.
-    const located = locatedRowId
-      ? el.querySelector<HTMLElement>(`[data-message-id="${escapeSelectorValue(locatedRowId)}"]`)
-      : null;
-    if (located) {
-      pendingPrependAnchor = {
-        messageId: locatedRowId!,
-        offset: (el.clientHeight - located.getBoundingClientRect().height) / 2,
-        generation: ++anchorGeneration,
-        scrollTop: el.scrollTop,
-        scrollHeight: el.scrollHeight,
-      };
-      return;
-    }
-    const row = Array.from(el.querySelectorAll<HTMLElement>('[data-message-id]'))
-      .find(row => row.getBoundingClientRect().bottom > bounds.top && row.getBoundingClientRect().top < bounds.bottom);
-    pendingPrependAnchor = {
-      messageId: row?.dataset.messageId,
-      offset: row ? row.getBoundingClientRect().top - bounds.top : undefined,
-      generation: ++anchorGeneration,
-      scrollTop: el.scrollTop,
-      scrollHeight: el.scrollHeight,
-    };
-  }
-
-  function restorePrependAnchorPosition(snapshot: ReadingAnchor): void {
-    if (snapshot.generation !== anchorGeneration) return;
-    const root = getScrollContainer();
-    if (!root) return;
-    const row = snapshot.messageId ? root.querySelector<HTMLElement>(`[data-message-id="${escapeSelectorValue(snapshot.messageId)}"]`) : null;
-    root.scrollTop = row && snapshot.offset !== undefined
-      ? root.scrollTop + row.getBoundingClientRect().top - root.getBoundingClientRect().top - snapshot.offset
-      : restorePrependScrollTop(snapshot, root.scrollHeight);
-    syncAtBottomState(root);
-  }
-
-  async function preservePrependAnchor(): Promise<void> {
-    const snapshot = pendingPrependAnchor;
-    pendingPrependAnchor = null;
-    if (!snapshot) return;
-    preservingPrependAnchor = true;
-    await nextTick();
-    await nextTick();
-    updateShortTimelineSpacer();
-    restorePrependAnchorPosition(snapshot);
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => {
-        updateShortTimelineSpacer();
-        restorePrependAnchorPosition(snapshot);
-        requestAnimationFrame(() => {
-          updateShortTimelineSpacer();
-          restorePrependAnchorPosition(snapshot);
-          resolve();
-        });
-      });
-    });
-    scheduleTimer(() => {
-      updateShortTimelineSpacer();
-      restorePrependAnchorPosition(snapshot);
-    }, 90);
-    scheduleTimer(() => {
-      updateShortTimelineSpacer();
-      restorePrependAnchorPosition(snapshot);
-      preservingPrependAnchor = false;
-    }, 260);
   }
 
   function countAppendedMessages(
@@ -523,11 +450,6 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     if (root) measureBottom(root);
   }
 
-  function escapeSelectorValue(value: string): string {
-    if (typeof CSS !== "undefined" && CSS.escape) return CSS.escape(value);
-    return value.replace(/["\\]/g, "\\$&");
-  }
-
   /**
    * A tap on a quote. The list shows the message itself when it is drawing it — the same jump a host
    * would ask for — and only asks the host (`locate-message`) for one it does not have, which is the
@@ -536,26 +458,8 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   function onLocateMessage(messageId: string): void {
     const id = String(messageId ?? "").trim();
     if (!id) return;
-    if (locatableRow(id)) void scrollToMessage(id);
+    if (findMessage(displayMessages.value, id)) void scrollToMessage(id);
     else emit("locate-message", id);
-  }
-
-  /**
-   * Will tapping this message's quote do anything? Either the list is drawing the quoted message, or
-   * the host listens for the ones it is not. A quote that can reach neither is text, not a control.
-   */
-  function quoteLocatable(message: MessageLike): boolean {
-    // Read as QuoteView reads it: Core's content envelope (`data`), a nested `quote` or a flat one.
-    const content = normalizeToContentElem(message.content);
-    const quote = content ? pickNestedPayload(content, "quote") : {};
-    const quoted = readString(Object.keys(quote).length ? quote : content ?? {}, "quotedMessageId").trim();
-    if (!quoted) return false;
-    return locatableRow(quoted) || Boolean(instance?.vnode.props?.onLocateMessage);
-  }
-
-  /** Is `id` a row this list is drawing (by the row's own id or the core's id for it)? */
-  function locatableRow(id: string): boolean {
-    return Boolean(findMessage(displayMessages.value, id));
   }
 
   async function scrollToMessage(
@@ -564,6 +468,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   ): Promise<boolean> {
     const askedId = String(targetMessageId ?? "").trim();
     if (!askedId) return false;
+    awaitingInitialLatest = false;
     // A locate intent may name the row's own id or the core's id for it (a quote carries the latter),
     // so the row is found by either and then addressed by the id it is drawn with.
     const message = findMessage(displayMessages.value, askedId);
@@ -574,7 +479,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     enterBrowseMode();
     // And it takes the reading position (`locateAfterReplace`): a restore anchored before it would pull the reader back
     // to rows they have left, so it is cancelled, and until the reader moves the located row is what the list keeps.
-    cancelAnchorRestore();
+    anchor.cancel();
     locatedRowId = targetId;
     tellBottom(bottomReport.located());
     await nextTick();
@@ -623,15 +528,9 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       return;
     }
     if (prepended > 0) {
-      const hasPrependAnchor = Boolean(pendingPrependAnchor);
-      await preservePrependAnchor();
-      if (!hasPrependAnchor && (followTail.value || isAtBottom.value)) {
-        await scrollToBottom();
-        return;
-      }
-      if (appended > 0) {
-        syncAtBottomState(getScrollContainer() ?? null);
-      }
+      if (!anchor.pending && followTail.value) return scrollToBottom();
+      await anchor.restore();
+      if (appended > 0) syncAtBottomState();
       return;
     }
 
@@ -652,7 +551,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     async (conversationId, previousConversationId) => {
       if (conversationId === previousConversationId) return;
       bottomForConversation();
-      cancelAnchorRestore();
+      anchor.cancel();
       locatedRowId = null;
       loadOlderRequested = false;
       loadNewerRequested = false;
@@ -687,11 +586,14 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     { flush: "sync" },
   );
   watch(
-    () => [displayMessages.value, Boolean(props.hasNewer), props.windowId] as const,
+    () => [displayMessages.value, Boolean(props.hasNewer), props.windowId,
+      props.conversationId, props.followInitialSync, props.unreadFromId] as const,
     async ([next, hasNewer, windowId], previousState) => {
       const [prev, , previousWindowId] = previousState ?? [[], false, undefined];
       const previous = prev ?? [];
       const anotherConversation = bottomForConversation();
+      if (anotherConversation) awaitingInitialLatest = initialSyncPending();
+      else if (!props.followInitialSync || props.unreadFromId || previousWindowId !== windowId) awaitingInitialLatest = false;
       if (flareMessageListWindowReplaced(previous.map(timelineKey), next.map(timelineKey), {
         jumpRequested: jumpToLatestRequested, hasNewer, previousWindowId, windowId,
       })) {
@@ -704,7 +606,8 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
           tellBottom(jumpToLatestRequested && !hasNewer ? bottomReport.jumpedToLatest() : bottomReport.replaced());
         }
         jumpToLatestRequested = false;
-        cancelAnchorRestore();
+        awaitingInitialLatest &&= initialSyncPending();
+        anchor.cancel();
         locatedRowId = null;
         requestsHeld = true;
         loadOlderRequested = false;
@@ -719,11 +622,19 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
         return;
       }
       if (next === previous) return;
-      const newerPage = isNewerPage(previous, next, rowsDetached);
-      rowsDetached = hasNewer;
-      if (countPrependedMessages(previous, next) > 0 && !pendingPrependAnchor) capturePrependAnchor();
       if (timelineKeyOrEmpty(previous[0]) !== timelineKeyOrEmpty(next[0])) loadOlderRequested = false;
       if (timelineKeyOrEmpty(previous[previous.length - 1]) !== timelineKeyOrEmpty(next[next.length - 1])) loadNewerRequested = false;
+      if (awaitingInitialLatest) {
+        awaitingInitialLatest = initialSyncPending();
+        rowsDetached = hasNewer;
+        await scrollToBottom();
+        return;
+      }
+      const newerPage = isNewerPage(previous, next, rowsDetached);
+      // A sync can grow both ends of the local page. Only anchor the old rows for a reader browsing history.
+      const following = followTail.value && isAtBottom.value && !rowsDetached && !requestsHeld && !locatedRowId;
+      rowsDetached = hasNewer;
+      if (!following && !anchor.pending && countPrependedMessages(previous, next) > 0) anchor.capture(locatedRowId);
       await nextTick();
       updateShortTimelineSpacer();
       if (previous.length === 0 && next.length > 0) {
@@ -808,7 +719,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
         updateShortTimelineSpacer();
         // Keep the reading position through layout changes, including composer expansion.
         // Only a reader already following the end needs the bottom to move with the viewport.
-        if (preservingPrependAnchor || locatedRowId) return;
+        if (anchor.restoring || locatedRowId) return;
         if (followTail.value || isAtBottom.value) {
           void scrollToBottom();
         }
@@ -816,7 +727,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
       listResizeObserver.observe(root);
       // A footer (typing row) that appears or grows keeps a reader at the latest message.
       footerResizeObserver = new ResizeObserver(() => {
-        if (!preservingPrependAnchor && !locatedRowId && (followTail.value || isAtBottom.value)) void scrollToBottom();
+        if (!anchor.restoring && !locatedRowId && (followTail.value || isAtBottom.value)) void scrollToBottom();
       });
       if (footerRef.value) footerResizeObserver.observe(footerRef.value);
     }
@@ -827,7 +738,7 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
   });
 
   onBeforeUnmount(() => {
-    cancelAnchorRestore();
+    anchor.cancel();
     cancelPendingBottomScroll();
     listResizeObserver?.disconnect();
     listResizeObserver = null;
@@ -843,74 +754,17 @@ export function useMessageListScroll(props: MessageListProps, emit: MessageListE
     footerRef,
     isAtBottom,
     followTail,
-    historyStartHintVisible,
-    historyStartHintTimer,
-    historyStartHintShown,
-    anchorTailId,
-    loadOlderRequested,
-    loadNewerRequested,
-    jumpToLatestRequested,
-    rowsDetached,
-    tailDetached,
-    tailSeenMessages,
-    listResizeObserver,
-    footerResizeObserver,
-    anchorGeneration,
-    pendingPrependAnchor,
-    preservingPrependAnchor,
-    bottomScrollGeneration,
-    requestsHeld,
-    locatedRowId,
-    bottomReport,
-    bottomConversationId,
-    READER_SCROLL_KEYS,
     onTimelineKeydown,
     freshIds,
-    getScrollContainer,
-    updateVirtualViewport,
-    updateShortTimelineSpacer,
-    scheduleShortTimelineMeasure,
-    forceScrollContainerToBottom,
-    isNearBottom,
-    clearBrowseAnchor,
-    cancelPendingBottomScroll,
-    enableTailFollow,
-    captureBrowseAnchor,
-    enterBrowseMode,
-    pendingBelowCount,
     latestEntry,
     onLatestEntry,
-    requestJumpToLatest,
     showHistoryStartHint,
-    syncAtBottomState,
-    tellBottom,
-    measureBottom,
-    fillAskedFor,
-    fillViewport,
-    bottomForConversation,
-    hideHistoryStartHint,
-    revealHistoryStartHint,
     onScroll,
     requestOlder,
     requestNewer,
-    cancelAnchorRestore,
     onReaderMoves,
-    shouldAutoScrollForBatch,
-    shouldFollowAppendedBatch,
-    capturePrependAnchor,
-    restorePrependAnchorPosition,
-    preservePrependAnchor,
-    countAppendedMessages,
-    countPrependedMessages,
-    isNewerPage,
-    messageTailSignature,
     scrollToBottom,
-    escapeSelectorValue,
     onLocateMessage,
-    quoteLocatable,
-    locatableRow,
     scrollToMessage,
-    handleMessagesGrowth,
-    timelineKeyOrEmpty,
   };
 }

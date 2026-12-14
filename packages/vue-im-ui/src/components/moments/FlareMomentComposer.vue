@@ -94,12 +94,12 @@ const canPost = computed(() => text.value.trim().length > 0 || props.images.leng
 <template>
   <div class="flare-moment-composer" :class="{ 'is-page': layout === 'page' }" :aria-busy="busy">
     <header class="flare-moment-composer__head" data-flare-overlay-chrome>
-      <FlareButton size="sm" variant="ghost" class="flare-moment-composer__cancel" :label="t('moment.cancel')" :disabled="busy" @click="emit('cancel')" />
-      <button v-if="layout === 'page'" type="button" class="flare-moment-composer__audience" :disabled="busy" @click="emit('pickVisibility')">
-        <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="EarthOutline" />
-        <span>{{ visibility || t("moment.whoCanSee") }}</span>
-      </button>
-      <FlareButton size="sm" class="flare-moment-composer__post" :label="t('moment.post')" :loading="busy" :disabled="!canPost || busy" @click="requestSubmit" />
+      <template v-if="layout === 'page'">
+        <FlareIconButton :icon="flareIcons.back" :ariaLabel="t('common.back')" :disabled="busy" @click="emit('cancel')" />
+        <h2 class="flare-moment-composer__title">{{ t("moment.publishTitle") }}</h2>
+      </template>
+      <FlareButton v-else size="sm" variant="ghost" :label="t('moment.cancel')" :disabled="busy" @click="emit('cancel')" />
+      <FlareButton size="sm" :appearance="layout === 'page' ? 'text' : 'default'" class="flare-moment-composer__post" :label="t('moment.post')" :loading="busy" :disabled="!canPost || busy" @click="requestSubmit" />
     </header>
 
     <div v-if="submitError && !busy" class="flare-moment-composer__error">
@@ -110,8 +110,8 @@ const canPost = computed(() => text.value.trim().length > 0 || props.images.leng
       ref="input"
       v-model="text"
       class="flare-moment-composer__text"
-      :placeholder="t('moment.placeholder')"
-      :aria-label="t('moment.placeholder')"
+      :placeholder="t(layout === 'page' ? 'moment.publishPlaceholder' : 'moment.placeholder')"
+      :aria-label="t('moment.contentLabel')"
       :disabled="busy"
       rows="3"
     />
@@ -151,7 +151,7 @@ const canPost = computed(() => text.value.trim().length > 0 || props.images.leng
         <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="LocationOutline" />
         <span>{{ location || t("moment.addLocation") }}</span>
       </button>
-      <button v-if="layout !== 'page'" type="button" class="flare-moment-composer__row" :disabled="busy" @click="emit('pickVisibility')">
+      <button type="button" class="flare-moment-composer__row" :disabled="busy" @click="emit('pickVisibility')">
         <n-icon aria-hidden="true" size="var(--flare-size-icon-size-md)" :component="EarthOutline" />
         <span>{{ visibility || t("moment.whoCanSee") }}</span>
       </button>
@@ -177,27 +177,13 @@ const canPost = computed(() => text.value.trim().length > 0 || props.images.leng
   padding: var(--flare-size-spacing-sm) var(--flare-size-spacing-2md);
   border-bottom: 1px solid var(--flare-color-border-primary);
 }
-.flare-moment-composer__audience {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--flare-size-spacing-2xs);
-  min-width: 0;
-  min-height: var(--flare-size-layout-touch-target-min);
-  padding: 0 var(--flare-size-spacing-sm);
-  border: 0;
-  border-radius: var(--flare-size-radius-md);
-  background: var(--flare-color-bg-secondary);
-  color: var(--flare-color-text-secondary);
-  font: inherit;
-  font-size: var(--flare-size-font-size-sm);
-  cursor: pointer;
+.flare-moment-composer__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--flare-size-font-size-2xl);
+  font-weight: var(--flare-size-font-weight-semibold);
+  color: var(--flare-color-text-primary);
 }
-.flare-moment-composer__audience > :first-child { flex: none; }
-.flare-moment-composer__audience > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flare-moment-composer__audience:focus-visible { outline: 2px solid var(--flare-color-border-selected); }
-/* 同 FlareMentionPicker:一条整宽的写作区,框不住 —— 2px 实色 outline 在它四周画出的是一个
-   巨大的紫色矩形。改成底边加重,仍然是同一个实色 token(对比度达标),但不是一个框。
-   小尺寸的输入(如 FlareEmojiPicker 的搜索)保留那圈 outline:那里框得住。 */
 .flare-moment-composer__text:focus-visible {
   outline: none;
   box-shadow: inset 0 -2px 0 var(--flare-color-border-selected);
@@ -303,6 +289,16 @@ const canPost = computed(() => text.value.trim().length > 0 || props.images.leng
   z-index: 1;
   flex: none;
   background: var(--flare-color-bg-primary);
+}
+.is-page .flare-moment-composer__text {
+  width: auto;
+  margin: var(--flare-size-spacing-xl) var(--flare-size-layout-control-pad-xmd) var(--flare-size-spacing-sm);
+  background: var(--flare-color-bg-secondary);
+  border-radius: var(--flare-size-radius-lg);
+}
+.is-page .flare-moment-composer__text:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--flare-color-border-selected);
 }
 .is-page .flare-moment-composer__grid,
 .is-page .flare-moment-composer__rows { flex: none; }

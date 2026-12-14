@@ -47,6 +47,7 @@ type ViewVector = {
 type Step = {
   tap?: number;
   toggle?: number;
+  cancel?: boolean;
   submit?: boolean;
   host?: { busyActionId?: string | null; error?: string; view?: string; settleToken?: number };
   emit?: { actionId: string; payload: FlarePluginActionPayload };
@@ -414,6 +415,11 @@ describe("FlarePluginView v2 (spec/plugin-view-vectors.json)", () => {
     const { wrapper, state, actions } = render({ view: viewOf(scenario.view) });
     await nextTick();
     for (const step of scenario.steps) {
+      const before = actions.length;
+      if (step.cancel) {
+        await wrapper.get("[data-choices-cancel]").trigger("click");
+        expect(wrapper.find("[data-choices-submit]").exists()).toBe(false);
+      }
       if (step.tap !== undefined || step.toggle !== undefined) await wrapper.get(`[data-option-index="${step.tap ?? step.toggle}"]`).trigger("click");
       if (step.submit) await wrapper.get("[data-choices-submit]").trigger("click");
       if (step.host) {
@@ -424,6 +430,7 @@ describe("FlarePluginView v2 (spec/plugin-view-vectors.json)", () => {
         await nextTick();
         await nextTick();
       }
+      expect(actions).toHaveLength(before + (step.emit ? 1 : 0));
       if (step.emit) expect(actions.at(-1)).toEqual([step.emit.actionId, step.emit.payload]);
       if (step.selected) {
         const selected = wrapper.findAll("[data-option-index]").filter((o) => o.classes().includes("is-selected")).map((o) => Number(o.attributes("data-option-index")));
@@ -446,6 +453,15 @@ describe("FlarePluginView v2 (spec/plugin-view-vectors.json)", () => {
       if (step.enabled) expect(options.map((o) => o.attributes("aria-disabled") !== "true")).toEqual(step.enabled);
       if (step.submitEnabled !== undefined) expect(wrapper.get("[data-choices-submit]").attributes("disabled") === undefined).toBe(step.submitEnabled);
     }
+  });
+
+  it("leaves a preview without an action handler read-only", async () => {
+    const wrapper = mount(FlarePluginView, { props: { view: viewOf("poll-open-single") } });
+    const option = wrapper.get("[data-option-index]");
+    expect(option.element.tagName).toBe("DIV");
+    await option.trigger("click");
+    expect(wrapper.find("[data-choices-submit]").exists()).toBe(false);
+    expect(wrapper.emitted("action")).toBeUndefined();
   });
 
   it("shows the cap's hint only while the block can be chosen", async () => {
@@ -582,6 +598,7 @@ describe("FlarePluginView v2 (spec/plugin-view-vectors.json)", () => {
       };
       const { wrapper, state } = render({ view });
       await wrapper.findAll(".flare-plugin-choices__option")[1]!.trigger("click");
+      await wrapper.get("[data-choices-submit]").trigger("click");
       await flushPromises();
       const input = document.body.querySelector(".flare-plugin-form input") as HTMLInputElement;
       input.value = "x";
@@ -685,6 +702,7 @@ describe("FlarePluginView v2 (spec/plugin-view-vectors.json)", () => {
     };
     const { wrapper, actions } = render({ view });
     await wrapper.findAll(".flare-plugin-choices__option")[1]!.trigger("click");
+    await wrapper.get("[data-choices-submit]").trigger("click");
     await flushPromises();
     const area = document.body.querySelector(".flare-plugin-form input") as HTMLInputElement;
     area.value = "去年也是这里";

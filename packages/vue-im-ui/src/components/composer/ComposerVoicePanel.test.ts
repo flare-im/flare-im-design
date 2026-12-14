@@ -35,13 +35,28 @@ it("drops a late playback result after the panel is removed and pauses the detac
   expect(panel.emitted('previewStarted')).toBeUndefined();
   expect(panel.emitted('previewFailed')).toBeUndefined();
 });
-it("keeps offline review playable and discardable while blocking resume and send", () => {
+it("keeps offline review, discard and local recording available while blocking send", () => {
   const { panel } = render(recorder(), { sendBlocked: true });
   expect(panel.get('.voice-preview button').attributes('disabled')).toBeUndefined();
   expect(panel.get('[aria-label="删除录音"]').attributes('disabled')).toBeUndefined();
-  expect(panel.get('[aria-label="继续录音"]').attributes('disabled')).toBeDefined();
+  expect(panel.get('[aria-label="继续录音"]').attributes('disabled')).toBeUndefined();
   expect(panel.get('[aria-label="发送"]').attributes('disabled')).toBeDefined();
+  expect(panel.get('[role="status"]').text()).toBe("离线时录音会保留，恢复连接后可发送");
+  expect(panel.get('[aria-label="发送"]').attributes("aria-description")).toBe(panel.get('[role="status"]').text());
   expect(panel.get('input[type="range"]').attributes('aria-valuetext')).toBe('0:00 / 0:05');
+});
+it("keeps the paused voice draft when a disconnect removes the mobile hold button", async () => {
+  const state = recorder();
+  state.paused.value = false;
+  const { panel } = render(state, { holdToTalk: true, sendBlocked: true });
+  const hold = panel.get(".flare-voice");
+  expect(hold.attributes("disabled")).toBeUndefined();
+  await hold.trigger("pointerdown", { isPrimary: true, pointerId: 1, clientY: 100 });
+  expect(panel.emitted("start")).toHaveLength(1);
+  state.paused.value = true;
+  await flushPromises();
+  expect(panel.find(".voice-preview").exists()).toBe(true);
+  expect(panel.emitted("discard")).toBeUndefined();
 });
 it("names a pending microphone request and provides an explicit cancellation", async () => {
   const state = recorder(); state.paused.value = false; state.requestPending.value = true;

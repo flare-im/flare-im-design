@@ -27,6 +27,25 @@ function setup(props: Record<string, unknown> = {}) {
 afterEach(() => wrappers.splice(0).forEach(wrapper => wrapper.unmount()));
 
 describe("shared media composer preview", () => {
+  it("retains an editable caption and blocks Enter and send across a disconnect", async () => {
+    const props = reactive({ sendBlocked: false });
+    const wrapper = setup(props);
+    await flushPromises();
+    const input = wrapper.getComponent(NInput);
+    input.vm.$emit("update:modelValue", "caption");
+    props.sendBlocked = true;
+    await flushPromises();
+    expect(document.body.textContent).toContain("网络已断开，恢复连接后可发送");
+    const send = wrapper.findAllComponents(NButton).at(-1)!;
+    expect(send.props("disabled")).toBe(true);
+    send.vm.$emit("click");
+    input.vm.$emit("enter");
+    expect(wrapper.emitted("submit")).toBeUndefined();
+    props.sendBlocked = false;
+    await flushPromises();
+    await send.trigger("click");
+    expect(wrapper.emitted("submit")).toEqual([["caption"]]);
+  });
   it("submits a trimmed caption without taking ownership of uploads", async () => {
     const wrapper = setup();
     await flushPromises();

@@ -73,7 +73,8 @@ const ADOPTION_FLOOR: Record<string, Record<string, number>> = {
   title: { vue: 0, ios: 2, compose: 6, flutter: 5 },
   section: { vue: 17, ios: 8, compose: 13, flutter: 6 },
   body: { vue: 30, ios: 17, compose: 8, flutter: 11 },
-  caption: { vue: 56, ios: 24, compose: 26, flutter: 28 },
+  // b7c6c8d7 合并两处提交提示到 _submitControls，共用一个 caption。下方单独检查两种呈现。
+  caption: { vue: 56, ios: 24, compose: 26, flutter: 27 },
   message: { vue: 7, ios: 4, compose: 2, flutter: 2 },
   messageMobile: { vue: 2, ios: 2, compose: 1, flutter: 1 },
   screenTitle: { vue: 16, ios: 4, compose: 4, flutter: 6 },
@@ -118,6 +119,16 @@ describe("text roles are used, not merely generated", () => {
     }
     // message 是四端共同的那条契约:产品里最常读的文字,四端都必须引用同一个角色。
     for (const p of PLATFORMS) expect(countRefs(p, "message"), `message on ${p.name}`).toBeGreaterThan(0);
+  });
+
+  it("shares the captioned submit note between inline and pinned Flutter forms", () => {
+    const dir = "../../../../packages/flutter-im-ui/lib/src/components";
+    const form = read(`${dir}/flare_plugin_form.dart`);
+    const submit = read(`${dir}/flare_plugin_form_submit.dart`);
+    expect(form).toContain("_submitControls(strings, colors)");
+    expect(submit).toMatch(/final controls = Column\([\s\S]*?flare-plugin-form-submit-note[\s\S]*?FlareTextRoles\.caption\.fontSize/);
+    expect(submit).toContain("if (!pinned) return controls");
+    expect(submit).toContain("FlarePluginPinnedBar(child: controls)");
   });
 
   it("adoption never goes backwards", () => {

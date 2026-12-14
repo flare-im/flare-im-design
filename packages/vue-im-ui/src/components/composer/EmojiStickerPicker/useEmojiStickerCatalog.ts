@@ -6,7 +6,6 @@ import { computed, ref, watch, type Ref } from "vue";
 import { COMPOSER_EMOJI_ITEMS, emojiAssetRuntimeLabel, type ComposerEmojiAssetItem } from "../ComposerEmojiStickerPopover/composerEmojiAssets";
 import {
   COMPOSER_STICKER_PACKS,
-  resolveStickerUrlByPackageAndId,
   type ComposerStickerItem,
   type ComposerStickerPack,
 } from "../ComposerEmojiStickerPopover/composerStickers";
@@ -86,13 +85,10 @@ export function useEmojiStickerCatalog(recentEmojiAtOpen: readonly string[], act
       .filter((item): item is ComposerStickerItem => Boolean(item) && allowed.has(stickerRecentId(item!)));
   });
 
-  /** Records the sticker as recently sent and resolves the pick the host sends. */
-  async function pickSticker(item: ComposerStickerItem): Promise<ComposerStickerPick> {
-    const url = await resolveStickerUrlByPackageAndId(item.packageId, item.stickerId);
+  function rememberSticker(item: ComposerStickerItem): void {
     const id = stickerRecentId(item);
     recentStickerIds.value = [id, ...recentStickerIds.value.filter((value) => value !== id)].slice(0, MAX_RECENT);
     saveRecent(RECENT_STICKER_KEY, recentStickerIds.value);
-    return { stickerId: item.stickerId, packageId: item.packageId, url: url ?? "" };
   }
 
   return {
@@ -103,6 +99,6 @@ export function useEmojiStickerCatalog(recentEmojiAtOpen: readonly string[], act
 
     currentStickerPackItems,
     recentStickerItemsInPack,
-    pickSticker,
+    rememberSticker,
   };
 }

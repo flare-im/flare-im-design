@@ -20,6 +20,7 @@ const key = (name: string) => document.activeElement!.dispatchEvent(
 );
 
 function setup(side = false) {
+  vi.useFakeTimers({ toFake: ["Date"] });
   const items = ref(actions);
   const selected = vi.fn();
   let back: (() => boolean) | undefined;
@@ -39,6 +40,9 @@ function setup(side = false) {
     },
   });
   const trigger = host.get<HTMLElement>("[data-quick-trigger]").element;
+  // Vue timestamps the captured click and skips the bubble listener if both were attached in that millisecond.
+  // Model a tap after mount without delaying real timers or changing the menu's event handlers.
+  vi.setSystemTime(Date.now() + 1);
   // happy-dom has no layout. Stub only the browser hit test, including nested hit targets.
   vi.spyOn(document, "elementFromPoint").mockImplementation((x, y) => {
     if (x < 0) return null;
@@ -55,6 +59,7 @@ function setup(side = false) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   document.body.replaceChildren();
 });
@@ -198,16 +203,20 @@ describe("quick anchored menu", () => {
     try {
       trigger.click();
       await flushPromises();
+      expect(menu()).not.toBeNull();
       trigger.click();
       await flushPromises();
       expect(menu()).toBeNull();
       trigger.click();
       await flushPromises();
-      document.querySelector<HTMLButtonElement>('[aria-label="Close Quick actions"]')!.click();
+      const shield = document.querySelector<HTMLButtonElement>('[aria-label="Close Quick actions"]');
+      expect(shield).not.toBeNull();
+      shield!.click();
       await flushPromises();
       expect(menu()).toBeNull();
       trigger.click();
       await flushPromises();
+      expect(menu()).not.toBeNull();
       expect(back()).toBe(true);
       await flushPromises();
       expect(menu()).toBeNull();

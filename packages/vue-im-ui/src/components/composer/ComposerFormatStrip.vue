@@ -27,7 +27,7 @@ type HeadingOption = { level: RichHeadingLevel | null; id: string; label: string
 //  - 指针粗糙(手机):触发器就地展开成一行级别键(飞书的做法),不开任何浮层 —— 底部面板会把焦点
 //    拿走,软键盘收起再弹,而这一行的每一颗键都在 pointerdown 上 preventDefault,编辑器从未失焦,
 //    活选区一直在,和 B / I / U 走的是同一条路。
-const props = defineProps<{ state: RichMarkdownFormatState; disabled?: boolean }>();
+const props = defineProps<{ state: RichMarkdownFormatState; disabled?: boolean; imageDisabledReason?: string }>();
 const emit = defineEmits<{ (event: "apply", key: MarkdownShortcutKey): void; (event: "heading", level: RichHeadingLevel | null): void }>();
 const { t } = useFlareI18n();
 const platform = useFlarePlatformSafe();
@@ -90,6 +90,10 @@ function isActive(key: MarkdownShortcutKey): boolean {
   return key === "bold" || key === "strike" || key === "italic" || key === "underline" || key === "code"
     ? props.state.inline[key]
     : false;
+}
+function apply(key: MarkdownShortcutKey): void {
+  if (props.disabled || (key === "image" && props.imageDisabledReason)) return;
+  emit("apply", key);
 }
 // pointerdown applies the format before the editor loses focus; the following click is then a no-op.
 const pointerActive = ref(false);
@@ -193,14 +197,15 @@ const edges = useFlareScrollEdges(scroller, () => true);
           type="button"
           class="composer-format-button"
           :class="[`composer-format-button--${action.key}`, { 'is-active': isActive(action.key) }]"
-          :title="action.title"
+          :title="action.key === 'image' && imageDisabledReason || action.title"
           :aria-label="action.title"
+          :aria-description="action.key === 'image' ? imageDisabledReason : undefined"
           :aria-pressed="isActive(action.key)"
-          :disabled="disabled"
-          @pointerdown.prevent.stop="fromPointer(() => emit('apply', action.key))"
-          @click.prevent.stop="fromClick(() => emit('apply', action.key))"
-          @keydown.enter.prevent.stop="emit('apply', action.key)"
-          @keydown.space.prevent.stop="emit('apply', action.key)"
+          :disabled="disabled || (action.key === 'image' && !!imageDisabledReason)"
+          @pointerdown.prevent.stop="fromPointer(() => apply(action.key))"
+          @click.prevent.stop="fromClick(() => apply(action.key))"
+          @keydown.enter.prevent.stop="apply(action.key)"
+          @keydown.space.prevent.stop="apply(action.key)"
         >
           <n-icon aria-hidden="true" v-if="action.icon" size="var(--flare-size-icon-size-sm)" :component="action.icon" />
           <span v-else class="composer-format-glyph" :class="`composer-format-glyph--${action.key}`" aria-hidden="true">{{ action.glyph }}</span>

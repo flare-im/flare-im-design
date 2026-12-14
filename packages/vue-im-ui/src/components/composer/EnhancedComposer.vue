@@ -24,6 +24,7 @@ import ComposerVoicePanel from "./ComposerVoicePanel.vue";
 import FlareComposerReplyStrip from "./FlareComposerReplyStrip.vue";
 import FlareComposerSendButton from "./FlareComposerSendButton.vue";
 import FlareMentionPicker from "./FlareMentionPicker.vue";
+import { useComposerContext } from "./enhanced/composer-context";
 import { useComposerEditor } from "./enhanced/useComposerEditor";
 import { useComposerFocusLine } from "./enhanced/useComposerFocusLine";
 import { useComposerKeyboard } from "./enhanced/useComposerKeyboard";
@@ -76,7 +77,7 @@ const sendAsRichDoc = defineModel<boolean>("sendAsRichDoc", { default: false });
 const props = withDefaults(defineProps<{
   sending?: boolean;
   fileDropEnabled?: boolean;
-  /** Temporary transport or slow-mode restriction: draft remains editable. */
+  /** Offline. Keep local editing and recording available while blocking network actions. */
   sendBlocked?: boolean;
   /** Muted, removed or read-only conversation; explain through statusHint. */
   readOnly?: boolean;
@@ -89,9 +90,12 @@ const props = withDefaults(defineProps<{
   /** Omit for component-owned panel state; pass a value for controlled state. */
   activePanel?: ComposerPanel;
   richMode?: boolean;
+  /** The selected message, to distinguish replies with identical summaries. */
+  replyId?: string;
   replySender?: string;
   replyPreview?: string;
   editing?: boolean;
+  editId?: string;
   editPreview?: string;
   maxLength?: number;
   placeholder?: string;
@@ -175,6 +179,8 @@ const resolvedActivePanel = computed<ComposerPanel>(() =>
 );
 /** The emoji or sticker panel is open: the `media-panel` slot is its content. */
 const mediaPanelActive = computed(() => resolvedActivePanel.value === "emoji" || resolvedActivePanel.value === "sticker");
+const mentionMenuOpen = ref(false);
+const pickerPanelActive = computed(() => mediaPanelActive.value || (mobilePanels.value && mentionMenuOpen.value));
 function setActivePanel(panel: ComposerPanel): void {
   if (props.activePanel === undefined) localPanel.value = panel;
   emit("toggle-panel", panel);
@@ -194,35 +200,17 @@ function setUserText(next: string): void {
   emit("user-input", next);
 }
 const userText = computed({ get: () => value.value, set: setUserText });
-const editingBlocked = computed(() => props.disabled || props.readOnly);
-const canSend = computed(() => !editingBlocked.value && !props.sendBlocked && !props.sending && value.value.trim().length > 0);
-const hasInlineEmoji = computed(() => /\[[a-z][a-z0-9_]*\]/.test(value.value));
-const useRichEditor = computed(() => richActive.value || sendAsRichDoc.value || hasInlineEmoji.value);
-const showReply = computed(() => Boolean(props.replySender?.trim() || props.replyPreview?.trim()));
-const showEdit = computed(() => props.editing);
-const showContext = computed(() => Boolean(props.statusHint) || showEdit.value || showReply.value || props.uploadItems.length > 0);
-// Choosing reply or edit on a message (or another message while one is open) puts the caret in the
-// input, so the user types right away.
-const replyKey = computed(() => (showReply.value ? `${props.replySender}\u0000${props.replyPreview}` : ""));
-const editKey = computed(() => (props.editing ? `edit\u0000${props.editPreview}` : ""));
-watch([replyKey, editKey], ([reply, edit], [previousReply, previousEdit]) => {
-  if ((reply && reply !== previousReply) || (edit && edit !== previousEdit)) focusInput();
+const {
+  editingBlocked, submissionBlocked, disabledReason, status, showReply, showContext, hasUploading,
+  replyPreviewWarn, replyTitle, sendTitle,
+} = useComposerContext(props, voicePanelOpen, () => {
+  closePanels();
+  focusInput(props.editing);
 });
-const hasUploading = computed(() => props.uploadItems.some((item) => (item.state ?? "uploading") === "uploading"));
-/**
- * `expanded` 只多给桌面一点余裕，**不再决定基础动作有几个**。
- *
- * 原来 mention / 图片 / 富文本三个是 expanded 专属，于是同一个输入框在手机上只剩
- * 表情 / 语音 / + / 发送 —— 四端同一个 composer，用户换个屏幕宽度就少三个入口，
- * 而且底下面板一开，上面这排还会跟着变。基础动作在哪儿都是同一排七个；
- * 宽屏额外提供「放大输入框」。
- */
+const canSend = computed(() => !submissionBlocked.value && value.value.trim().length > 0);
+const hasInlineEmoji = computed(() => /\[[a-z][a-z0-9_]*\]/.test(value.value));
+const useRichEditor = computed(() => !props.editing && (richActive.value || sendAsRichDoc.value || hasInlineEmoji.value));
 const expandedToolbar = computed(() => props.toolbarPresentation === "expanded");
-const replyPreviewWarn = computed(() => /fail|error|invalid|expired|warn/i.test(props.replyPreview ?? ""));
-const replyTitle = computed(() =>
-  t("composer.replyTo", { name: props.replySender?.trim() || t("composer.replyFallback") }),
-);
-const sendTitle = computed(() => (props.editing ? t("composer.saveEdit") : t("common.send")));
 const inputPlaceholder = computed(
   () => props.placeholder || (props.editing ? t("composer.editingPlaceholder") : props.targetName ? t("composer.sendToTarget", { name: props.targetName }) : t("composer.messagePlaceholder")),
 );
@@ -238,7 +226,7 @@ const composerInputProps = computed(() => ({
 // ── File drop (host receives the files; the composer only hosts the target) ──
 const drop = useFileDrop({
   enabled: () => props.fileDropEnabled,
-  accepts: () => props.fileDropEnabled && !editingBlocked.value && !props.sendBlocked && !props.sending,
+  accepts: () => props.fileDropEnabled && !submissionBlocked.value,
   onFiles: (files) => emit("files-drop", files),
 });
 const dragActive = drop.active;
@@ -246,7 +234,7 @@ const dragActive = drop.active;
 const {
   emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, imageToolAvailable, richTextToolAvailable,
   richActive, moreActions, moreAvailable,
-} = useComposerTools(props, t, voiceAvailable);
+} = useComposerTools(props, t, voiceAvailable, disabledReason);
 
 // ── Voice (capture through the injected adapter; preview / confirm in the panel) ──
 const { voiceError, showVoiceError, recorder, voiceSubmitting, cancelVoiceRecording, startVoiceRecording, resumeVoiceRecording, sendVoicePreview } = useComposerVoice(props, {
@@ -262,7 +250,7 @@ const { voiceError, showVoiceError, recorder, voiceSubmitting, cancelVoiceRecord
 // ── Panel choreography ─────────────────────────────────────────────────────
 const { closePanels, openVoicePanel, onPanelEscape, toggle, toggleInputExpanded, toggleRichMode, build } = useComposerPanels(props, {
   root, mobilePanels, editingBlocked, resolvedActivePanel, setActivePanel, voicePanelOpen, inputExpanded,
-  emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, richTextToolAvailable, moreAvailable, moreActions,
+  emojiToolAvailable, mentionToolAvailable, voiceToolAvailable, imageToolAvailable, richTextToolAvailable, moreAvailable, moreActions,
   recorder, cancelVoiceRecording, drop,
   // Set up further down; the panels only call them after setup.
   closeMention: () => closeMention(),
@@ -293,10 +281,10 @@ const {
   editingBlocked,
   richActive,
   useRichEditor,
-  mediaPanelActive,
+  pickerPanelActive,
   mobilePanels,
   inputExpanded,
-  setActivePanel,
+  closePanels,
 });
 // P6-1: one row until the draft no longer fits beside the buttons (or holds a line break).
 const rowMeasure = ref<HTMLElement | null>(null);
@@ -309,14 +297,17 @@ const { focusLine } = useComposerFocusLine(root, inputFocused);
 const inputExpandTitle = computed(() => (inputExpanded.value ? t("composer.collapseInput") : t("composer.expandInput")));
 function onInputFocus(): void {
   inputFocused.value = true;
-  if (touchKeyboard() && (resolvedActivePanel.value || (mentionMenuOpen.value && mentionTriggerIndex.value < 0))) closePanels();
+  if (!touchKeyboard()) return;
+  if (resolvedActivePanel.value || (mentionMenuOpen.value && (mobilePanels.value || !typedMentionContext.value))) closePanels();
 }
 
 const {
-  mentionMenuOpen, mentionPickerRef, mentionTriggerIndex, typedMentionContext, typedMentionQuery, pickerCandidates,
+  mentionPickerRef, typedMentionContext, typedMentionQuery, pickerCandidates,
   closeMention, openMentionPicker, onMentionPick,
 } = useComposerMentions(props, {
   t,
+  mentionMenuOpen,
+  mobilePanels,
   root,
   value,
   userEditPending: () => userEditPending,
@@ -334,7 +325,7 @@ const {
 });
 
 const { submit, handleKeydown } = useComposerKeyboard(props, {
-  root, value, canSend, useRichEditor, mediaPanelActive, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
+  root, value, canSend, useRichEditor, mediaPanelActive: pickerPanelActive, inputExpanded, resolvedActivePanel, setActivePanel, showReply,
   plainInputResetKey, textarea, touchKeyboard, focusInput, closeMention, mentionMenuOpen, typedMentionContext, mentionPickerRef,
   onSend: (text) => emit("send", text),
   onClearEdit: () => emit("clear-edit"),
@@ -369,7 +360,7 @@ onBeforeUnmount(() => {
     @dragover="drop.onDragOver"
     @drop="drop.onDrop"
     :class="{
-      'composer--expanded': Boolean(resolvedActivePanel),
+      'composer--expanded': Boolean(resolvedActivePanel || pickerPanelActive),
       'composer--format': richActive,
       'composer--input-expanded': inputExpanded,
       // The root says it too, so the rule that needs it does not have to ask `:has()` — an engine
@@ -399,18 +390,18 @@ onBeforeUnmount(() => {
         'composer-field--context': showContext,
         'composer-field--drag-over': dragActive,
       }"
-      @click.self="focusInput"
+      @click.self="focusInput()"
     >
       <div v-if="dragActive" class="composer-drop-hint" role="status">{{ t('composer.dropFiles') }}</div>
-      <section v-if="statusHint" class="composer-status-hint" role="status">
+      <section v-if="status" class="composer-status-hint" role="status">
         <span
           class="composer-status-hint__dot"
           :class="{ 'composer-status-hint__dot--pulse': statusHintPulse }"
         />
-        <span>{{ statusHint }}</span>
+        <span>{{ status }}</span>
       </section>
 
-      <div v-if="showEdit" class="composer-reply-strip composer-reply-strip--edit">
+      <div v-if="editing" class="composer-reply-strip composer-reply-strip--edit">
         <FlareComposerReplyStrip
           tone="edit"
           sender-name=""
@@ -445,6 +436,7 @@ onBeforeUnmount(() => {
         v-if="richActive"
         :state="richFormatState"
         :disabled="editingBlocked"
+        :image-disabled-reason="disabledReason"
         @apply="applyFormat"
         @heading="applyHeadingLevel"
       />
@@ -549,12 +541,12 @@ onBeforeUnmount(() => {
           :title="t('composer.voice')"
           :aria-label="t('composer.voice')"
           :class="{ 'is-selected': voicePanelOpen }"
-          :disabled="editingBlocked || sendBlocked || sending"
+          :disabled="editingBlocked || sending"
           @click="openVoicePanel"
         >
           <template #icon><n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="MicOutline" /></template>
         </n-button>
-        <n-button v-if="imageToolAvailable" circle quaternary class="composer-toolbar__image" :title="t('composer.image')" :aria-label="t('composer.image')" :disabled="editingBlocked" @click="build('image')">
+        <n-button v-if="imageToolAvailable" circle quaternary class="composer-toolbar__image" :title="disabledReason || t('composer.image')" :aria-label="t('composer.image')" :aria-description="disabledReason" :disabled="editingBlocked || sendBlocked" @click="build('image')">
           <template #icon><n-icon aria-hidden="true" size="var(--studio-action-glyph)" :component="ImageOutline" /></template>
         </n-button>
         <n-button v-if="richTextToolAvailable" circle quaternary class="composer-toolbar__rich" :title="t('composer.richText')" :aria-label="t('composer.richText')" :class="{ 'is-selected': richActive }" :disabled="editingBlocked" @click="toggleRichMode">
@@ -569,7 +561,8 @@ onBeforeUnmount(() => {
           class="composer-toolbar__send"
           :active="canSend && !sending"
           :label="sendTitle"
-          :title="sendTitle"
+          :title="disabledReason || sendTitle"
+          :aria-description="disabledReason"
           @send="submit"
         />
       </div>
@@ -577,35 +570,34 @@ onBeforeUnmount(() => {
     </div>
 
     <section
-      v-if="mediaPanelActive && emojiToolAvailable && !editingBlocked && $slots['media-panel']"
-      class="composer-surface composer-media-surface"
-      :class="{ 'composer-popover': popover }"
+      v-if="!editingBlocked && ((mentionMenuOpen && mentionToolAvailable) || (mediaPanelActive && emojiToolAvailable && $slots['media-panel']))"
+      class="composer-surface"
+      :class="{ 'composer-media-surface': mobilePanels || !mentionMenuOpen, 'composer-popover': popover }"
       :style="popover ? popoverAnchor : undefined"
-      :aria-label="t('composer.emoji')"
+      :aria-label="t(mentionMenuOpen ? 'composer.mention' : 'composer.emoji')"
     >
-      <slot name="media-panel" />
-    </section>
-    <section v-if="mentionMenuOpen && mentionToolAvailable" class="composer-surface" :aria-label="t('composer.mention')">
-      <div class="composer-mention-menu">
-        <FlareMentionPicker
-          ref="mentionPickerRef"
-          :candidates="pickerCandidates"
-          :editor-query="typedMentionQuery"
-          allow-everyone
-          :search-placeholder="t('composer.searchMembers')"
-          :everyone-label="t('common.everyone')"
-          :empty-text="t('composer.noResults')"
-          @select="onMentionPick"
-          @close="closePanels(); if (!mobilePanels) focusInput()"
-        />
-      </div>
+      <FlareMentionPicker
+        v-if="mentionMenuOpen"
+        ref="mentionPickerRef"
+        :class="{ 'composer-mention-menu': !mobilePanels }"
+        :docked="mobilePanels"
+        :candidates="pickerCandidates"
+        :editor-query="typedMentionQuery"
+        allow-everyone
+        :search-placeholder="t('composer.searchMembers')"
+        :everyone-label="t('common.everyone')"
+        :empty-text="t('composer.noResults')"
+        @select="onMentionPick"
+        @close="closePanels(); if (!mobilePanels) focusInput()"
+      />
+      <slot v-else name="media-panel" :sendBlocked="submissionBlocked" :disabledReason="disabledReason" />
     </section>
     <ComposerVoicePanel
       v-if="voicePanelOpen && voiceToolAvailable"
       :recorder="recorder"
       :hold-to-talk="mobilePanels"
-      :submitting="voiceSubmitting"
-      :send-blocked="sendBlocked || sending"
+      :submitting="voiceSubmitting || sending"
+      :send-blocked="sendBlocked"
       :send-label="sendTitle"
       @start="startVoiceRecording"
       @pause="recorder.pause()"
@@ -634,16 +626,3 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped src="./composer-studio.css"></style>
-
-<style scoped>
-.composer-mention-anchor {
-  position: relative;
-  display: inline-flex;
-}
-.composer-mention-menu :deep(.flare-mention) {
-  width: 100%;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-</style>

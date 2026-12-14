@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, type Component } from "vue";
+import { defineComponent, h, nextTick, reactive, type Component } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import EnhancedComposer from "./EnhancedComposer.vue";
 import { useFlareI18nProvider } from "../../shared/i18n/useFlareI18n";
@@ -80,6 +80,30 @@ describe("the composer and the platform pickers", () => {
     expect(pickImages).toHaveBeenCalledWith({ multiple: true });
     expect(composer.emitted("files-drop")?.[0]?.[0]).toHaveLength(1);
     expect(composer.emitted("build")).toBeUndefined();
+  });
+
+  it("ignores an open pick after going offline and an old action after the menu refreshes", async () => {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const pickImages = vi.fn(async () => {
+      await pending;
+      return platformOk([{ name: "sunset.jpg", file: picture() }]);
+    });
+    const props = reactive({ sendBlocked: false, actions: [{ id: "camera" }] });
+    const composer = setup({ pickImages }, props);
+    const { build } = composer.vm as unknown as { build: (id: string) => void };
+    build("image");
+    props.sendBlocked = true;
+    await nextTick();
+    build("camera");
+    release();
+    await flushPromises();
+    expect(composer.emitted("files-drop")).toBeUndefined();
+    props.sendBlocked = false;
+    props.actions = [{ id: "file" }];
+    await nextTick();
+    build("camera");
+    expect(pickImages).toHaveBeenCalledOnce();
   });
 
   it("takes a photo through the platform camera and reports it as a picked picture", async () => {

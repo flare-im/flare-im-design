@@ -34,6 +34,8 @@ export interface MessageListProps {
    * nears the bottom (`load-newer`) and offers the way back to the latest (`jump-to-latest`).
    */
   hasNewer?: boolean;
+  /** An ordinary latest open follows a local cache gap until sync attaches or the reader navigates. */
+  followInitialSync?: boolean;
   loadingNewer?: boolean;
   newerError?: string;
   /**
@@ -187,7 +189,9 @@ defineExpose({
     </div>
     <div v-else-if="olderEdge.error || olderEdge.button" class="message-list-pagination">
       <span v-if="olderEdge.error" role="status">{{ olderError }}</span>
-      <button v-if="olderEdge.button" type="button" @click="requestOlder(true)">{{ loadOlderText || t("chat.loadOlder") }}</button>
+      <button v-if="olderEdge.button" type="button" @click="requestOlder(true)">
+        {{ olderEdge.error ? t("common.retry") : loadOlderText || t("chat.loadOlder") }}
+      </button>
     </div>
     <div
       v-else-if="showHistoryStartHint"

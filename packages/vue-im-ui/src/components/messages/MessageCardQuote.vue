@@ -4,21 +4,23 @@ import { NIcon } from "naive-ui";
 import { ReturnUpBackOutline } from "../../shared/icon-glyphs";
 import { useFlareI18nOptional } from "../../shared/i18n/useFlareI18n";
 
-// The quoted reply at the top of a card shell (spec/message-surface-vectors.json rules.cardShell): one line with the
-// quoted summary, a button when a tap reaches the quoted message. Inside the shell, so a card never falls back into a
-// bubble because it replies to something.
-const props = defineProps<{ preview: string; locate?: () => void }>();
+// The plain reply names its source. Cards keep the compact icon inside their own shell.
+const props = defineProps<{ preview: string; locate?: () => void; plain?: boolean; senderName?: string }>();
 const { t } = useFlareI18nOptional();
-const text = computed(() => props.preview.trim() || t("preview.message"));
+const text = computed(() => {
+  const preview = props.preview.trim() || t("preview.message");
+  const sender = props.plain && props.senderName?.trim();
+  return sender ? `${sender} · ${preview}` : preview;
+});
 </script>
 
 <template>
-  <button v-if="locate" type="button" class="message-card-quote is-clickable" data-card-quote="true" @click.stop="locate()">
-    <n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="ReturnUpBackOutline" />
+  <button v-if="locate" type="button" class="message-card-quote is-clickable" :class="{ 'is-plain': plain }" data-card-quote="true" @click.stop="locate()">
+    <n-icon v-if="!plain" size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="ReturnUpBackOutline" />
     <span class="message-card-quote__text">{{ text }}</span>
   </button>
-  <div v-else class="message-card-quote" data-card-quote="true">
-    <n-icon size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="ReturnUpBackOutline" />
+  <div v-else class="message-card-quote" :class="{ 'is-plain': plain }" data-card-quote="true">
+    <n-icon v-if="!plain" size="var(--flare-size-icon-size-sm)" aria-hidden="true" :component="ReturnUpBackOutline" />
     <span class="message-card-quote__text">{{ text }}</span>
   </div>
 </template>
@@ -42,6 +44,10 @@ const text = computed(() => props.preview.trim() || t("preview.message"));
   text-align: start;
 }
 .message-card-quote.is-clickable { cursor: pointer; }
+.message-card-quote.is-plain {
+  min-block-size: var(--flare-size-layout-touch-target-min);
+  margin-block-end: var(--flare-size-spacing-xs);
+}
 .message-card-quote:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .message-card-quote__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

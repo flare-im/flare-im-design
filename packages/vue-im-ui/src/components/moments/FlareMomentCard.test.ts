@@ -112,14 +112,45 @@ describe("FlareMomentCard", () => {
     expect(bare.text()).toContain("10 分钟前");
   });
 
-  it('names unlike explicitly rather than suggesting dismissal', async () => {
+  it('shows a pressed heart with the current state and names the unlike command', async () => {
     const events: string[] = [];
     const card = mountCard({ onLike: () => events.push('like') }, { moment: { ...moment, likedBySelf: true } });
     const like = card.get('.flare-moment__key');
-    expect(like.text()).toBe('取消赞');
+    expect(like.text()).toBe('已赞');
+    expect(like.attributes("aria-pressed")).toBe("true");
+    expect(like.attributes("title")).toBe("取消赞");
     expect(like.classes()).toContain('is-liked');
     await like.trigger('click');
     expect(events).toEqual(['like']);
+  });
+
+  it.each([true, false])("opens detail separately from photos (has text=%s)", async (hasText) => {
+    const events: unknown[] = [];
+    const card = mountCard({ onOpen: () => events.push("open"), onOpenImage: index => events.push(index) },
+      { moment: { ...moment, text: hasText ? moment.text : "", images: [{ url: "test.jpg" }] } });
+    await card.get(".flare-image-grid__cell").trigger("click");
+    expect(events).toEqual([0]);
+    await card.get(hasText ? "button.flare-moment__text" : "button.flare-moment__time").trigger("click");
+    expect(events).toEqual([0, "open"]);
+  });
+
+  it.each([true, false])("opens a titled sheet of direct actions and separates only deletion (mine=%s)", async mine => {
+    const events: string[] = [];
+    const card = mountCard({ onShare: () => events.push("share") }, { canDelete: mine, canReport: !mine }, true);
+    const trigger = card.get("button.flare-moment__more");
+    await trigger.trigger("click");
+    await nextTick();
+    const sheet = document.querySelector(".flare-sheet--menu")!;
+    expect(sheet.querySelector(".flare-sheet__title")?.textContent).toBe("动态选项");
+    expect(sheet.querySelector(".flare-sheet__close")).toBeTruthy();
+    expect(sheet.querySelector(".flare-action-menu__chevron")).toBeNull();
+    expect(actionLabels()).toEqual(["分享", mine ? "删除" : "举报"]);
+    expect(sheet.querySelectorAll('[role="separator"]')).toHaveLength(mine ? 1 : 0);
+    expect(actionButtons()[1].classList.contains("is-danger")).toBe(mine);
+    actionButtons()[0].click();
+    await nextTick();
+    expect(events).toEqual(["share"]);
+    expect(trigger.attributes("aria-expanded")).toBe("false");
   });
 
   it("keeps the more key for delete or report alone", async () => {

@@ -100,6 +100,30 @@ const wallet: FlarePluginPageViewModel = {
   data: { balanceText: "¥12.30" },
 };
 
+it("cancels a pending page vote locally and submits only the confirmed replacement", async () => {
+  const page = { pluginId: "x.poll", page: "x.poll.mine" };
+  const view: FlarePluginPageViewModel = {
+    available: true, title: "Lunch", fields: [], actions: [], data: { pollId: "p1" },
+    blocks: [{
+      kind: "choices", multiple: false, voted: true, closed: false, showResults: false,
+      inputName: "selection", action: { id: "voteBlind", label: "Vote" },
+      options: [{ index: 0, label: "Rice", selected: true }, { index: 1, label: "Noodles", selected: false }],
+    }],
+  };
+  const onAction = vi.fn();
+  const wrapper = mount(FlarePluginPage, { props: { page, view, onAction } });
+  const change = () => wrapper.get('[data-option-index="1"]').trigger("click");
+  await change();
+  expect(wrapper.get('[data-option-index="1"]').attributes("aria-pressed")).toBe("true");
+  await wrapper.get("[data-choices-cancel]").trigger("click");
+  expect(wrapper.get('[data-option-index="0"]').attributes("aria-pressed")).toBe("true");
+  expect(wrapper.find("[data-choices-submit]").exists()).toBe(false);
+  await change();
+  expect(onAction).not.toHaveBeenCalled();
+  await wrapper.get("[data-choices-submit]").trigger("click");
+  expect(onAction).toHaveBeenCalledExactlyOnceWith("voteBlind", { page, data: view.data, selection: [1] });
+});
+
 it("content slots preserve page bindings and cannot bypass guarded or hidden actions", async () => {
   const action = vi.fn();
   const view: FlarePluginPageViewModel = {available:true,title:"Custom",fields:[],actions:[

@@ -65,6 +65,17 @@ export function useFlareContentSelection(): () => boolean {
   return inject(flareContentSelectionKey, () => false);
 }
 
+/** Host connection state for interactive cards drawn through a registered timeline renderer. */
+const flareContentOfflineKey: InjectionKey<() => boolean> = Symbol("flare-content-offline");
+
+export function provideFlareContentOffline(offline: () => boolean): void {
+  provide(flareContentOfflineKey, offline);
+}
+
+export function useFlareContentOffline(): () => boolean {
+  return inject(flareContentOfflineKey, () => false);
+}
+
 /**
  * The quoted reply of a card message (C1: a card keeps its surface and draws the quote inside its shell, at the top).
  * The bubble provides it; a card shell that draws it (PluginView) claims it, so the bubble does not draw it again.

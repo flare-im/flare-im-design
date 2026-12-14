@@ -16,10 +16,11 @@ type Picker = (typeof PICKER_INTENTS)[keyof typeof PICKER_INTENTS];
 /** Only the composer that opened the picker may present its result. Cancellation is silent. */
 export function useComposerPicker(
   conversation: () => string | undefined,
+  blocked: () => boolean,
   context: { onFiles(files: File[]): void; onCameraError(reason: "unavailable" | "failed"): void },
 ) {
   let generation = 0;
-  watch(conversation, () => { generation++; });
+  watch([conversation, blocked], () => { generation++; });
   onScopeDispose(() => { generation++; });
   return async (adapter: FlarePlatformAdapter, picker: Picker) => {
     const mine = ++generation;

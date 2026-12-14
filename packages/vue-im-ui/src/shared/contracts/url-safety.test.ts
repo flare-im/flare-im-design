@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSafeExternalUrl, safeExternalUrl, safeNavigationHref } from "./url-safety";
+import { isSafeExternalUrl, linkMismatch, safeExternalUrl, safeNavigationHref } from "./url-safety";
 
 // DoD 32 — the vector table of spec/security-boundary.json. Message content is
 // written by other people; every one of these is something an attacker can put
@@ -48,6 +48,36 @@ describe("safeExternalUrl", () => {
     expect(safeExternalUrl(null)).toBeNull();
     expect(safeExternalUrl(undefined)).toBeNull();
     expect(safeExternalUrl(42 as unknown as string)).toBeNull();
+  });
+});
+
+describe("message link labels", () => {
+  const url = safeExternalUrl("https://user:password@notes.example.com/path?secret=1");
+  it("treats file and framework names as text unless they are explicit URLs", () => {
+    for (const suffix of "c cpp dart go h java js json jsx kt md mjs py rb rs sh swift ts tsx txt yaml yml".split(" ")) {
+      expect(linkMismatch(url, `Read file.${suffix.toUpperCase()}`)).toBeNull();
+      expect(linkMismatch(url, `https://file.${suffix}`)).toEqual({ source: `file.${suffix}`, destination: "notes.example.com" });
+    }
+    expect(linkMismatch(url, "Node.js · README.md · main.rs · pubspec.yaml")).toBeNull();
+    expect(linkMismatch(url, "Node.js · paypal.com")?.source).toBe("paypal.com");
+  });
+
+  it("recognizes hosts within captions and keeps paths, secrets and credentials out of warnings", () => {
+    expect(linkMismatch(url, "版本 v1.2 · HTTPS://NOTES.EXAMPLE.COM.:443/")).toBeNull();
+    expect(linkMismatch(url, "Version 1.2, release 2.0.1")).toBeNull();
+    expect(linkMismatch(url, "Ann <ann@mail.example.com>")).toBeNull();
+    expect(linkMismatch(url, "Hiking · notes.example.com:9443/details")).toEqual({
+      source: "notes.example.com:9443", destination: "notes.example.com",
+    });
+    expect(linkMismatch(url, "来源：（gifts.invalid）")?.source).toBe("gifts.invalid");
+    expect(linkMismatch(url, "https://me:private@other.test:8443/a?k=v")?.source).toBe("other.test:8443");
+  });
+
+  it("allows subdomains on either side and does not mistake a lookalike for the same host", () => {
+    expect(linkMismatch(url, "example.com")).toBeNull();
+    expect(linkMismatch("https://example.com/", "www.example.com")).toBeNull();
+    expect(linkMismatch("https://example.com.other.test/", "example.com")?.destination).toBe("example.com.other.test");
+    expect(linkMismatch(url, "notexample.com")).not.toBeNull();
   });
 });
 

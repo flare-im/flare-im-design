@@ -51,6 +51,40 @@ export function isSafeExternalUrl(raw: string | null | undefined): boolean {
   return safeExternalUrl(raw) !== null;
 }
 
+export interface FlareLinkMismatch {
+  source: string;
+  destination: string;
+}
+
+const labelSeparator = /[\s·，。；：、！？（）《》“”<>()"',;|]+/;
+const fileLabel = /\.(?:c|cpp|dart|go|h|java|js|json|jsx|kt|md|mjs|py|rb|rs|sh|swift|ts|tsx|txt|ya?ml)$/i;
+const siteName = /^(?:[a-z0-9-]+\.)+(?:[a-z]{2,}|xn--[a-z0-9-]+)$|^(?:\d{1,3}\.){3}\d{1,3}$/;
+const hostName = (url: URL) => url.hostname.replace(/\.$/, "");
+const address = (url: URL) => hostName(url) + (url.port ? ":" + url.port : "");
+
+/** Compare visible site claims with a normalized safeExternalUrl. Only hosts and ports enter the warning. */
+export function linkMismatch(href: string | null, label: string): FlareLinkMismatch | null {
+  if (!href || !label) return null;
+  const target = new URL(href);
+  const actual = hostName(target);
+  for (const token of label.split(labelSeparator)) {
+    const explicit = token.includes("://");
+    if (!explicit && (!/[.:]/.test(token) || fileLabel.test(token))) continue;
+    // URL normalizes a bare version like 1.2 to an IPv4 address.
+    if (!explicit && /^\d+(?:\.\d+){1,2}$/.test(token)) continue;
+    const normalized = safeExternalUrl(token);
+    if (!normalized) continue;
+    const displayed = new URL(normalized);
+    const shown = hostName(displayed);
+    if (!explicit && (displayed.username || displayed.password || (!siteName.test(shown) && !shown.includes(":")))) continue;
+    const related = shown === actual || shown.endsWith("." + actual) || actual.endsWith("." + shown);
+    if (!related || displayed.port !== target.port) {
+      return { source: address(displayed), destination: address(target) };
+    }
+  }
+  return null;
+}
+
 /**
  * `scheme:` at the start, per RFC 3986 — letters, digits, `+`, `-`, `.`.
  *

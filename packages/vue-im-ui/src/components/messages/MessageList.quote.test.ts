@@ -52,6 +52,40 @@ function mountList(props: Record<string, unknown> = {}, listeners: Record<string
 }
 
 describe("MessageList locating a quoted message", () => {
+  it("does not reuse a quote snapshot as the body of a reply without current content", () => {
+    const reply = {
+      ...message("3", "me", 2, { contentType: "quote", data: { quotedMessageId: "server-2", quotedTextPreview: "old snapshot" } }),
+      quotePreview: "Message recalled", textPreview: "old snapshot",
+    };
+    const { host } = mountList({ messages: [reply] });
+    expect(host.get(".im-quote__source strong").text()).toBe("Message recalled");
+    expect(host.get(".im-quote__body").text()).toBe("[Message]");
+    expect(host.text()).not.toContain("old snapshot");
+    host.unmount();
+  });
+
+  it("renders the projected summary for a plain reply and sends the source id to locate", async () => {
+    const onLocateMessage = vi.fn();
+    const reply = { ...message("3", "me", 2), replyTo: "server-2", quoteSenderName: "Alex", quotePreview: "current edited text" };
+    const { host } = mountList({ messages: [reply] }, { onLocateMessage });
+    const quote = host.get(".message-card-quote");
+    expect(quote.text()).toBe("Alex · current edited text");
+    expect(quote.find("svg").exists()).toBe(false);
+    await quote.trigger("click");
+    expect(onLocateMessage).toHaveBeenCalledWith("server-2");
+    expect(host.text()).toContain("message 3");
+    host.unmount();
+  });
+
+  it("does not announce or navigate to a hidden original when its source row still has an old body", () => {
+    const source = { ...message("2", "me", 1), isRecalled: true };
+    const reply = { ...coreQuoteOf("3", "server-2", 2), quotePreview: "Message recalled" };
+    const { host } = mountList({ messages: [source, reply] }, { onLocateMessage: vi.fn() });
+    expect(host.get(".im-quote__source").text()).toContain("Message recalled");
+    expect(host.find(".im-quote__source--clickable").exists()).toBe(false);
+    host.unmount();
+  });
+
   it("uses the reader's card summary for the quote and the located announcement", async () => {
     const summary = "[Red packet] Good luck · Fully claimed";
     const card = message("2", "ivy", 1, { contentType: "custom", data: {}, summary });

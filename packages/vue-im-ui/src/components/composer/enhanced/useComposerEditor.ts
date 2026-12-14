@@ -14,12 +14,12 @@ export function useComposerEditor(context: {
   editingBlocked: ComputedRef<boolean>;
   richActive: ComputedRef<boolean>;
   useRichEditor: ComputedRef<boolean>;
-  mediaPanelActive: ComputedRef<boolean>;
+  pickerPanelActive: ComputedRef<boolean>;
   mobilePanels: ComputedRef<boolean>;
   inputExpanded: Ref<boolean>;
-  setActivePanel: (panel: null) => void;
+  closePanels: () => void;
 }) {
-  const { root, value, userText, setUserText, editingBlocked, richActive, useRichEditor, mediaPanelActive, mobilePanels, inputExpanded, setActivePanel } = context;
+  const { root, value, userText, setUserText, editingBlocked, richActive, useRichEditor, pickerPanelActive, mobilePanels, inputExpanded, closePanels } = context;
   const richFormatState = ref<RichMarkdownFormatState>({
     inline: { bold: false, strike: false, italic: false, underline: false, code: false },
     headingLevel: null,
@@ -45,21 +45,23 @@ export function useComposerEditor(context: {
     editor?.blur();
   }
 
-  watch(mediaPanelActive, (open) => {
+  watch(pickerPanelActive, (open) => {
     if (!open || !touchKeyboard()) return;
     dismissTouchKeyboard();
   });
 
-  function focusInput(): void {
+  function focusInput(selectAll = false): void {
     void nextTick(() => {
       const applyFocus = () => {
         if (!canFocusFlareModalTarget(root.value)) return;
-        if (mediaPanelActive.value && touchKeyboard()) return;
+        if (pickerPanelActive.value && touchKeyboard()) return;
         if (useRichEditor.value) {
           richInputRef.value?.focus();
           return;
         }
-        textarea()?.focus({ preventScroll: true });
+        const node = textarea();
+        node?.focus({ preventScroll: true });
+        if (selectAll) node?.select();
       };
       if (typeof window === "undefined") {
         applyFocus();
@@ -79,11 +81,11 @@ export function useComposerEditor(context: {
     // 点在工具栏按钮上：不抢它们的点击
     if (target.closest("button, a, [role='button']")) return;
     event.preventDefault();
-    if (mediaPanelActive.value && touchKeyboard()) setActivePanel(null);
+    if (pickerPanelActive.value && touchKeyboard()) closePanels();
     focusInput();
   }
 
-  function insertAtCursor(text: string, focusEditor = !mediaPanelActive.value || !touchKeyboard()): void {
+  function insertAtCursor(text: string, focusEditor = !pickerPanelActive.value || !touchKeyboard()): void {
     if (editingBlocked.value) return;
     if (useRichEditor.value) {
       richInputRef.value?.insertAtCursor(text, focusEditor);
@@ -99,9 +101,8 @@ export function useComposerEditor(context: {
     const joined = `${value.value.slice(0, start)}${text}${value.value.slice(end)}`;
     const next = context.maxLength() ? joined.slice(0, context.maxLength()) : joined;
     setUserText(next);
-    const shouldSwitchToRichEditor = /\[[a-z][a-z0-9_]*\]/.test(next);
     void nextTick(() => {
-      if (shouldSwitchToRichEditor) {
+      if (useRichEditor.value) {
         if (focusEditor) richInputRef.value?.focus();
         return;
       }

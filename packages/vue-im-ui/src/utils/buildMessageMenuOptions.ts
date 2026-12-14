@@ -14,6 +14,7 @@ import { messageMenuGlyph } from "./messageMenuIcons";
 import type { FlareActionItem } from "../shared/contracts/action-menu";
 import { listMessageMediaDownloadSources } from "./messageMedia";
 import { messageActionAvailability } from "./messageActionAvailability";
+import { flareRichEditSource } from "./rich-edit-source";
 import { translateFlare } from "../shared/i18n/messages";
 import { resolveMessageActionExtensions, type FlareMessageActionExtension } from "../shared/contracts/application";
 import { flareLayoutMessageMenu } from "../shared/contracts/message-menu-layout";
@@ -192,7 +193,7 @@ export function buildMessageContextSheetModel(
     ["multiSelect", can.canMultiSelect],
     ["pin", can.canPin],
     ["unpin", can.canUnpin],
-    ["edit", can.canEdit],
+    ["edit", can.canEdit && (message.content?.contentType !== "rich_text" || !!flareRichEditSource(message.content))],
     ["preview", can.canMultiSelect],
     ["mark", can.canDelete],
     ["pinSelf", can.canPin],

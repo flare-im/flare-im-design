@@ -30,6 +30,7 @@ export function useComposerPanels(
     emojiToolAvailable: ComputedRef<boolean>;
     mentionToolAvailable: ComputedRef<boolean>;
     voiceToolAvailable: ComputedRef<boolean>;
+    imageToolAvailable: ComputedRef<boolean>;
     richTextToolAvailable: ComputedRef<boolean>;
     moreAvailable: ComputedRef<boolean>;
     moreActions: ComputedRef<FlareComposerAttachAction[]>;
@@ -53,7 +54,7 @@ export function useComposerPanels(
     recorder, cancelVoiceRecording, drop, closeMention, touchKeyboard, dismissTouchKeyboard, focusInput,
   } = context;
   const platform = useFlarePlatformSafe();
-  const pickThrough = useComposerPicker(() => props.conversationKey, context);
+  const pickThrough = useComposerPicker(() => props.conversationKey, () => editingBlocked.value || !!props.sendBlocked, context);
 
   function closePanels(): void {
     closeMention();
@@ -188,7 +189,9 @@ export function useComposerPanels(
 
   function build(id: string): void {
     const action = moreActions.value.find(item => item.id === id);
-    if (editingBlocked.value || action?.enabled === false) return;
+    if (editingBlocked.value || props.sendBlocked || action?.enabled === false) return;
+    // A queued panel tap may outlive a refreshed menu. Images also have a toolbar shortcut.
+    if (!action && !(id === "image" && context.imageToolAvailable.value)) return;
     const intent = action?.intent ?? id;
     // Without the voice tool the recorder is not offered here either; the intent goes to the host.
     if (intent === "voice" && voiceToolAvailable.value) {

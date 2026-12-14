@@ -537,11 +537,13 @@
 
 /* In the phone flow the picker is the lab's dock: full width under a hairline, padding 5 12 8, 44 keys. */
 .composer-studio.composer:not(.composer--panels-above) .composer-media-surface {
+  display: flex;
+  flex-direction: column;
   margin-inline: calc(-1 * var(--flare-size-spacing-2xs));
   border-block-start: 1px solid var(--flare-component-composer-border);
 }
 
-.composer-studio :deep(.composer-emoji-sticker-panel) {
+.composer-studio :deep(.composer-picker-panel) {
   --emoji-picker-key: var(--flare-size-layout-touch-target-min);
   padding: 5px var(--flare-size-spacing-md) var(--flare-size-spacing-sm);
 }
@@ -549,9 +551,9 @@
 /* 表情面板的高度上限。手机上输入区加面板一共吃掉 812 的 44%,消息只剩半屏 ——
    收到 168 之后仍然是两整排表情加第三排的一线(那一线就是「还能往下滚」的提示)。
    别低于 160,第二排会开始被切。 */
-.composer-studio :deep(.panel-scroll) {
-  min-height: 0;
-  max-height: 168px;
+.composer-studio.composer:not(.composer--panels-above) .composer-media-surface :deep(.panel-scroll) {
+  flex: 0 1 168px;
+  min-height: var(--flare-size-layout-touch-target-min);
 }
 
 .composer-studio.composer--voice-open .composer-field {
@@ -676,7 +678,7 @@
 }
 
 /* Under a pointer the picker keeps its own 34 keys and the lab's 10 14 14 padding. */
-.composer-studio.composer--panels-above .composer-media-surface :deep(.composer-emoji-sticker-panel) {
+.composer-studio.composer--panels-above .composer-media-surface :deep(.composer-picker-panel) {
   --emoji-picker-key: 34px;
   padding: var(--flare-size-spacing-2sm) var(--flare-size-spacing-2md) var(--flare-size-spacing-2md);
 }
@@ -717,12 +719,8 @@
   box-shadow: 0 8px 32px rgba(23, 16, 59, 0.12), 0 1px 4px rgba(37, 32, 69, 0.035);
 }
 
-.composer-studio.composer--panels-above .composer-media-surface.composer-popover :deep(.composer-emoji-sticker-panel) {
+.composer-studio.composer--panels-above .composer-media-surface.composer-popover :deep(.composer-picker-panel) {
   height: 100%;
-}
-
-.composer-studio.composer--panels-above .composer-media-surface.composer-popover :deep(.panel-scroll) {
-  max-height: none;
 }
 
 .composer.composer-studio.composer--wide.composer--input-expanded .composer-editor-area {

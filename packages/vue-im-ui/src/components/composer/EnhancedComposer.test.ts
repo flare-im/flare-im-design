@@ -61,31 +61,6 @@ describe("FlareComposer interaction boundaries", () => {
     frames.splice(0).forEach(callback => callback(0));
     expect(document.activeElement).toBe(field);
   });
-  it("keeps a mobile typed mention in the editor, and hands focus back to the toolbar for a deliberate panel switch", async () => {
-    const wrapper = setup({
-      formFactor: "mobile",
-      mentionCandidates: [{ userId: "alice", label: "Alice" }, { userId: "user-42", label: "Bob" }],
-    });
-    const input = wrapper.get<HTMLTextAreaElement>("textarea");
-    input.element.focus();
-    await input.setValue("@");
-    expect(wrapper.classes()).not.toContain("composer--panels-above");
-    expect(document.activeElement).toBe(input.element);
-    expect(wrapper.find(".flare-mention__search").exists()).toBe(false);
-    await input.setValue("@bo");
-    expect(wrapper.findAll('[role="option"]').map((option) => option.text())).toEqual(["BBob"]);
-    await input.trigger("keydown", { key: "Enter" });
-    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["@Bob "]);
-    expect(wrapper.emitted("send")).toBeUndefined();
-
-    await wrapper.get('[aria-label="@"]').trigger("click");
-    expect(document.activeElement).not.toBe(input.element);
-    expect(wrapper.find(".flare-mention__search").exists()).toBe(true);
-    await wrapper.get('[aria-label="更多"]').trigger("click");
-    expect(wrapper.find(".flare-mention").exists()).toBe(false);
-    expect(wrapper.find(".composer-more-surface").exists()).toBe(true);
-  });
-
   it.each(listFlareLocales())("inserts the Core mention-all token from the %s picker", async (locale) => {
     const wrapper = setup({ mentionCandidates: [{ userId: "user-42", label: "Bob" }] }, undefined, locale);
     const everyone = resolveFlareMessage(locale, "common.everyone");
@@ -358,6 +333,7 @@ describe("FlareComposer interaction boundaries", () => {
   });
   it("keeps the desktop editor focused and replaces the full typed mention token", async () => {
     const props = reactive({
+      formFactor: "desktop",
       modelValue: "",
       mentionCandidates: [{ userId: "u1", label: "Ivy" }],
       "onUpdate:modelValue": (next: string) => { props.modelValue = next; },
@@ -368,6 +344,8 @@ describe("FlareComposer interaction boundaries", () => {
     await wrapper.get("textarea").setValue("hi ");
     await wrapper.get("textarea").setValue("hi @");
     await nextTick();
+    expect(wrapper.classes()).toContain("composer--panels-above");
+    expect(wrapper.find(".composer-media-surface").exists()).toBe(false);
     expect(wrapper.find(".composer-mention-menu").exists()).toBe(true);
     expect(document.activeElement).toBe(wrapper.get("textarea").element);
     expect(wrapper.find(".flare-mention__search").exists()).toBe(false);
@@ -412,6 +390,31 @@ describe("FlareComposer interaction boundaries", () => {
     expect(props.modelValue).toBe("");
     expect(wrapper.emitted("user-input")).toHaveLength(2);
   });
+  it("selects the exact edit source and keeps it until the host accepts the save", async () => {
+    const original = "  **[smile]**\n\n<em>📷</em>  ";
+    const props = reactive({ modelValue: original, editing: false, richMode: true, sendAsRichDoc: true, editId: "" });
+    const wrapper = setup(props);
+    props.editing = true;
+    props.editId = "one";
+    await flushPromises();
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    const input = wrapper.get<HTMLTextAreaElement>("textarea");
+    expect(input.element.value).toBe(original);
+    expect(document.activeElement).toBe(input.element);
+    expect([input.element.selectionStart, input.element.selectionEnd]).toEqual([0, original.length]);
+    input.element.setSelectionRange(2, 2);
+    await wrapper.get(".composer-field").trigger("click");
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    expect([input.element.selectionStart, input.element.selectionEnd]).toEqual([2, 2]);
+    expect(wrapper.find(".composer-toolbar__rich").exists()).toBe(false);
+    await wrapper.get(".composer-toolbar__send").trigger("click");
+    expect(wrapper.emitted("send")).toEqual([[original]]);
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    props.editing = false;
+    await nextTick();
+    expect(wrapper.find(".composer-rich-markdown-input__editable").exists()).toBe(true);
+  });
+
   it("puts the caret in the input when the host starts a reply or an edit", async () => {
     const props = reactive({ replySender: "", replyPreview: "", editing: false, editPreview: "" });
     const wrapper = setup(props);
@@ -512,7 +515,7 @@ describe("FlareComposer interaction boundaries", () => {
     expect(wrapper.props("modelValue")).toBe("文字草稿");
     expect(wrapper.find("audio").exists()).toBe(false);
   });
-  it("folds the panel and sends the clip through the send path when the 65 s limit is reached", async () => {
+  it.each([false, true])("sends a 65 s clip only while online (disconnect at limit: %s)", async (disconnect) => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     let now = 1000;
     vi.spyOn(Date, "now").mockImplementation(() => now);
@@ -532,14 +535,25 @@ describe("FlareComposer interaction boundaries", () => {
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:preview");
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     const send = vi.fn();
-    const wrapper = setup({ sendVoiceHandler: send });
+    const props = reactive({ sendVoiceHandler: send, sendBlocked: false });
+    const wrapper = setup(props);
     await openVoiceFromMore(wrapper);
     expect(wrapper.get(".voice-limit").text()).toBe("最长 65 秒");
     await wrapper.get('[aria-label="开始录音"]').trigger("click");
     await flushPromises();
     now = 1000 + 66_000;
+    props.sendBlocked = disconnect;
     vi.advanceTimersByTime(150);
     await flushPromises();
+    if (disconnect) {
+      expect(send).not.toHaveBeenCalled();
+      expect(wrapper.get('.composer-voice-inline [aria-label="发送"]').attributes("disabled")).toBeDefined();
+      props.sendBlocked = false;
+      await nextTick();
+      expect(send).not.toHaveBeenCalled();
+      await wrapper.get('.composer-voice-inline [aria-label="发送"]').trigger("click");
+      await flushPromises();
+    }
     expect(send).toHaveBeenCalledOnce();
     expect(send.mock.calls[0][0].durationMs).toBe(65_000);
     expect(wrapper.find(".composer-voice-inline").exists()).toBe(false);
@@ -597,7 +611,7 @@ describe("FlareComposer interaction boundaries", () => {
     expect(send.mock.calls[1][0].blob).toBe(send.mock.calls[0][0].blob);
     expect(wrapper.find("audio").exists()).toBe(false);
   });
-  it("pauses on disconnect, preserves the voice draft and sends it after reconnect", async () => {
+  it.each([true, false])("keeps a voice draft until a manual send after reconnect (started offline: %s)", async (offline) => {
     let now = 1000;
     vi.spyOn(Date, "now").mockImplementation(() => now);
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:offline-draft");
@@ -614,17 +628,23 @@ describe("FlareComposer interaction boundaries", () => {
       onData(callback) { onData = callback; }, onStop(callback) { onStop = callback; }, onError() {}, onEnded() {},
     }) };
     const send = vi.fn();
-    const props = reactive({ modelValue: "keep text", sendBlocked: false, sendVoiceHandler: send });
+    const props = reactive({ modelValue: "keep text", sendBlocked: offline, sendVoiceHandler: send });
     const wrapper = setup(props, adapter);
-    await openVoiceFromMore(wrapper);
+    await wrapper.get(".composer-toolbar__voice").trigger("click");
     expect(wrapper.find('[aria-label="返回键盘"]').exists()).toBe(true);
     await wrapper.get('[aria-label="开始录音"]').trigger("click"); await flushPromises();
-    now = 2500; props.sendBlocked = true; await flushPromises();
+    now = 2500;
+    if (offline) await wrapper.get('[aria-label="暂停录音"]').trigger("click");
+    else props.sendBlocked = true;
+    await flushPromises();
     expect(state).toBe("paused");
     expect(wrapper.get("audio").attributes("src")).toBe("blob:offline-draft");
+    expect(wrapper.get('[role="status"]').text()).toBe("离线时录音会保留，恢复连接后可发送");
     expect(wrapper.get('.composer-voice-inline [aria-label="发送"]').attributes("disabled")).toBeDefined();
     expect(send).not.toHaveBeenCalled();
     props.sendBlocked = false; await nextTick();
+    expect(send).not.toHaveBeenCalled();
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
     await wrapper.get('.composer-voice-inline [aria-label="发送"]').trigger("click"); await flushPromises();
     expect(send).toHaveBeenCalledOnce();
     expect(send.mock.calls[0][0].durationMs).toBe(1500);
@@ -650,7 +670,9 @@ describe("FlareComposer interaction boundaries", () => {
       const host = mount(defineComponent({
         setup() {
           useFlareI18nProvider("zh-CN");
-          return () => h(Composer as Component, props, { "media-panel": () => h("div", { class: "picker-slot" }, "picker") });
+          return () => h(Composer as Component, props, {
+            "media-panel": ({ sendBlocked }: { sendBlocked: boolean }) => h("button", { class: "picker-slot", disabled: sendBlocked }, "picker"),
+          });
         },
       }), { attachTo: document.body });
       wrappers.push(host);
@@ -665,6 +687,11 @@ describe("FlareComposer interaction boundaries", () => {
     const controlled = reactive<Record<string, unknown>>({ activePanel: "sticker" });
     const wrapper = mountWithPicker(controlled);
     expect(wrapper.find(".picker-slot").exists()).toBe(true);
+    expect(wrapper.get(".picker-slot").attributes("disabled")).toBeUndefined();
+    controlled.sendBlocked = true;
+    await nextTick();
+    expect(wrapper.get(".picker-slot").attributes("disabled")).toBeDefined();
+    controlled.sendBlocked = false;
     controlled.activePanel = "more";
     await nextTick();
     expect(wrapper.find(".picker-slot").exists()).toBe(false);

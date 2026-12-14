@@ -434,6 +434,7 @@ function onRowClick(event: MouseEvent): void {
                 v-if="hasCardQuote && !cardQuoteClaimed"
                 class="message-bubble-card-quote"
                 :preview="message.quotePreview ?? ''"
+                :plain="!isChromelessCard" :sender-name="message.quoteSenderName"
                 :locate="locateCardQuote()"
               />
               <MessageContentView

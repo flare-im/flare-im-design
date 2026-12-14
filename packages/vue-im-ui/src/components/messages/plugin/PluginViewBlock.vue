@@ -38,10 +38,8 @@ const {
   adminClamp,
   adminLayout,
   canRefreshQr,
-  cappedOptions,
-  choicesInteractive,
+  choices,
   createAction,
-  drafts,
   emit,
   firstRowsIndex,
   footerActions,
@@ -50,7 +48,6 @@ const {
   loadRowsMore,
   locked,
   openRow,
-  pick,
   readProtected,
   refreshQr,
   rowAction,
@@ -61,10 +58,7 @@ const {
   sectionCollapsed,
   shownBlock,
   shownRows,
-  shownSelection,
   strings,
-  submitChoices,
-  submitEnabled,
   toggleSection,
   userOf,
 } = ctx;
@@ -90,16 +84,11 @@ const {
   <PluginChoicesBlock
     v-else-if="block.kind === 'choices'"
     :block="block"
-    :selected="shownSelection(block, index)"
-    :interactive="choicesInteractive(block, index)"
-    :submit-enabled="submitEnabled(block, index)"
-    :submit-loading="
-      Boolean(block.action) && busyActionId === block.action?.id
-    "
-    :capped="cappedOptions(block, index)"
+    v-bind="choices.choiceState(block, index)"
     data-block="choices"
-    @pick="(option: number) => pick(block as FlarePluginChoicesBlock, index, option)"
-    @submit="submitChoices(block as FlarePluginChoicesBlock, index, drafts.get(index) ?? [])"
+    @pick="(option: number) => choices.pick(block as FlarePluginChoicesBlock, index, option)"
+    @cancel="choices.cancel(index)"
+    @submit="choices.submit(block as FlarePluginChoicesBlock, index)"
   />
   <PluginEntriesBlock
     v-else-if="block.kind === 'entries'"

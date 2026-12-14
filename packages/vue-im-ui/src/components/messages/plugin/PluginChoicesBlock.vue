@@ -11,24 +11,31 @@ import { flarePluginChoiceCap, type FlarePluginChoicesBlock } from "../../../sha
 // holds back stays in the list, dimmed and aria-disabled, so the reader can still find it.
 const props = defineProps<{
   block: FlarePluginChoicesBlock;
-  /** The indices drawn as chosen: the optimistic submit, the multiple draft or the view's selection. */
+  /** The indices drawn as chosen: the optimistic submit, the draft or the view's selection. */
   selected: ReadonlyArray<number>;
   interactive: boolean;
+  offline: boolean;
+  cancelDisabled: boolean;
   submitEnabled: boolean;
   submitLoading: boolean;
   /** Indices the cap disables (the draft is full and does not hold them). */
   capped?: ReadonlyArray<number>;
 }>();
-const emit = defineEmits<{ (e: "pick", index: number): void; (e: "submit"): void }>();
+const emit = defineEmits<{ (e: "pick", index: number): void; (e: "submit"): void; (e: "cancel"): void }>();
 const { t } = useFlareI18nOptional();
 
 const chosen = computed(() => new Set(props.selected));
 const held = computed(() => new Set(props.capped ?? []));
+const boxes = computed(() => props.block.multiple && (props.interactive || props.offline));
+const showControls = computed(() => props.block.multiple
+  ? boxes.value || props.submitLoading
+  : props.block.action?.id !== "rsvp" && (props.submitEnabled || props.submitLoading));
 const footer = computed(() => {
   const parts: string[] = [];
   const cap = flarePluginChoiceCap(props.block);
   if (cap !== undefined && props.block.action && !props.block.closed) parts.push(t("pluginView.maxSelections", { n: cap }));
   if (props.block.closed) parts.push(t("pluginView.ended"));
+  if (props.offline) parts.push(t("pluginView.availableOnline"));
   // `total` is only the denominator of the shares — a voter count or the sum of the counts — so it is never drawn:
   // "N 票" belongs to the options, and how many took part is the plugin's own row (poll v2 §6).
   return parts.join(" · ");
@@ -43,12 +50,12 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
       v-for="option in block.options"
       :key="option.index"
       class="flare-plugin-choices__option"
-      :class="{ 'is-selected': chosen.has(option.index), 'is-interactive': interactive, 'is-capped': interactive && held.has(option.index) }"
+      :class="{ 'is-selected': chosen.has(option.index), 'is-interactive': interactive, 'is-capped': interactive && held.has(option.index), 'is-offline': offline }"
       :type="interactive ? 'button' : undefined"
       :role="interactive && block.multiple ? 'checkbox' : undefined"
       :aria-checked="interactive && block.multiple ? chosen.has(option.index) : undefined"
       :aria-pressed="interactive && !block.multiple ? chosen.has(option.index) : undefined"
-      :aria-disabled="interactive && held.has(option.index) ? 'true' : undefined"
+      :aria-disabled="offline || (interactive && held.has(option.index)) ? 'true' : undefined"
       :data-option-index="option.index"
       @click="interactive && !held.has(option.index) && emit('pick', option.index)"
     >
@@ -60,7 +67,7 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
         data-choice-bar="true"
       />
       <span
-        v-if="block.multiple && interactive"
+        v-if="boxes"
         class="flare-plugin-choices__box"
         :class="{ 'is-on': chosen.has(option.index) }"
         aria-hidden="true"
@@ -69,7 +76,7 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
       </span>
       <span class="flare-plugin-choices__label">{{ option.label }}</span>
       <FlareIcon
-        v-if="chosen.has(option.index) && !(block.multiple && interactive)"
+        v-if="chosen.has(option.index) && !boxes"
         class="flare-plugin-choices__check"
         name="check"
         :size="16"
@@ -82,18 +89,29 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
         <span class="flare-plugin-choices__votes" data-choice-votes="true">{{ t("pluginView.votes", { count: option.count ?? 0 }) }}</span>
       </span>
     </component>
-    <FlareButton
-      v-if="interactive && block.multiple && block.action"
-      class="flare-plugin-choices__submit"
-      :label="block.action.label"
-      :variant="block.action.style === 'danger' ? 'danger' : 'primary'"
-      size="sm"
-      appearance="text"
-      :loading="submitLoading"
-      :disabled="!submitEnabled || submitLoading"
-      data-choices-submit="true"
-      @click="emit('submit')"
-    />
+    <div v-if="showControls && block.action"
+         class="flare-plugin-choices__submit" :class="{ 'is-single': !block.multiple }">
+      <FlareButton
+        v-if="!block.multiple"
+        :label="t('dangerConfirm.cancel')"
+        variant="secondary"
+        :disabled="cancelDisabled"
+        block
+        data-choices-cancel
+        @click="emit('cancel')"
+      />
+      <FlareButton
+        :label="block.multiple ? block.action.label : t('dangerConfirm.confirm')"
+        :variant="block.action.style === 'danger' ? 'danger' : 'primary'"
+        :size="block.multiple ? 'sm' : undefined"
+        :appearance="block.multiple ? 'text' : 'default'"
+        :block="!block.multiple"
+        :loading="submitLoading"
+        :disabled="!interactive || !submitEnabled || submitLoading"
+        data-choices-submit="true"
+        @click="emit('submit')"
+      />
+    </div>
     <p v-if="footer" class="flare-plugin-choices__footer" data-choices-footer="true">{{ footer }}</p>
   </div>
 </template>
@@ -121,6 +139,7 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
 .flare-plugin-choices__option.is-interactive:focus-visible { outline: 2px solid var(--flare-color-border-selected); outline-offset: 2px; }
 .flare-plugin-choices__option.is-interactive:disabled { cursor: default; }
 /* Held back by the cap: still listed and focusable, dimmed like a disabled control. */
+.flare-plugin-choices__option.is-offline,
 .flare-plugin-choices__option.is-capped { cursor: default; opacity: var(--flare-opacity-disabled); }
 .flare-plugin-choices__option.is-capped:hover { border-color: var(--flare-color-border-secondary); }
 .flare-plugin-choices__option.is-selected { border-color: var(--flare-color-border-selected); }
@@ -163,6 +182,7 @@ const percentOf = (percent: number | undefined) => Math.min(100, Math.max(0, per
 }
 .flare-plugin-choices__spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .flare-plugin-choices__submit { justify-self: start; margin-top: var(--flare-size-spacing-xs); }
+.flare-plugin-choices__submit.is-single { justify-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--flare-size-spacing-sm); }
 .flare-plugin-choices__footer { margin: 0; font-size: var(--flare-size-font-size-sm); color: var(--flare-color-text-tertiary); }
 @media (prefers-reduced-motion: reduce) {
   .flare-plugin-choices__bar { transition: none; }

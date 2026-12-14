@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, inject } from "vue";
 import { flareRichSpoilerCover, type FlareRichRun } from "../../../utils/richDoc";
-import { safeExternalUrl } from "../../../shared/contracts/url-safety";
+import { linkMismatch, safeExternalUrl } from "../../../shared/contracts/url-safety";
+import FlareBlockedLink from "./FlareBlockedLink.vue";
 import {
   hasEmojiPackAssetKey,
   resolveEmojiPackAssetUrlByKey,
@@ -17,7 +18,6 @@ const spoilers = inject(FLARE_RICH_DOC_SPOILERS, null);
 
 const has = (run: FlareRichRun, mark: string) => run.marks?.includes(mark as never) === true;
 const covered = (run: FlareRichRun) => has(run, "spoiler") && spoilers?.revealed.value !== true;
-const href = (run: FlareRichRun) => (run.link ? safeExternalUrl(run.link) : null);
 const packEmoji = (run: FlareRichRun) => (run.emoji && hasEmojiPackAssetKey(run.emoji) ? run.emoji : null);
 /**
  * A text run that carries `[key]` emoji-pack tokens draws each known one as its inline image, as a plain
@@ -40,8 +40,24 @@ const segments = (run: FlareRichRun): RunSegment[] | null => {
   }
   return out.some((part) => part.kind === "emoji") ? out : null;
 };
-/** Each run with its split, worked out once per change of the runs rather than once per use in the template. */
-const drawn = computed(() => props.runs.map((run) => ({ run, parts: segments(run) })));
+/** Formatting can split a site name across runs. Compare each contiguous link once, using only visible text. */
+const drawn = computed(() => {
+  const runs = props.runs;
+  const result = [];
+  for (let start = 0; start < runs.length;) {
+    const link = runs[start]!.link;
+    let end = start + 1;
+    while (end < runs.length && runs[end]!.link === link) end++;
+    const href = link ? safeExternalUrl(link) : null;
+    const label = href ? runs.slice(start, end).map(run => covered(run) ? "" : run.text).join("") : "";
+    const mismatch = linkMismatch(href, label);
+    for (; start < end; start++) {
+      const run = runs[start]!;
+      result.push({ run, parts: segments(run), href: mismatch ? null : href, mismatch });
+    }
+  }
+  return result;
+});
 const markClasses = (run: FlareRichRun) => ({
   "is-bold": has(run, "bold"),
   "is-italic": has(run, "italic"),
@@ -51,7 +67,7 @@ const markClasses = (run: FlareRichRun) => ({
 </script>
 
 <template>
-  <template v-for="({ run, parts }, index) in drawn" :key="index">
+  <template v-for="({ run, parts, href, mismatch }, index) in drawn" :key="index">
     <span
       v-if="covered(run)"
       class="fm-rich__spoiler"
@@ -61,13 +77,14 @@ const markClasses = (run: FlareRichRun) => ({
       :aria-label="spoilers?.label.value"
     >{{ flareRichSpoilerCover(run.text) }}</span>
     <component
-      :is="href(run) ? 'a' : 'span'"
+      :is="mismatch ? FlareBlockedLink : href ? 'a' : 'span'"
       v-else
+      v-bind="mismatch ? { mismatch } : {}"
       class="fm-rich__run"
-      :class="[markClasses(run), { 'is-link': href(run), 'is-mention': run.mention !== undefined, 'is-self': self }]"
-      :href="href(run) ?? undefined"
-      :target="href(run) ? '_blank' : undefined"
-      :rel="href(run) ? 'noopener noreferrer' : undefined"
+      :class="[markClasses(run), { 'is-link': href || mismatch, 'is-mention': run.mention !== undefined, 'is-self': self }]"
+      :href="href ?? undefined"
+      :target="href ? '_blank' : undefined"
+      :rel="href ? 'noopener noreferrer' : undefined"
     >
       <code v-if="run.code" class="fm-rich__code">{{ run.text }}</code>
       <FrozenStickerThumb

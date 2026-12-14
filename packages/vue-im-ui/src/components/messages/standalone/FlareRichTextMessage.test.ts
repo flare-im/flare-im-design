@@ -80,6 +80,41 @@ describe("rich-text body", () => {
     expect(wrapper.emitted("linkClick")?.[0]).toEqual(["https://flare.im/docs"]);
   });
 
+  it("checks each link's full visible label across marks and never exposes a blocked href", async () => {
+    const link = (href: string, ...children: ReturnType<typeof text>[]) => ({ type: "link", href, children });
+    const children = [
+      link("https://nodejs.org/", text("Node", "bold"), text(".js")),
+      text(" "),
+      link("https://notes.example.com.gifts.invalid/?private=1", text("notes.", "bold"), text("example.com")),
+    ];
+    const wrapper = mount(FlareRichTextMessage, {
+      props: {
+        docJson: JSON.stringify({ type: "doc", version: 2, children: [{ type: "paragraph", children }] }),
+        onLinkClick: () => {},
+      },
+    });
+    expect(wrapper.findAll("a").map(a => a.attributes("href"))).toEqual(["https://nodejs.org/", "https://nodejs.org/"]);
+    expect(wrapper.html()).not.toContain("private=1");
+    await wrapper.get("button.is-link").trigger("click");
+    expect(wrapper.emitted("linkClick")).toBeUndefined();
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(Array.from(dialog.querySelectorAll("dd"), d => d.textContent)).toEqual(["notes.example.com", "notes.example.com.gifts.invalid"]);
+    expect(dialog.textContent).not.toContain("private=1");
+    wrapper.unmount();
+  });
+
+  it("does not compare or reveal a covered part of a link label until revealed", async () => {
+    const link = { type: "link", href: "https://example.org/", children: [text("Guide "), text("other.test", "spoiler")] };
+    const wrapper = mount(FlareRichTextMessage, {
+      props: { docJson: JSON.stringify({ type: "doc", version: 2, children: [{ type: "paragraph", children: [link] }] }) },
+    });
+    expect(wrapper.html()).not.toContain("other.test");
+    expect(wrapper.get("a").attributes("href")).toBe(link.href);
+    await wrapper.get("[data-flare-spoiler]").trigger("click");
+    expect(wrapper.find("a").exists()).toBe(false);
+    expect(wrapper.get("button.is-link").text()).toBe("Guide");
+  });
+
   it("covers a spoiler until the reader reveals it", async () => {
     const wrapper = mount(FlareRichTextMessage, { props: { docJson } });
     const spoiler = wrapper.find("[data-flare-spoiler]");

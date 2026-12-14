@@ -46,8 +46,10 @@ const props = withDefaults(
     quick?: boolean;
     /** The phone sheet draws `label` as its heading with a close key. */
     titled?: boolean;
+    /** Titled sheets normally link to pages. Direct actions omit the trailing chevrons. */
+    navigates?: boolean;
   }>(),
-  { open: undefined, x: undefined, y: undefined, placement: "bottom-end", presentation: "auto", trigger: "click", orientation: 'vertical' },
+  { open: undefined, x: undefined, y: undefined, placement: "bottom-end", presentation: "auto", trigger: "click", orientation: 'vertical', navigates: undefined },
 );
 const emit = defineEmits<{
   (e: "select", id: string): void;
@@ -262,7 +264,7 @@ function triggerVNode(): VNode | null {
         :items="items"
         :label="label"
         presentation="sheet"
-        :navigates="titled"
+        :navigates="navigates ?? titled"
         @select="onSelect"
         @escape="close(true)"
         @tab="close(false)"

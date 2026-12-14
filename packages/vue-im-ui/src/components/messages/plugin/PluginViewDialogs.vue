@@ -28,8 +28,11 @@ const {
   forwardFileAction,
   forwardLocationAction,
   instance,
+  locked,
+  offline,
   sheetForm,
   submitForm,
+  t,
 } = ctx;
 const {
   error,
@@ -57,6 +60,8 @@ const {
     :open="Boolean(confirming)"
     :title="confirming?.action.label ?? ''"
     :description="confirming?.action.confirm ?? ''"
+    :disabled="locked"
+    :error="offline ? t('pluginView.availableOnline') : undefined"
     target=""
     :confirm-text="confirming?.action.label"
     @confirm="confirmed"

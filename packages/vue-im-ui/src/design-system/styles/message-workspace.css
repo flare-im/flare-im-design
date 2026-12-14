@@ -134,6 +134,8 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  /* 键盘和面板让可用高度小于分页条时，分页条也在列表内滚动。 */
+  overflow-y: auto;
   height: 100%;
   /* The timeline is the box its own rows are laid out in: a bubble's width, the avatar gutter and
      the media sizes follow this, not the window, so a chat in a 380px pane of a 1600px desktop

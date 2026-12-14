@@ -1,8 +1,30 @@
-import { computed, nextTick, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, nextTick, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 import type { FlareMentionCandidate } from "../../../shared/contracts/directory";
 import type { useFlareI18n } from "../../../shared/i18n/useFlareI18n";
 import type { FlareComposerMentionCandidate } from "../EnhancedComposer.vue";
 import type FlareMentionPicker from "../FlareMentionPicker.vue";
+
+/** A keystroke, IME commit or paste ending with @ at a word boundary, never a restored draft or replacement. */
+function typedMentionIndex(next: string, previous: string): number {
+  const inserted = next.length - previous.length;
+  if (inserted < 1) return -1;
+  let start = 0;
+  while (start < previous.length && next[start] === previous[start]) start += 1;
+  if (next.slice(start + inserted) !== previous.slice(start)) return -1;
+  const index = start + inserted - 1;
+  return next[index] === "@" && (index === 0 || /\s/.test(next[index - 1])) ? index : -1;
+}
+
+// An inline emoji makes even a plain draft contenteditable. Save its trigger before search takes the selection.
+function richMentionTrigger(root: HTMLElement | null): Range | undefined {
+  const selection = root?.ownerDocument.getSelection();
+  if (!selection?.rangeCount) return;
+  const trigger = selection.getRangeAt(0).cloneRange();
+  const { startContainer: node, startOffset: offset } = trigger;
+  if (!trigger.collapsed || !root?.contains(node) || !(node instanceof Text) || node.data[offset - 1] !== "@") return;
+  trigger.setStart(node, offset - 1);
+  return trigger;
+}
 
 /** The composer's mentions: the roster is the host's; the picker filters and the composer inserts. */
 export function useComposerMentions(
@@ -13,8 +35,10 @@ export function useComposerMentions(
     value: Ref<string>;
     userEditPending: () => boolean;
     useRichEditor: ComputedRef<boolean>;
+    mobilePanels: ComputedRef<boolean>;
     editingBlocked: ComputedRef<boolean>;
     mentionToolAvailable: ComputedRef<boolean>;
+    mentionMenuOpen: Ref<boolean>;
     voicePanelOpen: Ref<boolean>;
     setActivePanel: (panel: null) => void;
     cancelVoiceRecording: () => void;
@@ -26,44 +50,36 @@ export function useComposerMentions(
   },
 ) {
   const {
-    t, root, value, useRichEditor, editingBlocked, mentionToolAvailable, voicePanelOpen, setActivePanel,
+    t, root, value, useRichEditor, editingBlocked, mentionToolAvailable, mentionMenuOpen, voicePanelOpen, setActivePanel,
     cancelVoiceRecording, textarea, touchKeyboard, dismissTouchKeyboard, focusInput, insertAtCursor,
   } = context;
-  const mentionMenuOpen = ref(false);
   const mentionPickerRef = ref<InstanceType<typeof FlareMentionPicker> | null>(null);
-  /** Index of the "@" the user typed to open the picker; picking a member replaces it. -1 when opened otherwise. */
-  const mentionTriggerIndex = ref(-1);
-  const typedMentionContext = ref<{ prefix: string; suffix: string } | null>(null);
+  const typedMentionContext = shallowRef<{ prefix: string; suffix: string; trigger?: Range } | null>(null);
   function closeMention(): void {
     mentionMenuOpen.value = false;
-    mentionTriggerIndex.value = -1;
     typedMentionContext.value = null;
   }
-  const mentionCandidates = computed(() => {
+  const pickerCandidates = computed<FlareMentionCandidate[]>(() => {
     const seen = new Set<string>();
     return props.mentionCandidates
       .map((candidate) => ({
-        userId: candidate.userId.trim(),
-        label: candidate.label?.trim() || candidate.userId.trim(),
-        avatarUrl: candidate.avatarUrl?.trim() || "",
+        id: candidate.userId.trim(),
+        name: candidate.label?.trim() || candidate.userId.trim(),
+        avatarUrl: candidate.avatarUrl?.trim() || undefined,
       }))
       // The whole roster: the picker filters by name and scrolls, so no member is out of reach.
       .filter((candidate) => {
-        if (!candidate.userId || seen.has(candidate.userId)) return false;
-        seen.add(candidate.userId);
+        if (!candidate.id || seen.has(candidate.id)) return false;
+        seen.add(candidate.id);
         return true;
       });
   });
-  const pickerCandidates = computed<FlareMentionCandidate[]>(() =>
-    mentionCandidates.value.map((candidate) => ({ id: candidate.userId, name: candidate.label, avatarUrl: candidate.avatarUrl || undefined })),
-  );
 
   function openMentionPicker(): void {
     if (editingBlocked.value || !mentionToolAvailable.value) return;
     setActivePanel(null);
     voicePanelOpen.value = false;
     cancelVoiceRecording();
-    mentionTriggerIndex.value = -1;
     typedMentionContext.value = null;
     mentionMenuOpen.value = !mentionMenuOpen.value;
     if (touchKeyboard()) dismissTouchKeyboard();
@@ -86,63 +102,44 @@ export function useComposerMentions(
       closeMention();
       return;
     }
-    if (!context.userEditPending() || useRichEditor.value || editingBlocked.value || mentionMenuOpen.value) return;
+    if (!context.userEditPending() || editingBlocked.value || mentionMenuOpen.value) return;
+    if (useRichEditor.value && !context.mobilePanels.value) return;
     // 名册还没到 → 这次不弹(下次输入会再试);这个会话根本不支持 @ → 永远不弹。
-    if (!mentionCandidates.value.length || !mentionToolAvailable.value) return;
-    const inserted = next.length - previous.length;
-    if (inserted < 1) return;
-    // A pure insertion (a keystroke, an IME commit or a paste) starts where the strings first differ.
-    let start = 0;
-    while (start < previous.length && next[start] === previous[start]) start += 1;
-    if (next.slice(start + inserted) !== previous.slice(start)) return;
-    const index = start + inserted - 1;
-    if (next[index] !== "@" || (index > 0 && !/\s/.test(next[index - 1]))) return;
+    if (!pickerCandidates.value.length || !mentionToolAvailable.value) return;
+    const index = typedMentionIndex(next, previous);
+    if (index < 0) return;
+    const trigger = useRichEditor.value ? richMentionTrigger(root.value) : undefined;
+    if (useRichEditor.value && !trigger) return;
     setActivePanel(null);
     voicePanelOpen.value = false;
     cancelVoiceRecording();
-    mentionTriggerIndex.value = index;
     mentionMenuOpen.value = true;
-    // The editor keeps focus and the active token drives the inline picker on both layouts.
-    typedMentionContext.value = { prefix: next.slice(0, index + 1), suffix: next.slice(index + 1) };
+    // The desktop query follows this token. On a phone it stays unchanged while the dock searches.
+    typedMentionContext.value = { prefix: next.slice(0, index + 1), suffix: next.slice(index + 1), trigger };
   });
 
-  /** Select the "@" the user typed to open the picker, so the inserted mention replaces it. */
-  function selectTypedMentionTrigger(): void {
-    const index = mentionTriggerIndex.value;
-    const end = index + 1 + (typedMentionQuery.value?.length ?? 0);
-    mentionTriggerIndex.value = -1;
-    typedMentionContext.value = null;
-    const node = textarea();
-    if (index >= 0 && node && value.value[index] === "@") node.setSelectionRange(index, end);
-  }
-
   function onMentionPick(picked: FlareMentionCandidate): void {
-    if (picked.isEveryone) { selectMentionEveryone(); return; }
-    const candidate = mentionCandidates.value.find((entry) => entry.userId === picked.id);
-    if (candidate) selectMention(candidate);
-  }
-
-  function selectMention(candidate: FlareComposerMentionCandidate): void {
-    const userId = candidate.userId.trim();
-    if (!userId) return;
-    const focusEditor = !touchKeyboard() || mentionTriggerIndex.value >= 0;
-    mentionMenuOpen.value = false;
-    selectTypedMentionTrigger();
-    // 正文里放**显示名**，不是内部 user id —— 用户不该在自己的消息里看到 `@webtest2`。
-    // 核心的提及解析按 user_id 与显示名（会话名册里的 nickname）双路匹配，
-    // 而这里的 label 正来自同一份名册，所以插显示名一样能解析到人。
-    insertAtCursor(`@${candidate.label?.trim() || userId} `, focusEditor);
-  }
-
-  /** @全员：插入核心提及解析认得的记号（all / everyone / 全员 / 所有人）。 */
-  function selectMentionEveryone(): void {
-    const focusEditor = !touchKeyboard() || mentionTriggerIndex.value >= 0;
-    mentionMenuOpen.value = false;
-    selectTypedMentionTrigger();
-    insertAtCursor(`@${t("common.everyone")} `, focusEditor);
+    if (!mentionMenuOpen.value || editingBlocked.value || !mentionToolAvailable.value) return;
+    const name = picked.isEveryone ? t("common.everyone") : pickerCandidates.value.find(c => c.id === picked.id)?.name;
+    if (!name) return;
+    const typed = typedMentionContext.value;
+    const query = typedMentionQuery.value;
+    closeMention();
+    if (typed?.trigger) {
+      const selection = root.value?.ownerDocument.getSelection();
+      if (!selection || !root.value?.contains(typed.trigger.commonAncestorContainer) || typed.trigger.toString() !== "@") return;
+      selection.removeAllRanges();
+      selection.addRange(typed.trigger);
+    } else if (typed) {
+      const node = textarea();
+      if (!node || query === undefined) return;
+      node.setSelectionRange(typed.prefix.length - 1, typed.prefix.length + query.length);
+    }
+    // The SDK recognizes the roster's display name and the localized everyone token.
+    insertAtCursor(`@${name} `, true);
   }
   return {
-    mentionMenuOpen, mentionPickerRef, mentionTriggerIndex, typedMentionContext, typedMentionQuery, pickerCandidates,
+    mentionPickerRef, typedMentionContext, typedMentionQuery, pickerCandidates,
     closeMention, openMentionPicker, onMentionPick,
   };
 }

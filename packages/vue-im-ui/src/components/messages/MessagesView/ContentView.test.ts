@@ -103,6 +103,27 @@ describe("timeline content bodies are the contract bodies", () => {
     expect(bad.find("a").exists()).toBe(false);
     expect(bad.find(".fm-link").exists()).toBe(true);
   });
+  it("checks the site label alone and replaces mismatched card anchors with a warning", async () => {
+    const data = { title: "other.test", description: "more.example", url: "https://nodejs.org/docs?secret=1" };
+    const allowed = mountContent({ contentType: "link_card", data: { ...data, siteName: "Node.js" } });
+    expect(allowed.get("a.im-link-card").attributes("href")).toBe(data.url);
+    const blocked = mountContent({ contentType: "link_card", data: {
+      url: data.url, siteName: "https://person:private@Node.js?sourceSecret=2",
+    } });
+    expect(blocked.find("a").exists()).toBe(false);
+    expect(blocked.text()).toContain("来源待核实");
+    expect(blocked.text()).not.toMatch(/person|private|sourceSecret/);
+    expect(blocked.html()).not.toContain("secret=1");
+    await blocked.get("button.im-link-card").trigger("click");
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain("显示的来源与实际目标不一致");
+    expect(Array.from(dialog.querySelectorAll("dd"), d => d.textContent)).toEqual(["node.js", "nodejs.org"]);
+    expect(dialog.textContent).not.toContain("secret=1");
+    (dialog.querySelector("footer button") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+
   it("sticker → FlareStickerMessage, plain content (no button) in the timeline", () => {
     const w = mountContent({ contentType: "sticker", data: { url: "https://cdn.example.com/s.webp" } });
     expect(w.find("div.fm-sticker").exists()).toBe(true);

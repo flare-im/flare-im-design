@@ -31,6 +31,8 @@ const props = withDefaults(defineProps<{
   kind: string;
   items: readonly FlareComposerMediaPreviewItem[];
   loading?: boolean;
+  /** Keep an open selection and its caption if the connection drops. */
+  sendBlocked?: boolean;
   /** Seed the field when reopening a selection after a failed send. */
   initialDescription?: string;
   showDescription?: boolean;
@@ -88,7 +90,7 @@ function close(): void {
 }
 
 function submit(): void {
-  if (props.loading || !props.items.length) return;
+  if (props.loading || props.sendBlocked || !props.items.length) return;
   emit("submit", props.showDescription ? description.value.trim() : "");
 }
 
@@ -170,12 +172,13 @@ function formatBytes(value: number): string {
 
         <FlareTextarea v-if="showDescription" v-model="description" :rows="2" :max-rows="5"
           :placeholder="descriptionPlaceholder" :aria-label="t('composer.caption')" :disabled="loading" @enter="submit" />
-        <FlareStatusBanner v-if="error" :text="error" tone="danger" />
+        <FlareStatusBanner v-if="sendBlocked" :text="t('composer.offlineHint')" tone="warning" />
+        <FlareStatusBanner v-else-if="error" :text="error" tone="danger" />
       </div>
 
       <div class="media-composer-preview__footer">
         <FlareButton variant="secondary" :disabled="loading" @click="close">{{ t("common.cancel") }}</FlareButton>
-        <FlareButton :loading="loading" :disabled="!items.length" @click="submit">
+        <FlareButton :loading="loading" :disabled="sendBlocked || !items.length" @click="submit">
           {{ t("common.send") }}
         </FlareButton>
       </div>

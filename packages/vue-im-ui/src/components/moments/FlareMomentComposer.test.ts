@@ -22,6 +22,11 @@ describe("moment editor", () => {
     await nextTick();
     const input = wrapper.get("textarea");
     expect(document.activeElement).toBe(input.element);
+    expect(wrapper.get("h2").text()).toBe("New moment");
+    expect(input.attributes("placeholder")).toBe("Share what’s new…");
+    expect(input.attributes("aria-label")).toBe("Moment text");
+    await wrapper.findAll(".flare-moment-composer__row")[1].trigger("click");
+    expect(wrapper.emitted("pickVisibility")).toEqual([[]]);
     const post = wrapper.get(".flare-moment-composer__post");
     expect(post.attributes("disabled")).toBeDefined();
     await input.setValue("  A note  ");

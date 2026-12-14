@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { toRef } from "vue";
+import { onScopeDispose, toRef, watch } from "vue";
 import { COMPOSER_EMOJI_ITEMS, type ComposerEmojiAssetItem } from "../ComposerEmojiStickerPopover/composerEmojiAssets";
 import { COMPOSER_STICKER_PACKS, type ComposerStickerItem } from "../ComposerEmojiStickerPopover/composerStickers";
 import { useFlareI18nOptional } from "../../../shared/i18n/useFlareI18n";
 import FrozenStickerThumb from "../FrozenStickerThumb/index.vue";
-import FlareSearchBar from "../../general/FlareSearchBar.vue";
-import FlareIcon from "../../general/FlareIcon.vue";
+import ComposerPickerPanel from "../ComposerPickerPanel.vue";
 import { emojiLabel, useEmojiStickerCatalog, type ComposerStickerPick } from "./useEmojiStickerCatalog";
 
 export type { ComposerStickerPick } from "./useEmojiStickerCatalog";
@@ -25,6 +24,8 @@ const props = withDefaults(
     stickerOnly?: boolean;
     sending?: boolean;
     disabled?: boolean;
+    /** Explanation for disabled sticker cells. Emoji remain available. */
+    disabledReason?: string;
     /**
      * The host's recently used emoji keys for this app and account, newest first (spec/emoji-recent-vectors.json).
      * Read once when the picker opens, so the row never reorders under the pointer; the host records each
@@ -52,7 +53,7 @@ const emit = defineEmits<{
 const { t } = useFlareI18nOptional();
 const {
   emojiQuery, stickerPackTab, recentEmojiItems, searchedEmojiItems,
-  currentStickerPackItems, recentStickerItemsInPack, pickSticker,
+  currentStickerPackItems, recentStickerItemsInPack, rememberSticker,
 } = useEmojiStickerCatalog([...props.recentEmoji], toRef(props, "activeTab"));
 
 function packLabel(packageId: string, title: string): string {
@@ -67,9 +68,16 @@ function onPickEmoji(item: ComposerEmojiAssetItem): void {
   emit("insertEmoji", item.key);
 }
 
+let generation = 0;
+watch(() => props.disabled || props.sending, () => { generation++; });
+onScopeDispose(() => { generation++; });
 async function onPickSticker(item: ComposerStickerItem): Promise<void> {
   if (props.disabled || props.sending) return;
-  emit("sendSticker", { picks: [await pickSticker(item)] });
+  const mine = generation;
+  const url = await item.loadUrl();
+  if (mine !== generation || props.disabled || props.sending || !url) return;
+  rememberSticker(item);
+  emit("sendSticker", { picks: [{ stickerId: item.stickerId, packageId: item.packageId, url }] });
 }
 
 function setTab(tab: "emoji" | "sticker"): void {
@@ -78,8 +86,15 @@ function setTab(tab: "emoji" | "sticker"): void {
 </script>
 
 <template>
-  <section class="composer-emoji-sticker-panel" :aria-label="t('emoji.panel')">
-    <div class="panel-head">
+  <ComposerPickerPanel
+    v-model="emojiQuery"
+    class="composer-emoji-sticker-panel"
+    :label="t('emoji.panel')"
+    :close-label="t('chat.closeEmojiPanel')"
+    :search-placeholder="!stickerOnly && activeTab === 'emoji' ? t('emoji.search') : undefined"
+    @close="emit('close')"
+  >
+    <template #header>
       <div v-if="!emojiOnly && !stickerOnly" class="panel-modes" role="group" :aria-label="t('emoji.panel')">
         <button type="button" class="mode-tab" :class="{ 'is-active': activeTab === 'emoji' }" :aria-pressed="activeTab === 'emoji'" @click="setTab('emoji')">
           {{ t("composer.emoji") }}
@@ -88,16 +103,9 @@ function setTab(tab: "emoji" | "sticker"): void {
           {{ t("composer.sticker") }}
         </button>
       </div>
-      <span class="panel-head__grow" />
-      <button type="button" class="panel-close" :title="t('chat.closeEmojiPanel')" :aria-label="t('chat.closeEmojiPanel')" @click="emit('close')">
-        <FlareIcon name="close" size="md" />
-      </button>
-    </div>
+    </template>
 
     <template v-if="!stickerOnly && activeTab === 'emoji'">
-      <div class="panel-search">
-        <FlareSearchBar v-model="emojiQuery" :placeholder="t('emoji.search')" :debounce="0" density="compact" />
-      </div>
       <div class="panel-scroll">
         <section v-if="searchedEmojiItems" class="panel-section">
           <div v-if="searchedEmojiItems.length" class="asset-grid asset-grid--emoji">
@@ -167,7 +175,7 @@ function setTab(tab: "emoji" | "sticker"): void {
             {{ packLabel(pack.packageId, pack.title) }}
           </button>
         </div>
-        <p class="panel-hint">{{ t("sticker.tapToSend") }}</p>
+        <p v-if="!disabled && !sending" class="panel-hint">{{ t("sticker.tapToSend") }}</p>
       </div>
       <div class="panel-scroll">
         <section v-if="recentStickerItemsInPack.length > 0" class="panel-section">
@@ -179,7 +187,8 @@ function setTab(tab: "emoji" | "sticker"): void {
               type="button"
               class="asset-cell asset-cell--sticker"
               :disabled="disabled || sending"
-              :title="stickerLabel(item)"
+              :title="disabled && disabledReason || stickerLabel(item)"
+              :aria-description="disabled ? disabledReason : undefined"
               :aria-label="stickerLabel(item)"
               @click="onPickSticker(item)"
             >
@@ -195,7 +204,8 @@ function setTab(tab: "emoji" | "sticker"): void {
               type="button"
               class="asset-cell asset-cell--sticker"
               :disabled="disabled || sending"
-              :title="stickerLabel(item)"
+              :title="disabled && disabledReason || stickerLabel(item)"
+              :aria-description="disabled ? disabledReason : undefined"
               :aria-label="stickerLabel(item)"
               @click="onPickSticker(item)"
             >
@@ -206,7 +216,7 @@ function setTab(tab: "emoji" | "sticker"): void {
         </section>
       </div>
     </template>
-  </section>
+  </ComposerPickerPanel>
 </template>
 
 <style scoped src="./emoji-sticker-picker.css"></style>

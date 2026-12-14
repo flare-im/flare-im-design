@@ -89,7 +89,9 @@ export {
 } from "../shared/useOverlayContainer";
 export {
   provideFlareMessageRenderers,
+  provideFlareContentOffline,
   useFlareMessageRenderers,
+  useFlareContentOffline,
   useFlareContentSelection,
   type FlareMessageRendererRegistry,
   type FlareMessageRendererEntry,

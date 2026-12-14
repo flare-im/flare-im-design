@@ -38,6 +38,19 @@ afterEach(() => {
 });
 
 describe("FlareDangerConfirm", () => {
+  it("can disable the confirmation without blocking cancellation", async () => {
+    const host = setup({ disabled: true });
+    const dialog = host.getComponent(FlareDangerConfirm);
+    const [cancel, confirm] = document.body.querySelectorAll<HTMLButtonElement>(".flare-danger-confirm__actions button");
+    expect(confirm!.disabled).toBe(true);
+    expect(cancel!.disabled).toBe(false);
+    confirm!.click();
+    cancel!.click();
+    await dialog.vm.$nextTick();
+    expect(dialog.emitted("confirm")).toBeUndefined();
+    expect(dialog.emitted("cancel")).toHaveLength(1);
+  });
+
   it("is a sheet where the platform puts things at the bottom, and a dialog otherwise", () => {
     setup({}, true);
     expect(sheet()).not.toBeNull();

@@ -29,6 +29,8 @@ const props = defineProps<{
   description: string;
   target: string;
   busy?: boolean;
+  /** Prevent confirmation while keeping cancellation and dismissal available. */
+  disabled?: boolean;
   error?: string;
   confirmText?: string;
   cancelText?: string;
@@ -57,7 +59,7 @@ const typedReason = computed(() => reasonText.value.trim());
 const reasonTooLong = computed(() => props.reason?.maxBytes != null && confirmReasonBytes(typedReason.value) > props.reason.maxBytes);
 const reasonMissing = computed(() => Boolean(props.reason) && !props.reason?.optional && !typedReason.value);
 const phraseMatches = computed(() => !props.confirmPhrase || phraseText.value.trim() === props.confirmPhrase);
-const ready = computed(() => !reasonMissing.value && !reasonTooLong.value && phraseMatches.value);
+const ready = computed(() => !props.disabled && !reasonMissing.value && !reasonTooLong.value && phraseMatches.value);
 
 function confirm(): void { if (!props.busy && ready.value) emit("confirm", { reason: props.reason ? typedReason.value : "" }); }
 function cancel(): void { if (!props.busy) emit("cancel"); }
