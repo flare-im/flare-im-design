@@ -41,11 +41,26 @@ describe("flareMePage", () => {
     expect(flareMeAppCopy(locale, "me.allServices")).toBe(copy.allServices);
   });
 
-  it("keeps every service in the SDK's order for the 全部服务 page while the 我 page shows three", () => {
-    const five = table.cases.find((v) => v.id === "five-services-first-three")!;
+  it("keeps every service in the SDK's order for the 全部服务 page while the 我 page shows four", () => {
+    const five = table.cases.find((v) => v.id === "five-services-first-four")!;
     const services = flareMePage(five.menu, undefined, undefined, "zh-CN").services!;
-    expect(services.items).toHaveLength(3);
+    expect(services.items).toHaveLength(4);
     expect(services.catalog.map((row) => row.label)).toEqual(["钱包", "日程", "投票", "实名认证", "任务中心"]);
+  });
+
+  it("uses the SDK projection for membership and pins, retaining directory order and intentional gaps", () => {
+    const menu = { items: ["a", "b", "c", "d", "e"].map(id => ({ kind: "plugin", id })) };
+    const entry = (id: string) => ({ id, category: "identity" as const });
+    const project = (pinnedIds: string[]) => flareMePage(menu, undefined, undefined, "en-US", {
+      visible: ["c", "a"].map(entry), hidden: ["d", "b"].map(entry), pinnedIds,
+    }).services!;
+    const services = project(["c", "c", "b", "e", "a", "revoked"]);
+    expect(services.items.map(row => row.key)).toEqual(["c", "a"]);
+    expect(services.catalog.map(row => row.key)).toEqual(["a", "c"]);
+    expect(services.hidden.map(row => row.key)).toEqual(["b", "d"]);
+    expect(services.groups.get("d")).toBe("identity");
+    expect(project([])).toMatchObject({ items: [], all: true, heading: false });
+    expect(flareMePage(menu, undefined, undefined, "en-US", { visible: [], hidden: [], pinnedIds: [] }).services).toBeNull();
   });
 
   it("takes the host's labels for built-ins and its record lines as a Map, never a service summary", () => {

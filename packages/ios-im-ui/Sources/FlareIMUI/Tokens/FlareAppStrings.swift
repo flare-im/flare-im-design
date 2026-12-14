@@ -345,6 +345,9 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 附件未能发送，请重试 · Could not send the attachment. Try again.
     public var chatAttachmentSendFailed: String { text("chat.attachmentSendFailed") }
 
+    /// 返回聊天 · Back to chat
+    public var chatBackToChat: String { text("chat.backToChat") }
+
     /// 没能读取拍好的照片，没有发送 · Couldn't read the photo you took. It was not sent.
     public var chatCameraFailed: String { text("chat.cameraFailed") }
 
@@ -503,6 +506,18 @@ public struct FlareAppStrings: Sendable, Equatable {
 
     /// 链接已复制 · Link copied
     public var chatLinkCopied: String { text("chat.linkCopied") }
+
+    /// 实际目标 · Actual destination
+    public var chatLinkDestination: String { text("chat.linkDestination") }
+
+    /// 显示的来源与实际目标不一致，已停止跳转。 · This link was blocked because its destination differs from the displayed source.
+    public var chatLinkMismatch: String { text("chat.linkMismatch") }
+
+    /// 显示来源 · Displayed source
+    public var chatLinkSource: String { text("chat.linkSource") }
+
+    /// 来源待核实 · Unverified source
+    public var chatLinkSourceWarning: String { text("chat.linkSourceWarning") }
 
     /// 暂无可用链接 · No link is available
     public var chatLinkUnavailable: String { text("chat.linkUnavailable") }
@@ -1551,6 +1566,15 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 我的常用 · Frequently used
     public var meFrequentServices: String { text("me.frequentServices") }
 
+    /// 管理 · Manage
+    public var meManage: String { text("me.manage") }
+
+    /// 管理隐藏服务 · Manage hidden services
+    public var meManageHiddenServices: String { text("me.manageHiddenServices") }
+
+    /// 管理服务 · Manage services
+    public var meManageServices: String { text("me.manageServices") }
+
     /// 我的动态 · My moments
     public var meMyMoments: String { text("me.myMoments") }
 
@@ -1593,14 +1617,98 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 搜索服务 · Search services
     public var meSearchServices: String { text("me.searchServices") }
 
+    /// 个人活动 · Personal activity
+    public var meServiceActivity: String { text("me.serviceActivity") }
+
+    /// 全部 · All
+    public var meServiceAll: String { text("me.serviceAll") }
+
+    /// 全部分类 · All categories
+    public var meServiceAllCategories: String { text("me.serviceAllCategories") }
+
+    /// 资产与记录 · Assets and records
+    public var meServiceAssets: String { text("me.serviceAssets") }
+
+    /// 服务分类 · Service categories
+    public var meServiceCategories: String { text("me.serviceCategories") }
+
     /// 服务中心 · Service center
     public var meServiceCenter: String { text("me.serviceCenter") }
+
+    /// 协作 · Collaboration
+    public var meServiceCollaboration: String { text("me.serviceCollaboration") }
+
+    /// 已隐藏 · Hidden
+    public var meServiceHidden: String { text("me.serviceHidden") }
+
+    /// 隐藏 · Hide
+    public var meServiceHide: String { text("me.serviceHide") }
+
+    /// 隐藏{name} · Hide {name}
+    public func meServiceHideLabel(name: Any) -> String { format("me.serviceHideLabel", [("name", name)]) }
+
+    /// 身份与安全 · Identity and security
+    public var meServiceIdentity: String { text("me.serviceIdentity") }
+
+    /// 最多固定 4 项。点星标固定，点箭头排序。 · Pin up to 4 services. Use the stars to pin or unpin and the arrows to reorder pinned services.
+    public var meServiceManageHint: String { text("me.serviceManageHint") }
+
+    /// 下移 · Move down
+    public var meServiceMoveDown: String { text("me.serviceMoveDown") }
+
+    /// 下移{name} · Move {name} down
+    public func meServiceMoveDownLabel(name: Any) -> String { format("me.serviceMoveDownLabel", [("name", name)]) }
+
+    /// 上移 · Move up
+    public var meServiceMoveUp: String { text("me.serviceMoveUp") }
+
+    /// 上移{name} · Move {name} up
+    public func meServiceMoveUpLabel(name: Any) -> String { format("me.serviceMoveUpLabel", [("name", name)]) }
+
+    /// 其他 · Other
+    public var meServiceOther: String { text("me.serviceOther") }
+
+    /// 其他服务 · Other services
+    public var meServiceOthers: String { text("me.serviceOthers") }
+
+    /// 固定{name} · Pin {name}
+    public func meServicePin(name: Any) -> String { format("me.servicePin", [("name", name)]) }
+
+    /// 最多固定 4 项，请先取消一项 · You can pin up to 4 services. Unpin one first.
+    public var meServicePinLimit: String { text("me.servicePinLimit") }
+
+    /// 常用 {count}/4 · Pinned {count}/4
+    public func meServicePinnedCount(count: Any) -> String { format("me.servicePinnedCount", [("count", count)]) }
+
+    /// 已固定 {count} 项，最多 4 项 · {count} of 4 services pinned
+    public func meServicePinnedCountLabel(count: Any) -> String { format("me.servicePinnedCountLabel", [("count", count)]) }
+
+    /// 恢复 · Restore
+    public var meServiceRestore: String { text("me.serviceRestore") }
+
+    /// 恢复{name} · Restore {name}
+    public func meServiceRestoreLabel(name: Any) -> String { format("me.serviceRestoreLabel", [("name", name)]) }
+
+    /// 服务设置未保存，请重试。 · Couldn’t save your changes. Try again.
+    public var meServiceSaveFailed: String { text("me.serviceSaveFailed") }
+
+    /// 取消固定{name} · Unpin {name}
+    public func meServiceUnpin(name: Any) -> String { format("me.serviceUnpin", [("name", name)]) }
+
+    /// 暂无服务 · No services available
+    public var meServicesEmpty: String { text("me.servicesEmpty") }
 
     /// 常用服务 · Frequent services
     public var meServicesHeading: String { text("me.servicesHeading") }
 
     /// 服务列表未载入 · Services couldn’t be loaded
     public var meServicesLoadFailed: String { text("me.servicesLoadFailed") }
+
+    /// 没有匹配的服务 · No matching services
+    public var meServicesNoMatch: String { text("me.servicesNoMatch") }
+
+    /// 换个关键词，或在「管理」恢复隐藏的服务。 · Try another keyword or restore hidden services in Manage.
+    public var meServicesNoMatchHint: String { text("me.servicesNoMatchHint") }
 
     /// 无法加载登录设备，请重试。 · Couldn't load your devices. Try again.
     public var meSessionsLoadFailed: String { text("me.sessionsLoadFailed") }
@@ -1944,7 +2052,7 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 清除缓存 · Clear cache
     public var profileClearCache: String { text("profile.clearCache") }
 
-    /// 清除后，看过的图片需要重新下载。 · Pictures you have seen will be downloaded again.
+    /// 已下载文件和聊天记录会保留。再次查看图片或文件时，可能需要重新下载。 · Downloaded files and chat history will be kept. You may need to download images or files again to view them.
     public var profileClearCacheConfirm: String { text("profile.clearCacheConfirm") }
 
     /// 缓存没有清除，请重试 · Could not clear the cache. Try again.
@@ -2442,6 +2550,12 @@ public struct FlareAppStrings: Sendable, Equatable {
     /// 缓存与本地数据 · Cache and local data
     public var settingsStorageCache: String { text("settings.storageCache") }
 
+    /// 已下载文件 · Downloaded files
+    public var settingsStorageDownloads: String { text("settings.storageDownloads") }
+
+    /// 清除缓存时保留 · Kept when you clear the cache
+    public var settingsStorageKept: String { text("settings.storageKept") }
+
     /// 存储占用未能读取，请重试 · Could not measure storage. Try again.
     public var settingsStorageLoadFailed: String { text("settings.storageLoadFailed") }
 
@@ -2729,6 +2843,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "card.scopeFriends": "只能分享好友的名片",
     "card.sharedBy": "由 {name} 推荐",
     "chat.attachmentSendFailed": "附件未能发送，请重试",
+    "chat.backToChat": "返回聊天",
     "chat.cameraFailed": "没能读取拍好的照片，没有发送",
     "chat.cameraUnavailable": "相机不可用",
     "chat.cardSendFailed": "名片没有发出，请重试",
@@ -2782,6 +2897,10 @@ private let flareAppStringsZhCN: [String: String] = [
     "chat.inboxEmptyDescription": "添加第一位好友，开始一段对话。",
     "chat.inboxEmptyTitle": "还没有会话",
     "chat.linkCopied": "链接已复制",
+    "chat.linkDestination": "实际目标",
+    "chat.linkMismatch": "显示的来源与实际目标不一致，已停止跳转。",
+    "chat.linkSource": "显示来源",
+    "chat.linkSourceWarning": "来源待核实",
     "chat.linkUnavailable": "暂无可用链接",
     "chat.listFailedDescription": "请稍后再试，你可以继续使用其他页面。",
     "chat.listFailedTitle": "消息未能载入",
@@ -3131,6 +3250,9 @@ private let flareAppStringsZhCN: [String: String] = [
     "me.bio": "签名",
     "me.editProfile": "编辑资料",
     "me.frequentServices": "我的常用",
+    "me.manage": "管理",
+    "me.manageHiddenServices": "管理隐藏服务",
+    "me.manageServices": "管理服务",
     "me.myMoments": "我的动态",
     "me.myQrCode": "我的二维码",
     "me.newDeviceLogin": "你的账号在新设备登录：{where}",
@@ -3145,9 +3267,37 @@ private let flareAppStringsZhCN: [String: String] = [
     "me.reportsRetryHint": "请检查网络后重试。",
     "me.reportsStale": "举报记录没有刷新",
     "me.searchServices": "搜索服务",
+    "me.serviceActivity": "个人活动",
+    "me.serviceAll": "全部",
+    "me.serviceAllCategories": "全部分类",
+    "me.serviceAssets": "资产与记录",
+    "me.serviceCategories": "服务分类",
     "me.serviceCenter": "服务中心",
+    "me.serviceCollaboration": "协作",
+    "me.serviceHidden": "已隐藏",
+    "me.serviceHide": "隐藏",
+    "me.serviceHideLabel": "隐藏{name}",
+    "me.serviceIdentity": "身份与安全",
+    "me.serviceManageHint": "最多固定 4 项。点星标固定，点箭头排序。",
+    "me.serviceMoveDown": "下移",
+    "me.serviceMoveDownLabel": "下移{name}",
+    "me.serviceMoveUp": "上移",
+    "me.serviceMoveUpLabel": "上移{name}",
+    "me.serviceOther": "其他",
+    "me.serviceOthers": "其他服务",
+    "me.servicePin": "固定{name}",
+    "me.servicePinLimit": "最多固定 4 项，请先取消一项",
+    "me.servicePinnedCount": "常用 {count}/4",
+    "me.servicePinnedCountLabel": "已固定 {count} 项，最多 4 项",
+    "me.serviceRestore": "恢复",
+    "me.serviceRestoreLabel": "恢复{name}",
+    "me.serviceSaveFailed": "服务设置未保存，请重试。",
+    "me.serviceUnpin": "取消固定{name}",
+    "me.servicesEmpty": "暂无服务",
     "me.servicesHeading": "常用服务",
     "me.servicesLoadFailed": "服务列表未载入",
+    "me.servicesNoMatch": "没有匹配的服务",
+    "me.servicesNoMatchHint": "换个关键词，或在「管理」恢复隐藏的服务。",
     "me.sessionsLoadFailed": "无法加载登录设备，请重试。",
     "me.signaturePlaceholder": "还没有设置个性签名",
     "momentActivity.backToMoments": "返回圈子",
@@ -3262,7 +3412,7 @@ private let flareAppStringsZhCN: [String: String] = [
     "profile.businessContract": "业务契约",
     "profile.cacheCleared": "缓存已清除",
     "profile.clearCache": "清除缓存",
-    "profile.clearCacheConfirm": "清除后，看过的图片需要重新下载。",
+    "profile.clearCacheConfirm": "已下载文件和聊天记录会保留。再次查看图片或文件时，可能需要重新下载。",
     "profile.clearCacheFailed": "缓存没有清除，请重试",
     "profile.connectedShort": "已连接",
     "profile.connectionStatus": "连接状态",
@@ -3428,6 +3578,8 @@ private let flareAppStringsZhCN: [String: String] = [
     "settings.sessionPlatforms.windows": "Windows",
     "settings.sessionSignedIn": "登录时间：{time}",
     "settings.storageCache": "缓存与本地数据",
+    "settings.storageDownloads": "已下载文件",
+    "settings.storageKept": "清除缓存时保留",
     "settings.storageLoadFailed": "存储占用未能读取，请重试",
     "settings.storageMedia": "图片与文件缓存",
     "settings.storageMessages": "本地聊天数据",
@@ -3588,6 +3740,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "card.scopeFriends": "You can only share your friends' contact cards",
     "card.sharedBy": "Shared by {name}",
     "chat.attachmentSendFailed": "Could not send the attachment. Try again.",
+    "chat.backToChat": "Back to chat",
     "chat.cameraFailed": "Couldn't read the photo you took. It was not sent.",
     "chat.cameraUnavailable": "Camera unavailable",
     "chat.cardSendFailed": "The contact card wasn't sent. Try again.",
@@ -3641,6 +3794,10 @@ private let flareAppStringsEnUS: [String: String] = [
     "chat.inboxEmptyDescription": "Add your first friend to start a conversation.",
     "chat.inboxEmptyTitle": "No conversations yet",
     "chat.linkCopied": "Link copied",
+    "chat.linkDestination": "Actual destination",
+    "chat.linkMismatch": "This link was blocked because its destination differs from the displayed source.",
+    "chat.linkSource": "Displayed source",
+    "chat.linkSourceWarning": "Unverified source",
     "chat.linkUnavailable": "No link is available",
     "chat.listFailedDescription": "Try again later. Other pages still work.",
     "chat.listFailedTitle": "Messages did not load",
@@ -3990,6 +4147,9 @@ private let flareAppStringsEnUS: [String: String] = [
     "me.bio": "Bio",
     "me.editProfile": "Edit profile",
     "me.frequentServices": "Frequently used",
+    "me.manage": "Manage",
+    "me.manageHiddenServices": "Manage hidden services",
+    "me.manageServices": "Manage services",
     "me.myMoments": "My moments",
     "me.myQrCode": "My QR code",
     "me.newDeviceLogin": "Your account signed in on a new device: {where}",
@@ -4004,9 +4164,37 @@ private let flareAppStringsEnUS: [String: String] = [
     "me.reportsRetryHint": "Check your network and try again.",
     "me.reportsStale": "Reports didn't refresh",
     "me.searchServices": "Search services",
+    "me.serviceActivity": "Personal activity",
+    "me.serviceAll": "All",
+    "me.serviceAllCategories": "All categories",
+    "me.serviceAssets": "Assets and records",
+    "me.serviceCategories": "Service categories",
     "me.serviceCenter": "Service center",
+    "me.serviceCollaboration": "Collaboration",
+    "me.serviceHidden": "Hidden",
+    "me.serviceHide": "Hide",
+    "me.serviceHideLabel": "Hide {name}",
+    "me.serviceIdentity": "Identity and security",
+    "me.serviceManageHint": "Pin up to 4 services. Use the stars to pin or unpin and the arrows to reorder pinned services.",
+    "me.serviceMoveDown": "Move down",
+    "me.serviceMoveDownLabel": "Move {name} down",
+    "me.serviceMoveUp": "Move up",
+    "me.serviceMoveUpLabel": "Move {name} up",
+    "me.serviceOther": "Other",
+    "me.serviceOthers": "Other services",
+    "me.servicePin": "Pin {name}",
+    "me.servicePinLimit": "You can pin up to 4 services. Unpin one first.",
+    "me.servicePinnedCount": "Pinned {count}/4",
+    "me.servicePinnedCountLabel": "{count} of 4 services pinned",
+    "me.serviceRestore": "Restore",
+    "me.serviceRestoreLabel": "Restore {name}",
+    "me.serviceSaveFailed": "Couldn’t save your changes. Try again.",
+    "me.serviceUnpin": "Unpin {name}",
+    "me.servicesEmpty": "No services available",
     "me.servicesHeading": "Frequent services",
     "me.servicesLoadFailed": "Services couldn’t be loaded",
+    "me.servicesNoMatch": "No matching services",
+    "me.servicesNoMatchHint": "Try another keyword or restore hidden services in Manage.",
     "me.sessionsLoadFailed": "Couldn't load your devices. Try again.",
     "me.signaturePlaceholder": "No bio yet",
     "momentActivity.backToMoments": "Back to moments",
@@ -4121,7 +4309,7 @@ private let flareAppStringsEnUS: [String: String] = [
     "profile.businessContract": "Business contract",
     "profile.cacheCleared": "Cache cleared",
     "profile.clearCache": "Clear cache",
-    "profile.clearCacheConfirm": "Pictures you have seen will be downloaded again.",
+    "profile.clearCacheConfirm": "Downloaded files and chat history will be kept. You may need to download images or files again to view them.",
     "profile.clearCacheFailed": "Could not clear the cache. Try again.",
     "profile.connectedShort": "Connected",
     "profile.connectionStatus": "Connection status",
@@ -4287,6 +4475,8 @@ private let flareAppStringsEnUS: [String: String] = [
     "settings.sessionPlatforms.windows": "Windows",
     "settings.sessionSignedIn": "Signed in: {time}",
     "settings.storageCache": "Cache and local data",
+    "settings.storageDownloads": "Downloaded files",
+    "settings.storageKept": "Kept when you clear the cache",
     "settings.storageLoadFailed": "Could not measure storage. Try again.",
     "settings.storageMedia": "Image and file cache",
     "settings.storageMessages": "Local chat data",

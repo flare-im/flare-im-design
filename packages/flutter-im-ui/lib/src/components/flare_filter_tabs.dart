@@ -168,16 +168,17 @@ class _FilterTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FlareColors.of(context);
     final quiet = appearance == FlareFilterTabsAppearance.quiet;
-    final tab = GestureDetector(
-      onTap: enabled ? onTap : null,
-      behavior: HitTestBehavior.opaque,
-      child: quiet ? _quiet(context, colors) : _pill(colors),
-    );
     return Semantics(
       button: true,
       selected: active,
       enabled: enabled,
-      child: tab,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          child: quiet ? _quiet(context, colors) : _pill(colors),
+        ),
+      ),
     );
   }
 

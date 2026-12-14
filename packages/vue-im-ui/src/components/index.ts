@@ -76,6 +76,8 @@ export { default as FlareGroupList } from "./contacts/FlareGroupList.vue";
 export { default as FlareProfilePanel } from "./profile/FlareProfilePanel.vue";
 export { default as FlareProfileOverview } from "./profile/FlareProfileOverview.vue";
 export { default as FlareQuickTiles } from "./profile/FlareQuickTiles.vue";
+export { default as FlareServiceCenter } from "./profile/FlareServiceCenter.vue";
+export { default as FlareServiceManagement } from "./profile/FlareServiceManagement.vue";
 export { default as FlareProfileEditor } from "./profile/FlareProfileEditor.vue";
 export { default as FlareSettingsList } from "./profile/FlareSettingsList.vue";
 export { default as FlareVersionPanel } from "./profile/FlareVersionPanel.vue";

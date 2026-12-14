@@ -33,7 +33,8 @@ data class FlareMeMenu(val items: List<FlareMeMenuItem>, val complete: Boolean =
             return parse(root)
         }
 
-        internal fun parse(root: Map<*, *>): FlareMeMenu {
+        /** Accept a generated menu's map directly, without a JSON round trip. */
+        fun parse(root: Map<*, *>): FlareMeMenu {
             val items = (root["items"] as? List<*>).orEmpty().mapNotNull { raw ->
                 val item = raw as? Map<*, *> ?: return@mapNotNull null
                 val kind = item["kind"] as? String ?: return@mapNotNull null
@@ -52,24 +53,54 @@ data class FlareMeMenu(val items: List<FlareMeMenuItem>, val complete: Boolean =
     }
 }
 
-/** Frequent services in SDK order. A single service opens directly without a heading or directory link. */
-data class FlareMeServices(val items: List<SettingsItem>) {
-    val heading: Boolean get() = items.size > 1
-    val all: Boolean get() = heading
+enum class FlareServiceGroup {
+    Assets, Collaboration, Activity, Identity, Other;
+
+    internal fun label(copy: FlareAppStrings) = when (this) {
+        Assets -> copy.meServiceAssets
+        Collaboration -> copy.meServiceCollaboration
+        Activity -> copy.meServiceActivity
+        Identity -> copy.meServiceIdentity
+        Other -> copy.meServiceOther
+    }
 }
 
-/** [services] is the preview. The searchable directory uses the complete [allServices] in the same order. */
+/** The SDK's presentation order and categories. An empty pin list is intentional. */
+data class FlareServiceLayout(
+    val pinnedIds: List<String>,
+    val groups: Map<String, FlareServiceGroup>,
+    val hiddenIds: List<String>,
+)
+
+/** Shared by the profile, the service center and management. Only management shows [hidden]. */
+data class FlareMeServices(
+    val items: List<SettingsItem>,
+    val catalog: List<SettingsItem>,
+    val groups: Map<String, FlareServiceGroup> = emptyMap(),
+    val hidden: List<SettingsItem> = emptyList(),
+) {
+    private val many get() = catalog.size + hidden.size > 1
+    val heading: Boolean get() = many && items.isNotEmpty()
+    val all: Boolean get() = many && catalog.isNotEmpty()
+    internal fun groupFor(item: SettingsItem) = groups[item.key] ?: FlareServiceGroup.Other
+    internal val others get() = catalog.filterNot { entry -> items.any { it.key == entry.key } }
+
+    companion object {
+        const val MAX_TILES = 4
+    }
+}
+
+/** [allServices] is the visible catalog in SDK order, independent of the profile's pin order. */
 data class FlareMePage(
-    val allServices: List<SettingsItem>,
+    val services: FlareMeServices?,
     val records: List<SettingsItem>,
     val settings: SettingsItem?,
 ) {
-    val services: FlareMeServices? = allServices.takeIf { it.isNotEmpty() }?.let { FlareMeServices(it.take(PREVIEW_LIMIT)) }
+    val allServices get() = services?.catalog.orEmpty()
 
     companion object {
-        /** The directory action emitted by [ProfilePanel] alongside the SDK item keys. */
         const val ALL_SERVICES = "all-services"
-        private const val PREVIEW_LIMIT = 3
+        const val MANAGE_SERVICES = "manage-services"
     }
 }
 
@@ -84,6 +115,7 @@ fun flareMePage(
     summaries: Map<String, String> = emptyMap(),
     locale: String = FlareAppStrings.zhCN.localeTag,
     strings: FlareStrings = if (locale.startsWith("en", ignoreCase = true)) flareStringsEnglish() else FlareStrings(),
+    layout: FlareServiceLayout? = null,
 ): FlareMePage {
     val app = FlareAppStrings.forEnglish(locale.startsWith("en", ignoreCase = true))
     val services = mutableListOf<SettingsItem>()
@@ -119,5 +151,16 @@ fun flareMePage(
         }
         seen += item.id
     }
-    return FlareMePage(services, records, settings)
+    return FlareMePage(services.project(layout), records, settings)
+}
+
+private fun List<SettingsItem>.project(layout: FlareServiceLayout?): FlareMeServices? {
+    val allowed = if (layout == null) this else filter { it.key in layout.groups }
+    if (allowed.isEmpty()) return null
+    val hiddenIds = layout?.hiddenIds.orEmpty().toSet()
+    val (hidden, catalog) = allowed.partition { it.key in hiddenIds }
+    val byId = catalog.associateBy { it.key }
+    val pins = (layout?.pinnedIds?.distinct() ?: byId.keys)
+        .mapNotNull(byId::get).take(FlareMeServices.MAX_TILES)
+    return FlareMeServices(pins, catalog, layout?.groups.orEmpty(), hidden)
 }

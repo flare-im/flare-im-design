@@ -1,29 +1,23 @@
 import SwiftUI
 
-/// The service section of a profile. A sole service is an ordinary row.
-/// The directory action and the visible shortcuts are determined by flareMePage.
+/// The profile's pins or a direct service row. Management survives hiding the last service.
 public struct MeServicesView: View {
     private let services: FlareMeServices
     private let onSelect: (FlareSettingsItem) -> Void
-    private let onAll: (() -> Void)?
+    private let onAll: () -> Void
+    private let onManage: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.flareAppStrings) private var strings
     @Environment(\.flareBrandTheme) private var brand
     @Environment(\.colorScheme) private var scheme
     @ScaledMetric(relativeTo: .body) private var labelSize = FlareSizes.fontSizeLg
 
-    public init(services: FlareMeServices,
-                onSelect: @escaping (FlareSettingsItem) -> Void, onAll: @escaping () -> Void) {
+    public init(services: FlareMeServices, onSelect: @escaping (FlareSettingsItem) -> Void,
+                onAll: @escaping () -> Void, onManage: @escaping () -> Void) {
         self.services = services
         self.onSelect = onSelect
         self.onAll = onAll
-    }
-
-    /// In the service center the same shortcuts have a separate title and no directory link.
-    public init(directory: FlareMeServices, onSelect: @escaping (FlareSettingsItem) -> Void) {
-        services = directory
-        self.onSelect = onSelect
-        onAll = nil
+        self.onManage = onManage
     }
 
     static func stacks(_ size: DynamicTypeSize) -> Bool {
@@ -32,22 +26,26 @@ public struct MeServicesView: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: brand)
-        VStack(spacing: .zero) {
-            if services.heading || onAll == nil {
+        if services.heading {
+            VStack(spacing: .zero) {
                 heading(colors)
-            }
-            if (!services.heading && onAll != nil) || Self.stacks(typeSize) {
-                SettingsListView(sections: [.init(items: services.items)], onSelect: onSelect, scrollable: false)
-            } else {
-                HStack(alignment: .top, spacing: .zero) {
-                    ForEach(services.items) { item in
-                        shortcut(item, colors)
-                    }
-                    ForEach(services.items.count..<3, id: \.self) { _ in
-                        Color.clear.frame(maxWidth: .infinity).frame(height: 0).accessibilityHidden(true)
-                    }
+                if Self.stacks(typeSize) {
+                    SettingsListView(sections: [.init(items: services.items)], onSelect: onSelect, scrollable: false)
+                } else {
+                    QuickTilesView(items: services.items, onSelect: onSelect)
                 }
-                .padding(.bottom, FlareSizes.spacingSm)
+            }
+        } else if services.all || services.catalog.isEmpty {
+            let label = services.all ? strings.meAllServices : strings.meManageHiddenServices
+            let item = FlareSettingsItem(key: "services", label: label, icon: "plugin")
+            SettingsListView(sections: [.init(items: [item])], onSelect: { _ in
+                (services.all ? onAll : onManage)()
+            }, scrollable: false)
+        } else {
+            HStack(spacing: .zero) {
+                SettingsListView(sections: [.init(items: services.catalog)], onSelect: onSelect, scrollable: false)
+                IconButtonView(icon: "more", accessibilityLabel: strings.meManageServices,
+                               tint: colors.textPrimary, customSize: FlareSizes.touchTargetMin, action: onManage)
             }
         }
     }
@@ -57,28 +55,47 @@ public struct MeServicesView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: .zero))
             : AnyLayout(HStackLayout(spacing: FlareSizes.spacingSm))
         return layout {
-            Text(onAll == nil ? strings.meFrequentServices : strings.meServicesHeading)
+            Text(strings.meServicesHeading)
                 .font(FlareTextRoles.section.font)
                 .foregroundColor(colors.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            if services.all, let onAll {
-                Button(action: onAll) {
-                    HStack(spacing: .zero) {
-                        Text(strings.meAllServices).font(.system(size: labelSize))
-                        IconView("chevron-right", size: FlareSizes.iconSizeXs, color: colors.primaryText)
-                            .accessibilityHidden(true)
-                    }
-                    .foregroundColor(colors.primaryText)
-                    .frame(minHeight: FlareSizes.touchTargetMin)
-                    .contentShape(Rectangle())
+            Button(action: onAll) {
+                HStack(spacing: .zero) {
+                    Text(strings.meAllServices).font(.system(size: labelSize))
+                    IconView("chevron-right", size: FlareSizes.iconSizeXs, color: colors.primaryText)
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(strings.meAllServices)
+                .foregroundColor(colors.primaryText)
+                .frame(minWidth: FlareSizes.touchTargetMin, minHeight: FlareSizes.touchTargetMin)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(strings.meAllServices)
         }
         .padding(.horizontal, FlareSizes.controlPadXMd)
         .frame(minHeight: 34)
+    }
+
+}
+
+/// A partial row keeps the same column widths as a full row.
+struct QuickTilesView: View {
+    let items: [FlareSettingsItem]
+    let onSelect: (FlareSettingsItem) -> Void
+    @Environment(\.flareBrandTheme) private var brand
+    @Environment(\.colorScheme) private var scheme
+    @ScaledMetric(relativeTo: .body) private var labelSize = FlareSizes.fontSizeLg
+
+    var body: some View {
+        let colors = FlareColors.of(scheme, brand: brand)
+        let column = GridItem(.flexible(minimum: FlareSizes.touchTargetMin), spacing: 0, alignment: .top)
+        LazyVGrid(columns: Array(repeating: column, count: FlareMeServices.maxTiles), spacing: 0) {
+            ForEach(items) { item in shortcut(item, colors) }
+        }
+        .frame(maxWidth: FlareSizes.componentFormColumnWidth)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, FlareSizes.spacingSm)
     }
 
     private func shortcut(_ item: FlareSettingsItem, _ colors: FlareColors) -> some View {
@@ -90,8 +107,7 @@ public struct MeServicesView: View {
                     .font(.system(size: labelSize))
                     .foregroundColor(colors.textPrimary)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
                 if let tag = item.tag {
                     Text(tag).font(.system(size: FlareSizes.fontSizeXs))
                         .foregroundColor(colors.textTertiary)
@@ -104,6 +120,6 @@ public struct MeServicesView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityLabel([item.label, item.tag].compactMap { $0 }.joined(separator: ", "))
     }
 }

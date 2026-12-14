@@ -232,6 +232,11 @@ public struct SearchPanelView: View {
             if !loading, !isIdle(submitted), snapshot.state == .success { retainsResults = true }
         }
         .flareLayerDismissDisabled(composing)
+        .task(id: filterIds) {
+            guard global != nil, !filterIds.contains(filter), let first = filterIds.first else { return }
+            filter = first
+            if !editing { submit() }
+        }
         // IME preedit text never enters the query. Cancel the debounce during composition.
         .task(id: composing ? nil : query) {
             guard !composing, editing || draft != submitted else { return }

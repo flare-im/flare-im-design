@@ -329,6 +329,9 @@ class FlareAppStrings private constructor(
     /** 附件未能发送，请重试 · Could not send the attachment. Try again. */
     val chatAttachmentSendFailed: String get() = text("chat.attachmentSendFailed")
 
+    /** 返回聊天 · Back to chat */
+    val chatBackToChat: String get() = text("chat.backToChat")
+
     /** 没能读取拍好的照片，没有发送 · Couldn't read the photo you took. It was not sent. */
     val chatCameraFailed: String get() = text("chat.cameraFailed")
 
@@ -487,6 +490,18 @@ class FlareAppStrings private constructor(
 
     /** 链接已复制 · Link copied */
     val chatLinkCopied: String get() = text("chat.linkCopied")
+
+    /** 实际目标 · Actual destination */
+    val chatLinkDestination: String get() = text("chat.linkDestination")
+
+    /** 显示的来源与实际目标不一致，已停止跳转。 · This link was blocked because its destination differs from the displayed source. */
+    val chatLinkMismatch: String get() = text("chat.linkMismatch")
+
+    /** 显示来源 · Displayed source */
+    val chatLinkSource: String get() = text("chat.linkSource")
+
+    /** 来源待核实 · Unverified source */
+    val chatLinkSourceWarning: String get() = text("chat.linkSourceWarning")
 
     /** 暂无可用链接 · No link is available */
     val chatLinkUnavailable: String get() = text("chat.linkUnavailable")
@@ -1535,6 +1550,15 @@ class FlareAppStrings private constructor(
     /** 我的常用 · Frequently used */
     val meFrequentServices: String get() = text("me.frequentServices")
 
+    /** 管理 · Manage */
+    val meManage: String get() = text("me.manage")
+
+    /** 管理隐藏服务 · Manage hidden services */
+    val meManageHiddenServices: String get() = text("me.manageHiddenServices")
+
+    /** 管理服务 · Manage services */
+    val meManageServices: String get() = text("me.manageServices")
+
     /** 我的动态 · My moments */
     val meMyMoments: String get() = text("me.myMoments")
 
@@ -1577,14 +1601,98 @@ class FlareAppStrings private constructor(
     /** 搜索服务 · Search services */
     val meSearchServices: String get() = text("me.searchServices")
 
+    /** 个人活动 · Personal activity */
+    val meServiceActivity: String get() = text("me.serviceActivity")
+
+    /** 全部 · All */
+    val meServiceAll: String get() = text("me.serviceAll")
+
+    /** 全部分类 · All categories */
+    val meServiceAllCategories: String get() = text("me.serviceAllCategories")
+
+    /** 资产与记录 · Assets and records */
+    val meServiceAssets: String get() = text("me.serviceAssets")
+
+    /** 服务分类 · Service categories */
+    val meServiceCategories: String get() = text("me.serviceCategories")
+
     /** 服务中心 · Service center */
     val meServiceCenter: String get() = text("me.serviceCenter")
+
+    /** 协作 · Collaboration */
+    val meServiceCollaboration: String get() = text("me.serviceCollaboration")
+
+    /** 已隐藏 · Hidden */
+    val meServiceHidden: String get() = text("me.serviceHidden")
+
+    /** 隐藏 · Hide */
+    val meServiceHide: String get() = text("me.serviceHide")
+
+    /** 隐藏{name} · Hide {name} */
+    fun meServiceHideLabel(name: Any): String = format("me.serviceHideLabel", "name" to name)
+
+    /** 身份与安全 · Identity and security */
+    val meServiceIdentity: String get() = text("me.serviceIdentity")
+
+    /** 最多固定 4 项。点星标固定，点箭头排序。 · Pin up to 4 services. Use the stars to pin or unpin and the arrows to reorder pinned services. */
+    val meServiceManageHint: String get() = text("me.serviceManageHint")
+
+    /** 下移 · Move down */
+    val meServiceMoveDown: String get() = text("me.serviceMoveDown")
+
+    /** 下移{name} · Move {name} down */
+    fun meServiceMoveDownLabel(name: Any): String = format("me.serviceMoveDownLabel", "name" to name)
+
+    /** 上移 · Move up */
+    val meServiceMoveUp: String get() = text("me.serviceMoveUp")
+
+    /** 上移{name} · Move {name} up */
+    fun meServiceMoveUpLabel(name: Any): String = format("me.serviceMoveUpLabel", "name" to name)
+
+    /** 其他 · Other */
+    val meServiceOther: String get() = text("me.serviceOther")
+
+    /** 其他服务 · Other services */
+    val meServiceOthers: String get() = text("me.serviceOthers")
+
+    /** 固定{name} · Pin {name} */
+    fun meServicePin(name: Any): String = format("me.servicePin", "name" to name)
+
+    /** 最多固定 4 项，请先取消一项 · You can pin up to 4 services. Unpin one first. */
+    val meServicePinLimit: String get() = text("me.servicePinLimit")
+
+    /** 常用 {count}/4 · Pinned {count}/4 */
+    fun meServicePinnedCount(count: Any): String = format("me.servicePinnedCount", "count" to count)
+
+    /** 已固定 {count} 项，最多 4 项 · {count} of 4 services pinned */
+    fun meServicePinnedCountLabel(count: Any): String = format("me.servicePinnedCountLabel", "count" to count)
+
+    /** 恢复 · Restore */
+    val meServiceRestore: String get() = text("me.serviceRestore")
+
+    /** 恢复{name} · Restore {name} */
+    fun meServiceRestoreLabel(name: Any): String = format("me.serviceRestoreLabel", "name" to name)
+
+    /** 服务设置未保存，请重试。 · Couldn’t save your changes. Try again. */
+    val meServiceSaveFailed: String get() = text("me.serviceSaveFailed")
+
+    /** 取消固定{name} · Unpin {name} */
+    fun meServiceUnpin(name: Any): String = format("me.serviceUnpin", "name" to name)
+
+    /** 暂无服务 · No services available */
+    val meServicesEmpty: String get() = text("me.servicesEmpty")
 
     /** 常用服务 · Frequent services */
     val meServicesHeading: String get() = text("me.servicesHeading")
 
     /** 服务列表未载入 · Services couldn’t be loaded */
     val meServicesLoadFailed: String get() = text("me.servicesLoadFailed")
+
+    /** 没有匹配的服务 · No matching services */
+    val meServicesNoMatch: String get() = text("me.servicesNoMatch")
+
+    /** 换个关键词，或在「管理」恢复隐藏的服务。 · Try another keyword or restore hidden services in Manage. */
+    val meServicesNoMatchHint: String get() = text("me.servicesNoMatchHint")
 
     /** 无法加载登录设备，请重试。 · Couldn't load your devices. Try again. */
     val meSessionsLoadFailed: String get() = text("me.sessionsLoadFailed")
@@ -1928,7 +2036,7 @@ class FlareAppStrings private constructor(
     /** 清除缓存 · Clear cache */
     val profileClearCache: String get() = text("profile.clearCache")
 
-    /** 清除后，看过的图片需要重新下载。 · Pictures you have seen will be downloaded again. */
+    /** 已下载文件和聊天记录会保留。再次查看图片或文件时，可能需要重新下载。 · Downloaded files and chat history will be kept. You may need to download images or files again to view them. */
     val profileClearCacheConfirm: String get() = text("profile.clearCacheConfirm")
 
     /** 缓存没有清除，请重试 · Could not clear the cache. Try again. */
@@ -2426,6 +2534,12 @@ class FlareAppStrings private constructor(
     /** 缓存与本地数据 · Cache and local data */
     val settingsStorageCache: String get() = text("settings.storageCache")
 
+    /** 已下载文件 · Downloaded files */
+    val settingsStorageDownloads: String get() = text("settings.storageDownloads")
+
+    /** 清除缓存时保留 · Kept when you clear the cache */
+    val settingsStorageKept: String get() = text("settings.storageKept")
+
     /** 存储占用未能读取，请重试 · Could not measure storage. Try again. */
     val settingsStorageLoadFailed: String get() = text("settings.storageLoadFailed")
 
@@ -2712,6 +2826,7 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["card.scopeFriends"] = "只能分享好友的名片"
     table["card.sharedBy"] = "由 {name} 推荐"
     table["chat.attachmentSendFailed"] = "附件未能发送，请重试"
+    table["chat.backToChat"] = "返回聊天"
     table["chat.cameraFailed"] = "没能读取拍好的照片，没有发送"
     table["chat.cameraUnavailable"] = "相机不可用"
     table["chat.cardSendFailed"] = "名片没有发出，请重试"
@@ -2762,12 +2877,16 @@ private fun flareAppStringsZhCNPart0(table: MutableMap<String, String>) {
     table["chat.imageSendFailed"] = "图片未能发送，请重试"
     table["chat.imageUploadFailed"] = "图片上传失败，没有发送"
     table["chat.imageUploadFailedAlbum"] = "有图片上传失败，这组图片没有发送"
-    table["chat.inboxEmptyDescription"] = "添加第一位好友，开始一段对话。"
 }
 
 private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
+    table["chat.inboxEmptyDescription"] = "添加第一位好友，开始一段对话。"
     table["chat.inboxEmptyTitle"] = "还没有会话"
     table["chat.linkCopied"] = "链接已复制"
+    table["chat.linkDestination"] = "实际目标"
+    table["chat.linkMismatch"] = "显示的来源与实际目标不一致，已停止跳转。"
+    table["chat.linkSource"] = "显示来源"
+    table["chat.linkSourceWarning"] = "来源待核实"
     table["chat.linkUnavailable"] = "暂无可用链接"
     table["chat.listFailedDescription"] = "请稍后再试，你可以继续使用其他页面。"
     table["chat.listFailedTitle"] = "消息未能载入"
@@ -2911,14 +3030,14 @@ private fun flareAppStringsZhCNPart1(table: MutableMap<String, String>) {
     table["contactDetail.sendRequest"] = "发送申请"
     table["contactDetail.staleProfile"] = "资料没有刷新"
     table["contactDetail.starFailed"] = "设为星标好友失败，请重试"
+}
+
+private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contactDetail.title"] = "个人资料"
     table["contactDetail.unblockDescription"] = "移出后对方可以再次向你发送消息和好友申请。"
     table["contactDetail.unblockFailed"] = "移出黑名单失败，请重试。"
     table["contactDetail.unstarFailed"] = "取消星标失败，请重试"
     table["contactDetail.verifyMessage"] = "验证消息"
-}
-
-private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["contactDetail.verifyMessageHint"] = "对方会看到这段话。"
     table["contacts.acceptFailed"] = "接受好友申请失败，请重试"
     table["contacts.accepted"] = "已同意"
@@ -3064,14 +3183,14 @@ private fun flareAppStringsZhCNPart2(table: MutableMap<String, String>) {
     table["groupDetail.removeMemberAction"] = "移出"
     table["groupDetail.removeMemberDescription"] = "被移出的成员不再接收这个群的消息。"
     table["groupDetail.removeMemberFailed"] = "移出成员失败，请重试。"
+}
+
+private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["groupDetail.removeMemberTitle"] = "移出成员"
     table["groupDetail.reportGroup"] = "举报群聊"
     table["groupDetail.reportTarget"] = "群聊：{name}"
     table["groupDetail.staleBanner"] = "群资料没有刷新"
     table["groupDetail.title"] = "聊天详情"
-}
-
-private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["groupDetail.transferOwnerFailed"] = "转让群主失败，请重试"
     table["groupDetail.unmuteMemberFailed"] = "解除禁言失败，请重试"
     table["groupDetail.unpinFailed"] = "取消置顶没有成功，请重试"
@@ -3123,6 +3242,9 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["me.bio"] = "签名"
     table["me.editProfile"] = "编辑资料"
     table["me.frequentServices"] = "我的常用"
+    table["me.manage"] = "管理"
+    table["me.manageHiddenServices"] = "管理隐藏服务"
+    table["me.manageServices"] = "管理服务"
     table["me.myMoments"] = "我的动态"
     table["me.myQrCode"] = "我的二维码"
     table["me.newDeviceLogin"] = "你的账号在新设备登录：{where}"
@@ -3137,9 +3259,37 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["me.reportsRetryHint"] = "请检查网络后重试。"
     table["me.reportsStale"] = "举报记录没有刷新"
     table["me.searchServices"] = "搜索服务"
+    table["me.serviceActivity"] = "个人活动"
+    table["me.serviceAll"] = "全部"
+    table["me.serviceAllCategories"] = "全部分类"
+    table["me.serviceAssets"] = "资产与记录"
+    table["me.serviceCategories"] = "服务分类"
     table["me.serviceCenter"] = "服务中心"
+    table["me.serviceCollaboration"] = "协作"
+    table["me.serviceHidden"] = "已隐藏"
+    table["me.serviceHide"] = "隐藏"
+    table["me.serviceHideLabel"] = "隐藏{name}"
+    table["me.serviceIdentity"] = "身份与安全"
+    table["me.serviceManageHint"] = "最多固定 4 项。点星标固定，点箭头排序。"
+    table["me.serviceMoveDown"] = "下移"
+    table["me.serviceMoveDownLabel"] = "下移{name}"
+    table["me.serviceMoveUp"] = "上移"
+    table["me.serviceMoveUpLabel"] = "上移{name}"
+    table["me.serviceOther"] = "其他"
+    table["me.serviceOthers"] = "其他服务"
+    table["me.servicePin"] = "固定{name}"
+    table["me.servicePinLimit"] = "最多固定 4 项，请先取消一项"
+    table["me.servicePinnedCount"] = "常用 {count}/4"
+    table["me.servicePinnedCountLabel"] = "已固定 {count} 项，最多 4 项"
+    table["me.serviceRestore"] = "恢复"
+    table["me.serviceRestoreLabel"] = "恢复{name}"
+    table["me.serviceSaveFailed"] = "服务设置未保存，请重试。"
+    table["me.serviceUnpin"] = "取消固定{name}"
+    table["me.servicesEmpty"] = "暂无服务"
     table["me.servicesHeading"] = "常用服务"
     table["me.servicesLoadFailed"] = "服务列表未载入"
+    table["me.servicesNoMatch"] = "没有匹配的服务"
+    table["me.servicesNoMatchHint"] = "换个关键词，或在「管理」恢复隐藏的服务。"
     table["me.sessionsLoadFailed"] = "无法加载登录设备，请重试。"
     table["me.signaturePlaceholder"] = "还没有设置个性签名"
     table["momentActivity.backToMoments"] = "返回圈子"
@@ -3186,6 +3336,9 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["moments.loadMoreFailed"] = "更多动态没有加载出来，请重试"
     table["moments.locationHint"] = "留空即清除位置。"
     table["moments.locationPlaceholder"] = "所在位置"
+}
+
+private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["moments.operationFailed"] = "操作未完成，请重试"
     table["moments.publishFailed"] = "动态没有发出，请重试"
     table["moments.replyFailed"] = "回复没有发出，请重试。"
@@ -3222,9 +3375,6 @@ private fun flareAppStringsZhCNPart3(table: MutableMap<String, String>) {
     table["pluginPage.consentsFailed"] = "插件权限没有读到，请稍后再试"
     table["pluginPage.consentsNotice"] = "这里只管理此账号在本机记住的允许。撤销后，再次使用时会重新询问。"
     table["pluginPage.loadFailed"] = "页面没有加载出来"
-}
-
-private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["pluginPage.photographCode"] = "拍摄二维码"
     table["pluginPage.scanCode"] = "扫一扫"
     table["pluginPage.scanFromLibrary"] = "从相册识别"
@@ -3257,7 +3407,7 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["profile.businessContract"] = "业务契约"
     table["profile.cacheCleared"] = "缓存已清除"
     table["profile.clearCache"] = "清除缓存"
-    table["profile.clearCacheConfirm"] = "清除后，看过的图片需要重新下载。"
+    table["profile.clearCacheConfirm"] = "已下载文件和聊天记录会保留。再次查看图片或文件时，可能需要重新下载。"
     table["profile.clearCacheFailed"] = "缓存没有清除，请重试"
     table["profile.connectedShort"] = "已连接"
     table["profile.connectionStatus"] = "连接状态"
@@ -3339,6 +3489,9 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["search.ariaLabel"] = "全局搜索"
     table["search.contacts"] = "联系人"
     table["search.failed"] = "搜索失败"
+}
+
+private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["search.groups"] = "群聊"
     table["search.idlePrompt"] = "输入关键词，搜索消息、联系人和群聊"
     table["search.localMessages"] = "消息"
@@ -3375,9 +3528,6 @@ private fun flareAppStringsZhCNPart4(table: MutableMap<String, String>) {
     table["settings.downloadLocationBrowser"] = "浏览器默认"
     table["settings.downloadLocationPick"] = "选择文件夹"
     table["settings.downloadLocationPickFailed"] = "没能使用这个文件夹，请重试"
-}
-
-private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.downloadLocationReset"] = "改回浏览器下载"
     table["settings.downloadLocationUnsupported"] = "这个浏览器不支持选择文件夹，文件会存到浏览器的下载位置。"
     table["settings.group.account"] = "账户"
@@ -3426,6 +3576,8 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
     table["settings.sessionPlatforms.windows"] = "Windows"
     table["settings.sessionSignedIn"] = "登录时间：{time}"
     table["settings.storageCache"] = "缓存与本地数据"
+    table["settings.storageDownloads"] = "已下载文件"
+    table["settings.storageKept"] = "清除缓存时保留"
     table["settings.storageLoadFailed"] = "存储占用未能读取，请重试"
     table["settings.storageMedia"] = "图片与文件缓存"
     table["settings.storageMessages"] = "本地聊天数据"
@@ -3487,7 +3639,7 @@ private fun flareAppStringsZhCNPart5(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsZhCNTable(): Map<String, String> {
-    val table = HashMap<String, String>(1712)
+    val table = HashMap<String, String>(1788)
     flareAppStringsZhCNPart0(table)
     flareAppStringsZhCNPart1(table)
     flareAppStringsZhCNPart2(table)
@@ -3597,6 +3749,7 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["card.scopeFriends"] = "You can only share your friends' contact cards"
     table["card.sharedBy"] = "Shared by {name}"
     table["chat.attachmentSendFailed"] = "Could not send the attachment. Try again."
+    table["chat.backToChat"] = "Back to chat"
     table["chat.cameraFailed"] = "Couldn't read the photo you took. It was not sent."
     table["chat.cameraUnavailable"] = "Camera unavailable"
     table["chat.cardSendFailed"] = "The contact card wasn't sent. Try again."
@@ -3647,12 +3800,16 @@ private fun flareAppStringsEnUSPart0(table: MutableMap<String, String>) {
     table["chat.imageSendFailed"] = "Could not send the image. Try again."
     table["chat.imageUploadFailed"] = "The picture failed to upload and was not sent"
     table["chat.imageUploadFailedAlbum"] = "A picture failed to upload, so none of them were sent"
-    table["chat.inboxEmptyDescription"] = "Add your first friend to start a conversation."
 }
 
 private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
+    table["chat.inboxEmptyDescription"] = "Add your first friend to start a conversation."
     table["chat.inboxEmptyTitle"] = "No conversations yet"
     table["chat.linkCopied"] = "Link copied"
+    table["chat.linkDestination"] = "Actual destination"
+    table["chat.linkMismatch"] = "This link was blocked because its destination differs from the displayed source."
+    table["chat.linkSource"] = "Displayed source"
+    table["chat.linkSourceWarning"] = "Unverified source"
     table["chat.linkUnavailable"] = "No link is available"
     table["chat.listFailedDescription"] = "Try again later. Other pages still work."
     table["chat.listFailedTitle"] = "Messages did not load"
@@ -3796,14 +3953,14 @@ private fun flareAppStringsEnUSPart1(table: MutableMap<String, String>) {
     table["contactDetail.sendRequest"] = "Send request"
     table["contactDetail.staleProfile"] = "Profile didn't refresh"
     table["contactDetail.starFailed"] = "Couldn't add to favorites. Try again."
+}
+
+private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contactDetail.title"] = "Profile"
     table["contactDetail.unblockDescription"] = "They'll be able to message you and send friend requests again."
     table["contactDetail.unblockFailed"] = "Couldn't unblock this person. Try again."
     table["contactDetail.unstarFailed"] = "Couldn't remove from favorites. Try again."
     table["contactDetail.verifyMessage"] = "Verification message"
-}
-
-private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["contactDetail.verifyMessageHint"] = "They'll see this message."
     table["contacts.acceptFailed"] = "Couldn't accept the request. Try again"
     table["contacts.accepted"] = "Accepted"
@@ -3949,14 +4106,14 @@ private fun flareAppStringsEnUSPart2(table: MutableMap<String, String>) {
     table["groupDetail.removeMemberAction"] = "Remove"
     table["groupDetail.removeMemberDescription"] = "The member will stop receiving messages from this group."
     table["groupDetail.removeMemberFailed"] = "Could not remove the member. Try again."
+}
+
+private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["groupDetail.removeMemberTitle"] = "Remove member"
     table["groupDetail.reportGroup"] = "Report group"
     table["groupDetail.reportTarget"] = "Group: {name}"
     table["groupDetail.staleBanner"] = "Group info did not refresh"
     table["groupDetail.title"] = "Chat details"
-}
-
-private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["groupDetail.transferOwnerFailed"] = "Could not transfer ownership. Try again."
     table["groupDetail.unmuteMemberFailed"] = "Could not unmute this member. Try again."
     table["groupDetail.unpinFailed"] = "Could not unpin the group. Try again."
@@ -4008,6 +4165,9 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["me.bio"] = "Bio"
     table["me.editProfile"] = "Edit profile"
     table["me.frequentServices"] = "Frequently used"
+    table["me.manage"] = "Manage"
+    table["me.manageHiddenServices"] = "Manage hidden services"
+    table["me.manageServices"] = "Manage services"
     table["me.myMoments"] = "My moments"
     table["me.myQrCode"] = "My QR code"
     table["me.newDeviceLogin"] = "Your account signed in on a new device: {where}"
@@ -4022,9 +4182,37 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["me.reportsRetryHint"] = "Check your network and try again."
     table["me.reportsStale"] = "Reports didn't refresh"
     table["me.searchServices"] = "Search services"
+    table["me.serviceActivity"] = "Personal activity"
+    table["me.serviceAll"] = "All"
+    table["me.serviceAllCategories"] = "All categories"
+    table["me.serviceAssets"] = "Assets and records"
+    table["me.serviceCategories"] = "Service categories"
     table["me.serviceCenter"] = "Service center"
+    table["me.serviceCollaboration"] = "Collaboration"
+    table["me.serviceHidden"] = "Hidden"
+    table["me.serviceHide"] = "Hide"
+    table["me.serviceHideLabel"] = "Hide {name}"
+    table["me.serviceIdentity"] = "Identity and security"
+    table["me.serviceManageHint"] = "Pin up to 4 services. Use the stars to pin or unpin and the arrows to reorder pinned services."
+    table["me.serviceMoveDown"] = "Move down"
+    table["me.serviceMoveDownLabel"] = "Move {name} down"
+    table["me.serviceMoveUp"] = "Move up"
+    table["me.serviceMoveUpLabel"] = "Move {name} up"
+    table["me.serviceOther"] = "Other"
+    table["me.serviceOthers"] = "Other services"
+    table["me.servicePin"] = "Pin {name}"
+    table["me.servicePinLimit"] = "You can pin up to 4 services. Unpin one first."
+    table["me.servicePinnedCount"] = "Pinned {count}/4"
+    table["me.servicePinnedCountLabel"] = "{count} of 4 services pinned"
+    table["me.serviceRestore"] = "Restore"
+    table["me.serviceRestoreLabel"] = "Restore {name}"
+    table["me.serviceSaveFailed"] = "Couldn’t save your changes. Try again."
+    table["me.serviceUnpin"] = "Unpin {name}"
+    table["me.servicesEmpty"] = "No services available"
     table["me.servicesHeading"] = "Frequent services"
     table["me.servicesLoadFailed"] = "Services couldn’t be loaded"
+    table["me.servicesNoMatch"] = "No matching services"
+    table["me.servicesNoMatchHint"] = "Try another keyword or restore hidden services in Manage."
     table["me.sessionsLoadFailed"] = "Couldn't load your devices. Try again."
     table["me.signaturePlaceholder"] = "No bio yet"
     table["momentActivity.backToMoments"] = "Back to moments"
@@ -4071,6 +4259,9 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["moments.loadMoreFailed"] = "Couldn't load more moments. Try again."
     table["moments.locationHint"] = "Leave empty to clear the location."
     table["moments.locationPlaceholder"] = "Where are you?"
+}
+
+private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["moments.operationFailed"] = "Could not complete the action. Try again."
     table["moments.publishFailed"] = "Couldn't post your moment. Try again."
     table["moments.replyFailed"] = "Couldn't send your reply. Try again."
@@ -4107,9 +4298,6 @@ private fun flareAppStringsEnUSPart3(table: MutableMap<String, String>) {
     table["pluginPage.consentsFailed"] = "Plugin permissions couldn't be read. Try again later."
     table["pluginPage.consentsNotice"] = "Only the permissions this account remembered on this device are listed here. After you revoke one, you are asked again next time."
     table["pluginPage.loadFailed"] = "The page didn't load"
-}
-
-private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["pluginPage.photographCode"] = "Photograph QR code"
     table["pluginPage.scanCode"] = "Scan QR code"
     table["pluginPage.scanFromLibrary"] = "Scan from photo library"
@@ -4142,7 +4330,7 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["profile.businessContract"] = "Business contract"
     table["profile.cacheCleared"] = "Cache cleared"
     table["profile.clearCache"] = "Clear cache"
-    table["profile.clearCacheConfirm"] = "Pictures you have seen will be downloaded again."
+    table["profile.clearCacheConfirm"] = "Downloaded files and chat history will be kept. You may need to download images or files again to view them."
     table["profile.clearCacheFailed"] = "Could not clear the cache. Try again."
     table["profile.connectedShort"] = "Connected"
     table["profile.connectionStatus"] = "Connection status"
@@ -4224,6 +4412,9 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["search.ariaLabel"] = "Global search"
     table["search.contacts"] = "Contacts"
     table["search.failed"] = "Search failed"
+}
+
+private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["search.groups"] = "Groups"
     table["search.idlePrompt"] = "Search messages, contacts and group chats"
     table["search.localMessages"] = "Messages"
@@ -4260,9 +4451,6 @@ private fun flareAppStringsEnUSPart4(table: MutableMap<String, String>) {
     table["settings.downloadLocationBrowser"] = "Browser default"
     table["settings.downloadLocationPick"] = "Choose a folder"
     table["settings.downloadLocationPickFailed"] = "Could not use that folder. Try again."
-}
-
-private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.downloadLocationReset"] = "Use the browser's downloads"
     table["settings.downloadLocationUnsupported"] = "This browser cannot choose a folder; files go to the browser's download location."
     table["settings.group.account"] = "Account"
@@ -4311,6 +4499,8 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
     table["settings.sessionPlatforms.windows"] = "Windows"
     table["settings.sessionSignedIn"] = "Signed in: {time}"
     table["settings.storageCache"] = "Cache and local data"
+    table["settings.storageDownloads"] = "Downloaded files"
+    table["settings.storageKept"] = "Kept when you clear the cache"
     table["settings.storageLoadFailed"] = "Could not measure storage. Try again."
     table["settings.storageMedia"] = "Image and file cache"
     table["settings.storageMessages"] = "Local chat data"
@@ -4372,7 +4562,7 @@ private fun flareAppStringsEnUSPart5(table: MutableMap<String, String>) {
 }
 
 private fun flareAppStringsEnUSTable(): Map<String, String> {
-    val table = HashMap<String, String>(1712)
+    val table = HashMap<String, String>(1788)
     flareAppStringsEnUSPart0(table)
     flareAppStringsEnUSPart1(table)
     flareAppStringsEnUSPart2(table)

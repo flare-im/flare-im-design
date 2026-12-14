@@ -157,6 +157,7 @@ describe("the 我 page's identity and services", () => {
         user: { id: "u_lin", name: "林夏", flareId: "lin" }, services,
         sections: [{ items: [{ key: "settings", label: "设置" }] }],
         onEdit: () => events.push("edit"), onAction: (item: { key: string }) => events.push(item.key), onAllServices: () => events.push("all"),
+        onManageServices: () => events.push("manage"),
       });
     } }));
     return host;
@@ -174,13 +175,27 @@ describe("the 我 page's identity and services", () => {
     expect(wrapper.text()).not.toContain("常用服务");
   });
 
-  it("draws a sole service as a plain row with its own name, no heading or link", async () => {
+  it("allows direct access and management of a sole unpinned service", async () => {
     const events: string[] = [];
-    const wrapper = panel({ items: [wallet], catalog: [wallet], heading: false, all: false }, events);
+    const wrapper = panel({ items: [], catalog: [wallet], heading: false, all: false }, events);
     expect(wrapper.text()).not.toContain("常用服务");
     expect(wrapper.text()).not.toContain("全部服务");
     await wrapper.findAll(".flare-settings__row").find((row) => row.text().includes("钱包"))!.trigger("click");
-    expect(events).toEqual(["plugin:w"]);
+    await wrapper.get('[aria-label="管理服务"]').trigger("click");
+    expect(events).toEqual(["plugin:w", "manage"]);
+  });
+
+  it.each([
+    { catalog: [wallet, schedule], all: true, label: "全部服务", event: "all" },
+    { catalog: [], all: false, label: "管理隐藏服务", event: "manage" },
+  ])("keeps $label reachable when nothing is pinned", async ({ catalog, all, label, event }) => {
+    const events: string[] = [];
+    const wrapper = panel({ items: [], catalog, all, heading: false }, events);
+    expect(wrapper.find(".flare-quick-tiles").exists()).toBe(false);
+    const row = wrapper.get(".flare-settings__row");
+    expect(row.text()).toBe(label);
+    await row.trigger("click");
+    expect(events).toEqual([event]);
   });
 
   it("heads several services 常用服务 with a 全部服务 link and their shortcuts side by side", async () => {

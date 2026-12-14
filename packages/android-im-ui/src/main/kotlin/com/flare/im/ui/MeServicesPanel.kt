@@ -1,14 +1,14 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,24 +32,31 @@ internal fun MeServicesPanel(
     current: String?,
     onEntry: ((SettingsItem) -> Unit)?,
 ) {
-    val stacked = stackMeServices(with(LocalDensity.current) { FlareSizes.fontSizeLg.toDp() })
-    if (services.heading) MeServicesHeader(services.all, stacked, onEntry)
-    ServiceTiles(services.items, current, onEntry, stacked || !services.heading)
-}
-
-/** Service center reuses the same ordering, tile colors and accessibility layout as the Me preview. */
-@Composable
-fun ServiceDirectory(services: List<SettingsItem>, frequent: FlareMeServices?, permissions: SettingsItem?, onSelect: (SettingsItem) -> Unit) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        if (frequent != null) {
-            SettingsHeading(LocalFlareAppStrings.current.meFrequentServices)
+    val app = LocalFlareAppStrings.current
+    when {
+        services.heading -> {
             val stacked = stackMeServices(with(LocalDensity.current) { FlareSizes.fontSizeLg.toDp() })
-            ServiceTiles(frequent.items, null, onSelect, stacked)
+            MeServicesHeader(services.all, stacked, onEntry)
+            if (stacked) {
+                services.items.forEach { SettingsRow(it.withServiceTile(), onSelect = onEntry, current = it.key == current) }
+            } else ServiceTiles(services.items, current, onEntry)
         }
-        services.forEach { item -> SettingsRow(item.withServiceTile(), onSelect = onSelect) }
-        if (permissions != null) {
-            SettingsBand()
-            SettingsRow(permissions.withServiceTile(), onSelect = onSelect)
+        services.all || services.catalog.isEmpty() -> {
+            val entry = if (services.all) SettingsItem(FlareMePage.ALL_SERVICES, app.meAllServices, "plugin")
+                else SettingsItem(FlareMePage.MANAGE_SERVICES, app.meManageHiddenServices, "plugin")
+            SettingsRow(entry, onSelect = onEntry, current = entry.key == current)
+        }
+        else -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val item = services.catalog.single()
+            Column(Modifier.weight(1f)) {
+                SettingsRow(item.withServiceTile(), onSelect = onEntry, current = item.key == current)
+            }
+            if (onEntry != null) {
+                FlareIconControl(
+                    label = app.meManageServices, modifier = Modifier.navigationFocusRing(),
+                    onClick = { onEntry(SettingsItem(FlareMePage.MANAGE_SERVICES, app.meManageServices)) },
+                ) { FlareIcon("more", tint = flareColors().textPrimary) }
+            }
         }
     }
 }
@@ -60,15 +67,11 @@ internal fun SettingsItem.withServiceTile(): SettingsItem {
 }
 
 @Composable
-private fun ServiceTiles(items: List<SettingsItem>, current: String?, onEntry: ((SettingsItem) -> Unit)?, stacked: Boolean) {
-    if (stacked) {
-        items.forEach { item -> SettingsRow(item.withServiceTile(), onSelect = onEntry, current = item.key == current) }
-    } else {
-        Row(Modifier.fillMaxWidth().padding(bottom = FlareSizes.spacingSm)) {
-            val shown = items.take(3)
-            shown.forEach { item -> MeServiceTile(item, item.key == current, onEntry, Modifier.weight(1f)) }
-            repeat(3 - shown.size) { Spacer(Modifier.weight(1f)) }
-        }
+internal fun ServiceTiles(items: List<SettingsItem>, current: String?, onEntry: ((SettingsItem) -> Unit)?) {
+    Row(Modifier.widthIn(max = FlareSizes.componentFormColumnWidth).fillMaxWidth().padding(bottom = FlareSizes.spacingSm)) {
+        val shown = items.take(FlareMeServices.MAX_TILES)
+        shown.forEach { item -> MeServiceTile(item, item.key == current, onEntry, Modifier.weight(1f)) }
+        repeat(FlareMeServices.MAX_TILES - shown.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -121,7 +124,7 @@ private fun MeServiceTile(
     val colors = flareColors()
     val active = if (current) Modifier.background(colors.bgSelected).semantics { selected = true } else Modifier
     Column(
-        modifier.then(active).navigationFocusRing()
+        modifier.heightIn(min = FlareSizes.touchTargetMin).then(active).navigationFocusRing()
             .clickable(enabled = onEntry != null, role = Role.Button) { onEntry?.invoke(item) }
             .padding(vertical = FlareSizes.spacing2xs, horizontal = FlareSizes.spacingXs),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -131,7 +134,7 @@ private fun MeServiceTile(
             item.label, color = if (current) colors.primaryText else colors.textPrimary,
             fontWeight = if (current) FontWeight.SemiBold else null,
             fontSize = FlareSizes.fontSizeLg, textAlign = TextAlign.Center,
-            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = FlareSizes.fontSizeLg * FlareSizes.lineHeightNormal,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, lineHeight = FlareSizes.fontSizeLg * FlareSizes.lineHeightNormal,
             modifier = Modifier.padding(top = FlareSizes.spacingSm),
         )
         settingsRowTag(item)?.let {

@@ -15,6 +15,7 @@ export type { MessageActionAvailability } from "./messageActionAvailability";
 export * from "./contentData";
 export * from "./contentElem";
 export * from "./messagePreview";
+export * from "./rich-edit-source";
 export * from "./displayName";
 export * from "./locateMessage";
 export * from "./typingSignal";
@@ -147,4 +148,7 @@ export {
   type FlareMeMenuSummaries,
   type FlareMePage,
   type FlareMeServices,
+  type FlareServiceAction,
+  type FlareServiceGroup,
+  type FlareServiceLayout,
 } from "./meMenu";

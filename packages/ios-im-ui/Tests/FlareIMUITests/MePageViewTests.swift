@@ -15,18 +15,19 @@ final class MePageViewTests: XCTestCase {
         func section(_ items: [FlareMeMenuItem]) throws -> MeServicesView {
             let services = try XCTUnwrap(flareMePage(.init(items: items)).services)
             return MeServicesView(services: services, onSelect: { opened.append($0.key) },
-                                  onAll: { opened.append("all") })
+                                  onAll: { opened.append("all") }, onManage: { opened.append("manage") })
         }
         let one = try section([items[0]]).inspect()
         XCTAssertThrowsError(try one.find(text: strings.meServicesHeading))
         XCTAssertThrowsError(try one.find(text: strings.meAllServices))
-        try one.find(ViewType.Button.self).tap()
+        try one.find(button: "Notes").tap()
+        try one.find(IconButtonView.self).find(ViewType.Button.self).tap()
         let two = try section(items).inspect()
         XCTAssertNoThrow(try two.find(text: strings.meServicesHeading))
         XCTAssertNoThrow(try two.find(text: strings.meAllServices))
         XCTAssertNoThrow(try two.find(text: FlareStrings().pluginUpgradeBadge))
         for button in two.findAll(ViewType.Button.self) { try button.tap() }
-        XCTAssertEqual(opened, ["one", "all", "one", "two"])
+        XCTAssertEqual(opened, ["one", "manage", "all", "one", "two"])
     }
 
     func testAccessibilitySizesStackAndTheSmallestWideWindowKeepsBothPanes() {

@@ -177,10 +177,10 @@ function onCompositionEnd(): void {
   composing.value = false;
   scheduleSubmit();
 }
-function chooseFilter(id: string): void {
-  filter.value = id;
-  submit();
-}
+function chooseFilter(id: string): void { filter.value = id; submit(); }
+watch(filterOptions, options => {
+  if (filter.value && !options.some(option => option.value === filter.value)) chooseFilter(defaultFilter.value);
+});
 function chooseRange(id: string): void {
   const option = rangeOptions.value.find((candidate) => candidate.id === id);
   if (!option) return;

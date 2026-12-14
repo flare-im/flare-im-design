@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 /**
  * The identity row opens the editor. The QR control is its sibling and has its own TalkBack label.
  * [page] supplies frequent services, personal records and the final settings row. [onEntry] receives
- * their original item keys, and [FlareMePage.ALL_SERVICES] for the directory link.
+ * their original item keys, [FlareMePage.ALL_SERVICES] for the directory and [FlareMePage.MANAGE_SERVICES] for management.
  *
  * Hosts with their own menu may provide [sections] or flat [entries]. [sidebar] keeps identity fixed
  * above the scrollable menu. In page mode scrolling belongs to the host.

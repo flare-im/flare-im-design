@@ -99,7 +99,7 @@ void main() {
     }
 
     test('the 全部服务 catalog keeps every service in the SDK order', () {
-      final services = _caseNamed('five-services-first-three').services!;
+      final services = _caseNamed('five-services-first-four').services!;
       expect(services.catalog.map((item) => item.label), [
         '钱包',
         '日程',
@@ -164,22 +164,23 @@ void main() {
       expect(picked, ['plugin:plugin.wallet.entry']);
     });
 
-    testWidgets('five services: the heading, the link and three tiles in a '
+    testWidgets('five services: the heading, the link and four tiles in a '
         'row', (tester) async {
       final picked = <String>[];
       var all = 0;
       await tester.pumpWidget(
         _panel(
-          _caseNamed('five-services-first-three'),
+          _caseNamed('five-services-first-four'),
           picked: picked,
           onAll: () => all++,
         ),
       );
       expect(find.text('常用服务'), findsOneWidget);
-      expect(find.text('实名认证'), findsNothing);
+      expect(find.text('任务中心'), findsNothing);
       final y = tester.getCenter(find.text('钱包')).dy;
       expect(tester.getCenter(find.text('日程')).dy, y);
       expect(tester.getCenter(find.text('投票')).dy, y);
+      expect(tester.getCenter(find.text('实名认证')).dy, y);
       expect(
         tester.getCenter(find.text('日程')).dx,
         greaterThan(tester.getCenter(find.text('钱包')).dx),
@@ -194,7 +195,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _panel(_caseNamed('five-services-first-three'), textScale: 2),
+        _panel(_caseNamed('five-services-first-four'), textScale: 2),
       );
       final wallet = tester.getCenter(find.text('钱包'));
       final schedule = tester.getCenter(find.text('日程'));

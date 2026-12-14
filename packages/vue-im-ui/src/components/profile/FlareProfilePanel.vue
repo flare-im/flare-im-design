@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, useId } from "vue";
 import { flareDesignTokens } from "@flareim/design-tokens";
-import { QrCodeOutline } from "../../shared/icon-glyphs";
+import { EllipsisHorizontalOutline, QrCodeOutline } from "../../shared/icon-glyphs";
 import { useFlareI18nOptional, useFlareLocaleOptional } from "../../shared/i18n/useFlareI18n";
 import { useScreenLayout } from "../../shared/screenLayout";
 import { useFlareAdaptiveSafe } from "../../composables/useAdaptiveMode";
@@ -40,7 +40,7 @@ const props = withDefaults(
     showIdentity?: boolean;
     /**
      * The 我 page's services from `flareMePage`, drawn between the identity and the sections: one is a plain row with
-     * its own name, two or more the 常用服务 heading, the 全部服务 › link and up to three quick tiles side by side.
+     * its own name. With no pins, keep the directory or recovery row reachable.
      */
     services?: FlareMeServices | null;
   }>(),
@@ -61,6 +61,7 @@ const emit = defineEmits<{
   (e: "logout"): void;
   /** The 全部服务 › link: the host opens the services page. */
   (e: "allServices"): void;
+  (e: "manageServices"): void;
 }>();
 
 const { t } = useFlareI18nOptional();
@@ -69,7 +70,7 @@ const { title } = useScreenLayout();
 const { isH5 } = useFlareAdaptiveSafe();
 const instance = getCurrentInstance();
 // The host owns the identity destination; the QR button remains a separate intent.
-const handles = (listener: "onEdit" | "onQr"): boolean => Boolean(instance?.vnode.props?.[listener]);
+const handles = (listener: "onEdit" | "onQr" | "onManageServices"): boolean => Boolean(instance?.vnode.props?.[listener]);
 /** Names each titled group after its title (`aria-labelledby`). */
 const sectionId = `flare-profile-section-${useId()}`;
 const sidebar = computed(() => props.layout === "sidebar");
@@ -84,9 +85,6 @@ const groups = computed<FlareSettingsSection[]>(() =>
     ],
   }]).filter(group => group.items.length > 0),
 );
-/** A sole service is an ordinary row above the sections; several are the quick tiles. */
-const serviceRows = computed(() => props.services && !props.services.heading ? props.services.items : []);
-const shortcuts = computed(() => props.services?.heading ? props.services : null);
 </script>
 
 <template>
@@ -124,17 +122,26 @@ const shortcuts = computed(() => props.services?.heading ? props.services : null
       :aria-labelledby="sidebar && showIdentity ? `${sectionId}-identity` : undefined"
       :aria-label="sidebar && !showIdentity ? title : undefined"
     >
-      <section v-if="shortcuts" class="flare-profile__section flare-profile__services" :aria-labelledby="`${sectionId}-services`">
+      <section v-if="services?.heading" class="flare-profile__section flare-profile__services" :aria-labelledby="`${sectionId}-services`">
         <FlareSectionTitle :id="`${sectionId}-services`" :title="flareMeAppCopy(locale, 'me.servicesHeading')">
-          <button v-if="shortcuts.all" type="button" class="flare-profile__services-all" @click="emit('allServices')">
+          <button v-if="services.all" type="button" class="flare-profile__services-all" @click="emit('allServices')">
             {{ flareMeAppCopy(locale, "me.allServices") }}<FlareIcon name="chevron-right" size="inherit" />
           </button>
         </FlareSectionTitle>
-        <FlareQuickTiles :items="shortcuts.items" @select="(item: FlareSettingsItem) => emit('action', item)" />
+        <FlareQuickTiles :items="services.items" @select="(item: FlareSettingsItem) => emit('action', item)" />
       </section>
-      <section v-if="serviceRows.length" class="flare-profile__section">
-        <div class="flare-profile__list">
-          <FlareSettingsRow v-for="e in serviceRows" :key="e.key" :item="e" @select="(i: FlareSettingsItem) => emit('action', i)" />
+      <section v-else-if="services" class="flare-profile__section">
+        <FlareSettingsRow
+          v-if="services.all || !services.catalog.length"
+          :item="{ key: 'services', icon: 'plugin', label: flareMeAppCopy(locale, services.all ? 'me.allServices' : 'me.manageHiddenServices') }"
+          @select="services.all ? emit('allServices') : emit('manageServices')"
+        />
+        <div v-else class="flare-profile__sole">
+          <FlareSettingsRow :item="{ ...services.catalog[0], tile: true }" @select="(item: FlareSettingsItem) => emit('action', item)" />
+          <FlareIconButton
+            v-if="handles('onManageServices')" :icon="EllipsisHorizontalOutline" :custom-size="44"
+            :ariaLabel="flareMeAppCopy(locale, 'me.manageServices')" @click="emit('manageServices')"
+          />
         </div>
       </section>
       <section v-for="(group, gi) in groups" :key="gi" class="flare-profile__section">
@@ -219,6 +226,8 @@ const shortcuts = computed(() => props.services?.heading ? props.services : null
   color: var(--flare-color-text-secondary);
   overflow-wrap: anywhere;
 }
+.flare-profile__sole { display: flex; align-items: center; }
+.flare-profile__sole .flare-settings__row { flex: 1; min-width: 0; }
 .flare-profile__services-all {
   flex: none;
   display: inline-flex; align-items: center; gap: var(--flare-size-spacing-3xs);

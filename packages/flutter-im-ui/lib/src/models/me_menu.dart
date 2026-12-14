@@ -102,23 +102,63 @@ class FlareMeMenu {
   final bool complete;
 }
 
-/// The 我 page's services ([FlareMePage.services]): one is a single row with
-/// its own name; two or more get the 常用服务 heading and the 全部服务 link,
-/// and [items] holds the first three in the SDK's order.
+enum FlareServiceGroup {
+  assets,
+  collaboration,
+  activity,
+  identity,
+  other;
+
+  String label(FlareAppStrings strings) => switch (this) {
+    assets => strings.meServiceAssets,
+    collaboration => strings.meServiceCollaboration,
+    activity => strings.meServiceActivity,
+    identity => strings.meServiceIdentity,
+    other => strings.meServiceOther,
+  };
+}
+
+/// Presentation order from the host. An empty pin list is intentional.
+@immutable
+class FlareServiceLayout {
+  const FlareServiceLayout({
+    required this.pinnedIds,
+    required this.groups,
+    required this.hiddenIds,
+  });
+
+  final List<String> pinnedIds;
+  final Map<String, FlareServiceGroup> groups;
+  final List<String> hiddenIds;
+}
+
+/// One projection shared by 我, 服务中心 and 管理服务.
 @immutable
 class FlareMeServices {
   const FlareMeServices({
     required this.items,
     required this.catalog,
+    this.groups = const {},
+    this.hidden = const [],
     this.heading = false,
     this.all = false,
   });
 
-  /// The services the 我 page shows: the one, or the first three.
+  static const maxTiles = 4;
+
+  /// The user's pins in display order.
   final List<FlareSettingsItem> items;
 
-  /// Every service in the SDK's order, for the 全部服务 page.
+  /// All visible services, including pins, in directory order.
   final List<FlareSettingsItem> catalog;
+
+  final Map<String, FlareServiceGroup> groups;
+
+  FlareServiceGroup groupFor(FlareSettingsItem item) =>
+      groups[item.key] ?? FlareServiceGroup.other;
+
+  /// Only the management page shows these rows.
+  final List<FlareSettingsItem> hidden;
 
   /// Draw the 常用服务 heading.
   final bool heading;
@@ -144,10 +184,9 @@ class FlareMePage {
 
 /// The 我 page from the SDK's [menu] (`spec/me-page-vectors.json`):
 ///
-/// - services: the plugin items, or null when there are none; one item is a
-///   single row with its own name, two or more get the heading and the link
-///   and show the first three in the SDK's order. A service never shows a
-///   summary: no balance or other detail is read on the 我 page;
+/// - services: only the current plugin items, in [layout] order. A menu
+///   without a layout previews its first four. A service never shows a
+///   summary on the 我 page;
 /// - records: the built-in items other than settings, in the SDK's order (the
 ///   kit never re-sorts), with [summaries]`[id]` trimmed as the detail when
 ///   not empty (the host's line, such as 处理进度);
@@ -166,13 +205,14 @@ class FlareMePage {
 /// and opens a plugin item's page.
 FlareMePage flareMePage(
   FlareMeMenu menu, {
+  FlareServiceLayout? layout,
   Map<String, String> labels = const {},
   Map<String, String> summaries = const {},
   FlareStrings strings = const FlareStrings(),
   FlareAppStrings appStrings = FlareAppStrings.zhCN,
 }) {
   final seen = <String>{};
-  final services = <FlareSettingsItem>[];
+  final services = <String, FlareSettingsItem>{};
   final records = <FlareSettingsItem>[];
   FlareSettingsItem? settings;
   for (final item in menu.items) {
@@ -201,27 +241,38 @@ FlareMePage flareMePage(
           records.add(row);
         }
       case FlareMeMenuItemKind.plugin:
+        if (layout != null && !layout.groups.containsKey(item.id)) continue;
         final title = item.title?.trim() ?? '';
-        services.add(
-          FlareSettingsItem(
-            key: item.id,
-            label: title.isEmpty ? strings.meMenuPluginFallback : title,
-            icon: icon,
-            tag: item.upgrade == null ? null : strings.pluginUpgradeBadge,
-            tile: true,
-          ),
+        services[item.id] = FlareSettingsItem(
+          key: item.id,
+          label: title.isEmpty ? strings.meMenuPluginFallback : title,
+          icon: icon,
+          tag: item.upgrade == null ? null : strings.pluginUpgradeBadge,
+          tile: true,
         );
     }
   }
+  final hiddenIds = layout?.hiddenIds.toSet() ?? const <String>{};
+  final catalog = <FlareSettingsItem>[];
+  final hidden = <FlareSettingsItem>[];
+  for (final item in services.values) {
+    (hiddenIds.contains(item.key) ? hidden : catalog).add(item);
+  }
+  final pins = [
+    for (final id in layout?.pinnedIds.toSet() ?? services.keys)
+      if (!hiddenIds.contains(id)) ?services[id],
+  ].take(FlareMeServices.maxTiles).toList();
   final many = services.length > 1;
   return FlareMePage(
     services: services.isEmpty
         ? null
         : FlareMeServices(
-            items: services.take(3).toList(),
-            catalog: services,
-            heading: many,
-            all: many,
+            items: pins,
+            catalog: catalog,
+            groups: layout?.groups ?? const {},
+            hidden: hidden,
+            heading: many && pins.isNotEmpty,
+            all: many && catalog.isNotEmpty,
           ),
     records: records,
     settings: settings,

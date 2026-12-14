@@ -1,5 +1,5 @@
 {
- "note": "Shared truth for the Me page in the four kits (flare-im-engineering/designs/client-navigation.md, 我页逐行定义). flareMePage(menu, labels, summaries, locale) turns the IM SDK's features.meMenu result into the page below the identity row. services: the plugin items, or null when there are none. One item is a single row with its own name (heading false, all false). Two or more get the heading 常用服务 and the 全部服务 link (heading true, all true) and show the first three in the SDK order. A service never shows a summary: no balance or other detail is read on the Me page. records: the built-in items other than settings, in the SDK order (the kit never re-sorts), with the host's detail from summaries[id] trimmed when not empty. settings: the settings item, drawn last as the plain 设置 row, or null. Labels, icons, upgrade tags, unknown kinds and duplicate ids follow `rules`.",
+ "note": "Shared truth for the Me page in the four kits (flare-im-engineering/designs/client-navigation.md, 我页逐行定义). flareMePage(menu, labels, summaries, locale) turns the IM SDK's features.meMenu result into the page below the identity row. services: the plugin items, or null when there are none. One item is a single row with its own name (heading false, all false). Two or more get the heading 常用服务 and the 全部服务 link (heading true, all true) and show up to four pinned services in the user’s order. The default cases below use the initial SDK order. A service never shows a summary: no balance or other detail is read on the Me page. records: the built-in items other than settings, in the SDK order (the kit never re-sorts), with the host's detail from summaries[id] trimmed when not empty. settings: the settings item, drawn last as the plain 设置 row, or null. Labels, icons, upgrade tags, unknown kinds and duplicate ids follow `rules`.",
  "copy": {
   "zh": {
    "moments": "我的动态",
@@ -27,7 +27,8 @@
   "plugin": "A plugin item's label is its title trimmed, else copy.pluginFallback.",
   "icon": "icon = flareIconNameOrFallback(item.icon) (spec/icon-fallback-vectors.json): a registry name (trimmed) as is, any other name or none is `plugin`.",
   "drop": "An item whose kind is neither builtin nor plugin is dropped; of two items with one id the first is kept.",
-  "upgrade": "A plugin item with `upgrade` ({minBuild?}: this build cannot open its page yet) keeps its place, label and icon and carries tag = copy.upgrade (the kit copy pluginUpgradeBadge); the host opens its upgrade notice on select. `upgrade: null` is no upgrade."
+  "upgrade": "A plugin item with `upgrade` ({minBuild?}: this build cannot open its page yet) keeps its place, label and icon and carries tag = copy.upgrade (the kit copy pluginUpgradeBadge); the host opens its upgrade notice on select. `upgrade: null` is no upgrade.",
+  "pins": "On the first complete directory, pin its first four services. After that, preserve the supplied pin order even when empty. Only pinned services can move. Exclude hidden services from discovery. Restore to the directory unpinned. Remove revoked services everywhere. New grants start visible and unpinned."
  },
  "cases": [
   {
@@ -311,7 +312,7 @@
    }
   },
   {
-   "id": "five-services-first-three",
+   "id": "five-services-first-four",
    "locale": "zh",
    "menu": {
     "items": [
@@ -434,6 +435,11 @@
        "key": "plugin:plugin.vote.entry",
        "label": "投票",
        "icon": "poll"
+      },
+      {
+       "key": "plugin:plugin.realname.entry",
+       "label": "实名认证",
+       "icon": "plugin"
       }
      ]
     },

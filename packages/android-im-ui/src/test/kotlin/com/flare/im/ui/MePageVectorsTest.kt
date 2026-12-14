@@ -53,7 +53,7 @@ class MePageVectorsTest {
     }
 
     @Test fun theDirectoryKeepsServicesPastThePreviewAndTheirUpgradePositions() {
-        val case = table.items("cases").single { it.str("id") == "five-services-first-three" }
+        val case = table.items("cases").single { it.str("id") == "five-services-first-four" }
         val menu = FlareMeMenu.parse(case.obj("menu")!!)
         val plugins = menu.items.filter { it.kind == "plugin" }
         val upgrade = plugins[3]
@@ -61,7 +61,7 @@ class MePageVectorsTest {
             if (it == upgrade) it.copy(upgrade = FlareMeMenuUpgrade()) else it
         }), locale = "en-US")
         assertEquals(plugins.map { it.id }, page.allServices.map { it.key })
-        assertEquals(page.allServices.take(3), page.services?.items)
+        assertEquals(page.allServices.take(4), page.services?.items)
         assertEquals(plugins.map { it.title }, page.allServices.map { it.label })
         assertEquals(listOf(null, null, null, "Update needed", null), page.allServices.map { it.tag })
     }

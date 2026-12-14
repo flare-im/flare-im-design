@@ -32,6 +32,17 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe("FlareSearchPanel", () => {
+  it("keeps the query and returns to all when the last service disappears", async () => {
+    const options = reactive<{ filters: Record<string, string> }>({ filters: { all: "全部", service: "服务" } });
+    const { host, searches } = mountPanel({
+      snapshot: { state: "success", criteria: { query: "钱包", filterId: "service" }, groups: [] },
+    }, options);
+    options.filters = { all: "全部" };
+    await nextTick();
+    expect(searches).toEqual([{ query: "钱包", filterId: "all" }]);
+    host.unmount();
+  });
+
   it("in the palette, Return opens the first shown result and Esc in the field leaves", async () => {
     const state = reactive({ snapshot: { criteria: { query: "", filterId: "all" }, state: "idle", groups: [] } as FlareSearchSnapshot });
     const opened: string[] = [];

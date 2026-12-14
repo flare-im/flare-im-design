@@ -169,6 +169,8 @@ export 'src/components/flare_profile_card.dart';
 export 'src/components/flare_profile_editor.dart';
 export 'src/components/flare_profile_overview.dart';
 export 'src/components/flare_quick_tiles.dart';
+export 'src/components/flare_service_center.dart';
+export 'src/components/flare_service_management.dart';
 export 'src/components/flare_profile_panel.dart';
 export 'src/components/flare_qr_card.dart';
 export 'src/components/flare_my_invite_panel.dart';

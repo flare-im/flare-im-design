@@ -1,5 +1,5 @@
 /**
- * The 我 page below the identity row (spec/me-page-vectors.json): the IM SDK's `features.meMenu` result goes in as
+ * The 我 page below the identity row (spec/me-page-vectors.json): the IM SDK's menu goes in as
  * given, with the host's labels for built-in items and its own line for built-in records; the kit owns the copy, the
  * icon fallback, the split into services, records and settings, and what to drop. Order is the SDK's.
  */
@@ -35,12 +35,24 @@ export interface FlareMeMenu {
 /** Built-in record details by item id (the host's line, such as 处理进度): a record or a Map. */
 export type FlareMeMenuSummaries = Readonly<Record<string, string>> | ReadonlyMap<string, string>;
 
-/** The 我 page's services: one is a single row with its own name; two or more get the heading and the link. */
+export type FlareServiceGroup = "assets" | "collaboration" | "activity" | "identity" | "other";
+export type FlareServiceAction = "pin" | "unpin" | "movePinUp" | "movePinDown" | "hide" | "restore";
+
+/** The SDK supplies this projection. An empty pin list is intentional. */
+export interface FlareServiceLayout {
+  visible: readonly { id: string; category: FlareServiceGroup }[];
+  hidden: readonly { id: string; category: FlareServiceGroup }[];
+  pinnedIds: readonly string[];
+}
+
+/** One projection shared by the profile, service center and management list. */
 export interface FlareMeServices {
-  /** What the 我 page shows: the one service, or the first three in the SDK's order. */
+  /** Pinned services in display order. */
   items: FlareSettingsItem[];
-  /** Every service in the SDK's order, for the 全部服务 page. */
+  /** Every visible service in the SDK's directory order. */
   catalog: FlareSettingsItem[];
+  hidden: FlareSettingsItem[];
+  groups: ReadonlyMap<string, FlareServiceGroup>;
   /** Draw the 常用服务 heading. */
   heading: boolean;
   /** Draw the 全部服务 › link. */
@@ -57,7 +69,16 @@ export interface FlareMePage {
   settings: FlareSettingsItem | null;
 }
 
-const SHORTCUT_LIMIT = 3;
+export const FLARE_SERVICE_PIN_LIMIT = 4;
+const GROUP_COPY: Record<FlareServiceGroup, string> = {
+  assets: "me.serviceAssets", collaboration: "me.serviceCollaboration", activity: "me.serviceActivity",
+  identity: "me.serviceIdentity", other: "me.serviceOther",
+};
+
+export function flareServiceGroupLabel(locale: FlareLocale, group: FlareServiceGroup): string {
+  return flareMeAppCopy(locale, GROUP_COPY[group]);
+}
+
 const BUILTIN_COPY: Readonly<Record<FlareMeMenuBuiltinId, (locale: FlareLocale) => string>> = {
   moments: (locale) => flareMeAppCopy(locale, "me.myMoments"),
   reports: (locale) => resolveFlareMessage(locale, "meMenu.reports"),
@@ -100,7 +121,13 @@ export function flareMePage(
   labels?: Partial<Record<FlareMeMenuBuiltinId, string>>,
   summaries?: FlareMeMenuSummaries,
   locale: FlareLocale = currentFlareRuntimeLocale(),
+  layout?: FlareServiceLayout,
 ): FlareMePage {
+  const groups = new Map<string, FlareServiceGroup>();
+  for (const entry of layout?.visible ?? []) groups.set(entry.id, entry.category);
+  for (const entry of layout?.hidden ?? []) groups.set(entry.id, entry.category);
+  const hiddenIds = new Set(layout?.hidden.map(entry => entry.id));
+  const hidden: FlareSettingsItem[] = [];
   const catalog: FlareSettingsItem[] = [];
   const records: FlareSettingsItem[] = [];
   let settings: FlareSettingsItem | null = null;
@@ -109,9 +136,11 @@ export function flareMePage(
     if (!item || typeof item.id !== "string" || seen.has(item.id)) continue;
     const icon = flareIconNameOrFallback(item.icon) ?? FLARE_ICON_FALLBACK;
     if (item.kind === "plugin") {
+      if (layout && !groups.has(item.id)) continue;
       const row: FlareSettingsItem = { key: item.id, label: item.title?.trim() || resolveFlareMessage(locale, "meMenu.pluginFallback"), icon };
       if (item.upgrade) row.tag = resolveFlareMessage(locale, "pluginUpgrade.badge");
-      catalog.push(row);
+      if (hiddenIds.has(item.id)) hidden.push(row);
+      else catalog.push(row);
     } else if (item.kind === "builtin" && isBuiltin(item.id)) {
       const row: FlareSettingsItem = { key: item.id, label: labels?.[item.id]?.trim() || BUILTIN_COPY[item.id](locale), icon };
       if (item.id === "settings") settings = row;
@@ -123,10 +152,17 @@ export function flareMePage(
     } else continue;
     seen.add(item.id);
   }
-  const several = catalog.length > 1;
+  const visible = new Map(catalog.map(item => [item.key, item]));
+  const items: FlareSettingsItem[] = [];
+  for (const id of layout ? new Set(layout.pinnedIds) : visible.keys()) {
+    const item = visible.get(id);
+    if (item) items.push(item);
+    if (items.length === FLARE_SERVICE_PIN_LIMIT) break;
+  }
+  const count = catalog.length + hidden.length;
   return {
-    services: catalog.length
-      ? { items: catalog.slice(0, SHORTCUT_LIMIT), catalog, heading: several, all: several }
+    services: count
+      ? { items, catalog, hidden, groups, heading: count > 1 && items.length > 0, all: count > 1 && catalog.length > 0 }
       : null,
     records,
     settings,

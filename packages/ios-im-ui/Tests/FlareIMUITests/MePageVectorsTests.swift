@@ -67,7 +67,7 @@ final class MePageVectorsTests: XCTestCase {
             .init(kind: .plugin, id: "c", title: "Prepaid", upgrade: .init()),
             .init(kind: .plugin, id: "d", title: "Tasks")
         ]), summaries: ["c": "hidden"], strings: .english, appStrings: .enUS)
-        XCTAssertEqual(page.services?.items.map(\.key), ["pay", "a", "b"])
+        XCTAssertEqual(page.services?.items.map(\.key), ["pay", "a", "b", "c"])
         XCTAssertEqual(page.allServices.map(\.key), ["pay", "a", "b", "c", "d"])
         XCTAssertEqual(page.services(matching: " \n").map(\.key), page.allServices.map(\.key))
         let matches = page.services(matching: " pA\n")
@@ -76,6 +76,50 @@ final class MePageVectorsTests: XCTestCase {
         XCTAssertNil(matches.last?.detail)
         XCTAssertTrue(page.services(matching: "hidden").isEmpty)
         XCTAssertTrue(page.services(matching: "moments").isEmpty)
+    }
+
+    func testPinsUseHostOrderWhileOnlyVisibleRowsAreSearchable() throws {
+        let menu = FlareMeMenu(items: [
+            .init(kind: .plugin, id: "a", title: "Pay", upgrade: .init()),
+            .init(kind: .plugin, id: "b", title: "Notes"),
+            .init(kind: .plugin, id: "c", title: "Vote"),
+            .init(kind: .plugin, id: "d", title: "Schedule"),
+            .init(kind: .plugin, id: "new", title: "Music"),
+            .init(kind: .plugin, id: "stale", title: "Book")
+        ])
+        let layout = FlareServiceLayout(pinnedIds: ["c", "gone", "b", "a", "c"],
+                                        visibleIds: ["a", "new", "c", "gone"],
+                                        groups: ["b": .collaboration, "c": .activity], hiddenIds: ["d", "b"])
+        let page = flareMePage(menu, layout: layout)
+        let services = try XCTUnwrap(page.services)
+        XCTAssertEqual(services.items.map(\.key), ["c", "a"])
+        XCTAssertEqual(services.items.last?.tag, FlareStrings().pluginUpgradeBadge)
+        XCTAssertEqual(page.allServices.map(\.key), ["a", "new", "c"])
+        XCTAssertEqual(services.hidden.map(\.key), ["d", "b"])
+        XCTAssertEqual(services.group(for: services.hidden[1]), .collaboration)
+        XCTAssertEqual(services.group(for: services.catalog[1]), .other)
+        XCTAssertTrue(page.services(matching: "Notes").isEmpty)
+        XCTAssertEqual(page.services(matching: "o").map(\.key), ["c"])
+        XCTAssertTrue(services.heading)
+        XCTAssertTrue(services.all)
+    }
+
+    func testNoPinsDoesNotRestoreDefaultsAndAllHiddenKeepsManagement() throws {
+        let menu = FlareMeMenu(items: [.init(kind: .plugin, id: "a"), .init(kind: .plugin, id: "b")])
+        func section(_ hidden: [String]) throws -> FlareMeServices {
+            let layout = FlareServiceLayout(pinnedIds: [], visibleIds: hidden.isEmpty ? ["a", "b"] : [],
+                                            groups: [:], hiddenIds: hidden)
+            return try XCTUnwrap(flareMePage(menu, layout: layout).services)
+        }
+        let unpinned = try section([])
+        XCTAssertTrue(unpinned.items.isEmpty)
+        XCTAssertFalse(unpinned.heading)
+        XCTAssertTrue(unpinned.all)
+        let hidden = try section(["a", "b"])
+        XCTAssertTrue(hidden.items.isEmpty)
+        XCTAssertTrue(hidden.catalog.isEmpty)
+        XCTAssertFalse(hidden.all)
+        XCTAssertEqual(hidden.hidden.map(\.key), ["a", "b"])
     }
 
     func testHostLabelsRecordDetailsAndFirstOccurrenceWin() {

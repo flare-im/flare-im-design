@@ -1567,6 +1567,15 @@ class FlareAppStrings {
   /// 我的常用 · Frequently used
   String get meFrequentServices => _text('me.frequentServices');
 
+  /// 管理 · Manage
+  String get meManage => _text('me.manage');
+
+  /// 管理隐藏服务 · Manage hidden services
+  String get meManageHiddenServices => _text('me.manageHiddenServices');
+
+  /// 管理服务 · Manage services
+  String get meManageServices => _text('me.manageServices');
+
   /// 我的动态 · My moments
   String get meMyMoments => _text('me.myMoments');
 
@@ -1609,14 +1618,98 @@ class FlareAppStrings {
   /// 搜索服务 · Search services
   String get meSearchServices => _text('me.searchServices');
 
+  /// 个人活动 · Personal activity
+  String get meServiceActivity => _text('me.serviceActivity');
+
+  /// 全部 · All
+  String get meServiceAll => _text('me.serviceAll');
+
+  /// 全部分类 · All categories
+  String get meServiceAllCategories => _text('me.serviceAllCategories');
+
+  /// 资产与记录 · Assets and records
+  String get meServiceAssets => _text('me.serviceAssets');
+
+  /// 服务分类 · Service categories
+  String get meServiceCategories => _text('me.serviceCategories');
+
   /// 服务中心 · Service center
   String get meServiceCenter => _text('me.serviceCenter');
+
+  /// 协作 · Collaboration
+  String get meServiceCollaboration => _text('me.serviceCollaboration');
+
+  /// 已隐藏 · Hidden
+  String get meServiceHidden => _text('me.serviceHidden');
+
+  /// 隐藏 · Hide
+  String get meServiceHide => _text('me.serviceHide');
+
+  /// 隐藏{name} · Hide {name}
+  String meServiceHideLabel({required Object name}) => _format('me.serviceHideLabel', {'name': name});
+
+  /// 身份与安全 · Identity and security
+  String get meServiceIdentity => _text('me.serviceIdentity');
+
+  /// 最多固定 4 项。点星标固定，点箭头排序。 · Pin up to 4 services. Use the stars to pin or unpin and the arrows to reorder pinned services.
+  String get meServiceManageHint => _text('me.serviceManageHint');
+
+  /// 下移 · Move down
+  String get meServiceMoveDown => _text('me.serviceMoveDown');
+
+  /// 下移{name} · Move {name} down
+  String meServiceMoveDownLabel({required Object name}) => _format('me.serviceMoveDownLabel', {'name': name});
+
+  /// 上移 · Move up
+  String get meServiceMoveUp => _text('me.serviceMoveUp');
+
+  /// 上移{name} · Move {name} up
+  String meServiceMoveUpLabel({required Object name}) => _format('me.serviceMoveUpLabel', {'name': name});
+
+  /// 其他 · Other
+  String get meServiceOther => _text('me.serviceOther');
+
+  /// 其他服务 · Other services
+  String get meServiceOthers => _text('me.serviceOthers');
+
+  /// 固定{name} · Pin {name}
+  String meServicePin({required Object name}) => _format('me.servicePin', {'name': name});
+
+  /// 最多固定 4 项，请先取消一项 · You can pin up to 4 services. Unpin one first.
+  String get meServicePinLimit => _text('me.servicePinLimit');
+
+  /// 常用 {count}/4 · Pinned {count}/4
+  String meServicePinnedCount({required Object count}) => _format('me.servicePinnedCount', {'count': count});
+
+  /// 已固定 {count} 项，最多 4 项 · {count} of 4 services pinned
+  String meServicePinnedCountLabel({required Object count}) => _format('me.servicePinnedCountLabel', {'count': count});
+
+  /// 恢复 · Restore
+  String get meServiceRestore => _text('me.serviceRestore');
+
+  /// 恢复{name} · Restore {name}
+  String meServiceRestoreLabel({required Object name}) => _format('me.serviceRestoreLabel', {'name': name});
+
+  /// 服务设置未保存，请重试。 · Couldn’t save your changes. Try again.
+  String get meServiceSaveFailed => _text('me.serviceSaveFailed');
+
+  /// 取消固定{name} · Unpin {name}
+  String meServiceUnpin({required Object name}) => _format('me.serviceUnpin', {'name': name});
+
+  /// 暂无服务 · No services available
+  String get meServicesEmpty => _text('me.servicesEmpty');
 
   /// 常用服务 · Frequent services
   String get meServicesHeading => _text('me.servicesHeading');
 
   /// 服务列表未载入 · Services couldn’t be loaded
   String get meServicesLoadFailed => _text('me.servicesLoadFailed');
+
+  /// 没有匹配的服务 · No matching services
+  String get meServicesNoMatch => _text('me.servicesNoMatch');
+
+  /// 换个关键词，或在「管理」恢复隐藏的服务。 · Try another keyword or restore hidden services in Manage.
+  String get meServicesNoMatchHint => _text('me.servicesNoMatchHint');
 
   /// 无法加载登录设备，请重试。 · Couldn't load your devices. Try again.
   String get meSessionsLoadFailed => _text('me.sessionsLoadFailed');
@@ -3156,6 +3249,9 @@ const Map<String, String> _zhCN = {
   'me.bio': '签名',
   'me.editProfile': '编辑资料',
   'me.frequentServices': '我的常用',
+  'me.manage': '管理',
+  'me.manageHiddenServices': '管理隐藏服务',
+  'me.manageServices': '管理服务',
   'me.myMoments': '我的动态',
   'me.myQrCode': '我的二维码',
   'me.newDeviceLogin': '你的账号在新设备登录：{where}',
@@ -3170,9 +3266,37 @@ const Map<String, String> _zhCN = {
   'me.reportsRetryHint': '请检查网络后重试。',
   'me.reportsStale': '举报记录没有刷新',
   'me.searchServices': '搜索服务',
+  'me.serviceActivity': '个人活动',
+  'me.serviceAll': '全部',
+  'me.serviceAllCategories': '全部分类',
+  'me.serviceAssets': '资产与记录',
+  'me.serviceCategories': '服务分类',
   'me.serviceCenter': '服务中心',
+  'me.serviceCollaboration': '协作',
+  'me.serviceHidden': '已隐藏',
+  'me.serviceHide': '隐藏',
+  'me.serviceHideLabel': '隐藏{name}',
+  'me.serviceIdentity': '身份与安全',
+  'me.serviceManageHint': '最多固定 4 项。点星标固定，点箭头排序。',
+  'me.serviceMoveDown': '下移',
+  'me.serviceMoveDownLabel': '下移{name}',
+  'me.serviceMoveUp': '上移',
+  'me.serviceMoveUpLabel': '上移{name}',
+  'me.serviceOther': '其他',
+  'me.serviceOthers': '其他服务',
+  'me.servicePin': '固定{name}',
+  'me.servicePinLimit': '最多固定 4 项，请先取消一项',
+  'me.servicePinnedCount': '常用 {count}/4',
+  'me.servicePinnedCountLabel': '已固定 {count} 项，最多 4 项',
+  'me.serviceRestore': '恢复',
+  'me.serviceRestoreLabel': '恢复{name}',
+  'me.serviceSaveFailed': '服务设置未保存，请重试。',
+  'me.serviceUnpin': '取消固定{name}',
+  'me.servicesEmpty': '暂无服务',
   'me.servicesHeading': '常用服务',
   'me.servicesLoadFailed': '服务列表未载入',
+  'me.servicesNoMatch': '没有匹配的服务',
+  'me.servicesNoMatchHint': '换个关键词，或在「管理」恢复隐藏的服务。',
   'me.sessionsLoadFailed': '无法加载登录设备，请重试。',
   'me.signaturePlaceholder': '还没有设置个性签名',
   'momentActivity.backToMoments': '返回圈子',
@@ -4022,6 +4146,9 @@ const Map<String, String> _enUS = {
   'me.bio': 'Bio',
   'me.editProfile': 'Edit profile',
   'me.frequentServices': 'Frequently used',
+  'me.manage': 'Manage',
+  'me.manageHiddenServices': 'Manage hidden services',
+  'me.manageServices': 'Manage services',
   'me.myMoments': 'My moments',
   'me.myQrCode': 'My QR code',
   'me.newDeviceLogin': 'Your account signed in on a new device: {where}',
@@ -4036,9 +4163,37 @@ const Map<String, String> _enUS = {
   'me.reportsRetryHint': 'Check your network and try again.',
   'me.reportsStale': 'Reports didn\'t refresh',
   'me.searchServices': 'Search services',
+  'me.serviceActivity': 'Personal activity',
+  'me.serviceAll': 'All',
+  'me.serviceAllCategories': 'All categories',
+  'me.serviceAssets': 'Assets and records',
+  'me.serviceCategories': 'Service categories',
   'me.serviceCenter': 'Service center',
+  'me.serviceCollaboration': 'Collaboration',
+  'me.serviceHidden': 'Hidden',
+  'me.serviceHide': 'Hide',
+  'me.serviceHideLabel': 'Hide {name}',
+  'me.serviceIdentity': 'Identity and security',
+  'me.serviceManageHint': 'Pin up to 4 services. Use the stars to pin or unpin and the arrows to reorder pinned services.',
+  'me.serviceMoveDown': 'Move down',
+  'me.serviceMoveDownLabel': 'Move {name} down',
+  'me.serviceMoveUp': 'Move up',
+  'me.serviceMoveUpLabel': 'Move {name} up',
+  'me.serviceOther': 'Other',
+  'me.serviceOthers': 'Other services',
+  'me.servicePin': 'Pin {name}',
+  'me.servicePinLimit': 'You can pin up to 4 services. Unpin one first.',
+  'me.servicePinnedCount': 'Pinned {count}/4',
+  'me.servicePinnedCountLabel': '{count} of 4 services pinned',
+  'me.serviceRestore': 'Restore',
+  'me.serviceRestoreLabel': 'Restore {name}',
+  'me.serviceSaveFailed': 'Couldn’t save your changes. Try again.',
+  'me.serviceUnpin': 'Unpin {name}',
+  'me.servicesEmpty': 'No services available',
   'me.servicesHeading': 'Frequent services',
   'me.servicesLoadFailed': 'Services couldn’t be loaded',
+  'me.servicesNoMatch': 'No matching services',
+  'me.servicesNoMatchHint': 'Try another keyword or restore hidden services in Manage.',
   'me.sessionsLoadFailed': 'Couldn\'t load your devices. Try again.',
   'me.signaturePlaceholder': 'No bio yet',
   'momentActivity.backToMoments': 'Back to moments',

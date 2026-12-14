@@ -73,32 +73,84 @@ public struct FlareMeMenu: Sendable, Equatable, Decodable {
     }
 }
 
-/// The service shortcuts below the identity row. A single service opens directly.
+public enum FlareServiceGroup: String, Sendable {
+    case assets, collaboration, activity, identity, other
+
+    func label(_ strings: FlareAppStrings) -> String {
+        switch self {
+        case .assets: return strings.meServiceAssets
+        case .collaboration: return strings.meServiceCollaboration
+        case .activity: return strings.meServiceActivity
+        case .identity: return strings.meServiceIdentity
+        case .other: return strings.meServiceOther
+        }
+    }
+}
+
+/// The host's service projection. An empty pinnedIds list is intentional.
+public struct FlareServiceLayout: Sendable, Equatable {
+    public let pinnedIds: [String]
+    public let visibleIds: [String]
+    public let groups: [String: FlareServiceGroup]
+    public let hiddenIds: [String]
+
+    public init(pinnedIds: [String], visibleIds: [String], groups: [String: FlareServiceGroup], hiddenIds: [String]) {
+        self.pinnedIds = pinnedIds
+        self.visibleIds = visibleIds
+        self.groups = groups
+        self.hiddenIds = hiddenIds
+    }
+}
+
+/// Shortcuts follow host order. Visible and hidden rows keep the original directory order.
 public struct FlareMeServices: Sendable {
-    private static let shortcutLimit = 3
+    static let maxTiles = 4
 
     public let items: [FlareSettingsItem]
-    public var heading: Bool { items.count > 1 }
-    public var all: Bool { heading }
+    public let catalog: [FlareSettingsItem]
+    public let hidden: [FlareSettingsItem]
+    public let groups: [String: FlareServiceGroup]
+    public var heading: Bool { !items.isEmpty && all }
+    public var all: Bool { !catalog.isEmpty && catalog.count + hidden.count > 1 }
 
-    fileprivate init?(_ directory: [FlareSettingsItem]) {
+    fileprivate init?(_ directory: [FlareSettingsItem], layout: FlareServiceLayout?) {
         guard !directory.isEmpty else { return nil }
-        items = Array(directory.prefix(Self.shortcutLimit))
+        groups = layout?.groups ?? [:]
+        if let layout {
+            var rows = Dictionary(uniqueKeysWithValues: directory.map { ($0.key, $0) })
+            hidden = layout.hiddenIds.compactMap { rows.removeValue(forKey: $0) }
+            catalog = layout.visibleIds.compactMap { rows.removeValue(forKey: $0) }
+            guard !catalog.isEmpty || !hidden.isEmpty else { return nil }
+            var visible = Dictionary(uniqueKeysWithValues: catalog.map { ($0.key, $0) })
+            items = Array(layout.pinnedIds.compactMap { visible.removeValue(forKey: $0) }.prefix(Self.maxTiles))
+        } else {
+            catalog = directory
+            hidden = []
+            items = Array(catalog.prefix(Self.maxTiles))
+        }
+    }
+
+    public func group(for item: FlareSettingsItem) -> FlareServiceGroup {
+        groups[item.key] ?? .other
+    }
+
+    func matching(_ query: String) -> [FlareSettingsItem] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return catalog }
+        return catalog.filter { $0.label.localizedCaseInsensitiveContains(term) }
     }
 }
 
 /// The Me page and its searchable directory share the same service rows and dispatch keys.
 public struct FlareMePage: Sendable {
-    public let allServices: [FlareSettingsItem]
-    public var services: FlareMeServices? { FlareMeServices(allServices) }
+    public let services: FlareMeServices?
+    public var allServices: [FlareSettingsItem] { services?.catalog ?? [] }
     public let records: [FlareSettingsItem]
     public let settings: FlareSettingsItem?
 
     /// Search only the visible service names, preserving the SDK order and upgrade tags.
     public func services(matching query: String) -> [FlareSettingsItem] {
-        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !term.isEmpty else { return allServices }
-        return allServices.filter { $0.label.localizedCaseInsensitiveContains(term) }
+        services?.matching(query) ?? []
     }
 }
 
@@ -114,7 +166,7 @@ private func flareMeMenuBuiltinLabel(_ id: String, _ strings: FlareStrings, _ ap
 
 /// Projects the SDK menu in its original order (spec/me-page-vectors.json). Supply both copy tables
 /// in the same locale. Host details apply only to personal records. Service summaries stay private.
-public func flareMePage(_ menu: FlareMeMenu, labels: [String: String] = [:],
+public func flareMePage(_ menu: FlareMeMenu, layout: FlareServiceLayout? = nil, labels: [String: String] = [:],
                         summaries: [String: String] = [:], strings: FlareStrings = FlareStrings(),
                         appStrings: FlareAppStrings = .forEnglish(false)) -> FlareMePage {
     var seen = Set<String>()
@@ -141,5 +193,5 @@ public func flareMePage(_ menu: FlareMeMenu, labels: [String: String] = [:],
             }
         }
     }
-    return FlareMePage(allServices: services, records: records, settings: settings)
+    return FlareMePage(services: FlareMeServices(services, layout: layout), records: records, settings: settings)
 }

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /** A group heading of a full-bleed list (`textRole.section`, 18 inset); the default slot holds a trailing link. */
-defineProps<{ title: string }>();
+defineProps<{ title: string; ariaLabel?: string }>();
 </script>
 
 <template>
   <div class="flare-section-title">
-    <h2 class="flare-section-title__text">{{ title }}</h2>
+    <h2 class="flare-section-title__text" :aria-label="ariaLabel">{{ title }}</h2>
     <slot />
   </div>
 </template>

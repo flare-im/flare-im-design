@@ -23,7 +23,7 @@ import 'icon_control.dart';
 /// [FlareStrings.myQrCode] ([onQr]). Each is present only with its callback.
 /// [services] come from [flareMePage]: one is a row with its own name, two or
 /// more a 常用服务 heading with the 全部服务 › link ([onAllServices]) over at
-/// most three tiles, stacked as rows at accessibility text sizes.
+/// most four tiles, stacked as rows at accessibility text sizes.
 /// How a [FlareProfilePanel] sits in its host (Vue `layout`).
 enum FlareProfilePanelLayout {
   /// Sized to its content, inside a scrolling page.
@@ -49,6 +49,7 @@ class FlareProfilePanel extends StatelessWidget {
     this.onToggle,
     this.services,
     this.onAllServices,
+    this.onManageServices,
     this.identity,
     this.layout = FlareProfilePanelLayout.page,
   });
@@ -85,6 +86,9 @@ class FlareProfilePanel extends StatelessWidget {
 
   /// Opens the 全部服务 page from the services heading.
   final VoidCallback? onAllServices;
+
+  /// Opens management beside the single service or when all are hidden.
+  final VoidCallback? onManageServices;
 
   /// Drawn instead of the identity row: a loading skeleton or a load error
   /// while the profile is unknown, so the entries below stay reachable.
@@ -154,20 +158,45 @@ class FlareProfilePanel extends StatelessWidget {
     // Every block after the identity is set off by a band (M6).
     const band = [FlareSectionBand(), SizedBox(height: FlareSizes.spacingXs)];
     final services = this.services;
+    final app = FlareAppStrings.of(context);
     final blocks = [
       if (services != null) ...[
         ...band,
-        if (services.heading)
+        if (services.heading) ...[
           FlareSectionTitle(
-            FlareAppStrings.of(context).meServicesHeading,
+            app.meServicesHeading,
             trailing: services.all && onAllServices != null
                 ? _allServicesLink(context, colors)
                 : null,
           ),
-        if (services.heading && !_largeText(context))
-          FlareQuickTiles(items: services.items, onSelect: onEntry)
+          if (_largeText(context))
+            group(services.items)
+          else
+            FlareQuickTiles(items: services.items, onSelect: onEntry),
+        ] else if (services.all || services.catalog.isEmpty)
+          FlareSettingsRow(
+            item: FlareSettingsItem(
+              key: 'services',
+              label: services.all
+                  ? app.meAllServices
+                  : app.meManageHiddenServices,
+              icon: 'plugin',
+            ),
+            onSelect: (_) =>
+                (services.all ? onAllServices : onManageServices)?.call(),
+          )
         else
-          group(services.items),
+          Row(
+            children: [
+              Expanded(child: group(services.catalog)),
+              if (onManageServices != null)
+                FlareIconControl(
+                  label: app.meManageServices,
+                  onTap: onManageServices,
+                  child: FlareIcon('more', color: colors.textPrimary),
+                ),
+            ],
+          ),
       ],
       for (final section in groups) ...[
         ...band,
@@ -319,8 +348,4 @@ class FlareProfilePanel extends StatelessWidget {
   static bool _largeText(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(FlareSizes.fontSizeMd) >=
       2 * FlareSizes.fontSizeMd;
-
-  /// One of the services side by side: the service's icon on its tinted 46
-  /// tile over its name, one control named by it (and its tag, when it needs
-  /// an update).
 }

@@ -144,6 +144,31 @@ final class GlobalSearchPanelTests: XCTestCase {
         XCTAssertNil(SearchRow.target(.services, in: keyboard))
     }
 
+    #if canImport(AppKit)
+    @MainActor
+    func testSavedServiceFilterReturnsToAllWithoutLosingQueryWhenTheCatalogIsHidden() async {
+        let searched = expectation(description: "resubmitted under all")
+        let criteria = FlareSearchCriteria(query: "Blue", filterId: "service")
+        let global = FlareGlobalSearchPage(layout: flareLayoutGlobalSearch("Blue", results: [:], recentConversations: []),
+                                           onLookup: { _ in XCTFail() }, conversations: [],
+                                           onRecent: { _ in XCTFail() }, onAddFriend: {}, onServices: {}, onEdit: {})
+        let panel = SearchPanelView(snapshot: .init(criteria: criteria, state: .success),
+                                    filters: ["all": "All", "contact": "Contacts"],
+                                    onSearch: { query in
+                                        XCTAssertEqual(query, .init(query: "Blue", filterId: "all"))
+                                        searched.fulfill()
+                                    }, filterOrder: ["all", "contact", "service"], layout: .palette, global: global)
+        let host = NSHostingView(rootView: panel.frame(width: 568, height: 400))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 568, height: 400),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = host
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
+        host.layoutSubtreeIfNeeded()
+        await fulfillment(of: [searched], timeout: 3)
+    }
+    #endif
+
     func testPalettePreselectsTheFirstLocalRowAndNavigationMovesFromThere() {
         let rows: [SearchRow] = [.hit(.contact, "c"), .hit(.message, "m"), .lookup]
         let active = SearchRow.selected(nil, in: rows, palette: true)

@@ -623,7 +623,9 @@ struct FlareMeMenu_Previews: PreviewProvider {
         let page = flareMePage(menu)
         ProfilePanelView(user: .init(id: "preview", name: "Lin"),
                          sections: [page.records, [page.settings].compactMap { $0 }].map { .init(items: $0) },
-                         services: page.services.map { MeServicesView(services: $0, onSelect: { _ in }, onAll: {}) })
+                         services: page.services.map {
+                             MeServicesView(services: $0, onSelect: { _ in }, onAll: {}, onManage: {})
+                         })
     }
 }
 
