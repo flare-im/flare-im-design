@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.provider.Settings
 import android.view.View
 import android.widget.EditText
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,6 +17,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
@@ -23,6 +26,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -30,6 +34,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
@@ -82,13 +87,19 @@ class ComposerPanelPlacementTest {
         emoji.assertIsOn()
         assertBelow(editor, emoji)
         assertBelow(emoji, picker)
+        val emojiSearch = compose.onNodeWithContentDescription(strings.searchEmoji).fetchSemanticsNode().boundsInRoot
 
         mention.performClick()
         emoji.assertIsOff()
         picker.assertDoesNotExist()
-        mention.assertIsOn()
+        mention.assertIsOn().assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+        compose.onNode(isPopup()).assertDoesNotExist()
+        compose.onNodeWithText(strings.composerMention).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         assertBelow(mention, candidate)
-        compose.onNodeWithContentDescription(strings.searchMembers).assertIsNotFocused()
+        val search = compose.onNodeWithContentDescription(strings.searchMembers).assertIsNotFocused()
+        assertEquals(emojiSearch, search.fetchSemanticsNode().boundsInRoot)
+        search.performClick().performTextInput("no match")
+        compose.onNodeWithText(strings.noMatchingMembers).assertExists()
 
         more.performClick()
         mention.assertIsOff()
@@ -104,16 +115,20 @@ class ComposerPanelPlacementTest {
         tile.assertDoesNotExist()
     }
 
-    @Test fun typedAtFiltersFromTheEditorAndReplacesTheCompleteTokenWhenPicked() {
+    @Test fun wideTypedAtFiltersFromTheEditorAndReplacesTheCompleteTokenWhenPicked() {
         val roster = mutableStateOf(listOf(member, otherMember))
         lateinit var host: View
         compose.setContent {
             host = LocalView.current
-            MaterialTheme { subject(roster.value) }
+            CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Tablet) {
+                MaterialTheme { subject(roster.value) }
+            }
         }
         val editor = compose.onNode(hasSetTextAction(), useUnmergedTree = true)
         editor.performSemanticsAction(SemanticsActions.RequestFocus)
         typeInNativeEditor(host, "@")
+        compose.onNode(isPopup()).assertExists()
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, strings.composerMention)).assertExists()
         compose.onNode(hasSetTextAction() and hasText("@"), useUnmergedTree = true).assertIsFocused()
         compose.onNodeWithContentDescription(strings.searchMembers).assertDoesNotExist()
         compose.onNodeWithText(otherMember.name).assertExists()
@@ -174,6 +189,16 @@ class ComposerPanelPlacementTest {
         tile.performKeyInput { pressKey(Key.Escape) }
         tile.assertDoesNotExist()
         more.assertIsFocused()
+        val mention = compose.onNodeWithContentDescription(strings.composerMention)
+        mention.performClick()
+        compose.onNode(isPopup()).assertExists()
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, strings.composerMention)).assertExists()
+        compose.onNodeWithText(strings.composerMention).assertDoesNotExist()
+        compose.onNodeWithContentDescription(strings.searchMembers).performClick().performKeyInput { pressKey(Key.Escape) }
+        compose.onNodeWithText(member.name).assertDoesNotExist()
+        mention.assertIsFocused()
+        assertEquals(original, editor.fetchSemanticsNode().boundsInWindow)
+        assertEquals(anchor, scrollAnchor())
         emoji.performClick()
         val search = compose.onNodeWithContentDescription(strings.searchEmoji)
         val panel = compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, strings.composerEmoji))
@@ -186,14 +211,49 @@ class ComposerPanelPlacementTest {
             assertEquals(FlareSizes.componentEmojiPanelHeight.roundToPx(), size.height)
         }
         assertTrue(search.fetchSemanticsNode().boundsInWindow.bottom <= emoji.fetchSemanticsNode().boundsInWindow.top)
-        outside.performClick()
+        // On a short window the scrim's centre lies under the emoji card. Tap its exposed gutter.
+        val gutter = panel.fetchSemanticsNode().boundsInRoot.left
+        outside.performTouchInput { click(center.copy(x = gutter / 2)) }
         search.assertDoesNotExist()
         emoji.assertIsFocused()
         assertEquals(original, editor.fetchSemanticsNode().boundsInWindow)
         assertEquals(anchor, scrollAnchor())
     }
 
-    @Test fun tappingAToolReplacesTheImeWhileATypedMentionLeavesItOpen() {
+    @Test fun phoneBackAndCloseLeaveTheTypedAtAndTappingTheEditorDismissesThePicker() {
+        lateinit var host: View
+        lateinit var back: OnBackPressedDispatcher
+        compose.setContent {
+            host = LocalView.current
+            back = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
+            CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile) {
+                MaterialTheme { subject() }
+            }
+        }
+        val mention = compose.onNodeWithContentDescription(strings.composerMention)
+        val editor = compose.onNode(hasSetTextAction() and !hasContentDescription(strings.searchMembers), useUnmergedTree = true)
+        editor.performSemanticsAction(SemanticsActions.RequestFocus)
+        typeInNativeEditor(host, "@")
+        editor.assertIsNotFocused()
+        mention.assertIsOn()
+        compose.runOnIdle { back.onBackPressed() }
+        mention.assertIsOff().assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
+        compose.onNodeWithText("@", useUnmergedTree = true).assertExists()
+        editor.performSemanticsAction(SemanticsActions.RequestFocus)
+        typeInNativeEditor(host, " @")
+        // A pasted fragment does not trigger the panel.
+        mention.assertIsOff()
+        typeInNativeEditor(host, " ")
+        typeInNativeEditor(host, "@")
+        compose.onNodeWithContentDescription(strings.collapse).performClick()
+        compose.onNodeWithText("@ @ @", useUnmergedTree = true).assertExists()
+        mention.assertIsOff().performClick().assertIsOn()
+        editor.performTouchInput { click() }
+        mention.assertIsOff()
+        compose.onNodeWithContentDescription(strings.searchMembers).assertDoesNotExist()
+    }
+
+    @Test fun phoneTypedMentionReplacesTheImeAndPickingReturnsItToTheEditor() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         assumeTrue(
             context.resources.configuration.keyboard == Configuration.KEYBOARD_NOKEYS ||
@@ -202,7 +262,9 @@ class ComposerPanelPlacementTest {
         lateinit var host: View
         compose.setContent {
             host = LocalView.current
-            MaterialTheme { subject() }
+            CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile) {
+                MaterialTheme { subject() }
+            }
         }
         fun imeVisible() = ViewCompat.getRootWindowInsets(host)?.isVisible(WindowInsetsCompat.Type.ime()) == true
         val editor = compose.onNode(hasSetTextAction(), useUnmergedTree = true)
@@ -211,10 +273,11 @@ class ComposerPanelPlacementTest {
         // A cold system keyboard may start slowly on a shared emulator.
         compose.waitUntil(timeoutMillis = 30_000) { imeVisible() }
         typeInNativeEditor(host, "@")
-        typeInNativeEditor(host, "As")
-        compose.onNodeWithText(member.name).assertExists()
-        compose.onNode(hasSetTextAction() and hasText("@As"), useUnmergedTree = true).assertIsFocused()
-        assertTrue(imeVisible())
+        compose.waitUntil(timeoutMillis = 10_000) { !imeVisible() }
+        compose.onNodeWithContentDescription(strings.searchMembers).assertIsNotFocused()
+        compose.onNodeWithText(member.name).performClick()
+        compose.onNode(hasSetTextAction() and hasText("@Aster "), useUnmergedTree = true).assertIsFocused()
+        compose.waitUntil(timeoutMillis = 10_000) { imeVisible() }
 
         compose.onNode(hasContentDescription(strings.composerEmoji) and isToggleable()).performClick().assertIsOn()
         compose.waitUntil(timeoutMillis = 10_000) { !imeVisible() }

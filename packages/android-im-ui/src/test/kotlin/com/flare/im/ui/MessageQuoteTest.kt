@@ -37,6 +37,17 @@ class MessageQuoteTest {
         assertNull(messageLocateTarget("older", rows, hostLocates = false))
     }
 
+    @Test fun hiddenOriginalIsRejectedUnderBothIdsWithoutChangingTheReadingAnchor() {
+        val messages = listOf(message("cli-1", serverId = "srv-1"), message("m2"))
+        val all = messageRowIndexByAnyId(rowsOf(messages), messages)
+        val allowed = messageLocatableRows(all) { it == "m2" }
+        assertEquals(MessageLocateTarget.Host, messageLocateTarget("srv-1", allowed, hostLocates = true))
+        assertNull(messageLocateTarget("cli-1", allowed, hostLocates = false))
+        assertEquals(MessageLocateTarget.Row(1), messageLocateTarget("m2", allowed, hostLocates = true))
+        assertEquals(0, all["cli-1"])
+        assertEquals(all, messageLocatableRows(all, null))
+    }
+
     /**
      * A quote carries one id — the quoted message's core id — while a message this device sent is drawn on
      * a row keyed by its client id. The list knows each row by both, so the bubble recognises the original

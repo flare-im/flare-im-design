@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -45,11 +44,14 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,7 +111,6 @@ internal fun mentionPickerAction(input: MentionPickerInput, composing: Boolean, 
  * [framed] draws the floating card; unframed, the picker fills the sheet or panel it sits in. [autofocus]
  * focuses the search field when the picker appears, as when the composer opens it.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MentionPicker(
     candidates: List<MentionCandidate>,
@@ -120,102 +121,73 @@ fun MentionPicker(
     autofocus: Boolean = false,
     modifier: Modifier = Modifier,
     resultsMaxHeight: Dp = 264.dp,
-    /** When provided, the editor owns search and the picker only renders matching rows. */
+    /** A wide composer can keep its query in the editor while the picker floats above it. */
     editorQuery: String? = null,
+    /** Use the phone composer's panel header and search field. */
+    docked: Boolean = false,
 ) {
     val colors = flareColors()
     val strings = flareStrings()
     var query by remember { mutableStateOf(TextFieldValue("")) }
-    val search = editorQuery ?: query.text
+    var committed by remember { mutableStateOf("") }
+    val search = if (docked) committed else editorQuery ?: query.text
     val results = remember(candidates, allowEveryone, strings.everyone, search) {
         mentionPickerResults(candidates, allowEveryone, strings.everyone, search)
     }
     // The first match is highlighted again whenever the matches change.
     var active by remember(results) { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
-    if (autofocus && editorQuery == null) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    if (autofocus && !docked && editorQuery == null) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val input = Modifier.focusRequester(focus).onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        val key = when (event.key) {
+            Key.DirectionDown -> MentionPickerInput.Down
+            Key.DirectionUp -> MentionPickerInput.Up
+            Key.Enter, Key.NumPadEnter -> MentionPickerInput.Enter
+            Key.Escape -> MentionPickerInput.Escape
+            else -> return@onPreviewKeyEvent false
+        }
+        when (val action = mentionPickerAction(key, query.composition != null, results.size, active)) {
+            is MentionPickerAction.Highlight -> { active = action.index; true }
+            is MentionPickerAction.Pick -> { onSelect?.invoke(results[action.index]); onSelect != null }
+            MentionPickerAction.Close -> { onClose?.invoke(); onClose != null }
+            null -> false
+        }
+    }
     val shape = RoundedCornerShape(FlareSizes.radiusXl)
     Column(
         modifier.then(
-            if (framed) Modifier.width(280.dp).clip(shape).background(colors.bgPrimary).border(1.dp, colors.borderPrimary, shape)
+            if (docked) Modifier.fillMaxWidth().padding(
+                start = FlareSizes.spacing2md, end = FlareSizes.spacing2md,
+                top = FlareSizes.spacing2sm, bottom = FlareSizes.spacing2md,
+            )
+            else if (framed) Modifier.width(280.dp).clip(shape).background(colors.bgPrimary).border(1.dp, colors.borderPrimary, shape)
             else Modifier.fillMaxWidth(),
         ),
     ) {
-        if (editorQuery == null) Row(
-            Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Outlined.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(FlareSizes.iconSizeSm))
-            Spacer(Modifier.width(FlareSizes.spacingSm))
-            Box(Modifier.weight(1f)) {
-                if (query.text.isEmpty()) {
-                    // The field carries the name; the placeholder is not read twice.
-                    Text(strings.searchMembers, color = colors.textTertiary, fontSize = FlareSizes.fontSizeLg.value.sp, modifier = Modifier.clearAndSetSemantics {})
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp),
-                    cursorBrush = SolidColor(colors.primary),
-                    modifier = Modifier.fillMaxWidth()
-                        .focusRequester(focus)
-                        .semantics { contentDescription = strings.searchMembers }
-                        .onPreviewKeyEvent { event ->
-                            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                            val input = when (event.key) {
-                                Key.DirectionDown -> MentionPickerInput.Down
-                                Key.DirectionUp -> MentionPickerInput.Up
-                                Key.Enter, Key.NumPadEnter -> MentionPickerInput.Enter
-                                Key.Escape -> MentionPickerInput.Escape
-                                else -> return@onPreviewKeyEvent false
-                            }
-                            when (val action = mentionPickerAction(input, query.composition != null, results.size, active)) {
-                                is MentionPickerAction.Highlight -> { active = action.index; true }
-                                is MentionPickerAction.Pick -> { onSelect?.invoke(results[action.index]); onSelect != null }
-                                MentionPickerAction.Close -> { onClose?.invoke(); onClose != null }
-                                null -> false
-                            }
-                        },
-                )
-            }
+        if (docked) {
+            MentionPanelHeader(onClose)
+            Spacer(Modifier.height(FlareSizes.spacingXs))
+            SearchBar(
+                value = query,
+                onValueChange = { next ->
+                    query = next
+                    next.flareCommittedSearchQuery()?.let { committed = it }
+                },
+                placeholder = strings.searchMembers,
+                compact = true,
+                inputModifier = input,
+            )
+            Spacer(Modifier.height(FlareSizes.spacingSm))
+        } else {
+            if (editorQuery == null) MentionPopoverSearch(query, input) { query = it }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderPrimary))
-        Column(Modifier.fillMaxWidth().heightIn(max = resultsMaxHeight).verticalScroll(rememberScrollState())) {
+        val avatarSize = if (docked) 40.dp else FlareSizes.iconSizeXl
+        val list = if (docked) Modifier.weight(1f) else Modifier.heightIn(max = resultsMaxHeight)
+        Column(list.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = if (docked) FlareSizes.spacingSm else 0.dp)) {
             results.forEachIndexed { index, candidate ->
-                val highlighted = index == active
-                val reveal = remember { BringIntoViewRequester() }
-                if (highlighted) LaunchedEffect(index) { runCatching { reveal.bringIntoView() } }
-                Row(
-                    Modifier.fillMaxWidth()
-                        .bringIntoViewRequester(reveal)
-                        .background(if (highlighted) colors.bgSelected else Color.Transparent)
-                        .then(if (onSelect != null) Modifier.clickable { onSelect(candidate) } else Modifier)
-                        .semantics { selected = highlighted }
-                        .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (candidate.isEveryone) {
-                        Box(
-                            Modifier.size(FlareSizes.iconSizeXl).clip(CircleShape).background(colors.primary),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Icons.Outlined.People, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                        }
-                    } else {
-                        Avatar(userId = candidate.id, displayName = candidate.name, avatarUrl = candidate.avatarUrl, size = FlareSizes.iconSizeXl)
-                    }
-                    Spacer(Modifier.width(FlareSizes.spacingMd))
-                    Column {
-                        Text(candidate.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg.value.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val detail = if (candidate.isEveryone) strings.notifyEveryone else candidate.detail
-                        if (!detail.isNullOrEmpty()) {
-                            Text(detail, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm.value.sp,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
+                MentionPickerRow(candidate, avatarSize, highlighted = index == active, onSelect = onSelect)
             }
             if (results.isEmpty()) {
                 Text(
@@ -226,6 +198,90 @@ fun MentionPicker(
                     modifier = Modifier.fillMaxWidth().padding(vertical = FlareSizes.spacing2xl),
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MentionPickerRow(
+    candidate: MentionCandidate,
+    avatarSize: Dp,
+    highlighted: Boolean,
+    onSelect: ((MentionCandidate) -> Unit)?,
+) {
+    val colors = flareColors()
+    val reveal = remember { BringIntoViewRequester() }
+    if (highlighted) LaunchedEffect(candidate.id) { runCatching { reveal.bringIntoView() } }
+    Row(
+        Modifier.fillMaxWidth()
+            .bringIntoViewRequester(reveal)
+            .background(if (highlighted) colors.bgSelected else Color.Transparent)
+            .then(if (onSelect != null) Modifier.clickable(role = Role.Button) { onSelect(candidate) } else Modifier)
+            .semantics { selected = highlighted }
+            .padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (candidate.isEveryone) {
+            Box(
+                Modifier.size(avatarSize).clip(CircleShape).background(colors.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                FlareIcon("people", size = 18.dp, tint = Color.White)
+            }
+        } else {
+            Avatar(userId = candidate.id, displayName = candidate.name, avatarUrl = candidate.avatarUrl, size = avatarSize)
+        }
+        Spacer(Modifier.width(FlareSizes.spacingMd))
+        Column {
+            Text(candidate.name, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val detail = if (candidate.isEveryone) flareStrings().notifyEveryone else candidate.detail
+            if (!detail.isNullOrEmpty()) {
+                Text(detail, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MentionPanelHeader(onClose: (() -> Unit)?) {
+    val strings = flareStrings()
+    val colors = flareColors()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            strings.composerMention,
+            color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (onClose != null) FlareIconControl(label = strings.collapse, onClick = onClose, minSize = FlareSizes.touchTargetMin) {
+            FlareIcon("close", size = FlareSizes.iconSizeMd, tint = colors.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun MentionPopoverSearch(query: TextFieldValue, input: Modifier, onChange: (TextFieldValue) -> Unit) {
+    val colors = flareColors()
+    val strings = flareStrings()
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(FlareSizes.iconSizeSm))
+        Spacer(Modifier.width(FlareSizes.spacingSm))
+        Box(Modifier.weight(1f)) {
+            if (query.text.isEmpty()) {
+                // The field carries the name; the placeholder is not read twice.
+                Text(strings.searchMembers, color = colors.textTertiary, fontSize = FlareSizes.fontSizeLg, modifier = Modifier.clearAndSetSemantics {})
+            }
+            BasicTextField(
+                value = query, onValueChange = onChange, singleLine = true,
+                textStyle = TextStyle(color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg),
+                cursorBrush = SolidColor(colors.primary),
+                modifier = input.fillMaxWidth().semantics { contentDescription = strings.searchMembers },
+            )
         }
     }
 }

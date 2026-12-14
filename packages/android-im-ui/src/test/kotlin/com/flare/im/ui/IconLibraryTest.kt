@@ -5,7 +5,6 @@ import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.outlined.Language
@@ -20,6 +19,7 @@ import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.PeopleOutline
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.AlternateEmail
@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.MicOff
+import androidx.compose.material.icons.outlined.MicNone
 import androidx.compose.material.icons.outlined.MoveToInbox
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.OpenInFull
@@ -99,6 +100,34 @@ class IconLibraryTest {
         for (name in flareIconNames) assertTrue(Regex("^[a-z]+(-[a-z]+)*$").matches(name), "$name is kebab-case")
     }
 
+    @Test fun theComposerUsesAnOutlineMicrophone() {
+        assertEquals(Icons.Outlined.MicNone, flareIconVector("mic"))
+    }
+
+    @Test fun bothContactsAreOutlined() {
+        assertEquals(Icons.Filled.PeopleOutline, flareIconVector("people"))
+    }
+
+    @Test fun thePublishGlyphHasASquarePencilAndEraser() {
+        val glyph = flareIconVector("compose")
+        val path = glyph.root.iterator().asSequence().filterIsInstance<androidx.compose.ui.graphics.vector.VectorPath>().single()
+        assertEquals(listOf(PathNode.MoveTo(7f, 17f), PathNode.MoveTo(9f, 15f), PathNode.MoveTo(22.92f, 2.48f)),
+            path.pathData.filterIsInstance<PathNode.MoveTo>())
+    }
+
+    @Test fun theComposerUsesPairedOutlineResizeArrows() {
+        for (name in listOf("expand", "collapse")) {
+            val glyph = composerToolIcon(name)
+            val path = glyph.root.iterator().asSequence().filterIsInstance<androidx.compose.ui.graphics.vector.VectorPath>().single()
+            assertNull(path.fill)
+            assertEquals(1.7f, path.strokeLineWidth)
+            val tips = if (name == "expand") listOf(PathNode.LineTo(13f, 11f), PathNode.LineTo(11f, 13f))
+                else listOf(PathNode.LineTo(21f, 3f), PathNode.LineTo(3f, 21f))
+            assertEquals(tips, path.pathData.filterIsInstance<PathNode.LineTo>())
+        }
+        assertEquals(flareIconVector("mic"), composerToolIcon("mic"))
+    }
+
     @Test fun prototypeGlyphs() {
         assertEquals(Icons.AutoMirrored.Outlined.Send, flareIconVector("send"))
         assertTrue(flareIconVector("send").autoMirror)
@@ -108,7 +137,7 @@ class IconLibraryTest {
             "sliders" to Icons.Outlined.Tune,
             "help" to Icons.AutoMirrored.Outlined.HelpOutline,
             "tags" to Icons.Outlined.Sell,
-            "compose" to Icons.Outlined.EditNote,
+            "compose" to FlareEditSquareGlyph,
             "cloud-off" to Icons.Outlined.CloudOff,
             "message-circle-plus" to Icons.Outlined.AddComment,
             "globe" to Icons.Outlined.Language,

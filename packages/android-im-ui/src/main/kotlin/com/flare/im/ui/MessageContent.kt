@@ -176,7 +176,14 @@ data class FlareAnnouncementContent(
     override val type get() = "announcement"
 }
 
-data class FlareLinkCardContent(val url: String, val title: String, val description: String? = null, val imageUrl: String? = null) : FlareMessageContent {
+data class FlareLinkCardContent(
+    val url: String,
+    val title: String,
+    val description: String? = null,
+    val imageUrl: String? = null,
+    /** A sender-supplied site claim. Titles and descriptions are free text. */
+    val siteName: String? = null,
+) : FlareMessageContent {
     override val type get() = "linkCard"
 }
 

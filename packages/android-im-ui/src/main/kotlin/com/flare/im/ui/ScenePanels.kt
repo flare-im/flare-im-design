@@ -116,7 +116,7 @@ fun DangerConfirm(
     error: String? = null,
     confirmText: String? = null,
     cancelText: String? = null,
-    onConfirm: () -> Unit,
+    onConfirm: (() -> Unit)?,
     onCancel: () -> Unit,
 ) {
     val strings = flareStrings()
@@ -156,7 +156,7 @@ private fun DangerConfirmButtons(
     confirmText: String,
     busy: Boolean,
     onCancel: () -> Unit,
-    onConfirm: () -> Unit,
+    onConfirm: (() -> Unit)?,
 ) {
     val cancel: @Composable () -> Unit = {
         Button(
@@ -167,7 +167,7 @@ private fun DangerConfirmButtons(
     val confirm: @Composable () -> Unit = {
         Button(
             label = confirmText, variant = FlareButtonVariant.Danger, size = FlareControlSize.Lg,
-            disabled = busy, loading = busy, block = true, onClick = onConfirm,
+            disabled = busy || onConfirm == null, loading = busy, block = true, onClick = onConfirm,
         )
     }
     val area = Modifier.fillMaxWidth().padding(top = FlareSizes.spacingLg - FlareSizes.spacingSm)

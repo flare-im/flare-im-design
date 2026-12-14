@@ -21,6 +21,10 @@ internal sealed interface MessageLocateTarget {
 internal fun messageLocateTarget(quotedId: String, rowIndexById: Map<String, Int>, hostLocates: Boolean): MessageLocateTarget? =
     rowIndexById[quotedId]?.let { MessageLocateTarget.Row(it) } ?: MessageLocateTarget.Host.takeIf { hostLocates }
 
+/** Hidden rows can anchor reading position, but a quote tap or programmatic jump must not locate them. */
+internal fun messageLocatableRows(ids: Map<String, Int>, canLocate: ((String) -> Boolean)?): Map<String, Int> =
+    if (canLocate == null) ids else ids.filterKeys(canLocate)
+
 /**
  * Every id a row answers to, mapped to the row it is: the row's own [FlareMessageData.id], plus the id the
  * core knows that message by ([FlareMessageData.serverId]) whenever the two differ.

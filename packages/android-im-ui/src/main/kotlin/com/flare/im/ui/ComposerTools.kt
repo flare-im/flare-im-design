@@ -12,12 +12,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 internal data class ComposerToolColors(val glyph: Color, val fill: Color)
@@ -42,7 +48,7 @@ internal fun ComposerTool(
 ) {
     val colors = composerToolColors(key, compact, flareColors())
     val glyph: @Composable () -> Unit = {
-        Icon(flareIconVector(key.icon), key.label, Modifier.size(FlareSizes.iconSizeMd), tint = colors.glyph)
+        Icon(composerToolIcon(key.icon), key.label, Modifier.size(FlareSizes.iconSizeMd), tint = colors.glyph)
     }
     val button = modifier.composerKeySize(compact).background(colors.fill, RoundedCornerShape(FlareSizes.radiusSm))
     val checked = key.checked
@@ -66,16 +72,22 @@ internal fun ComposerTools(
     onTypeAt: () -> Unit,
     canSend: Boolean,
     editing: Boolean,
+    disabledReason: String?,
     onSend: () -> Unit,
 ) {
     val view = LocalView.current
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val blocked by rememberUpdatedState(disabledReason != null)
     fun dismissKeyboard() {
         keyboard?.hide()
-        (view.findFocus() as? android.widget.EditText)?.clearFocus()
+        // Clearing a focused toolbar button can give focus back to the native editor and close the new panel.
+        val editor = view.findFocus() as? android.widget.EditText ?: return
+        editor.clearFocus()
         focusManager.clearFocus()
     }
+    val typed = (panels.active as? ComposerPanel.Mention)?.trigger
+    if (compact && typed != null) LaunchedEffect(typed) { dismissKeyboard() }
     fun leaveEditor(block: (() -> Unit)?) {
         dismissKeyboard()
         panels.active = null
@@ -91,26 +103,41 @@ internal fun ComposerTools(
                 "emoji" -> ComposerTool(key, compact, panels.emoji.modifier(key.enabled)) {
                     if (onEmoji == null) toggle(key, ComposerPanel.Emoji(recentEmojiKeys)) else leaveEditor(onEmoji)
                 }
-                "mention" -> ComposerTool(key, compact) {
-                    if (key.checked != null) toggle(key, ComposerPanel.Mention(null))
-                    else {
+                "mention" -> if (key.checked != null) {
+                    val trigger = panels.mention.modifier(key.enabled).semantics {
+                        if (key.enabled) {
+                            if (key.checked) collapse { panels.dismiss(); true }
+                            else expand { toggle(key, ComposerPanel.Mention(null)); true }
+                        }
+                    }
+                    ComposerTool(key, compact, trigger) { toggle(key, ComposerPanel.Mention(null)) }
+                } else {
+                    ComposerTool(key, compact) {
                         panels.active = null
                         onTypeAt()
                     }
                 }
                 "voice" -> ComposerTool(key, compact) { leaveEditor(onVoice) }
-                "image" -> ComposerTool(key, compact) { leaveEditor(onImage ?: onAttach) }
+                "image" -> ComposerTool(key, compact, Modifier.composerDisabledReason(disabledReason)) {
+                    if (!blocked) leaveEditor(onImage ?: onAttach)
+                }
                 "richText" -> ComposerTool(key, compact) { panels.active = null; onRichText() }
-                "more" -> ComposerTool(key, compact, panels.more.modifier(key.enabled)) {
-                    if (key.checked == null) leaveEditor(onAttach)
-                    else {
+                "more" -> ComposerTool(
+                    key, compact, panels.more.modifier(key.enabled).composerDisabledReason(disabledReason.takeUnless { key.enabled }),
+                ) {
+                    if (key.checked == null) {
+                        if (!blocked) leaveEditor(onAttach)
+                    } else {
                         if (!key.checked) onActionsOpen?.invoke()
                         toggle(key, ComposerPanel.More)
                     }
                 }
             }
         }
-        FlareComposerSendButton(active = canSend, label = if (editing) flareStrings().composerSaveEdit else null, onSend = onSend)
+        FlareComposerSendButton(
+            active = canSend, label = if (editing) flareStrings().composerSaveEdit else null,
+            disabledReason = disabledReason, onSend = onSend,
+        )
     }
     if (compact) {
         Row(

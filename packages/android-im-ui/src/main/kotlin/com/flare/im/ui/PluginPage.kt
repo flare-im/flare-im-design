@@ -421,6 +421,7 @@ fun FlarePluginPage(
                         val more = paging.key(loaded.view.nextCursor, loadingMore)
                         val failed = error?.takeIf { it.isNotEmpty() }
                         val list = PluginViewList(
+                            page = page, data = loaded.data,
                             state = listState,
                             contentPadding = padding,
                             header = {

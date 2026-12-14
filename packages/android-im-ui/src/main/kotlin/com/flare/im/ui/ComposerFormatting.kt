@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,9 @@ internal fun ComposerFormatting(
     text: String,
     selection: Pair<Int, Int>,
     maxLength: Int?,
+    offerImage: Boolean,
+    onImage: (() -> Unit)?,
+    disabledReason: String?,
     onEdit: (String, Int, Int) -> Unit,
 ) {
     val colors = flareColors()
@@ -42,6 +46,7 @@ internal fun ComposerFormatting(
     val keyWidth = if (compact) FlareSizes.touchTargetMin else FlareSizes.controlHeightSm + FlareSizes.spacingXs
     val inset = if (compact) FlareSizes.spacing2xs else 0.dp
     var headingOpen by remember { mutableStateOf(false) }
+    val imageBlocked by rememberUpdatedState(disabled || disabledReason != null || !offerImage)
     Row(
         Modifier.fillMaxWidth().height(keyHeight).horizontalScroll(rememberScrollState()).padding(horizontal = inset)
             .semantics { contentDescription = strings.composerFormatToolbar },
@@ -54,9 +59,15 @@ internal fun ComposerFormatting(
         }
         fun wrap(before: String, after: String, sample: String) = applyEdit(composerWrapSelection(text, start, end, before, after, sample))
         fun prefix(marker: String) = applyEdit(composerPrefixLine(text, start, end, marker))
-        @Composable fun key(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
-            IconButton(onClick = onClick, enabled = !disabled, modifier = Modifier.size(keyWidth, keyHeight)) {
-                Icon(icon, label, Modifier.size(FlareSizes.spacing2md), tint = if (active) colors.primaryText else colors.textSecondary)
+        @Composable fun key(icon: ImageVector, label: String, active: Boolean = false, reason: String? = null, onClick: () -> Unit) {
+            val enabled = !disabled && reason == null
+            IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(keyWidth, keyHeight).composerDisabledReason(reason)) {
+                val tint = when {
+                    !enabled -> colors.textDisabled
+                    active -> colors.primaryText
+                    else -> colors.textSecondary
+                }
+                Icon(icon, label, Modifier.size(FlareSizes.spacing2md), tint = tint)
             }
         }
         // 文本样式: on touch the levels open in place as keys of their own (Vue coarse pointer); 正文 changes nothing.
@@ -77,7 +88,12 @@ internal fun ComposerFormatting(
             key(Icons.AutoMirrored.Outlined.FormatListBulleted, strings.composerFormatBullet) { prefix("- ") }
             key(Icons.Outlined.FormatQuote, strings.composerFormatQuote) { prefix("> ") }
             key(Icons.Outlined.Link, strings.composerFormatLink) { wrap("[", "](https://)", strings.composerSampleLink) }
-            key(Icons.Outlined.Image, strings.composerFormatImage) { wrap("![", "](https://)", strings.composerSampleImage) }
+            if (offerImage) key(
+                Icons.Outlined.Image, strings.composerFormatImage, reason = disabledReason.takeIf { onImage != null },
+            ) {
+                if (onImage == null) wrap("![", "](https://)", strings.composerSampleImage)
+                else if (!imageBlocked) onImage()
+            }
             key(Icons.Outlined.Code, strings.composerFormatInlineCode) { wrap("`", "`", strings.composerSampleCode) }
             key(Icons.Outlined.DataObject, strings.composerFormatCodeBlock) { wrap("```\n", "\n```", strings.composerSampleCode) }
             key(Icons.Outlined.HorizontalRule, strings.composerFormatDivider) { applyEdit(composerInsertAtSelection(text, start, end, "\n---\n")) }

@@ -72,6 +72,19 @@ class ActionMenuInteractionTest {
         }
     }
 
+    @Test fun plainSheetActionsReserveNoSpaceForAnArrow() {
+        val actions = listOf(
+            FlareActionItem("share", "分享", badge = "3"),
+            FlareActionItem("pin", "置顶", badge = "3", pressed = false),
+        )
+        compose.setContent { MaterialTheme {
+            ActionMenuSheet(actions, menuName, onDismiss = {}, onSelect = {})
+        } }
+        val badges = compose.onAllNodesWithText("3", useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(2, badges.size)
+        assertEquals(badges.first().boundsInRoot.right, badges.last().boundsInRoot.right, 1f)
+    }
+
     @Test fun choosingARowClosesTheMenuBeforeReportingItsId() {
         val events = mutableListOf<String>()
         compose.setContent { MaterialTheme { Host(events) } }

@@ -36,12 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 
 /**
  * The host's video for [participant]'s tile. [tileContent] is asked only when the tile shows video — a video call with
@@ -243,9 +241,7 @@ private fun callTile(p: CallParticipant, mode: FlareCallMode, video: (@Composabl
             Box(Modifier.flareDimmed(if (p.calling) 0.5f else 1f)) {
                 Avatar(
                     userId = p.id, displayName = p.name, size = FlareSizes.componentCallTileAvatar,
-                    image = p.avatarUrl?.let { url ->
-                        { AsyncImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                    },
+                    avatarUrl = p.avatarUrl,
                 )
             }
             if (p.calling) Text(strings.callCalling, color = colors.callOnStageSecondary, fontSize = FlareSizes.fontSizeSm)

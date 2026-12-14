@@ -8,6 +8,22 @@ import kotlin.test.assertTrue
 
 /** The quiet moments cover without an image, and the words the moment controls are named with. */
 class MomentsPresentationTest {
+    @Test fun momentLabelsAndActionsFollowTheActiveLanguage() {
+        val zh = FlareStrings()
+        assertEquals("动态选项", zh.momentOptionsTitle)
+        assertEquals("已赞", zh.momentLiked)
+        assertEquals("分享", zh.momentShare)
+        assertEquals("发表动态", zh.momentPublishTitle)
+        assertEquals("分享新鲜事…", zh.momentPublishPlaceholder)
+        assertEquals("动态内容", zh.momentContentLabel)
+        val en = flareStringsEnglish()
+        assertEquals("Moment options", en.momentOptionsTitle)
+        assertEquals("Liked", en.momentLiked)
+        assertEquals("Share", en.momentShare)
+        assertEquals("New moment", en.momentPublishTitle)
+        assertEquals("Share what’s new…", en.momentPublishPlaceholder)
+    }
+
     @Test fun composerCountsOnlyCompletedUploadsAndWaitsForTransfers() {
         val picked = listOf("content://picker/1")
         assertFalse(momentCanPost(" ", emptyList(), emptyList(), false))

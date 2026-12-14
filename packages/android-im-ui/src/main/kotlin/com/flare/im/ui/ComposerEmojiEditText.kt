@@ -17,8 +17,10 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.viewinterop.AndroidView
 
 /** Each explicit replacement requests one selection update, even for two identical tokens. */
-internal class ComposerReplacement(val text: String, val start: Int, val end: Int)
+internal class ComposerReplacement(val text: String, val start: Int, val end: Int, val focus: Boolean = false)
 
 /**
  * Native editable composer field whose storage remains `[emoji_key]` while
@@ -75,6 +77,7 @@ internal fun FlareComposerEmojiEditText(
     onFocus: () -> Unit = {},
     onSubmit: (() -> Unit)? = null,
     editPreview: String? = null,
+    replyKey: String? = null,
     replacement: ComposerReplacement? = null,
     /** The selection as the person moves it, for a format key to wrap or prefix. */
     onSelectionChange: (Int, Int) -> Unit = { _, _ -> },
@@ -90,15 +93,20 @@ internal fun FlareComposerEmojiEditText(
     val emojiSizePx = with(LocalDensity.current) { emojiSize.roundToPx() }
     val editorHolder = remember { arrayOfNulls<FlareEmojiEditText>(1) }
     var focusedState by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(editPreview) {
-        if (editPreview != null && enabled) {
-            val field = editorHolder[0] ?: return@LaunchedEffect
-            if (field.requestFocus()) {
-                field.setSelection(field.length())
-                field.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-                    ?.showSoftInput(field, 0)
-            }
-        }
+    // Disabling the last focused action briefly gives the native editor focus
+    // before the panel takes it back. Dismiss only after that hand-off settles.
+    LaunchedEffect(focusedState) {
+        if (focusedState && editorHolder[0]?.hasFocus() == true) currentOnFocus.value()
+    }
+    LaunchedEffect(editPreview) {
+        if (enabled && editPreview != null) editorHolder[0]?.focusForTyping(value.length)
+    }
+    // Summary and name updates on a quoted message must not reopen the keyboard.
+    LaunchedEffect(replyKey) {
+        if (enabled && replyKey != null) editorHolder[0]?.focusForTyping()
+    }
+    LaunchedEffect(replacement) {
+        if (enabled && replacement?.focus == true) editorHolder[0]?.focusForTyping(replacement.end)
     }
     val selection = editorHolder[0]?.let {
         TextRange(it.selectionStart.coerceAtLeast(0), it.selectionEnd.coerceAtLeast(0))
@@ -143,7 +151,10 @@ internal fun FlareComposerEmojiEditText(
                     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) submit()
                     true
                 }
-                pointerDown = { currentMetrics.value?.focus = ComposerFocus.Pointer }
+                pointerDown = {
+                    currentMetrics.value?.focus = ComposerFocus.Pointer
+                    currentOnFocus.value()
+                }
                 setOnFocusChangeListener { _, focused ->
                     focusedState = focused
                     currentMetrics.value?.focus = when {
@@ -152,7 +163,6 @@ internal fun FlareComposerEmojiEditText(
                         !isInTouchMode || inputMode.inputMode == InputMode.Keyboard -> ComposerFocus.Keyboard
                         else -> ComposerFocus.Pointer
                     }
-                    if (focused) currentOnFocus.value()
                 }
                 rawTextChanged = { currentOnValueChange.value(it) }
                 selectionChanged = { start, end -> currentOnSelectionChange.value(start, end) }
@@ -194,6 +204,32 @@ private class FlareEmojiEditText(context: Context) : EditText(context) {
     var pointerDown: () -> Unit = {}
     var handlingPointer = false
         private set
+
+    // A reply sheet can own the window for another frame as it closes. Request
+    // the IME once Android hands this editor its window back.
+    private var showKeyboardPending = false
+
+    fun focusForTyping(caret: Int? = null) {
+        if (!isEnabled || !requestFocus()) return
+        if (caret != null) setSelection(caret.coerceIn(0, length()))
+        showKeyboardPending = true
+        showKeyboardIfReady()
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) showKeyboardIfReady()
+    }
+
+    private fun showKeyboardIfReady() {
+        if (!showKeyboardPending || !hasWindowFocus()) return
+        showKeyboardPending = false
+        post {
+            if (isEnabled && hasFocus() && isAttachedToWindow) {
+                context.getSystemService(InputMethodManager::class.java)?.showSoftInput(this, 0)
+            }
+        }
+    }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         handlingPointer = true

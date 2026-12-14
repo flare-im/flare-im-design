@@ -66,6 +66,7 @@ fun PluginDetailSheet(
     onMemberSearch: ((String) -> Unit)? = null,
     onMembersRetry: (() -> Unit)? = null,
     membersRevision: Int = 0,
+    offline: Boolean = false,
     onClose: () -> Unit,
 ) {
     val colors = flareColors()
@@ -99,7 +100,7 @@ fun PluginDetailSheet(
                     PluginView(
                         view = it, busyActionId = actions.busyActionId, error = actions.error, embedded = true,
                         resolveUser = resolveUser, members = actions.members, membersLoading = membersLoading, membersError = membersError, onMemberSearch = onMemberSearch, onMembersRetry = onMembersRetry, membersRevision = membersRevision,  formErrors = actions.formErrors,
-                        settleToken = actions.settleToken, viewerId = viewerId, quote = null, onAction = onAction,
+                        settleToken = actions.settleToken, viewerId = viewerId, quote = null, onAction = onAction, offline = offline,
                     )
                     PluginLoadMoreKey(paging.key(it.nextCursor, loadingMore), onLoadMore) { cursor ->
                         val (next, asked) = paging.tap(cursor, loadingMore)

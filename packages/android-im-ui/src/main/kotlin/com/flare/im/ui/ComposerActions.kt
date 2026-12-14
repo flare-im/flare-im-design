@@ -91,6 +91,24 @@ data class FlareComposerCapabilities(
     fun allowsTool(id: String): Boolean = availableToolIds?.contains(id) ?: true
 }
 
+/** Keep a host's read-only explanation ahead of a temporary network restriction. */
+internal fun composerSendDisabledReason(
+    disabled: Boolean,
+    statusHint: String?,
+    sendBlocked: Boolean,
+    strings: FlareStrings,
+): String? = when {
+    disabled && !statusHint.isNullOrBlank() -> statusHint
+    sendBlocked -> strings.composerOffline
+    else -> null
+}
+
+/** Retain the host's order, labels and individual restrictions during an outage. */
+internal fun List<FlareComposerAction>.withComposerRestriction(reason: String?): List<FlareComposerAction> =
+    if (reason == null) this else map { action ->
+        action.copy(enabled = false, disabledReason = action.disabledReason ?: reason)
+    }
+
 /** The controls a message composer keeps visible when its optional menu is unavailable. */
 val standardComposerToolIds: Set<String> = setOf("emoji", "voice", "image", "richText", "attachments")
 

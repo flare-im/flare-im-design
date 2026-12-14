@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,10 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 
 /** Typing indicator — bouncing dots. Spec: Message/TypingIndicator. */
 enum class TypingVariant { Bubble, Inline }
@@ -78,9 +75,7 @@ fun TypingIndicator(
             Avatar(
                 userId = names.firstOrNull() ?: (userId ?: "typing"),
                 displayName = names.firstOrNull() ?: (userId ?: "typing"), size = 32.dp,
-                image = avatarUrl?.let { url ->
-                    { AsyncImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                },
+                avatarUrl = avatarUrl,
             )
             Spacer(Modifier.width(FlareSizes.spacingSm))
             // 一个形状同时给填充和描边。从前这两处各写一遍,而且尾角写反了(描边把

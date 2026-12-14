@@ -25,6 +25,22 @@ class MessagePreviewTest {
     @Test fun replyTargetNamesTheMessageByItsCoreIdWhenItHasOne() {
         val sent = message(FlareTextContent("我发的"), id = "cli-9").copy(serverId = "srv-9")
         assertEquals("srv-9", flareReplyTarget(sent, strings).messageId)
+        assertEquals("cli-9", flareReplyTarget(sent.copy(serverId = ""), strings).messageId)
+    }
+
+    @Test fun inaccessibleMessagesNeverExposeResidualTextInQuotesOrAnnouncements() {
+        val original = message(FlareTextContent("residual text"))
+        for (kit in listOf(strings, flareStringsEnglish())) {
+            for ((state, notice) in listOf(
+                FlareMessageLifecycle(mutation = FlareMessageMutationState.Recalled) to kit.systemEventMessageRecalled,
+                FlareMessageLifecycle(mutation = FlareMessageMutationState.Deleted) to kit.messageDeleted,
+                FlareMessageLifecycle(ephemeral = FlareMessageEphemeralState.Expired) to kit.messageExpired,
+            )) {
+                val hidden = original.copy(lifecycle = state)
+                assertEquals(notice, flareReplyTarget(hidden, kit).summary)
+                assertEquals(kit.jumpedToMessage("Ivy", notice), flareLocatedAnnouncement(hidden, kit))
+            }
+        }
     }
 
     /** A body with nothing to read still names a message: the strip and the quote are never blank. */

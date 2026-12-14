@@ -176,8 +176,8 @@ data class SlashCommand(
     val hint: String? = null,
 )
 
-/** One image in an adaptive album grid (九宫格). */
-data class GridImage(val url: String? = null, val alt: String? = null)
+/** [id] preserves tile identity across changes to the display URL or the order of visible tiles. */
+data class GridImage(val url: String? = null, val alt: String? = null, val id: String? = null)
 
 /** A selectable chat wallpaper — a hex color ("#7C3AED") or an image. */
 data class WallpaperOption(

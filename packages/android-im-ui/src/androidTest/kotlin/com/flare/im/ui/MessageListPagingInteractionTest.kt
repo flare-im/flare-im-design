@@ -8,12 +8,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -28,6 +35,39 @@ class MessageListPagingInteractionTest {
         FlareMessageData(id = "m$id", senderId = "ann", senderName = "Ann", content = FlareTextContent("第 $id 条"))
 
     private val strings = FlareStrings()
+
+    @Test fun pagingStaysInsideTheSpaceLeftAboveTheComposer() {
+        compose.setContent { MaterialTheme {
+            // A docked picker and its keyboard can leave less than one button above the composer.
+            Box(Modifier.fillMaxWidth().height(12.dp).testTag("timeline")) {
+                MessageList(
+                    messages = listOf(message(1)), currentUserId = "me",
+                    hasOlder = true, onLoadOlder = {},
+                )
+            }
+        } }
+        val viewport = compose.onNodeWithTag("timeline").fetchSemanticsNode().boundsInRoot
+        val button = compose.onNodeWithText(strings.messageListLoadOlder)
+        button.assertHeightIsAtLeast(44.dp).performScrollTo().assertIsDisplayed()
+        val bounds = button.fetchSemanticsNode().boundsInRoot
+        assertTrue(bounds.top >= viewport.top && bounds.bottom <= viewport.bottom)
+    }
+
+    @Test fun bothPagingButtonsAndFailuresAreCentered() {
+        compose.setContent { MaterialTheme {
+            Box(Modifier.fillMaxWidth().height(320.dp)) {
+                MessageList(
+                    messages = (1..30).map(::message), currentUserId = "me", conversationId = "c1",
+                    hasOlder = true, olderError = "Earlier", onLoadOlder = {},
+                    hasNewer = true, newerError = "Later", onLoadNewer = {},
+                )
+            }
+        } }
+        val center = compose.onRoot().fetchSemanticsNode().boundsInRoot.center.x
+        for (label in listOf(strings.messageListLoadOlder, strings.messageListLoadNewer, "Earlier", "Later")) {
+            assertEquals(label, center, compose.onNodeWithText(label).fetchSemanticsNode().boundsInRoot.center.x, 1f)
+        }
+    }
 
     @Test fun aDetachedWindowOffersNewerPagesAndTheLatest() {
         val asked = mutableListOf<String>()

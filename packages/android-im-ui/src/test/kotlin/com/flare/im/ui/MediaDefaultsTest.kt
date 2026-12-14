@@ -122,10 +122,10 @@ class MediaDefaultsTest {
             flareContentTap(FlareLinkCardContent("https://flare.im", "Flare"), hasMediaHandler = false, hasFileHandler = true),
         )
         assertNull(flareContentTap(FlareLinkCardContent("javascript:alert(1)", "X"), hasMediaHandler = false, hasFileHandler = true))
-        // With a host handler every address reaches the host, which gates it.
+        // Link cards and rich-text links are normalized before reaching either opener.
         assertEquals(
-            FlareContentTap.OpenLink("javascript:alert(1)"),
-            flareContentTap(FlareLinkCardContent("javascript:alert(1)", "X"), hasMediaHandler = false, hasFileHandler = true, hasLinkHandler = true),
+            FlareContentTap.OpenLink("https://flare.im"),
+            flareContentTap(FlareLinkCardContent("flare.im", "Flare"), hasMediaHandler = true, hasFileHandler = true),
         )
     }
 

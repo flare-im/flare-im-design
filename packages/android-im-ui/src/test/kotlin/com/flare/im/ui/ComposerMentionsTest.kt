@@ -10,6 +10,23 @@ class ComposerMentionsTest {
     private val chenxi = MentionCandidate("u_chenxi", "陈曦")
     private val xu = MentionCandidate("u_xu", "徐知远", detail = "设计")
 
+    @Test fun bothMentionTriggersDockOnPhonesAndUseThePopoverOnWideScreens() {
+        val panels = ComposerPanels()
+        panels.typedMention("hi  there", "hi @ there")
+        val typed = requireNotNull(panels.active)
+        assertEquals(ComposerPanel.Mention(ComposerMentionTrigger("hi @", " there")), typed)
+        for (mention in listOf(typed, ComposerPanel.Mention(null))) {
+            assertEquals(true, mention.docked(compact = true, pagedInline = true))
+            assertEquals(false, mention.docked(compact = false, pagedInline = false))
+            // Native hosts can keep emoji and attachments paged on tablets.
+            assertEquals(false, mention.docked(compact = false, pagedInline = true))
+        }
+        assertEquals(true, ComposerPanel.Emoji(emptyList()).docked(compact = false, pagedInline = true))
+        assertEquals(false, ComposerPanel.More.docked(compact = false, pagedInline = false))
+        panels.dismiss()
+        assertNull(panels.active)
+    }
+
     @Test fun anAtTypedAtTheStartOfAWordOpensThePickerButNotInsideAWord() {
         assertEquals(0, composerTypedMentionAt("", "@"))
         assertEquals(3, composerTypedMentionAt("你好 ", "你好 @"))

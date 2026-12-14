@@ -5,18 +5,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.isActive
 
 /**
  * Visual arrangement only; all layouts share the guarded confirmation/form/action runner. [Page] is a plugin page's:
@@ -77,8 +74,8 @@ internal fun pluginInlineFormHeading(value: String?): String? = value?.trim()?.t
  * - Actions: style danger → the danger key, primary → the primary key, else the secondary key. `confirm` asks in the kit
  *   [DangerConfirm] first; `form` collects [PluginForm] in the kit [BottomSheet], whose submit emits
  *   `onAction(id, PluginActionPayload(formValues = …))`.
- * - Choices: a single choice submits on tap; a multiple choice toggles a draft submitted by a key named after the block's
- *   action. `maxSelections` caps the draft: once it is full the other options are dimmed and take no taps, the chosen
+ * - Choices: confirm or cancel a single choice draft. RSVP replies remain immediate. A multiple choice uses the
+ *   action label. `maxSelections` caps the draft: once it is full the other options are dimmed and take no taps, the chosen
  *   ones stay tappable, and the footer opens with "最多选 n 项"; a selection above a lowered cap can only shrink. The
  *   submitted options show at once and revert when [error] turns non-empty; a new [view] settles them.
  * - Settling: the host increments [settleToken] once per finished action, after setting that result's [error] and
@@ -183,17 +180,6 @@ fun PluginView(
     offline = offline, onDone = onDone, listLead = listLead,
 )
 
-/**
- * A plugin page's lazy list around an embedded view: the page's own items before ([header]) and after ([footer]) the
- * view, which draws its parts on one primary panel between them.
- */
-internal class PluginViewList(
-    val state: LazyListState,
-    val contentPadding: PaddingValues,
-    val header: LazyListScope.() -> Unit,
-    val footer: LazyListScope.() -> Unit,
-)
-
 /** [PluginView]; with [list] the view's parts are items of a lazy list (a plugin page) instead of a column. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -261,7 +247,7 @@ internal fun PluginViewContent(
 ) {
     // A read-only copy acts on nothing, whatever the host passed.
     val onAction = onAction.takeUnless { PluginViewFormat.readOnly(view) }
-    val onOpenDetail = onOpenDetail.takeUnless { PluginViewFormat.readOnly(view) }
+    val onOpenDetail = onOpenDetail.takeUnless { offline || PluginViewFormat.readOnly(view) }
     val colors = flareColors()
     val strings = flareStrings()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -280,9 +266,11 @@ internal fun PluginViewContent(
     }
     val menuActions = cardPlaces?.menu ?: PluginViewFormat.menuActions(view)
     val reasonLine = PluginViewFormat.reasonLine(view, displayName, strings)
-    var interaction by remember { mutableStateOf(PluginChoicesInteraction()) }
+    // Reset synchronously when a card or its viewer changes, before any new control can see the old draft.
+    val choices = remember(view, viewerId, list?.page, list?.data, onAction != null) { mutableStateOf(PluginChoicesInteraction()) }
+    var interaction by choices
     var users by remember { mutableStateOf<Map<String, PluginUser>>(emptyMap()) }
-    var confirming by remember { mutableStateOf<PluginActionRun?>(null) }
+    var confirming by remember(choices) { mutableStateOf<PluginActionRun?>(null) }
     var formRun by remember { mutableStateOf<PluginActionRun?>(null) }
     // A page action's native target handed to the form holding its `into` input.
     var nativeRequest by remember { mutableStateOf<PluginNativeIntoRequest?>(null) }
@@ -307,12 +295,14 @@ internal fun PluginViewContent(
     val failure = error?.takeIf { it.isNotEmpty() }
     val formPending = formRun?.let { busy || busyActionId == it.action.id } ?: false
     val emitAction by rememberUpdatedState(onAction)
+    // A queued click can outlive the sheet that produced it. Check the current owner and lock again at dispatch.
+    val activeChoices by rememberUpdatedState(choices.takeUnless { locked || onAction == null })
+    val lifetime = rememberCoroutineScope()
+    fun canDispatch() = lifetime.isActive && activeChoices === choices
     // Rows write their times against the moment the view arrived (the year shows only outside the current one), on the
     // server's clock like every other plugin time (spec/server-clock-vectors.json).
     val nowMs = remember(view) { FlareServerClock.nowMs() }
 
-    // A new view is the truth.
-    PluginOnChange(view) { _, _ -> interaction = interaction.viewChanged() }
     // The host's signals compared whole, so an error set in the same frame as the settle is read: a failure reverts the
     // optimistic choice; a settle closes the submitted form unless it came back with errors.
     PluginOnChange(PluginHostSignal(busy, busyActionId, error, formErrors, settleToken)) { old, new ->
@@ -338,6 +328,7 @@ internal fun PluginViewContent(
     fun emit(request: PluginActionRun, payload: PluginActionPayload) {
         val selection = payload.selection
         if (request.block != null && selection != null) {
+            if (!canDispatch() || interaction.pending?.block == request.block) return
             interaction = interaction.submitted(request.block, request.action.id, selection)
         }
         payload.row?.let { rowRun = request.action.id to it.key }
@@ -359,36 +350,24 @@ internal fun PluginViewContent(
     /** Confirm, then collect the form, then hand the action over. */
     fun run(action: PluginViewAction, payload: PluginActionPayload, block: Int? = null) {
         // R2.5: an action that says why it cannot run now does not run.
-        if (locked || emitAction == null || action.disabledReason != null) return
+        if (!canDispatch() || action.disabledReason != null) return
         // A native target writing `into` an input of a form on this view (the inline form or the open form sheet)
         // runs through that input's own key, so the host's answer is written into the form's current scope.
         val target = action.target
         if (payload.row == null && target != null) {
-            val forms = listOfNotNull(inlineAction, formRun?.action)
-            val takes = forms.any { form ->
-                view.formInputs(form).any { input ->
-                    when (pluginNativeIntoKey(target, input)) {
-                        "file" -> onFileAction != null
-                        "location" -> onLocationAction != null
-                        else -> false
-                    }
+            fun accepts(form: PluginViewAction) = view.formInputs(form).any { input ->
+                when (pluginNativeIntoKey(target, input)) {
+                    "file" -> onFileAction != null
+                    "location" -> onLocationAction != null
+                    else -> false
                 }
             }
-            if (takes) {
+            if (listOfNotNull(inlineAction, formRun?.action).any(::accepts)) {
                 nativeRequest = PluginNativeIntoRequest(target)
                 return
             }
-            // The input belongs to another action's form that is not open (a page's capture keys beside its submit):
-            // open that form and run the target through the input's key there, so the answer lands in its scope.
-            val holder = if (formRun == null) view.actions.firstOrNull { other ->
-                other.id != action.id && view.formInputs(other).any { input ->
-                    when (pluginNativeIntoKey(target, input)) {
-                        "file" -> onFileAction != null
-                        "location" -> onLocationAction != null
-                        else -> false
-                    }
-                }
-            } else null
+            // Open the form owning the input before asking it to run the target.
+            val holder = if (formRun == null) view.actions.firstOrNull { it.id != action.id && accepts(it) } else null
             if (holder != null) {
                 nativeRequest = PluginNativeIntoRequest(target)
                 advance(PluginActionRun(holder, PluginActionPayload.Empty, block).start())
@@ -457,30 +436,10 @@ internal fun PluginViewContent(
         when (block) {
             is PluginTextBlock -> PluginTextBlockView(block)
             is PluginFieldsBlock -> PluginFieldList(block.fields, view.title)
-            is PluginChoicesBlock -> {
-                val interactive = onAction != null && interaction.isInteractive(block, index, locked)
-                PluginChoicesBlockView(
-                    block = block,
-                    shown = interaction.shown(block, index),
-                    interactive = interactive,
-                    held = if (interactive) block.options.filter { interaction.capped(block, index, it.index) }.map { it.index }.toSet() else emptySet(),
-                    submitEnabled = interaction.submitEnabled(block, index),
-                    submitLoading = block.action != null && block.action.id == busyActionId,
-                    onPick = { option ->
-                        val action = block.action
-                        if (action != null) {
-                            val (next, selection) = interaction.tap(block, index, option, locked)
-                            interaction = next
-                            if (selection != null) run(action, PluginActionPayload(selection = selection), index)
-                        }
-                    },
-                    onSubmit = {
-                        val action = block.action
-                        val selection = interaction.submission(block, index, locked)
-                        if (action != null && selection != null) run(action, PluginActionPayload(selection = selection), index)
-                    },
-                )
-            }
+            is PluginChoicesBlock -> PluginChoicesBlockView(
+                index, block, choices, locked = pending || onAction == null,
+                offline = offline && onAction != null, busyActionId = busyActionId,
+            ) { action, selection -> run(action, PluginActionPayload(selection = selection), index) }
             is PluginEntriesBlock -> PluginEntriesBlockView(block, users, viewerId, onOpenDetail)
             is PluginPeopleBlock -> PluginPeopleBlockView(block, users)
             is PluginStatusBlock -> PluginStatusBlockView(block, view.title)
@@ -608,52 +567,11 @@ internal fun PluginViewContent(
                 part.text, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
-            is PluginViewPart.Keys -> if (actionLayout == PluginViewActionLayout.Quick) {
-                PluginQuickKeys(part.actions, phone, busyActionId, locked || onAction == null, null) { run(it, PluginActionPayload.Empty) }
-            } else if (actionLayout == PluginViewActionLayout.Groups) {
-                val danger = part.actions.filter { pluginActionRole(it) == PluginActionRole.Danger }
-                val off = locked || onAction == null
-                // R1: groups stand 2xl apart; the danger card is the last of them.
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xl)) {
-                    val groups = pluginActionLists(part.actions - danger.toSet())
-                    val leadsFirst = listLead != null && groups.firstOrNull()?.let { pluginActionListTitle(it.group, strings) == null } == true
-                    if (listLead != null && !leadsFirst) PluginActionListCard(null, emptyList(), off, {}, lead = listLead)
-                    groups.forEachIndexed { index, group ->
-                        PluginActionListCard(pluginActionListTitle(group.group, strings), group.actions, off, { run(it, PluginActionPayload.Empty) }, busyActionId,
-                            lead = listLead.takeIf { index == 0 && leadsFirst })
-                    }
-                    PluginDangerCard(danger, off) { run(it, PluginActionPayload.Empty) }
-                }
-            } else Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacing2xs)) {
-                if (!embedded) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderSecondary))
-                val keys: @Composable () -> Unit = {
-                    part.actions.forEachIndexed { index, action ->
-                        val actionColor = if (action.style == PluginActionStyle.Danger) colors.errorText else if (action.style == PluginActionStyle.Primary) colors.primaryText else colors.textSecondary
-                        if (actionLayout == PluginViewActionLayout.List && index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderSecondary))
-                        Button(label = action.label, variant = PluginViewFormat.variant(action),
-                            loading = busyActionId == action.id,
-                            disabled = (locked && busyActionId != action.id) || onAction == null || action.disabledReason != null,
-                            size = if (actionLayout == PluginViewActionLayout.List) FlareControlSize.Md else FlareControlSize.Sm,
-                            block = actionLayout == PluginViewActionLayout.List,
-                            appearance = if (actionLayout == PluginViewActionLayout.Compact || cardFooter) FlareButtonAppearance.Standard else FlareButtonAppearance.Text,
-                            maintainTouchTarget = true,
-                            onClick = { run(action, PluginActionPayload.Empty) },
-                            content = if (actionLayout != PluginViewActionLayout.List) null else ({
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(action.label, fontSize = FlareSizes.fontSizeMd, fontWeight = FontWeight.SemiBold,
-                                        color = actionColor,
-                                        modifier = Modifier.weight(1f))
-                                    FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = actionColor)
-                                }
-                            }))
-                    }
-                    if (detailKey != null) detail()
-                }
-                if (actionLayout == PluginViewActionLayout.List) Column(Modifier.fillMaxWidth()) { keys() }
-                else PluginActionFooter(trailingDetail = detailKey != null, compact = actionLayout == PluginViewActionLayout.Compact || cardFooter) { keys() }
-                // R2.5: why a key waits, under the keys.
-                part.actions.mapNotNull { it.disabledReason }.distinct().forEach { PluginCaption(it) }
-            }
+            is PluginViewPart.Keys -> PluginViewKeys(
+                part.actions, actionLayout, embedded, cardFooter, phone, busyActionId,
+                disabled = locked || onAction == null, listLead = listLead,
+                detail = detail.takeIf { detailKey != null },
+            ) { action -> run(action, PluginActionPayload.Empty) }
             // Detail is drawn beside the action keys, or in the header without actions.
             is PluginViewPart.DetailKey -> Unit
             is PluginViewPart.Error -> if (showError) StatusBanner(text = part.text, tone = FlareStatusTone.Danger)
@@ -805,7 +723,7 @@ internal fun PluginViewContent(
             list.footer(this)
         }
         if (plan?.result != null && phone && onDone != null) FlareResultDoneBar(onDone)
-        if (pinned && places != null) {
+        if (pinned) {
             val primary = places.bar.firstOrNull()
             val isForm = primary != null && primary.id == formKey
             PluginTaskBar(primary, places.barSecondary, busyActionId, actionsOff,
@@ -820,7 +738,13 @@ internal fun PluginViewContent(
         DangerConfirm(
             title = request.action.label, description = request.action.confirm.orEmpty(), target = "",
             confirmText = request.action.label,
-            onConfirm = { confirming = null; advance(request.confirmed()) },
+            error = offlineCaption,
+            onConfirm = if (locked || onAction == null) null else ({
+                if (canDispatch() && confirming === request) {
+                    confirming = null
+                    advance(request.confirmed())
+                }
+            }),
             onCancel = { confirming = null },
         )
     }

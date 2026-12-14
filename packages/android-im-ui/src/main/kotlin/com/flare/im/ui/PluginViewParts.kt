@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +26,19 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+/**
+ * A plugin page's lazy list around an embedded view: the page's own items before ([header]) and after ([footer]) the
+ * view, which draws its parts on one primary panel between them.
+ */
+internal class PluginViewList(
+    val page: PluginPageRef,
+    val data: Map<String, Any?>?,
+    val state: LazyListState,
+    val contentPadding: PaddingValues,
+    val header: LazyListScope.() -> Unit,
+    val footer: LazyListScope.() -> Unit,
+)
 
 /**
  * Where a [PluginView] sits — the padding it gives itself, in every state: [None] leaves it to the host's surface;

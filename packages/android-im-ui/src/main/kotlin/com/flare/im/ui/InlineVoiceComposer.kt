@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -76,7 +77,7 @@ fun InlineVoiceComposer(
             preview.stop()
             scope.launch {
                 val sent = try {
-                    capture.path?.let { submit(it, state.elapsedMs) } == true
+                    !blocked && capture.path?.let { submit(it, state.elapsedMs) } == true
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -87,7 +88,7 @@ fun InlineVoiceComposer(
             }
         }
         fun start() {
-            if (blocked) return
+            if (disabled) return
             if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 state.error = strings.inlineVoiceComposerAllowMicrophone
                 return
@@ -130,7 +131,7 @@ fun InlineVoiceComposer(
         FlareNativeBackEffect(enabled = true, onBack = ::back)
         VoiceCaptureEffects(state, capture, preview, messageListState?.voice)
         RecordingStrip(
-            state, capture, preview, blocked,
+            state, capture, preview, disabled, sendBlocked,
             onBack = ::back,
             onStart = {
                 if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
@@ -184,13 +185,14 @@ private fun RecordingStrip(
     state: VoiceRecording,
     capture: VoiceCapture,
     preview: FlareVoicePlayback,
-    blocked: Boolean,
+    disabled: Boolean,
+    sendBlocked: Boolean,
     onBack: () -> Unit,
     onStart: () -> Unit,
     onPause: () -> Unit,
     onDiscard: () -> Unit,
     onSend: () -> Unit,
-) {
+) = Column {
     val strings = flareStrings()
     val colors = flareColors()
     val shape = RoundedCornerShape(FlareSizes.radiusCard)
@@ -211,7 +213,7 @@ private fun RecordingStrip(
                 Text(voiceLimitLabel(strings), Modifier.weight(1f), color = colors.textSecondary, fontSize = FlareSizes.fontSizeLg)
                 Button(
                     label = strings.inlineVoiceComposerStart, icon = "mic", size = FlareControlSize.Sm,
-                    maintainTouchTarget = true, disabled = blocked || state.pendingPermission, onClick = onStart,
+                    maintainTouchTarget = true, disabled = disabled || state.pendingPermission, onClick = onStart,
                 )
             }
             VoiceRecordingPhase.ConfirmDiscard -> ConfirmDiscard(onCancel = state::cancelDiscard, onDiscard = onDiscard)
@@ -224,9 +226,9 @@ private fun RecordingStrip(
                     if (!paused) IconButton(
                         "pause", strings.inlineVoiceComposerPause, disabled = state.phase == VoiceRecordingPhase.Pausing,
                         customSize = FlareSizes.touchTarget, onClick = onPause,
-                    ) else if (!compact) RecordingActions(state, blocked, onStart, onSend)
+                    ) else if (!compact) RecordingActions(state, disabled, sendBlocked, onStart, onSend)
                 }
-                if (paused && compact) RecordingActions(state, blocked, onStart, onSend)
+                if (paused && compact) RecordingActions(state, disabled, sendBlocked, onStart, onSend)
             }
         }
         val error = when {
@@ -241,6 +243,13 @@ private fun RecordingStrip(
             modifier = Modifier.padding(horizontal = FlareSizes.spacingSm).semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
+    // The local recording survives the outage in this panel. Keep this note
+    // visible beside a too-short clip or a failed preview, too.
+    if (sendBlocked && state.phase != VoiceRecordingPhase.ConfirmDiscard) Text(
+        strings.inlineVoiceComposerOffline, color = colors.warningText, fontSize = FlareSizes.fontSizeSm,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 private const val VOICE_DISPLAY_TICK_MS = 100L
@@ -277,15 +286,21 @@ private fun RecordingWave(state: VoiceRecording, capture: VoiceCapture, preview:
 }
 
 @Composable
-private fun RecordingActions(state: VoiceRecording, blocked: Boolean, onStart: () -> Unit, onSend: () -> Unit) {
+private fun RecordingActions(
+    state: VoiceRecording,
+    disabled: Boolean,
+    sendBlocked: Boolean,
+    onStart: () -> Unit,
+    onSend: () -> Unit,
+) {
     val strings = flareStrings()
     Row(horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm), verticalAlignment = Alignment.CenterVertically) {
         if (!state.atLimit) Button(
             label = strings.inlineVoiceComposerResume, variant = FlareButtonVariant.Secondary, size = FlareControlSize.Sm,
-            maintainTouchTarget = true, disabled = blocked || state.pendingPermission, onClick = onStart,
+            maintainTouchTarget = true, disabled = disabled || state.pendingPermission, onClick = onStart,
         )
         Button(label = strings.send, size = FlareControlSize.Sm, maintainTouchTarget = true,
-            disabled = blocked || state.tooShort || state.pendingPermission, onClick = onSend)
+            disabled = disabled || sendBlocked || state.tooShort || state.pendingPermission, onClick = onSend)
     }
 }
 

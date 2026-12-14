@@ -420,6 +420,27 @@ class PluginViewVectorsTest {
         assertFalse("u_alice01" in ids && ids.count { it == "u_alice01" } > 1, "each id is asked once")
     }
 
+    @Test fun singleVoteDraftRequiresConfirmationAndCannotSubmitTwice() {
+        for (id in listOf("vote", "voteOnce", "voteBlind", "voteBlindOnce")) {
+            val block = PluginChoicesBlock(
+                options = listOf(PluginChoice(0, "A", selected = true), PluginChoice(1, "B")),
+                voted = true,
+                action = PluginViewAction(id, "Vote"),
+            )
+            val (draft, submission) = PluginChoicesInteraction().tap(block, 3, 1, locked = false)
+            assertNull(submission, id)
+            assertEquals(listOf(1), draft.shown(block, 3))
+            assertEquals(listOf(0), draft.cancel(3).shown(block, 3))
+            assertNull(draft.cancel(3).submission(block, 3, locked = false))
+            assertNull(draft.submission(block, 3, locked = true))
+            val confirmed = assertNotNull(draft.submission(block, 3, locked = false))
+            assertEquals(listOf(1), confirmed)
+            val pending = draft.submitted(3, id, confirmed)
+            assertNull(pending.submission(block, 3, locked = false))
+            assertEquals(listOf(0), pending.revert().shown(block, 3))
+        }
+    }
+
     @Test fun optimisticStepsFollowTheTable() {
         val table = table()
         val views = views(table)
@@ -441,6 +462,7 @@ class PluginViewVectorsTest {
                 var (index, block) = choices()
                 val locked = signal.busyActionId != null
                 var emitted: Pair<String, List<Int>>? = null
+                if (step.bool("cancel") == true) state = state.cancel(index)
                 (step.int("tap") ?: step.int("toggle"))?.let { option ->
                     val (next, selection) = state.tap(block, index, option, locked)
                     state = next

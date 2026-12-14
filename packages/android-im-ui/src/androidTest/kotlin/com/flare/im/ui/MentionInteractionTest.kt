@@ -1,6 +1,7 @@
 package com.flare.im.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -71,7 +73,7 @@ class MentionInteractionTest {
     @Test fun typingAtInTheComposerOpensThePickerAndThePickIsWrittenAsTheLabel() {
         var text = ""
         var sent: String? = null
-        compose.setContent { MaterialTheme {
+        compose.setContent { CompositionLocalProvider(LocalFlareShellResponsiveMode provides FlareApplicationResponsiveMode.Mobile) {
             var value by remember { mutableStateOf("") }
             Composer(
                 value = value,
@@ -83,12 +85,18 @@ class MentionInteractionTest {
         } }
         compose.onNode(hasSetTextAction()).performTextInput("@")
         compose.waitForIdle()
-        // Opened by typing, the picker reads its query from the editor: no search field of its own, focus stays in the editor.
-        compose.onNodeWithContentDescription(strings.searchMembers).assertDoesNotExist()
-        compose.onNode(hasSetTextAction()).assertIsFocused()
+        compose.onNode(hasSetTextAction() and hasText("@"), useUnmergedTree = true).assertIsNotFocused()
+        compose.onNodeWithText(strings.everyone).assertExists()
+        compose.onNodeWithText(strings.notifyEveryone).assertExists()
+        val search = compose.onNodeWithContentDescription(strings.searchMembers).assertIsNotFocused()
+        search.performClick().performTextInput("陈")
+        compose.onNodeWithText("徐知远").assertDoesNotExist()
+        compose.onNodeWithText(strings.everyone).assertDoesNotExist()
         compose.onNodeWithText("陈默").performClick()
         compose.waitForIdle()
         assertEquals("@陈默 ", text)
+        compose.onNodeWithContentDescription(strings.searchMembers).assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).assertIsFocused()
         // The send carries the text only; the core resolves the mention from it.
         compose.onNodeWithContentDescription(strings.send).performClick()
         assertEquals("@陈默", sent)

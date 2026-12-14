@@ -18,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,12 +37,22 @@ fun ImageGrid(
     val visible = images.take(max)
     val overflow = images.size - visible.size
     if (visible.isEmpty()) return
+    val strings = flareStrings()
+    fun tile(index: Int): Modifier {
+        val label = visible[index].alt?.takeIf { it.isNotBlank() } ?: when {
+            visible.size == 1 -> strings.imagePreviewOpen
+            overflow > 0 && index == visible.lastIndex -> strings.messageImageGroupItemMore(index + 1, images.size, overflow)
+            else -> strings.messageImageGroupItem(index + 1, images.size)
+        }
+        return Modifier.semantics { contentDescription = label }
+            .then(if (onOpen != null) Modifier.clickable(role = Role.Button) { onOpen(index) } else Modifier)
+    }
 
     if (visible.size == 1) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(354f / 179f)
                 .clip(RoundedCornerShape(FlareSizes.radiusCard)).background(colors.bgSecondary)
-                .then(if (onOpen != null) Modifier.clickable { onOpen(0) } else Modifier),
+                .then(tile(0)),
         ) { imageOrPlaceholder(visible[0].url, ContentScale.Crop) }
         return
     }
@@ -57,7 +70,7 @@ fun ImageGrid(
                     val index = rowIdx * cols + colIdx
                     Box(
                         Modifier.size(84.dp).clip(RoundedCornerShape(FlareSizes.radiusCard))
-                            .background(colors.bgSecondary).then(if (onOpen != null) Modifier.clickable { onOpen(index) } else Modifier),
+                            .background(colors.bgSecondary).then(tile(index)),
                     ) {
                         imageOrPlaceholder(img.url, ContentScale.Crop)
                         if (overflow > 0 && index == visible.size - 1) {

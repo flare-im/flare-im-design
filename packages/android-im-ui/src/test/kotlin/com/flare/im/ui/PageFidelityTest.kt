@@ -101,14 +101,29 @@ class PageFidelityTest {
         assertTrue(settingsRowHasChevron(item.kind))
     }
 
-    @Test fun moreContainsOnlyTheAvailablePostOption() {
+    @Test fun moreContainsOnlyAvailablePostOptions() {
         val strings = flareStringsEnglish()
-        assertNull(momentOption(strings, delete = false, report = false))
-        val remove = momentOption(strings, delete = true, report = false)!!
+        assertTrue(momentOptions(strings, share = false, delete = false, report = false).isEmpty())
+        val remove = momentOptions(strings, share = false, delete = true, report = false).single()
         assertEquals("delete", remove.id)
         assertTrue(remove.danger)
-        val flag = momentOption(strings, delete = false, report = true)!!
+        val flag = momentOptions(strings, share = false, delete = false, report = true).single()
         assertEquals("report", flag.id)
         assertEquals("flag", flag.icon)
+    }
+
+    @Test fun shareComesFirstAndOnlyDeleteIsSeparatedAndDestructive() {
+        for (strings in listOf(FlareStrings(), flareStringsEnglish())) {
+            for (mine in listOf(true, false)) {
+                val rows = actionMenuRows(momentOptions(strings, share = true, delete = mine, report = !mine))
+                assertEquals(listOf("share", if (mine) "delete" else "report"), rows.map { it.item.id })
+                assertEquals(listOf(false, mine), rows.map { it.separatorBefore })
+                assertEquals(listOf(false, mine), rows.map { it.item.danger })
+                assertEquals(strings.momentShare, rows.first().item.label)
+                assertEquals(if (mine) strings.delete else strings.report, rows.last().item.label)
+            }
+            assertEquals(listOf("share"), momentOptions(strings, true, false, false).map { it.id })
+            assertEquals(listOf("share", "delete"), momentOptions(strings, true, true, true).map { it.id })
+        }
     }
 }

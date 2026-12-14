@@ -44,6 +44,7 @@ internal sealed interface FlareContentTap {
     data object OpenFile : FlareContentTap
     /** A link card: the link intent ([flareLinkTarget]). */
     data class OpenLink(val url: String) : FlareContentTap
+    data class WarnLink(val mismatch: FlareLinkMismatch) : FlareContentTap
 }
 
 /**
@@ -57,9 +58,13 @@ internal fun flareContentTap(
     content: FlareMessageContent,
     hasMediaHandler: Boolean,
     hasFileHandler: Boolean,
-    hasLinkHandler: Boolean = false,
 ): FlareContentTap? {
-    if (content is FlareLinkCardContent) return flareLinkTarget(content.url, hasLinkHandler)?.let { FlareContentTap.OpenLink(content.url) }
+    if (content is FlareLinkCardContent) {
+        val url = safeExternalUrl(content.url) ?: return null
+        val mismatch = FlareLinkMismatch.check(url, content.siteName)
+        if (mismatch != null) return FlareContentTap.WarnLink(mismatch)
+        return FlareContentTap.OpenLink(url)
+    }
     if (!acceptsMediaAction(content)) return null
     if (hasMediaHandler) return FlareContentTap.Host
     return when (content) {

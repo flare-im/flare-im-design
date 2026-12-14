@@ -89,6 +89,12 @@ class ActionMenuTest {
         assertFalse(rows[1].item.enabled)
     }
 
+    @Test fun aSheetDividerAlignsWithTheRowContent() {
+        assertEquals(18.dp, ActionMenuLayout.Sheet.dividerInset)
+        assertEquals(0.dp, ActionMenuLayout.Context.dividerInset)
+        assertEquals(FlareSizes.spacing2sm, ActionMenuLayout.Launcher.dividerInset)
+    }
+
     @Test fun theSheetCheckUsesSecondaryInkAndKeepsItsDisabledState() {
         for (colors in listOf(FlareColors.Light, FlareColors.Dark)) {
             assertEquals(colors.textSecondary, ActionMenuLayout.Sheet.checkTint(colors, enabled = true))

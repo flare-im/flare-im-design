@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
@@ -82,7 +84,7 @@ internal fun messageListLongPressEnabled(multiSelectMode: Boolean, hasLongPress:
  *
  * Quotes: a quote names its original by that message's core id ([FlareReplyTarget.messageId]). Tapping it
  * scrolls a loaded original into view (animated, at once under reduced motion) and calls [onLocateMessage]
- * with that id only when the original is not in [messages]. A row counts as loaded when the quoted id is
+ * if the original is missing or [canLocateMessage] rejects it. A row counts as loaded when the quoted id is
  * its [FlareMessageData.id] **or** its [FlareMessageData.serverId], so a message this device sent — drawn
  * on a row keyed by its client id — is recognised without the host translating anything. A quote locates
  * nothing — and is plain text — when neither applies. A host that reads the missing history then asks this
@@ -168,6 +170,8 @@ fun MessageList(
     showGroupSenderName: Boolean = true,
     /** Reaction pill tap (toggle the current user's reaction). */
     onReact: ((FlareMessageData, String) -> Unit)? = null,
+    /** Which ids the host can still show in this revision, including for a programmatic locate. */
+    canLocateMessage: ((String) -> Boolean)? = null,
     onLocateMessage: ((String) -> Unit)? = null,
     onOpenFile: ((FlareMessageData, FlareFileContent) -> Unit)? = null,
     unreadFromId: String? = null,
@@ -241,6 +245,7 @@ fun MessageList(
     }
     // Both ids of every row, so a quote that names the core id and one that names the row id find the same row.
     val rowIndexById = remember(rows, messages) { messageRowIndexByAnyId(rows, messages) }
+    val locatable = remember(rowIndexById, canLocateMessage) { messageLocatableRows(rowIndexById, canLocateMessage) }
     // The host's handle answers `scrollToMessage` from the rows of the composition that just ran, and answers
     // false once this list is gone. Attaching in a side effect keeps it in step with what was actually laid out.
     val handleOwner = remember(state) { Any() }
@@ -281,7 +286,7 @@ fun MessageList(
         tellBottom(bottom.located())
     }
     val media = key(conversationId) { rememberFlareMediaHost() }
-    SideEffect { state.attach(handleOwner, rowIndexById, reducedMotion, markLocatedRow, media.voice) }
+    SideEffect { state.attach(handleOwner, locatable, reducedMotion, markLocatedRow, media.voice) }
     DisposableEffect(state, handleOwner) { onDispose { state.detach(handleOwner) } }
     var requested by remember(conversationId) { mutableStateOf(false) }
     var requestedNewer by remember(conversationId) { mutableStateOf(false) }
@@ -567,7 +572,7 @@ fun MessageList(
                                     label = "swipe-reply-travel",
                                 )
                                 val locate = msg.replyTo?.messageId
-                                    ?.let { quotedId -> messageLocateTarget(quotedId, rowIndexById, hostLocates = onLocateMessage != null) }
+                                    ?.let { quotedId -> messageLocateTarget(quotedId, locatable, hostLocates = onLocateMessage != null) }
                                     ?.let { target ->
                                         { quotedId: String ->
                                             when (target) {
@@ -642,10 +647,21 @@ fun MessageList(
 private fun MessageListEndBand(edge: MessageListEdge, error: String?, label: String, enabled: Boolean, onLoad: () -> Unit) {
     if (!edge.visible) return
     val colors = flareColors()
-    if (edge.error && error != null) Text(error, color = colors.textPrimary, modifier = Modifier.padding(horizontal = FlareSizes.spacingMd))
-    if (edge.spinner) Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = FlareSizes.touchTarget), contentAlignment = Alignment.Center) { BusySpinner(FlareSizes.iconSizeXl, flareColors().primaryText, flareStrings().loading) }
-    else if (edge.button) TextButton(
-        onClick = onLoad, enabled = enabled,
-        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-    ) { Text(label) }
+    // A docked search panel can leave less height than a single paging control.
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = FlareSizes.spacingMd),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (edge.error && error != null) Text(error, color = colors.textPrimary)
+        if (edge.spinner) {
+            Box(Modifier.defaultMinSize(minHeight = FlareSizes.touchTarget), contentAlignment = Alignment.Center) {
+                BusySpinner(FlareSizes.iconSizeXl, colors.primaryText, flareStrings().loading)
+            }
+        } else if (edge.button) {
+            TextButton(
+                onClick = onLoad, enabled = enabled,
+                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+            ) { Text(label) }
+        }
+    }
 }

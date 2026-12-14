@@ -1,6 +1,10 @@
 package com.flare.im.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,6 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntRect
 
 internal sealed interface ComposerPanel {
@@ -19,20 +26,30 @@ internal sealed interface ComposerPanel {
     data object More : ComposerPanel
     /** A null trigger means the mention key opened the picker. */
     data class Mention(val trigger: ComposerMentionTrigger?) : ComposerPanel
+
+    // The host's paged-panel override only applies to emoji and attachments.
+    fun docked(compact: Boolean, pagedInline: Boolean): Boolean = if (this is Mention) compact else pagedInline
 }
 
 internal class ComposerPanels {
     var bounds by mutableStateOf(IntRect.Zero)
     val emoji = ComposerPanelAnchor()
+    val mention = ComposerPanelAnchor()
     val more = ComposerPanelAnchor()
     var active by mutableStateOf<ComposerPanel?>(null)
     private var restore by mutableStateOf<ComposerPanelAnchor?>(null)
 
+    fun typedMention(previous: String, next: String) {
+        val at = composerTypedMentionAt(previous, next) ?: return
+        active = ComposerPanel.Mention(ComposerMentionTrigger(next.take(at + 1), next.drop(at + 1)))
+    }
+
     fun dismiss() {
         restore = when (active) {
             is ComposerPanel.Emoji -> emoji
+            is ComposerPanel.Mention -> mention
             ComposerPanel.More -> more
-            else -> null
+            null -> null
         }
         active = null
     }
@@ -56,13 +73,25 @@ internal class ComposerPanels {
             if (shown == null) active = null
             val target = restore
             restore = null
-            if (target != null && shown == null && !disabled && (if (target === emoji) offersEmoji else offersMore)) {
+            val available = when (target) {
+                emoji -> offersEmoji
+                mention -> offersMentions
+                else -> offersMore
+            }
+            if (target != null && shown == null && !disabled && available) {
                 target.focus.requestFocus()
             }
         }
         return shown
     }
 }
+
+/** A sticker is an immediate send, while an emoji only edits the draft. */
+internal fun composerStickerSender(
+    disabled: Boolean,
+    sendBlocked: Boolean,
+    onSend: ((String, String) -> Unit)?,
+): ((String, String) -> Unit)? = onSend.takeUnless { disabled || sendBlocked }
 
 internal fun composerEmojiEdit(text: String, selection: Pair<Int, Int>, key: String, maxLength: Int?): ComposerMarkdownEdit? {
     val edit = composerInsertAtSelection(text, selection.first, selection.second, "[$key]")
@@ -74,21 +103,34 @@ internal fun composerEmojiEdit(text: String, selection: Pair<Int, Int>, key: Str
 internal fun ComposerPanelHost(
     panels: ComposerPanels,
     shown: ComposerPanel?,
-    compact: Boolean,
+    inline: Boolean,
     actions: List<FlareComposerAction>,
     loading: Boolean,
     onAction: (FlareComposerAction) -> Unit,
     insertEmoji: (String) -> Unit,
     sendSticker: ((String, String) -> Unit)?,
+    disabledReason: String?,
     text: String,
+    maxLength: Int?,
     candidates: List<MentionCandidate>,
     everyone: Boolean,
-    onMention: (ComposerPanel.Mention, MentionCandidate) -> Unit,
+    onMention: (text: String, caret: Int) -> Unit,
 ) {
     if (shown == null) return
-    val inline = compact || shown is ComposerPanel.Mention
     FlareNativeBackEffect(enabled = inline, onBack = panels::dismiss)
-    val latestMention by rememberUpdatedState(onMention)
+    val everyoneName = flareStrings().everyone.takeIf { everyone }
+    // A retained click must see the current roster, even when the popup outlives a member.
+    val latestMention by rememberUpdatedState { panel: ComposerPanel.Mention, picked: MentionCandidate ->
+        if (panel !== shown || panels.active !== panel) return@rememberUpdatedState
+        val name = if (picked.isEveryone) everyoneName else candidates.firstOrNull { it.id == picked.id }?.name
+        if (name == null) return@rememberUpdatedState
+        val start = panel.trigger?.start
+        val count = panel.trigger?.query(text)?.length ?: 0
+        val next = composerTextWithinLimit(composerTextWithMention(text, name, start, count), maxLength)
+        val caret = if (start == null) next.length else (start + name.length + 2).coerceAtMost(next.length)
+        panels.active = null
+        onMention(next, caret)
+    }
     val content: @Composable () -> Unit = {
         when (shown) {
             is ComposerPanel.Emoji -> FlareEmojiStickerPicker(
@@ -96,25 +138,41 @@ internal fun ComposerPanelHost(
                 recentEmojiKeys = shown.recent,
                 onInsertEmoji = insertEmoji,
                 onSendSticker = sendSticker,
+                stickerDisabledReason = disabledReason,
             )
             ComposerPanel.More -> ComposerActionGrid(
                 actions, loading = loading,
-                formFactor = if (compact) FlareComposerPanelFormFactor.Mobile else FlareComposerPanelFormFactor.Desktop,
+                formFactor = if (inline) FlareComposerPanelFormFactor.Mobile else FlareComposerPanelFormFactor.Desktop,
                 onAction = onAction,
                 onDismiss = panels::dismiss,
             )
             is ComposerPanel.Mention -> MentionPicker(
-                candidates = candidates, allowEveryone = everyone, framed = false,
+                candidates = candidates, allowEveryone = everyone, framed = !inline, docked = inline,
                 onSelect = { candidate -> latestMention(shown, candidate) },
-                onClose = { panels.active = null },
-                modifier = Modifier.background(flareColors().bgPrimary),
-                resultsMaxHeight = if (compact) FlareSizes.controlHeightMd * 4 else FlareSizes.touchTargetMin * 6,
-                editorQuery = shown.trigger?.query(text),
+                onClose = panels::dismiss,
+                editorQuery = if (inline) null else shown.trigger?.query(text),
             )
         }
     }
-    if (inline) {
+    if (inline && shown == ComposerPanel.More) {
         content()
+    } else if (inline) {
+        val colors = flareColors()
+        Column(Modifier.fillMaxWidth().height(FlareSizes.componentEmojiPanelHeight).background(colors.bgPrimary)) {
+            HorizontalDivider(color = colors.borderPrimary)
+            content()
+        }
+    } else if (shown is ComposerPanel.Mention) {
+        // A typed query still belongs to the editor. A modal would take its keyboard.
+        val margin = with(LocalDensity.current) { FlareSizes.spacing2sm.roundToPx() }
+        val label = flareStrings().composerMention
+        AnchoredMenuPopup(
+            position = ActionMenuPositionProvider(shadowRoom = 0, edgeMargin = margin),
+            onDismiss = panels::dismiss,
+            focusable = shown.trigger == null,
+        ) {
+            androidx.compose.foundation.layout.Box(Modifier.semantics { paneTitle = label }) { content() }
+        }
     } else {
         val emoji = shown is ComposerPanel.Emoji
         val strings = flareStrings()

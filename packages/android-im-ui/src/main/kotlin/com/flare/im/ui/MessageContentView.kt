@@ -213,7 +213,7 @@ fun MessageContentView(
 
     val openLink = rememberFlareLinkOpener(onOpenLink)
     val tap = if (selectionMode) null
-    else flareContentTap(content, hasMediaHandler = onMediaAction != null, hasFileHandler = onOpenFile != null, hasLinkHandler = onOpenLink != null)
+    else flareContentTap(content, hasMediaHandler = onMediaAction != null, hasFileHandler = onOpenFile != null)
     val inherited = LocalFlareMediaHost.current
     // Outside a MessageList the body presents its own media.
     val media = when {
@@ -238,6 +238,7 @@ fun MessageContentView(
         is FlareContentTap.PlayVoice -> { { media?.voice?.toggle(voiceKey, tap.src) } }
         FlareContentTap.OpenFile -> { { (content as? FlareFileContent)?.let { onOpenFile?.invoke(it) } } }
         is FlareContentTap.OpenLink -> { { openLink(tap.url) } }
+        is FlareContentTap.WarnLink -> rememberLinkWarning(tap.mismatch)
     }
     val linkTap: ((String) -> Unit)? = if (selectionMode) null else openLink
 
@@ -315,7 +316,9 @@ fun MessageContentView(
                         onOpen = contactCardOpener(content, onCardOpen, onMediaAction), modifier = fill)
                 }
                 is FlareLinkCardContent -> FlareMessageCardShell(card, cardQuote, padded = false) { fill ->
-                    LinkCardMessage(title = content.title, domain = content.url,
+                    val domain = if (tap is FlareContentTap.WarnLink) LocalFlareAppStrings.current.chatLinkSourceWarning
+                        else flareLinkCardDomain(content.url)
+                    LinkCardMessage(title = content.title, domain = domain,
                         description = content.description, thumb = content.imageUrl, onOpen = action, modifier = fill)
                 }
                 is FlarePollContent -> FlareMessageCardShell(card, cardQuote, padded = false) { fill ->

@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -151,23 +152,35 @@ internal fun PluginTextBlockView(block: PluginTextBlock) {
 
 @Composable
 internal fun PluginChoicesBlockView(
+    index: Int,
     block: PluginChoicesBlock,
-    shown: List<Int>,
-    interactive: Boolean,
-    /** Options the cap holds back while the block can be chosen: dimmed, not tappable, still in the list. */
-    held: Set<Int>,
-    submitEnabled: Boolean,
-    submitLoading: Boolean,
-    onPick: (Int) -> Unit,
-    onSubmit: () -> Unit,
+    choices: MutableState<PluginChoicesInteraction>,
+    locked: Boolean,
+    offline: Boolean,
+    busyActionId: String?,
+    onSubmit: (PluginViewAction, List<Int>) -> Unit,
 ) {
+    var state by choices
     val colors = flareColors()
     val strings = flareStrings()
-    val chosen = shown.toSet()
+    val action = block.action
+    val interactive = state.isInteractive(block, index, locked || offline)
+    val chosen = state.shown(block, index).toSet()
+    val disconnected = offline && action != null && !block.closed
+    val boxes = block.multiple && (interactive || disconnected)
+    val submitEnabled = state.submitEnabled(block, index)
+    val submitting = state.pending?.takeIf { it.block == index }
+    val loading = submitting != null && submitting.actionId == busyActionId
+    fun pick(option: Int) {
+        if (action == null) return
+        val (next, selection) = state.tap(block, index, option, locked || offline)
+        state = next
+        if (selection != null) onSubmit(action, selection)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
         block.options.forEach { option ->
             val selected = option.index in chosen
-            val waiting = option.index in held
+            val waiting = disconnected || (interactive && state.capped(block, index, option.index))
             val percent = PluginViewFormat.percentText(option, block.showResults)
             val votes = PluginViewFormat.votesText(option, block.showResults, strings, flareLocale())
             val shape = RoundedCornerShape(FlareSizes.radiusMd)
@@ -178,7 +191,7 @@ internal fun PluginChoicesBlockView(
                     .clip(shape)
                     .background(colors.bgSecondary)
                     .border(1.dp, if (selected) colors.borderSelected else colors.borderPrimary, shape)
-                    .clickable(enabled = interactive && !waiting, role = if (block.multiple) Role.Checkbox else Role.Button) { onPick(option.index) }
+                    .clickable(enabled = interactive && !waiting, role = if (boxes) Role.Checkbox else Role.Button) { pick(option.index) }
                     .semantics(mergeDescendants = true) {
                         this.selected = selected
                         contentDescription = listOfNotNull(option.label, percent, votes).joinToString(", ")
@@ -196,23 +209,33 @@ internal fun PluginChoicesBlockView(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm),
                 ) {
-                    if (block.multiple && interactive) PluginCheckBox(selected)
+                    if (boxes) PluginCheckBox(selected)
                     Text(option.label, color = colors.textPrimary, fontSize = FlareSizes.fontSizeLg,
                         fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal, modifier = Modifier.weight(1f))
-                    if (selected && !(block.multiple && interactive)) FlareIcon("check", size = FlareSizes.iconSizeSm, tint = colors.primaryText)
+                    if (selected && !boxes) FlareIcon("check", size = FlareSizes.iconSizeSm, tint = colors.primaryText)
                     percent?.let { Text(it, color = if (selected) colors.primaryText else colors.textSecondary, fontSize = FlareSizes.fontSizeMd, fontWeight = FontWeight.SemiBold) }
                     votes?.let { Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm) }
                 }
             }
         }
-        val action = block.action
-        if (action != null && block.multiple && !block.closed) {
-            Button(
-                label = action.label,
-                variant = if (action.style == PluginActionStyle.Danger) FlareButtonVariant.Danger else FlareButtonVariant.Primary,
-                loading = submitLoading, disabled = !(interactive && submitEnabled), block = true, onClick = onSubmit,
-            )
+        val controls = if (block.multiple) boxes else action?.id != "rsvp" && (submitEnabled || loading)
+        if (action != null && !block.closed && controls) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FlareSizes.spacingSm)) {
+                if (!block.multiple) Box(Modifier.weight(1f)) {
+                    Button(label = strings.cancel, variant = FlareButtonVariant.Secondary, block = true,
+                        maintainTouchTarget = true, disabled = locked || submitting != null, onClick = { state = state.cancel(index) })
+                }
+                Box(Modifier.weight(1f)) {
+                    Button(
+                        label = if (block.multiple) action.label else strings.confirmAction,
+                        variant = if (action.style == PluginActionStyle.Danger) FlareButtonVariant.Danger else FlareButtonVariant.Primary,
+                        loading = loading, disabled = !interactive || !submitEnabled, block = true, maintainTouchTarget = true,
+                        onClick = { state.submission(block, index, locked || offline)?.let { onSubmit(action, it) } },
+                    )
+                }
+            }
         }
+        if (disconnected) PluginCaption(strings.pluginViewAvailableOnline)
         PluginViewFormat.choicesFooter(block, strings)?.let { Text(it, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm) }
     }
 }

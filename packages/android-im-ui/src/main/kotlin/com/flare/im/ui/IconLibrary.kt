@@ -6,7 +6,6 @@ import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
@@ -85,7 +84,7 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Merge
-import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.MicNone
 import androidx.compose.material.icons.outlined.MicOff
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.MyLocation
@@ -93,7 +92,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.filled.PeopleOutline
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAddAlt1
 import androidx.compose.material.icons.outlined.PersonRemove
@@ -198,28 +197,48 @@ internal val FlareRichTextGlyph: ImageVector =
         }
         .build()
 
-/** Rounded 1.85-unit outlines for the quick menu, keeping the registry's semantic names. */
-private fun menuOutline(name: String, path: String) =
+/** Material edit_square from Flutter's icon registry. Compose's icon set omits this glyph. */
+internal val FlareEditSquareGlyph = ImageVector.Builder("FlareEditSquare", 24.dp, 24.dp, 24f, 24f)
+    .addPath(
+        pathData = PathParser().parsePathString(
+            "M7 17V10L14 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V10L14 17Z" +
+                "M9 15H13.22L20.44 7.78 16.22 3.56 9 10.78Z" +
+                "M22.92 2.48L21.52 1.08C20.72 .28 19.45 .28 18.66 1.08L17.63 2.16 21.84 6.38 22.92 5.3C23.72 4.55 23.72 3.28 22.92 2.48Z",
+        ).toNodes(),
+        fill = SolidColor(Color.Black),
+    ).build()
+
+private fun outlineGlyph(name: String, path: String, width: Float = 1.85f) =
     ImageVector.Builder(name, FlareSizes.iconSizeMd, FlareSizes.iconSizeMd, 24f, 24f)
         .addPath(
             pathData = PathParser().parsePathString(path).toNodes(),
-            stroke = SolidColor(Color.Black), strokeLineWidth = 1.85f,
+            stroke = SolidColor(Color.Black), strokeLineWidth = width,
             strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
         ).build()
 
 private const val personOutline = "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
 private val menuOutlines by lazy {
     mapOf(
-        "comment" to menuOutline("FlareMenuComment",
+        "comment" to outlineGlyph("FlareMenuComment",
             "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092a10 10 0 1 0-4.777-4.719"),
-        "person-add" to menuOutline("FlareMenuPersonAdd", personOutline + "M19 8v6M16 11h6"),
-        "people" to menuOutline("FlareMenuPeople", personOutline + "M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"),
-        "scan" to menuOutline("FlareMenuScan",
+        "person-add" to outlineGlyph("FlareMenuPersonAdd", personOutline + "M19 8v6M16 11h6"),
+        "people" to outlineGlyph("FlareMenuPeople", personOutline + "M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"),
+        "scan" to outlineGlyph("FlareMenuScan",
             "M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"),
     )
 }
 
 internal fun quickMenuIcon(name: String): ImageVector = menuOutlines[name] ?: flareActionIcon(name)
+
+/** Flutter's composer uses the Web resize paths. Calls retain the registry's Material glyphs. */
+private val composerOutlines by lazy {
+    mapOf(
+        "expand" to outlineGlyph("FlareComposerExpand", "M14 4H20V10M20 4L13 11M4 14V20H10M4 20L11 13", 1.7f),
+        "collapse" to outlineGlyph("FlareComposerCollapse", "M20 9H15V4M15 9L21 3M4 15H9V20M9 15L3 21", 1.7f),
+    )
+}
+
+internal fun composerToolIcon(name: String): ImageVector = composerOutlines[name] ?: flareIconVector(name)
 
 /** The rail uses a heavier version of the add glyph inside its small solid disc. */
 private val railAddGlyph = ImageVector.Builder("FlareRailAdd", 24.dp, 24.dp, 24f, 24f)
@@ -280,12 +299,12 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "camera" to Icons.Outlined.PhotoCamera,
     "image" to Icons.Outlined.Image,
     "location" to Icons.Outlined.LocationOn,
-    "mic" to Icons.Outlined.Mic,
+    "mic" to Icons.Outlined.MicNone,
     "phone" to Icons.Outlined.Call,
     "video" to Icons.Outlined.Videocam,
     "settings" to Icons.Outlined.Settings,
     "person" to Icons.Outlined.Person,
-    "people" to Icons.Outlined.People,
+    "people" to Icons.Filled.PeopleOutline,
     "person-add" to Icons.Outlined.PersonAddAlt1,
     "star" to Icons.Outlined.StarBorder,
     "download" to Icons.Outlined.Download,
@@ -386,7 +405,7 @@ private val flareIconMap: Map<String, ImageVector> = mapOf(
     "sliders" to Icons.Outlined.Tune,
     "help" to Icons.AutoMirrored.Outlined.HelpOutline,
     "tags" to Icons.Outlined.Sell,
-    "compose" to Icons.Outlined.EditNote,
+    "compose" to FlareEditSquareGlyph,
     "cloud-off" to Icons.Outlined.CloudOff,
     "message-circle-plus" to Icons.Outlined.AddComment,
     "globe" to Icons.Outlined.Language,

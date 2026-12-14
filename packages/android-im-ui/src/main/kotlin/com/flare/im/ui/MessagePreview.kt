@@ -73,6 +73,14 @@ fun flareMessagePreviewText(content: FlareMessageContent?, strings: FlareStrings
 fun flareMessageReplySummary(content: FlareMessageContent?, strings: FlareStrings, locale: String? = null): String =
     flareMessagePreviewText(content, strings, locale).ifEmpty { strings.previewMessage }
 
+/** A lifecycle notice replaces a quote's stored summary and any original text still on the row. */
+fun flareQuoteSourceNotice(lifecycle: FlareMessageLifecycle?, strings: FlareStrings): String? = when {
+    lifecycle?.mutation == FlareMessageMutationState.Recalled -> strings.systemEventMessageRecalled
+    lifecycle?.mutation == FlareMessageMutationState.Deleted -> strings.messageDeleted
+    lifecycle?.ephemeral == FlareMessageEphemeralState.Expired -> strings.messageExpired
+    else -> null
+}
+
 /**
  * What a screen reader is told once a jump lands: which row it is, and what it says. The ring says the same
  * thing to everyone who can see it. The sender is named, or the word for a message whose sender is unknown;
@@ -81,7 +89,7 @@ fun flareMessageReplySummary(content: FlareMessageContent?, strings: FlareString
 fun flareLocatedAnnouncement(message: FlareMessageData, strings: FlareStrings, locale: String? = null): String =
     strings.jumpedToMessage(
         message.senderName.trim().ifEmpty { strings.previewMessage },
-        flareMessageReplySummary(message.content, strings, locale),
+        flareReplyTarget(message, strings, locale).summary,
     )
 
 /**
@@ -96,8 +104,8 @@ fun flareLocatedAnnouncement(message: FlareMessageData, strings: FlareStrings, l
  */
 fun flareReplyTarget(message: FlareMessageData, strings: FlareStrings, locale: String? = null): FlareReplyTarget = FlareReplyTarget(
     senderName = message.senderName,
-    summary = flareMessageReplySummary(message.content, strings, locale),
-    messageId = message.serverId ?: message.id,
+    summary = flareQuoteSourceNotice(message.lifecycle, strings) ?: flareMessageReplySummary(message.content, strings, locale),
+    messageId = message.serverId?.takeIf(String::isNotEmpty) ?: message.id,
     senderId = message.senderId,
 )
 

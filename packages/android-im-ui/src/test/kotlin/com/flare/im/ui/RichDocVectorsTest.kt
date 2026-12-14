@@ -111,6 +111,30 @@ class RichTextMessageTest {
         assertEquals(Color.Blue, inert.spanStyles.single().item.color)
     }
 
+    @Test fun aSiteAcrossStyledRunsIsCheckedAsOneVisibleLabelAtEitherTapPosition() {
+        val url = "https://nodejs.org/en"
+        val opened = mutableListOf<String>()
+        val blocked = mutableListOf<FlareLinkMismatch>()
+        fun tapEachLink(runs: List<FlareRichRun>, revealed: Boolean = false) {
+            val text = flareRichRunsText(runs, paint.copy(revealed = revealed), 15.sp,
+                onLinkTap = { opened += it }, onMismatch = { blocked += it }, onReveal = {})
+            for (annotation in text.getLinkAnnotations(0, text.length)) {
+                val link = annotation.item as? LinkAnnotation.Url ?: continue
+                link.linkInteractionListener!!.onClick(link)
+            }
+        }
+        tapEachLink(listOf(FlareRichRun("pay", link = url), FlareRichRun("pal.com", listOf(FlareRichMark.Bold), link = url)))
+        assertTrue(opened.isEmpty())
+        assertEquals(List(2) { FlareLinkMismatch("paypal.com", "nodejs.org") }, blocked)
+        val runs = listOf(FlareRichRun("Node.js", link = url), FlareRichRun(" secret.test", listOf(FlareRichMark.Spoiler), link = url))
+        tapEachLink(runs)
+        assertEquals(listOf(url), opened)
+        assertEquals(2, blocked.size)
+        tapEachLink(runs, revealed = true)
+        assertEquals(listOf(url), opened)
+        assertEquals(List(2) { FlareLinkMismatch("secret.test", "nodejs.org") }, blocked.drop(2))
+    }
+
     @Test fun aCoveredSpoilerRevealsOnClickAndIsReadAsItsName() {
         var revealed = false
         val runs = listOf(FlareRichRun("谜底是 "), FlareRichRun("42", marks = listOf(FlareRichMark.Spoiler)))

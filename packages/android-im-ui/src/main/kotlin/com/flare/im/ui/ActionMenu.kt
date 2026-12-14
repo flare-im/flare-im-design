@@ -427,6 +427,11 @@ internal enum class ActionMenuLayout(val inset: Dp, val gap: Dp, val padding: Dp
     Sheet(0.dp, 9.dp, 18.dp, FlareSizes.iconSizeMd);
 
     val launcher get() = this == Launcher || this == LauncherRail
+    val dividerInset get() = when {
+        this == Sheet -> padding
+        launcher -> FlareSizes.spacing2sm
+        else -> 0.dp
+    }
 
     fun minHeight(pointer: FlarePointerKind) = when (this) {
         Context -> 33.dp
@@ -520,8 +525,10 @@ internal fun ActionMenuRows(
         rows.forEachIndexed { index, row ->
             if (row.separatorBefore) {
                 HorizontalDivider(
-                    if (layout.launcher) Modifier.padding(horizontal = FlareSizes.spacing2sm, vertical = layout.inset / 2)
-                    else Modifier.padding(vertical = FlareSizes.spacingXs),
+                    Modifier.padding(
+                        horizontal = layout.dividerInset,
+                        vertical = if (layout.launcher) layout.inset / 2 else FlareSizes.spacingXs,
+                    ),
                     color = colors.borderPrimary,
                 )
             }
@@ -643,8 +650,8 @@ private fun ActionMenuRow(
         if (!badge.isNullOrEmpty()) {
             Text(badge, color = colors.textTertiary, fontSize = FlareSizes.fontSizeSm)
         }
-        if (opensSubmenu || (sheet && pressed == null)) {
-            FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = if (sheet) colors.textSecondary else iconTint)
+        if (opensSubmenu) {
+            FlareIcon("chevron-right", size = FlareSizes.iconSizeSm, tint = iconTint)
         }
         if (pressed == true) {
             Icon(

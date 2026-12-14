@@ -165,7 +165,9 @@ private fun RichRuns(
     onLinkTap: ((String) -> Unit)?,
     onReveal: () -> Unit,
 ) {
-    val annotated = flareRichRunsText(runs, paint, fontSize, onLinkTap, onReveal)
+    var warning by remember(runs) { mutableStateOf<FlareLinkMismatch?>(null) }
+    val annotated = flareRichRunsText(runs, paint, fontSize, onLinkTap, onMismatch = { warning = it }, onReveal = onReveal)
+    warning?.let { LinkMismatchWarning(it) { warning = null } }
     val covered = !paint.revealed && runs.any { it.has(FlareRichMark.Spoiler) }
     Text(
         annotated,
@@ -221,9 +223,10 @@ internal fun flareRichRunsText(
     paint: FlareRichPaint,
     fontSize: TextUnit,
     onLinkTap: ((String) -> Unit)?,
+    onMismatch: ((FlareLinkMismatch) -> Unit)? = null,
     onReveal: () -> Unit,
 ): AnnotatedString = buildAnnotatedString {
-    for (run in runs) {
+    for ((index, run) in runs.withIndex()) {
         if (run.has(FlareRichMark.Spoiler) && !paint.revealed) {
             // The words are not drawn at all while covered: blank space as wide as them, on a ground in the text colour.
             withLink(LinkAnnotation.Clickable(FLARE_RICH_SPOILER_TAG) { onReveal() }) {
@@ -265,10 +268,26 @@ internal fun flareRichRunsText(
         }
         val linkStyle = style.merge(SpanStyle(color = paint.link, textDecoration = TextDecoration.Underline))
         if (onLinkTap != null) {
-            withLink(LinkAnnotation.Url(url, TextLinkStyles(linkStyle)) { onLinkTap(url) }) { appendRunText(run.text, tokens) }
+            withLink(LinkAnnotation.Url(url, TextLinkStyles(linkStyle)) {
+                val label = visibleLinkLabel(runs, index, paint.revealed)
+                val mismatch = FlareLinkMismatch.check(url, label)
+                if (mismatch == null) onLinkTap(url) else onMismatch?.invoke(mismatch)
+            }) { appendRunText(run.text, tokens) }
         } else {
             withStyle(linkStyle) { appendRunText(run.text, tokens) }
         }
+    }
+}
+
+/** A single label may span bold, italic or other runs. Never expose hidden text in the warning. */
+private fun visibleLinkLabel(runs: List<FlareRichRun>, index: Int, revealed: Boolean): String = buildString {
+    val link = runs[index].link
+    var start = index
+    while (start > 0 && runs[start - 1].link == link) start--
+    for (i in start until runs.size) {
+        val run = runs[i]
+        if (run.link != link) break
+        if (revealed || !run.has(FlareRichMark.Spoiler)) append(run.text)
     }
 }
 

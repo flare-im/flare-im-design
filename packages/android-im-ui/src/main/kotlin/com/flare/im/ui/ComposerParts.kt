@@ -316,6 +316,10 @@ internal fun Modifier.composerKeySize(compact: Boolean): Modifier =
     if (compact) size(FlareSizes.componentComposerActionWidth)
     else size(FlareSizes.componentComposerToolbarIcon, FlareSizes.controlHeightMd)
 
+/** The visible status line doubles as the reason announced on affected controls. */
+internal fun Modifier.composerDisabledReason(reason: String?): Modifier =
+    if (reason.isNullOrBlank()) this else semantics { stateDescription = reason }
+
 /**
  * Send — a paper plane, and nothing else.
  *
@@ -327,10 +331,16 @@ internal fun Modifier.composerKeySize(compact: Boolean): Modifier =
  * (发送 by default; 保存编辑 while a message is being edited).
  */
 @Composable
-fun FlareComposerSendButton(active: Boolean, label: String? = null, onSend: (() -> Unit)? = null) {
+fun FlareComposerSendButton(
+    active: Boolean,
+    label: String? = null,
+    disabledReason: String? = null,
+    onSend: (() -> Unit)? = null,
+) {
     val colors = flareColors()
     Box(
         Modifier.composerKeySize(flareCompactOverlays())
+            .composerDisabledReason(disabledReason.takeUnless { active })
             .clickable(enabled = active) { onSend?.invoke() },
         contentAlignment = Alignment.Center,
     ) {

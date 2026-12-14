@@ -56,4 +56,38 @@ class UrlSafetyTest {
         assertNull(safeExternalUrl(null))
         assertFalse(isSafeExternalUrl(null))
     }
+
+    @Test fun fileAndFrameworkLabelsAreNotSiteClaimsUnlessWrittenAsUrls() {
+        val target = "https://nodejs.org/en"
+        val extensions = "c cpp dart go h java js json jsx kt md mjs py rb rs sh swift ts tsx txt yaml yml"
+        for (extension in extensions.split(' ')) {
+            val label = "Title.${extension.uppercase()}"
+            assertNull(FlareLinkMismatch.check(target, label), label)
+            assertEquals(FlareLinkMismatch("title.$extension", "nodejs.org"),
+                FlareLinkMismatch.check(target, "HTTPS://$label"), label)
+        }
+        assertNull(FlareLinkMismatch.check(target, "Node.js · README.md pubspec.yaml main.rs"))
+        assertEquals("paypal.com", FlareLinkMismatch.check(target, "Node.js · 来源：（paypal.com）")?.source)
+    }
+
+    @Test fun comparesSitesAndNonDefaultPortsWithoutDisclosingCredentialsOrQueries() {
+        val url = "https://user:password@notes.example.com/path?secret=1"
+        assertNull(FlareLinkMismatch.check(url, "版本 v1.2 · HTTPS://NOTES.EXAMPLE.COM.:443/ Ann <ann@mail.example.com>"))
+        assertNull(FlareLinkMismatch.check("https://www.example.com/", "example.com"))
+        assertNull(FlareLinkMismatch.check("http://example.com:80/", "www.example.com"))
+        assertEquals("example.com.other.test", FlareLinkMismatch.check("https://example.com.other.test/", "example.com")?.destination)
+        assertEquals(FlareLinkMismatch("notes.example.com:9443", "notes.example.com"),
+            FlareLinkMismatch.check(url, "Hiking · notes.example.com:9443/details"))
+        assertEquals("notes.example.com", flareLinkCardDomain(url))
+    }
+
+    @Test fun onlySiteNamesCanBlockCardsAndMismatchesNeverRouteToAHostOrPlatform() {
+        val card = FlareLinkCardContent("https://example.com", "readme.net", "news.com", siteName = "README.md")
+        for (host in listOf(true, false)) {
+            assertEquals(FlareContentTap.OpenLink(card.url), flareContentTap(card, host, true))
+            assertNull(flareContentTap(card.copy(url = "javascript:alert(1)"), host, true))
+            assertEquals(FlareContentTap.WarnLink(FlareLinkMismatch("other.test", "example.com")),
+                flareContentTap(card.copy(siteName = "other.test"), host, true))
+        }
+    }
 }

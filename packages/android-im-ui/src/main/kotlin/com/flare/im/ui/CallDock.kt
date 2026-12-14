@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.padding
@@ -24,12 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 
 /**
  * The icon-only controls of a [CallDock]: the microphone switch (on = capturing, glyph follows the
@@ -99,9 +96,7 @@ fun CallDock(
             Box(contentAlignment = Alignment.Center) {
                 Avatar(
                     userId = title, displayName = title, size = FlareSizes.componentCallDockAvatarSize,
-                    image = avatarUrl?.let { url ->
-                        { AsyncImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                    },
+                    avatarUrl = avatarUrl,
                 )
                 if (connected) Box(Modifier.size(FlareSizes.componentCallDockAvatarSize + FlareSizes.spacingXs).clip(CircleShape)
                     .border(FlareSizes.spacing3xs, colors.callSpeaking.copy(alpha = ring), CircleShape))
