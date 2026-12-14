@@ -245,7 +245,7 @@ public struct FlareEmojiPackMessage: View {
                     .foregroundColor(colors.textSecondary)
                     .multilineTextAlignment(.center)
             }
-            .frame(width: 120, height: 120)
+            .frame(width: FlareSizes.componentMessageStickerSize, height: FlareSizes.componentMessageStickerSize)
         } else {
             Text(emoji).font(.system(size: 48))
         }
@@ -276,12 +276,13 @@ public struct FlareStickerPackMessage: View {
 
     public var body: some View {
         let colors = FlareColors.of(scheme, brand: flareBrandTheme)
-        let maxSide: CGFloat = 120
-        var w = CGFloat((width ?? 0) > 0 ? width! : 68)
-        var h = CGFloat((height ?? 0) > 0 ? height! : 68)
-        if w > maxSide || h > maxSide {
-            let scale = maxSide / max(w, h)
-            w *= scale; h *= scale
+        let maxSide = FlareSizes.componentMessageStickerSize
+        var w = maxSide
+        var h = maxSide
+        if let width, let height, width > 0, height > 0 {
+            let scale = min(1, maxSide / CGFloat(max(width, height)))
+            w = CGFloat(width) * scale
+            h = CGFloat(height) * scale
         }
         let bundleURL = stickerId.trimmingCharacters(in: .whitespaces).isEmpty
             ? nil
@@ -307,6 +308,7 @@ public struct FlareEmojiStickerPicker: View {
     private let onClose: (() -> Void)?
     private let onInsertEmoji: ((String) -> Void)?
     private let onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)?
+    private let stickerDisabledReason: String?
     private let keyboard: FlareSearchKeyboard?
     private let emojiLabel: String?
     private let height: CGFloat?
@@ -323,6 +325,7 @@ public struct FlareEmojiStickerPicker: View {
     /// keyboard it forwards Escape only after the input method is finished.
     public init(emojiLabel: String? = nil, height: CGFloat? = FlareSizes.componentEmojiPanelHeight,
                 recentEmojiKeys: [String] = [], keyboard: FlareSearchKeyboard? = nil,
+                stickerDisabledReason: String? = nil,
                 onClose: (() -> Void)? = nil,
                 onInsertEmoji: ((String) -> Void)? = nil,
                 onSendSticker: ((_ packageId: String, _ stickerId: String) -> Void)? = nil) {
@@ -333,6 +336,7 @@ public struct FlareEmojiStickerPicker: View {
         self.onClose = onClose
         self.onInsertEmoji = onInsertEmoji
         self.onSendSticker = onSendSticker
+        self.stickerDisabledReason = stickerDisabledReason
     }
 
     public var body: some View {
@@ -359,7 +363,8 @@ public struct FlareEmojiStickerPicker: View {
             } else {
                 let current = min(tab, packs.count - 1)
                 packTabs(packs.map(\.title), current: current, colors: colors)
-                StickerPage(pack: packs[current], catalog: catalog, onSend: onSendSticker)
+                StickerPage(pack: packs[current], catalog: catalog, disabledReason: stickerDisabledReason,
+                            onSend: onSendSticker)
             }
         }
         .padding(.top, FlareSizes.spacing2sm)
@@ -496,7 +501,9 @@ public struct FlareEmojiStickerPicker: View {
     struct StickerPage: View {
         let pack: FlareStickerPack
         let catalog: FlareEmojiStickerCatalog
+        var disabledReason: String?
         let onSend: ((_ packageId: String, _ stickerId: String) -> Void)?
+        private var canSend: Bool { disabledReason == nil && onSend != nil }
         @Environment(\.flareStrings) private var strings
         @Environment(\.colorScheme) private var scheme
         @Environment(\.flareBrandTheme) private var flareBrandTheme
@@ -506,10 +513,12 @@ public struct FlareEmojiStickerPicker: View {
             let side = FlareSizes.componentDocumentThumbHeight
             let columns = [GridItem(.adaptive(minimum: side), spacing: FlareSizes.spacingSm)]
             VStack(spacing: 0) {
-                Text(strings.stickerTapToSend)
-                    .font(.system(size: FlareSizes.fontSizeSm))
-                    .foregroundColor(colors.textSecondary)
-                    .padding(.vertical, FlareSizes.spacingSm)
+                if canSend {
+                    Text(strings.stickerTapToSend)
+                        .font(.system(size: FlareSizes.fontSizeSm))
+                        .foregroundColor(colors.textSecondary)
+                        .padding(.vertical, FlareSizes.spacingSm)
+                }
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: FlareSizes.spacingSm) {
                         ForEach(pack.stickerIds, id: \.self) { id in sticker(id, side: side) }
@@ -521,7 +530,7 @@ public struct FlareEmojiStickerPicker: View {
         }
 
         private func sticker(_ id: String, side: CGFloat) -> some View {
-            Button { onSend?(pack.id, id) } label: {
+            Button { if canSend { onSend?(pack.id, id) } } label: {
                 FlareStaticResourceImage(
                     url: catalog.stickerImageURL(stickerId: id, packageId: pack.id),
                     data: catalog.stickerStaticPreviewData(stickerId: id, packageId: pack.id)
@@ -530,9 +539,10 @@ public struct FlareEmojiStickerPicker: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(onSend == nil)
+            .disabled(!canSend)
+            .opacity(canSend ? 1 : FlareOpacity.disabled)
             .accessibilityLabel("\(pack.title) \(id)")
-            .accessibilityHint(strings.stickerTapToSend)
+            .accessibilityHint(canSend ? strings.stickerTapToSend : disabledReason ?? "")
         }
     }
 }

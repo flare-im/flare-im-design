@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../tokens/flare_tokens.dart';
 import 'flare_emoji_sticker_catalog.dart';
 
-const double _kStickerLikeMaxSide = 120;
-
 final RegExp _kBracketKey = RegExp(r'^\[([a-z][a-z0-9_]*)\]$');
 final RegExp _kBareKey = RegExp(r'^([a-z][a-z0-9_]*)$');
 
@@ -66,9 +64,8 @@ class _FlareEmojiPackMessageState extends State<FlareEmojiPackMessage> {
         packKey,
         locale: locale,
       );
-      return SizedBox(
-        width: _kStickerLikeMaxSide,
-        height: _kStickerLikeMaxSide,
+      return SizedBox.square(
+        dimension: FlareSizes.componentMessageStickerSize,
         child: Image(
           image: FlareEmojiStickerCatalog.instance.emojiImageProvider(packKey),
           fit: BoxFit.contain,
@@ -122,13 +119,15 @@ class FlareStickerPackMessage extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final colors = FlareColors.of(context);
-    double w = (width ?? 0) > 0 ? width! : 68;
-    double h = (height ?? 0) > 0 ? height! : 68;
-    if (w > _kStickerLikeMaxSide || h > _kStickerLikeMaxSide) {
-      final scale = _kStickerLikeMaxSide / (w > h ? w : h);
-      w *= scale;
-      h *= scale;
+    const side = FlareSizes.componentMessageStickerSize;
+    var size = Size(width ?? 0, height ?? 0);
+    if (!size.isFinite || size.isEmpty) {
+      size = const Size.square(side);
+    } else if (size.longestSide > side) {
+      size *= side / size.longestSide;
     }
+    final w = size.width;
+    final h = size.height;
 
     final net = url?.trim() ?? '';
     final hasNet = net.startsWith('http://') || net.startsWith('https://');

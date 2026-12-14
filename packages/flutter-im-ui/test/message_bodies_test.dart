@@ -50,7 +50,7 @@ void main() {
 
       expect(find.byType(FlareEmojiMessage), findsOneWidget);
       final box = tester.getSize(find.byType(FlareEmojiPackMessage));
-      expect(box, const Size(120, 120));
+      expect(box, const Size.square(FlareSizes.componentMessageStickerSize));
     });
 
     testWidgets('rich text containing only an emoji uses the same large body', (
@@ -70,12 +70,34 @@ void main() {
       expect(find.byType(FlareEmojiMessage), findsOneWidget);
       expect(
         tester.getSize(find.byType(FlareEmojiPackMessage)),
-        const Size(120, 120),
+        const Size.square(FlareSizes.componentMessageStickerSize),
       );
     });
   });
 
   group('standalone message bodies', () {
+    testWidgets('stickers use the pack box or fit their known dimensions', (
+      tester,
+    ) async {
+      const side = FlareSizes.componentMessageStickerSize;
+      Future<Size> measure({double? width, double? height}) async {
+        await tester.pumpWidget(
+          _host(
+            FlareStickerMessage(stickerId: '008', width: width, height: height),
+          ),
+        );
+        return tester.getSize(find.byType(FlareStickerPackMessage));
+      }
+
+      expect(await measure(), const Size.square(side));
+      expect(await measure(width: 80, height: 0), const Size.square(side));
+      expect(
+        await measure(width: 400, height: 200),
+        const Size(side, side / 2),
+      );
+      expect(await measure(width: 60, height: 90), const Size(60, 90));
+    });
+
     testWidgets('text renders its body', (tester) async {
       await tester.pumpWidget(
         _host(const FlareTextMessage(text: 'hello there')),

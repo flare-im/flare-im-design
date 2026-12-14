@@ -1969,6 +1969,7 @@ object FlareSizes {
     val componentMessageSheetRadius: Dp = 18.dp
     const val componentMessageSheetMaxHeightRatio: Float = 0.72f
     val componentMessageSheetMaxWidth: Dp = 520.dp
+    val componentMessageStickerSize: Dp = 160.dp
     val componentMessageReactionSize: Dp = 27.dp
     val componentMessageReactionHitHeight: Dp = 46.dp
     val componentMessageQuickBlockSize: Dp = 46.dp

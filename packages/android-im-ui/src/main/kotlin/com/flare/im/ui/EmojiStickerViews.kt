@@ -35,6 +35,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -186,6 +188,13 @@ private fun FlareStaticCatalogImage(
 private fun currentLocaleTag(): String =
     LocalConfiguration.current.locales.get(0)?.toLanguageTag() ?: "en"
 
+internal fun stickerMessageSize(width: Int? = null, height: Int? = null): DpSize {
+    val side = FlareSizes.componentMessageStickerSize
+    if (width == null || width <= 0 || height == null || height <= 0) return DpSize(side, side)
+    val scale = minOf(1f, side.value / maxOf(width, height))
+    return DpSize((width * scale).dp, (height * scale).dp)
+}
+
 /**
  * Emoji-pack message body (`[key]` / bare key / a raw unicode emoji). A known
  * pack key renders the animated webp; otherwise the localized `[label]` or a
@@ -200,14 +209,15 @@ fun FlareEmojiPackMessage(emoji: String, isSelf: Boolean = false) {
     val packKey = resolvePackKey(emoji)
 
     if (packKey != null) {
+        val size = stickerMessageSize()
         val label = if (loaded) FlareEmojiStickerCatalog.emojiBracketLabel(packKey, locale) else "[$packKey]"
         SubcomposeAsyncImage(
             model = FlareEmojiStickerCatalog.emojiAssetUri(packKey),
             imageLoader = loader,
             contentDescription = label,
-            modifier = Modifier.size(120.dp),
+            modifier = Modifier.size(size),
             error = {
-                Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(size), contentAlignment = Alignment.Center) {
                     Text(label, color = colors.textSecondary, fontSize = 20.sp, fontWeight = FontWeight.Medium)
                 }
             },
@@ -251,14 +261,7 @@ fun FlareStickerPackMessage(
     isSelf: Boolean = false,
 ) {
     val colors = flareColors()
-    val maxSide = 120
-    var w = if ((width ?: 0) > 0) width!! else 68
-    var h = if ((height ?: 0) > 0) height!! else 68
-    if (w > maxSide || h > maxSide) {
-        val scale = maxSide.toDouble() / (if (w > h) w else h)
-        w = (w * scale).toInt()
-        h = (h * scale).toInt()
-    }
+    val boxSize = stickerMessageSize(width, height)
 
     val context = LocalContext.current
     val revision by FlareEmojiStickerCatalog.revision.collectAsState()
@@ -269,7 +272,7 @@ fun FlareStickerPackMessage(
     val placeholder = @Composable {
         Box(
             Modifier
-                .size(w.dp, h.dp)
+                .size(boxSize)
                 .clip(RoundedCornerShape(FlareSizes.radiusLg))
                 .background(colors.bgHover)
                 .border(1.dp, colors.borderPrimary, RoundedCornerShape(FlareSizes.radiusLg)),
@@ -291,7 +294,7 @@ fun FlareStickerPackMessage(
         },
         imageLoader = rememberFlareEmojiStickerLoader(),
         contentDescription = flareStrings().sticker,
-        modifier = Modifier.size(w.dp, h.dp),
+        modifier = Modifier.size(boxSize),
         loading = { placeholder() },
         error = { placeholder() },
         onError = { failed += 1 },
@@ -367,6 +370,8 @@ fun FlareEmojiStickerPicker(
     emojiLabel: String? = null,
     modifier: Modifier = Modifier,
     recentEmojiKeys: List<String> = emptyList(),
+    /** Apply the send restriction to stickers only. Emoji and pack tabs remain interactive. */
+    stickerDisabledReason: String? = null,
 ) {
     val strings = flareStrings()
     val revision by FlareEmojiStickerCatalog.revision.collectAsState()
@@ -403,7 +408,7 @@ fun FlareEmojiStickerPicker(
                         for (pack in packs) PickerTab(pack.title, current.id == pack.id) { packId = pack.id }
                     }
                 }
-                key(current.id) { StickerPackGrid(current, onSendSticker) }
+                key(current.id) { StickerPackGrid(current, onSendSticker, stickerDisabledReason) }
             }
         }
     }
@@ -497,11 +502,12 @@ private fun EmojiResultsGrid(sections: EmojiPickerSections, heading: String, onI
 }
 
 @Composable
-private fun StickerPackGrid(pack: FlareStickerPack, onSendSticker: ((String, String) -> Unit)?) {
+private fun StickerPackGrid(pack: FlareStickerPack, onSendSticker: ((String, String) -> Unit)?, disabledReason: String?) {
     val strings = flareStrings()
     val colors = flareColors()
+    val send by rememberUpdatedState(onSendSticker.takeIf { disabledReason == null })
     Column {
-        Text(
+        if (disabledReason == null) Text(
             strings.stickerTapToSend, color = colors.textSecondary, fontSize = FlareSizes.fontSizeSm,
             modifier = Modifier.padding(horizontal = FlareSizes.spacingMd, vertical = FlareSizes.spacingSm),
         )
@@ -516,9 +522,10 @@ private fun StickerPackGrid(pack: FlareStickerPack, onSendSticker: ((String, Str
                     StickerPreview(
                         pack, id, description = "${pack.title} $id",
                         modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(FlareSizes.radiusMd))
-                            .flareDimmed(if (onSendSticker == null) FlareOpacity.disabled else 1f)
-                            .clickable(enabled = onSendSticker != null, role = Role.Button, onClickLabel = strings.stickerTapToSend) {
-                                onSendSticker?.invoke(pack.id, id)
+                            .flareDimmed(if (send == null) FlareOpacity.disabled else 1f)
+                            .composerDisabledReason(disabledReason)
+                            .clickable(enabled = send != null, role = Role.Button, onClickLabel = strings.stickerTapToSend.takeIf { send != null }) {
+                                send?.invoke(pack.id, id)
                             }
                             .padding(FlareSizes.spacingXs),
                     )

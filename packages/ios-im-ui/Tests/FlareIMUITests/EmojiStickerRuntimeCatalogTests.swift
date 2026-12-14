@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import FlareIMUI
 
@@ -39,6 +40,24 @@ final class EmojiStickerRuntimeCatalogTests: XCTestCase {
         XCTAssertEqual(catalog.loadedStickerPacks().first { $0.id == "my_pack" }?.stickerIds, ["party"])
         XCTAssertEqual(catalog.stickerImageURL(stickerId: "party", packageId: "my_pack"), url)
         XCTAssertEqual(catalog.stickerStaticPreviewData(stickerId: "party", packageId: "my_pack"), Data([9]))
+    }
+
+    @MainActor
+    func testSentPackEmojiAndStickerUseMessageStickerSize() {
+        func size(_ view: some View) -> CGSize {
+            let proposal = CGSize(width: 402, height: 800)
+            #if canImport(AppKit)
+            return NSHostingController(rootView: view).sizeThatFits(in: proposal)
+            #else
+            return UIHostingController(rootView: view).sizeThatFits(in: proposal)
+            #endif
+        }
+        let side = FlareSizes.componentMessageStickerSize
+        let box = CGSize(width: side, height: side)
+        XCTAssertEqual(size(FlareEmojiPackMessage(emoji: "[grinning_face]")), box)
+        XCTAssertEqual(size(FlareStickerPackMessage(stickerId: "party")), box)
+        XCTAssertEqual(size(FlareStickerPackMessage(stickerId: "party", width: 400, height: 200)),
+                       CGSize(width: side, height: side / 2))
     }
 
     /// A sticker message plays its animation; the picker and previews keep the first frame.

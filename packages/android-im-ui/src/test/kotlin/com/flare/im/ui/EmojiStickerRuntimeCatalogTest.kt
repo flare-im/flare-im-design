@@ -1,5 +1,7 @@
 package com.flare.im.ui
 
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -57,6 +59,16 @@ class EmojiStickerRuntimeCatalogTest {
         assertEquals(listOf("party"), FlareEmojiStickerCatalog.stickerPacks.single { it.id == "my_pack" }.stickerIds)
         assertEquals("file:///tmp/party.webp", FlareEmojiStickerCatalog.stickerAssetUri("party", "my_pack"))
         assertContentEquals(byteArrayOf(9), FlareEmojiStickerCatalog.stickerStaticPreviewBytes("party", "my_pack"))
+    }
+
+    @Test
+    fun packEmojiAndStickersShareTheMessageSizeLimit() {
+        val side = FlareSizes.componentMessageStickerSize
+        assertEquals(DpSize(side, side), stickerMessageSize())
+        assertEquals(DpSize(side, side), stickerMessageSize(80, null))
+        assertEquals(DpSize(side, side), stickerMessageSize(0, 80))
+        assertEquals(DpSize(side, side / 2), stickerMessageSize(512, 256))
+        assertEquals(DpSize(48.dp, 96.dp), stickerMessageSize(48, 96))
     }
 
     @Test
