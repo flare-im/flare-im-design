@@ -229,6 +229,7 @@ class FlareAccountView extends StatefulWidget {
     this.onMembersRetry,
     this.settleToken = 0,
     this.offline = false,
+    this.visible = true,
     this.resolveUser,
     this.viewerId,
     this.onAction,
@@ -243,6 +244,9 @@ class FlareAccountView extends StatefulWidget {
 
   /// Every action is disabled, not hidden, while the host is offline (R8).
   final bool offline;
+
+  /// A kept-alive account must mask its balances when its pane is hidden.
+  final bool visible;
   final String? busyActionId;
   final String? error;
   final List<FlarePluginFormError> formErrors;
@@ -262,11 +266,12 @@ class FlareAccountView extends StatefulWidget {
   State<FlareAccountView> createState() => _FlareAccountViewState();
 }
 
-class _FlareAccountViewState extends State<FlareAccountView> {
+class _FlareAccountViewState extends State<FlareAccountView>
+    with WidgetsBindingObserver {
   /// The view as drawn: a structure-derived account reads as the wallet
   /// presentation (R12, §12.23).
   late FlarePluginViewModel _view = flareAccountDocument(widget.view);
-  bool _hidden = false;
+  bool _hidden = true;
   final _names = <String, String>{};
 
   /// The action failure the reader closed (R8).
@@ -283,8 +288,32 @@ class _FlareAccountViewState extends State<FlareAccountView> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed || _hidden) return;
+    setState(() => _hidden = true);
+    // Rebuild the account information panel even if it covers this route.
+    _revision.value++;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // An opaque route or a hidden tab deactivates the subtree. The wallet's
+    // own transient information sheet stays part of the same page.
+    if (!TickerMode.valuesOf(context).enabled) _hidden = true;
+  }
+
+  @override
   void didUpdateWidget(covariant FlareAccountView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!widget.visible || oldWidget.viewerId != widget.viewerId)
+      _hidden = true;
     _view = flareAccountDocument(widget.view);
     if (_updateQueued) return;
     _updateQueued = true;
@@ -298,6 +327,7 @@ class _FlareAccountViewState extends State<FlareAccountView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _revision.dispose();
     _locked.dispose();
     super.dispose();

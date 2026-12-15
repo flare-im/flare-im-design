@@ -336,6 +336,7 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
           ),
           send == null ? null : () => send(pack.id, id),
           size: 72,
+          requireFrame: true,
           label: '${pack.title} ${i + 1}',
           hint: hint,
         );
@@ -351,24 +352,28 @@ class _FlareEmojiStickerPickerState extends State<FlareEmojiStickerPicker> {
     ImageProvider<Object> image,
     VoidCallback? onTap, {
     required double size,
+    bool requireFrame = false,
     String? label,
     String? hint,
   }) {
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      label: label,
-      hint: hint,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
-        child: Center(
-          child: SizedBox.square(
-            dimension: size,
-            child: FlareStaticImage(image: image),
+    return FlareStaticImage(
+      image: image,
+      frameBuilder: (child, ready) {
+        final enabled = onTap != null && (ready || !requireFrame);
+        return Semantics(
+          button: true,
+          enabled: enabled,
+          label: label,
+          hint: enabled || onTap == null ? hint : null,
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(FlareSizes.radiusMd),
+            child: Center(
+              child: SizedBox.square(dimension: size, child: child),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -241,6 +241,8 @@ void main() {
       host(page(records(mask: true), onAction: (_, _) {})),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('显示余额'));
+    await tester.pumpAndSettle();
     await tester.tap(
       find.byWidgetPredicate(
         (widget) => widget is FlareIconButton && widget.semanticLabel == '隐藏余额',

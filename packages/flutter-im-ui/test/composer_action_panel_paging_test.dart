@@ -40,6 +40,43 @@ double _dotWidth(WidgetTester tester, int index) => tester
     .maxWidth;
 
 void main() {
+  testWidgets('X037 All restores page one and ungrouped tools on mobile', (
+    tester,
+  ) async {
+    const strings = FlareStrings();
+    await tester.pumpWidget(
+      _host(
+        FlareComposerActionPanel(
+          actions: [
+            const FlareComposerAction(id: 'custom', icon: 'plugin'),
+            const FlareComposerAction(
+              id: 'file',
+              icon: 'file',
+              group: 'attachment',
+            ),
+            for (var i = 0; i < 10; i++)
+              FlareComposerAction(
+                id: 'i$i',
+                icon: 'plugin',
+                group: 'interaction',
+              ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text(strings.composerFilterInteractions));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('i9'), findsOneWidget);
+    await tester.tap(find.text(strings.composerFilterAll));
+    await tester.pumpAndSettle();
+    expect(_dotWidth(tester, 0), 12);
+    expect(find.text('custom'), findsOneWidget);
+    expect(find.text(strings.actionFile), findsOneWidget);
+    expect(find.text('i0'), findsOneWidget);
+  });
+
   testWidgets(
     'X038 desktop attachments preserve allowed order and All restores ungrouped tools',
     (tester) async {

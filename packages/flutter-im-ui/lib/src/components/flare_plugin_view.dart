@@ -96,6 +96,7 @@ class FlarePluginView extends StatefulWidget {
     this.error,
     this.embedded = false,
     this.actionLayout = FlarePluginActionLayout.inline,
+    this.summarizeChoices = false,
     this.archetype,
     this.labelRows = false,
     this.inlineFormActionId,
@@ -112,6 +113,7 @@ class FlarePluginView extends StatefulWidget {
     this.onMemberSearch,
     this.onMembersRetry,
     this.formErrors = const [],
+    this.editText,
     this.fileStates = const {},
     this.onFileAction,
     this.locationStates = const {},
@@ -176,6 +178,10 @@ class FlarePluginView extends StatefulWidget {
 
   final FlarePluginActionLayout actionLayout;
 
+  /// Preview three options including the viewer's choices on a message card.
+  /// Expanding keeps the full list and the same draft and submit action.
+  final bool summarizeChoices;
+
   /// With [FlarePluginActionLayout.roles], the page prototype to place the
   /// actions by instead of the derived one (the account layout's overview).
   final FlarePluginPageArchetype? archetype;
@@ -224,6 +230,10 @@ class FlarePluginView extends StatefulWidget {
 
   /// The host's validation errors for the open action form.
   final List<FlarePluginFormError> formErrors;
+
+  /// An edit action requires a change to the viewer's submitted text.
+  final ({String actionId, String inputId, String value})? editText;
+
   final Map<String, FlarePluginFileState> fileStates;
   final ValueChanged<FlarePluginFileAction>? onFileAction;
 
@@ -318,6 +328,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
   /// A section's fold the reader chose, by its index in the flat blocks.
   final Map<int, bool> _folded = {};
   final Map<int, List<int>> _drafts = {};
+  bool _choicesExpanded = false;
   _PendingChoice? _pending;
 
   /// The row whose action was run last: its key spins while that action is
@@ -400,6 +411,7 @@ class FlarePluginViewState extends State<FlarePluginView> {
     if (old.view != widget.view || old.viewerId != widget.viewerId) {
       _pending = null;
       _drafts.clear();
+      _choicesExpanded = false;
     }
     if (widget.onAction == null) _drafts.clear();
     final previousInline = flarePluginInlineFormAction(
@@ -979,6 +991,12 @@ class FlarePluginViewState extends State<FlarePluginView> {
               FlarePluginFieldsBlock() => _FieldsList(fields: block.fields),
               FlarePluginChoicesBlock() => _ChoicesBlock(
                 block: block,
+                onExpand:
+                    widget.summarizeChoices &&
+                        !_choicesExpanded &&
+                        block.options.length > 3
+                    ? () => setState(() => _choicesExpanded = true)
+                    : null,
                 selected: _shown(block, i),
                 interactive: _interactive(block, i),
                 offline: widget.offline && !readOnly,
@@ -1006,7 +1024,10 @@ class FlarePluginViewState extends State<FlarePluginView> {
               ),
               FlarePluginStatusBlock() => _StatusBlock(block: block),
               FlarePluginProgressBlock() => _ProgressBlock(block: block),
-              FlarePluginTimeBlock() => _TimeBlock(block: block),
+              FlarePluginTimeBlock() => _TimeBlock(
+                block: block,
+                onEnd: () => setState(() {}),
+              ),
               FlarePluginDividerBlock() => Divider(
                 height: 1,
                 thickness: 1,
@@ -1263,8 +1284,12 @@ class FlarePluginViewState extends State<FlarePluginView> {
           ),
         );
       }
-      if (!widget.embedded && widget.offline && !readOnly &&
-          (keys.isNotEmpty || menuActions.isNotEmpty || openDetail != null ||
+      if (!widget.embedded &&
+          widget.offline &&
+          !readOnly &&
+          (keys.isNotEmpty ||
+              menuActions.isNotEmpty ||
+              openDetail != null ||
               flat.any((entry) => _hasOnlineAction(entry.block)))) {
         children.add(_offlineCaption(strings));
       }

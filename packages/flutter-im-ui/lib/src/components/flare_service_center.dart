@@ -34,8 +34,15 @@ class FlareServiceCenter extends StatefulWidget {
 }
 
 class _FlareServiceCenterState extends State<FlareServiceCenter> {
+  static const _batch = 20;
+  int _limit = _batch;
   String _query = '';
   String _category = '';
+
+  void _select(String category) => setState(() {
+    if (category != _category) _limit = _batch;
+    _category = category;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,17 +50,34 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
     final services = widget.services;
     final groups = <FlareServiceGroup, List<FlareSettingsItem>>{};
     for (final item in services.catalog) {
-      (groups[services.groupFor(item)] ??= []).add(item);
+      if (_query.isNotEmpty && !item.label.toLowerCase().contains(_query))
+        continue;
+      // Search is flat and keeps the catalog's original order.
+      final group = _query.isEmpty
+          ? services.groupFor(item)
+          : FlareServiceGroup.other;
+      (groups[group] ??= []).add(item);
     }
     final selected =
         groups.length > 1 && groups.keys.any((g) => g.name == _category)
         ? _category
         : '';
-    final matches = [
-      if (_query.isNotEmpty)
-        for (final item in services.catalog)
-          if (item.label.toLowerCase().contains(_query)) item,
-    ];
+    final sections = <FlareSettingsSection>[];
+    var remaining = _limit;
+    for (final group in groups.entries) {
+      if (selected.isNotEmpty && selected != group.key.name) continue;
+      if (remaining > 0) {
+        sections.add(
+          FlareSettingsSection(
+            title: _query.isEmpty ? group.key.label(copy) : null,
+            items: group.value.take(remaining).toList(),
+            separated: false,
+          ),
+        );
+      }
+      remaining -= group.value.length;
+      if (remaining < 0) break;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -67,8 +91,11 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
           ),
           child: FlareSearchBar(
             placeholder: copy.meSearchServices,
-            onChanged: (value) =>
-                setState(() => _query = value.trim().toLowerCase()),
+            onChanged: (value) => setState(() {
+              final query = value.trim().toLowerCase();
+              if (query != _query) _limit = _batch;
+              _query = query;
+            }),
           ),
         ),
         if (_query.isEmpty) ...[
@@ -78,7 +105,7 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
           ],
           if (groups.length > 1) _tabs(copy, groups.keys, selected),
         ],
-        if (groups.isEmpty || (_query.isNotEmpty && matches.isEmpty))
+        if (groups.isEmpty)
           FlareEmptyState(
             icon: 'search',
             title: _query.isEmpty
@@ -89,19 +116,16 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
         else
           FlareSettingsList(
             shrinkWrap: true,
+            subtitles: services.summaries,
             onSelect: widget.onOpen,
-            sections: [
-              if (_query.isNotEmpty)
-                FlareSettingsSection(items: matches)
-              else
-                for (final group in groups.entries)
-                  if (selected.isEmpty || selected == group.key.name)
-                    FlareSettingsSection(
-                      title: group.key.label(copy),
-                      items: group.value,
-                      separated: false,
-                    ),
-            ],
+            sections: sections,
+          ),
+        if (remaining < 0)
+          FlareButton(
+            label: FlareStrings.of(context).loadMore,
+            variant: FlareButtonVariant.text,
+            maintainTouchTarget: true,
+            onPressed: () => setState(() => _limit += _batch),
           ),
         if (widget.onPermissions case final open?) ...[
           const FlareSectionBand(),
@@ -143,7 +167,7 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
             padding: const EdgeInsets.symmetric(horizontal: flarePageInset),
             options: options.take(shown).toList(),
             selected: selected,
-            onSelect: (value) => setState(() => _category = value),
+            onSelect: _select,
           ),
         ),
         if (options.length > shown)
@@ -199,6 +223,6 @@ class _FlareServiceCenterState extends State<FlareServiceCenter> {
         onSelect: (item) => Navigator.of(context).pop(item.key),
       ),
     );
-    if (mounted && category != null) setState(() => _category = category);
+    if (mounted && category != null) _select(category);
   }
 }

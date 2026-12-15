@@ -158,6 +158,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        expect(find.text('1000.00'), findsNothing);
+        expect(find.text('88.50'), findsNothing);
+        await tester.tap(find.bySemanticsLabel('显示余额'));
+        await tester.pumpAndSettle();
         final entries = flareAccountEntries(view);
         final pc = width >= FlareSizes.appShellCompactMinWidth;
         expect(entries, hasLength(2));
@@ -203,8 +207,19 @@ void main() {
         expect(find.text('可用余额'), findsOneWidget);
         expect(find.text('900.00'), findsOneWidget);
         expect(find.text('1000.00'), findsOneWidget);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        await tester.pump();
+        expect(find.text('900.00'), findsNothing);
+        expect(find.text('1000.00'), findsNothing);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
         // W-06: the information is a panel; close it before the eye.
         Navigator.of(tester.element(find.text('可用余额'))).pop();
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('显示余额'));
         await tester.pumpAndSettle();
         await tester.tap(
           find.byWidgetPredicate(

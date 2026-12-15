@@ -376,12 +376,24 @@ class _NoteBlock extends StatelessWidget {
   }
 }
 
-/// A plugin time block: an instant or a range in the device's zone, counting
-/// down to [FlarePluginTimeBlock.atMs] when asked — every second in the last
-/// hour, every minute before, and "closed" once passed.
+extension _CountdownRange on FlarePluginTimeBlock {
+  int? get _rangeEnd => countdown && (endMs ?? atMs) > atMs ? endMs : null;
+}
+
+extension _ReplyWindow on FlarePluginViewState {
+  // Recheck at tap time too, even if the application slept through the timer.
+  bool get _replyEnded =>
+      widget.view.blocks.whereType<FlarePluginTimeBlock>().any(
+        (time) =>
+            time._rangeEnd != null && flarePluginNowMs() >= time._rangeEnd!,
+      );
+}
+
+/// A countdown range marks a start and an end. An instant is a deadline.
 class _TimeBlock extends StatefulWidget {
-  const _TimeBlock({required this.block});
+  const _TimeBlock({required this.block, required this.onEnd});
   final FlarePluginTimeBlock block;
+  final VoidCallback onEnd;
 
   @override
   State<_TimeBlock> createState() => _TimeBlockState();
@@ -391,25 +403,43 @@ class _TimeBlockState extends State<_TimeBlock> {
   Timer? _timer;
 
   @override
-  void didUpdateWidget(_TimeBlock old) {
-    super.didUpdateWidget(old);
-    if (old.block.atMs != widget.block.atMs ||
-        old.block.countdown != widget.block.countdown)
-      _timer?.cancel();
-  }
-
-  @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
   }
 
-  void _schedule(int? refreshMs) {
+  void _schedule(int? refreshMs, int? end) {
     _timer?.cancel();
     if (refreshMs == null) return;
     _timer = Timer(Duration(milliseconds: refreshMs), () {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      if (end != null && flarePluginNowMs() >= end) {
+        widget.onEnd();
+      } else {
+        setState(() {});
+      }
     });
+  }
+
+  ({String text, int? refreshMs})? _countdown(int now, FlareStrings strings) {
+    final block = widget.block;
+    if (!block.countdown) return null;
+    final end = block._rangeEnd;
+    if (end == null) return flarePluginCountdown(block.atMs, now, strings);
+    if (now >= end) return (text: strings.pluginViewEnded, refreshMs: null);
+    if (now >= block.atMs) {
+      return (text: strings.pluginViewStepCurrent, refreshMs: end - now);
+    }
+    final before = flarePluginCountdown(
+      block.atMs,
+      now,
+      strings,
+      untilStart: true,
+    );
+    return (
+      text: before.text,
+      refreshMs: (block.atMs - now).clamp(1, before.refreshMs!),
+    );
   }
 
   @override
@@ -418,10 +448,8 @@ class _TimeBlockState extends State<_TimeBlock> {
     final strings = FlareStrings.of(context);
     final block = widget.block;
     final now = flarePluginNowMs();
-    final countdown = block.countdown
-        ? flarePluginCountdown(block.atMs, now, strings)
-        : null;
-    _schedule(countdown?.refreshMs);
+    final countdown = _countdown(now, strings);
+    _schedule(countdown?.refreshMs, block._rangeEnd);
     final label = block.label;
     return Wrap(
       spacing: FlareSizes.spacingSm,

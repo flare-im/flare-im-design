@@ -22,12 +22,16 @@ class FlareSettingsList extends StatelessWidget {
   const FlareSettingsList({
     super.key,
     required this.sections,
+    this.subtitles = const {},
     this.onToggle,
     this.onSelect,
     this.shrinkWrap = false,
   });
 
   final List<FlareSettingsSection> sections;
+
+  /// Stable per-snapshot loaders. A failed or pending read keeps the row usable.
+  final Map<String, Future<String?> Function()> subtitles;
   final void Function(FlareSettingsItem item, bool value)? onToggle;
   final ValueChanged<FlareSettingsItem>? onSelect;
 
@@ -54,6 +58,7 @@ class FlareSettingsList extends StatelessWidget {
               FlareSectionTitle(sections[i].title!),
             for (final item in sections[i].items)
               FlareSettingsRow(
+                loadSubtitle: subtitles[item.key],
                 item: item,
                 onToggle: onToggle,
                 onSelect: onSelect,
@@ -68,6 +73,30 @@ class FlareSettingsList extends StatelessWidget {
 
   static bool _hasFooter(FlareSettingsSection section) =>
       section.footer?.isNotEmpty ?? false;
+}
+
+class _DeferredSubtitle extends StatefulWidget {
+  const _DeferredSubtitle({
+    required super.key,
+    required this.load,
+    required this.builder,
+  });
+
+  final Future<String?> Function() load;
+  final Widget Function(String) builder;
+
+  @override
+  State<_DeferredSubtitle> createState() => _DeferredSubtitleState();
+}
+
+class _DeferredSubtitleState extends State<_DeferredSubtitle> {
+  late final _read = Future.sync(widget.load);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+    future: _read,
+    builder: (context, snapshot) => widget.builder(snapshot.data?.trim() ?? ''),
+  );
 }
 
 /// The note under a settings section, in the section title's quiet colour.
@@ -114,11 +143,13 @@ class FlareSettingsRow extends StatelessWidget {
   const FlareSettingsRow({
     super.key,
     required this.item,
+    this.loadSubtitle,
     this.onToggle,
     this.onSelect,
   });
 
   final FlareSettingsItem item;
+  final Future<String?> Function()? loadSubtitle;
   final void Function(FlareSettingsItem item, bool value)? onToggle;
   final ValueChanged<FlareSettingsItem>? onSelect;
 
@@ -185,8 +216,7 @@ class FlareSettingsRow extends StatelessWidget {
             : FontWeight.w400,
       ),
     );
-    final sub = item.sub?.trim() ?? '';
-    final labelBlock = sub.isEmpty
+    Widget withSubtitle(String sub) => sub.isEmpty
         ? label
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,6 +235,14 @@ class FlareSettingsRow extends StatelessWidget {
               ),
             ],
           );
+    final labelBlock = switch (loadSubtitle) {
+      final load? => _DeferredSubtitle(
+        key: ObjectKey(load),
+        load: load,
+        builder: withSubtitle,
+      ),
+      null => withSubtitle(item.sub?.trim() ?? ''),
+    };
     final leading = icon == null
         ? null
         : item.tile

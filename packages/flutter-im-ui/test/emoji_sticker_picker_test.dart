@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flare_im_design/flare_im_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
@@ -9,6 +11,28 @@ void main() {
 
   Finder recent(String key) => find.byKey(ValueKey('flare-emoji-recent:$key'));
   Finder cell(String key) => find.byKey(ValueKey('flare-emoji-all:$key'));
+
+  Future<void> cacheFirstSticker(
+    WidgetTester tester,
+    FlareStickerManifestPack pack,
+  ) async {
+    final image = FlareEmojiStickerCatalog.instance.stickerImageProvider(
+      stickerId: pack.stickerIds.first,
+      packageId: pack.id,
+      staticPreview: true,
+    );
+    final preview = ResizeImage.resizeIfNeeded(256, 256, image);
+    final key = await tester.runAsync(
+      () => preview.obtainKey(ImageConfiguration.empty),
+    );
+    final frame = await tester.runAsync(() => createTestImage());
+    imageCache.putIfAbsent(
+      key!,
+      () =>
+          OneFrameImageStreamCompleter(Future.value(ImageInfo(image: frame!))),
+    );
+    addTearDown(() => imageCache.evict(key));
+  }
 
   Future<void> pumpPicker(
     WidgetTester tester, {
@@ -128,6 +152,10 @@ void main() {
   testWidgets(
     'an open picker blocks only sticker sends until reconnect',
     (tester) async {
+      await cacheFirstSticker(
+        tester,
+        FlareEmojiStickerCatalog.instance.stickerPacks.first,
+      );
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = defaultTargetPlatform == TargetPlatform.macOS
           ? const Size(1024, 800)
@@ -190,12 +218,87 @@ void main() {
     }),
   );
 
+  testWidgets(
+    'X032 only a decoded sticker can send, including after replacement',
+    (tester) async {
+      final catalog = FlareEmojiStickerCatalog.instance;
+      addTearDown(catalog.clearRegisteredStickerPacks);
+      final sent = <String>[];
+      Future<Completer<ImageInfo>> register(String url) async {
+        final image = NetworkImage(url);
+        final key = await ResizeImage.resizeIfNeeded(
+          256,
+          256,
+          image,
+        ).obtainKey(ImageConfiguration.empty);
+        final frame = Completer<ImageInfo>();
+        imageCache.putIfAbsent(
+          key,
+          () => OneFrameImageStreamCompleter(frame.future),
+        );
+        addTearDown(() => imageCache.evict(key));
+        catalog.registerStickerPacks([
+          FlareStickerPackRegistration(
+            id: 'test',
+            title: 'Test',
+            stickers: [
+              FlareStickerAssetRegistration(stickerId: 'example', image: image),
+            ],
+          ),
+        ]);
+        return frame;
+      }
+
+      final firstFrame = await tester.runAsync(() => createTestImage());
+      final valid = await register('https://example.test/valid');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FlareEmojiStickerPicker(
+              onSendSticker: (_, id) => sent.add(id),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text(const FlareStrings().sticker));
+      await tester.pump();
+      await tester.tap(find.text('Test'));
+      await tester.pump();
+      final tile = find.bySemanticsLabel('Test 1');
+      expect(
+        tester.getSemantics(tile),
+        isSemantics(isEnabled: false, hasTapAction: false),
+      );
+      await tester.tap(tile);
+      expect(sent, isEmpty);
+      valid.complete(ImageInfo(image: firstFrame!));
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      expect(sent, ['example']);
+      final broken = await register('https://example.test/broken');
+      await tester.pump();
+      expect(
+        tester.getSemantics(tile),
+        isSemantics(isEnabled: false, hasTapAction: false),
+      );
+      broken.completeError(StateError('bad image'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(tile),
+        isSemantics(isEnabled: false, hasTapAction: false),
+      );
+      await tester.tap(tile);
+      expect(sent, ['example']);
+    },
+  );
+
   testWidgets('disabled sticker tiles explain why and stay browsable', (
     tester,
   ) async {
     const reason = 'Reconnect to send';
     const strings = FlareStrings();
     final pack = FlareEmojiStickerCatalog.instance.stickerPacks.last;
+    await cacheFirstSticker(tester, pack);
     final sent = <String>[];
     Widget host(String? blocked) => MaterialApp(
       home: Scaffold(

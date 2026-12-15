@@ -122,6 +122,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('账单与记录'), findsOneWidget);
       expect(find.text('账户与安全'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('显示余额'));
+      await tester.pumpAndSettle();
       final amount = tester.widget<Text>(find.text('1000.00'));
       final name = tester.widget<Text>(find.text('零钱钱包'));
       expect(amount.style!.fontSize, greaterThan(name.style!.fontSize!));
@@ -194,6 +196,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('显示余额'));
     await tester.pumpAndSettle();
     final value = tester.widget<Text>(find.text(amount));
     expect(value.maxLines, isNull);

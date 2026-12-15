@@ -77,6 +77,110 @@ Widget _manage(
 Finder _button(String label) => find.bySemanticsLabel(label);
 
 void main() {
+  testWidgets(
+    'X134 only a displayed authorized row resolves its directory subtitle',
+    (tester) async {
+      var reads = 0;
+      final page = flareMePage(
+        FlareMeMenu(
+          items: [
+            for (var i = 0; i < 24; i++)
+              FlareMeMenuItem(
+                id: '$i',
+                title: '服务 $i',
+                kind: FlareMeMenuItemKind.plugin,
+              ),
+            const FlareMeMenuItem(
+              id: 'old',
+              title: '旧服务',
+              kind: FlareMeMenuItemKind.plugin,
+              upgrade: FlareMeMenuUpgrade(),
+            ),
+          ],
+        ),
+        serviceSummaries: {
+          '23': () async {
+            reads++;
+            return '  今日已签到  ';
+          },
+          'old': () async => '不应请求',
+        },
+      );
+      await tester.pumpWidget(
+        _host(FlareServiceCenter(services: page.services!, onOpen: (_) {})),
+      );
+      await tester.pumpAndSettle();
+      expect(reads, 0);
+      await tester.enterText(find.byType(EditableText), '服务 23');
+      await tester.pumpAndSettle();
+      expect(reads, 1);
+      expect(find.text('今日已签到'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), '旧服务');
+      await tester.pumpAndSettle();
+      expect(find.text('不应请求'), findsNothing);
+      expect(find.text('今日已签到'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'X100 directory appends rows in group order without losing position',
+    (tester) async {
+      final services = FlareMeServices(
+        items: const [],
+        catalog: [
+          for (var i = 0; i < 42; i++)
+            FlareSettingsItem(key: '$i', label: '服务 $i'),
+        ],
+        groups: {
+          for (var i = 0; i < 42; i++)
+            '$i': i.isEven
+                ? FlareServiceGroup.assets
+                : FlareServiceGroup.activity,
+        },
+      );
+      await tester.pumpWidget(
+        _host(FlareServiceCenter(services: services, onOpen: (_) {})),
+      );
+      expect(find.byType(FlareSettingsRow), findsNWidgets(20));
+      expect(find.text('服务 38'), findsOneWidget);
+      expect(find.text('服务 1'), findsNothing);
+      final more = find.text('加载更多');
+      await tester.ensureVisible(more);
+      await tester.pumpAndSettle();
+      final anchor = tester.getTopLeft(find.text('服务 38'));
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('服务 38')), anchor);
+      expect(find.byType(FlareSettingsRow), findsNWidgets(40));
+      expect(find.text('服务 40'), findsOneWidget);
+      expect(find.text('服务 1'), findsOneWidget);
+      final tab = find.descendant(
+        of: find.byType(FlareFilterTabs),
+        matching: find.text('资产与记录'),
+      );
+      await tester.ensureVisible(tab);
+      await tester.pumpAndSettle();
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+      expect(find.byType(FlareSettingsRow), findsNWidgets(20));
+      expect(find.text('服务 1'), findsNothing);
+      await tester.enterText(find.byType(EditableText), '服务 41');
+      await tester.pumpAndSettle();
+      expect(find.text('服务 41'), findsNWidgets(2));
+      expect(more, findsNothing);
+      await tester.enterText(find.byType(EditableText), '');
+      await tester.pumpAndSettle();
+      expect(find.text('服务 1'), findsNothing);
+      await tester.ensureVisible(more);
+      await tester.pumpAndSettle();
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text('服务 40'), findsOneWidget);
+      expect(find.byType(FlareSettingsRow), findsNWidgets(21));
+      expect(more, findsNothing);
+    },
+  );
+
   test(
     'the supplied service order is preserved and only granted IDs appear',
     () {

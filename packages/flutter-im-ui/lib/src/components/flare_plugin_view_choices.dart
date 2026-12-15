@@ -27,6 +27,7 @@ extension _FlarePluginViewChoices on FlarePluginViewState {
       block.action != null &&
       block.action!.disabledReason == null &&
       !block.closed &&
+      !(block._oneTapReply && _replyEnded) &&
       !_keysOff &&
       _pending?.block != index;
 
@@ -71,6 +72,7 @@ class _ChoicesBlock extends StatelessWidget {
     required this.onPick,
     required this.onCancel,
     required this.onSubmit,
+    required this.onExpand,
   });
   final FlarePluginChoicesBlock block;
   final List<int> selected;
@@ -84,6 +86,19 @@ class _ChoicesBlock extends StatelessWidget {
   final ValueChanged<int> onPick;
   final VoidCallback? onCancel;
   final VoidCallback onSubmit;
+  final VoidCallback? onExpand;
+
+  // Reserve slots for the viewer first, then fill in source order. Keep the
+  // original indices so expanding or voting never renumbers a choice.
+  Iterable<FlarePluginChoice> _preview(Set<int> chosen) {
+    final options = block.options;
+    if (onExpand == null) return options;
+    final visible = {
+      ...chosen.take(3),
+      for (final option in options.take(3)) option.index,
+    }.take(3).toSet();
+    return options.where((option) => visible.contains(option.index));
+  }
 
   Widget _controls(FlareStrings strings) {
     final action = block.action!;
@@ -140,20 +155,32 @@ class _ChoicesBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final option in block.options) ...[
+        for (final option in _preview(chosen)) ...[
           _ChoiceRow(
             key: ValueKey('flare-plugin-option-${option.index}'),
             option: option,
             showResults: block.showResults,
             selected: chosen.contains(option.index),
             box: boxes,
-            disabled: disconnected || (interactive && capped.contains(option.index)),
+            disabled:
+                disconnected || (interactive && capped.contains(option.index)),
             onTap: interactive && !capped.contains(option.index)
                 ? () => onPick(option.index)
                 : null,
           ),
           const SizedBox(height: FlareSizes.spacingXs),
         ],
+        if (onExpand != null)
+          _TextKey(
+            label:
+                (chosen.length > 3
+                        ? strings.pluginViewSeeAllSelected
+                        : strings.pluginViewSeeAll)
+                    .replaceAll('{count}', '${block.options.length}')
+                    .replaceAll('{selected}', '${chosen.length}'),
+            expanded: false,
+            onTap: onExpand,
+          ),
         if (showControls)
           Padding(
             padding: const EdgeInsets.only(top: FlareSizes.spacingXs),
@@ -325,7 +352,9 @@ class _ChoiceRow extends StatelessWidget {
       enabled: disabled ? false : null,
       value: value,
       child: onTap == null
-          ? (disabled ? Opacity(opacity: FlareOpacity.disabled, child: row) : row)
+          ? (disabled
+                ? Opacity(opacity: FlareOpacity.disabled, child: row)
+                : row)
           : Material(
               type: MaterialType.transparency,
               child: InkWell(onTap: onTap, borderRadius: radius, child: row),

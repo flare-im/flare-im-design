@@ -167,13 +167,15 @@ String flarePluginTimeText(
 ({String text, int? refreshMs}) flarePluginCountdown(
   int atMs,
   int nowMs,
-  FlareStrings strings,
-) {
+  FlareStrings strings, {
+  bool untilStart = false,
+}) {
   final r = atMs - nowMs;
   if (r <= 0) return (text: strings.pluginViewDeadlinePassed, refreshMs: null);
   String unit(String template, int n) => template.replaceAll('{n}', '$n');
   String remaining(String time) =>
-      strings.pluginViewRemaining.replaceAll('{time}', time);
+      (untilStart ? strings.pluginViewStartsIn : strings.pluginViewRemaining)
+          .replaceAll('{time}', time);
   if (r < 3600000) {
     final s = r ~/ 1000;
     return (

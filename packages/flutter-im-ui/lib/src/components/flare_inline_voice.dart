@@ -52,6 +52,9 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     with WidgetsBindingObserver {
   final _recorder = AudioRecorder();
   final _pcm = BytesBuilder(copy: false);
+  // 100 ms peaks at 16 kHz mono. The capture limit bounds this to 650 values.
+  final _peaks = <double>[];
+  int _lowByte = 0;
   StreamSubscription<Uint8List>? _stream;
   final _player = FlareMediaController();
   Timer? _timer;
@@ -97,6 +100,40 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     super.dispose();
   }
 
+  void _capture(Uint8List chunk) {
+    _pcm.add(chunk);
+    // A stream event may end halfway through a little-endian PCM16 sample.
+    for (final byte in chunk) {
+      if (_bytes.isEven) {
+        _lowByte = byte;
+      } else {
+        if (_bytes % 3200 == 1) _peaks.add(0);
+        final peak = ((byte << 8) | _lowByte).toSigned(16).abs() / 32768;
+        if (peak > _peaks.last) _peaks.last = peak;
+      }
+      _bytes++;
+    }
+  }
+
+  List<double> get _levels {
+    const bars = 32;
+    if (!_paused) {
+      // Keep the latest samples visible as the recording grows.
+      return List.generate(bars, (i) {
+        final index = _peaks.length - bars + i;
+        return index < 0 ? 0.0 : _peaks[index];
+      });
+    }
+    // The seek bar represents the full clip. Preserve short peaks when folding.
+    if (_peaks.length <= bars) return _peaks;
+    final levels = List<double>.filled(bars, 0);
+    for (var i = 0; i < _peaks.length; i++) {
+      final index = i * bars ~/ _peaks.length;
+      if (_peaks[i] > levels[index]) levels[index] = _peaks[i];
+    }
+    return levels;
+  }
+
   Future<void> _start() async {
     if (_busy || widget.disabled) return;
     final strings = FlareStrings.of(context);
@@ -122,13 +159,13 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
       }
       _stream = stream.listen(
         (data) {
+          if (_paused || generation != _generation) return;
           final remaining = _limitBytes - _bytes;
           if (remaining <= 0) return;
           final chunk = data.length > remaining
               ? data.sublist(0, remaining)
               : data;
-          _pcm.add(chunk);
-          _bytes += chunk.length;
+          _capture(chunk);
           // At the limit it stops and goes out like the send key.
           if (_bytes >= _limitBytes && _recording) {
             unawaited(_pause().then((_) => mounted ? _send() : null));
@@ -276,6 +313,7 @@ class _FlareInlineVoiceState extends State<FlareInlineVoice>
     _path = null;
     if (path != null && await File(path).exists()) await File(path).delete();
     _pcm.clear();
+    _peaks.clear();
     _bytes = 0;
     if (mounted)
       setState(() {
@@ -560,5 +598,3 @@ class _VoiceError implements Exception {
   @override
   String toString() => message;
 }
-
-final _levels = List<double>.generate(32, (i) => (i * 6 + 3) * 17 % 20 / 20);

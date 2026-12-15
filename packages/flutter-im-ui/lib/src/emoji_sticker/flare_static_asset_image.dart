@@ -13,6 +13,7 @@ class FlareStaticImage extends StatefulWidget {
     this.width,
     this.height,
     this.error,
+    this.frameBuilder,
   });
 
   final ImageProvider<Object> image;
@@ -20,6 +21,9 @@ class FlareStaticImage extends StatefulWidget {
   final double? width;
   final double? height;
   final Widget? error;
+
+  /// Wraps the preview with controls that require a decoded first frame.
+  final Widget Function(Widget child, bool ready)? frameBuilder;
 
   @override
   State<FlareStaticImage> createState() => _FlareStaticImageState();
@@ -59,7 +63,7 @@ class _FlareStaticImageState extends State<FlareStaticImage> {
       (info, synchronousCall) {
         final frozen = info.image.clone();
         stream.removeListener(listener);
-        if (!mounted) {
+        if (!mounted || _listener != listener) {
           frozen.dispose();
           return;
         }
@@ -70,7 +74,7 @@ class _FlareStaticImageState extends State<FlareStaticImage> {
       },
       onError: (Object error, StackTrace? stackTrace) {
         stream.removeListener(listener);
-        if (mounted) setState(() => _failed = true);
+        if (mounted && _listener == listener) setState(() => _failed = true);
       },
     );
     _stream = stream;
@@ -95,6 +99,12 @@ class _FlareStaticImageState extends State<FlareStaticImage> {
 
   @override
   Widget build(BuildContext context) {
+    final child = _preview();
+    return widget.frameBuilder?.call(child, _image != null && !_failed) ??
+        child;
+  }
+
+  Widget _preview() {
     if (_failed) return widget.error ?? const SizedBox.shrink();
     final image = _image;
     if (image == null)

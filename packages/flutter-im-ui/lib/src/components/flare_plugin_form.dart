@@ -44,6 +44,10 @@ class FlarePluginForm extends StatefulWidget {
     super.key,
     required this.inputs,
     this.values,
+    this.onDraftChanged,
+    this.distinctOptions = false,
+    this.disabledToggles = const {},
+    this.editText,
     this.errors = const [],
     this.submitLabel,
     this.embedded = false,
@@ -73,6 +77,19 @@ class FlarePluginForm extends StatefulWidget {
 
   /// Initial values by input id; an input without one starts from its default.
   final Map<String, Object?>? values;
+
+  /// Untrimmed, editable values for a host's in-memory draft. Never secrets,
+  /// member lists, media, location or payment fields.
+  final ValueChanged<Map<String, Object?>>? onDraftChanged;
+
+  /// Require every option row to be nonempty and distinct after trimming.
+  final bool distinctOptions;
+
+  /// Toggles forced off by the host, with a localized explanation by id.
+  final Map<String, String> disabledToggles;
+
+  /// Prevent an unchanged resubmission, including from the keyboard.
+  final ({String inputId, String value})? editText;
 
   /// The host's errors (UiFormError).
   final List<FlarePluginFormError> errors;
@@ -318,6 +335,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusFirstError());
     }
     if (_signatureOf(widget) != _signature) _reset();
+    _clearDisabledToggles();
     _applyFiles();
     _applyLocations();
     if (old.membersRevision != widget.membersRevision) {
@@ -461,6 +479,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
     _draft
       ..clear()
       ..addAll(flarePluginDraft(widget.inputs, widget.values));
+    _clearDisabledToggles();
     for (final input in widget.inputs) {
       final value = _draft[input.id];
       switch (input.kind) {
@@ -523,6 +542,18 @@ class FlarePluginFormState extends State<FlarePluginForm> {
       }
     });
     for (final event in events) widget.onFileAction?.call(event);
+    widget.onDraftChanged?.call({
+      for (final input in _visible)
+        if (const {
+          FlarePluginInputKind.text,
+          FlarePluginInputKind.options,
+          FlarePluginInputKind.toggle,
+          FlarePluginInputKind.select,
+          FlarePluginInputKind.number,
+          FlarePluginInputKind.datetime,
+        }.contains(input.kind))
+          input.id: _draft[input.id],
+    });
   }
 
   /// The host's first error for an input, else the client's issue once it may show.
@@ -534,15 +565,17 @@ class FlarePluginFormState extends State<FlarePluginForm> {
       }
     }
     if (!_attempted && !_edited.contains(input.id)) return null;
-    final issue = flarePluginCheckInput(input, _draft[input.id]);
+    final issue =
+        _optionError(input)?.issue ??
+        flarePluginCheckInput(input, _draft[input.id]);
     return issue == null ? null : flarePluginIssueText(issue, input, strings);
   }
 
   /// Submits like the form's own key (a page's pinned bar runs it).
   void submit() => _submit();
 
-  final Map<String, GlobalKey> _anchors = {};
-  GlobalKey _anchor(String id) => _anchors[id] ??= GlobalKey();
+  final Map<Object, GlobalKey> _anchors = {};
+  GlobalKey _anchor(Object id) => _anchors[id] ??= GlobalKey();
 
   /// R6: scroll the first wrong field into view and focus its control.
   void _focusFirstError() {
@@ -551,7 +584,10 @@ class FlarePluginFormState extends State<FlarePluginForm> {
     final input = _visible
         .where((input) => _errorText(input, strings) != null)
         .firstOrNull;
-    final anchor = input == null ? null : _anchors[input.id]?.currentContext;
+    if (input == null) return;
+    final row = _optionError(input)?.index;
+    final anchor =
+        _anchors[row == null ? input.id : (input.id, row)]?.currentContext;
     if (anchor == null) return;
     Scrollable.ensureVisible(
       anchor,
@@ -611,6 +647,7 @@ class FlarePluginFormState extends State<FlarePluginForm> {
   bool get _submitDisabled =>
       widget.busy ||
       widget.offline ||
+      _unchangedText ||
       _filesPending ||
       _noOptions ||
       _photosMissing > 0;
@@ -620,7 +657,9 @@ class FlarePluginFormState extends State<FlarePluginForm> {
     if (_submitDisabled) return;
     setState(() => _attempted = true);
     if (_visible.any(
-      (input) => flarePluginCheckInput(input, _draft[input.id]) != null,
+      (input) =>
+          _optionError(input) != null ||
+          flarePluginCheckInput(input, _draft[input.id]) != null,
     )) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusFirstError());
       return;

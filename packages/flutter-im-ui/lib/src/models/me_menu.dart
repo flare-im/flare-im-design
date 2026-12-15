@@ -138,6 +138,7 @@ class FlareMeServices {
   const FlareMeServices({
     required this.items,
     required this.catalog,
+    this.summaries = const {},
     this.groups = const {},
     this.hidden = const [],
     this.heading = false,
@@ -151,6 +152,10 @@ class FlareMeServices {
 
   /// All visible services, including pins, in directory order.
   final List<FlareSettingsItem> catalog;
+
+  /// Only the service directory resolves these approved subtitles. Shortcuts,
+  /// search results outside the directory and management rows never load them.
+  final Map<String, Future<String?> Function()> summaries;
 
   final Map<String, FlareServiceGroup> groups;
 
@@ -208,6 +213,7 @@ FlareMePage flareMePage(
   FlareServiceLayout? layout,
   Map<String, String> labels = const {},
   Map<String, String> summaries = const {},
+  Map<String, Future<String?> Function()> serviceSummaries = const {},
   FlareStrings strings = const FlareStrings(),
   FlareAppStrings appStrings = FlareAppStrings.zhCN,
 }) {
@@ -269,6 +275,11 @@ FlareMePage flareMePage(
         : FlareMeServices(
             items: pins,
             catalog: catalog,
+            summaries: {
+              for (final item in catalog)
+                if (item.tag == null && serviceSummaries.containsKey(item.key))
+                  item.key: serviceSummaries[item.key]!,
+            },
             groups: layout?.groups ?? const {},
             hidden: hidden,
             heading: many && pins.isNotEmpty,

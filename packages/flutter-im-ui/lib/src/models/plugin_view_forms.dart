@@ -90,6 +90,27 @@ List<String> _items(Object? value) => [
     if ('${x ?? ''}'.trim().isNotEmpty) '${x ?? ''}'.trim(),
 ];
 
+/// For forms requiring distinct, nonempty options. Keep original indices:
+/// the ordinary option serializer deliberately drops empty rows.
+({int index, FlarePluginFormIssue issue})? flarePluginOptionError(
+  FlarePluginInput input,
+  Object? draft,
+) {
+  if (draft is! List) return null;
+  final limit = flarePluginMaxLength(input);
+  final seen = <String>{};
+  for (var i = 0; i < draft.length; i++) {
+    final value = '${draft[i] ?? ''}'.trim();
+    if (value.isEmpty) return (index: i, issue: FlarePluginFormIssue.required);
+    if (!seen.add(value))
+      return (index: i, issue: FlarePluginFormIssue.duplicateItem);
+    if (limit != null && _codePoints(value) > limit) {
+      return (index: i, issue: FlarePluginFormIssue.tooLong);
+    }
+  }
+  return null;
+}
+
 /// The client's light check of one input: required and length.
 FlarePluginFormIssue? flarePluginCheckInput(
   FlarePluginInput input,

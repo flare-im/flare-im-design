@@ -137,6 +137,15 @@ FlarePluginPageViewModel wallet({
 });
 
 void main() {
+  Future<void> revealBalance(WidgetTester tester) async {
+    final show = find.byWidgetPredicate(
+      (w) => w is FlareIconButton && w.semanticLabel == zh.accountShowBalance,
+    );
+    expect(tester.widget<FlareIconButton>(show).toggled, isTrue);
+    await tester.tap(show);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('a derived account draws the wallet layout: quick keys in the '
       'wallet card, grouped list cards, the danger card last (R12, R2.1, '
       '§12.23)', (tester) async {
@@ -146,6 +155,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(FlareAccountView), findsOneWidget);
+    expect(find.text('¥1,000.00'), findsNothing);
+    await revealBalance(tester);
     // P-01: never a row of text keys.
     expect(
       find.byWidgetPredicate(
@@ -263,6 +274,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('¥1,000.00'), findsNothing);
+    expect(find.text(r'$88.50'), findsNothing);
+    await revealBalance(tester);
+    expect(find.text('¥1,000.00'), findsOneWidget);
+    expect(find.text(r'$88.50'), findsOneWidget);
     final summary = find.byKey(const ValueKey('flare-account-summary'));
     // The page header names the page; the section keeps its name for the
     // reader only.
@@ -349,6 +365,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await revealBalance(tester);
     final summary = tester.getRect(
       find.byKey(const ValueKey('flare-account-summary')),
     );
@@ -376,6 +393,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await revealBalance(tester);
     final summary = find.byKey(const ValueKey('flare-account-summary'));
     expect(
       find.descendant(of: summary, matching: find.text('余额钱包')),
@@ -677,6 +695,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('¥1,288.66'), findsNothing);
+    await revealBalance(tester);
+    expect(find.text('¥1,288.66'), findsOneWidget);
     final summary = find.byKey(const ValueKey('flare-account-summary'));
     expect(
       find.descendant(of: summary, matching: find.text('充值')),

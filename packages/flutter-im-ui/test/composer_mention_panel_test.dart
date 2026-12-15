@@ -13,7 +13,7 @@ final _button = find.byIcon(flareIconMap['mention']!);
 final _picker = find.byType(FlareMentionPicker);
 final _search = find.byType(FlareSearchBar);
 
-Future<TextEditingController> _phone(
+Future<FlareComposerController> _phone(
   WidgetTester tester, {
   List<FlareMentionCandidate> members = _members,
   bool push = false,
@@ -21,7 +21,7 @@ Future<TextEditingController> _phone(
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 800);
   addTearDown(tester.view.reset);
-  final controller = TextEditingController();
+  final controller = FlareComposerController();
   addTearDown(controller.dispose);
   final chat = Scaffold(
     appBar: AppBar(),
@@ -48,6 +48,40 @@ Future<TextEditingController> _phone(
 
 void main() {
   setUpAll(() => FlareEmojiStickerCatalog.instance.ensureLoaded());
+
+  testWidgets(
+    'X016 Everyone requires an intact picker token, including beside a namesake',
+    (tester) async {
+      final controller = await _phone(
+        tester,
+        members: const [
+          FlareMentionCandidate(id: 'person', name: 'Everyone'),
+          FlareMentionCandidate(
+            id: '__all__',
+            name: 'Everyone',
+            isEveryone: true,
+          ),
+        ],
+      );
+      await tester.tap(_button);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Everyone').last);
+      await tester.pumpAndSettle();
+      expect(controller.mentionsEveryone, isFalse);
+      await tester.tap(_button);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_strings.notifyEveryone));
+      await tester.pumpAndSettle();
+      expect(controller.mentionsEveryone, isTrue);
+      controller.text = 'Hi ${controller.text}';
+      controller.text += 'team';
+      expect(controller.mentionsEveryone, isTrue);
+      controller.text = 'Hi @Everyone @Everybody team';
+      expect(controller.mentionsEveryone, isFalse);
+      controller.text = 'Hi @Everyone @Everyone team';
+      expect(controller.mentionsEveryone, isFalse);
+    },
+  );
 
   testWidgets('the @ button replaces emoji in the same phone slot', (
     tester,

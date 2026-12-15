@@ -53,6 +53,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        if (vector['layout'] == 'wallet') {
+          final strings = FlareStrings.of(
+            tester.element(find.byType(FlareAccountView)),
+          );
+          await tester.tap(find.bySemanticsLabel(strings.accountShowBalance));
+          await tester.pumpAndSettle();
+        }
         final expected = vector['expected'] as Map;
         final header = find
             .ancestor(of: find.text(view.title), matching: find.byType(Row))

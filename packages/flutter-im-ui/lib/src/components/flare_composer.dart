@@ -32,6 +32,7 @@ export 'composer/flare_composer_parts.dart';
 export 'composer/flare_voice_hold_button.dart';
 export '../models/message_data.dart' show FlareReplyTarget;
 
+part 'composer/flare_composer_controller.dart';
 part 'flare_composer_format_bar.dart';
 part 'flare_composer_layout.dart';
 part 'flare_composer_panels.dart';
@@ -437,6 +438,9 @@ class FlareComposerState extends State<FlareComposer> {
       );
     } else {
       _insert(mention);
+    }
+    if (_controller case FlareComposerController controller when current.isEveryone) {
+      controller._pickedEveryone(mention);
     }
     // The mention tool closed the keyboard on a phone; the pick hands the
     // caret back so the next keystroke lands after the mention.

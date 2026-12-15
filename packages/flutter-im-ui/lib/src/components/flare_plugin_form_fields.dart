@@ -1,6 +1,25 @@
 part of 'flare_plugin_form.dart';
 
 extension _FlarePluginFormFields on FlarePluginFormState {
+  void _clearDisabledToggles() {
+    for (final id in widget.disabledToggles.keys) {
+      if (_draft[id] == true) _draft[id] = false;
+    }
+  }
+
+  bool get _unchangedText {
+    final edit = widget.editText;
+    if (edit == null) return false;
+    final value = '${_draft[edit.inputId] ?? ''}'.trim();
+    return value.isEmpty || value == edit.value.trim();
+  }
+
+  ({int index, FlarePluginFormIssue issue})? _optionError(
+    FlarePluginInput input,
+  ) => widget.distinctOptions && input.kind == FlarePluginInputKind.options
+      ? flarePluginOptionError(input, _draft[input.id])
+      : null;
+
   bool get _memberSearchBlocked =>
       widget.offline && widget.onMemberSearch != null;
 
@@ -99,13 +118,33 @@ extension _FlarePluginFormFields on FlarePluginFormState {
     ]);
   }
 
+  Widget _optionField(FlarePluginInput input, int index, String? error) {
+    final control = FlareInput(
+      controller: _rows[input.id]![index],
+      semanticLabel: '${input.label} ${index + 1}',
+      placeholder: input.placeholder,
+      disabled: widget.busy,
+      error: error,
+      onSubmitted: widget.distinctOptions ? (_) => _submit() : null,
+      onChanged: (_) => _set(input.id, _rowTexts(input.id)),
+    );
+    if (!widget.distinctOptions) return control;
+    return FlareFormField(
+      key: _anchor((input.id, index)),
+      error: error,
+      child: control,
+    );
+  }
+
   Widget _field(
     FlarePluginInput input,
     FlareStrings strings,
     FlareColors colors,
   ) {
     final error = _errorText(input, strings);
-    final disabled = widget.busy;
+    final blocked = widget.disabledToggles[input.id];
+    final disabled = widget.busy || blocked != null;
+    final wrongRow = error == null ? null : _optionError(input)?.index;
     // R6 / §12.9: kit Input large (48) on a phone, 40 from the PC breakpoint.
     final size =
         (MediaQuery.maybeSizeOf(context)?.width ?? 0) >=
@@ -121,8 +160,8 @@ extension _FlarePluginFormFields on FlarePluginFormState {
         labelColor: colors.textPrimary,
         required: input.required,
         counter: flarePluginCounter(input, _draft[input.id]),
-        hint: input.help,
-        error: error,
+        hint: blocked ?? input.help,
+        error: wrongRow == null ? error : null,
         child: child,
       ),
     );
@@ -544,12 +583,10 @@ extension _FlarePluginFormFields on FlarePluginFormState {
                   child: Row(
                     children: [
                       Expanded(
-                        child: FlareInput(
-                          controller: rows[i],
-                          semanticLabel: '${input.label} ${i + 1}',
-                          placeholder: input.placeholder,
-                          disabled: disabled,
-                          onChanged: (_) => _set(input.id, _rowTexts(input.id)),
+                        child: _optionField(
+                          input,
+                          i,
+                          i == wrongRow ? error : null,
                         ),
                       ),
                       FlareIconButton(

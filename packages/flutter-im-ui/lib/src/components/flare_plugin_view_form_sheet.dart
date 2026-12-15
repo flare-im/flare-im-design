@@ -42,6 +42,7 @@ extension _FlarePluginViewFormSheet on FlarePluginViewState {
     _formSubmitted = false;
     _syncForm();
     final inputs = _formInputs(action);
+    final edit = widget.editText;
     _sheetFormKey = GlobalKey<FlarePluginFormState>();
     Widget form(BuildContext sheetContext) {
       _sheetContext = sheetContext;
@@ -54,6 +55,9 @@ extension _FlarePluginViewFormSheet on FlarePluginViewState {
           locationStates: widget.locationStates,
           onLocationAction: widget.onLocationAction,
           inputs: inputs,
+          editText: edit != null && edit.actionId == action.id
+              ? (inputId: edit.inputId, value: edit.value)
+              : null,
           errors: state.errors,
           busy: state.busy,
           offline: widget.offline,

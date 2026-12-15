@@ -168,6 +168,8 @@ void main() {
       ), // Long copy and enlarged text may wrap without hiding actions.
     );
     final info = find.byKey(const ValueKey('flare-account-information'));
+    await tester.tap(find.bySemanticsLabel('显示余额'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(info);
     await tester.tap(info);
     await tester.pumpAndSettle();

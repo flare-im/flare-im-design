@@ -279,6 +279,49 @@ void main() {
     return player;
   }
 
+  testWidgets('X069 live PCM peaks, silence and duration freeze while paused', (
+    tester,
+  ) async {
+    List<double> levels() => tester
+        .widget<FlareVoiceWaveform>(find.byType(FlareVoiceWaveform))
+        .levels;
+    await tester.pumpWidget(bar(onSend: (_, _) async => true));
+    await record(tester, 32000);
+    expect(levels(), everyElement(0.0));
+    expect(find.text('0:01'), findsOneWidget);
+    // Split the negative full-scale sample across two stream events.
+    capture.data.add(Uint8List.fromList([0]));
+    capture.data.add(Uint8List(6399)..[0] = 128);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(levels(), contains(1.0));
+    await pause(tester);
+    final paused = levels().toList();
+    expect(paused, contains(1.0));
+    capture.data.add(Uint8List(32000));
+    await tester.pump(const Duration(seconds: 1));
+    expect(levels(), paused);
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
+
+  testWidgets('X073 dragging before playback clamps to zero without playing', (
+    tester,
+  ) async {
+    final player = await preview(tester);
+    final wave = find.byType(FlareVoiceWaveform);
+    final drag = await tester.startGesture(tester.getCenter(wave));
+    await drag.moveBy(const Offset(-45, 0));
+    await drag.moveBy(const Offset(-600, 0));
+    await tester.pump();
+    expect(player.seeks, isEmpty);
+    await drag.up();
+    await tester.pump();
+    expect(player.seeks.single, Duration.zero);
+    expect(player.value.isPlaying, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await waitFor(tester, () => capture.disposes == 1);
+  });
+
   testWidgets('a narrow preview fits both clocks with large text', (
     tester,
   ) async {

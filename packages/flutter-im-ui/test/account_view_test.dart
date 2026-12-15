@@ -32,12 +32,16 @@ void surface(WidgetTester tester, {double width = 390}) {
 }
 
 Widget page({
+  String? viewerId,
+  bool visible = true,
   FlarePluginPageViewModel? view,
   void Function(String, FlarePluginPageActionPayload)? onAction,
   String? error,
 }) => FlarePluginPage(
   page: const FlarePluginPageRef(pluginId: 'test.account', page: 'test.wallet'),
   appearance: FlarePluginPageAppearance.account,
+  viewerId: viewerId,
+  visible: visible,
   view: view ?? ledger(),
   error: error,
   onAction: onAction,
@@ -123,9 +127,51 @@ void main() {
       expect(unknown.timeMs, isNull);
     },
   );
+  testWidgets(
+    'X135 balances stay masked on resume, route return and viewer change',
+    (tester) async {
+      surface(tester);
+      Widget wallet({String viewer = 'a', bool visible = true}) =>
+          host(page(viewerId: viewer, visible: visible));
+      await tester.pumpWidget(wallet());
+      await tester.pumpAndSettle();
+      Future<void> reveal() async {
+        expect(find.text('¥1,288.66'), findsNothing);
+        expect(find.bySemanticsLabel('¥1,288.66'), findsNothing);
+        expect(find.bySemanticsLabel('余额已隐藏'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('显示余额'));
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel('¥1,288.66'), findsOneWidget);
+      }
+
+      await reveal();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.text('¥1,288.66'), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      await reveal();
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      nav.push(MaterialPageRoute<void>(builder: (_) => const SizedBox()));
+      await tester.pumpAndSettle();
+      nav.pop();
+      await tester.pumpAndSettle();
+      await reveal();
+      await tester.pumpWidget(wallet(visible: false));
+      await tester.pumpWidget(wallet());
+      await tester.pumpAndSettle();
+      await reveal();
+      await tester.pumpWidget(wallet(viewer: 'b'));
+      await tester.pumpAndSettle();
+      expect(find.text('¥1,288.66'), findsNothing);
+      expect(find.bySemanticsLabel('余额已隐藏'), findsOneWidget);
+    },
+  );
   testWidgets('balance toggle removes overview values', (tester) async {
     surface(tester);
     await tester.pumpWidget(host(page()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('显示余额'));
     await tester.pumpAndSettle();
     final eye = find.byWidgetPredicate(
       (w) => w is FlareIconButton && w.semanticLabel == '隐藏余额',
@@ -214,6 +260,8 @@ void main() {
       surface(tester, width: 320);
       await tester.pumpWidget(host(page(error: '网络暂时不可用'), dark: true));
       await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('显示余额'));
+      await tester.pumpAndSettle();
       expect(find.text('¥1,288.66'), findsOneWidget);
       expect(find.text('网络暂时不可用'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -234,6 +282,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('显示余额'));
     await tester.pumpAndSettle();
     expect(find.text('¥1,288.66'), findsOneWidget);
     expect(find.text('暂无交易记录'), findsOneWidget);
